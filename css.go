@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"unicode"
 
 	xhtml "golang.org/x/net/html"
 )
@@ -182,21 +183,49 @@ func validCSSPropertyName(property string) bool {
 	if property == "" {
 		return false
 	}
+
+	// Custom properties use the dashed-ident form. Their name sequence may
+	// contain digits at the beginning, unlike an ordinary CSS identifier.
 	if strings.HasPrefix(property, "--") {
 		if len(property) == 2 {
 			return false
 		}
-	} else if property[0] < 'a' || property[0] > 'z' && property[0] != '-' {
+		for _, r := range property[2:] {
+			if !isCSSNameChar(r) {
+				return false
+			}
+		}
+		return true
+	}
+
+	name := property
+	if name[0] == '-' {
+		name = name[1:]
+		if name == "" {
+			return false
+		}
+	}
+	first, firstSize := rune(name[0]), 1
+	if first >= 0x80 {
+		first, firstSize = []rune(name)[0], len(string([]rune(name)[0]))
+	}
+	if !isCSSNameStart(first) {
 		return false
 	}
-	for i := 0; i < len(property); i++ {
-		ch := property[i]
-		if ch >= 'a' && ch <= 'z' || ch >= '0' && ch <= '9' || ch == '-' || ch == '_' {
-			continue
+	for _, r := range name[firstSize:] {
+		if !isCSSNameChar(r) {
+			return false
 		}
-		return false
 	}
 	return true
+}
+
+func isCSSNameStart(r rune) bool {
+	return r == '_' || r >= 0x80 || unicode.IsLetter(r)
+}
+
+func isCSSNameChar(r rune) bool {
+	return isCSSNameStart(r) || r == '-' || unicode.IsDigit(r)
 }
 
 func parseCSSDeclarations(source string) map[string]cssDeclaration {
