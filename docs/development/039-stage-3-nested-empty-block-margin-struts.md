@@ -22,7 +22,7 @@ Propagate adjoining vertical margin struts through a nested chain of empty in-fl
 ## Verification
 
 - Code commit: `e9aadc1774217bb2b3c365f5e5e3da1f63d80b1f`.
-- Exact-commit Actions run [50183116636](https://github.com/jilieryuyi/go-headless/actions/runs/50183116636) was queued when this record was written; update this section after its platform jobs complete.
+- Exact-commit Actions run [50183116636](https://github.com/jilieryuyi/go-headless/actions/runs/50183116636): Ubuntu test/vet passed; Windows test was in progress and macOS was queued at last check. This stage remains partially verified.
 - No local Go test execution is claimed.
 
 ## Follow-up
