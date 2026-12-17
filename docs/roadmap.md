@@ -174,6 +174,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 3 BFC-contained child margin accounting](development/044-stage-3-bfc-contained-child-margin-accounting.md)
 - [Stage 3 overflow-axis BFC semantics](development/045-stage-3-overflow-axis-bfc-semantics.md)
 - [Stage 3 overflow shorthand cascade and computed axes](development/046-stage-3-overflow-shorthand-cascade.md)
+- [Stage 3 overflow keywords and BFC participation boundaries](development/047-stage-3-overflow-keywords-bfc-boundaries.md)
 
 ## Engineering policy
 
@@ -203,4 +204,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Expand one- and two-value overflow shorthand into independently cascadeable axis declarations.
 - [x] Respect later longhand overrides, later shorthand resets, and `!important` precedence.
 - [x] Compute visible/clip axis values when paired with scrolling/hidden overflow before deciding BFC establishment.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+
+
+### Stage 047 — Overflow keywords and BFC participation boundaries
+
+- [x] Cover `initial` and `inherit` on the overflow shorthand through computed axis behavior.
+- [x] Confirm `display: flow-root` independently establishes a BFC even when overflow is `clip`.
+- [x] Confirm `display: none` overflow descendants do not enter in-flow child or margin-collapse calculations.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
