@@ -1,103 +1,80 @@
 # Development Roadmap
 
-This roadmap is the source of truth for staged implementation. A milestone is complete only when its acceptance criteria and tests pass; documentation must be updated before moving to the next milestone.
+This roadmap is the source of truth for staged implementation. A milestone is complete only when its acceptance criteria and tests pass.
 
 ## Milestone 0 — Repository foundation
 
-**Status: implemented in the initial development commit**
+**Status: implemented**
 
-- [x] Define pure-Go and no-external-browser constraints.
-- [x] Establish the public Browser / Page / Document API.
-- [x] Implement HTTP(S) navigation with context cancellation.
-- [x] Parse HTML with an HTML5 parser.
-- [x] Expose title, serialized HTML, response metadata, and basic tag/ID/class queries.
-- [x] Add deterministic httptest coverage.
-- [x] Add CI matrix for Linux, macOS, and Windows with CGO disabled.
+- [x] Pure-Go, no external browser runtime.
+- [x] Browser / Page / Document API and HTTP(S) navigation.
+- [x] HTML5 parsing, title, serialization, response metadata, basic DOM queries.
+- [x] Deterministic navigation tests and CGO-disabled CI matrix.
 
-## Milestone 1 — DOM core
+## Milestone 1 — HTML and DOM foundation
 
-**Next**
+**Status: partial**
 
-- [ ] Introduce explicit Node types and stable parent/child/sibling traversal APIs.
-- [ ] Implement DOM mutation: append, insert, remove, replace, clone.
-- [ ] Implement attributes and classList operations.
-- [ ] Implement textContent and innerHTML / outerHTML semantics.
-- [ ] Implement document lookup methods and a CSS selector adapter.
-- [ ] Add DOM conformance tests for tree mutation and serialization.
-- [ ] Define DOM exception/error behavior without exposing parser internals.
+- [x] HTML5 parsing and document tree construction.
+- [x] Basic lookup, text extraction, and serialization.
+- [ ] Public engine-owned Node API and mutation semantics.
+- [ ] Complete attributes, classList, innerHTML / outerHTML, and selectors.
 
-**Acceptance:** DOM tree operations are deterministic, mutation-safe, and covered by unit tests. The public API no longer requires consumers to depend on `x/net/html` types.
+## Milestone 2 — CSS parsing and style computation
 
-## Milestone 2 — CSS foundation
+**Status: initial subset implemented**
 
-- [ ] CSS tokenizer and parser for stylesheet rules, declarations, at-rules, and errors.
-- [ ] Selector matching for type, universal, ID, class, attribute, combinator, and pseudo-class selectors.
-- [ ] Cascade origins, specificity, source order, inheritance, and initial values.
-- [ ] Computed style model and style invalidation.
-- [ ] External and inline stylesheet loading.
+- [x] Embedded style blocks and inline style declarations.
+- [x] Type, universal, ID, class, compound, descendant, and selector-list selectors.
+- [x] Specificity, source order, !important, initial display values, and common inherited text properties.
+- [ ] CSS Syntax tokenizer, escapes, nested at-rules, media queries, and error recovery.
+- [ ] Attribute selectors, child/sibling combinators, pseudo-classes/elements, namespaces.
+- [ ] External stylesheet loading and media handling.
+- [ ] Cascade layers, shorthands, custom properties, and computed-value resolution.
 
-**Acceptance:** computed styles for the supported property/selector subset match reference fixtures.
+**Acceptance:** supported selector/property fixtures match expected computed styles; unsupported syntax is not claimed as supported.
 
-## Milestone 3 — JavaScript runtime and browser bindings
+## Milestone 3 — Static layout
 
-- [ ] Integrate a pure-Go JavaScript runtime behind an engine interface (evaluate Goja as the first adapter).
-- [ ] Implement per-page realms and `window` / `document` bindings.
-- [ ] Implement DOM bindings and Web IDL-like conversion rules.
-- [ ] Implement Promise jobs, microtask checkpoints, timers, and task scheduling.
-- [ ] Add Fetch and XMLHttpRequest integration.
-- [ ] Add script loading, defer/async behavior, and module support planning.
+- [ ] Viewport and containing-block model.
+- [ ] Box model: content, padding, border, margin, sizing.
+- [ ] Block formatting context and normal flow.
+- [ ] Inline formatting, text runs, line breaking, font metrics.
+- [ ] Overflow, visibility, basic positioning.
+- [ ] Flexbox, then Grid.
+- [ ] Media-query evaluation and viewport changes.
 
-**Acceptance:** scripts can query and mutate the DOM and observe deterministic task/microtask ordering for the supported subset.
+**Acceptance:** deterministic geometry fixtures compared with reference browser results within documented tolerances.
 
-## Milestone 4 — Layout
+## Milestone 4 — Paint and screenshots
 
-- [ ] Box model and containing blocks.
-- [ ] Block and inline formatting contexts.
-- [ ] Text measurement, line breaking, and font fallback.
-- [ ] Positioning, overflow, transforms.
-- [ ] Flexbox.
-- [ ] Grid.
-- [ ] Viewport and media-query evaluation.
-
-**Acceptance:** geometry fixtures for the supported layout subset match reference browser measurements within documented tolerances.
-
-## Milestone 5 — Paint and screenshots
-
-- [ ] Display list representation.
+- [ ] Display list and paint-order model.
 - [ ] Backgrounds, borders, text, replaced elements, images, and SVG.
 - [ ] Clipping, opacity, transforms, stacking contexts.
 - [ ] Pure-Go raster backend.
 - [ ] PNG screenshot API and deterministic rendering fixtures.
 
-**Acceptance:** representative static pages render to stable screenshots in CGO-disabled builds.
+**Acceptance:** representative static pages render stable screenshots in CGO-disabled builds.
+
+## Milestone 5 — JavaScript runtime
+
+- [ ] Pure-Go JS runtime behind an engine interface.
+- [ ] Per-page realms and window / document bindings.
+- [ ] DOM bindings, jobs, timers, and script loading.
+
+**Acceptance:** supported scripts mutate DOM with deterministic task scheduling.
 
 ## Milestone 6 — Browser platform
 
-- [ ] Cookie jar and origin model.
-- [ ] LocalStorage and SessionStorage.
-- [ ] History and location APIs.
-- [ ] Events, MutationObserver, ResizeObserver, IntersectionObserver.
-- [ ] iframe and browsing-context model.
-- [ ] CORS and resource policy.
-- [ ] WebSocket and additional platform APIs based on demand.
-
-**Acceptance:** origin isolation and storage behavior pass targeted conformance tests.
+- [ ] Cookies, origins, storage, history, events, observers, iframe, CORS, and resource policies.
 
 ## Milestone 7 — Automation and compatibility
 
-- [ ] Locator and wait APIs.
-- [ ] Mouse, keyboard, form input, scrolling.
-- [ ] Network interception and request diagnostics.
-- [ ] PDF export.
-- [ ] Web Platform Tests integration and compatibility dashboard.
-- [ ] Benchmarks, fuzzing, memory limits, and security hardening.
-
-**Acceptance:** documented compatibility profile, repeatable tests, and usable automation examples.
+- [ ] Locators, waits, input, scrolling, network diagnostics, PDF, WPT integration, fuzzing, and hardening.
 
 ## Engineering policy
 
-- Work directly on `main` as requested for this repository.
+- Work directly on `main`.
 - Keep tests for the same module together.
-- Do not claim full browser or standards compatibility based on a small subset.
-- Prefer small, reviewable commits and update this roadmap when a milestone changes.
-- CI failures are recorded and investigated, but do not silently redefine feature correctness.
+- Never claim full standards compatibility from a partial subset.
+- Keep the project explicitly experimental until its compatibility and security profile justify otherwise.

@@ -2,62 +2,65 @@
 
 ## Product boundary
 
-go-headless is an independent, headless web engine written in Go. It does not embed or launch an existing browser engine. The project targets a useful, standards-oriented subset of the Web platform and expands compatibility through measurable milestones.
+go-headless is an independent, headless web engine written in Go. The immediate goal is static HTML/CSS parsing, style calculation, layout, and rendering without JavaScript.
 
-The initial implementation is deliberately smaller than a browser: it loads one HTTP(S) document and exposes a small read-only DOM inspection surface. It does not execute scripts, apply CSS, perform layout, or paint pixels yet.
+The current implementation is experimental: HTTP(S) loading, HTML5 parsing, basic DOM inspection, and an initial embedded/inline CSS cascade subset. It does not yet perform layout, paint pixels, or execute scripts.
 
-## Layered architecture
+## Static rendering pipeline
 
 ```text
-Public Go API
-  Browser / Page / Frame / Context / Automation
-                  |
-Browser services
-  Navigation / Network / Storage / Security / Scheduler
-                  |
-Web platform
-  HTML parser -> DOM -> CSSOM -> JavaScript + Web APIs
-                  |
-Rendering
-  Style calculation -> Layout -> Paint -> Raster -> Screenshot
+Navigation -> HTML5 parser -> DOM tree
+                         CSS sources
+                              |
+                         CSS parser
+                              |
+                       Selector matching
+                              |
+                    Cascade / inheritance
+                              |
+                       Computed styles
+                              |
+                       Layout (next)
+                              |
+                      Display list / Paint
+                              |
+                    Pure-Go raster / PNG
 ```
 
-### Package boundaries (target)
+## Layer boundaries
 
-| Package | Responsibility |
+| Area | Responsibility |
 | --- | --- |
-| root package | Stable public Browser and Page API |
-| internal/network | Requests, redirects, resource loading, cache |
-| internal/html | HTML parsing and document construction |
-| internal/dom | Nodes, mutation, traversal, events |
-| internal/css | CSS tokenizer, parser, cascade, computed style |
-| internal/js | Goja integration, realms, jobs, Web IDL bindings |
-| internal/layout | Formatting contexts, sizing, flex and grid |
-| internal/paint | Display lists, clipping, transforms, rasterization |
-| internal/storage | Cookies and origin-scoped storage |
-| internal/automation | Input dispatch, waits, screenshots, locators |
+| Public API | Browser, Page, Document, computed-style inspection |
+| HTML / DOM | Parsing, nodes, traversal, mutation |
+| CSS | Tokenization, stylesheet parsing, selectors, cascade, computed values |
+| Layout | Viewport, box model, block/inline formatting, flex/grid |
+| Paint | Display list, text/images, clipping, rasterization |
+| Network | Navigation and resource-loading policy |
 
-Internal packages are introduced only when there is a concrete implementation boundary. Avoid premature package proliferation.
-
-## Key invariants
-
-1. **Pure Go build:** core packages must compile with `CGO_ENABLED=0`.
-2. **No hidden browser dependency:** never shell out to Chrome, Chromium, Firefox, or WebKit.
-3. **Page isolation:** mutable document and JavaScript state belong to a page/frame, not to the shared Browser.
-4. **Context cancellation:** network and long-running operations must honor `context.Context`.
-5. **Bounded resource use:** network bodies, script execution, image dimensions, and task queues need explicit limits.
-6. **Explicit support levels:** each feature is marked unsupported, partial, or implemented with tests.
-7. **Standards as references:** behavior should be derived from WHATWG/W3C specifications and relevant web-platform-tests.
+Introduce internal packages only when stable boundaries exist; avoid premature package proliferation.
 
 ## Current implementation
 
-- `Browser`: owns a reusable HTTP client and User-Agent configuration.
-- `Page`: owns current navigation metadata and its Document.
-- `Document`: wraps the HTML5-parsed node tree.
-- `Element`: read-only element inspection handle.
-- Navigation accepts only HTTP and HTTPS, limits document bodies to 16 MiB, follows the configured Go HTTP client's redirect policy, and parses non-2xx response bodies.
-- Selectors currently support a tag name, `#id`, or `.class`; this is not a complete CSS selector engine.
+- Browser and Page provide HTTP(S) navigation with context cancellation.
+- HTML documents use the HTML5 parser.
+- Document exposes title, text, serialization, and basic tag/ID/class lookup.
+- CSS parses embedded `<style>` blocks and inline `style` attributes.
+- The initial selector subset supports type, universal, ID, class, compound, descendant, and selector-list forms.
+- Cascade supports specificity, source order, `!important`, default display values, and common inherited text properties.
+- This is not a complete CSS Syntax, Selectors, or Cascading implementation.
+- No layout engine, paint pipeline, screenshot API, or JavaScript runtime exists yet.
 
-## Security notes
+## Invariants
 
-This is an early engine, not a hardened sandbox. Applications processing untrusted URLs should supply a restricted HTTP client/transport, enforce destination allowlists, and apply process-level network isolation. Future resource loading must account for private IP ranges, DNS rebinding, redirects, CORS, origin boundaries, and per-page resource budgets.
+1. Core code builds with `CGO_ENABLED=0`.
+2. Never launch or embed Chrome, Chromium, Firefox, or WebKit.
+3. Mutable document/style state belongs to a page.
+4. Network and long-running operations honor context cancellation.
+5. Bound document, resource, image, and layout allocations.
+6. Document unsupported standards features explicitly.
+7. Use WHATWG/W3C specifications and web-platform-tests as references.
+
+## Security
+
+This is experimental software, not a hardened sandbox. Applications processing untrusted URLs must supply a restricted HTTP transport, enforce destination allowlists, and apply network isolation. Future stylesheet/image/font loading must defend against private-network access, redirects, DNS rebinding, and resource exhaustion.

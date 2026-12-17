@@ -1,0 +1,301 @@
+package goheadless
+
+import (
+	"errors"
+	"strconv"
+	"strings"
+
+	xhtml "golang.org/x/net/html"
+)
+
+// ComputedStyle contains the supported, cascaded CSS property values for an element.
+// It is intentionally a small CSS subset, not a complete CSSOM implementation.
+type ComputedStyle struct { values map[string]string }
+
+// Get returns a computed property value and whether it is present.
+func (s ComputedStyle) Get(property string) (string, bool) {
+	value, ok := s.values[strings.ToLower(strings.TrimSpace(property))]
+	return value, ok
+}
+
+// Properties returns a defensive copy of the computed property map.
+func (s ComputedStyle) Properties() map[string]string {
+	result := make(map[string]string, len(s.values))
+	for key, value := range s.values { result[key] = value }
+	return result
+}
+
+type cssDeclaration struct { value string; important bool }
+type cssSelector struct { parts []string }
+type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int }
+type cssCandidate struct { value string; important bool; specificity int; order int }
+
+var inheritedCSSProperties = map[string]bool{
+	"color": true, "font-family": true, "font-size": true, "font-style": true,
+	"font-weight": true, "line-height": true, "text-align": true, "text-indent": true,
+	"text-transform": true, "visibility": true, "white-space": true,
+	"letter-spacing": true, "word-spacing": true,
+}
+
+// ComputedStyle returns the computed style of the first element matching selector.
+// Styles are collected from embedded style elements and the element's style attribute.
+func (d *Document) ComputedStyle(selector string) (ComputedStyle, error) {
+	if d == nil || d.root == nil { return ComputedStyle{}, errors.New("goheadless: document is not initialized") }
+	node := findCSSMatch(d.root, strings.TrimSpace(selector))
+	if node == nil { return ComputedStyle{}, errors.New("goheadless: selector did not match an element") }
+	return ComputedStyle{values: computeNodeStyle(node, collectCSSRules(d.root))}, nil
+}
+
+func findCSSMatch(root *xhtml.Node, selector string) *xhtml.Node {
+	if selector == "" { return nil }
+	selectors := parseSelectorList(selector)
+	if len(selectors) == 0 { return nil }
+	var found *xhtml.Node
+	walk(root, func(node *xhtml.Node) {
+		if found != nil || node.Type != xhtml.ElementNode { return }
+		for _, candidate := range selectors {
+			if candidate.matches(node) { found = node; return }
+		}
+	})
+	return found
+}
+
+func collectCSSRules(root *xhtml.Node) []cssRule {
+	var rules []cssRule
+	walk(root, func(node *xhtml.Node) {
+		if node.Type != xhtml.ElementNode || node.Data != "style" { return }
+		var source strings.Builder
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
+		}
+		rules = append(rules, parseCSS(source.String(), len(rules))...)
+	})
+	return rules
+}
+
+func parseCSS(source string, baseOrder int) []cssRule {
+	source = stripCSSComments(source)
+	var rules []cssRule
+	order := baseOrder
+	for len(source) > 0 {
+		open := strings.IndexByte(source, '{')
+		if open < 0 { break }
+		header := strings.TrimSpace(source[:open])
+		rest := source[open+1:]
+		close := strings.IndexByte(rest, '}')
+		if close < 0 { break }
+		body := rest[:close]
+		source = rest[close+1:]
+		if header == "" || strings.HasPrefix(header, "@") { continue }
+		selectors := parseSelectorList(header)
+		declarations := parseCSSDeclarations(body)
+		if len(selectors) == 0 || len(declarations) == 0 { continue }
+		rules = append(rules, cssRule{selectors: selectors, declarations: declarations, order: order})
+		order++
+	}
+	return rules
+}
+
+func stripCSSComments(source string) string {
+	for {
+		start := strings.Index(source, "/*")
+		if start < 0 { return source }
+		end := strings.Index(source[start+2:], "*/")
+		if end < 0 { return source[:start] }
+		source = source[:start] + source[start+2+end+2:]
+	}
+}
+
+func parseCSSDeclarations(source string) map[string]cssDeclaration {
+	result := make(map[string]cssDeclaration)
+	for _, item := range splitCSS(source, ';') {
+		colon := strings.IndexByte(item, ':')
+		if colon < 1 { continue }
+		property := strings.ToLower(strings.TrimSpace(item[:colon]))
+		value := strings.TrimSpace(item[colon+1:])
+		if property == "" || value == "" { continue }
+		important := false
+		lower := strings.ToLower(value)
+		if index := strings.LastIndex(lower, "!important"); index >= 0 && strings.TrimSpace(lower[index:]) == "!important" {
+			value, important = strings.TrimSpace(value[:index]), true
+		}
+		if value != "" { result[property] = cssDeclaration{value: value, important: important} }
+	}
+	return result
+}
+
+func splitCSS(source string, delimiter byte) []string {
+	var parts []string
+	start, depth := 0, 0
+	var quote byte
+	escaped := false
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if escaped { escaped = false; continue }
+		if ch == '\\' { escaped = true; continue }
+		if quote != 0 { if ch == quote { quote = 0 }; continue }
+		if ch == '"' || ch == '\'' { quote = ch; continue }
+		switch ch {
+		case '(':
+			depth++
+		case ')':
+			if depth > 0 { depth-- }
+		default:
+			if ch == delimiter && depth == 0 { parts = append(parts, strings.TrimSpace(source[start:i])); start = i+1 }
+		}
+	}
+	return append(parts, strings.TrimSpace(source[start:]))
+}
+
+func parseSelectorList(source string) []cssSelector {
+	var selectors []cssSelector
+	for _, raw := range splitCSS(source, ',') {
+		raw = strings.TrimSpace(raw)
+		if raw == "" || strings.ContainsAny(raw, "[]>+~:") { continue }
+		parts := strings.Fields(raw)
+		valid := len(parts) > 0
+		for _, part := range parts { if !validCSSCompound(part) { valid = false; break } }
+		if valid { selectors = append(selectors, cssSelector{parts: parts}) }
+	}
+	return selectors
+}
+
+func validCSSCompound(part string) bool {
+	if part == "*" { return true }
+	for i := 0; i < len(part); i++ {
+		if part[i] == '#' || part[i] == '.' {
+			if i+1 >= len(part) { return false }
+			i++
+			for i+1 < len(part) && part[i+1] != '#' && part[i+1] != '.' { i++ }
+		} else if !(part[i] == '-' || part[i] == '_' || part[i] >= 'a' && part[i] <= 'z' || part[i] >= 'A' && part[i] <= 'Z' || part[i] >= '0' && part[i] <= '9') { return false }
+	}
+	return true
+}
+
+func (s cssSelector) matches(node *xhtml.Node) bool {
+	if len(s.parts) == 0 || !matchesCSSCompound(node, s.parts[len(s.parts)-1]) { return false }
+	current := node.Parent
+	for index := len(s.parts)-2; index >= 0; index-- {
+		for current != nil && (current.Type != xhtml.ElementNode || !matchesCSSCompound(current, s.parts[index])) { current = current.Parent }
+		if current == nil { return false }
+		current = current.Parent
+	}
+	return true
+}
+
+func matchesCSSCompound(node *xhtml.Node, selector string) bool {
+	if node == nil || node.Type != xhtml.ElementNode { return false }
+	if selector == "*" { return true }
+	i := 0
+	if selector[0] != '#' && selector[0] != '.' {
+		start := i
+		for i < len(selector) && selector[i] != '#' && selector[i] != '.' { i++ }
+		if !strings.EqualFold(node.Data, selector[start:i]) { return false }
+	}
+	for i < len(selector) {
+		kind := selector[i]; i++
+		start := i
+		for i < len(selector) && selector[i] != '#' && selector[i] != '.' { i++ }
+		value := selector[start:i]
+		if value == "" { return false }
+		switch kind {
+		case '#':
+			if attribute(node, "id") != value { return false }
+		case '.':
+			found := false
+			for _, className := range strings.Fields(attribute(node, "class")) { if className == value { found = true; break } }
+			if !found { return false }
+		}
+	}
+	return true
+}
+
+func selectorSpecificity(selector cssSelector) int {
+	score := 0
+	for _, part := range selector.parts {
+		for i := 0; i < len(part); i++ {
+			switch part[i] {
+			case '#': score += 100
+			case '.': score += 10
+			default: if i == 0 && part != "*" { score++ }
+			}
+		}
+	}
+	return score
+}
+
+func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
+	values := map[string]string{
+		"display": defaultDisplay(node.Data), "color": "black", "font-family": "serif",
+		"font-size": "16px", "font-style": "normal", "font-weight": "normal",
+		"line-height": "normal", "visibility": "visible",
+	}
+	if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
+		parent := computeNodeStyle(node.Parent, rules)
+		for property := range inheritedCSSProperties { if value, ok := parent[property]; ok { values[property] = value } }
+	}
+	candidates := make(map[string]cssCandidate)
+	for _, rule := range rules {
+		for _, selector := range rule.selectors {
+			if !selector.matches(node) { continue }
+			specificity := selectorSpecificity(selector)
+			for property, declaration := range rule.declarations {
+				applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: specificity, order: rule.order})
+			}
+		}
+	}
+	if inline := attribute(node, "style"); inline != "" {
+		for property, declaration := range parseCSSDeclarations(inline) {
+			applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: 1000, order: int(^uint(0)>>1)})
+		}
+	}
+	for property, candidate := range candidates {
+		switch candidate.value {
+		case "inherit":
+			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode { values[property] = computeNodeStyle(node.Parent, rules)[property] }
+		case "initial":
+			delete(values, property)
+		default:
+			values[property] = candidate.value
+		}
+	}
+	return values
+}
+
+func applyCandidate(candidates map[string]cssCandidate, property string, next cssCandidate) {
+	current, exists := candidates[property]
+	if !exists || next.important && !current.important ||
+		next.important == current.important && (next.specificity > current.specificity ||
+			next.specificity == current.specificity && next.order >= current.order) {
+		candidates[property] = next
+	}
+}
+
+func defaultDisplay(tag string) string {
+	switch tag {
+	case "html", "body", "address", "article", "aside", "blockquote", "div", "dl", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "nav", "ol", "p", "pre", "section", "table", "ul":
+		return "block"
+	case "li": return "list-item"
+	case "head", "script", "style", "title", "meta", "link", "template": return "none"
+	case "strong", "b": return "inline"
+	default: return "inline"
+	}
+}
+
+// ParseInlineStyle parses a style attribute into normalized property/value pairs.
+func ParseInlineStyle(source string) map[string]string {
+	declarations := parseCSSDeclarations(source)
+	result := make(map[string]string, len(declarations))
+	for property, declaration := range declarations {
+		value := declaration.value
+		if declaration.important { value += " !important" }
+		result[property] = value
+	}
+	return result
+}
+
+// CSSNumber parses a unitless numeric CSS value.
+func CSSNumber(value string) (float64, bool) {
+	number, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+	return number, err == nil
+}

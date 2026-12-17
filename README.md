@@ -3,9 +3,9 @@
 
 # go-headless
 
-A native Go headless browser engine — built incrementally, with no dependency on Chrome, Chromium, WebKit, Node.js, or CGO.
+A native Go headless browser engine focused first on static HTML/CSS parsing, style calculation, layout, and rendering — built with no dependency on Chrome, Chromium, WebKit, Node.js, or CGO.
 
-> **Status:** Early development. The current implementation is a browser foundation (HTTP navigation + HTML5 parsing + a small DOM query API), not yet a general-purpose browser. JavaScript, CSS layout, painting, and browser automation are planned.
+> **Status:** Early development. The current implementation is experimental and limited to HTTP navigation, HTML5 parsing, basic DOM inspection, and an initial CSS cascade subset. Layout, painting, screenshots, JavaScript, and browser automation are not implemented yet.
 
 ## Design goals
 
@@ -22,9 +22,10 @@ A native Go headless browser engine — built incrementally, with no dependency 
 - Parse response bodies with an HTML5 parser.
 - Read the document title and serialized HTML.
 - Query elements by simple tag, ID, or class selectors.
+- Compute an initial subset of CSS styles from embedded `<style>` blocks and inline `style` attributes, including basic specificity, source order, `!important`, and inheritance.
 - Inspect response status, final URL, and headers.
 
-The selector API is intentionally small in this first milestone. It is **not** a complete CSS selector implementation.
+The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset; there is no layout or pixel rendering yet.
 
 ## Quick start
 
