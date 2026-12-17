@@ -1038,3 +1038,62 @@ func TestLayoutOverflowImportantDeclarationBlockPrecedence(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutCSSMalformedDeclarationAndRuleRecovery(t *testing.T) {
+	tests := []struct {
+		name string
+		style string
+		wantBFC bool
+	}{
+		{
+			name: "unterminated string ends at newline and later declaration survives",
+			style: ".parent { color: \"unterminated\n overflow: hidden; }",
+			wantBFC: true,
+		},
+		{
+			name: "unclosed function component recovers at declaration boundary",
+			style: ".parent { color: fn(broken; overflow: hidden; }",
+			wantBFC: true,
+		},
+		{
+			name: "invalid rule selector does not hide following valid rule",
+			style: "??? { overflow: visible; } .parent { overflow: hidden; }",
+			wantBFC: true,
+		},
+		{
+			name: "quoted semicolon and escaped quote do not split declaration",
+			style: ".parent { content: \"one; two \\\" three\"; overflow: hidden; }",
+			wantBFC: true,
+		},
+		{
+			name: "malformed declaration without a recovery declaration stays ignored",
+			style: ".parent { color: fn(broken; }",
+			wantBFC: false,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				` + tc.style + `
+				.parent { margin-top: 10px; margin-bottom: 0; }
+				.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if tc.wantBFC {
+				if parent.Content.Y != 10 || child.Content.Y-parent.Content.Y != 30 || parent.Content.Height != 40 {
+					t.Fatalf("later valid CSS should survive malformed input: parent=%+v child=%+v", parent, child)
+				}
+			} else if parent.Content.Y != 30 || child.Content.Y-parent.Content.Y != 0 || parent.Content.Height != 10 {
+				t.Fatalf("malformed declaration should not establish BFC: parent=%+v child=%+v", parent, child)
+			}
+		})
+	}
+}
