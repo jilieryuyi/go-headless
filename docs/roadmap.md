@@ -70,7 +70,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Initial adjoining vertical margin collapse for adjacent in-flow block siblings.
 - [x] Bounded empty-block margin collapsing through to adjacent in-flow block siblings (Stage 035; corrected exact-commit CI run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705) pending).
 - [x] Bounded parent/first-child top margin collapsing when parent top border/padding are zero and height is auto (Stage 037; exact-commit CI pending).
-- [ ] Parent/last-child bottom margin collapsing; BFC boundaries.
+- [x] Bounded parent/last-child bottom margin collapsing for auto-height, zero-min-height parents without bottom padding/border or max-height (Stage 038; exact-commit CI pending).
+- [ ] BFC boundaries.
 - [ ] Full block formatting context and normal flow.
 - [ ] Inline formatting, text runs, line breaking, and font metrics.
 - [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
@@ -87,7 +88,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Implement the bounded empty-block-through case with positive, negative, and mixed margin fixtures (Stage 035).
 - [ ] Complete Stage 036 exact-commit CI on macOS (Ubuntu and Windows passed in [50181562613](https://github.com/jilieryuyi/go-headless/actions/runs/50181562613)).
 - [x] Implement bounded parent/first-child top-edge collapsing (Stage 037; CI pending).
-- [ ] Implement parent/last-child bottom-edge collapsing with auto/fixed-height and bottom-edge barrier tests.
+- [x] Implement bounded parent/last-child bottom-edge collapsing with positive, negative, mixed, and barrier fixtures (Stage 038; exact-commit CI pending).
+- [ ] Audit nested empty-block margin propagation and implement explicit BFC boundaries.
 - [ ] Implement explicit BFC boundaries and float/clearance interactions.
 
 ## Milestone 4 — Paint and screenshots
@@ -156,6 +158,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 3 empty-block margin collapse](development/035-stage-3-empty-block-margin-collapse.md)
 - [Stage 3 consecutive empty-block margin-strut tests](development/036-stage-3-consecutive-empty-block-margin-struts.md)
 - [Stage 3 parent/first-child top margin collapse](development/037-stage-3-parent-first-child-top-margin-collapse.md)
+- [Stage 3 parent/last-child bottom margin collapse](development/038-stage-3-parent-last-child-bottom-margin-collapse.md)
 
 ## Engineering policy
 
