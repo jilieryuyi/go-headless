@@ -110,3 +110,58 @@ func TestLayoutNegativeMarginsAndWidthConstraints(t *testing.T) {
 	if percentMax.Content.Width != 200 { t.Fatalf("percentage max-width = %v, want 200", percentMax.Content.Width) }
 	if borderBox.Content.Width != 236 { t.Fatalf("border-box min/max content width = %v, want 236", borderBox.Content.Width) }
 }
+
+
+func TestLayoutPercentageHeightsRequireDefiniteContainingBlock(t *testing.T) {
+	source := `<html><head><style>
+		.fixed-parent { height: 400px; padding: 10px 0; }
+		.percent-child { height: 50%; }
+		.auto-parent .percent-child { height: 50%; }
+	</style></head><body>
+		<div class="fixed-parent"><div class="percent-child"></div></div>
+		<div class="auto-parent"><div class="percent-child"></div></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	body := boxes[0].Children[1]
+	fixedParent, autoParent := body.Children[0], body.Children[1]
+	if got := fixedParent.Children[0].Content.Height; got != 200 {
+		t.Fatalf("percentage child height = %v, want 200", got)
+	}
+	if got := autoParent.Children[0].Content.Height; got != 0 {
+		t.Fatalf("percentage height in auto-height parent = %v, want auto/content height 0", got)
+	}
+}
+
+func TestLayoutMinMaxHeightAndBorderBox(t *testing.T) {
+	source := `<html><head><style>
+		.parent { height: 400px; }
+		.percent-min { min-height: 60%; }
+		.percent-max { height: 300px; max-height: 50%; }
+		.border-box { box-sizing: border-box; height: 200px; min-height: 220px; padding: 10px 0; border: 2px solid; }
+		.clamped { height: 300px; max-height: 180px; }
+	</style></head><body><div class="parent">
+		<div class="percent-min"></div><div class="percent-max"></div>
+		<div class="border-box"></div><div class="clamped"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	parent := boxes[0].Children[1].Children[0]
+	if got := parent.Children[0].Content.Height; got != 240 {
+		t.Fatalf("percentage min-height = %v, want 240", got)
+	}
+	if got := parent.Children[1].Content.Height; got != 200 {
+		t.Fatalf("percentage max-height = %v, want 200", got)
+	}
+	// 220px border-box minus 20px padding and 4px borders.
+	if got := parent.Children[2].Content.Height; got != 196 {
+		t.Fatalf("border-box min-height content size = %v, want 196", got)
+	}
+	if got := parent.Children[3].Content.Height; got != 180 {
+		t.Fatalf("max-height clamp = %v, want 180", got)
+	}
+}

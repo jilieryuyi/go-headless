@@ -45,7 +45,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 		if child.Type != xhtml.ElementNode {
 			continue
 		}
-		box := layoutBlock(child, 0, cursor, float64(viewportWidth), rules)
+		box := layoutBlock(child, 0, cursor, float64(viewportWidth), float64(viewportHeight), true, rules)
 		if box != nil {
 			boxes = append(boxes, box)
 			cursor = box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom
@@ -54,7 +54,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 	return boxes, nil
 }
 
-func layoutBlock(node *xhtml.Node, x, y, availableWidth float64, rules []cssRule) *LayoutBox {
+func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64, hasDefiniteHeight bool, rules []cssRule) *LayoutBox {
 	style := computeNodeStyle(node, rules)
 	display := style["display"]
 	if display == "none" || display == "inline" || display == "inline-block" {
@@ -83,6 +83,20 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth float64, rules []cssRule
 	box.Content.Y = y + box.MarginTop + box.BorderTop + box.PaddingTop
 	box.Content.Width = contentWidth
 
+	verticalInnerEdges := box.BorderTop + box.BorderBottom + box.PaddingTop + box.PaddingBottom
+	specifiedHeight, heightSpecified := 0.0, false
+	if height, ok := layoutLengthValue(style["height"]); ok {
+		specifiedHeight, heightSpecified = height, true
+	} else if hasDefiniteHeight {
+		if percent, ok := layoutPercentValue(style["height"]); ok {
+			specifiedHeight, heightSpecified = availableHeight*percent/100, true
+		}
+	}
+	if heightSpecified && borderBox {
+		specifiedHeight -= verticalInnerEdges
+	}
+	contentHeightForChildren, childHasDefiniteHeight := specifiedHeight, heightSpecified
+
 	cursor := box.Content.Y
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type != xhtml.ElementNode { continue }
@@ -91,15 +105,36 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth float64, rules []cssRule
 		if childStyle["display"] == "inline" || childStyle["display"] == "inline-block" {
 			continue
 		}
-		childBox := layoutBlock(child, box.Content.X, cursor, contentWidth, rules)
+		childBox := layoutBlock(child, box.Content.X, cursor, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
 		box.Children = append(box.Children, childBox)
 		cursor = childBox.Content.Y + childBox.Content.Height +
 			childBox.PaddingBottom + childBox.BorderBottom + childBox.MarginBottom
 	}
 	contentHeight := cursor - box.Content.Y
-	if height, ok := layoutLengthValue(style["height"]); ok {
-		contentHeight = height
+	if heightSpecified {
+		contentHeight = specifiedHeight
+	}
+	// Percentage min/max heights require a definite containing-block height.
+	if maxHeight, ok := layoutLengthValue(style["max-height"]); ok {
+		if borderBox { maxHeight -= verticalInnerEdges }
+		if contentHeight > maxHeight { contentHeight = maxHeight }
+	} else if hasDefiniteHeight {
+		if percent, ok := layoutPercentValue(style["max-height"]); ok {
+			maxHeight = availableHeight*percent/100
+			if borderBox { maxHeight -= verticalInnerEdges }
+			if contentHeight > maxHeight { contentHeight = maxHeight }
+		}
+	}
+	if minHeight, ok := layoutLengthValue(style["min-height"]); ok {
+		if borderBox { minHeight -= verticalInnerEdges }
+		if contentHeight < minHeight { contentHeight = minHeight }
+	} else if hasDefiniteHeight {
+		if percent, ok := layoutPercentValue(style["min-height"]); ok {
+			minHeight = availableHeight*percent/100
+			if borderBox { minHeight -= verticalInnerEdges }
+			if contentHeight < minHeight { contentHeight = minHeight }
+		}
 	}
 	if contentHeight < 0 { contentHeight = 0 }
 	box.Content.Height = contentHeight
