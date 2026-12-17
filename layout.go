@@ -436,6 +436,13 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
 		return false
 	}
 	style := computeNodeStyle(node, rules)
+	// A BFC root contains its in-flow children's margins. Those margins
+	// contribute to the root's content height instead of collapsing through
+	// the root, so a BFC with an in-flow block child is not an empty-through
+	// subtree even when every descendant has zero content height.
+	if establishesBlockFormattingContext(style) && firstInFlowBlockChild(node, rules) != nil {
+		return false
+	}
 	if height := strings.TrimSpace(style["height"]); height != "" && !strings.EqualFold(height, "auto") {
 		if value, ok := layoutLengthValue(height); !ok || value != 0 { return false }
 	}
