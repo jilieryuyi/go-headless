@@ -132,6 +132,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS sibling combinators](development/023-stage-2-css-sibling-combinators.md)
 - [Stage 2 CSS escaped selector identifiers](development/024-stage-2-css-escaped-selector-identifiers.md)
 - [Stage 2 CSS selector sentinel collision hardening](development/025-stage-2-css-selector-sentinel-collision.md)
+- [Stage 2 CSS selector-list and specificity coverage](development/026-stage-2-css-selector-list-and-specificity.md)
 
 ## Engineering policy
 
