@@ -144,6 +144,17 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		hasPreviousBlock = true
 	}
 	contentHeight := cursor - box.Content.Y
+	lastBlockChild := lastInFlowBlockChild(node, rules)
+	collapseLastChildBottom := lastBlockChild != nil &&
+		box.BorderBottom == 0 && box.PaddingBottom == 0 &&
+		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto")) &&
+		(strings.TrimSpace(style["min-height"]) == "" || strings.TrimSpace(style["min-height"]) == "0") &&
+		strings.TrimSpace(style["max-height"]) == ""
+	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
+		lastChildBox := box.Children[len(box.Children)-1]
+		contentHeight -= lastChildBox.MarginBottom
+		box.MarginBottom = collapseVerticalMargins(box.MarginBottom, lastChildBox.MarginBottom)
+	}
 	if heightSpecified {
 		contentHeight = specifiedHeight
 	}
@@ -192,6 +203,26 @@ func firstInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 		return child
 	}
 	return nil
+}
+
+// lastInFlowBlockChild returns the final child that participates in the
+// supported block-flow subset. Inline content makes the edge non-adjoining.
+func lastInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
+	if node == nil { return nil }
+	var last *xhtml.Node
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type == xhtml.TextNode {
+			if strings.TrimSpace(child.Data) != "" { return nil }
+			continue
+		}
+		if child.Type != xhtml.ElementNode { continue }
+		style := computeNodeStyle(child, rules)
+		display := style["display"]
+		if display == "none" { continue }
+		if display == "inline" || display == "inline-block" { return nil }
+		last = child
+	}
+	return last
 }
 
 // layoutMarginLength accepts negative px values; padding and border widths do not.
