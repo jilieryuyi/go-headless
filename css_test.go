@@ -654,9 +654,12 @@ func TestParseCSSDeclarationsRecoversAfterUnterminatedStringAtFormFeed(t *testin
 }
 
 func TestParseCSSRecoversAfterUnterminatedFormFeedStrings(t *testing.T) {
-	rules := parseCSS("broken 'header\f{ color: black; }\np { content: 'broken\f} \nspan { color: blue; }", 0)
+	rules := parseCSS("broken 'header\f{ color: black; }\np { content: 'broken\fcolor: red; }\nspan { color: blue; }", 0)
 	if len(rules) != 2 {
 		t.Fatalf("parseCSS returned %d rules after form-feed string recovery, want 2", len(rules))
+	}
+	if got := rules[0].declarations["color"].value; got != "red" {
+		t.Errorf("recovered declaration color = %q, want red", got)
 	}
 	if got := rules[1].declarations["color"].value; got != "blue" {
 		t.Errorf("following rule color = %q, want blue", got)
