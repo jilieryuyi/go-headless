@@ -175,6 +175,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 3 overflow-axis BFC semantics](development/045-stage-3-overflow-axis-bfc-semantics.md)
 - [Stage 3 overflow shorthand cascade and computed axes](development/046-stage-3-overflow-shorthand-cascade.md)
 - [Stage 3 overflow keywords and BFC participation boundaries](development/047-stage-3-overflow-keywords-bfc-boundaries.md)
+- [Stage 3 overflow unset and cascade specificity](development/048-stage-3-overflow-unset-cascade-specificity.md)
 
 ## Engineering policy
 
@@ -212,4 +213,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover `initial` and `inherit` on the overflow shorthand through computed axis behavior.
 - [x] Confirm `display: flow-root` independently establishes a BFC even when overflow is `clip`.
 - [x] Confirm `display: none` overflow descendants do not enter in-flow child or margin-collapse calculations.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+
+
+### Stage 048 — Overflow unset and cascade specificity
+
+- [x] Resolve CSS-wide unset according to inherited-property metadata.
+- [x] Cover overflow shorthand and axis-level unset with parent inheritance contrasts.
+- [x] Protect specificity ordering and important precedence with geometry-based tests.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
