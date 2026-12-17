@@ -40,6 +40,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Bounded declaration recovery after unclosed component values and invalid quoted strings at unescaped newlines.
 - [x] Recover stylesheet block scanning after unescaped newlines terminate malformed header/body strings.
 - [x] Consume escaped CRLF continuations atomically while scanning stylesheet block boundaries.
+- [x] Preserve comment markers after escaped quotes and escaped slash/star delimiters in CSS values.
 - [x] Normalize comments before declaration parsing; preserve comment-like text inside strings and stop at unterminated comments.
 - [x] Decode escaped CSS property identifiers, including hexadecimal escapes and optional whitespace terminators.
 - [x] Consume complete CSS escapes in declaration scanners, including hex-escape terminators and escaped CRLF string continuations.
@@ -141,6 +142,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS escaped identifier edge cases](development/029-stage-2-css-escaped-identifier-edge-cases.md)
 - [Stage 2 CSS unterminated string recovery](development/030-stage-2-css-unterminated-string-recovery.md)
 - [Stage 2 CSS escaped CRLF block scanning](development/031-stage-2-css-escaped-crlf-block-scanning.md)
+- [Stage 2 CSS escaped comment delimiters](development/032-stage-2-css-escaped-comment-delimiters.md)
 
 ## Engineering policy
 
