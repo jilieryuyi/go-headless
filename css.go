@@ -554,8 +554,9 @@ func normalizeCSSCompound(source string) (string, bool) {
 					i = next
 				} else { i++ }
 			}
-			name, ok := decodeCSSIdentifier(source[start:i])
-			if !ok || !validCSSSelectorName(name) { return "", false }
+			rawName := source[start:i]
+			name, ok := decodeCSSIdentifier(rawName)
+			if !ok || !validCSSSelectorName(rawName) { return "", false }
 			result.WriteByte(kind)
 			result.WriteString(name)
 			continue
@@ -568,19 +569,32 @@ func normalizeCSSCompound(source string) (string, bool) {
 				i = next
 			} else { i++ }
 		}
-		name, ok := decodeCSSIdentifier(source[start:i])
-		if !ok || !validCSSSelectorName(name) || result.Len() > 0 { return "", false }
+		rawName := source[start:i]
+		name, ok := decodeCSSIdentifier(rawName)
+		if !ok || !validCSSSelectorName(rawName) || result.Len() > 0 { return "", false }
 		result.WriteString(name)
 	}
 	return result.String(), result.Len() > 0
 }
 
-func validCSSSelectorName(name string) bool {
-	if name == "" || !utf8.ValidString(name) { return false }
-	for i, r := range name {
-		if i == 0 {
+func validCSSSelectorName(source string) bool {
+	if source == "" || !utf8.ValidString(source) { return false }
+	first := true
+	for i := 0; i < len(source); {
+		if source[i] == '\\\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) { return false }
+			i = next
+			first = false
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(source[i:])
+		if r == utf8.RuneError && size == 1 { return false }
+		if first {
 			if !isCSSNameStart(r) && r != '-' { return false }
 		} else if !isCSSNameChar(r) { return false }
+		i += size
+		first = false
 	}
 	return true
 }
