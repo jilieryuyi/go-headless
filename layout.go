@@ -93,7 +93,17 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	box.MarginLeft, box.MarginRight = marginLeft, marginRight
 	innerX := x + marginLeft + box.BorderLeft + box.PaddingLeft
 	box.Content.X = innerX
-	box.Content.Y = y + box.MarginTop + box.BorderTop + box.PaddingTop
+	firstBlockChild := firstInFlowBlockChild(node, rules)
+	collapseFirstChildTop := firstBlockChild != nil &&
+		box.BorderTop == 0 && box.PaddingTop == 0 &&
+		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto"))
+	if collapseFirstChildTop {
+		firstMargin := layoutMarginLength(computeNodeStyle(firstBlockChild, rules)["margin-top"])
+		box.Content.Y = y + collapseVerticalMargins(box.MarginTop, firstMargin)
+	} else {
+		box.Content.Y = y + box.MarginTop + box.BorderTop + box.PaddingTop
+	}
+	box.Content.Y += box.BorderTop + box.PaddingTop
 	box.Content.Width = contentWidth
 
 	verticalInnerEdges := box.BorderTop + box.BorderBottom + box.PaddingTop + box.PaddingBottom
@@ -124,6 +134,8 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		if hasPreviousBlock {
 			nextTopMargin := layoutMarginLength(childStyle["margin-top"])
 			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
+		} else if collapseFirstChildTop && child == firstBlockChild {
+			childY -= layoutMarginLength(childStyle["margin-top"])
 		}
 		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
@@ -159,6 +171,20 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	if contentHeight < 0 { contentHeight = 0 }
 	box.Content.Height = contentHeight
 	return box
+}
+
+// firstInFlowBlockChild returns the first child represented by this block-flow
+// subset. Non-rendered and inline children are skipped consistently with layoutBlock.
+func firstInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
+	if node == nil { return nil }
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type != xhtml.ElementNode { continue }
+		style := computeNodeStyle(child, rules)
+		display := style["display"]
+		if display == "none" || display == "inline" || display == "inline-block" { continue }
+		return child
+	}
+	return nil
 }
 
 // layoutMarginLength accepts negative px values; padding and border widths do not.
