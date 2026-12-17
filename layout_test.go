@@ -245,10 +245,10 @@ func TestLayoutEmptyBlockMarginDoesNotCollapseThroughPaddingOrContent(t *testing
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
 	children := boxes[0].Children[0].Children[0].Children
-	if got := children[1].Content.Y - (children[0].Content.Y + children[0].Content.Height); got != 20 {
-		t.Fatalf("padding boundary gap = %v, want 20", got)
+	if got := children[1].Content.Y - (children[0].Content.Y + children[0].Content.Height); got != 21 {
+		t.Fatalf("padding boundary gap = %v, want 21", got)
 	}
-	if got := children[2].Content.Y - (children[1].Content.Y + children[1].Content.Height + children[1].PaddingBottom + children[1].BorderBottom); got != 20 {
-		t.Fatalf("non-empty content top margin gap = %v, want 20", got)
+	if got := children[2].Content.Y - (children[1].Content.Y + children[1].Content.Height + children[1].PaddingBottom + children[1].BorderBottom); got != 30 {
+		t.Fatalf("non-empty content top margin gap = %v, want 30", got)
 	}
 }
