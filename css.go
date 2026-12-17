@@ -628,6 +628,7 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
 }
 func normalizeCSSCompound(source string) (string, bool) {
  if source == "*" { return source, true }
+ if strings.HasPrefix(source, "*") { source = source[1:]; if source == "" { return "*", true }; if source[0] != '#' && source[0] != '.' && source[0] != '[' { return "", false } }
  var result strings.Builder
  for i := 0; i < len(source); {
   if source[i] == '[' {
@@ -662,7 +663,7 @@ func normalizeCSSAttributeSelector(source string) (string, bool) {
   name := strings.TrimSpace(source[:index]); value := strings.TrimSpace(source[index+1:])
   decoded, ok := decodeCSSIdentifier(name)
   if !ok || !validCSSSelectorName(name) || len(value) < 2 || (value[0] != '"' && value[0] != '\'') || value[len(value)-1] != value[0] { return "", false }
-  if strings.ContainsAny(value[1:len(value)-1], "[]\\r\\n\\f") { return "", false }
+  if strings.ContainsAny(value[1:len(value)-1], "[]\r\n\f") { return "", false }
   return strings.ToLower(decoded) + "=" + value, true
  }
  decoded, ok := decodeCSSIdentifier(source)
