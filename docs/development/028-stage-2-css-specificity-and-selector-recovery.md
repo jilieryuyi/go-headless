@@ -9,13 +9,17 @@ Extend regression coverage for repeated class components, selector-list cascade 
 - Repeated class components contribute one class-level specificity unit each; matching remains conjunctive, so `.card.active.active` matches only elements containing both classes.
 - A selector list uses the specificity of the highest-specificity matching member for the rule. A lower-specificity member later in the same list must not overwrite the stronger matching member.
 - Empty comma-separated members are discarded independently so valid members can still match.
+- A focused zero-specificity ordering fixture exposed a real bug: the specificity counter treated the leading `*` in `*.card` as a type selector. The counter now explicitly ignores the universal selector.
 - Leading, trailing, or repeated combinators invalidate that selector branch.
 
 ## Changes
 
 - Added `TestCSSCompoundSpecificityAndSelectorListCascade`.
 - Added `TestCSSSelectorListEmptyMembersAndInvalidCombinatorsRecover`.
-- Kept all CSS tests in `css_test.go`; no implementation change was needed because the existing parser and cascade comparison satisfy these cases.
+- Fixed `selectorSpecificity` so a leading universal selector contributes zero, while type selectors continue to contribute one.
+- Extended the universal-compound regression test to prove `.card` and `*.card` have equal specificity and source order decides the winner.
+- Added repeated-class and selector-list cascade tests, plus empty-list and malformed-combinator recovery tests.
+- Kept all CSS tests in `css_test.go`.
 
 ## Changed files
 
@@ -26,7 +30,7 @@ Extend regression coverage for repeated class components, selector-list cascade 
 
 ## Verification
 
-Test commit: `c441b3e`. Its GitHub Actions run was not yet visible at the time this record was written. The prior universal-compound run `50090494792` had Ubuntu and Windows tests plus vet passing, while macOS remained queued. No local Go test execution is claimed.
+Initial test commit: `c441b3e`. Specificity implementation fix: `846dc47`; final regression test commit: `72b2600`. CI for the final commit must complete on all three platforms. The preceding run `50090760670` passed Ubuntu and Windows tests plus vet, while macOS remained queued. No local Go test execution is claimed.
 
 ## Compatibility boundary
 
