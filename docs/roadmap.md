@@ -43,7 +43,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Consume complete CSS escapes in declaration scanners, including hex-escape terminators and escaped CRLF string continuations.
 - [x] Validate declaration-value strings, escapes, and correctly nested component delimiters; reject malformed structural values with bounded recovery.
 - [ ] Full CSS Syntax tokenizer, media-query evaluation, and complete error recovery.
-- [ ] Full Selectors support, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
+- [x] Decode CSS escapes in supported tag, ID, and class selector names while preserving escaped separators and whitespace.
+- [ ] Full Selectors support, attribute/pseudo selectors, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
 
 ## Milestone 3 — Static layout
 
@@ -129,6 +130,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS declaration value validation](development/021-stage-2-css-declaration-value-validation.md)
 - [Stage 2 CSS child combinator](development/022-stage-2-css-child-combinator.md)
 - [Stage 2 CSS sibling combinators](development/023-stage-2-css-sibling-combinators.md)
+- [Stage 2 CSS escaped selector identifiers](development/024-stage-2-css-escaped-selector-identifiers.md)
 
 ## Engineering policy
 
