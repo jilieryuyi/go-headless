@@ -87,6 +87,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [ ] Locators, waits, input, scrolling, network diagnostics, PDF, WPT integration, fuzzing, and hardening.
 
+## Development records
+
+- [Development plan](development/000-development-plan.md)
+- [Stage 0 repository audit](development/001-project-audit.md)
+
 ## Engineering policy
 
 - Work directly on `main`.
