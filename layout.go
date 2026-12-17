@@ -42,7 +42,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 	rules := collectCSSRules(d.root)
 	var boxes []*LayoutBox
 	cursor := 0.0
-	var previousBottomMargin float64
+	var previousMargins verticalMarginStrut
 	hasPreviousBlock := false
 	for child := d.root.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type != xhtml.ElementNode {
@@ -55,12 +55,12 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 		childY := cursor
 		if hasPreviousBlock {
 			nextTopMargin := layoutMarginLength(childStyle["margin-top"])
-			childY = cursor - previousBottomMargin + collapseVerticalMargins(previousBottomMargin, nextTopMargin) - nextTopMargin
+			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
 		}
 		box := layoutBlock(child, 0, childY, float64(viewportWidth), float64(viewportHeight), true, rules)
 		if box != nil {
 			boxes = append(boxes, box)
-			cursor, previousBottomMargin = advanceBlockFlow(cursor, previousBottomMargin, hasPreviousBlock, child, box, rules)
+			cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, box, rules)
 			hasPreviousBlock = true
 		}
 	}
@@ -128,7 +128,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
 		box.Children = append(box.Children, childBox)
-		cursor, previousBottomMargin = advanceBlockFlow(cursor, previousBottomMargin, hasPreviousBlock, child, childBox, rules)
+		cursor, previousMargins = advanceBlockFlow(cursor, previousMargins, hasPreviousBlock, child, childBox, rules)
 		hasPreviousBlock = true
 	}
 	contentHeight := cursor - box.Content.Y
@@ -266,6 +266,29 @@ func layoutPercentValue(value string) (float64, bool) {
 }
 
 
+// verticalMarginStrut preserves the largest positive and most negative
+// adjoining margins. Keeping both components is necessary because collapsing
+// a chain is not associative when represented as a single summed float.
+type verticalMarginStrut struct {
+	positive float64
+	negative float64
+}
+
+func newVerticalMarginStrut(margin float64) verticalMarginStrut {
+	var strut verticalMarginStrut
+	return strut.add(margin)
+}
+
+func (s verticalMarginStrut) add(margin float64) verticalMarginStrut {
+	if margin > s.positive { s.positive = margin }
+	if margin < s.negative { s.negative = margin }
+	return s
+}
+
+func (s verticalMarginStrut) value() float64 {
+	return s.positive + s.negative
+}
+
 // collapseVerticalMargins implements the adjoining vertical-margin rule for
 // two in-flow block siblings: the largest positive plus the most negative.
 func collapseVerticalMargins(a, b float64) float64 {
@@ -282,19 +305,19 @@ func collapseVerticalMargins(a, b float64) float64 {
 // advanceBlockFlow updates the block cursor and the pending bottom-margin strut.
 // Empty blocks with no in-flow content, vertical padding, or border collapse
 // their own top and bottom margins through to adjacent block siblings.
-func advanceBlockFlow(cursor, previousBottomMargin float64, hasPrevious bool, node *xhtml.Node, box *LayoutBox, rules []cssRule) (float64, float64) {
+func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious bool, node *xhtml.Node, box *LayoutBox, rules []cssRule) (float64, verticalMarginStrut) {
 	if !isEmptyBlockForMarginCollapse(node, box, rules) {
-		return box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom, box.MarginBottom
+		return box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom, newVerticalMarginStrut(box.MarginBottom)
 	}
 
-	collapsedBefore := box.MarginTop
+	collapsedBefore := newVerticalMarginStrut(box.MarginTop)
 	base := box.Content.Y - box.MarginTop
 	if hasPrevious {
-		collapsedBefore = collapseVerticalMargins(previousBottomMargin, box.MarginTop)
-		base = box.Content.Y - collapsedBefore
+		collapsedBefore = previous.add(box.MarginTop)
+		base = box.Content.Y - collapsedBefore.value()
 	}
-	collapsed := collapseVerticalMargins(collapsedBefore, box.MarginBottom)
-	return base + collapsed, collapsed
+	collapsed := collapsedBefore.add(box.MarginBottom)
+	return base + collapsed.value(), collapsed
 }
 
 func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
