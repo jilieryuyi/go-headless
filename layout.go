@@ -178,10 +178,17 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 func firstInFlowBlockChild(node *xhtml.Node, rules []cssRule) *xhtml.Node {
 	if node == nil { return nil }
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type == xhtml.TextNode {
+			if strings.TrimSpace(child.Data) != "" { return nil }
+			continue
+		}
 		if child.Type != xhtml.ElementNode { continue }
 		style := computeNodeStyle(child, rules)
 		display := style["display"]
-		if display == "none" || display == "inline" || display == "inline-block" { continue }
+		if display == "none" { continue }
+		// Inline content can establish a line box and prevents parent/child
+		// margin adjacency. Inline layout is not implemented, so be conservative.
+		if display == "inline" || display == "inline-block" { return nil }
 		return child
 	}
 	return nil
