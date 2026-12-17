@@ -25,8 +25,8 @@ Extend the deliberately bounded CSS selector subset with attribute-presence and 
 
 - The regression test commit is `77f102e24af4c02087a75c682a8d86078d88b684`.
 - The initial implementation commit was `437c3b9a95da22c0b44bf6b5058379e5811a0691`; CI exposed a value-validation edge case and a regression in universal compound selectors. Both were corrected in `b23ebdfc3e357e0ea24ce00b02324bf90b0b7548`.
-- Initial run [50186593539](https://github.com/jilieryuyi/go-headless/actions/runs/50186593539) found the selector issues above. The corrected exact-head run is [50186697712](https://github.com/jilieryuyi/go-headless/actions/runs/50186697712); it was queued / in progress when this record was updated.
-- The initial run also reported pre-existing layout failures in display:none child filtering and overflow cascade geometry, outside this stage's selector changes. Cross-platform `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` are not yet confirmed. This stage must remain unverified until all three operating systems pass.
+- Initial run [50186593539](https://github.com/jilieryuyi/go-headless/actions/runs/50186593539) found the selector issues above. The corrected exact-head run is [50186697712](https://github.com/jilieryuyi/go-headless/actions/runs/50186697712). Ubuntu completed `go test ./...` but the repository suite still fails in three existing layout regression groups (`display:none` child filtering, overflow unset axis behavior, and important overflow shorthand/longhand precedence); none of the new Stage 054 selector tests appear in the failure output. The Windows job was still running and macOS was queued when this record was updated.
+- The corrected run no longer reports the Stage 054 selector failures, but the full test command is still red because of the unrelated layout failures listed above. `go vet ./...` is skipped by the workflow after the test step fails. Cross-platform acceptance remains pending; do not mark this stage verified. This stage must remain unverified until all three operating systems pass.
 
 ## Follow-up
 
