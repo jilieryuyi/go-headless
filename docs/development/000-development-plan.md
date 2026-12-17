@@ -124,4 +124,4 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add a three-level nested empty-block fixture with top and bottom margins at every level.
 - [x] Cover positive-only, negative-only, and mixed margin chains.
 - [x] Assert all nested boxes remain zero-height and following-sibling geometry is correct.
-- [ ] Verify exact test commit `6c29cf130c5bd3707045e15117ed0136aa9313f6` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Verify corrected implementation commit `8b61d065c5187fe1f2329a25e147e4a5997d911b` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows. Initial test commit `6c29cf130c5bd3707045e15117ed0136aa9313f6` failed because the recursive top-edge strut was subtracted instead of only the local parent/first-child collapse.
