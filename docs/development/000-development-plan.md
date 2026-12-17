@@ -25,7 +25,7 @@
 ## Current progress
 
 - Stage 0 (repository audit and plan): recorded in `001-project-audit.md` and `002-stage-0-baseline.md`.
-- Stage 1 (DOM foundation): in progress; basic attribute mutation, text-content replacement, and element serialization are implemented. Dependency checksum and module-graph repair is committed. CI has exposed an unrelated pre-existing Go compile error in layout.go (an unused local); that baseline defect is being corrected before DOM work proceeds.
+- Stage 1 (DOM foundation): in progress; basic attribute mutation, text-content replacement, and element serialization are implemented. Dependency checksum, module-graph, and layout compile repairs are committed. The latest CI run now reaches tests and exposes incorrect root-child indexing in layout_test.go; this test-fixture mismatch is being corrected before the next feature increment.
 
 ## Immediate next increment
 

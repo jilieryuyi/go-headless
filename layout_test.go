@@ -14,7 +14,7 @@ func TestDocumentBlockLayout(t *testing.T) {
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
 	if len(boxes) != 1 || boxes[0].TagName != "html" { t.Fatalf("unexpected root layout: %#v", boxes) }
-	body := boxes[0].Children[1]
+	body := boxes[0].Children[0]
 	if body.TagName != "body" { t.Fatalf("body box = %q", body.TagName) }
 	panel := body.Children[0]
 	if panel.Content.Width != 200 || panel.PaddingLeft != 10 || panel.PaddingRight != 10 {
@@ -57,7 +57,7 @@ func TestBoxModelShorthandsAndSizing(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
-	body := boxes[0].Children[1]
+	body := boxes[0].Children[0]
 	box := body.Children[0]
 	if box.Content.Width != 156 { t.Fatalf("border-box content width = %v, want 156", box.Content.Width) }
 	if box.PaddingTop != 10 || box.PaddingRight != 20 || box.PaddingBottom != 10 || box.PaddingLeft != 20 {
@@ -95,7 +95,7 @@ func TestLayoutNegativeMarginsAndWidthConstraints(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
-	wrap := boxes[0].Children[1].Children[0]
+	wrap := boxes[0].Children[0].Children[0]
 	negative, limited := wrap.Children[0], wrap.Children[1]
 	percentMin, percentMax, borderBox := wrap.Children[2], wrap.Children[3], wrap.Children[4]
 
@@ -125,7 +125,7 @@ func TestLayoutPercentageHeightsRequireDefiniteContainingBlock(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
-	body := boxes[0].Children[1]
+	body := boxes[0].Children[0]
 	fixedParent, autoParent := body.Children[0], body.Children[1]
 	if got := fixedParent.Children[0].Content.Height; got != 200 {
 		t.Fatalf("percentage child height = %v, want 200", got)
@@ -150,7 +150,7 @@ func TestLayoutMinMaxHeightAndBorderBox(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
-	parent := boxes[0].Children[1].Children[0]
+	parent := boxes[0].Children[0].Children[0]
 	if got := parent.Children[0].Content.Height; got != 240 {
 		t.Fatalf("percentage min-height = %v, want 240", got)
 	}
@@ -185,7 +185,7 @@ func TestLayoutAdjacentSiblingMarginCollapsing(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	boxes, err := doc.Layout(800, 600)
 	if err != nil { t.Fatal(err) }
-	children := boxes[0].Children[1].Children[0].Children
+	children := boxes[0].Children[0].Children[0].Children
 	if got := children[1].Content.Y - (children[0].Content.Y + children[0].Content.Height); got != 30 {
 		t.Fatalf("positive adjoining margins collapsed to %v, want 30", got)
 	}

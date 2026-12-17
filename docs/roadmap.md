@@ -98,6 +98,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [CI dependency checksums](development/004-ci-dependency-checksums.md)
 - [Stage 1 DOM text content](development/005-stage-1-dom-text-content.md)
 - [CI compile fix](development/006-ci-layout-compile-fix.md)
+- [CI layout test fixture correction](development/007-ci-layout-test-fixture.md)
 
 ## Engineering policy
 
