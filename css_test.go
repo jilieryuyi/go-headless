@@ -430,19 +430,19 @@ func TestCSSSelectorEscapedTagNamesAndSelectorListRecovery(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, selector := range []string{`d\\69 v#target`, `d\\ED v#unicode`} {
+	for _, selector := range []string{`d\69 v#target`, `d\ED v#unicode`} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
 			t.Errorf("escaped tag selector %q did not match", selector)
 		}
 	}
 
-	if got := findCSSMatch(doc.root, `#comma\\,id, .valid`); got == nil || attribute(got, "id") != "target" {
+	if got := findCSSMatch(doc.root, `#comma\,id, .valid`); got == nil || attribute(got, "id") != "target" {
 		t.Fatalf("selector list with escaped comma matched %#v, want #target", got)
 	}
 	if got := findCSSMatch(doc.root, `#broken>+, #target`); got == nil || attribute(got, "id") != "target" {
 		t.Fatalf("malformed selector-list branch prevented valid match: %#v", got)
 	}
-	for _, selector := range []string{`d\\`, `#bad\\`} {
+	for _, selector := range []string{`d\`, `#bad\`} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("malformed escape %q unexpectedly matched", selector)
 		}
@@ -454,7 +454,7 @@ func TestCSSSelectorSpecificityForEscapedIdentifiers(t *testing.T) {
 		div { color: green; }
 		.card { color: blue; }
 		#target { color: red; }
-		d\\69 v.card { background-color: yellow; }
+		d\69 v.card { background-color: yellow; }
 	</style><div id="target" class="card">content</div></body></html>`))
 	if err != nil {
 		t.Fatal(err)
