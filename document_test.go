@@ -230,3 +230,30 @@ func TestDocumentQuerySelectorRejectsInvalidAttributeSelectors(t *testing.T) {
 		})
 	}
 }
+
+
+func FuzzSelectorPredicateNoPanic(f *testing.F) {
+	for _, seed := range []string{
+		"div", "#target", ".active", "[disabled]", "[type=text]",
+		"input[type=text]", ".card.active", "div#target.card[data-state=ready]",
+		"[data-state=\"a]b\"]", "[data-state=\"a=b\"]",
+		"", ".", "#", "[]", "[attr=]", "[attr=a=b]",
+		"div span", "div > span", "div, span", "div..bad",
+		"input[type=\"unterminated]", "[attr=value]tail",
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, selector string) {
+		doc, err := parseDocument(strings.NewReader("<main><div id=\"target\" class=\"card active\" data-state=\"ready\"><input type=\"text\" disabled></div></main>"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Querying arbitrary selector text must be safe and deterministic.
+		first := doc.QuerySelectorAll(selector)
+		second := doc.QuerySelectorAll(selector)
+		if len(first) != len(second) {
+			t.Fatalf("QuerySelectorAll(%q) returned inconsistent match counts: %d and %d", selector, len(first), len(second))
+		}
+	})
+}
+

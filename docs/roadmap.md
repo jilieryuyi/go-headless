@@ -104,6 +104,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 1 DOM attribute selectors](development/009-stage-1-dom-attribute-selectors.md)
 - [Stage 1 quoted attribute selector parsing](development/010-stage-1-dom-quoted-attribute-values.md)
 - [Stage 1 same-element compound selectors](development/011-stage-1-dom-compound-selectors.md)
+- [Stage 1 selector fuzz safety](development/012-stage-1-dom-selector-fuzz.md)
 
 ## Engineering policy
 
