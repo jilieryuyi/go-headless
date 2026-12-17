@@ -297,9 +297,12 @@ func splitCSS(source string, delimiter byte) []string {
 		if quote != 0 {
 			if ch == '\\' { escaped = true } else if ch == quote { quote = 0
 			} else if (ch == '\\n' || ch == '\\r') && delimiter == ';' {
-				// CSS strings cannot contain an unescaped newline. Recover at the
-				// newline so later declarations are not swallowed by a bad string.
+				// CSS strings cannot contain an unescaped newline. Treat it as a
+				// recovery boundary so following declarations can still be parsed.
+				parts = append(parts, strings.TrimSpace(source[start:i]))
+				start = i + 1
 				quote = 0
+				parenDepth, bracketDepth, braceDepth = 0, 0, 0
 			}
 			continue
 		}
