@@ -841,6 +841,10 @@ func expandCSSDeclaration(property, value string) map[string]string {
 		return map[string]string{prefix+"-top"+suffix:top, prefix+"-right"+suffix:right,
 			prefix+"-bottom"+suffix:bottom, prefix+"-left"+suffix:left}
 	}
+	if property == "overflow" {
+		if len(parts) != 1 { return map[string]string{property:value} }
+		return map[string]string{"overflow-x": parts[0], "overflow-y": parts[0], property: value}
+	}
 	if property == "border" {
 		for _, part := range parts {
 			if _, ok := layoutLengthValue(part); ok {
