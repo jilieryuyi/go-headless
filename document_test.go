@@ -208,7 +208,7 @@ func TestDocumentQuerySelectorRejectsUnsupportedCompoundSyntax(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, selector := range []string{"div span", "div > span", "div, span", "div..bad", "div[attr=]"} {
+	for _, selector := range []string{"div > span", "div, span", "div..bad", "div[attr=]"} {
 		t.Run(selector, func(t *testing.T) {
 			if got := doc.QuerySelectorAll(selector); len(got) != 0 {
 				t.Fatalf("QuerySelectorAll(%q) returned %d matches for unsupported selector", selector, len(got))

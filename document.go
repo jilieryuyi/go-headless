@@ -75,7 +75,7 @@ func (d *Document) QuerySelector(selector string) *Element {
 }
 
 // QuerySelectorAll returns matches in document order for a tag, #id, .class,
-// [attr], [attr=value], or a compound selector for one element.
+// [attr], [attr=value], same-element compound selectors, or descendant chains.
 func (d *Document) QuerySelectorAll(selector string) []*Element {
 	if d == nil || d.root == nil {
 		return nil
