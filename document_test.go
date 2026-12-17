@@ -140,7 +140,7 @@ func TestElementTextMutationHandlesInvalidReceiver(t *testing.T) {
 }
 
 func TestDocumentQuerySelectorAttributeSelectors(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<main><input disabled><input type="text" data-state="ready"><input type='text' data-state="pending"><div data-state=""></div><div data-state="a]b"></div></main>`))
+	doc, err := parseDocument(strings.NewReader(`<main><input disabled><input type="text" data-state="ready"><input type='text' data-state="pending"><div data-state=""></div><div data-state="a]b"></div><div data-state="a=b"></div></main>`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,6 +154,7 @@ func TestDocumentQuerySelectorAttributeSelectors(t *testing.T) {
 		{`[type="text"]`, 2},
 		{"[data-state=ready]", 1},
 		{`[data-state="a]b"]`, 1},
+		{`[data-state="a=b"]`, 1},
 		{`[data-state=""]`, 1},
 		{"[missing]", 0},
 		{"[type]", 2},

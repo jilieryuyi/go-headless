@@ -14,7 +14,7 @@ Harden the attribute selector parser introduced in stage 009. Quoted exact value
 
 ## Tests
 
-Added cases for closing brackets inside quoted values, plus malformed quote and repeated-equality rejection.
+Added cases for closing brackets and equality signs inside quoted values, plus malformed quote and repeated unquoted-equality rejection.
 
 ## Verification
 
