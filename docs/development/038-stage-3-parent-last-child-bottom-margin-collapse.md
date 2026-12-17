@@ -10,7 +10,7 @@ Implement the bounded block-flow case where an auto-height parent's bottom margi
 - For eligible parents, remove the final child's bottom margin from the parent's content-height accumulation.
 - Replace the parent's used bottom margin with the collapsed positive/negative margin result.
 - Keep bottom padding and border as barriers.
-- Treat fixed height, nonzero min-height, max-height constraints, and trailing inline text/inline content as barriers in this increment.
+- Treat fixed height, nonzero min-height, max-height constraints, and trailing inline text/inline content as barriers in this increment. An explicit zero min-height, including `0px`, remains eligible.
 - Keep layout tests colocated in `layout_test.go`.
 
 ## Regression coverage
@@ -30,8 +30,9 @@ Implement the bounded block-flow case where an auto-height parent's bottom margi
 
 ## Verification
 
-- Code commit: `deb52b9e5135d8e4765565b036ec362536882184`.
-- The first lookup found no Actions run for the exact commit. Recheck the commit's workflow status before accepting this stage.
+- Initial implementation commit: `deb52b9e5135d8e4765565b036ec362536882184`.
+- Follow-up commits recognize `min-height: 0px` as eligible and cover it: `70caa0ea5f84bd1237589f1e559ae5b2e0467e58`, `3caf8d1ae2a2e76661c745164545e42cedaf5d99`.
+- Exact latest code commit: `3caf8d1ae2a2e76661c745164545e42cedaf5d99`. Its Actions run must be checked before accepting this stage.
 - No local Go test execution is claimed.
 - Stage 037 exact fixture commit `457bd5fe6f5bf5cd3d1cbf9a129ebe79d69a1371` ran as [Actions run 50182305221](https://github.com/jilieryuyi/go-headless/actions/runs/50182305221): Ubuntu and Windows test/vet passed; macOS remained queued at last check.
 
