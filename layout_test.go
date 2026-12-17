@@ -375,3 +375,26 @@ func TestLayoutParentFirstChildTopMarginCollapseBlockedByInlineContent(t *testin
 		t.Fatalf("child top margin was not retained across inline-content barrier: %v, want 30", got)
 	}
 }
+
+
+func TestLayoutParentFirstChildTopCollapseKeepsFollowingSiblingPosition(t *testing.T) {
+	source := `<html><head><style>
+		body { margin: 0; }
+		.parent { margin-top: 20px; margin-bottom: 0; }
+		.child { height: 10px; margin-top: 30px; }
+		.next { height: 5px; margin-top: 5px; }
+	</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	body := boxes[0].Children[0]
+	if len(body.Children) != 2 { t.Fatalf("body children = %d, want 2", len(body.Children)) }
+	parent, next := body.Children[0], body.Children[1]
+	if got := parent.Content.Y; got != 30 {
+		t.Fatalf("parent top after collapse = %v, want 30", got)
+	}
+	if got := next.Content.Y; got != 45 {
+		t.Fatalf("following sibling Y = %v, want 45", got)
+	}
+}
