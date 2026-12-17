@@ -171,3 +171,29 @@ func TestCSSPropertyNameValidationRejectsInvalidUTF8(t *testing.T) {
 		t.Fatal("invalid UTF-8 property name was accepted")
 	}
 }
+
+func TestParseCSSDeclarationsRespectsComponentValueBoundaries(t *testing.T) {
+	source := "content: \"a;b:c\"; background: url(data:image/svg+xml;a:b); --payload: {a:b;c:d}; --list: [one;two]; color: red"
+	got := ParseInlineStyle(source)
+	for property, want := range map[string]string{
+		"content": "\"a;b:c\"",
+		"background": "url(data:image/svg+xml;a:b)",
+		"--payload": "{a:b;c:d}",
+		"--list": "[one;two]",
+		"color": "red",
+	} {
+		if got[property] != want { t.Errorf("%s = %q, want %q", property, got[property], want) }
+	}
+}
+
+func TestParseCSSDeclarationsRespectsEscapesAndComments(t *testing.T) {
+	source := "--escaped: first\\\\;second; color: red/* ; : ignored */; width: 2px"
+	got := ParseInlineStyle(source)
+	for property, want := range map[string]string{
+		"--escaped": "first\\\\;second",
+		"color": "red/* ; : ignored */",
+		"width": "2px",
+	} {
+		if got[property] != want { t.Errorf("%s = %q, want %q", property, got[property], want) }
+	}
+}
