@@ -94,7 +94,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Add nested empty-block parent-edge strut regression coverage for positive, negative, and mixed margins (Stage 040; exact-commit CI pending).
 - [x] Propagate eligible nested first-child top margins through empty-block sibling struts (Stage 041; exact-head CI pending).
 - [x] Add three-level combined top/bottom nested-chain fixtures for positive, negative, and mixed margins (Stage 042; exact-head CI pending).
-- [ ] Model BFC boundaries explicitly and prevent margin propagation across BFC-establishing descendants.
+- [x] Add conservative BFC detection and prevent parent/child margin propagation across supported BFC boundaries (Stage 043; exact-head CI pending).
+- [ ] Expand BFC regression coverage for mixed signed parent/child margins and document float/clearance limitations.
 - [ ] Implement explicit BFC boundaries and float/clearance interactions.
 
 ## Milestone 4 — Paint and screenshots
@@ -168,6 +169,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 3 nested empty-block parent-edge struts](development/040-stage-3-nested-empty-block-parent-edge-struts.md)
 - [Stage 3 nested empty-block first-child top-margin propagation](development/041-stage-3-nested-empty-block-first-child-top-margin.md)
 - [Stage 3 combined nested empty-block margin struts](development/042-stage-3-combined-nested-empty-block-margin-struts.md)
+- [Stage 3 block formatting context margin boundaries](development/043-stage-3-block-formatting-context-margin-boundaries.md)
 
 ## Engineering policy
 
