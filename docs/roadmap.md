@@ -38,6 +38,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Normalize comments before declaration parsing; preserve comment-like text inside strings and stop at unterminated comments.
 - [x] Decode escaped CSS property identifiers, including hexadecimal escapes and optional whitespace terminators.
 - [x] Consume complete CSS escapes in declaration scanners, including hex-escape terminators and escaped CRLF string continuations.
+- [x] Validate declaration-value strings, escapes, and correctly nested component delimiters; reject malformed structural values with bounded recovery.
 - [ ] Full CSS Syntax tokenizer, media-query evaluation, and complete error recovery.
 - [ ] Full Selectors support, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
 
@@ -122,6 +123,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS declaration comment normalization](development/018-stage-2-css-comment-normalization.md)
 - [Stage 2 CSS escaped property identifiers](development/019-stage-2-css-escaped-property-identifiers.md)
 - [Stage 2 CSS escaped value token boundaries](development/020-stage-2-css-escaped-value-token-boundaries.md)
+- [Stage 2 CSS declaration value validation](development/021-stage-2-css-declaration-value-validation.md)
 
 ## Engineering policy
 
