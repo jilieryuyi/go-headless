@@ -95,6 +95,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	box.Content.X = innerX
 	firstBlockChild := firstInFlowBlockChild(node, rules)
 	collapseFirstChildTop := firstBlockChild != nil &&
+		!establishesBlockFormattingContext(style) &&
 		box.BorderTop == 0 && box.PaddingTop == 0 &&
 		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto"))
 	if collapseFirstChildTop {
@@ -149,6 +150,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	minHeightValue, minHeightIsLength := layoutLengthValue(minHeight)
 	zeroMinHeight := minHeight == "" || (minHeightIsLength && minHeightValue == 0)
 	collapseLastChildBottom := lastBlockChild != nil &&
+		!establishesBlockFormattingContext(style) &&
 		box.BorderBottom == 0 && box.PaddingBottom == 0 &&
 		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto")) &&
 		zeroMinHeight &&
@@ -407,6 +409,22 @@ func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious 
 // emptyBlockSubtree reports whether a block and all of its descendants form
 // an empty, margin-collapsible chain. Non-whitespace text, inline content,
 // padding, borders, and non-zero height constraints stop the chain.
+func establishesBlockFormattingContext(style map[string]string) bool {
+	if strings.EqualFold(strings.TrimSpace(style["display"]), "flow-root") {
+		return true
+	}
+	// CSS overflow values other than visible/clip establish a BFC. This
+	// subset intentionally does not model floats or clipping geometry.
+	for _, property := range []string{"overflow", "overflow-x", "overflow-y"} {
+		value := strings.ToLower(strings.TrimSpace(style[property]))
+		switch value {
+		case "hidden", "auto", "scroll", "overlay":
+			return true
+		}
+	}
+	return false
+}
+
 func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
 	if node == nil || box == nil || box.PaddingTop != 0 || box.PaddingBottom != 0 ||
 		box.BorderTop != 0 || box.BorderBottom != 0 {
@@ -452,6 +470,11 @@ func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, rules []css
 // meets a non-empty in-flow block.
 func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
 	strut := newVerticalMarginStrut(box.MarginTop).add(box.MarginBottom)
+	// A BFC root may collapse its own margins with adjacent siblings, but
+	// descendant margins must remain inside that independent formatting context.
+	if establishesBlockFormattingContext(computeNodeStyle(node, rules)) {
+		return strut
+	}
 	boxIndex := 0
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type != xhtml.ElementNode || computeNodeStyle(child, rules)["display"] == "none" { continue }
