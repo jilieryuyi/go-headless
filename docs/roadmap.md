@@ -222,3 +222,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover overflow shorthand and axis-level unset with parent inheritance contrasts.
 - [x] Protect specificity ordering and important precedence with geometry-based tests.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+
+
+### Stage 049 — Overflow value validation and declaration recovery
+
+- [x] Reject unsupported overflow keywords and invalid shorthand/longhand arity before expansion.
+- [x] Ensure invalid declarations do not override valid declarations in the same rule.
+- [x] Verify parser recovery and BFC behavior with geometry-based layout tests.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
