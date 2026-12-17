@@ -173,6 +173,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 3 block formatting context margin boundaries](development/043-stage-3-block-formatting-context-margin-boundaries.md)
 - [Stage 3 BFC-contained child margin accounting](development/044-stage-3-bfc-contained-child-margin-accounting.md)
 - [Stage 3 overflow-axis BFC semantics](development/045-stage-3-overflow-axis-bfc-semantics.md)
+- [Stage 3 overflow shorthand cascade and computed axes](development/046-stage-3-overflow-shorthand-cascade.md)
 
 ## Engineering policy
 
@@ -195,3 +196,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Test the mixed overflow-x: clip / overflow-y: auto combination.
 - [x] Test clip-only values as negative controls: they do not establish a BFC and allow parent/child margin collapse.
 - [ ] Verify the exact Stage 045 head on Ubuntu, macOS, and Windows.
+
+
+### Stage 046 — Overflow shorthand cascade and computed axes
+
+- [x] Expand overflow shorthand into independently cascadeable axis declarations.
+- [x] Respect later longhand overrides, later shorthand resets, and `!important` precedence.
+- [x] Compute visible/clip axis values when paired with scrolling/hidden overflow before deciding BFC establishment.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
