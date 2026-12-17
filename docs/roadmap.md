@@ -246,3 +246,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover unterminated strings, unclosed component values, invalid selectors, and escaped delimiters.
 - [x] Verify later valid Overflow declarations still control BFC behavior after malformed CSS.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+
+
+### Stage 052 — Cross-style-element cascade ordering
+
+- [x] Cover source order across embedded style elements and specificity precedence.
+- [x] Cover inline versus stylesheet declarations at normal and important priority.
+- [x] Verify cascade results with layout geometry.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
