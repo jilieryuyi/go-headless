@@ -12,6 +12,7 @@ The implementation is restricted to parents with no top border or top padding an
 - For eligible parents, resolve the parent content origin using the collapsed parent/child top-margin strut.
 - Offset the first child by its own top margin so its border edge begins at the parent's content edge rather than applying that margin a second time.
 - Keep padding-top and border-top as explicit collapse barriers.
+- Conservatively treat preceding non-whitespace text and inline/inline-block content as collapse barriers because inline formatting is not implemented.
 - Keep all layout regression tests in `layout_test.go`.
 
 ## Regression coverage
@@ -20,6 +21,7 @@ The implementation is restricted to parents with no top border or top padding an
 - Negative margins: parent -10px and child -20px collapse to -20px.
 - Mixed margins: parent 20px and child -8px collapse to 12px.
 - Padding-top and border-top each prevent parent/first-child collapse.
+- Preceding non-whitespace text prevents parent/first-child collapse.
 
 ## Changed files
 
@@ -31,7 +33,7 @@ The implementation is restricted to parents with no top border or top padding an
 - Implementation commits: `a942970274fe3351c467170bce74a8b014275711`, `72f05c31502c38c4da5bc85650818803bfa307a3`.
 - Test commit: `0690f636b97335c9322601d1d8538674bf9e236a`; blocker fixture correction: `84e1b9664ba0014781c5e250333c70879c1a889f`.
 - Initial CI run [50181952042](https://github.com/jilieryuyi/go-headless/actions/runs/50181952042), targeting `84e1b9664ba0014781c5e250333c70879c1a889f`, failed in existing/new geometry assertions: the existing negative-margin fixture assumed no parent/first-child collapse, and the border barrier fixture counted the border twice in a content-box offset. Both assertions were corrected in commit `981ae0db0fbe9eb7b794b1d98bbb45ad42ece61f`.
-- A fresh Actions run for corrected commit `981ae0db0fbe9eb7b794b1d98bbb45ad42ece61f` had not yet appeared at the last lookup. Stage 037 remains unverified; no local Go test execution is claimed.
+- The corrected geometry assertions were followed by a conservative inline-content barrier and regression fixture in commits `90e4e827df7bd32f2be598c48b7936a28a975c78` and `2822ddb0249d18e3463aafdcb3a3d0fe00a40990`. At the last lookup, no Actions run had yet appeared for the latest code commit. Stage 037 remains unverified; no local Go test execution is claimed.
 - Stage 036 exact-commit run [50181562613](https://github.com/jilieryuyi/go-headless/actions/runs/50181562613) had Ubuntu and Windows test/vet pass; macOS was still queued at last observation.
 
 ## Follow-up
