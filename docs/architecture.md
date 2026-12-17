@@ -12,7 +12,7 @@ The current implementation is experimental: HTTP(S) loading, HTML5 parsing, basi
 - Default encoded output: JPEG, quality 90.
 - Supported configured output formats: JPEG and PNG.
 - Browser options configure viewport dimensions, output format, and JPEG quality. Each new Page receives a value copy of the browser defaults.
-- The initial block-flow layout API supports px/percentage width, signed px margins, min/max width constraints, basic box-model edges, and border-box conversion. Vertical percentage sizing and margin collapsing remain unsupported. Pixel painting and image encoding are not implemented yet.
+- The initial block-flow layout API supports px/percentage width, signed px margins, normal-flow auto-width and horizontal auto-margin resolution, min/max width constraints, basic box-model edges, and border-box conversion. Vertical percentage sizing and margin collapsing remain unsupported. Pixel painting and image encoding are not implemented yet.
 
 ## Static rendering pipeline
 

@@ -74,25 +74,11 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth float64, rules []cssRule
 	box.BorderBottom = layoutLength(style["border-bottom-width"])
 	box.BorderLeft = layoutLength(style["border-left-width"])
 
-	outerX := x + box.MarginLeft
-	innerX := outerX + box.BorderLeft + box.PaddingLeft
-	edgesX := box.MarginLeft + box.MarginRight + box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
-	contentWidth := availableWidth - edgesX
 	borderBox := strings.EqualFold(style["box-sizing"], "border-box")
 	horizontalInnerEdges := box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
-	if specified, ok := layoutSizeValue(style["width"], availableWidth); ok {
-		contentWidth = specified
-		if borderBox { contentWidth -= horizontalInnerEdges }
-	}
-	if maxWidth, ok := layoutSizeValue(style["max-width"], availableWidth); ok {
-		if borderBox { maxWidth -= horizontalInnerEdges }
-		if contentWidth > maxWidth { contentWidth = maxWidth }
-	}
-	if minWidth, ok := layoutSizeValue(style["min-width"], availableWidth); ok {
-		if borderBox { minWidth -= horizontalInnerEdges }
-		if contentWidth < minWidth { contentWidth = minWidth }
-	}
-	if contentWidth < 0 { contentWidth = 0 }
+	contentWidth, marginLeft, marginRight := resolveBlockWidth(style, availableWidth, box, borderBox, horizontalInnerEdges)
+	box.MarginLeft, box.MarginRight = marginLeft, marginRight
+	innerX := x + marginLeft + box.BorderLeft + box.PaddingLeft
 	box.Content.X = innerX
 	box.Content.Y = y + box.MarginTop + box.BorderTop + box.PaddingTop
 	box.Content.Width = contentWidth
@@ -121,6 +107,56 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth float64, rules []cssRule
 }
 
 // layoutMarginLength accepts negative px values; padding and border widths do not.
+// resolveBlockWidth applies the CSS 2.1 horizontal constraint equations for
+// an ordinary left-to-right block in normal flow. Intrinsic sizing is not part
+// of this early implementation.
+func resolveBlockWidth(style map[string]string, available float64, box *LayoutBox, borderBox bool, innerEdges float64) (width, marginLeft, marginRight float64) {
+	marginLeft, marginRight = box.MarginLeft, box.MarginRight
+	leftAuto := strings.EqualFold(strings.TrimSpace(style["margin-left"]), "auto")
+	rightAuto := strings.EqualFold(strings.TrimSpace(style["margin-right"]), "auto")
+
+	edgesWithoutMargins := box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
+	usedMargins := marginLeft + marginRight
+	specifiedWidth, widthSpecified := layoutSizeValue(style["width"], available)
+	if widthSpecified && borderBox { specifiedWidth -= innerEdges }
+	if !widthSpecified {
+		// An auto width absorbs the remaining inline space; auto margins are zero.
+		if leftAuto { marginLeft = 0 }
+		if rightAuto { marginRight = 0 }
+		width = available - marginLeft - marginRight - edgesWithoutMargins
+	} else {
+		width = specifiedWidth
+	}
+
+	// Apply min/max constraints to the content-box width.
+	if maxWidth, ok := layoutSizeValue(style["max-width"], available); ok {
+		if borderBox { maxWidth -= innerEdges }
+		if width > maxWidth { width = maxWidth }
+	}
+	if minWidth, ok := layoutSizeValue(style["min-width"], available); ok {
+		if borderBox { minWidth -= innerEdges }
+		if width < minWidth { width = minWidth }
+	}
+	if width < 0 { width = 0 }
+
+	if !widthSpecified {
+		return width, marginLeft, marginRight
+	}
+	remaining := available - width - edgesWithoutMargins - marginLeft - marginRight
+	switch {
+	case leftAuto && rightAuto:
+		marginLeft, marginRight = remaining/2, remaining/2
+	case leftAuto:
+		marginLeft = remaining
+	case rightAuto:
+		marginRight = remaining
+	default:
+		// In LTR over-constrained cases CSS resolves the right margin.
+		marginRight += remaining
+	}
+	return width, marginLeft, marginRight
+}
+
 func layoutMarginLength(value string) float64 {
 	length, ok := layoutSignedLengthValue(value)
 	if !ok { return 0 }
