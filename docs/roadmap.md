@@ -39,13 +39,21 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Initial block-child vertical flow and display:none omission.
 - [x] Initial margin/padding/border-width shorthand expansion and border-box sizing.
 - [x] Percentage width resolution against the containing block's content width.
-- [ ] CSS box model completeness: min/max sizing, percentage vertical sizing, and margin collapsing.
+- [x] Signed pixel margins, including negative values.
+- [x] Pixel and percentage min-width / max-width constraints, including border-box conversion.
+- [ ] CSS box model completeness: percentage vertical sizing, auto-width edge cases, and margin collapsing.
 - [ ] Full block formatting context and normal flow.
 - [ ] Inline formatting, text runs, line breaking, and font metrics.
 - [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
 - [ ] Media-query evaluation and viewport changes.
 
 **Acceptance:** deterministic geometry fixtures compared with reference browser results within documented tolerances.
+
+## Next layout increment
+
+- [ ] Resolve auto-width and over-constrained horizontal margin cases against CSS 2.2 normal-flow rules.
+- [ ] Implement vertical percentage sizing only when the containing block has a definite height.
+- [ ] Add margin collapsing and min/max height after the containing-block sizing model is explicit.
 
 ## Milestone 4 — Paint and screenshots
 

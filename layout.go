@@ -61,10 +61,10 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth float64, rules []cssRule
 		return nil
 	}
 	box := &LayoutBox{TagName: node.Data}
-	box.MarginTop = layoutLength(style["margin-top"])
-	box.MarginRight = layoutLength(style["margin-right"])
-	box.MarginBottom = layoutLength(style["margin-bottom"])
-	box.MarginLeft = layoutLength(style["margin-left"])
+	box.MarginTop = layoutMarginLength(style["margin-top"])
+	box.MarginRight = layoutMarginLength(style["margin-right"])
+	box.MarginBottom = layoutMarginLength(style["margin-bottom"])
+	box.MarginLeft = layoutMarginLength(style["margin-left"])
 	box.PaddingTop = layoutLength(style["padding-top"])
 	box.PaddingRight = layoutLength(style["padding-right"])
 	box.PaddingBottom = layoutLength(style["padding-bottom"])
@@ -78,13 +78,19 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth float64, rules []cssRule
 	innerX := outerX + box.BorderLeft + box.PaddingLeft
 	edgesX := box.MarginLeft + box.MarginRight + box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
 	contentWidth := availableWidth - edgesX
-	if width, ok := layoutLengthValue(style["width"]); ok {
-		contentWidth = width
-	} else if percent, ok := layoutPercentValue(style["width"]); ok {
-		contentWidth = availableWidth * percent / 100
+	borderBox := strings.EqualFold(style["box-sizing"], "border-box")
+	horizontalInnerEdges := box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
+	if specified, ok := layoutSizeValue(style["width"], availableWidth); ok {
+		contentWidth = specified
+		if borderBox { contentWidth -= horizontalInnerEdges }
 	}
-	if strings.EqualFold(style["box-sizing"], "border-box") {
-		contentWidth -= box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
+	if maxWidth, ok := layoutSizeValue(style["max-width"], availableWidth); ok {
+		if borderBox { maxWidth -= horizontalInnerEdges }
+		if contentWidth > maxWidth { contentWidth = maxWidth }
+	}
+	if minWidth, ok := layoutSizeValue(style["min-width"], availableWidth); ok {
+		if borderBox { minWidth -= horizontalInnerEdges }
+		if contentWidth < minWidth { contentWidth = minWidth }
 	}
 	if contentWidth < 0 { contentWidth = 0 }
 	box.Content.X = innerX
@@ -112,6 +118,30 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth float64, rules []cssRule
 	if contentHeight < 0 { contentHeight = 0 }
 	box.Content.Height = contentHeight
 	return box
+}
+
+// layoutMarginLength accepts negative px values; padding and border widths do not.
+func layoutMarginLength(value string) float64 {
+	length, ok := layoutSignedLengthValue(value)
+	if !ok { return 0 }
+	return length
+}
+
+func layoutSignedLengthValue(value string) (float64, bool) {
+	value = strings.TrimSpace(strings.ToLower(value))
+	if value == "0" { return 0, true }
+	if !strings.HasSuffix(value, "px") { return 0, false }
+	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "px")), 64)
+	if err != nil { return 0, false }
+	return number, true
+}
+
+func layoutSizeValue(value string, referenceWidth float64) (float64, bool) {
+	if px, ok := layoutLengthValue(value); ok { return px, true }
+	if percent, ok := layoutPercentValue(value); ok {
+		return referenceWidth * percent / 100, true
+	}
+	return 0, false
 }
 
 func layoutLength(value string) float64 {

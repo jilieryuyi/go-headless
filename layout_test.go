@@ -78,3 +78,35 @@ func TestCSSShorthandCascadeOrder(t *testing.T) {
 		t.Fatalf("unexpected shorthand cascade: %#v", got)
 	}
 }
+
+func TestLayoutNegativeMarginsAndWidthConstraints(t *testing.T) {
+	source := `<html><head><style>
+		.wrap { width: 400px; }
+		.negative { width: 200px; margin-left: -12px; margin-top: -5px; margin-bottom: -7px; }
+		.limited { width: 100%; min-width: 180px; max-width: 240px; }
+		.percent-min { width: 100px; min-width: 60%; }
+		.percent-max { width: 100%; max-width: 50%; }
+		.border-box { box-sizing: border-box; width: 300px; min-width: 220px; max-width: 260px; padding: 10px; border: 2px solid; }
+	</style></head><body><div class="wrap">
+		<div class="negative"></div><div class="limited"></div><div class="percent-min"></div>
+		<div class="percent-max"></div><div class="border-box"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	wrap := boxes[0].Children[1].Children[0]
+	negative, limited := wrap.Children[0], wrap.Children[1]
+	percentMin, percentMax, borderBox := wrap.Children[2], wrap.Children[3], wrap.Children[4]
+
+	if negative.MarginLeft != -12 || negative.MarginTop != -5 || negative.MarginBottom != -7 {
+		t.Fatalf("negative margins were not retained: %+v", negative)
+	}
+	if negative.Content.X != wrap.Content.X-12 || negative.Content.Y != wrap.Content.Y-5 {
+		t.Fatalf("negative margin positioning = %+v, wrap=%+v", negative, wrap)
+	}
+	if limited.Content.Width != 240 { t.Fatalf("max-width clamp = %v, want 240", limited.Content.Width) }
+	if percentMin.Content.Width != 240 { t.Fatalf("percentage min-width = %v, want 240", percentMin.Content.Width) }
+	if percentMax.Content.Width != 200 { t.Fatalf("percentage max-width = %v, want 200", percentMax.Content.Width) }
+	if borderBox.Content.Width != 216 { t.Fatalf("border-box min-width content width = %v, want 216", borderBox.Content.Width) }
+}
