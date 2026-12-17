@@ -355,6 +355,12 @@ func (s verticalMarginStrut) add(margin float64) verticalMarginStrut {
 	return s
 }
 
+func (s verticalMarginStrut) addStrut(other verticalMarginStrut) verticalMarginStrut {
+	if other.positive > s.positive { s.positive = other.positive }
+	if other.negative < s.negative { s.negative = other.negative }
+	return s
+}
+
 func (s verticalMarginStrut) value() float64 {
 	return s.positive + s.negative
 }
