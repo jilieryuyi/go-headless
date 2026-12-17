@@ -143,6 +143,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS unterminated string recovery](development/030-stage-2-css-unterminated-string-recovery.md)
 - [Stage 2 CSS escaped CRLF block scanning](development/031-stage-2-css-escaped-crlf-block-scanning.md)
 - [Stage 2 CSS escaped comment delimiters](development/032-stage-2-css-escaped-comment-delimiters.md)
+- [Stage 2 CSS form-feed string recovery](development/033-stage-2-css-form-feed-string-recovery.md)
 
 ## Engineering policy
 
