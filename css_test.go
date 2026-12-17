@@ -358,3 +358,22 @@ func TestCSSChildCombinator(t *testing.T) {
 		t.Fatal("descendant selector regressed while adding child combinator")
 	}
 }
+
+func TestCSSSiblingCombinators(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main><h2 id="first">one</h2>text<span class="gap">gap</span><p class="target">target</p><p class="later">later</p></main><p class="outside">outside</p></body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{"h2 + span", ".gap + p", "h2 ~ p", ".gap ~ p", "main > h2 + span"} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("selector %q did not match", selector)
+		}
+	}
+	for _, selector := range []string{"h2 + p", "p + h2", "span + .outside", "h2 ++ span", "h2 +", "+ p"} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("selector %q unexpectedly matched <%s>", selector, got.Data)
+		}
+	}
+	if got := findCSSMatch(doc.root, "h2 ~ p"); got == nil || attribute(got, "class") != "target" {
+		t.Fatalf("general sibling selector matched %#v, want first following p", got)
+	}
+}
