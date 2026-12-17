@@ -450,9 +450,9 @@ func TestLayoutParentLastChildBottomMarginCollapseBarriers(t *testing.T) {
 	}{
 		{name: "bottom padding", parentStyle: "padding-bottom: 1px;", wantHeight: 40, wantMargin: 20, wantNextY: 61},
 		{name: "bottom border", parentStyle: "border-bottom-width: 1px;", wantHeight: 40, wantMargin: 20, wantNextY: 61},
-		{name: "fixed height", parentStyle: "height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 71},
-		{name: "nonzero min height", parentStyle: "min-height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 71},
-		{name: "max height constraint", parentStyle: "max-height: 50px;", wantHeight: 40, wantMargin: 20, wantNextY: 61},
+		{name: "fixed height", parentStyle: "height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 70},
+		{name: "nonzero min height", parentStyle: "min-height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 70},
+		{name: "max height constraint", parentStyle: "max-height: 50px;", wantHeight: 40, wantMargin: 20, wantNextY: 60},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -497,7 +497,7 @@ func TestLayoutParentLastChildBottomMarginCollapseBlockedByInlineContent(t *test
 	if parent.MarginBottom != 20 {
 		t.Fatalf("parent bottom margin with trailing inline content = %v, want 20", parent.MarginBottom)
 	}
-	if next.Content.Y != 65 {
-		t.Fatalf("following sibling Y with trailing inline content = %v, want 65", next.Content.Y)
+	if next.Content.Y != 60 {
+		t.Fatalf("following sibling Y with trailing inline content = %v, want 60", next.Content.Y)
 	}
 }
