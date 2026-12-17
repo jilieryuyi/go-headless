@@ -34,7 +34,8 @@ Decode CSS escapes in declaration property names before validating and normalizi
 - Implementation commit: `f324542`.
 - Regression tests and corrected single-backslash fixtures: `718f2f0`, `0a4c306`.
 - CI run #76 caught invalid multi-character rune literals in the initial escape decoder. These were corrected in `f75e0f4` and `d23bb7c`.
-- The run #76 failure applies to the earlier test commit; a fresh CI run for the corrected code is still required.
+- CI run #83 also caught an older comment-normalization fixture that incorrectly expected an identifier to concatenate across a comment; the fixture now places the comment at a valid property/colon boundary in `f7baa71`.
+- The fresh CI run for `f7baa71` is required before this increment is marked verified.
 - No passing test or vet result is claimed.
 
 ## Next step
