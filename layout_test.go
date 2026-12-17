@@ -827,6 +827,9 @@ func TestLayoutOverflowShorthandAndLonghandCascadeControlsBFC(t *testing.T) {
 		{name: "shorthand clip plus visible longhands", declarations: "overflow: clip; overflow-x: visible; overflow-y: clip;", wantBFC: false},
 		{name: "clip axis computes hidden beside auto", declarations: "overflow-x: clip; overflow-y: auto;", wantBFC: true},
 		{name: "visible axis computes auto beside scroll", declarations: "overflow-x: visible; overflow-y: scroll;", wantBFC: true},
+		{name: "two-value shorthand clip auto", declarations: "overflow: clip auto;", wantBFC: true},
+		{name: "two-value shorthand clip visible", declarations: "overflow: clip visible;", wantBFC: false},
+		{name: "two-value shorthand hidden visible", declarations: "overflow: hidden visible;", wantBFC: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
