@@ -541,6 +541,13 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
 // used by the deliberately small compound-selector matcher.
 func normalizeCSSCompound(source string) (string, bool) {
 	if source == "*" { return source, true }
+	if strings.HasPrefix(source, "*") {
+		source = source[1:]
+		if source == "" { return "*", true }
+		// A universal selector may be combined with IDs and classes, but
+		// cannot be followed by a type name in the same compound.
+		if source[0] != '#' && source[0] != '.' { return "", false }
+	}
 	var result strings.Builder
 	for i := 0; i < len(source); {
 		if source[i] == '#' || source[i] == '.' {
