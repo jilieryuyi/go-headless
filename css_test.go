@@ -538,3 +538,42 @@ func TestCSSSelectorListEmptyMembersAndInvalidCombinatorsRecover(t *testing.T) {
 		if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("invalid combinator sequence %q unexpectedly matched", selector) }
 	}
 }
+
+
+func TestCSSSpecificityForEscapedPunctuationAndUnicodeIdentifiers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.café { color: blue; }
+		#caf\e9 { color: red; }
+		#comma\,id { background-color: green; }
+		#comma\2C id { outline-color: purple; }
+		\.active { border-color: orange; }
+	</style><div id="café" class="café">unicode</div><p id="comma,id">comma</p><i class=".active">dot</i></body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, selector := range []string{`#caf\e9`, `#comma\,id`, `#comma\2C id`, `\.active`} {
+		if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("escaped identifier selector %q did not match", selector) }
+	}
+	style, err := doc.ComputedStyle(`#caf\e9`)
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "red" { t.Errorf("escaped Unicode ID specificity color = %q, want red", got) }
+	style, err = doc.ComputedStyle(`#comma\\,id`)
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("background-color"); got != "green" { t.Errorf("escaped punctuation background-color = %q, want green", got) }
+	style, err = doc.ComputedStyle(`.\\.active`)
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("border-color"); got != "orange" { t.Errorf("escaped class punctuation border-color = %q, want orange", got) }
+}
+
+func TestCSSHexEscapeReplacementAndMalformedRecovery(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><p id="bad�" class="valid">replacement</p></body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, selector := range []string{`#bad\110000`, `#bad\0`, `#bad\110000 `} {
+		if got := findCSSMatch(doc.root, selector); got == nil || attribute(got, "id") != "bad�" {
+			t.Errorf("out-of-range/null hex escape %q did not decode to replacement character: %#v", selector, got)
+		}
+	}
+	for _, selector := range []string{`#bad\`, `#bad\ `, `#bad\110000000`} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("malformed escape %q unexpectedly matched", selector)
+		}
+	}
+}
