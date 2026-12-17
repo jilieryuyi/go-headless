@@ -268,6 +268,13 @@ func TestCSSIdentifierEscapeValidation(t *testing.T) {
 	}
 }
 
+func TestParseCSSDeclarationsConsumesSixDigitEscapeTerminator(t *testing.T) {
+	got := ParseInlineStyle(`f\00006F nt-size: 14px`)
+	if got["font-size"] != "14px" {
+		t.Errorf("font-size = %q, want 14px", got["font-size"])
+	}
+}
+
 func TestParseCSSDeclarationsKeepsEscapedSeparatorsInsideIdentifier(t *testing.T) {
 	got := ParseInlineStyle(`c\3A olor: ignored; color: green`)
 	if got["color"] != "green" {
