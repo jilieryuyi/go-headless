@@ -768,3 +768,46 @@ func TestLayoutBlockFormattingContextDescendantMarginsDoNotEscapeEmptyAncestor(t
 		t.Fatalf("BFC descendant margins should stay inside ancestor content flow: gap=%v, want 53; wrapper=%+v after=%+v", gap, wrapper, after)
 	}
 }
+
+
+func TestLayoutOverflowAxisValuesControlBFCAndMarginCollapse(t *testing.T) {
+	tests := []struct {
+		name string
+		overflow string
+		wantBFC bool
+	}{
+		{name: "overflow hidden", overflow: "overflow: hidden;", wantBFC: true},
+		{name: "overflow auto", overflow: "overflow: auto;", wantBFC: true},
+		{name: "x hidden y visible", overflow: "overflow-x: hidden; overflow-y: visible;", wantBFC: true},
+		{name: "x visible y auto", overflow: "overflow-x: visible; overflow-y: auto;", wantBFC: true},
+		{name: "x clip y auto", overflow: "overflow-x: clip; overflow-y: auto;", wantBFC: true},
+		{name: "overflow clip", overflow: "overflow: clip;", wantBFC: false},
+		{name: "x clip y visible", overflow: "overflow-x: clip; overflow-y: visible;", wantBFC: false},
+		{name: "x visible y clip", overflow: "overflow-x: visible; overflow-y: clip;", wantBFC: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { ` + tc.overflow + ` margin-top: 10px; margin-bottom: 0; }
+				.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if tc.wantBFC {
+				if parent.Content.Y != 10 || child.Content.Y-parent.Content.Y != 30 || parent.Content.Height != 40 {
+					t.Fatalf("overflow should establish BFC and contain child margin: parent=%+v child=%+v", parent, child)
+				}
+			} else {
+				if parent.Content.Y != 30 || child.Content.Y-parent.Content.Y != 0 || parent.Content.Height != 10 {
+					t.Fatalf("clip-only overflow should not establish BFC; parent/child margins should collapse: parent=%+v child=%+v", parent, child)
+				}
+			}
+		})
+	}
+}
