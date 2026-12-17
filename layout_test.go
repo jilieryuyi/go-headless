@@ -1170,3 +1170,62 @@ func TestLayoutCSSCascadeAcrossStyleElementsAndInlineImportant(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutCSSSelectorListValidityAndSpecificity(t *testing.T) {
+	tests := []struct {
+		name string
+		rules string
+		wantBFC bool
+	}{
+		{
+			name: "valid selector in list applies when another selector does not match",
+			rules: ".missing, .parent { overflow: hidden; }",
+			wantBFC: true,
+		},
+		{
+			name: "invalid selector list member does not discard valid member",
+			rules: "???, .parent { overflow: hidden; }",
+			wantBFC: true,
+		},
+		{
+			name: "specificity comes from matching selector rather than list maximum",
+			rules: "#other, .parent { overflow: hidden; } div.parent { overflow: visible; }",
+			wantBFC: false,
+		},
+		{
+			name: "most specific matching selector in one list wins",
+			rules: ".parent, div.parent { overflow: hidden; } .parent { overflow: visible; }",
+			wantBFC: true,
+		},
+		{
+			name: "all invalid selector members do not affect later valid rules",
+			rules: "???, # { overflow: hidden; } .parent { overflow: visible; }",
+			wantBFC: false,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { margin-top: 10px; margin-bottom: 0; }
+				.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+				` + tc.rules + `
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if tc.wantBFC {
+				if parent.Content.Y != 10 || child.Content.Y-parent.Content.Y != 30 || parent.Content.Height != 40 {
+					t.Fatalf("selector list should establish BFC: parent=%+v child=%+v", parent, child)
+				}
+			} else if parent.Content.Y != 30 || child.Content.Y-parent.Content.Y != 0 || parent.Content.Height != 10 {
+				t.Fatalf("selector list should allow margin collapse: parent=%+v child=%+v", parent, child)
+			}
+		})
+	}
+}
