@@ -25,7 +25,11 @@ Make the internal representation used for escaped selector punctuation reversibl
 
 ## Verification
 
-The change was committed directly to `main`. GitHub Actions status must be checked for the exact test commit before claiming tests or vet passed. No local Go execution is claimed.
+- The first CI run for the initial test commit exposed a regression: encoding `#` and `.` as marker-plus-literal punctuation still collided with the selector matcher's structural delimiters.
+- Corrected the representation to use distinct private-use marker pairs for hash and dot, while doubling literal marker runes.
+- The corrective implementation is committed on `main` as `f6cc76b`.
+- The corrected commit's CI must complete before tests or vet are marked successful.
+- No local Go execution is claimed.
 
 ## Limitations
 
