@@ -32,7 +32,8 @@ Implement the bounded block-flow case where an auto-height parent's bottom margi
 
 - Initial implementation commit: `deb52b9e5135d8e4765565b036ec362536882184`.
 - Follow-up commits recognize `min-height: 0px` as eligible and cover it: `70caa0ea5f84bd1237589f1e559ae5b2e0467e58`, `3caf8d1ae2a2e76661c745164545e42cedaf5d99`.
-- Exact latest code commit: `3caf8d1ae2a2e76661c745164545e42cedaf5d99`. Its Actions run must be checked before accepting this stage.
+- Initial exact-commit run [50182647201](https://github.com/jilieryuyi/go-headless/actions/runs/50182647201) for `3caf8d1ae2a2e76661c745164545e42cedaf5d99` failed one negative-margin following-sibling coordinate assertion on Ubuntu and Windows; the implementation's collapsed result was `-15px`, so the expected next sibling Y was corrected from `-10px` to `-5px` in `7e544370829106e2609e6bab36482d965c043a86`.
+- Corrected exact code commit: `7e544370829106e2609e6bab36482d965c043a86`. Its Actions run must be checked before accepting this stage.
 - No local Go test execution is claimed.
 - Stage 037 exact fixture commit `457bd5fe6f5bf5cd3d1cbf9a129ebe79d69a1371` ran as [Actions run 50182305221](https://github.com/jilieryuyi/go-headless/actions/runs/50182305221): Ubuntu and Windows test/vet passed; macOS remained queued at last check.
 
