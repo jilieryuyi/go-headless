@@ -68,7 +68,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Percentage height resolution against definite containing-block heights.
 - [x] Pixel/percentage min-height and max-height constraints, including border-box conversion.
 - [x] Initial adjoining vertical margin collapse for adjacent in-flow block siblings.
-- [x] Bounded empty-block margin collapsing through to adjacent in-flow block siblings (Stage 035; exact-commit CI pending).
+- [x] Bounded empty-block margin collapsing through to adjacent in-flow block siblings (Stage 035; corrected exact-commit CI run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705) pending).
 - [ ] Parent/first-child and parent/last-child margin collapsing; BFC boundaries.
 - [ ] Full block formatting context and normal flow.
 - [ ] Inline formatting, text runs, line breaking, and font metrics.
