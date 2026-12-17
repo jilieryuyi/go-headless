@@ -98,3 +98,55 @@ func TestParseCSSUnterminatedBlockDoesNotPanic(t *testing.T) {
 		t.Fatalf("unterminated outer block yielded %d rules, want none", len(got))
 	}
 }
+
+
+func TestParseCSSDeclarationsSkipsMalformedNamesAndContinues(t *testing.T) {
+	got := ParseInlineStyle("1bad: ignored; color: red; --theme-color: navy; bad name: ignored; -webkit-user-select: none")
+	if _, ok := got["1bad"]; ok {
+		t.Fatal("numeric-leading property name should be rejected")
+	}
+	if _, ok := got["bad name"]; ok {
+		t.Fatal("property name containing whitespace should be rejected")
+	}
+	for property, want := range map[string]string{
+		"color": "red",
+		"--theme-color": "navy",
+		"-webkit-user-select": "none",
+	} {
+		if got[property] != want {
+			t.Errorf("%s = %q, want %q", property, got[property], want)
+		}
+	}
+}
+
+func FuzzParseCSSNoPanic(f *testing.F) {
+	seeds := []string{
+		"",
+		"p { color: red; }",
+		"@media screen { p { color: red; } } span { color: blue; }",
+		"p { content: \"}; /* text */ {\"; color: red; }",
+		"p { color red; margin: 1px 2px; }",
+		"p { color: 'unterminated; }",
+		"/* unterminated",
+		"p { --x: var(--y, red); color: green !important; }",
+	}
+	for _, seed := range seeds {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, source string) {
+		if len(source) > 1<<20 {
+			t.Skip()
+		}
+		first := parseCSS(source, 0)
+		second := parseCSS(source, 0)
+		if !reflect.DeepEqual(first, second) {
+			t.Fatal("parseCSS produced different results for identical input")
+		}
+		firstInline := ParseInlineStyle(source)
+		secondInline := ParseInlineStyle(source)
+		if !reflect.DeepEqual(firstInline, secondInline) {
+			t.Fatal("ParseInlineStyle produced different results for identical input")
+		}
+		_ = parseSelectorList(source)
+	})
+}

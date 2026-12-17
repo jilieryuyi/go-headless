@@ -29,7 +29,7 @@
 
 ## Immediate next increment
 
-Run selector tests and fuzz seed corpus. CSS parser recovery now handles balanced nested blocks, skips nested at-rules as a unit, and preserves comment markers/braces inside strings. Continue with malformed-token and declaration recovery tests; DOM child/sibling combinators and selector lists remain explicitly unsupported. Do not start a large standards implementation without a bounded acceptance test.
+Run selector tests and fuzz seed corpus. CSS parser recovery now handles balanced nested blocks, skips nested at-rules as a unit, and preserves comment markers/braces inside strings. Declaration parsing now validates property-name tokens while preserving custom properties and vendor prefixes; a CSS parser fuzz target checks panic safety and deterministic results. Continue with malformed-token recovery and tokenizer coverage; DOM child/sibling combinators and selector lists remain explicitly unsupported. Do not start a large standards implementation without a bounded acceptance test.
 
 ## Verification policy
 

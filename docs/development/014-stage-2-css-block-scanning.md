@@ -20,3 +20,11 @@ Tests are colocated in `css_test.go`. They cover nested at-rules, strings contai
 ## Limitations
 
 This is not a full CSS Syntax tokenizer. Escapes, media-query evaluation, and standards-complete error recovery remain future work.
+
+
+## Follow-up: declaration token validation and fuzzing
+
+- Reject malformed property-name tokens (whitespace, punctuation, and numeric-leading names) while accepting custom properties (`--*`) and vendor-prefixed properties.
+- Add `FuzzParseCSSNoPanic` in the colocated `css_test.go`, seeded with nested at-rules, quoted braces, comments, malformed declarations, and custom properties.
+- The fuzz target checks parser panic safety and deterministic output for identical inputs.
+- CI for the preceding scanner commit had Ubuntu tests/vet passing while Windows was still running and macOS queued at inspection time. This follow-up has its own CI run; no result is assumed.

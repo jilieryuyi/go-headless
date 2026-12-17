@@ -177,6 +177,28 @@ func stripCSSComments(source string) string {
 	return result.String()
 }
 
+
+func validCSSPropertyName(property string) bool {
+	if property == "" {
+		return false
+	}
+	if strings.HasPrefix(property, "--") {
+		if len(property) == 2 {
+			return false
+		}
+	} else if property[0] < 'a' || property[0] > 'z' && property[0] != '-' {
+		return false
+	}
+	for i := 0; i < len(property); i++ {
+		ch := property[i]
+		if ch >= 'a' && ch <= 'z' || ch >= '0' && ch <= '9' || ch == '-' || ch == '_' {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
 func parseCSSDeclarations(source string) map[string]cssDeclaration {
 	result := make(map[string]cssDeclaration)
 	for _, item := range splitCSS(source, ';') {
@@ -184,7 +206,7 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 		if colon < 1 { continue }
 		property := strings.ToLower(strings.TrimSpace(item[:colon]))
 		value := strings.TrimSpace(item[colon+1:])
-		if property == "" || value == "" { continue }
+		if !validCSSPropertyName(property) || value == "" { continue }
 		important := false
 		lower := strings.ToLower(value)
 		if index := strings.LastIndex(lower, "!important"); index >= 0 && strings.TrimSpace(lower[index:]) == "!important" {

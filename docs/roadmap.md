@@ -31,6 +31,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Embedded style blocks and inline style declarations.
 - [x] Basic selectors, specificity, source order, !important, and inherited text properties.
 - [x] Balanced CSS block scanning and safe skipping of nested at-rules.
+- [x] Validate declaration property-name tokens; retain custom properties and vendor-prefixed names.
+- [x] Add CSS parser fuzz coverage for panic safety and deterministic results.
 - [ ] CSS Syntax tokenizer, escapes, media-query evaluation, and complete error recovery.
 - [ ] Full Selectors support, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
 
