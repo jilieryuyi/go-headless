@@ -28,7 +28,8 @@ Make the internal representation used for escaped selector punctuation reversibl
 - The first CI run for the initial test commit exposed a regression: encoding `#` and `.` as marker-plus-literal punctuation still collided with the selector matcher's structural delimiters.
 - Corrected the representation to use distinct private-use marker pairs for hash and dot, while doubling literal marker runes.
 - The corrective implementation is committed on `main` as `f6cc76b`.
-- The corrected commit's CI must complete before tests or vet are marked successful.
+- GitHub Actions run `50089815556` for implementation commit `f6cc76b`: Ubuntu `CGO_ENABLED=0 go test ./...` passed; Ubuntu vet was still running at the latest check; Windows was setting up Go and macOS remained queued.
+- Cross-platform CI is therefore still in progress; do not mark the stage fully verified yet.
 - No local Go execution is claimed.
 
 ## Limitations
