@@ -20,7 +20,7 @@ Extend regression coverage for an eligible nested empty block whose parent top a
 ## Verification
 
 - Test commit: `5f85a63d3711561d4f4d8ef9cb9d610caf53a89a`.
-- The exact-commit workflow lookup initially returned no run; recheck Actions before accepting this stage.
+- Exact-commit Actions run [50183452339](https://github.com/jilieryuyi/go-headless/actions/runs/50183452339) is active. Windows test/vet steps passed; Ubuntu was still running and macOS remained queued at last check. Stage 040 is not yet accepted.
 - Stage 039 follow-up run [50183225079](https://github.com/jilieryuyi/go-headless/actions/runs/50183225079) passed test/vet on Ubuntu and Windows; macOS remained queued at last lookup.
 - No local Go test execution is claimed.
 
