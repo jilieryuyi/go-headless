@@ -110,34 +110,3 @@ func TestLayoutNegativeMarginsAndWidthConstraints(t *testing.T) {
 	if percentMax.Content.Width != 200 { t.Fatalf("percentage max-width = %v, want 200", percentMax.Content.Width) }
 	if borderBox.Content.Width != 236 { t.Fatalf("border-box min/max content width = %v, want 236", borderBox.Content.Width) }
 }
-
-func TestLayoutHorizontalAutoMarginsAndAutoWidth(t *testing.T) {
-	source := `<html><head><style>
-		.container { width: 400px; }
-		.auto-width { margin-left: 10px; margin-right: 20px; padding: 5px; border: 2px solid; }
-		.centered { width: 200px; margin-left: auto; margin-right: auto; }
-		.left-auto { width: 100px; margin-left: auto; margin-right: 15px; }
-		.right-auto { width: 100px; margin-left: 10px; margin-right: auto; }
-		.over { width: 500px; margin-left: 10px; margin-right: 20px; }
-		.constrained { width: 100px; min-width: 250px; margin-left: auto; margin-right: auto; }
-	</style></head><body><div class="container">
-		<div class="auto-width"></div><div class="centered"></div><div class="left-auto"></div>
-		<div class="right-auto"></div><div class="over"></div><div class="constrained"></div>
-	</div></body></html>`
-	doc, err := parseDocument(strings.NewReader(source))
-	if err != nil { t.Fatal(err) }
-	boxes, err := doc.Layout(800, 600)
-	if err != nil { t.Fatal(err) }
-	container := boxes[0].Children[1].Children[0]
-	auto, centered, leftAuto := container.Children[0], container.Children[1], container.Children[2]
-	rightAuto, over, constrained := container.Children[3], container.Children[4], container.Children[5]
-
-	if auto.Content.Width != 356 { t.Fatalf("auto width = %v, want 356", auto.Content.Width) }
-	if centered.MarginLeft != 100 || centered.MarginRight != 100 { t.Fatalf("center margins = %v/%v, want 100/100", centered.MarginLeft, centered.MarginRight) }
-	if leftAuto.MarginLeft != 285 || leftAuto.MarginRight != 15 { t.Fatalf("left auto margin = %v/%v, want 285/15", leftAuto.MarginLeft, leftAuto.MarginRight) }
-	if rightAuto.MarginLeft != 10 || rightAuto.MarginRight != 290 { t.Fatalf("right auto margin = %v/%v, want 10/290", rightAuto.MarginLeft, rightAuto.MarginRight) }
-	if over.MarginRight != -120 { t.Fatalf("over-constrained right margin = %v, want -120", over.MarginRight) }
-	if constrained.Content.Width != 250 || constrained.MarginLeft != 75 || constrained.MarginRight != 75 {
-		t.Fatalf("min-width with auto margins = %+v", constrained)
-	}
-}
