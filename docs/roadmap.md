@@ -68,7 +68,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Percentage height resolution against definite containing-block heights.
 - [x] Pixel/percentage min-height and max-height constraints, including border-box conversion.
 - [x] Initial adjoining vertical margin collapse for adjacent in-flow block siblings.
-- [ ] Empty-block margin collapsing.
+- [x] Bounded empty-block margin collapsing through to adjacent in-flow block siblings (Stage 035; exact-commit CI pending).
 - [ ] Parent/first-child and parent/last-child margin collapsing; BFC boundaries.
 - [ ] Full block formatting context and normal flow.
 - [ ] Inline formatting, text runs, line breaking, and font metrics.
@@ -83,7 +83,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Implement vertical percentage sizing only when the containing block has a definite height.
 - [x] Add pixel/percentage min/max-height constraints with border-box conversion.
 - [x] Implement adjoining vertical margin collapse for adjacent normal-flow block siblings.
-- [ ] Implement empty-block margin collapsing, beginning with an empty in-flow block between siblings and positive, negative, and mixed margins.
+- [x] Implement the bounded empty-block-through case with positive, negative, and mixed margin fixtures (Stage 035; exact-commit CI pending).
 - [ ] Extend collapsing to parent/child edges and explicit BFC boundaries.
 
 ## Milestone 4 — Paint and screenshots
@@ -149,6 +149,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS escaped comment delimiters](development/032-stage-2-css-escaped-comment-delimiters.md)
 - [Stage 2 CSS form-feed string recovery](development/033-stage-2-css-form-feed-string-recovery.md)
 - [Stage 2 CI acceptance and Stage 3 handoff](development/034-stage-2-ci-acceptance-and-stage-3-handoff.md)
+- [Stage 3 empty-block margin collapse](development/035-stage-3-empty-block-margin-collapse.md)
 
 ## Engineering policy
 
