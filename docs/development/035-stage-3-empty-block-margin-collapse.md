@@ -22,9 +22,10 @@ Parent/child edge collapsing and BFC boundaries are intentionally excluded.
 
 ## Verification
 
-- Exact commit under verification: `bc44ac273b22488028106935ae59b4842bfacdfc`.
-- GitHub Actions run [50181187619](https://github.com/jilieryuyi/go-headless/actions/runs/50181187619) was queued when this record was written.
-- Ubuntu, macOS, and Windows test/vet results are pending. No local Go test execution is claimed.
+- Initial exact-commit run [50181187619](https://github.com/jilieryuyi/go-headless/actions/runs/50181187619) exposed a mixed-margin chain defect: pairwise summation discarded the independent maximum-positive and minimum-negative components. Its Ubuntu test failed as expected; vet was skipped.
+- Corrected the algorithm by preserving a margin strut with separate positive and negative extrema across the full empty-block chain.
+- Current exact commit under verification: `b0fa283b6d4567250f1169f8b389562a0cf80eed`.
+- GitHub Actions run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705) is queued/in progress. Ubuntu, macOS, and Windows test/vet results remain pending. No local Go test execution is claimed.
 
 ## Limitations
 
