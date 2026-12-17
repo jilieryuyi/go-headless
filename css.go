@@ -229,7 +229,7 @@ func isCSSNameChar(r rune) bool {
 func parseCSSDeclarations(source string) map[string]cssDeclaration {
 	result := make(map[string]cssDeclaration)
 	for _, item := range splitCSS(source, ';') {
-		colon := strings.IndexByte(item, ':')
+		colon := findCSSDeclarationColon(item)
 		if colon < 1 { continue }
 		property := strings.ToLower(strings.TrimSpace(item[:colon]))
 		value := strings.TrimSpace(item[colon+1:])
@@ -250,24 +250,74 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 	return result
 }
 
+// findCSSDeclarationColon finds the declaration separator, ignoring colons in
+// strings, comments, and nested component values.
+func findCSSDeclarationColon(source string) int {
+	var quote byte
+	escaped := false
+	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if escaped { escaped = false; continue }
+		if quote != 0 {
+			if ch == '\\' { escaped = true } else if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
+			end := strings.Index(source[i+2:], "*/")
+			if end < 0 { return -1 }
+			i += end + 3
+			continue
+		}
+		if ch == '\\' { escaped = true; continue }
+		if ch == '"' || ch == '\'' { quote = ch; continue }
+		switch ch {
+		case '(': parenDepth++
+		case ')': if parenDepth > 0 { parenDepth-- }
+		case '[': bracketDepth++
+		case ']': if bracketDepth > 0 { bracketDepth-- }
+		case '{': braceDepth++
+		case '}': if braceDepth > 0 { braceDepth-- }
+		case ':':
+			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 { return i }
+		}
+	}
+	return -1
+}
+
 func splitCSS(source string, delimiter byte) []string {
 	var parts []string
-	start, depth := 0, 0
+	start := 0
+	parenDepth, bracketDepth, braceDepth := 0, 0, 0
 	var quote byte
 	escaped := false
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if escaped { escaped = false; continue }
+		if quote != 0 {
+			if ch == '\\' { escaped = true } else if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
+			end := strings.Index(source[i+2:], "*/")
+			if end < 0 { break }
+			i += end + 3
+			continue
+		}
 		if ch == '\\' { escaped = true; continue }
-		if quote != 0 { if ch == quote { quote = 0 }; continue }
 		if ch == '"' || ch == '\'' { quote = ch; continue }
 		switch ch {
-		case '(':
-			depth++
-		case ')':
-			if depth > 0 { depth-- }
+		case '(': parenDepth++
+		case ')': if parenDepth > 0 { parenDepth-- }
+		case '[': bracketDepth++
+		case ']': if bracketDepth > 0 { bracketDepth-- }
+		case '{': braceDepth++
+		case '}': if braceDepth > 0 { braceDepth-- }
 		default:
-			if ch == delimiter && depth == 0 { parts = append(parts, strings.TrimSpace(source[start:i])); start = i+1 }
+			if ch == delimiter && parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
+				parts = append(parts, strings.TrimSpace(source[start:i]))
+				start = i + 1
+			}
 		}
 	}
 	return append(parts, strings.TrimSpace(source[start:]))
