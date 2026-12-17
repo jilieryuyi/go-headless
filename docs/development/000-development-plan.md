@@ -208,3 +208,14 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify quoted/escaped semicolons do not split declarations incorrectly.
 - [x] Assert recovered Overflow declarations through BFC and margin-collapse geometry in `layout_test.go`.
 - [ ] Verify exact Stage 051 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 052 — Cross-style-element cascade ordering
+
+- [x] Verify later embedded style elements participate in source order for equal-specificity declarations.
+- [x] Verify selector specificity outranks later source order.
+- [x] Verify stylesheet important declarations outrank inline normal declarations.
+- [x] Verify inline important declarations outrank stylesheet important declarations.
+- [x] Verify important declarations preserve source order across separate style elements.
+- [x] Assert cascade outcomes through BFC and margin-collapse geometry in `layout_test.go`.
+- [ ] Verify exact Stage 052 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
