@@ -82,7 +82,7 @@ func WithViewport(width, height int) Option {
 			return errors.New("goheadless: viewport dimensions must be positive")
 		}
 		const maxViewportPixels = 64 * 1024 * 1024
-		if int64(width)*int64(height) > maxViewportPixels {
+		if int64(width) > maxViewportPixels/int64(height) {
 			return errors.New("goheadless: viewport exceeds the maximum pixel budget")
 		}
 		cfg.renderConfig.ViewportWidth = width
