@@ -159,7 +159,17 @@ func stripCSSComments(source string) string {
 		ch := source[i]
 		if quote != 0 {
 			result.WriteByte(ch)
-			if ch == '\\' { next := consumeCSSEscape(source, i); result.WriteString(source[i+1:next]); i = next - 1 } else if ch == quote { quote = 0 }
+			if ch == '\\' {
+				next := consumeCSSEscape(source, i)
+				result.WriteString(source[i+1:next])
+				i = next - 1
+			} else if ch == quote {
+				quote = 0
+			} else if ch == '\n' || ch == '\r' {
+				// CSS strings cannot contain an unescaped newline. End the
+				// malformed string so comments and following rules can recover.
+				quote = 0
+			}
 			continue
 		}
 		if ch == '\\' {
