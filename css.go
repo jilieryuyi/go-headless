@@ -114,7 +114,7 @@ func findCSSBlockStart(source string) int {
 			if ch == quote { quote = 0 }
 			continue
 		}
-		if ch == '"' || ch == '\'' { quote = ch; continue }
+		if ch == '"' || ch == '\' { quote = ch; continue }
 		if ch == '{' { return i }
 	}
 	return -1
@@ -132,7 +132,7 @@ func findCSSBlockEnd(source string, open int) int {
 			if ch == quote { quote = 0 }
 			continue
 		}
-		if ch == '"' || ch == '\'' { quote = ch; continue }
+		if ch == '"' || ch == '\' { quote = ch; continue }
 		switch ch {
 		case '{': depth++
 		case '}':
@@ -160,7 +160,7 @@ func stripCSSComments(source string) string {
 			if ch == '\\' { escaped = true } else if ch == quote { quote = 0 }
 			continue
 		}
-		if ch == '"' || ch == '\'' {
+		if ch == '"' || ch == '\' {
 			quote = ch
 			result.WriteByte(ch)
 			continue
