@@ -170,3 +170,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify a `display: none` child with overflow styling is omitted from in-flow BFC-child detection and margin flow.
 - [x] Keep geometry-based regression cases in `layout_test.go`.
 - [ ] Verify exact Stage 047 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 048 — Overflow unset and cascade specificity
+
+- [x] Implement CSS-wide `unset` semantics: inherited properties inherit; non-inherited properties reset to their initial value.
+- [x] Verify `overflow: unset` resets both non-inherited axes even when the parent has hidden or clip overflow.
+- [x] Verify axis-level unset independently and preserve the other axis' BFC-triggering value.
+- [x] Verify type/class and ID/class specificity, plus important-over-normal precedence, using layout geometry.
+- [ ] Verify exact Stage 048 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
