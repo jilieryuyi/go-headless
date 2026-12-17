@@ -307,3 +307,37 @@ func TestParseCSSDeclarationsSkipsHexEscapeTerminatorWhileScanning(t *testing.T)
 		t.Errorf("color = %q, want blue", got["color"])
 	}
 }
+
+func TestParseCSSDeclarationsRejectsUnbalancedComponentValues(t *testing.T) {
+	got := ParseInlineStyle("width: calc(100% - 2px; color: red; height: 10px")
+	if _, ok := got["width"]; ok { t.Fatal("unclosed function value must be rejected") }
+	if got["color"] != "red" || got["height"] != "10px" {
+		t.Fatalf("following declarations were not recovered: %#v", got)
+	}
+	for _, source := range []string{
+		"width: [1px)", "width: {1px]", "width: 1px)", "width: 1px]", "width: 1px}",
+	} {
+		if value, ok := ParseInlineStyle(source)["width"]; ok {
+			t.Errorf("malformed declaration %q was accepted as %q", source, value)
+		}
+	}
+}
+
+func TestValidCSSDeclarationValueStructure(t *testing.T) {
+	valid := []string{
+		"calc(100% - 2px)", "url(data:image/svg+xml;utf8,<svg></svg>)",
+		"[foo(bar)]", "{a: b}", "\"quoted; value\"",
+		"\"line\\\r\ncontinued\"",
+	}
+	for _, source := range valid {
+		if !validCSSDeclarationValue(source) { t.Errorf("valid value %q rejected", source) }
+	}
+	invalid := []string{
+		"calc(1px", "1px)", "[a)", "{a]", "\"unterminated",
+		"bad\\", "bad\\\nvalue", "([)]",
+	}
+	for _, source := range invalid {
+		if validCSSDeclarationValue(source) { t.Errorf("invalid value %q accepted", source) }
+	}
+}
+
