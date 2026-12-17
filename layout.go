@@ -145,10 +145,13 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	}
 	contentHeight := cursor - box.Content.Y
 	lastBlockChild := lastInFlowBlockChild(node, rules)
+	minHeight := strings.TrimSpace(style["min-height"])
+	minHeightValue, minHeightIsLength := layoutLengthValue(minHeight)
+	zeroMinHeight := minHeight == "" || (minHeightIsLength && minHeightValue == 0)
 	collapseLastChildBottom := lastBlockChild != nil &&
 		box.BorderBottom == 0 && box.PaddingBottom == 0 &&
 		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto")) &&
-		(strings.TrimSpace(style["min-height"]) == "" || strings.TrimSpace(style["min-height"]) == "0") &&
+		zeroMinHeight &&
 		strings.TrimSpace(style["max-height"]) == ""
 	if collapseLastChildBottom && len(box.Children) > 0 && box.Children[len(box.Children)-1].TagName == lastBlockChild.Data {
 		lastChildBox := box.Children[len(box.Children)-1]
