@@ -25,8 +25,9 @@ type LayoutBox struct {
 }
 
 // Layout calculates the supported block-flow subset for the given CSS-pixel viewport.
-// It is an early layout implementation: inline formatting, margin collapsing,
-// intrinsic sizing, positioned elements, flexbox, and grid are not implemented.
+// It is an early layout implementation: adjacent in-flow block-sibling vertical
+// margins collapse; parent/child and empty-block collapsing remain unsupported.
+// Inline formatting, intrinsic sizing, positioning, flexbox, and grid are not implemented.
 func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, error) {
 	if d == nil || d.root == nil {
 		return nil, errors.New("goheadless: document is not initialized")
