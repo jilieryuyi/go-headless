@@ -501,3 +501,22 @@ func TestLayoutParentLastChildBottomMarginCollapseBlockedByInlineContent(t *test
 		t.Fatalf("following sibling Y with trailing inline content = %v, want 60", next.Content.Y)
 	}
 }
+
+
+func TestLayoutParentLastChildBottomMarginCollapseAllowsZeroMinHeight(t *testing.T) {
+	source := `<html><head><style>
+		body { margin: 0; }
+		.parent { min-height: 0px; margin-bottom: 20px; }
+		.child { height: 10px; margin-bottom: 30px; }
+		.next { height: 5px; margin-top: 5px; }
+	</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	body := boxes[0].Children[0]
+	parent, next := body.Children[0], body.Children[1]
+	if parent.Content.Height != 10 || parent.MarginBottom != 30 || next.Content.Y != 40 {
+		t.Fatalf("zero min-height should allow collapse: parent=%+v next=%+v", parent, next)
+	}
+}
