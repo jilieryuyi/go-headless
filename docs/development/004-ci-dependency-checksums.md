@@ -2,26 +2,27 @@
 
 ## Finding
 
-The GitHub Actions run for the DOM attribute commit failed before compiling or executing tests. The Ubuntu log reported a missing `go.sum` entry for `golang.org/x/net/html`, imported by the repository. The same workflow matrix runs the same dependency resolution on Linux, macOS, and Windows.
+The first CI repair added the checksum for `golang.org/x/net v0.38.0`, but the next GitHub Actions run progressed further and then failed with `go: updates to go.mod needed; to update it: go mod tidy`. Inspection of the pinned dependency's module metadata showed that it declares Go 1.23.0 and four module-graph dependencies.
 
 ## Change
 
-- Added `go.sum` entries for the exact direct dependency already pinned in `go.mod`: `golang.org/x/net v0.38.0`.
-- Did not change the dependency version or add a new dependency.
-- Updated the development plan to require successful checks on the exact commit before calling a stage verified.
+- Set the module language version to `go 1.23.0`, matching the dependency's declared minimum.
+- Recorded the dependency graph required by `golang.org/x/net v0.38.0`: `x/crypto v0.36.0`, `x/sys v0.31.0`, `x/term v0.30.0`, and `x/text v0.23.0` as indirect requirements.
+- Added the corresponding module and go.mod checksums to `go.sum`.
+- No application dependency version was upgraded.
 
 ## Changed files
 
+- `go.mod`
 - `go.sum`
-- `docs/development/000-development-plan.md`
 - `docs/development/004-ci-dependency-checksums.md`
 
 ## Verification
 
-- The previous CI failure was traced to dependency checksum resolution, not a test assertion.
-- The new commit triggers the repository's existing Linux, macOS, and Windows test/vet matrix.
-- This record must be amended only after the new run completes; no passing result is claimed at commit time.
+- The prior CI failure is now understood as an incomplete Go module graph, not an application test failure.
+- The revised module metadata triggers a fresh Linux, macOS, and Windows test/vet matrix.
+- This repair is not considered verified until the exact commit's matrix completes successfully.
 
 ## Next step
 
-Inspect the new run. If it passes, resume Stage 1 DOM work with a separate implementation and colocated-test commit.
+Inspect the new CI run. Once green, keep Stage 1 DOM changes and follow-up selector work isolated in their own commits with colocated tests.

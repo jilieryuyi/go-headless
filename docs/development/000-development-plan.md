@@ -25,7 +25,7 @@
 ## Current progress
 
 - Stage 0 (repository audit and plan): recorded in `001-project-audit.md` and `002-stage-0-baseline.md`.
-- Stage 1 (DOM foundation): in progress; basic attribute mutation, text-content replacement, and element serialization are implemented. Dependency checksum repair is committed; CI validation is pending.
+- Stage 1 (DOM foundation): in progress; basic attribute mutation, text-content replacement, and element serialization are implemented. Dependency checksum and module-graph repair is committed; CI validation is pending.
 
 ## Immediate next increment
 
