@@ -22,7 +22,7 @@ Align malformed CSS string recovery with the CSS newline set by treating form fe
 
 ## Verification
 
-The preceding escaped-comment regression increment passed Ubuntu and Windows `go test ./...` and `go vet ./...` in Actions run `50093791104`; macOS remained queued. The first CI run `50094045156` caught two incomplete recovery paths: declaration splitting did not treat form feed as a boundary, and the initial stylesheet fixture did not contain a valid declaration after the malformed string. Updated `splitCSS` and strengthened the fixture in commit `f31d412`. A fresh exact-commit CI run is pending. No local Go test execution is claimed.
+The preceding escaped-comment regression increment passed Ubuntu and Windows `go test ./...` and `go vet ./...` in Actions run `50093791104`; macOS remained queued. The first CI run `50094045156` caught two incomplete recovery paths: declaration splitting did not treat form feed as a boundary, and the initial stylesheet fixture did not contain a valid declaration after the malformed string. Updated `splitCSS` and strengthened the fixture in commit `f31d412`. Exact-commit Actions run `50094240356` for `f31d412` is active: Ubuntu `go test ./...` and `go vet ./...` passed; Windows is setting up Go and macOS is queued. Cross-platform verification remains pending. No local Go test execution is claimed.
 
 ## Compatibility boundary
 
