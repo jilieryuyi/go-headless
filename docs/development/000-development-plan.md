@@ -155,7 +155,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 ### Stage 046 — Overflow shorthand cascade and computed axes
 
-- [x] Expand `overflow` shorthand into independently cascadeable `overflow-x` and `overflow-y` declarations.
+- [x] Expand one- and two-value `overflow` shorthand into independently cascadeable `overflow-x` and `overflow-y` declarations.
 - [x] Determine BFC from the final cascaded axis values rather than any historical shorthand declaration.
 - [x] Apply the visible/clip cross-axis computed-value rules before BFC detection.
 - [x] Cover declaration order and `!important` precedence with geometry-based tests in `layout_test.go`.
