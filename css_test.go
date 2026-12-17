@@ -422,3 +422,52 @@ func TestCSSSelectorEscapedIdentifierSentinelIsReversible(t *testing.T) {
 		t.Fatalf("escaped punctuation class matched %#v", got)
 	}
 }
+
+
+func TestCSSSelectorEscapedTagNamesAndSelectorListRecovery(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="valid">one</div><dív id="unicode">two</dív><p id="comma,id">three</p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{`d\\69 v#target`, `d\\ED\\AD #unicode`} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("escaped tag selector %q did not match", selector)
+		}
+	}
+
+	if got := findCSSMatch(doc.root, `#comma\\,id, .valid`); got == nil || attribute(got, "id") != "target" {
+		t.Fatalf("selector list with escaped comma matched %#v, want #target", got)
+	}
+	if got := findCSSMatch(doc.root, `#broken\\, #target`); got == nil || attribute(got, "id") != "target" {
+		t.Fatalf("malformed selector-list branch prevented valid match: %#v", got)
+	}
+	for _, selector := range []string{`d\\`, `#bad\\`} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("malformed escape %q unexpectedly matched", selector)
+		}
+	}
+}
+
+func TestCSSSelectorSpecificityForEscapedIdentifiers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		div { color: green; }
+		.card { color: blue; }
+		#target { color: red; }
+		d\\69 v.card { background-color: yellow; }
+	</style><div id="target" class="card">content</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Fatalf("ID selector color = %q, want red", got)
+	}
+	if got, _ := style.Get("background-color"); got != "yellow" {
+		t.Fatalf("escaped tag compound background-color = %q, want yellow", got)
+	}
+}
