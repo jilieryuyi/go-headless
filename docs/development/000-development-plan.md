@@ -27,18 +27,16 @@
 - Stage 0 (repository audit and plan): recorded in `001-project-audit.md` and `002-stage-0-baseline.md`.
 - Stage 1 (DOM foundation): in progress; basic attribute mutation, text-content replacement, and element serialization are implemented. Dependency checksum, module-graph, and layout compile repairs are committed. The root-child indexing and used-right-margin test corrections are committed. The latest selector commit passed Linux and Windows tests plus vet; macOS remains queued in GitHub Actions. Quoted attribute values are parsed without confusing quoted delimiters. Same-element compound selectors, selector lists, descendant, child, adjacent-sibling, and general-sibling combinators are implemented with regression coverage. CSS selector tokenization preserves escaped separators and whitespace while decoding escaped tag, ID, and class identifiers. A CSS block scanner now tracks nested braces and quoted strings and skips nested at-rules. A fuzz target now exercises arbitrary selector input for panic safety and deterministic match counts.
 
-- Stage 2 (CSS correctness): initial block scanning, nested at-rule skipping, property-name validation, declaration tokenization/recovery, CSS escapes, structural value validation, and supported descendant/child/sibling selector combinators are implemented. Escaped tag/ID/class identifiers are supported; the latest increment hardens reversible punctuation-marker handling when a DOM identifier contains the marker rune literally. Exact-commit CI is pending verification; no pass is claimed.
+- Stage 2 (CSS correctness): initial block scanning, nested at-rule skipping, property-name validation, declaration tokenization/recovery, CSS escapes, structural value validation, and supported descendant/child/sibling selector combinators are implemented. Escaped tag/ID/class identifiers and leading universal selectors combined with IDs/classes are supported. Latest selector-list/specificity CI passed Ubuntu and Windows tests plus vet; macOS remained queued at the latest check. The universal-compound increment is newer and awaits its own exact-commit CI.
 
 
 ## Immediate next increment
 
-The latest CSS selector increment makes escaped punctuation markers reversible when DOM identifiers contain the marker rune literally. Regression coverage is consolidated in `css_test.go`. The implementation and test commits are on `main`; verify the exact test commit through GitHub Actions before treating the increment as complete.
-
-Latest selector increment adds regression coverage for escaped type names, escaped commas, malformed selector-list branches, and cascade specificity. The implementation remains deliberately limited to the supported type/ID/class selector grammar and existing combinators.
+The latest CSS increment supports universal selectors combined with IDs and classes (for example `*.card` and `*#target`), rejects invalid type/universal combinations, and adds cascade tests that verify universal selectors contribute zero specificity. Tests remain consolidated in `css_test.go`.
 
 Next bounded CSS work:
-1. Audit selector specificity with multi-part compounds, escaped identifiers, and selector-list cascade ordering; fix only demonstrated defects.
-2. Add explicit parser recovery tests for empty list members, invalid combinator sequences, and malformed escapes.
+1. Add specificity and cascade tests for repeated class components, escaped punctuation in IDs/classes, and selector-list members with different specificity.
+2. Add parser recovery tests for empty selector-list members, repeated combinators, and malformed escape sequences.
 3. Keep attribute selectors, pseudo selectors, namespaces, media queries, property-specific value grammars, and full CSS Syntax recovery explicitly unsupported until separately scoped and tested.
 
 The repository remains a partial static-rendering foundation; do not claim complete browser or standards compatibility.
