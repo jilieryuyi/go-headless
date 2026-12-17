@@ -515,7 +515,7 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
 	flush := func() { if current.Len() > 0 { tokens = append(tokens, current.String()); current.Reset() } }
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
-		if ch == '\\\\' {
+		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
 			if next <= i+1 || next > len(source) { return nil, false }
 			current.WriteString(source[i:next])
@@ -548,7 +548,7 @@ func normalizeCSSCompound(source string) (string, bool) {
 			i++
 			start := i
 			for i < len(source) && source[i] != '#' && source[i] != '.' {
-				if source[i] == '\\\\' {
+				if source[i] == '\\' {
 					next := consumeCSSEscape(source, i)
 					if next <= i+1 || next > len(source) { return "", false }
 					i = next
@@ -563,7 +563,7 @@ func normalizeCSSCompound(source string) (string, bool) {
 		}
 		start := i
 		for i < len(source) && source[i] != '#' && source[i] != '.' {
-			if source[i] == '\\\\' {
+			if source[i] == '\\' {
 				next := consumeCSSEscape(source, i)
 				if next <= i+1 || next > len(source) { return "", false }
 				i = next
@@ -581,7 +581,7 @@ func validCSSSelectorName(source string) bool {
 	if source == "" || !utf8.ValidString(source) { return false }
 	first := true
 	for i := 0; i < len(source); {
-		if source[i] == '\\\\' {
+		if source[i] == '\\' {
 			next := consumeCSSEscape(source, i)
 			if next <= i+1 || next > len(source) { return false }
 			i = next
