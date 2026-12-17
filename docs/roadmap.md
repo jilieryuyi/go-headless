@@ -205,7 +205,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Expand one- and two-value overflow shorthand into independently cascadeable axis declarations.
 - [x] Respect later longhand overrides, later shorthand resets, and `!important` precedence.
 - [x] Compute visible/clip axis values when paired with scrolling/hidden overflow before deciding BFC establishment.
-- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows. The selector-specific tests pass in the corrected Ubuntu run, but the full suite remains blocked by unrelated existing layout failures; see [Stage 054 record](development/054-stage-2-css-attribute-selectors.md).
 
 
 ### Stage 047 — Overflow keywords and BFC participation boundaries
