@@ -93,7 +93,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Audit and implement nested empty-block margin-strut propagation (Stage 039; exact-commit CI pending).
 - [x] Add nested empty-block parent-edge strut regression coverage for positive, negative, and mixed margins (Stage 040; exact-commit CI pending).
 - [x] Propagate eligible nested first-child top margins through empty-block sibling struts (Stage 041; exact-head CI pending).
-- [ ] Add deeper combined top/bottom nested-chain fixtures and unify recursive parent/child edge-collapse state.
+- [x] Add three-level combined top/bottom nested-chain fixtures for positive, negative, and mixed margins (Stage 042; exact-head CI pending).
+- [ ] Model BFC boundaries explicitly and prevent margin propagation across BFC-establishing descendants.
 - [ ] Implement explicit BFC boundaries and float/clearance interactions.
 
 ## Milestone 4 — Paint and screenshots
@@ -166,6 +167,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 3 nested empty-block margin struts](development/039-stage-3-nested-empty-block-margin-struts.md)
 - [Stage 3 nested empty-block parent-edge struts](development/040-stage-3-nested-empty-block-parent-edge-struts.md)
 - [Stage 3 nested empty-block first-child top-margin propagation](development/041-stage-3-nested-empty-block-first-child-top-margin.md)
+- [Stage 3 combined nested empty-block margin struts](development/042-stage-3-combined-nested-empty-block-margin-struts.md)
 
 ## Engineering policy
 
