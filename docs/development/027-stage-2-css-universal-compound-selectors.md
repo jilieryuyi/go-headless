@@ -27,7 +27,7 @@ Correct the supported selector parser so a universal selector can participate in
 
 ## Verification
 
-Implementation commit: `7c94804`. Test commit: `b58ff65`. CI for the exact latest test commit must complete on Linux, macOS, and Windows before this increment is marked verified. No local Go test execution is claimed.
+Implementation commit: `7c94804`. Test commit: `b58ff65`. GitHub Actions run `50090494792` for test commit `b58ff65`: Ubuntu `CGO_ENABLED=0 go test ./...` and `go vet ./...` passed; Windows was setting up Go and macOS was queued at the latest check. The increment is not yet fully verified. No local Go test execution is claimed.
 
 ## Compatibility boundary
 
