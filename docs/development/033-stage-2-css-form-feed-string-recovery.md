@@ -6,9 +6,10 @@ Align malformed CSS string recovery with the CSS newline set by treating form fe
 
 ## Findings and implementation
 
-- `stripCSSComments`, `findCSSBlockStart`, and `findCSSBlockEnd` previously reset malformed quoted-string state on CR/LF only.
+- `stripCSSComments`, `findCSSBlockStart`, and `findCSSBlockEnd` previously reset malformed quoted-string state on CR/LF only. The declaration splitter also needed the same recovery boundary.
 - Updated all three scanners to also reset on form feed, preventing an invalid string from hiding subsequent comments or stylesheet block delimiters.
-- Added `TestParseCSSDeclarationsRecoversAfterUnterminatedStringAtFormFeed` and `TestParseCSSRecoversAfterUnterminatedFormFeedStrings`.
+- Updated `splitCSS` to split malformed declarations at form feed just as it does for CR/LF, allowing later declarations in the same rule to recover.
+- Added `TestParseCSSDeclarationsRecoversAfterUnterminatedStringAtFormFeed` and `TestParseCSSRecoversAfterUnterminatedFormFeedStrings`; the latter verifies both recovery of a later declaration and parsing of the following rule.
 - All CSS regression tests remain in `css_test.go`.
 
 ## Changed files
@@ -21,7 +22,7 @@ Align malformed CSS string recovery with the CSS newline set by treating form fe
 
 ## Verification
 
-The preceding escaped-comment regression increment passed Ubuntu and Windows `go test ./...` and `go vet ./...` in Actions run `50093791104`; macOS remained queued. This form-feed fix and its tests are new and await their own CI run. No local Go test execution is claimed.
+The preceding escaped-comment regression increment passed Ubuntu and Windows `go test ./...` and `go vet ./...` in Actions run `50093791104`; macOS remained queued. The first CI run `50094045156` caught two incomplete recovery paths: declaration splitting did not treat form feed as a boundary, and the initial stylesheet fixture did not contain a valid declaration after the malformed string. Updated `splitCSS` and strengthened the fixture in commit `f31d412`. A fresh exact-commit CI run is pending. No local Go test execution is claimed.
 
 ## Compatibility boundary
 
