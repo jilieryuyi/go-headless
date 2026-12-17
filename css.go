@@ -227,6 +227,10 @@ func isCSSNameChar(r rune) bool {
 }
 
 func parseCSSDeclarations(source string) map[string]cssDeclaration {
+	// Comments are removed before token boundaries are interpreted. The
+	// comment stripper preserves quoted strings and replaces comments with
+	// whitespace so adjacent identifiers cannot accidentally merge.
+	source = stripCSSComments(source)
 	result := make(map[string]cssDeclaration)
 	for _, item := range splitCSS(source, ';') {
 		colon := findCSSDeclarationColon(item)
