@@ -21,7 +21,7 @@ Lock down matching and cascade behavior for escaped punctuation, non-ASCII ident
 
 ## Verification
 
-Initial test commits exposed two fixture problems: the escaped leading-period class was first written as an escaped type selector, then its style assertion used a property outside the current computed-style subset. The fixture now uses an explicit `i.\\.active` compound selector and the supported `color` property. Final test commit: `b57034c`. GitHub Actions run `50091925519` was in progress when checked (Windows setting up Go; Ubuntu and macOS queued). Exact-commit results are pending. No local Go test execution is claimed.
+The initial escaped-class fixture accidentally contained two literal backslashes in the stylesheet, so it did not represent the intended escaped period. CI run `50091925519` failed on that assertion on Ubuntu and Windows; macOS remained queued. The fixture was corrected to contain one CSS escape in commit `dc1364f`. Exact-commit CI for this correction is pending. No local Go test execution is claimed.
 
 ## Compatibility boundary
 
