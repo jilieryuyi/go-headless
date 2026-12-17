@@ -69,7 +69,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Pixel/percentage min-height and max-height constraints, including border-box conversion.
 - [x] Initial adjoining vertical margin collapse for adjacent in-flow block siblings.
 - [x] Bounded empty-block margin collapsing through to adjacent in-flow block siblings (Stage 035; corrected exact-commit CI run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705) pending).
-- [ ] Parent/first-child and parent/last-child margin collapsing; BFC boundaries.
+- [x] Bounded parent/first-child top margin collapsing when parent top border/padding are zero and height is auto (Stage 037; exact-commit CI pending).
+- [ ] Parent/last-child bottom margin collapsing; BFC boundaries.
 - [ ] Full block formatting context and normal flow.
 - [ ] Inline formatting, text runs, line breaking, and font metrics.
 - [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
@@ -85,7 +86,9 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Implement adjoining vertical margin collapse for adjacent normal-flow block siblings.
 - [x] Implement the bounded empty-block-through case with positive, negative, and mixed margin fixtures (Stage 035).
 - [ ] Complete Stage 036 exact-commit CI on macOS (Ubuntu and Windows passed in [50181562613](https://github.com/jilieryuyi/go-headless/actions/runs/50181562613)).
-- [ ] Extend collapsing to parent/child edges and explicit BFC boundaries.
+- [x] Implement bounded parent/first-child top-edge collapsing (Stage 037; CI pending).
+- [ ] Implement parent/last-child bottom-edge collapsing with auto/fixed-height and bottom-edge barrier tests.
+- [ ] Implement explicit BFC boundaries and float/clearance interactions.
 
 ## Milestone 4 — Paint and screenshots
 
@@ -152,6 +155,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CI acceptance and Stage 3 handoff](development/034-stage-2-ci-acceptance-and-stage-3-handoff.md)
 - [Stage 3 empty-block margin collapse](development/035-stage-3-empty-block-margin-collapse.md)
 - [Stage 3 consecutive empty-block margin-strut tests](development/036-stage-3-consecutive-empty-block-margin-struts.md)
+- [Stage 3 parent/first-child top margin collapse](development/037-stage-3-parent-first-child-top-margin-collapse.md)
 
 ## Engineering policy
 
