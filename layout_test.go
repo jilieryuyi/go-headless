@@ -252,3 +252,39 @@ func TestLayoutEmptyBlockMarginDoesNotCollapseThroughPaddingOrContent(t *testing
 		t.Fatalf("non-empty content top margin gap = %v, want 30", got)
 	}
 }
+
+
+func TestLayoutConsecutiveEmptyBlocksPreserveMarginStrut(t *testing.T) {
+	tests := []struct {
+		name string
+		margins [5]string
+		want float64
+	}{
+		{name: "positive chain", margins: [5]string{"10px", "20px", "30px", "40px", "50px"}, want: 50},
+		{name: "negative chain", margins: [5]string{"-10px", "-20px", "-30px", "-40px", "-50px"}, want: -50},
+		{name: "mixed chain", margins: [5]string{"20px", "-10px", "35px", "-5px", "8px"}, want: 25},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				.parent { height: 0; }
+				.before { height: 10px; margin-bottom: ` + tc.margins[0] + `; }
+				.empty-a { margin-top: ` + tc.margins[1] + `; margin-bottom: ` + tc.margins[2] + `; }
+				.empty-b { margin-top: ` + tc.margins[3] + `; margin-bottom: ` + tc.margins[4] + `; }
+				.after { height: 10px; }
+			</style></head><body><div class="parent">
+				<div class="before"></div><div class="empty-a"></div><div class="empty-b"></div><div class="after"></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			children := boxes[0].Children[0].Children[0].Children
+			if len(children) != 4 { t.Fatalf("got %d child boxes, want 4", len(children)) }
+			got := children[3].Content.Y - (children[0].Content.Y + children[0].Content.Height)
+			if got != tc.want {
+				t.Fatalf("consecutive empty-block margin chain = %v, want %v; empty boxes=%+v", got, tc.want, children[1:3])
+			}
+		})
+	}
+}
