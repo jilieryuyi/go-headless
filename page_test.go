@@ -32,8 +32,10 @@ func TestNavigateAndInspectDocument(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got, want := page.Title(); got != want {
-		t.Fatalf("Title() = %q, want %q", got, want)
+	if got, err := page.Title(); err != nil {
+		t.Fatal(err)
+	} else if got != "Go Headless" {
+		t.Fatalf("Title() = %q, want %q", got, "Go Headless")
 	}
 	if got := page.StatusCode(); got != http.StatusOK {
 		t.Fatalf("StatusCode() = %d, want %d", got, http.StatusOK)
