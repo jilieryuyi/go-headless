@@ -197,3 +197,16 @@ func TestParseCSSDeclarationsRespectsEscapesAndComments(t *testing.T) {
 		if got[property] != want { t.Errorf("%s = %q, want %q", property, got[property], want) }
 	}
 }
+
+func TestParseCSSDeclarationsRecoversAfterUnclosedFunction(t *testing.T) {
+	got := ParseInlineStyle("color: rgb(1, 2, 3; width: 20px; height: 10px")
+	for property, want := range map[string]string{"width": "20px", "height": "10px"} {
+		if got[property] != want { t.Errorf("%s = %q, want %q", property, got[property], want) }
+	}
+}
+
+func TestParseCSSDeclarationsRecoversAfterUnterminatedStringAtNewline(t *testing.T) {
+	got := ParseInlineStyle("content: 'broken\ncolor: red; width: 12px")
+	if got["color"] != "red" { t.Errorf("color = %q, want red", got["color"]) }
+	if got["width"] != "12px" { t.Errorf("width = %q, want 12px", got["width"]) }
+}
