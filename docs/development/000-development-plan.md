@@ -33,7 +33,7 @@
 
 ## Immediate next increment
 
-Stage 034 records successful exact-commit cross-platform verification for Stage 033. Stage 035 implements the first bounded empty-block collapse case. Stage 037 adds bounded parent/first-child top-margin collapsing. Stage 043's exact-head CI exposed two related BFC geometry defects: BFC child top/bottom margins were discarded when the BFC root was normalized as an empty subtree, and the following-sibling fixture expected 110px although the measured flow position is 105px. Stage 044 corrects BFC-contained child-margin height accounting, fixes the geometry assertions, and then reruns exact-head CI. Keep all layout tests together in `layout_test.go`.
+Stage 034 records successful exact-commit cross-platform verification for Stage 033. Stage 035 implements the first bounded empty-block collapse case. Stage 037 adds bounded parent/first-child top-margin collapsing. Stage 043's exact-head CI exposed two related BFC geometry defects: BFC child top/bottom margins were discarded when the BFC root was normalized as an empty subtree, and the following-sibling fixture expected 110px although the measured flow position is 105px. Stage 044 corrects BFC-contained child-margin height accounting. Its exact-head CI passed Ubuntu and Windows test/vet; macOS remained queued at last check. Stage 045 adds overflow-x/overflow-y combinations and negative controls for clip-only overflow, keeping all layout tests together in `layout_test.go`.
 
 The repository remains a partial static-rendering foundation; do not claim complete browser or standards compatibility.
 
@@ -143,3 +143,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Preserve both child top and bottom margins in the BFC root's content height.
 - [x] Correct the following-sibling fixture arithmetic for the 80px BFC content height and 15px adjoining sibling margin strut.
 - [ ] Verify the exact Stage 044 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 045 — Overflow-axis BFC semantics
+
+- [x] Cover BFC creation from either overflow axis independently.
+- [x] Cover the mixed `clip` + `auto` axis combination.
+- [x] Assert `overflow: clip` and clip/visible axis pairs do not create a BFC and still permit parent/child margin collapse.
+- [ ] Verify exact Stage 045 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
