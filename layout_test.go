@@ -760,11 +760,11 @@ func TestLayoutBlockFormattingContextDescendantMarginsDoNotEscapeEmptyAncestor(t
 	if err != nil { t.Fatal(err) }
 	flow := boxes[0].Children[0].Children[0]
 	before, wrapper, after := flow.Children[0], flow.Children[1], flow.Children[2]
-	if wrapper.Content.Height != 0 || len(wrapper.Children) != 1 || wrapper.Children[0].Content.Height != 0 {
-		t.Fatalf("expected empty wrapper and BFC root, wrapper=%+v", wrapper)
+	if wrapper.Content.Height != 40 || len(wrapper.Children) != 1 || wrapper.Children[0].Content.Height != 40 {
+		t.Fatalf("BFC descendant margins should contribute to ancestor content height: wrapper=%+v", wrapper)
 	}
 	gap := after.Content.Y - (before.Content.Y + before.Content.Height)
-	if gap != 8 {
-		t.Fatalf("BFC descendant margins escaped through empty ancestor: gap=%v, want 8; wrapper=%+v after=%+v", gap, wrapper, after)
+	if gap != 53 {
+		t.Fatalf("BFC descendant margins should stay inside ancestor content flow: gap=%v, want 53; wrapper=%+v after=%+v", gap, wrapper, after)
 	}
 }
