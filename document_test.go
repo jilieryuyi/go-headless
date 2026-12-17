@@ -171,6 +171,52 @@ func TestDocumentQuerySelectorAttributeSelectors(t *testing.T) {
 	}
 }
 
+
+func TestDocumentQuerySelectorCompoundSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main>
+		<input id="first" class="field active" type="text" disabled>
+		<input id="second" class="field" type="email">
+		<div id="target" class="card active" data-state="ready"></div>
+		<div id="other" class="card" data-state="pending"></div>
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		selector string
+		want     int
+	}{
+		{"input[disabled]", 1},
+		{"input[type=text]", 1},
+		{".field.active", 1},
+		{"#target.active", 1},
+		{".card[data-state=ready]", 1},
+		{"div#target.card[data-state=ready]", 1},
+		{"input#missing[type=text]", 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.selector, func(t *testing.T) {
+			if got := len(doc.QuerySelectorAll(tt.selector)); got != tt.want {
+				t.Fatalf("QuerySelectorAll(%q) returned %d matches, want %d", tt.selector, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestDocumentQuerySelectorRejectsUnsupportedCompoundSyntax(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<div id="parent"><span class="child"></span></div>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{"div span", "div > span", "div, span", "div..bad", "div[attr=]"} {
+		t.Run(selector, func(t *testing.T) {
+			if got := doc.QuerySelectorAll(selector); len(got) != 0 {
+				t.Fatalf("QuerySelectorAll(%q) returned %d matches for unsupported selector", selector, len(got))
+			}
+		})
+	}
+}
+
 func TestDocumentQuerySelectorRejectsInvalidAttributeSelectors(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<div id="x" data-state="ready"></div>`))
 	if err != nil {

@@ -20,7 +20,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Basic attribute lookup, mutation, and removal.
 - [x] Element text-content replacement and element HTML serialization.
 - [ ] Public engine-owned Node API and broader mutation semantics.
-- [ ] Complete classList, innerHTML / outerHTML, and selectors.
+- [ ] Complete classList, innerHTML / outerHTML, selector combinators, selector lists, and full selector compatibility.
+- [x] Initial same-element compound selectors for tag, ID, class, and attribute tests.
 
 ## Milestone 2 — CSS parsing and style computation
 
@@ -102,6 +103,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [CI used-margin assertion correction](development/008-ci-used-margin-assertion.md)
 - [Stage 1 DOM attribute selectors](development/009-stage-1-dom-attribute-selectors.md)
 - [Stage 1 quoted attribute selector parsing](development/010-stage-1-dom-quoted-attribute-values.md)
+- [Stage 1 same-element compound selectors](development/011-stage-1-dom-compound-selectors.md)
 
 ## Engineering policy
 

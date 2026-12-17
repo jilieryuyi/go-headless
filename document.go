@@ -63,8 +63,9 @@ func (d *Document) GetElementByID(id string) *Element {
 }
 
 // QuerySelector returns the first match for the supported simple selector subset:
-// a tag name, #id, .class, [attr], or [attr=value]. Compound selectors and
-// combinators are not supported yet.
+// a tag name, #id, .class, [attr], [attr=value], and compound selectors
+// formed by combining these simple selectors on one element. Combinators
+// and selector lists are not supported.
 func (d *Document) QuerySelector(selector string) *Element {
 	matches := d.QuerySelectorAll(selector)
 	if len(matches) == 0 {
@@ -74,7 +75,7 @@ func (d *Document) QuerySelector(selector string) *Element {
 }
 
 // QuerySelectorAll returns matches in document order for a tag, #id, .class,
-// [attr], or [attr=value] selector.
+// [attr], [attr=value], or a compound selector for one element.
 func (d *Document) QuerySelectorAll(selector string) []*Element {
 	if d == nil || d.root == nil {
 		return nil
@@ -229,6 +230,9 @@ func validHTMLAttributeName(name string) bool {
 }
 
 func selectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
+	if isCompoundSelector(selector) {
+		return compoundSelectorPredicate(selector)
+	}
 	if strings.HasPrefix(selector, "[") {
 		name, expected, hasValue, ok := parseAttributeSelector(selector)
 		if !ok {
@@ -280,6 +284,161 @@ func selectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
 		tag := strings.ToLower(selector)
 		return func(n *xhtml.Node) bool { return n.Data == tag }, true
 	}
+}
+
+func isCompoundSelector(selector string) bool {
+	if selector == "" {
+		return false
+	}
+	if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' {
+		return strings.ContainsAny(selector, "#.[")
+	}
+	seen := byte(0)
+	for i := 0; i < len(selector); i++ {
+		if selector[i] == '[' {
+			end := attributeSelectorEnd(selector, i)
+			if end < 0 {
+				return false
+			}
+			i = end
+			if seen != 0 {
+				return true
+			}
+			seen = '['
+			continue
+		}
+		if selector[i] == '#' || selector[i] == '.' {
+			if seen != 0 {
+				return true
+			}
+			seen = selector[i]
+		}
+	}
+	return false
+}
+
+func compoundSelectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
+	var predicates []func(*xhtml.Node) bool
+	position := 0
+	if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' {
+		end := strings.IndexAny(selector, "#.[")
+		if end < 0 {
+			return nil, false
+		}
+		tag := selector[:end]
+		if !validSelectorIdentifier(tag) {
+			return nil, false
+		}
+		tag = strings.ToLower(tag)
+		predicates = append(predicates, func(n *xhtml.Node) bool { return n.Data == tag })
+		position = end
+	}
+	for position < len(selector) {
+		switch selector[position] {
+		case '#', '.':
+			kind := selector[position]
+			position++
+			start := position
+			for position < len(selector) && !strings.ContainsRune("#.[", rune(selector[position])) {
+				position++
+			}
+			token := selector[start:position]
+			if !validSelectorIdentifier(token) {
+				return nil, false
+			}
+			if kind == '#' {
+				predicates = append(predicates, func(n *xhtml.Node) bool { return attribute(n, "id") == token })
+			} else {
+				predicates = append(predicates, func(n *xhtml.Node) bool {
+					for _, class := range strings.Fields(attribute(n, "class")) {
+						if class == token {
+							return true
+						}
+					}
+					return false
+				})
+			}
+		case '[':
+			end := attributeSelectorEnd(selector, position)
+			if end < 0 {
+				return nil, false
+			}
+			part := selector[position : end+1]
+			name, value, hasValue, ok := parseAttributeSelector(part)
+			if !ok {
+				return nil, false
+			}
+			if hasValue {
+				predicates = append(predicates, func(n *xhtml.Node) bool {
+					for _, attr := range n.Attr {
+						if attr.Namespace == "" && strings.EqualFold(attr.Key, name) {
+							return attr.Val == value
+						}
+					}
+					return false
+				})
+			} else {
+				predicates = append(predicates, func(n *xhtml.Node) bool {
+					for _, attr := range n.Attr {
+						if attr.Namespace == "" && strings.EqualFold(attr.Key, name) {
+							return true
+						}
+					}
+					return false
+				})
+			}
+			position = end + 1
+		default:
+			return nil, false
+		}
+	}
+	if len(predicates) < 2 {
+		return nil, false
+	}
+	return func(n *xhtml.Node) bool {
+		for _, predicate := range predicates {
+			if !predicate(n) {
+				return false
+			}
+		}
+		return true
+	}, true
+}
+
+func attributeSelectorEnd(selector string, start int) int {
+	quote := byte(0)
+	for i := start + 1; i < len(selector); i++ {
+		char := selector[i]
+		if quote != 0 {
+			if char == quote {
+				quote = 0
+			}
+			continue
+		}
+		if char == '"' || char == '\'' {
+			quote = char
+			continue
+		}
+		if char == ']' {
+			return i
+		}
+		if char == '[' {
+			return -1
+		}
+	}
+	return -1
+}
+
+func validSelectorIdentifier(value string) bool {
+	if value == "" {
+		return false
+	}
+	for _, r := range value {
+		if unicode.IsSpace(r) || unicode.IsControl(r) || strings.ContainsRune("#.[\\]>,+:~='\"()", r) {
+			return false
+		}
+	}
+	return true
 }
 
 func parseAttributeSelector(selector string) (name, value string, hasValue, ok bool) {
