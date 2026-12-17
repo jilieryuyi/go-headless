@@ -1097,3 +1097,76 @@ func TestLayoutCSSMalformedDeclarationAndRuleRecovery(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutCSSCascadeAcrossStyleElementsAndInlineImportant(t *testing.T) {
+	tests := []struct {
+		name string
+		styles []string
+		inline string
+		wantBFC bool
+	}{
+		{
+			name: "later style element wins equal specificity",
+			styles: []string{".parent { overflow: hidden; }", ".parent { overflow: visible; }"},
+			wantBFC: false,
+		},
+		{
+			name: "later style element can establish BFC",
+			styles: []string{".parent { overflow: visible; }", ".parent { overflow: hidden; }"},
+			wantBFC: true,
+		},
+		{
+			name: "earlier higher specificity beats later lower specificity",
+			styles: []string{"div.parent { overflow: hidden; }", ".parent { overflow: visible; }"},
+			wantBFC: true,
+		},
+		{
+			name: "stylesheet important beats inline normal",
+			styles: []string{".parent { overflow: hidden !important; }"},
+			inline: "overflow: visible;",
+			wantBFC: true,
+		},
+		{
+			name: "inline important beats stylesheet important",
+			styles: []string{".parent { overflow: hidden !important; }"},
+			inline: "overflow: visible !important;",
+			wantBFC: false,
+		},
+		{
+			name: "later style element important beats earlier important",
+			styles: []string{".parent { overflow: hidden !important; }", ".parent { overflow: visible !important; }"},
+			wantBFC: false,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var styleTags strings.Builder
+			for _, style := range tc.styles {
+				styleTags.WriteString("<style>")
+				styleTags.WriteString(style)
+				styleTags.WriteString("</style>")
+			}
+			inline := ""
+			if tc.inline != "" { inline = " style=\"" + tc.inline + "\"" }
+			source := `<html><head>` + styleTags.String() + `</head><body>
+				<div class="parent"` + inline + `><div class="child"></div></div>
+			</body></html>`
+			source = strings.Replace(source, "<div class=\"parent\"", "<style>body { margin: 0; } .parent { margin-top: 10px; margin-bottom: 0; } .child { height: 10px; margin-top: 30px; margin-bottom: 0; }</style><div class=\"parent\"", 1)
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if tc.wantBFC {
+				if parent.Content.Y != 10 || child.Content.Y-parent.Content.Y != 30 || parent.Content.Height != 40 {
+					t.Fatalf("cascade should establish BFC: parent=%+v child=%+v", parent, child)
+				}
+			} else if parent.Content.Y != 30 || child.Content.Y-parent.Content.Y != 0 || parent.Content.Height != 10 {
+				t.Fatalf("cascade should allow margin collapse: parent=%+v child=%+v", parent, child)
+			}
+		})
+	}
+}
