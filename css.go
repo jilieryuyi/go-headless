@@ -483,15 +483,19 @@ func parseSelectorList(source string) []cssSelector {
 	var selectors []cssSelector
 	for _, raw := range splitCSS(source, ',') {
 		raw = strings.TrimSpace(raw)
-		if raw == "" || strings.ContainsAny(raw, "[]+~:") { continue }
-		tokens := strings.Fields(strings.ReplaceAll(raw, ">", " > "))
+		if raw == "" || strings.ContainsAny(raw, "[]:") { continue }
+		normalized := raw
+		for _, combinator := range []string{">", "+", "~"} {
+			normalized = strings.ReplaceAll(normalized, combinator, " "+combinator+" ")
+		}
+		tokens := strings.Fields(normalized)
 		selector := cssSelector{}
 		var pending byte
 		valid := true
 		for _, token := range tokens {
-			if token == ">" {
+			if len(token) == 1 && strings.ContainsRune(">+~", rune(token[0])) {
 				if len(selector.parts) == 0 || pending != 0 { valid = false; break }
-				pending = '>'
+				pending = token[0]
 				continue
 			}
 			if !validCSSCompound(token) { valid = false; break }
@@ -524,19 +528,41 @@ func validCSSCompound(part string) bool {
 func (s cssSelector) matches(node *xhtml.Node) bool {
 	if len(s.parts) == 0 || len(s.combinators) != len(s.parts)-1 ||
 		!matchesCSSCompound(node, s.parts[len(s.parts)-1]) { return false }
-	current := node.Parent
+	current := node
 	for index := len(s.parts)-2; index >= 0; index-- {
-		if index < len(s.combinators) && s.combinators[index] == '>' {
+		combinator := s.combinators[index]
+		switch combinator {
+		case '>':
+			current = current.Parent
 			if current == nil || current.Type != xhtml.ElementNode || !matchesCSSCompound(current, s.parts[index]) { return false }
-		} else {
+		case ' ':
+			current = current.Parent
 			for current != nil && (current.Type != xhtml.ElementNode || !matchesCSSCompound(current, s.parts[index])) {
 				current = current.Parent
 			}
 			if current == nil { return false }
+		case '+':
+			current = previousElementSibling(current)
+			if current == nil || !matchesCSSCompound(current, s.parts[index]) { return false }
+		case '~':
+			current = previousElementSibling(current)
+			for current != nil && !matchesCSSCompound(current, s.parts[index]) {
+				current = previousElementSibling(current)
+			}
+			if current == nil { return false }
+		default:
+			return false
 		}
-		current = current.Parent
 	}
 	return true
+}
+
+func previousElementSibling(node *xhtml.Node) *xhtml.Node {
+	if node == nil { return nil }
+	for sibling := node.PrevSibling; sibling != nil; sibling = sibling.PrevSibling {
+		if sibling.Type == xhtml.ElementNode { return sibling }
+	}
+	return nil
 }
 
 func matchesCSSCompound(node *xhtml.Node, selector string) bool {
