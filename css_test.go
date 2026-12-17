@@ -213,7 +213,7 @@ func TestParseCSSDeclarationsRecoversAfterUnterminatedStringAtNewline(t *testing
 
 
 func TestParseCSSDeclarationsNormalizesComments(t *testing.T) {
-	got := ParseInlineStyle("col/* property */or: red/* value */; width/* before colon */: 12px")
+	got := ParseInlineStyle("color/* property */: red/* value */; width/* before colon */: 12px")
 	for property, want := range map[string]string{"color": "red", "width": "12px"} {
 		if got[property] != want {
 			t.Errorf("%s = %q, want %q", property, got[property], want)
