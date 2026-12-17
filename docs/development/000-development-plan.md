@@ -108,4 +108,4 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add negative parent/child edge-margin fixture and verify the complete negative strut.
 - [x] Add mixed positive/negative edge-margin fixture preserving independent extrema.
 - [x] Verify nested empty boxes remain zero content-height and following-sibling geometry is correct.
-- [ ] Verify exact code commit `5f85a63d3711561d4f4d8ef9cb9d610caf53a89a` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Verify exact code commit `5f85a63d3711561d4f4d8ef9cb9d610caf53a89a` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows in [run 50183452339](https://github.com/jilieryuyi/go-headless/actions/runs/50183452339); Windows test/vet passed, Ubuntu was running, and macOS queued at last check.
