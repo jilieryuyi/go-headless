@@ -484,16 +484,15 @@ func TestCSSUniversalSelectorInCompoundSpecificity(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, selector := range []string{`*.card`, `*#target`, `div*.card`} {
-		if selector == `div*.card` {
-			continue
-		}
+	for _, selector := range []string{`*.card`, `*#target`} {
 		if got := findCSSMatch(doc.root, selector); got == nil || attribute(got, "id") != "target" {
 			t.Errorf("universal compound selector %q matched %#v", selector, got)
 		}
 	}
-	if got := findCSSMatch(doc.root, `*div`); got != nil {
-		t.Errorf("invalid universal/type compound unexpectedly matched <%s>", got.Data)
+	for _, selector := range []string{`*div`, `div*.card`} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid universal/type compound %q unexpectedly matched <%s>", selector, got.Data)
+		}
 	}
 
 	style, err := doc.ComputedStyle("#target")
