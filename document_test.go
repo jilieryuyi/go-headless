@@ -140,7 +140,7 @@ func TestElementTextMutationHandlesInvalidReceiver(t *testing.T) {
 }
 
 func TestDocumentQuerySelectorAttributeSelectors(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<main><input disabled><input type="text" data-state="ready"><input type='text' data-state="pending"><div data-state=""></div></main>`))
+	doc, err := parseDocument(strings.NewReader(`<main><input disabled><input type="text" data-state="ready"><input type='text' data-state="pending"><div data-state=""></div><div data-state="a]b"></div></main>`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,6 +153,7 @@ func TestDocumentQuerySelectorAttributeSelectors(t *testing.T) {
 		{"[type=text]", 2},
 		{`[type="text"]`, 2},
 		{"[data-state=ready]", 1},
+		{`[data-state="a]b"]`, 1},
 		{`[data-state=""]`, 1},
 		{"[missing]", 0},
 		{"[type]", 2},
@@ -174,7 +175,7 @@ func TestDocumentQuerySelectorRejectsInvalidAttributeSelectors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, selector := range []string{"[]", "[bad name]", "[=value]", "[attr=two words]", "[attr='unterminated]", "[attr=value]tail", "[attr=value][id]"} {
+	for _, selector := range []string{"[]", "[bad name]", "[=value]", "[attr=two words]", "[attr='unterminated]", "[attr=value]tail", "[attr=value][id]", `[attr="unterminated]`, "[attr=a=b]"} {
 		t.Run(selector, func(t *testing.T) {
 			if got := doc.QuerySelectorAll(selector); len(got) != 0 {
 				t.Fatalf("QuerySelectorAll(%q) returned %d matches for invalid selector", selector, len(got))

@@ -230,16 +230,8 @@ func validHTMLAttributeName(name string) bool {
 
 func selectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
 	if strings.HasPrefix(selector, "[") {
-		if !strings.HasSuffix(selector, "]") || strings.Count(selector, "[") != 1 || strings.Count(selector, "]") != 1 {
-			return nil, false
-		}
-		expression := strings.TrimSpace(selector[1 : len(selector)-1])
-		if expression == "" {
-			return nil, false
-		}
-		name, expected, hasValue := strings.Cut(expression, "=")
-		name = strings.TrimSpace(name)
-		if !validHTMLAttributeName(name) {
+		name, expected, hasValue, ok := parseAttributeSelector(selector)
+		if !ok {
 			return nil, false
 		}
 		if !hasValue {
@@ -251,13 +243,6 @@ func selectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
 				}
 				return false
 			}, true
-		}
-		expected = strings.TrimSpace(expected)
-		if len(expected) >= 2 && ((expected[0] == '"' && expected[len(expected)-1] == '"') ||
-			(expected[0] == '\'' && expected[len(expected)-1] == '\'')) {
-			expected = expected[1 : len(expected)-1]
-		} else if strings.ContainsAny(expected, " \t\r\n\f\"'[]=") {
-			return nil, false
 		}
 		return func(n *xhtml.Node) bool {
 			for _, attr := range n.Attr {
@@ -295,6 +280,65 @@ func selectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
 		tag := strings.ToLower(selector)
 		return func(n *xhtml.Node) bool { return n.Data == tag }, true
 	}
+}
+
+func parseAttributeSelector(selector string) (name, value string, hasValue, ok bool) {
+	if len(selector) < 3 || selector[0] != '[' || selector[len(selector)-1] != ']' {
+		return "", "", false, false
+	}
+	expression := selector[1 : len(selector)-1]
+	quote := byte(0)
+	equal := -1
+	for i := 0; i < len(expression); i++ {
+		char := expression[i]
+		if quote != 0 {
+			if char == quote {
+				quote = 0
+			}
+			continue
+		}
+		switch char {
+		case '"', '\'':
+			quote = char
+		case '[', ']':
+			return "", "", false, false
+		case '=':
+			if equal >= 0 {
+				return "", "", false, false
+			}
+			equal = i
+		}
+	}
+	if quote != 0 {
+		return "", "", false, false
+	}
+	if equal < 0 {
+		name = strings.TrimSpace(expression)
+		if !validHTMLAttributeName(name) {
+			return "", "", false, false
+		}
+		return name, "", false, true
+	}
+	name = strings.TrimSpace(expression[:equal])
+	value = strings.TrimSpace(expression[equal+1:])
+	if !validHTMLAttributeName(name) || value == "" {
+		return "", "", false, false
+	}
+	if value[0] == '"' || value[0] == '\'' {
+		delimiter := value[0]
+		if len(value) < 2 || value[len(value)-1] != delimiter {
+			return "", "", false, false
+		}
+		value = value[1 : len(value)-1]
+		if strings.ContainsRune(value, rune(delimiter)) {
+			return "", "", false, false
+		}
+		return name, value, true, true
+	}
+	if strings.ContainsAny(value, " \t\r\n\f\"'[]=") {
+		return "", "", false, false
+	}
+	return name, value, true, true
 }
 
 func attribute(n *xhtml.Node, name string) string {
