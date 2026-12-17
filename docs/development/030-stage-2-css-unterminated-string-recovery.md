@@ -21,7 +21,7 @@ Harden the CSS stylesheet block scanner when malformed quoted strings contain un
 
 ## Verification
 
-The first implementation commit `ea8ee87` reset quote state in the block scanners but CI run `50092524182` showed both regression tests still failing: `stripCSSComments` retained the unterminated quote and hid subsequent delimiters before block scanning. Commit `b454905` fixes the preprocessing scanner to terminate malformed strings at unescaped CR/LF as well. Exact-commit CI for `b454905` is pending. No local Go test execution is claimed; this increment is not verified until CI passes.
+The first implementation `ea8ee87` reset quote state in the header scanner, but CI run `50092524182` showed both regressions still failing because `stripCSSComments` retained malformed quote state. Commit `b454905` reset that preprocessing state; the next run `50092680688` still failed because `findCSSBlockEnd` also needed newline recovery. Commit `6c1061d` fixed the body block scanner, and `a664a88` refined the malformed-header fixture so it models a discarded invalid rule followed by a valid rule. Exact-commit CI run `50092883774` is queued. No local Go test execution is claimed; this increment is not verified until the exact commit passes.
 
 ## Compatibility boundary
 
