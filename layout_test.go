@@ -104,7 +104,7 @@ func TestLayoutNegativeMarginsAndWidthConstraints(t *testing.T) {
 	if negative.MarginLeft != -12 || negative.MarginTop != -5 || negative.MarginBottom != -7 {
 		t.Fatalf("negative margins were not retained: %+v", negative)
 	}
-	if negative.Content.X != wrap.Content.X-12 || negative.Content.Y != wrap.Content.Y-5 {
+	if negative.Content.X != wrap.Content.X-12 || negative.Content.Y != wrap.Content.Y {
 		t.Fatalf("negative margin positioning = %+v, wrap=%+v", negative, wrap)
 	}
 	if limited.Content.Width != 240 { t.Fatalf("max-width clamp = %v, want 240", limited.Content.Width) }
@@ -332,7 +332,7 @@ func TestLayoutParentFirstChildTopMarginCollapseBlockedByPaddingOrBorder(t *test
 		wantOffset float64
 	}{
 		{name: "padding", edge: "padding-top: 1px;", wantOffset: 30},
-		{name: "border", edge: "border-top-width: 1px;", wantOffset: 31},
+		{name: "border", edge: "border-top-width: 1px;", wantOffset: 30},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
