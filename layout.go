@@ -101,7 +101,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		firstMargin := layoutMarginLength(computeNodeStyle(firstBlockChild, rules)["margin-top"])
 		box.Content.Y = y + collapseVerticalMargins(box.MarginTop, firstMargin)
 	} else {
-		box.Content.Y = y + box.MarginTop + box.BorderTop + box.PaddingTop
+		box.Content.Y = y + box.MarginTop
 	}
 	box.Content.Y += box.BorderTop + box.PaddingTop
 	box.Content.Width = contentWidth
