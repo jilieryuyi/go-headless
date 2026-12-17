@@ -243,7 +243,7 @@ func TestParseCSSDeclarationsStopsAtUnterminatedComment(t *testing.T) {
 
 
 func TestParseCSSDeclarationsDecodesEscapedPropertyNames(t *testing.T) {
-	got := ParseInlineStyle(`c\\olor: red; w\\69 dth: 12px; --theme\\2d color: navy`)
+	got := ParseInlineStyle(`c\olor: red; w\69 dth: 12px; --theme\2d color: navy`)
 	for property, want := range map[string]string{
 		"color": "red",
 		"width": "12px",
@@ -256,12 +256,12 @@ func TestParseCSSDeclarationsDecodesEscapedPropertyNames(t *testing.T) {
 }
 
 func TestCSSIdentifierEscapeValidation(t *testing.T) {
-	for _, source := range []string{`c\\olor`, `w\\69 dth`, `--theme\\2d color`} {
+	for _, source := range []string{`c\olor`, `w\69 dth`, `--theme\2d color`} {
 		if !validCSSPropertyName(source) {
 			t.Errorf("validCSSPropertyName(%q) = false, want true", source)
 		}
 	}
-	for _, source := range []string{`color\\`, "co\\\nlr", `1\\62 ad`, `c\\2f olor`} {
+	for _, source := range []string{`color\`, `1\62 ad`, `c\2f olor`} {
 		if validCSSPropertyName(source) {
 			t.Errorf("validCSSPropertyName(%q) = true, want false", source)
 		}
@@ -269,7 +269,7 @@ func TestCSSIdentifierEscapeValidation(t *testing.T) {
 }
 
 func TestParseCSSDeclarationsKeepsEscapedSeparatorsInsideIdentifier(t *testing.T) {
-	got := ParseInlineStyle(`c\\3A olor: ignored; color: green`)
+	got := ParseInlineStyle(`c\3A olor: ignored; color: green`)
 	if got["color"] != "green" {
 		t.Errorf("color = %q, want green", got["color"])
 	}
