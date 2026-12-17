@@ -482,13 +482,8 @@ func looksLikeCSSDeclaration(source string) bool {
 func parseSelectorList(source string) []cssSelector {
 	var selectors []cssSelector
 	for _, raw := range splitCSS(source, ',') {
-		raw = strings.TrimSpace(raw)
-		if raw == "" || strings.ContainsAny(raw, "[]:") { continue }
-		normalized := raw
-		for _, combinator := range []string{">", "+", "~"} {
-			normalized = strings.ReplaceAll(normalized, combinator, " "+combinator+" ")
-		}
-		tokens := strings.Fields(normalized)
+		tokens, ok := tokenizeCSSSelector(strings.TrimSpace(raw))
+		if !ok || len(tokens) == 0 { continue }
 		selector := cssSelector{}
 		var pending byte
 		valid := true
@@ -498,29 +493,94 @@ func parseSelectorList(source string) []cssSelector {
 				pending = token[0]
 				continue
 			}
-			if !validCSSCompound(token) { valid = false; break }
+			part, ok := normalizeCSSCompound(token)
+			if !ok { valid = false; break }
 			if len(selector.parts) > 0 {
 				if pending == 0 { pending = ' ' }
 				selector.combinators = append(selector.combinators, pending)
 			}
-			selector.parts = append(selector.parts, token)
+			selector.parts = append(selector.parts, part)
 			pending = 0
 		}
-		if valid && len(selector.parts) > 0 && pending == 0 {
-			selectors = append(selectors, selector)
-		}
+		if valid && len(selector.parts) > 0 && pending == 0 { selectors = append(selectors, selector) }
 	}
 	return selectors
 }
 
-func validCSSCompound(part string) bool {
-	if part == "*" { return true }
-	for i := 0; i < len(part); i++ {
-		if part[i] == '#' || part[i] == '.' {
-			if i+1 >= len(part) { return false }
+// tokenizeCSSSelector separates unescaped combinators and whitespace while
+// keeping complete CSS escapes inside the current compound selector.
+func tokenizeCSSSelector(source string) ([]string, bool) {
+	var tokens []string
+	var current strings.Builder
+	flush := func() { if current.Len() > 0 { tokens = append(tokens, current.String()); current.Reset() } }
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if ch == '\\\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) { return nil, false }
+			current.WriteString(source[i:next])
+			i = next - 1
+			continue
+		}
+		if isCSSWhitespace(ch) {
+			flush()
+			continue
+		}
+		if ch == '>' || ch == '+' || ch == '~' {
+			flush()
+			tokens = append(tokens, string(ch))
+			continue
+		}
+		current.WriteByte(ch)
+	}
+	flush()
+	return tokens, true
+}
+
+// normalizeCSSCompound decodes escaped names but retains the tag/#/. syntax
+// used by the deliberately small compound-selector matcher.
+func normalizeCSSCompound(source string) (string, bool) {
+	if source == "*" { return source, true }
+	var result strings.Builder
+	for i := 0; i < len(source); {
+		if source[i] == '#' || source[i] == '.' {
+			kind := source[i]
 			i++
-			for i+1 < len(part) && part[i+1] != '#' && part[i+1] != '.' { i++ }
-		} else if !(part[i] == '-' || part[i] == '_' || part[i] >= 'a' && part[i] <= 'z' || part[i] >= 'A' && part[i] <= 'Z' || part[i] >= '0' && part[i] <= '9') { return false }
+			start := i
+			for i < len(source) && source[i] != '#' && source[i] != '.' {
+				if source[i] == '\\\\' {
+					next := consumeCSSEscape(source, i)
+					if next <= i+1 || next > len(source) { return "", false }
+					i = next
+				} else { i++ }
+			}
+			name, ok := decodeCSSIdentifier(source[start:i])
+			if !ok || !validCSSSelectorName(name) { return "", false }
+			result.WriteByte(kind)
+			result.WriteString(name)
+			continue
+		}
+		start := i
+		for i < len(source) && source[i] != '#' && source[i] != '.' {
+			if source[i] == '\\\\' {
+				next := consumeCSSEscape(source, i)
+				if next <= i+1 || next > len(source) { return "", false }
+				i = next
+			} else { i++ }
+		}
+		name, ok := decodeCSSIdentifier(source[start:i])
+		if !ok || !validCSSSelectorName(name) || result.Len() > 0 { return "", false }
+		result.WriteString(name)
+	}
+	return result.String(), result.Len() > 0
+}
+
+func validCSSSelectorName(name string) bool {
+	if name == "" || !utf8.ValidString(name) { return false }
+	for i, r := range name {
+		if i == 0 {
+			if !isCSSNameStart(r) && r != '-' { return false }
+		} else if !isCSSNameChar(r) { return false }
 	}
 	return true
 }
