@@ -133,4 +133,5 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Prevent parent/child top and bottom margin collapse when either side establishes a BFC.
 - [x] Keep BFC descendant margins out of the outgoing empty-subtree strut.
 - [x] Add regression cases for overflow hidden/auto, flow-root, and nested BFC isolation in `layout_test.go`.
+- [x] Keep ancestors containing BFC descendants out of the empty margin-collapsible subtree path; verify internal margins contribute to ancestor content height.
 - [ ] Verify exact test commit `0890a719d28026235c854714e2d838b02dc4893e` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
