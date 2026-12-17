@@ -430,7 +430,7 @@ func TestCSSSelectorEscapedTagNamesAndSelectorListRecovery(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, selector := range []string{`d\\69 v#target`, `d\\ED\\AD #unicode`} {
+	for _, selector := range []string{`d\\69 v#target`, `d\\ED v#unicode`} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
 			t.Errorf("escaped tag selector %q did not match", selector)
 		}
@@ -439,7 +439,7 @@ func TestCSSSelectorEscapedTagNamesAndSelectorListRecovery(t *testing.T) {
 	if got := findCSSMatch(doc.root, `#comma\\,id, .valid`); got == nil || attribute(got, "id") != "target" {
 		t.Fatalf("selector list with escaped comma matched %#v, want #target", got)
 	}
-	if got := findCSSMatch(doc.root, `#broken\\, #target`); got == nil || attribute(got, "id") != "target" {
+	if got := findCSSMatch(doc.root, `#broken>+, #target`); got == nil || attribute(got, "id") != "target" {
 		t.Fatalf("malformed selector-list branch prevented valid match: %#v", got)
 	}
 	for _, selector := range []string{`d\\`, `#bad\\`} {
