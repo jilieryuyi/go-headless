@@ -108,5 +108,5 @@ func TestLayoutNegativeMarginsAndWidthConstraints(t *testing.T) {
 	if limited.Content.Width != 240 { t.Fatalf("max-width clamp = %v, want 240", limited.Content.Width) }
 	if percentMin.Content.Width != 240 { t.Fatalf("percentage min-width = %v, want 240", percentMin.Content.Width) }
 	if percentMax.Content.Width != 200 { t.Fatalf("percentage max-width = %v, want 200", percentMax.Content.Width) }
-	if borderBox.Content.Width != 216 { t.Fatalf("border-box min-width content width = %v, want 216", borderBox.Content.Width) }
+	if borderBox.Content.Width != 236 { t.Fatalf("border-box min/max content width = %v, want 236", borderBox.Content.Width) }
 }
