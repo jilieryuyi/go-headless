@@ -31,7 +31,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Embedded style blocks and inline style declarations.
 - [x] Basic selectors, specificity, source order, !important, and inherited text properties.
 - [x] Balanced CSS block scanning and safe skipping of nested at-rules.
-- [x] Validate declaration property-name tokens; retain custom properties and vendor-prefixed names.
+- [x] Validate CSS property-name identifier starts and name characters; retain custom properties, underscore/non-ASCII names, and vendor prefixes while rejecting malformed names and invalid UTF-8.
 - [x] Add CSS parser fuzz coverage for panic safety and deterministic results.
 - [ ] CSS Syntax tokenizer, escapes, media-query evaluation, and complete error recovery.
 - [ ] Full Selectors support, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
@@ -111,6 +111,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 1 selector fuzz safety](development/012-stage-1-dom-selector-fuzz.md)
 - [Stage 1 DOM descendant selectors](development/013-stage-1-dom-descendant-selectors.md)
 - [Stage 2 CSS block scanning and recovery](development/014-stage-2-css-block-scanning.md)
+- [Stage 2 CSS property-name validation](development/015-stage-2-css-property-names.md)
 
 ## Engineering policy
 
