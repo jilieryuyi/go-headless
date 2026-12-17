@@ -418,16 +418,34 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 	if strings.EqualFold(strings.TrimSpace(style["display"]), "flow-root") {
 		return true
 	}
-	// CSS overflow values other than visible/clip establish a BFC. This
-	// subset intentionally does not model floats or clipping geometry.
-	for _, property := range []string{"overflow", "overflow-x", "overflow-y"} {
-		value := strings.ToLower(strings.TrimSpace(style[property]))
-		switch value {
-		case "hidden", "auto", "scroll", "overlay":
-			return true
-		}
+	// Use the cascaded axis values, not the shorthand declaration: a later
+	// longhand can override either side of overflow independently.
+	x := normalizedOverflowValue(style["overflow-x"])
+	y := normalizedOverflowValue(style["overflow-y"])
+	// Per CSS overflow computation, visible computes to auto when the other
+	// axis is neither visible nor clip; clip computes to hidden in that case.
+	if x != "visible" && x != "clip" {
+		if y == "visible" { y = "auto" } else if y == "clip" { y = "hidden" }
 	}
-	return false
+	if y != "visible" && y != "clip" {
+		if x == "visible" { x = "auto" } else if x == "clip" { x = "hidden" }
+	}
+	return overflowEstablishesBFC(x) || overflowEstablishesBFC(y)
+}
+
+func normalizedOverflowValue(value string) string {
+	value = strings.ToLower(strings.TrimSpace(value))
+	if value == "" { return "visible" }
+	return value
+}
+
+func overflowEstablishesBFC(value string) bool {
+	switch value {
+	case "hidden", "auto", "scroll", "overlay":
+		return true
+	default:
+		return false
+	}
 }
 
 func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
