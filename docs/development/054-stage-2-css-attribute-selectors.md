@@ -24,9 +24,9 @@ Extend the deliberately bounded CSS selector subset with attribute-presence and 
 ## Verification
 
 - The regression test commit is `77f102e24af4c02087a75c682a8d86078d88b684`.
-- The implementation commit is `437c3b9a95da22c0b44bf6b5058379e5811a0691`.
-- Exact-head GitHub Actions run: [50186593539](https://github.com/jilieryuyi/go-headless/actions/runs/50186593539), queued at the time this record was written.
-- Cross-platform `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` are not yet confirmed. This stage must remain unverified until all three operating systems pass.
+- The initial implementation commit was `437c3b9a95da22c0b44bf6b5058379e5811a0691`; CI exposed a value-validation edge case and a regression in universal compound selectors. Both were corrected in `b23ebdfc3e357e0ea24ce00b02324bf90b0b7548`.
+- Initial run [50186593539](https://github.com/jilieryuyi/go-headless/actions/runs/50186593539) found the selector issues above. The corrected exact-head run is [50186697712](https://github.com/jilieryuyi/go-headless/actions/runs/50186697712); it was queued / in progress when this record was updated.
+- The initial run also reported pre-existing layout failures in display:none child filtering and overflow cascade geometry, outside this stage's selector changes. Cross-platform `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` are not yet confirmed. This stage must remain unverified until all three operating systems pass.
 
 ## Follow-up
 
