@@ -341,3 +341,20 @@ func TestValidCSSDeclarationValueStructure(t *testing.T) {
 	}
 }
 
+func TestCSSChildCombinator(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main class="wrap"><section><p class="note">nested</p></section><p class="direct">direct</p></main></body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, selector := range []string{"main > p", "body > main > p.direct", "html body > main > p"} {
+		if got := findCSSMatch(doc.root, selector); got == nil || got.Data != "p" {
+			t.Errorf("selector %q did not match direct child", selector)
+		}
+	}
+	for _, selector := range []string{"main > p.note", "body > p", "main >> p", "> p", "main >"} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid or non-matching selector %q unexpectedly matched <%s>", selector, got.Data)
+		}
+	}
+	if got := findCSSMatch(doc.root, "main p.note"); got == nil || got.Data != "p" {
+		t.Fatal("descendant selector regressed while adding child combinator")
+	}
+}
