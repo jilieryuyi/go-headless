@@ -172,6 +172,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 3 combined nested empty-block margin struts](development/042-stage-3-combined-nested-empty-block-margin-struts.md)
 - [Stage 3 block formatting context margin boundaries](development/043-stage-3-block-formatting-context-margin-boundaries.md)
 - [Stage 3 BFC-contained child margin accounting](development/044-stage-3-bfc-contained-child-margin-accounting.md)
+- [Stage 3 overflow-axis BFC semantics](development/045-stage-3-overflow-axis-bfc-semantics.md)
 
 ## Engineering policy
 
@@ -186,3 +187,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Do not normalize a BFC root with an in-flow block child as an empty-through subtree.
 - [x] Count contained child top and bottom margins in the BFC root's content height.
 - [ ] Confirm the corrected regression suite and vet pass on all three CI operating systems.
+
+
+### Stage 045 — Overflow-axis BFC semantics
+
+- [x] Test BFC creation from overflow-x and overflow-y independently.
+- [x] Test the mixed overflow-x: clip / overflow-y: auto combination.
+- [x] Test clip-only values as negative controls: they do not establish a BFC and allow parent/child margin collapse.
+- [ ] Verify the exact Stage 045 head on Ubuntu, macOS, and Windows.
