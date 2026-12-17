@@ -400,3 +400,25 @@ func TestCSSSelectorEscapedIdentifiers(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSSelectorEscapedIdentifierSentinelIsReversible(t *testing.T) {
+	const marker = "\uE000"
+	doc, err := parseDocument(strings.NewReader("<html><body><p id=\"literal" + marker + "marker\" class=\"literal" + marker + "class\">one</p><p id=\"punctuation#dot.value\" class=\"punctuation#dot.value\">two</p></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := findCSSMatch(doc.root, "#literal"+marker+"marker"); got == nil || attribute(got, "id") != "literal"+marker+"marker" {
+		t.Fatalf("literal sentinel ID matched %#v", got)
+	}
+	if got := findCSSMatch(doc.root, ".literal"+marker+"class"); got == nil || attribute(got, "id") != "literal"+marker+"marker" {
+		t.Fatalf("literal sentinel class matched %#v", got)
+	}
+	if got := findCSSMatch(doc.root, `#punctuation\\#dot\\.value`); got == nil || attribute(got, "id") != "punctuation#dot.value" {
+		t.Fatalf("escaped punctuation ID matched %#v", got)
+	}
+	if got := findCSSMatch(doc.root, `.punctuation\\#dot\\.value`); got == nil || attribute(got, "id") != "punctuation#dot.value" {
+		t.Fatalf("escaped punctuation class matched %#v", got)
+	}
+}
