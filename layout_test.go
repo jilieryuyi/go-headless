@@ -198,3 +198,57 @@ func TestLayoutAdjacentSiblingMarginCollapsing(t *testing.T) {
 		t.Fatalf("mixed adjoining margins collapsed to %v, want 12", got)
 	}
 }
+
+
+func TestLayoutEmptyBlockMarginCollapsingBetweenSiblings(t *testing.T) {
+	tests := []struct {
+		name string
+		before, emptyTop, emptyBottom, after string
+		want float64
+	}{
+		{name: "positive", before: "10px", emptyTop: "20px", emptyBottom: "30px", after: "40px", want: 40},
+		{name: "negative", before: "-10px", emptyTop: "-20px", emptyBottom: "-30px", after: "-40px", want: -40},
+		{name: "mixed", before: "20px", emptyTop: "-10px", emptyBottom: "-5px", after: "5px", want: 10},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				.parent { height: 0; }
+				.before { height: 10px; margin-bottom: ` + tc.before + `; }
+				.empty { margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
+				.after { height: 10px; margin-top: ` + tc.after + `; }
+			</style></head><body><div class="parent"><div class="before"></div><div class="empty"></div><div class="after"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			children := boxes[0].Children[0].Children[0].Children
+			if len(children) != 3 { t.Fatalf("got %d child boxes, want 3", len(children)) }
+			got := children[2].Content.Y - (children[0].Content.Y + children[0].Content.Height)
+			if got != tc.want { t.Fatalf("collapsed gap = %v, want %v; empty box=%+v", got, tc.want, children[1]) }
+		})
+	}
+}
+
+func TestLayoutEmptyBlockMarginDoesNotCollapseThroughPaddingOrContent(t *testing.T) {
+	source := `<html><head><style>
+		.parent { height: 0; }
+		.before { height: 10px; margin-bottom: 10px; }
+		.padded { padding-top: 1px; margin-top: 20px; margin-bottom: 30px; }
+		.content { margin-top: 20px; margin-bottom: 30px; }
+		.after { height: 10px; margin-top: 40px; }
+	</style></head><body><div class="parent">
+		<div class="before"></div><div class="padded"></div><div class="content">x</div><div class="after"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	children := boxes[0].Children[0].Children[0].Children
+	if got := children[1].Content.Y - (children[0].Content.Y + children[0].Content.Height); got != 20 {
+		t.Fatalf("padding boundary gap = %v, want 20", got)
+	}
+	if got := children[2].Content.Y - (children[1].Content.Y + children[1].Content.Height + children[1].PaddingBottom + children[1].BorderBottom); got != 20 {
+		t.Fatalf("non-empty content top margin gap = %v, want 20", got)
+	}
+}
