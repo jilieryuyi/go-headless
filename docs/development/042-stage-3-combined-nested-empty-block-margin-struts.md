@@ -20,7 +20,9 @@ No production algorithm change is included in this stage. The goal is to validat
 ## Verification
 
 - Test commit: `6c29cf130c5bd3707045e15117ed0136aa9313f6`.
-- Exact-head CI run is pending; do not accept until `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` pass on Ubuntu, Windows, and macOS.
+- Initial test commit `6c29cf130c5bd3707045e15117ed0136aa9313f6` exposed a flow-origin bug: the recursive top-edge strut was subtracted from the outer box even though `layoutBlock` had positioned it using only the immediate parent/first-child collapse.
+- Corrective implementation commit `8b61d065c5187fe1f2329a25e147e4a5997d911b` now subtracts only that local collapsed top edge while retaining the full recursive strut for sibling propagation.
+- Exact-head CI is pending; do not accept until `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` pass on Ubuntu, Windows, and macOS.
 - Stage 041 corrected code commit `c9127c45452027a0fcca568ea3fe98a2cce56fe6` passed test/vet on Ubuntu and Windows in [run 50183815596](https://github.com/jilieryuyi/go-headless/actions/runs/50183815596); macOS remained queued at last lookup.
 - No local Go test execution is claimed.
 
