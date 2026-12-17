@@ -601,3 +601,25 @@ func TestParseCSSRecoversAfterUnterminatedStringInRuleBody(t *testing.T) {
 		t.Fatalf("following rule color = %q, want blue", got)
 	}
 }
+
+
+func TestParseCSSPreservesEscapedCRLFInsideStrings(t *testing.T) {
+	rules := parseCSS("p { content: 'before\\\r\n}after'; color: red; }\nspan { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules across escaped CRLF string continuation, want 2", len(rules))
+	}
+	if got := rules[0].declarations["color"].value; got != "red" {
+		t.Fatalf("first rule color = %q, want red", got)
+	}
+	if got := rules[1].declarations["color"].value; got != "blue" {
+		t.Fatalf("second rule color = %q, want blue", got)
+	}
+}
+
+func TestFindCSSBlockStartPreservesEscapedCRLFInHeaderString(t *testing.T) {
+	source := "p \"before\\\r\n{inside\" { color: red; }"
+	want := strings.LastIndex(source, "{")
+	if got := findCSSBlockStart(source); got != want {
+		t.Fatalf("findCSSBlockStart() = %d, want actual block brace at %d", got, want)
+	}
+}
