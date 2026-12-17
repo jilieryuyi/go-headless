@@ -200,7 +200,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 ### Stage 046 — Overflow shorthand cascade and computed axes
 
-- [x] Expand overflow shorthand into independently cascadeable axis declarations.
+- [x] Expand one- and two-value overflow shorthand into independently cascadeable axis declarations.
 - [x] Respect later longhand overrides, later shorthand resets, and `!important` precedence.
 - [x] Compute visible/clip axis values when paired with scrolling/hidden overflow before deciding BFC establishment.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
