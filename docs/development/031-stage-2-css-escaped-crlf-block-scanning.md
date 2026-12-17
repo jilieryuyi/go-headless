@@ -22,7 +22,7 @@ Ensure stylesheet block scanning consumes complete CSS escapes, particularly esc
 
 ## Verification
 
-Previous recovery increment `a664a88` passed `go test ./...` and `go vet ./...` on Ubuntu and Windows in Actions run `50092883774`; macOS remained queued. This increment's code/test commits are `9653a4c` and `f89d2b8`. Exact-commit Actions run `50093177733` is queued. No local Go test execution is claimed; this increment is not verified until CI completes successfully.
+Previous recovery increment `a664a88` passed `go test ./...` and `go vet ./...` on Ubuntu and Windows in Actions run `50092883774`; macOS remained queued. This increment's code/test commits are `9653a4c` and `f89d2b8`. Exact-commit Actions run `50093177733`: Ubuntu `go test ./...` and `go vet ./...` passed; Windows is still setting up Go, and macOS remains queued. Cross-platform verification is therefore pending. No local Go test execution is claimed; this increment is not verified until CI completes successfully.
 
 ## Compatibility boundary
 
