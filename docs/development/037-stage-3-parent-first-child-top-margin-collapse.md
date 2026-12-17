@@ -22,6 +22,7 @@ The implementation is restricted to parents with no top border or top padding an
 - Mixed margins: parent 20px and child -8px collapse to 12px.
 - Padding-top and border-top each prevent parent/first-child collapse.
 - Preceding non-whitespace text prevents parent/first-child collapse.
+- A following sibling remains positioned after the parent's collapsed top edge and content height.
 
 ## Changed files
 
