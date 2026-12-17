@@ -32,7 +32,7 @@
 
 ## Immediate next increment
 
-Run CSS tests and fuzz seed corpus for the declaration tokenizer increment. Delimiter splitting now tracks strings, escapes, comments, parentheses, brackets, and braces; declaration-colon detection uses the same component-value boundaries. Next, improve malformed declaration recovery and comment normalization with focused tests in css_test.go. Escaped CSS identifiers, media-query evaluation, and complete CSS Syntax recovery remain unsupported. DOM child/sibling combinators and selector lists also remain explicitly unsupported. Do not start a large standards implementation without a bounded acceptance test.
+Run CSS tests and fuzz seed corpus for the declaration tokenizer increment. Delimiter splitting now tracks strings, escapes, comments, parentheses, brackets, and braces; declaration-colon detection uses the same component-value boundaries. Malformed declaration recovery now resumes after unclosed component values when a semicolon is followed by a plausible property declaration, and after invalid quoted strings at an unescaped newline. Regression coverage is in css_test.go. Next, tighten comment handling and malformed-token boundaries, then run the full cross-platform CI. Escaped CSS identifiers, media-query evaluation, and complete CSS Syntax recovery remain unsupported. DOM child/sibling combinators and selector lists also remain explicitly unsupported. Do not start a large standards implementation without a bounded acceptance test.
 
 ## Verification policy
 
