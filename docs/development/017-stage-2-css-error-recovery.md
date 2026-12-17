@@ -29,8 +29,9 @@ Add bounded recovery points so malformed component values do not unnecessarily h
 ## Verification
 
 - Code and tests are committed on `main`.
-- Cross-platform CI for the latest code/test commits must be checked before this increment is marked verified.
-- No local test or vet result is claimed.
+- The first CI run exposed an incorrectly escaped newline rune literal in the recovery scanner; this was corrected in commit `3a59a7d`.
+- The corrected commit triggered GitHub Actions run #65; it was queued at the time this record was updated.
+- No passing test/vet result is claimed until run #65 completes.
 
 ## Next step
 
