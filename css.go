@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	xhtml "golang.org/x/net/html"
 )
@@ -180,7 +181,7 @@ func stripCSSComments(source string) string {
 
 
 func validCSSPropertyName(property string) bool {
-	if property == "" {
+	if property == "" || !utf8.ValidString(property) {
 		return false
 	}
 
@@ -205,10 +206,7 @@ func validCSSPropertyName(property string) bool {
 			return false
 		}
 	}
-	first, firstSize := rune(name[0]), 1
-	if first >= 0x80 {
-		first, firstSize = []rune(name)[0], len(string([]rune(name)[0]))
-	}
+	first, firstSize := utf8.DecodeRuneInString(name)
 	if !isCSSNameStart(first) {
 		return false
 	}
