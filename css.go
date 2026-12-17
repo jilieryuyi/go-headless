@@ -107,11 +107,12 @@ func parseCSS(source string, baseOrder int) []cssRule {
 
 func findCSSBlockStart(source string) int {
 	var quote byte
-	escaped := false
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
-		if escaped { escaped = false; continue }
-		if ch == '\\' { escaped = true; continue }
+		if ch == '\\' {
+			i = consumeCSSEscape(source, i) - 1
+			continue
+		}
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
@@ -131,11 +132,12 @@ func findCSSBlockStart(source string) int {
 func findCSSBlockEnd(source string, open int) int {
 	depth := 0
 	var quote byte
-	escaped := false
 	for i := open; i < len(source); i++ {
 		ch := source[i]
-		if escaped { escaped = false; continue }
-		if ch == '\\' { escaped = true; continue }
+		if ch == '\\' {
+			i = consumeCSSEscape(source, i) - 1
+			continue
+		}
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
