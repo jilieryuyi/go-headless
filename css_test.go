@@ -284,3 +284,25 @@ func TestParseCSSDeclarationsKeepsEscapedSeparatorsInsideIdentifier(t *testing.T
 		t.Fatal("escaped colon must not create a valid property name")
 	}
 }
+
+
+func TestParseCSSDeclarationsPreservesEscapedStringLineContinuation(t *testing.T) {
+	source := "content: \"first\\\\\r\nsecond; still-string\"; color: red"
+	got := ParseInlineStyle(source)
+	if got["content"] != "\"first\\\\\r\nsecond; still-string\"" {
+		t.Errorf("content = %q, want escaped line continuation preserved", got["content"])
+	}
+	if got["color"] != "red" {
+		t.Errorf("color = %q, want red", got["color"])
+	}
+}
+
+func TestParseCSSDeclarationsSkipsHexEscapeTerminatorWhileScanning(t *testing.T) {
+	got := ParseInlineStyle(`content: "before\00003b ; after; still string"; color: blue`)
+	if got["content"] != `"before\00003b ; after; still string"` {
+		t.Errorf("content = %q, want complete quoted value", got["content"])
+	}
+	if got["color"] != "blue" {
+		t.Errorf("color = %q, want blue", got["color"])
+	}
+}
