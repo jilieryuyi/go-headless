@@ -21,7 +21,7 @@ Lock down matching and cascade behavior for escaped punctuation, non-ASCII ident
 
 ## Verification
 
-Test commit: `2be2e08`. GitHub Actions run `50091294283` was queued when this record was written. No local Go test execution is claimed; the increment is not marked verified until exact-commit CI completes.
+Initial test commit `2be2e08` exposed a fixture mistake: the test used an escaped type name instead of a class selector whose class name begins with a period. The fixture was corrected in commit `c6cfa6f`. The failed run `50091294283` reported only those two fixture assertions; it did not indicate a decoder defect. Exact-commit CI for `c6cfa6f` is pending. No local Go test execution is claimed; the increment is not marked verified until CI completes.
 
 ## Compatibility boundary
 
