@@ -996,3 +996,45 @@ func TestLayoutOverflowInvalidDeclarationRecovery(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutOverflowImportantDeclarationBlockPrecedence(t *testing.T) {
+	tests := []struct {
+		name string
+		declarations string
+		wantBFC bool
+	}{
+		{name: "earlier important beats later normal", declarations: "overflow: hidden !important; overflow: visible;", wantBFC: true},
+		{name: "earlier important visible beats later normal hidden", declarations: "overflow: visible !important; overflow: hidden;", wantBFC: false},
+		{name: "whitespace after exclamation is accepted", declarations: "overflow: visible ! important; overflow: hidden;", wantBFC: false},
+		{name: "comment whitespace in important suffix is accepted", declarations: "overflow: visible !/**/important; overflow: hidden;", wantBFC: false},
+		{name: "later important beats earlier important", declarations: "overflow: visible !important; overflow: hidden !important;", wantBFC: true},
+		{name: "important longhand survives later normal shorthand", declarations: "overflow-x: hidden !important; overflow: visible;", wantBFC: true},
+		{name: "important visible longhand survives later normal shorthand", declarations: "overflow-x: visible !important; overflow: hidden;", wantBFC: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { ` + tc.declarations + ` margin-top: 10px; margin-bottom: 0; }
+				.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if tc.wantBFC {
+				if parent.Content.Y != 10 || child.Content.Y-parent.Content.Y != 30 || parent.Content.Height != 40 {
+					t.Fatalf("important declaration should establish BFC: parent=%+v child=%+v", parent, child)
+				}
+			} else {
+				if parent.Content.Y != 30 || child.Content.Y-parent.Content.Y != 0 || parent.Content.Height != 10 {
+					t.Fatalf("important visible declaration should allow margin collapse: parent=%+v child=%+v", parent, child)
+				}
+			}
+		})
+	}
+}
