@@ -116,7 +116,7 @@ func findCSSBlockStart(source string) int {
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
-			} else if ch == '\n' || ch == '\r' {
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				// An unescaped newline terminates an invalid CSS string. Reset
 				// quote state so later rules and block delimiters remain visible.
 				quote = 0
@@ -141,7 +141,7 @@ func findCSSBlockEnd(source string, open int) int {
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
-			} else if ch == '\n' || ch == '\r' {
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				// An unescaped newline terminates an invalid CSS string.
 				quote = 0
 			}
@@ -172,7 +172,7 @@ func stripCSSComments(source string) string {
 				i = next - 1
 			} else if ch == quote {
 				quote = 0
-			} else if ch == '\n' || ch == '\r' {
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				// CSS strings cannot contain an unescaped newline. End the
 				// malformed string so comments and following rules can recover.
 				quote = 0
