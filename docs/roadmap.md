@@ -262,3 +262,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Verify specificity is derived from the matching selector only.
 - [x] Verify selector-list cascade outcomes with layout geometry.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+
+
+### Stage 054 — CSS attribute presence and exact-value selectors
+
+- [x] Support attribute-presence selectors and quoted exact-value selectors.
+- [x] Support composition with type, class, and ID selectors.
+- [x] Count attribute selectors in cascade specificity.
+- [x] Add focused regression coverage in `css_test.go`.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
