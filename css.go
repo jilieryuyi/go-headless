@@ -736,7 +736,10 @@ func selectorSpecificity(selector cssSelector) int {
 			switch part[i] {
 			case '#': score += 100
 			case '.': score += 10
-			default: if i == 0 && part != "*" { score++ }
+			default:
+				// A leading universal selector is structural only and
+				// contributes no type-selector specificity.
+				if i == 0 && part != "*" && part[0] != '*' { score++ }
 			}
 		}
 	}
