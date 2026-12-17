@@ -370,7 +370,7 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 		if index := strings.LastIndex(lower, "!important"); index >= 0 && strings.TrimSpace(lower[index:]) == "!important" {
 			value, important = strings.TrimSpace(value[:index]), true
 		}
-		if value != "" && validCSSDeclarationValue(value) {
+		if value != "" && validCSSDeclarationValue(value) && validCSSPropertyValue(property, value) {
 			decl := cssDeclaration{value: value, important: important}
 			for expanded, expandedValue := range expandCSSDeclaration(property, value) {
 				result[expanded] = cssDeclaration{value: expandedValue, important: important}
@@ -379,6 +379,41 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 		}
 	}
 	return result
+}
+
+// validCSSPropertyValue validates the supported value grammar for properties
+// whose invalid declarations must be discarded before shorthand expansion.
+func validCSSPropertyValue(property, value string) bool {
+	if property != "overflow" && property != "overflow-x" && property != "overflow-y" {
+		return true
+	}
+	parts := strings.Fields(value)
+	if len(parts) == 0 {
+		return false
+	}
+	if property == "overflow" {
+		if len(parts) > 2 {
+			return false
+		}
+	} else if len(parts) != 1 {
+		return false
+	}
+	for _, part := range parts {
+		switch strings.ToLower(part) {
+		case "visible", "hidden", "clip", "scroll", "auto", "inherit", "initial", "unset":
+		default:
+			return false
+		}
+	}
+	if len(parts) == 2 {
+		for _, part := range parts {
+			switch strings.ToLower(part) {
+			case "inherit", "initial", "unset":
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // findCSSDeclarationColon finds the declaration separator, ignoring colons in
