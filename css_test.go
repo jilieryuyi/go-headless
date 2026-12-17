@@ -577,3 +577,27 @@ func TestCSSHexEscapeReplacementAndMalformedRecovery(t *testing.T) {
 		}
 	}
 }
+
+
+func TestParseCSSRecoversAfterUnterminatedHeaderString(t *testing.T) {
+	rules := parseCSS("broken 'selector\np { color: green; }", 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules after malformed header string, want 1", len(rules))
+	}
+	if got := rules[0].declarations["color"].value; got != "green" {
+		t.Fatalf("recovered rule color = %q, want green", got)
+	}
+}
+
+func TestParseCSSRecoversAfterUnterminatedStringInRuleBody(t *testing.T) {
+	rules := parseCSS("p { content: 'unterminated\ncolor: red; }\nspan { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules after malformed body string, want 2", len(rules))
+	}
+	if got := rules[0].declarations["color"].value; got != "red" {
+		t.Fatalf("recovered declaration color = %q, want red", got)
+	}
+	if got := rules[1].declarations["color"].value; got != "blue" {
+		t.Fatalf("following rule color = %q, want blue", got)
+	}
+}
