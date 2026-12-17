@@ -578,19 +578,22 @@ func normalizeCSSCompound(source string) (string, bool) {
 }
 
 func encodeCSSSelectorName(name string) string {
-	// Escape the sentinel itself before using it as a marker. This keeps
-	// literal private-use characters in DOM identifiers distinct from the
-	// encoded punctuation markers.
-	const marker = '\uE000'
+	// Use private-use marker pairs that cannot be confused with the selector's
+	// structural '#' and '.' delimiters. Escape the marker itself so this
+	// representation remains reversible for arbitrary DOM identifier text.
+	const marker, hashMarker, dotMarker = '\uE000', '\uE001', '\uE002'
 	var result strings.Builder
 	for _, r := range name {
 		switch r {
 		case marker:
 			result.WriteRune(marker)
 			result.WriteRune(marker)
-		case '#', '.':
+		case '#':
 			result.WriteRune(marker)
-			result.WriteRune(r)
+			result.WriteRune(hashMarker)
+		case '.':
+			result.WriteRune(marker)
+			result.WriteRune(dotMarker)
 		default:
 			result.WriteRune(r)
 		}
@@ -599,7 +602,7 @@ func encodeCSSSelectorName(name string) string {
 }
 
 func decodeCSSSelectorName(name string) string {
-	const marker = '\uE000'
+	const marker, hashMarker, dotMarker = '\uE000', '\uE001', '\uE002'
 	var result strings.Builder
 	for i := 0; i < len(name); {
 		r, size := utf8.DecodeRuneInString(name[i:])
@@ -615,8 +618,12 @@ func decodeCSSSelectorName(name string) string {
 		}
 		next, nextSize := utf8.DecodeRuneInString(name[i:])
 		switch next {
-		case marker, '#', '.':
-			result.WriteRune(next)
+		case marker:
+			result.WriteRune(marker)
+		case hashMarker:
+			result.WriteRune('#')
+		case dotMarker:
+			result.WriteRune('.')
 		default:
 			result.WriteRune(marker)
 			result.WriteRune(next)
