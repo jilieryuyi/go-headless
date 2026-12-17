@@ -171,6 +171,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 3 nested empty-block first-child top-margin propagation](development/041-stage-3-nested-empty-block-first-child-top-margin.md)
 - [Stage 3 combined nested empty-block margin struts](development/042-stage-3-combined-nested-empty-block-margin-struts.md)
 - [Stage 3 block formatting context margin boundaries](development/043-stage-3-block-formatting-context-margin-boundaries.md)
+- [Stage 3 BFC-contained child margin accounting](development/044-stage-3-bfc-contained-child-margin-accounting.md)
 
 ## Engineering policy
 
