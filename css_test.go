@@ -191,7 +191,7 @@ func TestParseCSSDeclarationsRespectsEscapesAndComments(t *testing.T) {
 	got := ParseInlineStyle(source)
 	for property, want := range map[string]string{
 		"--escaped": "first\\;second",
-		"color": "red/* ; : ignored */",
+		"color": "red",
 		"width": "2px",
 	} {
 		if got[property] != want { t.Errorf("%s = %q, want %q", property, got[property], want) }
@@ -209,4 +209,34 @@ func TestParseCSSDeclarationsRecoversAfterUnterminatedStringAtNewline(t *testing
 	got := ParseInlineStyle("content: 'broken\ncolor: red; width: 12px")
 	if got["color"] != "red" { t.Errorf("color = %q, want red", got["color"]) }
 	if got["width"] != "12px" { t.Errorf("width = %q, want 12px", got["width"]) }
+}
+
+
+func TestParseCSSDeclarationsNormalizesComments(t *testing.T) {
+	got := ParseInlineStyle("col/* property */or: red/* value */; width/* before colon */: 12px")
+	for property, want := range map[string]string{"color": "red", "width": "12px"} {
+		if got[property] != want {
+			t.Errorf("%s = %q, want %q", property, got[property], want)
+		}
+	}
+}
+
+func TestParseCSSDeclarationsPreservesCommentMarkersInStrings(t *testing.T) {
+	got := ParseInlineStyle(`content: "/* not a comment */"; color: red`)
+	if got["content"] != `"/* not a comment */"` {
+		t.Errorf("content = %q, want quoted comment markers preserved", got["content"])
+	}
+	if got["color"] != "red" {
+		t.Errorf("color = %q, want red", got["color"])
+	}
+}
+
+func TestParseCSSDeclarationsStopsAtUnterminatedComment(t *testing.T) {
+	got := ParseInlineStyle("color: red; /* unterminated; width: 12px")
+	if got["color"] != "red" {
+		t.Errorf("color = %q, want red", got["color"])
+	}
+	if _, ok := got["width"]; ok {
+		t.Error("declaration inside an unterminated comment must be ignored")
+	}
 }
