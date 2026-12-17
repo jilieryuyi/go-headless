@@ -377,3 +377,26 @@ func TestCSSSiblingCombinators(t *testing.T) {
 		t.Fatalf("general sibling selector matched %#v, want first following p", got)
 	}
 }
+
+func TestCSSSelectorEscapedIdentifiers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main><p id="foo.bar" class="wide item">one</p><p id="123" class="hash#tag">two</p><p id="space name" class="space name">three</p></main></body></html>`))
+	if err != nil { t.Fatal(err) }
+	cases := map[string]string{
+		`#foo\\.bar`: "foo.bar",
+		`.wide\\.item`: "foo.bar",
+			`#\\31 23`: "123",
+			`.hash\\#tag`: "123",
+			`#space\\ name`: "space name",
+		}
+	for selector, wantID := range cases {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != wantID {
+			t.Errorf("selector %q matched %#v, want id %q", selector, got, wantID)
+		}
+	}
+	for _, selector := range []string{`#foo\\`, `#foo\\.bar +`, `#\\31 23 >`} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("malformed escaped selector %q unexpectedly matched", selector)
+		}
+	}
+}
