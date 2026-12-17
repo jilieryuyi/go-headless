@@ -72,7 +72,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Bounded parent/first-child top margin collapsing when parent top border/padding are zero and height is auto (Stage 037; exact-commit CI pending).
 - [x] Bounded parent/last-child bottom margin collapsing for auto-height, zero-min-height parents without bottom padding/border or max-height (Stage 038; exact-commit CI pending).
 - [x] Bounded margin-strut propagation through nested empty block subtrees (Stage 039; exact-commit CI pending).
-- [ ] BFC boundaries.
+- [x] Conservative BFC boundary detection and parent/child margin isolation (Stage 043; CI correction in progress).
 - [ ] Full block formatting context and normal flow.
 - [ ] Inline formatting, text runs, line breaking, and font metrics.
 - [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
@@ -95,6 +95,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Propagate eligible nested first-child top margins through empty-block sibling struts (Stage 041; exact-head CI pending).
 - [x] Add three-level combined top/bottom nested-chain fixtures for positive, negative, and mixed margins (Stage 042; exact-head CI pending).
 - [x] Add conservative BFC detection and prevent parent/child margin propagation across supported BFC boundaries (Stage 043; exact-head CI pending).
+- [x] Correct BFC-contained child-margin contribution to ancestor content height and align sibling-flow geometry expectations (Stage 044; exact-head CI pending).
 - [ ] Expand BFC regression coverage for mixed signed parent/child margins and document float/clearance limitations.
 - [ ] Implement explicit BFC boundaries and float/clearance interactions.
 
@@ -177,3 +178,10 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - Keep tests for the same module together.
 - Never claim full standards compatibility from a partial subset.
 - Keep the project explicitly experimental until its compatibility and security profile justify otherwise.
+
+
+### Stage 044 — BFC-contained child margin accounting
+
+- [x] Do not normalize a BFC root with an in-flow block child as an empty-through subtree.
+- [x] Count contained child top and bottom margins in the BFC root's content height.
+- [ ] Confirm the corrected regression suite and vet pass on all three CI operating systems.
