@@ -651,3 +651,54 @@ func TestLayoutNestedEmptyBlocksCollapseFirstChildTopMargins(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutNestedEmptyBlocksCollapseCombinedTopAndBottomMargins(t *testing.T) {
+	tests := []struct {
+		name string
+		beforeBottom string
+		outerTop string
+		middleTop string
+		innerTop string
+		innerBottom string
+		middleBottom string
+		outerBottom string
+		afterTop string
+		wantGap float64
+	}{
+		{name: "positive chain", beforeBottom: "5px", outerTop: "10px", middleTop: "20px", innerTop: "30px", innerBottom: "35px", middleBottom: "15px", outerBottom: "25px", afterTop: "8px", wantGap: 35},
+		{name: "negative chain", beforeBottom: "-5px", outerTop: "-10px", middleTop: "-20px", innerTop: "-30px", innerBottom: "-35px", middleBottom: "-15px", outerBottom: "-25px", afterTop: "-8px", wantGap: -35},
+		{name: "mixed chain", beforeBottom: "8px", outerTop: "20px", middleTop: "-10px", innerTop: "15px", innerBottom: "-12px", middleBottom: "5px", outerBottom: "-6px", afterTop: "4px", wantGap: 8},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.flow { height: 0; }
+				.before { height: 10px; margin-bottom: ` + tc.beforeBottom + `; }
+				.outer { margin-top: ` + tc.outerTop + `; margin-bottom: ` + tc.outerBottom + `; }
+				.middle { margin-top: ` + tc.middleTop + `; margin-bottom: ` + tc.middleBottom + `; }
+				.inner { margin-top: ` + tc.innerTop + `; margin-bottom: ` + tc.innerBottom + `; }
+				.after { height: 10px; margin-top: ` + tc.afterTop + `; }
+			</style></head><body><div class="flow">
+				<div class="before"></div><div class="outer"><div class="middle"><div class="inner"></div></div></div><div class="after"></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			children := boxes[0].Children[0].Children[0].Children
+			if len(children) != 3 { t.Fatalf("got %d flow children, want 3", len(children)) }
+			before, outer, after := children[0], children[1], children[2]
+			if outer.Content.Height != 0 || len(outer.Children) != 1 ||
+				outer.Children[0].Content.Height != 0 || len(outer.Children[0].Children) != 1 ||
+				outer.Children[0].Children[0].Content.Height != 0 {
+				t.Fatalf("expected three nested empty boxes, outer=%+v", outer)
+			}
+			got := after.Content.Y - (before.Content.Y + before.Content.Height)
+			if got != tc.wantGap {
+				t.Fatalf("combined nested top/bottom margin gap = %v, want %v; before=%+v outer=%+v after=%+v", got, tc.wantGap, before, outer, after)
+			}
+		})
+	}
+}
