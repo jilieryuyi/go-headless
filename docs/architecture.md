@@ -4,7 +4,7 @@
 
 go-headless is an independent, headless web engine written in Go. The immediate goal is static HTML/CSS parsing, style calculation, layout, and rendering without JavaScript.
 
-The current implementation is experimental: HTTP(S) loading, HTML5 parsing, basic DOM inspection, and an initial embedded/inline CSS cascade subset. It does not yet perform layout, paint pixels, or execute scripts.
+The current implementation is experimental: HTTP(S) loading, HTML5 parsing, basic DOM inspection, an initial embedded/inline CSS cascade subset, and an early block-flow geometry pass. It does not yet paint pixels or execute scripts.
 
 ## Rendering configuration
 

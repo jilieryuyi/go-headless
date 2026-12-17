@@ -134,3 +134,11 @@ func (p *Page) HTML() (string, error) {
 	}
 	return p.document.HTML()
 }
+
+// Layout calculates the page's initial block-flow geometry using its configured viewport.
+func (p *Page) Layout() ([]*LayoutBox, error) {
+	if p == nil || p.document == nil {
+		return nil, errors.New("goheadless: page has no document")
+	}
+	return p.document.Layout(p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
+}

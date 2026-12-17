@@ -31,10 +31,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 ## Milestone 3 — Static layout
 
-- [ ] Define a deterministic default viewport of 2560x1440 CSS pixels (2K/QHD).
-- [ ] Allow viewport overrides through Browser options.
-- [ ] CSS box model: content, padding, border, margin, sizing.
-- [ ] Block formatting context and normal flow.
+**Status: initial block-flow subset implemented**
+
+- [x] Define a deterministic default viewport of 2560x1440 CSS pixels (2K/QHD).
+- [x] Allow viewport overrides through Browser options.
+- [x] Initial content-box geometry with px width/height and per-side margin, padding, and border widths.
+- [x] Initial block-child vertical flow and display:none omission.
+- [ ] CSS box model completeness: shorthand expansion, box-sizing, min/max sizing, percentages, and margin collapsing.
+- [ ] Full block formatting context and normal flow.
 - [ ] Inline formatting, text runs, line breaking, and font metrics.
 - [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
 - [ ] Media-query evaluation and viewport changes.
