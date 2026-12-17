@@ -181,41 +181,77 @@ func stripCSSComments(source string) string {
 
 
 func validCSSPropertyName(property string) bool {
+	decoded, ok := decodeCSSIdentifier(property)
+	if !ok || decoded == "" {
+		return false
+	}
+	return validDecodedCSSPropertyName(decoded)
+}
+
+func validDecodedCSSPropertyName(property string) bool {
 	if property == "" || !utf8.ValidString(property) {
 		return false
 	}
-
-	// Custom properties use the dashed-ident form. Their name sequence may
-	// contain digits at the beginning, unlike an ordinary CSS identifier.
 	if strings.HasPrefix(property, "--") {
-		if len(property) == 2 {
-			return false
-		}
+		if len(property) == 2 { return false }
 		for _, r := range property[2:] {
-			if !isCSSNameChar(r) {
-				return false
-			}
+			if !isCSSNameChar(r) { return false }
 		}
 		return true
 	}
-
 	name := property
 	if name[0] == '-' {
 		name = name[1:]
-		if name == "" {
-			return false
-		}
+		if name == "" { return false }
 	}
 	first, firstSize := utf8.DecodeRuneInString(name)
-	if !isCSSNameStart(first) {
-		return false
-	}
+	if !isCSSNameStart(first) { return false }
 	for _, r := range name[firstSize:] {
-		if !isCSSNameChar(r) {
-			return false
-		}
+		if !isCSSNameChar(r) { return false }
 	}
 	return true
+}
+
+// decodeCSSIdentifier resolves CSS escapes in a property identifier. A
+// hexadecimal escape consumes at most six digits and one optional whitespace
+// terminator, as defined by CSS Syntax.
+func decodeCSSIdentifier(source string) (string, bool) {
+	var result strings.Builder
+	result.Grow(len(source))
+	for i := 0; i < len(source); {
+		if source[i] != '\\\\' {
+			r, size := utf8.DecodeRuneInString(source[i:])
+			if r == utf8.RuneError && size == 1 { return "", false }
+			result.WriteRune(r)
+			i += size
+			continue
+		}
+		i++
+		if i >= len(source) { return "", false }
+		if source[i] == '\\n' || source[i] == '\\r' || source[i] == '\\f' { return "", false }
+		if isCSSHexDigit(source[i]) {
+			start := i
+			for i < len(source) && i-start < 6 && isCSSHexDigit(source[i]) { i++ }
+			value, err := strconv.ParseUint(source[start:i], 16, 32)
+			if err != nil { return "", false }
+			if i < len(source) && (source[i] == ' ' || source[i] == '\\t' || source[i] == '\\n' || source[i] == '\\r' || source[i] == '\\f') {
+				if source[i] == '\\r' && i+1 < len(source) && source[i+1] == '\\n' { i += 2 } else { i++ }
+			}
+			r := rune(value)
+			if r == 0 || r > utf8.MaxRune || r >= 0xD800 && r <= 0xDFFF { r = utf8.RuneError }
+			result.WriteRune(r)
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(source[i:])
+		if r == utf8.RuneError && size == 1 { return "", false }
+		result.WriteRune(r)
+		i += size
+	}
+	return result.String(), true
+}
+
+func isCSSHexDigit(ch byte) bool {
+	return ch >= '0' && ch <= '9' || ch >= 'a' && ch <= 'f' || ch >= 'A' && ch <= 'F'
 }
 
 func isCSSNameStart(r rune) bool {
@@ -235,9 +271,11 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 	for _, item := range splitCSS(source, ';') {
 		colon := findCSSDeclarationColon(item)
 		if colon < 1 { continue }
-		property := strings.ToLower(strings.TrimSpace(item[:colon]))
+		rawProperty := strings.TrimSpace(item[:colon])
+		property, decoded := decodeCSSIdentifier(rawProperty)
+		property = strings.ToLower(property)
 		value := strings.TrimSpace(item[colon+1:])
-		if !validCSSPropertyName(property) || value == "" { continue }
+		if !decoded || !validDecodedCSSPropertyName(property) || value == "" { continue }
 		important := false
 		lower := strings.ToLower(value)
 		if index := strings.LastIndex(lower, "!important"); index >= 0 && strings.TrimSpace(lower[index:]) == "!important" {
