@@ -34,10 +34,12 @@
 
 The latest CSS selector increment makes escaped punctuation markers reversible when DOM identifiers contain the marker rune literally. Regression coverage is consolidated in `css_test.go`. The implementation and test commits are on `main`; verify the exact test commit through GitHub Actions before treating the increment as complete.
 
+Latest selector increment adds regression coverage for escaped type names, escaped commas, malformed selector-list branches, and cascade specificity. The implementation remains deliberately limited to the supported type/ID/class selector grammar and existing combinators.
+
 Next bounded CSS work:
-1. Add selector parser cases for escaped tag names and malformed escape sequences across comma-separated selector lists.
-2. Audit specificity calculation against the supported compound-selector grammar.
-3. Keep attribute selectors, pseudo selectors, media queries, property-specific value grammars, and full CSS Syntax recovery explicitly unsupported until separately scoped and tested.
+1. Audit selector specificity with multi-part compounds, escaped identifiers, and selector-list cascade ordering; fix only demonstrated defects.
+2. Add explicit parser recovery tests for empty list members, invalid combinator sequences, and malformed escapes.
+3. Keep attribute selectors, pseudo selectors, namespaces, media queries, property-specific value grammars, and full CSS Syntax recovery explicitly unsupported until separately scoped and tested.
 
 The repository remains a partial static-rendering foundation; do not claim complete browser or standards compatibility.
 
