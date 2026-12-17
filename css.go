@@ -578,14 +578,14 @@ func normalizeCSSCompound(source string) (string, bool) {
 }
 
 func encodeCSSSelectorName(name string) string {
-	name = strings.ReplaceAll(name, "#", "\\uE000")
-	name = strings.ReplaceAll(name, ".", "\\uE001")
+	name = strings.ReplaceAll(name, "#", "\uE000")
+	name = strings.ReplaceAll(name, ".", "\uE001")
 	return name
 }
 
 func decodeCSSSelectorName(name string) string {
-	name = strings.ReplaceAll(name, "\\uE000", "#")
-	name = strings.ReplaceAll(name, "\\uE001", ".")
+	name = strings.ReplaceAll(name, "\uE000", "#")
+	name = strings.ReplaceAll(name, "\uE001", ".")
 	return name
 }
 
