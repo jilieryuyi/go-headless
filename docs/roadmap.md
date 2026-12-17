@@ -20,11 +20,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Basic attribute lookup, mutation, and removal.
 - [x] Element text-content replacement and element HTML serialization.
 - [ ] Public engine-owned Node API and broader mutation semantics.
-- [ ] Complete classList, innerHTML / outerHTML, sibling combinators, and full selector compatibility.
+- [ ] Complete classList, innerHTML / outerHTML, and full selector compatibility.
 - [x] CSS child combinator (`>`) alongside supported descendant selectors and selector lists.
 - [x] Initial same-element compound selectors for tag, ID, class, and attribute tests.
 - [x] Descendant combinator for chains of supported compound selectors.
 - [x] Child combinator (`>`) with direct-parent matching.
+- [x] Adjacent (`+`) and general (`~`) sibling combinators, skipping non-element siblings.
 
 ## Milestone 2 — CSS parsing and style computation
 
@@ -127,6 +128,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS escaped value token boundaries](development/020-stage-2-css-escaped-value-token-boundaries.md)
 - [Stage 2 CSS declaration value validation](development/021-stage-2-css-declaration-value-validation.md)
 - [Stage 2 CSS child combinator](development/022-stage-2-css-child-combinator.md)
+- [Stage 2 CSS sibling combinators](development/023-stage-2-css-sibling-combinators.md)
 
 ## Engineering policy
 
