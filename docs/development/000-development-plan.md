@@ -125,3 +125,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover positive-only, negative-only, and mixed margin chains.
 - [x] Assert all nested boxes remain zero-height and following-sibling geometry is correct.
 - [ ] Verify corrected implementation commit `8b61d065c5187fe1f2329a25e147e4a5997d911b` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows. Initial test commit `6c29cf130c5bd3707045e15117ed0136aa9313f6` failed because the recursive top-edge strut was subtracted instead of only the local parent/first-child collapse.
+
+
+### Stage 043 — Block formatting context margin boundaries
+
+- [x] Detect `display: flow-root` and supported non-visible/non-clip overflow BFC triggers.
+- [x] Prevent parent/child top and bottom margin collapse when either side establishes a BFC.
+- [x] Keep BFC descendant margins out of the outgoing empty-subtree strut.
+- [x] Add regression cases for overflow hidden/auto, flow-root, and nested BFC isolation in `layout_test.go`.
+- [ ] Verify exact test commit `0890a719d28026235c854714e2d838b02dc4893e` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
