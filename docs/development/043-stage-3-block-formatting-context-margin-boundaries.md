@@ -21,13 +21,17 @@ This is not a full overflow, float, or clearance implementation.
 
 Added to `layout_test.go`:
 - `TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse`: overflow hidden, overflow auto, and display flow-root; verifies child top/bottom margins remain inside the BFC root.
-- `TestLayoutBlockFormattingContextDescendantMarginsDoNotEscapeEmptyAncestor`: verifies descendant margins do not escape through an empty ancestor wrapping a BFC root.
+- `TestLayoutBlockFormattingContextDescendantMarginsDoNotEscapeEmptyAncestor`: verifies a BFC descendant is not treated as an empty collapsible-through chain and that its internal margins contribute to ancestor content height.
+
+A follow-up review tightened the empty-subtree predicate: an ancestor containing a BFC descendant is not itself an empty margin-collapsible chain. The BFC root's own margins may still collapse with external siblings, but descendant margins stay in its internal content flow.
 
 ## Verification
 
 - BFC detection commit: `a356eb29832537b2d0522b1d3065631a51356cda`.
 - Child-edge guard commit: `a4e87aa4833d8c5ab37f0c6434537cb1b9a982ad`.
 - Regression test commit: `0890a719d28026235c854714e2d838b02dc4893e`.
+- BFC descendant flow correction: `9e0f63e72966d547d1e13b5f426f95fa3f4754ec`.
+- Strengthened regression assertion: `3683a5e051f9b1de3060630e18d32680306f1b7a`.
 - Exact-head CI status must be checked before accepting this stage. Required checks are `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, Windows, and macOS.
 - No local Go test execution is claimed.
 
