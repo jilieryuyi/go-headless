@@ -354,3 +354,24 @@ func TestLayoutParentFirstChildTopMarginCollapseBlockedByPaddingOrBorder(t *test
 		})
 	}
 }
+
+
+func TestLayoutParentFirstChildTopMarginCollapseBlockedByInlineContent(t *testing.T) {
+	source := `<html><head><style>
+		body { margin: 0; }
+		.parent { margin-top: 20px; }
+		.child { height: 10px; margin-top: 30px; }
+	</style></head><body><div class="parent">preceding text<div class="child"></div></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	parent := boxes[0].Children[0].Children[0]
+	child := parent.Children[0]
+	if parent.Content.Y != 20 {
+		t.Fatalf("parent content Y with preceding inline text = %v, want 20", parent.Content.Y)
+	}
+	if got := child.Content.Y - parent.Content.Y; got != 30 {
+		t.Fatalf("child top margin was not retained across inline-content barrier: %v, want 30", got)
+	}
+}
