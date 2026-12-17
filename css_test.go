@@ -477,6 +477,8 @@ func TestCSSUniversalSelectorInCompoundSpecificity(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
 		.card { color: red; }
 		*.card { color: blue; }
+		*.card { outline-color: blue; }
+		.card { outline-color: red; }
 		div#target { background-color: green; }
 		*#target { background-color: yellow; }
 	</style><div id="target" class="card">content</div></body></html>`))
@@ -501,6 +503,9 @@ func TestCSSUniversalSelectorInCompoundSpecificity(t *testing.T) {
 	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Errorf("universal selector class cascade color = %q, want blue", got)
+	}
+	if got, _ := style.Get("outline-color"); got != "red" {
+		t.Errorf("universal selector must have zero type specificity: outline-color = %q, want red", got)
 	}
 	if got, _ := style.Get("background-color"); got != "green" {
 		t.Errorf("type+ID specificity should beat universal+ID: got %q, want green", got)
