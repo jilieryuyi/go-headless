@@ -22,9 +22,14 @@
 | 4. Paint pipeline | Display list, raster backend, paint primitives, then image encoding and screenshot API | Deterministic image fixtures; CGO-disabled tests pass |
 | 5. Runtime/platform | Evaluate JavaScript and browser-platform work only after static rendering foundations | Explicit engine boundary, per-page isolation, resource/security limits, compatibility tests |
 
+## Current progress
+
+- Stage 0 (repository audit and plan): recorded in `001-project-audit.md` and `002-stage-0-baseline.md`.
+- Stage 1 (DOM foundation): in progress; the first increment adds basic attribute mutation and colocated regression tests.
+
 ## Immediate next increment
 
-Complete Stage 0 with a repository audit based on the current `main` tree. Then choose the smallest high-value Stage 1 or Stage 2 task from concrete gaps found in the source and tests. Do not start a large standards implementation without a bounded acceptance test.
+Continue Stage 1 with a bounded DOM behavior: define text-content replacement and element serialization semantics, or expand selector coverage only after writing acceptance tests. Then proceed to CSS parser recovery. Do not start a large standards implementation without a bounded acceptance test.
 
 ## Verification policy
 

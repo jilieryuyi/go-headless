@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"strings"
+	"unicode"
 
 	xhtml "golang.org/x/net/html"
 )
@@ -139,6 +140,65 @@ func (e *Element) GetAttribute(name string) (string, bool) {
 	return "", false
 }
 
+// HasAttribute reports whether the element has an attribute with the given name.
+func (e *Element) HasAttribute(name string) bool {
+	_, ok := e.GetAttribute(name)
+	return ok
+}
+
+// SetAttribute creates or replaces an attribute. HTML attribute names are
+// normalized to lower case; values are preserved and escaped during serialization.
+func (e *Element) SetAttribute(name, value string) error {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return errors.New("goheadless: element is not initialized")
+	}
+	if !validHTMLAttributeName(name) {
+		return errors.New("goheadless: invalid HTML attribute name")
+	}
+
+	name = strings.ToLower(name)
+	for i := range e.node.Attr {
+		if e.node.Attr[i].Namespace == "" && strings.EqualFold(e.node.Attr[i].Key, name) {
+			e.node.Attr[i].Key = name
+			e.node.Attr[i].Val = value
+			return nil
+		}
+	}
+	e.node.Attr = append(e.node.Attr, xhtml.Attribute{Key: name, Val: value})
+	return nil
+}
+
+// RemoveAttribute removes the named attribute if present. Attribute names are
+// matched case-insensitively; removing a missing attribute is a no-op.
+func (e *Element) RemoveAttribute(name string) {
+	if e == nil || e.node == nil || !validHTMLAttributeName(name) {
+		return
+	}
+	name = strings.ToLower(name)
+	attrs := e.node.Attr[:0]
+	for _, attr := range e.node.Attr {
+		if attr.Namespace != "" || !strings.EqualFold(attr.Key, name) {
+			attrs = append(attrs, attr)
+		}
+	}
+	for i := len(attrs); i < len(e.node.Attr); i++ {
+		e.node.Attr[i] = xhtml.Attribute{}
+	}
+	e.node.Attr = attrs
+}
+
+func validHTMLAttributeName(name string) bool {
+	if name == "" {
+		return false
+	}
+	for _, r := range name {
+		if unicode.IsControl(r) || strings.ContainsRune(" \t\r\n\f\"'<>/=", r) {
+			return false
+		}
+	}
+	return true
+}
+
 func selectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
 	switch selector[0] {
 	case '#':
@@ -161,8 +221,7 @@ func selectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
 			return false
 		}, true
 	default:
-		if strings.ContainsAny(selector, " #.[	
->+:~") {
+		if strings.ContainsAny(selector, " #.[\t\r\n>+:~") {
 			return nil, false
 		}
 		tag := strings.ToLower(selector)

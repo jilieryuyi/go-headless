@@ -13,12 +13,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 ## Milestone 1 — HTML and DOM foundation
 
-**Status: partial**
+**Status: in progress**
 
 - [x] HTML5 parsing and document tree construction.
 - [x] Basic lookup, text extraction, and serialization.
-- [ ] Public engine-owned Node API and mutation semantics.
-- [ ] Complete attributes, classList, innerHTML / outerHTML, and selectors.
+- [x] Basic attribute lookup, mutation, and removal.
+- [ ] Public engine-owned Node API and broader mutation semantics.
+- [ ] Complete classList, innerHTML / outerHTML, and selectors.
 
 ## Milestone 2 — CSS parsing and style computation
 
@@ -91,6 +92,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [Development plan](development/000-development-plan.md)
 - [Stage 0 repository audit](development/001-project-audit.md)
+- [Stage 0 baseline](development/002-stage-0-baseline.md)
+- [Stage 1 DOM attributes](development/003-stage-1-dom-attributes.md)
 
 ## Engineering policy
 
