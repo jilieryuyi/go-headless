@@ -27,7 +27,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Embedded style blocks and inline style declarations.
 - [x] Basic selectors, specificity, source order, !important, and inherited text properties.
 - [ ] CSS Syntax tokenizer, escapes, nested at-rules, media queries, and error recovery.
-- [ ] Full Selectors support, external stylesheets, cascade layers, shorthands, custom properties, and computed-value resolution.
+- [ ] Full Selectors support, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
 
 ## Milestone 3 — Static layout
 

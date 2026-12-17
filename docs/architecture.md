@@ -12,9 +12,11 @@ The current implementation is experimental: HTTP(S) loading, HTML5 parsing, basi
 - Default encoded output: JPEG, quality 90.
 - Supported configured output formats: JPEG and PNG.
 - Browser options configure viewport dimensions, output format, and JPEG quality. Each new Page receives a value copy of the browser defaults.
-- These options establish the renderer contract; actual layout, painting, and image encoding are not implemented yet.
+- The initial block-flow layout API is implemented for a limited box-model subset. Pixel painting and image encoding are not implemented yet.
 
 ## Static rendering pipeline
+
+The current executable pipeline ends after the initial layout geometry stage. Display-list construction, rasterization, and image encoding remain planned.
 
 ```text
 Navigation -> HTML5 parser -> DOM tree

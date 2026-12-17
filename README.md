@@ -5,7 +5,7 @@
 
 A native Go headless browser engine focused first on static HTML/CSS parsing, style calculation, layout, and rendering — built with no dependency on Chrome, Chromium, WebKit, Node.js, or CGO.
 
-> **Status:** Early development. The current implementation is experimental and limited to HTTP navigation, HTML5 parsing, basic DOM inspection, and an initial CSS cascade subset. Layout, painting, screenshots, JavaScript, and browser automation are not implemented yet.
+> **Status:** Early development. The current implementation is experimental and includes HTTP navigation, HTML5 parsing, basic DOM inspection, an initial CSS cascade subset, and an early block-flow layout pass. Pixel painting, screenshots, JavaScript, and browser automation are not implemented yet.
 
 ## Rendering defaults
 
@@ -18,7 +18,7 @@ browser, err := goheadless.New(
 )
 ```
 
-Supported output formats are JPEG (default) and PNG. Rendering and screenshot encoding are planned; these options currently define the rendering configuration and do not yet produce image files.
+Supported configured output formats are JPEG (default) and PNG. Layout geometry is available, but pixel painting, screenshot generation, and image encoding are not implemented yet.
 
 ## Design goals
 
@@ -38,7 +38,7 @@ Supported output formats are JPEG (default) and PNG. Rendering and screenshot en
 - Compute an initial subset of CSS styles from embedded `<style>` blocks and inline `style` attributes, including basic specificity, source order, `!important`, and inheritance.
 - Inspect response status, final URL, and headers.
 
-The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset; there is no layout or pixel rendering yet.
+The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset. Layout supports only an early block-flow subset; pixel rendering is not implemented yet.
 
 ## Quick start
 
@@ -81,4 +81,4 @@ See [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/road
 
 ## Current layout subset
 
-The first layout pass is available through `Page.Layout()` (using the page's configured viewport) or `Document.Layout(width, height)`. It returns block-flow geometry for block-level elements, with CSS-pixel width/height, percentage widths, margin/padding/border shorthands, and `box-sizing: border-box`. This is not a complete CSS layout engine: inline formatting and text metrics, margin collapsing, shorthand expansion, positioning, flexbox, and grid are not implemented. Layout does not yet produce a screenshot or encoded image.
+The first layout pass is available through `Page.Layout()` (using the page's configured viewport) or `Document.Layout(width, height)`. It returns block-flow geometry for block-level elements, with CSS-pixel width/height, percentage widths, margin/padding/border shorthands, and `box-sizing: border-box`. This is not a complete CSS layout engine: inline formatting and text metrics, margin collapsing, min/max sizing, positioning, flexbox, and grid are not implemented. Layout does not yet produce a screenshot or encoded image.
