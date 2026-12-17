@@ -35,6 +35,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Add CSS parser fuzz coverage for panic safety and deterministic results.
 - [x] Initial declaration delimiter scanning for strings, escapes, comments, parentheses, brackets, and braces.
 - [x] Bounded declaration recovery after unclosed component values and invalid quoted strings at unescaped newlines.
+- [x] Normalize comments before declaration parsing; preserve comment-like text inside strings and stop at unterminated comments.
 - [ ] Full CSS Syntax tokenizer, escaped identifiers, media-query evaluation, and complete error recovery.
 - [ ] Full Selectors support, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
 
