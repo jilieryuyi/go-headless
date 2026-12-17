@@ -254,3 +254,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover inline versus stylesheet declarations at normal and important priority.
 - [x] Verify cascade results with layout geometry.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+
+
+### Stage 053 — Selector-list validity and specificity
+
+- [x] Cover valid and invalid members in comma-separated selector lists.
+- [x] Verify specificity is derived from the matching selector only.
+- [x] Verify selector-list cascade outcomes with layout geometry.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
