@@ -800,6 +800,10 @@ func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
 			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode { values[property] = computeNodeStyle(node.Parent, rules)[property] }
 		case "initial":
 			delete(values, property)
+		case "unset":
+			// CSS-wide unset behaves as inherit for inherited properties and
+			// as initial for non-inherited properties.
+			if !inheritedCSSProperties[property] { delete(values, property) }
 		default:
 			values[property] = candidate.value
 		}
