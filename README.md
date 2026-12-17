@@ -81,4 +81,4 @@ See [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/road
 
 ## Current layout subset
 
-The first layout pass is available through `Page.Layout()` (using the page's configured viewport) or `Document.Layout(width, height)`. It returns block-flow geometry for block-level elements, with basic CSS-pixel width/height and per-side margin, padding, and border values. This is not a complete CSS layout engine: inline formatting and text metrics, margin collapsing, shorthand expansion, positioning, flexbox, and grid are not implemented. Layout does not yet produce a screenshot or encoded image.
+The first layout pass is available through `Page.Layout()` (using the page's configured viewport) or `Document.Layout(width, height)`. It returns block-flow geometry for block-level elements, with CSS-pixel width/height, percentage widths, margin/padding/border shorthands, and `box-sizing: border-box`. This is not a complete CSS layout engine: inline formatting and text metrics, margin collapsing, shorthand expansion, positioning, flexbox, and grid are not implemented. Layout does not yet produce a screenshot or encoded image.

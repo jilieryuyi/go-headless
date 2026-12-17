@@ -80,6 +80,11 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth float64, rules []cssRule
 	contentWidth := availableWidth - edgesX
 	if width, ok := layoutLengthValue(style["width"]); ok {
 		contentWidth = width
+	} else if percent, ok := layoutPercentValue(style["width"]); ok {
+		contentWidth = availableWidth * percent / 100
+	}
+	if strings.EqualFold(style["box-sizing"], "border-box") {
+		contentWidth -= box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
 	}
 	if contentWidth < 0 { contentWidth = 0 }
 	box.Content.X = innerX
@@ -129,5 +134,13 @@ func layoutLengthValue(value string) (float64, bool) {
 	if err != nil || number < 0 {
 		return 0, false
 	}
+	return number, true
+}
+
+func layoutPercentValue(value string) (float64, bool) {
+	value = strings.TrimSpace(value)
+	if !strings.HasSuffix(value, "%") { return 0, false }
+	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "%")), 64)
+	if err != nil || number < 0 { return 0, false }
 	return number, true
 }

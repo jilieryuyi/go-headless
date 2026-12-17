@@ -50,3 +50,31 @@ func TestPageLayoutUsesConfiguredViewport(t *testing.T) {
 		t.Fatalf("page layout did not use configured viewport: %#v", boxes)
 	}
 }
+
+func TestBoxModelShorthandsAndSizing(t *testing.T) {
+	source := "<html><head><style>.box { width: 200px; padding: 10px 20px; margin: 1px 2px 3px 4px; border: 2px solid black; box-sizing: border-box; }</style></head><body><div class='box'></div><div style='width: 50%; padding: 0'></div></body></html>"
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	body := boxes[0].Children[1]
+	box := body.Children[0]
+	if box.Content.Width != 156 { t.Fatalf("border-box content width = %v, want 156", box.Content.Width) }
+	if box.PaddingTop != 10 || box.PaddingRight != 20 || box.PaddingBottom != 10 || box.PaddingLeft != 20 {
+		t.Fatalf("padding shorthand expansion = %+v", box)
+	}
+	if box.MarginTop != 1 || box.MarginRight != 2 || box.MarginBottom != 3 || box.MarginLeft != 4 {
+		t.Fatalf("margin shorthand expansion = %+v", box)
+	}
+	if box.BorderTop != 2 || box.BorderRight != 2 || box.BorderBottom != 2 || box.BorderLeft != 2 {
+		t.Fatalf("border shorthand expansion = %+v", box)
+	}
+	if got := body.Children[1].Content.Width; got != 400 { t.Fatalf("percentage width = %v, want 400", got) }
+}
+
+func TestCSSShorthandCascadeOrder(t *testing.T) {
+	got := ParseInlineStyle("padding-left: 3px; padding: 8px; padding-left: 2px")
+	if got["padding-left"] != "2px" || got["padding-top"] != "8px" {
+		t.Fatalf("unexpected shorthand cascade: %#v", got)
+	}
+}

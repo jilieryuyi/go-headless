@@ -37,7 +37,9 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Allow viewport overrides through Browser options.
 - [x] Initial content-box geometry with px width/height and per-side margin, padding, and border widths.
 - [x] Initial block-child vertical flow and display:none omission.
-- [ ] CSS box model completeness: shorthand expansion, box-sizing, min/max sizing, percentages, and margin collapsing.
+- [x] Initial margin/padding/border-width shorthand expansion and border-box sizing.
+- [x] Percentage width resolution against the containing block's content width.
+- [ ] CSS box model completeness: min/max sizing, percentage vertical sizing, and margin collapsing.
 - [ ] Full block formatting context and normal flow.
 - [ ] Inline formatting, text runs, line breaking, and font metrics.
 - [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
