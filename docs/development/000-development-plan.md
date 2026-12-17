@@ -188,3 +188,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Preserve valid declarations after invalid values, including case-insensitive keywords and comments/whitespace.
 - [x] Cover invalid shorthand and longhand behavior with geometry-based BFC and margin-collapse tests in `layout_test.go`.
 - [ ] Verify exact Stage 049 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 050 — Important declaration parsing and block precedence
+
+- [x] Recognize a trailing `!important` annotation with CSS whitespace and comment-separated whitespace.
+- [x] Ignore exclamation marks inside quoted or nested component values when identifying the importance suffix.
+- [x] Preserve an earlier important declaration against a later normal declaration in the same declaration block.
+- [x] Preserve shorthand/longhand importance when expanding overflow declarations.
+- [x] Cover earlier/later important, normal overrides, and shorthand/longhand interactions with geometry tests in `layout_test.go`.
+- [ ] Verify exact Stage 050 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
