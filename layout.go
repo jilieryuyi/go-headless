@@ -268,7 +268,7 @@ func layoutPercentValue(value string) (float64, bool) {
 	return number, true
 }
 
- 
+
 // collapseVerticalMargins implements the adjoining vertical-margin rule for
 // two in-flow block siblings: the largest positive plus the most negative.
 func collapseVerticalMargins(a, b float64) float64 {
