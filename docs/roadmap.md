@@ -54,7 +54,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 ## Milestone 3 — Static layout
 
-**Status: initial block-flow subset implemented**
+**Status: initial block-flow subset implemented; parent/child edge collapsing remains incomplete**
 
 - [x] Define a deterministic default viewport of 2560x1440 CSS pixels (2K/QHD).
 - [x] Allow viewport overrides through Browser options.
@@ -75,7 +75,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
 - [ ] Media-query evaluation and viewport changes.
 
-**Acceptance:** deterministic geometry fixtures compared with reference browser results within documented tolerances.
+**Acceptance:** deterministic geometry fixtures compared with reference browser results within documented tolerances. The consecutive-empty-block test extension in Stage 036 is committed but awaits exact-commit CI.
 
 ## Next layout increment
 
@@ -83,7 +83,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Implement vertical percentage sizing only when the containing block has a definite height.
 - [x] Add pixel/percentage min/max-height constraints with border-box conversion.
 - [x] Implement adjoining vertical margin collapse for adjacent normal-flow block siblings.
-- [x] Implement the bounded empty-block-through case with positive, negative, and mixed margin fixtures (Stage 035; exact-commit CI pending).
+- [x] Implement the bounded empty-block-through case with positive, negative, and mixed margin fixtures (Stage 035).
+- [ ] Verify Stage 036 consecutive empty-block regression tests on the exact current commit.
 - [ ] Extend collapsing to parent/child edges and explicit BFC boundaries.
 
 ## Milestone 4 — Paint and screenshots
@@ -150,6 +151,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS form-feed string recovery](development/033-stage-2-css-form-feed-string-recovery.md)
 - [Stage 2 CI acceptance and Stage 3 handoff](development/034-stage-2-ci-acceptance-and-stage-3-handoff.md)
 - [Stage 3 empty-block margin collapse](development/035-stage-3-empty-block-margin-collapse.md)
+- [Stage 3 consecutive empty-block margin-strut tests](development/036-stage-3-consecutive-empty-block-margin-struts.md)
 
 ## Engineering policy
 
