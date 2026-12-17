@@ -644,3 +644,21 @@ func TestParseCSSDeclarationsKeepsEscapedCommentDelimiters(t *testing.T) {
 		t.Errorf("color = %q, want blue", got["color"])
 	}
 }
+
+
+func TestParseCSSDeclarationsRecoversAfterUnterminatedStringAtFormFeed(t *testing.T) {
+	got := ParseInlineStyle("content: 'broken\f/* comment */; color: red")
+	if got["color"] != "red" {
+		t.Errorf("color = %q, want red after form-feed string recovery", got["color"])
+	}
+}
+
+func TestParseCSSRecoversAfterUnterminatedFormFeedStrings(t *testing.T) {
+	rules := parseCSS("broken 'header\f{ color: black; }\np { content: 'broken\f} \nspan { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules after form-feed string recovery, want 2", len(rules))
+	}
+	if got := rules[1].declarations["color"].value; got != "blue" {
+		t.Errorf("following rule color = %q, want blue", got)
+	}
+}
