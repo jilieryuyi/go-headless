@@ -9,19 +9,46 @@ import (
 
 const defaultUserAgent = "go-headless/0.1 (+https://github.com/jilieryuyi/go-headless)"
 
-// Browser owns shared browser services such as the HTTP transport.
-// Pages created by a Browser share its client and configuration.
+// DefaultViewportWidth and DefaultViewportHeight define the default 2K (QHD) viewport.
+const (
+	DefaultViewportWidth  = 2560
+	DefaultViewportHeight = 1440
+	DefaultJPEGQuality    = 90
+)
+
+// OutputFormat identifies the encoded image format used by page rendering.
+type OutputFormat string
+
+const (
+	// FormatJPEG is the default output format.
+	FormatJPEG OutputFormat = "jpeg"
+	// FormatPNG selects lossless PNG output.
+	FormatPNG OutputFormat = "png"
+)
+
+// RenderConfig contains deterministic viewport and image-output settings.
+type RenderConfig struct {
+	ViewportWidth  int
+	ViewportHeight int
+	OutputFormat   OutputFormat
+	JPEGQuality    int
+}
+
+// Browser owns shared browser services and rendering defaults.
+// Pages created by a Browser inherit an independent copy of this configuration.
 type Browser struct {
-	client    *http.Client
-	userAgent string
+	client       *http.Client
+	userAgent    string
+	renderConfig RenderConfig
 }
 
 // Option configures a Browser.
 type Option func(*browserConfig) error
 
 type browserConfig struct {
-	client    *http.Client
-	userAgent string
+	client       *http.Client
+	userAgent    string
+	renderConfig RenderConfig
 }
 
 // WithHTTPClient replaces the default HTTP client.
@@ -47,24 +74,66 @@ func WithUserAgent(userAgent string) Option {
 	}
 }
 
+// WithViewport sets the CSS viewport dimensions in pixels.
+// The default is 2560x1440 (2K/QHD). Invalid dimensions are rejected.
+func WithViewport(width, height int) Option {
+	return func(cfg *browserConfig) error {
+		if width <= 0 || height <= 0 {
+			return errors.New("goheadless: viewport dimensions must be positive")
+		}
+		const maxViewportPixels = 64 * 1024 * 1024
+		if int64(width)*int64(height) > maxViewportPixels {
+			return errors.New("goheadless: viewport exceeds the maximum pixel budget")
+		}
+		cfg.renderConfig.ViewportWidth = width
+		cfg.renderConfig.ViewportHeight = height
+		return nil
+	}
+}
+
+// WithOutputFormat selects the default image encoding for page rendering.
+// Supported formats are FormatJPEG and FormatPNG. JPEG is the default.
+func WithOutputFormat(format OutputFormat) Option {
+	return func(cfg *browserConfig) error {
+		if format != FormatJPEG && format != FormatPNG {
+			return errors.New("goheadless: unsupported output format")
+		}
+		cfg.renderConfig.OutputFormat = format
+		return nil
+	}
+}
+
+// WithJPEGQuality sets JPEG encoder quality from 1 (lowest) to 100 (highest).
+// It has no effect when the output format is PNG.
+func WithJPEGQuality(quality int) Option {
+	return func(cfg *browserConfig) error {
+		if quality < 1 || quality > 100 {
+			return errors.New("goheadless: JPEG quality must be between 1 and 100")
+		}
+		cfg.renderConfig.JPEGQuality = quality
+		return nil
+	}
+}
+
 // New creates a Browser. The default client has a finite timeout and uses
 // Go's standard HTTP transport, which is compatible with CGO_ENABLED=0.
 func New(options ...Option) (*Browser, error) {
 	cfg := browserConfig{
 		userAgent: defaultUserAgent,
+		renderConfig: RenderConfig{
+			ViewportWidth: DefaultViewportWidth, ViewportHeight: DefaultViewportHeight,
+			OutputFormat: FormatJPEG, JPEGQuality: DefaultJPEGQuality,
+		},
 		client: &http.Client{
 			Timeout: 30 * time.Second,
 			Transport: &http.Transport{
 				Proxy: http.ProxyFromEnvironment,
 				DialContext: (&net.Dialer{
-					Timeout:   10 * time.Second,
-					KeepAlive: 30 * time.Second,
+					Timeout: 10 * time.Second, KeepAlive: 30 * time.Second,
 				}).DialContext,
-				ForceAttemptHTTP2:     true,
-				MaxIdleConns:          100,
-				IdleConnTimeout:       90 * time.Second,
-				TLSHandshakeTimeout:   10 * time.Second,
-				ExpectContinueTimeout: 1 * time.Second,
+				ForceAttemptHTTP2: true, MaxIdleConns: 100,
+				IdleConnTimeout: 90 * time.Second, TLSHandshakeTimeout: 10 * time.Second,
+				ExpectContinueTimeout: time.Second,
 			},
 		},
 	}
@@ -78,18 +147,17 @@ func New(options ...Option) (*Browser, error) {
 		}
 	}
 
-	return &Browser{client: cfg.client, userAgent: cfg.userAgent}, nil
+	return &Browser{client: cfg.client, userAgent: cfg.userAgent, renderConfig: cfg.renderConfig}, nil
 }
 
-// NewPage creates a fresh page with an empty document.
+// NewPage creates a fresh page with an empty document and inherited render defaults.
 func (b *Browser) NewPage() (*Page, error) {
 	if b == nil || b.client == nil {
 		return nil, errors.New("goheadless: browser is not initialized")
 	}
 	return &Page{
-		client:    b.client,
-		userAgent: b.userAgent,
-		document:  newDocument(),
+		client: b.client, userAgent: b.userAgent,
+		renderConfig: b.renderConfig, document: newDocument(),
 	}, nil
 }
 

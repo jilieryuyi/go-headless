@@ -25,44 +25,39 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 **Status: initial subset implemented**
 
 - [x] Embedded style blocks and inline style declarations.
-- [x] Type, universal, ID, class, compound, descendant, and selector-list selectors.
-- [x] Specificity, source order, !important, initial display values, and common inherited text properties.
+- [x] Basic selectors, specificity, source order, !important, and inherited text properties.
 - [ ] CSS Syntax tokenizer, escapes, nested at-rules, media queries, and error recovery.
-- [ ] Attribute selectors, child/sibling combinators, pseudo-classes/elements, namespaces.
-- [ ] External stylesheet loading and media handling.
-- [ ] Cascade layers, shorthands, custom properties, and computed-value resolution.
-
-**Acceptance:** supported selector/property fixtures match expected computed styles; unsupported syntax is not claimed as supported.
+- [ ] Full Selectors support, external stylesheets, cascade layers, shorthands, custom properties, and computed-value resolution.
 
 ## Milestone 3 — Static layout
 
-- [ ] Viewport and containing-block model.
-- [ ] Box model: content, padding, border, margin, sizing.
+- [ ] Define a deterministic default viewport of 2560x1440 CSS pixels (2K/QHD).
+- [ ] Allow viewport overrides through Browser options.
+- [ ] CSS box model: content, padding, border, margin, sizing.
 - [ ] Block formatting context and normal flow.
-- [ ] Inline formatting, text runs, line breaking, font metrics.
-- [ ] Overflow, visibility, basic positioning.
-- [ ] Flexbox, then Grid.
+- [ ] Inline formatting, text runs, line breaking, and font metrics.
+- [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
 - [ ] Media-query evaluation and viewport changes.
 
 **Acceptance:** deterministic geometry fixtures compared with reference browser results within documented tolerances.
 
 ## Milestone 4 — Paint and screenshots
 
+- [ ] Default output format is JPEG; allow PNG/JPEG selection through Browser options.
+- [ ] Define JPEG quality and image dimension limits.
 - [ ] Display list and paint-order model.
 - [ ] Backgrounds, borders, text, replaced elements, images, and SVG.
 - [ ] Clipping, opacity, transforms, stacking contexts.
-- [ ] Pure-Go raster backend.
-- [ ] PNG screenshot API and deterministic rendering fixtures.
+- [ ] Pure-Go raster backend and JPEG/PNG encoders.
+- [ ] Screenshot API and deterministic rendering fixtures.
 
-**Acceptance:** representative static pages render stable screenshots in CGO-disabled builds.
+**Acceptance:** representative static pages render stable images in CGO-disabled builds.
 
 ## Milestone 5 — JavaScript runtime
 
 - [ ] Pure-Go JS runtime behind an engine interface.
 - [ ] Per-page realms and window / document bindings.
 - [ ] DOM bindings, jobs, timers, and script loading.
-
-**Acceptance:** supported scripts mutate DOM with deterministic task scheduling.
 
 ## Milestone 6 — Browser platform
 

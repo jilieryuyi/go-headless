@@ -7,6 +7,19 @@ A native Go headless browser engine focused first on static HTML/CSS parsing, st
 
 > **Status:** Early development. The current implementation is experimental and limited to HTTP navigation, HTML5 parsing, basic DOM inspection, and an initial CSS cascade subset. Layout, painting, screenshots, JavaScript, and browser automation are not implemented yet.
 
+## Rendering defaults
+
+The default rendering viewport is **2560 × 1440 pixels (2K/QHD, 16:9)**, independent of the host machine's physical display. The default image output format is **JPEG** at quality 90. Both viewport dimensions and output format can be configured with browser options:
+
+```go
+browser, err := goheadless.New(
+    goheadless.WithViewport(1920, 1080),
+    goheadless.WithOutputFormat(goheadless.FormatPNG),
+)
+```
+
+Supported output formats are JPEG (default) and PNG. Rendering and screenshot encoding are planned; these options currently define the rendering configuration and do not yet produce image files.
+
 ## Design goals
 
 - **Pure Go:** keep the core buildable with `CGO_ENABLED=0`.
@@ -44,24 +57,15 @@ func main() {
     ctx := context.Background()
 
     browser, err := goheadless.New()
-    if err != nil {
-        log.Fatal(err)
-    }
+    if err != nil { log.Fatal(err) }
     defer browser.Close()
 
-    page, err := browser.NewPage(ctx)
-    if err != nil {
-        log.Fatal(err)
-    }
-
-    if err := page.Navigate(ctx, "https://example.com"); err != nil {
-        log.Fatal(err)
-    }
+    page, err := browser.NewPage()
+    if err != nil { log.Fatal(err) }
+    if err := page.Navigate(ctx, "https://example.com"); err != nil { log.Fatal(err) }
 
     title, err := page.Title()
-    if err != nil {
-        log.Fatal(err)
-    }
+    if err != nil { log.Fatal(err) }
     fmt.Println(title)
 }
 ```

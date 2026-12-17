@@ -11,14 +11,22 @@ import (
 )
 
 // Page represents one top-level browsing context.
-// This first milestone intentionally models navigation and document inspection only.
 type Page struct {
-	client    *http.Client
-	userAgent string
-	document  *Document
-	current   *url.URL
-	status    int
-	headers   http.Header
+	client       *http.Client
+	userAgent    string
+	renderConfig RenderConfig
+	document     *Document
+	current      *url.URL
+	status       int
+	headers      http.Header
+}
+
+// RenderConfig returns this page's rendering configuration by value.
+func (p *Page) RenderConfig() RenderConfig {
+	if p == nil {
+		return RenderConfig{}
+	}
+	return p.renderConfig
 }
 
 // Navigate requests a URL and replaces the page's document with the parsed HTML response.
