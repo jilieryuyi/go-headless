@@ -21,7 +21,7 @@ Extend regression coverage for escaped CSS type selectors, escaped delimiters in
 
 ## Verification
 
-The test commit is `ce5c208` on `main`. GitHub Actions for this exact commit must finish on Linux, macOS, and Windows before the increment is marked verified. No local test execution is claimed.
+The initial CI run for `ce5c208` caught a test-fixture issue: raw Go string literals contained two backslashes, so the selector parser correctly saw an escaped backslash rather than a CSS escape. Corrected the fixtures in `02b7b6d` to use one literal backslash. CI for the corrected test commit must finish on Linux, macOS, and Windows before the increment is marked verified. No local test execution is claimed.
 
 ## Compatibility boundary
 
