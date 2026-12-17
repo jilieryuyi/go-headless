@@ -606,80 +606,69 @@ func parseSelectorList(source string) []cssSelector {
 // tokenizeCSSSelector separates unescaped combinators and whitespace while
 // keeping complete CSS escapes inside the current compound selector.
 func tokenizeCSSSelector(source string) ([]string, bool) {
-	var tokens []string
-	var current strings.Builder
-	flush := func() { if current.Len() > 0 { tokens = append(tokens, current.String()); current.Reset() } }
-	for i := 0; i < len(source); i++ {
-		ch := source[i]
-		if ch == '\\' {
-			next := consumeCSSEscape(source, i)
-			if next <= i+1 || next > len(source) { return nil, false }
-			current.WriteString(source[i:next])
-			i = next - 1
-			continue
-		}
-		if isCSSWhitespace(ch) {
-			flush()
-			continue
-		}
-		if ch == '>' || ch == '+' || ch == '~' {
-			flush()
-			tokens = append(tokens, string(ch))
-			continue
-		}
-		current.WriteByte(ch)
-	}
-	flush()
-	return tokens, true
+ var tokens []string
+ var current strings.Builder
+ var quote byte
+ bracketDepth := 0
+ flush := func() { if current.Len() > 0 { tokens = append(tokens, current.String()); current.Reset() } }
+ for i := 0; i < len(source); i++ {
+  ch := source[i]
+  if ch == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return nil, false }; current.WriteString(source[i:next]); i = next-1; continue }
+  if quote != 0 { current.WriteByte(ch); if ch == quote { quote = 0 }; continue }
+  if bracketDepth > 0 && (ch == '"' || ch == '\'') { quote = ch; current.WriteByte(ch); continue }
+  if ch == '[' { bracketDepth++; current.WriteByte(ch); continue }
+  if ch == ']' { bracketDepth--; if bracketDepth < 0 { return nil, false }; current.WriteByte(ch); continue }
+  if bracketDepth == 0 && isCSSWhitespace(ch) { flush(); continue }
+  if bracketDepth == 0 && (ch == '>' || ch == '+' || ch == '~') { flush(); tokens = append(tokens, string(ch)); continue }
+  current.WriteByte(ch)
+ }
+ if quote != 0 || bracketDepth != 0 { return nil, false }
+ flush()
+ return tokens, true
 }
-
-// normalizeCSSCompound decodes escaped names but retains the tag/#/. syntax
-// used by the deliberately small compound-selector matcher.
 func normalizeCSSCompound(source string) (string, bool) {
-	if source == "*" { return source, true }
-	if strings.HasPrefix(source, "*") {
-		source = source[1:]
-		if source == "" { return "*", true }
-		// A universal selector may be combined with IDs and classes, but
-		// cannot be followed by a type name in the same compound.
-		if source[0] != '#' && source[0] != '.' { return "", false }
-	}
-	var result strings.Builder
-	for i := 0; i < len(source); {
-		if source[i] == '#' || source[i] == '.' {
-			kind := source[i]
-			i++
-			start := i
-			for i < len(source) && source[i] != '#' && source[i] != '.' {
-				if source[i] == '\\' {
-					next := consumeCSSEscape(source, i)
-					if next <= i+1 || next > len(source) { return "", false }
-					i = next
-				} else { i++ }
-			}
-			rawName := source[start:i]
-			name, ok := decodeCSSIdentifier(rawName)
-			if !ok || !validCSSSelectorName(rawName) { return "", false }
-			result.WriteByte(kind)
-			result.WriteString(encodeCSSSelectorName(name))
-			continue
-		}
-		start := i
-		for i < len(source) && source[i] != '#' && source[i] != '.' {
-			if source[i] == '\\' {
-				next := consumeCSSEscape(source, i)
-				if next <= i+1 || next > len(source) { return "", false }
-				i = next
-			} else { i++ }
-		}
-		rawName := source[start:i]
-		name, ok := decodeCSSIdentifier(rawName)
-		if !ok || !validCSSSelectorName(rawName) || result.Len() > 0 { return "", false }
-		result.WriteString(encodeCSSSelectorName(name))
-	}
-	return result.String(), result.Len() > 0
+ if source == "*" { return source, true }
+ var result strings.Builder
+ for i := 0; i < len(source); {
+  if source[i] == '[' {
+   end := strings.IndexByte(source[i+1:], ']'); if end < 0 { return "", false }; end += i+1
+   normalized, ok := normalizeCSSAttributeSelector(source[i+1:end]); if !ok { return "", false }
+   result.WriteByte('['); result.WriteString(normalized); result.WriteByte(']'); i = end+1; continue
+  }
+  if source[i] == '#' || source[i] == '.' {
+   kind := source[i]; i++; start := i
+   for i < len(source) && source[i] != '#' && source[i] != '.' && source[i] != '[' {
+    if source[i] == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return "", false }; i = next } else { i++ }
+   }
+   raw := source[start:i]; name, ok := decodeCSSIdentifier(raw)
+   if !ok || !validCSSSelectorName(raw) { return "", false }
+   result.WriteByte(kind); result.WriteString(encodeCSSSelectorName(name)); continue
+  }
+  start := i
+  for i < len(source) && source[i] != '#' && source[i] != '.' && source[i] != '[' {
+   if source[i] == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return "", false }; i = next } else { i++ }
+  }
+  raw := source[start:i]; name, ok := decodeCSSIdentifier(raw)
+  if !ok || !validCSSSelectorName(raw) || result.Len() > 0 { return "", false }
+  result.WriteString(encodeCSSSelectorName(name))
+ }
+ return result.String(), result.Len() > 0
 }
 
+func normalizeCSSAttributeSelector(source string) (string, bool) {
+ source = strings.TrimSpace(source)
+ if source == "" { return "", false }
+ if index := strings.IndexByte(source, '='); index >= 0 {
+  name := strings.TrimSpace(source[:index]); value := strings.TrimSpace(source[index+1:])
+  decoded, ok := decodeCSSIdentifier(name)
+  if !ok || !validCSSSelectorName(name) || len(value) < 2 || (value[0] != '"' && value[0] != '\'') || value[len(value)-1] != value[0] { return "", false }
+  if strings.ContainsAny(value[1:len(value)-1], "[]\\r\\n\\f") { return "", false }
+  return strings.ToLower(decoded) + "=" + value, true
+ }
+ decoded, ok := decodeCSSIdentifier(source)
+ if !ok || !validCSSSelectorName(source) { return "", false }
+ return strings.ToLower(decoded), true
+}
 func encodeCSSSelectorName(name string) string {
 	// Use private-use marker pairs that cannot be confused with the selector's
 	// structural '#' and '.' delimiters. Escape the marker itself so this
@@ -799,49 +788,56 @@ func previousElementSibling(node *xhtml.Node) *xhtml.Node {
 }
 
 func matchesCSSCompound(node *xhtml.Node, selector string) bool {
-	if node == nil || node.Type != xhtml.ElementNode { return false }
-	if selector == "*" { return true }
-	i := 0
-	if selector[0] != '#' && selector[0] != '.' {
-		start := i
-		for i < len(selector) && selector[i] != '#' && selector[i] != '.' { i++ }
-		if !strings.EqualFold(node.Data, decodeCSSSelectorName(selector[start:i])) { return false }
-	}
-	for i < len(selector) {
-		kind := selector[i]; i++
-		start := i
-		for i < len(selector) && selector[i] != '#' && selector[i] != '.' { i++ }
-		value := selector[start:i]
-		if value == "" { return false }
-		switch kind {
-		case '#':
-			if attribute(node, "id") != decodeCSSSelectorName(value) { return false }
-		case '.':
-			found := false
-			for _, className := range strings.Fields(attribute(node, "class")) { if className == decodeCSSSelectorName(value) { found = true; break } }
-			if !found { return false }
-		}
-	}
-	return true
+ if node == nil || node.Type != xhtml.ElementNode || selector == "" { return false }
+ i := 0
+ if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' {
+  start := i
+  for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' { i++ }
+  if !strings.EqualFold(node.Data, decodeCSSSelectorName(selector[start:i])) { return false }
+ }
+ for i < len(selector) {
+  switch selector[i] {
+  case '#', '.':
+   kind := selector[i]; i++; start := i
+   for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' { i++ }
+   value := decodeCSSSelectorName(selector[start:i]); if value == "" { return false }
+   if kind == '#' && attribute(node, "id") != value { return false }
+   if kind == '.' { found := false; for _, className := range strings.Fields(attribute(node, "class")) { if className == value { found = true; break } }; if !found { return false } }
+  case '[':
+   end := strings.IndexByte(selector[i+1:], ']'); if end < 0 { return false }; end += i+1
+   if !matchesCSSAttributeSelector(node, selector[i+1:end]) { return false }; i = end+1
+  default: return false
+  }
+ }
+ return true
 }
 
+func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
+ name, expected, hasValue := selector, "", false
+ if index := strings.IndexByte(selector, '='); index >= 0 {
+  name, expected, hasValue = selector[:index], selector[index+1:], true
+  if len(expected) < 2 { return false }; expected = expected[1:len(expected)-1]
+ }
+ name = strings.ToLower(strings.TrimSpace(name))
+ for _, attr := range node.Attr { if strings.EqualFold(attr.Key, name) { return !hasValue || attr.Val == expected } }
+ return false
+}
 func selectorSpecificity(selector cssSelector) int {
-	score := 0
-	for _, part := range selector.parts {
-		for i := 0; i < len(part); i++ {
-			switch part[i] {
-			case '#': score += 100
-			case '.': score += 10
-			default:
-				// A leading universal selector is structural only and
-				// contributes no type-selector specificity.
-				if i == 0 && part != "*" && part[0] != '*' { score++ }
-			}
-		}
-	}
-	return score
+ score := 0
+ for _, part := range selector.parts {
+  inAttribute := false
+  for i := 0; i < len(part); i++ {
+   switch part[i] {
+   case '[': if !inAttribute { score += 10 }; inAttribute = true
+   case ']': inAttribute = false
+   case '#': if !inAttribute { score += 100 }
+   case '.': if !inAttribute { score += 10 }
+   default: if !inAttribute && i == 0 && part != "*" && part[0] != '*' { score++ }
+   }
+  }
+ }
+ return score
 }
-
 func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
 	values := map[string]string{
 		"display": defaultDisplay(node.Data), "color": "black", "font-family": "serif",
