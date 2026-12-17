@@ -29,7 +29,7 @@
 
 - Stage 2 (CSS correctness): the current supported subset includes block scanning and nested at-rule skipping, property-name validation, declaration tokenization and bounded recovery, CSS escape decoding, structural declaration-value validation, supported selector combinators, escaped selector identifiers, and specificity/cascade regression coverage. Form-feed recovery for malformed strings is covered at declaration and stylesheet levels. The exact form-feed recovery head `2357d63d6bd7d61908997c80ea309d4d5983ab1e` passed `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows in Actions run [50094346185](https://github.com/jilieryuyi/go-headless/actions/runs/50094346185). This closes Stage 033 verification; it does not imply full CSS Syntax or Selectors conformance.
 
-- Stage 3 (Layout correctness): initial block sizing, percentage constraints, adjacent in-flow sibling margin collapsing, and a bounded empty-block-through case are implemented. Stage 035 adds positive, negative, and mixed margin fixtures plus non-empty/padding boundary checks in `layout_test.go`. The first CI run [50181187619](https://github.com/jilieryuyi/go-headless/actions/runs/50181187619) exposed a non-associative mixed-margin chain defect; the algorithm now preserves positive and negative extrema separately. Corrected exact-commit cross-platform verification is pending in run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705). Parent/child edge collapsing and BFC boundaries remain separate cases.
+- Stage 3 (Layout correctness): initial block sizing, percentage constraints, adjacent in-flow sibling margin collapsing, and a bounded empty-block-through case are implemented. Stage 035 adds positive, negative, and mixed margin fixtures plus non-empty/padding boundary checks in `layout_test.go`. The first CI run [50181187619](https://github.com/jilieryuyi/go-headless/actions/runs/50181187619) exposed a non-associative mixed-margin chain defect; the algorithm now preserves positive and negative extrema separately. Corrected implementation run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705) passed test and vet on Ubuntu and Windows; macOS remained queued at last check. Stage 036 adds positive-only, negative-only, and mixed chains across two consecutive empty blocks in `layout_test.go`. The exact Stage 036 commit `2a6e8f8a58f0608aa55c0265eaba5257b7f33a2b` has no workflow run or commit statuses available yet, so these added tests are not CI-verified. Parent/child edge collapsing and BFC boundaries remain separate cases.
 
 ## Immediate next increment
 
@@ -67,4 +67,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Collapse top and bottom margins through a supported empty in-flow block between siblings.
 - [x] Cover positive, negative, and mixed margin chains in `layout_test.go`.
 - [x] Verify that vertical padding and non-whitespace content prevent this empty-block collapse path.
-- [ ] Verify the corrected exact commit on Ubuntu, macOS, and Windows in Actions run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705).
+- [ ] Verify corrected exact-commit tests and vet on macOS in Actions run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705); Ubuntu and Windows passed.
+
+
+### Stage 036 — Consecutive empty-block margin-strut regression coverage
+
+- [x] Add positive-only, negative-only, and mixed margin-strut chains spanning two consecutive empty blocks.
+- [x] Keep all layout regression tests together in `layout_test.go`.
+- [ ] Obtain and pass exact-commit CI for `2a6e8f8a58f0608aa55c0265eaba5257b7f33a2b`.
