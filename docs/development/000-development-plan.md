@@ -58,3 +58,4 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Treat form feed as an unescaped newline when recovering malformed strings in comment and stylesheet block scanners.
 - [x] Add declaration-level and stylesheet-level regression tests in `css_test.go`.
 - [ ] Verify the change on Ubuntu, Windows, and macOS CI.
+- [x] Extend declaration splitting recovery to form feed after the first CI run exposed the missing boundary; strengthen the stylesheet regression fixture.
