@@ -28,7 +28,7 @@ func (s ComputedStyle) Properties() map[string]string {
 }
 
 type cssDeclaration struct { value string; important bool }
-type cssSelector struct { parts []string }
+type cssSelector struct { parts []string; combinators []byte }
 type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int }
 type cssCandidate struct { value string; important bool; specificity int; order int }
 
@@ -483,11 +483,28 @@ func parseSelectorList(source string) []cssSelector {
 	var selectors []cssSelector
 	for _, raw := range splitCSS(source, ',') {
 		raw = strings.TrimSpace(raw)
-		if raw == "" || strings.ContainsAny(raw, "[]>+~:") { continue }
-		parts := strings.Fields(raw)
-		valid := len(parts) > 0
-		for _, part := range parts { if !validCSSCompound(part) { valid = false; break } }
-		if valid { selectors = append(selectors, cssSelector{parts: parts}) }
+		if raw == "" || strings.ContainsAny(raw, "[]+~:") { continue }
+		tokens := strings.Fields(strings.ReplaceAll(raw, ">", " > "))
+		selector := cssSelector{}
+		var pending byte
+		valid := true
+		for _, token := range tokens {
+			if token == ">" {
+				if len(selector.parts) == 0 || pending != 0 { valid = false; break }
+				pending = '>'
+				continue
+			}
+			if !validCSSCompound(token) { valid = false; break }
+			if len(selector.parts) > 0 {
+				if pending == 0 { pending = ' ' }
+				selector.combinators = append(selector.combinators, pending)
+			}
+			selector.parts = append(selector.parts, token)
+			pending = 0
+		}
+		if valid && len(selector.parts) > 0 && pending == 0 {
+			selectors = append(selectors, selector)
+		}
 	}
 	return selectors
 }
@@ -505,11 +522,18 @@ func validCSSCompound(part string) bool {
 }
 
 func (s cssSelector) matches(node *xhtml.Node) bool {
-	if len(s.parts) == 0 || !matchesCSSCompound(node, s.parts[len(s.parts)-1]) { return false }
+	if len(s.parts) == 0 || len(s.combinators) != len(s.parts)-1 ||
+		!matchesCSSCompound(node, s.parts[len(s.parts)-1]) { return false }
 	current := node.Parent
 	for index := len(s.parts)-2; index >= 0; index-- {
-		for current != nil && (current.Type != xhtml.ElementNode || !matchesCSSCompound(current, s.parts[index])) { current = current.Parent }
-		if current == nil { return false }
+		if index < len(s.combinators) && s.combinators[index] == '>' {
+			if current == nil || current.Type != xhtml.ElementNode || !matchesCSSCompound(current, s.parts[index]) { return false }
+		} else {
+			for current != nil && (current.Type != xhtml.ElementNode || !matchesCSSCompound(current, s.parts[index])) {
+				current = current.Parent
+			}
+			if current == nil { return false }
+		}
 		current = current.Parent
 	}
 	return true
