@@ -735,8 +735,8 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 			if parent.Content.Height != 80 || parent.MarginBottom != 15 {
 				t.Fatalf("BFC parent should contain child vertical margins: %+v", parent)
 			}
-			if next.Content.Y != 110 {
-				t.Fatalf("following sibling Y = %v, want 110", next.Content.Y)
+			if next.Content.Y != 105 {
+				t.Fatalf("following sibling Y = %v, want 105", next.Content.Y)
 			}
 		})
 	}
@@ -760,11 +760,11 @@ func TestLayoutBlockFormattingContextDescendantMarginsDoNotEscapeEmptyAncestor(t
 	if err != nil { t.Fatal(err) }
 	flow := boxes[0].Children[0].Children[0]
 	before, wrapper, after := flow.Children[0], flow.Children[1], flow.Children[2]
-	if wrapper.Content.Height != 40 || len(wrapper.Children) != 1 || wrapper.Children[0].Content.Height != 40 {
-		t.Fatalf("BFC descendant margins should contribute to ancestor content height: wrapper=%+v", wrapper)
+	if wrapper.Content.Height != 70 || len(wrapper.Children) != 1 || wrapper.Children[0].Content.Height != 70 {
+		t.Fatalf("BFC descendant top and bottom margins should both contribute to ancestor content height: wrapper=%+v", wrapper)
 	}
 	gap := after.Content.Y - (before.Content.Y + before.Content.Height)
-	if gap != 53 {
-		t.Fatalf("BFC descendant margins should stay inside ancestor content flow: gap=%v, want 53; wrapper=%+v after=%+v", gap, wrapper, after)
+	if gap != 83 {
+		t.Fatalf("BFC descendant margins should stay inside ancestor content flow: gap=%v, want 83; wrapper=%+v after=%+v", gap, wrapper, after)
 	}
 }
