@@ -29,9 +29,9 @@ Add bounded recovery points so malformed component values do not unnecessarily h
 ## Verification
 
 - Code and tests are committed on `main`.
-- The first CI run exposed an incorrectly escaped newline rune literal in the recovery scanner; this was corrected in commit `3a59a7d`.
-- The corrected commit triggered GitHub Actions run #65; it was queued at the time this record was updated.
-- No passing test/vet result is claimed until run #65 completes.
+- CI run #65 exposed an incorrectly escaped newline rune literal; corrected in `3a59a7d`.
+- The follow-up run #65 also exposed an over-eager recovery heuristic that split semicolons inside balanced `url()` and brace component values. The scanner now checks whether the current component sequence has a matching closer before recovering; this was corrected in `cde2184`.
+- A fresh CI run for `cde2184` is pending; no passing test/vet result is claimed.
 
 ## Next step
 
