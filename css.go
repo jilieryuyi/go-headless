@@ -295,7 +295,12 @@ func splitCSS(source string, delimiter byte) []string {
 		ch := source[i]
 		if escaped { escaped = false; continue }
 		if quote != 0 {
-			if ch == '\\' { escaped = true } else if ch == quote { quote = 0 }
+			if ch == '\\' { escaped = true } else if ch == quote { quote = 0
+			} else if (ch == '\\n' || ch == '\\r') && delimiter == ';' {
+				// CSS strings cannot contain an unescaped newline. Recover at the
+				// newline so later declarations are not swallowed by a bad string.
+				quote = 0
+			}
 			continue
 		}
 		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
@@ -317,10 +322,24 @@ func splitCSS(source string, delimiter byte) []string {
 			if ch == delimiter && parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
 				parts = append(parts, strings.TrimSpace(source[start:i]))
 				start = i + 1
+			} else if ch == ';' && delimiter == ';' && (parenDepth > 0 || bracketDepth > 0 || braceDepth > 0) && looksLikeCSSDeclaration(source[i+1:]) {
+				// An unclosed component value is malformed. If the text after a
+				// semicolon starts a declaration, treat it as a recovery boundary.
+				parts = append(parts, strings.TrimSpace(source[start:i]))
+				start = i + 1
+				parenDepth, bracketDepth, braceDepth = 0, 0, 0
 			}
 		}
 	}
 	return append(parts, strings.TrimSpace(source[start:]))
+}
+
+
+func looksLikeCSSDeclaration(source string) bool {
+	colon := strings.IndexByte(source, ':')
+	if colon < 1 { return false }
+	property := strings.TrimSpace(source[:colon])
+	return validCSSPropertyName(property)
 }
 
 func parseSelectorList(source string) []cssSelector {
