@@ -546,7 +546,7 @@ func TestCSSSpecificityForEscapedPunctuationAndUnicodeIdentifiers(t *testing.T) 
 		#caf\e9 { color: red; }
 		#comma\,id { background-color: green; }
 		#comma\2C id { outline-color: purple; }
-		.\\.active { border-color: orange; }
+		.\\.active { color: orange; }
 	</style><div id="café" class="café">unicode</div><p id="comma,id">comma</p><i class=".active">dot</i></body></html>`))
 	if err != nil { t.Fatal(err) }
 	for _, selector := range []string{`#caf\e9`, `#comma\,id`, `#comma\2C id`, `.\.active`} {
@@ -560,7 +560,7 @@ func TestCSSSpecificityForEscapedPunctuationAndUnicodeIdentifiers(t *testing.T) 
 	if got, _ := style.Get("background-color"); got != "green" { t.Errorf("escaped punctuation background-color = %q, want green", got) }
 	style, err = doc.ComputedStyle(`.\.active`)
 	if err != nil { t.Fatal(err) }
-	if got, _ := style.Get("border-color"); got != "orange" { t.Errorf("escaped class punctuation border-color = %q, want orange", got) }
+	if got, _ := style.Get("color"); got != "orange" { t.Errorf("escaped class punctuation color = %q, want orange", got) }
 }
 
 func TestCSSHexEscapeReplacementAndMalformedRecovery(t *testing.T) {
