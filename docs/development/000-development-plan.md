@@ -160,3 +160,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Apply the visible/clip cross-axis computed-value rules before BFC detection.
 - [x] Cover declaration order and `!important` precedence with geometry-based tests in `layout_test.go`.
 - [ ] Verify exact Stage 046 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 047 — Overflow keywords and BFC participation boundaries
+
+- [x] Verify `overflow: initial` resets both axes to their initial visible values.
+- [x] Verify `overflow: inherit` obtains both computed axes from the parent.
+- [x] Verify `display: flow-root` remains a BFC trigger even with `overflow: clip`.
+- [x] Verify a `display: none` child with overflow styling is omitted from in-flow BFC-child detection and margin flow.
+- [x] Keep geometry-based regression cases in `layout_test.go`.
+- [ ] Verify exact Stage 047 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
