@@ -26,7 +26,7 @@ type LayoutBox struct {
 
 // Layout calculates the supported block-flow subset for the given CSS-pixel viewport.
 // It is an early layout implementation: adjacent in-flow block-sibling vertical
-// margins collapse; parent/child and empty-block collapsing remain unsupported.
+// margins collapse, including the bounded empty-block-through case; parent/child edge collapsing remains unsupported.
 // Inline formatting, intrinsic sizing, positioning, flexbox, and grid are not implemented.
 func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, error) {
 	if d == nil || d.root == nil {
@@ -60,8 +60,7 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 		box := layoutBlock(child, 0, childY, float64(viewportWidth), float64(viewportHeight), true, rules)
 		if box != nil {
 			boxes = append(boxes, box)
-			cursor = box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom
-			previousBottomMargin = box.MarginBottom
+			cursor, previousBottomMargin = advanceBlockFlow(cursor, previousBottomMargin, hasPreviousBlock, child, box, rules)
 			hasPreviousBlock = true
 		}
 	}
@@ -129,9 +128,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
 		box.Children = append(box.Children, childBox)
-		cursor = childBox.Content.Y + childBox.Content.Height +
-			childBox.PaddingBottom + childBox.BorderBottom + childBox.MarginBottom
-		previousBottomMargin = childBox.MarginBottom
+		cursor, previousBottomMargin = advanceBlockFlow(cursor, previousBottomMargin, hasPreviousBlock, child, childBox, rules)
 		hasPreviousBlock = true
 	}
 	contentHeight := cursor - box.Content.Y
@@ -279,4 +276,39 @@ func collapseVerticalMargins(a, b float64) float64 {
 	if b < negative { negative = b }
 	if negative > 0 { negative = 0 }
 	return positive + negative
+}
+
+
+// advanceBlockFlow updates the block cursor and the pending bottom-margin strut.
+// Empty blocks with no in-flow content, vertical padding, or border collapse
+// their own top and bottom margins through to adjacent block siblings.
+func advanceBlockFlow(cursor, previousBottomMargin float64, hasPrevious bool, node *xhtml.Node, box *LayoutBox, rules []cssRule) (float64, float64) {
+	if !isEmptyBlockForMarginCollapse(node, box, rules) {
+		return box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom, box.MarginBottom
+	}
+
+	collapsedBefore := box.MarginTop
+	base := box.Content.Y - box.MarginTop
+	if hasPrevious {
+		collapsedBefore = collapseVerticalMargins(previousBottomMargin, box.MarginTop)
+		base = box.Content.Y - collapsedBefore
+	}
+	collapsed := collapseVerticalMargins(collapsedBefore, box.MarginBottom)
+	return base + collapsed, collapsed
+}
+
+func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
+	if node == nil || box == nil || box.Content.Height != 0 || len(box.Children) != 0 ||
+		box.PaddingTop != 0 || box.PaddingBottom != 0 || box.BorderTop != 0 || box.BorderBottom != 0 {
+		return false
+	}
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		switch child.Type {
+		case xhtml.TextNode:
+			if strings.TrimSpace(child.Data) != "" { return false }
+		case xhtml.ElementNode:
+			if computeNodeStyle(child, rules)["display"] != "none" { return false }
+		}
+	}
+	return true
 }
