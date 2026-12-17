@@ -578,15 +578,52 @@ func normalizeCSSCompound(source string) (string, bool) {
 }
 
 func encodeCSSSelectorName(name string) string {
-	name = strings.ReplaceAll(name, "#", "\uE000")
-	name = strings.ReplaceAll(name, ".", "\uE001")
-	return name
+	// Escape the sentinel itself before using it as a marker. This keeps
+	// literal private-use characters in DOM identifiers distinct from the
+	// encoded punctuation markers.
+	const marker = '\uE000'
+	var result strings.Builder
+	for _, r := range name {
+		switch r {
+		case marker:
+			result.WriteRune(marker)
+			result.WriteRune(marker)
+		case '#', '.':
+			result.WriteRune(marker)
+			result.WriteRune(r)
+		default:
+			result.WriteRune(r)
+		}
+	}
+	return result.String()
 }
 
 func decodeCSSSelectorName(name string) string {
-	name = strings.ReplaceAll(name, "\uE000", "#")
-	name = strings.ReplaceAll(name, "\uE001", ".")
-	return name
+	const marker = '\uE000'
+	var result strings.Builder
+	for i := 0; i < len(name); {
+		r, size := utf8.DecodeRuneInString(name[i:])
+		if r != marker {
+			result.WriteRune(r)
+			i += size
+			continue
+		}
+		i += size
+		if i >= len(name) {
+			result.WriteRune(marker)
+			break
+		}
+		next, nextSize := utf8.DecodeRuneInString(name[i:])
+		switch next {
+		case marker, '#', '.':
+			result.WriteRune(next)
+		default:
+			result.WriteRune(marker)
+			result.WriteRune(next)
+		}
+		i += nextSize
+	}
+	return result.String()
 }
 
 func validCSSSelectorName(source string) bool {
