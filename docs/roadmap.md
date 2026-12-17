@@ -75,7 +75,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
 - [ ] Media-query evaluation and viewport changes.
 
-**Acceptance:** deterministic geometry fixtures compared with reference browser results within documented tolerances. The consecutive-empty-block test extension in Stage 036 is committed but awaits exact-commit CI.
+**Acceptance:** deterministic geometry fixtures compared with reference browser results within documented tolerances. The consecutive-empty-block test extension in Stage 036 is committed; Ubuntu and Windows test/vet passed in [50181562613](https://github.com/jilieryuyi/go-headless/actions/runs/50181562613), with macOS still queued.
 
 ## Next layout increment
 
@@ -84,7 +84,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Add pixel/percentage min/max-height constraints with border-box conversion.
 - [x] Implement adjoining vertical margin collapse for adjacent normal-flow block siblings.
 - [x] Implement the bounded empty-block-through case with positive, negative, and mixed margin fixtures (Stage 035).
-- [ ] Verify Stage 036 consecutive empty-block regression tests on the exact current commit.
+- [ ] Complete Stage 036 exact-commit CI on macOS (Ubuntu and Windows passed in [50181562613](https://github.com/jilieryuyi/go-headless/actions/runs/50181562613)).
 - [ ] Extend collapsing to parent/child edges and explicit BFC boundaries.
 
 ## Milestone 4 — Paint and screenshots
