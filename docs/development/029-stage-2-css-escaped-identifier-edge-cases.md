@@ -21,7 +21,7 @@ Lock down matching and cascade behavior for escaped punctuation, non-ASCII ident
 
 ## Verification
 
-The initial escaped-class fixture accidentally contained two literal backslashes in the stylesheet, so it did not represent the intended escaped period. CI run `50091925519` failed on that assertion on Ubuntu and Windows; macOS remained queued. The fixture was corrected in `dc1364f`, and additional cascade assertions were added in `30ce448` to compare escaped IDs/classes against lower-specificity rules. CI run `50092150493` for `dc1364f` showed Ubuntu tests and vet passing; Windows was still running and macOS queued at the last check. The exact-commit run for the additional tests is pending. No local Go test execution is claimed.
+The initial escaped-class fixture accidentally contained two literal backslashes in the stylesheet, so it did not represent the intended escaped period. CI run `50091925519` failed on that assertion on Ubuntu and Windows; macOS remained queued. The fixture was corrected in `dc1364f`, and additional cascade assertions were added in `30ce448` to compare escaped IDs/classes against lower-specificity rules. CI run `50092150493` for `dc1364f` showed Ubuntu tests and vet passing; Windows was still running and macOS queued at the last check. For the additional-test commit `30ce448`, Actions run `50092270535` reports Ubuntu `go test ./...` and `go vet ./...` passed; Windows is still setting up Go and macOS remains queued. Cross-platform verification is not complete. No local Go test execution is claimed.
 
 ## Compatibility boundary
 
