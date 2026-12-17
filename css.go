@@ -366,16 +366,15 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 		value := strings.TrimSpace(item[colon+1:])
 		if !decoded || !validDecodedCSSPropertyName(property) || value == "" { continue }
 		important := false
-		lower := strings.ToLower(value)
-		if index := strings.LastIndex(lower, "!important"); index >= 0 && strings.TrimSpace(lower[index:]) == "!important" {
+		if index := findCSSImportantSuffix(value); index >= 0 {
 			value, important = strings.TrimSpace(value[:index]), true
 		}
 		if value != "" && validCSSDeclarationValue(value) && validCSSPropertyValue(property, value) {
 			decl := cssDeclaration{value: value, important: important}
 			for expanded, expandedValue := range expandCSSDeclaration(property, value) {
-				result[expanded] = cssDeclaration{value: expandedValue, important: important}
+				setCSSDeclaration(result, expanded, cssDeclaration{value: expandedValue, important: important})
 			}
-			result[property] = decl
+			setCSSDeclaration(result, property, decl)
 		}
 	}
 	return result
@@ -383,6 +382,45 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 
 // validCSSPropertyValue validates the supported value grammar for properties
 // whose invalid declarations must be discarded before shorthand expansion.
+// findCSSImportantSuffix recognizes a trailing ! important annotation,
+// allowing CSS whitespace (including whitespace introduced by comments).
+func findCSSImportantSuffix(value string) int {
+	var quote byte
+	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	candidate := -1
+	for i := 0; i < len(value); i++ {
+		ch := value[i]
+		if quote != 0 {
+			if ch == '\\' { i = consumeCSSEscape(value, i) - 1 } else if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '\\' { i = consumeCSSEscape(value, i) - 1; continue }
+		if ch == '"' || ch == '\'' { quote = ch; continue }
+		switch ch {
+		case '(': parenDepth++
+		case ')': if parenDepth > 0 { parenDepth-- }
+		case '[': bracketDepth++
+		case ']': if bracketDepth > 0 { bracketDepth-- }
+		case '{': braceDepth++
+		case '}': if braceDepth > 0 { braceDepth-- }
+		case '!':
+			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 { candidate = i }
+		}
+	}
+	if candidate >= 0 && strings.EqualFold(strings.TrimSpace(value[candidate+1:]), "important") {
+		return candidate
+	}
+	return -1
+}
+
+// setCSSDeclaration preserves the importance ordering while parsing a
+// declaration block: a later normal declaration cannot replace !important.
+func setCSSDeclaration(declarations map[string]cssDeclaration, property string, next cssDeclaration) {
+	current, exists := declarations[property]
+	if exists && current.important && !next.important { return }
+	declarations[property] = next
+}
+
 func validCSSPropertyValue(property, value string) bool {
 	if property != "overflow" && property != "overflow-x" && property != "overflow-y" {
 		return true
