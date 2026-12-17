@@ -63,8 +63,10 @@ func TestBoxModelShorthandsAndSizing(t *testing.T) {
 	if box.PaddingTop != 10 || box.PaddingRight != 20 || box.PaddingBottom != 10 || box.PaddingLeft != 20 {
 		t.Fatalf("padding shorthand expansion = %+v", box)
 	}
-	if box.MarginTop != 1 || box.MarginRight != 2 || box.MarginBottom != 3 || box.MarginLeft != 4 {
-		t.Fatalf("margin shorthand expansion = %+v", box)
+	// The fixed border-box width over-constrains the LTR row. Per CSS 2.1,
+	// the used right margin absorbs the remaining inline space.
+	if box.MarginTop != 1 || box.MarginRight != 596 || box.MarginBottom != 3 || box.MarginLeft != 4 {
+		t.Fatalf("used margins = %+v; want top=1 right=596 bottom=3 left=4", box)
 	}
 	if box.BorderTop != 2 || box.BorderRight != 2 || box.BorderBottom != 2 || box.BorderLeft != 2 {
 		t.Fatalf("border shorthand expansion = %+v", box)
