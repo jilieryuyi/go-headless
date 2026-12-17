@@ -19,7 +19,7 @@ Verify that escaped quotes and escaped comment delimiters do not cause the CSS c
 
 ## Verification
 
-Previous escaped-CRLF increment `f89d2b8` passed `go test ./...` and `go vet ./...` on Ubuntu and Windows in Actions run `50093177733`; macOS remained queued. The initial regression-test commit `fad98eb` exposed an unrelated fixture regression: a broad escape-literal edit changed the existing invalid-property test input, and CI run `50093572790` caught it (`bad\\\\name` had been reduced to `bad\\name`). Commit `6693735` restores that fixture while retaining the new single-backslash CSS test cases. Exact-commit CI for `6693735` is pending. No local Go test execution is claimed; this increment remains unverified until CI passes.
+Previous escaped-CRLF increment `f89d2b8` passed `go test ./...` and `go vet ./...` on Ubuntu and Windows in Actions run `50093177733`; macOS remained queued. The initial regression-test commit `fad98eb` exposed an unrelated fixture regression: a broad escape-literal edit changed the existing invalid-property test input, and CI run `50093572790` caught it (`bad\\\\name` had been reduced to `bad\\name`). Commit `6693735` restores that fixture while retaining the new single-backslash CSS test cases. Exact-commit Actions run `50093791104` for `6693735` is running: Ubuntu and Windows are setting up Go, while macOS is queued. No local Go test execution is claimed; this increment remains unverified until CI passes.
 
 ## Compatibility boundary
 
