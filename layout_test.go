@@ -288,3 +288,69 @@ func TestLayoutConsecutiveEmptyBlocksPreserveMarginStrut(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutParentFirstChildTopMarginCollapsing(t *testing.T) {
+	tests := []struct {
+		name string
+		parentMargin string
+		childMargin string
+		want float64
+	}{
+		{name: "positive", parentMargin: "20px", childMargin: "30px", want: 30},
+		{name: "negative", parentMargin: "-10px", childMargin: "-20px", want: -20},
+		{name: "mixed", parentMargin: "20px", childMargin: "-8px", want: 12},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { margin-top: ` + tc.parentMargin + `; }
+				.child { height: 10px; margin-top: ` + tc.childMargin + `; }
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if got := parent.Content.Y; got != tc.want {
+				t.Fatalf("collapsed parent content Y = %v, want %v", got, tc.want)
+			}
+			if got := child.Content.Y; got != parent.Content.Y {
+				t.Fatalf("first child content Y = %v, parent content Y = %v; margins should collapse", got, parent.Content.Y)
+			}
+		})
+	}
+}
+
+func TestLayoutParentFirstChildTopMarginCollapseBlockedByPaddingOrBorder(t *testing.T) {
+	tests := []struct {
+		name string
+		edge string
+		wantOffset float64
+	}{
+		{name: "padding", edge: "padding-top: 1px;", wantOffset: 31},
+		{name: "border", edge: "border-top-width: 1px;", wantOffset: 31},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { margin-top: 20px; ` + tc.edge + ` }
+				.child { height: 10px; margin-top: 30px; }
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			child := parent.Children[0]
+			got := child.Content.Y - parent.Content.Y
+			if got != tc.wantOffset {
+				t.Fatalf("child-to-parent content offset = %v, want %v; parent=%+v child=%+v", got, tc.wantOffset, parent, child)
+			}
+		})
+	}
+}
