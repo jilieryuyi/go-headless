@@ -165,3 +165,9 @@ func TestCSSPropertyNameValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSPropertyNameValidationRejectsInvalidUTF8(t *testing.T) {
+	if validCSSPropertyName(string([]byte{'c', 0xff, 'l', 'r'})) {
+		t.Fatal("invalid UTF-8 property name was accepted")
+	}
+}
