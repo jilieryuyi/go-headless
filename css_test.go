@@ -623,3 +623,24 @@ func TestFindCSSBlockStartPreservesEscapedCRLFInHeaderString(t *testing.T) {
 		t.Fatalf("findCSSBlockStart() = %d, want actual block brace at %d", got, want)
 	}
 }
+
+
+func TestParseCSSDeclarationsKeepsCommentMarkersAfterEscapedQuote(t *testing.T) {
+	got := ParseInlineStyle(String.raw`content: "say \"/* literal */\""; color: red`)
+	if want := String.raw`"say \"/* literal */\""`; got["content"] != want {
+		t.Errorf("content = %q, want %q", got["content"], want)
+	}
+	if got["color"] != "red" {
+		t.Errorf("color = %q, want red", got["color"])
+	}
+}
+
+func TestParseCSSDeclarationsKeepsEscapedCommentDelimiters(t *testing.T) {
+	got := ParseInlineStyle(String.raw`--escaped: foo\/\*bar; color: blue`)
+	if got["--escaped"] != String.raw`foo\/\*bar` {
+		t.Errorf("--escaped = %q, want escaped delimiter sequence", got["--escaped"])
+	}
+	if got["color"] != "blue" {
+		t.Errorf("color = %q, want blue", got["color"])
+	}
+}
