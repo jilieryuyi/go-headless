@@ -24,7 +24,8 @@ Added `TestLayoutNestedEmptyBlocksCollapseFirstChildTopMargins` to `layout_test.
 
 - Test commit: `1d10dc57b4fbbe4a68c6a5dbbb275282c605d122`.
 - Implementation commit: `9554defb31a5ae98545e622a4dfb35829cb8383c`.
-- Exact-head CI status is being checked; do not accept this stage until tests and vet pass on all configured operating systems.
+- Initial implementation commit `9554defb31a5ae98545e622a4dfb35829cb8383c` failed the new geometry fixtures: nested top-edge margins were counted in the strut but not removed from the recovered flow origin.
+- Corrective commit `c9127c45452027a0fcca568ea3fe98a2cce56fe6` subtracts the complete first-child top-edge strut when recovering the empty-subtree flow origin. Exact-head run [50183815596](https://github.com/jilieryuyi/go-headless/actions/runs/50183815596) is queued/in progress; no passing result is claimed yet.
 - Stage 040 exact test commit passed Ubuntu and Windows test/vet in [Actions run 50183452339](https://github.com/jilieryuyi/go-headless/actions/runs/50183452339); macOS remained queued at last lookup.
 - No local Go test execution is claimed.
 
