@@ -562,3 +562,48 @@ func TestLayoutNestedEmptyBlocksPreserveMarginStrut(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutNestedEmptyBlockParentEdgeMarginsJoinSiblingStrut(t *testing.T) {
+	tests := []struct {
+		name string
+		beforeMargin string
+		parentTop string
+		parentBottom string
+		childBottom string
+		afterMargin string
+		wantGap float64
+	}{
+		{name: "positive parent and child edges", beforeMargin: "15px", parentTop: "20px", parentBottom: "10px", childBottom: "30px", afterMargin: "5px", wantGap: 30},
+		{name: "negative parent and child edges", beforeMargin: "-5px", parentTop: "-10px", parentBottom: "-20px", childBottom: "-30px", afterMargin: "-15px", wantGap: -30},
+		{name: "mixed parent and child edges", beforeMargin: "8px", parentTop: "20px", parentBottom: "-6px", childBottom: "-12px", afterMargin: "4px", wantGap: 8},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.flow { height: 0; }
+				.before { height: 10px; margin-bottom: ` + tc.beforeMargin + `; }
+				.outer { margin-top: ` + tc.parentTop + `; margin-bottom: ` + tc.parentBottom + `; }
+				.inner { margin-top: 0; margin-bottom: ` + tc.childBottom + `; }
+				.after { height: 10px; margin-top: ` + tc.afterMargin + `; }
+			</style></head><body><div class="flow">
+				<div class="before"></div><div class="outer"><div class="inner"></div></div><div class="after"></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			children := boxes[0].Children[0].Children[0].Children
+			if len(children) != 3 { t.Fatalf("got %d flow children, want 3", len(children)) }
+			before, outer, after := children[0], children[1], children[2]
+			if outer.Content.Height != 0 || len(outer.Children) != 1 || outer.Children[0].Content.Height != 0 {
+				t.Fatalf("expected nested empty boxes, outer=%+v", outer)
+			}
+			got := after.Content.Y - (before.Content.Y + before.Content.Height)
+			if got != tc.wantGap {
+				t.Fatalf("nested parent-edge margin gap = %v, want %v; before=%+v outer=%+v after=%+v", got, tc.wantGap, before, outer, after)
+			}
+		})
+	}
+}
