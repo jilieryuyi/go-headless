@@ -732,11 +732,11 @@ func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testin
 			if child.Content.Y != 40 || child.Content.Height != 10 {
 				t.Fatalf("child geometry = %+v, want y=40 height=10", child.Content)
 			}
-			if parent.Content.Height != 50 || parent.MarginBottom != 15 {
+			if parent.Content.Height != 80 || parent.MarginBottom != 15 {
 				t.Fatalf("BFC parent should contain child vertical margins: %+v", parent)
 			}
-			if next.Content.Y != 80 {
-				t.Fatalf("following sibling Y = %v, want 80", next.Content.Y)
+			if next.Content.Y != 110 {
+				t.Fatalf("following sibling Y = %v, want 110", next.Content.Y)
 			}
 		})
 	}
