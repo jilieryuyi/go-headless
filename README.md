@@ -1,3 +1,6 @@
+> [!WARNING]
+> **Experimental project — under active development and testing.** This project is not production-ready. APIs, behavior, and supported features may change without notice; functionality may be incomplete or unstable. Do not rely on it for production workloads.
+
 # go-headless
 
 A native Go headless browser engine — built incrementally, with no dependency on Chrome, Chromium, WebKit, Node.js, or CGO.
