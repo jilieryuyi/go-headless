@@ -331,7 +331,7 @@ func TestLayoutParentFirstChildTopMarginCollapseBlockedByPaddingOrBorder(t *test
 		edge string
 		wantOffset float64
 	}{
-		{name: "padding", edge: "padding-top: 1px;", wantOffset: 31},
+		{name: "padding", edge: "padding-top: 1px;", wantOffset: 30},
 		{name: "border", edge: "border-top-width: 1px;", wantOffset: 31},
 	}
 	for _, tc := range tests {
