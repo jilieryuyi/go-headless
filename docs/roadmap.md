@@ -36,7 +36,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Initial declaration delimiter scanning for strings, escapes, comments, parentheses, brackets, and braces.
 - [x] Bounded declaration recovery after unclosed component values and invalid quoted strings at unescaped newlines.
 - [x] Normalize comments before declaration parsing; preserve comment-like text inside strings and stop at unterminated comments.
-- [ ] Full CSS Syntax tokenizer, escaped identifiers, media-query evaluation, and complete error recovery.
+- [x] Decode escaped CSS property identifiers, including hexadecimal escapes and optional whitespace terminators.
+- [ ] Full CSS Syntax tokenizer, media-query evaluation, and complete error recovery.
 - [ ] Full Selectors support, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
 
 ## Milestone 3 — Static layout
@@ -117,6 +118,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS property-name validation](development/015-stage-2-css-property-names.md)
 - [Stage 2 CSS declaration delimiter scanning](development/016-stage-2-css-declaration-tokenizer.md)
 - [Stage 2 CSS malformed declaration recovery](development/017-stage-2-css-error-recovery.md)
+- [Stage 2 CSS declaration comment normalization](development/018-stage-2-css-comment-normalization.md)
+- [Stage 2 CSS escaped property identifiers](development/019-stage-2-css-escaped-property-identifiers.md)
 
 ## Engineering policy
 
