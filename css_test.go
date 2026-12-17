@@ -187,10 +187,10 @@ func TestParseCSSDeclarationsRespectsComponentValueBoundaries(t *testing.T) {
 }
 
 func TestParseCSSDeclarationsRespectsEscapesAndComments(t *testing.T) {
-	source := "--escaped: first\\\\;second; color: red/* ; : ignored */; width: 2px"
+	source := "--escaped: first\\;second; color: red/* ; : ignored */; width: 2px"
 	got := ParseInlineStyle(source)
 	for property, want := range map[string]string{
-		"--escaped": "first\\\\;second",
+		"--escaped": "first\\;second",
 		"color": "red/* ; : ignored */",
 		"width": "2px",
 	} {
