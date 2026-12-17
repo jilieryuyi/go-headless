@@ -398,3 +398,106 @@ func TestLayoutParentFirstChildTopCollapseKeepsFollowingSiblingPosition(t *testi
 		t.Fatalf("following sibling Y = %v, want 45", got)
 	}
 }
+
+
+func TestLayoutParentLastChildBottomMarginCollapsing(t *testing.T) {
+	tests := []struct {
+		name string
+		parentMargin string
+		childMargin string
+		wantHeight float64
+		wantMargin float64
+		wantNextY float64
+	}{
+		{name: "positive", parentMargin: "20px", childMargin: "30px", wantHeight: 10, wantMargin: 30, wantNextY: 40},
+		{name: "negative", parentMargin: "-10px", childMargin: "-20px", wantHeight: 10, wantMargin: -20, wantNextY: -10},
+		{name: "mixed", parentMargin: "20px", childMargin: "-8px", wantHeight: 10, wantMargin: 12, wantNextY: 22},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { margin-bottom: ` + tc.parentMargin + `; }
+				.child { height: 10px; margin-bottom: ` + tc.childMargin + `; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			parent, next := body.Children[0], body.Children[1]
+			if got := parent.Content.Height; got != tc.wantHeight {
+				t.Fatalf("parent content height = %v, want %v", got, tc.wantHeight)
+			}
+			if got := parent.MarginBottom; got != tc.wantMargin {
+				t.Fatalf("collapsed parent bottom margin = %v, want %v", got, tc.wantMargin)
+			}
+			if got := next.Content.Y; got != tc.wantNextY {
+				t.Fatalf("following sibling Y = %v, want %v", got, tc.wantNextY)
+			}
+		})
+	}
+}
+
+func TestLayoutParentLastChildBottomMarginCollapseBarriers(t *testing.T) {
+	tests := []struct {
+		name string
+		parentStyle string
+		wantHeight float64
+		wantMargin float64
+		wantNextY float64
+	}{
+		{name: "bottom padding", parentStyle: "padding-bottom: 1px;", wantHeight: 40, wantMargin: 20, wantNextY: 61},
+		{name: "bottom border", parentStyle: "border-bottom-width: 1px;", wantHeight: 40, wantMargin: 20, wantNextY: 61},
+		{name: "fixed height", parentStyle: "height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 71},
+		{name: "nonzero min height", parentStyle: "min-height: 50px;", wantHeight: 50, wantMargin: 20, wantNextY: 71},
+		{name: "max height constraint", parentStyle: "max-height: 50px;", wantHeight: 40, wantMargin: 20, wantNextY: 61},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { margin-bottom: 20px; ` + tc.parentStyle + ` }
+				.child { height: 10px; margin-bottom: 30px; }
+				.next { height: 5px; margin-top: 5px; }
+			</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			parent, next := body.Children[0], body.Children[1]
+			if got := parent.Content.Height; got != tc.wantHeight {
+				t.Fatalf("parent content height = %v, want %v", got, tc.wantHeight)
+			}
+			if got := parent.MarginBottom; got != tc.wantMargin {
+				t.Fatalf("parent bottom margin = %v, want %v", got, tc.wantMargin)
+			}
+			if got := next.Content.Y; got != tc.wantNextY {
+				t.Fatalf("following sibling Y = %v, want %v", got, tc.wantNextY)
+			}
+		})
+	}
+}
+
+func TestLayoutParentLastChildBottomMarginCollapseBlockedByInlineContent(t *testing.T) {
+	source := `<html><head><style>
+		body { margin: 0; }
+		.parent { margin-bottom: 20px; }
+		.child { height: 10px; margin-bottom: 30px; }
+		.next { height: 5px; margin-top: 5px; }
+	</style></head><body><div class="parent"><div class="child"></div>trailing text</div><div class="next"></div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	body := boxes[0].Children[0]
+	parent, next := body.Children[0], body.Children[1]
+	if parent.MarginBottom != 20 {
+		t.Fatalf("parent bottom margin with trailing inline content = %v, want 20", parent.MarginBottom)
+	}
+	if next.Content.Y != 65 {
+		t.Fatalf("following sibling Y with trailing inline content = %v, want 65", next.Content.Y)
+	}
+}
