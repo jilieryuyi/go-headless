@@ -32,11 +32,11 @@
 
 ## Immediate next increment
 
-The latest CSS increment supports universal selectors combined with IDs and classes (for example `*.card` and `*#target`), rejects invalid type/universal combinations, and adds cascade tests that verify universal selectors contribute zero specificity. Tests remain consolidated in `css_test.go`.
+The latest CSS increments support universal selectors combined with IDs/classes, repeated-class specificity, highest-specificity matching selector-list members, empty selector-list member recovery, and rejection of malformed combinator sequences. The new regression tests remain consolidated in `css_test.go`; implementation changes are only made when a test demonstrates a defect.
 
 Next bounded CSS work:
-1. Add specificity and cascade tests for repeated class components, escaped punctuation in IDs/classes, and selector-list members with different specificity.
-2. Add parser recovery tests for empty selector-list members, repeated combinators, and malformed escape sequences.
+1. Add escaped punctuation and non-ASCII identifier specificity cases, plus explicit malformed hexadecimal escape recovery cases.
+2. Audit selector matching and cascade behavior for remaining supported combinations; avoid broadening syntax without focused fixtures.
 3. Keep attribute selectors, pseudo selectors, namespaces, media queries, property-specific value grammars, and full CSS Syntax recovery explicitly unsupported until separately scoped and tested.
 
 The repository remains a partial static-rendering foundation; do not claim complete browser or standards compatibility.
