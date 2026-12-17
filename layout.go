@@ -25,8 +25,8 @@ type LayoutBox struct {
 }
 
 // Layout calculates the supported block-flow subset for the given CSS-pixel viewport.
-// It is an early layout implementation: adjacent in-flow block-sibling vertical
-// margins collapse, including the bounded empty-block-through case; parent/child edge collapsing remains unsupported.
+// It is an early layout implementation: adjacent in-flow block-sibling vertical margins collapse, including the bounded
+// empty-block-through case and first-child top-edge collapse for eligible parents.
 // Inline formatting, intrinsic sizing, positioning, flexbox, and grid are not implemented.
 func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, error) {
 	if d == nil || d.root == nil {
