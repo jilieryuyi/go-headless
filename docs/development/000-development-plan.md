@@ -198,3 +198,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Preserve shorthand/longhand importance when expanding overflow declarations.
 - [x] Cover earlier/later important, normal overrides, and shorthand/longhand interactions with geometry tests in `layout_test.go`.
 - [ ] Verify exact Stage 050 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 051 — Malformed CSS declaration and rule recovery
+
+- [x] Verify unterminated quoted values recover at an unescaped newline and later declarations remain available.
+- [x] Verify unclosed component values can recover at a semicolon when the following text begins a declaration.
+- [x] Verify an invalid selector rule does not prevent subsequent valid rules from being parsed.
+- [x] Verify quoted/escaped semicolons do not split declarations incorrectly.
+- [x] Assert recovered Overflow declarations through BFC and margin-collapse geometry in `layout_test.go`.
+- [ ] Verify exact Stage 051 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
