@@ -33,7 +33,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Balanced CSS block scanning and safe skipping of nested at-rules.
 - [x] Validate CSS property-name identifier starts and name characters; retain custom properties, underscore/non-ASCII names, and vendor prefixes while rejecting malformed names and invalid UTF-8.
 - [x] Add CSS parser fuzz coverage for panic safety and deterministic results.
-- [ ] CSS Syntax tokenizer, escapes, media-query evaluation, and complete error recovery.
+- [x] Initial declaration delimiter scanning for strings, escapes, comments, parentheses, brackets, and braces.
+- [ ] Full CSS Syntax tokenizer, escaped identifiers, media-query evaluation, and complete error recovery.
 - [ ] Full Selectors support, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
 
 ## Milestone 3 — Static layout
@@ -112,6 +113,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 1 DOM descendant selectors](development/013-stage-1-dom-descendant-selectors.md)
 - [Stage 2 CSS block scanning and recovery](development/014-stage-2-css-block-scanning.md)
 - [Stage 2 CSS property-name validation](development/015-stage-2-css-property-names.md)
+- [Stage 2 CSS declaration delimiter scanning](development/016-stage-2-css-declaration-tokenizer.md)
 
 ## Engineering policy
 
