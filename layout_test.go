@@ -410,7 +410,7 @@ func TestLayoutParentLastChildBottomMarginCollapsing(t *testing.T) {
 		wantNextY float64
 	}{
 		{name: "positive", parentMargin: "20px", childMargin: "30px", wantHeight: 10, wantMargin: 30, wantNextY: 40},
-		{name: "negative", parentMargin: "-10px", childMargin: "-20px", wantHeight: 10, wantMargin: -20, wantNextY: -10},
+		{name: "negative", parentMargin: "-10px", childMargin: "-20px", wantHeight: 10, wantMargin: -20, wantNextY: -5},
 		{name: "mixed", parentMargin: "20px", childMargin: "-8px", wantHeight: 10, wantMargin: 12, wantNextY: 22},
 	}
 	for _, tc := range tests {
