@@ -665,3 +665,52 @@ func TestParseCSSRecoversAfterUnterminatedFormFeedStrings(t *testing.T) {
 		t.Errorf("following rule color = %q, want blue", got)
 	}
 }
+
+func TestCSSAttributePresenceAndExactValueSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<a id="present" data-kind="primary" title="two words">one</a>
+		<a id="missing" data-kind="secondary">two</a>
+		<input id="empty" data-kind="">
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct {
+		selector string
+		wantID string
+	}{
+		{selector: `[data-kind]`, wantID: "present"},
+		{selector: `a[data-kind="primary"]`, wantID: "present"},
+		{selector: `[data-kind='secondary']`, wantID: "missing"},
+		{selector: `[data-kind=""]`, wantID: "empty"},
+		{selector: `a[title="two words"]`, wantID: "present"},
+		{selector: `a[data-kind="primary"]#present`, wantID: "present"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{`[data-missing]`, `[data-kind="absent"]`, `[data-kind=primary]`} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("unsupported or non-matching selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+}
+
+func TestCSSAttributeSelectorSpecificityAndCombinators(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.card[data-state="active"] { color: red; }
+		#target { color: blue; }
+		section [data-state="active"] { background-color: green; }
+	</style><section><div id="target" class="card" data-state="active">content</div></section></body></html>`))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("ID specificity should beat class plus attribute: color = %q, want blue", got)
+	}
+	if got, _ := style.Get("background-color"); got != "green" {
+		t.Errorf("descendant attribute selector background-color = %q, want green", got)
+	}
+}
