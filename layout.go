@@ -424,7 +424,10 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
 		if childStyle["display"] == "inline" || childStyle["display"] == "inline-block" || boxIndex >= len(box.Children) {
 			return false
 		}
-		if !emptyBlockSubtree(child, box.Children[boxIndex], rules) { return false }
+		childBox := box.Children[boxIndex]
+		// Nested top margins need the parent/first-child edge-collapse
+		// algorithm; keep this through-chain bounded to zero child top margins.
+		if childBox.MarginTop != 0 || !emptyBlockSubtree(child, childBox, rules) { return false }
 		boxIndex++
 	}
 	return boxIndex == len(box.Children)
