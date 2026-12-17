@@ -19,8 +19,8 @@ All cases are in `layout_test.go`, alongside the existing layout module tests. T
 ## Verification
 
 - Commit: `2a6e8f8a58f0608aa55c0265eaba5257b7f33a2b`.
-- The GitHub Actions workflow-run lookup for this exact commit returned no run, and the commit status endpoint returned no statuses. Therefore these new tests are not yet verified by CI. No local Go test execution is claimed.
-- Stage 035's prior Actions run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705) has Ubuntu and Windows test/vet jobs completed successfully; macOS remains queued. That run targets the earlier implementation commit, not this new test-only commit.
+- GitHub Actions run [50181562613](https://github.com/jilieryuyi/go-headless/actions/runs/50181562613) is running for the exact test commit. Ubuntu and Windows `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` have passed; macOS is still queued. No local Go test execution is claimed.
+- Stage 035's implementation run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705) also has Ubuntu and Windows test/vet jobs completed successfully; macOS remains queued.
 
 ## Follow-up
 
