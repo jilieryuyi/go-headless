@@ -111,7 +111,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	contentHeightForChildren, childHasDefiniteHeight := specifiedHeight, heightSpecified
 
 	cursor := box.Content.Y
-	var previousBottomMargin float64
+	var previousMargins verticalMarginStrut
 	hasPreviousBlock := false
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type != xhtml.ElementNode { continue }
@@ -123,7 +123,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		childY := cursor
 		if hasPreviousBlock {
 			nextTopMargin := layoutMarginLength(childStyle["margin-top"])
-			childY = cursor - previousBottomMargin + collapseVerticalMargins(previousBottomMargin, nextTopMargin) - nextTopMargin
+			childY = cursor - previousMargins.value() + previousMargins.add(nextTopMargin).value() - nextTopMargin
 		}
 		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
