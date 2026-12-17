@@ -30,7 +30,7 @@ Extend regression coverage for repeated class components, selector-list cascade 
 
 ## Verification
 
-Initial test commit: `c441b3e`. Specificity implementation fix: `846dc47`; final regression test commit: `72b2600`. CI for the final commit must complete on all three platforms. The preceding run `50090760670` passed Ubuntu and Windows tests plus vet, while macOS remained queued. No local Go test execution is claimed.
+Initial test commit: `c441b3e`. Specificity implementation fix: `846dc47`; final regression test commit: `72b2600`. GitHub Actions run `50090931634` for final test commit `72b2600`: Ubuntu `CGO_ENABLED=0 go test ./...` and `go vet ./...` passed; Windows was setting up Go and macOS was queued at the latest check. Exact-commit cross-platform verification is still pending. No local Go test execution is claimed.
 
 ## Compatibility boundary
 
