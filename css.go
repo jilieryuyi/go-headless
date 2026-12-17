@@ -219,7 +219,7 @@ func decodeCSSIdentifier(source string) (string, bool) {
 	var result strings.Builder
 	result.Grow(len(source))
 	for i := 0; i < len(source); {
-		if source[i] != '\\\\' {
+		if source[i] != '\\' {
 			r, size := utf8.DecodeRuneInString(source[i:])
 			if r == utf8.RuneError && size == 1 { return "", false }
 			result.WriteRune(r)
