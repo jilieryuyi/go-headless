@@ -149,17 +149,18 @@ func stripCSSComments(source string) string {
 	var result strings.Builder
 	result.Grow(len(source))
 	var quote byte
-	escaped := false
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
-		if escaped {
-			result.WriteByte(ch)
-			escaped = false
-			continue
-		}
 		if quote != 0 {
 			result.WriteByte(ch)
-			if ch == '\\' { escaped = true } else if ch == quote { quote = 0 }
+			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '\\' {
+			result.WriteByte(ch)
+			next := consumeCSSEscape(source, i)
+			result.WriteString(source[i+1:next])
+			i = next - 1
 			continue
 		}
 		if ch == '"' || ch == '\'' {
@@ -250,6 +251,37 @@ func decodeCSSIdentifier(source string) (string, bool) {
 	return result.String(), true
 }
 
+// consumeCSSEscape returns the byte offset immediately after a CSS escape.
+// Hex escapes consume up to six digits and one optional whitespace terminator;
+// escaped CRLF is consumed as one string-line continuation.
+func consumeCSSEscape(source string, slash int) int {
+	i := slash + 1
+	if i >= len(source) {
+		return len(source)
+	}
+	if isCSSHexDigit(source[i]) {
+		start := i
+		for i < len(source) && i-start < 6 && isCSSHexDigit(source[i]) {
+			i++
+		}
+		if i < len(source) && isCSSWhitespace(source[i]) {
+			if source[i] == '\r' && i+1 < len(source) && source[i+1] == '\n' {
+				return i + 2
+			}
+			return i + 1
+		}
+		return i
+	}
+	if source[i] == '\r' && i+1 < len(source) && source[i+1] == '\n' {
+		return i + 2
+	}
+	return i + 1
+}
+
+func isCSSWhitespace(ch byte) bool {
+	return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f'
+}
+
 func isCSSHexDigit(ch byte) bool {
 	return ch >= '0' && ch <= '9' || ch >= 'a' && ch <= 'f' || ch >= 'A' && ch <= 'F'
 }
@@ -296,11 +328,9 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 // strings, comments, and nested component values.
 func findCSSDeclarationColon(source string) int {
 	var quote byte
-	escaped := false
 	parenDepth, bracketDepth, braceDepth := 0, 0, 0
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
-		if escaped { escaped = false; continue }
 		if quote != 0 {
 			if ch == '\\' { escaped = true } else if ch == quote { quote = 0 }
 			continue
@@ -311,7 +341,7 @@ func findCSSDeclarationColon(source string) int {
 			i += end + 3
 			continue
 		}
-		if ch == '\\' { escaped = true; continue }
+		if ch == '\\' { i = consumeCSSEscape(source, i) - 1; continue }
 		if ch == '"' || ch == '\'' { quote = ch; continue }
 		switch ch {
 		case '(': parenDepth++
@@ -332,12 +362,10 @@ func splitCSS(source string, delimiter byte) []string {
 	start := 0
 	parenDepth, bracketDepth, braceDepth := 0, 0, 0
 	var quote byte
-	escaped := false
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
-		if escaped { escaped = false; continue }
 		if quote != 0 {
-			if ch == '\\' { escaped = true } else if ch == quote { quote = 0
+			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0
 			} else if (ch == '\n' || ch == '\r') && delimiter == ';' {
 				// CSS strings cannot contain an unescaped newline. Treat it as a
 				// recovery boundary so following declarations can still be parsed.
@@ -354,7 +382,7 @@ func splitCSS(source string, delimiter byte) []string {
 			i += end + 3
 			continue
 		}
-		if ch == '\\' { escaped = true; continue }
+		if ch == '\\' { i = consumeCSSEscape(source, i) - 1; continue }
 		if ch == '"' || ch == '\'' { quote = ch; continue }
 		switch ch {
 		case '(': parenDepth++
@@ -383,12 +411,10 @@ func splitCSS(source string, delimiter byte) []string {
 
 func hasCSSComponentCloser(source string, parenDepth, bracketDepth, braceDepth int) bool {
 	var quote byte
-	escaped := false
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
-		if escaped { escaped = false; continue }
 		if quote != 0 {
-			if ch == '\\' { escaped = true } else if ch == quote { quote = 0 }
+			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0 }
 			continue
 		}
 		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
@@ -397,7 +423,7 @@ func hasCSSComponentCloser(source string, parenDepth, bracketDepth, braceDepth i
 			i += end + 3
 			continue
 		}
-		if ch == '\\' { escaped = true; continue }
+		if ch == '\\' { i = consumeCSSEscape(source, i) - 1; continue }
 		if ch == '"' || ch == '\'' { quote = ch; continue }
 		switch ch {
 		case '(': parenDepth++
