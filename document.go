@@ -127,6 +127,33 @@ func (e *Element) TextContent() string {
 	return textContent(e.node)
 }
 
+// SetTextContent replaces all child nodes with a single text node containing value.
+// An empty value removes all children. Markup in value is treated as text, not parsed HTML.
+func (e *Element) SetTextContent(value string) error {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return errors.New("goheadless: element is not initialized")
+	}
+	for e.node.FirstChild != nil {
+		e.node.RemoveChild(e.node.FirstChild)
+	}
+	if value != "" {
+		e.node.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: value})
+	}
+	return nil
+}
+
+// HTML serializes this element and its descendants, excluding any parent node.
+func (e *Element) HTML() (string, error) {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return "", errors.New("goheadless: element is not initialized")
+	}
+	var output bytes.Buffer
+	if err := xhtml.Render(&output, e.node); err != nil {
+		return "", err
+	}
+	return output.String(), nil
+}
+
 // GetAttribute returns an attribute value and whether it exists.
 func (e *Element) GetAttribute(name string) (string, bool) {
 	if e == nil || e.node == nil {

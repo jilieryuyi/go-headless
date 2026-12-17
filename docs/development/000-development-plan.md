@@ -25,11 +25,11 @@
 ## Current progress
 
 - Stage 0 (repository audit and plan): recorded in `001-project-audit.md` and `002-stage-0-baseline.md`.
-- Stage 1 (DOM foundation): in progress; basic attribute mutation is implemented. CI baseline repair is in progress because the repository did not contain the required dependency checksum file.
+- Stage 1 (DOM foundation): in progress; basic attribute mutation, text-content replacement, and element serialization are implemented. Dependency checksum repair is committed; CI validation is pending.
 
 ## Immediate next increment
 
-After CI is green, continue Stage 1 with a bounded DOM behavior: define text-content replacement and element serialization semantics, or expand selector coverage only after writing acceptance tests. Then proceed to CSS parser recovery. Do not start a large standards implementation without a bounded acceptance test.
+After CI is green, continue Stage 1 with selector behavior or a public node API only after writing bounded acceptance tests. Then proceed to CSS parser recovery. Do not start a large standards implementation without a bounded acceptance test.
 
 ## Verification policy
 

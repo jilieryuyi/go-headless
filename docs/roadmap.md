@@ -18,6 +18,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] HTML5 parsing and document tree construction.
 - [x] Basic lookup, text extraction, and serialization.
 - [x] Basic attribute lookup, mutation, and removal.
+- [x] Element text-content replacement and element HTML serialization.
 - [ ] Public engine-owned Node API and broader mutation semantics.
 - [ ] Complete classList, innerHTML / outerHTML, and selectors.
 

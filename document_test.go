@@ -80,3 +80,61 @@ func TestElementMutationHandlesInvalidReceiver(t *testing.T) {
 	}
 	element.RemoveAttribute("id") // Must be safe on a nil receiver.
 }
+
+func TestElementSetTextContentReplacesChildren(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<div id="target"><span>old</span><!-- comment --><b>value</b></div>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+	if err := element.SetTextContent(`<strong>new & ready</strong>`); err != nil {
+		t.Fatal(err)
+	}
+	if got := element.TextContent(); got != `<strong>new & ready</strong>` {
+		t.Fatalf("TextContent() = %q, want literal markup text", got)
+	}
+	if got := doc.QuerySelectorAll("span"); len(got) != 0 {
+		t.Fatalf("SetTextContent left %d old span elements in the document", len(got))
+	}
+	if got := doc.QuerySelectorAll("b"); len(got) != 0 {
+		t.Fatalf("SetTextContent left %d old b elements in the document", len(got))
+	}
+	html, err := element.HTML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(html, "&lt;strong&gt;new &amp; ready&lt;/strong&gt;") {
+		t.Fatalf("Element.HTML() did not escape text content: %s", html)
+	}
+}
+
+func TestElementSetTextContentEmptyRemovesChildren(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<div id="target"><span>old</span>text</div>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+	if err := element.SetTextContent(""); err != nil {
+		t.Fatal(err)
+	}
+	if got := element.TextContent(); got != "" {
+		t.Fatalf("TextContent() = %q, want empty", got)
+	}
+	html, err := element.HTML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if html != "<div id=\"target\"></div>" {
+		t.Fatalf("Element.HTML() = %q, want empty div", html)
+	}
+}
+
+func TestElementTextMutationHandlesInvalidReceiver(t *testing.T) {
+	var element *Element
+	if err := element.SetTextContent("text"); err == nil {
+		t.Fatal("SetTextContent on nil element succeeded, want error")
+	}
+	if _, err := element.HTML(); err == nil {
+		t.Fatal("HTML on nil element succeeded, want error")
+	}
+}
