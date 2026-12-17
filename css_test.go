@@ -379,7 +379,7 @@ func TestCSSSiblingCombinators(t *testing.T) {
 }
 
 func TestCSSSelectorEscapedIdentifiers(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<html><body><main><p id="foo.bar" class="wide item">one</p><p id="123" class="hash#tag">two</p><p id="space name" class="space name">three</p></main></body></html>`))
+	doc, err := parseDocument(strings.NewReader(`<html><body><main><p id="foo.bar" class="wide.item item">one</p><p id="123" class="hash#tag">two</p><p id="space name" class="space name">three</p></main></body></html>`))
 	if err != nil { t.Fatal(err) }
 	cases := map[string]string{
 		`#foo\.bar`: "foo.bar",
