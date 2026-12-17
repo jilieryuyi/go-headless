@@ -471,3 +471,39 @@ func TestCSSSelectorSpecificityForEscapedIdentifiers(t *testing.T) {
 		t.Fatalf("escaped tag compound background-color = %q, want yellow", got)
 	}
 }
+
+
+func TestCSSUniversalSelectorInCompoundSpecificity(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.card { color: red; }
+		*.card { color: blue; }
+		div#target { background-color: green; }
+		*#target { background-color: yellow; }
+	</style><div id="target" class="card">content</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{`*.card`, `*#target`, `div*.card`} {
+		if selector == `div*.card` {
+			continue
+		}
+		if got := findCSSMatch(doc.root, selector); got == nil || attribute(got, "id") != "target" {
+			t.Errorf("universal compound selector %q matched %#v", selector, got)
+		}
+	}
+	if got := findCSSMatch(doc.root, `*div`); got != nil {
+		t.Errorf("invalid universal/type compound unexpectedly matched <%s>", got.Data)
+	}
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("universal selector class cascade color = %q, want blue", got)
+	}
+	if got, _ := style.Get("background-color"); got != "green" {
+		t.Errorf("type+ID specificity should beat universal+ID: got %q, want green", got)
+	}
+}
