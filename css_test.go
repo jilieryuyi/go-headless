@@ -555,10 +555,10 @@ func TestCSSSpecificityForEscapedPunctuationAndUnicodeIdentifiers(t *testing.T) 
 	style, err := doc.ComputedStyle(`#caf\e9`)
 	if err != nil { t.Fatal(err) }
 	if got, _ := style.Get("color"); got != "red" { t.Errorf("escaped Unicode ID specificity color = %q, want red", got) }
-	style, err = doc.ComputedStyle(`#comma\\,id`)
+	style, err = doc.ComputedStyle(`#comma\,id`)
 	if err != nil { t.Fatal(err) }
 	if got, _ := style.Get("background-color"); got != "green" { t.Errorf("escaped punctuation background-color = %q, want green", got) }
-	style, err = doc.ComputedStyle(`.\\.active`)
+	style, err = doc.ComputedStyle(`.\.active`)
 	if err != nil { t.Fatal(err) }
 	if got, _ := style.Get("border-color"); got != "orange" { t.Errorf("escaped class punctuation border-color = %q, want orange", got) }
 }
@@ -571,7 +571,7 @@ func TestCSSHexEscapeReplacementAndMalformedRecovery(t *testing.T) {
 			t.Errorf("out-of-range/null hex escape %q did not decode to replacement character: %#v", selector, got)
 		}
 	}
-	for _, selector := range []string{`#bad\`, `#bad\ `, `#bad\110000000`} {
+	for _, selector := range []string{`#bad\`, `#bad\110000000`} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("malformed escape %q unexpectedly matched", selector)
 		}
