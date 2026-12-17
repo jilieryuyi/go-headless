@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 )
