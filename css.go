@@ -325,7 +325,7 @@ func splitCSS(source string, delimiter byte) []string {
 			if ch == delimiter && parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
 				parts = append(parts, strings.TrimSpace(source[start:i]))
 				start = i + 1
-			} else if ch == ';' && delimiter == ';' && (parenDepth > 0 || bracketDepth > 0 || braceDepth > 0) && looksLikeCSSDeclaration(source[i+1:]) {
+			} else if ch == ';' && delimiter == ';' && (parenDepth > 0 || bracketDepth > 0 || braceDepth > 0) && looksLikeCSSDeclaration(source[i+1:]) && !hasCSSComponentCloser(source[i+1:], parenDepth, bracketDepth, braceDepth) {
 				// An unclosed component value is malformed. If the text after a
 				// semicolon starts a declaration, treat it as a recovery boundary.
 				parts = append(parts, strings.TrimSpace(source[start:i]))
@@ -337,6 +337,38 @@ func splitCSS(source string, delimiter byte) []string {
 	return append(parts, strings.TrimSpace(source[start:]))
 }
 
+
+
+func hasCSSComponentCloser(source string, parenDepth, bracketDepth, braceDepth int) bool {
+	var quote byte
+	escaped := false
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if escaped { escaped = false; continue }
+		if quote != 0 {
+			if ch == '\\' { escaped = true } else if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
+			end := strings.Index(source[i+2:], "*/")
+			if end < 0 { return false }
+			i += end + 3
+			continue
+		}
+		if ch == '\\' { escaped = true; continue }
+		if ch == '"' || ch == '\'' { quote = ch; continue }
+		switch ch {
+		case '(': parenDepth++
+		case ')': if parenDepth > 0 { parenDepth-- }
+		case '[': bracketDepth++
+		case ']': if bracketDepth > 0 { bracketDepth-- }
+		case '{': braceDepth++
+		case '}': if braceDepth > 0 { braceDepth-- }
+		}
+		if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 { return true }
+	}
+	return false
+}
 
 func looksLikeCSSDeclaration(source string) bool {
 	colon := strings.IndexByte(source, ':')
