@@ -30,7 +30,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Embedded style blocks and inline style declarations.
 - [x] Basic selectors, specificity, source order, !important, and inherited text properties.
-- [ ] CSS Syntax tokenizer, escapes, nested at-rules, media queries, and error recovery.
+- [x] Balanced CSS block scanning and safe skipping of nested at-rules.
+- [ ] CSS Syntax tokenizer, escapes, media-query evaluation, and complete error recovery.
 - [ ] Full Selectors support, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
 
 ## Milestone 3 — Static layout
@@ -107,6 +108,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 1 same-element compound selectors](development/011-stage-1-dom-compound-selectors.md)
 - [Stage 1 selector fuzz safety](development/012-stage-1-dom-selector-fuzz.md)
 - [Stage 1 DOM descendant selectors](development/013-stage-1-dom-descendant-selectors.md)
+- [Stage 2 CSS block scanning and recovery](development/014-stage-2-css-block-scanning.md)
 
 ## Engineering policy
 

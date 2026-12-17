@@ -62,10 +62,9 @@ func (d *Document) GetElementByID(id string) *Element {
 	return &Element{node: node}
 }
 
-// QuerySelector returns the first match for the supported simple selector subset:
-// a tag name, #id, .class, [attr], [attr=value], and compound selectors
-// formed by combining these simple selectors on one element. Combinators
-// and selector lists are not supported.
+// QuerySelector returns the first match for the supported selector subset:
+// simple selectors, same-element compound selectors, and descendant chains.
+// Child/sibling combinators and selector lists are not supported.
 func (d *Document) QuerySelector(selector string) *Element {
 	matches := d.QuerySelectorAll(selector)
 	if len(matches) == 0 {

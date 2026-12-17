@@ -78,32 +78,103 @@ func parseCSS(source string, baseOrder int) []cssRule {
 	var rules []cssRule
 	order := baseOrder
 	for len(source) > 0 {
-		open := strings.IndexByte(source, '{')
-		if open < 0 { break }
+		open := findCSSBlockStart(source)
+		if open < 0 {
+			break
+		}
 		header := strings.TrimSpace(source[:open])
-		rest := source[open+1:]
-		close := strings.IndexByte(rest, '}')
-		if close < 0 { break }
-		body := rest[:close]
-		source = rest[close+1:]
-		if header == "" || strings.HasPrefix(header, "@") { continue }
+		close := findCSSBlockEnd(source, open)
+		if close < 0 {
+			break
+		}
+		body := source[open+1 : close]
+		source = source[close+1:]
+		if header == "" || strings.HasPrefix(header, "@") {
+			continue
+		}
 		selectors := parseSelectorList(header)
 		declarations := parseCSSDeclarations(body)
-		if len(selectors) == 0 || len(declarations) == 0 { continue }
+		if len(selectors) == 0 || len(declarations) == 0 {
+			continue
+		}
 		rules = append(rules, cssRule{selectors: selectors, declarations: declarations, order: order})
 		order++
 	}
 	return rules
 }
 
-func stripCSSComments(source string) string {
-	for {
-		start := strings.Index(source, "/*")
-		if start < 0 { return source }
-		end := strings.Index(source[start+2:], "*/")
-		if end < 0 { return source[:start] }
-		source = source[:start] + source[start+2+end+2:]
+func findCSSBlockStart(source string) int {
+	var quote byte
+	escaped := false
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if escaped { escaped = false; continue }
+		if ch == '\\\\' { escaped = true; continue }
+		if quote != 0 {
+			if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '"' || ch == '\\'' { quote = ch; continue }
+		if ch == '{' { return i }
 	}
+	return -1
+}
+
+func findCSSBlockEnd(source string, open int) int {
+	depth := 0
+	var quote byte
+	escaped := false
+	for i := open; i < len(source); i++ {
+		ch := source[i]
+		if escaped { escaped = false; continue }
+		if ch == '\\\\' { escaped = true; continue }
+		if quote != 0 {
+			if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '"' || ch == '\\'' { quote = ch; continue }
+		switch ch {
+		case '{': depth++
+		case '}':
+			depth--
+			if depth == 0 { return i }
+		}
+	}
+	return -1
+}
+
+func stripCSSComments(source string) string {
+	var result strings.Builder
+	result.Grow(len(source))
+	var quote byte
+	escaped := false
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if escaped {
+			result.WriteByte(ch)
+			escaped = false
+			continue
+		}
+		if quote != 0 {
+			result.WriteByte(ch)
+			if ch == '\\\\' { escaped = true } else if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '"' || ch == '\\'' {
+			quote = ch
+			result.WriteByte(ch)
+			continue
+		}
+		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
+			end := strings.Index(source[i+2:], "*/")
+			if end < 0 { break }
+			i += end + 3
+			result.WriteByte(' ')
+			continue
+		}
+		result.WriteByte(ch)
+	}
+	return result.String()
 }
 
 func parseCSSDeclarations(source string) map[string]cssDeclaration {

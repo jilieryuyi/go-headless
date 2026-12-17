@@ -43,3 +43,58 @@ func TestComputedStyleMissingSelector(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if _, err := doc.ComputedStyle(".absent"); err == nil { t.Fatal("expected no-match error") }
 }
+
+
+func TestParseCSSSkipsNestedAtRulesAndContinues(t *testing.T) {
+	source := `
+		@media screen {
+			p { color: red; }
+			@supports (display: grid) { div { color: blue; } }
+		}
+		span { color: green; }
+	`
+	rules := parseCSS(source, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want only the top-level span rule", len(rules))
+	}
+	if got := rules[0].declarations["color"].value; got != "green" {
+		t.Fatalf("retained color = %q, want green", got)
+	}
+}
+
+func TestParseCSSIgnoresBracesAndCommentMarkersInStrings(t *testing.T) {
+	source := `
+		/* outside comment */
+		p::before { content: "}; /* not a comment */ {"; color: red; }
+		span { color: blue; }
+	`
+	rules := parseCSS(source, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d supported rules, want 1", len(rules))
+	}
+	if got := rules[0].declarations["color"].value; got != "blue" {
+		t.Fatalf("following rule color = %q, want blue", got)
+	}
+}
+
+func TestParseCSSContinuesAfterInvalidRule(t *testing.T) {
+	rules := parseCSS(`
+		??? { color red; }
+		.valid { color: green; }
+	`, 7)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want 1 valid rule", len(rules))
+	}
+	if rules[0].order != 7 {
+		t.Fatalf("rule order = %d, want 7", rules[0].order)
+	}
+	if got := rules[0].declarations["color"].value; got != "green" {
+		t.Fatalf("color = %q, want green", got)
+	}
+}
+
+func TestParseCSSUnterminatedBlockDoesNotPanic(t *testing.T) {
+	if got := parseCSS(`.broken { color: red; .next { color: blue; }`, 0); len(got) != 0 {
+		t.Fatalf("unterminated outer block yielded %d rules, want none", len(got))
+	}
+}
