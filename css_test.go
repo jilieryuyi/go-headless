@@ -287,9 +287,10 @@ func TestParseCSSDeclarationsKeepsEscapedSeparatorsInsideIdentifier(t *testing.T
 
 
 func TestParseCSSDeclarationsPreservesEscapedStringLineContinuation(t *testing.T) {
-	source := "content: \"first\\\\\r\nsecond; still-string\"; color: red"
+	source := "content: \"first\\" + "\r\n" + "second; still-string\"; color: red"
 	got := ParseInlineStyle(source)
-	if got["content"] != "\"first\\\\\r\nsecond; still-string\"" {
+	want := "\"first\\" + "\r\n" + "second; still-string\""
+	if got["content"] != want {
 		t.Errorf("content = %q, want escaped line continuation preserved", got["content"])
 	}
 	if got["color"] != "red" {
