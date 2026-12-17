@@ -137,7 +137,12 @@ func findCSSBlockEnd(source string, open int) int {
 		if escaped { escaped = false; continue }
 		if ch == '\\' { escaped = true; continue }
 		if quote != 0 {
-			if ch == quote { quote = 0 }
+			if ch == quote {
+				quote = 0
+			} else if ch == '\n' || ch == '\r' {
+				// An unescaped newline terminates an invalid CSS string.
+				quote = 0
+			}
 			continue
 		}
 		if ch == '"' || ch == '\'' { quote = ch; continue }
