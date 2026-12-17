@@ -100,6 +100,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [CI compile fix](development/006-ci-layout-compile-fix.md)
 - [CI layout test fixture correction](development/007-ci-layout-test-fixture.md)
 - [CI used-margin assertion correction](development/008-ci-used-margin-assertion.md)
+- [Stage 1 DOM attribute selectors](development/009-stage-1-dom-attribute-selectors.md)
 
 ## Engineering policy
 

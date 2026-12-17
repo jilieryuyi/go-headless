@@ -62,8 +62,9 @@ func (d *Document) GetElementByID(id string) *Element {
 	return &Element{node: node}
 }
 
-// QuerySelector returns the first match for a deliberately small selector subset:
-// a tag name, #id, or .class. Compound selectors and combinators are not supported yet.
+// QuerySelector returns the first match for the supported simple selector subset:
+// a tag name, #id, .class, [attr], or [attr=value]. Compound selectors and
+// combinators are not supported yet.
 func (d *Document) QuerySelector(selector string) *Element {
 	matches := d.QuerySelectorAll(selector)
 	if len(matches) == 0 {
@@ -72,7 +73,8 @@ func (d *Document) QuerySelector(selector string) *Element {
 	return matches[0]
 }
 
-// QuerySelectorAll returns all matches in document order for a tag, #id, or .class selector.
+// QuerySelectorAll returns matches in document order for a tag, #id, .class,
+// [attr], or [attr=value] selector.
 func (d *Document) QuerySelectorAll(selector string) []*Element {
 	if d == nil || d.root == nil {
 		return nil
@@ -227,6 +229,45 @@ func validHTMLAttributeName(name string) bool {
 }
 
 func selectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
+	if strings.HasPrefix(selector, "[") {
+		if !strings.HasSuffix(selector, "]") || strings.Count(selector, "[") != 1 || strings.Count(selector, "]") != 1 {
+			return nil, false
+		}
+		expression := strings.TrimSpace(selector[1 : len(selector)-1])
+		if expression == "" {
+			return nil, false
+		}
+		name, expected, hasValue := strings.Cut(expression, "=")
+		name = strings.TrimSpace(name)
+		if !validHTMLAttributeName(name) {
+			return nil, false
+		}
+		if !hasValue {
+			return func(n *xhtml.Node) bool {
+				for _, attr := range n.Attr {
+					if attr.Namespace == "" && strings.EqualFold(attr.Key, name) {
+						return true
+					}
+				}
+				return false
+			}, true
+		}
+		expected = strings.TrimSpace(expected)
+		if len(expected) >= 2 && ((expected[0] == '"' && expected[len(expected)-1] == '"') ||
+			(expected[0] == '\\'' && expected[len(expected)-1] == '\\'')) {
+			expected = expected[1 : len(expected)-1]
+		} else if strings.ContainsAny(expected, " \\t\\r\\n\\f\\\"'[]") {
+			return nil, false
+		}
+		return func(n *xhtml.Node) bool {
+			for _, attr := range n.Attr {
+				if attr.Namespace == "" && strings.EqualFold(attr.Key, name) {
+					return attr.Val == expected
+				}
+			}
+			return false
+		}, true
+	}
 	switch selector[0] {
 	case '#':
 		id := selector[1:]
