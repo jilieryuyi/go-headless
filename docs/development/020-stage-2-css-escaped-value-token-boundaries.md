@@ -30,8 +30,8 @@ Make declaration scanning consume complete CSS escapes rather than treating a ba
 
 - Code change: `880f8ea`; scanner preservation fix: `db13540`.
 - Regression tests and fixture correction: `dde7c1d`, `b0e8382`, `28554e1`.
-- CI for the exact final code/test commit must complete on Linux, macOS, and Windows before this increment is marked verified.
-- No passing test or vet result is claimed here.
+- CI run #90 for the exact code/test commit `28554e1`: Ubuntu test and vet passed; Windows test and vet passed; macOS was still queued at the latest check.
+- This increment is not marked fully verified until macOS completes successfully.
 
 ## Next step
 
