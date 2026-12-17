@@ -179,3 +179,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify axis-level unset independently and preserve the other axis' BFC-triggering value.
 - [x] Verify type/class and ID/class specificity, plus important-over-normal precedence, using layout geometry.
 - [ ] Verify exact Stage 048 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 049 — Overflow value validation and declaration recovery
+
+- [x] Validate supported one/two-value overflow shorthand keywords and single-value axis keywords before expansion.
+- [x] Ignore invalid overflow declarations without replacing earlier valid declarations.
+- [x] Preserve valid declarations after invalid values, including case-insensitive keywords and comments/whitespace.
+- [x] Cover invalid shorthand and longhand behavior with geometry-based BFC and margin-collapse tests in `layout_test.go`.
+- [ ] Verify exact Stage 049 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
