@@ -415,10 +415,10 @@ func TestCSSSelectorEscapedIdentifierSentinelIsReversible(t *testing.T) {
 	if got := findCSSMatch(doc.root, ".literal"+marker+"class"); got == nil || attribute(got, "id") != "literal"+marker+"marker" {
 		t.Fatalf("literal sentinel class matched %#v", got)
 	}
-	if got := findCSSMatch(doc.root, `#punctuation\\#dot\\.value`); got == nil || attribute(got, "id") != "punctuation#dot.value" {
+	if got := findCSSMatch(doc.root, `#punctuation\#dot\.value`); got == nil || attribute(got, "id") != "punctuation#dot.value" {
 		t.Fatalf("escaped punctuation ID matched %#v", got)
 	}
-	if got := findCSSMatch(doc.root, `.punctuation\\#dot\\.value`); got == nil || attribute(got, "id") != "punctuation#dot.value" {
+	if got := findCSSMatch(doc.root, `.punctuation\#dot\.value`); got == nil || attribute(got, "id") != "punctuation#dot.value" {
 		t.Fatalf("escaped punctuation class matched %#v", got)
 	}
 }
