@@ -32,11 +32,11 @@
 
 ## Immediate next increment
 
-The latest CSS increments support universal selectors combined with IDs/classes, correct zero specificity for `*`, repeated-class specificity, highest-specificity matching selector-list members, empty selector-list member recovery, rejection of malformed combinator sequences, escaped punctuation, non-ASCII identifiers, hexadecimal escape replacement/recovery, and stylesheet block recovery after unterminated strings. All CSS regression tests remain consolidated in `css_test.go`.
+The latest CSS increments support universal selectors combined with IDs/classes, correct zero specificity for `*`, repeated-class specificity, highest-specificity matching selector-list members, empty selector-list member recovery, rejection of malformed combinator sequences, escaped punctuation, non-ASCII identifiers, hexadecimal escape replacement/recovery, stylesheet block recovery after unterminated strings, and complete escaped-CRLF consumption in block scanners. All CSS regression tests remain consolidated in `css_test.go`.
 
 Next bounded CSS work:
 1. Audit selector matching/cascade for remaining supported combinations, including mixed compound selectors and escaped names; add regression tests only for concrete gaps.
-2. Continue auditing malformed declaration and stylesheet recovery boundaries for panic safety and deterministic behavior; newline-terminated invalid strings now recover during block scanning.
+2. Continue auditing malformed declaration and stylesheet recovery boundaries for panic safety and deterministic behavior; newline-terminated invalid strings now recover during block scanning, and escaped CRLF continuations are consumed atomically.
 3. Keep attribute selectors, pseudo selectors, namespaces, media queries, property-specific value grammars, and full CSS Syntax recovery explicitly unsupported until separately scoped and tested.
 
 The repository remains a partial static-rendering foundation; do not claim complete browser or standards compatibility.
