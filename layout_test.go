@@ -811,3 +811,46 @@ func TestLayoutOverflowAxisValuesControlBFCAndMarginCollapse(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutOverflowShorthandAndLonghandCascadeControlsBFC(t *testing.T) {
+	tests := []struct {
+		name string
+		declarations string
+		wantBFC bool
+	}{
+		{name: "shorthand overridden by both visible axes", declarations: "overflow: hidden; overflow-x: visible; overflow-y: visible;", wantBFC: false},
+		{name: "one longhand override leaves other hidden", declarations: "overflow: hidden; overflow-x: visible;", wantBFC: true},
+		{name: "later shorthand overrides earlier longhand", declarations: "overflow-x: hidden; overflow: visible;", wantBFC: false},
+		{name: "important shorthand resists normal longhands", declarations: "overflow: hidden !important; overflow-x: visible; overflow-y: visible;", wantBFC: true},
+		{name: "important longhand overrides normal shorthand", declarations: "overflow: hidden; overflow-x: visible !important; overflow-y: visible !important;", wantBFC: false},
+		{name: "shorthand clip plus visible longhands", declarations: "overflow: clip; overflow-x: visible; overflow-y: clip;", wantBFC: false},
+		{name: "clip axis computes hidden beside auto", declarations: "overflow-x: clip; overflow-y: auto;", wantBFC: true},
+		{name: "visible axis computes auto beside scroll", declarations: "overflow-x: visible; overflow-y: scroll;", wantBFC: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { ` + tc.declarations + ` margin-top: 10px; margin-bottom: 0; }
+				.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if tc.wantBFC {
+				if parent.Content.Y != 10 || child.Content.Y-parent.Content.Y != 30 || parent.Content.Height != 40 {
+					t.Fatalf("computed overflow axes should establish BFC: parent=%+v child=%+v", parent, child)
+				}
+			} else {
+				if parent.Content.Y != 30 || child.Content.Y-parent.Content.Y != 0 || parent.Content.Height != 10 {
+					t.Fatalf("computed overflow axes should allow parent/child margin collapse: parent=%+v child=%+v", parent, child)
+				}
+			}
+		})
+	}
+}
