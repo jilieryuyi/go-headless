@@ -425,9 +425,10 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
 			return false
 		}
 		childBox := box.Children[boxIndex]
-		// Nested top margins need the parent/first-child edge-collapse
-		// algorithm; keep this through-chain bounded to zero child top margins.
-		if childBox.MarginTop != 0 || !emptyBlockSubtree(child, childBox, rules) { return false }
+		// Parent/first-child top margins are already collapsed by layoutBlock.
+		// Include each original margin in the subtree strut so it can continue
+		// through the empty chain to an adjoining in-flow sibling.
+		if !emptyBlockSubtree(child, childBox, rules) { return false }
 		boxIndex++
 	}
 	return boxIndex == len(box.Children)
