@@ -30,7 +30,8 @@ The implementation is restricted to parents with no top border or top padding an
 
 - Implementation commits: `a942970274fe3351c467170bce74a8b014275711`, `72f05c31502c38c4da5bc85650818803bfa307a3`.
 - Test commit: `0690f636b97335c9322601d1d8538674bf9e236a`; blocker fixture correction: `84e1b9664ba0014781c5e250333c70879c1a889f`.
-- At the time of lookup, the exact implementation/test commit had no workflow run or status reported by GitHub. The current head must be checked for a matching Actions run before acceptance. No local Go test execution is claimed.
+- Initial CI run [50181952042](https://github.com/jilieryuyi/go-headless/actions/runs/50181952042), targeting `84e1b9664ba0014781c5e250333c70879c1a889f`, failed in existing/new geometry assertions: the existing negative-margin fixture assumed no parent/first-child collapse, and the border barrier fixture counted the border twice in a content-box offset. Both assertions were corrected in commit `981ae0db0fbe9eb7b794b1d98bbb45ad42ece61f`.
+- A fresh Actions run for corrected commit `981ae0db0fbe9eb7b794b1d98bbb45ad42ece61f` had not yet appeared at the last lookup. Stage 037 remains unverified; no local Go test execution is claimed.
 - Stage 036 exact-commit run [50181562613](https://github.com/jilieryuyi/go-headless/actions/runs/50181562613) had Ubuntu and Windows test/vet pass; macOS was still queued at last observation.
 
 ## Follow-up
