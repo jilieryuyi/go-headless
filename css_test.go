@@ -546,7 +546,7 @@ func TestCSSSpecificityForEscapedPunctuationAndUnicodeIdentifiers(t *testing.T) 
 		#caf\e9 { color: red; }
 		#comma\,id { background-color: green; }
 		#comma\2C id { outline-color: purple; }
-		\.active { border-color: orange; }
+		.\\.active { border-color: orange; }
 	</style><div id="café" class="café">unicode</div><p id="comma,id">comma</p><i class=".active">dot</i></body></html>`))
 	if err != nil { t.Fatal(err) }
 	for _, selector := range []string{`#caf\e9`, `#comma\,id`, `#comma\2C id`, `\.active`} {
