@@ -51,3 +51,10 @@ CGO_ENABLED=0 go vet ./...
 ```
 
 The repository CI runs these checks on Linux, macOS, and Windows. Never mark a change verified until the checks for its exact commit have completed successfully.
+
+
+### Stage 033 — CSS form-feed string recovery
+
+- [x] Treat form feed as an unescaped newline when recovering malformed strings in comment and stylesheet block scanners.
+- [x] Add declaration-level and stylesheet-level regression tests in `css_test.go`.
+- [ ] Verify the change on Ubuntu, Windows, and macOS CI.
