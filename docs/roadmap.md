@@ -29,7 +29,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 ## Milestone 2 — CSS parsing and style computation
 
-**Status: initial subset implemented**
+**Status: bounded subset implemented; exact form-feed recovery increment verified on Linux, macOS, and Windows**
 
 - [x] Embedded style blocks and inline style declarations.
 - [x] Basic selectors, specificity, source order, !important, and inherited text properties.
@@ -37,7 +37,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Validate CSS property-name identifier starts and name characters; retain custom properties, underscore/non-ASCII names, and vendor prefixes while rejecting malformed names and invalid UTF-8.
 - [x] Add CSS parser fuzz coverage for panic safety and deterministic results.
 - [x] Initial declaration delimiter scanning for strings, escapes, comments, parentheses, brackets, and braces.
-- [x] Bounded declaration recovery after unclosed component values and invalid quoted strings at unescaped newlines.
+- [x] Bounded declaration recovery after unclosed component values and invalid quoted strings at unescaped newlines, including form feed.
 - [x] Recover stylesheet block scanning after unescaped newlines terminate malformed header/body strings.
 - [x] Consume escaped CRLF continuations atomically while scanning stylesheet block boundaries.
 - [x] Preserve comment markers after escaped quotes and escaped slash/star delimiters in CSS values.
@@ -48,7 +48,9 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Full CSS Syntax tokenizer, media-query evaluation, and complete error recovery.
 - [x] Decode CSS escapes in supported tag, ID, and class selector names while preserving escaped separators and whitespace.
 - [x] Cover escaped punctuation, non-ASCII selector identifiers, hexadecimal escape terminators, and invalid Unicode escape replacement/recovery.
-- [ ] Full Selectors support, attribute/pseudo selectors, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
+- [ ] Full Selectors support, attribute/pseudo selectors, namespaces, external stylesheets, cascade layers, complete shorthand coverage, custom properties, and computed-value resolution.
+
+**Verification:** exact commit `2357d63d6bd7d61908997c80ea309d4d5983ab1e` passed `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows in [Actions run 50094346185](https://github.com/jilieryuyi/go-headless/actions/runs/50094346185). This validates that increment only, not full CSS standards conformance.
 
 ## Milestone 3 — Static layout
 
@@ -66,7 +68,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Percentage height resolution against definite containing-block heights.
 - [x] Pixel/percentage min-height and max-height constraints, including border-box conversion.
 - [x] Initial adjoining vertical margin collapse for adjacent in-flow block siblings.
-- [ ] Parent/first-child and parent/last-child margin collapsing; empty-block collapse and BFC boundaries.
+- [ ] Empty-block margin collapsing.
+- [ ] Parent/first-child and parent/last-child margin collapsing; BFC boundaries.
 - [ ] Full block formatting context and normal flow.
 - [ ] Inline formatting, text runs, line breaking, and font metrics.
 - [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
@@ -80,7 +83,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Implement vertical percentage sizing only when the containing block has a definite height.
 - [x] Add pixel/percentage min/max-height constraints with border-box conversion.
 - [x] Implement adjoining vertical margin collapse for adjacent normal-flow block siblings.
-- [ ] Extend collapsing to parent/child edges, empty blocks, and explicit BFC boundaries.
+- [ ] Implement empty-block margin collapsing, beginning with an empty in-flow block between siblings and positive, negative, and mixed margins.
+- [ ] Extend collapsing to parent/child edges and explicit BFC boundaries.
 
 ## Milestone 4 — Paint and screenshots
 
@@ -144,6 +148,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS escaped CRLF block scanning](development/031-stage-2-css-escaped-crlf-block-scanning.md)
 - [Stage 2 CSS escaped comment delimiters](development/032-stage-2-css-escaped-comment-delimiters.md)
 - [Stage 2 CSS form-feed string recovery](development/033-stage-2-css-form-feed-string-recovery.md)
+- [Stage 2 CI acceptance and Stage 3 handoff](development/034-stage-2-ci-acceptance-and-stage-3-handoff.md)
 
 ## Engineering policy
 
