@@ -151,3 +151,17 @@ func FuzzParseCSSNoPanic(f *testing.F) {
 		_ = parseSelectorList(source)
 	})
 }
+
+
+func TestCSSPropertyNameValidation(t *testing.T) {
+	for _, property := range []string{"color", "-webkit-user-select", "_theme", "étiquette", "--theme-color"} {
+		if !validCSSPropertyName(property) {
+			t.Errorf("validCSSPropertyName(%q) = false, want true", property)
+		}
+	}
+	for _, property := range []string{"", "-", "--", "-1bad", "1bad", "bad name", "bad/name", "bad:name", "bad\\\\name"} {
+		if validCSSPropertyName(property) {
+			t.Errorf("validCSSPropertyName(%q) = true, want false", property)
+		}
+	}
+}
