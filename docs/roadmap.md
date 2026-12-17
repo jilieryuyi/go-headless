@@ -44,7 +44,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Normal-flow auto-width and horizontal auto-margin resolution for left-to-right blocks.
 - [x] Percentage height resolution against definite containing-block heights.
 - [x] Pixel/percentage min-height and max-height constraints, including border-box conversion.
-- [ ] CSS box model completeness: margin collapsing.
+- [x] Initial adjoining vertical margin collapse for adjacent in-flow block siblings.
+- [ ] Parent/first-child and parent/last-child margin collapsing; empty-block collapse and BFC boundaries.
 - [ ] Full block formatting context and normal flow.
 - [ ] Inline formatting, text runs, line breaking, and font metrics.
 - [ ] Overflow, visibility, basic positioning, then Flexbox and Grid.
@@ -57,7 +58,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Resolve auto-width and over-constrained horizontal margin cases against CSS 2.2 normal-flow rules.
 - [x] Implement vertical percentage sizing only when the containing block has a definite height.
 - [x] Add pixel/percentage min/max-height constraints with border-box conversion.
-- [ ] Implement vertical margin collapsing for adjacent normal-flow blocks.
+- [x] Implement adjoining vertical margin collapse for adjacent normal-flow block siblings.
+- [ ] Extend collapsing to parent/child edges, empty blocks, and explicit BFC boundaries.
 
 ## Milestone 4 — Paint and screenshots
 

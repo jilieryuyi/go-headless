@@ -41,14 +41,27 @@ func (d *Document) Layout(viewportWidth, viewportHeight int) ([]*LayoutBox, erro
 	rules := collectCSSRules(d.root)
 	var boxes []*LayoutBox
 	cursor := 0.0
+	var previousBottomMargin float64
+	hasPreviousBlock := false
 	for child := d.root.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type != xhtml.ElementNode {
 			continue
 		}
-		box := layoutBlock(child, 0, cursor, float64(viewportWidth), float64(viewportHeight), true, rules)
+		childStyle := computeNodeStyle(child, rules)
+		if childStyle["display"] == "none" || childStyle["display"] == "inline" || childStyle["display"] == "inline-block" {
+			continue
+		}
+		childY := cursor
+		if hasPreviousBlock {
+			nextTopMargin := layoutMarginLength(childStyle["margin-top"])
+			childY = cursor - previousBottomMargin + collapseVerticalMargins(previousBottomMargin, nextTopMargin) - nextTopMargin
+		}
+		box := layoutBlock(child, 0, childY, float64(viewportWidth), float64(viewportHeight), true, rules)
 		if box != nil {
 			boxes = append(boxes, box)
 			cursor = box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom
+			previousBottomMargin = box.MarginBottom
+			hasPreviousBlock = true
 		}
 	}
 	return boxes, nil
@@ -98,6 +111,8 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	contentHeightForChildren, childHasDefiniteHeight := specifiedHeight, heightSpecified
 
 	cursor := box.Content.Y
+	var previousBottomMargin float64
+	hasPreviousBlock := false
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type != xhtml.ElementNode { continue }
 		childStyle := computeNodeStyle(child, rules)
@@ -105,11 +120,18 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		if childStyle["display"] == "inline" || childStyle["display"] == "inline-block" {
 			continue
 		}
-		childBox := layoutBlock(child, box.Content.X, cursor, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
+		childY := cursor
+		if hasPreviousBlock {
+			nextTopMargin := layoutMarginLength(childStyle["margin-top"])
+			childY = cursor - previousBottomMargin + collapseVerticalMargins(previousBottomMargin, nextTopMargin) - nextTopMargin
+		}
+		childBox := layoutBlock(child, box.Content.X, childY, contentWidth, contentHeightForChildren, childHasDefiniteHeight, rules)
 		if childBox == nil { continue }
 		box.Children = append(box.Children, childBox)
 		cursor = childBox.Content.Y + childBox.Content.Height +
 			childBox.PaddingBottom + childBox.BorderBottom + childBox.MarginBottom
+		previousBottomMargin = childBox.MarginBottom
+		hasPreviousBlock = true
 	}
 	contentHeight := cursor - box.Content.Y
 	if heightSpecified {
@@ -244,4 +266,17 @@ func layoutPercentValue(value string) (float64, bool) {
 	number, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(value, "%")), 64)
 	if err != nil || number < 0 { return 0, false }
 	return number, true
+}
+
+ 
+// collapseVerticalMargins implements the adjoining vertical-margin rule for
+// two in-flow block siblings: the largest positive plus the most negative.
+func collapseVerticalMargins(a, b float64) float64 {
+	positive := a
+	if b > positive { positive = b }
+	if positive < 0 { positive = 0 }
+	negative := a
+	if b < negative { negative = b }
+	if negative > 0 { negative = 0 }
+	return positive + negative
 }

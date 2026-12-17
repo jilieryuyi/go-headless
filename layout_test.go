@@ -165,3 +165,34 @@ func TestLayoutMinMaxHeightAndBorderBox(t *testing.T) {
 		t.Fatalf("max-height clamp = %v, want 180", got)
 	}
 }
+
+
+func TestLayoutAdjacentSiblingMarginCollapsing(t *testing.T) {
+	source := `<html><head><style>
+		.pair { height: 0; }
+		.positive-a { height: 10px; margin-bottom: 20px; }
+		.positive-b { height: 10px; margin-top: 30px; }
+		.negative-a { height: 10px; margin-bottom: -10px; }
+		.negative-b { height: 10px; margin-top: -20px; }
+		.mixed-a { height: 10px; margin-bottom: 20px; }
+		.mixed-b { height: 10px; margin-top: -8px; }
+	</style></head><body><div class="pair">
+		<div class="positive-a"></div><div class="positive-b"></div>
+		<div class="negative-a"></div><div class="negative-b"></div>
+		<div class="mixed-a"></div><div class="mixed-b"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	children := boxes[0].Children[1].Children[0].Children
+	if got := children[1].Content.Y - (children[0].Content.Y + children[0].Content.Height); got != 30 {
+		t.Fatalf("positive adjoining margins collapsed to %v, want 30", got)
+	}
+	if got := children[3].Content.Y - (children[2].Content.Y + children[2].Content.Height); got != -20 {
+		t.Fatalf("negative adjoining margins collapsed to %v, want -20", got)
+	}
+	if got := children[5].Content.Y - (children[4].Content.Y + children[4].Content.Height); got != 12 {
+		t.Fatalf("mixed adjoining margins collapsed to %v, want 12", got)
+	}
+}
