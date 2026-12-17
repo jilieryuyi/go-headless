@@ -943,11 +943,11 @@ func TestLayoutOverflowUnsetAndCascadeSpecificity(t *testing.T) {
 			if len(target.Children) != 1 { t.Fatalf("target children = %d, want 1", len(target.Children)) }
 			child := target.Children[0]
 			if tc.wantBFC {
-				if target.Content.Y != 0 || child.Content.Y-target.Content.Y != 30 || target.Content.Height != 40 {
+				if target.Content.Y != 10 || child.Content.Y-target.Content.Y != 30 || target.Content.Height != 40 {
 					t.Fatalf("cascade should establish target BFC: target=%+v child=%+v", target, child)
 				}
 			} else {
-				if child.Content.Y-target.Content.Y != 0 || target.Content.Height != 10 {
+				if target.Content.Y != 30 || child.Content.Y-target.Content.Y != 0 || target.Content.Height != 10 {
 					t.Fatalf("cascade should allow target/child margin collapse: target=%+v child=%+v", target, child)
 				}
 			}
