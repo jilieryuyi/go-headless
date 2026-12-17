@@ -54,7 +54,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 ## Milestone 3 — Static layout
 
-**Status: initial block-flow subset implemented; parent/child edge collapsing remains incomplete**
+**Status: initial block-flow subset implemented; bounded sibling/parent-child margin collapse and BFC boundaries are implemented, with exact-head CI verification in progress**
 
 - [x] Define a deterministic default viewport of 2560x1440 CSS pixels (2K/QHD).
 - [x] Allow viewport overrides through Browser options.
