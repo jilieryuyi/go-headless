@@ -38,6 +38,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Add CSS parser fuzz coverage for panic safety and deterministic results.
 - [x] Initial declaration delimiter scanning for strings, escapes, comments, parentheses, brackets, and braces.
 - [x] Bounded declaration recovery after unclosed component values and invalid quoted strings at unescaped newlines.
+- [x] Recover stylesheet block scanning after unescaped newlines terminate malformed header/body strings.
 - [x] Normalize comments before declaration parsing; preserve comment-like text inside strings and stop at unterminated comments.
 - [x] Decode escaped CSS property identifiers, including hexadecimal escapes and optional whitespace terminators.
 - [x] Consume complete CSS escapes in declaration scanners, including hex-escape terminators and escaped CRLF string continuations.
@@ -137,6 +138,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS universal compound selectors](development/027-stage-2-css-universal-compound-selectors.md)
 - [Stage 2 CSS specificity and selector recovery](development/028-stage-2-css-specificity-and-selector-recovery.md)
 - [Stage 2 CSS escaped identifier edge cases](development/029-stage-2-css-escaped-identifier-edge-cases.md)
+- [Stage 2 CSS unterminated string recovery](development/030-stage-2-css-unterminated-string-recovery.md)
 
 ## Engineering policy
 
