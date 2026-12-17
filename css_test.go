@@ -240,3 +240,40 @@ func TestParseCSSDeclarationsStopsAtUnterminatedComment(t *testing.T) {
 		t.Error("declaration inside an unterminated comment must be ignored")
 	}
 }
+
+
+func TestParseCSSDeclarationsDecodesEscapedPropertyNames(t *testing.T) {
+	got := ParseInlineStyle(`c\\olor: red; w\\69 dth: 12px; --theme\\2d color: navy`)
+	for property, want := range map[string]string{
+		"color": "red",
+		"width": "12px",
+		"--theme-color": "navy",
+	} {
+		if got[property] != want {
+			t.Errorf("%s = %q, want %q", property, got[property], want)
+		}
+	}
+}
+
+func TestCSSIdentifierEscapeValidation(t *testing.T) {
+	for _, source := range []string{`c\\olor`, `w\\69 dth`, `--theme\\2d color`} {
+		if !validCSSPropertyName(source) {
+			t.Errorf("validCSSPropertyName(%q) = false, want true", source)
+		}
+	}
+	for _, source := range []string{`color\\`, "co\\\nlr", `1\\62 ad`, `c\\2f olor`} {
+		if validCSSPropertyName(source) {
+			t.Errorf("validCSSPropertyName(%q) = true, want false", source)
+		}
+	}
+}
+
+func TestParseCSSDeclarationsKeepsEscapedSeparatorsInsideIdentifier(t *testing.T) {
+	got := ParseInlineStyle(`c\\3A olor: ignored; color: green`)
+	if got["color"] != "green" {
+		t.Errorf("color = %q, want green", got["color"])
+	}
+	if _, ok := got["c:olor"]; ok {
+		t.Fatal("escaped colon must not create a valid property name")
+	}
+}
