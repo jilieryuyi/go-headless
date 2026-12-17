@@ -96,6 +96,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	firstBlockChild := firstInFlowBlockChild(node, rules)
 	collapseFirstChildTop := firstBlockChild != nil &&
 		!establishesBlockFormattingContext(style) &&
+		!establishesBlockFormattingContext(computeNodeStyle(firstBlockChild, rules)) &&
 		box.BorderTop == 0 && box.PaddingTop == 0 &&
 		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto"))
 	if collapseFirstChildTop {
@@ -151,6 +152,7 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 	zeroMinHeight := minHeight == "" || (minHeightIsLength && minHeightValue == 0)
 	collapseLastChildBottom := lastBlockChild != nil &&
 		!establishesBlockFormattingContext(style) &&
+		!establishesBlockFormattingContext(computeNodeStyle(lastBlockChild, rules)) &&
 		box.BorderBottom == 0 && box.PaddingBottom == 0 &&
 		(strings.TrimSpace(style["height"]) == "" || strings.EqualFold(strings.TrimSpace(style["height"]), "auto")) &&
 		zeroMinHeight &&
@@ -394,7 +396,10 @@ func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious 
 	// been accounted for by their own layout calls; subtracting the entire
 	// recursive top-edge strut here would move the flow origin too far.
 	localTopEdge := box.MarginTop
-	if first := firstInFlowBlockChild(node, rules); first != nil && len(box.Children) > 0 {
+	if first := firstInFlowBlockChild(node, rules); first != nil && len(box.Children) > 0 &&
+		!establishesBlockFormattingContext(computeNodeStyle(node, rules)) &&
+		!establishesBlockFormattingContext(computeNodeStyle(first, rules)) &&
+		box.BorderTop == 0 && box.PaddingTop == 0 {
 		localTopEdge = collapseVerticalMargins(box.MarginTop, box.Children[0].MarginTop)
 	}
 	topEdge := newVerticalMarginStrut(localTopEdge)
