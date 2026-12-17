@@ -387,30 +387,21 @@ func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious 
 	}
 
 	collapsed := emptyBlockMarginStrut(node, box, rules)
-	topEdge := emptyBlockTopMarginStrut(node, box, rules)
-	base := box.Content.Y - topEdge.value()
+	// layoutBlock positions this box using only its own top margin collapsed
+	// with the immediate first child's margin. Deeper descendants have already
+	// been accounted for by their own layout calls; subtracting the entire
+	// recursive top-edge strut here would move the flow origin too far.
+	localTopEdge := box.MarginTop
+	if first := firstInFlowBlockChild(node, rules); first != nil && len(box.Children) > 0 {
+		localTopEdge = collapseVerticalMargins(box.MarginTop, box.Children[0].MarginTop)
+	}
+	topEdge := newVerticalMarginStrut(localTopEdge)
+	base := box.Content.Y - localTopEdge
 	if hasPrevious {
 		collapsed = previous.addStrut(collapsed)
 		base = box.Content.Y - previous.addStrut(topEdge).value()
 	}
 	return base + collapsed.value(), collapsed
-}
-
-// emptyBlockTopMarginStrut collects only the adjoining top-edge margins along
-// the first-child chain. layoutBlock has already used this collapse to place
-// the outer content box; subtracting it here recovers the flow origin before
-// the complete empty-subtree strut is propagated to following siblings.
-func emptyBlockTopMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
-	strut := newVerticalMarginStrut(box.MarginTop)
-	child := firstInFlowBlockChild(node, rules)
-	if child == nil || len(box.Children) == 0 {
-		return strut
-	}
-	childBox := box.Children[0]
-	if childBox != nil && emptyBlockSubtree(child, childBox, rules) {
-		strut = strut.addStrut(emptyBlockTopMarginStrut(child, childBox, rules))
-	}
-	return strut
 }
 
 // emptyBlockSubtree reports whether a block and all of its descendants form
