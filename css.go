@@ -228,14 +228,14 @@ func decodeCSSIdentifier(source string) (string, bool) {
 		}
 		i++
 		if i >= len(source) { return "", false }
-		if source[i] == '\\n' || source[i] == '\\r' || source[i] == '\\f' { return "", false }
+		if source[i] == '\n' || source[i] == '\r' || source[i] == '\f' { return "", false }
 		if isCSSHexDigit(source[i]) {
 			start := i
 			for i < len(source) && i-start < 6 && isCSSHexDigit(source[i]) { i++ }
 			value, err := strconv.ParseUint(source[start:i], 16, 32)
 			if err != nil { return "", false }
-			if i < len(source) && (source[i] == ' ' || source[i] == '\\t' || source[i] == '\\n' || source[i] == '\\r' || source[i] == '\\f') {
-				if source[i] == '\\r' && i+1 < len(source) && source[i+1] == '\\n' { i += 2 } else { i++ }
+			if i < len(source) && (source[i] == ' ' || source[i] == '\t' || source[i] == '\n' || source[i] == '\r' || source[i] == '\f') {
+				if source[i] == '\r' && i+1 < len(source) && source[i+1] == '\n' { i += 2 } else { i++ }
 			}
 			r := rune(value)
 			if r == 0 || r > utf8.MaxRune || r >= 0xD800 && r <= 0xDFFF { r = utf8.RuneError }
