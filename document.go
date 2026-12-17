@@ -254,9 +254,9 @@ func selectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
 		}
 		expected = strings.TrimSpace(expected)
 		if len(expected) >= 2 && ((expected[0] == '"' && expected[len(expected)-1] == '"') ||
-			(expected[0] == '\\'' && expected[len(expected)-1] == '\\'')) {
+			(expected[0] == '\'' && expected[len(expected)-1] == '\'')) {
 			expected = expected[1 : len(expected)-1]
-		} else if strings.ContainsAny(expected, " \\t\\r\\n\\f\\\"'[]") {
+		} else if strings.ContainsAny(expected, " \t\r\n\f\"'[]=") {
 			return nil, false
 		}
 		return func(n *xhtml.Node) bool {
