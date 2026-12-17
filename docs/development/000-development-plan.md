@@ -25,11 +25,11 @@
 ## Current progress
 
 - Stage 0 (repository audit and plan): recorded in `001-project-audit.md` and `002-stage-0-baseline.md`.
-- Stage 1 (DOM foundation): in progress; basic attribute mutation, text-content replacement, and element serialization are implemented. Dependency checksum, module-graph, and layout compile repairs are committed. The root-child indexing and used-right-margin test corrections are committed. The latest selector commit passed Linux and Windows tests plus vet; macOS remains queued in GitHub Actions. Quoted attribute values are parsed without confusing quoted delimiters. Same-element compound selectors (tag, ID, class, and supported attribute tests) are implemented with regression coverage; combinators and selector lists remain unsupported. A fuzz target now exercises arbitrary selector input for panic safety and deterministic match counts.
+- Stage 1 (DOM foundation): in progress; basic attribute mutation, text-content replacement, and element serialization are implemented. Dependency checksum, module-graph, and layout compile repairs are committed. The root-child indexing and used-right-margin test corrections are committed. The latest selector commit passed Linux and Windows tests plus vet; macOS remains queued in GitHub Actions. Quoted attribute values are parsed without confusing quoted delimiters. Same-element compound selectors and the descendant combinator are implemented with regression coverage; child/sibling combinators and selector lists remain unsupported. A fuzz target now exercises arbitrary selector input for panic safety and deterministic match counts.
 
 ## Immediate next increment
 
-Run the compound-selector CI and fuzz seed corpus. Then proceed to CSS parser recovery; keep combinators and selector lists explicitly unsupported until separately scoped. Do not start a large standards implementation without a bounded acceptance test.
+Run selector tests and fuzz seed corpus. Next proceed to CSS parser recovery; child/sibling combinators and selector lists remain explicitly unsupported. Do not start a large standards implementation without a bounded acceptance test.
 
 ## Verification policy
 

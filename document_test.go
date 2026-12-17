@@ -257,3 +257,60 @@ func FuzzSelectorPredicateNoPanic(f *testing.F) {
 	})
 }
 
+
+func TestDocumentQuerySelectorDescendantSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main>
+		<div class="outer"><section class="middle"><input id="target" type="text"></section></div>
+		<div class="outer"><input id="other" type="email"></div>
+		<input id="root" type="text">
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		selector string
+		want     int
+	}{
+		{"div input", 2},
+		{".outer .middle input", 1},
+		{"main input[type=text]", 2},
+		{"main div input[type=text]", 1},
+		{"section input", 1},
+		{"input", 3},
+		{`div[data-note="two words"] input`, 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			if got := len(doc.QuerySelectorAll(tc.selector)); got != tc.want {
+				t.Fatalf("QuerySelectorAll(%q) returned %d matches, want %d", tc.selector, got, tc.want)
+			}
+		})
+	}
+	if got := doc.QuerySelector("main div input"); got == nil || func() bool { value, _ := got.GetAttribute("id"); return value != "target" }() {
+		t.Fatal("QuerySelector did not return the first descendant match")
+	}
+}
+
+func TestDocumentQuerySelectorDescendantQuotedWhitespace(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<div data-note="two words"><span></span></div>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := doc.QuerySelectorAll(`[data-note="two words"] span`); len(got) != 1 {
+		t.Fatalf("quoted whitespace split attribute selector: got %d matches, want 1", len(got))
+	}
+}
+
+func TestDocumentQuerySelectorRejectsUnsupportedCombinatorsAndLists(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<div><span></span></div>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{"div > span", "div+span", "div~span", "div,span", "div,,span", "div [broken"} {
+		t.Run(selector, func(t *testing.T) {
+			if got := doc.QuerySelectorAll(selector); len(got) != 0 {
+				t.Fatalf("QuerySelectorAll(%q) returned %d matches, want none", selector, len(got))
+			}
+		})
+	}
+}

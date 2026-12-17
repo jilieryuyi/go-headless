@@ -84,7 +84,7 @@ func (d *Document) QuerySelectorAll(selector string) []*Element {
 	if selector == "" {
 		return nil
 	}
-	predicate, ok := selectorPredicate(selector)
+	predicate, ok := selectorChainPredicate(selector)
 	if !ok {
 		return nil
 	}
@@ -227,6 +227,84 @@ func validHTMLAttributeName(name string) bool {
 		}
 	}
 	return true
+}
+
+
+func selectorChainPredicate(selector string) (func(*xhtml.Node) bool, bool) {
+	var parts []string
+	start := 0
+	bracketDepth := 0
+	quote := byte(0)
+	for i := 0; i < len(selector); i++ {
+		char := selector[i]
+		if quote != 0 {
+			if char == quote {
+				quote = 0
+			}
+			continue
+		}
+		if bracketDepth > 0 && (char == '"' || char == '\'') {
+			quote = char
+			continue
+		}
+		switch char {
+		case '[':
+			if bracketDepth != 0 {
+				return nil, false
+			}
+			bracketDepth = 1
+		case ']':
+			if bracketDepth == 0 {
+				return nil, false
+			}
+			bracketDepth = 0
+		default:
+			if bracketDepth == 0 && unicode.IsSpace(rune(char)) {
+				if start < i {
+					parts = append(parts, selector[start:i])
+				}
+				for i+1 < len(selector) && unicode.IsSpace(rune(selector[i+1])) {
+					i++
+				}
+				start = i + 1
+			}
+		}
+	}
+	if quote != 0 || bracketDepth != 0 {
+		return nil, false
+	}
+	if start < len(selector) {
+		parts = append(parts, selector[start:])
+	}
+	if len(parts) == 0 {
+		return nil, false
+	}
+	predicates := make([]func(*xhtml.Node) bool, 0, len(parts))
+	for _, part := range parts {
+		predicate, ok := selectorPredicate(part)
+		if !ok {
+			return nil, false
+		}
+		predicates = append(predicates, predicate)
+	}
+	return func(node *xhtml.Node) bool {
+		var matches func(*xhtml.Node, int) bool
+		matches = func(current *xhtml.Node, index int) bool {
+			if current == nil || !predicates[index](current) {
+				return false
+			}
+			if index == 0 {
+				return true
+			}
+			for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
+				if ancestor.Type == xhtml.ElementNode && matches(ancestor, index-1) {
+					return true
+				}
+			}
+			return false
+		}
+		return matches(node, len(predicates)-1)
+	}, true
 }
 
 func selectorPredicate(selector string) (func(*xhtml.Node) bool, bool) {
