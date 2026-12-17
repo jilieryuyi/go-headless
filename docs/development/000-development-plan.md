@@ -219,3 +219,14 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify important declarations preserve source order across separate style elements.
 - [x] Assert cascade outcomes through BFC and margin-collapse geometry in `layout_test.go`.
 - [ ] Verify exact Stage 052 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 053 — Selector-list validity and specificity
+
+- [x] Verify a matching selector in a comma-separated list applies even when other members do not match.
+- [x] Verify an invalid selector-list member does not discard valid members.
+- [x] Verify invalid selector lists do not prevent later valid rules from applying.
+- [x] Verify specificity is calculated from each matching selector, not the maximum specificity of the entire list.
+- [x] Verify the most specific matching selector in one list wins against later lower-specificity rules.
+- [x] Assert cascade outcomes through BFC and margin-collapse geometry in `layout_test.go`.
+- [ ] Verify exact Stage 053 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
