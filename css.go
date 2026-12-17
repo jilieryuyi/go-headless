@@ -282,6 +282,40 @@ func isCSSWhitespace(ch byte) bool {
 	return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f'
 }
 
+ // validCSSDeclarationValue checks structural token boundaries only; it does
+ // not validate property-specific grammars or compute CSS values.
+func validCSSDeclarationValue(source string) bool {
+	var quote byte
+	var components []byte
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if ch == '\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) { return false }
+			if quote == 0 && (source[i+1] == '\n' || source[i+1] == '\r' || source[i+1] == '\f') { return false }
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote { quote = 0
+			} else if ch == '\n' || ch == '\r' || ch == '\f' { return false }
+			continue
+		}
+		if ch == '"' || ch == '\'' { quote = ch; continue }
+		switch ch {
+		case '(', '[', '{':
+			components = append(components, ch)
+		case ')', ']', '}':
+			if len(components) == 0 { return false }
+			open := components[len(components)-1]
+			if ch == ')' && open != '(' || ch == ']' && open != '[' || ch == '}' && open != '{' { return false }
+			components = components[:len(components)-1]
+		}
+	}
+	return quote == 0 && len(components) == 0
+}
+
+
 func isCSSHexDigit(ch byte) bool {
 	return ch >= '0' && ch <= '9' || ch >= 'a' && ch <= 'f' || ch >= 'A' && ch <= 'F'
 }
@@ -313,7 +347,7 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 		if index := strings.LastIndex(lower, "!important"); index >= 0 && strings.TrimSpace(lower[index:]) == "!important" {
 			value, important = strings.TrimSpace(value[:index]), true
 		}
-		if value != "" {
+		if value != "" && validCSSDeclarationValue(value) {
 			decl := cssDeclaration{value: value, important: important}
 			for expanded, expandedValue := range expandCSSDeclaration(property, value) {
 				result[expanded] = cssDeclaration{value: expandedValue, important: important}
