@@ -153,7 +153,7 @@ func stripCSSComments(source string) string {
 		ch := source[i]
 		if quote != 0 {
 			result.WriteByte(ch)
-			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0 }
+			if ch == '\\' { next := consumeCSSEscape(source, i); result.WriteString(source[i+1:next]); i = next - 1 } else if ch == quote { quote = 0 }
 			continue
 		}
 		if ch == '\\' {
@@ -332,7 +332,7 @@ func findCSSDeclarationColon(source string) int {
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if quote != 0 {
-			if ch == '\\' { escaped = true } else if ch == quote { quote = 0 }
+			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0 }
 			continue
 		}
 		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
