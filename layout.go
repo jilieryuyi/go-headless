@@ -453,7 +453,10 @@ func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
 		if child.Type != xhtml.ElementNode { continue }
 		childStyle := computeNodeStyle(child, rules)
 		if childStyle["display"] == "none" { continue }
-		if childStyle["display"] == "inline" || childStyle["display"] == "inline-block" || boxIndex >= len(box.Children) {
+		if childStyle["display"] == "inline" || childStyle["display"] == "inline-block" ||
+			establishesBlockFormattingContext(childStyle) || boxIndex >= len(box.Children) {
+			// A BFC descendant is a non-adjoining formatting boundary: its
+			// margins contribute to this ancestor's content, not its strut.
 			return false
 		}
 		childBox := box.Children[boxIndex]
