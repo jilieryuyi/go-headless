@@ -954,3 +954,45 @@ func TestLayoutOverflowUnsetAndCascadeSpecificity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutOverflowInvalidDeclarationRecovery(t *testing.T) {
+	tests := []struct {
+		name string
+		declarations string
+		wantBFC bool
+	}{
+		{name: "unknown value is ignored", declarations: "overflow: bogus;", wantBFC: false},
+		{name: "invalid shorthand does not replace prior valid value", declarations: "overflow: hidden; overflow: hidden bogus;", wantBFC: true},
+		{name: "invalid shorthand does not erase prior valid axes", declarations: "overflow-x: hidden; overflow-y: hidden; overflow: nonsense;", wantBFC: true},
+		{name: "valid declaration after invalid value is applied", declarations: "overflow: bogus; overflow: hidden;", wantBFC: true},
+		{name: "uppercase overflow keyword is accepted", declarations: "overflow: HIDDEN;", wantBFC: true},
+		{name: "comments and whitespace preserve declaration tokenization", declarations: "overflow /* property */ : /* value */ hidden;", wantBFC: true},
+		{name: "invalid longhand with multiple values is ignored", declarations: "overflow-x: hidden visible; overflow-y: visible;", wantBFC: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { ` + tc.declarations + ` margin-top: 10px; margin-bottom: 0; }
+				.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+			</style></head><body><div class="parent"><div class="child"></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			parent := boxes[0].Children[0].Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if tc.wantBFC {
+				if parent.Content.Y != 10 || child.Content.Y-parent.Content.Y != 30 || parent.Content.Height != 40 {
+					t.Fatalf("valid overflow declaration should establish BFC: parent=%+v child=%+v", parent, child)
+				}
+			} else {
+				if parent.Content.Y != 30 || child.Content.Y-parent.Content.Y != 0 || parent.Content.Height != 10 {
+					t.Fatalf("invalid overflow declaration should be ignored: parent=%+v child=%+v", parent, child)
+				}
+			}
+		})
+	}
+}
