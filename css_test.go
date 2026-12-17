@@ -626,8 +626,8 @@ func TestFindCSSBlockStartPreservesEscapedCRLFInHeaderString(t *testing.T) {
 
 
 func TestParseCSSDeclarationsKeepsCommentMarkersAfterEscapedQuote(t *testing.T) {
-	got := ParseInlineStyle(String.raw`content: "say \"/* literal */\""; color: red`)
-	if want := String.raw`"say \"/* literal */\""`; got["content"] != want {
+	got := ParseInlineStyle(`content: "say \\"/* literal */\\""; color: red`)
+	if want := `"say \\"/* literal */\\""`; got["content"] != want {
 		t.Errorf("content = %q, want %q", got["content"], want)
 	}
 	if got["color"] != "red" {
@@ -636,8 +636,8 @@ func TestParseCSSDeclarationsKeepsCommentMarkersAfterEscapedQuote(t *testing.T) 
 }
 
 func TestParseCSSDeclarationsKeepsEscapedCommentDelimiters(t *testing.T) {
-	got := ParseInlineStyle(String.raw`--escaped: foo\/\*bar; color: blue`)
-	if got["--escaped"] != String.raw`foo\/\*bar` {
+	got := ParseInlineStyle(`--escaped: foo\\/\\*bar; color: blue`)
+	if got["--escaped"] != `foo\\/\\*bar` {
 		t.Errorf("--escaped = %q, want escaped delimiter sequence", got["--escaped"])
 	}
 	if got["color"] != "blue" {
