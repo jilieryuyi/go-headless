@@ -116,4 +116,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Permit non-zero nested first-child top margins when the parent/first-child edge is eligible for collapse.
 - [x] Carry original nested margins through the existing positive/negative-extrema strut collector.
 - [x] Add positive, negative, and mixed nested top-margin regression fixtures in `layout_test.go`.
-- [ ] Verify corrected implementation commit `c9127c45452027a0fcca568ea3fe98a2cce56fe6` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Complete macOS verification for corrected implementation commit `c9127c45452027a0fcca568ea3fe98a2cce56fe6`; Ubuntu and Windows test/vet passed in [run 50183815596](https://github.com/jilieryuyi/go-headless/actions/runs/50183815596).
+
+
+### Stage 042 — Combined nested empty-block top/bottom margin struts
+
+- [x] Add a three-level nested empty-block fixture with top and bottom margins at every level.
+- [x] Cover positive-only, negative-only, and mixed margin chains.
+- [x] Assert all nested boxes remain zero-height and following-sibling geometry is correct.
+- [ ] Verify exact test commit `6c29cf130c5bd3707045e15117ed0136aa9313f6` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
