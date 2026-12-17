@@ -95,6 +95,9 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 0 repository audit](development/001-project-audit.md)
 - [Stage 0 baseline](development/002-stage-0-baseline.md)
 - [Stage 1 DOM attributes](development/003-stage-1-dom-attributes.md)
+- [CI dependency checksums](development/004-ci-dependency-checksums.md)
+- [Stage 1 DOM text content](development/005-stage-1-dom-text-content.md)
+- [CI compile fix](development/006-ci-layout-compile-fix.md)
 
 ## Engineering policy
 

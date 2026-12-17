@@ -174,7 +174,6 @@ func resolveBlockWidth(style map[string]string, available float64, box *LayoutBo
 	rightAuto := strings.EqualFold(strings.TrimSpace(style["margin-right"]), "auto")
 
 	edgesWithoutMargins := box.BorderLeft + box.BorderRight + box.PaddingLeft + box.PaddingRight
-	usedMargins := marginLeft + marginRight
 	specifiedWidth, widthSpecified := layoutSizeValue(style["width"], available)
 	if widthSpecified && borderBox { specifiedWidth -= innerEdges }
 	if !widthSpecified {
