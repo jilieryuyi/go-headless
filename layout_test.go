@@ -520,3 +520,45 @@ func TestLayoutParentLastChildBottomMarginCollapseAllowsZeroMinHeight(t *testing
 		t.Fatalf("zero min-height should allow collapse: parent=%+v next=%+v", parent, next)
 	}
 }
+
+
+func TestLayoutNestedEmptyBlocksPreserveMarginStrut(t *testing.T) {
+	tests := []struct {
+		name string
+		beforeMargin string
+		innerMargin string
+		afterMargin string
+		wantGap float64
+	}{
+		{name: "positive chain", beforeMargin: "10px", innerMargin: "30px", afterMargin: "40px", wantGap: 40},
+		{name: "negative chain", beforeMargin: "-10px", innerMargin: "-20px", afterMargin: "-40px", wantGap: -40},
+		{name: "mixed chain", beforeMargin: "20px", innerMargin: "-10px", afterMargin: "5px", wantGap: 10},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.flow { height: 0; }
+				.before { height: 10px; margin-bottom: ` + tc.beforeMargin + `; }
+				.outer { margin: 0; }
+				.inner { margin: 0 0 ` + tc.innerMargin + `; }
+				.after { height: 10px; margin-top: ` + tc.afterMargin + `; }
+			</style></head><body><div class="flow">
+				<div class="before"></div><div class="outer"><div class="inner"></div></div><div class="after"></div>
+			</div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			children := boxes[0].Children[0].Children[0].Children
+			if len(children) != 3 { t.Fatalf("got %d flow children, want 3", len(children)) }
+			if children[1].Content.Height != 0 {
+				t.Fatalf("nested empty block content height = %v, want 0", children[1].Content.Height)
+			}
+			got := children[2].Content.Y - (children[0].Content.Y + children[0].Content.Height)
+			if got != tc.wantGap {
+				t.Fatalf("nested empty-block margin gap = %v, want %v; boxes=%+v", got, tc.wantGap, children)
+			}
+		})
+	}
+}
