@@ -12,7 +12,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Parse HTML with an HTML5 parser.
 - [x] Expose title, serialized HTML, response metadata, and basic tag/ID/class queries.
 - [x] Add deterministic httptest coverage.
-- [ ] Add CI matrix for Linux, macOS, and Windows with CGO disabled.
+- [x] Add CI matrix for Linux, macOS, and Windows with CGO disabled.
 
 ## Milestone 1 — DOM core
 
