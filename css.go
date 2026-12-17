@@ -558,7 +558,7 @@ func normalizeCSSCompound(source string) (string, bool) {
 			name, ok := decodeCSSIdentifier(rawName)
 			if !ok || !validCSSSelectorName(rawName) { return "", false }
 			result.WriteByte(kind)
-			result.WriteString(name)
+			result.WriteString(encodeCSSSelectorName(name))
 			continue
 		}
 		start := i
@@ -572,9 +572,21 @@ func normalizeCSSCompound(source string) (string, bool) {
 		rawName := source[start:i]
 		name, ok := decodeCSSIdentifier(rawName)
 		if !ok || !validCSSSelectorName(rawName) || result.Len() > 0 { return "", false }
-		result.WriteString(name)
+		result.WriteString(encodeCSSSelectorName(name))
 	}
 	return result.String(), result.Len() > 0
+}
+
+func encodeCSSSelectorName(name string) string {
+	name = strings.ReplaceAll(name, "#", "\\uE000")
+	name = strings.ReplaceAll(name, ".", "\\uE001")
+	return name
+}
+
+func decodeCSSSelectorName(name string) string {
+	name = strings.ReplaceAll(name, "\\uE000", "#")
+	name = strings.ReplaceAll(name, "\\uE001", ".")
+	return name
 }
 
 func validCSSSelectorName(source string) bool {
@@ -646,7 +658,7 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
 	if selector[0] != '#' && selector[0] != '.' {
 		start := i
 		for i < len(selector) && selector[i] != '#' && selector[i] != '.' { i++ }
-		if !strings.EqualFold(node.Data, selector[start:i]) { return false }
+		if !strings.EqualFold(node.Data, decodeCSSSelectorName(selector[start:i])) { return false }
 	}
 	for i < len(selector) {
 		kind := selector[i]; i++
@@ -656,10 +668,10 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
 		if value == "" { return false }
 		switch kind {
 		case '#':
-			if attribute(node, "id") != value { return false }
+			if attribute(node, "id") != decodeCSSSelectorName(value) { return false }
 		case '.':
 			found := false
-			for _, className := range strings.Fields(attribute(node, "class")) { if className == value { found = true; break } }
+			for _, className := range strings.Fields(attribute(node, "class")) { if className == decodeCSSSelectorName(value) { found = true; break } }
 			if !found { return false }
 		}
 	}
