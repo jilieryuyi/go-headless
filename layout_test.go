@@ -702,3 +702,69 @@ func TestLayoutNestedEmptyBlocksCollapseCombinedTopAndBottomMargins(t *testing.T
 		})
 	}
 }
+
+
+func TestLayoutBlockFormattingContextPreventsParentChildMarginCollapse(t *testing.T) {
+	tests := []struct {
+		name string
+		bfc string
+	}{
+		{name: "overflow hidden", bfc: "overflow: hidden;"},
+		{name: "overflow auto", bfc: "overflow: auto;"},
+		{name: "flow-root", bfc: "display: flow-root;"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.parent { ` + tc.bfc + ` margin-top: 10px; margin-bottom: 15px; }
+				.child { height: 10px; margin-top: 30px; margin-bottom: 40px; }
+				.next { height: 10px; margin-top: 5px; }
+			</style></head><body><div class="parent"><div class="child"></div></div><div class="next"></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			body := boxes[0].Children[0]
+			parent, next := body.Children[0], body.Children[1]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			child := parent.Children[0]
+			if child.Content.Y != 40 || child.Content.Height != 10 {
+				t.Fatalf("child geometry = %+v, want y=40 height=10", child.Content)
+			}
+			if parent.Content.Height != 50 || parent.MarginBottom != 15 {
+				t.Fatalf("BFC parent should contain child vertical margins: %+v", parent)
+			}
+			if next.Content.Y != 80 {
+				t.Fatalf("following sibling Y = %v, want 80", next.Content.Y)
+			}
+		})
+	}
+}
+
+func TestLayoutBlockFormattingContextDescendantMarginsDoNotEscapeEmptyAncestor(t *testing.T) {
+	source := `<html><head><style>
+		body { margin: 0; }
+		.flow { height: 0; }
+		.before { height: 10px; margin-bottom: 5px; }
+		.wrapper { margin: 0; }
+		.isolated { overflow: hidden; margin: 0; }
+		.inner { margin-top: 30px; margin-bottom: 40px; }
+		.after { height: 10px; margin-top: 8px; }
+	</style></head><body><div class="flow">
+		<div class="before"></div><div class="wrapper"><div class="isolated"><div class="inner"></div></div></div><div class="after"></div>
+	</div></body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil { t.Fatal(err) }
+	boxes, err := doc.Layout(800, 600)
+	if err != nil { t.Fatal(err) }
+	flow := boxes[0].Children[0].Children[0]
+	before, wrapper, after := flow.Children[0], flow.Children[1], flow.Children[2]
+	if wrapper.Content.Height != 0 || len(wrapper.Children) != 1 || wrapper.Children[0].Content.Height != 0 {
+		t.Fatalf("expected empty wrapper and BFC root, wrapper=%+v", wrapper)
+	}
+	gap := after.Content.Y - (before.Content.Y + before.Content.Height)
+	if gap != 8 {
+		t.Fatalf("BFC descendant margins escaped through empty ancestor: gap=%v, want 8; wrapper=%+v after=%+v", gap, wrapper, after)
+	}
+}
