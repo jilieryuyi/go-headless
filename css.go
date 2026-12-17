@@ -119,7 +119,13 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 		if index := strings.LastIndex(lower, "!important"); index >= 0 && strings.TrimSpace(lower[index:]) == "!important" {
 			value, important = strings.TrimSpace(value[:index]), true
 		}
-		if value != "" { result[property] = cssDeclaration{value: value, important: important} }
+		if value != "" {
+			decl := cssDeclaration{value: value, important: important}
+			for expanded, expandedValue := range expandCSSDeclaration(property, value) {
+				result[expanded] = cssDeclaration{value: expandedValue, important: important}
+			}
+			result[property] = decl
+		}
 	}
 	return result
 }
@@ -280,6 +286,31 @@ func defaultDisplay(tag string) string {
 	case "strong", "b": return "inline"
 	default: return "inline"
 	}
+}
+
+// expandCSSDeclaration expands the supported box-model shorthand subset.
+func expandCSSDeclaration(property, value string) map[string]string {
+	parts := strings.Fields(value)
+	if property == "margin" || property == "padding" || property == "border-width" {
+		if len(parts) < 1 || len(parts) > 4 { return map[string]string{property:value} }
+		top, right, bottom, left := parts[0], parts[0], parts[0], parts[0]
+		if len(parts) > 1 { right, left = parts[1], parts[1] }
+		if len(parts) > 2 { bottom = parts[2] }
+		if len(parts) > 3 { left = parts[3] }
+		prefix, suffix := property, ""
+		if property == "border-width" { prefix, suffix = "border", "-width" }
+		return map[string]string{prefix+"-top"+suffix:top, prefix+"-right"+suffix:right,
+			prefix+"-bottom"+suffix:bottom, prefix+"-left"+suffix:left}
+	}
+	if property == "border" {
+		for _, part := range parts {
+			if _, ok := layoutLengthValue(part); ok {
+				return map[string]string{"border-top-width":part,"border-right-width":part,
+					"border-bottom-width":part,"border-left-width":part}
+			}
+		}
+	}
+	return map[string]string{property:value}
 }
 
 // ParseInlineStyle parses a style attribute into normalized property/value pairs.
