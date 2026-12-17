@@ -25,11 +25,11 @@
 ## Current progress
 
 - Stage 0 (repository audit and plan): recorded in `001-project-audit.md` and `002-stage-0-baseline.md`.
-- Stage 1 (DOM foundation): in progress; the first increment adds basic attribute mutation and colocated regression tests.
+- Stage 1 (DOM foundation): in progress; basic attribute mutation is implemented. CI baseline repair is in progress because the repository did not contain the required dependency checksum file.
 
 ## Immediate next increment
 
-Continue Stage 1 with a bounded DOM behavior: define text-content replacement and element serialization semantics, or expand selector coverage only after writing acceptance tests. Then proceed to CSS parser recovery. Do not start a large standards implementation without a bounded acceptance test.
+After CI is green, continue Stage 1 with a bounded DOM behavior: define text-content replacement and element serialization semantics, or expand selector coverage only after writing acceptance tests. Then proceed to CSS parser recovery. Do not start a large standards implementation without a bounded acceptance test.
 
 ## Verification policy
 
@@ -40,4 +40,4 @@ CGO_ENABLED=0 go test ./...
 CGO_ENABLED=0 go vet ./...
 ```
 
-The repository CI currently runs these checks on Linux, macOS, and Windows. If execution is unavailable through the connected GitHub interface, report that limitation explicitly and do not claim the checks passed; inspect the resulting GitHub Actions run when available.
+The repository CI runs these checks on Linux, macOS, and Windows. Never mark a change verified until the checks for its exact commit have completed successfully.
