@@ -27,9 +27,12 @@
 - Stage 0 (repository audit and plan): recorded in `001-project-audit.md` and `002-stage-0-baseline.md`.
 - Stage 1 (DOM foundation): in progress; basic attribute mutation, text-content replacement, and element serialization are implemented. Dependency checksum, module-graph, and layout compile repairs are committed. The root-child indexing and used-right-margin test corrections are committed. The latest selector commit passed Linux and Windows tests plus vet; macOS remains queued in GitHub Actions. Quoted attribute values are parsed without confusing quoted delimiters. Same-element compound selectors and the descendant combinator are implemented with regression coverage; child/sibling combinators and selector lists remain unsupported. A CSS block scanner now tracks nested braces and quoted strings and skips nested at-rules. A fuzz target now exercises arbitrary selector input for panic safety and deterministic match counts.
 
+- Stage 2 (CSS correctness): initial block scanning, nested at-rule skipping, CSS property-name validation, and deterministic parser fuzz coverage are implemented. The latest increment tightened property-name validation to accept underscore/non-ASCII identifier starts and vendor prefixes, reject malformed leading hyphens/digits, and safely reject invalid UTF-8. CI for the latest increment is pending; no pass is claimed.
+
+
 ## Immediate next increment
 
-Run selector tests and fuzz seed corpus. CSS parser recovery now handles balanced nested blocks, skips nested at-rules as a unit, and preserves comment markers/braces inside strings. Declaration parsing now validates property-name tokens while preserving custom properties and vendor prefixes; a CSS parser fuzz target checks panic safety and deterministic results. Continue with malformed-token recovery and tokenizer coverage; DOM child/sibling combinators and selector lists remain explicitly unsupported. Do not start a large standards implementation without a bounded acceptance test.
+Run CSS tests and fuzz seed corpus for the latest property-name validation change. Next, improve declaration tokenization/recovery for escaped delimiters and malformed declarations with focused tests in css_test.go. Escaped CSS identifiers, media-query evaluation, and complete CSS Syntax recovery remain unsupported. DOM child/sibling combinators and selector lists also remain explicitly unsupported. Do not start a large standards implementation without a bounded acceptance test.
 
 ## Verification policy
 
