@@ -506,3 +506,30 @@ func TestCSSUniversalSelectorInCompoundSpecificity(t *testing.T) {
 		t.Errorf("type+ID specificity should beat universal+ID: got %q, want green", got)
 	}
 }
+
+
+func TestCSSCompoundSpecificityAndSelectorListCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.card { color: red; }
+		.card.active { color: blue; }
+		.card.active.active { color: green; }
+		#target, .card.active.active.active { background-color: purple; }
+		.card.active.active.active { background-color: orange; }
+	</style><div id="target" class="card active">content</div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "green" { t.Errorf("repeated class specificity color = %q, want green", got) }
+	if got, _ := style.Get("background-color"); got != "purple" { t.Errorf("selector-list branch specificity background-color = %q, want purple", got) }
+}
+
+func TestCSSSelectorListEmptyMembersAndInvalidCombinatorsRecover(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><p id="target" class="valid">content</p></body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, selector := range []string{`, #target`, `#target,`, `, #missing, .valid,`} {
+		if got := findCSSMatch(doc.root, selector); got == nil || attribute(got, "id") != "target" { t.Errorf("selector list %q failed to recover to valid member: %#v", selector, got) }
+	}
+	for _, selector := range []string{`#target >> p`, `#target + ~ p`, `> #target`, `#target >`} {
+		if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("invalid combinator sequence %q unexpectedly matched", selector) }
+	}
+}
