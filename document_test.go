@@ -24,6 +24,9 @@ func TestElementAttributeMutation(t *testing.T) {
 	if err := element.SetAttribute("title", "a&b"); err != nil {
 		t.Fatal(err)
 	}
+	if err := element.SetAttribute("data-note", "a&b"); err != nil {
+		t.Fatal(err)
+	}
 	if got, ok := element.GetAttribute("data-state"); !ok || got != "ready" {
 		t.Fatalf("GetAttribute(data-state) = %q, %v; want ready, true", got, ok)
 	}
@@ -43,6 +46,9 @@ func TestElementAttributeMutation(t *testing.T) {
 	}
 	if !strings.Contains(html, `data-state="ready"`) {
 		t.Fatalf("serialized HTML is missing data-state: %s", html)
+	}
+	if !strings.Contains(html, `data-note="a&amp;b"`) {
+		t.Fatalf("serialized HTML did not escape the attribute value: %s", html)
 	}
 	if strings.Contains(html, "title=") {
 		t.Fatalf("serialized HTML still contains title: %s", html)
