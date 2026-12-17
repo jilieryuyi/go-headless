@@ -901,3 +901,56 @@ func TestLayoutOverflowKeywordsAndDisplayNoneBFCBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutOverflowUnsetAndCascadeSpecificity(t *testing.T) {
+	tests := []struct {
+		name string
+		parentStyle string
+		childStyle string
+		childRules string
+		wantBFC bool
+	}{
+		{name: "unset resets non-inherited overflow", parentStyle: "overflow: hidden;", childStyle: "overflow: unset;", wantBFC: false},
+		{name: "inherit copies parent overflow", parentStyle: "overflow: hidden;", childStyle: "overflow: inherit;", wantBFC: true},
+		{name: "unset both axes independently", parentStyle: "overflow: hidden;", childStyle: "overflow-x: unset; overflow-y: unset;", wantBFC: false},
+		{name: "one unset axis leaves hidden other axis", parentStyle: "overflow: hidden;", childStyle: "overflow-x: unset;", wantBFC: true},
+		{name: "unset with clip parent remains initial", parentStyle: "overflow: clip;", childStyle: "overflow: unset;", wantBFC: false},
+		{name: "more specific type class overrides later class", parentStyle: "", childRules: ".target { overflow: hidden; } div.target { overflow: clip; }", wantBFC: false},
+		{name: "id specificity beats later class", parentStyle: "", childRules: "#target { overflow: hidden; } .target { overflow: clip; }", wantBFC: true},
+		{name: "important declaration beats higher specificity normal", parentStyle: "", childRules: "#target { overflow: clip; } .target { overflow: hidden !important; }", wantBFC: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := ""
+			if tc.childRules != "" { rules = tc.childRules }
+			source := `<html><head><style>
+				body { margin: 0; }
+				.outer { overflow: hidden; margin: 0; }
+				.parent { ` + tc.parentStyle + ` margin: 0; }
+				.target { ` + tc.childStyle + ` margin-top: 10px; margin-bottom: 0; }
+				` + rules + `
+				.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+			</style></head><body><div class="outer"><div class="parent"><div id="target" class="target"><div class="child"></div></div></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			outer := boxes[0].Children[0].Children[0]
+			parent := outer.Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want 1", len(parent.Children)) }
+			target := parent.Children[0]
+			if len(target.Children) != 1 { t.Fatalf("target children = %d, want 1", len(target.Children)) }
+			child := target.Children[0]
+			if tc.wantBFC {
+				if target.Content.Y != 0 || child.Content.Y-target.Content.Y != 30 || target.Content.Height != 40 {
+					t.Fatalf("cascade should establish target BFC: target=%+v child=%+v", target, child)
+				}
+			} else {
+				if child.Content.Y-target.Content.Y != 0 || target.Content.Height != 10 {
+					t.Fatalf("cascade should allow target/child margin collapse: target=%+v child=%+v", target, child)
+				}
+			}
+		})
+	}
+}
