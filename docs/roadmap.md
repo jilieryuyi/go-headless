@@ -230,3 +230,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Ensure invalid declarations do not override valid declarations in the same rule.
 - [x] Verify parser recovery and BFC behavior with geometry-based layout tests.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+
+
+### Stage 050 — Important declaration parsing and block precedence
+
+- [x] Parse trailing important annotations with CSS whitespace/comment separation.
+- [x] Retain important declarations against later normal declarations in a declaration block.
+- [x] Preserve importance through overflow shorthand and longhand expansion.
+- [x] Add layout geometry regressions for the cascade behavior.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
