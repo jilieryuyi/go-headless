@@ -183,6 +183,9 @@ func layoutBlock(node *xhtml.Node, x, y, availableWidth, availableHeight float64
 		}
 	}
 	if contentHeight < 0 { contentHeight = 0 }
+	if emptyBlockSubtree(node, box, rules) {
+		contentHeight = 0
+	}
 	box.Content.Height = contentHeight
 	return box
 }
@@ -377,28 +380,65 @@ func advanceBlockFlow(cursor float64, previous verticalMarginStrut, hasPrevious 
 		return box.Content.Y + box.Content.Height + box.PaddingBottom + box.BorderBottom + box.MarginBottom, newVerticalMarginStrut(box.MarginBottom)
 	}
 
-	collapsedBefore := newVerticalMarginStrut(box.MarginTop)
+	collapsed := emptyBlockMarginStrut(node, box, rules)
 	base := box.Content.Y - box.MarginTop
 	if hasPrevious {
-		collapsedBefore = previous.add(box.MarginTop)
-		base = box.Content.Y - collapsedBefore.value()
+		collapsed = previous.addStrut(collapsed)
+		base = box.Content.Y - previous.add(box.MarginTop).value()
 	}
-	collapsed := collapsedBefore.add(box.MarginBottom)
 	return base + collapsed.value(), collapsed
 }
 
-func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
-	if node == nil || box == nil || box.Content.Height != 0 || len(box.Children) != 0 ||
-		box.PaddingTop != 0 || box.PaddingBottom != 0 || box.BorderTop != 0 || box.BorderBottom != 0 {
+// emptyBlockSubtree reports whether a block and all of its descendants form
+// an empty, margin-collapsible chain. Non-whitespace text, inline content,
+// padding, borders, and non-zero height constraints stop the chain.
+func emptyBlockSubtree(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
+	if node == nil || box == nil || box.PaddingTop != 0 || box.PaddingBottom != 0 ||
+		box.BorderTop != 0 || box.BorderBottom != 0 {
 		return false
 	}
-	for child := node.FirstChild; child != nil; child = child.NextSibling {
-		switch child.Type {
-		case xhtml.TextNode:
-			if strings.TrimSpace(child.Data) != "" { return false }
-		case xhtml.ElementNode:
-			if computeNodeStyle(child, rules)["display"] != "none" { return false }
-		}
+	style := computeNodeStyle(node, rules)
+	if height := strings.TrimSpace(style["height"]); height != "" && !strings.EqualFold(height, "auto") {
+		if value, ok := layoutLengthValue(height); !ok || value != 0 { return false }
 	}
-	return true
+	if minHeight := strings.TrimSpace(style["min-height"]); minHeight != "" {
+		if value, ok := layoutLengthValue(minHeight); !ok || value != 0 { return false }
+	}
+	if strings.TrimSpace(style["max-height"]) != "" { return false }
+
+	boxIndex := 0
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type == xhtml.TextNode {
+			if strings.TrimSpace(child.Data) != "" { return false }
+			continue
+		}
+		if child.Type != xhtml.ElementNode { continue }
+		childStyle := computeNodeStyle(child, rules)
+		if childStyle["display"] == "none" { continue }
+		if childStyle["display"] == "inline" || childStyle["display"] == "inline-block" || boxIndex >= len(box.Children) {
+			return false
+		}
+		if !emptyBlockSubtree(child, box.Children[boxIndex], rules) { return false }
+		boxIndex++
+	}
+	return boxIndex == len(box.Children)
+}
+
+func isEmptyBlockForMarginCollapse(node *xhtml.Node, box *LayoutBox, rules []cssRule) bool {
+	return box != nil && box.Content.Height == 0 && emptyBlockSubtree(node, box, rules)
+}
+
+// emptyBlockMarginStrut collects every vertical margin in an empty nested
+// block chain. Positive and negative extrema remain separate until the chain
+// meets a non-empty in-flow block.
+func emptyBlockMarginStrut(node *xhtml.Node, box *LayoutBox, rules []cssRule) verticalMarginStrut {
+	strut := newVerticalMarginStrut(box.MarginTop).add(box.MarginBottom)
+	boxIndex := 0
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type != xhtml.ElementNode || computeNodeStyle(child, rules)["display"] == "none" { continue }
+		if boxIndex >= len(box.Children) { break }
+		strut = strut.addStrut(emptyBlockMarginStrut(child, box.Children[boxIndex], rules))
+		boxIndex++
+	}
+	return strut
 }
