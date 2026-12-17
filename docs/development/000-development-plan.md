@@ -29,11 +29,11 @@
 
 - Stage 2 (CSS correctness): the current supported subset includes block scanning and nested at-rule skipping, property-name validation, declaration tokenization and bounded recovery, CSS escape decoding, structural declaration-value validation, supported selector combinators, escaped selector identifiers, and specificity/cascade regression coverage. Form-feed recovery for malformed strings is covered at declaration and stylesheet levels. The exact form-feed recovery head `2357d63d6bd7d61908997c80ea309d4d5983ab1e` passed `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows in Actions run [50094346185](https://github.com/jilieryuyi/go-headless/actions/runs/50094346185). This closes Stage 033 verification; it does not imply full CSS Syntax or Selectors conformance.
 
-- Stage 3 (Layout correctness): initial block sizing, percentage constraints, adjacent in-flow sibling margin collapsing, and a bounded empty-block-through case are implemented. Stage 035 adds positive, negative, and mixed margin fixtures plus non-empty/padding boundary checks in `layout_test.go`. The first CI run [50181187619](https://github.com/jilieryuyi/go-headless/actions/runs/50181187619) exposed a non-associative mixed-margin chain defect; the algorithm now preserves positive and negative extrema separately. Corrected implementation run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705) passed test and vet on Ubuntu and Windows; macOS remained queued at last check. Stage 036 adds positive-only, negative-only, and mixed chains across two consecutive empty blocks in `layout_test.go`. Exact Stage 036 commit `2a6e8f8a58f0608aa55c0265eaba5257b7f33a2b` is covered by Actions run [50181562613](https://github.com/jilieryuyi/go-headless/actions/runs/50181562613): Ubuntu and Windows test/vet passed; macOS remains queued. Parent/child edge collapsing and BFC boundaries remain separate cases.
+- Stage 3 (Layout correctness): initial block sizing, percentage constraints, adjacent in-flow sibling margin collapsing, and a bounded empty-block-through case are implemented. Stage 035 adds positive, negative, and mixed margin fixtures plus non-empty/padding boundary checks in `layout_test.go`. The first CI run [50181187619](https://github.com/jilieryuyi/go-headless/actions/runs/50181187619) exposed a non-associative mixed-margin chain defect; the algorithm now preserves positive and negative extrema separately. Corrected implementation run [50181314705](https://github.com/jilieryuyi/go-headless/actions/runs/50181314705) passed test and vet on Ubuntu and Windows; macOS remained queued at last check. Stage 036 adds positive-only, negative-only, and mixed chains across two consecutive empty blocks in `layout_test.go`. Exact Stage 036 commit `2a6e8f8a58f0608aa55c0265eaba5257b7f33a2b` is covered by Actions run [50181562613](https://github.com/jilieryuyi/go-headless/actions/runs/50181562613): Ubuntu and Windows test/vet passed; macOS remains queued. Stage 037 implements bounded parent/first-child top-margin collapsing with positive, negative, and mixed fixtures; padding-top and border-top block the collapse. Exact-commit CI for Stage 037 is pending. Parent/last-child bottom-edge collapsing and BFC boundaries remain separate cases.
 
 ## Immediate next increment
 
-Stage 034 records successful exact-commit cross-platform verification for Stage 033. Stage 035 implements the first bounded empty-block collapse case. The next increment should verify its exact CI results, then investigate parent/child edge collapsing and BFC boundaries as separate, independently tested cases. Keep all layout tests together in `layout_test.go`.
+Stage 034 records successful exact-commit cross-platform verification for Stage 033. Stage 035 implements the first bounded empty-block collapse case. Stage 037 adds bounded parent/first-child top-margin collapsing. The next increment should verify exact-commit CI, then implement parent/last-child bottom-edge collapsing separately. BFC boundaries remain a distinct follow-up. Keep all layout tests together in `layout_test.go`.
 
 The repository remains a partial static-rendering foundation; do not claim complete browser or standards compatibility.
 
@@ -59,7 +59,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Confirm exact-commit tests and vet pass on all three CI operating systems.
 - [x] Record the verification result and next bounded layout increment.
-- [ ] Implement empty-block margin collapsing with colocated geometry tests.
+- [x] Implement bounded empty-block margin collapsing with colocated geometry tests (Stages 035–036).
 
 
 ### Stage 035 — Empty-block sibling margin collapsing
@@ -75,3 +75,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add positive-only, negative-only, and mixed margin-strut chains spanning two consecutive empty blocks.
 - [x] Keep all layout regression tests together in `layout_test.go`.
 - [ ] Complete exact-commit CI on macOS in run [50181562613](https://github.com/jilieryuyi/go-headless/actions/runs/50181562613); Ubuntu and Windows passed.
+
+
+### Stage 037 — Parent/first-child top margin collapsing
+
+- [x] Collapse parent top margin with the first in-flow block child's top margin when the parent has no top border/padding and auto height.
+- [x] Cover positive, negative, and mixed margin pairs in `layout_test.go`.
+- [x] Verify top padding and top border prevent this collapse path.
+- [ ] Verify exact-commit `go test ./...` and `go vet ./...` on Ubuntu, macOS, and Windows.
