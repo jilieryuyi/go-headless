@@ -33,7 +33,7 @@
 
 ## Immediate next increment
 
-Stage 034 records successful exact-commit cross-platform verification for Stage 033. Stage 035 implements the first bounded empty-block collapse case. Stage 037 adds bounded parent/first-child top-margin collapsing. The next increment should complete exact-head CI for Stage 040, then verify Stage 041 exact-head CI and add deeper combined top/bottom nested-chain fixtures before implementing explicit BFC boundaries. Keep all layout tests together in `layout_test.go`.
+Stage 034 records successful exact-commit cross-platform verification for Stage 033. Stage 035 implements the first bounded empty-block collapse case. Stage 037 adds bounded parent/first-child top-margin collapsing. Stage 043's exact-head CI exposed two related BFC geometry defects: BFC child top/bottom margins were discarded when the BFC root was normalized as an empty subtree, and the following-sibling fixture expected 110px although the measured flow position is 105px. Stage 044 corrects BFC-contained child-margin height accounting, fixes the geometry assertions, and then reruns exact-head CI. Keep all layout tests together in `layout_test.go`.
 
 The repository remains a partial static-rendering foundation; do not claim complete browser or standards compatibility.
 
@@ -135,3 +135,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add regression cases for overflow hidden/auto, flow-root, and nested BFC isolation in `layout_test.go`.
 - [x] Keep ancestors containing BFC descendants out of the empty margin-collapsible subtree path; verify internal margins contribute to ancestor content height.
 - [ ] Verify exact test commit `0890a719d28026235c854714e2d838b02dc4893e` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 044 — BFC-contained child margin accounting
+
+- [x] Ensure an in-flow block child prevents its BFC root from being normalized as an empty-through subtree.
+- [x] Preserve both child top and bottom margins in the BFC root's content height.
+- [x] Correct the following-sibling fixture arithmetic for the 80px BFC content height and 15px adjoining sibling margin strut.
+- [ ] Verify the exact Stage 044 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
