@@ -857,3 +857,47 @@ func TestLayoutOverflowShorthandAndLonghandCascadeControlsBFC(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLayoutOverflowKeywordsAndDisplayNoneBFCBoundaries(t *testing.T) {
+	tests := []struct {
+		name string
+		parentStyle string
+		hiddenChild string
+		wantBFC bool
+	}{
+		{name: "overflow initial resets to visible", parentStyle: "overflow: initial;", wantBFC: false},
+		{name: "overflow inherit uses parent axes", parentStyle: "overflow: inherit;", wantBFC: true},
+		{name: "flow root remains BFC with clip overflow", parentStyle: "display: flow-root; overflow: clip;", wantBFC: true},
+		{name: "display none BFC child is skipped", parentStyle: "", hiddenChild: "display: none; overflow: hidden; margin-top: 90px;", wantBFC: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `<html><head><style>
+				body { margin: 0; }
+				.outer { overflow: hidden; margin: 0; }
+				.parent { ` + tc.parentStyle + ` margin-top: 10px; margin-bottom: 0; }
+				.hidden { ` + tc.hiddenChild + ` }
+				.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+			</style></head><body><div class="outer"><div class="parent"><div class="hidden"></div><div class="child"></div></div></div></body></html>`
+			doc, err := parseDocument(strings.NewReader(source))
+			if err != nil { t.Fatal(err) }
+			boxes, err := doc.Layout(800, 600)
+			if err != nil { t.Fatal(err) }
+			outer := boxes[0].Children[0].Children[0]
+			if len(outer.Children) != 1 { t.Fatalf("outer children = %d, want 1", len(outer.Children)) }
+			parent := outer.Children[0]
+			if len(parent.Children) != 1 { t.Fatalf("parent children = %d, want only the in-flow child (display:none must be omitted)", len(parent.Children)) }
+			child := parent.Children[0]
+			if tc.wantBFC {
+				if parent.Content.Y != 10 || child.Content.Y-parent.Content.Y != 30 || parent.Content.Height != 40 {
+					t.Fatalf("computed style should establish BFC: parent=%+v child=%+v", parent, child)
+				}
+			} else {
+				if parent.Content.Y != 30 || child.Content.Y-parent.Content.Y != 0 || parent.Content.Height != 10 {
+					t.Fatalf("computed style should allow margin collapse: parent=%+v child=%+v", parent, child)
+				}
+			}
+		})
+	}
+}
