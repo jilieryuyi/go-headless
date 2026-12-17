@@ -6,7 +6,7 @@ Make BFC detection depend on the final cascaded `overflow-x` and `overflow-y` va
 
 ## Implementation
 
-- Expand the `overflow` shorthand into both axis longhands during CSS declaration parsing. The generated longhands participate in the same cascade, selector specificity, source order, and `!important` handling as explicit declarations.
+- Expand one-value and two-value `overflow` shorthand into both axis longhands during CSS declaration parsing. The generated longhands participate in the same cascade, selector specificity, source order, and `!important` handling as explicit declarations.
 - Keep BFC detection based on the final axis values, not the raw shorthand property.
 - Apply the cross-axis computed-value rules: when one axis is neither `visible` nor `clip`, a `visible` value on the other axis computes to `auto`, and `clip` computes to `hidden`.
 - Retain `display: flow-root` as an independent BFC trigger.
@@ -22,6 +22,7 @@ Added `TestLayoutOverflowShorthandAndLonghandCascadeControlsBFC` to `layout_test
 - Important longhands overriding a normal shorthand.
 - Clip/visible combinations that do not establish a BFC.
 - Clip paired with auto and visible paired with scroll, which establish a BFC after computed-value normalization.
+- Two-value shorthand forms `clip auto`, `clip visible`, and `hidden visible`.
 
 Every case verifies parent and child geometry to distinguish margin collapse from BFC containment.
 
