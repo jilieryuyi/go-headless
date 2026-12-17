@@ -230,3 +230,14 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify the most specific matching selector in one list wins against later lower-specificity rules.
 - [x] Assert cascade outcomes through BFC and margin-collapse geometry in `layout_test.go`.
 - [ ] Verify exact Stage 053 head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 054 — CSS attribute presence and exact-value selectors
+
+- [x] Parse attribute-presence selectors such as `[data-kind]`.
+- [x] Parse quoted exact-value selectors such as `[data-kind="primary"]`, including empty values and whitespace inside quoted values.
+- [x] Compose attribute selectors with type, class, and ID selectors.
+- [x] Match attribute names case-insensitively while preserving exact attribute-value comparison.
+- [x] Include attribute-selector specificity in cascade ordering.
+- [x] Keep all CSS selector regression tests together in `css_test.go`.
+- [ ] Verify the exact implementation head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
