@@ -152,10 +152,6 @@ func findCSSBlockStart(source string) int {
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if ch == '\\' {
-			// A backslash at EOF cannot start a CSS escape.
-			if i+1 >= len(source) {
-				return false
-			}
 			next := consumeCSSEscape(source, i)
 			if next <= i+1 || next > len(source) {
 				return -1
@@ -422,6 +418,10 @@ func validCSSDeclarationValue(source string) bool {
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if ch == '\\' {
+			// A backslash at EOF cannot start a CSS escape.
+			if i+1 >= len(source) {
+				return false
+			}
 			next := consumeCSSEscape(source, i)
 			if next <= i+1 || next > len(source) { return false }
 			if quote == 0 && (source[i+1] == '\n' || source[i+1] == '\r' || source[i+1] == '\f') { return false }
