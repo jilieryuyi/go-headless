@@ -2381,3 +2381,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Correct the colocated root css_test.go regression.
 - [ ] Re-run full tests/vet and cross-platform CI on corrected commit bf9b8d79128111f0858767e0b90fec0fc741bbcb.
 - Detailed record: [237-stage-2-css-default-form-parser-boundary-fixture.md](237-stage-2-css-default-form-parser-boundary-fixture.md).
+
+
+### Stage 238 — CSS text-entry input type fallback
+
+- [x] Audit :read-write and :placeholder-shown input type applicability.
+- [x] Treat empty and unrecognized input type values as the HTML Text state.
+- [x] Preserve known non-text states and add colocated root css_test.go regressions.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [238-stage-2-css-text-entry-input-type-fallback.md](238-stage-2-css-text-entry-input-type-fallback.md).
