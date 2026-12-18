@@ -1277,8 +1277,8 @@ Stage 158 follow-up: added regression coverage for `:nth-last-child(... of ...)`
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Reviewed specificity tuple comparison and nested selector-list/relative-selector accumulation.
-- [ ] Add exact specificity-vector regressions in root `css_test.go`.
-- [ ] Validate with tests/vet and bounded Fuzz; report each CI platform independently.
+- [x] Added 12 exact specificity-vector regressions in root `css_test.go` (commit `98ad407a`).
+- [ ] Validate exact head; CI runs `50255222762` and `50255222853` are queued. Continue development without waiting for CI.
 - Detailed record: [Stage 159](development/159-stage-2-css-specificity-vector-boundaries.md).
 
 CI policy: queued or failing CI does not block the next development increment; completion claims still require recorded evidence.
