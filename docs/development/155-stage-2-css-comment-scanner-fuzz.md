@@ -18,7 +18,7 @@ Make CSS comment-removal fuzzing trustworthy and reproducible. Ensure the workfl
 - [x] Added comment scanner Fuzz seeds and deterministic/idempotent invariants in root `css_test.go`.
 - [x] Corrected relative-selector and custom-property Fuzz command syntax.
 - [x] Added a dedicated bounded comment-removal Fuzz job step.
-- [ ] Verify the corrected workflow run and inspect logs for target names, duration, and execution counts.
+- [x] Verified all three named targets ran for 30 seconds with execution counts in [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316): `:has()` 481,800; comment removal 437,756; custom-property graph 72,572.
 - [ ] Complete cross-platform Go tests/vet.
 
 ## Findings
@@ -29,7 +29,8 @@ The first valid comment-scanner Fuzz run found that comment deletion can join a 
 
 ## Validation
 
-Pending exact-head CI and bounded Fuzz execution.
+- [x] All three bounded Fuzz targets passed in [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
+- [ ] Full tests/vet for the parser single-pass refactor and corrected regression expectation are pending [Go run 50252602183](https://github.com/jilieryuyi/go-headless/actions/runs/50252602183).
 
 
 ## Implementation update
