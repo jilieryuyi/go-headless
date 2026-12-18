@@ -7235,3 +7235,71 @@ func TestCSSRequiredAndOptionalMatchFormControls(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSEnabledAndDisabledMatchFormControls(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="enabled-input">
+		<input id="disabled-input" disabled="">
+		<button id="enabled-button"></button>
+		<button id="disabled-button" disabled=""></button>
+		<select id="enabled-select"></select>
+		<textarea id="disabled-textarea" disabled=""></textarea>
+		<option id="enabled-option"></option>
+		<optgroup id="disabled-optgroup" disabled=""></optgroup>
+		<fieldset id="enabled-fieldset"></fieldset>
+		<fieldset id="disabled-fieldset" disabled=""></fieldset>
+		<div id="not-a-control" disabled=""></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector string
+		wantID   string
+	}{
+		{selector: `input:enabled`, wantID: "enabled-input"},
+		{selector: `input:disabled`, wantID: "disabled-input"},
+		{selector: `button:enabled`, wantID: "enabled-button"},
+		{selector: `button:disabled`, wantID: "disabled-button"},
+		{selector: `select:enabled`, wantID: "enabled-select"},
+		{selector: `textarea:disabled`, wantID: "disabled-textarea"},
+		{selector: `option:enabled`, wantID: "enabled-option"},
+		{selector: `optgroup:disabled`, wantID: "disabled-optgroup"},
+		{selector: `fieldset:enabled`, wantID: "enabled-fieldset"},
+		{selector: `fieldset:disabled`, wantID: "disabled-fieldset"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			got := findCSSMatch(doc.root, tc.selector)
+			if got == nil || attribute(got, "id") != tc.wantID {
+				t.Errorf("findCSSMatch(%q) = %#v, want #%s", tc.selector, got, tc.wantID)
+			}
+		})
+	}
+
+	for _, selector := range []string{
+		`#enabled-input:disabled`,
+		`#disabled-input:enabled`,
+		`#not-a-control:disabled`,
+		`#not-a-control:enabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) = #%s, want no match", selector, attribute(got, "id"))
+		}
+	}
+}
+
+func TestCSSEnabledAndDisabledUseAttributePresence(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><input id="disabled" disabled=""></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := findCSSMatch(doc.root, `#disabled:disabled`); got == nil {
+		t.Fatal(":disabled did not match a present empty boolean attribute")
+	}
+	if got := findCSSMatch(doc.root, `#disabled:enabled`); got != nil {
+		t.Fatal(":enabled matched a control with a present disabled attribute")
+	}
+}
