@@ -50,3 +50,9 @@ jobs:
           CGO_ENABLED: '0'
           GOMAXPROCS: '2'
         run: go test -run='^$' -fuzz='^FuzzCSSCustomPropertyCycleGraph$' -fuzztime=30s .
+
+      - name: Run bounded CSS declaration-scanner fuzzing
+        env:
+          CGO_ENABLED: '0'
+          GOMAXPROCS: '2'
+        run: go test -run='^$' -fuzz='^FuzzCSSDeclarationScannerDeterminism$' -fuzztime=30s .
