@@ -9,7 +9,7 @@ Strengthen `:indeterminate` radio-group coverage for exact name matching and che
 - [x] Audit `isCSSRadioGroupIndeterminate` and existing form-owner regression tests.
 - [x] Identify uncovered boundaries: case-sensitive names, whitespace-only non-empty names, uppercase radio type, and disabled checked members.
 - [x] Add a colocated regression matrix in `css_checked_state_test.go`.
-- [ ] Run focused and full CGO-disabled Go tests and `go vet`.
+- [ ] Run focused and full CGO-disabled Go tests and `go vet` (not available in the current GitHub-only execution environment).
 - [ ] Record exact-head cross-platform CI results independently; CI does not block Stage 297.
 
 ## Scope
@@ -18,4 +18,4 @@ Static markup attributes only. Runtime checkedness changes and browser interacti
 
 ## Status
 
-PLAN ARCHIVED; COLOCATED REGRESSION TEST COMMITTED. Local test/vet and exact-head CI validation remain pending. No CI success is claimed.
+PLAN ARCHIVED; COLOCATED REGRESSION TEST COMMITTED. Local test/vet were not run because this execution has repository API access but no checked-out Go workspace. Exact-head CI is queued; no CI success is claimed.
