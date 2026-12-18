@@ -70,3 +70,11 @@ Code commit: `f73c8ce041424398c34d24096a6eb30c96482788`. Test commit: `2c80fdb24
 - Added direct tests for braces inside functions/brackets and crossed nested delimiters (`251ea7c6`, `7ea10dd8`).
 - Go run [50266185119](https://github.com/jilieryuyi/go-headless/actions/runs/50266185119), associated with the outer-rule recovery commit: Ubuntu and Windows passed; macOS remains queued. Fuzz run [50266185093](https://github.com/jilieryuyi/go-headless/actions/runs/50266185093) is still running.
 - The newest block-start scanner/test commits were pushed after that run; exact-head CI for `7ea10dd8` has not appeared yet. Stage remains IN PROGRESS.
+
+
+## Latest CI feedback — block-start regression fixture
+
+- Exact-head Go run [50266319941](https://github.com/jilieryuyi/go-headless/actions/runs/50266319941) failed at compile time because the new test referenced a nonexistent `cssSelector.raw` field; the actual selector stores compound parts in `parts`.
+- CSS Fuzz run [50266320009](https://github.com/jilieryuyi/go-headless/actions/runs/50266320009) failed in the same workflow cycle. The Go compile error is independently confirmed in the Go job log.
+- Corrected the assertion to inspect `strings.Join(selector.parts, " ")` in commit `37234422`.
+- Exact-head CI for the corrected test commit has not yet appeared. Stage remains IN PROGRESS; no green status is claimed.
