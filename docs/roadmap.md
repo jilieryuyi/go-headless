@@ -2426,3 +2426,23 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 251 Ubuntu tests+vet passed.
 - [ ] Windows in progress; macOS queued; bounded CSS fuzz in progress.
 - Detailed record: [251-stage-2-css-select-option-list-nested-optgroup-boundary.md](development/251-stage-2-css-select-option-list-nested-optgroup-boundary.md).
+
+### Stage 252 — CSS disabled fieldset nested legend boundaries
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Audit disabled-fieldset ancestor handling and first-legend exemptions.
+- [x] Add colocated regressions for nested fieldsets inside/outside the outer first legend.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [252-stage-2-css-disabled-fieldset-nested-legend-boundaries.md](development/252-stage-2-css-disabled-fieldset-nested-legend-boundaries.md).
+
+
+### Stage 253 — CSS :indeterminate progress state
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Accept the `:indeterminate` pseudo-class in selector normalization.
+- [x] Match static `progress` elements only when the `value` attribute is absent.
+- [x] Add colocated tests for missing, empty, invalid, and present values plus selector-list composition.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [253-stage-2-css-indeterminate-progress-state.md](development/253-stage-2-css-indeterminate-progress-state.md).
