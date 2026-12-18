@@ -19,3 +19,8 @@ Audited the current implementation and added `TestCSSFunctionalPseudoClassSpecif
 
 - [ ] Focused and full Go tests/vet pending.
 - [ ] Bounded CSS Fuzz pending.
+
+
+### Test fixture refinement
+
+A review found the initial `:has()` assertion could pass because the outer selector itself contained an ID, independently of the argument specificity. The fixture now compares `#has-target` against `.has-target:has(> #child)`, so the latter wins only when the maximum specificity of the `:has()` argument is included. This is a test-quality correction, not a production-code change.
