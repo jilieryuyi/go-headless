@@ -294,3 +294,61 @@ func TestCSSFormAggregateValidityRespectsExternalRadioFormOwners(t *testing.T) {
   }
  }
 }
+
+func TestCSSFormAggregateValidityIncludesNumericRangeConstraints(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="out-of-range">
+   <input type="number" id="too-large" min="1" max="5" value="6">
+  </form>
+  <form id="in-range">
+   <input type="number" id="within-range" min="1" max="5" value="3">
+  </form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#out-of-range:invalid`,
+  `#too-large:invalid`,
+  `#in-range:valid`,
+  `#within-range:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#out-of-range:valid`,
+  `#in-range:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
+
+func TestCSSFormAggregateValidityIgnoresDisabledOutOfRangeControls(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="owner">
+   <input type="number" id="disabled-range" min="1" max="5" value="6" disabled>
+  </form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#owner:valid`,
+  `#disabled-range:valid`,
+  `#disabled-range:disabled`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#owner:invalid`,
+  `#disabled-range:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
