@@ -20,3 +20,13 @@ Keep the requiredness pseudo-classes independent from constraint-validation cand
 ## Status
 
 - Plan recorded; regression tests pending.
+
+## Progress update
+
+- [x] Added colocated regression coverage for readonly-required and disabled-required controls: both match `:required` while matching neither `:valid` nor `:invalid`.
+- [x] Added readonly/disabled optional controls and checked `:optional` applicability independently of constraint validation.
+- [x] Added negative cases for range, color, hidden, and button input types where `required` does not apply.
+- [x] Added readonly textarea and disabled select coverage.
+- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+
+Test commit: [5a92a899bb3fea31d321f7aefcec9c167d24047c](https://github.com/jilieryuyi/go-headless/commit/5a92a899bb3fea31d321f7aefcec9c167d24047c).
