@@ -2921,3 +2921,14 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run local focused/full Go tests and vet when a checked-out Go workspace is available.
 - [ ] Verify the exact corrected code head on Ubuntu, Windows, and macOS; CI does not block Stage 365.
 - Detailed record: [364-stage-2-css-ci-regression-expectation-audit.md](364-stage-2-css-ci-regression-expectation-audit.md).
+
+
+### Stage 365 — HTML namespace applicability for disabled-state pseudo-classes
+
+- [x] Inspect `css.go` disabled-state matching and the colocated disabled-state tests.
+- [x] Identify local-tag matching that does not exclude foreign SVG / MathML elements.
+- [ ] Add HTML-namespace guards for `:enabled` / `:disabled` and the shared form-control predicate.
+- [ ] Add tests proving foreign SVG / MathML tag-name lookalikes match neither pseudo-class while HTML integration-point controls retain normal behavior.
+- [ ] Run local Go tests and vet when a checked-out workspace is available.
+- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 366.
+- Detailed record: [365-stage-2-css-disabled-pseudo-namespace-applicability.md](365-stage-2-css-disabled-pseudo-namespace-applicability.md).
