@@ -2785,3 +2785,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ubuntu and Windows full tests/vet passed in [run 50308365567](https://github.com/jilieryuyi/go-headless/actions/runs/50308365567).
 - [ ] macOS tests/vet remain queued.
 - Detailed record: [284-stage-2-css-default-checked-form-owner-boundaries.md](development/284-stage-2-css-default-checked-form-owner-boundaries.md).
+
+
+### Stage 285 — Aggregate validity and explicit form-owner isolation
+
+**Status: PLANNED**
+
+- [x] Audit aggregate validity traversal and existing form-owner coverage.
+- [ ] Add colocated regression coverage in `css_validity_container_test.go`.
+- [ ] Verify DOM ancestor forms ignore controls reassigned through `form` attributes.
+- [ ] Verify the explicit form owner includes its externally associated required controls.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- Detailed record: [285-stage-2-css-aggregate-validity-form-owner-isolation.md](development/285-stage-2-css-aggregate-validity-form-owner-isolation.md).
