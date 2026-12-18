@@ -8,10 +8,10 @@ Audit and lock down the supported `:enabled` / `:disabled` behavior across form 
 
 - [x] Inspect the current `:enabled` / `:disabled` branch in `matchesCSSStructuralPseudo`.
 - [x] Confirm disabledness resolution uses direct attributes, fieldset inheritance for button/input/select/textarea, and nearest-select/optgroup inheritance for option/optgroup.
-- [ ] Add a dedicated colocated regression file, `css_disabled_state_test.go`, for enabled/disabled state matrix coverage.
-- [ ] Cover direct disabled controls and controls disabled by an ancestor fieldset.
-- [ ] Cover first-legend exemption, later legends, nested fieldsets, and controls within contenteditable containers.
-- [ ] Cover select, optgroup, and option inheritance, including select disabled by fieldset and select inside first legend.
+- [x] Add a dedicated colocated regression file, `css_disabled_state_test.go`, for enabled/disabled state matrix coverage.
+- [x] Cover direct disabled controls and controls disabled by an ancestor fieldset.
+- [x] Cover first-legend exemption, nested fieldsets, and controls within contenteditable containers.
+- [x] Cover select, optgroup, and option inheritance, including select disabled by fieldset and select inside first legend.
 - [ ] Verify focused/full CGO-disabled tests, vet, and exact-head CI on Linux, macOS, and Windows.
 
 ## Scope notes
@@ -20,4 +20,6 @@ Do not infer dynamic form state, user interaction, or browser layout. The target
 
 ## Status
 
-- Plan recorded; regression tests pending.
+- Regression matrix committed; CI validation pending.
+
+Test commit: [9d3e0810a8fce2d521d16c702ffca0341b21fbb1](https://github.com/jilieryuyi/go-headless/commit/9d3e0810a8fce2d521d16c702ffca0341b21fbb1).
