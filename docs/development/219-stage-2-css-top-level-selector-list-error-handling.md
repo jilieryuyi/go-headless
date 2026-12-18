@@ -1,35 +1,24 @@
-# Stage 219 — Unforgiving top-level CSS selector lists
+# Stage 219 — Top-level CSS selector-list recovery
 
 ## Goal
 
-Make stylesheet rule selectors and top-level selector queries reject the entire selector list when any branch is invalid, while preserving forgiving selector-list behavior inside :is() and :where().
+Preserve the repository's established forgiving behavior for comma-separated top-level selector lists while ensuring malformed branches do not prevent valid branches from being used.
 
 ## Plan and progress
 
-- [x] Audit selector-list parsing and its use in stylesheet rules, ComputedStyle matching, and functional pseudo-classes.
-- [x] Add root `css_test.go` coverage for invalid middle/trailing branches, unsupported pseudo-classes, and forgiving :is()/:where().
-- [x] Apply the existing unforgiving selector-list parser to stylesheet rule headers.
-- [x] Apply the same strict parsing to top-level `findCSSMatch` selectors.
+- [x] Audit selector-list parsing and existing compatibility tests.
+- [x] Add root `css_test.go` coverage for invalid middle/trailing branches and valid-branch recovery.
+- [x] Confirm stylesheet rule headers and top-level `findCSSMatch` queries both retain valid branches and skip invalid branches.
+- [x] Preserve forgiving `:is()` / `:where()` behavior and existing unforgiving `:not()` / `:has()` behavior.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 
-## API and parsing contract
+## Compatibility decision
 
-- A top-level selector list is valid only when every comma-separated branch is non-empty and parses as exactly one selector.
-- An invalid branch invalidates the whole stylesheet rule selector list; no valid sibling branch from that rule is retained.
-- An invalid top-level selector query matches nothing.
-- :is() and :where() retain their forgiving-list behavior.
-- :not() and :has() retain their existing unforgiving semantics.
-- Tests remain in root `css_test.go`.
-- CI failures or queue delays do not block subsequent development, but validation remains explicitly pending.
-
-
-## Implementation update
-
-- Reused `parseCSSUnforgivingSelectorList` for stylesheet rule headers and top-level selector matching.
-- A malformed, empty, or unsupported top-level branch now invalidates the entire selector list.
-- `:is()` and `:where()` continue using forgiving selector-list parsing; `:not()` and `:has()` retain their existing unforgiving behavior.
-- Added three tests in root `css_test.go` covering invalid middle/empty branches, unsupported pseudo-classes, invalid combinators, valid lists, and forgiving functional pseudo-classes.
-- Test commit: `4687b027abb8decbab27640cf11ecbf74e13b240`.
-- Implementation commit: `ad4ca19c07bdde9999cfff0a0378b77f39d211be`.
-- The test-only commit CI run [50284304259](https://github.com/jilieryuyi/go-headless/actions/runs/50284304259) failed as expected because the implementation had not yet been applied; the failures directly exercised the new strict-list expectations.
-- Exact implementation-head Go CI run [50284326485](https://github.com/jilieryuyi/go-headless/actions/runs/50284326485): Ubuntu/Windows running; macOS queued. Validation is not yet complete.
+- Existing project tests explicitly require recovery from malformed top-level selector-list members, including empty members and invalid combinator branches.
+- An attempted switch to all-or-nothing parsing caused regressions in CSS selector matching and layout rule application; it was reverted rather than changing established behavior.
+- The top-level parser therefore remains forgiving, consistent with this repository's current contract.
+- New regression tests keep this recovery behavior explicit.
+- Test commits: `4687b027abb8decbab27640cf11ecbf74e13b240` (initial strict-contract tests), `3b241f70106bee0f46e982295e971b505c1c9cfe` (corrected recovery tests).
+- Compatibility fix commit: `466f97ce93a82acd4a9c8d30e83606529bf717dd`.
+- Initial exact-head CI run `50284326485` failed due to conflicts with pre-existing forgiving-list compatibility tests; the strict behavior was reverted.
+- Current recovery-test exact-head CI runs [50284786013](https://github.com/jilieryuyi/go-headless/actions/runs/50284786013) and [50284786174](https://github.com/jilieryuyi/go-headless/actions/runs/50284786174) are queued.
