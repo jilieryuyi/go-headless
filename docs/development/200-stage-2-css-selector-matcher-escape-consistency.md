@@ -68,3 +68,6 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 
 - Added `TestCSSNthChildOfNestedIsEscapedIdentifierSpecificity`: the `of :is(.active, #a\\3E b)` filter must match an escaped DOM ID and contribute the maximum nested `:is()` specificity to `:nth-child()`; a competing two-class selector verifies the cascade result.
 - This extends the existing direct escaped-ID `of` test without changing production code. Test remains in root `css_test.go`.
+
+- Added nested `:nth-child(... of :is(...))` escaped-ID cascade coverage in `TestCSSNthChildOfNestedIsEscapedIdentifierSpecificity` (`20b1917f`). This checks both matching and maximum nested functional-pseudo specificity.
+- Latest exact-head workflows for `20b1917f324a51061852bfe5c0302b31371e4c6a`: Go [50276454635](https://github.com/jilieryuyi/go-headless/actions/runs/50276454635) queued; CSS Fuzz [50276454667](https://github.com/jilieryuyi/go-headless/actions/runs/50276454667) queued. The previous documentation-only head `a1ec4ef` had Ubuntu/Windows successful and macOS queued; do not treat that as full acceptance of this code head.

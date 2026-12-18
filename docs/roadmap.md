@@ -1758,6 +1758,8 @@ Stage 198 planning commit: `527a572d`; initial round-trip Fuzz/test commit: `c61
 
 <badge color="warning">IN PROGRESS</badge>
 
+Latest coverage: direct and nested escaped-ID specificity in `:nth-child(... of ...)` (`20b1917f`). Exact-head Go/Fuzz workflows queued; acceptance pending.
+
 - [x] Audit parser normalization, matcher decoding, and specificity scanning for escaped identifier boundaries, including nested functional selector arguments.
 - [x] Add DOM matching and cascade regressions for escaped structural punctuation; verify ID specificity remains stronger than class specificity.
 - [x] Keep all selector tests in root `css_test.go`; keep implementation in the existing CSS module.
