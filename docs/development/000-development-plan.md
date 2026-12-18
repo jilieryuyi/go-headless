@@ -1010,3 +1010,19 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Exercise nested `:is()` and `:where()` branches.
 - [x] Verify cross-platform CI across Ubuntu, macOS, and Windows (run [50244650369](https://github.com/jilieryuyi/go-headless/actions/runs/50244650369); the subsequent commit only applies gofmt-style indentation to the same test).
 - [ ] Verify bounded relative-selector Fuzz on current `main` (run [50244725191](https://github.com/jilieryuyi/go-headless/actions/runs/50244725191); in progress).
+
+
+### Stage 145 — CSS `:has()` comment-like delimiters in attribute strings
+
+- [x] Cover comment-like delimiters and structural punctuation inside quoted attribute values.
+- [x] Verify cross-platform test/vet CI on Ubuntu, macOS, and Windows (run [50244650369](https://github.com/jilieryuyi/go-headless/actions/runs/50244650369)).
+- [x] Verify bounded relative-selector Fuzz on current `main` (run [50244725191](https://github.com/jilieryuyi/go-headless/actions/runs/50244725191)).
+- [x] Archive completion details in [145-stage-2-css-has-comment-like-attribute-strings.md](145-stage-2-css-has-comment-like-attribute-strings.md).
+
+### Stage 146 — CSS attribute-selector boundary audit
+
+- [ ] Inspect attribute-selector parsing/matching and record the supported grammar.
+- [ ] Add colocated tests for empty values, supported operators, flags, escaped delimiters, and malformed brackets.
+- [ ] Extend the CSS selector Fuzz seeds with evidence-backed cases.
+- [ ] Run focused tests, full CGO-disabled test/vet, cross-platform CI, and bounded Fuzz.
+- [ ] Archive implementation decisions and exact-head verification in [146-stage-2-css-attribute-selector-boundaries.md](146-stage-2-css-attribute-selector-boundaries.md).
