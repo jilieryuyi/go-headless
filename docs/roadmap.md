@@ -3427,3 +3427,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Confirm disabledness is independent of Form Owner; no production change was needed.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [357-stage-2-css-nested-fieldset-disabled-state-owner-audit.md](development/357-stage-2-css-nested-fieldset-disabled-state-owner-audit.md).
+
+
+### Stage 358 — Disabledness and editability pseudo-class cross-product
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Cross-check :enabled/:disabled with :read-only/:read-write in nested Fieldsets.
+- [ ] Cover nested first-Legend exemptions, explicit readonly, and readonly-inapplicable controls.
+- [ ] Keep assertions beside CSS validity/disabled-state tests; CI remains non-blocking.
+- Detailed record: [358-stage-2-css-disabled-editability-pseudo-cross-product.md](development/358-stage-2-css-disabled-editability-pseudo-cross-product.md).
