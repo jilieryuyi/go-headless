@@ -2187,12 +2187,23 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Preserve established forgiving branch recovery in stylesheet headers and top-level selector matching.
 - [x] Add colocated regression tests for invalid branches followed by valid branches.
-- [ ] Verify exact-head tests, vet, and cross-platform CI (runs `50284786013` / `50284786174` queued).
+- [x] Corrected exact-head Ubuntu and Windows full tests/vet passed (run `50284961124`).
+- [ ] macOS tests/vet remains queued (run `50284961124`).
 - Detailed record: [219-stage-2-css-top-level-selector-list-error-handling.md](219-stage-2-css-top-level-selector-list-error-handling.md).
 
 ### Stage 220 — CSS :lang() selector support
 
 - [x] Add `css_test.go` coverage for language ranges and inherited language metadata.
 - [x] Implement `:lang()` normalization and nearest-ancestor matching.
-- [ ] Verify exact final-head tests, vet, and cross-platform CI.
+- [x] Intermediate implementation-head Ubuntu full tests/vet passed (run `50285135375`).
+- [ ] Verify expanded exact-head tests/vet including quoted ranges and `xml:lang` (runs `50285243331` / `50285243403` queued).
 - Detailed record: [220-stage-2-css-lang-pseudo-class.md](220-stage-2-css-lang-pseudo-class.md).
+
+
+### Stage 221 — CSS :checked pseudo-class
+
+- [x] Audit the selector pseudo-class normalization and matching paths.
+- [ ] Add `css_test.go` coverage for checked inputs and selected options.
+- [ ] Implement static attribute-backed `:checked` matching.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [221-stage-2-css-checked-pseudo-class.md](221-stage-2-css-checked-pseudo-class.md).
