@@ -2770,3 +2770,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover form-owner and explicit `form` association boundaries.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [283-stage-2-css-indeterminate-radio-group-boundaries.md](development/283-stage-2-css-indeterminate-radio-group-boundaries.md).
+
+
+### Stage 284 — Default submitter and checked-state selector boundaries
+
+**Status: PLANNED**
+
+- [x] Review current `:default` and `:checked` matching coverage.
+- [ ] Add colocated tests in `css_default_state_test.go`.
+- [ ] Cover first submitter selection and disabled-first-submitter behavior.
+- [ ] Cover explicit `form` ownership and isolation between forms.
+- [ ] Cover applicable and inapplicable `:default` / `:checked` element types.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- Detailed record: [284-stage-2-css-default-checked-form-owner-boundaries.md](development/284-stage-2-css-default-checked-form-owner-boundaries.md).
