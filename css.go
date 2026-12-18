@@ -835,7 +835,17 @@ func serializeCSSSelectorList(selectors []cssSelector) string {
 // serializeCSSSelectorPart converts internal identifier markers back to CSS escapes
 // where the character would otherwise be parsed as selector-list syntax.
 func serializeCSSSelectorPart(part string) string {
-	return strings.ReplaceAll(part, "\uE000\uE006", `\,`)
+	replacer := strings.NewReplacer(
+		"\uE000\uE006", `\,`,
+		"\uE000\uE007", `\>`,
+		"\uE000\uE008", `\+`,
+		"\uE000\uE009", `\~`,
+		"\uE000\uE00A", `\(`,
+		"\uE000\uE00B", `\)`,
+		"\uE000\uE00C", `\/`,
+		"\uE000\uE00D", `\*`,
+	)
+	return replacer.Replace(part)
 }
 
 
@@ -1275,7 +1285,7 @@ func encodeCSSSelectorName(name string) string {
 	// Use private-use marker pairs that cannot be confused with the selector's
 	// structural '#' and '.' delimiters. Escape the marker itself so this
 	// representation remains reversible for arbitrary DOM identifier text.
-	const marker, hashMarker, dotMarker, colonMarker, openBracketMarker, closeBracketMarker, commaMarker = '\uE000', '\uE001', '\uE002', '\uE003', '\uE004', '\uE005', '\uE006'
+	const marker, hashMarker, dotMarker, colonMarker, openBracketMarker, closeBracketMarker, commaMarker, greaterMarker, plusMarker, tildeMarker, openParenMarker, closeParenMarker, slashMarker, starMarker = '\uE000', '\uE001', '\uE002', '\uE003', '\uE004', '\uE005', '\uE006', '\uE007', '\uE008', '\uE009', '\uE00A', '\uE00B', '\uE00C', '\uE00D'
 	var result strings.Builder
 	for _, r := range name {
 		switch r {
@@ -1300,6 +1310,27 @@ func encodeCSSSelectorName(name string) string {
 		case ',':
 			result.WriteRune(marker)
 			result.WriteRune(commaMarker)
+		case '>':
+			result.WriteRune(marker)
+			result.WriteRune(greaterMarker)
+		case '+':
+			result.WriteRune(marker)
+			result.WriteRune(plusMarker)
+		case '~':
+			result.WriteRune(marker)
+			result.WriteRune(tildeMarker)
+		case '(':
+			result.WriteRune(marker)
+			result.WriteRune(openParenMarker)
+		case ')':
+			result.WriteRune(marker)
+			result.WriteRune(closeParenMarker)
+		case '/':
+			result.WriteRune(marker)
+			result.WriteRune(slashMarker)
+		case '*':
+			result.WriteRune(marker)
+			result.WriteRune(starMarker)
 		default:
 			result.WriteRune(r)
 		}
@@ -1308,7 +1339,7 @@ func encodeCSSSelectorName(name string) string {
 }
 
 func decodeCSSSelectorName(name string) string {
-	const marker, hashMarker, dotMarker, colonMarker, openBracketMarker, closeBracketMarker, commaMarker = '\uE000', '\uE001', '\uE002', '\uE003', '\uE004', '\uE005', '\uE006'
+	const marker, hashMarker, dotMarker, colonMarker, openBracketMarker, closeBracketMarker, commaMarker, greaterMarker, plusMarker, tildeMarker, openParenMarker, closeParenMarker, slashMarker, starMarker = '\uE000', '\uE001', '\uE002', '\uE003', '\uE004', '\uE005', '\uE006', '\uE007', '\uE008', '\uE009', '\uE00A', '\uE00B', '\uE00C', '\uE00D'
 	var result strings.Builder
 	for i := 0; i < len(name); {
 		r, size := utf8.DecodeRuneInString(name[i:])
@@ -1338,6 +1369,20 @@ func decodeCSSSelectorName(name string) string {
 			result.WriteRune(']')
 		case commaMarker:
 			result.WriteRune(',')
+		case greaterMarker:
+			result.WriteRune('>')
+		case plusMarker:
+			result.WriteRune('+')
+		case tildeMarker:
+			result.WriteRune('~')
+		case openParenMarker:
+			result.WriteRune('(')
+		case closeParenMarker:
+			result.WriteRune(')')
+		case slashMarker:
+			result.WriteRune('/')
+		case starMarker:
+			result.WriteRune('*')
 		default:
 			result.WriteRune(marker)
 			result.WriteRune(next)

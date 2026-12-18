@@ -6383,6 +6383,11 @@ func TestCSSSelectorEscapedCommaRoundTrip(t *testing.T) {
 		{name: "where functional selector", source: `:where(a\2C b, .other), .outside`, want: `a\,b`},
 		{name: "not functional selector", source: `:not(a\2C b, .other), .outside`, want: `a\,b`},
 		{name: "nested has functional selector", source: `:is(:has(> a\2C b), .other), .outside`, want: `a\,b`},
+		{name: "escaped child combinator in type", source: `a\3E b, .other`, want: `a\>`},
+		{name: "escaped adjacent combinator in class", source: `.a\2B b, .other`, want: `a\+`},
+		{name: "escaped general sibling in ID", source: `#a\7E b, #other`, want: `a\~`},
+		{name: "escaped parentheses in class", source: `.a\28 b\29 c, .other`, want: `a\(`},
+		{name: "escaped comment opener in ID", source: `#a\2F \2A b, #other`, want: `a\/`},
 	}
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {

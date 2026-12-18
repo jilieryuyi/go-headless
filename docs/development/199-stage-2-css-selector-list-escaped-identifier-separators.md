@@ -40,3 +40,10 @@ Stage 198 run [50272907009](https://github.com/jilieryuyi/go-headless/actions/ru
 
 - Extended the shared escaped-comma round-trip table to cover `:is()`, `:where()`, `:not()`, and nested `:is(:has())` paths. This verifies the ordinary selector-list serializer and relative-selector serializer compose correctly through nested functional pseudo-classes.
 - Exact-head verification remains pending for commit `782deac` and the follow-up regression expansion.
+
+
+## Extended escaped-identifier delimiter audit
+
+- The selector tokenizer also treats `>`, `+`, and `~` as combinators, parentheses as block delimiters, and `/*` as a comment opener. Decoded identifier punctuation in these positions must remain escaped after normalization.
+- Extended the reversible private-use marker mapping and serializer restoration for those punctuation characters. Added type/class/ID round-trip cases covering the structural delimiters and comment opener.
+- Exact-head test and CI verification pending.
