@@ -1819,3 +1819,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add nested functional pseudo matching regressions for adjacent and general siblings.
 - [ ] Verify focused/full tests, vet, cross-platform CI, and bounded selector Fuzz on the Stage 207 test head.
 - Detailed record: [Stage 207](development/207-stage-2-css-has-nested-functional-sibling-matching.md).
+
+
+### Stage 208 — CSS functional pseudo selector-list error handling
+
+**Status: IN PROGRESS**
+
+- [x] Identify invalid-branch handling mismatch: :not() currently accepts a forgiving selector list.
+- [ ] Apply the existing unforgiving parser to :not().
+- [ ] Add regression tests contrasting :not() with forgiving :is() / :where().
+- [ ] Verify tests/vet, cross-platform CI, and bounded Fuzz.
+- Detailed record: [Stage 208](development/208-stage-2-css-functional-selector-list-error-handling.md).
