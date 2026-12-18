@@ -3188,6 +3188,46 @@ func BenchmarkCSSHasCandidateTraversalAllocations(b *testing.B) {
 }
 
 
+func BenchmarkCSSHasRelativeMemoCacheAllocations(b *testing.B) {
+	for _, tc := range []struct {
+		name  string
+		depth int
+	}{
+		{name: "inline-cache", depth: 4},
+		{name: "map-promotion", depth: 32},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			var html strings.Builder
+			html.WriteString(`<html><body><section class="card">`)
+			for i := 0; i < tc.depth; i++ {
+				html.WriteString(`<div class="level">`)
+			}
+			html.WriteString(`<span class="target"></span>`)
+			for i := 0; i < tc.depth; i++ {
+				html.WriteString(`</div>`)
+			}
+			html.WriteString(`</section></body></html>`)
+
+			doc, err := parseDocument(strings.NewReader(html.String()))
+			if err != nil {
+				b.Fatal(err)
+			}
+			anchor := findCSSMatch(doc.root, ".card")
+			if anchor == nil {
+				b.Fatal("benchmark anchor was not found")
+			}
+			selectors := parseCSSHasSelectorsForTest(b, `.card:has(.missing .target)`)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if matchesCSSHas(anchor, selectors) {
+					b.Fatal("unexpected :has() match")
+				}
+			}
+		})
+	}
+}
+
 func TestCSSHasReusesTraversalStackAcrossGeneralSiblingRegions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
 		<section class="card" id="match"></section>
