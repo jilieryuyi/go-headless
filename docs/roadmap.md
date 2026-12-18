@@ -1784,6 +1784,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Identify the failed bounded relative-selector Fuzz step in run [50277857688](https://github.com/jilieryuyi/go-headless/actions/runs/50277857688).
 - [x] Inspect the existing colocated fuzz target and corpus.
-- [ ] Retrieve detailed failure output or reproduce before assigning a root cause.
-- [ ] Add a minimized regression and fix only a demonstrated defect.
+- [x] Retrieve job logs: the failure was a Go raw-string syntax error in the new `css_test.go` fixtures, before fuzz execution.
+- [x] Correct the two malformed literals in commit `0f651049`; no production defect was found.
+- [ ] Re-run exact-head tests/vet and bounded relative-selector Fuzz.
 - Detailed record: [Stage 204](development/204-stage-2-css-has-relative-selector-fuzz-failure-diagnosis.md).
