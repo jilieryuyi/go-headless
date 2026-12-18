@@ -3489,3 +3489,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No production defect demonstrated; this stage is test-only.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [363-stage-2-css-native-control-editability-integration-points.md](development/363-stage-2-css-native-control-editability-integration-points.md).
+
+
+### Stage 364 — CSS disabled-state and constraint-validity CI regression audit
+**Status: TEST EXPECTATIONS CORRECTED AND COMMITTED; EXACT-HEAD VALIDATION PENDING**
+- [x] Audit run [50324928876](https://github.com/jilieryuyi/go-headless/actions/runs/50324928876) failure logs and compare expectations with the existing CSS state helpers.
+- [x] Correct disabled-option expectations for disabled select / fieldset ancestry.
+- [x] Correct readonly constraint-validation candidacy, disabled-fieldset aggregate validity, and number step-base fixtures.
+- [x] Add the missing explicit-form-owner checked radio fixture.
+- [x] Keep tests in css_disabled_state_test.go and css_validity_container_test.go; no production change.
+- [ ] Exact corrected-head Ubuntu/Windows/macOS test and vet validation pending; CI does not block Stage 365.
+- Detailed record: [364-stage-2-css-ci-regression-expectation-audit.md](development/364-stage-2-css-ci-regression-expectation-audit.md).
