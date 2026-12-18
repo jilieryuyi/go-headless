@@ -3027,7 +3027,7 @@ func TestCSSHasMixedAdjacentAndGeneralSiblingBranches(t *testing.T) {
 	} {
 		node := findCSSMatch(doc.root, "#"+tc.id)
 		if node == nil { t.Fatalf("fixture node %q not found", tc.id) }
-		got := matchesCSSHas(node, mustParseCSSHasSelectors(t, selector))
+		got := matchesCSSHas(node, parseCSSHasSelectorsForTest(t, selector))
 		if got != tc.want {
 			t.Errorf(":has() for %q = %v, want %v", tc.id, got, tc.want)
 		}
