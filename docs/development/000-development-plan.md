@@ -963,5 +963,14 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add regression coverage for escaped commas in identifiers alongside quoted attribute values containing commas.
 - [x] Assert nested functional selector parsing and serialize/parse round-trip.
 - [x] Assert malformed attribute/function delimiter boundaries are rejected.
+- [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50243027819](https://github.com/jilieryuyi/go-headless/actions/runs/50243027819)).
+- [ ] Verify bounded relative-selector Fuzz workflow (run [50243027753](https://github.com/jilieryuyi/go-headless/actions/runs/50243027753); still running at the latest check).
+
+## Stage 141 — CSS `:has()` escaped parentheses in nested selectors
+
+- [x] Add hex-escaped opening and closing parentheses inside identifiers.
+- [x] Combine escaped identifier parentheses with literal parentheses in quoted attribute values.
+- [x] Assert top-level branch splitting and serialize/parse round-trip.
+- [x] Assert truncated functional selectors are rejected.
 - [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
 - [ ] Verify exact-head bounded relative-selector Fuzz workflow.
