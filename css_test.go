@@ -8236,7 +8236,7 @@ func TestCSSStructuralOfTypePseudoClassesCountNamespacesSeparately(t *testing.T)
 
 
 func TestCSSNamespaceDeclarationsAreScopedPerStylesheetRule(t *testing.T) {
-	rules := parseCSS("@namespace svg \"urn:svg\";\n@namespace math url(\"urn:math\");\n@namespace \"urn:default\";\nrect { color: red; }\n@namespace svg \"urn:svg-v2\";\nmi { color: blue; }", 0)
+	rules := parseCSS("@namespace svg \"urn:svg\";\n@namespace math url(\"urn:math\");\n@namespace \"urn:default\";\nsvg|rect { color: red; }\n@namespace svg \"urn:svg-v2\";\nsvg|circle { color: blue; }", 0)
 	if len(rules) != 2 {
 		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
 	}
@@ -8433,5 +8433,37 @@ func TestCSSNamespaceQualifiedUniversalSelectorSpecificity(t *testing.T) {
 			t.Errorf("selectorSpecificity(%q) = types:%d classes:%d, want types:%d classes:%d",
 				tc.selector, got.types, got.classes, tc.types, tc.classes)
 		}
+	}
+}
+
+
+func TestCSSNamespaceDeclarationsFollowStylesheetPreludeOrdering(t *testing.T) {
+	rules := parseCSS("@import \"base.css\"; @namespace svg \"urn:svg\";"+
+		"svg|rect { color: red; } @namespace svg \"urn:late\"; svg|circle { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
+	}
+	for index, rule := range rules {
+		if got := rule.namespaces["svg"]; got != "urn:svg" {
+			t.Errorf("rule %d svg namespace = %q, want urn:svg", index, got)
+		}
+	}
+
+	root := &xhtml.Node{Type: xhtml.DocumentNode}
+	for _, stylesheet := range []string{
+		"@namespace p \"urn:first\"; p|item { color: red; }",
+		"@namespace p \"urn:second\"; p|item { color: blue; }",
+	} {
+		style := &xhtml.Node{Type: xhtml.ElementNode, Data: "style"}
+		style.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: stylesheet})
+		root.AppendChild(style)
+	}
+	collected := collectCSSRules(root)
+	if len(collected) != 2 {
+		t.Fatalf("collectCSSRules returned %d rules, want 2", len(collected))
+	}
+	if collected[0].namespaces["p"] != "urn:first" || collected[1].namespaces["p"] != "urn:second" {
+		t.Errorf("style elements leaked namespace bindings: first=%v second=%v",
+			collected[0].namespaces, collected[1].namespaces)
 	}
 }
