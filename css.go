@@ -223,6 +223,11 @@ func findCSSBlockEnd(source string, open int) int {
 			opening := stack[len(stack)-1]
 			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
 			if !matches {
+				if ch == '}' && opening != '{' && !hasCSSComponentCloser(source[i+1:], stack[1:]) {
+					// No later closer can complete the malformed nested
+					// component. Recover at the outer rule boundary.
+					return i
+				}
 				continue
 			}
 			stack = stack[:len(stack)-1]
