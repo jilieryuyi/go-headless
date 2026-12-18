@@ -1066,3 +1066,6 @@ Stage 147 note: initial CI [run 50245657655](https://github.com/jilieryuyi/go-he
 
 
 Stage 148 note: initial CI found a non-matching `:where(#zero)` fixture; corrected to `:where(.featured)` in `779a71d383c1ebed286ecba3066e883696fe6d8a`. No production change; verification pending.
+
+
+Stage 148 update: fixed escaped punctuation being counted as specificity delimiters in CSS identifiers; added colocated regressions. Production fix `77963dfe1d8eaf5c4f6f196453894560d35611a9`; tests `441c47091d1e913fd3c2f9095883e98a039c1c45`. Exact-head verification pending.
