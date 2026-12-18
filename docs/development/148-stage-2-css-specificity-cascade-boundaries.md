@@ -40,3 +40,12 @@ Exact-head cross-platform test/vet and bounded Fuzz verification are pending.
 ## CI feedback and fixture correction
 
 The first exact-head test run [50246047294](https://github.com/jilieryuyi/go-headless/actions/runs/50246047294) found that the cascade fixture used `:where(#zero)`, which correctly made the selector fail to match the target. This was a test-fixture error, not evidence of a specificity implementation defect. Updated the fixture to `:where(.featured)` so the zero-specificity pseudo-class matches while the `:is()` non-matching ID branch still controls specificity. Correction commit: `779a71d383c1ebed286ecba3066e883696fe6d8a`. Production code remains unchanged.
+
+
+## Escaped-identifier specificity defect and correction
+
+Source review found a concrete specificity bug: `cssCompoundSpecificity` scanned raw bytes and interpreted punctuation escaped inside an identifier (for example `\\:`, `\\.`, `\\#`, or `\\[`) as selector delimiters. This could incorrectly add pseudo-class, class, or ID specificity to a single escaped type/class/ID selector.
+
+Fixed the scanner to skip each complete CSS escape using the existing `consumeCSSEscape` helper before processing selector delimiters. Added `TestCSSSpecificityEscapedIdentifierPunctuation` to root `css_test.go` for escaped class, ID, and type identifiers. Production fix commit: `77963dfe1d8eaf5c4f6f196453894560d35611a9`; regression test commit: `441c47091d1e913fd3c2f9095883e98a039c1c45`.
+
+The earlier Stage 148 test/vet run [50246124481](https://github.com/jilieryuyi/go-headless/actions/runs/50246124481) passed on all three platforms but predates this fix. Its bounded Fuzz run [50246124418](https://github.com/jilieryuyi/go-headless/actions/runs/50246124418) also passed, but both checks must be repeated on the new exact main head before Stage 148 can close.
