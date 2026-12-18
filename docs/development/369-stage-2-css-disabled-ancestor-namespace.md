@@ -31,7 +31,7 @@ Ensure HTML disabled-fieldset inheritance and datalist constraint-validation bar
 
 ## Validation
 
-- Exact-head Go CI run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082) is running on Windows and queued on Ubuntu/macOS; results pending. Local Go tests/vet are unavailable in this execution environment.
+- [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows both passed `go test ./...` and `go vet ./...`; macOS remains queued. Local Go tests/vet are unavailable in this execution environment.
 
 ## Status
 
