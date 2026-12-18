@@ -2947,3 +2947,11 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run focused/full CGO-disabled tests and vet.
 - [ ] Record exact-head cross-platform CI results independently; CI does not block the next increment.
 - Detailed record: [295-stage-2-css-default-submit-button-type-applicability.md](295-stage-2-css-default-submit-button-type-applicability.md).
+
+### Stage 296 — Radio-group indeterminate state isolation
+
+- [x] Audit `:indeterminate` radio grouping by non-empty name, tree root, and form owner.
+- [x] Add colocated coverage for case-sensitive names, whitespace-only names, uppercase radio type, and disabled checked members.
+- [ ] Run focused/full CGO-disabled tests and vet.
+- [ ] Record exact-head cross-platform CI results independently; CI does not block Stage 297.
+- Detailed record: [296-stage-2-css-radio-indeterminate-group-isolation.md](296-stage-2-css-radio-indeterminate-group-isolation.md).
