@@ -2583,3 +2583,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated tests for invalid descendants, disabled controls, and external form controls.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [258-stage-2-css-aggregate-validity.md](258-stage-2-css-aggregate-validity.md).
+
+### Stage 259 — Datalist and nested aggregate validity boundaries
+
+- [x] Exclude controls with a datalist ancestor from constraint validation.
+- [x] Verify such controls match neither `:valid` nor `:invalid` and do not affect aggregate validity.
+- [x] Cover nested fieldset propagation and empty/barred-only containers.
+- [x] Add colocated selector-composition tests.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [259-stage-2-css-datalist-validity-boundaries.md](259-stage-2-css-datalist-validity-boundaries.md).
