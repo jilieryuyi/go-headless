@@ -7,13 +7,13 @@ Verify that required checkbox validity and aggregate propagation respect disable
 ## Plan and progress
 
 - [x] Review disabled-fieldset descendant classification and first-legend exception.
-- [ ] Add colocated tests in `css_validity_container_test.go` for required unchecked checkboxes inside and outside the first legend.
-- [ ] Verify barred checkbox matches neither `:valid` nor `:invalid` and does not invalidate its form/fieldset.
-- [ ] Verify first-legend checkbox remains `:invalid` and propagates to aggregates.
-- [ ] Cover nested disabled fieldset where an inner first-legend checkbox is still disabled by the outer fieldset.
+- [x] Add colocated tests in `css_validity_container_test.go` for required unchecked checkboxes inside and outside the first legend.
+- [x] Verify barred checkbox matches neither `:valid` nor `:invalid` and does not invalidate its form/fieldset.
+- [x] Verify first-legend checkbox remains `:invalid` and propagates to aggregates.
+- [x] Cover nested disabled fieldset where an inner first-legend checkbox is still disabled by the outer fieldset.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 321.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
