@@ -733,25 +733,43 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
  return tokens, true
 }
 func findCSSFunctionEnd(source string, open int) int {
- if open < 0 || open >= len(source) || source[open] != '(' { return -1 }
- depth, bracketDepth := 0, 0
- var quote byte
- for i := open; i < len(source); i++ {
-  ch := source[i]
-  if quote != 0 {
-   if ch == '\\' { i++; continue }
-   if ch == quote { quote = 0 }
-   continue
-  }
-  if ch == '\\' { i++; continue }
-  if ch == '"' || ch == '\'' { quote = ch; continue }
-  if ch == '[' { bracketDepth++; continue }
-  if ch == ']' { bracketDepth--; if bracketDepth < 0 { return -1 }; continue }
-  if bracketDepth != 0 { continue }
-  if ch == '(' { depth++ }
-  if ch == ')' { depth--; if depth == 0 { return i }; if depth < 0 { return -1 } }
- }
- return -1
+	if open < 0 || open >= len(source) || source[open] != '(' { return -1 }
+	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	var quote byte
+	for i := open; i < len(source); i++ {
+		ch := source[i]
+		if ch == '\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 { return -1 }
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '"' || ch == '\'' { quote = ch; continue }
+		switch ch {
+		case '(':
+			parenDepth++
+		case ')':
+			if parenDepth > 1 {
+				parenDepth--
+			} else if bracketDepth == 0 && braceDepth == 0 {
+				parenDepth--
+				if parenDepth == 0 { return i }
+			}
+		case '[':
+			bracketDepth++
+		case ']':
+			if bracketDepth > 0 { bracketDepth-- } else { return -1 }
+		case '{':
+			braceDepth++
+		case '}':
+			if braceDepth > 0 { braceDepth-- } else { return -1 }
+		}
+	}
+	return -1
 }
 
 // containsCSSHasPseudo reports whether source contains a nested :has() pseudo-class.
@@ -2156,48 +2174,6 @@ func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
 // cssCustomPropertyReferences extracts var() references without interpreting
 // quoted or escaped text. It scans inside fallback arguments as well.
 
- // findCSSFunctionEnd returns the matching closing parenthesis for a function
- // whose opening parenthesis is immediately before start. Nested CSS simple
- // blocks protect delimiters of other block types; strings and escapes are
- // consumed atomically.
-func findCSSFunctionEnd(value string, start int) (int, bool) {
-	parenDepth, bracketDepth, braceDepth := 1, 0, 0
-	var quote byte
-	for i := start; i < len(value); i++ {
-		ch := value[i]
-		if ch == '\\' {
-			next := consumeCSSEscape(value, i)
-			if next <= i+1 { return 0, false }
-			i = next - 1
-			continue
-		}
-		if quote != 0 {
-			if ch == quote { quote = 0 }
-			continue
-		}
-		if ch == '"' || ch == 39 { quote = ch; continue }
-		switch ch {
-		case '(':
-			parenDepth++
-		case ')':
-			if parenDepth > 1 {
-				parenDepth--
-			} else if bracketDepth == 0 && braceDepth == 0 {
-				return i, true
-			}
-		case '[':
-			bracketDepth++
-		case ']':
-			if bracketDepth > 0 { bracketDepth-- }
-		case '{':
-			braceDepth++
-		case '}':
-			if braceDepth > 0 { braceDepth-- }
-		}
-	}
-	return 0, false
-}
-
 func cssCustomPropertyReferences(value string) []string {
 	var references []string
 	for i := 0; i < len(value); {
@@ -2226,8 +2202,8 @@ func cssCustomPropertyReferences(value string) []string {
 		}
 
 		start := open + 1
-		end, found := findCSSFunctionEnd(value, start)
-		if !found { break }
+		end := findCSSFunctionEnd(value, open)
+		if end < 0 { break }
 		name, _, _ := splitCSSVarArguments(value[start:end])
 		if decodedName, ok := decodeCSSCustomPropertyName(name); ok {
 			references = append(references, decodedName)
@@ -2307,8 +2283,8 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 			continue
 		}
 		start := open + 1
-		end, found := findCSSFunctionEnd(value, start)
-		if !found { return "", false }
+		end := findCSSFunctionEnd(value, open)
+		if end < 0 { return "", false }
 		name, fallback, hasFallback := splitCSSVarArguments(value[start:end])
 		decodedName, validName := decodeCSSCustomPropertyName(name)
 		if !validName { return "", false }
