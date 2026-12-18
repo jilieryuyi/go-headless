@@ -752,3 +752,141 @@ func TestElementMatchesAndClosestHandleInvalidReceivers(t *testing.T) {
 		t.Fatal("Closest on non-element node returned a match")
 	}
 }
+
+
+func TestElementTreeNavigation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main id="parent">before<span id="first"></span>middle<div id="last"></div>after</main></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := doc.GetElementByID("parent")
+	first := doc.GetElementByID("first")
+	last := doc.GetElementByID("last")
+
+	if got := first.ParentElement(); got != parent {
+		t.Fatal("ParentElement() did not return the direct parent")
+	}
+	if got, want := parent.Children(), []*Element{first, last}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("Children() = %#v, want first and last element children", got)
+	}
+	if got := parent.FirstElementChild(); got != first {
+		t.Fatal("FirstElementChild() did not skip leading text")
+	}
+	if got := parent.LastElementChild(); got != last {
+		t.Fatal("LastElementChild() did not skip trailing text")
+	}
+	if got := first.NextElementSibling(); got != last {
+		t.Fatal("NextElementSibling() did not skip intervening text")
+	}
+	if got := last.PreviousElementSibling(); got != first {
+		t.Fatal("PreviousElementSibling() did not skip intervening text")
+	}
+	if first.PreviousElementSibling() != nil || last.NextElementSibling() != nil {
+		t.Fatal("boundary sibling navigation should return nil")
+	}
+}
+
+func TestElementTreeAppendPrependAndReparent(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main id="left"><i id="a"></i><i id="b"></i></main><section id="right"><b id="c"></b></section></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	left := doc.GetElementByID("left")
+	right := doc.GetElementByID("right")
+	a := doc.GetElementByID("a")
+	b := doc.GetElementByID("b")
+	c := doc.GetElementByID("c")
+
+	if err := right.AppendChild(a); err != nil {
+		t.Fatal(err)
+	}
+	if a.ParentElement() != right {
+		t.Fatal("AppendChild did not reparent child")
+	}
+	if got, want := left.Children(), []*Element{b}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("left children after reparent = %#v, want b", got)
+	}
+	if err := right.PrependChild(c); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := right.Children(), []*Element{c, a}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("right children after prepend = %#v, want c, a", got)
+	}
+	if err := right.AppendChild(c); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := right.Children(), []*Element{a, c}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("right children after moving existing child = %#v, want a, c", got)
+	}
+}
+
+func TestElementTreeReplaceAndRemove(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main id="parent"><i id="old"></i><b id="new"></b><u id="tail"></u></main><aside id="other"></aside></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := doc.GetElementByID("parent")
+	other := doc.GetElementByID("other")
+	old := doc.GetElementByID("old")
+	newChild := doc.GetElementByID("new")
+	tail := doc.GetElementByID("tail")
+
+	if err := parent.ReplaceChild(newChild, old); err != nil {
+		t.Fatal(err)
+	}
+	if old.ParentElement() != nil {
+		t.Fatal("replaced old child is still attached")
+	}
+	if got, want := parent.Children(), []*Element{newChild, tail}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("children after replacement = %#v, want new and tail", got)
+	}
+
+	if err := newChild.Remove(); err != nil {
+		t.Fatal(err)
+	}
+	if newChild.ParentElement() != nil {
+		t.Fatal("Remove did not detach element")
+	}
+	if err := newChild.Remove(); err != nil {
+		t.Fatalf("Remove on detached element = %v, want nil", err)
+	}
+	if err := other.ReplaceChild(tail, newChild); err == nil {
+		t.Fatal("ReplaceChild accepted an old child that is not a direct child")
+	}
+}
+
+func TestElementTreeMutationRejectsCyclesAndInvalidReceivers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main id="parent"><section id="child"><i id="leaf"></i></section></main></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := doc.GetElementByID("parent")
+	child := doc.GetElementByID("child")
+	leaf := doc.GetElementByID("leaf")
+
+	if err := child.AppendChild(parent); err == nil {
+		t.Fatal("AppendChild accepted an ancestor and would create a cycle")
+	}
+	if err := parent.PrependChild(parent); err == nil {
+		t.Fatal("PrependChild accepted the element itself")
+	}
+	if err := parent.ReplaceChild(leaf, child); err != nil {
+		t.Fatalf("ReplaceChild with descendant as new child should be safe: %v", err)
+	}
+	if err := leaf.AppendChild(parent); err == nil {
+		t.Fatal("AppendChild accepted an ancestor after replacement")
+	}
+
+	var nilElement *Element
+	if nilElement.ParentElement() != nil || nilElement.Children() != nil ||
+		nilElement.FirstElementChild() != nil || nilElement.LastElementChild() != nil ||
+		nilElement.NextElementSibling() != nil || nilElement.PreviousElementSibling() != nil {
+		t.Fatal("navigation on nil receiver returned a non-nil result")
+	}
+	if err := nilElement.AppendChild(child); err == nil {
+		t.Fatal("AppendChild on nil receiver succeeded")
+	}
+	if err := parent.AppendChild(nilElement); err == nil {
+		t.Fatal("AppendChild accepted nil child")
+	}
+}
