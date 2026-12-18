@@ -787,6 +787,63 @@ func (e *Element) HTML() (string, error) {
 	return output.String(), nil
 }
 
+// AttributeNames returns the element's attribute names in stored order.
+func (e *Element) AttributeNames() []string {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return nil
+	}
+	names := make([]string, 0, len(e.node.Attr))
+	for _, attr := range e.node.Attr {
+		names = append(names, attr.Key)
+	}
+	return names
+}
+
+// AttributeCount returns the number of attributes on this element.
+func (e *Element) AttributeCount() int {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return 0
+	}
+	return len(e.node.Attr)
+}
+
+// ToggleAttribute toggles an attribute's presence. When force is provided,
+// it determines whether the attribute is present after the operation.
+func (e *Element) ToggleAttribute(name string, force ...bool) (bool, error) {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return false, errors.New("goheadless: element is not initialized")
+	}
+	if !validHTMLAttributeName(name) {
+		return false, errors.New("goheadless: invalid HTML attribute name")
+	}
+	if len(force) > 1 {
+		return false, errors.New("goheadless: ToggleAttribute accepts at most one force argument")
+	}
+	name = strings.ToLower(name)
+	present := false
+	for _, attr := range e.node.Attr {
+		if attr.Namespace == "" && strings.EqualFold(attr.Key, name) {
+			present = true
+			break
+		}
+	}
+	desired := !present
+	if len(force) == 1 {
+		desired = force[0]
+	}
+	if desired == present {
+		return present, nil
+	}
+	if desired {
+		if err := e.SetAttribute(name, ""); err != nil {
+			return false, err
+		}
+		return true, nil
+	}
+	e.RemoveAttribute(name)
+	return false, nil
+}
+
 // GetAttribute returns an attribute value and whether it exists.
 func (e *Element) GetAttribute(name string) (string, bool) {
 	if e == nil || e.node == nil {
