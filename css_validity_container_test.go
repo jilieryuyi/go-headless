@@ -1088,3 +1088,112 @@ func TestCSSRangePseudoClassesApplyOnlyToNumberAndRangeInputs(t *testing.T) {
   t.Error("findCSSMatch(\"#range-default:in-range\") = nil, want a match")
  }
 }
+
+
+func TestCSSRequiredSelectPlaceholderOptionBoundaries(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="form">
+   <select id="explicit-placeholder" required>
+    <option value="" selected>Choose</option>
+    <option value="ready">Ready</option>
+   </select>
+   <select id="implicit-placeholder" required>
+    <option value="">Choose</option>
+    <option value="ready">Ready</option>
+   </select>
+   <select id="empty-second-selected" required>
+    <option value="ready">Ready</option>
+    <option value="" selected>Empty later option</option>
+   </select>
+   <select id="placeholder-in-optgroup" required>
+    <optgroup><option value="" selected>Grouped empty</option></optgroup>
+    <option value="ready">Ready</option>
+   </select>
+   <select id="placeholder-size-two" required size="2">
+    <option value="" selected>List empty option</option>
+    <option value="ready">Ready</option>
+   </select>
+   <select id="placeholder-multiple" required multiple>
+    <option value="" selected>Multiple empty option</option>
+    <option value="ready">Ready</option>
+   </select>
+   <select id="disabled-default-placeholder" required>
+    <option value="" disabled>Disabled first option</option>
+    <option value="ready">Ready</option>
+   </select>
+  </form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#explicit-placeholder:invalid`,
+  `#implicit-placeholder:invalid`,
+  `#empty-second-selected:valid`,
+  `#placeholder-in-optgroup:valid`,
+  `#placeholder-size-two:valid`,
+  `#placeholder-multiple:valid`,
+  `#disabled-default-placeholder:valid`,
+  `#form:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#explicit-placeholder:valid`,
+  `#implicit-placeholder:valid`,
+  `#empty-second-selected:invalid`,
+  `#placeholder-in-optgroup:invalid`,
+  `#placeholder-size-two:invalid`,
+  `#placeholder-multiple:invalid`,
+  `#disabled-default-placeholder:invalid`,
+  `#form:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
+
+func TestCSSRequiredSelectExplicitSelectionAndMultipleEmptySelection(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <select id="last-selected-nonempty" required>
+   <option value="" selected>First empty</option>
+   <option value="ok" selected>Last nonempty</option>
+  </select>
+  <select id="last-selected-empty" required>
+   <option value="ok" selected>First nonempty</option>
+   <option value="" selected>Last empty</option>
+  </select>
+  <select id="multiple-no-selection" required multiple>
+   <option value="">Empty</option>
+   <option value="ok">Nonempty</option>
+  </select>
+  <select id="multiple-empty-selected" required multiple>
+   <option value="" selected>Empty</option>
+   <option value="ok">Nonempty</option>
+  </select>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#last-selected-nonempty:valid`,
+  `#multiple-empty-selected:valid`,
+  `#multiple-no-selection:invalid`,
+  `#last-selected-empty:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#last-selected-nonempty:invalid`,
+  `#multiple-empty-selected:invalid`,
+  `#multiple-no-selection:valid`,
+  `#last-selected-empty:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
