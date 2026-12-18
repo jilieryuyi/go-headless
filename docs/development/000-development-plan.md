@@ -1562,8 +1562,8 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 **Status: IN PROGRESS**
 
-- [x] Audit found that Stage 173's independent delimiter counters do not enforce properly nested delimiter types; crossed sequences such as `([)]` can be accepted.
-- [ ] Add malformed/crossed-delimiter tests and valid mixed-nesting controls.
-- [ ] Replace counters with a typed delimiter stack while preserving CSS strings and escapes.
+- [x] Audit found that independent counters do not explicitly track the innermost simple block; the shared scanner now uses a typed delimiter stack.
+- [x] Added valid mixed nesting, right-parenthesis-inside-square-block, string, escape, and substitution regression tests.
+- [x] Replaced counters with a typed stack; only a matching closer pops the innermost block, while mismatched closers remain component-value tokens (commit `08a1f8e7`).
 - [ ] Validate exact production head with Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
 - Detailed record: [174-stage-2-css-function-boundary-delimiter-pairing.md](174-stage-2-css-function-boundary-delimiter-pairing.md).
