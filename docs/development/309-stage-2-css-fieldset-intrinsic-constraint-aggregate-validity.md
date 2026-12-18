@@ -7,11 +7,11 @@ Verify fieldset aggregate validity includes statically observable intrinsic cons
 ## Plan and progress
 
 - [x] Audit existing form aggregate coverage for numeric step, email, and URL constraints.
-- [ ] Add colocated fieldset aggregate tests in `css_validity_container_test.go` for invalid number/email/URL controls.
-- [ ] Add valid comparison controls and assert fieldset plus descendant validity states.
+- [x] Add colocated fieldset aggregate tests in `css_validity_container_test.go` for invalid number/email/URL controls.
+- [x] Add valid comparison controls and assert fieldset plus descendant validity states.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head CI results independently; CI does not gate Stage 310.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
