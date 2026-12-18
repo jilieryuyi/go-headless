@@ -944,6 +944,15 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add a 64-level alternating `:is()` / `:where()` nesting regression in root `css_test.go`.
 - [x] Assert balanced nested syntax parses and round-trips.
 - [x] Assert a missing closing parenthesis is rejected.
+- [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50242498417](https://github.com/jilieryuyi/go-headless/actions/runs/50242498417)).
+- [ ] Verify bounded relative-selector Fuzz workflow (run [50242498380](https://github.com/jilieryuyi/go-headless/actions/runs/50242498380); still running at the latest check).
+- [x] Keep production parser behavior unchanged; no reproducible defect was exposed.
+
+## Stage 139 — CSS `:has()` mixed nested functional-selector lists
+
+- [x] Add mixed `:is()`, `:where()`, and `:not()` nested-list regression to root `css_test.go`.
+- [x] Assert mixed nested lists parse and survive serialize/parse round-trip.
+- [x] Assert empty, trailing-comma, leading-comma, and truncated `:not()` arguments are rejected.
 - [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
 - [ ] Verify exact-head bounded relative-selector Fuzz workflow.
 - [ ] Keep production parser behavior unchanged unless validation exposes a reproducible defect.
