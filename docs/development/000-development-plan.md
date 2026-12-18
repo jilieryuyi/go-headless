@@ -1843,13 +1843,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Audit confirmed `validCSSDeclarationValue` accepts a final bare backslash because `consumeCSSEscape` returns EOF as a valid offset.
 - [x] Reject dangling escapes and add parser regressions plus Fuzz seeds in root `css_test.go` (implementation `7fd2730`; tests `d60e47e`; corrected Fuzz corpus `ead3764`; final test fixture cleanup `d1bcb41`).
-- [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz (pre-correction Go run [50270131443](https://github.com/jilieryuyi/go-headless/actions/runs/50270131443) queued; Fuzz [50270131341](https://github.com/jilieryuyi/go-headless/actions/runs/50270131341) running; exact corrected-head validation pending).
 - Detailed record: [Stage 191](191-stage-2-css-declaration-value-dangling-escape.md).
 
 
 ### Stage 192 — CSS declaration parser structural invariants and malformed-input fuzzing
 
 - [x] Audit found the existing declaration Fuzz target checks repeatability but does not assert validity invariants on emitted declarations.
-- [ ] Add bounded malformed-input Fuzz coverage for parser invariants and table-driven regressions.
+- [x] Add bounded malformed-input Fuzz coverage for parser invariants and table-driven regressions (Fuzz/regressions `bf8bf02`; corrected fixture `893bbc8`).
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
 - Detailed record: [Stage 192](192-stage-2-css-declaration-structural-fuzz-invariants.md).
