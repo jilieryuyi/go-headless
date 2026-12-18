@@ -471,3 +471,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Skip graph traversal state for empty or edge-free custom-property graphs.
 - [x] Traverse only nodes with outgoing declared-property edges; cover sparse cycle and acyclic cases.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS custom-property inherited invalid-value fallback](development/095-stage-2-css-custom-property-inherited-invalid-value-fallback.md)
+
+### Stage 095 — Preserve inherited custom properties for invalid local values
+
+- [x] Restore inherited custom-property values when local declarations become invalid at computed-value time.
+- [x] Cover cycle, missing-reference, descendant-inheritance, and no-inherited-value cases.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
