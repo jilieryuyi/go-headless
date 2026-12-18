@@ -1035,3 +1035,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 
 - Stage 146 latest test-fixture correction: commit `4ea2d2542e28f6aa42eca026bd15d22bf582f1d3` fixes a doubled CSS escape introducer. Exact-head cross-platform test/vet run [50245277378](https://github.com/jilieryuyi/go-headless/actions/runs/50245277378) and Fuzz run [50245277277](https://github.com/jilieryuyi/go-headless/actions/runs/50245277277) are running; do not close the stage yet.
+
+
+- Stage 146 defect found: escaped attribute-name hex escapes decoding to `]` were serialized as literal closing brackets, truncating the normalized selector and breaking matching. Fixed in `css.go` commit `4662b8be0b23df599bb7ac943bacc818adcc9940` by re-escaping closing brackets and decoding names at match time. Regression test is colocated in root `css_test.go`. Exact-head verification remains pending.
