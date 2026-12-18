@@ -3399,3 +3399,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in css_default_state_test.go; no production change was needed.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [354-stage-2-css-radio-indeterminate-owner-boundaries.md](development/354-stage-2-css-radio-indeterminate-owner-boundaries.md).
+
+
+### Stage 355 — Radio Group and Fieldset aggregate validity audit
+**Status: AUDIT COMPLETE; EXISTING COVERAGE SUFFICIENT; NO CODE CHANGE REQUIRED**
+- [x] Review radio-group validity across Fieldset descendant boundaries.
+- [x] Verify explicit Form Owner, disabled peer, nested Fieldset, and first-Legend coverage.
+- [x] Confirm Fieldset aggregation scope and radio-group scope remain distinct.
+- [x] No duplicate test or production change added.
+- Detailed record: [355-stage-2-css-radio-fieldset-aggregate-validity-audit.md](development/355-stage-2-css-radio-fieldset-aggregate-validity-audit.md).
