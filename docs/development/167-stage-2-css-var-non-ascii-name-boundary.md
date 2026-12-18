@@ -14,6 +14,6 @@ Do not recognize an ASCII `var(` substring as a CSS function when it is attached
 ## Progress
 
 - [x] Audit found `isCSSNameByte` only recognizes ASCII name bytes and escapes, even though CSS identifiers permit non-ASCII name code points.
-- [ ] Add regression tests for non-ASCII identifier adjacency to `var()`.
-- [ ] Fix the name-boundary predicate and validate.
-- [ ] Record exact-head CI; queue/failure does not block later work.
+- [x] Added regressions for `évar(--theme)` adjacency in substitution and dependency scanning, plus a separated-function control case (test commit `7d03ba24`).
+- [x] Updated `isCSSNameByte` to treat UTF-8 bytes as CSS name bytes at the `var()` boundary (production commit `7016fd8b`).
+- [ ] Exact production-head tests/vet and bounded CSS Fuzz pending; test-head runs `50257466059` and `50257466050` are queued/in progress. CI does not block later work.
