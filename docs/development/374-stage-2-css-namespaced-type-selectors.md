@@ -17,15 +17,17 @@ Audit and implement CSS namespace-qualified type selectors in the selector engin
 
 - [x] Audit current matcher: `matchesCSSCompound` treats the entire pre-pseudo/type prefix as a local name and does not resolve CSS namespace prefixes.
 - [x] Audit stylesheet at-rule handling: no `@namespace` processing is currently present in `css.go`.
-- [ ] Design namespace declaration storage and stylesheet scope/resolution semantics.
-- [ ] Implement namespace-qualified type and universal selectors.
+- [x] Design stylesheet-scoped namespace declaration storage and rule-local snapshots (design commit `1935ad9`).
+- [x] Add stylesheet-order `@namespace` parsing for prefixed/default declarations and quoted / `url(...)` URI forms; snapshot bindings per parsed rule (`cbbb3b5`, scanner correction `e754e82`).
+- [x] Add colocated parser regressions for prefix/default mappings and stylesheet-scope isolation (`222b7e6`, invalid-prefix case refinement `5688b5c`).
+- [ ] Implement namespace-qualified type and universal selectors (next substage; namespace bindings are now available on each `cssRule`).
 - [ ] Add colocated selector and namespace declaration regressions.
 - [ ] Verify exact-head Ubuntu, Windows, and macOS CI plus CSS fuzz workflow; CI does not block Stage 375.
 - [ ] Update plan, roadmap, and this record with exact commits and validation.
 
 ## Status
 
-PLANNED; IMPLEMENTATION NOT YET COMMITTED.
+IN PROGRESS; stylesheet namespace declarations and per-rule namespace snapshots are committed. Namespace-qualified selector matching is not yet implemented.
 
 
 ## Design decisions (Stage 374 audit)
@@ -41,3 +43,12 @@ To avoid an unsafe partial implementation, namespace resolution will be attached
 - Keep the public/direct selector helper's unqualified behavior stable. Invalid or unresolved prefixes must make the affected selector branch invalid rather than silently matching by local name.
 
 Implementation order is parser representation, stylesheet-scoped namespace declarations, matcher integration, then colocated regressions. This avoids hardcoding prefixes or changing ordinary unqualified selectors accidentally.
+
+
+## Substage 374A — stylesheet namespace declaration parsing
+
+- `cssRule` now carries a rule-local prefix-to-URI snapshot and optional default namespace URI.
+- `parseCSS` consumes `@namespace` statements in source order, so later declarations affect later rules without mutating earlier rules.
+- Supported declaration URI forms in this substage: quoted strings and `url(...)`; selector prefixes are validated before being stored.
+- Colocated tests cover prefixed declarations, default declarations, URL forms, invalid prefixes, and rule snapshot isolation.
+- Exact-head CI is queued for the latest test commit; selector matching remains explicitly pending.
