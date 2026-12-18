@@ -27,8 +27,8 @@ Validate that CSS `:read-only` / `:read-write` contenteditable matching follows 
 ## Validation
 
 - Local `go test ./...` and `go vet ./...` were not run because no checked-out Go workspace is available in this session.
-- Exact-head GitHub Actions will be checked independently; CI remains non-blocking.
+- Corrected exact-head run [50324769606](https://github.com/jilieryuyi/go-headless/actions/runs/50324769606): Ubuntu and Windows both fail in the same 10 existing disabled-state / constraint-validity tests. The earlier Stage 361 namespace assertion no longer appears in the failure list. macOS remains queued. Stage 362 is not accepted until three-platform validation completes.
 
 ## Status
 
-REGRESSION TESTS COMMITTED; INITIAL CI EXPOSED A STALE STAGE 361 ASSERTION, NOW CORRECTED; VALIDATION PENDING.
+REGRESSION TESTS COMMITTED; STALE STAGE 361 ASSERTION CORRECTED; FULL CI STILL FAILS ON 10 OTHER EXISTING CSS STATE/VALIDITY TESTS; MACOS PENDING; NOT ACCEPTED.
