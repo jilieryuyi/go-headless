@@ -8,8 +8,8 @@ Make the supported static form-validity matcher treat an applicable numeric inpu
 
 - [x] Inspect Stage 234 implementation and exact-head CI failures.
 - [x] Identify the reproducible failure: :out-of-range:invalid does not currently compose for a numeric input outside its declared bounds.
-- [ ] Update :valid / :invalid matching to account for the existing range applicability helper.
-- [ ] Keep regression coverage in root css_test.go alongside the CSS module.
+- [x] Update :valid / :invalid matching to account for the existing range applicability helper.
+- [x] Reuse the existing colocated css_test.go composition regression; no duplicate test file was introduced.
 - [ ] Run focused and full Go tests/vet; record exact-head CI per platform.
 
 ## Scope and limitations
@@ -27,6 +27,6 @@ Make the supported static form-validity matcher treat an applicable numeric inpu
 
 ## Commits
 
-- Plan/record: pending.
-- Implementation: pending.
-- Verification update: pending.
+- Plan/record: 8f89d0bdef2cec2c8e01b73af4e7cad8180985f4.
+- Implementation: 1c489aff17c591dc63eeff149fd5a90b3e860577.
+- Verification update: pending exact-head CI.
