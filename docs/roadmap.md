@@ -1108,3 +1108,6 @@ Stage 149 initial work: added colocated table-driven An+B coefficient/offset tes
 
 
 Stage 149 CI feedback: first run `50247221447` exposed an incorrect `n-2` expected set; corrected in `de6da468f6ad7e4a519cae74d1851ba3886d90f5` (tests only, no production change). Corrected-head Go CI [50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147) and Fuzz [50247241109](https://github.com/jilieryuyi/go-headless/actions/runs/50247241109) are pending.
+
+
+Stage 149 follow-up: corrected two reverse `:nth-last-child()` expected sets after CI [50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147). Test-only commit `388c19b9ddaae41ed11f81925587787c0a443a16`; exact-head Go CI [50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760) and Fuzz [50247404764](https://github.com/jilieryuyi/go-headless/actions/runs/50247404764) queued.
