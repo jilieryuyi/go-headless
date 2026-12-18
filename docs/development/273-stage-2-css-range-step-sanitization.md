@@ -42,3 +42,8 @@ The first exact-head run [50304200879](https://github.com/jilieryuyi/go-headless
 - [ ] Re-run exact-head full tests, vet, and cross-platform CI.
 
 Correction commit: [4b752761af997efbcfe7e7efb99b02c1f1858f7f](https://github.com/jilieryuyi/go-headless/commit/4b752761af997efbcfe7e7efb99b02c1f1858f7f).
+
+## CI update
+
+- [x] Corrected exact-head run [50304365704](https://github.com/jilieryuyi/go-headless/actions/runs/50304365704): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS was queued at last check.
