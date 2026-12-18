@@ -2347,6 +2347,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Model the default selected option for a single-line single-select without explicit `selected` attributes.
 - [x] Preserve empty placeholder invalidity and disabled option behavior.
 - [x] Add colocated CSS regression coverage, including correction of a legacy fixture to explicitly select its empty placeholder.
-- [x] Corrected-head Ubuntu tests/vet passed in run 50294177453.
-- [ ] Windows vet, macOS, and bounded CSS fuzz remain pending/in progress.
+- [x] Corrected-head Ubuntu and Windows tests/vet passed in run 50294177453.
+- [ ] macOS remains queued; bounded CSS fuzz is still running.
 - Detailed record: [244-stage-2-css-required-select-implicit-default-selection.md](development/244-stage-2-css-required-select-implicit-default-selection.md).
