@@ -1258,13 +1258,25 @@ func findCSSAttributeSelectorEnd(selector string, start int) int {
 	return -1
 }
 
+func equalCSSASCIIInsensitive(a, b string) bool {
+ if len(a) != len(b) { return false }
+ for i := 0; i < len(a); i++ {
+  left, right := a[i], b[i]
+  if left >= 'A' && left <= 'Z' { left += 'a' - 'A' }
+  if right >= 'A' && right <= 'Z' { right += 'a' - 'A' }
+  if left != right { return false }
+ }
+ return true
+}
+
 func matchesCSSCompound(node *xhtml.Node, selector string) bool {
  if node == nil || node.Type != xhtml.ElementNode || selector == "" { return false }
+ if selector == "*" { return true }
  i := 0
  if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' && selector[0] != ':' {
   start := i
   for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' && selector[i] != ':' { i++ }
-  if !strings.EqualFold(node.Data, decodeCSSSelectorName(selector[start:i])) { return false }
+  if !equalCSSASCIIInsensitive(node.Data, decodeCSSSelectorName(selector[start:i])) { return false }
  }
  for i < len(selector) {
   switch selector[i] {
@@ -1433,7 +1445,7 @@ func matchesCSSNthPseudo(node *xhtml.Node, name, formula string) bool {
  index, total := 0, 0
  for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
   if sibling.Type != xhtml.ElementNode { continue }
-  if ofType && !strings.EqualFold(sibling.Data, node.Data) { continue }
+  if ofType && !equalCSSASCIIInsensitive(sibling.Data, node.Data) { continue }
   if hasOf {
    matched := false
    for _, filter := range filters { if filter.matches(sibling) { matched = true; break } }
