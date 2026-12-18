@@ -1034,3 +1034,23 @@ Stage 146 uncovered and fixed an escaped attribute-name normalization defect in 
 
 
 Stage 147 note: initial CI [run 50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655) caught incorrect expectations around forgiving `:where()` alternatives. Tests corrected in `e6e550cdcebd295dbd1d78e653ec65052cc1ef6d`; production code unchanged. Verification pending.
+
+
+### Stage 147 — CSS selector consistency and malformed-input audit
+
+<badge color="success">COMPLETE</badge>
+
+- [x] Ordinary/relative parser consistency and malformed nested functional selector tests.
+- [x] Correct forgiving-list semantics for `:is()` and `:where()` versus strict `:not()`.
+- [x] Cross-platform test/vet passed: [run 50245746371](https://github.com/jilieryuyi/go-headless/actions/runs/50245746371).
+- [x] Bounded Fuzz passed: 767,120 executions in 30 seconds, no failures [run 50245746335](https://github.com/jilieryuyi/go-headless/actions/runs/50245746335).
+
+### Stage 148 — CSS specificity and cascade boundary audit
+
+<badge>PLANNED</badge>
+
+- [ ] Audit specificity tuples and lexicographic precedence.
+- [ ] Test nested functional pseudo-class and `:nth-child(... of ...)` specificity boundaries.
+- [ ] Verify escaped identifiers and cascade source-order behavior.
+- [ ] Keep tests in root `css_test.go`.
+- Plan: [148-stage-2-css-specificity-cascade-boundaries.md](development/148-stage-2-css-specificity-cascade-boundaries.md).
