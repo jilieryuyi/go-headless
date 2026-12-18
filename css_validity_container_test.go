@@ -3982,3 +3982,42 @@ func TestCSSAggregateValidityPseudoClassesIgnoreForeignNamespaceContainers(t *te
 		}
 	}
 }
+
+
+func TestCSSDatalistConstraintValidationBarringRequiresHTMLNamespace(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<svg>
+			<datalist>
+				<foreignObject><input id="html-input-in-svg-datalist" required></foreignObject>
+			</datalist>
+		</svg>
+		<math>
+			<mrow>
+				<datalist>
+					<annotation-xml encoding="text/html"><input id="html-input-in-math-datalist" required></annotation-xml>
+				</datalist>
+			</mrow>
+		</math>
+		<datalist id="html-datalist"><input id="html-input-in-html-datalist" required></datalist>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#html-input-in-svg-datalist:invalid`,
+		`#html-input-in-math-datalist:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want invalid HTML control", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#html-input-in-svg-datalist:valid`,
+		`#html-input-in-math-datalist:valid`,
+		`#html-input-in-html-datalist:invalid`,
+		`#html-input-in-html-datalist:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
