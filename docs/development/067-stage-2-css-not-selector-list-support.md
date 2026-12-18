@@ -25,3 +25,8 @@ Complete the supported functional-pseudo-class behavior by extending `:not()` to
 ## Follow-up
 
 Review nested functional pseudo-class behavior and selector-list invalid-branch recovery without claiming full Selectors Level 4 conformance.
+
+
+## Final acceptance
+
+GitHub Actions Run 479 completed successfully on Ubuntu, macOS, and Windows. Both `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed on all three platforms. Stage 067 is accepted.
