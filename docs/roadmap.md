@@ -564,3 +564,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover maximum relative selector specificity across branches.
 - [x] Cover nested `:is()` and `:where()` specificity behavior.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` relative compound specificity](development/105-stage-2-css-has-relative-compound-specificity.md)
+
+### Stage 105 — `:has()` specificity across relative compounds
+
+- [x] Cover specificity accumulation across multi-compound relative selectors.
+- [x] Cover non-matching trailing ID branches in cascade calculations.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
