@@ -2608,3 +2608,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover unsupported types and selector composition in `css_placeholder_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [268-stage-2-css-placeholder-shown.md](development/268-stage-2-css-placeholder-shown.md).
+
+### Stage 269 — Contenteditable `:read-write` / `:read-only` boundaries
+
+**Status: PLANNED**
+
+- [ ] Match editable roots and inherited descendants from `contenteditable` state.
+- [ ] Respect explicit false boundaries and nested true overrides.
+- [ ] Keep input/textarea readonly and disabled semantics unchanged.
+- [ ] Add colocated tests in `css_editability_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [269-stage-2-css-contenteditable-editability.md](development/269-stage-2-css-contenteditable-editability.md).
