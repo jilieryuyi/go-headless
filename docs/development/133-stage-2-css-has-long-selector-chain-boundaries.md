@@ -28,4 +28,4 @@ If the stress case exposes excessive runtime or stack growth, capture a reproduc
 
 ## CI update
 
-For source commit `f13f235268923c0d6a67be1acbdfd7a8ae85437c`, regular CI run [50219547728](https://github.com/jilieryuyi/go-headless/actions/runs/50219547728) reports Ubuntu and Windows test/vet steps successful; macOS remains queued. Fuzz run [50219547726](https://github.com/jilieryuyi/go-headless/actions/runs/50219547726) reports its dedicated 30-second fuzz step successful; job finalization was still in progress at the last poll.
+For source commit `f13f235268923c0d6a67be1acbdfd7a8ae85437c`, regular CI run [50219547728](https://github.com/jilieryuyi/go-headless/actions/runs/50219547728) reports Ubuntu and Windows test/vet steps successful; macOS remains queued. Fuzz run [50219547726](https://github.com/jilieryuyi/go-headless/actions/runs/50219547726) completed successfully, including its dedicated 30-second fuzz step.
