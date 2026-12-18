@@ -1386,16 +1386,26 @@ func matchesCSSNthPseudo(node *xhtml.Node, name, formula string) bool {
  if parts[0] == "-" { a = -1 } else if parts[0] != "" && parts[0] != "+" { parsed, err := strconv.Atoi(parts[0]); if err != nil { return false }; a = parsed }
  b := 0
  if parts[1] != "" && parts[1] != "+" && parts[1] != "-" { parsed, err := strconv.Atoi(parts[1]); if err != nil { return false }; b = parsed } else if parts[1] == "-" { b = -1 } else if parts[1] == "+" { b = 1 }
- var coefficient, offset, position, delta, remainder, quotient big.Int
- coefficient.SetInt64(int64(a))
- offset.SetInt64(int64(b))
- position.SetInt64(int64(index))
- delta.Sub(&position, &offset)
- if coefficient.Sign() == 0 { return delta.Sign() == 0 }
- remainder.Rem(&delta, &coefficient)
- if remainder.Sign() != 0 { return false }
- quotient.Quo(&delta, &coefficient)
- return quotient.Sign() >= 0
+ if a == 0 { return index == b }
+ minInt := -int(^uint(0)>>1) - 1
+ maxInt := int(^uint(0) >> 1)
+ overflowSafeMatch := func() bool {
+  var coefficient, offset, position, delta, remainder, quotient big.Int
+  coefficient.SetInt64(int64(a))
+  offset.SetInt64(int64(b))
+  position.SetInt64(int64(index))
+  delta.Sub(&position, &offset)
+  remainder.Rem(&delta, &coefficient)
+  if remainder.Sign() != 0 { return false }
+  quotient.Quo(&delta, &coefficient)
+  return quotient.Sign() >= 0
+ }
+ if b > 0 && index < minInt+b || b < 0 && index > maxInt+b {
+  return overflowSafeMatch()
+ }
+ delta := index - b
+ if delta == minInt && a == -1 { return overflowSafeMatch() }
+ return delta%a == 0 && delta/a >= 0
 }
 
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
