@@ -2423,5 +2423,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [ ] Stop option-list traversal at nested optgroup descendants.
 - [x] Added colocated root `css_test.go` regressions and committed the implementation.
-- [ ] Go CI queued; bounded CSS fuzz in progress.
+- [x] Stage 251 Ubuntu tests+vet passed.
+- [ ] Windows in progress; macOS queued; bounded CSS fuzz in progress.
 - Detailed record: [251-stage-2-css-select-option-list-nested-optgroup-boundary.md](development/251-stage-2-css-select-option-list-nested-optgroup-boundary.md).
