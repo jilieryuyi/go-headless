@@ -2684,3 +2684,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for invalid and mixed bounds.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [275-stage-2-css-numeric-range-applicability.md](development/275-stage-2-css-numeric-range-applicability.md).
+
+### Stage 276 — `:valid` applicability for controls barred from constraint validation
+
+**Status: PLANNED**
+
+- [ ] Make barred controls match neither `:valid` nor `:invalid`.
+- [ ] Preserve validity of candidate controls without constraints and aggregate form/fieldset semantics.
+- [ ] Add colocated tests for disabled, readonly, hidden, datalist, and first-legend cases.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [276-stage-2-css-validity-candidate-applicability.md](development/276-stage-2-css-validity-candidate-applicability.md).
