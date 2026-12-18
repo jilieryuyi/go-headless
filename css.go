@@ -1104,7 +1104,9 @@ func normalizeCSSCompound(source string) (string, bool) {
   prefix := source[:bar]
   if strings.ContainsAny(prefix, "#.[:|") { return "", false }
   if prefix != "" && prefix != "*" {
-   if _, ok := decodeCSSIdentifier(prefix); !ok || !validCSSSelectorName(prefix) { return "", false }
+   decodedPrefix, validPrefix := decodeCSSIdentifier(prefix)
+   if !validPrefix || !validCSSSelectorName(prefix) { return "", false }
+   prefix = encodeCSSSelectorName(decodedPrefix)
   }
   end := bar + 1
   for end < len(source) && source[end] != '#' && source[end] != '.' && source[end] != '[' && source[end] != ':' { end++ }
