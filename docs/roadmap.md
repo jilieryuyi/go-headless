@@ -3310,3 +3310,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Local Go tests/vet unavailable in this session; exact-head Actions result pending.
 - [ ] Continue development independently of CI status.
 - Detailed record: [344-stage-2-css-case-insensitive-input-type-validity.md](development/344-stage-2-css-case-insensitive-input-type-validity.md).
+
+
+### Stage 345 — CSS form-state pseudo-class boundary audit
+**Status: AUDIT COMPLETE; NO CONFIRMED IMPLEMENTATION DEFECT**
+- [x] Audit enabled/disabled, readonly/readwrite, placeholder-shown, and default submitter boundaries against their focused test modules.
+- [x] Confirm Fieldset first-Legend, Option/Optgroup ownership, contenteditable inheritance, and Form Owner coverage.
+- [x] Identify mixed-case button[type] values as a narrow test-only gap; avoid production changes.
+- Detailed record: [345-stage-2-css-form-state-pseudo-class-boundary-audit.md](development/345-stage-2-css-form-state-pseudo-class-boundary-audit.md).
+
+### Stage 346 — Case-insensitive button type default submitter regression
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Add mixed-case SUBMIT, BUTTON, and RESET button type cases.
+- [ ] Verify default submitter selection by resolved Form Owner.
+- [ ] Keep tests in css_default_state_test.go; CI does not gate subsequent work.
+- Detailed record: [346-stage-2-css-case-insensitive-button-default-submitter.md](development/346-stage-2-css-case-insensitive-button-default-submitter.md).
