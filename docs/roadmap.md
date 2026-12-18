@@ -2478,3 +2478,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated regression tests for group-wide validity.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [256-stage-2-css-required-radio-group-validity.md](development/256-stage-2-css-required-radio-group-validity.md).
+
+### Stage 257 — Disabled radio-group validity boundaries
+
+**Status: TESTS ADDED — VALIDATION PENDING**
+
+- [x] Cover disabled required radio members and enabled peers in the same group.
+- [x] Confirm disabled members are themselves barred from constraint validation.
+- [x] Document checkbox `:indeterminate` as runtime-only, not inferable from markup.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [257-stage-2-css-disabled-radio-group-validity.md](development/257-stage-2-css-disabled-radio-group-validity.md).
