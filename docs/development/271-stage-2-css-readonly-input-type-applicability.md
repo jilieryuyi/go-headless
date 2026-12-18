@@ -36,3 +36,12 @@ Validity test commit: [048cbd6c95436217250faa8a4c91971d48514429](https://github.
 
 - [HTML Standard — readonly and read-write states](https://html.spec.whatwg.org/multipage/semantics-other.html).
 - [MDN — readonly attribute supported input types](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly).
+
+## CI diagnosis and correction
+
+The first exact-head Go run [50303447971](https://github.com/jilieryuyi/go-headless/actions/runs/50303447971) exposed an older `css_test.go` expectation that classified `type=number` as read-only. The HTML Standard lists number among input types to which `readonly` applies, so the new matcher behavior is correct and the legacy regression expectation was stale. Updated the existing test to expect `#number:read-write` when no readonly attribute is present.
+
+- [x] Update the legacy `css_test.go` assertion to reflect readonly applicability for number inputs.
+- [ ] Re-run focused/full tests, vet, and exact-head cross-platform CI.
+
+Correction commit: [4081100fd55992217dd34a96407fea14d10b1eaa](https://github.com/jilieryuyi/go-headless/commit/4081100fd55992217dd34a96407fea14d10b1eaa).
