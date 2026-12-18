@@ -1557,11 +1557,9 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	for property, candidate := range candidates {
 		if strings.HasPrefix(property, "--") { continue }
 		value := candidate.value
-		if strings.Contains(value, "var(") {
-			resolved, ok := resolveCSSVariables(value, customProperties, nil)
-			if !ok { continue } // Invalid at computed-value time; retain modeled initial/inherited value.
-			value = resolved
-		}
+		resolved, ok := resolveCSSVariables(value, customProperties, nil)
+		if !ok { continue } // Invalid at computed-value time; retain modeled initial/inherited value.
+		value = resolved
 		applyCSSWideValue(values, node, property, value, rules, cache)
 	}
 	cache[node] = values
