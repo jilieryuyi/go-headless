@@ -2233,7 +2233,7 @@ func TestCSSCustomPropertyInvalidLocalValueWithoutInheritedValueRemainsUnset(t *
 	if _, ok := style.Get("--tone"); ok {
 		t.Fatal("cyclic custom property without inherited value should remain unset")
 	}
-	if _, ok := style.Get("color"); ok {
-		t.Fatal("unresolved ordinary declaration should remain invalid")
+	if got, ok := style.Get("color"); !ok || got != "black" {
+		t.Fatalf("unresolved ordinary declaration color = %q (present=%v), want modeled initial black", got, ok)
 	}
 }
