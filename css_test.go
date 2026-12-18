@@ -4324,6 +4324,7 @@ func TestCSSNthOfClauseMalformedNestingBoundaries(t *testing.T) {
 		"li:nth-child(2n of .active,)",
 		"li:nth-child(2n of )",
 		"li:nth-child(2n of .active, :not(.disabled)",
+		"li:nth-child(2n of .active, :not(.featured,))",
 	} {
 		if got := parseSelectorList(selector); len(got) != 0 {
 			t.Errorf("malformed or invalid selector %q parsed as %#v", selector, got)
