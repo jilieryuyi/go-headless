@@ -1154,3 +1154,6 @@ Stage 150 initial work: added root `css_test.go` regressions for escaped `>`/`+`
 
 
 Stage 150 follow-up: added nested combinators inside `:is()`, `:where()`, and `:not()` selector lists. Test commit `f180d08d`; exact-head CI [50249189009](https://github.com/jilieryuyi/go-headless/actions/runs/50249189009) and Fuzz [50249188917](https://github.com/jilieryuyi/go-headless/actions/runs/50249188917) are running.
+
+
+Stage 150 follow-up: added a targeted ancestor-backtracking regression for descendant combinators, where the nearest matching intermediate ancestor fails a preceding child relation but a farther candidate succeeds. Exact-head validation is queued: [Go 50249514882](https://github.com/jilieryuyi/go-headless/actions/runs/50249514882), [Fuzz 50249514969](https://github.com/jilieryuyi/go-headless/actions/runs/50249514969). Production changes will wait for confirmation.
