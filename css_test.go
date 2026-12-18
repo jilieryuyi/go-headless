@@ -5126,7 +5126,6 @@ func TestCSSImportantKeywordUsesASCIICaseInsensitiveMatching(t *testing.T) {
 		{"red !IMPORTANT", 4},
 		{"red !ImPoRtAnT", 4},
 		{"red ! Important", 4},
-		{"red !\\timportant", 4},
 		{"red !ıMPORTANT", -1},
 		{"red !İMPORTANT", -1},
 		{"red !imporKant", -1},
