@@ -54,3 +54,10 @@ Follow-up CI on `ad084e0a` then found the corrected raw-string fixture had been 
 
 - [x] Fix raw-string syntax in the escaped-combinator test.
 - [ ] Confirm Go and Fuzz pass on the corrected exact head.
+
+
+## Latest shared verification snapshot
+
+- Go run [50264342477](https://github.com/jilieryuyi/go-headless/actions/runs/50264342477): Ubuntu and Windows passed; macOS remains queued.
+- CSS Fuzz run [50264342500](https://github.com/jilieryuyi/go-headless/actions/runs/50264342500) passed.
+- The shared repository test suite includes both stages' regression tests. macOS is still outstanding, so these stages remain open.
