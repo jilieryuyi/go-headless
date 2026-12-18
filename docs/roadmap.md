@@ -2399,5 +2399,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: PLANNED**
 
 - [ ] Add colocated regressions for optgroup-first implicit selection and placeholder boundaries.
-- [x] Stage 249 optgroup regression tests committed; CI pending.
+- [x] Stage 249 optgroup regression tests committed; Ubuntu tests+vet passed.
+- [ ] Windows in progress, macOS queued; fuzz in progress.
 - Detailed record: [249-stage-2-css-required-select-optgroup-implicit-selection.md](development/249-stage-2-css-required-select-optgroup-implicit-selection.md).
