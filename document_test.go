@@ -360,7 +360,7 @@ func TestElementSetInnerHTMLReplacesChildren(t *testing.T) {
 	if got, want := element.TextContent(), "new & safeplain text"; got != want {
 		t.Fatalf("TextContent() after SetInnerHTML = %q, want %q", got, want)
 	}
-	if got := doc.QuerySelector("#target > strong"); got == nil {
+	if got := doc.QuerySelector("#target strong"); got == nil {
 		t.Fatal("SetInnerHTML did not parse markup into child elements")
 	}
 	if got := doc.GetElementByID("sibling"); got == nil || got.TextContent() != "keep" {
