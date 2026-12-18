@@ -2886,3 +2886,73 @@ func TestCSSFormAndFieldsetValidityAggregateMixedControlOwners(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSRadioGroupsRespectDisabledMembersAndFormOwnerPartitions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="disabled-peer-group-form">
+			<fieldset id="disabled-peer-group-fieldset">
+				<input id="enabled-required-radio" type="radio" name="shared-disabled-peer" required>
+				<fieldset disabled>
+					<legend>Disabled peer</legend>
+					<input id="disabled-checked-radio-peer" type="radio" name="shared-disabled-peer" checked>
+				</fieldset>
+			</fieldset>
+		</form>
+
+		<form id="disabled-required-group-form">
+			<fieldset id="disabled-required-group-fieldset" disabled>
+				<legend>Disabled required member</legend>
+				<input id="disabled-required-radio-member" type="radio" name="disabled-required-group" required>
+			</fieldset>
+			<input id="enabled-checked-radio-peer" type="radio" name="disabled-required-group" checked>
+		</form>
+
+		<form id="partitioned-required-radio-form">
+			<input id="partitioned-required-radio" type="radio" name="partitioned-disabled" required>
+		</form>
+		<form id="partitioned-disabled-peer-form">
+			<fieldset disabled>
+				<legend>Other owner</legend>
+				<input id="partitioned-disabled-checked-peer" type="radio" name="partitioned-disabled" checked>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#enabled-required-radio:valid`,
+		`#disabled-peer-group-form:valid`,
+		`#disabled-peer-group-fieldset:valid`,
+		`#disabled-required-group-form:valid`,
+		`#enabled-checked-radio-peer:valid`,
+		`#partitioned-required-radio:invalid`,
+		`#partitioned-required-radio-form:invalid`,
+		`#partitioned-disabled-peer-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#enabled-required-radio:invalid`,
+		`#disabled-peer-group-form:invalid`,
+		`#disabled-peer-group-fieldset:invalid`,
+		`#disabled-checked-radio-peer:valid`,
+		`#disabled-checked-radio-peer:invalid`,
+		`#disabled-required-radio-member:valid`,
+		`#disabled-required-radio-member:invalid`,
+		`#disabled-required-group-form:invalid`,
+		`#enabled-checked-radio-peer:invalid`,
+		`#partitioned-required-radio:valid`,
+		`#partitioned-required-radio-form:valid`,
+		`#partitioned-disabled-checked-peer:valid`,
+		`#partitioned-disabled-checked-peer:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
