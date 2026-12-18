@@ -1809,3 +1809,51 @@ func TestCSSFormAndFieldsetAggregateValidityUseDistinctOwnership(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSAggregateValidityIgnoresDatalistBarredControls(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="datalist-only-form">
+			<fieldset id="datalist-only-fieldset">
+				<datalist id="barred-list">
+					<input id="barred-required" type="text" required>
+				</datalist>
+			</fieldset>
+		</form>
+		<form id="eligible-invalid-form">
+			<fieldset id="eligible-invalid-fieldset">
+				<input id="eligible-required" type="text" required>
+				<datalist><input id="second-barred-required" required></datalist>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#datalist-only-form:valid`,
+		`#datalist-only-fieldset:valid`,
+		`#eligible-invalid-form:invalid`,
+		`#eligible-invalid-fieldset:invalid`,
+		`#eligible-required:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#barred-required:valid`,
+		`#barred-required:invalid`,
+		`#second-barred-required:valid`,
+		`#second-barred-required:invalid`,
+		`#datalist-only-form:invalid`,
+		`#datalist-only-fieldset:invalid`,
+		`#eligible-invalid-form:valid`,
+		`#eligible-invalid-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
