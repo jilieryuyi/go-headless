@@ -1012,3 +1012,22 @@ Stage 146 uncovered and fixed an escaped attribute-name normalization defect in 
 - [ ] Verify forgiving-list semantics and serialization round trips.
 - [ ] Extend colocated tests/Fuzz seeds and run full verification.
 - Plan: [147-stage-2-css-selector-consistency-audit.md](development/147-stage-2-css-selector-consistency-audit.md).
+
+
+### Stage 146 — CSS attribute-selector boundary audit
+
+<badge color="success">COMPLETE</badge>
+
+- [x] Attribute selector operator/flag/escape/malformed-input regressions.
+- [x] Fix escaped closing-bracket attribute-name normalization.
+- [x] Cross-platform test/vet passed: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).
+- [x] Bounded relative-selector Fuzz passed: [run 50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520).
+
+### Stage 147 — CSS selector consistency and malformed-input audit
+
+<badge color="warning">IMPLEMENTED — VERIFICATION PENDING</badge>
+
+- [x] Add ordinary/relative parser consistency tests and nested malformed-selector regressions in root `css_test.go`.
+- [ ] Cross-platform test/vet: [run 50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655).
+- [ ] Bounded Fuzz on the Stage 147 test commit.
+- Plan: [147-stage-2-css-selector-consistency-audit.md](development/147-stage-2-css-selector-consistency-audit.md).
