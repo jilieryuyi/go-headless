@@ -1939,8 +1939,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 203 — CSS :has() relative-selector list specificity maximum
 
 - [x] Inspect the relative-selector parser and maximum-specificity helper; confirm each branch's synthetic anchor is excluded before tuple comparison.
-- [ ] Add multi-branch regressions proving the ID-bearing escaped branch wins over a branch with more class selectors.
-- [ ] Reverse branch order and assert the same specificity tuple.
+- [x] Add multi-branch regressions proving the ID-bearing escaped branch wins over a branch with more class selectors.
+- [x] Reverse branch order and assert the same specificity tuple.
 - [ ] Verify focused/full Go tests, vet, exact-head three-platform CI, and bounded selector Fuzz.
 - [ ] Record exact-head evidence; CI remains non-blocking for subsequent work.
 - Detailed record: [203-stage-2-css-has-relative-selector-list-specificity-maximum.md](203-stage-2-css-has-relative-selector-list-specificity-maximum.md).
