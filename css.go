@@ -2752,7 +2752,7 @@ func isCSSInputTextEntryType(inputType string) bool {
 // Invalid attribute values inherit; explicit false stops inherited editing.
 func isCSSContentEditable(node *xhtml.Node) bool {
 	for current := node; current != nil; current = current.Parent {
-		if current.Type != xhtml.ElementNode { continue }
+		if current.Type != xhtml.ElementNode || current.Namespace != "" { continue }
 		for _, attr := range current.Attr {
 			if attr.Namespace != "" || asciiLower(attr.Key) != "contenteditable" { continue }
 			switch asciiLower(attr.Val) {
