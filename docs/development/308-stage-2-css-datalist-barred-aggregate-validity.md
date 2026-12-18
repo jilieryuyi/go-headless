@@ -7,12 +7,12 @@ Verify that controls inside a datalist are barred from constraint validation and
 ## Plan and progress
 
 - [x] Inspect the datalist exclusion in constraint-validation candidacy and aggregate traversal.
-- [ ] Add colocated tests in `css_validity_container_test.go` for required empty controls inside datalist descendants of a fieldset and a form.
-- [ ] Assert barred controls match neither `:valid` nor `:invalid`, and do not invalidate their containers.
-- [ ] Include a separate invalid eligible control to prove aggregate validity still detects real invalid descendants.
+- [x] Add colocated tests in `css_validity_container_test.go` for required empty controls inside datalist descendants of a fieldset and a form.
+- [x] Assert barred controls match neither `:valid` nor `:invalid`, and do not invalidate their containers.
+- [x] Include a separate invalid eligible control to prove aggregate validity still detects real invalid descendants.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head CI results independently; CI does not gate Stage 309.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
