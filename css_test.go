@@ -3216,7 +3216,10 @@ func BenchmarkCSSHasRelativeMemoCacheAllocations(b *testing.B) {
 			if anchor == nil {
 				b.Fatal("benchmark anchor was not found")
 			}
-			selectors := parseCSSHasSelectorsForTest(b, `.card:has(.missing .target)`)
+			selectors, ok := parseCSSRelativeSelectorList(`.missing .target`)
+			if !ok {
+				b.Fatal("could not parse benchmark relative selector")
+			}
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
