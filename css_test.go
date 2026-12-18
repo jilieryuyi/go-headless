@@ -4105,11 +4105,11 @@ func TestCSSSpecificityEscapedIdentifierPunctuation(t *testing.T) {
 		selector string
 		want     cssSpecificity
 	}{
-		{selector: `.class\\:pseudo`, want: cssSpecificity{classes: 1}},
-		{selector: `#id\\.suffix`, want: cssSpecificity{ids: 1}},
-		{selector: `custom\\:element`, want: cssSpecificity{types: 1}},
-		{selector: `.class\\#fragment\\[part\\]`, want: cssSpecificity{classes: 1}},
-		{selector: `#identifier\\:with\\.punctuation`, want: cssSpecificity{ids: 1}},
+		{selector: `.class\:pseudo`, want: cssSpecificity{classes: 1}},
+		{selector: `#id\.suffix`, want: cssSpecificity{ids: 1}},
+		{selector: `custom\:element`, want: cssSpecificity{types: 1}},
+		{selector: `.class\#fragment\[part\]`, want: cssSpecificity{classes: 1}},
+		{selector: `#identifier\:with\.punctuation`, want: cssSpecificity{ids: 1}},
 	} {
 		t.Run(tc.selector, func(t *testing.T) {
 			selectors := parseSelectorList(tc.selector)
