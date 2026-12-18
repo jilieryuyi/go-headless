@@ -2694,3 +2694,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for disabled, readonly, hidden, datalist, and first-legend cases.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [276-stage-2-css-validity-candidate-applicability.md](development/276-stage-2-css-validity-candidate-applicability.md).
+
+### Stage 277 — `readonly` attribute always bars input constraint validation
+
+**Status: PLANNED**
+
+- [ ] Bar any input with a `readonly` attribute from constraint validation, regardless of type applicability.
+- [ ] Keep readonly pseudo-class matching limited to readonly-capable types.
+- [ ] Add colocated tests for range/color/checkbox readonly attributes and candidate controls.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [277-stage-2-css-readonly-constraint-validation-barring.md](development/277-stage-2-css-readonly-constraint-validation-barring.md).
