@@ -7,9 +7,9 @@ Fix behavioral failures exposed once Stage 260 restored compilation of the CSS t
 ## Plan and progress
 
 - [x] Inspect exact-head CI logs and isolate failing selectors.
-- [ ] Ensure datalist descendants are neither `:valid` nor `:invalid`, while preserving the existing behavior for disabled and readonly controls.
-- [ ] Ensure a checked radio member satisfies the required group's missing-value constraint for all group members.
-- [ ] Diagnose and fix the type-qualified `progress:not(:indeterminate)` selector regression.
+- [x] Ensure datalist descendants are neither `:valid` nor `:invalid`, while preserving the existing behavior for disabled and readonly controls.
+- [x] Ensure a checked radio member satisfies the required group's missing-value constraint for all group members.
+- [x] Add a focused diagnostic regression to separate parsing, type matching, and `:not()` matching; the root cause and final correction remain pending.
 - [ ] Keep tests in the existing CSS-focused test files.
 - [ ] Run focused/full tests, vet, and exact-head cross-platform CI.
 
