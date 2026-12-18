@@ -8049,7 +8049,7 @@ func TestCSSRequiredSelectImplicitSelectionInOptgroups(t *testing.T) {
 func TestCSSRequiredSelectEffectiveExplicitSelection(t *testing.T) {
  doc, err := parseDocument(strings.NewReader(`<html><body>
   <select id="last-selected-non-placeholder" required=""><option value="" selected="">Choose</option><option value="a" selected="">A</option></select>
-  <select id="last-selected-placeholder" required=""><option value="" selected="">Choose</option><option value="a">A</option><option value="" selected="">Empty later</option></select>
+  <select id="last-selected-placeholder" required=""><optgroup><option value="a" selected="">A</option></optgroup><option value="" selected="">Choose</option></select>
   <select id="multiple-selected-options" multiple="" required=""><option value="" selected="">Empty</option><option value="a" selected="">A</option></select>
  </body></html>`))
  if err != nil {
