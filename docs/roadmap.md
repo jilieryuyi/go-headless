@@ -2619,3 +2619,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests in `css_editability_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [269-stage-2-css-contenteditable-editability.md](development/269-stage-2-css-contenteditable-editability.md).
+
+### Stage 270 — Required attribute applicability for range/color inputs
+
+**Status: PLANNED**
+
+- [ ] Exclude range and color inputs from `:required` / `:optional` applicability.
+- [ ] Ensure their `required` attribute does not cause missing-value invalidity.
+- [ ] Preserve required behavior for number, checkbox, and radio controls.
+- [ ] Keep tests in `css_validity_container_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [270-stage-2-css-required-applicability-range-color.md](development/270-stage-2-css-required-applicability-range-color.md).
