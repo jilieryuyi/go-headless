@@ -46,3 +46,11 @@ Pending regression implementation and exact-head CI.
 - Exact-head Go run [50277857606](https://github.com/jilieryuyi/go-headless/actions/runs/50277857606) was queued at the latest check.
 - Follow-up investigation is planned as Stage 204 in [204-stage-2-css-has-relative-selector-fuzz-failure-diagnosis.md](204-stage-2-css-has-relative-selector-fuzz-failure-diagnosis.md).
 - Stage 203 remains IN PROGRESS pending exact-head Go tests/vet and bounded Fuzz success. The failure does not block Stage 204 investigation or other development.
+
+
+## CI diagnosis and correction
+
+- Go run [50277857606](https://github.com/jilieryuyi/go-headless/actions/runs/50277857606) failed on Ubuntu and Windows before tests could compile: `css_test.go:6646:14: illegal character U+005C '\\'`.
+- The same malformed Go raw-string prefix prevented the bounded relative-selector Fuzz command in run [50277857688](https://github.com/jilieryuyi/go-headless/actions/runs/50277857688) from compiling. This was a test-fixture syntax failure, not evidence of a matcher/Fuzz-discovered runtime defect.
+- Corrected the two selector literals by removing the accidental backslash before the opening Go raw-string delimiter. Fix commit: `0f651049290a8d0ccfc90d5d7ab5600f918850cf`.
+- Revalidation on the corrected head is pending; keep Stage 203 open until exact-head Go tests/vet and bounded Fuzz complete.
