@@ -628,7 +628,7 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
 }
 func normalizeCSSCompound(source string) (string, bool) {
  if source == "*" { return source, true }
- if strings.HasPrefix(source, "*") { source = source[1:]; if source == "" { return "*", true }; if source[0] != '#' && source[0] != '.' && source[0] != '[' { return "", false } }
+ if strings.HasPrefix(source, "*") { source = source[1:]; if source == "" { return "*", true }; if source[0] != '#' && source[0] != '.' && source[0] != '[' && source[0] != ':' { return "", false } }
  var result strings.Builder
  for i := 0; i < len(source); {
   if source[i] == '[' {
@@ -636,9 +636,21 @@ func normalizeCSSCompound(source string) (string, bool) {
    normalized, ok := normalizeCSSAttributeSelector(source[i+1:end]); if !ok { return "", false }
    result.WriteByte('['); result.WriteString(normalized); result.WriteByte(']'); i = end+1; continue
   }
+  if source[i] == ':' {
+   i++
+   start := i
+   for i < len(source) && (source[i] >= 'a' && source[i] <= 'z' || source[i] >= 'A' && source[i] <= 'Z' || source[i] == '-') { i++ }
+   name := strings.ToLower(source[start:i])
+   switch name {
+   case "root", "empty", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+   default: return "", false
+   }
+   result.WriteByte(':'); result.WriteString(name)
+   continue
+  }
   if source[i] == '#' || source[i] == '.' {
    kind := source[i]; i++; start := i
-   for i < len(source) && source[i] != '#' && source[i] != '.' && source[i] != '[' {
+   for i < len(source) && source[i] != '#' && source[i] != '.' && source[i] != '[' && source[i] != ':' {
     if source[i] == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return "", false }; i = next } else { i++ }
    }
    raw := source[start:i]; name, ok := decodeCSSIdentifier(raw)
@@ -977,10 +989,40 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
   case '[':
    end := findCSSAttributeSelectorEnd(selector, i); if end < 0 { return false }
    if !matchesCSSAttributeSelector(node, selector[i+1:end]) { return false }; i = end+1
+  case ':':
+   i++
+   start := i
+   for i < len(selector) && selector[i] >= 'a' && selector[i] <= 'z' { i++ }
+   if !matchesCSSStructuralPseudo(node, selector[start:i]) { return false }
   default: return false
   }
  }
  return true
+}
+
+func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
+ if node == nil || node.Type != xhtml.ElementNode { return false }
+ if name == "root" { return node.Parent != nil && node.Parent.Type == xhtml.DocumentNode }
+ if name == "empty" {
+  for child := node.FirstChild; child != nil; child = child.NextSibling {
+   if child.Type == xhtml.ElementNode || child.Type == xhtml.TextNode && child.Data != "" { return false }
+  }
+  return true
+ }
+ index, count := 0, 0
+ for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
+  if sibling.Type != xhtml.ElementNode { continue }
+  if strings.HasSuffix(name, "-of-type") && !strings.EqualFold(sibling.Data, node.Data) { continue }
+  count++
+  if sibling == node { index = count }
+ }
+ if index == 0 { return false }
+ switch name {
+ case "first-child", "first-of-type": return index == 1
+ case "last-child", "last-of-type": return index == count
+ case "only-child", "only-of-type": return count == 1
+ }
+ return false
 }
 
 func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
@@ -1031,7 +1073,7 @@ func selectorSpecificity(selector cssSelector) int {
    case '[': if !inAttribute { score += 10 }; inAttribute = true
    case ']': inAttribute = false
    case '#': if !inAttribute { score += 100 }
-   case '.': if !inAttribute { score += 10 }
+   case '.', ':': if !inAttribute { score += 10 }
    default: if !inAttribute && i == 0 && part != "*" && part[0] != '*' { score++ }
    }
   }
