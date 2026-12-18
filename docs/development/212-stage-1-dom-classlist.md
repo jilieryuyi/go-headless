@@ -34,4 +34,4 @@ Provide a small, standards-oriented DOMTokenList API through `Element.ClassList(
 - Test commits: `44e57fc0f731eee77116faadbbc565bf1a301ee2`, `eba10e609ca84b9865c5b3eb4d0ce388902f0d15`.
 - Implementation commit: `12ea9b6560e85af8c155ef49392e6ca370d00506`.
 - Initial CI runs [50281562680](https://github.com/jilieryuyi/go-headless/actions/runs/50281562680) and [50281582044](https://github.com/jilieryuyi/go-headless/actions/runs/50281582044) tested intermediate commits where tests landed before the implementation; Ubuntu failed at compile time because `ClassList` was not yet present. These runs do not validate the final implementation commit.
-- Exact implementation-head CI validation is pending.
+- Exact implementation-containing Go CI run [50281765856](https://github.com/jilieryuyi/go-headless/actions/runs/50281765856): Ubuntu tests and vet passed; Windows setup/test is in progress and macOS remains queued.
