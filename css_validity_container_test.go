@@ -3705,3 +3705,71 @@ func TestCSSRequiredRadioGroupsRespectNestedDisabledFieldsetLegendExceptions(t *
 		}
 	}
 }
+
+func TestCSSDisabledStatePseudoClassesRespectNestedFieldsetLegendAndFormOwners(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="external-owner"></form>
+		<form id="other-owner"></form>
+		<fieldset id="outer-disabled" disabled>
+			<legend>
+				<fieldset id="nested-disabled-in-first-legend" disabled>
+					<legend>
+						<input id="legend-text-external-owner" type="text" form="external-owner">
+						<input id="legend-checkbox-external-owner" type="checkbox" form="external-owner">
+						<input id="legend-radio-other-owner" type="radio" form="other-owner">
+						<textarea id="legend-textarea-external-owner" form="external-owner"></textarea>
+						<select id="legend-select-other-owner" form="other-owner"><option>one</option></select>
+					</legend>
+					<input id="nested-after-legend" type="text" form="external-owner">
+				</fieldset>
+			</legend>
+			<legend>
+				<fieldset id="nested-disabled-in-later-legend" disabled>
+					<legend><input id="inner-legend-but-outer-disabled" type="text" form="external-owner"></legend>
+					<input id="inner-after-legend" type="checkbox" form="other-owner">
+				</fieldset>
+			</legend>
+			<input id="outer-disabled-control" type="radio" form="external-owner">
+		</fieldset>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#legend-text-external-owner:enabled`,
+		`#legend-checkbox-external-owner:enabled`,
+		`#legend-radio-other-owner:enabled`,
+		`#legend-textarea-external-owner:enabled`,
+		`#legend-select-other-owner:enabled`,
+		`#nested-disabled-in-first-legend:disabled`,
+		`#nested-disabled-in-later-legend:disabled`,
+		`#inner-legend-but-outer-disabled:disabled`,
+		`#inner-after-legend:disabled`,
+		`#nested-after-legend:disabled`,
+		`#outer-disabled-control:disabled`,
+		`#outer-disabled:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#legend-text-external-owner:disabled`,
+		`#legend-checkbox-external-owner:disabled`,
+		`#legend-radio-other-owner:disabled`,
+		`#legend-textarea-external-owner:disabled`,
+		`#legend-select-other-owner:disabled`,
+		`#nested-disabled-in-first-legend:enabled`,
+		`#inner-legend-but-outer-disabled:enabled`,
+		`#nested-after-legend:enabled`,
+		`#inner-after-legend:enabled`,
+		`#outer-disabled-control:enabled`,
+		`#external-owner:disabled`,
+		`#other-owner:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
