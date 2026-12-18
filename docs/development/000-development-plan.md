@@ -739,3 +739,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Preserve branch matching through `matchesCSSRelativeSelector` and early exit.
 - [x] Add mixed-branch regression coverage in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 113 — Make `:has()` candidate traversal iterative
+
+- [x] Replace recursive candidate-subtree traversal with an explicit depth-first stack.
+- [x] Preserve document order and visit only element nodes.
+- [x] Add a 12,000-level nested DOM regression test with text/comment separators in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
