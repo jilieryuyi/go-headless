@@ -7195,3 +7195,43 @@ func TestCSSCheckedUsesAttributePresence(t *testing.T) {
 		t.Fatal(":checked did not match a present empty boolean attribute")
 	}
 }
+
+
+func TestCSSRequiredAndOptionalMatchFormControls(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="required-input" required="">
+		<input id="optional-input">
+		<select id="required-select" required=""><option>one</option></select>
+		<textarea id="optional-textarea"></textarea>
+		<div id="not-a-control" required=""></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		selector string
+		wantID   string
+	}{
+		{selector: `input:required`, wantID: "required-input"},
+		{selector: `select:required`, wantID: "required-select"},
+		{selector: `input:optional`, wantID: "optional-input"},
+		{selector: `textarea:optional`, wantID: "optional-textarea"},
+		{selector: `:optional`, wantID: "optional-input"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("findCSSMatch(%q) = %#v, want #%s", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{
+		`#optional-input:required`,
+		`#required-input:optional`,
+		`#not-a-control:required`,
+		`#not-a-control:optional`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) = #%s, want no match", selector, attribute(got, "id"))
+		}
+	}
+}
