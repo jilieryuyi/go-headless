@@ -650,3 +650,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover nested commas, parentheses, and quoted `of` text.
 - [x] Add fuzz coverage for delimiter splitting, normalization, and selector parse determinism in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 102 — CSS nth-child filter-list specificity edge cases
+
+- [x] Test maximum specificity across all `of` selector-list branches, including a non-matching ID branch.
+- [x] Test maximum specificity when the high-specificity branch is nested in `:is()`.
+- [x] Keep regression tests together in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
