@@ -632,4 +632,4 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Normalize allowed CSS whitespace around the An+B sign and offset.
 - [x] Reject whitespace that splits the coefficient from `n` and malformed offsets.
 - [x] Add tab, newline, carriage-return, form-feed, and invalid-token regressions in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50210953524).
