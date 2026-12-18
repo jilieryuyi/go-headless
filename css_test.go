@@ -4302,6 +4302,13 @@ func TestCSSNthFormulaExplicitSignsAndZeroOffset(t *testing.T) {
 	}
 }
 
+func TestCSSNthOfClauseForgivingNestedIsList(t *testing.T) {
+	selector := "li:nth-child(2n of .active, :is(.featured,))"
+	if got := parseSelectorList(selector); len(got) != 1 {
+		t.Fatalf("forgiving nested :is() list should discard its empty member: %q parsed as %#v", selector, got)
+	}
+}
+
 func TestCSSNthOfClauseKeywordInsideQuotedAttribute(t *testing.T) {
 	selector := "li:nth-child(2n of [data-label='of value'])"
 	if got := parseSelectorList(selector); len(got) != 1 {
@@ -4316,7 +4323,6 @@ func TestCSSNthOfClauseMalformedNestingBoundaries(t *testing.T) {
 		"li:nth-child(2n of .active])",
 		"li:nth-child(2n of .active,)",
 		"li:nth-child(2n of )",
-		"li:nth-child(2n of .active, :is(.featured,))",
 		"li:nth-child(2n of .active, :not(.disabled)",
 	} {
 		if got := parseSelectorList(selector); len(got) != 0 {
