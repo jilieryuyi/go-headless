@@ -8,8 +8,8 @@ Align static :read-write and :placeholder-shown matching with the HTML input typ
 
 - [x] Audit existing text-entry pseudo-class applicability and prior regression coverage.
 - [x] Identify the gap: empty and invalid input type values are currently rejected by explicit allowlists.
-- [ ] Add one shared helper that recognizes text-entry input types while preserving known non-text states.
-- [ ] Add colocated css_test.go positive/negative tests for omitted, empty, and unknown type values, plus known non-text types.
+- [x] Add one shared helper that recognizes text-entry input types while preserving known non-text states.
+- [x] Add colocated css_test.go positive/negative tests for omitted, empty, and unknown type values, plus known non-text types.
 - [ ] Run focused/full Go tests and vet; record exact-head cross-platform CI.
 
 ## Scope and limitations
@@ -21,6 +21,7 @@ Align static :read-write and :placeholder-shown matching with the HTML input typ
 
 ## Commits
 
-- Plan: pending.
-- Implementation and tests: pending.
+- Plan: 8cae5f2e35c889745d648e43117ed37b22d0f2e0.
+- Implementation: 9fed6109dc77f9de4e43551cbf19d974da971fdd.
+- Tests: 3543ece21b8c592de63b57ae110888ff48275d57.
 - Verification: pending.
