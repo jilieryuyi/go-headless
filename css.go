@@ -632,7 +632,7 @@ func normalizeCSSCompound(source string) (string, bool) {
  var result strings.Builder
  for i := 0; i < len(source); {
   if source[i] == '[' {
-   end := strings.IndexByte(source[i+1:], ']'); if end < 0 { return "", false }; end += i+1
+   end := findCSSAttributeSelectorEnd(source, i); if end < 0 { return "", false }
    normalized, ok := normalizeCSSAttributeSelector(source[i+1:end]); if !ok { return "", false }
    result.WriteByte('['); result.WriteString(normalized); result.WriteByte(']'); i = end+1; continue
   }
