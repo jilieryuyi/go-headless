@@ -118,6 +118,119 @@ type DOMTokenList struct {
 	element *Element
 }
 
+// DOMStringMap is a live view of an element's data-* attributes.
+type DOMStringMap struct {
+	element *Element
+}
+
+// Dataset returns a live view of the element's data-* attributes.
+// It returns nil when the receiver is nil or does not wrap an element node.
+func (e *Element) Dataset() *DOMStringMap {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return nil
+	}
+	return &DOMStringMap{element: e}
+}
+
+// Get returns the value associated with a dataset property name.
+func (d *DOMStringMap) Get(name string) (string, bool, error) {
+	attribute, err := datasetPropertyToAttribute(name)
+	if err != nil {
+		return "", false, err
+	}
+	if d == nil || d.element == nil {
+		return "", false, errors.New("goheadless: dataset is not initialized")
+	}
+	for _, attr := range d.element.node.Attr {
+		if attr.Namespace == "" && strings.EqualFold(attr.Key, attribute) {
+			return attr.Val, true, nil
+		}
+	}
+	return "", false, nil
+}
+
+// Has reports whether a dataset property is present.
+func (d *DOMStringMap) Has(name string) (bool, error) {
+	_, ok, err := d.Get(name)
+	return ok, err
+}
+
+// Set creates or updates the data-* attribute associated with name.
+func (d *DOMStringMap) Set(name, value string) error {
+	attribute, err := datasetPropertyToAttribute(name)
+	if err != nil {
+		return err
+	}
+	if d == nil || d.element == nil {
+		return errors.New("goheadless: dataset is not initialized")
+	}
+	return d.element.SetAttribute(attribute, value)
+}
+
+// Delete removes the data-* attribute associated with name when present.
+func (d *DOMStringMap) Delete(name string) error {
+	attribute, err := datasetPropertyToAttribute(name)
+	if err != nil {
+		return err
+	}
+	if d == nil || d.element == nil {
+		return errors.New("goheadless: dataset is not initialized")
+	}
+	d.element.RemoveAttribute(attribute)
+	return nil
+}
+
+// Keys returns dataset property names in the order of their attributes.
+func (d *DOMStringMap) Keys() []string {
+	if d == nil || d.element == nil || d.element.node == nil {
+		return nil
+	}
+	var keys []string
+	for _, attr := range d.element.node.Attr {
+		if attr.Namespace != "" || len(attr.Key) <= len("data-") || !strings.EqualFold(attr.Key[:len("data-")], "data-") {
+			continue
+		}
+		keys = append(keys, datasetAttributeToProperty(attr.Key))
+	}
+	return keys
+}
+
+func datasetPropertyToAttribute(name string) (string, error) {
+	if name == "" {
+		return "", errors.New("goheadless: dataset property name must not be empty")
+	}
+	var attribute strings.Builder
+	attribute.WriteString("data-")
+	for i := 0; i < len(name); i++ {
+		char := name[i]
+		if char == '-' && i+1 < len(name) && name[i+1] >= 'a' && name[i+1] <= 'z' {
+			return "", errors.New("goheadless: dataset property name cannot contain a hyphen followed by lowercase ASCII")
+		}
+		if char >= 'A' && char <= 'Z' {
+			attribute.WriteByte('-')
+			attribute.WriteByte(char + ('a' - 'A'))
+			continue
+		}
+		attribute.WriteByte(char)
+	}
+	return attribute.String(), nil
+}
+
+func datasetAttributeToProperty(attribute string) string {
+	suffix := attribute[len("data-"):]
+	var property strings.Builder
+	for i := 0; i < len(suffix); i++ {
+		char := suffix[i]
+		if char == '-' && i+1 < len(suffix) && suffix[i+1] >= 'a' && suffix[i+1] <= 'z' {
+			i++
+			property.WriteByte(suffix[i] - ('a' - 'A'))
+			continue
+		}
+		property.WriteByte(char)
+	}
+	return property.String()
+}
+
 // ClassList returns a live token-list view of the element's class attribute.
 // It returns nil when the receiver is nil or does not wrap an element node.
 func (e *Element) ClassList() *DOMTokenList {
