@@ -19,8 +19,10 @@ Validate that CSS `:read-only` / `:read-write` contenteditable matching follows 
 - [x] Add focused regression coverage in `css_editability_test.go`.
 - [x] Verify foreign namespace attributes remain ignored and HTML integration-point descendants use HTML editability rules.
 - [x] Verify inherited, false, and nested true editability boundaries.
+- [x] Consolidate Stage 361's namespace regression into `css_editability_test.go`, removing it from the unrelated validity-container test file.
+- [x] Correct the standalone SVG/MathML expectation: foreign elements do not become `:read-write` merely from a literal foreign-namespace attribute.
 - [x] Update the development plan, roadmap, and stage record.
-- [ ] Local Go tests and vet unavailable in this session; exact-head GitHub Actions pending.
+- [ ] Local Go tests and vet unavailable in this session; corrected exact-head GitHub Actions pending.
 
 ## Validation
 
@@ -29,4 +31,4 @@ Validate that CSS `:read-only` / `:read-write` contenteditable matching follows 
 
 ## Status
 
-REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+REGRESSION TESTS COMMITTED; INITIAL CI EXPOSED A STALE STAGE 361 ASSERTION, NOW CORRECTED; VALIDATION PENDING.
