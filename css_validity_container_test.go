@@ -3610,3 +3610,39 @@ func TestCSSRadioGroupsRespectCaseSensitiveExplicitFormOwnerIDs(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSRequiredRadioGroupsIncludeUnownedPeersButNotFormOwnedPeers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="unowned-required-radio" type="radio" name="shared-unowned" required>
+		<input id="unowned-checked-radio" type="radio" name="shared-unowned" checked>
+
+		<form id="separate-form-owner"></form>
+		<input id="form-owned-required-radio" type="radio" name="shared-owned" form="separate-form-owner" required>
+		<input id="unowned-checked-same-name" type="radio" name="shared-owned" checked>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#unowned-required-radio:valid`,
+		`#unowned-checked-radio:valid`,
+		`#form-owned-required-radio:invalid`,
+		`#separate-form-owner:invalid`,
+		`#unowned-checked-same-name:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#unowned-required-radio:invalid`,
+		`#unowned-checked-radio:invalid`,
+		`#form-owned-required-radio:valid`,
+		`#separate-form-owner:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
