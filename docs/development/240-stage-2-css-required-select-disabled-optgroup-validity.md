@@ -11,7 +11,8 @@ Do not treat a selected option inside a disabled optgroup as a successful value 
 - [x] Centralize option disabled-state detection for the existing static validity walk.
 - [x] Add colocated css_test.go coverage for selected options inside disabled optgroups and valid enabled selections.
 - [x] Ubuntu full tests and vet passed in run 50290372683.
-- [ ] Windows tests/vet are in progress; macOS queued.
+- [x] Windows full tests and vet passed in run 50290372683.
+- [ ] macOS remains queued; bounded CSS fuzz run 50290372705 remains in progress.
 
 ## Scope
 
