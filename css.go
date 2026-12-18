@@ -2948,7 +2948,10 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  index, count := 0, 0
  for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
   if sibling.Type != xhtml.ElementNode { continue }
-  if strings.HasSuffix(name, "-of-type") && !equalCSSASCIIInsensitive(sibling.Data, node.Data) { continue }
+  if strings.HasSuffix(name, "-of-type") &&
+   (sibling.Namespace != node.Namespace || !equalCSSASCIIInsensitive(sibling.Data, node.Data)) {
+   continue
+  }
   count++
   if sibling == node { index = count }
  }
