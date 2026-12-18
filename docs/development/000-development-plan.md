@@ -2415,3 +2415,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated positive/negative css_test.go regressions.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [240-stage-2-css-required-select-disabled-optgroup-validity.md](240-stage-2-css-required-select-disabled-optgroup-validity.md).
+
+
+### Stage 241 — CSS required select placeholder option validity
+
+- [x] Detect the first direct-child empty-value placeholder option for a required single-select with display size one.
+- [x] Preserve valid selected options later in the list and in multiple/size-two selects.
+- [x] Add colocated root css_test.go positive/negative regressions.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [241-stage-2-css-required-select-placeholder-validity.md](241-stage-2-css-required-select-placeholder-validity.md).
