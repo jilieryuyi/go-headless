@@ -3081,9 +3081,9 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 377 — CSS @import ordering relative to @namespace declarations
 
 - [x] Audit the stylesheet prelude state machine and identify that late `@import` statements are incorrectly treated as prelude-safe.
-- [ ] Track `@charset`, `@import`, and `@namespace` ordering independently.
-- [ ] Permit valid `@charset` / `@import` prelude ordering and consecutive namespace declarations.
-- [ ] Reject late `@import` as a prelude statement so subsequent namespace declarations cannot alter selector bindings.
-- [ ] Add colocated parser regressions in `css_test.go`.
-- [ ] Verify focused/full Go tests, vet, exact-head cross-platform CI, and CSS fuzzing; CI does not block Stage 378.
+- [x] Track `@charset`, `@import`, and `@namespace` ordering independently (`bf325f4`).
+- [x] Permit valid `@charset` / `@import` prelude ordering and consecutive namespace declarations.
+- [x] Reject late `@import` as a prelude statement so subsequent namespace declarations cannot alter selector bindings.
+- [x] Add colocated parser regressions in `css_test.go` (`143b193`).
+- [ ] Verify focused/full Go tests, vet, exact-head cross-platform CI, and CSS fuzzing; Go run [50414063530](https://github.com/jilieryuyi/go-headless/actions/runs/50414063530) and fuzz run [50414063499](https://github.com/jilieryuyi/go-headless/actions/runs/50414063499) are queued; CI does not block Stage 378.
 - Detailed record: [377-stage-2-css-import-namespace-ordering.md](377-stage-2-css-import-namespace-ordering.md).
