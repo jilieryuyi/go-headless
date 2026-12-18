@@ -112,3 +112,52 @@ func TestCSSIndeterminateRadioGroupsRespectFormOwners(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSIndeterminatePseudoClassInputTypeApplicability(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="radio-first" type="radio" name="unselected">
+		<input id="radio-second" type="radio" name="unselected">
+		<input id="checked-radio" type="radio" name="selected" checked>
+		<input id="unchecked-radio" type="radio" name="selected">
+		<input id="checkbox" type="checkbox">
+		<input id="text" type="text">
+		<input id="hidden" type="hidden">
+		<input id="missing-type">
+		<input id="empty-type" type="">
+		<input id="unknown-type" type="not-a-type">
+		<progress id="indeterminate-progress"></progress>
+		<progress id="determinate-progress" value="0"></progress>
+		<div id="ordinary"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#radio-first:indeterminate`,
+		`#radio-second:indeterminate`,
+		`#indeterminate-progress:indeterminate`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+
+	for _, selector := range []string{
+		`#checked-radio:indeterminate`,
+		`#unchecked-radio:indeterminate`,
+		`#checkbox:indeterminate`,
+		`#text:indeterminate`,
+		`#hidden:indeterminate`,
+		`#missing-type:indeterminate`,
+		`#empty-type:indeterminate`,
+		`#unknown-type:indeterminate`,
+		`#determinate-progress:indeterminate`,
+		`#ordinary:indeterminate`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
