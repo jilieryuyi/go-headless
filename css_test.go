@@ -788,6 +788,45 @@ func TestCSSStructuralPseudoClasses(t *testing.T) {
 	if got, _ := style.Get("font-weight"); got != "bold" { t.Errorf(":first-child style font-weight = %q, want bold", got) }
 }
 
+func TestCSSNthChildPseudoClasses(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		li:nth-child(odd) { color: red; }
+		li:nth-child(even) { font-weight: bold; }
+		li:nth-child(2n + 1) { text-decoration: underline; }
+		li:nth-last-child(2) { font-style: italic; }
+		li:nth-child(-n+3) { text-align: right; }
+	</style>
+	<ul><li id="one"></li><li id="two"></li><li id="three"></li><li id="four"></li><li id="five"></li></ul>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	cases := []struct { selector, wantID string }{
+		{"li:nth-child(odd)", "one"},
+		{"li:nth-child(even)", "two"},
+		{"li:nth-child(2n+1)", "one"},
+		{"li:nth-child(-n+3)", "one"},
+		{"li:nth-child(4)", "four"},
+		{"li:nth-last-child(2)", "four"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{"li:nth-child()", "li:nth-child(2n+)", "li:nth-last-child(2x)"} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+	style, err := doc.ComputedStyle("#three")
+	if err != nil { t.Fatal(err) }
+	for property, want := range map[string]string{
+		"color": "red", "text-decoration": "underline", "text-align": "right",
+	} {
+		if got, _ := style.Get(property); got != want { t.Errorf("%s = %q, want %q", property, got, want) }
+	}
+}
+
 func TestCSSSelectorListQuotedAndEscapedCommas(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
 		[data-value="a,b"] { color: red; }
