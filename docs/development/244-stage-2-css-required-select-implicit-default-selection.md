@@ -20,11 +20,12 @@ Model the static default selectedness of a single-select control when no option 
 
 ## Progress log
 
-- Planned after auditing `isCSSStaticallyValidControl`: required select validity currently counts only options carrying an explicit `selected` attribute. A single-select with no such attribute therefore fails even when the browser's default option selection supplies a value.
+- Planned after auditing `isCSSStaticallyValidControl`: required select validity previously counted only options carrying an explicit `selected` attribute. A single-select with no such attribute therefore failed even when the browser's default option selection supplies a value.
+- Initial CI exposed a legacy regression fixture that relied on the old incorrect behavior (`<select required><option>Choose</option></select>` expected invalid). Updated it to explicitly select an empty placeholder option, preserving the intended invalid case.
 
 ## Commits
 
 - Plan: `7f0c59b73e899581bd530e2c4f42a90a5470fa2e`.
 - Implementation: `7f0187554888c7bbfd6cb10c17c946afcfaf2630`.
-- Tests: `3d7dc4bea643461c839c34183efca16ae73e4dea`.
-- Verification: pending; CI triggered after the test commit.
+- Tests: `3d7dc4bea643461c839c34183efca16ae73e4dea`; corrected legacy invalid-select fixture: `9af0fd0725b5b50dbc3da43ba149f3b3d7b13b64`.
+- Verification: initial run `50294025203` exposed the legacy test's missing explicit placeholder selection; updated the fixture to match implicit default-selection semantics. Re-run status for the corrected head is pending.
