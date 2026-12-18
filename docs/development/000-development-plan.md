@@ -296,7 +296,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add integration coverage for commas inside quoted attribute values.
 - [x] Add integration coverage for escaped commas in quoted attribute values.
 - [x] Verify a valid selector branch still applies when another branch in the selector list is invalid or non-matching.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head CI on Ubuntu, macOS, and Windows (Run 50208014973).
 - [ ] Confirm Stage 059 CI on all three platforms before marking it accepted.
 
 
@@ -539,4 +539,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add seed corpus for missing variables, nested fallback, malformed delimiters, quoted commas, and cycles.
 - [x] Fuzz malformed and nested var() input with bounded input size.
 - [x] Assert deterministic results and exercise custom-property recursion.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 088 — CSS custom-property name validation
+
+- [x] Validate the supported unescaped dashed-ident subset before resolving var() references.
+- [x] Reject empty names, whitespace, punctuation, and digit-starting names.
+- [x] Keep CSS regression tests in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

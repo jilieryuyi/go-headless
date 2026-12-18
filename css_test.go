@@ -1724,6 +1724,30 @@ func TestCSSVarSubstitutionRespectsStringsAndFunctionBoundaries(t *testing.T) {
 
 // FuzzCSSVarResolverMalformedInput checks that malformed and deeply nested
 // var() token streams never panic and produce deterministic results.
+func TestCSSVarRejectsMalformedCustomPropertyNames(t *testing.T) {
+	custom := map[string]string{"--valid": "teal"}
+	for _, input := range []string{
+		"var(--, red)",
+		"var(--1invalid, red)",
+		"var(--bad name, red)",
+		"var(--bad!, red)",
+		"var(--bad/name, red)",
+	} {
+		if got, ok := resolveCSSVariables(input, custom, nil); ok {
+			t.Errorf("resolveCSSVariables(%q) = %q, true; want invalid", input, got)
+		}
+	}
+	for _, input := range []string{
+		"var(--valid)",
+		"var(--valid-name, red)",
+		"var(--valid_name, red)",
+		"var(--valid2, red)",
+		"var(--éclair, red)",
+	} {
+		_, _ = resolveCSSVariables(input, custom, nil)
+	}
+}
+
 func FuzzCSSVarResolverMalformedInput(f *testing.F) {
 	seeds := []string{
 		"var(--missing)",

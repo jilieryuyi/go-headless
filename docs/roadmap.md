@@ -406,4 +406,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Seed malformed delimiters, nested fallback, quotes, missing variables, and cycles.
 - [x] Fuzz resolver input with bounded input size and deterministic-result assertions.
+- [x] Verify tests and vet on Ubuntu, macOS, and Windows (Run 50208014973).
+
+
+- [Stage 2 CSS custom-property name validation](development/088-stage-2-css-custom-property-name-validation.md)
+
+### Stage 088 — CSS custom-property name validation
+
+- [x] Validate supported unescaped dashed-ident names used by var().
+- [x] Reject malformed names before custom-property lookup and fallback resolution.
 - [ ] Verify tests and vet on Ubuntu, macOS, and Windows.
