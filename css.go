@@ -1619,6 +1619,34 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 		return false
 	}
 
+	// Child and adjacent-sibling combinators have exactly one predecessor.
+	// Avoid allocating a memo table for selectors that cannot backtrack.
+	linear := true
+	for _, combinator := range selector.combinators {
+		if combinator == ' ' || combinator == '~' {
+			linear = false
+			break
+		}
+	}
+	if linear {
+		current := candidate
+		for index := len(selector.parts)-1; index > 0; index-- {
+			if current == nil || current.Type != xhtml.ElementNode ||
+				!matchesCSSCompound(current, selector.parts[index]) {
+				return false
+			}
+			switch selector.combinators[index-1] {
+			case '>':
+				current = current.Parent
+			case '+':
+				current = previousElementSibling(current)
+			default:
+				return false
+			}
+		}
+		return current == anchor
+	}
+
 	type matchState struct {
 		node  *xhtml.Node
 		index int
