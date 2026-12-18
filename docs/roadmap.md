@@ -1654,3 +1654,13 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 - [x] Add colocated scanner/parser regressions in root `css_test.go`.
 - [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz (exact code/test head `a9edba860e131838c157fc8578bc72c41fcd0aa8`; Actions run not yet published).
 - Detailed record: [Stage 190](development/190-stage-2-css-declaration-colon-scanner-delimiter-validation.md).
+
+
+### Stage 191 — Reject dangling CSS escapes in declaration values
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found a trailing backslash at EOF is currently accepted as an empty escape.
+- [ ] Reject dangling escapes and add colocated parser/Fuzz regressions.
+- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 191](development/191-stage-2-css-declaration-value-dangling-escape.md).
