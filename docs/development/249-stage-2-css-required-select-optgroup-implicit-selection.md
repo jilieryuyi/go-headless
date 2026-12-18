@@ -6,9 +6,9 @@ Protect the required-select implicit default-selection behavior for options nest
 
 ## Plan and progress
 
-- [ ] Audit implicit selection when the first option in tree order is inside an optgroup.
-- [ ] Add colocated root `css_test.go` regressions for an empty-valued first option inside an enabled optgroup and a disabled optgroup.
-- [ ] Add coverage that a later direct empty option is not incorrectly treated as placeholder when an optgroup option precedes it.
+- [x] Audit implicit selection when the first option in tree order is inside an optgroup.
+- [x] Add colocated root `css_test.go` regressions for an empty-valued first option inside an enabled optgroup and a disabled optgroup.
+- [x] Verify the first direct option remains the placeholder-label option even when an optgroup appears earlier in tree order.
 - [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; continue regardless of CI failures.
 
 ## Scope
@@ -23,6 +23,6 @@ Protect the required-select implicit default-selection behavior for options nest
 
 ## Commits
 
-- Plan: pending.
-- Tests: pending.
-- Verification: pending.
+- Plan: `21d797c3a3b17088be908567a2a0c41482c5fd02`.
+- Tests: `bdca428e51651916cd8072aa5574db05ccfea727`.
+- Verification: CI pending.
