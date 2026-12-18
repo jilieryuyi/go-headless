@@ -49,3 +49,12 @@ The first CI attempt [50247221447](https://github.com/jilieryuyi/go-headless/act
 ## Reverse-index fixture correction
 
 The corrected-head run [50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147) exposed two remaining expected-set mistakes in the reverse-index cases: `-n+2` selects the final two siblings, and `n-2` eventually generates every positive index. Updated only the table expectations in commit `388c19b9ddaae41ed11f81925587787c0a443a16`; no production behavior has been changed. Exact-head reruns are queued: [Go CI 50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760), [Fuzz 50247404764](https://github.com/jilieryuyi/go-headless/actions/runs/50247404764).
+
+
+## Structural sibling-boundary coverage
+
+Added `TestCSSStructuralPseudoClassesIgnoreNonElementSiblings` to root `css_test.go`. It verifies that comments and text nodes do not affect element sibling positions for `:first-child`, `:last-child`, `:only-child`, and the corresponding `*-of-type` selectors. The existing `:empty` comment/text behavior remains covered by `TestCSSEmptyPseudoClassIgnoresCommentsButNotText`.
+
+Test commits: `c3bd4cd90aa804364e49d99d5dad0873fefdd2a8`, `ee81692594f41bc86b3a747c9c4d2b707ba3b25c`.
+
+The corrected An+B suite passed cross-platform test/vet on Ubuntu, macOS, and Windows: [run 50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760). Fuzz for that commit remains in progress [run 50247404764](https://github.com/jilieryuyi/go-headless/actions/runs/50247404764). The newer structural-test head is undergoing exact-head validation: [Go run 50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029), [Fuzz run 50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183).
