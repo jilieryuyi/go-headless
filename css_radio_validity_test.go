@@ -87,3 +87,82 @@ func TestCSSRequiredRadioGroupHonorsExplicitFormOwners(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSRequiredRadioGroupIncludesDisabledRequiredMember(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="owner">
+			<fieldset disabled>
+				<input type="radio" name="choice" id="disabled-required" required>
+			</fieldset>
+			<input type="radio" name="choice" id="enabled-peer">
+		</form>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#disabled-required:disabled`,
+		`#disabled-required:valid`,
+		`#enabled-peer:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#disabled-required:invalid`,
+		`#enabled-peer:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
+
+func TestCSSRequiredRadioGroupDoesNotValidateDisabledPeerItself(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="owner">
+			<input type="radio" name="choice" id="required-member" required>
+			<fieldset disabled>
+				<input type="radio" name="choice" id="disabled-peer">
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#required-member:invalid`,
+		`#disabled-peer:valid`,
+		`#disabled-peer:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#disabled-peer:invalid`,
+		`#required-member:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
+
+func TestCSSIndeterminateCheckboxIDLStateIsNotInferredFromMarkup(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input type="checkbox" id="unchecked">
+		<input type="checkbox" id="checked" checked>
+		<input type="checkbox" id="required" required>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#unchecked:not(:indeterminate)`,
+		`#checked:not(:indeterminate)`,
+		`#required:not(:indeterminate)`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+}
