@@ -2087,7 +2087,9 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Add `document_test.go` coverage for navigation, mutations, reparenting, and cycle rejection.
 - [ ] Implement element-only parent/child/sibling navigation.
 - [ ] Implement safe append, prepend, replace, and remove operations.
-- [ ] Verify exact-head tests, vet, and cross-platform CI.
+- [x] Ubuntu tests/vet passed on exact Stage 216 code and corrected test head (run `50283317511`).
+- [x] Windows tests/vet passed; job cleanup was finishing at last check.
+- [ ] macOS tests/vet remains queued (run `50283317511`).
 - Detailed record: [215-stage-1-dom-tree-navigation-mutation.md](215-stage-1-dom-tree-navigation-mutation.md).
 
 
