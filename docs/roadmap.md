@@ -682,3 +682,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Preserve memoized backtracking for branching combinators.
 - [x] Add matching and non-matching regression cases in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` leading sibling regressions](development/117-stage-2-css-has-leading-sibling-regressions.md)
+
+### Stage 117 — Leading sibling relative-selector coverage
+
+- [x] Test explicit leading adjacent/general sibling combinators.
+- [x] Cover positive and negative following-sibling cases.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
