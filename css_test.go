@@ -5357,3 +5357,34 @@ func TestCSSVarRecognizesEscapedFunctionNames(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSVarFallbackSplitsOnlyTopLevelComma(t *testing.T) {
+	cases := []struct {
+		name, input, want string
+	}{
+		{name: "square block comma", input: `var(--missing, [a,b])`, want: `[a,b]`},
+		{name: "curly block comma", input: `var(--missing, {a,b})`, want: `{a,b}`},
+		{name: "nested function comma", input: `var(--missing, rgb(1, 2, 3))`, want: `rgb(1, 2, 3)`},
+		{name: "quoted comma", input: `var(--missing, "a,b")`, want: `"a,b"`},
+		{name: "escaped comma", input: `var(--missing, a\,b)`, want: `a\,b`},
+		{name: "nested blocks and function", input: `var(--missing, {items: [a,b], color: rgb(1,2,3)})`, want: `{items: [a,b], color: rgb(1,2,3)}`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := resolveCSSVariables(tc.input, nil, nil)
+			if !ok || got != tc.want {
+				t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", tc.input, got, ok, tc.want)
+			}
+		})
+	}
+}
+
+func TestCSSVarFallbackDependencyScannerFindsNestedReferences(t *testing.T) {
+	input := `var(--missing, {items: [var(--nested, blue), green]})`
+	refs := cssCustomPropertyReferences(input)
+	want := []string{"--missing", "--nested"}
+	if !reflect.DeepEqual(refs, want) {
+		t.Errorf("cssCustomPropertyReferences(%q) = %#v, want %#v", input, refs, want)
+	}
+}
