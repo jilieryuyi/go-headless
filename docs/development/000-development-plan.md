@@ -1929,6 +1929,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 202 — CSS :has() escaped relative-selector specificity (in progress)
 
 - [x] Audit relative selector specificity calculation and synthetic-anchor exclusion.
-- [ ] Add a colocated DOM cascade regression for escaped class/ID identifiers across child and sibling combinators.
+- [x] Add a colocated DOM cascade regression for escaped class/ID identifiers across child and sibling combinators.
 - [ ] Verify exact-head focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI remains non-blocking.
+- Implementation and colocated cascade test committed as `3976746`, with Go-string CSS escape fixture corrected in `b52ac38`; latest code/test head `b52ac3810a156b653966af2107785368a8f59de8`.
+- Exact-head verification pending; continue without waiting for CI.
 - Detailed record: [Stage 202](202-stage-2-css-has-escaped-relative-selector-specificity.md).
