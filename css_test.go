@@ -4976,3 +4976,36 @@ func TestCSSFunctionalPseudoClassSpecificityUsesMaximumArgument(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSSelectorSpecificityVectorBoundaries(t *testing.T) {
+	tests := []struct {
+		selector string
+		want     cssSpecificity
+	}{
+		{"article#target.notice[data-kind]", cssSpecificity{ids: 1, classes: 2, types: 1}},
+		{":where(#target .notice)", cssSpecificity{}},
+		{":is(.notice, #target)", cssSpecificity{ids: 1}},
+		{":not(:where(#ignored), .notice)", cssSpecificity{classes: 1}},
+		{":not(:is(.notice, #target), section)", cssSpecificity{ids: 1}},
+		{":nth-child(2n of .item, #target)", cssSpecificity{ids: 1, classes: 1}},
+		{":nth-last-child(odd of .item, #target)", cssSpecificity{ids: 1, classes: 1}},
+		{":nth-child(2n of :is(.item, #target))", cssSpecificity{ids: 1, classes: 1}},
+		{"div:is(.notice, span#target)", cssSpecificity{ids: 1, types: 2}},
+		{":has(> section#target .item)", cssSpecificity{ids: 1, classes: 1, types: 1}},
+		{":has(> .item, + #target)", cssSpecificity{ids: 1}},
+		{"#target:has(> #child)", cssSpecificity{ids: 2}},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.selector, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+			}
+			if got := selectorSpecificity(selectors[0]); got != tc.want {
+				t.Errorf("selectorSpecificity(%q) = %#v, want %#v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
