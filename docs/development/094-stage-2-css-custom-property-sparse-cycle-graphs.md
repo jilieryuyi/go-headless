@@ -21,7 +21,7 @@ The cycle detector previously allocated traversal maps and initialized DFS frame
 
 ## Verification
 
-- Stage 094 exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows are pending.
+- Stage 094 exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Run 50209682434).
 
 ## Scope
 
