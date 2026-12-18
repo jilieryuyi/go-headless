@@ -3587,7 +3587,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 374 — CSS namespace-qualified type selectors
 **Status: PLANNED**
-- [ ] Design and implement CSS namespace declarations and qualified type / universal selectors.
+- [x] Define stylesheet-scoped namespace mappings and matcher propagation semantics (design recorded in Stage 374 detail).
+- [ ] Implement CSS namespace declarations and qualified type / universal selectors.
 - [ ] Add colocated mixed HTML / SVG / MathML selector regressions.
 - [ ] Verify cross-platform Go CI and CSS fuzzing; CI does not block Stage 375.
 - Detailed record: [374-stage-2-css-namespaced-type-selectors.md](development/374-stage-2-css-namespaced-type-selectors.md).
