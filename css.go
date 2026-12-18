@@ -2144,17 +2144,22 @@ func isCSSFormControl(node *xhtml.Node) bool {
  }
 }
 
+func isCSSInsideDatalist(node *xhtml.Node) bool {
+ for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
+  if ancestor.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(ancestor.Data, "datalist") {
+   return true
+  }
+ }
+ return false
+}
+
 func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  tag := asciiLower(node.Data)
  if tag != "input" && tag != "select" && tag != "textarea" { return false }
  if hasCSSAttribute(node, "disabled") || isCSSDisabledByFieldset(node) { return false }
  // Controls inside a datalist are barred from constraint validation.
- for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
-  if ancestor.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(ancestor.Data, "datalist") {
-   return false
-  }
- }
+ if isCSSInsideDatalist(node) { return false }
  if tag == "input" {
   kind := cssInputType(node)
   switch kind {
@@ -2347,7 +2352,9 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
  if tag == "input" && cssInputType(node) == "radio" && isCSSRadioGroupMissingValue(node) {
   return false
  }
- if hasCSSAttribute(node, "required") {
+ // Radio requiredness is evaluated for the whole group above; unlike
+ // text-like controls, radio inputs do not require a non-empty value attribute.
+ if hasCSSAttribute(node, "required") && !(tag == "input" && cssInputType(node) == "radio") {
   if tag == "select" {
    selected := false
    hasExplicitSelection := false
@@ -2570,6 +2577,9 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
    return !invalid
   }
   if !isCSSFormControl(node) { return false }
+  // Datalist descendants are barred from constraint validation and match
+  // neither validity pseudo-class. Other barred controls remain :valid.
+  if isCSSInsideDatalist(node) { return false }
   candidate := isCSSConstraintValidationCandidate(node)
   if !candidate { return name == "valid" }
   if inRange, applicable := isCSSInputInRange(node); applicable && !inRange {
