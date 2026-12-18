@@ -3326,3 +3326,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in css_default_state_test.go; no production change was needed.
 - [ ] Local Go tests/vet unavailable in this session; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [346-stage-2-css-case-insensitive-button-default-submitter.md](development/346-stage-2-css-case-insensitive-button-default-submitter.md).
+
+
+### Stage 347 — Mixed-case button default submitter with explicit Form Owner
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Verify mixed-case SUBMIT/BUTTON values with explicit form ownership.
+- [ ] Verify external submitter and ancestor Form default-button selection remain partitioned.
+- [ ] Keep tests in css_default_state_test.go; CI does not gate subsequent work.
+- Detailed record: [347-stage-2-css-mixed-case-default-submitter-explicit-owner.md](development/347-stage-2-css-mixed-case-default-submitter-explicit-owner.md).
