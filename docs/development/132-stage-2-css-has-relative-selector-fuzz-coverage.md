@@ -16,8 +16,9 @@ The existing CSS fuzz target exercises stylesheet declarations and ordinary sele
 ## Verification
 
 - Source commit: `e5eefb32904bd034080665b3c02513317eb4b8dc`.
-- Exact-head CI has not yet been inspected.
-- This fuzz target's seed corpus is exercised by ordinary `go test`; extended fuzzing still requires an explicit fuzz run.
+- GitHub Actions run [50218843117](https://github.com/jilieryuyi/go-headless/actions/runs/50218843117) ran against the source commit: Ubuntu and Windows test/vet jobs completed successfully; macOS remained queued at the latest inspection.
+- The CI workflow runs `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on all three operating systems. Ordinary tests execute the fuzz seed corpus; extended fuzzing still requires an explicit fuzz run.
+- The follow-up documentation commit also triggered run [50218907256](https://github.com/jilieryuyi/go-headless/actions/runs/50218907256); its current status is not used as a substitute for the source-commit run.
 - No performance or standards-conformance claim is made.
 
 ## Follow-up
@@ -27,3 +28,7 @@ Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on the exact 
 ## CI snapshot
 
 GitHub Actions run [50218843117](https://github.com/jilieryuyi/go-headless/actions/runs/50218843117) was created for the source commit. At the latest inspection, Ubuntu and Windows jobs were in progress and macOS was queued. No platform is marked passed until its job completes successfully.
+
+## Latest CI check
+
+At the latest recheck, run 50218843117 still showed Ubuntu and Windows successful and macOS queued. The same macOS queue condition remains on the earlier Stage 131 run 50218408462; neither run is considered fully green until macOS completes.
