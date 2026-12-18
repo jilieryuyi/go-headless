@@ -6862,3 +6862,61 @@ func TestCSSHasNestedFunctionalPseudoSiblingMatching(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNotUsesUnforgivingSelectorLists(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="target" class="target child"></div>
+		<div id="blocked" class="target blocked"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		name    string
+		query   string
+		wantID  string
+	}{
+		{
+			name:   ":not() rejects the entire argument when one branch is invalid",
+			query:  `.target:not(.blocked, >)`,
+			wantID: "",
+		},
+		{
+			name:   ":not() rejects an invalid trailing empty branch",
+			query:  `.target:not(.blocked,)`,
+			wantID: "",
+		},
+		{
+			name:   ":is() ignores an invalid branch and matches a valid one",
+			query:  `.target:is(.child, >)`,
+			wantID: "target",
+		},
+		{
+			name:   ":where() ignores an invalid branch and matches a valid one",
+			query:  `.target:where(.child, >)`,
+			wantID: "target",
+		},
+		{
+			name:   ":not() retains ordinary exclusion for a valid list",
+			query:  `.target:not(.blocked, .missing)`,
+			wantID: "target",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := findCSSMatch(doc.root, tc.query)
+			if tc.wantID == "" {
+				if got != nil {
+					t.Errorf("findCSSMatch(%q) = #%s, want no match", tc.query, attribute(got, "id"))
+				}
+				return
+			}
+			if got == nil || attribute(got, "id") != tc.wantID {
+				t.Errorf("findCSSMatch(%q) = %#v, want #%s", tc.query, got, tc.wantID)
+			}
+		})
+	}
+}
