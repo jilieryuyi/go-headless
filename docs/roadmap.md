@@ -1166,3 +1166,13 @@ Stage 150: recursive descendant/general-sibling backtracking fix passed cross-pl
 
 
 Stage 150 closed. A real right-to-left combinator matching defect was fixed: descendant/general-sibling candidate matching now backtracks with memoized states, while ordinary successful selectors retain an allocation-free greedy fast path. Tests remain colocated in root `css_test.go`. Cross-platform tests/vet passed on Ubuntu/macOS/Windows [50250035674](https://github.com/jilieryuyi/go-headless/actions/runs/50250035674); bounded Fuzz passed with 668,739 executions / 30 seconds [50250035822](https://github.com/jilieryuyi/go-headless/actions/runs/50250035822). Detailed closure: [Stage 150 record](development/150-stage-2-css-combinator-tokenization-boundaries.md).
+
+
+### Stage 151 — CSS type and universal selector matching boundaries
+
+<badge>PLANNED</badge>
+
+- [ ] Audit standalone/compound universal selectors and combinator matching.
+- [ ] Cover HTML ASCII type-name case behavior, non-ASCII identifiers, escaped names, and ID/class case sensitivity.
+- [ ] Keep all tests colocated in root `css_test.go`.
+- Plan: [151-stage-2-css-type-universal-selector-boundaries.md](development/151-stage-2-css-type-universal-selector-boundaries.md).
