@@ -1618,42 +1618,62 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 		len(selector.combinators) != len(selector.parts)-1 {
 		return false
 	}
+
+	type matchState struct {
+		node  *xhtml.Node
+		index int
+	}
+	memo := make(map[matchState]bool)
+	visited := make(map[matchState]bool)
+
 	var match func(*xhtml.Node, int) bool
 	match = func(current *xhtml.Node, index int) bool {
+		state := matchState{node: current, index: index}
+		if visited[state] {
+			return memo[state]
+		}
+		visited[state] = true
+
+		matched := false
 		// Part zero is the synthetic anchor placeholder, not a real
 		// selector compound (the relative selector begins after the anchor).
 		if index == 0 {
-			return current == anchor
-		}
-		if current == nil || current.Type != xhtml.ElementNode ||
-			!matchesCSSCompound(current, selector.parts[index]) {
-			return false
-		}
-		switch selector.combinators[index-1] {
-		case '>':
-			return match(current.Parent, index-1)
-		case ' ':
-			for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
-				if ancestor == anchor {
-					// A relative selector cannot satisfy an earlier compound
-					// with an ancestor outside its :has() anchor.
-					return index-1 == 0
+			matched = current == anchor
+		} else if current != nil && current.Type == xhtml.ElementNode &&
+			matchesCSSCompound(current, selector.parts[index]) {
+			switch selector.combinators[index-1] {
+			case '>':
+				matched = match(current.Parent, index-1)
+			case ' ':
+				for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
+					if ancestor == anchor {
+						// A relative selector cannot satisfy an earlier compound
+						// with an ancestor outside its :has() anchor.
+						matched = index-1 == 0
+						break
+					}
+					if ancestor.Type == xhtml.ElementNode && match(ancestor, index-1) {
+						matched = true
+						break
+					}
 				}
-				if ancestor.Type == xhtml.ElementNode && match(ancestor, index-1) {
-					return true
+			case '+':
+				matched = match(previousElementSibling(current), index-1)
+			case '~':
+				for sibling := previousElementSibling(current); sibling != nil; sibling = previousElementSibling(sibling) {
+					if match(sibling, index-1) {
+						matched = true
+						break
+					}
 				}
 			}
-		case '+':
-			return match(previousElementSibling(current), index-1)
-		case '~':
-			for sibling := previousElementSibling(current); sibling != nil; sibling = previousElementSibling(sibling) {
-				if match(sibling, index-1) { return true }
-			}
 		}
-		return false
+		memo[state] = matched
+		return matched
 	}
 	return match(candidate, len(selector.parts)-1)
 }
+
 func maxCSSSelectorListSpecificityFromRelative(source string) cssSpecificity {
 	selectors, ok := parseCSSRelativeSelectorList(source)
 	if !ok { return cssSpecificity{} }
