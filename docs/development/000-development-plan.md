@@ -2918,14 +2918,23 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 ## Next increment
 
-Stage 293 locks down option/optgroup disabled-state ownership: a disabled select does not make its descendant option or optgroup match `:disabled`; only an option's own disabled attribute or a disabled containing optgroup does. A fieldset-disabled select remains disabled, but that state is not propagated to option/optgroup pseudo-classes.
+Stage 293 validates that option/optgroup disabledness remains independent from the owning select, preserving the existing HTML state contract.
 
 ### Stage 293 — Option/optgroup disabled-state ownership isolation
 
 - [x] Audit the `:enabled` / `:disabled` matcher and existing select/option/optgroup tests.
 - [x] Confirm option/optgroup disabledness is independent from the owning select.
 - [x] Add colocated regression coverage in `css_disabled_state_test.go` for direct select disabledness, own disabled option/optgroup state, fieldset-disabled select, and first-legend exemption.
-- [x] Preserve the existing matcher semantics; do not propagate select disabledness to options or optgroups.
+- [x] Preserve existing matcher semantics; do not propagate select disabledness to options or optgroups.
 - [ ] Run focused/full CGO-disabled tests and vet.
 - [ ] Record exact-head cross-platform CI results independently; CI does not block Stage 294.
-- Detailed record: [293-stage-2-css-disabled-select-option-inheritance.md](293-stage-2-css-disabled-select-option-inheritance.md).
+- Detailed record: [293-stage-2-css-option-optgroup-disabled-state-isolation.md](293-stage-2-css-option-optgroup-disabled-state-isolation.md).
+
+### Stage 294 — Indeterminate pseudo-class input-type applicability
+
+- [x] Audit the `:indeterminate` matcher and existing progress/radio-group coverage.
+- [x] Add an input-type applicability matrix to the colocated `css_checked_state_test.go`.
+- [x] Cover unchecked named radio groups, checked groups, checkbox/text/hidden controls, missing/empty/unknown type fallback, and progress value-attribute presence.
+- [ ] Run focused/full CGO-disabled tests and vet.
+- [ ] Record exact-head cross-platform CI results independently; CI does not block the next increment.
+- Detailed record: [294-stage-2-css-indeterminate-input-type-applicability.md](294-stage-2-css-indeterminate-input-type-applicability.md).
