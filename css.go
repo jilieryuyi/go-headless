@@ -2854,11 +2854,10 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
    return !invalid
   }
   if !isCSSFormControl(node) { return false }
-  // Datalist descendants are barred from constraint validation and match
-  // neither validity pseudo-class. Other barred controls remain :valid.
-  if isCSSInsideDatalist(node) { return false }
+  // Validity pseudo-classes only apply to candidates for constraint
+  // validation. Barred controls (including datalist descendants) match neither.
   candidate := isCSSConstraintValidationCandidate(node)
-  if !candidate { return name == "valid" }
+  if !candidate { return false }
   if mismatch, applicable := isCSSInputStepMismatch(node); applicable && mismatch {
    return name == "invalid"
   }
