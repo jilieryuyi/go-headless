@@ -1183,3 +1183,9 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Add strict nested `:not()` trailing-empty-member rejection alongside forgiving nested `:is()` acceptance (test commit `96094654`).
 - [ ] Exact-head CI [50248020423](https://github.com/jilieryuyi/go-headless/actions/runs/50248020423) and Fuzz [50248020367](https://github.com/jilieryuyi/go-headless/actions/runs/50248020367).
+
+
+- [x] Add detached-node and document-root pseudo-class boundary tests.
+- [x] Reproduce and fix An+B subtraction overflow at minimum signed integer offset using overflow-safe arithmetic (production commit `c2272448`).
+- [x] Correct document-root expectation: document element is the document node's first element child.
+- [ ] Verify fixed production code on exact final head: [Go 50248293872](https://github.com/jilieryuyi/go-headless/actions/runs/50248293872), [Fuzz 50248293830](https://github.com/jilieryuyi/go-headless/actions/runs/50248293830).
