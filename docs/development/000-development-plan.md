@@ -2491,3 +2491,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Stage 248 implementation and colocated regressions committed.
 - [ ] Stage 248 Go CI run 50295930237 is in progress; CSS fuzz run 50295930245 is in progress.
 - Detailed record: [248-stage-2-css-required-select-disabled-selected-validity.md](248-stage-2-css-required-select-disabled-selected-validity.md).
+
+
+### Stage 249 — CSS required select implicit selection in optgroups
+
+- [ ] Cover empty-valued implicit first options inside optgroups.
+- [ ] Verify disabled optgroup selectedness and direct-child placeholder boundaries.
+- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [249-stage-2-css-required-select-optgroup-implicit-selection.md](249-stage-2-css-required-select-optgroup-implicit-selection.md).
