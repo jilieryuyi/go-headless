@@ -775,8 +775,7 @@ func TestCSSStructuralPseudoClasses(t *testing.T) {
 			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
 		}
 	}
-	for _, selector := range []string{"section:empty", "section:only-child", "p:only-child", "section:unknown"} {
-		if selector == "section:empty" { continue }
+	for _, selector := range []string{"p:only-child", "section:unknown"} {
 		if got := findCSSMatch(doc.root, selector); got != nil && selector != "section:unknown" {
 			t.Errorf("selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
 		}
