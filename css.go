@@ -1655,7 +1655,7 @@ func resolveCSSVariables(value string, custom map[string]string, stack map[strin
 // isValidCSSCustomPropertyName validates the supported, unescaped subset of
 // CSS dashed-ident names. Escape decoding is intentionally handled separately.
 func isValidCSSCustomPropertyName(name string) bool {
-	if len(name) < 3 || !strings.HasPrefix(name, "--") {
+	if len(name) < 3 || !strings.HasPrefix(name, "--") || !utf8.ValidString(name) {
 		return false
 	}
 	for i := 2; i < len(name); i++ {
