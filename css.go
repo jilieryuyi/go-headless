@@ -1972,8 +1972,14 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
    return false
   }
   disabled := hasCSSAttribute(node, "disabled")
-  if !disabled && tag != "fieldset" && tag != "optgroup" && tag != "option" {
-   disabled = isCSSDisabledByFieldset(node)
+  if !disabled {
+   switch tag {
+   case "option":
+    disabled = node.Parent != nil && node.Parent.Type == xhtml.ElementNode &&
+     equalCSSASCIIInsensitive(node.Parent.Data, "optgroup") && hasCSSAttribute(node.Parent, "disabled")
+   case "button", "input", "select", "textarea":
+    disabled = isCSSDisabledByFieldset(node)
+   }
   }
   if name == "disabled" {
    return disabled
