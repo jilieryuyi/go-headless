@@ -167,3 +167,38 @@ func TestCSSDefaultSubmitterExplicitFormOwnerStopsAtEarlierNonFormIDMatch(t *tes
 		t.Fatal("form's own first submit button should match :default")
 	}
 }
+
+func TestCSSDefaultSubmitterUsesFirstDuplicateFormIDAndEmptyExplicitOwner(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<button id="external-first" form="duplicate-form">External</button>
+		<form id="duplicate-form">
+			<button id="first-form-second">First form</button>
+		</form>
+		<form id="duplicate-form">
+			<button id="second-form-first">Second form</button>
+		</form>
+		<form id="empty-owner-form">
+			<button id="explicit-empty-first" form="">Explicit empty</button>
+			<button id="ancestor-owned-second">Ancestor owned</button>
+		</form>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#external-first:default`,
+		`#second-form-first:default`,
+		`#ancestor-owned-second:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#first-form-second:default`,
+		`#explicit-empty-first:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
