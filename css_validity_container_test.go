@@ -3269,3 +3269,72 @@ func TestCSSAggregateValiditySeparatesMixedBarredDescendantsFromExplicitOwners(t
 		}
 	}
 }
+
+
+func TestCSSRequiredSelectCheckboxAndRadioAggregateValidityMatrix(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="mixed-required-invalid-form">
+			<fieldset id="mixed-required-invalid-fieldset">
+				<select id="mixed-required-invalid-select" required>
+					<option value="" selected>Choose</option>
+					<option value="ready">Ready</option>
+				</select>
+				<input id="mixed-required-invalid-checkbox" type="checkbox" required>
+				<input id="mixed-required-invalid-radio-a" type="radio" name="mixed-choice" required>
+				<input id="mixed-required-invalid-radio-b" type="radio" name="mixed-choice">
+			</fieldset>
+		</form>
+
+		<form id="mixed-required-valid-form">
+			<fieldset id="mixed-required-valid-fieldset">
+				<select id="mixed-required-valid-select" required>
+					<option value="">Choose</option>
+					<option value="ready" selected>Ready</option>
+				</select>
+				<input id="mixed-required-valid-checkbox" type="checkbox" required checked>
+				<input id="mixed-required-valid-radio-a" type="radio" name="valid-choice" required>
+				<input id="mixed-required-valid-radio-b" type="radio" name="valid-choice" checked>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#mixed-required-invalid-select:invalid`,
+		`#mixed-required-invalid-checkbox:invalid`,
+		`#mixed-required-invalid-radio-a:invalid`,
+		`#mixed-required-invalid-radio-b:invalid`,
+		`#mixed-required-invalid-form:invalid`,
+		`#mixed-required-invalid-fieldset:invalid`,
+		`#mixed-required-valid-select:valid`,
+		`#mixed-required-valid-checkbox:valid`,
+		`#mixed-required-valid-radio-a:valid`,
+		`#mixed-required-valid-radio-b:valid`,
+		`#mixed-required-valid-form:valid`,
+		`#mixed-required-valid-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#mixed-required-invalid-select:valid`,
+		`#mixed-required-invalid-checkbox:valid`,
+		`#mixed-required-invalid-radio-a:valid`,
+		`#mixed-required-invalid-radio-b:valid`,
+		`#mixed-required-invalid-form:valid`,
+		`#mixed-required-invalid-fieldset:valid`,
+		`#mixed-required-valid-select:invalid`,
+		`#mixed-required-valid-checkbox:invalid`,
+		`#mixed-required-valid-radio-a:invalid`,
+		`#mixed-required-valid-radio-b:invalid`,
+		`#mixed-required-valid-form:invalid`,
+		`#mixed-required-valid-fieldset:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
