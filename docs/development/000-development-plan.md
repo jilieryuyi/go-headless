@@ -696,4 +696,4 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add a relative-selector fixture where the nearest general-sibling candidate fails an earlier adjacent-sibling constraint.
 - [x] Verify matching backtracks to the earlier candidate that satisfies the full relative selector.
 - [x] Keep the regression in root `css_test.go`.
-- [ ] Verify the exact resulting head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact test commit `950b66b4051b1f9f93571d87dcf35d243f71b881` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50213429616).
