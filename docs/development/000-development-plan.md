@@ -1710,3 +1710,13 @@ Stage 180/181 follow-up: Fuzz runs 50264143157 and 50264217317 failed at test co
 - [x] Add colocated direct helper regressions in root css_test.go.
 - [ ] Verify exact-head Go tests/vet and CSS Fuzz; CI remains non-blocking.
 - Detailed record: [183-stage-2-css-attribute-selector-string-boundaries.md](183-stage-2-css-attribute-selector-string-boundaries.md).
+
+
+### Stage 180/181 verification refresh
+
+- Shared Go run 50264342477: Ubuntu and Windows passed; macOS queued. Shared CSS Fuzz run 50264342500 passed. Keep stages open pending macOS.
+
+### Stage 182 verification refresh
+
+- Go run 50264778996: Ubuntu and Windows passed; macOS queued. CSS Fuzz run 50264779011 in progress.
+- Stage 183 exact-head Go run 50264898370: Ubuntu and Windows passed; macOS queued. CSS Fuzz run 50264898511 in progress.
