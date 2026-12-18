@@ -755,11 +755,12 @@ func findCSSFunctionEnd(source string, open int) int {
 		case '(', '[', '{':
 			stack = append(stack, ch)
 		case ')', ']', '}':
-			if len(stack) == 0 { return -1 }
+			if len(stack) == 0 { continue }
 			opening := stack[len(stack)-1]
-			if ch == ')' && opening != '(' || ch == ']' && opening != '[' || ch == '}' && opening != '{' {
-				return -1
-			}
+			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
+			// A closing token that does not match the innermost block is an
+			// ordinary component value; it must not close another block.
+			if !matches { continue }
 			stack = stack[:len(stack)-1]
 			if len(stack) == 0 { return i }
 		}
