@@ -420,3 +420,70 @@ func TestCSSCheckedDefaultAndIndeterminateIgnoreForeignNamespaceElements(t *test
 		}
 	}
 }
+
+
+func TestCSSFormOwnershipAndDefaultSubmittersIgnoreForeignNamespaceElements(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="html-form-with-foreign-submitter">
+			<svg><button id="foreign-svg-submitter">Foreign</button></svg>
+			<foreignObject><button id="html-submitter-after-foreign">HTML</button></foreignObject>
+		</form>
+		<svg>
+			<form id="foreign-form-owner">
+				<foreignObject><button id="html-button-in-foreign-form">HTML</button></foreignObject>
+			</form>
+		</svg>
+		<form id="real-form-owner"></form>
+		<svg><form id="foreign-explicit-owner"></form></svg>
+		<button id="button-with-foreign-form-attribute" form="foreign-explicit-owner">No owner</button>
+		<button id="button-with-real-form-attribute" form="real-form-owner">Real owner</button>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#html-submitter-after-foreign:default`,
+		`#button-with-real-form-attribute:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want HTML default submitter", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#foreign-svg-submitter:default`,
+		`#html-button-in-foreign-form:default`,
+		`#button-with-foreign-form-attribute:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
+
+func TestCSSRadioGroupStateIgnoresForeignNamespacePeers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="html-unowned-radio" type="radio" name="shared-group">
+		<input id="html-required-unowned-radio" type="radio" name="required-group" required>
+		<svg>
+			<input id="foreign-checked-radio" type="radio" name="shared-group" checked></input>
+			<input id="foreign-required-peer" type="radio" name="required-group" checked required></input>
+		</svg>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#html-unowned-radio:indeterminate`,
+		`#html-required-unowned-radio:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want HTML radio group state", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#html-unowned-radio:checked`,
+		`#html-required-unowned-radio:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
