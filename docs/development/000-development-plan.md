@@ -1396,3 +1396,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz; exact-head CI runs `50255222762` and `50255222853` are queued. Continue subsequent stages independently.
 - [ ] Fix only reproducible specificity defects; do not block subsequent work on CI status.
 - Detailed record: [159-stage-2-css-specificity-vector-boundaries.md](159-stage-2-css-specificity-vector-boundaries.md).
+
+
+### Stage 160 — CSS attribute-name ASCII case matching
+
+**Status: IN PROGRESS**
+
+- [x] Audit attribute-name comparison; current `strings.EqualFold` performs Unicode-wide case folding.
+- [ ] Add direct matcher regressions for ASCII case-insensitivity and non-ASCII lookalike separation in root `css_test.go`.
+- [ ] Reproduce and fix the defect using ASCII-only folding; preserve attribute-value flag semantics.
+- [ ] Validate with tests/vet, cross-platform CI, and bounded CSS Fuzz; CI status must not block subsequent development.
+- Detailed record: [160-stage-2-css-attribute-name-ascii-case.md](160-stage-2-css-attribute-name-ascii-case.md).
