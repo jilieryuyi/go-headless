@@ -320,3 +320,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify style application through computed-style integration tests.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
 - [ ] Complete pending Stage 060 macOS validation and Stage 061 macOS validation.
+
+
+### Stage 063 — CSS nth-of-type positional formulas
+
+- [x] Add `:nth-of-type()` and `:nth-last-of-type()` using the shared An+B formula matcher.
+- [x] Count only element siblings with the same tag name (case-insensitive).
+- [x] Cover odd/even, fixed positions, reverse positions, and computed-style integration in `css_test.go`.
+- [ ] Verify the exact main-branch head on Ubuntu, macOS, and Windows.
+- [ ] Finish pending macOS jobs for Stages 060 and 061.
