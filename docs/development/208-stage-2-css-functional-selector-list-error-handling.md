@@ -40,5 +40,5 @@ Align functional pseudo-class argument parsing with CSS selector-list error hand
 
 - Go run [50279439004](https://github.com/jilieryuyi/go-headless/actions/runs/50279439004), triggered by the production/test change series: Ubuntu and Windows tests/vet passed; macOS remained queued at latest check.
 - Bounded CSS Fuzz run [50279439093](https://github.com/jilieryuyi/go-headless/actions/runs/50279439093) started; relative-selector fuzz was in progress at latest check.
-- Follow-up regression test commit: `935dc61d9cd230880d0cd74d9104355d328c6231`; exact-head workflow status should be checked again after GitHub registers the push.
+- Follow-up regression test commit `935dc61d9cd230880d0cd74d9104355d328c6231` additionally covers an unsupported pseudo-class branch. The available run `50279439004` is tied to `69088e70bec779478c7a400527f5fdec80560781`, not this follow-up test commit; exact latest-head validation is therefore still pending.
 - Stage 208 remains IN PROGRESS until macOS and Fuzz complete.
