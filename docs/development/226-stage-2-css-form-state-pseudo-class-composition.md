@@ -21,3 +21,9 @@ Add integration regressions proving that required/optional and enabled/disabled 
 
 - Test commit: pending.
 - CI: pending and non-blocking for subsequent independent work.
+
+## CI tracking
+
+- Go workflow run [`50287271458`](https://github.com/jilieryuyi/go-headless/actions/runs/50287271458) was in progress on Ubuntu/Windows and queued on macOS at the latest check.
+- CSS fuzz workflow run [`50287271481`](https://github.com/jilieryuyi/go-headless/actions/runs/50287271481) was queued.
+- No result is inferred from a queued or in-progress run; Stage 226 remains validation-pending.
