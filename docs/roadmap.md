@@ -1950,3 +1950,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implement safe element-only navigation and mutation APIs.
 - [ ] Verify exact-head tests and vet across supported platforms (run `50282854199`: Ubuntu/Windows running, macOS queued).
 - Detailed record: [Stage 215](development/215-stage-1-dom-tree-navigation-mutation.md).
+
+
+### Stage 216 — Document and Element collection helpers
+
+**Status: IN PROGRESS**
+
+- [x] Audit existing lookup and traversal helpers.
+- [ ] Add tag-name and class-name collection methods on Document and Element.
+- [ ] Add colocated tests and validate across supported platforms.
+- Detailed record: [Stage 216](development/216-stage-1-dom-collection-helpers.md).
