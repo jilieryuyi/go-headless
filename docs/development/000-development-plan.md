@@ -547,4 +547,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Validate the supported unescaped dashed-ident subset before resolving var() references.
 - [x] Reject empty names, whitespace, punctuation, and digit-starting names.
 - [x] Keep CSS regression tests in root `css_test.go`.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50208206206).
+
+
+### Stage 089 — Case-insensitive CSS var() function names
+
+- [x] Remove the case-sensitive precheck that skipped uppercase and mixed-case var() function names.
+- [x] Verify uppercase, title-case, mixed-case, fallback, and unresolved references in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
