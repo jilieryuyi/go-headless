@@ -827,6 +827,42 @@ func TestCSSNthChildPseudoClasses(t *testing.T) {
 	}
 }
 
+func TestCSSNthOfTypePseudoClasses(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		p:nth-of-type(odd) { color: red; }
+		p:nth-of-type(2) { font-weight: bold; }
+		p:nth-last-of-type(1) { font-style: italic; }
+		p:nth-last-of-type(2n) { text-decoration: underline; }
+	</style>
+	<section><p id="first"></p><span></span><p id="second"></p><div></div><p id="third"></p><p id="fourth"></p></section>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	cases := []struct { selector, wantID string }{
+		{"p:nth-of-type(odd)", "first"},
+		{"p:nth-of-type(2)", "second"},
+		{"p:nth-last-of-type(1)", "fourth"},
+		{"p:nth-last-of-type(2n)", "second"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
+	}
+	style, err := doc.ComputedStyle("#second")
+	if err != nil { t.Fatal(err) }
+	for property, want := range map[string]string{
+		"font-weight": "bold", "text-decoration": "underline",
+	} {
+		if got, _ := style.Get(property); got != want { t.Errorf("%s = %q, want %q", property, got, want) }
+	}
+	if got, err := doc.ComputedStyle("#first"); err != nil {
+		t.Fatal(err)
+	} else if value, _ := got.Get("color"); value != "red" {
+		t.Errorf("first paragraph color = %q, want red", value)
+	}
+}
+
 func TestCSSSelectorListQuotedAndEscapedCommas(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
 		[data-value="a,b"] { color: red; }
