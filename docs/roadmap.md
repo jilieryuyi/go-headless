@@ -2208,3 +2208,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover composition with validity and disabled states.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [231-stage-2-css-in-range-out-of-range-pseudo-classes.md](development/231-stage-2-css-in-range-out-of-range-pseudo-classes.md).
+
+
+### Stage 232 — CSS form-state pseudo-class consistency
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Correct :valid matching for controls barred from constraint validation.
+- [x] Ensure :invalid remains limited to participating invalid controls.
+- [x] Add disabled/readonly/fieldset inheritance regression tests.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [232-stage-2-css-form-state-pseudo-class-consistency.md](development/232-stage-2-css-form-state-pseudo-class-consistency.md).
