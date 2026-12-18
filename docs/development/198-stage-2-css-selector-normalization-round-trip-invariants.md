@@ -40,3 +40,9 @@ Strengthen the CSS selector parser's normalization contract after Stage 195–19
 - Corrected all newly added round-trip Fuzz seeds to use single CSS escape backslashes in commit `33e2040086102eee5318b99dc28fb2c801998e79`.
 - Re-run for the corrected head was not yet visible at the time of this update. Windows was still running and macOS queued on the prior head; selector Fuzz run [50272723766](https://github.com/jilieryuyi/go-headless/actions/runs/50272723766) remained in progress.
 - CI failure was recorded and did not stop the next corrective commit.
+
+
+## Corrected-head CI
+
+- Corrected code/test head `33e2040086102eee5318b99dc28fb2c801998e79` now has Go run [50272843684](https://github.com/jilieryuyi/go-headless/actions/runs/50272843684): Ubuntu and Windows jobs in progress; macOS queued.
+- Selector/dependency Fuzz run [50272843754](https://github.com/jilieryuyi/go-headless/actions/runs/50272843754) is in progress.
