@@ -297,3 +297,4 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS basic structural pseudo-classes](development/061-stage-2-css-basic-structural-pseudo-classes.md)
 - [Stage 2 CSS nth-child positional formulas](development/062-stage-2-css-nth-child-positional-formulas.md)
 - [Stage 2 CSS nth-of-type positional formulas](development/063-stage-2-css-nth-of-type-positional-formulas.md)
+- [Stage 2 CSS :not() functional pseudo-class](development/064-stage-2-css-not-functional-pseudo-class.md)
