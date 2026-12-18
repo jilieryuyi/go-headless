@@ -264,7 +264,7 @@ func TestCSSIdentifierEscapeValidation(t *testing.T) {
 			t.Errorf("validCSSPropertyName(%q) = false, want true", source)
 		}
 	}
-	for _, source := range []string{`color`, `1\62 ad`, `c\2f olor`} {
+	for _, source := range []string{`1color`, `1\62 ad`, `c\2f olor`} {
 		if validCSSPropertyName(source) {
 			t.Errorf("validCSSPropertyName(%q) = true, want false", source)
 		}
