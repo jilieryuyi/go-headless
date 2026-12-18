@@ -22,6 +22,7 @@ Apply CSS's ASCII case-insensitive matching consistently across remaining gramma
 ## Progress
 
 - [x] Audited remaining case-insensitive comparisons and lowercasing in `css.go`.
-- [ ] Add tests covering CSS-wide keywords, pseudo-class/function names, nth formulas, attribute flags, and `var()`.
-- [ ] Apply ASCII-only normalization to CSS grammar tokens and preserve value/name case semantics.
-- [ ] Validate exact production head; CI queue/failure does not block subsequent increments.
+- [x] Add tests covering CSS-wide keywords, overflow values, pseudo-class names, nth formulas, attribute flags, and `var()` in root `css_test.go` (test commit `6acb753f`).
+- [x] The regression exposed that Unicode `strings.ToLower("İ")` normalized a non-ASCII attribute flag to `i`; the pre-fix Ubuntu/Windows test run `50256500673` failed at this assertion as expected.
+- [x] Replaced all remaining `strings.EqualFold` and `strings.ToLower` uses in `css.go` with ASCII-only folding for CSS grammar tokens (production commit `109ebb1d`); custom property names and attribute values remain case-sensitive.
+- [ ] Exact production-head tests/vet are running in `50256520408`; bounded CSS Fuzz is running in `50256520458`. macOS remains queued. CI queue/failure does not block subsequent increments.
