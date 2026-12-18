@@ -1734,9 +1734,9 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 
 - [x] Re-read Stage 195–197 and inspect the current selector parser/Fuzz baseline.
 - [x] Identify missing parse/serialize/parse structural stability assertions in the existing selector Fuzz target.
-- [ ] Add focused round-trip regressions and Fuzz invariants in root `css_test.go`.
-- [ ] Fix demonstrated normalization defects without changing unsupported-selector behavior.
-- [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector fuzz.
+- [x] Add `FuzzCSSSelectorParserRoundTrip` and escaped delimiter/nested pseudo seeds in root `css_test.go` (`c615c6d5`).
+- [ ] Review fuzz/CI feedback and fix only demonstrated normalization defects without changing unsupported-selector behavior.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector fuzz (workflow run not yet published for code/test head).
 - Detailed record: [Stage 198](development/198-stage-2-css-selector-normalization-round-trip-invariants.md).
 
-Stage 198 planning commit: `527a572d`. Stage 197 remains open pending exact-head Go CI and selector Fuzz; latest known push run `50272429349` was queued at the baseline.
+Stage 198 planning commit: `527a572d`; round-trip Fuzz/test commit: `c615c6d5`; progress record: `0c0d8618`. Stage 197 remains open pending exact-head Go CI and selector Fuzz; latest known push run `50272429349` was queued at the baseline. Stage 198 code/test-head workflow run was not yet visible at last check; CI does not block continued work.
