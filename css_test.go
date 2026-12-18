@@ -2322,3 +2322,47 @@ func TestCSSWideKeywordsFromVarSubstitutionAreNotReinterpreted(t *testing.T) {
 		t.Errorf("custom property --keyword = %q (present=%v), want token value initial", got, ok)
 	}
 }
+
+
+func TestUnsupportedCSSCascadeRollbackKeywordsAreNotExposed(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#root { color: navy; --tone: teal; }
+		#revert { color: black; color: revert; --tone: revert; }
+		#revert-layer { color: green; color: revert-layer; --tone: revert-layer; }
+		#lower { color: maroon; }
+		#lower-revert { color: revert; }
+	</style></head><body>
+		<div id="root">
+			<div id="revert"></div>
+			<div id="revert-layer"></div>
+		</div>
+		<div id="lower"></div>
+		<div id="lower-revert" style="color: revert"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for selector, want := range map[string]string{
+		"#revert": "black",
+		"#revert-layer": "green",
+		"#lower": "maroon",
+		"#lower-revert": "maroon",
+	} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if got, ok := style.Get("color"); !ok || got != want {
+			t.Errorf("%s color = %q (present=%v), want lower supported declaration %q", selector, got, ok, want)
+		}
+	}
+	for _, selector := range []string{"#revert", "#revert-layer"} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if got, ok := style.Get("--tone"); !ok || got != "teal" {
+			t.Errorf("%s --tone = %q (present=%v), want inherited teal", selector, got, ok)
+		}
+	}
+	for _, declaration := range []string{"color: revert", "color: ReVeRt", "color: revert-layer", "--tone: revert", "--tone: revert-layer"} {
+		if parsed := ParseInlineStyle(declaration); len(parsed) != 0 {
+			t.Errorf("ParseInlineStyle(%q) = %#v, want unsupported rollback declaration omitted", declaration, parsed)
+		}
+	}
+}
