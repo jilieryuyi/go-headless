@@ -268,7 +268,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Decode hexadecimal escapes with up to six digits and the optional whitespace terminator; replace invalid scalar values with U+FFFD.
 - [x] Treat escaped LF, CR, CRLF, and form-feed as string continuations that contribute no character.
 - [x] Keep all selector regression tests together in `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 485 passed).
 - [ ] Complete pending macOS verification for Stage 056 exact-head run 50196501313 before marking that stage accepted.
 
 ### Stage 058 — CSS unquoted attribute selector values
@@ -356,7 +356,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Match relative selector chains against the anchor element, including complex descendant and sibling relationships.
 - [x] Include the maximum relative-argument specificity in the `:has()` pseudo-class specificity.
 - [x] Add matching, rejection, malformed-list, and cascade regression tests to `css_test.go`.
-- [ ] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 466 passed).
 
 
 ### Stage 067 — CSS :not() selector-list support
@@ -365,7 +365,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Match complex selector branches using the existing selector matcher.
 - [x] Calculate `:not()` specificity as the maximum specificity of its argument list.
 - [x] Add selector-list, complex-branch, rejection, and cascade regression tests in `css_test.go`.
-- [ ] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 479 passed).
 
 
 ### Stage 068 — Nested CSS functional pseudo-class composition
@@ -373,4 +373,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add regression coverage for `:not()` composed with nested `:is()` and `:where()`.
 - [x] Verify nested matching and branch alternatives across positive and negative elements.
 - [x] Verify nested functional pseudo-class specificity through computed-style cascade assertions.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+ 
+### Stage 069 — Forgiving selector-list recovery for :is() and :where()
+
+- [x] Add regression coverage proving invalid branches in `:is()` and `:where()` are discarded while valid branches remain usable.
+- [x] Cover trailing empty branches and selector lists with no valid branches.
+- [x] Verify maximum specificity is calculated only from valid branches and `:where()` remains zero-specificity.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
