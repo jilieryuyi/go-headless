@@ -4547,3 +4547,39 @@ func TestCSSDescendantMatchingBacktracksAcrossAncestorCandidates(t *testing.T) {
 		t.Fatalf("descendant selector failed to backtrack to the outer candidate: got %#v", got)
 	}
 }
+
+
+func TestCSSGeneralSiblingMatchingBacktracksAcrossCandidates(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main>
+		<i class="anchor" id="anchor"></i><!-- separator -->
+		<b class="candidate" id="first"></b>
+		<i id="intervening"></i>
+		<b class="candidate" id="nearest"></b>text
+		<p id="target"></p>
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := findCSSMatch(doc.root, "i.anchor + b.candidate ~ p#target")
+	if got == nil || attribute(got, "id") != "target" {
+		t.Fatalf("general-sibling selector did not backtrack to an earlier candidate: got %#v", got)
+	}
+}
+
+func TestCSSCombinatorTokensInsideAttributeValues(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main>
+		<section data-value="left > middle + next ~ end, with space">
+			<span id="target"></span>
+		</section>
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	selector := `section[data-value="left > middle + next ~ end, with space"] > span#target`
+	got := findCSSMatch(doc.root, selector)
+	if got == nil || attribute(got, "id") != "target" {
+		t.Fatalf("combinator-like punctuation inside quoted attribute value split the selector: got %#v", got)
+	}
+}
