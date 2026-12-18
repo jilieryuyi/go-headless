@@ -1081,3 +1081,24 @@ Stage 148 current status: implemented, verification pending. Cross-platform test
 
 
 Stage 148 additional regression: direct matching of escaped colon/dot/bracket punctuation in DOM class and ID values added in `f54fb3253d8341821effbee642107e9c501a9f2b`. Latest exact-head Go CI [50246900765](https://github.com/jilieryuyi/go-headless/actions/runs/50246900765) and Fuzz [50246900778](https://github.com/jilieryuyi/go-headless/actions/runs/50246900778) are pending.
+
+
+### Stage 148 — CSS specificity and cascade boundary audit
+
+<badge color="success">COMPLETE</badge>
+
+- [x] Fixed escaped identifier punctuation handling in specificity scanning and normalization.
+- [x] Added specificity, cascade, and actual escaped-DOM-matching regressions in root `css_test.go`.
+- [x] Cross-platform test/vet passed on Ubuntu, Windows, and macOS: [run 50246900765](https://github.com/jilieryuyi/go-headless/actions/runs/50246900765).
+- [x] Bounded Fuzz passed: 312,377 executions / 30 seconds: [run 50246900778](https://github.com/jilieryuyi/go-headless/actions/runs/50246900778).
+- Plan and closure: [148-stage-2-css-specificity-cascade-boundaries.md](development/148-stage-2-css-specificity-cascade-boundaries.md).
+
+### Stage 149 — CSS structural pseudo-class and An+B boundary audit
+
+<badge>PLANNED</badge>
+
+- [ ] Audit structural pseudo-classes, sibling indexing, and tree-shape boundaries.
+- [ ] Cover An+B sign/zero/negative values and malformed `of` clauses.
+- [ ] Audit nested `:nth-child(... of ...)` filtering and reverse indexing.
+- [ ] Keep tests colocated in root `css_test.go`.
+- Plan: [149-stage-2-css-structural-pseudo-class-anb-boundaries.md](development/149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
