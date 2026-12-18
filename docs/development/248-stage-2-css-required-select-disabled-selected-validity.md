@@ -12,7 +12,8 @@ Separate option selectedness from disabled state when evaluating a required sele
 - [x] Updated the prior disabled-optgroup invalid expectation to valid; disabledness remains independent from selectedness.
 - [x] Ubuntu and Windows full tests+vet passed in run `50295930237`.
 - [x] All bounded relative-selector, comment-removal, and custom-property cycle graph fuzz stages passed in run `50295930245`.
-- [ ] Declaration-scanner fuzz stage is in progress; macOS remains queued.
+- [x] All bounded CSS fuzz stages passed in run `50295930245`.
+- [ ] macOS remains queued; Ubuntu and Windows tests+vet passed in run `50295930237`.
 
 ## Scope
 
