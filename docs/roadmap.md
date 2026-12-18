@@ -2630,3 +2630,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [270-stage-2-css-required-applicability-range-color.md](development/270-stage-2-css-required-applicability-range-color.md).
+
+### Stage 271 — Separate readonly-capable and placeholder-capable input types
+
+**Status: PLANNED**
+
+- [ ] Add a dedicated readonly-capable input type predicate, including date/time and number states.
+- [ ] Apply it to read-write/read-only matching and readonly constraint-validation exclusion.
+- [ ] Keep placeholder-shown's narrower supported type set unchanged.
+- [ ] Add colocated tests in `css_editability_test.go` and `css_validity_container_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [271-stage-2-css-readonly-input-type-applicability.md](development/271-stage-2-css-readonly-input-type-applicability.md).
