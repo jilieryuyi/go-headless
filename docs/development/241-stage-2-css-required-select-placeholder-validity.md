@@ -10,8 +10,8 @@ Treat a selected placeholder-label option as a missing value for a required sing
 - [x] Identify the remaining gap: any selected non-disabled option currently satisfies required, including an empty-valued first direct-child placeholder option.
 - [x] Detect the placeholder-label option for a required single-select with display size one.
 - [x] Add colocated css_test.go coverage for placeholder selection, later empty-valued options, and multiple/select-size exceptions.
-- [x] Ubuntu full tests and vet passed in run 50290594757.
-- [ ] Windows tests/vet are in progress; macOS queued.
+- [x] Ubuntu and Windows full tests/vet passed in run 50290594757.
+- [ ] macOS remains queued; bounded CSS fuzz run 50290594802 is in progress.
 
 ## Scope
 
