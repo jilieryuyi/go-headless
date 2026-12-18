@@ -2164,3 +2164,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover composition with required/disabled and `:not()`.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [227-stage-2-css-placeholder-shown-pseudo-class.md](development/227-stage-2-css-placeholder-shown-pseudo-class.md).
+
+
+### Stage 228 — CSS :read-only / :read-write pseudo-classes
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Implement static read-only/read-write matching for supported text controls.
+- [x] Cover readonly, disabled, fieldset-inherited disabled, and inherently non-editable controls.
+- [x] Cover composition with required/disabled and :not().
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [228-stage-2-css-read-only-read-write-pseudo-classes.md](development/228-stage-2-css-read-only-read-write-pseudo-classes.md).
