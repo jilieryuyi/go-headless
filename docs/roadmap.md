@@ -1428,3 +1428,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Refined cycle-state handling so internal fallbacks cannot rescue a cycle but the external `var()` use-site fallback can recover (commit `4e20a8ab`).
 - [ ] Exact production head `4e20a8ab`: Windows tests in progress; Ubuntu/macOS queued.
 - Detailed record: [Stage 172](development/172-stage-2-css-custom-property-cycle-invalidation.md).
+
+
+### Stage 173 — CSS var() function simple-block boundaries
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit identified a mismatch: comma splitting understands (), [], and {}, but matching the end of var() only understands ().
+- [ ] Add tests for right parentheses inside bracketed/braced blocks and verify dependency extraction agrees with substitution.
+- [ ] Update shared boundary scanning to protect nested simple blocks, strings, and escapes.
+- Detailed record: [Stage 173](development/173-stage-2-css-var-function-simple-block-boundaries.md).
