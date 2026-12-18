@@ -14,4 +14,4 @@ Normalize whitespace in `:nth-child()` and related An+B formulas according to th
 
 ## Validation
 
-- Stage 099 exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows are pending.
+- Exact-head GitHub Actions Run `50210953524` passed on Ubuntu, macOS, and Windows, including `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
