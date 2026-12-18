@@ -2643,16 +2643,16 @@ func TestCSSHasSpecificityIncludesNestedIsAndExcludesWhere(t *testing.T) {
 
 func TestCSSHasSpecificityAccumulatesAcrossRelativeSelectorCompounds(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
-		"#card.featured { color: red; }"+
-		".card:has(> .wrap > .deep#missing) { color: blue; }"+
+		".card:has(> .wrap > .deep#deep) { color: blue; }"+
+		"#card.featured.deep { color: red; }"+
 		"</style></head><body>"+
-		"<div id=\"card\" class=\"card featured\"><span class=\"wrap\"><b class=\"deep\"></b></span></div>"+
+		"<div id=\"card\" class=\"card featured deep\"><span class=\"wrap\"><b id=\"deep\" class=\"deep\"></b></span></div>"+
 		"</body></html>"))
 	if err != nil { t.Fatal(err) }
 
 	style, err := doc.ComputedStyle("#card")
 	if err != nil { t.Fatal(err) }
 	if got, _ := style.Get("color"); got != "blue" {
-		t.Fatalf(":has() should accumulate specificity from every relative selector compound, including non-matching trailing ID: got %q, want blue", got)
+		t.Fatalf(":has() should accumulate specificity from intermediate and trailing relative selector compounds: got %q, want blue", got)
 	}
 }
