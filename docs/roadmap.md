@@ -1369,7 +1369,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit found non-ASCII identifier bytes are omitted from `var()` function boundary checks.
 - [x] Added regressions for non-ASCII identifier adjacency in both substitution and dependency scanning.
 - [x] Updated `isCSSNameByte` to recognize non-ASCII UTF-8 identifier bytes.
-- [x] Ubuntu/Windows tests/vet passed on exact production head; [ ] macOS queued; bounded Fuzz in progress.
+- [x] Ubuntu/Windows tests/vet and bounded Fuzz passed on exact production head; [ ] macOS queued.
 - Detailed record: [Stage 167](development/167-stage-2-css-var-non-ascii-name-boundary.md).
 
 
@@ -1378,6 +1378,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found a mismatch between escaped declaration names and raw `var()` references.
-- [ ] Add escaped-name and dependency-scanning regression tests.
-- [ ] Decode `var()` custom-property names before validation and lookup.
+- [x] Added escaped-name and dependency-scanning regressions in root `css_test.go`.
+- [x] Decode escaped custom-property names consistently for validation, lookup, and dependency scanning.
+- [ ] Exact-head CI checks queued; continue development independently.
 - Detailed record: [Stage 168](development/168-stage-2-css-var-escaped-custom-property-names.md).
