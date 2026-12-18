@@ -232,7 +232,8 @@ func stripCSSComments(source string) string {
 			end := strings.Index(source[i+2:], "*/")
 			if end < 0 { break }
 			i += end + 3
-			result.WriteByte(' ')
+			// CSS comments are removed; they do not synthesize whitespace.
+			// Any surrounding whitespace already exists in source and is preserved.
 			continue
 		}
 		result.WriteByte(ch)
