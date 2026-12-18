@@ -1029,3 +1029,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 
 - Stage 146 (CSS attribute-selector boundary audit): parser audit completed and colocated regression coverage added in root `css_test.go` for supported operators, empty values, case flags, escapes, and malformed selectors. Implementation commit `277e19c94d96e1aac6e4ebb3b2a6f59f24004065`. Go CI run [50245086413](https://github.com/jilieryuyi/go-headless/actions/runs/50245086413) and bounded Fuzz run [50245086501](https://github.com/jilieryuyi/go-headless/actions/runs/50245086501) were queued at record time; stage remains verification-pending. Details: [146-stage-2-css-attribute-selector-boundaries.md](146-stage-2-css-attribute-selector-boundaries.md).
+
+
+- Stage 146 verification update: initial CI run [50245086413](https://github.com/jilieryuyi/go-headless/actions/runs/50245086413) failed because of incorrect test expectations; those expectations and the CSS escape fixture were corrected in `bb68ae58b1d1384517a4dcd92e0f0f3f8a1864fa`. A fresh exact-head CI result is not yet available. Keep Stage 146 verification-pending.
