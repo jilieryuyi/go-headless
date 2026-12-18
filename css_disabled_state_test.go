@@ -273,3 +273,72 @@ func TestCSSDisabledPseudoClassesInputTypeApplicabilityMatrix(t *testing.T) {
 		`#unknown-type-fieldset-disabled:enabled`,
 	}, false)
 }
+
+func TestCSSDisabledStatePseudoClassesSelectOwnerInheritance(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<select id="direct-disabled-select" disabled>
+			<option id="direct-disabled-option">one</option>
+			<optgroup id="direct-disabled-optgroup">
+				<option id="direct-disabled-group-option">two</option>
+			</optgroup>
+		</select>
+		<fieldset disabled>
+			<select id="fieldset-disabled-select">
+				<option id="fieldset-disabled-option">one</option>
+				<optgroup id="fieldset-disabled-optgroup">
+					<option id="fieldset-disabled-group-option">two</option>
+				</optgroup>
+			</select>
+			<legend>
+				<select id="legend-enabled-select">
+					<option id="legend-enabled-option">one</option>
+					<optgroup id="legend-enabled-optgroup">
+						<option id="legend-enabled-group-option">two</option>
+					</optgroup>
+				</select>
+			</legend>
+		</fieldset>
+		<select id="enabled-select">
+			<option id="enabled-option">one</option>
+			<optgroup id="enabled-optgroup">
+				<option id="enabled-group-option">two</option>
+			</optgroup>
+		</select>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	assertCSSMatches(t, doc.root, []string{
+		`#direct-disabled-option:disabled`,
+		`#direct-disabled-optgroup:disabled`,
+		`#direct-disabled-group-option:disabled`,
+		`#fieldset-disabled-option:disabled`,
+		`#fieldset-disabled-optgroup:disabled`,
+		`#fieldset-disabled-group-option:disabled`,
+	}, true)
+
+	assertCSSMatches(t, doc.root, []string{
+		`#legend-enabled-select:enabled`,
+		`#legend-enabled-option:enabled`,
+		`#legend-enabled-optgroup:enabled`,
+		`#legend-enabled-group-option:enabled`,
+		`#enabled-select:enabled`,
+		`#enabled-option:enabled`,
+		`#enabled-optgroup:enabled`,
+		`#enabled-group-option:enabled`,
+	}, true)
+
+	assertCSSMatches(t, doc.root, []string{
+		`#direct-disabled-option:enabled`,
+		`#direct-disabled-optgroup:enabled`,
+		`#direct-disabled-group-option:enabled`,
+		`#fieldset-disabled-option:enabled`,
+		`#fieldset-disabled-optgroup:enabled`,
+		`#fieldset-disabled-group-option:enabled`,
+		`#legend-enabled-option:disabled`,
+		`#legend-enabled-optgroup:disabled`,
+		`#enabled-option:disabled`,
+		`#enabled-optgroup:disabled`,
+	}, false)
+}
