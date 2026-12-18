@@ -820,24 +820,43 @@ func findCSSFunctionEnd(source string, open int) int {
  // It skips escaped characters, quoted strings, and attribute-selector contents.
  func containsCSSHasPseudo(source string) bool {
 	var quote byte
-	bracketDepth := 0
+	stack := make([]byte, 0, 4)
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if ch == '\\' {
-			i++
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) { return false }
+			i = next - 1
 			continue
 		}
 		if quote != 0 {
 			if ch == quote { quote = 0 }
 			continue
 		}
-		if bracketDepth > 0 {
-			if ch == '"' || ch == '\'' { quote = ch; continue }
-			if ch == ']' { bracketDepth-- }
+		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
+			end := strings.Index(source[i+2:], "*/")
+			if end < 0 { return false }
+			i += end + 3
 			continue
 		}
-		if ch == '[' { bracketDepth++; continue }
-		if ch != ':' { continue }
+		insideAttribute := false
+		for _, opening := range stack {
+			if opening == '[' { insideAttribute = true; break }
+		}
+		if insideAttribute && (ch == '"' || ch == '\'') {
+			quote = ch
+			continue
+		}
+		switch ch {
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) == 0 { continue }
+			opening := stack[len(stack)-1]
+			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
+			if matches { stack = stack[:len(stack)-1] }
+		}
+		if insideAttribute || ch != ':' { continue }
 		start := i + 1
 		end := start
 		for end < len(source) && (source[end] >= 'a' && source[end] <= 'z' || source[end] >= 'A' && source[end] <= 'Z' || source[end] == '-') { end++ }
