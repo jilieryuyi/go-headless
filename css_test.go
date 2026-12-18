@@ -7025,3 +7025,59 @@ func TestCSSHasRejectsEscapedNestedPseudoClassNames(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseCSSRejectsEntireRuleWithInvalidSelectorBranch(t *testing.T) {
+	cases := []struct {
+		name   string
+		header string
+	}{
+		{name: "invalid middle branch", header: ".valid, :unsupported, .also-valid"},
+		{name: "empty trailing branch", header: ".valid,"},
+		{name: "empty middle branch", header: ".valid,,.also-valid"},
+		{name: "invalid combinator branch", header: ".valid, >"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := parseCSS(tc.header+" { color: red; }", 0)
+			if len(rules) != 0 {
+				t.Fatalf("parseCSS retained %d rule(s) for invalid selector list %q", len(rules), tc.header)
+			}
+		})
+	}
+}
+
+func TestFindCSSMatchRejectsEntireInvalidTopLevelSelectorList(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><p id="valid" class="valid"></p><p id="also-valid" class="also-valid"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		".valid, :unsupported",
+		".valid,",
+		".valid,,.also-valid",
+		".valid, >",
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) = #%s, want no match because the selector list is invalid", selector, attribute(got, "id"))
+		}
+	}
+	if got := findCSSMatch(doc.root, ".valid, .also-valid"); got == nil || attribute(got, "id") != "valid" {
+		t.Fatalf("valid selector list did not return first document-order match: %#v", got)
+	}
+}
+
+func TestCSSIsAndWhereKeepForgivingSelectorLists(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><p id="target" class="target valid"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		".target:is(.valid, :unsupported)",
+		".target:where(.valid, :unsupported)",
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil || attribute(got, "id") != "target" {
+			t.Errorf("findCSSMatch(%q) = %#v, want #target; functional selector list should remain forgiving", selector, got)
+		}
+	}
+}
