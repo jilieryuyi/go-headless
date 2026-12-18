@@ -3123,3 +3123,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify textarea, disabled-fieldset, and contenteditable inheritance boundaries.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 324 independently.
 - Detailed record: [323-stage-2-css-readonly-readwrite-applicability.md](development/323-stage-2-css-readonly-readwrite-applicability.md).
+
+### Stage 324 — Requiredness pseudo-classes versus disabled validation barredness
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify disabled supported controls still match `:required`/`:optional` according to their required attribute.
+- [x] Verify disabled controls and disabled-fieldset descendants match neither `:valid` nor `:invalid`.
+- [x] Verify disabled range input does not match requiredness pseudo-classes because required is inapplicable.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 325 independently.
+- Detailed record: [324-stage-2-css-requiredness-versus-disabled-validation.md](development/324-stage-2-css-requiredness-versus-disabled-validation.md).
