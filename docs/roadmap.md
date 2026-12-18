@@ -3255,3 +3255,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Avoid redundant regression tests and preserve the dedicated validity-container test module.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 339 independently.
 - Detailed record: [338-stage-2-css-radio-group-fieldset-ownership-boundaries.md](development/338-stage-2-css-radio-group-fieldset-ownership-boundaries.md).
+
+### Stage 339 — Select, Optgroup, and Option requiredness boundaries
+**Status: AUDIT COMPLETE; EXISTING COVERAGE SUFFICIENT; NO DUPLICATE TEST ADDED**
+- [x] Confirm selected disabled Options and disabled-Optgroup descendants remain selected values where applicable.
+- [x] Confirm placeholder classification distinguishes direct Options from Options nested in Optgroups.
+- [x] Confirm multiple selection, explicit selectedness, size-one/size-two behavior, explicit Form Owners, and aggregate propagation are covered.
+- [x] Avoid redundant tests and keep Select validity cases in `css_validity_container_test.go`.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 340 independently.
+- Detailed record: [339-stage-2-css-select-optgroup-option-requiredness.md](development/339-stage-2-css-select-optgroup-option-requiredness.md).
