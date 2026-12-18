@@ -7681,6 +7681,7 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   <select id="valid-select-implicit" required=""><option value="a">A</option><option value="b">B</option></select>
   <select id="invalid-select-implicit-placeholder" required=""><option value="">Choose</option><option value="a">A</option></select>
   <select id="valid-select-implicit-after-disabled" required=""><option disabled="">Unavailable</option><option value="a">A</option></select>
+  <select id="invalid-select-disabled-empty-default" required=""><option value="" disabled="">Choose</option><option value="a">A</option></select>
   <select id="invalid-select-no-default-multiple" multiple="" required=""><option value="a">A</option></select>
   <select id="invalid-select-no-default-size-two" size="2" required=""><option value="a">A</option></select>
   <input id="disabled" disabled="" required="">
@@ -7696,6 +7697,7 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   `#valid-select-size-two:valid`,
   `#valid-select-implicit:valid`,
   `#valid-select-implicit-after-disabled:valid`,
+  `#invalid-select-disabled-empty-default:invalid`,
   `#disabled:not(:invalid)`, `#ordinary:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
