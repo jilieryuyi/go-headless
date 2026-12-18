@@ -22,4 +22,4 @@ All CSS tests remain in `css_test.go`.
 
 ## Verification
 
-Exact-head cross-platform `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` are pending. Stage acceptance requires Ubuntu, macOS, and Windows to pass.
+GitHub Actions Run 485 completed successfully on Ubuntu, macOS, and Windows. Both `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed on all three platforms. Stage 068 is accepted.
