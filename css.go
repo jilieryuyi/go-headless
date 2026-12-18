@@ -603,6 +603,23 @@ func parseSelectorList(source string) []cssSelector {
 	return selectors
 }
 
+func serializeCSSSelectorList(selectors []cssSelector) string {
+	branches := make([]string, 0, len(selectors))
+	for _, selector := range selectors {
+		var branch strings.Builder
+		for i, part := range selector.parts {
+			if i > 0 {
+				combinator := selector.combinators[i-1]
+				branch.WriteByte(' ')
+				if combinator != ' ' { branch.WriteByte(combinator); branch.WriteByte(' ') }
+			}
+			branch.WriteString(part)
+		}
+		branches = append(branches, branch.String())
+	}
+	return strings.Join(branches, ", ")
+}
+
 // tokenizeCSSSelector separates unescaped combinators and whitespace while
 // keeping complete CSS escapes inside the current compound selector.
 func tokenizeCSSSelector(source string) ([]string, bool) {
@@ -685,6 +702,15 @@ func normalizeCSSCompound(source string) (string, bool) {
     normalized, ok := normalizeCSSCompound(argument)
     if !ok || strings.ContainsAny(normalized, " >+~,") || strings.Contains(normalized, ":not(") { return "", false }
     result.WriteString(":not("); result.WriteString(normalized); result.WriteByte(')')
+    i = end + 1
+   case "is", "where":
+    if i >= len(source) || source[i] != '(' { return "", false }
+    end := findCSSFunctionEnd(source, i)
+    if end < 0 { return "", false }
+    selectors := parseSelectorList(source[i+1:end])
+    if len(selectors) == 0 { return "", false }
+    result.WriteByte(':'); result.WriteString(name); result.WriteByte('(')
+    result.WriteString(serializeCSSSelectorList(selectors)); result.WriteByte(')')
     i = end + 1
    default: return "", false
    }
@@ -1046,6 +1072,16 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
     end := findCSSFunctionEnd(selector, i)
     if end < 0 || matchesCSSCompound(node, selector[i+1:end]) { return false }
     i = end + 1
+   } else if name == "is" || name == "where" {
+    if i >= len(selector) || selector[i] != '(' { return false }
+    end := findCSSFunctionEnd(selector, i)
+    if end < 0 { return false }
+    matched := false
+    for _, candidate := range parseSelectorList(selector[i+1:end]) {
+     if candidate.matches(node) { matched = true; break }
+    }
+    if !matched { return false }
+    i = end + 1
    } else if !matchesCSSStructuralPseudo(node, name) { return false }
   default: return false
   }
@@ -1180,7 +1216,16 @@ func cssCompoundSpecificity(part string) int {
    name := part[start:i]
    if i < len(part) && part[i] == '(' {
     end := findCSSFunctionEnd(part, i); if end < 0 { return score }
-    if name == "not" { score += cssCompoundSpecificity(part[i+1:end]) } else { score += 10 }
+    switch name {
+    case "not":
+     score += cssCompoundSpecificity(part[i+1:end])
+    case "is":
+     score += maxCSSSelectorListSpecificity(parseSelectorList(part[i+1:end]))
+    case "where":
+     // :where() and all of its arguments have zero specificity.
+    default:
+     score += 10
+    }
     i = end + 1
    } else { score += 10 }
   default: i++
@@ -1188,6 +1233,16 @@ func cssCompoundSpecificity(part string) int {
  }
  return score
 }
+func maxCSSSelectorListSpecificity(selectors []cssSelector) int {
+	maximum := 0
+	for _, selector := range selectors {
+		if specificity := selectorSpecificity(selector); specificity > maximum {
+			maximum = specificity
+		}
+	}
+	return maximum
+}
+
 func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
 	values := map[string]string{
 		"display": defaultDisplay(node.Data), "color": "black", "font-family": "serif",
