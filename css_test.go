@@ -5077,3 +5077,41 @@ func TestCSSShorthandExpansionPreservesWhitespaceInsideFunctions(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSCustomPropertyNamesRemainCaseSensitive(t *testing.T) {
+	const declarations = "--ThemeColor: red; --themecolor: blue; --Key: green; --key: yellow"
+	parsed := ParseInlineStyle(declarations)
+	for name, want := range map[string]string{
+		"--ThemeColor": "red",
+		"--themecolor": "blue",
+		"--Key":        "green",
+		"--key":        "yellow",
+	} {
+		if got, ok := parsed[name]; !ok || got != want {
+			t.Errorf("ParseInlineStyle custom property %q = %q (present=%v), want %q", name, got, ok, want)
+		}
+	}
+
+	doc, err := parseDocument(strings.NewReader(`<div id="target" style="--ThemeColor: red; --themecolor: blue; --Key: green; --key: yellow"></div>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]string{
+		"--ThemeColor": "red",
+		"--themecolor": "blue",
+		"--Key":        "green",
+		"--key":        "yellow",
+	} {
+		if got, ok := style.Get(name); !ok || got != want {
+			t.Errorf("ComputedStyle.Get(%q) = %q (present=%v), want %q", name, got, ok, want)
+		}
+	}
+	if _, ok := style.Get("--THEMECOLOR"); ok {
+		t.Error("ComputedStyle.Get matched a differently cased custom property name")
+	}
+}
