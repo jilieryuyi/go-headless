@@ -2852,3 +2852,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Ubuntu and Windows full tests/vet passed in [run 50309229888](https://github.com/jilieryuyi/go-headless/actions/runs/50309229888).
 - [ ] macOS tests/vet remain queued.
 - Detailed record: [286-stage-2-css-placeholder-shown-boundaries.md](286-stage-2-css-placeholder-shown-boundaries.md).
+
+
+### Stage 287 — Range pseudo-class applicability versus validity candidacy
+
+- [x] Audit existing numeric range coverage and matcher call sites.
+- [x] Identify that range matching is currently gated by constraint-validation candidacy.
+- [ ] Add disabled/readonly `:in-range` / `:out-of-range` regression coverage.
+- [ ] Keep `:valid`, `:invalid`, and aggregate validity exclusion semantics unchanged.
+- [ ] Verify inclusive/one-sided bounds and run focused/full CGO-disabled tests, vet, and cross-platform CI.
+- Detailed record: [287-stage-2-css-range-pseudo-class-applicability.md](287-stage-2-css-range-pseudo-class-applicability.md).
