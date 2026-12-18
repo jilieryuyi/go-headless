@@ -93,3 +93,11 @@ Code commit: `f73c8ce041424398c34d24096a6eb30c96482788`. Test commit: `2c80fdb24
 - Go run [50266577629](https://github.com/jilieryuyi/go-headless/actions/runs/50266577629): Windows running; Ubuntu and macOS queued at the latest check.
 - CSS Fuzz run [50266577647](https://github.com/jilieryuyi/go-headless/actions/runs/50266577647): in progress.
 - These jobs target the corrected test commit `7d39c17d`; no result is yet claimed.
+
+
+## Latest corrected-head CI status
+
+- Go run [50266577629](https://github.com/jilieryuyi/go-headless/actions/runs/50266577629): Ubuntu passed and Windows passed; macOS remains queued.
+- CSS Fuzz run [50266577647](https://github.com/jilieryuyi/go-headless/actions/runs/50266577647): still in progress at the latest poll. Its log artifact was not yet available for retrieval.
+- Reviewed the scanner's comment path: `parseCSS` strips comments before invoking the block-start/end scanners; quoted and escaped comment-like content already has focused regression coverage. No speculative scanner change was made without a failing case.
+- Stage 184 remains IN PROGRESS until macOS and Fuzz complete and the latest changes have verified results.
