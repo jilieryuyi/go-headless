@@ -1508,3 +1508,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Added `isCSSNameByteBefore` and used it in variable substitution and dependency scanning.
 - [x] Stage 169 exact production head `70573504`: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded Fuzz in progress.
 - Detailed record: [169-stage-2-css-var-escaped-identifier-boundary.md](169-stage-2-css-var-escaped-identifier-boundary.md).
+
+
+### Stage 170 — Escaped CSS function names in var() scanning
+
+**Status: IN PROGRESS**
+
+- [x] Audit found literal-only `var(` matching despite existing CSS identifier escape decoding support.
+- [ ] Add escaped hexadecimal function-name, case, string, and boundary regressions.
+- [ ] Decode CSS function identifiers and use the shared scanner in substitution and dependency scanning.
+- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- Detailed record: [170-stage-2-css-var-escaped-function-names.md](170-stage-2-css-var-escaped-function-names.md).
