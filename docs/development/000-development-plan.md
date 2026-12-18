@@ -674,3 +674,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify nested `:is()` contributes maximum specificity and `:where()` contributes zero.
 - [x] Keep tests in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 105 — `:has()` specificity across relative compounds
+
+- [x] Cover specificity contributions from intermediate and trailing relative selector compounds.
+- [x] Ensure a non-matching trailing ID branch still affects cascade specificity.
+- [x] Keep the test in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
