@@ -1385,3 +1385,14 @@ Detailed record: [158-stage-2-css-functional-pseudo-class-specificity.md](158-st
 
 
 Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argument specificity regression coverage in commit `41de75eb37a011452a2165b4deb222e883a0eac7`. Awaiting CI for this latest test commit; stage remains IN PROGRESS.
+
+
+### Stage 159 — CSS selector specificity vector boundaries
+
+**Status: IN PROGRESS**
+
+- [x] Review specificity tuple comparison, compound accumulation, nested selector-list maximums, and relative-selector anchor handling.
+- [ ] Add exact specificity-vector assertions for simple, compound, nested functional, and relative selectors in root `css_test.go`.
+- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz; record exact-head evidence.
+- [ ] Fix only reproducible specificity defects; do not block subsequent work on CI status.
+- Detailed record: [159-stage-2-css-specificity-vector-boundaries.md](159-stage-2-css-specificity-vector-boundaries.md).
