@@ -2514,9 +2514,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 260 — CSS indeterminate test-file compilation repair
 
-**Status: PLANNED — CI BUILD FAILURE DIAGNOSED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
 - [x] Identify duplicate package/import declarations in `css_indeterminate_test.go` as the Ubuntu setup failure.
-- [ ] Consolidate the related indeterminate tests into one valid Go test file.
+- [x] Consolidate the related indeterminate tests into one valid Go test file.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [260-stage-2-css-indeterminate-test-file-compilation-repair.md](development/260-stage-2-css-indeterminate-test-file-compilation-repair.md).
