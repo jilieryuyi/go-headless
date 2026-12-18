@@ -1486,13 +1486,23 @@ func maxCSSSelectorListSpecificityFromRelative(source string) cssSpecificity {
 }
 
 func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
+	return computeNodeStyleCached(node, rules, make(map[*xhtml.Node]map[string]string))
+}
+
+// computeNodeStyleCached memoizes each ancestor's computed values for one
+// style query. Cached maps are treated as immutable; child nodes copy inherited
+// entries into their own map before applying declarations.
+func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.Node]map[string]string) map[string]string {
+	if values, ok := cache[node]; ok {
+		return values
+	}
 	values := map[string]string{
 		"display": defaultDisplay(node.Data), "color": "black", "font-family": "serif",
 		"font-size": "16px", "font-style": "normal", "font-weight": "normal",
 		"line-height": "normal", "visibility": "visible",
 	}
 	if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
-		parent := computeNodeStyle(node.Parent, rules)
+		parent := computeNodeStyleCached(node.Parent, rules, cache)
 		for property := range inheritedCSSProperties { if value, ok := parent[property]; ok { values[property] = value } }
 	}
 	candidates := make(map[string]cssCandidate)
@@ -1513,7 +1523,7 @@ func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
 	for property, candidate := range candidates {
 		switch candidate.value {
 		case "inherit":
-			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode { values[property] = computeNodeStyle(node.Parent, rules)[property] }
+			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode { values[property] = computeNodeStyleCached(node.Parent, rules, cache)[property] }
 		case "initial":
 			if initial, ok := initialCSSValues[property]; ok {
 				values[property] = initial
@@ -1525,7 +1535,7 @@ func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
 			// as initial for non-inherited properties.
 			if inheritedCSSProperties[property] {
 				if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
-					if inherited, ok := computeNodeStyle(node.Parent, rules)[property]; ok {
+					if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok {
 						values[property] = inherited
 					}
 				}
@@ -1538,6 +1548,7 @@ func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
 			values[property] = candidate.value
 		}
 	}
+	cache[node] = values
 	return values
 }
 

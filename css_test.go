@@ -1605,3 +1605,43 @@ func TestCSSInheritanceAcrossDeepDOMTree(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSComputedStyleCacheDoesNotLeakAcrossQueries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		body { color: navy; font-weight: bold; }
+		#first { color: red; }
+		#second { color: green; }
+	</style></head><body><div id="first"></div><div id="second"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	first, err := doc.ComputedStyle("#first")
+	if err != nil { t.Fatal(err) }
+	first.values["color"] = "mutated"
+	first.values["font-weight"] = "normal"
+
+	second, err := doc.ComputedStyle("#second")
+	if err != nil { t.Fatal(err) }
+	if got, _ := second.Get("color"); got != "green" {
+		t.Errorf("second query color = %q, want green", got)
+	}
+	if got, _ := second.Get("font-weight"); got != "bold" {
+		t.Errorf("second query inherited font-weight = %q, want bold", got)
+	}
+}
+
+func BenchmarkCSSComputedStyleDeepTree(b *testing.B) {
+	var html strings.Builder
+	html.WriteString("<html><head><style>body { color: teal; font-weight: bold; }</style></head><body>")
+	for i := 0; i < 128; i++ { html.WriteString("<div>") }
+	html.WriteString("<span id=\"benchmark-target\"></span>")
+	for i := 0; i < 128; i++ { html.WriteString("</div>") }
+	html.WriteString("</body></html>")
+	doc, err := parseDocument(strings.NewReader(html.String()))
+	if err != nil { b.Fatal(err) }
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if _, err := doc.ComputedStyle("#benchmark-target"); err != nil { b.Fatal(err) }
+	}
+}

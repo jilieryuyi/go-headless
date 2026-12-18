@@ -470,3 +470,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add a deep-DOM inheritance regression to exercise recursive computed-style resolution.
 - [x] Keep CSS regression tests grouped in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 080 — CSS computed-style ancestor memoization
+
+- [x] Cache ancestor computed values within a single style query to avoid recalculating the same parent for each inherited or CSS-wide keyword property.
+- [x] Keep cached maps immutable and copy inherited values into child maps.
+- [x] Add regressions proving separate computed-style queries cannot leak mutations or values.
+- [x] Add a deep-tree computed-style benchmark with allocation reporting.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

@@ -338,3 +338,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 
 - [Stage 2 CSS cross-platform stability and boundary regressions](development/079-stage-2-css-cross-platform-stability.md)
+
+
+- [Stage 2 CSS computed-style ancestor memoization](development/080-stage-2-css-computed-style-ancestor-memoization.md)
