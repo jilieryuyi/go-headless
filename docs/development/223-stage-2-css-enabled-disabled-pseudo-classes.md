@@ -16,7 +16,7 @@ Add bounded static matching for enabled and disabled HTML form controls.
 
 - Supported elements: `button`, `fieldset`, `input`, `optgroup`, `option`, `select`, and `textarea`.
 - The current bounded implementation uses the element's own `disabled` attribute.
-- Disabled-state inheritance from a disabled `fieldset` (including the first-`legend` exception), and propagation from disabled `select` / `optgroup` ancestors to options, are not implemented yet.
+- Disabled-state inheritance from a disabled `fieldset` (including the first-`legend` exception), and propagation from a disabled parent `optgroup` to options, are not implemented yet. A disabled `select` does not independently make each option match `:disabled`.
 - This is static HTML attribute matching; it does not model script-driven form state.
 - All CSS selector regression tests remain together in root `css_test.go`.
 
