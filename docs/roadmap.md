@@ -3629,8 +3629,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 376 — CSS namespace declaration ordering and stylesheet isolation
-**Status: IMPLEMENTATION COMMITTED; CI VALIDATION QUEUED**
+**Status: IMPLEMENTATION COMMITTED; UBUNTU / WINDOWS PASSED; MACOS QUEUED**
 - [x] Enforce namespace declaration prelude ordering (76a0803).
 - [x] Add colocated ordering and multiple style-element isolation regressions (d8d2729, fd0fabf).
-- [ ] Verify exact-head Go CI 50334611631 and CSS fuzz 50334611617; CI does not block Stage 377.
+- [x] Exact-head Go CI 50334611631: Ubuntu and Windows passed tests and vet; macOS remains queued.
+- [ ] Complete CSS fuzz run 50334611617; CI does not block Stage 377.
 - Detailed record: [376-stage-2-css-namespace-ordering.md](development/376-stage-2-css-namespace-ordering.md).
