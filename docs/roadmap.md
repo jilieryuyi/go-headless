@@ -1671,6 +1671,6 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit existing fuzz target; repeatability is covered, emitted-value structural invariants are not.
-- [ ] Add malformed-input Fuzz seeds and assertions to root `css_test.go`.
-- [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Add malformed-input Fuzz seeds and assertions to root `css_test.go` (Fuzz/regressions `bf8bf02`; corrected fixture `893bbc8`).
+- [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz (corrected exact-head validation pending; earlier Go [50270131443](https://github.com/jilieryuyi/go-headless/actions/runs/50270131443) queued, Fuzz [50270131341](https://github.com/jilieryuyi/go-headless/actions/runs/50270131341) running).
 - Detailed record: [Stage 192](development/192-stage-2-css-declaration-structural-fuzz-invariants.md).
