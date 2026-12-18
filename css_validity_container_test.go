@@ -3659,7 +3659,7 @@ func TestCSSRequiredRadioGroupsRespectNestedDisabledFieldsetLegendExceptions(t *
 					<legend>
 						<input id="nested-legend-satisfied-required" type="radio" name="shared-choice" form="nested-legend-satisfied-owner" required>
 					</legend>
-					<input id="nested-satisfied-disabled-peer" type="radio" name="shared-choice" form="nested-legend-satisfied-owner">
+					<input id="nested-satisfied-disabled-peer" type="radio" name="shared-choice" form="nested-legend-satisfied-owner" checked>
 				</fieldset>
 				<fieldset id="nested-isolated-radio-fieldset" disabled>
 					<legend>
@@ -3669,7 +3669,6 @@ func TestCSSRequiredRadioGroupsRespectNestedDisabledFieldsetLegendExceptions(t *
 			</legend>
 		</fieldset>
 
-		<input id="nested-satisfied-external-checked" type="radio" name="shared-choice" form="nested-legend-satisfied-owner" checked>
 		<input id="nested-unrelated-external-checked" type="radio" name="shared-choice" form="nested-legend-unrelated-owner" checked>
 	</body></html>`))
 	if err != nil {
