@@ -5545,3 +5545,22 @@ func TestCSSVarFallbackSplittingIgnoresMismatchedClosers(t *testing.T) {
 		t.Errorf("splitCSSVarArguments(%q) = (%q, %q, %v), want (%q, %q, true)", input, name, fallback, ok, `([a),b])`, "green")
 	}
 }
+
+
+func TestCSSWhitespaceSplittingRequiresMatchingNestedDelimiters(t *testing.T) {
+	input := `alpha ([a)] beta) gamma`
+	got := splitCSSWhitespace(input)
+	want := []string{`alpha`, `([a)] beta)`, `gamma`}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("splitCSSWhitespace(%q) = %#v, want %#v", input, got, want)
+	}
+}
+
+func TestCSSWhitespaceSplittingKeepsWhitespaceInMixedBlocks(t *testing.T) {
+	input := `alpha {items: [one two], color: rgb(1 2 3)} omega`
+	got := splitCSSWhitespace(input)
+	want := []string{`alpha`, `{items: [one two], color: rgb(1 2 3)}`, `omega`}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("splitCSSWhitespace(%q) = %#v, want %#v", input, got, want)
+	}
+}
