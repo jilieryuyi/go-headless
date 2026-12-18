@@ -24,12 +24,12 @@ Enforce the stylesheet prelude ordering constraints around `@charset`, `@import`
 ## Progress
 
 - [x] Audit the current prelude state machine and identify the late-import ordering gap.
-- [ ] Implement explicit charset/import/namespace prelude state.
-- [ ] Add colocated parser regressions in `css_test.go`.
-- [ ] Verify focused/full Go tests, vet, exact-head cross-platform CI, and CSS fuzzing when available.
+- [x] Implement explicit charset/import/namespace prelude state (`bf325f4`).
+- [x] Add colocated parser regressions in `css_test.go` (`143b193`).
+- [ ] Verify focused/full Go tests, vet, exact-head cross-platform CI, and CSS fuzzing when available. Current code head: `143b1939a27269411aa6956c887d216e1d74bc2b`; Go run [50414063530](https://github.com/jilieryuyi/go-headless/actions/runs/50414063530), fuzz run [50414063499](https://github.com/jilieryuyi/go-headless/actions/runs/50414063499).
 - [ ] Update the plan, roadmap, and this record with exact commits and validation.
 
 ## Status
 
-PLANNED; implementation and regression coverage are the next actions. Stage 376 remains independently pending macOS CI.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head Go CI and CSS fuzzing are queued. Stage 376 remains independently pending macOS CI.
 
