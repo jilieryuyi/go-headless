@@ -2121,6 +2121,36 @@ func isCSSOptionDisabled(option *xhtml.Node) bool {
   equalCSSASCIIInsensitive(parent.Data, "optgroup") && hasCSSAttribute(parent, "disabled")
 }
 
+func cssSelectOptions(selectNode *xhtml.Node) []*xhtml.Node {
+ if selectNode == nil || selectNode.Type != xhtml.ElementNode ||
+  !equalCSSASCIIInsensitive(selectNode.Data, "select") {
+  return nil
+ }
+ var options []*xhtml.Node
+ var visit func(*xhtml.Node)
+ visit = func(current *xhtml.Node) {
+  for child := current.FirstChild; child != nil; child = child.NextSibling {
+   if child.Type != xhtml.ElementNode {
+    continue
+   }
+   // A nested select owns its own option list and must not contribute
+   // options or selectedness to this select.
+   if equalCSSASCIIInsensitive(child.Data, "select") {
+    continue
+   }
+   if equalCSSASCIIInsensitive(child.Data, "option") {
+    options = append(options, child)
+    // Option descendants are label content, not additional options in
+    // the containing select's option list.
+    continue
+   }
+   visit(child)
+  }
+ }
+ visit(selectNode)
+ return options
+}
+
 func isCSSStaticallyValidControl(node *xhtml.Node) bool {
  if !isCSSConstraintValidationCandidate(node) { return false }
  tag := asciiLower(node.Data)
@@ -2140,29 +2170,19 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
   if tag == "select" {
    selected := false
    hasExplicitSelection := false
-   var firstOption *xhtml.Node
-   var walk func(*xhtml.Node)
-   walk = func(current *xhtml.Node) {
-    for child := current.FirstChild; child != nil; child = child.NextSibling {
-     if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") {
-      if hasCSSAttribute(child, "selected") {
-       hasExplicitSelection = true
-       if !isCSSOptionDisabled(child) && !isCSSSelectPlaceholderOption(node, child) {
-        selected = true
-       }
-      }
-      if firstOption == nil {
-       firstOption = child
-      }
+   options := cssSelectOptions(node)
+   for _, option := range options {
+    if hasCSSAttribute(option, "selected") {
+     hasExplicitSelection = true
+     if !isCSSOptionDisabled(option) && !isCSSSelectPlaceholderOption(node, option) {
+      selected = true
      }
-     walk(child)
     }
    }
-   walk(node)
-   if !hasExplicitSelection && isCSSSelectDisplaySizeOne(node) && firstOption != nil {
+   if !hasExplicitSelection && isCSSSelectDisplaySizeOne(node) && len(options) > 0 {
     // Disabled state does not change the option that receives implicit
     // selectedness; it is evaluated separately from option ordering.
-    selected = !isCSSSelectPlaceholderOption(node, firstOption)
+    selected = !isCSSSelectPlaceholderOption(node, options[0])
    }
    if !selected { return false }
   } else if !hasValue || value == "" { return false }
