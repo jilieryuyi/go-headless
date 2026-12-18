@@ -1516,3 +1516,15 @@ Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed,
 - [x] Add colocated nested-separator and malformed-value recovery tests.
 - [ ] Exact-head Go tests/vet and bounded CSS Fuzz pending.
 - Detailed record: [Stage 179](development/179-stage-2-css-declaration-splitting-recovery-pairing.md).
+
+
+### Stage 180 — CSS selector tokenizer delimiter pairing
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit selector tokenizer nesting rules.
+- [x] Reject crossed/mismatched `]` and `)` closers using a typed stack.
+- [x] Preserve quoted/escaped delimiters and top-level combinator splitting.
+- [x] Add direct tokenizer regressions in root css_test.go.
+- [ ] Exact-head Go tests/vet and CSS Fuzz pending.
+- Detailed record: [Stage 180](development/180-stage-2-css-selector-tokenizer-delimiter-pairing.md).
