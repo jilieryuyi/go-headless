@@ -2859,12 +2859,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 290 — Read-only/read-write editability boundaries
 
-**Status: PLANNED**
+**Status: REGRESSION TESTS ADDED — VALIDATION PENDING**
 
 - [x] Audit editability pseudo-class implementation and helpers.
-- [ ] Add input-type readonly applicability matrix.
-- [ ] Cover textarea, disabled controls, and fieldset legend exception.
-- [ ] Cover contenteditable inheritance and nested overrides.
-- [ ] Verify non-editable elements and select are not `:read-write`.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- [x] Add input-type readonly applicability matrix.
+- [x] Cover textarea, disabled controls, and fieldset legend exception.
+- [x] Cover contenteditable inheritance and nested overrides.
+- [x] Verify non-editable elements and select are not `:read-write`.
+- [ ] Exact-head CI and local test/vet validation pending; no workflow run was returned for the test commit.
 - Detailed record: [290-stage-2-css-readonly-readwrite-editability.md](development/290-stage-2-css-readonly-readwrite-editability.md).
