@@ -59,3 +59,14 @@ Code commit: `f73c8ce041424398c34d24096a6eb30c96482788`. Test commit: `2c80fdb24
 - Bounded declaration lookahead now stops at unescaped `{`, `}`, or `;`, while consuming CSS escapes before checking delimiters (`f496bc1d`).
 - Added direct tests for valid declaration prefixes and rule-boundary false positives (`828711ea`).
 - A new exact-head CI run for the latest test commit has not yet appeared; Stage remains IN PROGRESS.
+
+
+## Outer-rule recovery and block-start audit
+
+- Run [50265899051](https://github.com/jilieryuyi/go-headless/actions/runs/50265899051) and its subsequent exact-head Go run [50265937216](https://github.com/jilieryuyi/go-headless/actions/runs/50265937216) still failed the existing layout case where an unclosed function has no following recoverable declaration. The failure was caused by the scanner refusing to let the outer rule brace recover an unmatched inner component.
+- Added conservative outer-rule recovery: at a mismatched `}`, if the remaining suffix cannot close the outstanding nested component, treat this brace as the current rule's closing boundary (`5358b222`). If a later matching closer exists, keep scanning the nested component.
+- Added regressions for malformed-function/no-recovery and for a crossed closer followed by valid matching closers (`6af43241`).
+- Continued the planned `findCSSBlockStart` audit. It now tracks nested `()`, ([]), and nested braces and only returns a top-level rule opener; crossed delimiters do not pop unrelated openers (`d303adf3`).
+- Added direct tests for braces inside functions/brackets and crossed nested delimiters (`251ea7c6`, `7ea10dd8`).
+- Go run [50266185119](https://github.com/jilieryuyi/go-headless/actions/runs/50266185119), associated with the outer-rule recovery commit: Ubuntu and Windows passed; macOS remains queued. Fuzz run [50266185093](https://github.com/jilieryuyi/go-headless/actions/runs/50266185093) is still running.
+- The newest block-start scanner/test commits were pushed after that run; exact-head CI for `7ea10dd8` has not appeared yet. Stage remains IN PROGRESS.
