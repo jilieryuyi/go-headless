@@ -1850,5 +1850,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Inspect the strict top-level relative-list parser and :has() rejection path.
 - [x] Add all-or-nothing relative-list tests and nested forgiving pseudo-class tests.
-- [ ] Verify exact-head full tests/vet, platform CI, and bounded Fuzz.
+- [x] Ubuntu tests/vet passed; Windows in progress and macOS queued.
+- [ ] Complete cross-platform tests/vet and bounded selector Fuzz.
 - Detailed record: [Stage 209](development/209-stage-2-css-has-relative-list-error-handling.md).
