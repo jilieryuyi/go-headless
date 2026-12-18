@@ -1824,7 +1824,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 189 — CSS declaration recovery with comments inside property names
 
 - [x] Audit found recovery lookahead only skips leading comments and rejects otherwise valid property names containing removable comments.
-- [ ] Ignore complete comments throughout the property token while preserving comment-removal joining semantics.
-- [ ] Add direct and end-to-end regression coverage plus fuzz seeds in root `css_test.go`.
-- [ ] Verify focused tests, full CGO-disabled tests/vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Ignore complete comments throughout the property token while preserving comment-removal joining semantics.
+- [x] Add direct and end-to-end regression coverage plus fuzz seeds in root `css_test.go`.
+- [ ] Verify focused tests, full CGO-disabled tests/vet, cross-platform CI, and bounded CSS fuzz (exact-head code/test commit `089f4b7989d32162c843b5046c7189f489a179f7`; Actions run not yet published).
 - Detailed record: [Stage 189](189-stage-2-css-declaration-recovery-inline-comments.md).
