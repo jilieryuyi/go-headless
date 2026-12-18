@@ -314,3 +314,100 @@ func TestDocumentQuerySelectorRejectsUnsupportedCombinatorsAndLists(t *testing.T
 		})
 	}
 }
+
+
+func TestElementInnerHTMLSerializesOnlyChildren(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target"><span>one &amp; two</span>tail</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+	if element == nil {
+		t.Fatal("target element was not found")
+	}
+
+	got, err := element.InnerHTML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `<span>one &amp; two</span>tail`; got != want {
+		t.Fatalf("InnerHTML() = %q, want %q", got, want)
+	}
+	outer, err := element.HTML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(outer, `<div id="target">`) || !strings.HasSuffix(outer, `</div>`) {
+		t.Fatalf("HTML() should remain outer-element serialization, got %q", outer)
+	}
+}
+
+func TestElementSetInnerHTMLReplacesChildren(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target"><i>old</i></div><p id="sibling">keep</p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+	if element == nil {
+		t.Fatal("target element was not found")
+	}
+
+	if err := element.SetInnerHTML(`<strong>new &amp; safe</strong>plain text`); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := element.TextContent(), "new & safeplain text"; got != want {
+		t.Fatalf("TextContent() after SetInnerHTML = %q, want %q", got, want)
+	}
+	if got := doc.QuerySelector("#target > strong"); got == nil {
+		t.Fatal("SetInnerHTML did not parse markup into child elements")
+	}
+	if got := doc.GetElementByID("sibling"); got == nil || got.TextContent() != "keep" {
+		t.Fatal("SetInnerHTML changed a sibling outside the target element")
+	}
+	if got, _ := element.InnerHTML(); got != `<strong>new &amp; safe</strong>plain text` {
+		t.Fatalf("InnerHTML() after replacement = %q", got)
+	}
+
+	if err := element.SetInnerHTML(""); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := element.InnerHTML(); got != "" {
+		t.Fatalf("InnerHTML() after empty replacement = %q, want empty", got)
+	}
+}
+
+func TestElementSetInnerHTMLUsesHTMLFragmentContext(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><table id="target"></table></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+	if element == nil {
+		t.Fatal("table element was not found")
+	}
+
+	if err := element.SetInnerHTML(`<tr><td>cell</td></tr>`); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := element.InnerHTML(); got != `<tbody><tr><td>cell</td></tr></tbody>` {
+		t.Fatalf("table InnerHTML() = %q, want context-normalized tbody fragment", got)
+	}
+}
+
+func TestElementInnerHTMLHandlesInvalidReceiver(t *testing.T) {
+	var element *Element
+	if _, err := element.InnerHTML(); err == nil {
+		t.Fatal("InnerHTML on nil element succeeded, want error")
+	}
+	if err := element.SetInnerHTML("<b>ignored</b>"); err == nil {
+		t.Fatal("SetInnerHTML on nil element succeeded, want error")
+	}
+
+	nonElement := &Element{node: &xhtml.Node{Type: xhtml.TextNode, Data: "text"}}
+	if _, err := nonElement.InnerHTML(); err == nil {
+		t.Fatal("InnerHTML on non-element node succeeded, want error")
+	}
+	if err := nonElement.SetInnerHTML("<b>ignored</b>"); err == nil {
+		t.Fatal("SetInnerHTML on non-element node succeeded, want error")
+	}
+}
