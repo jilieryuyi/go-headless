@@ -5660,7 +5660,7 @@ func TestContainsCSSHasPseudoIgnoresCommentsAndEscapedColons(t *testing.T) {
 	for _, source := range []string{
 		`/* :has(.hidden) */ .card`,
 			`.card /* :has(.hidden) */ > .item`,
-			`.card\\:has(.escaped)`,
+			`.card\:has(.escaped)`,
 			`[data-note=":has(.quoted)"]`,
 	} {
 		if containsCSSHasPseudo(source) {
