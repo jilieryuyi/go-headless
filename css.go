@@ -710,35 +710,70 @@ func serializeCSSSelectorList(selectors []cssSelector) string {
 // tokenizeCSSSelector separates unescaped combinators and whitespace while
 // keeping complete CSS escapes inside the current compound selector.
 func tokenizeCSSSelector(source string) ([]string, bool) {
- var tokens []string
- var current strings.Builder
- var quote byte
- bracketDepth := 0
- parenDepth := 0
- flush := func() { if current.Len() > 0 { tokens = append(tokens, current.String()); current.Reset() } }
- for i := 0; i < len(source); i++ {
-  ch := source[i]
-  if ch == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return nil, false }; current.WriteString(source[i:next]); i = next-1; continue }
-  if quote != 0 { current.WriteByte(ch); if ch == quote { quote = 0 }; continue }
-  if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
-   end := strings.Index(source[i+2:], "*/")
-   if end < 0 { break }
-   i += end + 3
-   continue
-  }
-  if bracketDepth > 0 && (ch == '"' || ch == '\'') { quote = ch; current.WriteByte(ch); continue }
-  if ch == '[' { bracketDepth++; current.WriteByte(ch); continue }
-  if ch == ']' { bracketDepth--; if bracketDepth < 0 { return nil, false }; current.WriteByte(ch); continue }
-  if bracketDepth == 0 && ch == '(' { parenDepth++; current.WriteByte(ch); continue }
-  if bracketDepth == 0 && ch == ')' { parenDepth--; if parenDepth < 0 { return nil, false }; current.WriteByte(ch); continue }
-  if bracketDepth == 0 && parenDepth == 0 && isCSSWhitespace(ch) { flush(); continue }
-  if bracketDepth == 0 && parenDepth == 0 && (ch == '>' || ch == '+' || ch == '~') { flush(); tokens = append(tokens, string(ch)); continue }
-  current.WriteByte(ch)
- }
- if quote != 0 || bracketDepth != 0 || parenDepth != 0 { return nil, false }
- flush()
- return tokens, true
+	var tokens []string
+	var current strings.Builder
+	var quote byte
+	stack := make([]byte, 0, 4)
+	flush := func() {
+		if current.Len() > 0 {
+			tokens = append(tokens, current.String())
+			current.Reset()
+		}
+	}
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if ch == '\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) { return nil, false }
+			current.WriteString(source[i:next])
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			current.WriteByte(ch)
+			if ch == quote { quote = 0
+			} else if ch == '\n' || ch == '\r' || ch == '\f' { return nil, false }
+			continue
+		}
+		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
+			end := strings.Index(source[i+2:], "*/")
+			if end < 0 { break }
+			i += end + 3
+			continue
+		}
+		if len(stack) > 0 && stack[len(stack)-1] == '[' && (ch == '"' || ch == '\'') {
+			quote = ch
+			current.WriteByte(ch)
+			continue
+		}
+		switch ch {
+		case '[', '(':
+			stack = append(stack, ch)
+			current.WriteByte(ch)
+		case ']', ')':
+			if len(stack) == 0 { return nil, false }
+			opening := stack[len(stack)-1]
+			if ch == ']' && opening != '[' || ch == ')' && opening != '(' { return nil, false }
+			stack = stack[:len(stack)-1]
+			current.WriteByte(ch)
+		default:
+			if len(stack) == 0 && isCSSWhitespace(ch) {
+				flush()
+				continue
+			}
+			if len(stack) == 0 && (ch == '>' || ch == '+' || ch == '~') {
+				flush()
+				tokens = append(tokens, string(ch))
+				continue
+			}
+			current.WriteByte(ch)
+		}
+	}
+	if quote != 0 || len(stack) != 0 { return nil, false }
+	flush()
+	return tokens, true
 }
+
 func findCSSFunctionEnd(source string, open int) int {
 	if open < 0 || open >= len(source) || source[open] != '(' { return -1 }
 	// A typed stack enforces CSS simple-block nesting order. Independent
