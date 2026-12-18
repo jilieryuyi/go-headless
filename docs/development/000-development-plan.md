@@ -1155,3 +1155,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - Initial Stage 149 CI [50247221447](https://github.com/jilieryuyi/go-headless/actions/runs/50247221447) found an incorrect expected set for `n-2`; corrected test expectations in `de6da468f6ad7e4a519cae74d1851ba3886d90f5`. This was a fixture expectation issue, not a production defect.
 - [ ] Exact corrected-head Go CI: [50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147).
 - [ ] Exact corrected-head bounded Fuzz: [50247241109](https://github.com/jilieryuyi/go-headless/actions/runs/50247241109).
+
+
+- Corrected reverse-index expectations after run [50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147): `-n+2` selects the last two siblings and `n-2` selects all positive indices. Test-only correction commit `388c19b9ddaae41ed11f81925587787c0a443a16`.
+- [ ] Exact-head CI [50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760) and Fuzz [50247404764](https://github.com/jilieryuyi/go-headless/actions/runs/50247404764).
