@@ -15,11 +15,11 @@ Apply HTML's ASCII case-insensitive attribute-name matching only to HTML namespa
 ## Progress
 
 - [x] Inspect `matchesCSSAttributeSelector`; identify unconditional ASCII-folding of attribute names.
-- [ ] Scope ASCII-insensitive attribute-name matching to HTML namespace nodes.
-- [ ] Add colocated mixed-namespace attribute selector regressions in `css_test.go`.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 374.
+- [x] Scope ASCII-insensitive attribute-name matching to HTML namespace nodes; foreign namespace nodes compare exact attribute names (`ffdef31`).
+- [x] Add colocated HTML / SVG / MathML attribute-name case regressions in `css_test.go` (`cf79762`).
+- [ ] Exact-head CI [50331040326](https://github.com/jilieryuyi/go-headless/actions/runs/50331040326) and [50331040149](https://github.com/jilieryuyi/go-headless/actions/runs/50331040149) are queued; CI does not block Stage 374.
 - [ ] Update plan, roadmap, and this record with exact commits and validation.
 
 ## Status
 
-PLANNED; IMPLEMENTATION NOT YET COMMITTED.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI QUEUED.
