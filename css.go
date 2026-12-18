@@ -647,7 +647,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    switch name {
    case "root", "empty", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
-   case "nth-child", "nth-last-child":
+   case "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type":
     if i >= len(source) || source[i] != '(' { return "", false }
     end := strings.IndexByte(source[i+1:], ')')
     if end < 0 { return "", false }
@@ -1005,7 +1005,7 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
    start := i
    for i < len(selector) && (selector[i] >= 'a' && selector[i] <= 'z' || selector[i] == '-') { i++ }
    name := selector[start:i]
-   if name == "nth-child" || name == "nth-last-child" {
+   if name == "nth-child" || name == "nth-last-child" || name == "nth-of-type" || name == "nth-last-of-type" {
     if i >= len(selector) || selector[i] != '(' { return false }
     end := strings.IndexByte(selector[i+1:], ')')
     if end < 0 || !matchesCSSNthPseudo(node, name, selector[i+1:i+1+end]) { return false }
@@ -1033,18 +1033,17 @@ func validCSSNthFormula(formula string) bool {
 
 func matchesCSSNthPseudo(node *xhtml.Node, name, formula string) bool {
  if node == nil || node.Type != xhtml.ElementNode || node.Parent == nil { return false }
- index := 0
+ reverse := name == "nth-last-child" || name == "nth-last-of-type"
+ ofType := name == "nth-of-type" || name == "nth-last-of-type"
+ index, total := 0, 0
  for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
   if sibling.Type != xhtml.ElementNode { continue }
-  index++
-  if sibling == node { break }
+  if ofType && !strings.EqualFold(sibling.Data, node.Data) { continue }
+  total++
+  if sibling == node { index = total }
  }
  if index == 0 { return false }
- if name == "nth-last-child" {
-  total := 0
-  for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling { if sibling.Type == xhtml.ElementNode { total++ } }
-  index = total - index + 1
- }
+ if reverse { index = total - index + 1 }
  if formula == "odd" { return index%2 == 1 }
  if formula == "even" { return index%2 == 0 }
  if !strings.Contains(formula, "n") { want, err := strconv.Atoi(formula); return err == nil && index == want }
