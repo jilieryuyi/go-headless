@@ -47,3 +47,10 @@ IN PROGRESS; namespace-qualified attribute selector parsing and matching are com
 ## Follow-up validation
 
 - Stage 375 namespace attribute tests and Stage 374 specificity regression tests are both included in the latest exact-head Go run `50334161437` (Ubuntu / Windows running, macOS queued) and CSS fuzz run `50334161575`.
+
+
+## Validation update
+
+- Exact-head Go CI `50333939912`: Ubuntu and Windows passed `go test ./...` and `go vet ./...`; macOS remains queued.
+- CSS fuzz `50333940193` completed successfully.
+- Latest combined run after namespace ordering and specificity follow-ups: Go `50334611631`, CSS fuzz `50334611617`.
