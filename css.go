@@ -726,31 +726,25 @@ func hasCSSComponentCloser(source string, initialStack []byte) bool {
 
 func looksLikeCSSDeclaration(source string) bool {
 	// Recovery lookahead starts immediately after a declaration semicolon.
-	// CSS comments are ignored there, so skip leading whitespace/comments
-	// before looking for the next property's colon. Otherwise a colon inside
-	// a comment can hide the actual declaration boundary.
-	for {
-		i := 0
-		for i < len(source) && isCSSWhitespace(source[i]) {
-			i++
-		}
-		source = source[i:]
-		if !strings.HasPrefix(source, "/*") {
-			break
-		}
-		end := strings.Index(source[2:], "*/")
-		if end < 0 {
-			return false
-		}
-		source = source[end+4:]
-	}
+	// CSS comments are removed without adding whitespace, including comments
+	// embedded in property names (for example, "back/**/ground").
+	var property strings.Builder
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
+		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
+			end := strings.Index(source[i+2:], "*/")
+			if end < 0 {
+				return false
+			}
+			i += end + 3
+			continue
+		}
 		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
 			if next <= i+1 || next > len(source) {
 				return false
 			}
+			property.WriteString(source[i:next])
 			i = next - 1
 			continue
 		}
@@ -758,11 +752,9 @@ func looksLikeCSSDeclaration(source string) bool {
 		case '{', '}', ';':
 			return false
 		case ':':
-			if i < 1 {
-				return false
-			}
-			property := trimCSSWhitespace(source[:i])
-			return validCSSPropertyName(property)
+			return validCSSPropertyName(trimCSSWhitespace(property.String()))
+		default:
+			property.WriteByte(ch)
 		}
 	}
 	return false
