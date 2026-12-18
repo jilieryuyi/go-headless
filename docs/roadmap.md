@@ -2844,11 +2844,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 289 — Required/optional applicability and barred-control boundaries
 
-**Status: PLANNED**
+**Status: IMPLEMENTATION FIXED — CI PENDING**
 
 - [x] Audit required-attribute applicability separately from constraint-validation candidacy.
-- [ ] Add input-type applicability matrix, including empty/unknown type fallback.
-- [ ] Cover textarea/select and readonly/disabled validity barriers.
-- [ ] Verify aggregate validity ignores barred controls but includes eligible required controls.
+- [x] Add input-type applicability matrix, including empty/unknown type fallback.
+- [x] Cover textarea/select and readonly/disabled validity barriers.
+- [x] Verify aggregate validity ignores barred controls but includes eligible required controls.
+- [x] Fix readonly textarea being incorrectly treated as a constraint-validation candidate.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [289-stage-2-css-required-optional-applicability.md](development/289-stage-2-css-required-optional-applicability.md).
