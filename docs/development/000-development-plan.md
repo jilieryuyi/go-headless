@@ -2318,3 +2318,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement bounded static :in-range / :out-of-range matching.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [231-stage-2-css-in-range-out-of-range-pseudo-classes.md](231-stage-2-css-in-range-out-of-range-pseudo-classes.md).
+
+
+### Stage 232 — CSS form-state pseudo-class consistency
+
+- [x] Audit :valid/:invalid applicability for disabled and readonly controls.
+- [x] Add colocated css_test.go regressions for disabled, readonly, fieldset inheritance, and negative cases.
+- [x] Align :valid/:invalid behavior for barred controls.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [232-stage-2-css-form-state-pseudo-class-consistency.md](232-stage-2-css-form-state-pseudo-class-consistency.md).
