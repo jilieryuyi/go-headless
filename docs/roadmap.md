@@ -3193,3 +3193,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify Form and Fieldset remain invalid when an eligible required control is invalid.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 332 independently.
 - Detailed record: [331-stage-2-css-form-state-selector-list-interactions.md](development/331-stage-2-css-form-state-selector-list-interactions.md).
+
+### Stage 332 — Required, readonly, disabled, and validity state cross-family regression
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify readonly text and textarea remain required while barred from validity pseudo-classes.
+- [x] Verify readonly on checkbox does not suppress constraint validation where readonly is inapplicable.
+- [x] Verify disabled required/optional controls retain attribute-driven requiredness but match neither validity pseudo-class.
+- [x] Verify Form and Fieldset ignore barred controls but reflect the eligible invalid checkbox.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 333 independently.
+- Detailed record: [332-stage-2-css-required-readonly-disabled-cross-family.md](development/332-stage-2-css-required-readonly-disabled-cross-family.md).
