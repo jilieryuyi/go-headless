@@ -2118,3 +2118,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement document- and element-scoped `GetElementsByTagName` / `GetElementsByClassName`.
 - [ ] Verify exact-head tests, vet, and cross-platform CI.
 - Detailed record: [216-stage-1-dom-collection-helpers.md](216-stage-1-dom-collection-helpers.md).
+
+
+### Stage 217 — Element attribute introspection and toggle
+
+- [x] Audit the existing attribute get/set/remove methods.
+- [ ] Add `document_test.go` coverage for attribute names/order/count and toggle semantics.
+- [ ] Implement `AttributeNames`, `AttributeCount`, and `ToggleAttribute`.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [217-stage-1-dom-attribute-introspection-toggle.md](217-stage-1-dom-attribute-introspection-toggle.md).
