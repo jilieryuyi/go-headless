@@ -2252,3 +2252,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Reuse colocated css_test.go coverage for :out-of-range:invalid composition.
 - [ ] Verify exact-head tests/vet and cross-platform CI; unrelated :checked failures remain separately tracked.
 - Detailed record: [235-stage-2-css-range-validity-composition.md](development/235-stage-2-css-range-validity-composition.md).
+
+
+### Stage 236 — CSS :checked fixture applicability
+
+**Status: TEST FIXTURE CORRECTION — VALIDATION PENDING**
+
+- [x] Correct checked-input fixtures to declare type=checkbox, preserving the implemented :checked applicability contract.
+- [ ] Verify exact-head tests/vet and cross-platform CI.
+- Detailed record: [236-stage-2-css-checked-fixture-applicability.md](development/236-stage-2-css-checked-fixture-applicability.md).
