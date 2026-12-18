@@ -381,7 +381,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add regression coverage proving invalid branches in `:is()` and `:where()` are discarded while valid branches remain usable.
 - [x] Cover trailing empty branches and selector lists with no valid branches.
 - [x] Verify maximum specificity is calculated only from valid branches and `:where()` remains zero-specificity.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50210953524).
 
  
 ### Stage 070 — CSS selector tokenizer malformed-input regression coverage
@@ -624,7 +624,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Identify that origin rollback and cascade-layer rollback cannot be represented by the current cascade model.
 - [x] Skip standalone `revert` and `revert-layer` declarations rather than exposing them as computed values or approximating their semantics.
 - [x] Cover stylesheet, inline-style, ordinary-property, and inherited custom-property behavior in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50210684646).
 
 
 ### Stage 099 — CSS An+B whitespace token boundaries
