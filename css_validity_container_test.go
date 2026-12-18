@@ -560,3 +560,66 @@ func TestCSSMultipleEmailValidityContributesToFormAggregate(t *testing.T) {
   }
  }
 }
+
+func TestCSSURLInputValidity(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input type="url" id="valid-https" value="https://example.com/path">
+  <input type="url" id="valid-custom" value="web+demo://example.test/path">
+  <input type="url" id="valid-opaque" value="mailto:alice@example.com">
+  <input type="url" id="missing-scheme" value="example.com/path">
+  <input type="url" id="missing-host" value="https:///path">
+  <input type="url" id="whitespace" value="https://example.com/a b">
+  <input type="url" id="bad-escape" value="https://example.com/%zz">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#valid-https:valid`,
+  `#valid-custom:valid`,
+  `#valid-opaque:valid`,
+  `#missing-scheme:invalid`,
+  `#missing-host:invalid`,
+  `#whitespace:invalid`,
+  `#bad-escape:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#valid-https:invalid`,
+  `#valid-custom:invalid`,
+  `#valid-opaque:invalid`,
+  `#missing-scheme:valid`,
+  `#missing-host:valid`,
+  `#whitespace:valid`,
+  `#bad-escape:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
+
+func TestCSSURLInputValidityContributesToFormAggregate(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="invalid-url-form">
+   <input type="url" id="invalid-url" value="https:///missing-host">
+  </form>
+  <form id="valid-url-form">
+   <input type="url" id="valid-url" value="https://example.com">
+  </form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#invalid-url-form:invalid`,
+  `#invalid-url:invalid`,
+  `#valid-url-form:valid`,
+  `#valid-url:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+}
