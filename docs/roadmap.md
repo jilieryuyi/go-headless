@@ -3131,3 +3131,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify disabled range input does not match requiredness pseudo-classes because required is inapplicable.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 325 independently.
 - Detailed record: [324-stage-2-css-requiredness-versus-disabled-validation.md](development/324-stage-2-css-requiredness-versus-disabled-validation.md).
+
+### Stage 325 — Form and fieldset aggregate validity cross-control regression
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify mixed checkbox/radio/select/textarea valid controls aggregate to a valid form and fieldset.
+- [x] Verify explicit form ownership directs invalidity to the owner form, not the ancestor form.
+- [x] Verify the same explicit-owner control remains part of its ancestor fieldset descendant aggregation.
+- [x] Verify datalist-barred and disabled-fieldset controls do not poison form or fieldset aggregates.
+- [x] Verify unrelated forms and fieldsets remain unaffected.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 326 independently.
+- Detailed record: [325-stage-2-css-form-fieldset-aggregate-validity-cross-control.md](development/325-stage-2-css-form-fieldset-aggregate-validity-cross-control.md).
