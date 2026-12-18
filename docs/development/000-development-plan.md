@@ -2981,3 +2981,15 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
 - [ ] Exact-head Go CI run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082) is running on Windows and queued on Ubuntu/macOS; CI does not block Stage 370.
 - Detailed record: [369-stage-2-css-disabled-ancestor-namespace.md](369-stage-2-css-disabled-ancestor-namespace.md).
+
+
+### Stage 370 — HTML namespace boundaries for form ownership and default submitters
+
+- [x] Inspect form-owner lookup, default submitter selection, and radio-group checked-state scans.
+- [x] Identify local-name-only form/submitter discovery that can cross SVG / MathML namespace boundaries.
+- [ ] Restrict form-owner lookup and submitter discovery to HTML namespace nodes.
+- [ ] Exclude foreign radio lookalikes from HTML radio-group state calculations.
+- [ ] Add colocated regressions in `css_default_state_test.go`.
+- [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
+- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 371.
+- Detailed record: [370-stage-2-css-form-owner-namespace.md](370-stage-2-css-form-owner-namespace.md).
