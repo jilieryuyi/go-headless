@@ -2918,4 +2918,4 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 ## Next increment
 
-Stage 292 adds a dedicated input-type applicability matrix for `:enabled` / `:disabled` in `css_disabled_state_test.go`. The matcher should remain independent of input type: hidden, checkbox, submit, missing, empty, and unknown types are still input elements capable of being disabled. Keep direct disabled attributes separate from disabled-fieldset inheritance, and record local/CI verification precisely. A queued or failed CI run must not stop later increments.
+Stage 292 adds a dedicated input-type applicability matrix for `:enabled` / `:disabled` in `css_disabled_state_test.go`. The matcher should remain independent of input type: hidden, checkbox, submit, missing, empty, and unknown types are still input elements capable of being disabled. Keep direct disabled attributes separate from disabled-fieldset inheritance. Test commit `5d39720b` is recorded; local Go tests/vet and exact-head CI have not yet been verified. Continue with the next bounded CSS state audit while validation remains pending.
