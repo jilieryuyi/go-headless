@@ -256,3 +256,23 @@ func TestCSSSelectedOptionCheckedAndDefaultIgnoreDisabledAncestors(t *testing.T)
 		}
 	}
 }
+
+func TestCSSIndeterminateRadioExplicitFormOwnerStopsAtEarlierNonFormIDMatch(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="target-form"></div>
+		<input id="external-radio" type="radio" name="shared" form="target-form">
+		<form id="target-form">
+			<input id="form-radio-checked" type="radio" name="shared" checked>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := findCSSMatch(doc.root, `#external-radio:indeterminate`); got == nil {
+		t.Fatal("external radio unexpectedly inherited the later form owner")
+	}
+	if got := findCSSMatch(doc.root, `#form-radio-checked:indeterminate`); got == nil {
+		t.Fatal("form-owned checked radio should be indeterminate only according to its own group")
+	}
+}
