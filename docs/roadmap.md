@@ -989,3 +989,6 @@ Stage 146 verification note: first CI run [50245086413](https://github.com/jilie
 
 
 Stage 146 latest correction commit: `4ea2d2542e28f6aa42eca026bd15d22bf582f1d3`. Exact-head test/vet [run 50245277378](https://github.com/jilieryuyi/go-headless/actions/runs/50245277378) and Fuzz [run 50245277277](https://github.com/jilieryuyi/go-headless/actions/runs/50245277277) are running; status remains verification-pending.
+
+
+Stage 146 uncovered and fixed an escaped attribute-name normalization defect in `css.go` (commit `4662b8be0b23df599bb7ac943bacc818adcc9940`). Exact-head CI and Fuzz verification remain pending.
