@@ -1766,3 +1766,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover nested `:is()` maximum specificity and nested `:where()` zero-argument specificity inside `:nth-child(... of ...)`.
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures do not block continued development.
 - Detailed record: [Stage 200](development/200-stage-2-css-selector-matcher-escape-consistency.md).
+
+
+### Stage 203 — CSS :has() relative-selector list specificity maximum
+
+**Status: IN PROGRESS**
+
+- [x] Audit the helper's per-branch specificity calculation and synthetic-anchor exclusion.
+- [ ] Add escaped-identifier multi-branch specificity regressions in root `css_test.go`.
+- [ ] Verify exact-head tests/vet on Ubuntu, macOS, and Windows plus bounded selector Fuzz.
+- Detailed record: [Stage 203](development/203-stage-2-css-has-relative-selector-list-specificity-maximum.md).
