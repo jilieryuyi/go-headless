@@ -2756,18 +2756,6 @@ func isCSSContentEditable(node *xhtml.Node) bool {
 	return false
 }
 
-// isCSSDisabledBySelect reports whether node is inside its nearest select
-// and that select is actually disabled, including disabled-fieldset inheritance.
-func isCSSDisabledBySelect(node *xhtml.Node) bool {
- for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
-  if ancestor.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(ancestor.Data, "select") {
-   continue
-  }
-  return hasCSSAttribute(ancestor, "disabled") || isCSSDisabledByFieldset(ancestor)
- }
- return false
-}
-
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  if name == "read-only" || name == "read-write" {
@@ -2905,14 +2893,13 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   if !disabled {
    switch tag {
    case "option":
-    disabled = isCSSDisabledBySelect(node)
-    if !disabled && node.Parent != nil && node.Parent.Type == xhtml.ElementNode &&
+    // An option is disabled by its own attribute or its containing optgroup,
+    // not merely because the owning select is disabled.
+    if node.Parent != nil && node.Parent.Type == xhtml.ElementNode &&
      equalCSSASCIIInsensitive(node.Parent.Data, "optgroup") {
-     disabled = hasCSSAttribute(node.Parent, "disabled") || isCSSDisabledBySelect(node.Parent)
+     disabled = hasCSSAttribute(node.Parent, "disabled")
     }
-   case "optgroup":
-    disabled = isCSSDisabledBySelect(node)
-   case "button", "input", "select", "textarea":
+   case "button", "fieldset", "input", "select", "textarea":
     disabled = isCSSDisabledByFieldset(node)
    }
   }
