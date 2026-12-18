@@ -21,3 +21,15 @@ Align range-input step mismatch with HTML's range value sanitization. Number inp
 ## Status
 
 - Plan recorded; implementation pending.
+
+## Progress update
+
+- [x] Added exact-rational floor/ceiling and nearest-step helpers.
+- [x] Range values are sanitized against effective min/max bounds and step base; ties select the greater candidate.
+- [x] `step=any` bypasses rounding; if no step-aligned value exists within the effective bounds, mismatch remains.
+- [x] Preserved the existing number-input step mismatch path.
+- [x] Added colocated tests for default-step rounding, tie-up behavior, upper bounds, `step=any`, and number-input mismatch.
+- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+
+Implementation commits: [a4389260bb4ee348459657e9e1fc2a86bc2e3b1a](https://github.com/jilieryuyi/go-headless/commit/a4389260bb4ee348459657e9e1fc2a86bc2e3b1a), [e0c66b665b1011eac2e433067a0f0f7f7f57c62e](https://github.com/jilieryuyi/go-headless/commit/e0c66b665b1011eac2e433067a0f0f7f7f57c62e).
+Test commit: [29bdde37ebc4fa057091a4f6a7212b69e58c9b9d](https://github.com/jilieryuyi/go-headless/commit/29bdde37ebc4fa057091a4f6a7212b69e58c9b9d).
