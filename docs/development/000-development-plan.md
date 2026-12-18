@@ -705,3 +705,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Stop descendant-combinator backtracking at the anchor boundary.
 - [x] Add the regression to root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 109 — Nested functional pseudo-classes in `:has()` relative compounds
+
+- [x] Cover nested `:is()`, `:not()`, and `:where()` in one relative-selector compound.
+- [x] Verify positive matching and disabled/hidden/direct-child negative cases.
+- [x] Keep regression coverage in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
