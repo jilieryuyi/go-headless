@@ -308,3 +308,5 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS :not() selector-list support](development/067-stage-2-css-not-selector-list-support.md)
 
 - [Stage 2 CSS nested functional pseudo-class composition](development/068-stage-2-css-nested-functional-pseudo-class-composition.md)
+
+- [Stage 2 CSS forgiving selector-list recovery for `:is()` and `:where()`](development/069-stage-2-css-forgiving-functional-selector-list-recovery.md)
