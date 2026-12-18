@@ -41,3 +41,10 @@ Pending implementation and exact-head CI.
 
 - Stage 200 Go run `50276801830` targets docs-only head `e38743d2dc32cb8c8013d846c34aa417927146b3` and was queued at the latest observation; it does not validate the Stage 201 test head.
 - Stage 201 exact-head Go and bounded selector Fuzz results are pending. Do not mark acceptance until the final code/test head has been checked.
+
+
+## CI refresh
+
+- Go run [50277086382](https://github.com/jilieryuyi/go-headless/actions/runs/50277086382) targets exact code/test head `cc0d664b0a6b51e10d5a3f085fc0786ff7031486`: Ubuntu test and vet passed; Windows test and vet passed (job cleanup still in progress); macOS queued.
+- Bounded CSS selector/dependency Fuzz run [50277086444](https://github.com/jilieryuyi/go-headless/actions/runs/50277086444) is in progress.
+- Stage 201 remains open pending macOS and Fuzz completion; Stage 202 proceeds independently.
