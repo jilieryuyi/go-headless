@@ -7,9 +7,9 @@ Verify that escaped identifier punctuation remains opaque to selector tokenizati
 ## Plan and progress
 
 - [x] Audit the existing `:has()` relative-selector parser, serializer, and matcher; confirm the implementation delegates compound matching to the shared CSS matcher.
-- [ ] Add a DOM-level regression for escaped class and ID punctuation across child and adjacent/general-sibling combinators.
-- [ ] Check both authored and normalized selector strings against the same DOM node.
-- [ ] Add the focused regression as a seed to the existing selector normalization Fuzz target.
+- [x] Add a DOM-level regression for escaped class and ID punctuation across child and adjacent/general-sibling combinators.
+- [x] Check both authored and normalized selector strings against the same DOM node.
+- [x] Add the focused regression as a seed to the existing selector normalization Fuzz target.
 - [ ] Run focused/full tests, vet, three-platform CI, and bounded selector Fuzz; record exact-head results without blocking subsequent stages.
 
 ## Constraints
@@ -26,3 +26,18 @@ The relative-selector parser inserts a synthetic anchor compound and delegates t
 ## Verification
 
 Pending implementation and exact-head CI.
+
+
+## Implementation update
+
+- Added `TestCSSHasEscapedRelativeSelectorMatchingAcrossSiblingCombinators` in root `css_test.go`.
+- Covers escaped `+` in a class identifier and escaped `>` in an ID identifier inside `:has()`, using child, adjacent-sibling, and general-sibling relationships.
+- Each case runs against both the authored selector and `serializeCSSSelectorList` output.
+- Added the focused selector as a seed to `FuzzCSSSelectorParserRoundTrip`.
+- The initial raw-string fixtures were over-escaped; corrected them before recording the final test head. Latest code/test commit: `cc0d664b0a6b51e10d5a3f085fc0786ff7031486`.
+- No production change was made because the audit identified a coverage gap, not a confirmed matcher defect.
+
+## CI tracking
+
+- Stage 200 Go run `50276801830` targets docs-only head `e38743d2dc32cb8c8013d846c34aa417927146b3` and was queued at the latest observation; it does not validate the Stage 201 test head.
+- Stage 201 exact-head Go and bounded selector Fuzz results are pending. Do not mark acceptance until the final code/test head has been checked.
