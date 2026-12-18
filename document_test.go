@@ -763,12 +763,10 @@ func TestElementTreeNavigation(t *testing.T) {
 	first := doc.GetElementByID("first")
 	last := doc.GetElementByID("last")
 
-	if got := first.ParentElement(); got != parent {
+	if got := first.ParentElement(); got == nil || got.node != parent.node {
 		t.Fatal("ParentElement() did not return the direct parent")
 	}
-	if got, want := parent.Children(), []*Element{first, last}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("Children() = %#v, want first and last element children", got)
-	}
+	assertElementChildren(t, parent, first, last)
 	if got := parent.FirstElementChild(); got != first {
 		t.Fatal("FirstElementChild() did not skip leading text")
 	}
@@ -800,24 +798,18 @@ func TestElementTreeAppendPrependAndReparent(t *testing.T) {
 	if err := right.AppendChild(a); err != nil {
 		t.Fatal(err)
 	}
-	if a.ParentElement() != right {
+	if got := a.ParentElement(); got == nil || got.node != right.node {
 		t.Fatal("AppendChild did not reparent child")
 	}
-	if got, want := left.Children(), []*Element{b}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("left children after reparent = %#v, want b", got)
-	}
+	assertElementChildren(t, left, b)
 	if err := right.PrependChild(c); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := right.Children(), []*Element{c, a}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("right children after prepend = %#v, want c, a", got)
-	}
+	assertElementChildren(t, right, c, a)
 	if err := right.AppendChild(c); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := right.Children(), []*Element{a, c}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("right children after moving existing child = %#v, want a, c", got)
-	}
+	assertElementChildren(t, right, a, c)
 }
 
 func TestElementTreeReplaceAndRemove(t *testing.T) {
@@ -837,9 +829,7 @@ func TestElementTreeReplaceAndRemove(t *testing.T) {
 	if old.ParentElement() != nil {
 		t.Fatal("replaced old child is still attached")
 	}
-	if got, want := parent.Children(), []*Element{newChild, tail}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("children after replacement = %#v, want new and tail", got)
-	}
+	assertElementChildren(t, parent, newChild, tail)
 
 	if err := newChild.Remove(); err != nil {
 		t.Fatal(err)
@@ -888,5 +878,19 @@ func TestElementTreeMutationRejectsCyclesAndInvalidReceivers(t *testing.T) {
 	}
 	if err := parent.AppendChild(nilElement); err == nil {
 		t.Fatal("AppendChild accepted nil child")
+	}
+}
+
+
+func assertElementChildren(t *testing.T, parent *Element, want ...*Element) {
+	t.Helper()
+	got := parent.Children()
+	if len(got) != len(want) {
+		t.Fatalf("Children() length = %d, want %d", len(got), len(want))
+	}
+	for i := range want {
+		if got[i].node != want[i].node {
+			t.Errorf("Children()[%d] is not the expected node", i)
+		}
 	}
 }
