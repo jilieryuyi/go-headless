@@ -4401,14 +4401,23 @@ func TestCSSNthFormulaMinimumIntegerOffsetDoesNotOverflow(t *testing.T) {
 		t.Fatal(err)
 	}
 	minInt := -int(^uint(0)>>1) - 1
-	for _, formula := range []string{
-		"n" + fmt.Sprintf("%d", minInt),
-		"-n" + fmt.Sprintf("%d", minInt+1),
+	for _, tc := range []struct {
+		formula string
+		wantID  string
+	}{
+		{"n" + fmt.Sprintf("%d", minInt), "first"},
+		{"-n" + fmt.Sprintf("%d", minInt+1), ""},
 	} {
-		selector := "li:nth-child(" + formula + ")"
+		selector := "li:nth-child(" + tc.formula + ")"
 		got := findCSSMatch(doc.root, selector)
-		if got == nil || attribute(got, "id") != "first" {
-			t.Errorf("%s matched %v, want first item (the An+B solution requires a quotient beyond int range)", selector, got)
+		if tc.wantID == "" {
+			if got != nil {
+				t.Errorf("%s unexpectedly matched %q", selector, attribute(got, "id"))
+			}
+			continue
+		}
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("%s matched %v, want %s (the An+B solution requires a quotient beyond int range)", selector, got, tc.wantID)
 		}
 	}
 }
