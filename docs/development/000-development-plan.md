@@ -1971,3 +1971,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated DOM matching regressions, negative cases, and authored/normalized equivalence in root `css_test.go`.
 - [ ] Verify focused/full tests, vet, cross-platform CI, and bounded selector Fuzz (new Fuzz run `50278950302` queued at last check).
 - Detailed record: [206-stage-2-css-has-nested-functional-matching.md](206-stage-2-css-has-nested-functional-matching.md).
+
+
+### Stage 207 — CSS :has() nested functional pseudo matching across sibling regions
+
+- [x] Inspect adjacent/general sibling region classification and branch filtering in `matchesCSSHas`.
+- [ ] Add colocated `:is()`, `:not()`, and `:where()` matching tests across `+` and `~` relative selectors.
+- [ ] Verify adjacent-sibling exclusion of later siblings and general-sibling matching; run focused/full tests, vet, cross-platform CI, and bounded Fuzz.
+- Detailed record: [207-stage-2-css-has-nested-functional-sibling-matching.md](207-stage-2-css-has-nested-functional-sibling-matching.md).
