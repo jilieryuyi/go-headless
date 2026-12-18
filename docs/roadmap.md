@@ -3578,8 +3578,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 373 — Namespace-sensitive CSS attribute-name matching
-**Status: PLANNED**
-- [ ] Apply ASCII-insensitive attribute-name matching only to HTML namespace elements.
-- [ ] Preserve exact attribute-name matching for SVG / MathML and add colocated regressions.
-- [ ] Verify cross-platform Go CI; CI does not block Stage 374.
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI QUEUED**
+- [x] Apply ASCII-insensitive attribute-name matching only to HTML namespace elements (`ffdef31`).
+- [x] Preserve exact attribute-name matching for SVG / MathML; add colocated regressions in css_test.go (`cf79762`).
+- [ ] Exact-head CI [50331040326](https://github.com/jilieryuyi/go-headless/actions/runs/50331040326) and [50331040149](https://github.com/jilieryuyi/go-headless/actions/runs/50331040149) queued; CI does not block Stage 374.
 - Detailed record: [373-stage-2-css-attribute-name-namespace.md](development/373-stage-2-css-attribute-name-namespace.md).
