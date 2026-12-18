@@ -2527,3 +2527,38 @@ func FuzzCSSNthChildOfArgumentDeterminism(f *testing.F) {
 		}
 	})
 }
+
+
+func TestCSSNthChildOfSpecificityUsesMaximumNestedFilterBranch(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		".active.featured { color: red; }"+
+		"li:nth-child(2 of .active, #never) { color: blue; }"+
+		"</style></head><body><ul>"+
+		"<li class=\"active\"></li>"+
+		"<li id=\"target\" class=\"active featured\"></li>"+
+		"</ul></body></html>"))
+	if err != nil { t.Fatal(err) }
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Fatalf("nth-child filter-list maximum specificity produced color %q, want blue", got)
+	}
+}
+
+func TestCSSNthChildOfSpecificityIncludesNestedIsMaximum(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		".active.featured { color: red; }"+
+		"li:nth-child(2 of :is(.active, #never)) { color: blue; }"+
+		"</style></head><body><ul>"+
+		"<li class=\"active\"></li>"+
+		"<li id=\"target\" class=\"active featured\"></li>"+
+		"</ul></body></html>"))
+	if err != nil { t.Fatal(err) }
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Fatalf("nested :is() filter specificity produced color %q, want blue", got)
+	}
+}
