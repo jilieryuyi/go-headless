@@ -2736,11 +2736,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 281 — Editability boundaries inside disabled fieldsets
 
-**Status: PLANNED**
+**Status: TESTS ADDED — VALIDATION PENDING**
 
 - [x] Audit confirms disabled-fieldset inheritance is applied to form controls, while other elements use contenteditable state.
-- [ ] Add colocated tests for contenteditable roots/descendants inside a disabled fieldset.
-- [ ] Cover explicit false boundaries and nested true overrides.
-- [ ] Verify form controls remain readonly inside contenteditable subtrees, including readonly controls in the first legend.
+- [x] Add colocated tests for contenteditable roots/descendants inside a disabled fieldset.
+- [x] Cover explicit false boundaries and nested true overrides.
+- [x] Verify form controls remain readonly inside contenteditable subtrees, including readonly controls in the first legend.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [281-stage-2-css-editability-fieldset-contenteditable-interaction.md](development/281-stage-2-css-editability-fieldset-contenteditable-interaction.md).
