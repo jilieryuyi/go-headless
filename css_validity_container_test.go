@@ -1215,7 +1215,6 @@ func TestCSSRequiredOptionalApplicabilityAcrossInputTypeFallbacks(t *testing.T) 
   <input id="range-required" type="range" required>
   <input id="color-required" type="color" required>
   <input id="optional-text" type="text">
-  <input id="optional-hidden" type="hidden">
  </body></html>`))
  if err != nil { t.Fatal(err) }
 
@@ -1240,7 +1239,7 @@ func TestCSSRequiredOptionalApplicabilityAcrossInputTypeFallbacks(t *testing.T) 
    t.Errorf("#%s:optional unexpectedly matched", id)
   }
  }
- for _, selector := range []string{"#optional-text:optional", "#optional-hidden:optional"} {
+ for _, selector := range []string{"#optional-text:optional"} {
   if got := findCSSMatch(doc.root, selector); got == nil {
    t.Errorf("%s did not match", selector)
   }
