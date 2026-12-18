@@ -2,29 +2,31 @@
 
 ## Goal
 
-Evaluate required validity for a single-select using its effective selected option rather than treating any selected attribute as sufficient. When malformed or manually constructed DOM contains multiple selected options, placeholder selection must not be masked by another selected option.
+Align required-select selectedness with the HTML selectedness-setting rules: a non-multiple select keeps only the last explicitly selected option in tree order; a single-line select with no selected option implicitly selects the first non-disabled option. Disabled options and options in disabled optgroups must not receive implicit selectedness.
 
 ## Plan and progress
 
-- [ ] Audit single-select selectedness semantics for multiple selected attributes.
-- [ ] Determine and document the effective selected option ordering used by this static DOM model.
-- [ ] Update required-select validity to evaluate the effective selection while preserving multiple-select behavior.
-- [ ] Add root `css_test.go` regressions for placeholder plus non-empty selected options and multiple-select controls.
+- [x] Audit single-select selectedness semantics for multiple selected attributes against the HTML Standard.
+- [ ] Evaluate only the last explicitly selected option for non-multiple selects; retain any-selected semantics for multiple selects.
+- [ ] Choose the first non-disabled option for implicit single-line default selection.
+- [ ] Correct Stage 245/249 regression expectations that encoded disabled-first-option selectedness incorrectly.
+- [ ] Add root `css_test.go` regressions for conflicting selected attributes, disabled placeholder followed by enabled option, and fully disabled optgroups.
 - [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; continue regardless of CI failures.
 
 ## Scope
 
 - Required select static validity only.
-- Preserve option-list traversal boundaries, optgroup behavior, disabledness, placeholder rules, and implicit defaults.
+- Preserve option-list traversal boundaries and placeholder direct-child rules.
 - CSS tests remain in root `css_test.go`.
 
 ## Progress log
 
-- Audit found the current required-select code accepts any explicitly selected non-placeholder option. It does not distinguish single-select effective selection when conflicting selected attributes exist.
+- HTML Standard specifies that for a non-multiple select with multiple selected options, all but the last selected option in tree order become unselected. For a single-line select with no selected options, the first non-disabled option receives selectedness.
+- The current implementation accepts any explicitly selected non-placeholder option and implicitly selects the first option even if disabled. Existing Stage 245/249 tests include expectations that need correction.
 
 ## Commits
 
-- Plan: pending.
+- Plan: `97faedbf08f5cfff416f2dcc7ce5c58792202733`.
 - Implementation: pending.
 - Tests: pending.
 - Verification: pending.
