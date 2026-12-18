@@ -1245,3 +1245,12 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 - [x] Added a dedicated 30-second Fuzz CI step.
 - [ ] Verify bounded Fuzz execution and cross-platform tests/vet.
 - Detailed record: [Stage 156](development/156-stage-2-css-declaration-scanner-fuzz.md).
+
+
+### Stage 157 — CSS shorthand expansion and cascade boundaries
+
+<badge color="secondary">PLANNED</badge>
+
+- [ ] Audit shorthand-to-longhand expansion across order, importance, specificity, and stylesheet order.
+- [ ] Cover supported margin, padding, and overflow behavior in computed styles.
+- Detailed record: [Stage 157](development/157-stage-2-css-shorthand-cascade-boundaries.md).
