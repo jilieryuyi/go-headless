@@ -3046,3 +3046,13 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Add colocated HTML / SVG / MathML attribute namespace regressions in `css_test.go`.
 - [ ] Verify exact-head Go CI and CSS fuzzing; CI does not block Stage 376.
 - Detailed record: [375-stage-2-css-namespaced-attribute-selectors.md](375-stage-2-css-namespaced-attribute-selectors.md).
+
+
+### Stage 375 — CSS namespace-qualified attribute selectors
+
+- [x] Audit attribute selector parser, matcher, and x/net/html namespace representation.
+- [x] Implement prefix|attr, *|attr, and |attr with stylesheet-scoped namespace resolution (23f2ad0, 6ff8c5e).
+- [x] Preserve |= dash-match and escaped attribute-name behavior.
+- [x] Add colocated HTML / SVG / MathML attribute namespace regressions in css_test.go (d559024).
+- [ ] Verify exact-head Go CI 50333553461 and CSS fuzzing; CI does not block Stage 376.
+- Detailed record: [375-stage-2-css-namespaced-attribute-selectors.md](375-stage-2-css-namespaced-attribute-selectors.md).
