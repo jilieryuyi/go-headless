@@ -973,4 +973,14 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Assert top-level branch splitting and preservation of decoded escaped identifier characters.
 - [x] Assert truncated functional selectors are rejected.
 - [x] Verify corrected exact-head regular CI across Ubuntu, macOS, and Windows (run [50243504675](https://github.com/jilieryuyi/go-headless/actions/runs/50243504675)).
-- [ ] Verify corrected exact-head bounded relative-selector Fuzz workflow.
+- [x] Verify corrected exact-head bounded relative-selector Fuzz workflow (run [50243504652](https://github.com/jilieryuyi/go-headless/actions/runs/50243504652)).
+
+## Stage 142 — CSS `:has()` escaped quotes and attribute delimiter contents
+
+- [x] Cover escaped quotes in double- and single-quoted attribute values.
+- [x] Include commas, brackets, and parentheses inside quoted attribute strings.
+- [x] Combine quoted attributes with nested `:is()` and `:where()`.
+- [x] Assert serialize/parse round-trip and malformed quoted values are rejected.
+- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
+- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+
