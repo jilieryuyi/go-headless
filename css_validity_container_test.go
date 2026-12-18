@@ -4021,3 +4021,110 @@ func TestCSSDatalistConstraintValidationBarringRequiresHTMLNamespace(t *testing.
 		}
 	}
 }
+
+
+func TestCSSSelectOptionStateIgnoresForeignNamespaceElements(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<svg><foreignObject>
+			<select id="select-foreign-option-only" required>
+				<svg><option id="foreign-selected-option" value="foreign" selected>Foreign</option></svg>
+			</select>
+			<select id="select-foreign-optgroup-not-disabled" required>
+				<svg><optgroup id="foreign-disabled-optgroup" disabled>
+					<foreignObject><option id="html-option-in-foreign-optgroup" value="usable">Usable</option></foreignObject>
+				</optgroup></svg>
+			</select>
+			<select id="select-html-option-in-integration-point" required>
+				<svg><foreignObject><option id="html-selected-option-in-svg" value="usable" selected>Usable</option></foreignObject></svg>
+			</select>
+		</foreignObject></svg>
+		<math><annotation-xml encoding="text/html">
+			<select id="select-math-foreign-option-only" required>
+				<mrow><option id="math-foreign-selected-option" value="foreign" selected>Foreign</option></mrow>
+			</select>
+			<select id="select-html-option-in-math-integration-point" required>
+				<mrow><annotation-xml encoding="text/html"><option id="html-selected-option-in-math" value="usable" selected>Usable</option></annotation-xml></mrow>
+			</select>
+		</annotation-xml></math>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#select-foreign-option-only:invalid`,
+		`#select-math-foreign-option-only:invalid`,
+		`#select-foreign-optgroup-not-disabled:valid`,
+		`#select-html-option-in-integration-point:valid`,
+		`#select-html-option-in-math-integration-point:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#select-foreign-option-only:valid`,
+		`#select-math-foreign-option-only:valid`,
+		`#select-foreign-optgroup-not-disabled:invalid`,
+		`#select-html-option-in-integration-point:invalid`,
+		`#select-html-option-in-math-integration-point:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
+
+func TestCSSOptionStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<svg>
+			<option id="svg-selected-option" selected></option>
+			<optgroup id="svg-disabled-optgroup" disabled>
+				<foreignObject><option id="html-option-under-svg-optgroup"></option></foreignObject>
+			</optgroup>
+		</svg>
+		<math><mrow>
+			<option id="math-selected-option" selected></option>
+			<optgroup id="math-disabled-optgroup" disabled></optgroup>
+		</mrow></math>
+		<select id="html-select">
+			<option id="html-selected-option" selected>Selected</option>
+			<optgroup id="html-disabled-optgroup" disabled>
+				<option id="html-disabled-option">Disabled</option>
+			</optgroup>
+		</select>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#html-selected-option:checked`,
+		`#html-selected-option:default`,
+		`#html-disabled-optgroup:disabled`,
+		`#html-disabled-option:disabled`,
+		`#svg-selected-option:checked`,
+		`#svg-selected-option:default`,
+		`#svg-disabled-optgroup:disabled`,
+		`#math-selected-option:checked`,
+		`#math-selected-option:default`,
+		`#math-disabled-optgroup:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			if strings.HasPrefix(selector, "#html-") {
+				continue
+			}
+			t.Errorf("findCSSMatch(%q) unexpectedly matched foreign-namespace element", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#html-selected-option:checked`,
+		`#html-selected-option:default`,
+		`#html-disabled-optgroup:disabled`,
+		`#html-disabled-option:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want HTML option state", selector)
+		}
+	}
+}
