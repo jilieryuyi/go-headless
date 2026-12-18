@@ -2183,3 +2183,57 @@ func BenchmarkCSSCustomPropertyCycleGraphSparseReferences(b *testing.B) {
 		_ = findCSSCustomPropertyCycles(custom)
 	}
 }
+
+
+func TestCSSCustomPropertyInvalidLocalValueFallsBackToInheritedValue(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#root { --tone: teal; --accent: orange; }
+		#self-cycle { --tone: var(--tone); color: var(--tone); }
+		#mutual-cycle { --tone: var(--accent); --accent: var(--tone); color: var(--tone); }
+		#missing-reference { --tone: var(--missing); color: var(--tone); }
+		#middle-cycle { --tone: var(--tone, red); }
+	</style></head><body>
+		<div id="root">
+			<div id="self-cycle"></div>
+			<div id="mutual-cycle"></div>
+			<div id="missing-reference"></div>
+			<div id="middle-cycle"><span id="descendant"></span></div>
+		</div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for selector, want := range map[string]string{
+		"#self-cycle": "teal",
+		"#mutual-cycle": "teal",
+		"#missing-reference": "teal",
+		"#descendant": "teal",
+	} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if got, ok := style.Get("--tone"); !ok || got != want {
+			t.Errorf("%s --tone = %q (present=%v), want inherited %q", selector, got, ok, want)
+		}
+		if selector != "#descendant" {
+			if got, ok := style.Get("color"); !ok || got != want {
+				t.Errorf("%s color = %q (present=%v), want %q", selector, got, ok, want)
+			}
+		} else if got, ok := style.Get("--accent"); !ok || got != "orange" {
+			t.Errorf("%s inherited --accent = %q (present=%v), want orange", selector, got, ok)
+		}
+	}
+}
+
+func TestCSSCustomPropertyInvalidLocalValueWithoutInheritedValueRemainsUnset(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#target { --tone: var(--tone); color: var(--tone); }
+	</style></head><body><div id="target"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if _, ok := style.Get("--tone"); ok {
+		t.Fatal("cyclic custom property without inherited value should remain unset")
+	}
+	if _, ok := style.Get("color"); ok {
+		t.Fatal("unresolved ordinary declaration should remain invalid")
+	}
+}
