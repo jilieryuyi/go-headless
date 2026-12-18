@@ -658,7 +658,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    result.WriteByte(kind); result.WriteString(encodeCSSSelectorName(name)); continue
   }
   start := i
-  for i < len(source) && source[i] != '#' && source[i] != '.' && source[i] != '[' {
+  for i < len(source) && source[i] != '#' && source[i] != '.' && source[i] != '[' && source[i] != ':' {
    if source[i] == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return "", false }; i = next } else { i++ }
   }
   raw := source[start:i]; name, ok := decodeCSSIdentifier(raw)
@@ -975,7 +975,7 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
  i := 0
  if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' {
   start := i
-  for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' { i++ }
+  for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' && selector[i] != ':' { i++ }
   if !strings.EqualFold(node.Data, decodeCSSSelectorName(selector[start:i])) { return false }
  }
  for i < len(selector) {
