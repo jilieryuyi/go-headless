@@ -1643,3 +1643,14 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 - [x] Add colocated helper, splitter, and fuzz-seed regressions in root `css_test.go`.
 - [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz (exact-head `089f4b7989d32162c843b5046c7189f489a179f7`; Actions run not yet published).
 - Detailed record: [Stage 189](development/189-stage-2-css-declaration-recovery-inline-comments.md).
+
+
+### Stage 190 — CSS declaration colon scanning with malformed delimiter rejection
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit identified silently ignored mismatched closing delimiters before the declaration colon.
+- [ ] Reject malformed closer sequences before accepting a top-level declaration colon.
+- [ ] Add colocated scanner/parser regressions in root `css_test.go`.
+- [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 190](development/190-stage-2-css-declaration-colon-scanner-delimiter-validation.md).
