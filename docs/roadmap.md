@@ -701,3 +701,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Retain all following siblings when a general-sibling branch exists.
 - [x] Add a negative non-adjacent-sibling regression.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` mixed sibling branch filtering](development/119-stage-2-css-has-mixed-sibling-branch-filtering.md)
+
+### Stage 119 — Filter mixed `:has()` sibling branches by candidate region
+
+- [x] Track whether a candidate is in the immediate next element sibling subtree.
+- [x] Skip leading adjacent-sibling branches for later sibling subtrees in mixed selector lists.
+- [x] Preserve general-sibling matching across all following sibling subtrees.
+- [x] Add mixed-branch positive and negative regressions in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
