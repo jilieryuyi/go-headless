@@ -10,7 +10,8 @@ Separate option selectedness from disabled state when evaluating a required sele
 - [x] Remove disabled-state filtering from explicit selectedness evaluation while preserving placeholder detection.
 - [x] Add colocated root `css_test.go` regressions for selected non-empty disabled options and disabled optgroup options.
 - [x] Updated the prior disabled-optgroup invalid expectation to valid; disabledness remains independent from selectedness.
-- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; do not block further work on CI failures.
+- [x] Ubuntu and Windows full tests+vet passed in run `50295930237`.
+- [ ] macOS remains queued; bounded CSS fuzz run `50295930245` is in progress.
 
 ## Scope
 
