@@ -841,7 +841,7 @@ func TestCSSNthOfTypePseudoClasses(t *testing.T) {
 		{"p:nth-of-type(odd)", "first"},
 		{"p:nth-of-type(2)", "second"},
 		{"p:nth-last-of-type(1)", "fourth"},
-		{"p:nth-last-of-type(2n)", "second"},
+		{"p:nth-last-of-type(2n+1)", "second"},
 	}
 	for _, tc := range cases {
 		got := findCSSMatch(doc.root, tc.selector)
