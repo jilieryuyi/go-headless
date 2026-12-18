@@ -1567,15 +1567,16 @@ func serializeCSSRelativeSelectorList(selectors []cssSelector) string {
 func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 	if anchor == nil || anchor.Type != xhtml.ElementNode { return false }
 
-	// Traverse each relevant region once, rather than rescanning the same
-	// subtree separately for every selector in the :has() selector list.
+	// Reuse one explicit traversal stack across candidate regions. This avoids
+	// allocating a fresh stack for each following-sibling subtree while still
+	// keeping traversal iterative for deeply nested documents.
+	stack := make([]*xhtml.Node, 0, 16)
 	visitSubtree := func(root *xhtml.Node, includeRoot bool, visit func(*xhtml.Node) bool) bool {
 		if root == nil { return false }
 		if includeRoot && root.Type == xhtml.ElementNode && visit(root) { return true }
 
-		// An explicit stack avoids recursive calls for deeply nested documents.
 		// Text and comment nodes cannot contain element descendants, so skip them.
-		stack := make([]*xhtml.Node, 0, 16)
+		stack = stack[:0]
 		for child := root.LastChild; child != nil; child = child.PrevSibling {
 			if child.Type == xhtml.ElementNode { stack = append(stack, child) }
 		}
