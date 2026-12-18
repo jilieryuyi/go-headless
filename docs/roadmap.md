@@ -3593,6 +3593,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Correct parser-only fixture to isolate namespace parsing; Ubuntu passed in run `50332236266`.
 - [x] Implement namespace-qualified type / universal selector matching and nested functional pseudo-class propagation (`406fb19`, `fce671f`, `15c7209`, `40d58e6`).
 - [x] Add colocated namespace and selector matching regressions (`203ec62`).
+- [x] Correct namespaced universal selector specificity (`11c9f63`, `eee42e2`).
 - [x] Fix namespace-tokenization regression for attribute `[attr|=value]` operators and escaped pipes (`59569d3`).
 - [x] Corrected exact-head Go CI [50332867030](https://github.com/jilieryuyi/go-headless/actions/runs/50332867030): Ubuntu and Windows passed tests and vet; macOS queued. CSS fuzz [50332867179](https://github.com/jilieryuyi/go-headless/actions/runs/50332867179) remains in progress.
 - [ ] Add colocated mixed HTML / SVG / MathML selector regressions.
@@ -3613,5 +3614,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IMPLEMENTATION COMMITTED; CI VALIDATION IN PROGRESS**
 - [x] Implement namespace-qualified attribute parsing and matching, preserving the |= operator (23f2ad0, 6ff8c5e, 7cac576).
 - [x] Add colocated namespace-qualified attribute selector tests, including functional pseudo-class context (d559024, 5660c90).
-- [ ] Verify corrected exact-head Go CI 50333939912 and CSS fuzz 50333940193; in progress and non-blocking.
+- [x] Go CI [50333939912](https://github.com/jilieryuyi/go-headless/actions/runs/50333939912): Ubuntu and Windows passed; macOS remains queued. CSS fuzz [50333940193](https://github.com/jilieryuyi/go-headless/actions/runs/50333940193) remains in progress.
+- [ ] Verify latest combined Go CI [50334161437](https://github.com/jilieryuyi/go-headless/actions/runs/50334161437) and CSS fuzz [50334161575](https://github.com/jilieryuyi/go-headless/actions/runs/50334161575).
 - Detailed record: [375-stage-2-css-namespaced-attribute-selectors.md](development/375-stage-2-css-namespaced-attribute-selectors.md).
