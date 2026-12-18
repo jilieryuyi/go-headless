@@ -7,6 +7,7 @@ Verify comma scoping and malformed-argument rejection when `:is()`, `:where()`, 
 ## Plan
 
 - [x] Add a valid mixed nesting case with multiple comma-separated alternatives at different functional levels.
+- [x] Assert nested commas remain scoped while a top-level comma separates two relative-selector branches.
 - [x] Assert the valid selector parses as one relative selector and survives serialization round-trip.
 - [x] Cover empty, trailing-comma, leading-comma, and truncated `:not()` arguments.
 - [x] Add representative valid and malformed forms to the relative-selector Fuzz seed corpus.
@@ -15,7 +16,7 @@ Verify comma scoping and malformed-argument rejection when `:is()`, `:where()`, 
 
 ## Implementation
 
-Added `TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries` and extended the seed corpus in root `css_test.go`. The regression checks a mixed `:is(:where(...), :not(...))` expression and malformed `:not()` argument boundaries. It also verifies forgiving `:is()` behavior: an invalid nested alternative is discarded when a valid alternative remains, while an `:is()` list with no valid alternatives is rejected.
+Added `TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries` and extended the seed corpus in root `css_test.go`. The regression checks a mixed `:is(:where(...), :not(...))` expression, top-level versus nested comma scoping, and malformed `:not()` argument boundaries. It also verifies forgiving `:is()` behavior: an invalid nested alternative is discarded when a valid alternative remains, while an `:is()` list with no valid alternatives is rejected.
 
 The first CI run exposed an incorrect test expectation rather than a parser defect: the test treated an invalid nested `:not()` branch as fatal even though the enclosing `:is()` list is forgiving. The regression was corrected to reflect that behavior, and an explicit positive case was added. No production parser code was changed.
 
