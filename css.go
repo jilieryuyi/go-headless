@@ -758,8 +758,8 @@ func normalizeCSSCompound(source string) (string, bool) {
     if i >= len(source) || source[i] != '(' { return "", false }
     end := findCSSFunctionEnd(source, i)
     if end < 0 { return "", false }
-    formula := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(source[i+1:end]), " ", ""))
-    if !validCSSNthFormula(formula) { return "", false }
+    formula, validFormula := normalizeCSSNthFormula(source[i+1:end])
+    if !validFormula { return "", false }
     result.WriteByte(':'); result.WriteString(name); result.WriteByte('('); result.WriteString(formula); result.WriteByte(')')
     i = end + 1
    case "not":
@@ -1182,6 +1182,33 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
   }
  }
  return true
+}
+
+// normalizeCSSNthFormula removes CSS whitespace only where the An+B
+// grammar permits it: around the optional sign and offset after n.
+func normalizeCSSNthFormula(source string) (string, bool) {
+ formula := strings.ToLower(strings.TrimSpace(source))
+ if formula == "odd" || formula == "even" { return formula, true }
+ if formula == "" { return "", false }
+ if !strings.Contains(formula, "n") {
+  if strings.ContainsAny(formula, " \\t\\r\\n\\f") { return "", false }
+  if !validCSSNthFormula(formula) { return "", false }
+  return formula, true
+ }
+ if strings.Count(formula, "n") != 1 { return "", false }
+ parts := strings.SplitN(formula, "n", 2)
+ if strings.ContainsAny(parts[0], " \\t\\r\\n\\f") { return "", false }
+ suffix := strings.TrimSpace(parts[1])
+ if suffix != "" {
+  sign := suffix[0]
+  if sign != '+' && sign != '-' { return "", false }
+  offset := strings.TrimSpace(suffix[1:])
+  if offset == "" { return "", false }
+  suffix = string(sign) + offset
+ }
+ canonical := parts[0] + "n" + suffix
+ if !validCSSNthFormula(canonical) { return "", false }
+ return canonical, true
 }
 
 func validCSSNthFormula(formula string) bool {
