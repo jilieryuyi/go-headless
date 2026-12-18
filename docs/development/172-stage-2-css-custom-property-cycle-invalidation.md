@@ -20,6 +20,7 @@ Ensure a cyclic custom-property dependency invalidates every property in the cyc
 ## Progress
 
 - [x] Audited recursive resolution and identified that a repeated stack name is currently indistinguishable from an ordinary failed lookup at the fallback site.
-- [ ] Add cycle/fallback regression tests in root `css_test.go`.
+- [x] Added two-node and three-node cycles with internal fallbacks, external-use-site fallback recovery, invalid cycle without external fallback, and ordinary missing-reference fallback tests in root `css_test.go` (test commit `e04edcce`).
 - [ ] Propagate cycle invalidation through all members of the active resolution chain.
-- [ ] Validate exact production head and record CI results.
+- [x] Pre-fix Ubuntu test run `50259849222` failed on the expected cycle cases, confirming the regression.
+- [ ] Exact production head `c14e0462`: Ubuntu/Windows tests in progress and macOS queued in run `50259887582`; bounded Fuzz pending.
