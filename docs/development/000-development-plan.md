@@ -270,3 +270,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Keep all selector regression tests together in `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
 - [ ] Complete pending macOS verification for Stage 056 exact-head run 50196501313 before marking that stage accepted.
+
+### Stage 058 — CSS unquoted attribute selector values
+
+- [x] Parse unquoted CSS identifier values in attribute selectors, such as `[type=text]`.
+- [x] Decode CSS identifier escapes in unquoted values, including hexadecimal escapes and optional whitespace terminators.
+- [x] Preserve optional ASCII-insensitive (`i`) and sensitive (`s`) comparison flags for quoted and unquoted values.
+- [x] Reject empty, whitespace-containing, quoted-fragment, newline-escaped, and invalid-flag unquoted values.
+- [x] Keep attribute-selector regression tests together in `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Complete pending macOS verification for Stage 056/057.
