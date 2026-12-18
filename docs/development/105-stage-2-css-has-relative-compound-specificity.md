@@ -19,5 +19,5 @@ Verify that specificity for a `:has()` relative selector accumulates contributio
 
 ## Verification
 
-- Pending exact-head GitHub Actions `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- Passed exact-head GitHub Actions Run `50212780014`: `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` succeeded on Ubuntu, macOS, and Windows (commit `da6daeb4b888fd933ce8366320fdc514df43236b`).
 
