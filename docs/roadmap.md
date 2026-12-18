@@ -1227,6 +1227,6 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 <badge color="warning">IN PROGRESS</badge>
 
 - [ ] Correct Fuzz command-line arguments and verify actual fuzz execution.
-- [ ] Add deterministic/idempotent comment-removal Fuzz coverage in root `css_test.go`.
+- [x] Add deterministic comment-removal Fuzz coverage in root `css_test.go`.
 - [ ] Run three bounded CSS Fuzz targets and cross-platform tests/vet.
 - Detailed record: [155-stage-2-css-comment-scanner-fuzz.md](development/155-stage-2-css-comment-scanner-fuzz.md).
