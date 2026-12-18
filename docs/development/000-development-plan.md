@@ -1475,3 +1475,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Replaced all 29 CSS syntax/value trimming sites with `trimCSSWhitespace`; corrected the escape set after CI caught the initial implementation error.
 - [x] Stage 166 corrected production head `55a08f82`: Ubuntu/Windows tests/vet passed; [ ] macOS queued; Fuzz in progress.
 - Detailed record: [166-stage-2-css-ascii-whitespace-trimming.md](166-stage-2-css-ascii-whitespace-trimming.md).
+
+
+### Stage 167 — CSS non-ASCII identifier boundaries in var() scanning
+
+**Status: IN PROGRESS**
+
+- [x] Audit found the byte-level `isCSSNameByte` omits UTF-8 bytes, so an attached `var(` substring can be misidentified as a function.
+- [ ] Add regressions for non-ASCII identifier adjacency in variable substitution and dependency scanning.
+- [ ] Treat UTF-8 bytes as CSS name bytes at function boundaries and validate.
+- [ ] Run exact-head tests/vet and bounded CSS Fuzz; CI is non-blocking.
+- Detailed record: [167-stage-2-css-var-non-ascii-name-boundary.md](167-stage-2-css-var-non-ascii-name-boundary.md).
