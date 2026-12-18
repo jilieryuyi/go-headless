@@ -1403,7 +1403,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 **Status: IN PROGRESS**
 
 - [x] Audit attribute-name comparison; current `strings.EqualFold` performs Unicode-wide case folding.
-- [ ] Add direct matcher regressions for ASCII case-insensitivity and non-ASCII lookalike separation in root `css_test.go`.
-- [ ] Reproduce and fix the defect using ASCII-only folding; preserve attribute-value flag semantics.
-- [ ] Validate with tests/vet, cross-platform CI, and bounded CSS Fuzz; CI status must not block subsequent development.
+- [x] Add direct matcher regressions for ASCII case-insensitivity and Kelvin-sign/ASCII-K separation in root `css_test.go` (commit `dd7d3a6e`).
+- [x] Reproduced Unicode-wide folding and fixed attribute-name comparison with ASCII-only folding (commit `74fbcd0a`); attribute-value behavior is unchanged.
+- [ ] Validate exact production head `74fbcd0a`; Go/Fuzz runs `50255370124` and `50255370166` are queued. Continue subsequent stages independently.
 - Detailed record: [160-stage-2-css-attribute-name-ascii-case.md](160-stage-2-css-attribute-name-ascii-case.md).
