@@ -274,71 +274,65 @@ func TestCSSDisabledPseudoClassesInputTypeApplicabilityMatrix(t *testing.T) {
 	}, false)
 }
 
-func TestCSSDisabledStatePseudoClassesSelectOwnerInheritance(t *testing.T) {
+func TestCSSDisabledStatePseudoClassesOptionOwnershipIsolation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
-		<select id="direct-disabled-select" disabled>
-			<option id="direct-disabled-option">one</option>
-			<optgroup id="direct-disabled-optgroup">
-				<option id="direct-disabled-group-option">two</option>
+		<select id="disabled-select" disabled>
+			<option id="select-owned-option">one</option>
+			<optgroup id="select-owned-optgroup">
+				<option id="select-owned-group-option">two</option>
 			</optgroup>
+			<optgroup id="own-disabled-optgroup" disabled>
+				<option id="own-disabled-group-option">three</option>
+			</optgroup>
+			<option id="own-disabled-option" disabled>four</option>
 		</select>
 		<fieldset disabled>
 			<select id="fieldset-disabled-select">
-				<option id="fieldset-disabled-option">one</option>
-				<optgroup id="fieldset-disabled-optgroup">
-					<option id="fieldset-disabled-group-option">two</option>
+				<option id="fieldset-owned-option">five</option>
+				<optgroup id="fieldset-owned-optgroup">
+					<option id="fieldset-owned-group-option">six</option>
 				</optgroup>
 			</select>
 			<legend>
 				<select id="legend-enabled-select">
-					<option id="legend-enabled-option">one</option>
-					<optgroup id="legend-enabled-optgroup">
-						<option id="legend-enabled-group-option">two</option>
-					</optgroup>
+					<option id="legend-enabled-option">seven</option>
 				</select>
 			</legend>
 		</fieldset>
-		<select id="enabled-select">
-			<option id="enabled-option">one</option>
-			<optgroup id="enabled-optgroup">
-				<option id="enabled-group-option">two</option>
-			</optgroup>
-		</select>
 	</body></html>`))
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	assertCSSMatches(t, doc.root, []string{
-		`#direct-disabled-option:disabled`,
-		`#direct-disabled-optgroup:disabled`,
-		`#direct-disabled-group-option:disabled`,
-		`#fieldset-disabled-option:disabled`,
-		`#fieldset-disabled-optgroup:disabled`,
-		`#fieldset-disabled-group-option:disabled`,
-	}, true)
-
-	assertCSSMatches(t, doc.root, []string{
+		`#disabled-select:disabled`,
+		`#select-owned-option:enabled`,
+		`#select-owned-optgroup:enabled`,
+		`#select-owned-group-option:enabled`,
+		`#own-disabled-optgroup:disabled`,
+		`#own-disabled-group-option:disabled`,
+		`#own-disabled-option:disabled`,
+		`#fieldset-disabled-select:disabled`,
+		`#fieldset-owned-option:enabled`,
+		`#fieldset-owned-optgroup:enabled`,
+		`#fieldset-owned-group-option:enabled`,
 		`#legend-enabled-select:enabled`,
 		`#legend-enabled-option:enabled`,
-		`#legend-enabled-optgroup:enabled`,
-		`#legend-enabled-group-option:enabled`,
-		`#enabled-select:enabled`,
-		`#enabled-option:enabled`,
-		`#enabled-optgroup:enabled`,
-		`#enabled-group-option:enabled`,
 	}, true)
 
 	assertCSSMatches(t, doc.root, []string{
-		`#direct-disabled-option:enabled`,
-		`#direct-disabled-optgroup:enabled`,
-		`#direct-disabled-group-option:enabled`,
-		`#fieldset-disabled-option:enabled`,
-		`#fieldset-disabled-optgroup:enabled`,
-		`#fieldset-disabled-group-option:enabled`,
+		`#disabled-select:enabled`,
+		`#select-owned-option:disabled`,
+		`#select-owned-optgroup:disabled`,
+		`#select-owned-group-option:disabled`,
+		`#own-disabled-optgroup:enabled`,
+		`#own-disabled-group-option:enabled`,
+		`#own-disabled-option:enabled`,
+		`#fieldset-disabled-select:enabled`,
+		`#fieldset-owned-option:disabled`,
+		`#fieldset-owned-optgroup:disabled`,
+		`#fieldset-owned-group-option:disabled`,
+		`#legend-enabled-select:disabled`,
 		`#legend-enabled-option:disabled`,
-		`#legend-enabled-optgroup:disabled`,
-		`#enabled-option:disabled`,
-		`#enabled-optgroup:disabled`,
 	}, false)
 }
