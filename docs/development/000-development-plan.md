@@ -1441,3 +1441,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Switched `!important` keyword recognition to ASCII-only folding; declaration parsing regression coverage added.
 - [ ] Exact Stage 163 test/vet and bounded Fuzz runs are queued (`50256289693`, `50256289764`, `50256257899`, `50256257814`); continue development independently.
 - Detailed record: [163-stage-2-css-important-ascii-keyword.md](163-stage-2-css-important-ascii-keyword.md).
+
+
+### Stage 164 — CSS grammar ASCII case normalization
+
+**Status: IN PROGRESS**
+
+- [x] Audited remaining CSS grammar comparisons using Unicode-wide `EqualFold` / `ToLower`.
+- [ ] Add ASCII uppercase/mixed-case and non-ASCII lookalike regressions for CSS-wide keywords, pseudo-class names, nth formulas, attribute flags, and `var()`.
+- [ ] Normalize grammar tokens with ASCII-only folding while preserving custom property names and attribute values.
+- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI is non-blocking.
+- Detailed record: [164-stage-2-css-grammar-ascii-case-normalization.md](164-stage-2-css-grammar-ascii-case-normalization.md).
