@@ -295,3 +295,4 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Correct Stage 056 parser newline guard reported by exact-head CI and rerun tests/vet on Ubuntu, macOS, and Windows; acceptance remains pending.
 - [Stage 2 CSS selector-list comma boundaries and recovery](development/060-stage-2-css-selector-list-comma-boundaries-and-recovery.md)
 - [Stage 2 CSS basic structural pseudo-classes](development/061-stage-2-css-basic-structural-pseudo-classes.md)
+- [Stage 2 CSS nth-child positional formulas](development/062-stage-2-css-nth-child-positional-formulas.md)
