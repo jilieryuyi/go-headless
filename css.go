@@ -629,6 +629,28 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
  flush()
  return tokens, true
 }
+func findCSSFunctionEnd(source string, open int) int {
+ if open < 0 || open >= len(source) || source[open] != '(' { return -1 }
+ depth, bracketDepth := 0, 0
+ var quote byte
+ for i := open; i < len(source); i++ {
+  ch := source[i]
+  if quote != 0 {
+   if ch == '\\' { i++; continue }
+   if ch == quote { quote = 0 }
+   continue
+  }
+  if ch == '\\' { i++; continue }
+  if ch == '"' || ch == '\'' { quote = ch; continue }
+  if ch == '[' { bracketDepth++; continue }
+  if ch == ']' { bracketDepth--; if bracketDepth < 0 { return -1 }; continue }
+  if bracketDepth != 0 { continue }
+  if ch == '(' { depth++ }
+  if ch == ')' { depth--; if depth == 0 { return i }; if depth < 0 { return -1 } }
+ }
+ return -1
+}
+
 func normalizeCSSCompound(source string) (string, bool) {
  if source == "*" { return source, true }
  if strings.HasPrefix(source, "*") { source = source[1:]; if source == "" { return "*", true }; if source[0] != '#' && source[0] != '.' && source[0] != '[' && source[0] != ':' { return "", false } }
@@ -649,12 +671,21 @@ func normalizeCSSCompound(source string) (string, bool) {
     result.WriteByte(':'); result.WriteString(name)
    case "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type":
     if i >= len(source) || source[i] != '(' { return "", false }
-    end := strings.IndexByte(source[i+1:], ')')
+    end := findCSSFunctionEnd(source, i)
     if end < 0 { return "", false }
-    formula := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(source[i+1:i+1+end]), " ", ""))
+    formula := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(source[i+1:end]), " ", ""))
     if !validCSSNthFormula(formula) { return "", false }
     result.WriteByte(':'); result.WriteString(name); result.WriteByte('('); result.WriteString(formula); result.WriteByte(')')
-    i += end + 2
+    i = end + 1
+   case "not":
+    if i >= len(source) || source[i] != '(' { return "", false }
+    end := findCSSFunctionEnd(source, i)
+    if end < 0 { return "", false }
+    argument := source[i+1:end]
+    normalized, ok := normalizeCSSCompound(argument)
+    if !ok || strings.ContainsAny(normalized, " >+~,") || strings.Contains(normalized, ":not(") { return "", false }
+    result.WriteString(":not("); result.WriteString(normalized); result.WriteByte(')')
+    i = end + 1
    default: return "", false
    }
    continue
@@ -1007,9 +1038,14 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
    name := selector[start:i]
    if name == "nth-child" || name == "nth-last-child" || name == "nth-of-type" || name == "nth-last-of-type" {
     if i >= len(selector) || selector[i] != '(' { return false }
-    end := strings.IndexByte(selector[i+1:], ')')
-    if end < 0 || !matchesCSSNthPseudo(node, name, selector[i+1:i+1+end]) { return false }
-    i += end + 2
+    end := findCSSFunctionEnd(selector, i)
+    if end < 0 || !matchesCSSNthPseudo(node, name, selector[i+1:end]) { return false }
+    i = end + 1
+   } else if name == "not" {
+    if i >= len(selector) || selector[i] != '(' { return false }
+    end := findCSSFunctionEnd(selector, i)
+    if end < 0 || matchesCSSCompound(node, selector[i+1:end]) { return false }
+    i = end + 1
    } else if !matchesCSSStructuralPseudo(node, name) { return false }
   default: return false
   }
@@ -1124,16 +1160,30 @@ func asciiLower(value string) string {
 }
 func selectorSpecificity(selector cssSelector) int {
  score := 0
- for _, part := range selector.parts {
-  inAttribute := false
-  for i := 0; i < len(part); i++ {
-   switch part[i] {
-   case '[': if !inAttribute { score += 10 }; inAttribute = true
-   case ']': inAttribute = false
-   case '#': if !inAttribute { score += 100 }
-   case '.', ':': if !inAttribute { score += 10 }
-   default: if !inAttribute && i == 0 && part != "*" && part[0] != '*' { score++ }
-   }
+ for _, part := range selector.parts { score += cssCompoundSpecificity(part) }
+ return score
+}
+
+func cssCompoundSpecificity(part string) int {
+ score := 0
+ if part != "" && part != "*" && part[0] != '#' && part[0] != '.' && part[0] != '[' && part[0] != ':' { score++ }
+ for i := 0; i < len(part); {
+  switch part[i] {
+  case '[':
+   end := findCSSAttributeSelectorEnd(part, i); if end < 0 { return score }
+   score += 10; i = end + 1
+  case '#': score += 100; i++
+  case '.': score += 10; i++
+  case ':':
+   i++; start := i
+   for i < len(part) && (part[i] >= 'a' && part[i] <= 'z' || part[i] == '-') { i++ }
+   name := part[start:i]
+   if i < len(part) && part[i] == '(' {
+    end := findCSSFunctionEnd(part, i); if end < 0 { return score }
+    if name == "not" { score += cssCompoundSpecificity(part[i+1:end]) } else { score += 10 }
+    i = end + 1
+   } else { score += 10 }
+  default: i++
   }
  }
  return score
