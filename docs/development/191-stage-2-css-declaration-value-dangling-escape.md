@@ -22,7 +22,7 @@ Reject a trailing backslash at end-of-input in CSS declaration values. A backsla
 ## Verification
 
 - Implementation commit: `7fd273034deb0b46288846699083d2e667fe2c84`.
-- Regression tests/Fuzz seeds: `d60e47e3f5d9b893cb007499a78536376ddd14d6`; fixture cleanup: `b3f85444aca0d204253846b59228ca506f995212` (current code/test head).
-- An intermediate bounded Fuzz run [50269604769](https://github.com/jilieryuyi/go-headless/actions/runs/50269604769) failed while the escape guard was temporarily inserted into the wrong helper; that placement was corrected before the current head.
-- Go CI [50269676927](https://github.com/jilieryuyi/go-headless/actions/runs/50269676927) for the test commit was queued at last check; Fuzz [50269676882](https://github.com/jilieryuyi/go-headless/actions/runs/50269676882) was running.
-- The fixture-cleanup commit `b3f8544` has not yet received an exact-head run. Local Go tests/vet were not run in this GitHub-only editing session.
+- Regression tests/Fuzz seeds: `d60e47e3f5d9b893cb007499a78536376ddd14d6`; corrected test corpus: `ead3764a2800889813574a2760332276747c0129`; final test fixture cleanup / current code-test head: `d1bcb410aaef9e60a002f1862a22c3a3ae4425db`.
+- Intermediate CI failures were caused by two editing mistakes caught during review: an escape guard briefly landed in the wrong helper, and dangling-escape Fuzz strings were briefly inserted into a scanner test table. Both were corrected; the dangling-escape seeds now live only in `FuzzCSSDeclarationScannerDeterminism`.
+- Go CI [50269825996](https://github.com/jilieryuyi/go-headless/actions/runs/50269825996) and bounded CSS Fuzz [50269825875](https://github.com/jilieryuyi/go-headless/actions/runs/50269825875) were queued/running for the preceding corpus commit; exact-head validation for `d1bcb41` is pending.
+- No local Go tests/vet were run in this GitHub-only editing session; the earlier CI failure on `b3f8544` was due to malformed Go test literals, corrected in `d1bcb41`. Local Go tests/vet were not run in this GitHub-only editing session.
