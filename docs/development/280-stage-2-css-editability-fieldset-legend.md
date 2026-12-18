@@ -29,3 +29,8 @@ Ensure CSS editability pseudo-classes reflect disabled-fieldset inheritance. A f
 - [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
 
 Test commit: [1bc1777bb8f544737745664e5b9c6aa13cb80b52](https://github.com/jilieryuyi/go-headless/commit/1bc1777bb8f544737745664e5b9c6aa13cb80b52).
+
+## CI update
+
+- [x] Exact-head run [50306609483](https://github.com/jilieryuyi/go-headless/actions/runs/50306609483): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS remained queued at last check.
