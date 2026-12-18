@@ -6925,3 +6925,57 @@ func TestCSSNotUsesUnforgivingSelectorLists(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSHasUnforgivingRelativeSelectorLists(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="box" class="box">
+			<span id="child" class="child"></span>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		name    string
+		query   string
+		wantID  string
+	}{
+		{
+			name:   ":has() rejects a valid branch followed by an invalid branch",
+			query:  `.box:has(> span.child, >)`,
+			wantID: "",
+		},
+		{
+			name:   ":has() rejects an invalid branch before a valid branch",
+			query:  `.box:has(>, > span.child)`,
+			wantID: "",
+		},
+		{
+			name:   ":has() keeps nested :is() forgiving",
+			query:  `.box:has(> span:is(.child, >))`,
+			wantID: "box",
+		},
+		{
+			name:   ":has() keeps nested :where() forgiving",
+			query:  `.box:has(> span:where(.child, >))`,
+			wantID: "box",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := findCSSMatch(doc.root, tc.query)
+			if tc.wantID == "" {
+				if got != nil {
+					t.Errorf("findCSSMatch(%q) = #%s, want no match", tc.query, attribute(got, "id"))
+				}
+				return
+			}
+			if got == nil || attribute(got, "id") != tc.wantID {
+				t.Errorf("findCSSMatch(%q) = %#v, want #%s", tc.query, got, tc.wantID)
+			}
+		})
+	}
+}
