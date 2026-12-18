@@ -1837,3 +1837,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add scanner and parser-level regression cases in root `css_test.go`.
 - [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz (exact code/test head `a9edba860e131838c157fc8578bc72c41fcd0aa8`; Actions run not yet published).
 - Detailed record: [Stage 190](190-stage-2-css-declaration-colon-scanner-delimiter-validation.md).
+
+
+### Stage 191 — Reject dangling CSS escapes in declaration values
+
+- [x] Audit confirmed `validCSSDeclarationValue` accepts a final bare backslash because `consumeCSSEscape` returns EOF as a valid offset.
+- [ ] Reject dangling escapes and add parser regressions plus Fuzz seeds in root `css_test.go`.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 191](191-stage-2-css-declaration-value-dangling-escape.md).
