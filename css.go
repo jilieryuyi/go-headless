@@ -2755,7 +2755,7 @@ func isCSSContentEditable(node *xhtml.Node) bool {
 		if current.Type != xhtml.ElementNode { continue }
 		for _, attr := range current.Attr {
 			if attr.Namespace != "" || asciiLower(attr.Key) != "contenteditable" { continue }
-			switch asciiLower(trimCSSWhitespace(attr.Val)) {
+			switch asciiLower(attr.Val) {
 			case "", "true", "plaintext-only":
 				return true
 			case "false":
