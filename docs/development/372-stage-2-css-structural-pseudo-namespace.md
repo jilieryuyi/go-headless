@@ -17,7 +17,7 @@ Ensure `:first-of-type`, `:last-of-type`, and `:only-of-type` count siblings by 
 - [x] Update `matchesCSSStructuralPseudo` so `*-of-type` sibling counting compares namespace and local name (`acd35e7`).
 - [x] Add direct DOM regressions for SVG, MathML, and HTML siblings in `css_test.go` (`04b6301`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Exact-head run [50330362981](https://github.com/jilieryuyi/go-headless/actions/runs/50330362981) is running on Windows and queued on Ubuntu/macOS; CI does not block Stage 373.
+- [x] Exact-head run [50330362981](https://github.com/jilieryuyi/go-headless/actions/runs/50330362981): Ubuntu and Windows passed `go test ./...` and `go vet ./...`; macOS remains queued.
 - [ ] Update plan, roadmap, and this record with exact commits and validation.
 
 ## Validation notes
