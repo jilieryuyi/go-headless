@@ -55,7 +55,10 @@ var initialCSSValues = map[string]string{
 	"line-height": "normal", "visibility": "visible", "text-align": "start",
 	"white-space": "normal", "letter-spacing": "normal", "word-spacing": "normal",
 	"text-indent": "0", "text-transform": "none", "margin": "0", "padding": "0",
+	"margin-top": "0", "margin-right": "0", "margin-bottom": "0", "margin-left": "0",
+	"padding-top": "0", "padding-right": "0", "padding-bottom": "0", "padding-left": "0",
 	"opacity": "1", "position": "static", "overflow": "visible",
+	"overflow-x": "visible", "overflow-y": "visible",
 }
 
 var inheritedCSSProperties = map[string]bool{

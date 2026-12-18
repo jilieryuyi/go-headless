@@ -497,3 +497,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover `inherit` for non-inherited properties when the parent has an explicit value and when it only has its computed initial value.
 - [x] Keep all CSS regressions together in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 083 — CSS-wide inherit for expanded longhand properties
+
+- [x] Add modeled initial values for margin and padding longhands and overflow axes.
+- [x] Verify `inherit` resolves expanded longhands from explicit parent shorthand declarations.
+- [x] Verify `inherit` resolves to the parent's computed initial values when no shorthand/longhand is declared.
+- [x] Keep regression coverage in the existing root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

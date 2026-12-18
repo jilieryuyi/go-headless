@@ -1601,6 +1601,40 @@ func TestCSSWideInheritUsesParentComputedInitialValues(t *testing.T) {
 	}
 }
 
+func TestCSSWideInheritUsesInitialValuesForExpandedProperties(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#parent { margin: 8px; padding: 4px 6px; overflow: hidden auto; }
+		#child { margin-top: inherit; margin-left: inherit; padding-right: inherit; padding-bottom: inherit; overflow-x: inherit; overflow-y: inherit; }
+		#defaults { margin-top: inherit; margin-left: inherit; padding-right: inherit; padding-bottom: inherit; overflow-x: inherit; overflow-y: inherit; }
+	</style></head><body>
+		<div id="parent"><span id="child"></span></div>
+		<div id="defaults"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector, property, want string }{
+		{"#child", "margin-top", "8px"},
+		{"#child", "margin-left", "8px"},
+		{"#child", "padding-right", "6px"},
+		{"#child", "padding-bottom", "4px"},
+		{"#child", "overflow-x", "hidden"},
+		{"#child", "overflow-y", "auto"},
+		{"#defaults", "margin-top", "0"},
+		{"#defaults", "margin-left", "0"},
+		{"#defaults", "padding-right", "0"},
+		{"#defaults", "padding-bottom", "0"},
+		{"#defaults", "overflow-x", "visible"},
+		{"#defaults", "overflow-y", "visible"},
+	}
+	for _, tc := range cases {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q", tc.selector, tc.property, got, ok, tc.want)
+		}
+	}
+}
+
 func TestCSSParsingIsStableAcrossLineEndingsAndWhitespace(t *testing.T) {
 	sources := []string{
 		"#target {\n\tcolor: red;\n\tfont-weight: bold;\n}",
