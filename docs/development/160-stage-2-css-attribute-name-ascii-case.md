@@ -16,7 +16,8 @@ Audit HTML attribute-name matching for the CSS attribute selector implementation
 - [x] Inspected `parseCSSAttributeSelector` and `matchesCSSAttributeSelector`; attribute names currently use `strings.EqualFold`, which applies Unicode case folding.
 - [x] Add direct matcher regressions for ASCII case variants and Kelvin-sign/ASCII-K separation in root `css_test.go` (test commit `dd7d3a6e024a1b7c01b60128cf208f043b510ff4`).
 - [x] Reproduced the Unicode-fold mismatch and changed attribute-name comparison from `strings.EqualFold` to existing ASCII-only `asciiLower` (production commit `74fbcd0af99b8402a66403814396302e96ec26e1`).
-- [ ] Validate exact production head `74fbcd0af99b8402a66403814396302e96ec26e1`; CI runs `50255370124` and `50255370166` are queued. CI does not block Stage 161.
+- [x] Ubuntu and Windows Go tests/vet passed on exact production head in run `50255370166`.
+- [ ] macOS Go tests/vet remains queued in run `50255370166`; bounded CSS Fuzz is in progress in run `50255370124`. CI does not block Stage 161.
 
 ## Test organization
 
