@@ -21,3 +21,12 @@ Verify nested `:is()`, `:not()`, and `:where()` matching for adjacent- and gener
 ## Initial inspection
 
 `matchesCSSHas` separately classifies descendant and sibling regions, and skips leading-`+` branches after the first following element sibling. Stage 207 tests this behavior when the rightmost compound includes nested functional pseudo-classes.
+
+
+## Implementation update
+
+- Added `TestCSSHasNestedFunctionalPseudoSiblingMatching` to root `css_test.go`.
+- Covers nested `:is()` adjacent-sibling matching, nested `:not()` general-sibling filtering, and nested `:where()` immediate-versus-later sibling boundaries.
+- Each case checks authored and serialized/normalized selectors.
+- Test commit: `a6758a452c64fa6b65d1e5e367450094ab9d9f6a`.
+- No production change was made; verification is pending.
