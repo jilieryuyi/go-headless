@@ -890,4 +890,5 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify source-commit `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu and Windows (Actions run [50218843117](https://github.com/jilieryuyi/go-headless/actions/runs/50218843117)).
 - [ ] Complete macOS test/vet; the job remains queued at the latest check.
 - [x] Add a path-filtered GitHub Actions workflow for a bounded 30-second fuzz session.
-- [ ] Verify the fuzz workflow result and record minimized failures, if any.
+- [x] Verify the initial bounded fuzz workflow run [50219070471](https://github.com/jilieryuyi/go-headless/actions/runs/50219070471); it completed successfully without reported regressions.
+- [ ] Verify follow-up run [50219224645](https://github.com/jilieryuyi/go-headless/actions/runs/50219224645) with the nested `:has()` seed.
