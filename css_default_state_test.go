@@ -306,3 +306,23 @@ func TestCSSCheckedAndDefaultPseudoClassesUseCaseInsensitiveInputTypes(t *testin
 		}
 	}
 }
+
+func TestCSSDefaultSubmitterExplicitFormOwnerIDIsCaseSensitive(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="CaseSensitiveOwner"></form>
+		<form id="ancestor-owner">
+			<button id="case-mismatched-explicit-owner" type="submit" form="casesensitiveowner">Unresolved owner</button>
+			<button id="ancestor-owned-default" type="submit">Ancestor owner</button>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := findCSSMatch(doc.root, `#ancestor-owned-default:default`); got == nil {
+		t.Fatal("ancestor-owned submitter should remain the ancestor Form's default")
+	}
+	if got := findCSSMatch(doc.root, `#case-mismatched-explicit-owner:default`); got != nil {
+		t.Fatal("case-mismatched explicit Form Owner unexpectedly resolved or fell back to ancestor Form")
+	}
+}
