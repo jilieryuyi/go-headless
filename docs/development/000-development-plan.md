@@ -2207,3 +2207,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Implement static attribute-backed `:checked` matching.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [221-stage-2-css-checked-pseudo-class.md](221-stage-2-css-checked-pseudo-class.md).
+
+
+### Stage 221 — CSS :checked pseudo-class
+
+- [x] Add `css_test.go` coverage for checked inputs, selected options, and attribute presence.
+- [x] Implement static attribute-backed `:checked` matching.
+- [ ] Verify exact implementation-head tests, vet, and cross-platform CI.
+- Detailed record: [221-stage-2-css-checked-pseudo-class.md](221-stage-2-css-checked-pseudo-class.md).
