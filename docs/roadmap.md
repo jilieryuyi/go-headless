@@ -2322,9 +2322,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 242 — CSS select placeholder display-size parsing
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Distinguish absent `size` (default display size one) from present invalid/zero values.
-- [ ] Cover absent, one, zero, malformed, signed, and larger values in colocated CSS tests.
+- [x] Distinguish absent `size` (default display size one) from present invalid/zero values.
+- [x] Cover absent, one, zero, malformed, signed, and larger values in colocated CSS tests.
 - [ ] Run tests/vet and cross-platform CI; continue regardless of unrelated CI failures.
 - Detailed record: [242-stage-2-css-select-placeholder-display-size-parsing.md](development/242-stage-2-css-select-placeholder-display-size-parsing.md).
