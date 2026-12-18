@@ -3519,7 +3519,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Restrict `:checked`, `:default`, and `:indeterminate` to applicable HTML namespace controls / progress elements in css.go.
 - [x] Add colocated SVG / MathML foreign-content and HTML integration-point tests in css_default_state_test.go.
 - [x] Commit tests `dd52562` and implementation `076d6ba`.
-- [ ] Exact-head Go tests and vet on Ubuntu, Windows, and macOS pending; CI does not block Stage 367.
+- [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [366-stage-2-css-checked-default-indeterminate-namespace.md](development/366-stage-2-css-checked-default-indeterminate-namespace.md).
 
 
@@ -3539,7 +3539,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI PENDING**
 - [x] Restrict aggregate `:valid` / `:invalid` form and fieldset matching to HTML namespace containers (`f898c7b`).
 - [x] Add colocated SVG / MathML foreign-content and HTML integration-point tests in css_validity_container_test.go (`737a8a3`, fixture correction `f590a04`).
-- [ ] Combined exact-head Go tests and vet run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; CI does not block Stage 369.
+- [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [368-stage-2-css-aggregate-validity-namespace.md](development/368-stage-2-css-aggregate-validity-namespace.md).
 
 
