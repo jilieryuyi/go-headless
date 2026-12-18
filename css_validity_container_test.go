@@ -1062,3 +1062,29 @@ func TestCSSRangePseudoClassesIncludeBoundsAndOneSidedLimits(t *testing.T) {
   }
  }
 }
+
+
+func TestCSSRangePseudoClassesApplyOnlyToNumberAndRangeInputs(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="text" type="text" min="0" max="10" value="20">
+  <input id="email" type="email" min="0" max="10" value="20">
+  <input id="checkbox" type="checkbox" min="0" max="10" value="20">
+  <input id="date" type="date" min="0" max="10" value="20">
+  <input id="number-no-bounds" type="number" value="20">
+  <input id="number-invalid-bounds" type="number" min="NaN" max="Inf" value="20">
+  <input id="range-default" type="range">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, id := range []string{"text", "email", "checkbox", "date", "number-no-bounds", "number-invalid-bounds"} {
+  for _, suffix := range []string{":in-range", ":out-of-range"} {
+   selector := "#" + id + suffix
+   if got := findCSSMatch(doc.root, selector); got != nil {
+    t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+   }
+  }
+ }
+ if got := findCSSMatch(doc.root, "#range-default:in-range"); got == nil {
+  t.Error("findCSSMatch(\"#range-default:in-range\") = nil, want a match")
+ }
+}
