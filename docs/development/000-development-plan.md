@@ -1549,12 +1549,12 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 ### Stage 173 — CSS var() function simple-block boundaries
 
-**Status: IMPLEMENTED; CI PARTIALLY VERIFIED**
+**Status: COMPLETE**
 
 - [x] Audit found that matching the closing parenthesis of var() ignores nested square-bracket and curly-brace blocks; both value substitution and dependency scanning share this boundary logic.
 - [x] Added regressions for nested simple blocks, quoted/escaped delimiters, and dependency-reference extraction in root `css_test.go` (test commit `0cb0efc0`).
 - [x] Extended the existing `findCSSFunctionEnd` scanner and reused it in substitution and dependency extraction (production commit `df595f74`).
-- [x] Exact production head `df595f74`: Ubuntu and Windows tests passed; macOS queued. [ ] bounded CSS Fuzz still running at last check. CI remains non-blocking.
+- [x] Exact production head `df595f74`: Ubuntu and Windows tests passed; bounded CSS Fuzz passed in run `50260810468`; macOS remained queued. CI is non-blocking.
 - Detailed record: [173-stage-2-css-var-function-simple-block-boundaries.md](173-stage-2-css-var-function-simple-block-boundaries.md).
 
 
