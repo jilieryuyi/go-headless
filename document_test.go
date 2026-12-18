@@ -419,7 +419,7 @@ func TestElementInnerHTMLHandlesInvalidReceiver(t *testing.T) {
 
 
 func TestElementClassListReadsLiveOrderedUniqueTokens(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="alpha\tbeta alpha\ngamma"></div></body></html>`))
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="alpha&#9;beta alpha&#10;gamma"></div></body></html>`))
 	if err != nil {
 		t.Fatal(err)
 	}
