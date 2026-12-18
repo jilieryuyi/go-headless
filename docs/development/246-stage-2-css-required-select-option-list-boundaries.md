@@ -12,7 +12,8 @@ Ensure required-select analysis only considers option descendants belonging to t
 - [x] Add root `css_test.go` DOM-level regressions proving nested selected options cannot satisfy or override the outer select's required constraint.
 - [x] Ubuntu full tests/vet passed in run `50295198389`.
 - [x] Windows full tests passed and vet completed successfully in run `50295198389`.
-- [ ] macOS remains queued; bounded CSS fuzz run `50295198537` is in progress.
+- [x] Bounded relative-selector and comment-removal fuzzing passed in run `50295198537`.
+- [ ] Custom-property cycle graph and declaration-scanner fuzzing are still running; macOS remains queued.
 - [x] Continue development independently of pending CI jobs.
 
 ## Scope
