@@ -2731,3 +2731,45 @@ func TestCSSHasDescendantCombinatorDoesNotEscapeAnchor(t *testing.T) {
 		t.Fatalf(":has() descendant matching must not use an ancestor outside its anchor: got %q, want red", got)
 	}
 }
+
+
+func TestCSSHasNestedFunctionalPseudoClassesInRelativeCompound(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.panel { color: red; }
+		.panel:has(> .item:is(.active, .featured):not(.disabled):where(.visible)) { color: blue; }
+	</style></head><body>
+		<section id="match" class="panel">
+			<div class="item active visible"></div>
+		</section>
+		<section id="disabled" class="panel">
+			<div class="item active visible disabled"></div>
+		</section>
+		<section id="hidden" class="panel">
+			<div class="item featured hidden"></div>
+		</section>
+		<section id="nested" class="panel">
+			<div class="wrapper"><div class="item active visible"></div></div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id   string
+		want string
+	}{
+		{"match", "blue"},
+		{"disabled", "red"},
+		{"hidden", "red"},
+		{"nested", "red"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, _ := style.Get("color"); got != tc.want {
+			t.Errorf("#%s color = %q, want %q", tc.id, got, tc.want)
+		}
+	}
+}
