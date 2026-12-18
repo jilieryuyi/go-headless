@@ -1580,7 +1580,9 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 // a dependency cycle. References in fallback arguments still form dependency
 // edges, as required by CSS custom-property cycle detection.
 func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
-	references := make(map[string][]string, len(custom))
+	if len(custom) == 0 { return nil }
+
+	var references map[string][]string
 	for name, value := range custom {
 		parsed := cssCustomPropertyReferences(value)
 		// A dependency graph is a set of edges: repeated var() references to
@@ -1597,8 +1599,14 @@ func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
 			}
 			dependencies = append(dependencies, dependency)
 		}
-		references[name] = dependencies
+		if len(dependencies) > 0 {
+			if references == nil { references = make(map[string][]string, len(custom)) }
+			references[name] = dependencies
+		}
 	}
+	// Most computed styles have no custom-property references at all. Avoid
+	// allocating traversal state for an empty dependency graph.
+	if len(references) == 0 { return nil }
 
 	type frame struct {
 		name string
