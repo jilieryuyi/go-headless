@@ -2617,7 +2617,9 @@ func TestCSSDisabledFieldsetCheckboxesRespectExplicitFormOwners(t *testing.T) {
 		`#legend-explicit-required-checkbox:valid`,
 		`#outside-ancestor-form:invalid`,
 		`#legend-other-owner:invalid`,
+		`#barred-explicit-required-checkbox:valid`,
 		`#barred-explicit-required-checkbox:invalid`,
+		`#barred-other-owner-checkbox:valid`,
 		`#barred-other-owner-checkbox:invalid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
