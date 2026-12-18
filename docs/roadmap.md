@@ -3264,3 +3264,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Avoid redundant tests and keep Select validity cases in `css_validity_container_test.go`.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 340 independently.
 - Detailed record: [339-stage-2-css-select-optgroup-option-requiredness.md](development/339-stage-2-css-select-optgroup-option-requiredness.md).
+
+### Stage 340 — Number and Range constraint-validity interaction matrix
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+- [x] Verify an in-range value can still be invalid due to step mismatch.
+- [x] Verify an out-of-range value can simultaneously have step mismatch without conflating `:out-of-range` and `:invalid` semantics.
+- [x] Verify `step=any` removes step mismatch while min/max range validity remains correct.
+- [x] Verify Form / Fieldset aggregates reflect the numeric control's final validity.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 341 independently.
+- Detailed record: [340-stage-2-css-number-range-constraint-matrix.md](development/340-stage-2-css-number-range-constraint-matrix.md).
