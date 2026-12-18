@@ -5115,3 +5115,26 @@ func TestCSSCustomPropertyNamesRemainCaseSensitive(t *testing.T) {
 		t.Error("ComputedStyle.Get matched a differently cased custom property name")
 	}
 }
+
+
+func TestCSSImportantKeywordUsesASCIICaseInsensitiveMatching(t *testing.T) {
+	tests := []struct {
+		value string
+		want  int
+	}{
+		{"red !important", 4},
+		{"red !IMPORTANT", 4},
+		{"red !ImPoRtAnT", 4},
+		{"red ! Important", 4},
+		{"red !\\timportant", 4},
+		{"red !ıMPORTANT", -1},
+		{"red !İMPORTANT", -1},
+		{"red !imporKant", -1},
+		{"red !important trailing", -1},
+	}
+	for _, tc := range tests {
+		if got := findCSSImportantSuffix(tc.value); got != tc.want {
+			t.Errorf("findCSSImportantSuffix(%q) = %d, want %d", tc.value, got, tc.want)
+		}
+	}
+}
