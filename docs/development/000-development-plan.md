@@ -1472,6 +1472,6 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 - [x] Audit found Unicode-wide `strings.TrimSpace` at CSS declaration, selector, attribute, nth-formula, variable, and numeric parsing boundaries.
 - [ ] Add regressions for NBSP preservation/rejection and ASCII CSS whitespace trimming.
-- [ ] Replace syntax trimming with a dedicated CSS-whitespace-only helper.
-- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI is non-blocking.
+- [x] Replaced all 29 CSS syntax/value trimming sites with `trimCSSWhitespace`; corrected the escape set after CI caught the initial implementation error.
+- [x] Stage 166 corrected production head `55a08f82`: Ubuntu/Windows tests/vet passed; [ ] macOS queued; Fuzz in progress.
 - Detailed record: [166-stage-2-css-ascii-whitespace-trimming.md](166-stage-2-css-ascii-whitespace-trimming.md).
