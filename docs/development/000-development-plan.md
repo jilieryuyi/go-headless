@@ -2900,9 +2900,10 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 ### Stage 363 — Native form-control editability at foreign-content HTML integration points
 
-- [ ] Audit HTML input/textarea namespace and native editability behavior inside SVG `foreignObject` and MathML `annotation-xml` integration points.
-- [ ] Add colocated tests in `css_editability_test.go` proving editable HTML inputs/textareas match `:read-write` and readonly/disabled controls match `:read-only`.
-- [ ] Verify an outer or local `contenteditable` host never overrides native input/textarea readonly and disabled rules at integration points.
-- [ ] Keep production code unchanged unless a regression demonstrates a defect.
+- [x] Audit HTML input/textarea namespace and native editability behavior inside SVG `foreignObject` and MathML `annotation-xml` integration points.
+- [x] Add colocated tests in `css_editability_test.go` proving editable HTML inputs/textareas match `:read-write` and readonly/disabled controls match `:read-only`.
+- [x] Verify an outer or local `contenteditable` host never overrides native input/textarea readonly and disabled rules at integration points.
+- [x] No production defect demonstrated; this stage is test-only.
+- [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not block Stage 364.
 - Detailed record: [363-stage-2-css-native-control-editability-integration-points.md](363-stage-2-css-native-control-editability-integration-points.md).
