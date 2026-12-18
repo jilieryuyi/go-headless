@@ -6706,3 +6706,87 @@ func TestCSSHasRelativeSelectorListNestedPseudoSpecificity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSHasNestedFunctionalPseudoMatching(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="box" class="box">
+			<span id="child" class="child"></span>
+			<span id="blocked" class="blocked"></span>
+		</div>
+		<div id="other" class="other">
+			<span id="other-child" class="child"></span>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		name    string
+		query   string
+		matches bool
+	}{
+		{
+			name:    ":is() matches one relative descendant branch",
+			query:   `div.box:has(> span:is(.missing, .child))`,
+			matches: true,
+		},
+		{
+			name:    ":not() excludes a blocked descendant but accepts another",
+			query:   `div.box:has(> span:not(.blocked))`,
+			matches: true,
+		},
+		{
+			name:    ":where() matches a relative descendant",
+			query:   `div.box:has(> span:where(.child))`,
+			matches: true,
+		},
+		{
+			name:    ":is() can match a later selector-list branch",
+			query:   `div.box:has(> span:is(#missing, .blocked))`,
+			matches: true,
+		},
+		{
+			name:    ":not() rejects when every descendant is excluded",
+			query:   `div.box:has(> span:not(.child, .blocked))`,
+			matches: false,
+		},
+		{
+			name:    ":is() does not match unrelated branches",
+			query:   `div.box:has(> span:is(#missing, .other))`,
+			matches: false,
+		},
+		{
+			name:    ":where() does not match an unrelated descendant",
+			query:   `div.box:has(> span:where(.other))`,
+			matches: false,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			selectors := parseSelectorList(tc.query)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.query, len(selectors))
+			}
+			normalized := serializeCSSSelectorList(selectors)
+			for _, query := range []string{tc.query, normalized} {
+				got := findCSSMatch(doc.root, query)
+				if !tc.matches {
+					if got != nil {
+						t.Errorf("findCSSMatch(%q) = %s#%s, want no match", query, got.Data, attribute(got, "id"))
+					}
+					continue
+				}
+				if got == nil {
+					t.Errorf("findCSSMatch(%q) = nil, want #box (normalized %q)", query, normalized)
+					continue
+				}
+				if id := attribute(got, "id"); id != "box" {
+					t.Errorf("findCSSMatch(%q) id = %q, want box (normalized %q)", query, id, normalized)
+				}
+			}
+		})
+	}
+}
