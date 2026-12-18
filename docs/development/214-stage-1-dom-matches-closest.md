@@ -30,4 +30,4 @@ Expose element-scoped selector matching and ancestor lookup using the repository
 - Added three tests in root `document_test.go` covering self and ancestor matching, nearest match, unsupported selectors, and invalid receivers.
 - Test commit: `bb720940c339decd495c5d6b3f5ae1b99e6d7156`.
 - Implementation commit: `ca76b83a009fb2e4e8f1d57728a5e18ad2ee24cb`.
-- Exact-head CI validation pending.
+- Exact-head Go CI run [50282453126](https://github.com/jilieryuyi/go-headless/actions/runs/50282453126): Ubuntu full tests/vet passed; Windows is in progress and macOS remains queued.
