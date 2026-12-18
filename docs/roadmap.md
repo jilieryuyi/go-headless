@@ -2547,9 +2547,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 **Status: PLANNED**
 
-- [ ] Verify out-of-range number controls contribute to form invalidity.
-- [ ] Verify in-range values clear aggregate invalidity.
-- [ ] Verify disabled out-of-range controls are ignored.
-- [ ] Keep tests in `css_validity_container_test.go`.
+- [x] Verify out-of-range number controls contribute to form invalidity.
+- [x] Verify in-range values clear aggregate invalidity.
+- [x] Verify disabled out-of-range controls are ignored.
+- [x] Keep tests in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [263-stage-2-css-form-range-aggregate-validity.md](development/263-stage-2-css-form-range-aggregate-validity.md).
