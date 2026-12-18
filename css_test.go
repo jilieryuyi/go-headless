@@ -4945,15 +4945,15 @@ func TestCSSFunctionalPseudoClassSpecificityUsesMaximumArgument(t *testing.T) {
 		:is(.missing, #is-target) { color: blue; }
 		.not-target { color: red; }
 		.not-target:not(.missing, #never) { color: blue; }
-		.has-target { color: red; }
-		#has-target:has(> .child) { color: blue; }
+		#has-target { color: red; }
+		.has-target:has(> #child) { color: blue; }
 		.nth-target { color: red; }
 		.nth-target:nth-child(1 of .item, #nth-target) { color: blue; }
 	</style></head><body>
 		<div id="where-target" class="where-target"></div>
 		<div id="is-target" class="is-target"></div>
 		<div id="not-target" class="not-target"></div>
-		<div id="has-target" class="has-target"><span class="child"></span></div>
+		<div id="has-target" class="has-target"><span id="child" class="child"></span></div>
 		<div id="nth-target" class="nth-target item"></div>
 	</body></html>`))
 	if err != nil { t.Fatal(err) }
