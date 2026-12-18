@@ -1342,6 +1342,10 @@ func findCSSAttributeSelectorEnd(selector string, start int) int {
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
+				// An unescaped newline ends a CSS bad-string token. Do not
+				// let a later quote or bracket extend this selector boundary.
+				return -1
 			}
 			continue
 		}
