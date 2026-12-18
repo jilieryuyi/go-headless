@@ -1885,3 +1885,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add DOM-level escaped `:is()`, `:not()`, and `:nth-child()` tests, including nested functions and malformed escapes (`294a49ed`).
 - [ ] Verify tests, vet, cross-platform CI, and selector fuzz (exact-head validation pending).
 - Detailed record: [Stage 196](196-stage-2-css-escaped-functional-pseudo-identifiers.md).
+
+
+### Stage 197 — CSS escaped attribute-name delimiter preservation
+
+- [x] Audit found decoded attribute-name punctuation was not re-escaped before normalized selectors were parsed again.
+- [x] Add regression coverage for escaped delimiters, quotes, whitespace, and operator characters (`b0da198b`; fixture refinement `8560dfc1`).
+- [x] Re-escape parser-significant attribute-name runes in normalized selectors (`10784438`).
+- [x] Extend selector parser Fuzz seeds (`01f54f46`).
+- [ ] Verify tests, vet, cross-platform CI, and selector fuzz (exact-head validation pending).
+- Detailed record: [Stage 197](197-stage-2-css-escaped-attribute-name-delimiters.md).
