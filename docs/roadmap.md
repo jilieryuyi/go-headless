@@ -3529,13 +3529,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Restrict `:placeholder-shown`, `:in-range`, and `:out-of-range` to applicable HTML namespace controls.
 - [x] Add colocated SVG / MathML and HTML integration-point regressions in `css_editability_test.go` and `css_input_state_test.go`.
 - [x] Commit implementation `fbd82cb`, editability tests `46ab939`, and input-state tests `3aa90a9`.
-- [ ] Exact-head Go CI [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) is queued; CI does not block Stage 368.
+- [x] Run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) exposed invalid `<mi>` MathML test fixtures (HTML text integration points), corrected to `<mrow>`.
+- [ ] Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; CI does not block Stage 368.
 - Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](development/367-stage-2-css-editability-placeholder-range-namespace.md).
 
 
 ### Stage 368 — HTML namespace applicability for aggregate form validity pseudo-classes
-**Status: PLANNED**
-- [ ] Restrict aggregate `:valid` / `:invalid` form and fieldset matching to HTML namespace containers.
-- [ ] Add colocated SVG / MathML foreign-content and HTML integration-point tests in css_validity_container_test.go.
-- [ ] Verify exact-head Go tests and vet on Ubuntu, Windows, and macOS; CI does not block Stage 369.
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI PENDING**
+- [x] Restrict aggregate `:valid` / `:invalid` form and fieldset matching to HTML namespace containers (`f898c7b`).
+- [x] Add colocated SVG / MathML foreign-content and HTML integration-point tests in css_validity_container_test.go (`737a8a3`, fixture correction `f590a04`).
+- [ ] Combined exact-head Go tests and vet run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; CI does not block Stage 369.
 - Detailed record: [368-stage-2-css-aggregate-validity-namespace.md](development/368-stage-2-css-aggregate-validity-namespace.md).
