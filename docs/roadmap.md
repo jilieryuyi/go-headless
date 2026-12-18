@@ -829,3 +829,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Keep production cache capacity unchanged pending measured evidence.
 - [ ] Verify exact-head CI across supported platforms.
 - [ ] Run the manual benchmark workflow and record the artifact results.
+
+- [Stage 2 CSS `:has()` isolated memo benchmarks](development/131-stage-2-css-has-isolated-memo-benchmarks.md)
+
+### Stage 131 — Isolate CSS `:has()` relative-selector memo allocations
+
+- [x] Retain the end-to-end candidate traversal benchmark.
+- [x] Add a direct relative-selector benchmark that bypasses outer candidate traversal.
+- [x] Cover positive and negative outcomes across the same eight sibling-count cases.
+- [x] Update the manual benchmark workflow to run both benchmark families with five samples and allocation reporting.
+- [ ] Verify exact-head CI.
+- [ ] Collect and analyze benchmark artifacts before considering production cache changes.
