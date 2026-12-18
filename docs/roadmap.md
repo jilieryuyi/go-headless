@@ -1879,7 +1879,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 212 — DOMTokenList and Element classList
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — UBUNTU/WINDOWS PASSED; MACOS QUEUED**
 
 - [x] Add colocated DOM regression tests for live token list and mutation semantics.
 - [x] Implement the live ordered-set classList API.
@@ -2465,7 +2465,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Resolve submit-button form ownership, including explicit `form` attributes.
 - [x] Select the first submit button associated with a form in document tree order.
 - [x] Add colocated tests for external controls, separate forms, and default checked/selected states.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50304865428](https://github.com/jilieryuyi/go-headless/actions/runs/50304865428): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [255-stage-2-css-default-form-owner-boundaries.md](development/255-stage-2-css-default-form-owner-boundaries.md).
 
 ### Stage 256 — CSS required radio-group validity
@@ -2677,10 +2677,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 275 — Numeric range applicability requires a valid bound
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Require a successfully parsed min or max for number `:in-range` / `:out-of-range` applicability.
-- [ ] Preserve range input's default min/max applicability.
-- [ ] Add colocated tests for invalid and mixed bounds.
+- [x] Require a successfully parsed min or max for number `:in-range` / `:out-of-range` applicability.
+- [x] Preserve range input's default min/max applicability.
+- [x] Add colocated tests for invalid and mixed bounds.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [275-stage-2-css-numeric-range-applicability.md](development/275-stage-2-css-numeric-range-applicability.md).
