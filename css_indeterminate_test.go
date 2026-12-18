@@ -142,7 +142,7 @@ func TestCSSIndeterminateRadioGroupsRespectExplicitFormOwner(t *testing.T) {
 }
 
 func TestCSSProgressNotIndeterminateTypeSelectorDiagnostic(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body><progress id="pending"></progress><progress id="complete" value="0.5"></progress></body></html>`))
+ doc, err := parseDocument(strings.NewReader(`<html><body><progress id="pending"></progress><progress id="complete" value="0.5"></progress><progress id="empty-value" value=""></progress><progress id="invalid-value" value="not-a-number"></progress><div id="not-progress"></div></body></html>`))
  if err != nil { t.Fatal(err) }
  complete := findCSSMatch(doc.root, "#complete")
  if complete == nil { t.Fatal("complete progress element not found") }
