@@ -10,8 +10,8 @@ Verify hexadecimal CSS escapes that encode bracket delimiters in attribute names
 - [x] Cover six-digit hexadecimal escapes and optional whitespace terminators in quoted values.
 - [x] Combine escaped attributes with nested `:is()` and `:where()`.
 - [x] Assert malformed quoted and trailing-escape inputs are rejected.
-- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
-- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+- [x] Verify exact-head regular CI across Ubuntu, macOS, and Windows (run [50243986995](https://github.com/jilieryuyi/go-headless/actions/runs/50243986995)).
+- [ ] Verify exact-head bounded relative-selector Fuzz workflow (run [50243986959](https://github.com/jilieryuyi/go-headless/actions/runs/50243986959); still running at the latest check).
 
 ## Implementation
 
@@ -21,7 +21,7 @@ The first CI attempt exposed an over-escaped Go raw-string fixture: it represent
 
 ## Verification
 
-The source test is committed on `main`. Exact-head CI and bounded Fuzz results are pending.
+The corrected source test is committed on `main`. Cross-platform CI passed; bounded relative-selector Fuzz remains in progress.
 
 ## Follow-up
 
