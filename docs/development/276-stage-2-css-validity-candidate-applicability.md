@@ -41,3 +41,10 @@ The first exact-head run [50305247120](https://github.com/jilieryuyi/go-headless
 - [ ] Re-run exact-head full tests, vet, and cross-platform CI.
 
 Correction commits: [9b8280bbf06e79003f21c50beee4ad9f8d1d45b9](https://github.com/jilieryuyi/go-headless/commit/9b8280bbf06e79003f21c50beee4ad9f8d1d45b9), [a0392361212bfa5d1f6df7e4f948b4d8e1db1207](https://github.com/jilieryuyi/go-headless/commit/a0392361212bfa5d1f6df7e4f948b4d8e1db1207), [35a9fe5b9b051b5461e4d409cdfcee06a98ade56](https://github.com/jilieryuyi/go-headless/commit/35a9fe5b9b051b5461e4d409cdfcee06a98ade56).
+
+A follow-up CI run [50305408573](https://github.com/jilieryuyi/go-headless/actions/runs/50305408573) exposed a test-assertion mistake: `:not(:valid)` should match a barred control precisely because the control matches neither `:valid` nor `:invalid`. Removed those incorrect negative assertions; direct checks now verify that neither positive validity pseudo-class matches. This does not change the implementation.
+
+- [x] Correct the `:not(:valid)` regression assertions in all colocated CSS test files.
+- [ ] Re-run exact-head tests and vet across platforms.
+
+Assertion correction commits: [fadd550f174ca74a853967107f1f7c8762ae478e](https://github.com/jilieryuyi/go-headless/commit/fadd550f174ca74a853967107f1f7c8762ae478e), [024fc0a9041405e72d3d3f9138de8d6d9449a76e](https://github.com/jilieryuyi/go-headless/commit/024fc0a9041405e72d3d3f9138de8d6d9449a76e), [539c5664d1fb0285e5596d6bd5ef7392467a649a](https://github.com/jilieryuyi/go-headless/commit/539c5664d1fb0285e5596d6bd5ef7392467a649a).
