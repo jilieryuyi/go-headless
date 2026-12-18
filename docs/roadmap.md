@@ -2396,7 +2396,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 249 — CSS required select implicit selection in optgroups
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
 - [ ] Add colocated regressions for optgroup-first implicit selection and placeholder boundaries.
 - [x] Stage 249 optgroup regression tests committed; Ubuntu tests+vet passed.
@@ -2592,9 +2592,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 **Status: PLANNED**
 
-- [ ] Validate absolute URL syntax instead of checking only for `://`.
-- [ ] Reject missing schemes, missing hosts for network schemes, whitespace, and malformed escapes.
-- [ ] Preserve valid opaque and custom-scheme URLs.
-- [ ] Keep tests in `css_validity_container_test.go`.
+- [x] Validate absolute URL syntax instead of checking only for `://`.
+- [x] Reject missing schemes, missing hosts for network schemes, whitespace, and malformed escapes.
+- [x] Preserve valid opaque and custom-scheme URLs.
+- [x] Keep tests in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [267-stage-2-css-url-input-validity.md](development/267-stage-2-css-url-input-validity.md).
