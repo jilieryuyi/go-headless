@@ -2143,3 +2143,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated regressions for inherited and independent option states.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [225-stage-2-css-disabled-optgroup-propagation.md](development/225-stage-2-css-disabled-optgroup-propagation.md).
+
+
+### Stage 226 — CSS form-state pseudo-class composition
+
+**Status: TESTS ADDED — VALIDATION PENDING**
+
+- [x] Add integration regressions for `:required`, `:enabled`, and `:disabled` composition.
+- [x] Cover inherited fieldset and optgroup states through `:not()`.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [226-stage-2-css-form-state-pseudo-class-composition.md](development/226-stage-2-css-form-state-pseudo-class-composition.md).
