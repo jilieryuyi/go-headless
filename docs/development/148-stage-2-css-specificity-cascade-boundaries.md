@@ -49,3 +49,8 @@ Source review found a concrete specificity bug: `cssCompoundSpecificity` scanned
 Fixed the scanner to skip each complete CSS escape using the existing `consumeCSSEscape` helper before processing selector delimiters. Added `TestCSSSpecificityEscapedIdentifierPunctuation` to root `css_test.go` for escaped class, ID, and type identifiers. Production fix commit: `77963dfe1d8eaf5c4f6f196453894560d35611a9`; regression test commit: `441c47091d1e913fd3c2f9095883e98a039c1c45`.
 
 The earlier Stage 148 test/vet run [50246124481](https://github.com/jilieryuyi/go-headless/actions/runs/50246124481) passed on all three platforms but predates this fix. Its bounded Fuzz run [50246124418](https://github.com/jilieryuyi/go-headless/actions/runs/50246124418) also passed, but both checks must be repeated on the new exact main head before Stage 148 can close.
+
+
+## CI compile feedback and correction
+
+The first post-fix CI/Fuzz attempts on commits `77963dfe` / `441c4709` failed at compilation because the newly added Go rune comparison was emitted with an over-escaped rune literal (`'\\\\'`), not because of a selector test failure. Corrected the literal to the single backslash rune in `c74ea41ca1ea519e968b280a0f294177da582a4a`. The failed run logs are recorded in [Go run 50246374375](https://github.com/jilieryuyi/go-headless/actions/runs/50246374375) and [Fuzz run 50246319434](https://github.com/jilieryuyi/go-headless/actions/runs/50246319434); these runs predate the correction and do not count as verification.
