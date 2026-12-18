@@ -23,7 +23,7 @@ Audit the consistency of selector specificity calculation and cascade outcomes f
 
 ## Progress
 
-<badge>PLANNED</badge> Stage 147 is complete. Initial source inspection found specificity and cascade coverage for common functional pseudo-classes; this stage will focus on boundary combinations and testable tuple/cascade invariants before changing production code.
+<badge color="warning">IMPLEMENTED — VERIFICATION PENDING</badge> Stage 147 is complete. Initial source inspection found specificity and cascade coverage for common functional pseudo-classes; this stage will focus on boundary combinations and testable tuple/cascade invariants before changing production code.
 
 
 ## Initial implementation
@@ -61,3 +61,11 @@ The first post-fix CI/Fuzz attempts on commits `77963dfe` / `441c4709` failed at
 The first escaped-punctuation scanner fix exposed a second normalization boundary: escaped colons and brackets were decoded into raw punctuation by `encodeCSSSelectorName`, so the specificity scan still interpreted them as structural delimiters. Extended the reversible private-use marker encoding to preserve `:`, `[`, and `]` in normalized selector names, and extended decoding accordingly. Fix commit: `f968953d3b4c3f777c59dd013ea7f3df7f5aa510`.
 
 Corrected the regression fixtures to contain one CSS escape backslash (rather than an escaped backslash) in `ee77608b62459c559c345955c41407df391faeff`. Ubuntu tests and vet pass on the corrected production commit [run 50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497); macOS and Windows are still running. Bounded Fuzz [run 50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433) is running. Stage 148 remains **verification pending**.
+
+
+## Latest validation update
+
+- [x] Exact-code-commit test/vet passed on Ubuntu, macOS, and Windows: [run 50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497).
+- [x] The corrected escaped-identifier specificity regression tests pass on all three operating systems in the same run.
+- [ ] Bounded Fuzz remains in progress: [run 50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433).
+- [ ] The documentation-only current-main verification run [50246736861](https://github.com/jilieryuyi/go-headless/actions/runs/50246736861) has Ubuntu passed; macOS and Windows remain in progress.
