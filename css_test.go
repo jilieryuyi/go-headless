@@ -756,7 +756,7 @@ func TestCSSAttributeSelectorBracketAndEscapeBoundaries(t *testing.T) {
 	cases := []struct { selector, wantID string }{
 		{`[data-value="a]b"]`, "single"},
 		{`[data-value="a[b]c"]`, "nested"},
-		{`[data-value="left\\]right"]`, "escaped"},
+		{`[data-value="left\]right"]`, "escaped"},
 	}
 	for _, tc := range cases {
 		got := findCSSMatch(doc.root, tc.selector)
