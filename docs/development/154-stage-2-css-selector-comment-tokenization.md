@@ -6,19 +6,19 @@ Ensure CSS comments are removed as comments, not converted into whitespace. Only
 
 ## Planned work
 
-- [ ] Remove comments without synthesizing whitespace between adjacent selector tokens.
-- [ ] Preserve explicit whitespace around comments as descendant combinator whitespace.
-- [ ] Cover comments inside compound selectors, around combinators, and inside forgiving/strict functional selector lists.
-- [ ] Preserve comment-like text inside quoted attribute values.
-- [ ] Verify unterminated trailing comments consume the remainder while preserving a valid selector prefix.
-- [ ] Keep all selector regressions colocated in root `css_test.go`.
-- [ ] Run focused/full tests, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...`, cross-platform CI, and bounded CSS Fuzz.
+- [x] Remove comments without synthesizing whitespace between adjacent selector tokens.
+- [x] Preserve explicit whitespace around comments as descendant combinator whitespace.
+- [x] Cover comments inside compound selectors, around combinators, and inside forgiving/strict functional selector lists.
+- [x] Preserve comment-like text inside quoted attribute values.
+- [x] Verify unterminated trailing comments consume the remainder while preserving a valid selector prefix.
+- [x] Keep all selector regressions colocated in root `css_test.go`.
+- [x] Run focused/full tests, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...`, cross-platform CI, and bounded CSS Fuzz.
 
 ## Progress
 
 - [x] Added regression coverage in root `css_test.go`; exact-head CI exposed that the comment stripper inserted a space and broke compound selectors.
 - [x] Fix `stripCSSComments` to remove comments without writing a synthetic space; preserve whitespace already present in the source.
-- [ ] Validate the corrected implementation with full tests/vet on all supported CI platforms and bounded CSS Fuzz.
+- [x] Validate the corrected implementation with full tests/vet on all supported CI platforms and bounded CSS Fuzz.
 
 ## Validation
 
@@ -40,3 +40,10 @@ Root `css_test.go` includes `TestCSSSelectorCommentsAreRemovedWithoutCreatingWhi
 Selector tokenization fix: `77bea47bc741b189dd0c5cce25df88506b4de5cc`. Stylesheet comment stripping also no longer inserts synthetic whitespace: `76196790c64ec6f66e98e921c576e63cb9b59cf7`.
 
 Exact-head Fuzz [50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071) passed both bounded CSS relative-selector Fuzz and custom-property cycle-graph Fuzz. Exact-head cross-platform Go tests/vet [50251870990](https://github.com/jilieryuyi/go-headless/actions/runs/50251870990): Ubuntu and Windows passed; macOS is still queued.
+
+
+## Closure
+
+- [x] Removed the synthetic whitespace insertion from `stripCSSComments` in commit `76196790c64ec6f66e98e921c576e63cb9b59cf7`.
+- [x] Full tests and `go vet` passed with `CGO_ENABLED=0` on Ubuntu, macOS, and Windows in [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203).
+- [x] Bounded CSS Fuzz workflow passed in [run 50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071). The follow-up Stage 155 corrects the workflow argument syntax and independently verifies each target.
