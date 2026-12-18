@@ -366,7 +366,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Model initial values for margin/padding longhands and overflow axes.
 - [x] Cover explicit parent shorthand expansion and inherited initial values.
 - [x] Keep CSS tests grouped in root `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Stage 104, Run 50212513729).
 
 
 - [Stage 2 CSS custom property inheritance](development/084-stage-2-css-custom-property-inheritance.md)
