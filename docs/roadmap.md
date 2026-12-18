@@ -3640,7 +3640,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 377 — CSS @import ordering relative to @namespace declarations
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify the late-`@import` gap in the namespace prelude state machine.
-- [ ] Enforce `@charset` / `@import` / `@namespace` ordering.
-- [ ] Add colocated regressions in css_test.go for valid and invalid prelude ordering.
-- [ ] Verify exact-head Go CI and CSS fuzzing; CI does not block Stage 378.
+- [x] Enforce `@charset` / `@import` / `@namespace` ordering (`bf325f4`).
+- [x] Add colocated regressions in css_test.go for valid and invalid prelude ordering (`143b193`).
+- [ ] Verify exact-head Go CI and CSS fuzzing; Go run [50414063530](https://github.com/jilieryuyi/go-headless/actions/runs/50414063530) and fuzz run [50414063499](https://github.com/jilieryuyi/go-headless/actions/runs/50414063499) are queued; CI does not block Stage 378.
 - Detailed record: [377-stage-2-css-import-namespace-ordering.md](development/377-stage-2-css-import-namespace-ordering.md).
