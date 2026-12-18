@@ -1293,3 +1293,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Reproduced and fixed Unicode-wide attribute-name folding with ASCII-only matching (commit `74fbcd0a`).
 - [ ] Exact-head Go/Fuzz validation is queued: `50255370124`, `50255370166`.
 - Detailed record: [Stage 160](development/160-stage-2-css-attribute-name-ascii-case.md).
+
+
+### Stage 161 — CSS shorthand top-level whitespace tokenization
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found functional values are split incorrectly by `strings.Fields` during shorthand expansion.
+- [ ] Add and fix regressions for nested `calc()` / `var()` values in root `css_test.go` and shorthand expansion.
+- [ ] Validate with tests/vet and bounded Fuzz; CI does not block subsequent work.
+- Detailed record: [Stage 161](development/161-stage-2-css-shorthand-whitespace-tokenization.md).
