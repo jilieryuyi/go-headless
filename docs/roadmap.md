@@ -1151,3 +1151,6 @@ Stage 149 closed: structural pseudo-class and An+B boundaries audited; minimum-i
 
 
 Stage 150 initial work: added root `css_test.go` regressions for escaped `>`/`+`/`~` and escaped whitespace in identifiers, mixed combinator chains with whitespace variants, malformed combinator sequences, and selector-list recovery. Exact-head Go CI [50249001711](https://github.com/jilieryuyi/go-headless/actions/runs/50249001711) and Fuzz [50249001759](https://github.com/jilieryuyi/go-headless/actions/runs/50249001759) are pending.
+
+
+Stage 150 follow-up: added nested combinators inside `:is()`, `:where()`, and `:not()` selector lists. Test commit `f180d08d`; exact-head CI [50249189009](https://github.com/jilieryuyi/go-headless/actions/runs/50249189009) and Fuzz [50249188917](https://github.com/jilieryuyi/go-headless/actions/runs/50249188917) are running.
