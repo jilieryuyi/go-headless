@@ -920,4 +920,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Add mixed `:is()`, `:where()`, and `:not()` nesting and comma-scope coverage, including top-level branch splitting.
 - [x] Assert malformed `:not()` argument boundaries are rejected.
+- [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50242849989](https://github.com/jilieryuyi/go-headless/actions/runs/50242849989)).
+- [x] Verify bounded relative-selector Fuzz (run [50242850041](https://github.com/jilieryuyi/go-headless/actions/runs/50242850041)).
+
+- [Stage 2 CSS `:has()` escaped identifiers and attribute comma boundaries](development/140-stage-2-css-has-escaped-attribute-boundaries.md)
+
+### Stage 140 — CSS `:has()` escaped identifiers and attribute comma boundaries
+
+- [x] Cover escaped identifier commas and commas inside quoted attribute values.
+- [x] Assert parse/serialize round-trip and malformed delimiter rejection.
 - [ ] Verify exact-head cross-platform test/vet and bounded Fuzz.
