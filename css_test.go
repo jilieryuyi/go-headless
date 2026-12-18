@@ -3133,7 +3133,12 @@ func BenchmarkCSSHasCandidateTraversalAllocations(b *testing.B) {
 		{name: "eight-branches", selector: ".card:has(.missing-a, .missing-b, .missing-c, .missing-d, .missing-e, .missing-f, .missing-g, .missing-h)"},
 	} {
 		b.Run(tc.name, func(b *testing.B) {
-			selectors := parseCSSHasSelectorsForTest(&testing.T{}, tc.selector)
+			start := strings.Index(tc.selector, ":has(")
+			end := findCSSFunctionEnd(tc.selector, start+4)
+			selectors, ok := parseCSSRelativeSelectorList(tc.selector[start+5 : end])
+			if !ok {
+				b.Fatalf("could not parse benchmark selector %q", tc.selector)
+			}
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
