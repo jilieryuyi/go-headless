@@ -2038,5 +2038,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add `document_test.go` coverage for live ordered-set tokens, mutations, value reflection, validation, and invalid receivers.
 - [x] Implement `Element.ClassList()` and the `DOMTokenList` API.
 - [x] Ubuntu full tests and vet passed on implementation-containing head (run `50281765856`).
-- [ ] Windows tests/vet in progress; macOS queued (run `50281765856`).
+- [x] Windows full tests and vet passed (run `50281765856`).
+- [ ] macOS tests/vet remains queued (run `50281765856`).
 - Detailed record: [212-stage-1-dom-classlist.md](212-stage-1-dom-classlist.md).
