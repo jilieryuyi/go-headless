@@ -6,7 +6,7 @@ Ensure selector parsing/normalization, DOM matching, and specificity calculation
 
 ## Plan and progress
 
-- [ ] Audit parser normalization, matcher decoding, and specificity scanning for identical handling of escaped identifier boundaries.
+- [x] Audit parser normalization, matcher decoding, and specificity scanning for escaped identifier boundaries, including nested functional selector arguments.
 - [x] Add DOM matching coverage for escaped structural punctuation and a cascade regression proving escaped ID specificity remains stronger than escaped class specificity.
 - [ ] Keep all selector tests in root css_test.go; keep implementation in the existing CSS module.
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures do not block continued development.
@@ -30,3 +30,5 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 - Exact-head CI verification is pending.
 
 - Corrected the Go string literal escaping in the cascade fixture so the CSS parser receives a single CSS escape introducer (`\\3E`) rather than a literal escaped backslash.
+
+- Added a nested `:is()` cascade regression: an escaped ID argument must contribute ID-level specificity even when the outer selector also contains a nonmatching class alternative.

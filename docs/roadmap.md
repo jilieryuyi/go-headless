@@ -1758,7 +1758,7 @@ Stage 198 planning commit: `527a572d`; initial round-trip Fuzz/test commit: `c61
 
 <badge color="info">PLANNED</badge>
 
-- [ ] Audit parser normalization, matcher decoding, and specificity scanning for identical handling of escaped identifier boundaries.
+- [x] Audit parser normalization, matcher decoding, and specificity scanning for escaped identifier boundaries, including nested functional selector arguments.
 - [x] Add DOM matching and cascade regressions for escaped structural punctuation; verify ID specificity remains stronger than class specificity.
 - [ ] Keep all selector tests in root `css_test.go`; keep implementation in the existing CSS module.
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures do not block continued development.
