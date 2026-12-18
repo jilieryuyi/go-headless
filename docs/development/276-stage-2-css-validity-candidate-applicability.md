@@ -32,3 +32,12 @@ Align the CSS validity pseudo-classes with the HTML definition: `:valid` matches
 
 Implementation commit: [01960335c871027fc5fab45c6fadfccaf59d1e60](https://github.com/jilieryuyi/go-headless/commit/01960335c871027fc5fab45c6fadfccaf59d1e60).
 Test commit: [6fe0bd2f03345a4d4054f3c234db8b9d3f29a67c](https://github.com/jilieryuyi/go-headless/commit/6fe0bd2f03345a4d4054f3c234db8b9d3f29a67c).
+
+## CI diagnosis and correction
+
+The first exact-head run [50305247120](https://github.com/jilieryuyi/go-headless/actions/runs/50305247120) failed because legacy tests expected disabled, readonly, and hidden controls to match `:valid`. The HTML Standard defines `:valid` and `:invalid` for constraint-validation candidates only; barred controls match neither. Updated the older expectations in `css_radio_validity_test.go`, `css_test.go`, and `css_validity_container_test.go` while preserving form/fieldset aggregate behavior.
+
+- [x] Update legacy disabled/readonly/hidden control assertions to expect neither validity pseudo-class.
+- [ ] Re-run exact-head full tests, vet, and cross-platform CI.
+
+Correction commits: [9b8280bbf06e79003f21c50beee4ad9f8d1d45b9](https://github.com/jilieryuyi/go-headless/commit/9b8280bbf06e79003f21c50beee4ad9f8d1d45b9), [a0392361212bfa5d1f6df7e4f948b4d8e1db1207](https://github.com/jilieryuyi/go-headless/commit/a0392361212bfa5d1f6df7e4f948b4d8e1db1207), [35a9fe5b9b051b5461e4d409cdfcee06a98ade56](https://github.com/jilieryuyi/go-headless/commit/35a9fe5b9b051b5461e4d409cdfcee06a98ade56).
