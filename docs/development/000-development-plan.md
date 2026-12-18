@@ -2610,3 +2610,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Keep regressions beside their CSS module in the existing CSS test files.
 - [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI; record exact-head outcomes.
 - Detailed record: [261-stage-2-css-validity-pseudo-class-regressions.md](261-stage-2-css-validity-pseudo-class-regressions.md).
+
+### Stage 262 — Aggregate form validity with required radio groups
+
+- [x] Review the aggregate form validity path and shared radio-group missing-value helper.
+- [ ] Add integration coverage for unchecked required groups contributing to form invalidity.
+- [ ] Add coverage proving one checked member makes the owning form valid.
+- [ ] Cover explicit external form ownership and ensure distinct form owners remain isolated.
+- [ ] Keep tests in `css_validity_container_test.go` beside the existing aggregate validity cases.
+- [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI; record exact-head results.
+- Detailed record: [262-stage-2-css-form-radio-aggregate-validity.md](262-stage-2-css-form-radio-aggregate-validity.md).
