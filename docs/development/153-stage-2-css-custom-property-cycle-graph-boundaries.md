@@ -45,3 +45,8 @@ Audit cycle detection in the CSS custom-property dependency graph. The matcher m
 - [x] Full tests and `go vet` passed with `CGO_ENABLED=0` on Ubuntu, macOS, and Windows in [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203).
 - [ ] Bounded custom-property graph Fuzz awaits verification through the corrected Stage 155 workflow.
 - [x] No production change was necessary; the audit added regression coverage and CI Fuzz protection.
+
+
+## Fuzz workflow reliability correction
+
+The earlier [50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071) workflow was misconfigured: its command lines did not actually invoke the fuzz targets, so that run is not valid Fuzz evidence. Stage 155 corrected the command quoting and added a dedicated comment-removal target. The corrected three-target run [50252602136](https://github.com/jilieryuyi/go-headless/actions/runs/50252602136) includes `FuzzCSSCustomPropertyCycleGraph` and is currently running; replace the earlier Fuzz validation reference after it completes.
