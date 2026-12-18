@@ -2576,3 +2576,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep regressions in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [265-stage-2-css-numeric-step-mismatch-validity.md](development/265-stage-2-css-numeric-step-mismatch-validity.md).
+
+### Stage 266 — Multiple-value email constraint validation
+
+**Status: PLANNED**
+
+- [ ] Validate comma-separated email addresses when `multiple` is present.
+- [ ] Trim surrounding ASCII whitespace and reject empty or malformed list members.
+- [ ] Preserve single-email mode and include failures in form aggregate validity.
+- [ ] Keep tests in `css_validity_container_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [266-stage-2-css-email-multiple-validity.md](development/266-stage-2-css-email-multiple-validity.md).
