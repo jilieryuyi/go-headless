@@ -39,3 +39,8 @@ Test commit: [eb6b215182c7cd4cbe16f4f1ba9ddfba29b0d260](https://github.com/jilie
 - [x] Exact-head Go workflow [50303843623](https://github.com/jilieryuyi/go-headless/actions/runs/50303843623): Ubuntu full tests and vet passed; Windows full tests and vet passed.
 - [ ] macOS remains queued at last check.
 - CSS relative-selector fuzz workflow [50303843498](https://github.com/jilieryuyi/go-headless/actions/runs/50303843498) was still running at last check; it is separate from the Go test matrix.
+
+## CI update
+
+- [x] Exact-head run [50303843623](https://github.com/jilieryuyi/go-headless/actions/runs/50303843623): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS was queued at last check.
