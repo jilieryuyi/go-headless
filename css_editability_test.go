@@ -176,3 +176,61 @@ func TestCSSReadWriteFieldsetFirstLegendException(t *testing.T) {
   }
  }
 }
+
+func TestCSSContenteditableInsideDisabledFieldsetBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<fieldset disabled>
+			<legend>
+				<div contenteditable="true">
+					<input id="first-legend-editable">
+					<input id="first-legend-readonly" readonly>
+					<input id="first-legend-disabled" disabled>
+				</div>
+			</legend>
+			<div id="editable-root" contenteditable="true">
+				<span id="inherited-editable">text</span>
+				<div id="false-boundary" contenteditable="false">
+					<span id="false-descendant">text</span>
+					<span id="nested-true" contenteditable="true">text</span>
+				</div>
+				<input id="fieldset-disabled-input">
+				<textarea id="fieldset-disabled-textarea"></textarea>
+			</div>
+		</fieldset>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#editable-root:read-write`,
+		`#inherited-editable:read-write`,
+		`#nested-true:read-write`,
+		`#first-legend-editable:read-write`,
+		`#false-boundary:read-only`,
+		`#false-descendant:read-only`,
+		`#first-legend-readonly:read-only`,
+		`#first-legend-disabled:read-only`,
+		`#fieldset-disabled-input:read-only`,
+		`#fieldset-disabled-textarea:read-only`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#editable-root:read-only`,
+		`#inherited-editable:read-only`,
+		`#nested-true:read-only`,
+		`#false-boundary:read-write`,
+		`#false-descendant:read-write`,
+		`#first-legend-readonly:read-write`,
+		`#first-legend-disabled:read-write`,
+		`#fieldset-disabled-input:read-write`,
+		`#fieldset-disabled-textarea:read-write`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
