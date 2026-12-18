@@ -1577,3 +1577,10 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Update findCSSFunctionEnd to reject unescaped CSS string newlines rather than allowing a later quote to hide the function boundary.
 - [ ] Verify exact production/test head with Go tests, vet, and bounded CSS Fuzz; record each platform independently.
 - Detailed record: [175-stage-2-css-function-string-newline-boundaries.md](175-stage-2-css-function-string-newline-boundaries.md).
+
+
+### Stage 175 verification update
+
+- Exact code/test head `903cfd084020d4108e1075eb09058dd1fd133c63`: Ubuntu test/vet passed; Windows test/vet steps completed successfully; macOS queued in [Go run 50262338845](https://github.com/jilieryuyi/go-headless/actions/runs/50262338845).
+- Bounded CSS Fuzz run [50262338779](https://github.com/jilieryuyi/go-headless/actions/runs/50262338779) remains in progress; it covers configured selector/comment/custom-property/declaration scanner fuzz targets, not a dedicated function-end target.
+- Stage 175 remains in progress until macOS and bounded Fuzz results are recorded. Continue unrelated planned work without waiting.
