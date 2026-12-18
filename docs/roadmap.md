@@ -884,4 +884,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Add 1,024-compound malformed-chain parser regression cases in root `css_test.go`.
 - [x] Cover dangling and consecutive combinators after a long valid prefix.
 - [x] Document the stage and verification plan.
-- [ ] Verify regular cross-platform CI and bounded Fuzz on the source commit.
+- [x] Verify Ubuntu, macOS, and Windows test/vet (run [50220067873](https://github.com/jilieryuyi/go-headless/actions/runs/50220067873)).
+- [x] Verify bounded relative-selector Fuzz (run [50220050781](https://github.com/jilieryuyi/go-headless/actions/runs/50220050781)).
+
+- [Stage 2 CSS `:has()` valid long relative-selector boundaries](development/136-stage-2-css-has-valid-long-selector-boundaries.md)
+
+### Stage 136 — CSS `:has()` valid long relative-selector boundaries
+
+- [x] Add a 1,024-compound valid descendant-chain parser regression in root `css_test.go`.
+- [x] Assert successful parsing as one relative selector.
+- [ ] Verify exact-head cross-platform test/vet and bounded Fuzz.
