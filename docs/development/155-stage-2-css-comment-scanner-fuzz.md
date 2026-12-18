@@ -6,10 +6,10 @@ Make CSS comment-removal fuzzing trustworthy and reproducible. Ensure the workfl
 
 ## Planned work
 
-- [ ] Correct the Fuzz commands to use explicit `-run=^$` and `-fuzz=^TargetName$` arguments.
-- [ ] Add `FuzzCSSCommentRemovalDeterminism` in root `css_test.go`.
-- [ ] Cover quoted comment-like text, escaped delimiters, adjacent comments, line breaks, and unterminated comments.
-- [ ] Assert determinism, idempotence, and no output expansion.
+- [x] Correct the Fuzz commands to use explicit `-run=^$` and `-fuzz=^TargetName$` arguments.
+- [x] Add `FuzzCSSCommentRemovalDeterminism` in root `css_test.go`.
+- [x] Cover quoted comment-like text, escaped delimiters, adjacent comments, line breaks, and unterminated comments.
+- [x] Assert determinism, idempotence, and no output expansion.
 - [ ] Verify each bounded target actually executes for 30 seconds and reports execution counts.
 - [ ] Run cross-platform tests/vet and update Stage 153/154 closure records.
 
