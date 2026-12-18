@@ -3653,3 +3653,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated HTML/SVG/default namespace regressions in css_test.go (`db77d56`).
 - [ ] Verify tests, vet, and CSS fuzzing; Go run [50414316870](https://github.com/jilieryuyi/go-headless/actions/runs/50414316870) and CSS fuzz run [50414316858](https://github.com/jilieryuyi/go-headless/actions/runs/50414316858) are queued; CI does not block Stage 379.
 - Detailed record: [378-stage-2-css-nth-child-namespace-context.md](development/378-stage-2-css-nth-child-namespace-context.md).
+
+
+### Stage 379 — Namespace-aware :nth-of-type() matching
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify that nth-of-type sibling counts currently compare local names without namespace URIs.
+- [ ] Compare namespace URI and local name when counting siblings.
+- [ ] Add colocated mixed HTML/SVG/MathML regressions in css_test.go.
+- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 380.
+- Detailed record: [379-stage-2-css-nth-of-type-namespace.md](development/379-stage-2-css-nth-of-type-namespace.md).
