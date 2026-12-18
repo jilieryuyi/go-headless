@@ -16,7 +16,7 @@ Audit the interaction between supported shorthand expansion and the cascade. Con
 
 ## Progress
 
-Plan created before implementation after auditing `parseCSSDeclarationsWithoutCommentRemoval`, `expandCSSDeclaration`, `setCSSDeclaration`, and `computeNodeStyleCached`. Added a single grouped computed-style regression test in root `css_test.go`; no production code changed pending test evidence.
+Plan created before implementation after auditing `parseCSSDeclarationsWithoutCommentRemoval`, `expandCSSDeclaration`, `setCSSDeclaration`, and `computeNodeStyleCached`. Added a single grouped computed-style regression test in root `css_test.go`. The first CI run correctly rejected the fixture's expected specificity: an ID shorthand must outrank a class longhand. The fixture was corrected to compare an ID selector against an ID-plus-class selector; no production code change was warranted.
 
 ## Validation
 
