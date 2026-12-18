@@ -28,3 +28,10 @@ Improve the static :default pseudo-class approximation around submit button type
 
 - CI status: pending initial lookup.
 - No local test execution is claimed.
+
+## CI status update
+
+- Implementation commit: Go/Fuzz workflow states queried in GitHub Actions for `cd632c3dcc31187b9b6365f4e90f6e5dac96e933`.
+- Test commit: Go/Fuzz workflow states queried in GitHub Actions for `ce0b2a4a2bb95a126d5fee4ddc2d471f05876c05`.
+- Verification remains pending until the relevant jobs complete.
+- No local test execution is claimed.
