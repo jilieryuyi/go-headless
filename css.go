@@ -2234,6 +2234,50 @@ func cssSelectOptions(selectNode *xhtml.Node) []*xhtml.Node {
  return options
 }
 
+// isCSSRadioGroupMissingValue reports the required-group value-missing
+// state represented by static radio markup. Every radio in a required group
+// shares this state, even when only one member carries the required attribute.
+func isCSSRadioGroupMissingValue(node *xhtml.Node) bool {
+	if node == nil || node.Type != xhtml.ElementNode ||
+		!equalCSSASCIIInsensitive(node.Data, "input") || cssInputType(node) != "radio" {
+		return false
+	}
+	name, hasName := "", false
+	for _, attr := range node.Attr {
+		if attr.Namespace == "" && asciiLower(attr.Key) == "name" {
+			name, hasName = attr.Val, true
+			break
+		}
+	}
+	if !hasName || name == "" { return false }
+	treeRoot := node
+	for treeRoot.Parent != nil { treeRoot = treeRoot.Parent }
+	formOwner := cssRadioFormOwner(node, treeRoot)
+	required, checked := false, false
+	var visit func(*xhtml.Node)
+	visit = func(current *xhtml.Node) {
+		if current == nil { return }
+		if current.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(current.Data, "input") &&
+			cssInputType(current) == "radio" {
+			candidateName, candidateHasName := "", false
+			for _, attr := range current.Attr {
+				if attr.Namespace == "" && asciiLower(attr.Key) == "name" {
+					candidateName, candidateHasName = attr.Val, true
+					break
+				}
+			}
+			if candidateHasName && candidateName == name &&
+				cssRadioFormOwner(current, treeRoot) == formOwner {
+				required = required || hasCSSAttribute(current, "required")
+				checked = checked || hasCSSAttribute(current, "checked")
+			}
+		}
+		for child := current.FirstChild; child != nil; child = child.NextSibling { visit(child) }
+	}
+	visit(treeRoot)
+	return required && !checked
+}
+
 func isCSSStaticallyValidControl(node *xhtml.Node) bool {
  if !isCSSConstraintValidationCandidate(node) { return false }
  tag := asciiLower(node.Data)
@@ -2248,6 +2292,9 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
    if child.Type == xhtml.TextNode { value += child.Data }
   }
   hasValue = true
+ }
+ if tag == "input" && cssInputType(node) == "radio" && isCSSRadioGroupMissingValue(node) {
+  return false
  }
  if hasCSSAttribute(node, "required") {
   if tag == "select" {
