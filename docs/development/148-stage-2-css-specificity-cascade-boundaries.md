@@ -69,3 +69,10 @@ Corrected the regression fixtures to contain one CSS escape backslash (rather th
 - [x] The corrected escaped-identifier specificity regression tests pass on all three operating systems in the same run.
 - [ ] Bounded Fuzz remains in progress: [run 50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433).
 - [ ] The documentation-only current-main verification run [50246736861](https://github.com/jilieryuyi/go-headless/actions/runs/50246736861) has Ubuntu passed; macOS and Windows remain in progress.
+
+
+## Additional matching regression
+
+Added `TestCSSSelectorEscapedStructuralPunctuationMatching` to ensure the new reversible marker encoding still matches DOM class and ID values containing escaped colon, dot, and square-bracket punctuation. Test commit: `f54fb3253d8341821effbee642107e9c501a9f2b`.
+
+Exact-head verification for this additional test is pending: [Go run 50246900765](https://github.com/jilieryuyi/go-headless/actions/runs/50246900765) (Ubuntu test/vet passed; macOS and Windows still running) and [Fuzz run 50246900778](https://github.com/jilieryuyi/go-headless/actions/runs/50246900778) (queued). Earlier production-fix commit cross-platform test/vet and bounded Fuzz both passed: [50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497), [50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433).
