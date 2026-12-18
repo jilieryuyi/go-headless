@@ -2042,6 +2042,53 @@ func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
 
 // isCSSOptionDisabled reports the static disabled state of an option,
 // including inheritance from its containing optgroup.
+// isCSSSelectPlaceholderOption reports whether option is the placeholder-label
+// option of a required single-select control with display size one.
+func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
+ if selectNode == nil || option == nil || selectNode.Type != xhtml.ElementNode ||
+  option.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(selectNode.Data, "select") ||
+  !equalCSSASCIIInsensitive(option.Data, "option") || option.Parent != selectNode ||
+  hasCSSAttribute(selectNode, "multiple") {
+  return false
+ }
+ for _, attr := range selectNode.Attr {
+  if attr.Namespace == "" && asciiLower(attr.Key) == "size" {
+   if size, err := strconv.Atoi(strings.TrimSpace(attr.Val)); err == nil && size > 1 {
+    return false
+   }
+  }
+ }
+ var firstOption *xhtml.Node
+ for child := selectNode.FirstChild; child != nil; child = child.NextSibling {
+  if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") {
+   firstOption = child
+   break
+  }
+ }
+ if firstOption != option {
+  return false
+ }
+ value := ""
+ if hasCSSAttribute(option, "value") {
+  value = attribute(option, "value")
+ } else {
+  var collectText func(*xhtml.Node)
+  var builder strings.Builder
+  collectText = func(current *xhtml.Node) {
+   for child := current.FirstChild; child != nil; child = child.NextSibling {
+    if child.Type == xhtml.TextNode {
+     builder.WriteString(child.Data)
+    } else if child.Type == xhtml.ElementNode {
+     collectText(child)
+    }
+   }
+  }
+  collectText(option)
+  value = builder.String()
+ }
+ return value == ""
+}
+
 func isCSSOptionDisabled(option *xhtml.Node) bool {
  if option == nil || option.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(option.Data, "option") {
   return false
@@ -2075,7 +2122,7 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
    var walk func(*xhtml.Node)
    walk = func(current *xhtml.Node) {
     for child := current.FirstChild; child != nil; child = child.NextSibling {
-     if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") && hasCSSAttribute(child, "selected") && !isCSSOptionDisabled(child) { selected = true }
+     if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") && hasCSSAttribute(child, "selected") && !isCSSOptionDisabled(child) && !isCSSSelectPlaceholderOption(node, child) { selected = true }
      walk(child)
     }
    }
