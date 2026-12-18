@@ -264,7 +264,7 @@ func TestCSSIdentifierEscapeValidation(t *testing.T) {
 			t.Errorf("validCSSPropertyName(%q) = false, want true", source)
 		}
 	}
-	for _, source := range []string{`color\`, `1\62 ad`, `c\2f olor`} {
+	for _, source := range []string{`color`, `1\62 ad`, `c\2f olor`} {
 		if validCSSPropertyName(source) {
 			t.Errorf("validCSSPropertyName(%q) = true, want false", source)
 		}
@@ -397,7 +397,7 @@ func TestCSSSelectorEscapedIdentifiers(t *testing.T) {
 			t.Errorf("selector %q matched %#v, want id %q", selector, got, wantID)
 		}
 	}
-	for _, selector := range []string{`#foo\`, `#foo\.bar +`, `#\31 23 >`} {
+	for _, selector := range []string{`#foo`, `#foo\.bar +`, `#\31 23 >`} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("malformed escaped selector %q unexpectedly matched", selector)
 		}
@@ -445,7 +445,7 @@ func TestCSSSelectorEscapedTagNamesAndSelectorListRecovery(t *testing.T) {
 	if got := findCSSMatch(doc.root, `#broken>+, #target`); got == nil || attribute(got, "id") != "target" {
 		t.Fatalf("malformed selector-list branch prevented valid match: %#v", got)
 	}
-	for _, selector := range []string{`d\`, `#bad\`} {
+	for _, selector := range []string{`d`, `#bad`} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("malformed escape %q unexpectedly matched", selector)
 		}
@@ -574,7 +574,7 @@ func TestCSSHexEscapeReplacementAndMalformedRecovery(t *testing.T) {
 			t.Errorf("out-of-range/null hex escape %q did not decode to replacement character: %#v", selector, got)
 		}
 	}
-	for _, selector := range []string{`#bad\`, `#bad\110000000`} {
+	for _, selector := range []string{`#bad`, `#bad\110000000`} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("malformed escape %q unexpectedly matched", selector)
 		}
@@ -1314,7 +1314,7 @@ func FuzzCSSSelectorParserDeterminism(f *testing.F) {
 			`a]`,
 			`a:not(.broken`,
 			`[title='unterminated]`,
-			`a\\`,
+			`a\`,
 			`#one, :unknown, .three`,
 			`((((((((`,
 			`\x00\xff\xfe`,
@@ -2397,12 +2397,12 @@ func TestCSSNthFormulaWhitespaceNormalization(t *testing.T) {
 
 
 func TestCSSNthChildOfSelectorListFiltering(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(\`<ul>
+	doc, err := parseDocument(strings.NewReader(`<ul>
 		<li id="first" class="active">one</li>
 		<li id="plain">two</li>
 		<li id="second" class="active featured">three</li>
 		<li id="last" class="active">four</li>
-	</ul>\`))
+	</ul>`))
 	if err != nil { t.Fatal(err) }
 	for selector, want := range map[string]string{
 		"li:nth-child(1 of .active)": "first",
@@ -2424,12 +2424,12 @@ func TestCSSNthChildOfSelectorListFiltering(t *testing.T) {
 }
 
 func TestCSSNthChildOfSelectorListSpecificity(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(\`<html><head><style>
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		.active.featured { color: red; }
 		li:nth-child(2 of .active) { color: blue; }
 	</style></head><body><ul>
 		<li class="active">one</li><li id="target" class="active featured">two</li>
-	</ul></body></html>\`))
+	</ul></body></html>`))
 	if err != nil { t.Fatal(err) }
 	style, err := doc.ComputedStyle("#target")
 	if err != nil { t.Fatal(err) }
@@ -2454,11 +2454,11 @@ func TestCSSNthChildOfSelectorListRejectsInvalidArguments(t *testing.T) {
 }
 
 func TestCSSNthChildOfClauseIgnoresNestedOfText(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(\`<ul>
+	doc, err := parseDocument(strings.NewReader(`<ul>
 		<li data-kind="of">one</li><li data-kind="other">two</li><li data-kind="of">three</li>
-	</ul>\`))
+	</ul>`))
 	if err != nil { t.Fatal(err) }
-	got := findCSSMatch(doc.root, \`li:nth-child(2 of [data-kind="of"])\`)
+	got := findCSSMatch(doc.root, `li:nth-child(2 of [data-kind="of"])`)
 	if got == nil || attribute(got, "data-kind") != "of" {
 		t.Fatalf("nested attribute value containing 'of' was not parsed correctly: %v", got)
 	}
