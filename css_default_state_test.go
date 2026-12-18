@@ -241,3 +241,33 @@ func TestCSSDefaultSubmitterUsesCaseInsensitiveButtonTypeValues(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSDefaultSubmitterMixedCaseButtonTypesRespectExplicitFormOwners(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="external-owner"></form>
+		<form id="ancestor-owner">
+			<button id="external-mixed-submit-first" type="sUbMiT" form="external-owner">External first</button>
+			<button id="ancestor-owner-submit" type="SuBmIt">Ancestor submit</button>
+			<button id="external-mixed-submit-later" type="SUBMIT" form="external-owner">External later</button>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#external-mixed-submit-first:default`,
+		`#ancestor-owner-submit:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want default submitter", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#external-mixed-submit-later:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
