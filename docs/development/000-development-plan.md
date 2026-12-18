@@ -1110,3 +1110,9 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - CI found an over-escaped Go rune literal in the new specificity scanner; corrected in `c74ea41ca1ea519e968b280a0f294177da582a4a`. Earlier failed CI/Fuzz runs predate correction and do not count as verification.
 - [ ] Re-run exact-head cross-platform test/vet and bounded Fuzz after correction.
+
+
+- Follow-up fix: normalized selector names now preserve escaped `:`, `[`, and `]` with reversible markers; see `f968953d3b4c3f777c59dd013ea7f3df7f5aa510`.
+- Corrected CSS escape regression fixtures to use a single backslash in `ee77608b62459c559c345955c41407df391faeff`.
+- [ ] Exact-head cross-platform CI: [run 50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497) (Ubuntu passed; macOS/Windows pending).
+- [ ] Bounded Fuzz: [run 50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433) (running).
