@@ -21,7 +21,7 @@ This exercises parser rejection after substantial token processing. It does not 
 
 ## Verification
 
-Source commit: `de7dff92ab2e38d07bfb59964492b96543f17d34`. CI and bounded fuzz results are pending.
+Source commit: `65ed30d7e1e6dc6faae84be81d914619ddef839b` (includes a wording-only clarification in the test failure message). CI and bounded fuzz results are pending.
 
 ## Follow-up
 
