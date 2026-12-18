@@ -348,3 +348,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Apply maximum argument specificity for `:is()` and zero specificity for `:where()`.
 - [x] Add matching, invalid-branch recovery, complex-branch, and cascade regression tests to `css_test.go`.
 - [ ] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 066 — CSS :has() relational pseudo-class
+
+- [x] Parse bounded relative selector lists with implicit descendant and explicit child/adjacent/general-sibling relations.
+- [x] Match relative selector chains against the anchor element, including complex descendant and sibling relationships.
+- [x] Include the maximum relative-argument specificity in the `:has()` pseudo-class specificity.
+- [x] Add matching, rejection, malformed-list, and cascade regression tests to `css_test.go`.
+- [ ] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
