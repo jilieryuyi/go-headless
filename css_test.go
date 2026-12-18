@@ -745,6 +745,36 @@ func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
 	}
 }
 
+func TestCSSAttributeSelectorUnquotedValues(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="plain" type="text" data-kind="primary">
+		<input id="upper" type="TEXT" data-kind="Primary">
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	cases := []struct { selector, wantID string }{
+		{`[type=text]`, "plain"},
+		{`[type=TEXT i]`, "plain"},
+		{`[type=TEXT s]`, "upper"},
+		{`[data-kind=pri\6d ary]`, "plain"},
+		{`input#upper[type=TEXT i]`, "upper"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{
+		`[type=]`, `[type=two words]`, `[type="text" invalid]`,
+		`[type=te"xt]`, `[type=te\
+st]`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+}
+
 func TestCSSAttributeSelectorEscapedStringValues(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body><div id=\"space\" data-value=\"two words\"></div><div id=\"unicode\" data-value=\"café\"></div><div id=\"quote\" data-value=\"say &quot;hi&quot;\"></div><div id=\"continued\" data-value=\"joined\"></div></body></html>"))
 	if err != nil { t.Fatal(err) }
