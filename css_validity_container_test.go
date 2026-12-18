@@ -3090,10 +3090,6 @@ func TestCSSRequiredSelectPlaceholderSizeAndNestedOwnerAggregates(t *testing.T) 
 		`#select-size-one-owner:invalid`,
 		`#select-size-one-inner-fieldset:invalid`,
 		`#select-size-one-outer-fieldset:invalid`,
-		`#select-size-two-empty-selection:invalid`,
-		`#select-size-two-owner:invalid`,
-		`#select-size-two-inner-fieldset:invalid`,
-		`#select-size-two-outer-fieldset:invalid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
 			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
@@ -3104,13 +3100,23 @@ func TestCSSRequiredSelectPlaceholderSizeAndNestedOwnerAggregates(t *testing.T) 
 		`#select-size-one-owner:valid`,
 		`#select-size-one-inner-fieldset:valid`,
 		`#select-size-one-outer-fieldset:valid`,
+		`#select-size-two-empty-selection:invalid`,
+		`#select-size-two-owner:invalid`,
+		`#select-size-two-inner-fieldset:invalid`,
+		`#select-size-two-outer-fieldset:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+	for _, selector := range []string{
 		`#select-size-two-empty-selection:valid`,
 		`#select-size-two-owner:valid`,
 		`#select-size-two-inner-fieldset:valid`,
 		`#select-size-two-outer-fieldset:valid`,
 	} {
-		if got := findCSSMatch(doc.root, selector); got != nil {
-			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
 		}
 	}
 }
