@@ -1912,5 +1912,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Audit parser normalization, matcher decoding, and specificity scanning for escaped identifier boundaries, including nested functional selector arguments.
 - [x] Add DOM matching and cascade regressions for escaped structural punctuation; verify ID specificity remains stronger than class specificity.
 - [x] Keep all selector tests in root `css_test.go`; keep implementation in the existing CSS module.
+- [x] Cover nested `:is()` maximum specificity and nested `:where()` zero-argument specificity inside `:nth-child(... of ...)`.
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures do not block continued development.
 - Detailed record: [Stage 200](200-stage-2-css-selector-matcher-escape-consistency.md).

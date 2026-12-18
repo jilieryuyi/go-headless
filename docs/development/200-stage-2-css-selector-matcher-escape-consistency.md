@@ -77,3 +77,11 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 
 - Added `TestCSSNthChildOfNestedWhereKeepsZeroArgumentSpecificity`. The escaped-ID filter must still match, but the ID inside `:where()` must contribute zero specificity to the enclosing `:nth-child()` selector. A two-class competing rule asserts the expected cascade winner.
 - This complements the nested `:is()` maximum-specificity test and guards the intentional contrast between the two functional pseudo-classes. Test remains colocated in root `css_test.go`.
+
+
+## Exact-head CI snapshot — `e8afda5`
+
+- Go workflow [50276720049](https://github.com/jilieryuyi/go-headless/actions/runs/50276720049): queued.
+- CSS relative-selector Fuzz workflow [50276719920](https://github.com/jilieryuyi/go-headless/actions/runs/50276719920): queued.
+- The previous code head `832510b6cb56afc90c865c83abf2007ff07f14b2` had Ubuntu and Windows Go jobs successful, with macOS queued at the last check. These results do not certify the current exact head.
+- Added `TestCSSNthChildOfNestedWhereKeepsZeroArgumentSpecificity` in `e8afda5760498c39564f041915eca66290be3cfe`; exact-head verification remains pending.
