@@ -8,11 +8,11 @@ Extend existing `:placeholder-shown` coverage without duplicating the baseline t
 
 - [x] Audit the existing `:placeholder-shown` matcher and `isCSSInputTextEntryType` helper.
 - [x] Confirm baseline empty/filled input, textarea, absent placeholder, and unsupported checkbox/number coverage already exists.
-- [ ] Add colocated boundary tests to `css_placeholder_test.go`.
-- [ ] Verify empty and unrecognized input type values fall back to the text state.
-- [ ] Verify date/time/number and other non-text-entry types do not match.
-- [ ] Verify empty placeholder attribute presence and whitespace in input/textarea values.
-- [ ] Verify readonly and disabled do not independently suppress `:placeholder-shown`.
+- [x] Add colocated boundary tests to `css_placeholder_test.go`.
+- [x] Verify empty and unrecognized input type values fall back to the text state.
+- [x] Verify date/time and other non-text-entry types do not match.
+- [x] Verify empty placeholder attribute presence and whitespace in input/textarea values.
+- [x] Verify readonly and disabled do not independently suppress `:placeholder-shown`.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 
 ## Scope notes
@@ -21,4 +21,6 @@ Static parsed markup only. The tests do not attempt to model browser autofill, u
 
 ## Status
 
-- Plan recorded; regression tests pending.
+- Regression tests committed; CI validation pending.
+
+Test commit: [7d19cbb6496b7517ac20de2172c72e666a5358eb](https://github.com/jilieryuyi/go-headless/commit/7d19cbb6496b7517ac20de2172c72e666a5358eb).
