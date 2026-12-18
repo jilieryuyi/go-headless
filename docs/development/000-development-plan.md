@@ -2337,3 +2337,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated css_test.go regressions.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [233-stage-2-css-form-state-pseudo-class-applicability.md](233-stage-2-css-form-state-pseudo-class-applicability.md).
+
+
+### Stage 234 — CSS :default submit-button boundaries
+
+- [x] Audit default submit-button matching and traversal.
+- [x] Align button missing/invalid type behavior with submit-state defaults.
+- [x] Prevent nested form descendants from affecting ancestor default-button selection.
+- [x] Add colocated css_test.go regressions.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [234-stage-2-css-default-submit-button-boundaries.md](234-stage-2-css-default-submit-button-boundaries.md).
