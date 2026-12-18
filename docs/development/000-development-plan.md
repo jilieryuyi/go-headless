@@ -2327,3 +2327,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Align :valid/:invalid behavior for barred controls.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [232-stage-2-css-form-state-pseudo-class-consistency.md](232-stage-2-css-form-state-pseudo-class-consistency.md).
+
+
+### Stage 233 — CSS form-state pseudo-class applicability
+
+- [x] Audit applicability of :checked, :default, :required, and :optional.
+- [x] Tighten :checked input matching to checkbox/radio types.
+- [x] Tighten required/optional matching to applicable controls.
+- [x] Add colocated css_test.go regressions.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [233-stage-2-css-form-state-pseudo-class-applicability.md](233-stage-2-css-form-state-pseudo-class-applicability.md).
