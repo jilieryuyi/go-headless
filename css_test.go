@@ -756,6 +756,7 @@ func TestCSSAttributeSelectorUnquotedValues(t *testing.T) {
 		{`[type=TEXT i]`, "plain"},
 		{`[type=TEXT s]`, "upper"},
 		{`[data-kind=pri\6d ary]`, "plain"},
+		{`[data-kind=pri\6d ary i]`, "plain"},
 		{`input#upper[type=TEXT i]`, "upper"},
 	}
 	for _, tc := range cases {
