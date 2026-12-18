@@ -2147,7 +2147,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 226 — CSS form-state pseudo-class composition
 
-**Status: TESTS ADDED — VALIDATION PENDING**
+**Status: TESTS ADDED — CI QUEUED**
 
 - [x] Add integration regressions for `:required`, `:enabled`, and `:disabled` composition.
 - [x] Cover inherited fieldset and optgroup states through `:not()`.
@@ -2809,5 +2809,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover empty/unknown input type fallback and non-text-entry types.
 - [x] Cover empty placeholder attributes and whitespace values.
 - [x] Verify readonly/disabled independence.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- [x] Exact test commit run [50309229888](https://github.com/jilieryuyi/go-headless/actions/runs/50309229888) created; queued at last check.
+- [ ] Record platform test/vet results when available.
 - Detailed record: [286-stage-2-css-placeholder-shown-boundaries.md](development/286-stage-2-css-placeholder-shown-boundaries.md).
