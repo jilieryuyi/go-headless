@@ -298,3 +298,14 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify a valid selector branch still applies when another branch in the selector list is invalid or non-matching.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
 - [ ] Confirm Stage 059 CI on all three platforms before marking it accepted.
+
+
+### Stage 061 — Basic CSS structural pseudo-classes
+
+- [x] Support `:root` and `:empty`.
+- [x] Support `:first-child`, `:last-child`, and `:only-child`.
+- [x] Support `:first-of-type`, `:last-of-type`, and `:only-of-type`.
+- [x] Include pseudo-class specificity in the class/attribute specificity tier.
+- [x] Keep structural pseudo-class regression coverage in `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Complete pending Stage 059 and Stage 060 macOS validation.
