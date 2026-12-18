@@ -3185,3 +3185,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify select, owner Form, inner Fieldset, and outer Fieldset validity consistently.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 331 independently.
 - Detailed record: [330-stage-2-css-required-select-placeholder-nested-owners.md](development/330-stage-2-css-required-select-placeholder-nested-owners.md).
+
+### Stage 331 — Form-state pseudo-class selector-list interaction regression
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify selector-list branches combine `:required:invalid` and `:optional:valid` independently.
+- [x] Verify unsupported requiredness types and disabled required controls do not leak into inappropriate branches.
+- [x] Verify Form and Fieldset remain invalid when an eligible required control is invalid.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 332 independently.
+- Detailed record: [331-stage-2-css-form-state-selector-list-interactions.md](development/331-stage-2-css-form-state-selector-list-interactions.md).
