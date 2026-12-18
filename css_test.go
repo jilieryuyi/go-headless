@@ -4887,6 +4887,8 @@ func FuzzCSSDeclarationScannerDeterminism(f *testing.F) {
 		"color: fn([broken); background: red",
 		"color: fn({label: one; next: two}; background: red",
 		"content: fn({label: one; next: two}); background: red",
+		"color: fn(broken; /* note: colon is not a property separator */ background: red",
+		"color: fn(broken; /* unterminated comment: background: red",
 		"\\63 olor: green; width: 1px",
 		string([]byte{0xff, 0xfe, ':', ' ', 'x', ';', 'c', 'o', 'l', 'o', 'r', ':', ' ', 'r', 'e', 'd'}),
 	}
@@ -5915,5 +5917,40 @@ func TestSplitCSSPreservesSemicolonsInsideBalancedCurlyComponentValues(t *testin
 	}
 	if parts[1] != "background: red" {
 		t.Errorf("second part = %q, want %q", parts[1], "background: red")
+	}
+}
+
+
+func TestLooksLikeCSSDeclarationSkipsLeadingComments(t *testing.T) {
+	for _, source := range []string{
+		" /* note: not a declaration */ background: red",
+		"/* first: comment */ /* second: comment */ color: blue",
+	} {
+		if !looksLikeCSSDeclaration(source) {
+			t.Errorf("looksLikeCSSDeclaration(%q) = false, want true", source)
+		}
+	}
+	for _, source := range []string{
+		"/* unterminated: comment",
+		"/* comment */ }",
+		"/* comment */ ; color: red",
+	} {
+		if looksLikeCSSDeclaration(source) {
+			t.Errorf("looksLikeCSSDeclaration(%q) = true, want false", source)
+		}
+	}
+}
+
+func TestSplitCSSRecoversAfterUnclosedComponentWithLeadingComment(t *testing.T) {
+	input := "color: fn(broken; /* note: this colon is ignored */ background: red"
+	parts := splitCSS(input, ';')
+	if len(parts) != 2 {
+		t.Fatalf("splitCSS() returned %d parts, want 2: %#v", len(parts), parts)
+	}
+	if parts[0] != "color: fn(broken" {
+		t.Errorf("first part = %q, want malformed declaration prefix", parts[0])
+	}
+	if parts[1] != "/* note: this colon is ignored */ background: red" {
+		t.Errorf("second part = %q, want comment-prefixed declaration", parts[1])
 	}
 }
