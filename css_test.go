@@ -1710,7 +1710,7 @@ func TestCSSVarCyclesUseFallbackOrBecomeInvalid(t *testing.T) {
 	if got, _ := node.Get("color"); got != "blue" { t.Errorf("cyclic var fallback color = %q, want blue", got) }
 	if _, ok := node.Get("--a"); ok { t.Error("cyclic custom property --a should be invalid and absent") }
 	if _, ok := node.Get("--b"); ok { t.Error("cyclic custom property --b should be invalid and absent") }
-	if got, _ := node.Get("background"); got != "transparent" { t.Errorf("invalid background should retain modeled initial absence/default; got %q", got) }
+	if _, ok := node.Get("background"); ok { t.Error("unresolved var() must not create an unsupported background value") }
 	nested, err := doc.ComputedStyle("#nested")
 	if err != nil { t.Fatal(err) }
 	if got, _ := nested.Get("color"); got != "green" { t.Errorf("nested fallback = %q, want green", got) }
