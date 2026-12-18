@@ -2828,5 +2828,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add `css_default_state_test.go` regression coverage.
 - [x] Verify default submitter selection by form owner, including explicit `form` association.
 - [x] Verify checked/default applicability across controls and options.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- [x] Ubuntu and Windows full CGO-disabled tests and vet passed in [run 50308365567](https://github.com/jilieryuyi/go-headless/actions/runs/50308365567).
+- [ ] macOS full tests and vet remain queued.
 - Detailed record: [284-stage-2-css-default-checked-form-owner-boundaries.md](284-stage-2-css-default-checked-form-owner-boundaries.md).
