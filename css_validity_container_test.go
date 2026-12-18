@@ -123,6 +123,10 @@ func TestCSSDatalistDescendantsAreBarredFromConstraintValidation(t *testing.T) {
 		`#datalist-required:valid`,
 		`#datalist-required:invalid`,
 		`#owner:valid`,
+		`#readonly-text:valid`,
+		`#readonly-text:invalid`,
+		`#readonly-textarea:valid`,
+		`#readonly-textarea:invalid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
@@ -863,12 +867,13 @@ func TestCSSValidityPseudoClassesExcludeAllBarredControls(t *testing.T) {
 
  for _, selector := range []string{
   `#enabled-no-constraints:valid`,
+  `#range-readonly-attribute:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
    t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
   }
  }
- for _, id := range []string{"readonly-required", "hidden-required", "button-required", "range-readonly-attribute"} {
+ for _, id := range []string{"readonly-required", "hidden-required", "button-required"} {
   for _, suffix := range []string{":valid", ":invalid"} {
    selector := "#"+id+suffix
    if got := findCSSMatch(doc.root, selector); got != nil {
@@ -1532,8 +1537,6 @@ func TestCSSReadonlyOnlyBarsConstraintValidationForApplicableInputTypes(t *testi
 	if err != nil { t.Fatal(err) }
 
 	for _, selector := range []string{
-		`#readonly-text:valid`,
-		`#readonly-textarea:valid`,
 		`#readonly-checkbox:invalid`,
 		`#readonly-radio:invalid`,
 		`#readonly-range:valid`,
@@ -1635,7 +1638,7 @@ func TestCSSFieldsetAggregateValidityUsesExplicitRadioFormOwner(t *testing.T) {
 		`#explicit-owner-descendant:invalid`,
 		`#explicit-owner-missing:invalid`,
 		`#explicit-owner-required:invalid`,
-		`#missing-owner:valid`,
+		`#missing-owner:invalid`,
 		`#different-owner-checked:valid`,
 		`#unowned-checked:valid`,
 		`#satisfied-owner-descendant:valid`,
@@ -1651,6 +1654,7 @@ func TestCSSFieldsetAggregateValidityUsesExplicitRadioFormOwner(t *testing.T) {
 		`#explicit-owner-descendant:valid`,
 		`#explicit-owner-missing:valid`,
 		`#explicit-owner-required:valid`,
+		`#missing-owner:valid`,
 		`#satisfied-owner-descendant:invalid`,
 		`#explicit-owner-satisfied:invalid`,
 		`#satisfied-owner-required:invalid`,
@@ -1741,11 +1745,8 @@ func TestCSSNestedDisabledFieldsetValidityLegendExceptions(t *testing.T) {
 		`#nested-first-legend-required:invalid`,
 		`#nested-in-first-legend:invalid`,
 		`#outer-disabled:invalid`,
-		`#nested-after-first-legend-required:valid`,
 		`#nested-in-first-legend:invalid`,
 		`#nested-outside-first-legend:valid`,
-		`#nested-outer-disabled-required:valid`,
-		`#nested-outer-disabled-after-legend-required:valid`,
 		`#outer-disabled:invalid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
@@ -1754,6 +1755,12 @@ func TestCSSNestedDisabledFieldsetValidityLegendExceptions(t *testing.T) {
 	}
 	for _, selector := range []string{
 		`#nested-first-legend-required:valid`,
+		`#nested-after-first-legend-required:valid`,
+		`#nested-after-first-legend-required:invalid`,
+		`#nested-outer-disabled-required:valid`,
+		`#nested-outer-disabled-required:invalid`,
+		`#nested-outer-disabled-after-legend-required:valid`,
+		`#nested-outer-disabled-after-legend-required:invalid`,
 		`#nested-after-first-legend-required:invalid`,
 		`#nested-outside-first-legend:invalid`,
 		`#nested-outer-disabled-required:invalid`,
@@ -1866,7 +1873,7 @@ func TestCSSAggregateValidityIgnoresDatalistBarredControls(t *testing.T) {
 func TestCSSFieldsetAggregateValidityIncludesIntrinsicConstraints(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<fieldset id="intrinsically-invalid">
-			<input id="step-mismatch" type="number" step="2" value="3">
+			<input id="step-mismatch" type="number" min="0" step="2" value="3">
 			<input id="malformed-email" type="email" value="not-an-email">
 			<input id="malformed-url" type="url" value="https://">
 		</fieldset>
@@ -2414,7 +2421,7 @@ func TestCSSRequiredCheckboxesAreIndependentAcrossAggregateOwners(t *testing.T) 
 		`#unchecked-required-with-value:invalid`,
 		`#reassigned-required-checkbox:invalid`,
 		`#external-required-checkbox:valid`,
-		`#ancestor-checkbox-form:valid`,
+		`#ancestor-checkbox-form:invalid`,
 		`#checkbox-owner:invalid`,
 		`#checkbox-fieldset:invalid`,
 	} {
@@ -2427,7 +2434,7 @@ func TestCSSRequiredCheckboxesAreIndependentAcrossAggregateOwners(t *testing.T) 
 		`#unchecked-required-with-value:valid`,
 		`#reassigned-required-checkbox:valid`,
 		`#external-required-checkbox:invalid`,
-		`#ancestor-checkbox-form:invalid`,
+		`#ancestor-checkbox-form:valid`,
 		`#checkbox-owner:valid`,
 		`#checkbox-fieldset:valid`,
 	} {
@@ -3516,7 +3523,6 @@ func TestCSSConstraintValidationUsesCaseInsensitiveInputTypeValues(t *testing.T)
 	}
 
 	for _, selector := range []string{
-		`#uppercase-readonly-text:valid`,
 		`#uppercase-readonly-checkbox:invalid`,
 		`#mixed-fieldset:invalid`,
 		`#mixed-owner:invalid`,
@@ -3528,6 +3534,7 @@ func TestCSSConstraintValidationUsesCaseInsensitiveInputTypeValues(t *testing.T)
 	}
 	for _, selector := range []string{
 		`#uppercase-readonly-text:invalid`,
+		`#uppercase-readonly-text:valid`,
 		`#uppercase-readonly-checkbox:valid`,
 		`#uppercase-hidden:valid`,
 		`#uppercase-hidden:invalid`,
@@ -3673,6 +3680,7 @@ func TestCSSRequiredRadioGroupsRespectNestedDisabledFieldsetLegendExceptions(t *
 			</legend>
 		</fieldset>
 
+		<input id="nested-satisfied-external-checked" type="radio" name="shared-choice" form="nested-legend-satisfied-owner" checked>
 		<input id="nested-unrelated-external-checked" type="radio" name="shared-choice" form="nested-legend-unrelated-owner" checked>
 	</body></html>`))
 	if err != nil {
