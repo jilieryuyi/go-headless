@@ -1111,3 +1111,6 @@ Stage 149 CI feedback: first run `50247221447` exposed an incorrect `n-2` expect
 
 
 Stage 149 follow-up: corrected two reverse `:nth-last-child()` expected sets after CI [50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147). Test-only commit `388c19b9ddaae41ed11f81925587787c0a443a16`; exact-head Go CI [50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760) and Fuzz [50247404764](https://github.com/jilieryuyi/go-headless/actions/runs/50247404764) queued.
+
+
+Stage 149 structural boundary coverage added: comments/text do not affect element sibling indexing for child and of-type structural pseudo-classes. Corrected An+B cross-platform test/vet passed [50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760); exact-head validation for latest structural tests is pending [50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029), [50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183).
