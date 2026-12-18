@@ -2989,3 +2989,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run focused/full CGO-disabled tests and vet (current execution has no checked-out Go workspace).
 - [ ] Record exact-head CI results independently; CI does not block Stage 300.
 - Detailed record: [299-stage-2-css-duplicate-and-empty-form-owner.md](299-stage-2-css-duplicate-and-empty-form-owner.md).
+
+### Stage 299 — Duplicate IDs and empty explicit form owners
+
+- [x] Audit shared helper consumers: radio indeterminate, required-radio validity, aggregate form validity, and default submitter selection.
+- [x] Add colocated regression coverage for duplicate form IDs and empty explicit form values across checked-state, default-submitter, and aggregate validity paths.
+- [x] Confirm existing Stage 298 helper already implements first-match duplicate-ID and empty-explicit-owner semantics; no further implementation change needed.
+- [ ] Run focused/full CGO-disabled tests and vet (current execution has no checked-out Go workspace).
+- [ ] Record exact-head CI results independently; CI does not block Stage 300.
+- Detailed record: [299-stage-2-css-duplicate-and-empty-form-owner.md](299-stage-2-css-duplicate-and-empty-form-owner.md).
