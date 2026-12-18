@@ -1760,3 +1760,52 @@ func TestCSSNestedDisabledFieldsetValidityLegendExceptions(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSFormAndFieldsetAggregateValidityUseDistinctOwnership(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="ancestor-owner"></form>
+		<form id="explicit-owner"></form>
+		<fieldset id="descendant-fieldset">
+			<input id="reassigned-invalid" type="text" form="explicit-owner" required>
+		</fieldset>
+
+		<form id="radio-owner"></form>
+		<fieldset id="radio-descendant-fieldset">
+			<input id="radio-fieldset-member" type="radio" name="external-choice" form="radio-owner">
+		</fieldset>
+		<input id="radio-external-required" type="radio" name="external-choice" form="radio-owner" required>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#ancestor-owner:valid`,
+		`#explicit-owner:invalid`,
+		`#descendant-fieldset:invalid`,
+		`#reassigned-invalid:invalid`,
+		`#radio-owner:invalid`,
+		`#radio-descendant-fieldset:invalid`,
+		`#radio-fieldset-member:invalid`,
+		`#radio-external-required:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#ancestor-owner:invalid`,
+		`#explicit-owner:valid`,
+		`#descendant-fieldset:valid`,
+		`#reassigned-invalid:valid`,
+		`#radio-owner:valid`,
+		`#radio-descendant-fieldset:valid`,
+		`#radio-fieldset-member:valid`,
+		`#radio-external-required:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
