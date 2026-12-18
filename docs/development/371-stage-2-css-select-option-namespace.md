@@ -19,13 +19,13 @@ Ensure select/option/optgroup state and required-select validity calculations on
 - [x] Add HTML namespace guards to select display-size, placeholder-option, option-disabled, and option-collection helpers in `css.go` (`58fb38e`).
 - [x] Add SVG / MathML foreign option, HTML integration-point option, foreign optgroup inheritance, and option pseudo-state regressions in `css_validity_container_test.go` (`ca5a227`, `a4dd56b`, `a0a447c`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Exact-head run [50330104550](https://github.com/jilieryuyi/go-headless/actions/runs/50330104550) is running on Ubuntu/Windows and queued on macOS; results pending. CI does not block Stage 372.
+- [ ] Exact-head run [50330362981](https://github.com/jilieryuyi/go-headless/actions/runs/50330362981) is running on Windows and queued on Ubuntu/macOS; results pending. CI does not block Stage 372.
 - [x] Update plan, roadmap, and this record with exact commits and validation; CI results will be appended when available.
 
 ## Validation notes
 
 - Initial run [50329674636](https://github.com/jilieryuyi/go-headless/actions/runs/50329674636) failed six assertions because the HTML parser did not construct the intended foreign option descendants inside select elements. The test was corrected to construct explicit namespace-aware DOM nodes directly (`f07f285`), while retaining parser-based pseudo-class coverage separately.
-- Corrected exact-head run [50330104550](https://github.com/jilieryuyi/go-headless/actions/runs/50330104550) is running on Ubuntu/Windows and queued on macOS.
+- Corrected exact-head run [50330362981](https://github.com/jilieryuyi/go-headless/actions/runs/50330362981) includes the direct namespace-aware DOM fixtures and is running on Windows / queued on Ubuntu and macOS.
 
 ## Status
 
