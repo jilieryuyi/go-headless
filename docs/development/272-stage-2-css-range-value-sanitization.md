@@ -33,3 +33,9 @@ Align static `:in-range` / `:out-of-range` matching for `input[type=range]` with
 
 Implementation commit: [e3a65c0871fc2f8cfb666acfea162a58bcea0c07](https://github.com/jilieryuyi/go-headless/commit/e3a65c0871fc2f8cfb666acfea162a58bcea0c07).
 Test commit: [eb6b215182c7cd4cbe16f4f1ba9ddfba29b0d260](https://github.com/jilieryuyi/go-headless/commit/eb6b215182c7cd4cbe16f4f1ba9ddfba29b0d260).
+
+## CI update
+
+- [x] Exact-head Go workflow [50303843623](https://github.com/jilieryuyi/go-headless/actions/runs/50303843623): Ubuntu full tests and vet passed; Windows full tests and vet passed.
+- [ ] macOS remains queued at last check.
+- CSS relative-selector fuzz workflow [50303843498](https://github.com/jilieryuyi/go-headless/actions/runs/50303843498) was still running at last check; it is separate from the Go test matrix.
