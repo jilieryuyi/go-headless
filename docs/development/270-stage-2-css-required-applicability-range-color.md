@@ -10,7 +10,8 @@ Correct static `:required` / `:optional` matching and constraint validity for in
 - [ ] Exclude range and color from required/optional pseudo-class applicability.
 - [ ] Ensure required attributes on those types do not invalidate them.
 - [ ] Add colocated tests in `css_validity_container_test.go` while preserving number/checkbox/radio behavior.
-- [ ] Run focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50302981195](https://github.com/jilieryuyi/go-headless/actions/runs/50302981195): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS job remains queued at last check.
 
 ## Status
 
