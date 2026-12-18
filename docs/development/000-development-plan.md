@@ -2282,3 +2282,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement static markup matching for `:placeholder-shown`.
 - [ ] Verify focused/full tests, vet, and cross-platform CI on the exact implementation head.
 - Detailed record: [227-stage-2-css-placeholder-shown-pseudo-class.md](227-stage-2-css-placeholder-shown-pseudo-class.md).
+
+
+### Stage 228 — CSS :read-only / :read-write pseudo-classes
+
+- [x] Audit form-control pseudo-class normalization and matching.
+- [x] Add colocated root css_test.go coverage for editable and non-editable states.
+- [x] Implement bounded static matching for supported text input types and textarea.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [228-stage-2-css-read-only-read-write-pseudo-classes.md](228-stage-2-css-read-only-read-write-pseudo-classes.md).
