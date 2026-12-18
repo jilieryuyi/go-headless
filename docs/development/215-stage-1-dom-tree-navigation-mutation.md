@@ -7,10 +7,10 @@ Complete the core element-to-element tree operations on top of the existing HTML
 ## Plan and progress
 
 - [x] Audit the existing Element wrapper and x/net/html node ownership semantics.
-- [ ] Add colocated root `document_test.go` tests for parent/child/sibling navigation, append/prepend, replacement, removal, reparenting, and cycle rejection.
-- [ ] Implement `ParentElement`, `Children`, `FirstElementChild`, `LastElementChild`, `NextElementSibling`, and `PreviousElementSibling`.
-- [ ] Implement `AppendChild`, `PrependChild`, `ReplaceChild`, and `Remove`.
-- [ ] Reject invalid receivers, non-direct replacement targets, and operations that would create ancestor cycles.
+- [x] Add colocated root `document_test.go` tests for parent/child/sibling navigation, append/prepend, replacement, removal, reparenting, and cycle rejection.
+- [x] Implement `ParentElement`, `Children`, `FirstElementChild`, `LastElementChild`, `NextElementSibling`, and `PreviousElementSibling`.
+- [x] Implement `AppendChild`, `PrependChild`, `ReplaceChild`, and `Remove`.
+- [x] Reject invalid receivers, non-direct replacement targets, and operations that would create ancestor cycles.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 
 ## API contract
@@ -24,3 +24,15 @@ Complete the core element-to-element tree operations on top of the existing HTML
 - Mutating operations return errors for invalid receivers/arguments and never panic.
 - All DOM tests remain in root `document_test.go`.
 - CI failures or queue delays do not block subsequent development, but validation remains explicitly pending.
+
+
+## Implementation update
+
+- Added element-only parent, child, and sibling navigation methods.
+- Added safe `AppendChild`, `PrependChild`, `ReplaceChild`, and `Remove`.
+- Existing children are detached before re-insertion, supporting moves within and between parents.
+- Replacement validates that the old child is direct; insertion rejects self/ancestor cycles.
+- Added four focused tests in root `document_test.go`, including text-node skipping, reparenting, sibling ordering, replacement, detached removal, and cycle protection.
+- Test commit: `e46ae8359a8e68346433de7a63cb13b9289cd8dc`.
+- Implementation commit: `ecb907cb6b57d753ed1f864b3c7893a2ad8a89fd`.
+- Exact implementation-head Go CI run [50282854199](https://github.com/jilieryuyi/go-headless/actions/runs/50282854199) is running on Ubuntu/Windows; macOS is queued.
