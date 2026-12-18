@@ -36,7 +36,7 @@ func (s ComputedStyle) Properties() map[string]string {
 
 type cssDeclaration struct { value string; important bool }
 type cssSelector struct { parts []string; combinators []byte }
-type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int }
+type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int; namespaces map[string]string; defaultNamespace *string }
 type cssSpecificity struct {
 	inline int
 	ids int
@@ -122,30 +122,102 @@ func parseCSS(source string, baseOrder int) []cssRule {
 	source = stripCSSComments(source)
 	var rules []cssRule
 	order := baseOrder
+	namespaces := make(map[string]string)
+	var defaultNamespace *string
 	for len(source) > 0 {
 		open := findCSSBlockStart(source)
-		if open < 0 {
-			break
+		semicolon := findCSSStatementEnd(source)
+		if semicolon >= 0 && (open < 0 || semicolon < open) {
+			statement := trimCSSWhitespace(source[:semicolon])
+			source = source[semicolon+1:]
+			if strings.HasPrefix(statement, "@namespace") {
+				prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
+				if ok {
+					if isDefault {
+						value := uri
+						defaultNamespace = &value
+					} else {
+						namespaces[prefix] = uri
+					}
+				}
+			}
+			continue
 		}
+		if open < 0 { break }
 		header := trimCSSWhitespace(source[:open])
 		close := findCSSBlockEnd(source, open)
-		if close < 0 {
-			break
-		}
+		if close < 0 { break }
 		body := source[open+1 : close]
 		source = source[close+1:]
-		if header == "" || strings.HasPrefix(header, "@") {
-			continue
-		}
+		if header == "" || strings.HasPrefix(header, "@") { continue }
 		selectors := parseSelectorList(header)
 		declarations := parseCSSDeclarationsWithoutCommentRemoval(body)
-		if len(selectors) == 0 || len(declarations) == 0 {
-			continue
-		}
-		rules = append(rules, cssRule{selectors: selectors, declarations: declarations, order: order})
+		if len(selectors) == 0 || len(declarations) == 0 { continue }
+		bindings := make(map[string]string, len(namespaces))
+		for prefix, uri := range namespaces { bindings[prefix] = uri }
+		var defaultBinding *string
+		if defaultNamespace != nil { value := *defaultNamespace; defaultBinding = &value }
+		rules = append(rules, cssRule{selectors: selectors, declarations: declarations, order: order, namespaces: bindings, defaultNamespace: defaultBinding})
 		order++
 	}
 	return rules
+}
+
+// findCSSStatementEnd finds a semicolon outside CSS strings and simple blocks.
+func findCSSStatementEnd(source string) int {
+	var quote byte
+	var stack []byte
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if ch == '\\\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) { return -1 }
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '"' || ch == '\\'' { quote = ch; continue }
+		switch ch {
+		case '(', '[': stack = append(stack, ch)
+		case ')', ']':
+			if len(stack) > 0 { stack = stack[:len(stack)-1] }
+		case ';':
+			if len(stack) == 0 { return i }
+		}
+	}
+	return -1
+}
+
+func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, ok bool) {
+	if !strings.HasPrefix(statement, "@namespace") { return "", "", false, false }
+	rest := trimCSSWhitespace(strings.TrimPrefix(statement, "@namespace"))
+	if rest == "" { return "", "", false, false }
+	if rest[0] != '"' && rest[0] != '\\'' {
+		end := 0
+		for end < len(rest) && !isCSSWhitespace(rest[end]) { end++ }
+		prefix = rest[:end]
+		decoded, valid := decodeCSSIdentifier(prefix)
+		if !valid || !validCSSSelectorName(prefix) { return "", "", false, false }
+		prefix = decoded
+		rest = trimCSSWhitespace(rest[end:])
+	} else {
+		isDefault = true
+	}
+	if strings.HasPrefix(rest, "url(") && strings.HasSuffix(rest, ")") {
+		value := trimCSSWhitespace(rest[4:len(rest)-1])
+		if len(value) >= 2 && (value[0] == '"' || value[0] == '\\'') && value[len(value)-1] == value[0] {
+			uri, ok = decodeCSSString(value[1:len(value)-1])
+		} else {
+			uri, ok = value, value != ""
+		}
+		return prefix, uri, isDefault, ok
+	}
+	if len(rest) < 2 || (rest[0] != '"' && rest[0] != '\\'') || rest[len(rest)-1] != rest[0] { return "", "", false, false }
+	uri, ok = decodeCSSString(rest[1:len(rest)-1])
+	return prefix, uri, isDefault, ok && uri != ""
 }
 
 func findCSSBlockStart(source string) int {
