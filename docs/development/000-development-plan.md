@@ -893,3 +893,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add a path-filtered GitHub Actions workflow for a bounded 30-second fuzz session.
 - [x] Verify the initial bounded fuzz workflow run [50219070471](https://github.com/jilieryuyi/go-headless/actions/runs/50219070471); it completed successfully without reported regressions.
 - [ ] Verify follow-up run [50219224645](https://github.com/jilieryuyi/go-headless/actions/runs/50219224645) with the nested `:has()` seed.
+
+
+## Stage 133 — CSS `:has()` long relative-selector chain boundaries
+
+- [x] Add a 2,048-compound descendant-chain matcher stress/regression test to root `css_test.go`.
+- [x] Keep the test adjacent to the existing CSS `:has()` matcher coverage.
+- [x] Create the Stage 133 development record and roadmap entry.
+- [ ] Verify source-commit regular CI across Ubuntu, Windows, and macOS.
+- [ ] Verify source-commit bounded Fuzz workflow.
+- [ ] Use reproducible evidence before changing recursive matcher implementation or memo capacity.
