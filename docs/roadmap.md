@@ -1,6 +1,6 @@
 # Development Roadmap
 
-This roadmap is the source of truth for staged implementation. A milestone is complete only when its acceptance criteria and tests pass.
+This roadmap is the source of truth for staged implementation. A milestone is complete only when its acceptance criteria and tests pass. Queued or failed CI does not block continued development; it remains explicitly pending until exact-head validation succeeds.
 
 ## Milestone 0 — Repository foundation
 
