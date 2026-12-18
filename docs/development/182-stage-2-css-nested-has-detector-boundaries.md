@@ -48,3 +48,10 @@ The final test commit is `570f78767edc0d468c7bb4265778cbb89a4dd303`. A matching 
 - Corrected the fixture using a Go double-quoted string in commit `a4eaa3ab3d744852a291403533a07c63682a5e40`.
 - Exact-head Go run [50264778996](https://github.com/jilieryuyi/go-headless/actions/runs/50264778996) and Fuzz run [50264779011](https://github.com/jilieryuyi/go-headless/actions/runs/50264779011) are queued.
 - Stage 182 remains IN PROGRESS; no passing result is claimed.
+
+
+## Latest verification snapshot
+
+- Go run [50264778996](https://github.com/jilieryuyi/go-headless/actions/runs/50264778996): Ubuntu and Windows passed; macOS remains queued.
+- CSS Fuzz run [50264779011](https://github.com/jilieryuyi/go-headless/actions/runs/50264779011) remains in progress.
+- Stage remains open until macOS and Fuzz complete.
