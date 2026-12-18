@@ -666,3 +666,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify inner structural indexing remains based on the full sibling list.
 - [x] Cover complex ancestry and siblings excluded by the nested filter.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 104 — `:has()` relative-selector specificity
+
+- [x] Verify maximum relative selector-list specificity includes non-matching branches.
+- [x] Verify nested `:is()` contributes maximum specificity and `:where()` contributes zero.
+- [x] Keep tests in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
