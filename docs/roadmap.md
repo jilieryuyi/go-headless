@@ -1367,6 +1367,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found non-ASCII identifier bytes are omitted from `var()` function boundary checks.
-- [ ] Add regression coverage for substitution and dependency scanning.
-- [ ] Fix the identifier boundary and validate.
+- [x] Added regressions for non-ASCII identifier adjacency in both substitution and dependency scanning.
+- [x] Updated `isCSSNameByte` to recognize non-ASCII UTF-8 identifier bytes.
+- [ ] Exact-head CI validation pending.
 - Detailed record: [Stage 167](development/167-stage-2-css-var-non-ascii-name-boundary.md).
