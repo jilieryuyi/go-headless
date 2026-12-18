@@ -750,7 +750,8 @@ func TestCSSAttributeSelectorEscapedStringValues(t *testing.T) {
 		<div id="space" data-value="two words"></div>
 		<div id="unicode" data-value="café"></div>
 		<div id="quote" data-value="say &quot;hi&quot;"></div>
-		<div id="continued" data-value="joined"></div>
+		{`[data-value="join\
+ed"]`, "continued"},
 	</body></html>`))
 	if err != nil {
 		t.Fatal(err)
@@ -762,7 +763,7 @@ func TestCSSAttributeSelectorEscapedStringValues(t *testing.T) {
 		{`[data-value="two\\ words"]`, "space"},
 		{`[data-value="caf\\e9 "]`, "unicode"},
 		{`[data-value="say \\"hi\\\""]`, "quote"},
-		{"[data-value=\"join\\\\\n ed\"]", "continued"},
+		{"[data-value=\"join\\\n ed\"]", "continued"},
 	}
 	for _, tc := range cases {
 		got := findCSSMatch(doc.root, tc.selector)
