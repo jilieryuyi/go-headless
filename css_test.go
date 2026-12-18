@@ -3106,3 +3106,35 @@ func TestCSSHasSkipsIrrelevantCandidateRegions(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSHasReusesTraversalStackAcrossGeneralSiblingRegions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+		<section class="card" id="match"></section>
+		<div class="first"><div class="nested"><span class="other"></span></div></div>
+		<div class="second"><div class="nested"><span class="target"></span></div></div>
+		<section class="card" id="miss"></section>
+		<div class="first"><div class="nested"><span class="other"></span></div></div>
+		<div class="second"><div class="nested"><span class="other"></span></div></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	selectors := parseCSSHasSelectorsForTest(t, `.card:has(~ .second .target)`)
+	for _, tc := range []struct {
+		id   string
+		want bool
+	}{
+		{id: "match", want: true},
+		{id: "miss", want: false},
+	} {
+		anchor := findCSSMatch(doc.root, "#"+tc.id)
+		if anchor == nil {
+			t.Fatalf("anchor %q not found", tc.id)
+		}
+		if got := matchesCSSHas(anchor, selectors); got != tc.want {
+			t.Errorf("matchesCSSHas(%q) = %v, want %v", tc.id, got, tc.want)
+		}
+	}
+}
