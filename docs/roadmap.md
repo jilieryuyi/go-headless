@@ -1197,14 +1197,7 @@ Stage 151 closed. Fixed standalone `*` matching and replaced Unicode-wide type-n
 Stage 152 closed: pseudo-class names and mixed-case An+B syntax audited; unsupported pseudo-classes/pseudo-elements and malformed function argument boundaries covered. Test fixture corrections preserved the rule that class values remain case-sensitive. Cross-platform tests/vet passed [50251293247](https://github.com/jilieryuyi/go-headless/actions/runs/50251293247); bounded Fuzz passed with 631,867 executions / 30 seconds [50251293191](https://github.com/jilieryuyi/go-headless/actions/runs/50251293191). Detailed closure: [Stage 152 record](development/152-stage-2-css-pseudo-class-grammar-boundaries.md).
 
 
-### Stage 153 — CSS selector comment and lexical-tokenization audit
-
-<badge>PLANNED</badge>
-
-- [ ] Audit comment removal and whitespace/combinator token boundaries.
-- [ ] Cover comments in compound selectors, attribute strings, and nested functional arguments.
-- [ ] Keep all tests colocated in root `css_test.go`.
-- Plan: [153-stage-2-css-selector-comment-tokenization.md](development/153-stage-2-css-selector-comment-tokenization.md).
+Selector-comment tokenizer work was consolidated under Stage 154; earlier audit trail: [153-stage-2-css-selector-comment-tokenization.md](development/153-stage-2-css-selector-comment-tokenization.md).
 
 
 ### Stage 153 — CSS custom-property dependency graph boundary audit
