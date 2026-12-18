@@ -6624,20 +6624,13 @@ func TestCSSHasEscapedRelativeSelectorMatchingAcrossSiblingCombinators(t *testin
 
 
 func TestCSSHasEscapedRelativeSelectorSpecificityAcrossSiblingCombinators(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
-		"#parent { color: blue; }" +
-		".target:has(> .child\\2B item + #a\\3E b) { color: red; }" +
-		"</style></head><body><div id=\\"parent\\" class=\\"target\\">" +
-		"<span class=\\"child+item\\"></span><p id=\\"a&gt;b\\"></p>" +
-		"</div></body></html>"))
-	if err != nil {
-		t.Fatal(err)
+	selector := ".target:has(> .child\\\\2B item + #a\\\\3E b)"
+	selectors := parseSelectorList(selector)
+	if len(selectors) != 1 {
+		t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", selector, len(selectors))
 	}
-	style, err := doc.ComputedStyle("#parent")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got, _ := style.Get("color"); got != "red" {
-		t.Errorf(":has() relative selector specificity color = %q, want red", got)
+	got := selectorSpecificity(selectors[0])
+	if got.ids != 1 || got.classes != 2 {
+		t.Errorf("escaped :has() relative selector specificity = (%d IDs, %d classes), want (1 ID, 2 classes)", got.ids, got.classes)
 	}
 }
