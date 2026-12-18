@@ -22,6 +22,6 @@ Ensure malformed declaration recovery recognizes a valid declaration when CSS co
 ## Verification
 
 - Exact code/test head: `69c43dbaec9e2ced9fe4519ca79327a29a5deae4`.
-- Go Actions run [50268573232](https://github.com/jilieryuyi/go-headless/actions/runs/50268573232): queued at the time of this record.
-- Bounded CSS fuzz run [50268573179](https://github.com/jilieryuyi/go-headless/actions/runs/50268573179): queued at the time of this record.
+- Go Actions run [50268573232](https://github.com/jilieryuyi/go-headless/actions/runs/50268573232): Ubuntu and Windows passed; macOS remains queued.
+- Bounded CSS fuzz run [50268573179](https://github.com/jilieryuyi/go-headless/actions/runs/50268573179): still in progress at the latest check.
 - Local test execution is not available in this GitHub-only editing session. Keep exact-head platform and fuzz verification open until Actions completes.
