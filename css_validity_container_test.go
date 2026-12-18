@@ -1857,3 +1857,51 @@ func TestCSSAggregateValidityIgnoresDatalistBarredControls(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSFieldsetAggregateValidityIncludesIntrinsicConstraints(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<fieldset id="intrinsically-invalid">
+			<input id="step-mismatch" type="number" step="2" value="3">
+			<input id="malformed-email" type="email" value="not-an-email">
+			<input id="malformed-url" type="url" value="https://">
+		</fieldset>
+		<fieldset id="intrinsically-valid">
+			<input id="step-aligned" type="number" step="2" value="4">
+			<input id="valid-email" type="email" value="user@example.test">
+			<input id="valid-url" type="url" value="https://example.test/path">
+		</fieldset>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#intrinsically-invalid:invalid`,
+		`#step-mismatch:invalid`,
+		`#malformed-email:invalid`,
+		`#malformed-url:invalid`,
+		`#intrinsically-valid:valid`,
+		`#step-aligned:valid`,
+		`#valid-email:valid`,
+		`#valid-url:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#intrinsically-invalid:valid`,
+		`#step-mismatch:valid`,
+		`#malformed-email:valid`,
+		`#malformed-url:valid`,
+		`#intrinsically-valid:invalid`,
+		`#step-aligned:invalid`,
+		`#valid-email:invalid`,
+		`#valid-url:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
