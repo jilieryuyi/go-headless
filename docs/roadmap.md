@@ -1234,3 +1234,13 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 - [x] All three bounded Fuzz targets passed: [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
 - [ ] Complete cross-platform tests/vet for the latest parser fix.
 - Detailed record: [Stage 155](development/155-stage-2-css-comment-scanner-fuzz.md).
+
+
+### Stage 156 — CSS declaration scanner Fuzz and recovery boundaries
+
+<badge color="secondary">PLANNED</badge>
+
+- [ ] Fuzz malformed inline declaration input for determinism and panic safety.
+- [ ] Cover nested components, escaped delimiters, quoted separators, comments, and malformed strings.
+- [ ] Keep tests in root `css_test.go`; add CI coverage and cross-platform validation.
+- Detailed record: [Stage 156](development/156-stage-2-css-declaration-scanner-fuzz.md).
