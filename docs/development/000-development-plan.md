@@ -2864,3 +2864,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Ubuntu and Windows full CGO-disabled tests and vet passed in [run 50309875770](https://github.com/jilieryuyi/go-headless/actions/runs/50309875770).
 - [ ] macOS full tests and vet remain queued.
 - Detailed record: [287-stage-2-css-range-pseudo-class-applicability.md](287-stage-2-css-range-pseudo-class-applicability.md).
+
+
+### Stage 288 — Required select placeholder and default-selection boundaries
+
+- [x] Audit select placeholder detection, option collection, and required validity logic.
+- [x] Confirm a dedicated select placeholder/default-selection regression matrix is absent.
+- [ ] Add tests for direct first-child placeholder options, optgroup options, defaults, and explicit selections.
+- [ ] Verify multiple/display-size applicability and aggregate form validity.
+- [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI.
+- Detailed record: [288-stage-2-css-required-select-placeholder-boundaries.md](288-stage-2-css-required-select-placeholder-boundaries.md).
