@@ -8,8 +8,8 @@ Treat a selected placeholder-label option as a missing value for a required sing
 
 - [x] Audit required-select validity after the disabled-optgroup correction.
 - [x] Identify the remaining gap: any selected non-disabled option currently satisfies required, including an empty-valued first direct-child placeholder option.
-- [ ] Detect the placeholder-label option for a required single-select with display size one.
-- [ ] Add colocated css_test.go coverage for placeholder selection, later empty-valued options, and multiple selects.
+- [x] Detect the placeholder-label option for a required single-select with display size one.
+- [x] Add colocated css_test.go coverage for placeholder selection, later empty-valued options, and multiple/select-size exceptions.
 - [ ] Run focused/full tests and vet; record exact-head cross-platform CI.
 
 ## Scope
@@ -21,6 +21,7 @@ Treat a selected placeholder-label option as a missing value for a required sing
 
 ## Commits
 
-- Plan: pending.
-- Implementation/tests: pending.
+- Plan: 7bfe5f13022df34f411582bfc6daa2af6d42028a.
+- Implementation: 3512df758912f48b3aee95cc9be753cce5560b5c.
+- Tests: 635b1a151217bf2ca6149309e2b84a1055a3f080.
 - Verification: pending.
