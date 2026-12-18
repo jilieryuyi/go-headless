@@ -4818,3 +4818,35 @@ func TestCSSCustomPropertyCycleGraphMarksOnlyCycleMembers(t *testing.T) {
 		}
 	}
 }
+
+
+func FuzzCSSCommentRemovalDeterminism(f *testing.F) {
+	seeds := []string{
+		"main/*comment*/.root",
+		"main /*comment*/ .root",
+		"main/*comment*/>section",
+		":is(.a/*x*/, .b/*y*/)",
+		"[data-value=\"a/*literal*/b\"]",
+		"/*leading*/main/*middle*/.root/*trailing*/",
+		"main/* unterminated",
+		"\"/* inside string */\"",
+		"\\/*escaped slash opener*/",
+		"main/**//**/.root",
+		"\"unterminated\n/*comment*/main",
+	}
+	for _, seed := range seeds { f.Add(seed) }
+	f.Fuzz(func(t *testing.T, input string) {
+		if len(input) > 4096 { t.Skip() }
+		first := stripCSSComments(input)
+		second := stripCSSComments(input)
+		if first != second {
+			t.Fatalf("comment stripping is nondeterministic: first=%q second=%q", first, second)
+		}
+		if len(first) > len(input) {
+			t.Fatalf("comment stripping expanded input: input=%d output=%d", len(input), len(first))
+		}
+		if again := stripCSSComments(first); again != first {
+			t.Fatalf("comment stripping is not idempotent: first=%q second=%q", first, again)
+		}
+	})
+}
