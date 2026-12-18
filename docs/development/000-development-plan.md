@@ -886,5 +886,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Seed supported relative combinators, mixed selector lists, malformed combinators, nested functional syntax, and empty input.
 - [x] Check deterministic matching for accepted selector lists and cap individual inputs at 64 KiB.
 - [x] Keep the fuzz target in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify source-commit `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu and Windows (Actions run [50218843117](https://github.com/jilieryuyi/go-headless/actions/runs/50218843117)).
+- [ ] Complete macOS test/vet; the job remains queued at the latest check.
 - [ ] Run bounded extended fuzzing and record minimized failures, if any.
