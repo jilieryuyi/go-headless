@@ -479,3 +479,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add regressions proving separate computed-style queries cannot leak mutations or values.
 - [x] Add a deep-tree computed-style benchmark with allocation reporting.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 081 — CSS computed-style cache correctness
+
+- [x] Verify repeated ancestor lookups reuse the per-query cached entry.
+- [x] Verify child overrides do not mutate cached parent values.
+- [x] Verify inherited values remain correct when parent and child have distinct declarations.
+- [x] Keep cache regressions beside the CSS module tests in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

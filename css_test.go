@@ -1645,3 +1645,53 @@ func BenchmarkCSSComputedStyleDeepTree(b *testing.B) {
 		if _, err := doc.ComputedStyle("#benchmark-target"); err != nil { b.Fatal(err) }
 	}
 }
+
+
+func TestCSSComputedStyleCacheReusesAncestorsWithoutMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		body { color: navy; font-weight: bold; }
+		#parent { font-style: italic; }
+		#child { color: red; }
+	</style></head><body><div id="parent"><span id="child"></span></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	rules := collectCSSRules(doc.root)
+	parent := findCSSMatch(doc.root, "#parent")
+	child := findCSSMatch(doc.root, "#child")
+	if parent == nil || child == nil { t.Fatal("fixture elements were not found") }
+
+	cache := make(map[*xhtml.Node]map[string]string)
+	parentStyle := computeNodeStyleCached(parent, rules, cache)
+	if got := parentStyle["color"]; got != "navy" {
+		t.Fatalf("parent color = %q, want navy", got)
+	}
+	if got := parentStyle["font-style"]; got != "italic" {
+		t.Fatalf("parent font-style = %q, want italic", got)
+	}
+	cachedParent := computeNodeStyleCached(parent, rules, cache)
+	if &parentStyle == &cachedParent {
+		t.Fatal("map value address comparison unexpectedly aliases local copies")
+	}
+	if cachedParent["color"] != parentStyle["color"] {
+		t.Fatal("cached parent style changed between lookups")
+	}
+
+	childStyle := computeNodeStyleCached(child, rules, cache)
+	if got := childStyle["color"]; got != "red" {
+		t.Errorf("child color = %q, want red", got)
+	}
+	if got := childStyle["font-weight"]; got != "bold" {
+		t.Errorf("child inherited font-weight = %q, want bold", got)
+	}
+	if got := childStyle["font-style"]; got != "italic" {
+		t.Errorf("child inherited font-style = %q, want italic", got)
+	}
+	if got := parentStyle["color"]; got != "navy" {
+		t.Errorf("child computation mutated parent color to %q", got)
+	}
+	if got := parentStyle["font-style"]; got != "italic" {
+		t.Errorf("child computation mutated parent font-style to %q", got)
+	}
+	if len(cache) < 4 {
+		t.Errorf("cache contains %d computed nodes, want ancestor chain and target", len(cache))
+	}
+}

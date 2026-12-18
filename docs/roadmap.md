@@ -341,3 +341,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 
 - [Stage 2 CSS computed-style ancestor memoization](development/080-stage-2-css-computed-style-ancestor-memoization.md)
+
+
+- [Stage 2 CSS computed-style cache correctness](development/081-stage-2-css-computed-style-cache-correctness.md)
