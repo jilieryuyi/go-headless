@@ -3020,3 +3020,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Assert select, fieldset, and form validity states.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 312 independently.
 - Detailed record: [311-stage-2-css-required-select-aggregate-validity.md](development/311-stage-2-css-required-select-aggregate-validity.md).
+
+### Stage 312 — Exact empty-value semantics for select placeholder options
+**Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Explicit option `value` is compared exactly; whitespace-only explicit values are not treated as empty.
+- [x] Text-derived option values retain whitespace stripping for placeholder detection.
+- [x] Cover select and form/fieldset aggregate behavior in `css_validity_container_test.go`.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 313 independently.
+- Detailed record: [312-stage-2-css-select-placeholder-exact-empty-value.md](development/312-stage-2-css-select-placeholder-exact-empty-value.md).
