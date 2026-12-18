@@ -3411,9 +3411,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 356 — Nested disabled Fieldset Legend radio requiredness regression
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
-- [ ] Cover radio requiredness through nested disabled Fieldset first-Legend exceptions.
-- [ ] Verify Form Owner isolation for checked peers across those boundaries.
-- [ ] Verify Fieldset aggregate validity remains scoped to descendant controls.
-- [ ] Keep regression beside CSS validity-container tests; CI does not gate subsequent work.
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+- [x] Cover radio requiredness through nested disabled Fieldset first-Legend exceptions.
+- [x] Verify same-owner checked peers satisfy requiredness and different-owner peers do not.
+- [x] Verify Fieldset and Form aggregate validity remains correctly scoped.
+- [x] Keep regression in css_validity_container_test.go; no production change was needed.
+- [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [356-stage-2-css-nested-disabled-fieldset-radio-legend.md](development/356-stage-2-css-nested-disabled-fieldset-radio-legend.md).
