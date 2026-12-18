@@ -8,7 +8,7 @@ Ensure selector parsing/normalization, DOM matching, and specificity calculation
 
 - [x] Audit parser normalization, matcher decoding, and specificity scanning for escaped identifier boundaries, including nested functional selector arguments.
 - [x] Add DOM matching coverage for escaped structural punctuation and a cascade regression proving escaped ID specificity remains stronger than escaped class specificity.
-- [ ] Keep all selector tests in root css_test.go; keep implementation in the existing CSS module.
+- [x] Keep all selector tests in root css_test.go; keep implementation in the existing CSS module.
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures do not block continued development.
 
 ## Dependencies
@@ -41,3 +41,9 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 - Added focused cascade regressions for escaped ID identifiers inside `:not()`, `:where()`, and a leading-child `:has()` relative selector.
 - Expected behavior: `:not()` inherits its argument's maximum specificity; `:where()` contributes zero; `:has()` inherits the maximum relative-branch specificity. Tests use actual DOM matching and competing class declarations, and remain colocated in root `css_test.go`.
 - Exact-head CI verification pending.
+
+
+## CI tracking
+
+- Previous exact head `113c525e7ac88118eec1b3ae22b17598aa749480`: Go Ubuntu and Windows jobs completed successfully; macOS remained queued at the last check. CSS selector Fuzz remained in progress.
+- New specificity regressions were added on `49ef93aab653a0b1b3c6a18299e4f2f09fc165e4`; exact-head Go and Fuzz workflows are queued. Stage acceptance remains pending.
