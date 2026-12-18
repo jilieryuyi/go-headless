@@ -25,3 +25,10 @@ Add bounded static constraint-validation pseudo-class matching for form controls
 ## Verification
 
 - Implementation, tests, and CI: pending. CI delays/failures do not block independent work.
+
+## Implementation and CI update
+
+- Implementation and Stage 229 precedence correction: [`f57e2fa95594bc8a4d365155bbac657b12f5fa47`](https://github.com/jilieryuyi/go-headless/commit/f57e2fa95594bc8a4d365155bbac657b12f5fa47).
+- Regression tests: [`e58eef5277a1ec95f63d31c298eaa77ba31332bd`](https://github.com/jilieryuyi/go-headless/commit/e58eef5277a1ec95f63d31c298eaa77ba31332bd).
+- Roadmap update: `b4bb04f564af3f2ef731d326054c14aeaea6713b`; master-plan update: `283b67e8a4e15daf307883b5945c8c9cfa984e97`.
+- No local test execution is claimed. Workflow status is recorded separately after CI lookup; queued/in-progress jobs are not counted as passing.
