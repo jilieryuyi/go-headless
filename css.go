@@ -2051,13 +2051,30 @@ func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
   hasCSSAttribute(selectNode, "multiple") {
   return false
  }
+ sizeAttributePresent := false
  for _, attr := range selectNode.Attr {
-  if attr.Namespace == "" && asciiLower(attr.Key) == "size" {
-   if size, err := strconv.Atoi(strings.TrimSpace(attr.Val)); err == nil && size > 1 {
+  if attr.Namespace != "" || asciiLower(attr.Key) != "size" {
+   continue
+  }
+  sizeAttributePresent = true
+  // The placeholder-label option applies only when the parsed display size
+  // is exactly one. A present but invalid size value is not the absent
+  // attribute default; HTML's non-negative-integer syntax also rejects signs.
+  rawSize := strings.Trim(attr.Val, " \\t\\n\\r\\f")
+  if rawSize == "" {
+   return false
+  }
+  for i := 0; i < len(rawSize); i++ {
+   if rawSize[i] < '0' || rawSize[i] > '9' {
     return false
    }
   }
+  size, err := strconv.Atoi(rawSize)
+  if err != nil || size != 1 {
+   return false
+  }
  }
+ _ = sizeAttributePresent
  var firstOption *xhtml.Node
  for child := selectNode.FirstChild; child != nil; child = child.NextSibling {
   if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") {
