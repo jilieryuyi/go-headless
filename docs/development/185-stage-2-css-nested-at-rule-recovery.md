@@ -22,3 +22,10 @@ Verify that the stylesheet parser can skip unsupported nested at-rules without a
 
 - Tests: commit `1f474014dcd7516f62ff257307c5914c7918230e`.
 - Stage 184 remains open separately: Go run 50266577629 passed Ubuntu/Windows; macOS is queued; CSS Fuzz run 50266577647 passed.
+
+
+## CI snapshot
+
+- Exact test-head Go run [50267136287](https://github.com/jilieryuyi/go-headless/actions/runs/50267136287): Ubuntu passed; Windows in progress; macOS queued.
+- Exact test-head CSS Fuzz run [50267136257](https://github.com/jilieryuyi/go-headless/actions/runs/50267136257): in progress.
+- No failures have been reported in this run so far. Stage remains IN PROGRESS.
