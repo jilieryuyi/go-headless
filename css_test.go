@@ -4682,3 +4682,68 @@ func TestCSSTypeSelectorUsesASCIICaseFoldingOnly(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSPseudoClassNamesAreASCIICaseInsensitive(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main>
+		<p id="first"></p>
+		<p id="second" class="featured"></p>
+		<p id="third"></p>
+		<div id="empty"></div>
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		selector string
+		wantID   string
+	}{
+		{"p:FIRST-CHILD", "first"},
+		{"p:LAST-CHILD", "third"},
+		{"p:nth-child(2N)", "second"},
+		{"p:nth-child(ODD)", "first"},
+		{"p:IS(.FEATURED)", "second"},
+		{"p:WHERE(.FEATURED)", "second"},
+		{"p:NOT(.missing)", "first"},
+		{"div:EMPTY", "empty"},
+	} {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("mixed-case pseudo-class %q matched %#v, want id=%q", tc.selector, got, tc.wantID)
+		}
+	}
+}
+
+func TestCSSUnsupportedPseudoClassesAndPseudoElementsAreRejected(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main><p id="target" class="featured"></p></main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		"p::before",
+		"p::after",
+		"p::first-line",
+		"p:hover",
+		"p:focus",
+		"p:visited",
+		"p:before",
+		"p:",
+		"p:::before",
+		"p:first-child()",
+		"p:root()",
+		"p:nth-child",
+		"p:nth-child(2n))",
+		"p:nth-child(2n garbage)",
+		"p:is()",
+		"p:not()",
+		"p:has()",
+		"p:is(.featured)tail",
+		"p:has(> )",
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("unsupported or malformed pseudo selector %q matched id=%q", selector, attribute(got, "id"))
+		}
+	}
+}
