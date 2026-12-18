@@ -357,3 +357,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Include the maximum relative-argument specificity in the `:has()` pseudo-class specificity.
 - [x] Add matching, rejection, malformed-list, and cascade regression tests to `css_test.go`.
 - [ ] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 067 — CSS :not() selector-list support
+
+- [x] Extend `:not()` arguments from one compound selector to selector lists.
+- [x] Match complex selector branches using the existing selector matcher.
+- [x] Calculate `:not()` specificity as the maximum specificity of its argument list.
+- [x] Add selector-list, complex-branch, rejection, and cascade regression tests in `css_test.go`.
+- [ ] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
