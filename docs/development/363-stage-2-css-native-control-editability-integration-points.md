@@ -24,8 +24,8 @@ Ensure native HTML input and textarea editability rules remain authoritative whe
 ## Validation
 
 - Local `go test ./...` and `go vet ./...` were not run because no checked-out Go workspace is available in this session.
-- Exact-head GitHub Actions will be checked independently; CI remains non-blocking.
+- Exact-head run [50324928876](https://github.com/jilieryuyi/go-headless/actions/runs/50324928876): Ubuntu fails in the same 10 disabled-state / constraint-validity tests; neither the Stage 362 integration-point test nor this Stage 363 native-control test appears in the failure list. Windows is still in progress and macOS queued. CI remains non-blocking.
 
 ## Status
 
-REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+REGRESSION TESTS COMMITTED; UBUNTU RUN SHOWS NO FAILURES IN STAGE 362/363 EDITABILITY TESTS, BUT FULL SUITE FAILS IN 10 OTHER TESTS; WINDOWS/MACOS PENDING.
