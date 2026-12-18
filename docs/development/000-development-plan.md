@@ -1056,3 +1056,18 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Exact-head Go CI passed tests and vet on Ubuntu, macOS, and Windows: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).
 - [ ] Bounded Fuzz run [50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520) must complete successfully before closure.
 - Detailed record: [146-stage-2-css-attribute-selector-boundaries.md](146-stage-2-css-attribute-selector-boundaries.md).
+
+
+### Stage 146 closure
+
+- [x] Escaped attribute-name normalization fix and colocated regression tests.
+- [x] Cross-platform tests and vet passed on Ubuntu, macOS, and Windows: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).
+- [x] Bounded relative-selector Fuzz passed: [run 50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520).
+- [x] Stage 146 archived as complete in [146-stage-2-css-attribute-selector-boundaries.md](146-stage-2-css-attribute-selector-boundaries.md).
+
+### Stage 147 progress
+
+- [x] Add ordinary-vs-relative parser consistency tests, malformed nested functional-selector cases, and Fuzz seeds in root `css_test.go`.
+- [ ] Verify exact-head test/vet on all three operating systems: [run 50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655).
+- [ ] Verify bounded Fuzz for the Stage 147 test commit.
+- Plan and progress: [147-stage-2-css-selector-consistency-audit.md](147-stage-2-css-selector-consistency-audit.md).
