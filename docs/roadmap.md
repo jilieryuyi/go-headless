@@ -3028,3 +3028,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover select and form/fieldset aggregate behavior in `css_validity_container_test.go`.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 313 independently.
 - Detailed record: [312-stage-2-css-select-placeholder-exact-empty-value.md](development/312-stage-2-css-select-placeholder-exact-empty-value.md).
+
+### Stage 313 — Explicit form ownership for select aggregate validity
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Cover explicitly associated required select descendants outside their owning form.
+- [x] Verify ancestor-form exclusion, explicit-owner form inclusion, and fieldset descendant inclusion.
+- [x] Cover external associated select inclusion in the form but exclusion from the unrelated fieldset.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 314 independently.
+- Detailed record: [313-stage-2-css-select-explicit-form-owner-aggregates.md](development/313-stage-2-css-select-explicit-form-owner-aggregates.md).
