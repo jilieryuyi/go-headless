@@ -21,7 +21,8 @@ Keep candidate traversal predictable on deeply nested DOM trees and avoid descen
 
 - Iterative traversal implementation commit: `b028ed87589829ab811a0a8171e42cba3eeebcad`.
 - Deep-tree regression-test commit: `6526900f7c77a060188f013f716cfd33d21a4e46`.
-- Exact-head three-platform tests and vet: pending.
+- Ubuntu and Windows: `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed on the deep-tree test commit (Run 50214592835).
+- macOS: queued; full three-platform verification remains pending.
 
 ## Constraints
 
