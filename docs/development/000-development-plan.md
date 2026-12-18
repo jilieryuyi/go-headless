@@ -3066,3 +3066,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Add colocated late-declaration and multiple-style-element isolation tests.
 - [ ] Verify exact-head Go CI and CSS fuzzing; CI does not block Stage 377.
 - Detailed record: [376-stage-2-css-namespace-ordering.md](376-stage-2-css-namespace-ordering.md).
+
+
+### Stage 376 — CSS namespace declaration ordering and stylesheet isolation
+
+- [x] Audit namespace prelude ordering and per-style-element parsing.
+- [x] Enforce @namespace placement before non-prelude rules (76a0803).
+- [x] Add colocated late-declaration, import-ordering, and multiple-style isolation tests (d8d2729, fd0fabf).
+- [ ] Verify exact-head Go CI 50334611631 and CSS fuzz 50334611617; CI does not block Stage 377.
+- Detailed record: [376-stage-2-css-namespace-ordering.md](376-stage-2-css-namespace-ordering.md).
