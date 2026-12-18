@@ -4505,3 +4505,24 @@ func TestCSSCombinatorInvalidSequencesRecoverSelectorListBranches(t *testing.T) 
 		}
 	}
 }
+
+
+func TestCSSCombinatorsInsideFunctionalSelectorLists(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main>
+		<section class="container"><div class="child"></div></section>
+		<p id="target"></p>
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		"main > section:is(.container > .child, .container) + p#target",
+		"main > section:where(.missing, .container > .child, .container) + p#target",
+		"main > section:not(.container > .child) + p#target",
+	} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != "target" {
+			t.Errorf("nested functional combinator selector %q matched %#v, want #target", selector, got)
+		}
+	}
+}
