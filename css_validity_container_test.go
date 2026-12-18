@@ -779,6 +779,8 @@ func TestCSSNumericRangePseudoClassesRejectNonHTMLNumberTokens(t *testing.T) {
   <input id="number-hex" type="number" min="0" max="10" value="0x1p2">
   <input id="number-leading-plus" type="number" min="0" max="10" value="+5">
   <input id="number-exponent" type="number" min="0" max="10" value="1e1">
+  <input id="number-step-leading-plus" type="number" min="0" step="+2" value="3">
+  <input id="number-step-hex" type="number" min="0" step="0x1p1" value="3">
   <input id="range-invalid-value" type="range" min="0" max="10" value="NaN">
   <input id="range-invalid-min" type="range" min="NaN" max="10" value="5">
  </body></html>`))
@@ -794,6 +796,8 @@ func TestCSSNumericRangePseudoClassesRejectNonHTMLNumberTokens(t *testing.T) {
  }
  for _, selector := range []string{
   `#number-exponent:in-range`,
+  `#number-step-leading-plus:valid`,
+  `#number-step-hex:valid`,
   `#range-invalid-value:in-range`,
   `#range-invalid-min:in-range`,
  } {
