@@ -1712,3 +1712,51 @@ func TestCSSFieldsetAggregateValidityRespectsBarredDescendants(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNestedDisabledFieldsetValidityLegendExceptions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<fieldset id="outer-disabled" disabled>
+			<legend>
+				<fieldset id="nested-in-first-legend" disabled>
+					<legend><input id="nested-first-legend-required" required></legend>
+					<input id="nested-after-first-legend-required" required>
+				</fieldset>
+			</legend>
+			<fieldset id="nested-outside-first-legend" disabled>
+				<legend><input id="nested-outer-disabled-required" required></legend>
+				<input id="nested-outer-disabled-after-legend-required" required>
+			</fieldset>
+		</fieldset>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#nested-first-legend-required:invalid`,
+		`#nested-in-first-legend:invalid`,
+		`#outer-disabled:invalid`,
+		`#nested-after-first-legend-required:valid`,
+		`#nested-in-first-legend:invalid`,
+		`#nested-outside-first-legend:valid`,
+		`#nested-outer-disabled-required:valid`,
+		`#nested-outer-disabled-after-legend-required:valid`,
+		`#outer-disabled:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#nested-first-legend-required:valid`,
+		`#nested-after-first-legend-required:invalid`,
+		`#nested-outside-first-legend:invalid`,
+		`#nested-outer-disabled-required:invalid`,
+		`#nested-outer-disabled-after-legend-required:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
