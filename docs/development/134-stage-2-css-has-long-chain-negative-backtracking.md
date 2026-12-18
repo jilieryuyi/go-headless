@@ -25,3 +25,7 @@ The source commit is `40e0c11c3d1972d9bdab948d0b8c04599137b801`. Cross-platform 
 ## Follow-up
 
 Use CI runtime and any reproducible profile to decide whether further stress coverage is warranted. Keep correctness tests bounded and avoid introducing timing-sensitive assertions.
+
+## CI update
+
+For source commit `40e0c11c3d1972d9bdab948d0b8c04599137b801`, regular CI run [50219788750](https://github.com/jilieryuyi/go-headless/actions/runs/50219788750) reports Ubuntu and Windows test/vet success; macOS remains queued. Bounded fuzz run [50219788735](https://github.com/jilieryuyi/go-headless/actions/runs/50219788735) completed successfully.
