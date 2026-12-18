@@ -2849,6 +2849,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Inspect `:placeholder-shown` and `isCSSInputTextEntryType`.
 - [x] Confirm earlier stages already cover baseline empty/filled controls and basic applicability.
 - [x] Add regression cases to `css_placeholder_test.go` for fallback types, whitespace, and readonly/disabled controls.
-- [x] Exact test commit [30a79ce6f43f8d60e2e927b9640c51345f737d8a](https://github.com/jilieryuyi/go-headless/commit/30a79ce6f43f8d60e2e927b9640c51345f737d8a) has workflow [50309229888](https://github.com/jilieryuyi/go-headless/actions/runs/50309229888), queued at last check.
-- [ ] Record platform test/vet results when available.
+- [x] Ubuntu and Windows full tests/vet passed in [run 50309229888](https://github.com/jilieryuyi/go-headless/actions/runs/50309229888).
+- [ ] macOS tests/vet remain queued.
 - Detailed record: [286-stage-2-css-placeholder-shown-boundaries.md](286-stage-2-css-placeholder-shown-boundaries.md).
