@@ -1989,3 +1989,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Add colocated :not() / :is() / :where() invalid-branch regressions in root `css_test.go`.
 - [ ] Run full tests/vet, cross-platform CI, and bounded selector Fuzz.
 - Detailed record: [208-stage-2-css-functional-selector-list-error-handling.md](208-stage-2-css-functional-selector-list-error-handling.md).
+
+
+### Stage 208 — CSS functional pseudo selector-list error handling
+
+- [x] Identify and correct :not() forgiving-list behavior by using the existing unforgiving selector-list parser.
+- [x] Add invalid-branch regressions contrasting :not() with forgiving :is() / :where() in root `css_test.go`.
+- [ ] Verify exact-head full tests/vet, cross-platform CI, and bounded selector Fuzz.
+- Detailed record: [208-stage-2-css-functional-selector-list-error-handling.md](208-stage-2-css-functional-selector-list-error-handling.md).
