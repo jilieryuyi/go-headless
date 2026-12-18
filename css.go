@@ -736,8 +736,13 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 	operatorAt := -1
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
+		if ch == '\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) { return "", "", "", "", false }
+			i = next - 1
+			continue
+		}
 		if quote != 0 {
-			if ch == '\\' { i = consumeCSSEscape(source, i)-1; continue }
 			if ch == quote { quote = 0 }
 			continue
 		}
@@ -770,7 +775,7 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 			if valuePart[i] == quote { end = i; break }
 			if valuePart[i] == '\n' || valuePart[i] == '\r' || valuePart[i] == '\f' { return "", "", "", "", false }
 		}
-		if end < 0 || strings.ContainsAny(valuePart[1:end], "[]") { return "", "", "", "", false }
+		if end < 0 { return "", "", "", "", false }
 		value = valuePart[:end+1]
 		suffix := strings.Fields(valuePart[end+1:])
 		if len(suffix) > 1 { return "", "", "", "", false }
@@ -921,6 +926,38 @@ func previousElementSibling(node *xhtml.Node) *xhtml.Node {
 	return nil
 }
 
+func findCSSAttributeSelectorEnd(selector string, start int) int {
+	if start < 0 || start >= len(selector) || selector[start] != '[' {
+		return -1
+	}
+	var quote byte
+	for i := start + 1; i < len(selector); i++ {
+		ch := selector[i]
+		if ch == '\\' {
+			next := consumeCSSEscape(selector, i)
+			if next <= i+1 || next > len(selector) {
+				return -1
+			}
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
+		if ch == ']' {
+			return i
+		}
+	}
+	return -1
+}
+
 func matchesCSSCompound(node *xhtml.Node, selector string) bool {
  if node == nil || node.Type != xhtml.ElementNode || selector == "" { return false }
  i := 0
@@ -938,7 +975,7 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
    if kind == '#' && attribute(node, "id") != value { return false }
    if kind == '.' { found := false; for _, className := range strings.Fields(attribute(node, "class")) { if className == value { found = true; break } }; if !found { return false } }
   case '[':
-   end := strings.IndexByte(selector[i+1:], ']'); if end < 0 { return false }; end += i+1
+   end := findCSSAttributeSelectorEnd(selector, i); if end < 0 { return false }
    if !matchesCSSAttributeSelector(node, selector[i+1:end]) { return false }; i = end+1
   default: return false
   }
