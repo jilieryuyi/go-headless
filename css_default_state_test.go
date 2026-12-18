@@ -147,3 +147,23 @@ func TestCSSDefaultSubmitButtonTypeApplicability(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSDefaultSubmitterExplicitFormOwnerStopsAtEarlierNonFormIDMatch(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="target-form"></div>
+		<button id="external-submit" form="target-form">External</button>
+		<form id="target-form">
+			<button id="form-submit">Inside</button>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := findCSSMatch(doc.root, `#external-submit:default`); got != nil {
+		t.Fatal("external submit button unexpectedly acquired a later form with the same ID")
+	}
+	if got := findCSSMatch(doc.root, `#form-submit:default`); got == nil {
+		t.Fatal("form's own first submit button should match :default")
+	}
+}
