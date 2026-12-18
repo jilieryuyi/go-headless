@@ -18,7 +18,8 @@ Complete the supported functional-pseudo-class behavior by extending `:not()` to
 
 ## Verification
 
-- Static source review completed. A first test draft incorrectly expected the second matching element for a selector that also matches the first; the case-specific expectations were corrected in `css_test.go`.
+- Static source review completed. CI exposed legacy assertions that treated newly supported complex/list arguments as invalid; those assertions were updated. The `:not()` parser now rejects the whole argument list if any branch is empty or invalid, matching its unforgiving-list behavior.
+- Corrected source and regression tests are committed; exact-head cross-platform A first test draft incorrectly expected the second matching element for a selector that also matches the first; the case-specific expectations were corrected in `css_test.go`.
 - CI Run 473 is executing against the corrected test commit. Exact-head cross-platform `go test` and `go vet` verification is pending. Stage acceptance requires all three CI platforms to pass.
 
 ## Follow-up
