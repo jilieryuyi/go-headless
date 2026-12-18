@@ -7374,3 +7374,43 @@ func TestCSSDisabledFieldsetFirstLegendMustBeFirstElementLegend(t *testing.T) {
 		t.Fatal("second legend descendant should inherit disabled fieldset state")
 	}
 }
+
+
+func TestCSSDisabledOptgroupPropagatesToOptions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<select>
+			<optgroup id="disabled-group" disabled="">
+				<option id="inherited-disabled-option">one</option>
+				<option id="explicit-enabled-attribute" disabled="false">two</option>
+			</optgroup>
+			<optgroup id="enabled-group">
+				<option id="enabled-option">three</option>
+				<option id="explicit-disabled-option" disabled="">four</option>
+			</optgroup>
+			<option id="select-level-option">five</option>
+		</select>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#disabled-group:disabled`,
+		`#inherited-disabled-option:disabled`,
+		`#explicit-enabled-attribute:disabled`,
+		`#explicit-disabled-option:disabled`,
+		`#enabled-option:enabled`,
+		`#select-level-option:enabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#inherited-disabled-option:enabled`,
+		`#enabled-option:disabled`,
+		`#select-level-option:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
