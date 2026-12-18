@@ -2196,7 +2196,9 @@ func cssCustomPropertyReferences(value string) []string {
 		}
 		if end >= len(value) || depth != 0 { break }
 		name, _, _ := splitCSSVarArguments(value[start:end])
-		if isValidCSSCustomPropertyName(name) { references = append(references, name) }
+		if decodedName, ok := decodeCSSCustomPropertyName(name); ok {
+			references = append(references, decodedName)
+		}
 		// Continue scanning the function body so nested fallback references
 		// also contribute dependency edges.
 		i = start
@@ -2279,8 +2281,9 @@ func resolveCSSVariables(value string, custom map[string]string, stack map[strin
 		}
 		if end >= len(value) || depth != 0 { return "", false }
 		name, fallback, hasFallback := splitCSSVarArguments(value[start:end])
-		if !isValidCSSCustomPropertyName(name) { return "", false }
-		resolved, ok := resolveCSSCustomProperty(name, custom, stack)
+		decodedName, validName := decodeCSSCustomPropertyName(name)
+		if !validName { return "", false }
+		resolved, ok := resolveCSSCustomProperty(decodedName, custom, stack)
 		if !ok && hasFallback { resolved, ok = resolveCSSVariables(fallback, custom, stack) }
 		if !ok { return "", false }
 		out.WriteString(resolved)
@@ -2292,18 +2295,18 @@ func resolveCSSVariables(value string, custom map[string]string, stack map[strin
 // isValidCSSCustomPropertyName validates the supported, unescaped subset of
 // CSS dashed-ident names. Escape decoding is intentionally handled separately.
 func isValidCSSCustomPropertyName(name string) bool {
-	if len(name) < 3 || !strings.HasPrefix(name, "--") || !utf8.ValidString(name) {
-		return false
+	_, ok := decodeCSSCustomPropertyName(name)
+	return ok
+}
+
+// decodeCSSCustomPropertyName applies the same CSS escape decoding and
+// dashed-ident validation used when parsing custom-property declarations.
+func decodeCSSCustomPropertyName(name string) (string, bool) {
+	decoded, ok := decodeCSSIdentifier(name)
+	if !ok || !strings.HasPrefix(decoded, "--") || !validDecodedCSSPropertyName(decoded) {
+		return "", false
 	}
-	for i := 2; i < len(name); i++ {
-		ch := name[i]
-		if ch >= 0x80 || ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' ||
-			ch == '-' || ch == '_' || i > 2 && ch >= '0' && ch <= '9' {
-			continue
-		}
-		return false
-	}
-	return true
+	return decoded, true
 }
 
 func isCSSNameByte(ch byte) bool {
