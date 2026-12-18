@@ -289,3 +289,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add regression tests for closing brackets, bracket pairs, escaped closing brackets, and malformed selectors in `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
 - [ ] Re-run Stage 058 validation after correcting its legacy test expectation.
+
+
+### Stage 060 — CSS selector-list comma boundaries and recovery
+
+- [x] Add integration coverage for commas inside quoted attribute values.
+- [x] Add integration coverage for escaped commas in quoted attribute values.
+- [x] Verify a valid selector branch still applies when another branch in the selector list is invalid or non-matching.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Confirm Stage 059 CI on all three platforms before marking it accepted.
