@@ -1152,3 +1152,52 @@ func TestCSSNotFunctionalPseudoClassSelectorLists(t *testing.T) {
 		t.Errorf(":not() should support complex selector arguments: background-color = %q, want green", got)
 	}
 }
+
+
+func TestCSSNestedFunctionalPseudoClassComposition(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.item { color: red; }
+		.item.featured { color: orange; }
+		.item:not(:is(.disabled, #never)) { color: blue; }
+		.item:not(:where(.disabled, .hidden)) { background-color: green; }
+		.item:is(:not(.disabled), .featured) { border-color: purple; }
+		.item:where(:not(.disabled), .featured) { text-decoration: underline; }
+	</style>
+	<div id="target" class="item featured"></div>
+	<div id="disabled" class="item disabled"></div>
+	<div id="featured-disabled" class="item featured disabled"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for selector, wantID := range map[string]string{
+		".item:not(:is(.disabled, #never))": "target",
+		".item:not(:where(.disabled, .hidden))": "target",
+		".item:is(:not(.disabled), .featured)": "target",
+		".item:where(:not(.disabled), .featured)": "target",
+	} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != wantID {
+			t.Errorf("selector %q matched %#v, want #%s", selector, got, wantID)
+		}
+	}
+	if got := findCSSMatch(doc.root, ".item:not(:is(.disabled, #never))"); got == nil || attribute(got, "id") == "disabled" {
+		t.Fatal(":not(:is()) unexpectedly matched a disabled item")
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	for property, want := range map[string]string{
+		"color": "blue",
+		"background-color": "green",
+		"border-color": "purple",
+		"text-decoration": "underline",
+	} {
+		if got, _ := style.Get(property); got != want {
+			t.Errorf("%s = %q, want %q", property, got, want)
+		}
+	}
+	featured, err := doc.ComputedStyle("#featured-disabled")
+	if err != nil { t.Fatal(err) }
+	if got, _ := featured.Get("border-color"); got != "purple" {
+		t.Errorf("nested :is() alternative should match .featured: border-color = %q", got)
+	}
+}
