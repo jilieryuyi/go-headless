@@ -3502,6 +3502,7 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 			`:is(.escaped\\29 name, [data-value="a)b"]), :where(.escaped\\28 name, [data-value="c(d"])`,
 			`:is([data-label="a\\\"b,]"], [data-value='x\\'y,(z)']), :where([data-note="m\\29 n"])`,
 			`:is([data\5d name="x,y"], [data\5b name='a]b']), :where([data-hex="\000029,\000028"])`,
+			`:is([data-note="/*,]*/"], [data-value='//,(x)']), :where([data-text="a/*b*/c"])`,
 			`:is([data-label="alpha\
 beta,]"]), :where([data-note='left\
 right,(x)'])`,
@@ -3828,4 +3829,17 @@ func TestCSSHasEscapedStringLineContinuations(t *testing.T) {
 			t.Errorf("parseCSSRelativeSelectorList accepted unescaped newline in quoted attribute %q", malformed)
 		}
 	}
+}
+
+// TestCSSHasCommentDelimitersInsideAttributeStrings verifies comment-like
+// text remains ordinary quoted attribute content during selector splitting.
+func TestCSSHasCommentDelimitersInsideAttributeStrings(t *testing.T) {
+ source := `:is([data-note="/*,]*/"], [data-value='//,(x)']), :where([data-text="a/*b*/c"])`
+ selectors, ok := parseCSSRelativeSelectorList(source)
+ if !ok {
+  t.Fatalf("parseCSSRelativeSelectorList rejected comment-like attribute contents %q", source)
+ }
+ if len(selectors) != 2 {
+  t.Fatalf("parsed %d relative selectors, want 2", len(selectors))
+ }
 }
