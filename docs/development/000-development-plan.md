@@ -2701,7 +2701,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add a dedicated readonly-capable input-type predicate covering text/search/tel/url/email/password/date/month/week/time/datetime-local/number, with empty/unknown type fallback to text.
 - [x] Use readonly applicability for `:read-write` / `:read-only` and readonly constraint-validation candidate detection; keep placeholder-shown's narrower type set unchanged.
 - [x] Add colocated regressions in `css_editability_test.go` and `css_validity_container_test.go` for supported readonly types, unsupported controls, and unknown-type fallback.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; document failures without stopping subsequent work.
+- [x] Exact-head run [50303616167](https://github.com/jilieryuyi/go-headless/actions/runs/50303616167): Ubuntu and Windows full tests and vet passed; macOS remained queued at last check.
 - Detailed record: [271-stage-2-css-readonly-input-type-applicability.md](271-stage-2-css-readonly-input-type-applicability.md).
 
 ### Stage 272 — Range input value sanitization for range pseudo-classes
@@ -2709,9 +2709,9 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Audit `isCSSInputInRange`: it reads the raw `value` attribute and classifies values below/above bounds as out-of-range, although HTML range controls sanitize values and never expose an empty value.
 - [x] Derive range defaults from min/max (defaults 0/100); when max is less than min, use min as the default value.
 - [x] Apply range value sanitization: missing/empty/invalid values use the default; underflow/overflow values clamp to the effective bounds.
-- [ ] Keep `number` input behavior unchanged, including the requirement for at least one bound and explicit parseable value.
+- [x] Keep `number` input behavior unchanged, including the requirement for at least one bound and explicit parseable value.
 - [x] Add colocated regressions in `css_test.go` for omitted/empty/invalid values, custom midpoint, min/max clamping, max-below-min, and `:valid`/`:invalid` composition.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; keep progressing if CI fails or queues.
+- [x] Exact-head run [50303843623](https://github.com/jilieryuyi/go-headless/actions/runs/50303843623): Ubuntu and Windows full tests and vet passed; macOS remained queued at last check.
 - Detailed record: [272-stage-2-css-range-value-sanitization.md](272-stage-2-css-range-value-sanitization.md).
 
 ### Stage 273 — Range input step-value sanitization
