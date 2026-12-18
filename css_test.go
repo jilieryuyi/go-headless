@@ -6068,3 +6068,68 @@ func TestParseCSSDeclarationsRejectsDanglingValueEscapes(t *testing.T) {
 		t.Fatal("declaration with dangling escape unexpectedly survived")
 	}
 }
+
+
+func TestParseCSSDeclarationsRejectsStructurallyMalformedValues(t *testing.T) {
+	for _, input := range []string{
+		"color: fn([broken});",
+		"color: fn(broken;",
+		"color: url(image\\",
+		"color: red\\",
+		"color: [one};",
+		"color: (one];",
+	} {
+		if got := parseCSSDeclarations(input); len(got) != 0 {
+			t.Errorf("parseCSSDeclarations(%q) = %#v, want no declarations", input, got)
+		}
+	}
+	for _, input := range []string{
+		"color: fn([one]);",
+		"color: url(image);",
+		"color: red; background: blue",
+		"content: \"a;b:c\";",
+	} {
+		if got := parseCSSDeclarations(input); len(got) == 0 {
+			t.Errorf("parseCSSDeclarations(%q) returned no declarations", input)
+		}
+	}
+}
+
+func FuzzCSSDeclarationStructuralInvariants(f *testing.F) {
+	for _, seed := range []string{
+		"color: red; width: calc(100% - 2px)",
+		"color: fn([broken}); background: blue",
+		"color: fn(broken; background: blue",
+		"color: url(image\\",
+		"color: red\\",
+		"color: [one}; background: blue",
+		"color: (one]; background: blue",
+		"content: \"a;b:c\"; display: block",
+		"/* unterminated comment: color: red",
+		"back/**/ground: red; color: blue",
+		string([]byte{0xff, 0xfe, ':', ' ', 'x', ';', 'c', 'o', 'l', 'o', 'r', ':', ' ', 'r', 'e', 'd'}),
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, source string) {
+		if len(source) > 8192 {
+			t.Skip()
+		}
+		first := parseCSSDeclarations(source)
+		second := parseCSSDeclarations(source)
+		if !reflect.DeepEqual(first, second) {
+			t.Fatalf("declaration parser is nondeterministic: first=%#v second=%#v", first, second)
+		}
+		for property, declaration := range first {
+			if !validCSSPropertyName(property) {
+				t.Errorf("parser emitted invalid property %q from %q", property, source)
+			}
+			if declaration.value == "" {
+				t.Errorf("parser emitted empty value for %q from %q", property, source)
+			}
+			if !validCSSDeclarationValue(declaration.value) {
+				t.Errorf("parser emitted structurally invalid value %q for %q from %q", declaration.value, property, source)
+			}
+		}
+	})
+}
