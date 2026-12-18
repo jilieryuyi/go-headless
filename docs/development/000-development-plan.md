@@ -2919,7 +2919,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Keep all tests colocated in `css_disabled_state_test.go` and `css_validity_container_test.go`; no production change was justified by this audit.
 - [x] Commit test corrections on `main` (`58ef754`, `b486f0f`).
 - [ ] Run local focused/full Go tests and vet when a checked-out Go workspace is available.
-- [ ] Verify the exact corrected code head on Ubuntu, Windows, and macOS; CI does not block Stage 365.
+- [x] Verify corrected code head `b486f0f` on Ubuntu and Windows: run [50325663574](https://github.com/jilieryuyi/go-headless/actions/runs/50325663574) passed test and vet.
+- [ ] macOS remains queued; CI does not block Stage 365.
 - Detailed record: [364-stage-2-css-ci-regression-expectation-audit.md](364-stage-2-css-ci-regression-expectation-audit.md).
 
 
@@ -2927,8 +2928,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect `css.go` disabled-state matching and the colocated disabled-state tests.
 - [x] Identify local-tag matching that does not exclude foreign SVG / MathML elements.
-- [ ] Add HTML-namespace guards for `:enabled` / `:disabled` and the shared form-control predicate.
-- [ ] Add tests proving foreign SVG / MathML tag-name lookalikes match neither pseudo-class while HTML integration-point controls retain normal behavior.
+- [x] Add HTML-namespace guards for `:enabled` / `:disabled` and the shared form-control predicate in `css.go`.
+- [x] Add tests proving foreign SVG / MathML tag-name lookalikes match neither pseudo-class while HTML integration-point controls retain normal behavior in `css_disabled_state_test.go`.
 - [ ] Run local Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 366.
+- [ ] Verify exact-head Ubuntu, Windows, and macOS CI for code head `1ee7b99`; run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603) is running on Ubuntu/Windows and queued on macOS. CI does not block Stage 366.
 - Detailed record: [365-stage-2-css-disabled-pseudo-namespace-applicability.md](365-stage-2-css-disabled-pseudo-namespace-applicability.md).
