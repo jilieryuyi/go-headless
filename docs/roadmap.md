@@ -1349,3 +1349,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Replaced the five CSS token splitting sites with `splitCSSWhitespace` (`2bce332b`).
 - [ ] Exact production-head validation pending.
 - Detailed record: [Stage 165](development/165-stage-2-css-whitespace-token-boundaries.md).
+
+
+### Stage 166 — CSS ASCII whitespace trimming
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found Unicode-wide trimming in CSS syntax paths.
+- [ ] Add NBSP boundary regressions for declarations and `!important`.
+- [ ] Introduce CSS-whitespace-only trimming and validate.
+- Detailed record: [Stage 166](development/166-stage-2-css-ascii-whitespace-trimming.md).
