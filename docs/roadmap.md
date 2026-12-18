@@ -3333,7 +3333,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify mixed-case SUBMIT values with explicit form ownership.
 - [x] Verify external submitter and ancestor Form default-button selection remain partitioned.
 - [x] Keep tests in css_default_state_test.go; no production change was needed.
-- [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
+- [x] Run [50324928876](https://github.com/jilieryuyi/go-headless/actions/runs/50324928876): Ubuntu fails in the same 10 unrelated disabled-state/constraint-validity tests; the new Stage 362/363 editability tests are absent from the failure list. Windows in progress; macOS queued.
+- [ ] Full three-platform validation remains pending; CI does not gate subsequent work.
 - Detailed record: [347-stage-2-css-mixed-case-default-submitter-explicit-owner.md](development/347-stage-2-css-mixed-case-default-submitter-explicit-owner.md).
 
 
@@ -3476,7 +3477,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Preserve foreign-namespace attribute exclusion and inherited HTML editing state.
 - [x] Keep native input/textarea editability unchanged; no production change was needed.
 - [x] Consolidate the Stage 361 namespace regression into css_editability_test.go and correct standalone SVG/MathML `:read-write` expectations after CI exposed the stale assertion.
-- [ ] Corrected exact-head Actions pending; CI does not gate subsequent work.
+- [x] Corrected run [50324769606](https://github.com/jilieryuyi/go-headless/actions/runs/50324769606): Ubuntu/Windows fail in 10 existing disabled-state and constraint-validity tests; the Stage 361 namespace assertion is fixed; macOS queued. Stage remains unaccepted pending cross-platform validation.
 - Detailed record: [362-stage-2-css-contenteditable-integration-point-boundaries.md](development/362-stage-2-css-contenteditable-integration-point-boundaries.md).
 
 
