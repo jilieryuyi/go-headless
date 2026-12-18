@@ -1310,6 +1310,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found declaration parsing and computed-style lookup lowercase custom property names.
-- [ ] Add regressions for case-distinct custom properties and Unicode case-fold boundaries.
-- [ ] Fix normalization while retaining ASCII-insensitive ordinary property names; validate separately from CI queue state.
+- [x] Added parsing and computed-style regressions for case-distinct names and Unicode case-fold boundaries (commit `ce28f244`).
+- [x] Fixed declaration parsing and computed-style lookup to preserve custom-property case and ASCII-fold ordinary names (commit `a8f39e26`).
+- [ ] Exact production-head validation pending.
 - Detailed record: [Stage 162](development/162-stage-2-css-custom-property-case-sensitivity.md).
