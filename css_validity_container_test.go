@@ -1300,3 +1300,39 @@ func TestCSSRequiredOptionalTextareaSelectAndBarredValidityBoundaries(t *testing
   }
  }
 }
+
+
+func TestCSSReadonlyTextareaIsBarredFromConstraintValidation(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="owner">
+   <textarea id="readonly-required" readonly required></textarea>
+   <textarea id="editable-required" required></textarea>
+  </form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ readonly := findCSSMatch(doc.root, "#readonly-required")
+ if readonly == nil { t.Fatal("readonly textarea not found") }
+ if isCSSConstraintValidationCandidate(readonly) {
+  t.Fatal("readonly textarea unexpectedly participates in constraint validation")
+ }
+ for _, selector := range []string{
+  "#readonly-required:required",
+  "#editable-required:invalid",
+  "#owner:invalid",
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  "#readonly-required:valid",
+  "#readonly-required:invalid",
+  "#editable-required:valid",
+  "#owner:valid",
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
