@@ -1417,7 +1417,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit found `strings.Fields` in box-model shorthand expansion, which splits functional values containing whitespace.
 - [x] Add three regressions for `calc()` and nested `var()` tokens across margin, padding, and border-width in root `css_test.go` (commit `3eaa4dbb`).
 - [ ] Implement delimiter-aware top-level whitespace splitting; preserve escapes and nested components.
-- [x] Ubuntu/Windows tests/vet passed on exact production head in run `50255543260`; [ ] macOS queued; Fuzz run `50255543152` in progress. Continue later stages independently.
+- [x] Ubuntu/Windows tests/vet and bounded CSS Fuzz passed on exact production head (`50255543260`, `50255543152`); [ ] macOS queued. Continue later stages independently.
 - Detailed record: [161-stage-2-css-shorthand-whitespace-tokenization.md](161-stage-2-css-shorthand-whitespace-tokenization.md).
 
 
