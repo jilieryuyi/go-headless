@@ -5992,3 +5992,49 @@ func TestSplitCSSRecoversAfterUnclosedComponentWithInlinePropertyComment(t *test
 		}
 	}
 }
+
+
+func TestFindCSSDeclarationColonRespectsLexicalBoundaries(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  int
+	}{
+		{"comment-colon", "color /* note: ignored */: red", strings.Index("color /* note: ignored */: red", ": red")},
+		{"string-colon", `color: fn("a:b")`, strings.Index(`color: fn("a:b")`, ": fn")},
+		{"nested-colon", "color: fn(data:value)", strings.Index("color: fn(data:value)", ": fn")},
+		{"escaped-colon", `foo\:bar: red`, strings.LastIndex(`foo\:bar: red`, ": red")},
+		{"balanced-curly", "--payload: {a:b;c:d}", strings.Index("--payload: {a:b;c:d}", ": ")},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := findCSSDeclarationColon(tt.input); got != tt.want {
+				t.Errorf("findCSSDeclarationColon(%q) = %d, want %d", tt.input, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestFindCSSDeclarationColonRejectsMalformedClosingDelimiters(t *testing.T) {
+	for _, input := range []string{
+		"color]: red",
+		"color): red",
+		"color}: red",
+		"color: fn([broken}): red",
+		"color: fn({broken]): red",
+	} {
+		if got := findCSSDeclarationColon(input); got != -1 {
+			t.Errorf("findCSSDeclarationColon(%q) = %d, want -1", input, got)
+		}
+	}
+}
+
+func TestParseCSSDeclarationsSkipsMalformedPropertyPrefix(t *testing.T) {
+	got := parseCSSDeclarations("color]: red; background: blue")
+	if _, ok := got["color"]; ok {
+		t.Fatal("malformed property prefix unexpectedly produced color declaration")
+	}
+	if decl, ok := got["background"]; !ok || decl.value != "blue" {
+		t.Errorf("background declaration = %#v (present=%v), want blue", decl, ok)
+	}
+}
