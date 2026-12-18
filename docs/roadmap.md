@@ -752,3 +752,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Build the DOM and parse relative selectors outside the timed loop.
 - [x] Report allocations and keep benchmarks colocated in root `css_test.go`.
 - [ ] Verify exact-head tests, vet, and benchmark execution on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` branch-classification allocation reduction](development/124-stage-2-css-has-classification-allocation-reduction.md)
+
+### Stage 124 — Reduce CSS `:has()` branch-classification allocations
+
+- [x] Replace per-anchor filtered selector slices with boolean region classification.
+- [x] Filter the original selector list while matching candidates.
+- [x] Preserve adjacent/general-sibling traversal behavior.
+- [ ] Verify exact-head tests, vet, and Stage 123 benchmarks on Ubuntu, macOS, and Windows.
+- [ ] Compare `-benchmem` against Stage 123 baseline commit `54e7498`.
