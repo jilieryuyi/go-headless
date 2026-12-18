@@ -16,4 +16,4 @@ Preserve the case-sensitive identity of CSS custom properties from declaration p
 - [x] Audit found unconditional `strings.ToLower` in declaration parsing and computed-style lookup, including custom properties.
 - [x] Add inline parsing and computed-style lookup regressions for ASCII-case and Kelvin-sign/ASCII-k case distinctions in root `css_test.go` (test commit `ce28f2440e4e6e9d27e194941479115bb0a00b5b`).
 - [x] Preserve custom property names verbatim in declaration parsing and lookup; normalize ordinary property names with ASCII-only folding (production commit `a8f39e26f30aa1aa209fac49634eb6a65e19c2d7`).
-- [ ] Validate exact production head `a8f39e26f30aa1aa209fac49634eb6a65e19c2d7`; test commit runs `50255725977` and `50255725909` were started before the production fix. Await exact-head runs; CI does not block the next increment.
+- [ ] Exact production-head Go tests/vet are in progress on Ubuntu/Windows and queued on macOS in run `50255740039`; bounded CSS Fuzz is in progress in run `50255740075`. CI does not block the next increment.
