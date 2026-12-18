@@ -1325,7 +1325,8 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Aligned `!important` recognition with ASCII-only folding and added declaration-level regression coverage.
 - [x] Added broad CSS grammar case regressions; pre-fix CI exposed Unicode dotted-I attribute flag acceptance.
 - [x] Switched remaining CSS grammar normalization to ASCII-only folding (`109ebb1d`).
-- [ ] Exact production-head tests/vet and bounded Fuzz in progress; macOS queued.
+- [x] Fixed the compile-time `nth-child(... of ...)` comparison error found by CI (`7bb0191f`).
+- [ ] Corrected-head tests/vet and bounded Fuzz queued; macOS queued.
 - Detailed record: [Stage 163](development/163-stage-2-css-important-ascii-keyword.md).
 
 
