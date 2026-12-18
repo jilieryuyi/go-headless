@@ -33,4 +33,4 @@ Complete common attribute inspection operations and add a safe toggle operation 
 - Added three tests in root `document_test.go` covering ordering/count, add/remove/force behavior, invalid names, excess force arguments, and invalid receivers.
 - Test commit: `01f311e7777eff4ed737b301eb0b36cb4c3639ef`.
 - Implementation commit: `4a9458666d6197186233709cfc940645628419d7`.
-- Exact implementation-head Go CI run [50283621817](https://github.com/jilieryuyi/go-headless/actions/runs/50283621817): Ubuntu/Windows running; macOS queued.
+- Exact implementation-head Go CI run [50283621817](https://github.com/jilieryuyi/go-headless/actions/runs/50283621817): Ubuntu and Windows full tests/vet passed; macOS remains queued.
