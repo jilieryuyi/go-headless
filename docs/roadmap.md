@@ -1816,6 +1816,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IN PROGRESS**
 
 - [x] Inspect sibling region classification and leading `+` branch filtering.
-- [ ] Add nested functional pseudo matching regressions for adjacent and general siblings.
-- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded selector Fuzz.
+- [x] Add nested functional pseudo matching regressions for adjacent and general siblings.
+- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded selector Fuzz on the Stage 207 test head.
 - Detailed record: [Stage 207](development/207-stage-2-css-has-nested-functional-sibling-matching.md).
