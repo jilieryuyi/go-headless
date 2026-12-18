@@ -12,7 +12,8 @@ Lock down static `:valid` / `:invalid` behavior for required select controls, es
 - [x] Cover implicit default selection and explicit selected-option precedence.
 - [x] Cover `multiple` and `size` applicability so placeholder-label treatment is not over-applied.
 - [x] Cover optgroup placeholder distinction and aggregate form validity.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- [x] Ubuntu and Windows full CGO-disabled tests and vet passed in corrective run [50310574716](https://github.com/jilieryuyi/go-headless/actions/runs/50310574716).
+- [ ] macOS remains queued; stage is not fully cross-platform verified.
 
 ## Scope
 
