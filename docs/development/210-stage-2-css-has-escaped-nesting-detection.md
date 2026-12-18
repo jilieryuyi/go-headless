@@ -24,7 +24,7 @@ Ensure the prohibition on nested `:has()` is enforced after CSS identifier escap
 ## Implementation update
 
 - Added `TestCSSHasRejectsEscapedNestedPseudoClassNames` in root `css_test.go`.
-- Confirms escaped lowercase and uppercase spellings of `:has()` cannot bypass the nested-`:has()` restriction.
+- Confirms escaped lowercase and uppercase spellings of `:has()` cannot bypass the nested-`:has()` restriction, including per-character hex escapes and six-digit hex escapes with terminator whitespace.
 - Positive controls confirm an escaped class identifier and attribute-string text containing `:has(...)` remain valid.
 - Updated `containsCSSHasPseudo` to consume CSS escapes in pseudo-class identifiers, decode the identifier, and compare its ASCII-lowercased value to `has`.
 - Test commit: `554d47774f376a85145f1dcb03f8b3721a34e7c8`.
@@ -32,3 +32,7 @@ Ensure the prohibition on nested `:has()` is enforced after CSS identifier escap
 - Go run [50280278103](https://github.com/jilieryuyi/go-headless/actions/runs/50280278103): Ubuntu and Windows tests/vet passed; macOS remained queued at latest check.
 - Fuzz run [50280278263](https://github.com/jilieryuyi/go-headless/actions/runs/50280278263): bounded relative-selector fuzz was in progress; remaining fuzz steps had not started.
 - Earlier Go run [50280249785](https://github.com/jilieryuyi/go-headless/actions/runs/50280249785) and Fuzz run [50280249730](https://github.com/jilieryuyi/go-headless/actions/runs/50280249730) were triggered by the test commit before the production fix; do not use them as exact-fix validation.
+
+
+- Additional test expansion commit: `954b23b01b04e26c6782c5a2d5c4486ef0e4b3e4`.
+- The expanded test commit was pushed after the initial exact-fix CI runs; it requires its own exact-head validation. Workflow lookup had not yet returned runs for this commit.
