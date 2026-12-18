@@ -2031,3 +2031,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Implement `Element.ClassList()` and the `DOMTokenList` API.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [212-stage-1-dom-classlist.md](212-stage-1-dom-classlist.md).
+
+
+### Stage 212 — DOMTokenList and Element classList
+
+- [x] Add `document_test.go` coverage for live ordered-set tokens, mutations, value reflection, validation, and invalid receivers.
+- [x] Implement `Element.ClassList()` and the `DOMTokenList` API.
+- [ ] Verify exact implementation-head focused/full tests, vet, and cross-platform CI.
+- Detailed record: [212-stage-1-dom-classlist.md](212-stage-1-dom-classlist.md).
