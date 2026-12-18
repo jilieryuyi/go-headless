@@ -1109,3 +1109,43 @@ func TestCSSHasRelationalPseudoClass(t *testing.T) {
 		t.Errorf(":has() should include its most specific argument in specificity: color = %q, want blue", got)
 	}
 }
+
+
+func TestCSSNotFunctionalPseudoClassSelectorLists(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.card { color: red; }
+		.card:not(.missing, .disabled) { color: blue; }
+		div:not(section > #target) { background-color: green; }
+		div:not(section > #target, .card) { border-color: red; }
+	</style>
+	<section><div id="target" class="card"></div></section>
+	<div id="other" class="card"></div>
+	<div id="disabled" class="card disabled"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{".card:not(.missing, .disabled)", "div:not(section > #target)"} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != "other" {
+			t.Errorf("selector %q matched %#v, want #other", selector, got)
+		}
+	}
+	for _, selector := range []string{
+		"div:not(section > #target, .card)",
+		".card:not(.disabled, .card)",
+		".card:not()",
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+
+	style, err := doc.ComputedStyle("#other")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf(":not() should use maximum argument specificity: color = %q, want blue", got)
+	}
+	if got, _ := style.Get("background-color"); got != "green" {
+		t.Errorf(":not() should support complex selector arguments: background-color = %q, want green", got)
+	}
+}
