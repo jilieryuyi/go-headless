@@ -3575,3 +3575,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated mixed SVG / MathML / HTML structural pseudo regressions in css_test.go (`04b6301`).
 - [x] Exact-head run [50330362981](https://github.com/jilieryuyi/go-headless/actions/runs/50330362981): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [372-stage-2-css-structural-pseudo-namespace.md](development/372-stage-2-css-structural-pseudo-namespace.md).
+
+
+### Stage 373 — Namespace-sensitive CSS attribute-name matching
+**Status: PLANNED**
+- [ ] Apply ASCII-insensitive attribute-name matching only to HTML namespace elements.
+- [ ] Preserve exact attribute-name matching for SVG / MathML and add colocated regressions.
+- [ ] Verify cross-platform Go CI; CI does not block Stage 374.
+- Detailed record: [373-stage-2-css-attribute-name-namespace.md](development/373-stage-2-css-attribute-name-namespace.md).
