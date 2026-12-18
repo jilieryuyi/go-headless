@@ -3556,5 +3556,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Restrict form-owner lookup and default-submitter discovery to HTML namespace controls and forms (`87db796`).
 - [x] Exclude foreign SVG / MathML radio lookalikes from HTML radio-group state calculations (`87db796`).
 - [x] Add colocated tests in css_default_state_test.go (`053a107`).
-- [ ] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 371.
+- [x] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [370-stage-2-css-form-owner-namespace.md](development/370-stage-2-css-form-owner-namespace.md).
