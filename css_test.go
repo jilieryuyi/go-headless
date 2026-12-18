@@ -5792,3 +5792,25 @@ func TestFindCSSBlockEndKeepsLaterMatchingNestedClosers(t *testing.T) {
 		t.Fatalf("findCSSBlockEnd() = %d, want outer brace at %d", got, want)
 	}
 }
+
+
+func TestFindCSSBlockStartSkipsBracesInsideNestedComponents(t *testing.T) {
+	for _, source := range []string{
+		`:is(.card{ignored}) { color: red }`,
+		`[data-x={ignored}] { color: red }`,
+		`:is([data-x="{ignored}"]) { color: red }`,
+	} {
+		want := strings.Index(source, " { color")
+		if got := findCSSBlockStart(source); got != want {
+			t.Errorf("findCSSBlockStart(%q) = %d, want %d", source, got, want)
+		}
+	}
+}
+
+func TestFindCSSBlockStartRequiresMatchingNestedClosers(t *testing.T) {
+	source := `:is([data-x={ignored})] { color: red }`
+	want := strings.Index(source, " { color")
+	if got := findCSSBlockStart(source); got != want {
+		t.Fatalf("findCSSBlockStart() = %d, want top-level block at %d", got, want)
+	}
+}
