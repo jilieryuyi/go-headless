@@ -2824,8 +2824,8 @@ func TestCSSFormAndFieldsetValidityAggregateMixedControlOwners(t *testing.T) {
 		<form id="mixed-unrelated-form">
 			<fieldset id="mixed-explicit-owner-fieldset">
 				<input id="mixed-explicit-owner-checkbox" type="checkbox" required form="mixed-invalid-owner">
-				<input id="mixed-barred-datalist-checkbox" type="checkbox" required>
 				<datalist id="mixed-control-list">
+					<input id="mixed-barred-datalist-checkbox" type="checkbox" required>
 					<textarea id="mixed-barred-datalist-textarea" required></textarea>
 				</datalist>
 			</fieldset>
