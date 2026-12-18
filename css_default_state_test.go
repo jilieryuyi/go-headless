@@ -202,3 +202,42 @@ func TestCSSDefaultSubmitterUsesFirstDuplicateFormIDAndEmptyExplicitOwner(t *tes
 		}
 	}
 }
+
+func TestCSSDefaultSubmitterUsesCaseInsensitiveButtonTypeValues(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="mixed-submit">
+			<button id="mixed-submit-first" type="SuBmIt">First</button>
+			<button id="mixed-submit-later">Later</button>
+		</form>
+		<form id="mixed-button">
+			<button id="mixed-button-first" type="BuTtOn">Not submit</button>
+			<button id="mixed-button-submit" type="sUbMiT">Submit</button>
+		</form>
+		<form id="mixed-reset">
+			<button id="mixed-reset-first" type="ReSeT">Not submit</button>
+			<button id="mixed-reset-submit" type="SUBMIT">Submit</button>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#mixed-submit-first:default`,
+		`#mixed-button-submit:default`,
+		`#mixed-reset-submit:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want default submitter", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#mixed-submit-later:default`,
+		`#mixed-button-first:default`,
+		`#mixed-reset-first:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
