@@ -21,7 +21,7 @@ func TestCSSPlaceholderShownPseudoClass(t *testing.T) {
 	for _, selector := range []string{
 		`#text-empty:placeholder-shown`,
 		`#text-empty-value:placeholder-shown`,
-		`#number-empty:placeholder-shown`,
+		`#number-empty:not(:placeholder-shown)`,
 		`#textarea-empty:placeholder-shown`,
 		`#text-filled:not(:placeholder-shown)`,
 		`#text-no-placeholder:not(:placeholder-shown)`,
@@ -36,6 +36,7 @@ func TestCSSPlaceholderShownPseudoClass(t *testing.T) {
 		`#text-filled:placeholder-shown`,
 		`#text-no-placeholder:placeholder-shown`,
 		`#checkbox:placeholder-shown`,
+		`#number-empty:placeholder-shown`,
 		`#textarea-filled:placeholder-shown`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
