@@ -5679,3 +5679,20 @@ func TestContainsCSSHasPseudoFindsNestedPseudoOutsideAttributes(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSAttributeSelectorEndRejectsUnescapedStringNewlines(t *testing.T) {
+	for _, newline := range []string{"\n", "\r", "\f"} {
+		source := "[data-x=\"bad" + newline + "still\"]"
+		if end := findCSSAttributeSelectorEnd(source, 0); end != -1 {
+			t.Errorf("findCSSAttributeSelectorEnd(%q) = %d, want -1", source, end)
+		}
+	}
+}
+
+func TestCSSAttributeSelectorEndAllowsEscapedStringNewline(t *testing.T) {
+	source := "[data-x=\"good\\" + "\n" + "continued\"]"
+	if end := findCSSAttributeSelectorEnd(source, 0); end != len(source)-1 {
+		t.Errorf("findCSSAttributeSelectorEnd(%q) = %d, want %d", source, end, len(source)-1)
+	}
+}
