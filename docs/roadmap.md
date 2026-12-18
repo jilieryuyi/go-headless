@@ -1117,3 +1117,6 @@ Stage 149 structural boundary coverage added: comments/text do not affect elemen
 
 
 Stage 149 latest: structural sibling and An+B regression suite passed cross-platform tests/vet [50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029). Exact-head bounded Fuzz remains running [50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183). No production changes in this test-only slice.
+
+
+Stage 149 expanded regression coverage: An+B explicit sign/zero cases, malformed nested `of` boundaries, quoted `of` values, and nested functional filter forward/reverse indexing added to root `css_test.go`. Exact-head validation remains pending; preliminary Go CI [50247832617](https://github.com/jilieryuyi/go-headless/actions/runs/50247832617), Fuzz [50247832664](https://github.com/jilieryuyi/go-headless/actions/runs/50247832664).
