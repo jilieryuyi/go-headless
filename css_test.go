@@ -7779,6 +7779,30 @@ func TestCSSRangePseudoClassesComposeWithValidityAndDisabled(t *testing.T) {
 }
 
 
+func TestCSSRequiredSelectPlaceholderUsesParsedDisplaySize(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <select id="size-absent" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
+  <select id="size-one" size="1" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
+  <select id="size-zero" size="0" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
+  <select id="size-invalid" size="invalid" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
+  <select id="size-signed" size="+1" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
+  <select id="size-two" size="2" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+ for _, selector := range []string{
+  `#size-absent:invalid`,
+  `#size-one:invalid`,
+  `#size-zero:valid`,
+  `#size-invalid:valid`,
+  `#size-signed:valid`,
+  `#size-two:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+  }
+ }
+}
+
 func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
  doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="disabled-required" disabled="" required="">
