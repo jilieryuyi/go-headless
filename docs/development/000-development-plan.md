@@ -1002,3 +1002,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Assert unescaped LF and CRLF in quoted attribute values are rejected.
 - [x] Verify exact-head regular CI across Ubuntu, macOS, and Windows (run [50244394727](https://github.com/jilieryuyi/go-headless/actions/runs/50244394727)).
 - [x] Verify exact-head bounded relative-selector Fuzz workflow (run [50244394800](https://github.com/jilieryuyi/go-headless/actions/runs/50244394800)).
+
+## Stage 145 — CSS `:has()` comment-like delimiters in attribute strings
+
+- [x] Cover `/* ... */` and `//` text inside quoted attribute values.
+- [x] Include commas, brackets, and parentheses within the same values.
+- [x] Exercise nested `:is()` and `:where()` branches.
+- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
+- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
