@@ -1495,5 +1495,5 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit confirmed declaration property names are decoded, while `var()` validation, lookup, and dependency scanning still use raw names.
 - [ ] Add hexadecimal/simple escape and Unicode custom-property regressions.
 - [ ] Decode and validate `var()` names consistently with declaration parsing; use decoded names for lookup and dependency edges.
-- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- [ ] Stage 168 exact production-head tests/vet and bounded CSS Fuzz queued in `50258063598` and `50258063662`; CI remains non-blocking.
 - Detailed record: [168-stage-2-css-var-escaped-custom-property-names.md](168-stage-2-css-var-escaped-custom-property-names.md).
