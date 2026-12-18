@@ -1623,16 +1623,16 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 		node  *xhtml.Node
 		index int
 	}
-	memo := make(map[matchState]bool)
-	visited := make(map[matchState]bool)
+	// 0 means unseen, 1 means a cached negative result, and 2 means
+	// a cached positive result. One map avoids maintaining parallel memo tables.
+	memo := make(map[matchState]uint8)
 
 	var match func(*xhtml.Node, int) bool
 	match = func(current *xhtml.Node, index int) bool {
 		state := matchState{node: current, index: index}
-		if visited[state] {
-			return memo[state]
+		if cached := memo[state]; cached != 0 {
+			return cached == 2
 		}
-		visited[state] = true
 
 		matched := false
 		// Part zero is the synthetic anchor placeholder, not a real
@@ -1668,7 +1668,11 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 				}
 			}
 		}
-		memo[state] = matched
+		if matched {
+			memo[state] = 2
+		} else {
+			memo[state] = 1
+		}
 		return matched
 	}
 	return match(candidate, len(selector.parts)-1)
