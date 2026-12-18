@@ -39,3 +39,12 @@ Require correctly nested square-bracket attribute selectors and parenthesized fu
 ## Verification
 
 Pending exact-head CI for test commit `cd85b880ec2df820c3745e929e2ee7fbcc2ae691`.
+
+
+## CI investigation and correction
+
+The first CI run `50263832427` failed on both Ubuntu and Windows. The failure was a regression-fixture issue: the test used two backslashes before the combinator, which correctly represents an escaped backslash followed by a real `+` combinator, rather than a single escaped plus. The fixture was corrected in commit `ad084e0a8493d1b55a6d4d5b1edd6d46ecaa2519`. No product-code failure was reported by that test run.
+
+- [x] Inspect failed Ubuntu/Windows logs and identify the incorrect test fixture.
+- [x] Correct the escaped-plus fixture to use one CSS escape.
+- [ ] Re-run Go tests/vet and bounded Fuzz on the corrected exact head; the follow-up workflow result has not yet appeared.
