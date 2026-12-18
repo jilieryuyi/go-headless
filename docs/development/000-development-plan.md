@@ -1303,3 +1303,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cross-platform tests/vet passed: [50251293247](https://github.com/jilieryuyi/go-headless/actions/runs/50251293247).
 - [x] Bounded Fuzz passed: 631,867 executions / 30 seconds: [50251293191](https://github.com/jilieryuyi/go-headless/actions/runs/50251293191).
 - Archived detailed record: [152-stage-2-css-pseudo-class-grammar-boundaries.md](152-stage-2-css-pseudo-class-grammar-boundaries.md).
+
+
+### Stage 153 — CSS selector comment and lexical-tokenization audit
+
+- [ ] Audit comment removal and actual whitespace boundaries in selector tokenization.
+- [ ] Cover comments around combinators, inside compound selectors, quoted attribute strings, and nested functional arguments.
+- [ ] Keep all regression tests in root `css_test.go`.
+- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- Detailed plan: [153-stage-2-css-selector-comment-tokenization.md](153-stage-2-css-selector-comment-tokenization.md).
