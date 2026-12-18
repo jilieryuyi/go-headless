@@ -1267,3 +1267,6 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 - [x] Ubuntu and Windows tests/vet passed.
 - [ ] macOS and bounded Fuzz pending; do not close stage yet.
 - Detailed record: [Stage 158](development/158-stage-2-css-functional-pseudo-class-specificity.md).
+
+
+Stage 158 follow-up: added regression coverage for `:nth-last-child(... of ...)` in commit `41de75eb37a011452a2165b4deb222e883a0eac7`. CI validation is pending; stage remains in progress.
