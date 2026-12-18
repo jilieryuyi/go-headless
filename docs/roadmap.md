@@ -1591,3 +1591,6 @@ Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed,
 - [x] Add regression coverage for malformed nested components and comment-like delimiters in skipped @media/@supports blocks.
 - [ ] Verify exact-head Go tests/vet and CSS Fuzz.
 - Detailed record: [Stage 185](development/185-stage-2-css-nested-at-rule-recovery.md).
+
+
+Stage 185 follow-up: added a regression against borrowing a closing delimiter from a later rule and bounded malformed-component lookahead in `hasCSSComponentCloser`. Corrected-head Go run 50267596934 is running (Ubuntu/Windows), macOS queued; CSS Fuzz 50267597077 is running. The earlier compile failure on run 50267497214 is documented in the Stage 185 record.
