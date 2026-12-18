@@ -1934,3 +1934,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - Initial DOM-cascade test at `b52ac38` failed the Go test step on Ubuntu/Windows; narrowed the regression to directly assert the parser's relative-selector specificity tuple in `5589273`. Latest code/test head `5589273a9ee15e89979be3aeb382fb9b44588a66`; exact-head rerun pending.
 - Exact-head Go run [50277248541](https://github.com/jilieryuyi/go-headless/actions/runs/50277248541): Ubuntu and Windows jobs in progress, macOS queued; bounded selector/dependency Fuzz run [50277248543](https://github.com/jilieryuyi/go-headless/actions/runs/50277248543) initially failed in the relative-selector Fuzz step; failed-job retry attempt 2 was in progress at last check. The first Go run also failed on the initial cascade regression; exact-head validation for the narrowed specificity assertion is pending. CI does not block Stage 203. Continue without waiting for CI.
 - Detailed record: [Stage 202](202-stage-2-css-has-escaped-relative-selector-specificity.md).
+
+
+### Stage 203 — CSS :has() relative-selector list specificity maximum
+
+- [x] Inspect the relative-selector parser and maximum-specificity helper; confirm each branch's synthetic anchor is excluded before tuple comparison.
+- [ ] Add multi-branch regressions proving the ID-bearing escaped branch wins over a branch with more class selectors.
+- [ ] Reverse branch order and assert the same specificity tuple.
+- [ ] Verify focused/full Go tests, vet, exact-head three-platform CI, and bounded selector Fuzz.
+- [ ] Record exact-head evidence; CI remains non-blocking for subsequent work.
+- Detailed record: [203-stage-2-css-has-relative-selector-list-specificity-maximum.md](203-stage-2-css-has-relative-selector-list-specificity-maximum.md).
