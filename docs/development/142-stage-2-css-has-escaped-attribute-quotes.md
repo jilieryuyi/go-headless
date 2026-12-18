@@ -10,7 +10,7 @@ Verify that escaped quote characters do not terminate quoted CSS attribute value
 - [x] Include commas, brackets, and parentheses inside quoted values.
 - [x] Combine the attribute selectors with nested `:is()` and `:where()`.
 - [x] Assert serialize/parse round-trip and rejection of malformed quoted values.
-- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows (run [50243676451](https://github.com/jilieryuyi/go-headless/actions/runs/50243676451); macOS queued at latest check).
+- [x] Verify exact-head regular CI across Ubuntu, macOS, and Windows (run [50243676451](https://github.com/jilieryuyi/go-headless/actions/runs/50243676451)).
 - [x] Verify exact-head bounded relative-selector Fuzz workflow (run [50243676383](https://github.com/jilieryuyi/go-headless/actions/runs/50243676383)).
 
 ## Implementation
@@ -21,7 +21,7 @@ No production parser code was changed.
 
 ## Verification
 
-The source test is committed on `main`. Bounded relative-selector Fuzz passed; Ubuntu and Windows CI passed, while macOS was still queued at the latest check.
+The source test is committed on `main`. Cross-platform CI and bounded relative-selector Fuzz both passed.
 
 ## Follow-up
 
