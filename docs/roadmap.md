@@ -314,3 +314,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS selector tokenizer malformed-input regression coverage](development/070-stage-2-css-selector-tokenizer-malformed-input-regressions.md)
 
 - [Stage 2 CSS selector parser fuzz seeds and deterministic invariants](development/071-stage-2-css-selector-parser-fuzz-seeds.md)
+
+
+- [Stage 2 CSS selector matching fuzz safety](development/072-stage-2-css-selector-matching-fuzz-safety.md)

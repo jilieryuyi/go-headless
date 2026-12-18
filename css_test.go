@@ -1334,3 +1334,48 @@ func FuzzCSSSelectorParserDeterminism(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzCSSSelectorMatchingDeterminism exercises the selector parser and matcher
+// together against a fixed DOM. Repeated matching must return the same node;
+// Go's fuzzing engine also reports any panic as a failure.
+func FuzzCSSSelectorMatchingDeterminism(f *testing.F) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<main id="main" class="container">
+			<section class="group"><p id="first" class="item active" data-kind="primary"></p><p id="second" class="item"></p></section>
+			<aside id="aside"><span class="badge"></span></aside>
+		</main>
+		<footer id="footer"></footer>
+	</body></html>`))
+	if err != nil {
+		f.Fatalf("parse fuzz fixture: %v", err)
+	}
+
+	for _, seed := range []string{
+		"main > section .item",
+		".item:nth-child(2)",
+		"main:has(> section > #first)",
+		".item:not(.disabled, [hidden])",
+		":is(#first, .missing)",
+		"[data-kind=primary i]",
+		"section + aside",
+		"a]",
+		":has(.broken",
+		"[title='unterminated]",
+		"\\",
+		"",
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, source string) {
+		if len(source) > 1<<16 {
+			t.Skip()
+		}
+		first := findCSSMatch(doc.root, source)
+		second := findCSSMatch(doc.root, source)
+		if first != second {
+			t.Fatalf("selector %q matched different nodes on repeated evaluation: %p != %p", source, first, second)
+		}
+	})
+}

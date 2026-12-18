@@ -398,3 +398,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Assert deterministic tokenizer output and deterministic selector-list serialization for repeated inputs.
 - [x] Keep fuzz targets and all CSS tests together in `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 072 — CSS selector matching fuzz safety
+
+- [x] Add a selector-matching fuzz target that exercises parsing and matching against a fixed representative DOM.
+- [x] Seed combinators, structural and functional pseudo-classes, attribute selectors, malformed delimiters, dangling escapes, and empty input.
+- [x] Assert repeated matching returns the same node; let Go's fuzz engine detect panics.
+- [x] Keep the fuzz target in the module's existing `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
