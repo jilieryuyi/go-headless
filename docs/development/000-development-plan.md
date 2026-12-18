@@ -2870,7 +2870,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Audit select placeholder detection, option collection, and required validity logic.
 - [x] Confirm a dedicated select placeholder/default-selection regression matrix is absent.
-- [ ] Add tests for direct first-child placeholder options, optgroup options, defaults, and explicit selections.
-- [ ] Verify multiple/display-size applicability and aggregate form validity.
+- [x] Add tests for direct first-child placeholder options, optgroup options, implicit defaults, and explicit selected-option precedence.
+- [x] Verify multiple/display-size applicability and aggregate form validity.
 - [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI.
 - Detailed record: [288-stage-2-css-required-select-placeholder-boundaries.md](288-stage-2-css-required-select-placeholder-boundaries.md).
