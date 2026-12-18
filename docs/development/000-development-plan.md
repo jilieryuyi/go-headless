@@ -2446,8 +2446,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 ### Stage 244 — CSS required select implicit default selection
 
-- [ ] Audit the static default-selection rule for single-select controls and its interaction with required placeholders/disabled options.
-- [ ] Apply bounded implicit selection when there is no explicit selected attribute.
-- [ ] Add colocated root `css_test.go` regressions for ordinary, placeholder, disabled-first, multiple, and size-greater-than-one cases.
+- [x] Audit the static default-selection rule for single-select controls and its interaction with required placeholders/disabled options.
+- [x] Apply bounded implicit selection when there is no explicit selected attribute.
+- [x] Add colocated root `css_test.go` regressions for ordinary, placeholder, disabled-first, multiple, and size-greater-than-one cases.
 - [ ] Verify focused/full tests, vet, cross-platform CI, and bounded CSS fuzzing.
 - Detailed record: [244-stage-2-css-required-select-implicit-default-selection.md](244-stage-2-css-required-select-implicit-default-selection.md).
