@@ -8,9 +8,9 @@ Expand regression coverage for the distinction between `:required` / `:optional`
 
 - [x] Audit `isCSSRequiredAttributeApplicable` and `isCSSConstraintValidationCandidate`.
 - [x] Review existing tests for readonly, disabled, hidden/button, range/color, and required/optional independence.
-- [ ] Add a table-driven applicability matrix for input types, including empty and unknown type fallback.
-- [ ] Add textarea/select required/optional and readonly/disabled validity-barrier coverage.
-- [ ] Verify form aggregate validity ignores barred controls but includes eligible required controls.
+- [x] Add a table-driven applicability matrix for input types, including empty and unknown type fallback.
+- [x] Add textarea/select required/optional and readonly/disabled validity-barrier coverage.
+- [x] Verify form aggregate validity ignores barred controls but includes eligible required controls.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 
 ## Scope
@@ -19,4 +19,8 @@ Static HTML attributes only. This stage does not model runtime form-control stat
 
 ## Status
 
-- Plan recorded; regression tests pending.
+- Added `TestCSSRequiredOptionalApplicabilityAcrossInputTypeFallbacks` and `TestCSSRequiredOptionalTextareaSelectAndBarredValidityBoundaries` to `css_validity_container_test.go`.
+- CI exposed readonly textarea incorrectly participating in constraint validation; fixed `isCSSConstraintValidationCandidate` in `css.go`.
+- Test commit: [2b37c895](https://github.com/jilieryuyi/go-headless/commit/2b37c89529fb6f4597ab6f063c9b426377b9e194).
+- Implementation fix: [24bd7562](https://github.com/jilieryuyi/go-headless/commit/24bd75626d8a3c66485b04320bf2404e1c9e2f81).
+- CI validation pending.
