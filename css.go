@@ -2093,7 +2093,13 @@ func isCSSSubmitButton(node *xhtml.Node) bool {
  case "button":
   for _, attr := range node.Attr {
    if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
-    return asciiLower(attr.Val) == "submit"
+    switch asciiLower(attr.Val) {
+    case "button", "reset":
+     return false
+    default:
+     // Missing, empty, and invalid button type values use the submit state.
+     return true
+    }
    }
   }
   return true
@@ -2124,6 +2130,9 @@ func isCSSDefaultSubmitButton(node *xhtml.Node) bool {
   if first != nil { return }
   for child := current.FirstChild; child != nil; child = child.NextSibling {
    if child.Type != xhtml.ElementNode { continue }
+   // A nested form starts a separate form subtree and must not contribute
+   // submit buttons to the nearest ancestor form's default-button search.
+   if equalCSSASCIIInsensitive(child.Data, "form") { continue }
    if isCSSSubmitButton(child) { first = child; return }
    visit(child)
    if first != nil { return }
