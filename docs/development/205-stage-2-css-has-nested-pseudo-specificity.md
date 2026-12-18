@@ -35,3 +35,10 @@ Implementation commit: `c2f9b0f2f551a173105b977c76347a7bf7fcfbfe`.
 
 - Go run [50278474112](https://github.com/jilieryuyi/go-headless/actions/runs/50278474112): Ubuntu and Windows full tests/vet passed; macOS remained queued at last check.
 - Bounded CSS Fuzz run [50278474185](https://github.com/jilieryuyi/go-headless/actions/runs/50278474185): relative-selector fuzz step remained in progress at last check.
+
+
+## Latest validation follow-up
+
+- Go run [50278669214](https://github.com/jilieryuyi/go-headless/actions/runs/50278669214): Ubuntu and Windows jobs passed; macOS remained queued at latest check.
+- Fuzz run [50278474185](https://github.com/jilieryuyi/go-headless/actions/runs/50278474185) completed successfully; all four bounded fuzz steps passed.
+- macOS remains outstanding; do not mark Stage 205 complete.
