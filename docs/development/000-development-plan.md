@@ -1741,3 +1741,10 @@ Stage 180/181 follow-up: Fuzz runs 50264143157 and 50264217317 failed at test co
 - Stage 182: Ubuntu/Windows Go passed; macOS queued; CSS Fuzz passed (50264778996 / 50264779011).
 - Stage 183: Ubuntu/Windows Go passed; macOS queued; CSS Fuzz passed (50264919694 / 50264919675).
 - Stage 184 exact test-head Go run 50265344618: Ubuntu/Windows running, macOS queued; Fuzz 50265344641 running.
+
+
+### Stage 184 CI correction
+
+- Initial run 50265344618 failed because the first typed-stack patch compared `}` to `}` instead of `{`; fixed in d7ac12ad.
+- The initial strict stack also needed to preserve existing semicolon recovery for unclosed function values. Added conservative recovery when the suffix cannot close the component and starts a valid declaration (8762eb4f), plus direct regressions (8565d9b5).
+- Corrected-head Go run 50265683954 and CSS Fuzz run 50265683992 are queued. Do not mark Stage 184 complete yet.
