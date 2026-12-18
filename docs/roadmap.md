@@ -1449,3 +1449,15 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Updated the shared scanner to use a typed delimiter stack; mismatched closers do not pop or close an outer block.
 - [x] Latest regression test commit `9bee9fa7`: Ubuntu/Windows tests passed; macOS queued; bounded CSS Fuzz still running. CI remains non-blocking.
 - Detailed record: [Stage 174](development/174-stage-2-css-function-boundary-delimiter-pairing.md).
+
+
+### Stage 175 — CSS function string newline boundaries
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit findCSSFunctionEnd string handling for unescaped CSS newlines.
+- [x] Add LF, CR, and form-feed negative cases in root css_test.go.
+- [x] Preserve escaped LF and CRLF string continuations.
+- [x] Reject malformed quoted strings at the shared function scanner boundary.
+- [ ] Verify exact-head Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- Detailed record: [Stage 175](development/175-stage-2-css-function-string-newline-boundaries.md).
