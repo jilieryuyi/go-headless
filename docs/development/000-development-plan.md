@@ -2779,3 +2779,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated tests for disabled select options/optgroups, enabled select, disabled optgroup, option own disabled, and select disabled through fieldset.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; queued/failed jobs do not block next stages.
 - Detailed record: [279-stage-2-css-disabled-option-select-inheritance.md](279-stage-2-css-disabled-option-select-inheritance.md).
+
+### Stage 280 — `:read-write` fieldset inheritance and first-legend exception
+
+- [x] Audit confirms the matcher delegates disabled-fieldset inheritance to `isCSSDisabledByFieldset`; existing colocated editability tests cover direct disabled controls but not the first-legend exception for editability.
+- [ ] Add colocated tests proving input/textarea descendants of a disabled fieldset match `:read-only`, except controls inside its first legend that remain mutable and match `:read-write`.
+- [ ] Cover nested fieldsets and a later legend to ensure only the first legend subtree is exempt.
+- [ ] Preserve contenteditable behavior and readonly-capable input type boundaries.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; queued/failed jobs do not block next stages.
+- Detailed record: [280-stage-2-css-editability-fieldset-legend.md](280-stage-2-css-editability-fieldset-legend.md).
