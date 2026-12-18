@@ -2630,3 +2630,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Keep integration tests in `css_validity_container_test.go`.
 - [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI; record exact-head results.
 - Detailed record: [263-stage-2-css-form-range-aggregate-validity.md](263-stage-2-css-form-range-aggregate-validity.md).
+
+### Stage 264 — Aggregate fieldset validity with nested range controls
+
+- [x] Review descendant traversal and fieldset-disabled candidate handling.
+- [ ] Verify out-of-range controls inside nested fieldsets invalidate both inner and outer fieldsets.
+- [ ] Verify disabled out-of-range descendants are ignored by fieldset aggregate validity.
+- [ ] Verify first-legend controls remain validation candidates inside a disabled fieldset.
+- [ ] Keep tests in `css_validity_container_test.go`.
+- [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI; record exact-head results.
+- Detailed record: [264-stage-2-css-fieldset-range-aggregate-validity.md](264-stage-2-css-fieldset-range-aggregate-validity.md).
