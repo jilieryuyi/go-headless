@@ -38,3 +38,12 @@ Make `splitCSSNthOfArgument` recognize the `of` separator only at the top level 
 ## Verification
 
 Pending CI for test commit `c195538fa796b9bacb96a65a9ba043a6a82eecfe`.
+
+
+## CI investigation and correction
+
+The first CI run `50263982732` exposed a test-scope mismatch: `splitCSSNthOfArgument` deliberately returns the selector-list suffix after finding the top-level `of`; it does not validate that suffix. The initial malformed cases were placed after `of`, so those expectations were incorrect. The regressions now place crossed delimiters and an unterminated attribute string in the formula prefix, which this helper is responsible for scanning. Corrected tests were committed in `e9dfac010df7d3da5b744c1f142bc3d892610c28`.
+
+- [x] Inspect Ubuntu/Windows failure logs and distinguish helper scope from downstream selector parsing.
+- [x] Move malformed delimiter cases into the scanned formula prefix.
+- [ ] Re-run Go tests/vet and bounded Fuzz on the corrected exact head; follow-up workflow result is not yet available.
