@@ -2854,6 +2854,15 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Audit constraint-validation candidacy against readonly input-type applicability.
 - [x] Identify that unsupported readonly attributes currently bar checkbox/radio validation incorrectly.
-- [ ] Add colocated regression coverage and correct the candidate check.
+- [x] Add colocated regression coverage in `css_validity_container_test.go` and correct the candidate check.
 - [ ] Run tests/vet when a checked-out workspace is available; CI does not block Stage 302.
+- Detailed record: [301-stage-2-css-readonly-constraint-validation-applicability.md](301-stage-2-css-readonly-constraint-validation-applicability.md).
+
+### Stage 301 — Readonly applicability and constraint validation
+
+- [x] Audit constraint-validation candidacy against readonly input-type applicability.
+- [x] Add colocated regression coverage for required checkbox/radio controls carrying unsupported readonly attributes.
+- [x] Update `isCSSConstraintValidationCandidate` so readonly only bars input types that support it; preserve textarea behavior.
+- [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
+- [ ] Record exact-head CI results independently; CI does not block Stage 302.
 - Detailed record: [301-stage-2-css-readonly-constraint-validation-applicability.md](301-stage-2-css-readonly-constraint-validation-applicability.md).
