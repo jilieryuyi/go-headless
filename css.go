@@ -1259,7 +1259,7 @@ func splitCSSAttributeNamespace(name string) (prefix, localName string, qualifie
 			i = next - 1
 			continue
 		}
-		if name[i] == 92 {
+		if name[i] == '|' {
 			if pipe >= 0 { return "", "", false, false }
 			pipe = i
 		}
