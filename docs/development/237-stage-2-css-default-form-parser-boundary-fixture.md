@@ -10,7 +10,8 @@ Align the nested-form default-button regression with the actual HTML5 parser tre
 - [x] Confirm the HTML5 parser ignores a nested form start tag rather than preserving a nested form element in this malformed input.
 - [x] Correct the fixture expectation: the first submit-capable button in the parsed outer form remains the sole default button.
 - [x] Keep the test in root css_test.go and retain explicit independent-form coverage.
-- [ ] Verify exact-head tests/vet and cross-platform CI.
+- [x] Ubuntu full tests and vet passed in exact-head run 50289453012.
+- [ ] Windows test/vet is in progress; macOS remains queued.
 
 ## Scope and limitations
 
@@ -25,6 +26,6 @@ Align the nested-form default-button regression with the actual HTML5 parser tre
 
 ## Commits
 
-- Plan: pending.
+- Plan: a393862855d6ecc71b00f54c8a5f6db85704a929.
 - Test correction: 85dc645b012ee11c005cf054f05c410962ed296b.
-- Verification: pending.
+- Verification: run 50289453012; Ubuntu passed, Windows in progress, macOS queued.
