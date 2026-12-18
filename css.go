@@ -2877,6 +2877,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if name == "valid" || name == "invalid" {
   tag := asciiLower(node.Data)
   if tag == "form" || tag == "fieldset" {
+   if node.Namespace != "" { return false }
    invalid := isCSSAggregateValidityContainerInvalid(node)
    if name == "invalid" { return invalid }
    return !invalid
