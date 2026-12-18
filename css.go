@@ -2924,7 +2924,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
    case "option":
     // An option is disabled by its own attribute or its containing optgroup,
     // not merely because the owning select is disabled.
-    if node.Parent != nil && node.Parent.Type == xhtml.ElementNode &&
+    if node.Parent != nil && node.Parent.Type == xhtml.ElementNode && node.Parent.Namespace == "" &&
      equalCSSASCIIInsensitive(node.Parent.Data, "optgroup") {
      disabled = hasCSSAttribute(node.Parent, "disabled")
     }
