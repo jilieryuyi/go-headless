@@ -3669,6 +3669,13 @@ func TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries(t *testing.T) {
 		t.Fatal("parseCSSRelativeSelectorList rejected :is() with one valid alternative and one invalid alternative")
 	}
 
+	// Commas inside functional selectors must not consume top-level branches.
+	multi := ":is(:where(.a, .b), :not(.c, .d)), > :not(.e, .f)"
+	multiSelectors, ok := parseCSSRelativeSelectorList(multi)
+	if !ok || len(multiSelectors) != 2 {
+		t.Fatalf("parseCSSRelativeSelectorList(%q) returned (%d selectors, %v), want (2, true)", multi, len(multiSelectors), ok)
+	}
+
 	for _, malformed := range []string{
 		":not()",
 		":not(.valid,)",
