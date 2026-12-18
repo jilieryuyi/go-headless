@@ -1159,3 +1159,9 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - Corrected reverse-index expectations after run [50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147): `-n+2` selects the last two siblings and `n-2` selects all positive indices. Test-only correction commit `388c19b9ddaae41ed11f81925587787c0a443a16`.
 - [ ] Exact-head CI [50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760) and Fuzz [50247404764](https://github.com/jilieryuyi/go-headless/actions/runs/50247404764).
+
+
+- [x] Add structural pseudo-class regressions for text/comment siblings, only-child, first/last-child, and first/last/only-of-type in root `css_test.go` (commits `c3bd4cd9`, `ee816925`).
+- [x] Corrected An+B suite passed cross-platform test/vet on Ubuntu/macOS/Windows: [run 50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760).
+- [ ] Fuzz for corrected An+B suite: [run 50247404764](https://github.com/jilieryuyi/go-headless/actions/runs/50247404764).
+- [ ] Exact-head validation including structural sibling tests: [Go run 50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029), [Fuzz run 50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183).
