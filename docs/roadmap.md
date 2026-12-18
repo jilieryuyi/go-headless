@@ -3168,3 +3168,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify compound control state agrees with Form and Fieldset aggregate validity.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 329 independently.
 - Detailed record: [328-stage-2-css-compound-form-state-pseudo-selectors.md](development/328-stage-2-css-compound-form-state-pseudo-selectors.md).
+
+### Stage 329 — CSS form-state pseudo-class implementation coverage audit
+**Status: AUDIT COMPLETE; VALIDATION PENDING**
+- [x] Trace validity candidacy, requiredness, readonly, radio grouping, select placeholder, and aggregate validity helpers to focused test modules.
+- [x] Confirm disabled-fieldset, datalist, explicit Form Owner, range/step, placeholder-shown, and indeterminate coverage locations.
+- [x] Record static-markup limitations for runtime-only DOM property states.
+- [x] Avoid speculative regression tests where no uncovered static behavior was confirmed.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 330 independently.
+- Detailed record: [329-stage-2-css-form-state-implementation-coverage-audit.md](development/329-stage-2-css-form-state-implementation-coverage-audit.md).
