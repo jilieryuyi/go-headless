@@ -1714,3 +1714,14 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 - [x] Add escaped functional pseudo-class and nested selector-list regressions (`294a49ed`; Fuzz seeds `f556d761`).
 - [ ] Verify tests, vet, cross-platform CI, and selector fuzz (exact-head validation pending).
 - Detailed record: [Stage 196](development/196-stage-2-css-escaped-functional-pseudo-identifiers.md).
+
+
+### Stage 197 — CSS escaped attribute-name delimiter preservation
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit identified attribute-name punctuation corruption during selector normalization.
+- [x] Add DOM-level regressions and fix normalized attribute-name escaping (`10784438`).
+- [x] Extend selector parser Fuzz seeds (`01f54f46`).
+- [ ] Verify tests, vet, cross-platform CI, and selector fuzz (exact-head validation pending).
+- Detailed record: [Stage 197](development/197-stage-2-css-escaped-attribute-name-delimiters.md).
