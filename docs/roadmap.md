@@ -3544,8 +3544,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 369 — HTML namespace boundaries for disabled fieldset and datalist ancestry
-**Status: PLANNED**
-- [ ] Restrict disabled-fieldset and datalist ancestor discovery to HTML namespace nodes.
-- [ ] Add colocated foreign SVG / MathML ancestor and HTML integration-point tests in css_disabled_state_test.go and css_validity_container_test.go.
-- [ ] Verify exact-head Go tests and vet on Ubuntu, Windows, and macOS; CI does not block Stage 370.
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI PENDING**
+- [x] Restrict disabled-fieldset, first-legend, and datalist ancestor discovery to HTML namespace nodes (`813b60f`).
+- [x] Add colocated foreign SVG / MathML and genuine HTML ancestor tests in css_disabled_state_test.go (`44a9411`) and css_validity_container_test.go (`7c9e153`).
+- [ ] Exact-head Go tests and vet on Ubuntu, Windows, and macOS pending; CI does not block Stage 370.
 - Detailed record: [369-stage-2-css-disabled-ancestor-namespace.md](development/369-stage-2-css-disabled-ancestor-namespace.md).
