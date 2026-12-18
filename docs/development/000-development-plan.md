@@ -1000,5 +1000,5 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover escaped CRLF line continuation inside a single-quoted attribute value.
 - [x] Combine continued strings with commas, brackets, and parentheses inside nested functional selectors.
 - [x] Assert unescaped LF and CRLF in quoted attribute values are rejected.
-- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
-- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+- [x] Verify exact-head regular CI across Ubuntu, macOS, and Windows (run [50244394727](https://github.com/jilieryuyi/go-headless/actions/runs/50244394727)).
+- [x] Verify exact-head bounded relative-selector Fuzz workflow (run [50244394800](https://github.com/jilieryuyi/go-headless/actions/runs/50244394800)).
