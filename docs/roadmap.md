@@ -1120,3 +1120,6 @@ Stage 149 latest: structural sibling and An+B regression suite passed cross-plat
 
 
 Stage 149 expanded regression coverage: An+B explicit sign/zero cases, malformed nested `of` boundaries, quoted `of` values, and nested functional filter forward/reverse indexing added to root `css_test.go`. Exact-head validation remains pending; preliminary Go CI [50247832617](https://github.com/jilieryuyi/go-headless/actions/runs/50247832617), Fuzz [50247832664](https://github.com/jilieryuyi/go-headless/actions/runs/50247832664).
+
+
+Stage 149 test semantics correction: nested `:is()` forgiving-list trailing empty member was moved from malformed expectations to a positive regression test after CI [50247851786](https://github.com/jilieryuyi/go-headless/actions/runs/50247851786). Test-only commit `056f5913`; exact-head validation pending.
