@@ -19,3 +19,13 @@ Ensure CSS editability pseudo-classes reflect disabled-fieldset inheritance. A f
 ## Status
 
 - Plan recorded; tests pending.
+
+## Progress update
+
+- [x] Added `css_editability_test.go` coverage for input and textarea descendants of a disabled fieldset.
+- [x] Verified first legend descendants remain `:read-write` and do not match `:read-only`.
+- [x] Verified controls outside the first legend, inside later legends, and inside nested fieldsets are `:read-only`.
+- [x] Verified a nested disabled fieldset still disables its own first-legend control despite the outer first-legend exception.
+- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+
+Test commit: [1bc1777bb8f544737745664e5b9c6aa13cb80b52](https://github.com/jilieryuyi/go-headless/commit/1bc1777bb8f544737745664e5b9c6aa13cb80b52).
