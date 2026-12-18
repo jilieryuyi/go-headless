@@ -2138,3 +2138,55 @@ func TestCSSRequiredSelectAggregatesFollowExplicitFormOwner(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSDatalistBarredSelectAndTextareaDoNotInvalidateAggregates(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="barred-controls-form">
+			<fieldset id="barred-controls-fieldset">
+				<datalist id="barred-controls">
+					<select id="barred-required-select" required></select>
+					<textarea id="barred-required-textarea" required></textarea>
+				</datalist>
+			</fieldset>
+		</form>
+		<form id="eligible-controls-form">
+			<fieldset id="eligible-controls-fieldset">
+				<select id="eligible-required-select" required></select>
+				<textarea id="eligible-required-textarea" required></textarea>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#barred-controls-form:valid`,
+		`#barred-controls-fieldset:valid`,
+		`#eligible-controls-form:invalid`,
+		`#eligible-controls-fieldset:invalid`,
+		`#eligible-required-select:invalid`,
+		`#eligible-required-textarea:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#barred-required-select:valid`,
+		`#barred-required-select:invalid`,
+		`#barred-required-textarea:valid`,
+		`#barred-required-textarea:invalid`,
+		`#barred-controls-form:invalid`,
+		`#barred-controls-fieldset:invalid`,
+		`#eligible-controls-form:valid`,
+		`#eligible-controls-fieldset:valid`,
+		`#eligible-required-select:valid`,
+		`#eligible-required-textarea:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
