@@ -5272,10 +5272,10 @@ func TestCSSVarResolvesEscapedCustomPropertyNames(t *testing.T) {
 	cases := []struct {
 		name, input, want string
 	}{
-		{name: "hex escape with terminator", input: String.raw`var(--\74 heme)`, want: "teal"},
-		{name: "hex escape without terminator", input: String.raw`var(--\74heme)`, want: "teal"},
-		{name: "simple escape", input: String.raw`var(--th\65 me)`, want: "teal"},
-		{name: "unicode code point", input: String.raw`var(--\e9 clair)`, want: "purple"},
+		{name: "hex escape with terminator", input: `var(--\74 heme)`, want: "teal"},
+		{name: "hex escape without terminator", input: `var(--\74heme)`, want: "teal"},
+		{name: "simple escape", input: `var(--th\65 me)`, want: "teal"},
+		{name: "unicode code point", input: `var(--\e9 clair)`, want: "purple"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -5294,7 +5294,7 @@ func TestCSSVarResolvesEscapedCustomPropertyNames(t *testing.T) {
 }
 
 func TestCSSDeclarationsAndVarShareEscapedCustomPropertyNames(t *testing.T) {
-	decls := parseCSSDeclarations(String.raw`--\74 heme: teal; color: var(--\74 heme)`)
+	decls := parseCSSDeclarations(`--\74 heme: teal; color: var(--\74 heme)`)
 	custom, ok := decls["--theme"]
 	if !ok || custom.value != "teal" {
 		t.Fatalf("escaped custom property declaration = %#v, present=%v; want --theme: teal", custom, ok)
