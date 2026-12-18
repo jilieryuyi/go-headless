@@ -37,3 +37,12 @@ Pending regression implementation and exact-head CI.
 - Exact-head Go workflow [50277857606](https://github.com/jilieryuyi/go-headless/actions/runs/50277857606): Ubuntu and Windows jobs in progress at last check; macOS queued.
 - Exact-head bounded CSS selector/dependency Fuzz [50277857688](https://github.com/jilieryuyi/go-headless/actions/runs/50277857688): workflow in progress; bounded relative-selector fuzz step has not started yet.
 - Stage remains IN PROGRESS; CI does not block the next increment.
+
+
+## CI failure and handoff
+
+- Exact-head bounded Fuzz run [50277857688](https://github.com/jilieryuyi/go-headless/actions/runs/50277857688) completed with failure in `Run bounded relative-selector fuzzing`; later fuzz steps were skipped.
+- The available GitHub job summary does not include the failing fuzz input or stack trace. No root cause is claimed.
+- Exact-head Go run [50277857606](https://github.com/jilieryuyi/go-headless/actions/runs/50277857606) was queued at the latest check.
+- Follow-up investigation is planned as Stage 204 in [204-stage-2-css-has-relative-selector-fuzz-failure-diagnosis.md](204-stage-2-css-has-relative-selector-fuzz-failure-diagnosis.md).
+- Stage 203 remains IN PROGRESS pending exact-head Go tests/vet and bounded Fuzz success. The failure does not block Stage 204 investigation or other development.
