@@ -3547,14 +3547,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI PENDING**
 - [x] Restrict disabled-fieldset, first-legend, and datalist ancestor discovery to HTML namespace nodes (`813b60f`).
 - [x] Add colocated foreign SVG / MathML and genuine HTML ancestor tests in css_disabled_state_test.go (`44a9411`) and css_validity_container_test.go (`7c9e153`).
-- [ ] Exact-head Go CI run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082) is running on Windows and queued on Ubuntu/macOS; CI does not block Stage 370.
+- [x] Run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [369-stage-2-css-disabled-ancestor-namespace.md](development/369-stage-2-css-disabled-ancestor-namespace.md).
 
 
 ### Stage 370 — HTML namespace boundaries for form ownership and default submitters
-**Status: PLANNED**
-- [ ] Restrict form-owner lookup and default-submitter discovery to HTML namespace controls and forms.
-- [ ] Exclude foreign SVG / MathML radio lookalikes from HTML radio-group state calculations.
-- [ ] Add colocated tests in css_default_state_test.go and verify cross-platform Go CI.
-- [ ] CI does not block Stage 371.
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI IN PROGRESS**
+- [x] Restrict form-owner lookup and default-submitter discovery to HTML namespace controls and forms (`87db796`).
+- [x] Exclude foreign SVG / MathML radio lookalikes from HTML radio-group state calculations (`87db796`).
+- [x] Add colocated tests in css_default_state_test.go (`053a107`).
+- [ ] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 371.
 - Detailed record: [370-stage-2-css-form-owner-namespace.md](development/370-stage-2-css-form-owner-namespace.md).
