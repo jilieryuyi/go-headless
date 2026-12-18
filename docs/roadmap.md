@@ -1413,7 +1413,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit found commas inside CSS square/curly simple blocks can be mistaken for the fallback separator.
 - [x] Added regressions for nested simple blocks, functions, strings, and escapes.
 - [x] Fallback argument splitting now tracks parentheses, square brackets, curly braces, and CSS escapes.
-- [x] Stage 171 exact production head: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded Fuzz in progress.
+- [x] Stage 171 exact production head: Ubuntu/Windows tests/vet and bounded Fuzz passed; [ ] macOS queued.
 - Detailed record: [Stage 171](development/171-stage-2-css-var-fallback-simple-block-boundaries.md).
 
 
@@ -1422,6 +1422,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit identified that a fallback inside a cycle can incorrectly recover the recursive lookup.
-- [ ] Add cycle and fallback regression coverage.
-- [ ] Ensure all members of a cycle become invalid while external fallbacks remain usable.
+- [x] Added two-node and three-node cycle tests, external fallback recovery, no-fallback invalidation, and ordinary missing-reference fallback coverage.
+- [x] Cycle state now propagates through recursive custom-property evaluation; internal fallbacks cannot rescue a cycle, while an external use-site fallback can.
+- [ ] Exact production head `c14e0462`: Ubuntu/Windows tests in progress, macOS queued; bounded Fuzz pending.
 - Detailed record: [Stage 172](development/172-stage-2-css-custom-property-cycle-invalidation.md).
