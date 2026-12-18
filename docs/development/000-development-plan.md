@@ -2882,7 +2882,9 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Audit `isCSSRequiredAttributeApplicable` separately from `isCSSConstraintValidationCandidate`.
 - [x] Review existing readonly, disabled, hidden/button, range/color, and required/optional regression tests.
-- [ ] Add input-type matrix and textarea/select boundary coverage.
-- [ ] Verify barred-control exclusion from aggregate validity.
+- [x] Add input-type matrix, including missing/empty/unknown fallback types.
+- [x] Add textarea/select and readonly/disabled validity-barrier coverage.
+- [x] Verify barred-control exclusion from aggregate validity.
+- [x] Fix readonly textarea candidate gating in `css.go`.
 - [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI.
 - Detailed record: [289-stage-2-css-required-optional-applicability.md](289-stage-2-css-required-optional-applicability.md).
