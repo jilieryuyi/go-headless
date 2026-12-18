@@ -1869,3 +1869,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add bounded malformed-stylesheet Fuzz coverage and recovery regressions (`184de984`; corrected fixture `7fd3722`).
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
 - Detailed record: [Stage 194](194-stage-2-css-rule-block-scanner-recovery-invariants.md).
+
+
+### Stage 195 — CSS escaped pseudo-class identifiers
+
+- [x] Audit found pseudo-class names are scanned as ASCII letters/hyphens while type/class/ID identifiers support CSS escapes.
+- [ ] Add regression and decode escaped pseudo-class identifiers before dispatch.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector fuzz.
+- Detailed record: [Stage 195](195-stage-2-css-escaped-pseudo-class-identifiers.md).
