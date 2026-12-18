@@ -124,6 +124,8 @@ func parseCSS(source string, baseOrder int) []cssRule {
 	order := baseOrder
 	namespaces := make(map[string]string)
 	var defaultNamespace *string
+	charsetPrelude := true
+	importPrelude := true
 	namespacePrelude := true
 	for len(source) > 0 {
 		open := findCSSBlockStart(source)
@@ -131,7 +133,23 @@ func parseCSS(source string, baseOrder int) []cssRule {
 		if semicolon >= 0 && (open < 0 || semicolon < open) {
 			statement := trimCSSWhitespace(source[:semicolon])
 			source = source[semicolon+1:]
-			if strings.HasPrefix(statement, "@namespace") {
+			switch {
+			case strings.HasPrefix(statement, "@charset"):
+				// @charset is only valid before every other statement.
+				if !charsetPrelude {
+					importPrelude = false
+					namespacePrelude = false
+				}
+				charsetPrelude = false
+			case strings.HasPrefix(statement, "@import"):
+				// Imports may precede namespace declarations, but not follow them.
+				charsetPrelude = false
+				if !importPrelude {
+					namespacePrelude = false
+				}
+			case strings.HasPrefix(statement, "@namespace"):
+				charsetPrelude = false
+				importPrelude = false
 				if namespacePrelude {
 					prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
 					if ok {
@@ -143,7 +161,9 @@ func parseCSS(source string, baseOrder int) []cssRule {
 						}
 					}
 				}
-			} else if statement != "" && !strings.HasPrefix(statement, "@charset") && !strings.HasPrefix(statement, "@import") {
+			case statement != "":
+				charsetPrelude = false
+				importPrelude = false
 				namespacePrelude = false
 			}
 			continue
@@ -156,9 +176,13 @@ func parseCSS(source string, baseOrder int) []cssRule {
 		source = source[close+1:]
 		if header == "" { continue }
 		if strings.HasPrefix(header, "@") {
+			charsetPrelude = false
+			importPrelude = false
 			namespacePrelude = false
 			continue
 		}
+		charsetPrelude = false
+		importPrelude = false
 		namespacePrelude = false
 		selectors := parseSelectorList(header)
 		declarations := parseCSSDeclarationsWithoutCommentRemoval(body)
