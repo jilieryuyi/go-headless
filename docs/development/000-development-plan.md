@@ -2398,3 +2398,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Restore the verified expectation in root css_test.go; keep #inner-default as the positive assertion.
 - [x] Reuse successful Ubuntu/Windows tests and vet evidence from run 50289453012 on commit 85dc645b012ee11c005cf054f05c410962ed296b.
 - [ ] Re-run CI on the latest combined head and complete macOS validation.
+
+
+### Stage 239 — CSS readonly input type fallback in validity
+
+- [x] Reuse cssInputType and text-entry classification for readonly constraint-validation candidacy.
+- [x] Cover readonly required inputs with empty and unrecognized type values in colocated css_test.go.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [239-stage-2-css-readonly-type-validity-fallback.md](239-stage-2-css-readonly-type-validity-fallback.md).
