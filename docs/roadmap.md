@@ -1582,3 +1582,12 @@ Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed,
 - [x] Audit rule-block start detection for nested functions, brackets, strings, and crossed delimiters.
 - [ ] Latest exact-head Go tests/vet and CSS Fuzz pending.
 - Detailed record: [Stage 184](development/184-stage-2-css-rule-block-delimiter-pairing.md).
+
+
+### Stage 185 — nested at-rule recovery
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Add regression coverage for malformed nested components and comment-like delimiters in skipped @media/@supports blocks.
+- [ ] Verify exact-head Go tests/vet and CSS Fuzz.
+- Detailed record: [Stage 185](development/185-stage-2-css-nested-at-rule-recovery.md).
