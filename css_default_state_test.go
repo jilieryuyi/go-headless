@@ -367,3 +367,57 @@ func TestCSSRadioIndeterminateStateRespectsGroupMembershipAndFormOwners(t *testi
 		}
 	}
 }
+
+
+func TestCSSCheckedDefaultAndIndeterminateIgnoreForeignNamespaceElements(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="namespace-state-form">
+			<svg>
+				<input id="svg-checked-input" type="checkbox" checked></input>
+				<option id="svg-selected-option" selected>selected</option>
+				<button id="svg-default-button">foreign</button>
+				<progress id="svg-indeterminate-progress"></progress>
+				<foreignObject>
+					<input id="html-checked-in-svg" type="checkbox" checked>
+					<button id="html-default-in-svg">HTML submitter</button>
+				</foreignObject>
+			</svg>
+			<math>
+				<mi><input id="math-indeterminate-radio" type="radio" name="foreign-radio"></input></mi>
+				<annotation-xml encoding="text/html">
+					<input id="html-indeterminate-in-math" type="radio" name="html-radio">
+				</annotation-xml>
+			</math>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#svg-checked-input:checked`,
+		`#svg-checked-input:default`,
+		`#svg-selected-option:checked`,
+		`#svg-selected-option:default`,
+		`#svg-default-button:default`,
+		`#svg-indeterminate-progress:indeterminate`,
+		`#math-indeterminate-radio:checked`,
+		`#math-indeterminate-radio:default`,
+		`#math-indeterminate-radio:indeterminate`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched foreign-namespace element", selector)
+		}
+	}
+
+	for _, selector := range []string{
+		`#html-checked-in-svg:checked`,
+		`#html-checked-in-svg:default`,
+		`#html-default-in-svg:default`,
+		`#html-indeterminate-in-math:indeterminate`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want HTML integration-point match", selector)
+		}
+	}
+}
