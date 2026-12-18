@@ -42,3 +42,8 @@ IN PROGRESS; namespace-qualified attribute selector parsing and matching are com
 - Keep escaped pipes as part of ordinary attribute names and preserve existing attribute value operators.
 - Add colocated tests for namespace aliases, wildcard/no-namespace behavior, value matching, |= coexistence, and escaped attribute-name pipes (d559024).
 - Exact-head Go CI run 50333553461 is in progress; Stage 374 corrected Go CI 50332867030 passed Ubuntu and Windows, macOS remains queued; CSS fuzz run 50332867179 is still in progress.
+
+
+## Follow-up validation
+
+- Stage 375 namespace attribute tests and Stage 374 specificity regression tests are both included in the latest exact-head Go run `50334161437` (Ubuntu / Windows running, macOS queued) and CSS fuzz run `50334161575`.
