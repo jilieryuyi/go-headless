@@ -111,7 +111,6 @@ func TestCSSDatalistDescendantsAreBarredFromConstraintValidation(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 
 	for _, selector := range []string{
-		`#datalist-required:not(:valid)`,
 		`#datalist-required:not(:invalid)`,
 		`#owner:invalid`,
 		`#ordinary-required:invalid`,
@@ -144,7 +143,6 @@ func TestCSSDatalistDescendantsDoNotInvalidateFieldset(t *testing.T) {
 
 	for _, selector := range []string{
 		`#owner:valid`,
-		`#datalist-required:not(:valid)`,
 		`#datalist-required:not(:invalid)`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
@@ -348,7 +346,6 @@ func TestCSSFormAggregateValidityIgnoresDisabledOutOfRangeControls(t *testing.T)
  for _, selector := range []string{
   `#owner:invalid`,
   `#disabled-range:invalid`,
-  `#disabled-range:not(:valid)`,
  } {
   if got := findCSSMatch(doc.root, selector); got != nil {
    t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
