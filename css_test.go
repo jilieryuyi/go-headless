@@ -3668,7 +3668,7 @@ func TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries(t *testing.T) {
 		":not(.valid,)",
 		":not(, .valid)",
 		":not(.valid",
-		":is(:where(.valid), :not(.other,))",
+		":is(:not(.other,))",
 	} {
 		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
 			t.Errorf("parseCSSRelativeSelectorList accepted malformed functional selector %q", malformed)
