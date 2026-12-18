@@ -3939,3 +3939,46 @@ func TestCSSContentEditableDoesNotOverrideNativeInputAndTextareaEditability(t *t
 	}
 }
 
+
+
+func TestCSSAggregateValidityPseudoClassesIgnoreForeignNamespaceContainers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<svg>
+			<form id="svg-form-valid"><input id="svg-form-control" required></input></form>
+			<fieldset id="svg-fieldset-valid"><input id="svg-fieldset-control"></input></fieldset>
+			<foreignObject>
+				<form id="html-form-valid-in-svg"><input id="html-form-valid-control"></form>
+				<form id="html-form-invalid-in-svg"><input id="html-form-invalid-control" required></form>
+			</foreignObject>
+		</svg>
+		<math>
+			<mi><fieldset id="math-fieldset-invalid"><input id="math-fieldset-control" required></input></fieldset></mi>
+			<annotation-xml encoding="text/html">
+				<fieldset id="html-fieldset-valid-in-math"><input id="html-fieldset-valid-control"></fieldset>
+			</annotation-xml>
+		</math>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#svg-form-valid:valid`,
+		`#svg-form-valid:invalid`,
+		`#svg-fieldset-valid:valid`,
+		`#svg-fieldset-valid:invalid`,
+		`#math-fieldset-invalid:valid`,
+		`#math-fieldset-invalid:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched foreign-namespace container", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#html-form-valid-in-svg:valid`,
+		`#html-form-invalid-in-svg:invalid`,
+		`#html-fieldset-valid-in-math:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want HTML integration-point match", selector)
+		}
+	}
+}
