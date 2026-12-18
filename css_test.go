@@ -1013,3 +1013,52 @@ func TestCSSAttributeSelectorOperatorSpecificity(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if got, _ := style.Get("color"); got != "blue" { t.Errorf("ID specificity should beat class plus attribute operator: color = %q, want blue", got) }
 }
+
+
+func TestCSSIsAndWhereFunctionalPseudoClasses(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.target { color: red; font-style: italic; }
+		:is(.missing, #target) { color: blue; }
+		:where(#target) { color: green; font-style: normal; font-weight: bold; }
+		section :is(.container > #target, .missing) { text-decoration: underline; }
+	</style>
+	<section class="container"><div id="target" class="target"><p id="child" class="child"></p></div></section>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		":is(.missing, #target)",
+		":where(.missing, #target)",
+		"section :is(.container > #target, .missing)",
+	} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != "target" {
+			t.Errorf("selector %q matched %#v, want #target", selector, got)
+		}
+	}
+	for _, selector := range []string{
+		":is(:unsupported, :unknown)",
+		":where(:unsupported, :unknown)",
+		":is()",
+		":where()",
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf(":is() should use the maximum argument specificity: color = %q, want blue", got)
+	}
+	if got, _ := style.Get("font-style"); got != "italic" {
+		t.Errorf(":where() should contribute zero specificity: font-style = %q, want italic", got)
+	}
+	if got, _ := style.Get("font-weight"); got != "bold" {
+		t.Errorf(":where() should still match its argument: font-weight = %q, want bold", got)
+	}
+	if got, _ := style.Get("text-decoration"); got != "underline" {
+		t.Errorf(":is() should support complex selector-list branches: text-decoration = %q, want underline", got)
+	}
+}
