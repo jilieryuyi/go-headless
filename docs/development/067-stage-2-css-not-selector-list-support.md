@@ -18,8 +18,8 @@ Complete the supported functional-pseudo-class behavior by extending `:not()` to
 
 ## Verification
 
-- Static source review completed.
-- Exact-head cross-platform `go test` and `go vet` verification is pending. Stage acceptance requires all three CI platforms to pass.
+- Static source review completed. A first test draft incorrectly expected the second matching element for a selector that also matches the first; the case-specific expectations were corrected in `css_test.go`.
+- CI Run 473 is executing against the corrected test commit. Exact-head cross-platform `go test` and `go vet` verification is pending. Stage acceptance requires all three CI platforms to pass.
 
 ## Follow-up
 
