@@ -7984,3 +7984,40 @@ func TestCSSRequiredSelectDoesNotCountNestedSelectOptions(t *testing.T) {
   }
  })
 }
+
+func TestCSSRequiredSelectDoesNotCountDatalistOptions(t *testing.T) {
+ newSelectWithDatalist := func() *xhtml.Node {
+  selectNode := &xhtml.Node{
+   Type: xhtml.ElementNode,
+   Data: "select",
+   Attr: []xhtml.Attribute{{Key: "required"}},
+  }
+  datalist := &xhtml.Node{Type: xhtml.ElementNode, Data: "datalist"}
+  datalist.AppendChild(&xhtml.Node{
+   Type: xhtml.ElementNode,
+   Data: "option",
+   Attr: []xhtml.Attribute{{Key: "value", Val: "outside"}, {Key: "selected"}},
+  })
+  selectNode.AppendChild(datalist)
+  return selectNode
+ }
+
+ t.Run("datalist option cannot satisfy outer select", func(t *testing.T) {
+  selectNode := newSelectWithDatalist()
+  if isCSSStaticallyValidControl(selectNode) {
+   t.Fatal("datalist option must not satisfy required select")
+  }
+ })
+
+ t.Run("datalist option cannot override outer placeholder", func(t *testing.T) {
+  selectNode := newSelectWithDatalist()
+  selectNode.InsertBefore(&xhtml.Node{
+   Type: xhtml.ElementNode,
+   Data: "option",
+   Attr: []xhtml.Attribute{{Key: "value", Val: ""}, {Key: "selected"}},
+  }, selectNode.FirstChild)
+  if isCSSStaticallyValidControl(selectNode) {
+   t.Fatal("datalist option must not override empty placeholder")
+  }
+ })
+}
