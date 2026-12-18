@@ -3338,3 +3338,50 @@ func TestCSSRequiredSelectCheckboxAndRadioAggregateValidityMatrix(t *testing.T) 
 		}
 	}
 }
+
+
+func TestCSSNumericStepMismatchRespectsExplicitOwnerAndAncestorFieldset(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="numeric-ancestor-form">
+			<fieldset id="numeric-outer-fieldset">
+				<fieldset id="numeric-inner-fieldset">
+					<input id="numeric-explicit-owner-mismatch" type="number" min="0" step="2" value="3" form="numeric-explicit-form">
+					<input id="numeric-disabled-mismatch" type="number" min="0" step="2" value="3" disabled>
+					<input id="numeric-aligned" type="number" min="0" step="2" value="4">
+				</fieldset>
+			</fieldset>
+		</form>
+		<form id="numeric-explicit-form"></form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#numeric-ancestor-form:valid`,
+		`#numeric-explicit-form:invalid`,
+		`#numeric-outer-fieldset:invalid`,
+		`#numeric-inner-fieldset:invalid`,
+		`#numeric-explicit-owner-mismatch:invalid`,
+		`#numeric-disabled-mismatch:disabled`,
+		`#numeric-aligned:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#numeric-ancestor-form:invalid`,
+		`#numeric-explicit-form:valid`,
+		`#numeric-outer-fieldset:valid`,
+		`#numeric-inner-fieldset:valid`,
+		`#numeric-explicit-owner-mismatch:valid`,
+		`#numeric-disabled-mismatch:valid`,
+		`#numeric-disabled-mismatch:invalid`,
+		`#numeric-aligned:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
