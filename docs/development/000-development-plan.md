@@ -1345,3 +1345,14 @@ Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-
 - [x] All three bounded Fuzz targets passed in [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
 - [ ] Complete cross-platform tests and vet for the parser single-pass refactor and its regression test; Ubuntu and Windows passed, macOS is pending.
 - Detailed record: [155-stage-2-css-comment-scanner-fuzz.md](155-stage-2-css-comment-scanner-fuzz.md).
+
+
+### Stage 156 — CSS declaration scanner Fuzz and recovery boundaries
+
+**Status: PLANNED**
+
+- [ ] Add deterministic inline declaration scanner Fuzz coverage in root `css_test.go`.
+- [ ] Seed nested components, escapes, quoted separators, comments, malformed strings, and invalid UTF-8.
+- [ ] Add bounded Fuzz CI and run cross-platform tests/vet.
+- [ ] Fix only reproducible parser defects and archive regressions.
+- Detailed record: [156-stage-2-css-declaration-scanner-fuzz.md](156-stage-2-css-declaration-scanner-fuzz.md).
