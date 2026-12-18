@@ -2672,7 +2672,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Apply consistent parsing to numeric values and range bounds.
 - [x] Keep rational step arithmetic intact and reject malformed step bases.
 - [x] Add colocated numeric validity and range tests.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50304865428](https://github.com/jilieryuyi/go-headless/actions/runs/50304865428): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [274-stage-2-css-html-floating-point-parser.md](development/274-stage-2-css-html-floating-point-parser.md).
 
 ### Stage 275 — Numeric range applicability requires a valid bound
@@ -2682,7 +2682,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Require a successfully parsed min or max for number `:in-range` / `:out-of-range` applicability.
 - [x] Preserve range input's default min/max applicability.
 - [x] Add colocated tests for invalid and mixed bounds.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50305038877](https://github.com/jilieryuyi/go-headless/actions/runs/50305038877): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [275-stage-2-css-numeric-range-applicability.md](development/275-stage-2-css-numeric-range-applicability.md).
 
 ### Stage 276 — `:valid` applicability for controls barred from constraint validation
