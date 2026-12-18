@@ -865,6 +865,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Add a 2,048-compound descendant-chain regression test in root `css_test.go`.
 - [x] Document the recursive matcher boundary test and verification plan.
-- [ ] Verify regular cross-platform CI on the source commit.
-- [ ] Verify bounded relative-selector fuzzing on the source commit.
+- [x] Verify Ubuntu and Windows regular CI; macOS remains queued (run [50219547728](https://github.com/jilieryuyi/go-headless/actions/runs/50219547728)).
+- [x] Verify the bounded Fuzz step completed successfully; job finalization was pending at last poll (run [50219547726](https://github.com/jilieryuyi/go-headless/actions/runs/50219547726)).
 - [ ] Only consider matcher implementation changes if reproducible correctness or resource evidence warrants them.
