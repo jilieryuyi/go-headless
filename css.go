@@ -2569,6 +2569,27 @@ func isCSSInputTextEntryType(inputType string) bool {
  }
 }
 
+// isCSSContentEditable resolves the nearest valid contenteditable state.
+// Invalid attribute values inherit; explicit false stops inherited editing.
+func isCSSContentEditable(node *xhtml.Node) bool {
+	for current := node; current != nil; current = current.Parent {
+		if current.Type != xhtml.ElementNode { continue }
+		for _, attr := range current.Attr {
+			if attr.Namespace != "" || asciiLower(attr.Key) != "contenteditable" { continue }
+			switch asciiLower(trimCSSWhitespace(attr.Val)) {
+			case "", "true", "plaintext-only":
+				return true
+			case "false":
+				return false
+			default:
+				// Invalid values inherit from the nearest ancestor state.
+			}
+			break
+		}
+	}
+	return false
+}
+
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  if name == "read-only" || name == "read-write" {
@@ -2588,6 +2609,9 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
    if isCSSInputTextEntryType(inputType) {
     editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
    }
+  }
+  if node.Type == xhtml.ElementNode && tag != "input" && tag != "textarea" {
+   editable = isCSSContentEditable(node)
   }
   if name == "read-write" { return editable }
   return !editable
