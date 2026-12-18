@@ -1699,14 +1699,47 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 		node  *xhtml.Node
 		index int
 	}
-	// 0 means unseen, 1 means a cached negative result, and 2 means
-	// a cached positive result. One map avoids maintaining parallel memo tables.
-	memo := make(map[matchState]uint8)
+	// Keep the common small backtracking cases in a fixed-size inline cache.
+	// Promote to a map only when the selector explores more distinct states.
+	const inlineMemoCapacity = 8
+	var inlineStates [inlineMemoCapacity]matchState
+	var inlineValues [inlineMemoCapacity]uint8
+	inlineLen := 0
+	var memo map[matchState]uint8
+
+	getMemo := func(state matchState) uint8 {
+		if memo != nil {
+			return memo[state]
+		}
+		for i := 0; i < inlineLen; i++ {
+			if inlineStates[i] == state {
+				return inlineValues[i]
+			}
+		}
+		return 0
+	}
+	setMemo := func(state matchState, value uint8) {
+		if memo != nil {
+			memo[state] = value
+			return
+		}
+		if inlineLen < inlineMemoCapacity {
+			inlineStates[inlineLen] = state
+			inlineValues[inlineLen] = value
+			inlineLen++
+			return
+		}
+		memo = make(map[matchState]uint8, inlineMemoCapacity*2)
+		for i := 0; i < inlineLen; i++ {
+			memo[inlineStates[i]] = inlineValues[i]
+		}
+		memo[state] = value
+	}
 
 	var match func(*xhtml.Node, int) bool
 	match = func(current *xhtml.Node, index int) bool {
 		state := matchState{node: current, index: index}
-		if cached := memo[state]; cached != 0 {
+		if cached := getMemo(state); cached != 0 {
 			return cached == 2
 		}
 
@@ -1745,9 +1778,9 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 			}
 		}
 		if matched {
-			memo[state] = 2
+			setMemo(state, 2)
 		} else {
-			memo[state] = 1
+			setMemo(state, 1)
 		}
 		return matched
 	}
