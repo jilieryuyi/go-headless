@@ -3031,7 +3031,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Define stylesheet-scoped namespace mappings, explicit namespace constraints, and propagation into functional pseudo-class selector lists; recorded in Stage 374 design decisions.
 - [x] Implement stylesheet-order `@namespace` parsing and rule-local namespace snapshots (`cbbb3b5`, `e754e82`).
 - [x] Add colocated namespace declaration parser tests (`222b7e6`, `5688b5c`, fixture isolation correction `78b8c45`).
-- [ ] Re-run exact-head CI after the parser test fixture correction; initial run `50332036518` failed only because the fixture expected qualified selectors before that feature was implemented.
+- [x] Correct parser-only fixture to use unqualified type selectors before qualified matching was implemented (`78b8c45`); Ubuntu parser-only CI passed in run `50332236266`.
 - [x] Implement namespace-qualified type and universal selectors, including default / wildcard / explicit-empty namespaces (`406fb19`, `fce671f`, `15c7209`, `40d58e6`).
 - [x] Add colocated namespace declaration and qualified-selector regressions in `css_test.go` (`222b7e6`, `5688b5c`, `78b8c45`, `203ec62`).
 - [ ] Verify exact-head Go CI and CSS fuzz workflow; CI does not block Stage 375.
