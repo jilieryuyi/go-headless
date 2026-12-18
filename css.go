@@ -1113,35 +1113,59 @@ func validCSSSelectorName(source string) bool {
 }
 
 func (s cssSelector) matches(node *xhtml.Node) bool {
-	if len(s.parts) == 0 || len(s.combinators) != len(s.parts)-1 ||
-		!matchesCSSCompound(node, s.parts[len(s.parts)-1]) { return false }
-	current := node
-	for index := len(s.parts)-2; index >= 0; index-- {
-		combinator := s.combinators[index]
-		switch combinator {
-		case '>':
-			current = current.Parent
-			if current == nil || current.Type != xhtml.ElementNode || !matchesCSSCompound(current, s.parts[index]) { return false }
-		case ' ':
-			current = current.Parent
-			for current != nil && (current.Type != xhtml.ElementNode || !matchesCSSCompound(current, s.parts[index])) {
-				current = current.Parent
-			}
-			if current == nil { return false }
-		case '+':
-			current = previousElementSibling(current)
-			if current == nil || !matchesCSSCompound(current, s.parts[index]) { return false }
-		case '~':
-			current = previousElementSibling(current)
-			for current != nil && !matchesCSSCompound(current, s.parts[index]) {
-				current = previousElementSibling(current)
-			}
-			if current == nil { return false }
-		default:
+	if len(s.parts) == 0 || len(s.combinators) != len(s.parts)-1 {
+		return false
+	}
+
+	type matchState struct {
+		node  *xhtml.Node
+		index int
+	}
+	memo := make(map[matchState]bool)
+	visited := make(map[matchState]bool)
+	var match func(*xhtml.Node, int) bool
+	match = func(current *xhtml.Node, index int) bool {
+		if current == nil || current.Type != xhtml.ElementNode {
 			return false
 		}
+		state := matchState{node: current, index: index}
+		if visited[state] {
+			return memo[state]
+		}
+		visited[state] = true
+		if !matchesCSSCompound(current, s.parts[index]) {
+			return false
+		}
+		if index == 0 {
+			memo[state] = true
+			return true
+		}
+
+		matched := false
+		switch s.combinators[index-1] {
+		case '>':
+			matched = match(current.Parent, index-1)
+		case ' ':
+			for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
+				if ancestor.Type == xhtml.ElementNode && match(ancestor, index-1) {
+					matched = true
+					break
+				}
+			}
+		case '+':
+			matched = match(previousElementSibling(current), index-1)
+		case '~':
+			for sibling := previousElementSibling(current); sibling != nil; sibling = previousElementSibling(sibling) {
+				if match(sibling, index-1) {
+					matched = true
+					break
+				}
+			}
+		}
+		memo[state] = matched
+		return matched
 	}
-	return true
+	return match(node, len(s.parts)-1)
 }
 
 func nextElementSibling(node *xhtml.Node) *xhtml.Node {
