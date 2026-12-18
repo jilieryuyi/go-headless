@@ -272,7 +272,7 @@ func TestCSSIndeterminateRadioExplicitFormOwnerStopsAtEarlierNonFormIDMatch(t *t
 	if got := findCSSMatch(doc.root, `#external-radio:indeterminate`); got == nil {
 		t.Fatal("external radio unexpectedly inherited the later form owner")
 	}
-	if got := findCSSMatch(doc.root, `#form-radio-checked:indeterminate`); got == nil {
-		t.Fatal("form-owned checked radio should be indeterminate only according to its own group")
+	if got := findCSSMatch(doc.root, `#form-radio-checked:indeterminate`); got != nil {
+		t.Fatal("checked form-owned radio unexpectedly matched :indeterminate")
 	}
 }
