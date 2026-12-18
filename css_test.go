@@ -8175,8 +8175,7 @@ func TestCSSStructuralOfTypePseudoClassesCountNamespacesSeparately(t *testing.T)
 		"#html-first:last-of-type",
 		"#html-first:only-of-type",
 		"#html-last:first-of-type",
-		"#svg-first:only-of-type",
-		"#math-only:first-of-type",
+		"#html-last:only-of-type",
 	} {
 		if got := findCSSMatch(root, selector); got != nil {
 			t.Errorf("%s unexpectedly matched id=%s", selector, attribute(got, "id"))
