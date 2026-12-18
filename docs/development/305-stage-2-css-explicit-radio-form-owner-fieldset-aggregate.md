@@ -7,9 +7,9 @@ Verify that fieldset validity aggregation evaluates descendant radios against th
 ## Plan and progress
 
 - [x] Inspect `cssRadioFormOwner`, radio-group validity, and fieldset/form aggregate traversal.
-- [ ] Add colocated integration tests in `css_validity_container_test.go` for an explicitly associated descendant and an external required peer.
-- [ ] Cover both unsatisfied and externally satisfied group states.
-- [ ] Cover a same-name radio owned by another form and an unowned radio as isolation controls.
+- [x] Add colocated integration tests in `css_validity_container_test.go` for an explicitly associated descendant and an external required peer.
+- [x] Cover both unsatisfied and externally satisfied group states.
+- [x] Cover a same-name radio owned by another form and an unowned radio as isolation controls.
 - [ ] Run focused and full Go tests plus `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 306.
 
@@ -19,5 +19,5 @@ The current implementation resolves explicit form ownership by locating the firs
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION AND VALIDATION IN PROGRESS.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
 
