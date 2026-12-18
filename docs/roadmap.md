@@ -2374,3 +2374,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ubuntu/Windows tests+vet passed in run 50295198389.
 - [ ] macOS queued; bounded CSS fuzz in progress.
 - Detailed record: [246-stage-2-css-required-select-option-list-boundaries.md](development/246-stage-2-css-required-select-option-list-boundaries.md).
+
+
+### Stage 247 — CSS required select datalist option-list exclusion
+
+**Status: PLANNED**
+
+- [ ] Prevent datalist option descendants from affecting select required validity.
+- [ ] Add colocated regression tests and run cross-platform CI/fuzz.
+- Detailed record: [247-stage-2-css-required-select-datalist-exclusion.md](development/247-stage-2-css-required-select-datalist-exclusion.md).
