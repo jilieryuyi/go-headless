@@ -2273,3 +2273,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Make #outer-default the positive :default assertion and #outer-later negative after reviewing CI failure.
 - [ ] Re-run exact-head tests/vet and cross-platform CI on corrected fixture commit bf9b8d79128111f0858767e0b90fec0fc741bbcb.
 - Detailed record: [237-stage-2-css-default-form-parser-boundary-fixture.md](development/237-stage-2-css-default-form-parser-boundary-fixture.md).
+
+
+### Stage 238 — CSS text-entry input type fallback
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Align :read-write and :placeholder-shown with the HTML Text state fallback for empty/unrecognized input types.
+- [x] Keep known non-text input types excluded; add colocated CSS regression tests.
+- [ ] Verify exact-head tests/vet and cross-platform CI.
+- Detailed record: [238-stage-2-css-text-entry-input-type-fallback.md](development/238-stage-2-css-text-entry-input-type-fallback.md).
