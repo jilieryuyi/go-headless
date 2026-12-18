@@ -2750,7 +2750,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Make `:valid` and `:invalid` both return false for all controls barred from constraint validation, including disabled, readonly, hidden/button-like states, and datalist descendants.
 - [x] Preserve `:valid` for enabled candidate controls that have no constraints, and preserve aggregate form/fieldset validity behavior.
 - [x] Update colocated regression expectations in `css_validity_container_test.go`; cover disabled fieldset descendants, first-legend exceptions, readonly controls, hidden controls, and datalist descendants.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; continue through queued/failed jobs.
+- [x] Corrected exact-head run [50305600825](https://github.com/jilieryuyi/go-headless/actions/runs/50305600825): Ubuntu and Windows full tests and vet passed; macOS remained queued at last check.
 - Detailed record: [276-stage-2-css-validity-candidate-applicability.md](276-stage-2-css-validity-candidate-applicability.md).
 
 ### Stage 277 — `readonly` attribute always bars input constraint validation
@@ -2758,6 +2758,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Standards audit found the readonly constraint-validation rule applies whenever an `input` has a `readonly` attribute, even when that input type does not support readonly behavior; Stage 271 incorrectly gated validation barring on readonly applicability.
 - [ ] Make any input with a `readonly` attribute barred from constraint validation, independently of its input type.
 - [ ] Keep `:read-only` / `:read-write` behavior tied to the narrower readonly-capable type set.
-- [ ] Update the range-with-readonly regression and add unsupported-type readonly cases; preserve `:required` applicability semantics and form/fieldset aggregation.
+- [x] Update the range-with-readonly regression and add unsupported-type readonly cases; preserve `:required` applicability semantics and form/fieldset aggregation.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; continue through queued/failed jobs.
 - Detailed record: [277-stage-2-css-readonly-constraint-validation-barring.md](277-stage-2-css-readonly-constraint-validation-barring.md).
