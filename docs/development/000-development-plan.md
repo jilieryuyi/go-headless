@@ -2640,3 +2640,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Keep tests in `css_validity_container_test.go`.
 - [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI; record exact-head results.
 - Detailed record: [264-stage-2-css-fieldset-range-aggregate-validity.md](264-stage-2-css-fieldset-range-aggregate-validity.md).
+
+### Stage 265 — Numeric input step-mismatch validity
+
+- [x] Audit the current numeric range and static control-invalidity helpers; confirm `step` constraints are not represented.
+- [ ] Implement exact decimal step-mismatch evaluation for `number` and `range` inputs, including default step, `step=any`, and step-base precedence (`min`, then `value`, then zero).
+- [ ] Include step mismatch in control `:invalid` and form/fieldset aggregate validity without changing barred-control behavior.
+- [ ] Add colocated tests for mismatch, aligned values, min/value step bases, invalid/default step, `any`, and aggregate containers in `css_validity_container_test.go`.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; record outcomes without blocking subsequent stages.
+- Detailed record: [265-stage-2-css-numeric-step-mismatch-validity.md](265-stage-2-css-numeric-step-mismatch-validity.md).
