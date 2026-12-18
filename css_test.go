@@ -886,7 +886,7 @@ func TestCSSNotPseudoClass(t *testing.T) {
 			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
 		}
 	}
-	for _, selector := range []string{":not()"} {
+	for _, selector := range []string{":not()", ":not(.valid, :unknown)", ":not(.valid,)"} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("invalid :not selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
 		}
