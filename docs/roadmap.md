@@ -2026,3 +2026,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Reject an entire stylesheet rule/query when any top-level selector branch is invalid.
 - [ ] Preserve forgiving :is() / :where() arguments and add colocated CSS tests.
 - Detailed record: [Stage 219](development/219-stage-2-css-top-level-selector-list-error-handling.md).
+
+
+### Stage 219 — Unforgiving top-level CSS selector lists
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated CSS tests for malformed branches and forgiving functional pseudo-classes.
+- [x] Reject entire stylesheet/query selector lists when any top-level branch is invalid.
+- [ ] Verify exact-head tests and vet across supported platforms (run `50284326485`: Ubuntu/Windows running, macOS queued).
+- Detailed record: [Stage 219](development/219-stage-2-css-top-level-selector-list-error-handling.md).
