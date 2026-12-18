@@ -1905,5 +1905,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Add colocated tests for data-* name conversion, live updates, ordered keys, and invalid names.
 - [x] Implement live `Element.Dataset()` / `DOMStringMap` operations.
-- [ ] Verify exact implementation-head tests and vet across platforms (run `50282069023` queued).
+- [x] Diagnose invalid dataset property-name acceptance and add converted-attribute validation.
+- [ ] Verify exact-fix tests and vet across platforms.
 - Detailed record: [Stage 213](development/213-stage-1-dom-dataset.md).
