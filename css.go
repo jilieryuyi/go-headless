@@ -17,7 +17,7 @@ type ComputedStyle struct { values map[string]string }
 
 // Get returns a computed property value and whether it is present.
 func (s ComputedStyle) Get(property string) (string, bool) {
-	property = strings.TrimSpace(property)
+	property = trimCSSWhitespace(property)
 	if !strings.HasPrefix(property, "--") {
 		property = asciiLower(property)
 	}
@@ -84,7 +84,7 @@ func isInheritedCSSProperty(property string) bool {
 // Styles are collected from embedded style elements and the element's style attribute.
 func (d *Document) ComputedStyle(selector string) (ComputedStyle, error) {
 	if d == nil || d.root == nil { return ComputedStyle{}, errors.New("goheadless: document is not initialized") }
-	node := findCSSMatch(d.root, strings.TrimSpace(selector))
+	node := findCSSMatch(d.root, trimCSSWhitespace(selector))
 	if node == nil { return ComputedStyle{}, errors.New("goheadless: selector did not match an element") }
 	return ComputedStyle{values: computeNodeStyle(node, collectCSSRules(d.root))}, nil
 }
@@ -125,7 +125,7 @@ func parseCSS(source string, baseOrder int) []cssRule {
 		if open < 0 {
 			break
 		}
-		header := strings.TrimSpace(source[:open])
+		header := trimCSSWhitespace(source[:open])
 		close := findCSSBlockEnd(source, open)
 		if close < 0 {
 			break
@@ -406,16 +406,16 @@ func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDecl
 	for _, item := range splitCSS(source, ';') {
 		colon := findCSSDeclarationColon(item)
 		if colon < 1 { continue }
-		rawProperty := strings.TrimSpace(item[:colon])
+		rawProperty := trimCSSWhitespace(item[:colon])
 		property, decoded := decodeCSSIdentifier(rawProperty)
 		if !strings.HasPrefix(property, "--") {
 			property = asciiLower(property)
 		}
-		value := strings.TrimSpace(item[colon+1:])
+		value := trimCSSWhitespace(item[colon+1:])
 		if !decoded || !validDecodedCSSPropertyName(property) || value == "" { continue }
 		important := false
 		if index := findCSSImportantSuffix(value); index >= 0 {
-			value, important = strings.TrimSpace(value[:index]), true
+			value, important = trimCSSWhitespace(value[:index]), true
 		}
 		if value != "" && !isUnsupportedCSSWideKeyword(value) &&
 			validCSSDeclarationValue(value) && validCSSPropertyValue(property, value) {
@@ -456,7 +456,7 @@ func findCSSImportantSuffix(value string) int {
 			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 { candidate = i }
 		}
 	}
-	if candidate >= 0 && asciiLower(strings.TrimSpace(value[candidate+1:])) == "important" {
+	if candidate >= 0 && asciiLower(trimCSSWhitespace(value[candidate+1:])) == "important" {
 		return candidate
 	}
 	return -1
@@ -562,7 +562,7 @@ func splitCSS(source string, delimiter byte) []string {
 			} else if (ch == '\n' || ch == '\r' || ch == '\f') && delimiter == ';' {
 				// CSS strings cannot contain an unescaped newline. Treat it as a
 				// recovery boundary so following declarations can still be parsed.
-				parts = append(parts, strings.TrimSpace(source[start:i]))
+				parts = append(parts, trimCSSWhitespace(source[start:i]))
 				start = i + 1
 				quote = 0
 				parenDepth, bracketDepth, braceDepth = 0, 0, 0
@@ -586,18 +586,18 @@ func splitCSS(source string, delimiter byte) []string {
 		case '}': if braceDepth > 0 { braceDepth-- }
 		default:
 			if ch == delimiter && parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
-				parts = append(parts, strings.TrimSpace(source[start:i]))
+				parts = append(parts, trimCSSWhitespace(source[start:i]))
 				start = i + 1
 			} else if ch == ';' && delimiter == ';' && (parenDepth > 0 || bracketDepth > 0 || braceDepth > 0) && looksLikeCSSDeclaration(source[i+1:]) && !hasCSSComponentCloser(source[i+1:], parenDepth, bracketDepth, braceDepth) {
 				// An unclosed component value is malformed. If the text after a
 				// semicolon starts a declaration, treat it as a recovery boundary.
-				parts = append(parts, strings.TrimSpace(source[start:i]))
+				parts = append(parts, trimCSSWhitespace(source[start:i]))
 				start = i + 1
 				parenDepth, bracketDepth, braceDepth = 0, 0, 0
 			}
 		}
 	}
-	return append(parts, strings.TrimSpace(source[start:]))
+	return append(parts, trimCSSWhitespace(source[start:]))
 }
 
 
@@ -634,14 +634,14 @@ func hasCSSComponentCloser(source string, parenDepth, bracketDepth, braceDepth i
 func looksLikeCSSDeclaration(source string) bool {
 	colon := strings.IndexByte(source, ':')
 	if colon < 1 { return false }
-	property := strings.TrimSpace(source[:colon])
+	property := trimCSSWhitespace(source[:colon])
 	return validCSSPropertyName(property)
 }
 
 func parseSelectorList(source string) []cssSelector {
 	var selectors []cssSelector
 	for _, raw := range splitCSS(source, ',') {
-		tokens, ok := tokenizeCSSSelector(strings.TrimSpace(raw))
+		tokens, ok := tokenizeCSSSelector(trimCSSWhitespace(raw))
 		if !ok || len(tokens) == 0 { continue }
 		selector := cssSelector{}
 		var pending byte
@@ -674,7 +674,7 @@ func parseCSSUnforgivingSelectorList(source string) ([]cssSelector, bool) {
 	if len(branches) == 0 { return nil, false }
 	selectors := make([]cssSelector, 0, len(branches))
 	for _, branch := range branches {
-		branch = strings.TrimSpace(branch)
+		branch = trimCSSWhitespace(branch)
 		if branch == "" { return nil, false }
 		parsed := parseSelectorList(branch)
 		if len(parsed) != 1 { return nil, false }
@@ -958,7 +958,7 @@ func decodeCSSString(source string) (string, bool) {
 
 // parseCSSAttributeSelector parses quoted attribute values and optional i/s flags.
 func parseCSSAttributeSelector(source string) (name, operator, value, flag string, ok bool) {
-	source = strings.TrimSpace(source)
+	source = trimCSSWhitespace(source)
 	if source == "" { return "", "", "", "", false }
 	var quote byte
 	operatorAt := -1
@@ -979,14 +979,14 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 		if ch == '=' { operatorAt = i; break }
 	}
 	if operatorAt < 0 {
-		name = strings.TrimSpace(source)
+		name = trimCSSWhitespace(source)
 		_, valid := decodeCSSIdentifier(name)
 		return name, "", "", "", valid && validCSSSelectorName(name)
 	}
-	name = strings.TrimSpace(source[:operatorAt])
+	name = trimCSSWhitespace(source[:operatorAt])
 	operator = source[operatorAt:operatorAt+1]
 	if operator != "=" { operator += "=" }
-	valuePart := strings.TrimSpace(source[operatorAt+len(operator):])
+	valuePart := trimCSSWhitespace(source[operatorAt+len(operator):])
 	if valuePart == "" {
 		return "", "", "", "", false
 	}
@@ -1389,10 +1389,10 @@ func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, 
 		if end >= len(source) || !isCSSWhitespace(source[end]) { continue }
 		for end < len(source) && isCSSWhitespace(source[end]) { end++ }
 		if end == len(source) { return "", "", true, false }
-		return strings.TrimSpace(source[:start]), strings.TrimSpace(source[end:]), true, true
+		return trimCSSWhitespace(source[:start]), trimCSSWhitespace(source[end:]), true, true
 	}
 	if quote != 0 || parenDepth != 0 || bracketDepth != 0 { return "", "", false, false }
-	return strings.TrimSpace(source), "", false, true
+	return trimCSSWhitespace(source), "", false, true
 }
 
 func normalizeCSSNthArgument(source string) (string, bool) {
@@ -1408,7 +1408,7 @@ func normalizeCSSNthArgument(source string) (string, bool) {
 
 // normalizeCSSNthFormula removes CSS whitespace only where the An+B grammar permits.
 func normalizeCSSNthFormula(source string) (string, bool) {
- formula := asciiLower(strings.TrimSpace(source))
+ formula := asciiLower(trimCSSWhitespace(source))
  if formula == "odd" || formula == "even" { return formula, true }
  if formula == "" { return "", false }
  if !strings.Contains(formula, "n") {
@@ -1419,11 +1419,11 @@ func normalizeCSSNthFormula(source string) (string, bool) {
  if strings.Count(formula, "n") != 1 { return "", false }
  parts := strings.SplitN(formula, "n", 2)
  if strings.ContainsAny(parts[0], " \t\r\n\f") { return "", false }
- suffix := strings.TrimSpace(parts[1])
+ suffix := trimCSSWhitespace(parts[1])
  if suffix != "" {
   sign := suffix[0]
   if sign != '+' && sign != '-' { return "", false }
-  offset := strings.TrimSpace(suffix[1:])
+  offset := trimCSSWhitespace(suffix[1:])
   if offset == "" { return "", false }
   suffix = string(sign) + offset
  }
@@ -1668,7 +1668,7 @@ func parseCSSRelativeSelectorList(source string) ([]cssSelector, bool) {
 	if len(branches) == 0 { return nil, false }
 	selectors := make([]cssSelector, 0, len(branches))
 	for _, branch := range branches {
-		tokens, ok := tokenizeCSSSelector(strings.TrimSpace(branch))
+		tokens, ok := tokenizeCSSSelector(trimCSSWhitespace(branch))
 		if !ok || len(tokens) == 0 { return nil, false }
 		selector := cssSelector{}
 		first := tokens[0]
@@ -2319,10 +2319,10 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 		if quote != 0 { if ch == quote { quote = 0 }; continue }
 		if ch == '"' || ch == 39 { quote = ch; continue }
 		if ch == '(' { depth++ } else if ch == ')' && depth > 0 { depth-- } else if ch == ',' && depth == 0 {
-			return strings.TrimSpace(argument[:i]), strings.TrimSpace(argument[i+1:]), true
+			return trimCSSWhitespace(argument[:i]), trimCSSWhitespace(argument[i+1:]), true
 		}
 	}
-	return strings.TrimSpace(argument), "", false
+	return trimCSSWhitespace(argument), "", false
 }
 
 func resolveCSSCustomProperty(name string, custom map[string]string, stack map[string]bool) (string, bool) {
@@ -2358,6 +2358,12 @@ func defaultDisplay(tag string) string {
 // splitCSSWhitespace separates component values only at top-level CSS whitespace.
 // Whitespace inside functions, brackets, braces, strings, or escaped identifiers
 // remains part of the current token.
+// trimCSSWhitespace trims only CSS whitespace (space, tab, LF, CR, and FF).
+// Unicode whitespace such as NBSP remains part of the authored token.
+func trimCSSWhitespace(value string) string {
+	return strings.Trim(value, " \\t\\n\\r\\f")
+}
+
 func splitCSSWhitespace(source string) []string {
 	var parts []string
 	start := -1
@@ -2455,6 +2461,6 @@ func ParseInlineStyle(source string) map[string]string {
 
 // CSSNumber parses a unitless numeric CSS value.
 func CSSNumber(value string) (float64, bool) {
-	number, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+	number, err := strconv.ParseFloat(trimCSSWhitespace(value), 64)
 	return number, err == nil
 }
