@@ -352,3 +352,79 @@ func TestCSSContentEditableAttributesAreScopedToHTMLNamespace(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNativeControlEditabilityAtForeignContentHTMLIntegrationPoints(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<svg>
+			<foreignObject>
+				<div contenteditable="true">
+					<input id="svg-editable-input">
+					<input id="svg-readonly-input" readonly>
+					<input id="svg-disabled-input" disabled>
+					<textarea id="svg-editable-textarea"></textarea>
+					<textarea id="svg-readonly-textarea" readonly></textarea>
+				</div>
+			</foreignObject>
+		</svg>
+		<math>
+			<annotation-xml encoding="text/html">
+				<div contenteditable="true">
+					<input id="math-editable-input">
+					<input id="math-readonly-input" readonly>
+					<textarea id="math-editable-textarea"></textarea>
+					<textarea id="math-disabled-textarea" disabled></textarea>
+				</div>
+			</annotation-xml>
+		</math>
+		<div contenteditable="true">
+			<svg>
+				<foreignObject>
+					<input id="outer-host-editable-input">
+					<input id="outer-host-readonly-input" readonly>
+					<textarea id="outer-host-editable-textarea"></textarea>
+				</foreignObject>
+			</svg>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#svg-editable-input:read-write`,
+		`#svg-readonly-input:read-only`,
+		`#svg-disabled-input:read-only`,
+		`#svg-editable-textarea:read-write`,
+		`#svg-readonly-textarea:read-only`,
+		`#math-editable-input:read-write`,
+		`#math-readonly-input:read-only`,
+		`#math-editable-textarea:read-write`,
+		`#math-disabled-textarea:read-only`,
+		`#outer-host-editable-input:read-write`,
+		`#outer-host-readonly-input:read-only`,
+		`#outer-host-editable-textarea:read-write`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#svg-editable-input:read-only`,
+		`#svg-readonly-input:read-write`,
+		`#svg-disabled-input:read-write`,
+		`#svg-editable-textarea:read-only`,
+		`#svg-readonly-textarea:read-write`,
+		`#math-editable-input:read-only`,
+		`#math-readonly-input:read-write`,
+		`#math-editable-textarea:read-only`,
+		`#math-disabled-textarea:read-write`,
+		`#outer-host-editable-input:read-only`,
+		`#outer-host-readonly-input:read-write`,
+		`#outer-host-editable-textarea:read-only`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
