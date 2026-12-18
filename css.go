@@ -1253,13 +1253,13 @@ func normalizeCSSAttributeSelector(source string) (string, bool) {
 func splitCSSAttributeNamespace(name string) (prefix, localName string, qualified, ok bool) {
 	pipe := -1
 	for i := 0; i < len(name); i++ {
-		if name[i] == '\\\\' {
+		if name[i] == 92 {
 			next := consumeCSSEscape(name, i)
 			if next <= i+1 || next > len(name) { return "", "", false, false }
 			i = next - 1
 			continue
 		}
-		if name[i] == '|' {
+		if name[i] == 92 {
 			if pipe >= 0 { return "", "", false, false }
 			pipe = i
 		}
