@@ -23,5 +23,6 @@ Make malformed-declaration recovery lookahead apply CSS comment-removal semantic
 
 - Code commit: `042cd3391301f6db770fb38f4fdfbe29bcd5946c`.
 - Test commit / exact code-test head: `089f4b7989d32162c843b5046c7189f489a179f7`.
-- GitHub Actions had not yet published a run for this exact head at the time of this update.
+- - Go CI [50268868282](https://github.com/jilieryuyi/go-headless/actions/runs/50268868282): Ubuntu and Windows running; macOS queued at last check.
+- Bounded CSS Fuzz [50268868231](https://github.com/jilieryuyi/go-headless/actions/runs/50268868231): running at last check.
 - Local test execution is unavailable in this GitHub-only editing session. Keep Go tests/vet and bounded CSS Fuzz open until exact-head Actions results are available.
