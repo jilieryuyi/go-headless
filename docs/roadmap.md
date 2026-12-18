@@ -1712,7 +1712,7 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 
 - [x] Audit functional pseudo dispatch and identify missing direct escaped-name coverage.
 - [x] Add escaped functional pseudo-class and nested selector-list regressions (`294a49ed`; Fuzz seeds `f556d761`).
-- [ ] Verify tests, vet, cross-platform CI, and selector fuzz (exact-head validation pending).
+- [ ] Verify tests, vet, cross-platform CI, and selector fuzz (intermediate duplicate source tail corrected in `264adc18`; exact-head validation pending).
 - Detailed record: [Stage 196](development/196-stage-2-css-escaped-functional-pseudo-identifiers.md).
 
 
