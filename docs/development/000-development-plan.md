@@ -2667,3 +2667,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated tests for valid HTTP/custom/opaque URLs, missing schemes/hosts, whitespace, malformed escapes, and form aggregate invalidity in `css_validity_container_test.go`.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; record results without blocking subsequent work.
 - Detailed record: [267-stage-2-css-url-input-validity.md](267-stage-2-css-url-input-validity.md).
+
+### Stage 268 — CSS `:placeholder-shown` static matching
+
+- [x] Audit pseudo-class normalization: `placeholder-shown` is accepted by the parser but has no matcher branch.
+- [ ] Match supported input types and textarea when a placeholder attribute is present and the static value is empty.
+- [ ] Exclude unsupported input types, missing placeholder attributes, and non-empty values.
+- [ ] Add colocated regressions in `css_placeholder_test.go`, including selector composition.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; record results and continue despite CI failures.
+- Detailed record: [268-stage-2-css-placeholder-shown.md](268-stage-2-css-placeholder-shown.md).
