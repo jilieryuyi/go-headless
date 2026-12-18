@@ -1519,3 +1519,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [ ] Decode CSS function identifiers and use the shared scanner in substitution and dependency scanning.
 - [x] Stage 170 production head `09baba73`: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded Fuzz in progress. CI caught and the commit fixed an invalid rune literal in the initial scanner draft.
 - Detailed record: [170-stage-2-css-var-escaped-function-names.md](170-stage-2-css-var-escaped-function-names.md).
+
+
+### Stage 171 — CSS var() fallback simple-block boundaries
+
+**Status: IN PROGRESS**
+
+- [x] Audit found `splitCSSVarArguments` tracks parentheses and quotes but not square/curly simple blocks, splitting valid fallback content at nested commas.
+- [ ] Add nested-block, nested-function, quoted-comma, and escaped-comma regressions.
+- [ ] Track all CSS simple-block delimiters and consume full CSS escapes when finding the top-level fallback comma.
+- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI is non-blocking.
+- Detailed record: [171-stage-2-css-var-fallback-simple-block-boundaries.md](171-stage-2-css-var-fallback-simple-block-boundaries.md).
