@@ -7146,3 +7146,52 @@ func TestCSSLangRejectsInvalidLanguageRanges(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCheckedMatchesInputsAndSelectedOptions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="checked-input" checked="">
+		<input id="unchecked-input">
+		<div id="not-a-control" checked=""></div>
+		<select>
+			<option id="selected-option" selected="">one</option>
+			<option id="unselected-option">two</option>
+		</select>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		selector string
+		wantID   string
+	}{
+		{selector: `input:checked`, wantID: "checked-input"},
+		{selector: `option:checked`, wantID: "selected-option"},
+		{selector: `:checked`, wantID: "checked-input"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("findCSSMatch(%q) = %#v, want #%s", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{
+		`#unchecked-input:checked`,
+		`#not-a-control:checked`,
+		`#unselected-option:checked`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) = #%s, want no match", selector, attribute(got, "id"))
+		}
+	}
+}
+
+func TestCSSCheckedUsesAttributePresence(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><input id="empty-checked" checked=""></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := findCSSMatch(doc.root, `#empty-checked:checked`); got == nil {
+		t.Fatal(":checked did not match a present empty boolean attribute")
+	}
+}
