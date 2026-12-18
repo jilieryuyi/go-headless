@@ -3507,6 +3507,12 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 beta,]"]), :where([data-note='left\
 right,(x)'])`,
 			":is(.valid,)",
+			":is(.valid, :where([data-x=\"unterminated]), .fallback)",
+			":where(, .valid)",
+			":not(.valid,)",
+			":is([data-x=value i trailing], .valid)",
+			":where(:is([data-x=value]], .valid))",
+
 			"> .a > .b > .c > .d",
 		} {
 		f.Add(seed)
@@ -3985,4 +3991,52 @@ func parseCSSAttributeSelectorsForTest(t *testing.T, source string) []cssSelecto
 		t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", source, len(selectors))
 	}
 	return selectors
+}
+
+
+// TestCSSSelectorConsistencyAcrossOrdinaryAndRelativeLists checks that the
+// ordinary and :has() relative-selector entry points agree on compound
+// validity while retaining the supported forgiving-list semantics.
+func TestCSSSelectorConsistencyAcrossOrdinaryAndRelativeLists(t *testing.T) {
+	for _, tc := range []struct { name, selector string; valid bool }{
+		{"plain-attribute", "[data-label=\"a,b\"]", true},
+		{"escaped-attribute-name", "[data\\5d name=\"x,y\"]", true},
+		{"forgiving-is-trailing-invalid-branch", ":is(.valid,)", true},
+		{"forgiving-where-leading-invalid-branch", ":where(, .valid)", true},
+		{"strict-not-trailing-invalid-branch", ":not(.valid,)", false},
+		{"strict-not-empty", ":not()", false},
+		{"malformed-attribute-in-is", ":is([data-label=\"unterminated], .valid)", false},
+		{"malformed-attribute-in-where", ":where([data-label=value i trailing], .valid)", false},
+		{"malformed-attribute-in-not", ":not([data-label=value]])", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ordinary := parseSelectorList(tc.selector)
+			relative, relativeOK := parseCSSRelativeSelectorList("> " + tc.selector)
+			if got := len(ordinary) == 1; got != tc.valid { t.Errorf("ordinary validity = %v, want %v", got, tc.valid) }
+			if relativeOK != tc.valid { t.Errorf("relative validity = %v, want %v", relativeOK, tc.valid) }
+			if tc.valid {
+				if len(relative) != 1 { t.Fatalf("relative parser returned %d branches, want 1", len(relative)) }
+				serialized := serializeCSSRelativeSelectorList(relative)
+				roundTrip, ok := parseCSSRelativeSelectorList(serialized)
+				if !ok || len(roundTrip) != 1 { t.Errorf("round-trip failed: ok=%v branches=%d serialized=%q", ok, len(roundTrip), serialized) }
+			}
+		})
+	}
+}
+
+// TestCSSSelectorNestedFunctionalMalformedBoundaries covers malformed
+// attribute delimiters and escape endings through nested functional lists.
+func TestCSSSelectorNestedFunctionalMalformedBoundaries(t *testing.T) {
+	for _, malformed := range []string{
+		":is(:where([data-x=\"unterminated]), .valid)",
+		":where(:is([data-x=value i trailing], .valid))",
+		":not(:is([data-x=value]], .valid))",
+		":is(.valid, :where([data-x=\\5d))",
+		":where(.valid, :not([data-x=\"a\\\"]))",
+	} {
+		t.Run(malformed, func(t *testing.T) {
+			if got := parseSelectorList(malformed); len(got) != 0 { t.Errorf("ordinary parser accepted malformed selector %q", malformed) }
+			if got, ok := parseCSSRelativeSelectorList("> " + malformed); ok || len(got) != 0 { t.Errorf("relative parser accepted malformed selector %q", malformed) }
+		})
+	}
 }
