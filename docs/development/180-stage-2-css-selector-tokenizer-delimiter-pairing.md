@@ -48,3 +48,9 @@ The first CI run `50263832427` failed on both Ubuntu and Windows. The failure wa
 - [x] Inspect failed Ubuntu/Windows logs and identify the incorrect test fixture.
 - [x] Correct the escaped-plus fixture to use one CSS escape.
 - [ ] Re-run Go tests/vet and bounded Fuzz on the corrected exact head; the follow-up workflow result has not yet appeared.
+
+
+Follow-up CI on `ad084e0a` then found the corrected raw-string fixture had been emitted with an escaped Go delimiter, causing a compile error in the Fuzz job. The test source was rewritten with valid Go raw-string syntax and one CSS backslash in commit `9837e3d32d4b3baf2c650a185a25b2dcbebfb018`. Current Fuzz run `50264342500` is queued; Go rerun status is not yet visible.
+
+- [x] Fix raw-string syntax in the escaped-combinator test.
+- [ ] Confirm Go and Fuzz pass on the corrected exact head.
