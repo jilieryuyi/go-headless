@@ -1851,13 +1851,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Audit found the existing declaration Fuzz target checks repeatability but does not assert validity invariants on emitted declarations.
 - [x] Add bounded malformed-input Fuzz coverage for parser invariants and table-driven regressions (Fuzz/regressions `bf8bf02`; corrected fixture `893bbc8`).
-- [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz (exact code/test head `db02a50d9ff183ee2d645c142b57b0b040f3565e` pending).
 - Detailed record: [Stage 192](192-stage-2-css-declaration-structural-fuzz-invariants.md).
 
 
 ### Stage 193 — CSS comment removal lexical-boundary regression and fuzz coverage
 
 - [x] Audit comment stripping and confirm the stylesheet/inline paths use one pass; repeat stripping can consume a newly synthesized delimiter.
-- [ ] Add escape/string/malformed-boundary regressions and stronger bounded comment-removal fuzz assertions.
+- [x] Add escape/string/malformed-boundary regressions and bounded comment-removal fuzz assertions (`f613df6`; corrected fixtures `db02a50`).
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
 - Detailed record: [Stage 193](193-stage-2-css-comment-lexical-boundary-consistency.md).
