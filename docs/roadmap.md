@@ -1391,5 +1391,5 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit found escaped punctuation can be mistaken for a function boundary before `var()`.
 - [x] Added escaped-punctuation and backslash-parity regressions.
 - [x] Added source-aware escaped-byte boundary checks to both `var()` scanners.
-- [ ] Exact-head CI checks queued; continue development independently.
+- [x] Ubuntu/Windows tests/vet passed on exact Stage 169 production head; [ ] macOS queued; bounded Fuzz in progress.
 - Detailed record: [Stage 169](development/169-stage-2-css-var-escaped-identifier-boundary.md).
