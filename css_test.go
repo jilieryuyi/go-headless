@@ -8409,3 +8409,29 @@ func TestCSSAttributeNamespaceContextPropagatesIntoFunctionalPseudoClasses(t *te
 		t.Error(":not() did not inherit attribute namespace bindings")
 	}
 }
+
+
+func TestCSSNamespaceQualifiedUniversalSelectorSpecificity(t *testing.T) {
+	for _, tc := range []struct {
+		selector string
+		types int
+		classes int
+	}{
+		{"svg|rect", 1, 0},
+		{"*|rect", 1, 0},
+		{"|rect", 1, 0},
+		{"svg|*", 0, 0},
+		{"*|*", 0, 0},
+		{"svg|*.active", 0, 1},
+	} {
+		selectors := parseSelectorList(tc.selector)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors", tc.selector, len(selectors))
+		}
+		got := selectorSpecificity(selectors[0])
+		if got.types != tc.types || got.classes != tc.classes {
+			t.Errorf("selectorSpecificity(%q) = types:%d classes:%d, want types:%d classes:%d",
+				tc.selector, got.types, got.classes, tc.types, tc.classes)
+		}
+	}
+}
