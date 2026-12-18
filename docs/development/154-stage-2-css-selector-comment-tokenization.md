@@ -17,8 +17,9 @@ Ensure CSS comments are removed as comments, not converted into whitespace. Only
 ## Progress
 
 - [x] Added regression coverage in root `css_test.go`; exact-head CI exposed that the comment stripper inserted a space and broke compound selectors.
-- [ ] Fix the production comment-stripping behavior and validate on all supported CI platforms.
+- [x] Fix `stripCSSComments` to remove comments without writing a synthetic space; preserve whitespace already present in the source.
+- [ ] Validate the corrected implementation with full tests/vet on all supported CI platforms and bounded CSS Fuzz.
 
 ## Validation
 
-Initial CI failure: Go run [50251734146](https://github.com/jilieryuyi/go-headless/actions/runs/50251734146), Ubuntu test output identified the selector-comment regression. Bounded custom-property cycle graph Fuzz passed in run [50251734174](https://github.com/jilieryuyi/go-headless/actions/runs/50251734174).
+Initial CI failure: Go run [50251734146](https://github.com/jilieryuyi/go-headless/actions/runs/50251734146), Ubuntu test output identified the selector-comment regression. The fix is committed as `76196790c64ec6f66e98e921c576e63cb9b59cf7`. Exact-head validation is queued in Go run [50251870990](https://github.com/jilieryuyi/go-headless/actions/runs/50251870990) and CSS fuzz run [50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071).
