@@ -2917,3 +2917,33 @@ func TestCSSHasMemoizedBacktrackingAcrossMixedCombinators(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSHasLinearCombinatorsUseDeterministicMatching(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.card:has(> .outer > .middle + .target) { color: blue; }
+		.card { color: red; }
+	</style></head><body>
+		<section class="card" id="matched">
+			<div class="outer"><span class="middle"></span><span class="target"></span></div>
+		</section>
+		<section class="card" id="unmatched">
+			<div class="outer"><span class="middle"></span><span class="gap"></span><span class="target"></span></div>
+		</section>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, tc := range []struct {
+		id string
+		want string
+	}{
+		{"matched", "blue"},
+		{"unmatched", "red"},
+	} {
+		style, err := doc.ComputedStyle("#"+tc.id)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.id, err) }
+		if got, _ := style.Get("color"); got != tc.want {
+			t.Errorf("#%s color = %q, want %q", tc.id, got, tc.want)
+		}
+	}
+}
