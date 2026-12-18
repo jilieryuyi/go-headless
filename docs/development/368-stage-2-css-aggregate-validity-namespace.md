@@ -14,12 +14,25 @@ Ensure `:valid` and `:invalid` only apply aggregate form / fieldset validity sem
 
 - [x] Refresh `main` and inspect aggregate validity matching and existing validity-container tests.
 - [x] Identify that the form/fieldset aggregate branch dispatches by local tag name before namespace validation.
-- [ ] Add the narrow namespace guard in `css.go`.
-- [ ] Add foreign-content negative tests and HTML integration-point positive controls in `css_validity_container_test.go`.
+- [x] Add the narrow namespace guard in `css.go` (`f898c7b`).
+- [x] Add foreign-content negative tests and HTML integration-point positive controls in `css_validity_container_test.go` (`737a8a3`); use `<mrow>` for the foreign MathML fieldset fixture (`f590a04`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head CI on Ubuntu, Windows, and macOS; CI does not block Stage 369.
-- [ ] Update plan, roadmap, and this record with exact commits and validation.
+- [ ] Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; final validation pending. CI does not block Stage 369.
+- [x] Update plan, roadmap, and this record with exact commits.
+- [ ] Record final exact-head CI results.
 
 ## Status
 
-PLANNED; IMPLEMENTATION NOT YET COMMITTED.
+## Commits
+
+- Implementation: `f898c7b6b3c9f8f04764c70430370ca863fc0ab0`.
+- Regression tests: `737a8a3d897ed9ab89165412a69123ae88f4bde2`.
+- MathML fixture correction: `f590a04749befa5c230e2eb3660a28d66e3de1d1`.
+
+## Validation
+
+- Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; final result pending.
+
+## Status
+
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI PENDING.
