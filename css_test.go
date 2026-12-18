@@ -2862,3 +2862,24 @@ func TestCSSHasSelectorListSharesCandidateTraversal(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSHasIterativeTraversalHandlesDeepElementTrees(t *testing.T) {
+	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	current := anchor
+	for i := 0; i < 12000; i++ {
+		// Non-element nodes between elements must not disrupt traversal.
+		current.AppendChild(&xhtml.Node{Type: xhtml.CommentNode, Data: "separator"})
+		current.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: " "})
+		child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+		current.AppendChild(child)
+		current = child
+	}
+	current.Attr = []xhtml.Attribute{{Key: "class", Val: "target"}}
+
+	selectors, ok := parseCSSRelativeSelectorList(".target")
+	if !ok { t.Fatal("parse relative selector") }
+	if !matchesCSSHas(anchor, selectors) {
+		t.Fatal(":has() failed to find a deeply nested element")
+	}
+}
