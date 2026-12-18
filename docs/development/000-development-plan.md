@@ -2955,7 +2955,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Restrict in-range/out-of-range applicability to HTML namespace inputs in `css.go` (`fbd82cb`).
 - [x] Add colocated SVG / MathML regressions and HTML integration-point positive controls in `css_editability_test.go` and `css_input_state_test.go`.
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Exact-head Go CI run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) is queued; CI does not block Stage 368.
+- [x] Run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) exposed invalid `<mi>` MathML fixtures (HTML text integration points), corrected to `<mrow>`.
+- [ ] Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS. CI does not block Stage 368.
 - Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](367-stage-2-css-editability-placeholder-range-namespace.md).
 
 
@@ -2963,8 +2964,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect `:valid` / `:invalid` aggregate form and fieldset matching.
 - [x] Identify local-name dispatch before HTML namespace validation for form/fieldset nodes.
-- [ ] Restrict aggregate `:valid` / `:invalid` evaluation to HTML namespace form and fieldset elements.
-- [ ] Add SVG / MathML foreign-content negative tests and HTML integration-point positive controls in `css_validity_container_test.go`.
+- [x] Restrict aggregate `:valid` / `:invalid` evaluation to HTML namespace form and fieldset elements in `css.go` (`f898c7b`).
+- [x] Add SVG / MathML foreign-content negative tests and HTML integration-point positive controls in `css_validity_container_test.go` (`737a8a3`, MathML fixture correction `f590a04`).
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 369.
+- [ ] Verify combined exact-head Ubuntu, Windows, and macOS CI via run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435); CI does not block Stage 369.
 - Detailed record: [368-stage-2-css-aggregate-validity-namespace.md](368-stage-2-css-aggregate-validity-namespace.md).
