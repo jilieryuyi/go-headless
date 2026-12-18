@@ -3354,6 +3354,37 @@ func TestCSSHasReusesTraversalStackAcrossGeneralSiblingRegions(t *testing.T) {
 }
 
 
+
+func TestCSSHasRelativeNestedIsFunctionalSelector(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="anchor"><span class="target"></span></section>
+		<section id="other"><span class="miss"></span></section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	selectors, ok := parseCSSRelativeSelectorList(":is(:is(.target))")
+	if !ok {
+		t.Fatal("nested :is() relative selector should be accepted")
+	}
+	for _, tc := range []struct {
+		id   string
+		want bool
+	}{
+		{id: "anchor", want: true},
+		{id: "other", want: false},
+	} {
+		anchor := findCSSMatch(doc.root, "#"+tc.id)
+		if anchor == nil {
+			t.Fatalf("anchor %q not found", tc.id)
+		}
+		if got := matchesCSSHas(anchor, selectors); got != tc.want {
+			t.Errorf("matchesCSSHas(%q) = %v, want %v", tc.id, got, tc.want)
+		}
+	}
+}
+
 func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 	for _, seed := range []string{
 			"> .child",
