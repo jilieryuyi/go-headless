@@ -4781,3 +4781,40 @@ func TestCSSSelectorCommentsAreRemovedWithoutCreatingWhitespace(t *testing.T) {
 		t.Errorf("unterminated trailing comment should consume to EOF after the valid prefix, got %#v", got)
 	}
 }
+
+
+func TestCSSCustomPropertyCycleGraphMarksOnlyCycleMembers(t *testing.T) {
+	custom := map[string]string{
+		"--self":        "var(--self)",
+		"--entry":       "var(--middle)",
+		"--middle":      "var(--cycle-a)",
+		"--cycle-a":     "var(--cycle-b)",
+		"--cycle-b":     "var(--cycle-a)",
+		"--consumer":    "var(--cycle-b)",
+		"--other-a":     "var(--other-b)",
+		"--other-b":     "var(--other-a)",
+		"--independent": "var(--missing, teal)",
+	}
+
+	cycles := findCSSCustomPropertyCycles(custom)
+	want := map[string]bool{
+		"--self":    true,
+		"--cycle-a": true,
+		"--cycle-b": true,
+		"--other-a": true,
+		"--other-b": true,
+	}
+	if len(cycles) != len(want) {
+		t.Fatalf("cycle graph marked %d properties, want exactly %d: %#v", len(cycles), len(want), cycles)
+	}
+	for name := range want {
+		if !cycles[name] {
+			t.Errorf("cycle graph omitted cycle member %s: %#v", name, cycles)
+		}
+	}
+	for _, name := range []string{"--entry", "--middle", "--consumer", "--independent"} {
+		if cycles[name] {
+			t.Errorf("acyclic property %s was incorrectly marked as a cycle member", name)
+		}
+	}
+}
