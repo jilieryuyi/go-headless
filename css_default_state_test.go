@@ -100,7 +100,7 @@ func TestCSSDefaultAndCheckedApplicabilityMatrix(t *testing.T) {
 func TestCSSDefaultSubmitButtonTypeApplicability(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<form id="missing-type">
-			<button id="missing-type-first>Missing</button>
+			<button id="missing-type-first"Missing</button>
 			<button id="invalid-type-later" type="invalid">Later</button>
 		</form>
 		<form id="empty-type">
