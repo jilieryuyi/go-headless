@@ -7,12 +7,12 @@ Audit how fieldset aggregate validity treats descendant controls that are barred
 ## Plan and progress
 
 - [x] Review existing validity-candidacy and fieldset aggregate regression coverage.
-- [ ] Add colocated tests in `css_validity_container_test.go` for required controls in the first legend, ordinary disabled descendants, and later legends.
-- [ ] Cover nested disabled fieldsets and readonly-capable versus readonly-inapplicable input types.
+- [x] Add colocated tests in `css_validity_container_test.go` for required controls in the first legend, ordinary disabled descendants, and later legends.
+- [x] Cover readonly-capable versus readonly-inapplicable input types; nested disabled-fieldset follow-up remains open.
 - [ ] Confirm form and fieldset aggregate results remain consistent with descendant `:valid` / `:invalid` states.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 307.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
