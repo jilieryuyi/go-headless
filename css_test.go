@@ -3554,3 +3554,43 @@ func TestCSSHasAcceptsLongValidRelativeSelectorChains(t *testing.T) {
 		t.Fatalf("parsed %d relative selectors, want 1", len(selectors))
 	}
 }
+
+
+// TestCSSHasLongRelativeSelectorWithNestedFunctionalSelector checks that
+// nested functional-selector commas remain scoped while a long chain is split.
+func TestCSSHasLongRelativeSelectorWithNestedFunctionalSelector(t *testing.T) {
+	const compounds = 1024
+	var source strings.Builder
+	for i := 0; i < compounds-1; i++ {
+		if i > 0 {
+			source.WriteByte(' ')
+		}
+		source.WriteString(".node")
+	}
+	source.WriteString(" :is(:is(.target, .alternate), .fallback)")
+
+	selectors, ok := parseCSSRelativeSelectorList(source.String())
+	if !ok {
+		t.Fatalf("parseCSSRelativeSelectorList rejected a %d-compound chain with nested :is()", compounds)
+	}
+	if len(selectors) != 1 {
+		t.Fatalf("parsed %d relative selectors, want 1", len(selectors))
+	}
+	selector := selectors[0]
+	if got, want := len(selector.parts), compounds+1; got != want {
+		t.Fatalf("parsed %d selector parts, want %d including the implicit anchor", got, want)
+	}
+	last := selector.parts[len(selector.parts)-1]
+	if !strings.Contains(last, ":is(:is(") || !strings.Contains(last, ".alternate") || !strings.Contains(last, ".fallback") {
+		t.Fatalf("nested functional selector was not preserved in final compound: %q", last)
+	}
+
+	serialized := serializeCSSRelativeSelectorList(selectors)
+	roundTrip, ok := parseCSSRelativeSelectorList(serialized)
+	if !ok || len(roundTrip) != 1 {
+		t.Fatalf("round-trip parse failed for serialized long selector: ok=%v selectors=%d", ok, len(roundTrip))
+	}
+	if got := roundTrip[0].parts[len(roundTrip[0].parts)-1]; got != last {
+		t.Fatalf("round-trip final compound = %q, want %q", got, last)
+	}
+}
