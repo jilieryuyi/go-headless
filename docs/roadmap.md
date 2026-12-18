@@ -304,3 +304,5 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS :is() and :where() functional pseudo-classes](development/065-stage-2-css-is-where-functional-pseudo-classes.md)
 
 - [Stage 2 CSS :has() relational pseudo-class](development/066-stage-2-css-has-relational-pseudo-class.md)
+
+- [Stage 2 CSS :not() selector-list support](development/067-stage-2-css-not-selector-list-support.md)
