@@ -608,7 +608,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Recognize mixed-case `inherit`, `initial`, and `unset` in computed-style processing.
 - [x] Preserve case-sensitive ordinary custom-property values and test CSS-wide behavior for custom and ordinary properties.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50210183883).
 
 
 ### Stage 097 — Do not reinterpret CSS-wide keywords after var() substitution
