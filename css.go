@@ -2437,27 +2437,25 @@ func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
  if firstOption != option {
   return false
  }
- value := ""
  if hasCSSAttribute(option, "value") {
-  value = attribute(option, "value")
- } else {
-  var collectText func(*xhtml.Node)
-  var builder strings.Builder
-  collectText = func(current *xhtml.Node) {
-   for child := current.FirstChild; child != nil; child = child.NextSibling {
-    if child.Type == xhtml.TextNode {
-     builder.WriteString(child.Data)
-    } else if child.Type == xhtml.ElementNode {
-     collectText(child)
-    }
+  // An explicit value is used verbatim. Whitespace is not stripped:
+  // only the exact empty string is the placeholder-label value.
+  return attribute(option, "value") == ""
+ }
+ var collectText func(*xhtml.Node)
+ var builder strings.Builder
+ collectText = func(current *xhtml.Node) {
+  for child := current.FirstChild; child != nil; child = child.NextSibling {
+   if child.Type == xhtml.TextNode {
+    builder.WriteString(child.Data)
+   } else if child.Type == xhtml.ElementNode {
+    collectText(child)
    }
   }
-  collectText(option)
-  value = builder.String()
  }
- // The fallback option value is its text with surrounding ASCII
- // whitespace removed; whitespace-only content therefore has an empty value.
- return trimCSSWhitespace(value) == ""
+ collectText(option)
+ // Without an explicit value, surrounding ASCII whitespace is stripped.
+ return trimCSSWhitespace(builder.String()) == ""
 }
 
 func isCSSOptionDisabled(option *xhtml.Node) bool {
