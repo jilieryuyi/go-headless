@@ -7,13 +7,13 @@ Cross-check required single-select placeholder-label handling and default option
 ## Plan and progress
 
 - [x] Inspect select placeholder detection, disabled option handling, and aggregate validity traversal.
-- [ ] Add colocated tests in `css_validity_container_test.go` for placeholder-selected and explicitly selected required single-select controls.
-- [ ] Cover implicit default selection when the first option is disabled directly and through a disabled optgroup.
-- [ ] Cover required multiple-select selection independently of single-select placeholder rules.
-- [ ] Assert descendant select and enclosing fieldset/form aggregate states.
+- [x] Add colocated tests in `css_validity_container_test.go` for placeholder-selected and explicitly selected required single-select controls.
+- [x] Cover implicit default selection when the first option is disabled directly and through a disabled optgroup.
+- [x] Cover required multiple-select selection independently of single-select placeholder rules.
+- [x] Assert descendant select and enclosing fieldset/form aggregate states.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 312.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
