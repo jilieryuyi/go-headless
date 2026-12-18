@@ -2890,3 +2890,14 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Correct readonly textarea constraint-validation candidacy in `css.go` and add isolated regression.
 - [ ] Corrective exact-head CI and cross-platform tests/vet remain unverified.
 - Detailed record: [289-stage-2-css-required-optional-applicability.md](289-stage-2-css-required-optional-applicability.md).
+
+
+### Stage 290 — Read-only/read-write editability boundaries
+
+- [x] Audit `matchesCSSStructuralPseudo`, `isCSSInputReadonlyApplicable`, and `isCSSContentEditable`.
+- [x] Confirm dedicated regression matrix is absent.
+- [ ] Add input-type readonly applicability matrix and textarea/disabled-fieldset cases.
+- [ ] Add contenteditable inheritance and nested override cases.
+- [ ] Verify non-editable elements and select do not match `:read-write`.
+- [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI.
+- Detailed record: [290-stage-2-css-readonly-readwrite-editability.md](290-stage-2-css-readonly-readwrite-editability.md).
