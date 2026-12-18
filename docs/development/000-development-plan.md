@@ -2181,3 +2181,18 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Implement `:lang()` validation, normalization, and matching.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [220-stage-2-css-lang-pseudo-class.md](220-stage-2-css-lang-pseudo-class.md).
+
+
+### Stage 219 — Top-level CSS selector-list recovery
+
+- [x] Preserve established forgiving branch recovery in stylesheet headers and top-level selector matching.
+- [x] Add colocated regression tests for invalid branches followed by valid branches.
+- [ ] Verify exact-head tests, vet, and cross-platform CI (runs `50284786013` / `50284786174` queued).
+- Detailed record: [219-stage-2-css-top-level-selector-list-error-handling.md](219-stage-2-css-top-level-selector-list-error-handling.md).
+
+### Stage 220 — CSS :lang() selector support
+
+- [x] Add `css_test.go` coverage for language ranges and inherited language metadata.
+- [x] Implement `:lang()` normalization and nearest-ancestor matching.
+- [ ] Verify exact final-head tests, vet, and cross-platform CI.
+- Detailed record: [220-stage-2-css-lang-pseudo-class.md](220-stage-2-css-lang-pseudo-class.md).
