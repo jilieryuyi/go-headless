@@ -2137,6 +2137,7 @@ func cssInputType(node *xhtml.Node) string {
  return "text"
 }
 
+// isCSSRequiredAttributeApplicable reports whether :required / :optional apply to an HTML control.
 func isCSSRequiredAttributeApplicable(node *xhtml.Node) bool {
  if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" { return false }
  switch asciiLower(node.Data) {
