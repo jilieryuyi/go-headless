@@ -8,11 +8,11 @@ Lock down that `:enabled` and `:disabled` apply to every input type, including m
 
 - [x] Inspect the `:enabled` / `:disabled` matcher and confirm it gates by the input element, not by input type.
 - [x] Review existing disabled-state and input-type test coverage.
-- [ ] Add a colocated input-type matrix to `css_disabled_state_test.go`.
-- [ ] Cover direct disabled attributes and disabled-fieldset inheritance for representative input types.
-- [ ] Cover missing, empty, and unknown type fallback without treating these as non-input elements.
-- [ ] Run focused/full CGO-disabled tests and vet; record exact-head cross-platform CI independently.
-- [ ] Update roadmap and stage record with implementation and verification evidence.
+- [x] Add a colocated input-type matrix to `css_disabled_state_test.go`.
+- [x] Cover direct disabled attributes and disabled-fieldset inheritance for text, hidden, checkbox, submit, missing, empty, and unknown input types.
+- [x] Cover missing, empty, and unknown type fallback without treating these as non-input elements.
+- [ ] Run focused/full CGO-disabled tests and vet; record exact-head cross-platform CI independently. The GitHub commit-workflow lookup returned no run for the test commit; no local Go execution is available in this session.
+- [x] Update roadmap and stage record with implementation and verification evidence.
 
 ## Scope
 
@@ -20,4 +20,4 @@ Static HTML attribute state only. Runtime IDL property changes and form submissi
 
 ## Status
 
-PLANNED. No implementation or validation is claimed yet. CI queue/failure does not block the next development increment.
+IMPLEMENTATION AND REGRESSION TESTS COMMITTED; VALIDATION PENDING. Test commit: [5d39720b](https://github.com/jilieryuyi/go-headless/commit/5d39720bfe0e2b6a7f2f61e4d3a356c86309a805). Added 21 enabled/disabled selector assertions across direct and fieldset-inherited states. No test/vet or CI success is claimed. CI queue/failure does not block the next development increment.
