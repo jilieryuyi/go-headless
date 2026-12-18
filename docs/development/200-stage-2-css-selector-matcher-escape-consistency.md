@@ -55,3 +55,10 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 - Re-run exact-head CI after correction; acceptance remains pending.
 
 - Added `:nth-child(1 of #escaped-id)` cascade regression: the escaped ID must match the sibling filter and contribute ID specificity in addition to the pseudo-class specificity. Exact-head CI pending.
+
+
+## Latest verification snapshot
+
+- Corrected fixture commit `538f6588256d2fe118e20d2ee060785a2de057b4`: Go Ubuntu and Windows jobs completed successfully; macOS was queued at the last check. CSS selector/dependency Fuzz remained in progress.
+- Added the `:nth-child(1 of #a\\3E b)` sibling-filter and specificity regression in `69baa6cd85d980636d16f6d45e04abfaa33428fe`.
+- Latest Go run: [50276173722](https://github.com/jilieryuyi/go-headless/actions/runs/50276173722), queued. Latest CSS Fuzz run: [50276173715](https://github.com/jilieryuyi/go-headless/actions/runs/50276173715), queued. No exact-head test result is available yet.
