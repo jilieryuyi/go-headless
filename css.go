@@ -1002,8 +1002,20 @@ func findCSSFunctionEnd(source string, open int) int {
 		if insideAttribute || ch != ':' { continue }
 		start := i + 1
 		end := start
-		for end < len(source) && (source[end] >= 'a' && source[end] <= 'z' || source[end] >= 'A' && source[end] <= 'Z' || source[end] == '-') { end++ }
-		if asciiLower(source[start:end]) == "has" && end < len(source) && source[end] == '(' { return true }
+		for end < len(source) {
+			if source[end] == '\\' {
+				next := consumeCSSEscape(source, end)
+				if next <= end+1 || next > len(source) { break }
+				end = next
+				continue
+			}
+			r, size := utf8.DecodeRuneInString(source[end:])
+			if r == utf8.RuneError && size == 1 { break }
+			if !isCSSNameChar(r) && r != '-' { break }
+			end += size
+		}
+		name, validName := decodeCSSIdentifier(source[start:end])
+		if validName && asciiLower(name) == "has" && end < len(source) && source[end] == '(' { return true }
 	}
 	return false
 }
