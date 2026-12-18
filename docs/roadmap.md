@@ -956,3 +956,19 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover comment-like delimiters and structural punctuation inside quoted attribute values.
 - [x] Verify cross-platform CI across Ubuntu, macOS, and Windows (run [50244650369](https://github.com/jilieryuyi/go-headless/actions/runs/50244650369)).
 - [ ] Verify bounded relative-selector Fuzz on current `main` (run [50244725191](https://github.com/jilieryuyi/go-headless/actions/runs/50244725191); in progress).
+
+
+### Stage 145 — CSS `:has()` comment-like delimiters in attribute strings
+
+- [x] Cover comment-like delimiters and structural punctuation inside quoted attribute values in root `css_test.go`.
+- [x] Cross-platform test/vet CI passed (Ubuntu, macOS, Windows): [run 50244650369](https://github.com/jilieryuyi/go-headless/actions/runs/50244650369).
+- [x] Bounded relative-selector Fuzz passed: [run 50244725191](https://github.com/jilieryuyi/go-headless/actions/runs/50244725191).
+
+### Stage 146 — CSS attribute-selector boundary audit
+
+<badge>PLANNED</badge>
+
+- [ ] Audit current attribute-selector grammar and matching behavior.
+- [ ] Add colocated regression tests for empty values, operators, flags, escapes, and malformed brackets.
+- [ ] Add focused fuzz seeds, then run full tests/vet and cross-platform CI.
+- [ ] Record exact implementation and verification results in [146-stage-2-css-attribute-selector-boundaries.md](development/146-stage-2-css-attribute-selector-boundaries.md).
