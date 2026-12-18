@@ -2256,3 +2256,74 @@ func TestCSSRequiredSelectSelectedDisabledOptionsRemainSelectedValues(t *testing
 		}
 	}
 }
+
+
+func TestCSSRequiredSelectPlaceholderDoesNotApplyInsideOptgroup(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="group-default-form">
+			<fieldset id="group-default-fieldset">
+				<select id="group-default-empty-value" required>
+					<optgroup label="Choices">
+						<option value="">Nested empty value</option>
+						<option value="ready">Ready</option>
+					</optgroup>
+				</select>
+			</fieldset>
+		</form>
+		<form id="after-disabled-form">
+			<fieldset id="after-disabled-fieldset">
+				<select id="after-disabled-group-empty-value" required>
+					<option value="" disabled>Disabled direct placeholder</option>
+					<optgroup label="Choices">
+						<option value="">Nested empty value</option>
+						<option value="ready">Ready</option>
+					</optgroup>
+				</select>
+			</fieldset>
+		</form>
+		<form id="direct-placeholder-form">
+			<fieldset id="direct-placeholder-fieldset">
+				<select id="direct-placeholder" required>
+					<option value="">Direct placeholder</option>
+					<optgroup label="Choices">
+						<option value="ready">Ready</option>
+					</optgroup>
+				</select>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#group-default-empty-value:valid`,
+		`#group-default-fieldset:valid`,
+		`#group-default-form:valid`,
+		`#after-disabled-group-empty-value:valid`,
+		`#after-disabled-fieldset:valid`,
+		`#after-disabled-form:valid`,
+		`#direct-placeholder:invalid`,
+		`#direct-placeholder-fieldset:invalid`,
+		`#direct-placeholder-form:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#group-default-empty-value:invalid`,
+		`#group-default-fieldset:invalid`,
+		`#group-default-form:invalid`,
+		`#after-disabled-group-empty-value:invalid`,
+		`#after-disabled-fieldset:invalid`,
+		`#after-disabled-form:invalid`,
+		`#direct-placeholder:valid`,
+		`#direct-placeholder-fieldset:valid`,
+		`#direct-placeholder-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
