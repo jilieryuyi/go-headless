@@ -3382,9 +3382,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 353 — Unowned radio-group membership and Form Owner isolation audit
-**Status: AUDIT COMPLETE; TEST-ONLY COVERAGE GAP IDENTIFIED**
-- [x] Confirm unowned controls use a nil Form Owner and may group with same-name unowned peers.
-- [x] Confirm explicit Form-owned controls are partitioned by owner pointer.
-- [x] Identify missing direct coverage for unowned peers and nil-vs-non-nil owner isolation.
-- [ ] Add focused regression in css_validity_container_test.go.
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+- [x] Confirm unowned controls group with same-name unowned peers.
+- [x] Verify unowned checked peers do not satisfy same-name radios explicitly owned by a Form.
+- [x] Verify Form aggregate validity remains isolated by Form Owner.
+- [x] Keep tests in css_validity_container_test.go; no production change was needed.
+- [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [353-stage-2-css-unowned-radio-group-owner-audit.md](development/353-stage-2-css-unowned-radio-group-owner-audit.md).
