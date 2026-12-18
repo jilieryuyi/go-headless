@@ -30,3 +30,10 @@ Verify nested `:is()`, `:not()`, and `:where()` matching for adjacent- and gener
 - Each case checks authored and serialized/normalized selectors.
 - Test commit: `a6758a452c64fa6b65d1e5e367450094ab9d9f6a`.
 - No production change was made; verification is pending.
+
+
+## Latest CI progress
+
+- Go run [50279153335](https://github.com/jilieryuyi/go-headless/actions/runs/50279153335): Ubuntu and Windows tests/vet passed; macOS remained queued at latest check.
+- Fuzz run [50279153306](https://github.com/jilieryuyi/go-headless/actions/runs/50279153306): relative-selector and comment-removal fuzz passed; custom-property cycle fuzz was in progress; declaration-scanner fuzz had not started.
+- Stage 207 remains IN PROGRESS pending macOS and remaining fuzz steps.
