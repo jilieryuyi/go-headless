@@ -18,8 +18,8 @@ Audited the current implementation and added `TestCSSFunctionalPseudoClassSpecif
 ## Validation
 
 - [x] Ubuntu and Windows Go tests/vet passed on test commit `b12d20af523c7e0238a0c85e46a88fa5ed3cef92` (workflow run `50254471495`).
-- [ ] macOS Go tests/vet remains queued in run `50254471495`.
-- [ ] Bounded CSS Fuzz is running in workflow run `50254471561`.
+- [ ] macOS Go tests/vet remains queued in run `50254853358` for exact test head `41de75eb37a011452a2165b4deb222e883a0eac7`; Ubuntu and Windows passed.
+- [x] Bounded CSS Fuzz passed on exact test head in run `50254853188`.
 - [ ] Stage closure requires macOS and Fuzz completion.
 
 
