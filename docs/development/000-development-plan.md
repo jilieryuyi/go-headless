@@ -2356,3 +2356,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Reuse colocated root css_test.go regression coverage for :out-of-range:invalid.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI; track the unrelated :checked failures separately.
 - Detailed record: [235-stage-2-css-range-validity-composition.md](235-stage-2-css-range-validity-composition.md).
+
+
+### Stage 236 — CSS :checked fixture applicability
+
+- [x] Confirm the existing matcher correctly restricts :checked to checkbox/radio inputs and selected options.
+- [x] Correct the two root css_test.go fixtures to use explicit checkbox types.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [236-stage-2-css-checked-fixture-applicability.md](236-stage-2-css-checked-fixture-applicability.md).
