@@ -2,19 +2,19 @@
 
 ## Goal
 
-Require properly nested and matching simple-block delimiters while finding the end of a CSS function. The current independent depth counters can accept crossed delimiters such as `([)]`, even though CSS simple blocks must close in last-in-first-out order.
+Use a typed delimiter stack while finding the end of a CSS function. CSS simple-block parsing closes only the innermost matching block; a different closing token inside a block is ordinary component-value content and must not close an outer block.
 
 ## Audit findings
 
 - Stage 173 extended the shared `findCSSFunctionEnd` scanner to track parentheses, square brackets, and curly braces.
 - It currently uses independent counters. This protects a closing parenthesis while any bracket/brace depth is nonzero, but does not ensure that a closer matches the most recently opened block.
-- Crossed delimiter sequences can therefore be accepted and may cause the scanner to find a later, incorrect function boundary.
+- Independent counters do not model innermost block ownership explicitly. A typed stack makes it clear that `)` inside `[...]` cannot close the outer `var()`, while preserving CSS token behavior for mismatched closers.
 - Both CSS variable substitution and custom-property dependency extraction share this scanner, so a single stack-based correction protects both.
 
 ## Plan
 
-1. Add root `css_test.go` regressions for crossed delimiters, unmatched closers, valid mixed nesting, strings, and escaped delimiters.
-2. Replace independent counters with a typed delimiter stack in `findCSSFunctionEnd`.
+1. Add root `css_test.go` regressions for valid mixed nesting, right parentheses inside square/curly blocks, strings, and escaped delimiters.
+2. Replace independent counters with a typed delimiter stack in `findCSSFunctionEnd`; only a closer matching the top stack entry may pop it.
 3. Preserve quote and CSS escape handling.
 4. Run Go tests/vet and bounded CSS Fuzz on the exact production head; CI remains non-blocking.
 
