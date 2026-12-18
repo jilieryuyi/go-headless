@@ -24,3 +24,11 @@ Use a typed delimiter stack while finding the end of a CSS function. CSS simple-
 - [x] Added root `css_test.go` coverage for valid mixed nesting, crossed parenthesis/bracket and bracket/brace delimiters, mismatched closers, quoted delimiters, escaped delimiters, and `var()` substitution rejection.
 - [x] Replaced independent counters with a typed delimiter stack in `findCSSFunctionEnd`; both variable substitution and dependency extraction use this shared scanner (production commit `5419d48a`).
 - [ ] Initial test fixtures were corrected after the pre-fix run exposed incorrect expected offsets and malformed test inputs. Latest regression test commit `fec6cfde`: Windows/Ubuntu tests running, macOS queued; bounded CSS Fuzz queued. Exact production head validation pending.
+
+
+## Follow-up verification update
+
+- [x] Rechecked Stage 174 Go workflow run [50261739272](https://github.com/jilieryuyi/go-headless/actions/runs/50261739272): Ubuntu and Windows test/vet jobs passed; macOS remained queued at the latest observation.
+- [x] Continued development without waiting for the queued macOS job, in accordance with the repository CI policy.
+- [ ] Stage 174 remains open until macOS exact-head validation is available.
+- Follow-up scanner edge-case work is tracked separately as [Stage 175](175-stage-2-css-function-string-newline-boundaries.md).
