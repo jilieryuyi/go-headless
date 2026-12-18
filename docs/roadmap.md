@@ -2556,11 +2556,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 264 — Aggregate fieldset validity with nested range controls
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — PARTIAL CI VALIDATION**
 
 - [x] Verify nested out-of-range controls invalidate inner and outer fieldsets.
 - [x] Verify disabled range controls do not contribute to fieldset invalidity.
 - [x] Verify the first-legend disabled-fieldset exemption still contributes to invalidity.
 - [x] Keep tests in `css_validity_container_test.go`.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Ubuntu and Windows full tests/vet passed in run [50300466390](https://github.com/jilieryuyi/go-headless/actions/runs/50300466390).
+- [ ] macOS exact-head validation remains queued.
 - Detailed record: [264-stage-2-css-fieldset-range-aggregate-validity.md](development/264-stage-2-css-fieldset-range-aggregate-validity.md).
