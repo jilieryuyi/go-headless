@@ -526,4 +526,4 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Count filtered siblings for forward and reverse indexing.
 - [x] Include filter-list maximum specificity.
 - [x] Keep regression tests grouped in root `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50211683413).
