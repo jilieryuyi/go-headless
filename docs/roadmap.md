@@ -1621,3 +1621,14 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 - [ ] Exact-head bounded CSS fuzz.
 - Detailed record: [Stage 187](development/187-stage-2-css-declaration-recovery-fuzz-seeds.md).
 
+
+
+### Stage 188 — CSS declaration recovery after leading comments
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found that a leading CSS comment containing a colon prevents malformed declaration recovery from recognizing the following property.
+- [ ] Make declaration-start lookahead skip leading whitespace and comments.
+- [ ] Add colocated helper, splitter, and fuzz-corpus regressions in root `css_test.go`.
+- [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 188](development/188-stage-2-css-declaration-recovery-leading-comments.md).
