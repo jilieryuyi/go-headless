@@ -3292,3 +3292,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Record that local `go test ./...` and `go vet ./...` were not run because no local Go workspace is available.
 - [x] Continue development independently of CI status.
 - Detailed record: [342-stage-2-css-form-state-validation-handoff.md](development/342-stage-2-css-form-state-validation-handoff.md).
+
+### Stage 343 — Constraint-validation candidate applicability edge audit
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Audit input type fallback, readonly applicability, disabled Fieldset inheritance, datalist ancestry, and aggregate validity candidate boundaries.
+- [ ] Add a regression only for a concrete uncovered applicability edge.
+- [ ] Update the stage record and roadmap; CI does not gate subsequent work.
+- Detailed record: [343-stage-2-css-constraint-candidate-applicability-audit.md](development/343-stage-2-css-constraint-candidate-applicability-audit.md).
