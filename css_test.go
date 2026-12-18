@@ -5776,7 +5776,7 @@ func TestParseCSSRecoversOuterRuleAfterUnclosedFunctionWithoutDeclaration(t *tes
 	if len(rules) != 1 {
 		t.Fatalf("parseCSS returned %d rules, want only the following valid rule", len(rules))
 	}
-	if got := rules[0].selectors[0].raw; got != "span" {
+	if got := strings.Join(rules[0].selectors[0].parts, " "); got != "span" {
 		t.Fatalf("following selector = %q, want span", got)
 	}
 	if got := rules[0].declarations["color"].value; got != "blue" {
