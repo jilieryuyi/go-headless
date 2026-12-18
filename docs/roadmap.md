@@ -642,3 +642,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Share following-sibling traversal across adjacent/general-sibling branches.
 - [x] Add mixed selector-list regression tests in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` iterative candidate traversal](development/113-stage-2-css-has-iterative-candidate-traversal.md)
+
+### Stage 113 — Make `:has()` candidate traversal iterative
+
+- [x] Use an explicit stack for deep candidate subtrees.
+- [x] Skip non-element nodes while preserving element document order.
+- [x] Add deep-tree regression coverage in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
