@@ -19,3 +19,13 @@ Implement the HTML definition of actually disabled options and optgroups: they a
 ## Status
 
 - Plan recorded; implementation pending.
+
+## Progress update
+
+- [x] Added `isCSSDisabledBySelect`, which resolves the nearest ancestor select and includes disabled-fieldset inheritance on that select.
+- [x] `option` now inherits disabledness from its nearest select and disabled parent optgroup; `optgroup` inherits disabledness from its nearest select.
+- [x] Added colocated tests for directly disabled select, inherited option/optgroup, directly disabled optgroup/option, enabled select, and select disabled through fieldset.
+- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+
+Implementation commit: [ff84c89ecf16279629323208001985a40bf8dd77](https://github.com/jilieryuyi/go-headless/commit/ff84c89ecf16279629323208001985a40bf8dd77).
+Test commit: [fd5f0f6aa0764cd349f0f9b0e3b33d043c4ef278](https://github.com/jilieryuyi/go-headless/commit/fd5f0f6aa0764cd349f0f9b0e3b33d043c4ef278).
