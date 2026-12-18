@@ -2237,3 +2237,47 @@ func TestCSSCustomPropertyInvalidLocalValueWithoutInheritedValueRemainsUnset(t *
 		t.Fatalf("unresolved ordinary declaration color = %q (present=%v), want modeled initial black", got, ok)
 	}
 }
+
+
+func TestCSSWideKeywordsAreCaseInsensitive(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#root { --tone: teal; color: navy; }
+		#inherit { --tone: InHeRiT; color: INHERIT; }
+		#unset { --tone: UnSeT; color: uNsEt; }
+		#initial { --tone: INITIAL; color: InItIaL; }
+		#case-value { --tone: TeAl; color: var(--tone); }
+	</style></head><body><div id="root">
+		<div id="inherit"></div><div id="unset"></div>
+		<div id="initial"></div><div id="case-value"></div>
+	</div></body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for selector, want := range map[string]string{
+		"#inherit": "teal",
+		"#unset": "teal",
+		"#case-value": "TeAl",
+	} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if got, ok := style.Get("--tone"); !ok || got != want {
+			t.Errorf("%s --tone = %q (present=%v), want %q", selector, got, ok, want)
+		}
+	}
+	for selector, want := range map[string]string{
+		"#inherit": "navy",
+		"#unset": "navy",
+		"#initial": "black",
+		"#case-value": "TeAl",
+	} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if got, ok := style.Get("color"); !ok || got != want {
+			t.Errorf("%s color = %q (present=%v), want %q", selector, got, ok, want)
+		}
+	}
+	if style, err := doc.ComputedStyle("#initial"); err != nil {
+		t.Fatal(err)
+	} else if _, ok := style.Get("--tone"); ok {
+		t.Error("initial custom property should have its guaranteed-invalid initial value")
+	}
+}
