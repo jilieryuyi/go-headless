@@ -2387,3 +2387,48 @@ func TestCSSValidityPseudoClassesRespectInputTypeApplicability(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSRequiredCheckboxesAreIndependentAcrossAggregateOwners(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="ancestor-checkbox-form">
+			<fieldset id="checkbox-fieldset">
+				<input id="checked-required-no-value" type="checkbox" required checked>
+				<input id="unchecked-required-with-value" type="checkbox" required value="submitted">
+				<input id="reassigned-required-checkbox" type="checkbox" required form="checkbox-owner" value="external">
+			</fieldset>
+		</form>
+		<form id="checkbox-owner"></form>
+		<input id="external-required-checkbox" type="checkbox" required form="checkbox-owner" checked>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#checked-required-no-value:valid`,
+		`#unchecked-required-with-value:invalid`,
+		`#reassigned-required-checkbox:invalid`,
+		`#external-required-checkbox:valid`,
+		`#ancestor-checkbox-form:valid`,
+		`#checkbox-owner:invalid`,
+		`#checkbox-fieldset:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#checked-required-no-value:invalid`,
+		`#unchecked-required-with-value:valid`,
+		`#reassigned-required-checkbox:valid`,
+		`#external-required-checkbox:invalid`,
+		`#ancestor-checkbox-form:invalid`,
+		`#checkbox-owner:valid`,
+		`#checkbox-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
