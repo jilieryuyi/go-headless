@@ -4015,6 +4015,27 @@ func TestCSSAttributeSelectorCaseFlagsAndMalformedInputs(t *testing.T) {
 
 // TestCSSAttributeSelectorEscapedBoundaries checks escaped closing brackets,
 // escaped quotes, and delimiter-looking content inside quoted values.
+func TestCSSAttributeSelectorEscapedNamesPreserveParserDelimiters(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("attribute-name fixture was not found")
+	}
+	for _, name := range []string{"data=key", "data~", "data|", "data^", "data$", "data*", "data name", "data\"key", "data'key", "data]key"} {
+		target.Attr = append(target.Attr, xhtml.Attribute{Key: name, Val: "present"})
+		selector := "[" + strings.ReplaceAll(strings.ReplaceAll(name, "\\", "\\\\"), " ", "\\ ") + "]"
+		// Escape punctuation that has meaning to the attribute-selector scanner.
+		selector = "[" + strings.NewReplacer("=", "\\=", "~", "\\~", "|", "\\|", "^", "\\^", "$", "\\$", "*", "\\*", "\"", "\\\"", "'", "\\'", "]", "\\]").Replace(name) + "]"
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || got != target {
+			t.Errorf("selector %q did not match attribute name %q", selector, name)
+		}
+	}
+}
+
 func TestCSSAttributeSelectorEscapedBoundaries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="target" data]name="bracket" data-label="a&quot;b,]" data-note="left/*x*/right"></div>
