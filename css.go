@@ -3,6 +3,7 @@ package goheadless
 import (
 	"errors"
 	"math/big"
+	neturl "net/url"
 	"strconv"
 	"strings"
 	"unicode"
@@ -2476,11 +2477,29 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
     return false
    }
   }
-  if kind == "url" && value != "" {
-   if !strings.Contains(value, "://") { return false }
+  if kind == "url" && value != "" && !isCSSValidURL(value) {
+   return false
   }
  }
  return true
+}
+
+// isCSSValidURL validates the statically observable parts of an absolute URL.
+// Opaque and custom-scheme URLs are accepted; network schemes require a host.
+func isCSSValidURL(value string) bool {
+	if value == "" || strings.ContainsAny(value, " \\t\\r\\n\\f") {
+		return false
+	}
+	for _, r := range value {
+		if unicode.IsControl(r) { return false }
+	}
+	parsed, err := neturl.Parse(value)
+	if err != nil || parsed.Scheme == "" { return false }
+	switch asciiLower(parsed.Scheme) {
+	case "http", "https", "ftp", "ws", "wss":
+		return parsed.Hostname() != ""
+	}
+	return parsed.Opaque != "" || parsed.Host != "" || parsed.Path != ""
 }
 
 func isCSSSubmitButton(node *xhtml.Node) bool {
