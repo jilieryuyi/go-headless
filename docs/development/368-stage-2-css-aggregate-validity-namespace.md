@@ -28,10 +28,11 @@ Ensure `:valid` and `:invalid` only apply aggregate form / fieldset validity sem
 - Implementation: `f898c7b6b3c9f8f04764c70430370ca863fc0ab0`.
 - Regression tests: `737a8a3d897ed9ab89165412a69123ae88f4bde2`.
 - MathML fixture correction: `f590a04749befa5c230e2eb3660a28d66e3de1d1`.
+- Follow-up removal of invalid default-submitter expectation in a separate CSS pseudo-class regression: `8d6e3d43ee787a047db9a3161f61ff6c35eba4a1`.
 
 ## Validation
 
-- Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; final result pending.
+- Run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) exercised the new aggregate validity regression and reported no Stage 368 assertion failures; it failed on a separate Stage 366 `foreignObject` default-submitter expectation, removed in `8d6e3d4`. Fresh exact-head CI is pending.
 
 ## Status
 
