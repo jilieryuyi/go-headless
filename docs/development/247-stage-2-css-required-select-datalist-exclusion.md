@@ -6,9 +6,9 @@ Exclude option descendants of datalist elements from a select element's option l
 
 ## Plan and progress
 
-- [ ] Audit option-list exclusion boundaries for datalist descendants.
-- [ ] Stop select option enumeration when entering a datalist subtree, just as it stops at nested select subtrees.
-- [ ] Add root `css_test.go` DOM-level regressions proving datalist options cannot satisfy or override the owning select's required constraint.
+- [x] Audit option-list exclusion boundaries for datalist descendants.
+- [x] Stop select option enumeration when entering a datalist subtree, just as it stops at nested select subtrees.
+- [x] Add root `css_test.go` DOM-level regressions proving datalist options cannot satisfy or override the owning select's required constraint.
 - [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; continue development regardless of CI failures.
 
 ## Scope
@@ -23,7 +23,7 @@ Exclude option descendants of datalist elements from a select element's option l
 
 ## Commits
 
-- Plan: pending.
-- Implementation: pending.
-- Tests: pending.
-- Verification: pending.
+- Plan: `902920631894d391adbbcb8eb73c18aecc284db2`.
+- Implementation: `603c722e3a81555b94d802f27331c90af2a6152b`.
+- Tests: `3b834535f54619389ed5c0884b814f88d4561525`.
+- Verification: pending; CI runs `50295488531` (Go) and `50295488598` (CSS fuzz) queued.
