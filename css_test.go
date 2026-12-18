@@ -4634,6 +4634,8 @@ func TestCSSTypeSelectorUsesASCIICaseFoldingOnly(t *testing.T) {
 		{"K#latin-k", "latin-k"},
 		{"K#kelvin", "kelvin"},
 		{"DIV#CaseID.CaseClass", "CaseID"},
+		{"k#latin-two:nth-of-type(2)", "latin-two"},
+		{"K#kelvin:first-of-type", "kelvin"},
 	} {
 		got := findCSSMatch(doc.root, tc.selector)
 		if got == nil || attribute(got, "id") != tc.wantID {
