@@ -335,3 +335,54 @@ func TestCSSDisabledStatePseudoClassesOptionOwnershipIsolation(t *testing.T) {
 		`#legend-enabled-option:disabled`,
 	}, false)
 }
+
+
+func TestCSSDisabledStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<svg>
+			<input id="svg-input-disabled" disabled></input>
+			<select id="svg-select-disabled" disabled>
+				<option id="svg-option-disabled" disabled>one</option>
+				<optgroup id="svg-optgroup-disabled" disabled></optgroup>
+			</select>
+			<foreignObject>
+				<input id="html-input-in-svg" disabled>
+			</foreignObject>
+		</svg>
+		<math>
+			<mi><input id="math-input-disabled" disabled></input></mi>
+			<annotation-xml encoding="text/html">
+				<textarea id="html-textarea-in-math" disabled></textarea>
+			</annotation-xml>
+		</math>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#svg-input-disabled:enabled`,
+		`#svg-input-disabled:disabled`,
+		`#svg-select-disabled:enabled`,
+		`#svg-select-disabled:disabled`,
+		`#svg-option-disabled:enabled`,
+		`#svg-option-disabled:disabled`,
+		`#svg-optgroup-disabled:enabled`,
+		`#svg-optgroup-disabled:disabled`,
+		`#math-input-disabled:enabled`,
+		`#math-input-disabled:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched foreign-namespace element", selector)
+		}
+	}
+
+	assertCSSMatches(t, doc.root, []string{
+		`#html-input-in-svg:disabled`,
+		`#html-textarea-in-math:disabled`,
+	}, true)
+	assertCSSMatches(t, doc.root, []string{
+		`#html-input-in-svg:enabled`,
+		`#html-textarea-in-math:enabled`,
+	}, false)
+}
