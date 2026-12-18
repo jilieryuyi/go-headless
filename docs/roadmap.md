@@ -1853,3 +1853,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ubuntu and Windows tests/vet passed.
 - [ ] macOS tests/vet remains queued; all bounded selector Fuzz steps passed.
 - Detailed record: [Stage 210](development/210-stage-2-css-has-escaped-nesting-detection.md).
+
+
+### Stage 211 — DOM context-aware Element innerHTML
+
+**Status: IN PROGRESS**
+
+- [x] Audit the existing Element serialization and mutation API.
+- [ ] Add fragment-level innerHTML tests and implementation using context-aware HTML5 fragment parsing.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [Stage 211](development/211-stage-1-dom-context-aware-innerhtml.md).
