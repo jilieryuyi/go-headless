@@ -592,3 +592,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Verify matching backtracks to an earlier sibling candidate satisfying the complete relative selector.
 - [x] Keep CSS regression coverage consolidated in root `css_test.go`.
 - [x] Verify exact test commit `950b66b4051b1f9f93571d87dcf35d243f71b881` on Ubuntu, macOS, and Windows (Run 50213429616).
+
+
+- [Stage 2 CSS `:has()` descendant anchor boundary](development/108-stage-2-css-has-descendant-anchor-boundary.md)
+
+### Stage 108 — Keep `:has()` descendant matching inside its anchor
+
+- [x] Prevent descendant matching from using ancestors outside the `:has()` subject.
+- [x] Preserve descendant matching and backtracking within the relative-selector anchor.
+- [x] Keep regression tests in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
