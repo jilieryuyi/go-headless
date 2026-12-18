@@ -1949,7 +1949,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated DOM tests for element navigation, reparenting, replacement, removal, and cycle rejection.
 - [x] Implement safe element-only navigation and mutation APIs.
 - [x] Diagnose test-only wrapper pointer identity assumptions; tests now compare the underlying HTML nodes.
-- [ ] Verify exact-fix tests and vet across supported platforms.
+- [x] Correct navigation tests to compare underlying node identity, not wrapper pointers.
+- [ ] Verify exact-fix tests and vet across supported platforms (run `50283317511` queued).
 - Detailed record: [Stage 215](development/215-stage-1-dom-tree-navigation-mutation.md).
 
 
