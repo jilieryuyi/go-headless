@@ -6790,3 +6790,75 @@ func TestCSSHasNestedFunctionalPseudoMatching(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSHasNestedFunctionalPseudoSiblingMatching(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="container" class="container">
+			<span id="lead" class="lead"></span>
+			<span id="adjacent" class="adjacent"></span>
+			<span id="later" class="later"></span>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		name    string
+		query   string
+		matches bool
+	}{
+		{
+			name:    ":is() matches an adjacent sibling",
+			query:   `div.container:has(> span.lead + span:is(.adjacent))`,
+			matches: true,
+		},
+		{
+			name:    ":not() matches an allowed general sibling",
+			query:   `div.container:has(> span.lead ~ span:not(.missing))`,
+			matches: true,
+		},
+		{
+			name:    ":where() does not let adjacent sibling reach a later sibling",
+			query:   `div.container:has(> span.lead + span:where(.later))`,
+			matches: false,
+		},
+		{
+			name:    ":where() matches a later general sibling",
+			query:   `div.container:has(> span.lead ~ span:where(.later))`,
+			matches: true,
+		},
+		{
+			name:    ":not() rejects every general sibling candidate",
+			query:   `div.container:has(> span.lead ~ span:not(.adjacent, .later))`,
+			matches: false,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			selectors := parseSelectorList(tc.query)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.query, len(selectors))
+			}
+			normalized := serializeCSSSelectorList(selectors)
+			for _, query := range []string{tc.query, normalized} {
+				got := findCSSMatch(doc.root, query)
+				if !tc.matches {
+					if got != nil {
+						t.Errorf("findCSSMatch(%q) = %s#%s, want no match", query, got.Data, attribute(got, "id"))
+					}
+					continue
+				}
+				if got == nil {
+					t.Errorf("findCSSMatch(%q) = nil, want #container (normalized %q)", query, normalized)
+					continue
+				}
+				if id := attribute(got, "id"); id != "container" {
+					t.Errorf("findCSSMatch(%q) id = %q, want container (normalized %q)", query, id, normalized)
+				}
+			}
+		})
+	}
+}
