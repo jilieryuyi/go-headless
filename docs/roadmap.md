@@ -479,7 +479,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Restore inherited custom-property values when local declarations become invalid at computed-value time.
 - [x] Cover cycle, missing-reference, descendant-inheritance, and no-inherited-value cases.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50210183883).
 
 
 - [Stage 2 CSS-wide keyword case-insensitivity](development/096-stage-2-css-wide-keyword-case-insensitivity.md)
@@ -488,4 +488,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Handle mixed-case CSS-wide keywords in computed styles.
 - [x] Preserve the case of ordinary custom-property values.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS-wide keywords after var() substitution](development/097-stage-2-css-wide-keywords-after-var-substitution.md)
+
+### Stage 097 — Do not reinterpret CSS-wide keywords after var() substitution
+
+- [x] Apply CSS-wide semantics to authored values before substitution.
+- [x] Keep substituted keyword tokens from retroactively acquiring CSS-wide behavior.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
