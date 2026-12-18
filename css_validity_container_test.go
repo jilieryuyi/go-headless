@@ -1504,3 +1504,40 @@ func TestCSSReadOnlyReadWriteContentEditableInheritance(t *testing.T) {
   }
  }
 }
+
+func TestCSSReadonlyOnlyBarsConstraintValidationForApplicableInputTypes(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="owner">
+			<input id="readonly-text" type="text" required readonly>
+			<input id="readonly-checkbox" type="checkbox" required readonly>
+			<input id="readonly-radio" type="radio" name="choice" required readonly>
+			<input id="readonly-range" type="range" required readonly>
+			<input id="readonly-color" type="color" required readonly>
+			<textarea id="readonly-textarea" required readonly></textarea>
+		</form>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#readonly-text:valid`,
+		`#readonly-textarea:valid`,
+		`#readonly-checkbox:invalid`,
+		`#readonly-radio:invalid`,
+		`#readonly-range:valid`,
+		`#readonly-color:valid`,
+		`#owner:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#readonly-checkbox:valid`,
+		`#readonly-radio:valid`,
+		`#owner:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
