@@ -1491,3 +1491,6 @@ Stage 176: an initial Go run caught an unbalanced regression fixture; tests now 
 - [x] Use typed delimiter stack to prevent premature shorthand token splitting.
 - [ ] Exact-head Go tests/vet and bounded CSS Fuzz pending.
 - Detailed record: [Stage 177](development/177-stage-2-css-whitespace-delimiter-pairing.md).
+
+
+Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed, macOS queued; Fuzz 50262792695 running. Stage 177 Go run 50262961442 has Ubuntu passed, Windows in progress, macOS queued; Fuzz 50262961491 running. CI remains non-blocking.
