@@ -993,3 +993,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify exact-head regular CI across Ubuntu, macOS, and Windows (run [50243986995](https://github.com/jilieryuyi/go-headless/actions/runs/50243986995)).
 - [x] Verify exact-head bounded relative-selector Fuzz workflow (run [50243986959](https://github.com/jilieryuyi/go-headless/actions/runs/50243986959)).
 
+
+## Stage 144 — CSS `:has()` escaped line continuations in attribute strings
+
+- [x] Cover escaped LF line continuation inside a double-quoted attribute value.
+- [x] Cover escaped CRLF line continuation inside a single-quoted attribute value.
+- [x] Combine continued strings with commas, brackets, and parentheses inside nested functional selectors.
+- [x] Assert unescaped LF and CRLF in quoted attribute values are rejected.
+- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
+- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
