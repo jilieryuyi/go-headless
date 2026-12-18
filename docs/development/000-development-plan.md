@@ -2604,8 +2604,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 261 — CSS validity and pseudo-class regression corrections
 
 - [x] Use exact-head Actions logs to expose behavioral failures after Stage 260 restored compilation.
-- [ ] Make datalist-descendant controls match neither `:valid` nor `:invalid`, without changing disabled/readonly barred-control behavior.
-- [ ] Treat a checked member as satisfying a required radio group's missing-value constraint for every member.
+- [x] Make datalist-descendant controls match neither `:valid` nor `:invalid`, without changing disabled/readonly barred-control behavior.
+- [x] Treat a checked member as satisfying a required radio group's missing-value constraint for every member.
 - [ ] Resolve the type-qualified `progress:not(:indeterminate)` regression with a focused selector test.
 - [ ] Keep regressions beside their CSS module in the existing CSS test files.
 - [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI; record exact-head outcomes.
