@@ -2872,5 +2872,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Confirm a dedicated select placeholder/default-selection regression matrix is absent.
 - [x] Add tests for direct first-child placeholder options, optgroup options, implicit defaults, and explicit selected-option precedence.
 - [x] Verify multiple/display-size applicability and aggregate form validity.
-- [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI.
+- [x] Exact test commit [6bfa7f868623df9cadfc694d9120cdee450cbde7](https://github.com/jilieryuyi/go-headless/commit/6bfa7f868623df9cadfc694d9120cdee450cbde7) has workflow [50310388505](https://github.com/jilieryuyi/go-headless/actions/runs/50310388505), queued at last check.
+- [ ] Record platform test/vet results when available.
 - Detailed record: [288-stage-2-css-required-select-placeholder-boundaries.md](288-stage-2-css-required-select-placeholder-boundaries.md).
