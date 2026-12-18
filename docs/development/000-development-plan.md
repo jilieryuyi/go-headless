@@ -2858,8 +2858,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Audit existing numeric range coverage and matcher call sites.
 - [x] Identify that range matching is currently gated by constraint-validation candidacy.
-- [x] Add disabled/readonly `:in-range` / `:out-of-range` regression coverage in `css_validity_container_test.go`.
-- [x] Keep `:valid`, `:invalid`, and aggregate validity exclusion semantics unchanged.
-- [x] Verify inclusive min/max equality and one-sided bounds.
+- [x] Add disabled/readonly `:in-range` / `:out-of-range` applicability regression coverage in `css_validity_container_test.go`.
+- [x] Preserve existing constraint-validation gating after existing tests rejected a decoupling experiment.
+- [x] Verify supported types, missing/invalid bounds, default range behavior, inclusive min/max equality, and one-sided bounds.
 - [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI.
 - Detailed record: [287-stage-2-css-range-pseudo-class-applicability.md](287-stage-2-css-range-pseudo-class-applicability.md).
