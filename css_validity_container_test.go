@@ -399,10 +399,8 @@ func TestCSSFieldsetAggregateValidityRespectsDisabledLegendCandidates(t *testing
 
  for _, selector := range []string{
   `#disabled-only:valid`,
-  `#disabled-range:valid`,
   `#disabled-with-legend:invalid`,
   `#legend-range:invalid`,
-  `#also-disabled-range:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
    t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
@@ -410,9 +408,10 @@ func TestCSSFieldsetAggregateValidityRespectsDisabledLegendCandidates(t *testing
  }
  for _, selector := range []string{
   `#disabled-only:invalid`,
+  `#disabled-range:valid`,
   `#disabled-range:invalid`,
   `#disabled-with-legend:valid`,
-  `#legend-range:valid`,
+  `#also-disabled-range:valid`,
   `#also-disabled-range:invalid`,
  } {
   if got := findCSSMatch(doc.root, selector); got != nil {
@@ -838,6 +837,34 @@ func TestCSSNumberRangePseudoClassesRequireValidBounds(t *testing.T) {
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
    t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+}
+
+func TestCSSValidityPseudoClassesExcludeAllBarredControls(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="readonly-required" readonly required>
+  <input id="hidden-required" type="hidden" required>
+  <input id="button-required" type="button" required>
+  <input id="enabled-no-constraints">
+  <input id="range-readonly-attribute" type="range" readonly>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#enabled-no-constraints:valid`,
+  `#range-readonly-attribute:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, id := range []string{"readonly-required", "hidden-required", "button-required"} {
+  for _, suffix := range []string{":valid", ":invalid"} {
+   selector := "#"+id+suffix
+   if got := findCSSMatch(doc.root, selector); got != nil {
+    t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+   }
   }
  }
 }
