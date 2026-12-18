@@ -3493,3 +3493,48 @@ func TestCSSNumericBoundsAndStepMismatchRemainIndependentInAggregateValidity(t *
 		}
 	}
 }
+
+func TestCSSConstraintValidationUsesCaseInsensitiveInputTypeValues(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="mixed-owner">
+			<fieldset id="mixed-fieldset">
+				<input id="uppercase-readonly-text" type="TEXT" required readonly>
+				<input id="uppercase-readonly-checkbox" type="CHECKBOX" required readonly>
+				<input id="uppercase-hidden" type="HIDDEN" required>
+			</fieldset>
+		</form>
+		<form id="hidden-only-owner">
+			<input id="uppercase-hidden-only" type="HIDDEN" required>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#uppercase-readonly-text:valid`,
+		`#uppercase-readonly-checkbox:invalid`,
+		`#mixed-fieldset:invalid`,
+		`#mixed-owner:invalid`,
+		`#hidden-only-owner:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#uppercase-readonly-text:invalid`,
+		`#uppercase-readonly-checkbox:valid`,
+		`#uppercase-hidden:valid`,
+		`#uppercase-hidden:invalid`,
+		`#mixed-fieldset:valid`,
+		`#mixed-owner:valid`,
+		`#uppercase-hidden-only:valid`,
+		`#uppercase-hidden-only:invalid`,
+		`#hidden-only-owner:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
