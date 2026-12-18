@@ -2094,3 +2094,47 @@ func TestCSSRequiredSelectPlaceholderUsesExactExplicitValue(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSRequiredSelectAggregatesFollowExplicitFormOwner(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="ancestor-form"></form>
+		<form id="explicit-owner"></form>
+		<fieldset id="different-fieldset">
+			<select id="reassigned-select" form="explicit-owner" required>
+				<option value="">Choose</option>
+				<option value="ready">Ready</option>
+			</select>
+		</fieldset>
+		<select id="external-select" form="explicit-owner" required>
+			<option value="">Choose</option>
+			<option value="ready">Ready</option>
+		</select>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#ancestor-form:valid`,
+		`#explicit-owner:invalid`,
+		`#different-fieldset:invalid`,
+		`#reassigned-select:invalid`,
+		`#external-select:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#ancestor-form:invalid`,
+		`#explicit-owner:valid`,
+		`#different-fieldset:valid`,
+		`#reassigned-select:valid`,
+		`#external-select:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
