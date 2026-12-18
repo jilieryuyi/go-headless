@@ -720,7 +720,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover empty arguments, empty selector-list branches, and malformed combinator sequences.
 - [x] Reject directly nested `:has()` and nesting through `:is()`.
 - [x] Keep CSS regression coverage in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify corrected implementation commit `b43290f32e9b0bb564934d235b2b150927bedbdb` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50214104442).
 
 
 ### Stage 111 — Restrict `:has()` candidate traversal to relative regions
