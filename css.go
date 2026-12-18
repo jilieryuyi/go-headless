@@ -1914,6 +1914,33 @@ func hasCSSAttribute(node *xhtml.Node, name string) bool {
 	return false
 }
 
+// isCSSDisabledByFieldset reports whether a form control is disabled by an
+// ancestor fieldset. Descendants of that fieldset's first legend element child
+// are exempt, as required by the HTML disabled-fieldset rules.
+func isCSSDisabledByFieldset(node *xhtml.Node) bool {
+ for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
+  if ancestor.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(ancestor.Data, "fieldset") || !hasCSSAttribute(ancestor, "disabled") {
+   continue
+  }
+  var firstLegend *xhtml.Node
+  for child := ancestor.FirstChild; child != nil; child = child.NextSibling {
+   if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "legend") {
+    firstLegend = child
+    break
+   }
+  }
+  branch := node
+  for branch != nil && branch.Parent != ancestor {
+   branch = branch.Parent
+  }
+  if firstLegend != nil && branch == firstLegend {
+   continue
+  }
+  return true
+ }
+ return false
+}
+
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  if name == "checked" {
@@ -1945,6 +1972,9 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
    return false
   }
   disabled := hasCSSAttribute(node, "disabled")
+  if !disabled && tag != "fieldset" && tag != "optgroup" && tag != "option" {
+   disabled = isCSSDisabledByFieldset(node)
+  }
   if name == "disabled" {
    return disabled
   }
