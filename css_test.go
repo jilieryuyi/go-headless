@@ -1247,3 +1247,57 @@ func TestCSSForgivingFunctionalPseudoClassSelectorLists(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSTokenizeSelectorMalformedInput(t *testing.T) {
+	invalid := []string{
+		`a]`,
+			`a)`,
+			`a[title="unterminated]`,
+			`a[title='unterminated]`,
+			`a:not(.item`,
+			`a\\`,
+			`a\\`,
+	}
+	for _, source := range invalid {
+		t.Run(source, func(t *testing.T) {
+			if tokens, ok := tokenizeCSSSelector(source); ok {
+				t.Errorf("tokenizeCSSSelector(%q) = %#v, true; want rejection", source, tokens)
+			}
+		})
+	}
+
+	valid := []struct {
+		source string
+		want   []string
+	}{
+		{`section > .item`, []string{"section", ">", ".item"}},
+		{`[title="a > b"]`, []string{`[title="a > b"]`}},
+		{`[data-value='a,b']`, []string{`[data-value='a,b']`}},
+		{`a\\>b`, []string{`a\\>b`}},
+		{`a\\2c b`, []string{`a\\2c b`}},
+		{`:is(.a, :not(.b))`, []string{`:is(.a, :not(.b))`}},
+		{`[data-x="(a)"] > :is(.b, .c)`, []string{`[data-x="(a)"]`, ">", `:is(.b, .c)`}},
+	}
+	for _, tc := range valid {
+		t.Run(tc.source, func(t *testing.T) {
+			got, ok := tokenizeCSSSelector(tc.source)
+			if !ok {
+				t.Fatalf("tokenizeCSSSelector(%q) rejected valid input", tc.source)
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("tokenizeCSSSelector(%q) = %#v, want %#v", tc.source, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCSSSelectorListMalformedBranchRecovery(t *testing.T) {
+	selectors := parseSelectorList(`a], #valid, :is(.broken`)
+	if len(selectors) != 1 {
+		t.Fatalf("parseSelectorList returned %d selectors, want only the valid branch", len(selectors))
+	}
+	if got := serializeCSSSelectorList(selectors); got != "#valid" {
+		t.Errorf("serialized recovered selector list = %q, want #valid", got)
+	}
+}
