@@ -416,3 +416,164 @@ func TestElementInnerHTMLHandlesInvalidReceiver(t *testing.T) {
 		t.Fatal("SetInnerHTML on non-element node succeeded, want error")
 	}
 }
+
+
+func TestElementClassListReadsLiveOrderedUniqueTokens(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="alpha\tbeta alpha\ngamma"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+	if element == nil {
+		t.Fatal("target element was not found")
+	}
+
+	list := element.ClassList()
+	if list == nil {
+		t.Fatal("ClassList() returned nil for an element")
+	}
+	if got, want := list.Length(), 3; got != want {
+		t.Fatalf("Length() = %d, want %d", got, want)
+	}
+	for index, want := range []string{"alpha", "beta", "gamma"} {
+		if got, ok := list.Item(index); !ok || got != want {
+			t.Fatalf("Item(%d) = %q, %v; want %q, true", index, got, ok, want)
+		}
+	}
+	if _, ok := list.Item(-1); ok {
+		t.Fatal("Item(-1) unexpectedly succeeded")
+	}
+	if _, ok := list.Item(3); ok {
+		t.Fatal("Item(3) unexpectedly succeeded")
+	}
+	if got := list.Value(); got != "alpha\tbeta alpha\ngamma" {
+		t.Fatalf("Value() = %q, want original class attribute", got)
+	}
+
+	if err := element.SetAttribute("class", "later token"); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := list.Length(), 2; got != want {
+		t.Fatalf("live list Length() = %d after attribute update, want %d", got, want)
+	}
+	if got, ok := list.Item(0); !ok || got != "later" {
+		t.Fatalf("live list Item(0) = %q, %v; want later, true", got, ok)
+	}
+}
+
+func TestElementClassListMutations(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="alpha beta"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+	list := element.ClassList()
+
+	if err := list.Add("gamma", "alpha", "delta"); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := list.Value(), "alpha beta gamma delta"; got != want {
+		t.Fatalf("Value() after Add = %q, want %q", got, want)
+	}
+	if err := list.Remove("beta", "missing"); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := list.Value(), "alpha gamma delta"; got != want {
+		t.Fatalf("Value() after Remove = %q, want %q", got, want)
+	}
+	if added, err := list.Toggle("epsilon"); err != nil || !added {
+		t.Fatalf("Toggle(epsilon) = %v, %v; want true, nil", added, err)
+	}
+	if added, err := list.Toggle("alpha"); err != nil || added {
+		t.Fatalf("Toggle(alpha) = %v, %v; want false, nil", added, err)
+	}
+	if added, err := list.Toggle("alpha", true); err != nil || !added {
+		t.Fatalf("Toggle(alpha, true) = %v, %v; want true, nil", added, err)
+	}
+	if added, err := list.Toggle("alpha", false); err != nil || added {
+		t.Fatalf("Toggle(alpha, false) = %v, %v; want false, nil", added, err)
+	}
+	if replaced, err := list.Replace("gamma", "zeta"); err != nil || !replaced {
+		t.Fatalf("Replace(gamma, zeta) = %v, %v; want true, nil", replaced, err)
+	}
+	if replaced, err := list.Replace("missing", "eta"); err != nil || replaced {
+		t.Fatalf("Replace(missing, eta) = %v, %v; want false, nil", replaced, err)
+	}
+	if got, want := list.Value(), "zeta delta epsilon"; got != want {
+		t.Fatalf("final class list = %q, want %q", got, want)
+	}
+	if !element.HasAttribute("class") {
+		t.Fatal("classList mutations did not update the class attribute")
+	}
+}
+
+func TestElementClassListValidationIsAtomic(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="alpha beta"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	list := doc.GetElementByID("target").ClassList()
+	original := list.Value()
+
+	if err := list.Add("gamma", "bad token"); err == nil {
+		t.Fatal("Add accepted a token containing ASCII whitespace")
+	}
+	if got := list.Value(); got != original {
+		t.Fatalf("Add partially mutated class attribute: got %q, want %q", got, original)
+	}
+	if err := list.Remove("alpha", ""); err == nil {
+		t.Fatal("Remove accepted an empty token")
+	}
+	if got := list.Value(); got != original {
+		t.Fatalf("Remove partially mutated class attribute: got %q, want %q", got, original)
+	}
+	if _, err := list.Contains("two\ttokens"); err == nil {
+		t.Fatal("Contains accepted a token containing ASCII whitespace")
+	}
+	if _, err := list.Toggle(""); err == nil {
+		t.Fatal("Toggle accepted an empty token")
+	}
+	if _, err := list.Toggle("alpha", true, false); err == nil {
+		t.Fatal("Toggle accepted more than one force argument")
+	}
+	if _, err := list.Replace("alpha", "bad\ntoken"); err == nil {
+		t.Fatal("Replace accepted a replacement token containing ASCII whitespace")
+	}
+	if got := list.Value(); got != original {
+		t.Fatalf("invalid operation mutated class attribute: got %q, want %q", got, original)
+	}
+}
+
+func TestElementClassListValueAndASCIIWhitespace(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	list := doc.GetElementByID("target").ClassList()
+	if err := list.SetValue("one\ftwo\rthree four"); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := list.Length(), 4; got != want {
+		t.Fatalf("Length() = %d, want %d", got, want)
+	}
+	if err := list.Add("with\u00a0nbsp"); err != nil {
+		t.Fatalf("Add should not treat non-ASCII whitespace as a separator: %v", err)
+	}
+	if got, want := list.Length(), 5; got != want {
+		t.Fatalf("Length() after non-ASCII whitespace token = %d, want %d", got, want)
+	}
+	if got := list.Value(); !strings.Contains(got, "with\u00a0nbsp") {
+		t.Fatalf("Value() = %q, missing non-ASCII whitespace token", got)
+	}
+}
+
+func TestElementClassListInvalidReceiver(t *testing.T) {
+	var element *Element
+	if list := element.ClassList(); list != nil {
+		t.Fatal("ClassList() on nil element returned a list")
+	}
+	nonElement := &Element{node: &xhtml.Node{Type: xhtml.TextNode, Data: "text"}}
+	if list := nonElement.ClassList(); list != nil {
+		t.Fatal("ClassList() on non-element node returned a list")
+	}
+}
