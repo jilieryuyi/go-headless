@@ -622,3 +622,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Reject nested `:has()` in direct and nested functional-pseudo positions.
 - [x] Keep CSS regressions in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` relative candidate traversal](development/111-stage-2-css-has-relative-candidate-traversal.md)
+
+### Stage 111 — Restrict `:has()` candidate traversal to relative regions
+
+- [x] Limit descendant/child search to anchor descendants.
+- [x] Limit sibling-relative search to following sibling subtrees.
+- [x] Add regression tests in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
