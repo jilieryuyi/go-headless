@@ -7,8 +7,8 @@ Verify that escaped identifiers inside relative selector branches contribute cor
 ## Plan and progress
 
 - [x] Audit `maxCSSSelectorListSpecificityFromRelative`: it computes specificity from `selector.parts[1:]`, intentionally excluding the synthetic anchor.
-- [ ] Add a DOM cascade regression using escaped class and ID identifiers across a child/adjacent-sibling relative selector.
-- [ ] Assert that the relative branch contributes its ID and class specificity to the enclosing `:has()` selector.
+- [x] Add a DOM cascade regression using escaped class and ID identifiers across a child/adjacent-sibling relative selector.
+- [x] Assert that the relative branch contributes its ID and class specificity to the enclosing `:has()` selector.
 - [ ] Run focused/full tests, vet, three-platform CI, and bounded selector Fuzz; record exact-head results and continue independently of CI state.
 
 ## Constraints
@@ -25,3 +25,17 @@ The current implementation deliberately removes the synthetic anchor compound be
 ## Verification
 
 Pending implementation and exact-head CI.
+
+
+## Implementation update
+
+- Added `TestCSSHasEscapedRelativeSelectorSpecificityAcrossSiblingCombinators` in root `css_test.go`.
+- The test compares an ID-only declaration with a class + `:has()` declaration whose relative branch contains an escaped class and escaped ID joined by child/adjacent-sibling combinators.
+- Expected cascade winner is the `:has()` rule because its relative branch contributes one ID and one additional class specificity beyond the outer class.
+- Corrected the Go interpreted-string fixture to pass one CSS escape introducer at runtime. Latest code/test head: `b52ac3810a156b653966af2107785368a8f59de8`.
+- No production code changed; this stage adds coverage for the existing relative-specificity contract.
+
+## CI tracking
+
+- Stage 201 code/test head `cc0d664b0a6b51e10d5a3f085fc0786ff7031486`: Go run [50277086382](https://github.com/jilieryuyi/go-headless/actions/runs/50277086382) — Ubuntu test/vet passed; Windows test/vet passed with job cleanup in progress; macOS queued. Bounded selector/dependency Fuzz run [50277086444](https://github.com/jilieryuyi/go-headless/actions/runs/50277086444) in progress.
+- Stage 202 exact-head Go and Fuzz validation pending.
