@@ -1546,6 +1546,13 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	for property, value := range values {
 		if strings.HasPrefix(property, "--") { customProperties[property] = value }
 	}
+	// CSS custom-property cycles are determined from the dependency graph,
+	// including references inside fallback arguments. A fallback cannot break
+	// a cycle between custom-property declarations.
+	for property := range findCSSCustomPropertyCycles(customProperties) {
+		delete(customProperties, property)
+		delete(values, property)
+	}
 	for property, value := range customProperties {
 		resolved, ok := resolveCSSVariables(value, customProperties, nil)
 		if !ok { delete(values, property) } else { values[property] = resolved }
@@ -1566,6 +1573,98 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	return values
 }
 
+
+
+
+// findCSSCustomPropertyCycles returns every custom property participating in
+// a dependency cycle. References in fallback arguments still form dependency
+// edges, as required by CSS custom-property cycle detection.
+func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
+	references := make(map[string][]string, len(custom))
+	for name, value := range custom {
+		references[name] = cssCustomPropertyReferences(value)
+	}
+
+	state := make(map[string]uint8, len(custom))
+	position := make(map[string]int)
+	stack := make([]string, 0, len(custom))
+	cycles := make(map[string]bool)
+	var visit func(string)
+	visit = func(name string) {
+		state[name] = 1
+		position[name] = len(stack)
+		stack = append(stack, name)
+		for _, dependency := range references[name] {
+			if _, exists := custom[dependency]; !exists { continue }
+			switch state[dependency] {
+			case 0:
+				visit(dependency)
+			case 1:
+				for _, member := range stack[position[dependency]:] {
+					cycles[member] = true
+				}
+			}
+		}
+		stack = stack[:len(stack)-1]
+		delete(position, name)
+		state[name] = 2
+	}
+	for name := range custom {
+		if state[name] == 0 { visit(name) }
+	}
+	return cycles
+}
+
+// cssCustomPropertyReferences extracts var() references without interpreting
+// quoted or escaped text. It scans inside fallback arguments as well.
+func cssCustomPropertyReferences(value string) []string {
+	var references []string
+	for i := 0; i < len(value); {
+		ch := value[i]
+		if ch == '"' || ch == 39 {
+			quote := ch
+			i++
+			for i < len(value) {
+				ch = value[i]
+				i++
+				if ch == '\\\\' && i < len(value) { i++; continue }
+				if ch == quote { break }
+			}
+			continue
+		}
+		if ch == '\\\\' {
+			i++
+			if i < len(value) { i++ }
+			continue
+		}
+		isVar := i+4 <= len(value) && strings.EqualFold(value[i:i+4], "var(")
+		if isVar && i > 0 && isCSSNameByte(value[i-1]) { isVar = false }
+		if !isVar { i++; continue }
+
+		start := i + 4
+		depth, quote, end := 1, byte(0), start
+		for ; end < len(value); end++ {
+			current := value[end]
+			if current == '\\\\' { end++; continue }
+			if quote != 0 {
+				if current == quote { quote = 0 }
+				continue
+			}
+			if current == '"' || current == 39 { quote = current; continue }
+			if current == '(' { depth++ } else if current == ')' {
+				depth--
+				if depth == 0 { break }
+			}
+		}
+		if end >= len(value) || depth != 0 { break }
+		name, _, _ := splitCSSVarArguments(value[start:end])
+		if isValidCSSCustomPropertyName(name) { references = append(references, name) }
+		// Continue scanning the function body so nested fallback references
+		// also contribute dependency edges.
+		i = start
+	}
+	return references
+}
 
 func applyCSSWideValue(values map[string]string, node *xhtml.Node, property, value string, rules []cssRule, cache map[*xhtml.Node]map[string]string) {
 	switch value {
