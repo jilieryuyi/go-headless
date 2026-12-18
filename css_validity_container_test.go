@@ -3889,3 +3889,44 @@ func TestCSSContentEditableStateIsIndependentOfDisabledFieldset(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSContentEditableDoesNotOverrideNativeInputAndTextareaEditability(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div contenteditable="true">
+			<input id="editable-text-control" type="text" contenteditable="false">
+			<input id="readonly-text-control" type="text" contenteditable="true" readonly>
+			<input id="disabled-text-control" type="text" contenteditable="true" disabled>
+			<input id="checkbox-control" type="checkbox" contenteditable="true">
+			<textarea id="editable-textarea" contenteditable="false"></textarea>
+			<textarea id="readonly-textarea" contenteditable="true" readonly></textarea>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#editable-text-control:read-write`,
+		`#readonly-text-control:read-only`,
+		`#disabled-text-control:read-only`,
+		`#checkbox-control:read-only`,
+		`#editable-textarea:read-write`,
+		`#readonly-textarea:read-only`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#editable-text-control:read-only`,
+		`#readonly-text-control:read-write`,
+		`#disabled-text-control:read-write`,
+		`#checkbox-control:read-write`,
+		`#editable-textarea:read-only`,
+		`#readonly-textarea:read-write`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
