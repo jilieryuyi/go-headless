@@ -808,3 +808,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Keep benchmarks separate from normal cross-platform test/vet CI.
 - [ ] Execute the workflow and inspect benchmark results.
 - [ ] Decide on memo-cache capacity only after comparing measured results.
+
+- [Stage 2 CSS `:has()` memo-cache capacity boundaries](development/129-stage-2-css-has-memo-capacity-boundaries.md)
+
+### Stage 129 — Measure CSS `:has()` memo-cache capacity boundaries
+
+- [x] Expand memo-cache benchmarks across 4, 6, 7, 8, 9, 16, 32, and 64 preceding siblings.
+- [x] Add positive and negative correctness coverage around the inline-cache boundary.
+- [x] Keep production cache capacity unchanged pending evidence.
+- [ ] Verify exact-head CI across Ubuntu, Windows, and macOS.
+- [ ] Run the dedicated benchmark workflow and record repeated allocation/timing results.
