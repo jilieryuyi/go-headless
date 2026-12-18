@@ -983,3 +983,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Run Go test/vet CI: [run 50245086413](https://github.com/jilieryuyi/go-headless/actions/runs/50245086413).
 - [ ] Run bounded selector Fuzz: [run 50245086501](https://github.com/jilieryuyi/go-headless/actions/runs/50245086501).
 - [ ] Review results and close stage record.
+
+
+Stage 146 verification note: first CI run [50245086413](https://github.com/jilieryuyi/go-headless/actions/runs/50245086413) exposed test expectation issues, corrected in commit `bb68ae58b1d1384517a4dcd92e0f0f3f8a1864fa`. Exact-head verification remains pending.
