@@ -1884,5 +1884,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated DOM regression tests for live token list and mutation semantics.
 - [x] Implement the live ordered-set classList API.
 - [x] Ubuntu tests and vet passed on implementation-containing head.
-- [ ] Windows in progress; macOS queued (run `50281765856`).
+- [x] Windows full tests and vet passed.
+- [ ] macOS tests/vet remains queued (run `50281765856`).
 - Detailed record: [Stage 212](development/212-stage-1-dom-classlist.md).
