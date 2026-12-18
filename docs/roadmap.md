@@ -1684,3 +1684,13 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 - [x] Add regression and Fuzz coverage for escape, quote, malformed-string, and comment boundaries (`f613df6`; corrected fixtures `db02a50`).
 - [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz (exact code/test head pending).
 - Detailed record: [Stage 193](development/193-stage-2-css-comment-lexical-boundary-consistency.md).
+
+
+### Stage 194 — CSS rule-block scanner recovery invariants
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit confirms existing tests cover individual scanner paths but no whole-stylesheet parser Fuzz target.
+- [ ] Add malformed stylesheet seeds, rule/declaration invariants, and independent-rule recovery regressions.
+- [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 194](development/194-stage-2-css-rule-block-scanner-recovery-invariants.md).
