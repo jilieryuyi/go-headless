@@ -767,16 +767,16 @@ func TestElementTreeNavigation(t *testing.T) {
 		t.Fatal("ParentElement() did not return the direct parent")
 	}
 	assertElementChildren(t, parent, first, last)
-	if got := parent.FirstElementChild(); got != first {
+	if got := parent.FirstElementChild(); got == nil || got.node != first.node {
 		t.Fatal("FirstElementChild() did not skip leading text")
 	}
-	if got := parent.LastElementChild(); got != last {
+	if got := parent.LastElementChild(); got == nil || got.node != last.node {
 		t.Fatal("LastElementChild() did not skip trailing text")
 	}
-	if got := first.NextElementSibling(); got != last {
+	if got := first.NextElementSibling(); got == nil || got.node != last.node {
 		t.Fatal("NextElementSibling() did not skip intervening text")
 	}
-	if got := last.PreviousElementSibling(); got != first {
+	if got := last.PreviousElementSibling(); got == nil || got.node != first.node {
 		t.Fatal("PreviousElementSibling() did not skip intervening text")
 	}
 	if first.PreviousElementSibling() != nil || last.NextElementSibling() != nil {
