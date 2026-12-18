@@ -5813,3 +5813,29 @@ func TestFindCSSBlockStartRequiresMatchingNestedClosers(t *testing.T) {
 		t.Fatalf("findCSSBlockStart() = %d, want -1 for crossed nested delimiters", got)
 	}
 }
+
+
+func TestParseCSSSkipsMalformedNestedAtRuleAndRecoversFollowingRule(t *testing.T) {
+	source := `@media screen { p { color: fn([broken } span { color: blue; }`
+	rules := parseCSS(source, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want the following top-level rule only", len(rules))
+	}
+	if got := strings.Join(rules[0].selectors[0].parts, " "); got != "span" {
+		t.Fatalf("following selector = %q, want span", got)
+	}
+	if got := rules[0].declarations["color"].value; got != "blue" {
+		t.Fatalf("following rule color = %q, want blue", got)
+	}
+}
+
+func TestParseCSSSkipsNestedAtRuleWithCommentedDelimiters(t *testing.T) {
+	source := `@supports (display: grid) { /* } ] ) { */ p { color: red; } } span { color: blue; }`
+	rules := parseCSS(source, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want only the top-level span rule", len(rules))
+	}
+	if got := strings.Join(rules[0].selectors[0].parts, " "); got != "span" {
+		t.Fatalf("retained selector = %q, want span", got)
+	}
+}
