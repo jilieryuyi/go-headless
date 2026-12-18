@@ -801,3 +801,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Exclude DOM and selector setup from timed benchmark loops.
 - [ ] Run exact-head tests, vet, and benchmark execution; confirm cross-platform CI.
 - Decision gate: use measured allocation and timing data before changing `:has()` selector classification or traversal internals.
+
+
+## Stage 124 — Reduce CSS `:has()` branch-classification allocations
+
+- [x] Remove per-anchor descendant/sibling selector-slice allocations.
+- [x] Retain one-pass region availability and general-sibling classification.
+- [x] Preserve adjacent-sibling branch filtering in later sibling regions.
+- [ ] Run exact-head tests, vet, and allocation benchmarks.
+- [ ] Compare against Stage 123 baseline commit `54e7498e2c6a60a59eae7ecc501a33c9f03e0acc`.
+- Decision gate: do not add specialized small/large-list paths without benchmark evidence.
