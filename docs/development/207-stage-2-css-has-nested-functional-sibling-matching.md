@@ -35,5 +35,5 @@ Verify nested `:is()`, `:not()`, and `:where()` matching for adjacent- and gener
 ## Latest CI progress
 
 - Go run [50279153335](https://github.com/jilieryuyi/go-headless/actions/runs/50279153335): Ubuntu and Windows tests/vet passed; macOS remained queued at latest check.
-- Fuzz run [50279153306](https://github.com/jilieryuyi/go-headless/actions/runs/50279153306): relative-selector and comment-removal fuzz passed; custom-property cycle fuzz was in progress; declaration-scanner fuzz had not started.
-- Stage 207 remains IN PROGRESS pending macOS and remaining fuzz steps.
+- Fuzz run [50279153306](https://github.com/jilieryuyi/go-headless/actions/runs/50279153306) completed successfully; all four bounded fuzz steps passed.
+- Stage 207 remains IN PROGRESS pending macOS test/vet.
