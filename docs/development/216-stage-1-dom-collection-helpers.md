@@ -34,4 +34,4 @@ Add convenient tag-name and class-name collection queries while preserving docum
 - Test commit: `4205f95df8fb2b6c98165014a753e532ba0ede92`.
 - Implementation commit: `33ecf82fa9bb300e88dfd5cf7f6a87a8f65e78b2`.
 - Initial implementation-head run [50283178360](https://github.com/jilieryuyi/go-headless/actions/runs/50283178360) failed only in the shared Stage 215 navigation test, whose assertions still compared wrapper pointers; no collection-helper assertion failed before the suite stopped.
-- Updated the shared navigation assertions to compare underlying node identity (commit `8cf82804e75ecd3488b11843efd9a604b286c6cc`). Exact-fix CI is pending.
+- Updated the shared navigation assertions to compare underlying node identity (commit `8cf82804e75ecd3488b11843efd9a604b286c6cc`). Exact-fix Go CI run [50283317511](https://github.com/jilieryuyi/go-headless/actions/runs/50283317511): Ubuntu tests/vet passed; Windows tests/vet passed (job cleanup was finishing at last check); macOS remains queued.
