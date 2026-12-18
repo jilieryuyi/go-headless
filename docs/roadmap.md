@@ -902,4 +902,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Add a 1,024-compound relative-selector parser regression with nested `:is()` and comma lists.
 - [x] Assert full compound count, nested selector preservation, and serialize/parse round-trip.
+- [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50242296109](https://github.com/jilieryuyi/go-headless/actions/runs/50242296109)).
+- [x] Verify bounded relative-selector Fuzz (run [50242296372](https://github.com/jilieryuyi/go-headless/actions/runs/50242296372)).
+
+- [Stage 2 CSS `:has()` deeply nested functional-selector boundaries](development/138-stage-2-css-has-deeply-nested-functional-selectors.md)
+
+### Stage 138 — CSS `:has()` deeply nested functional-selector boundaries
+
+- [x] Add 64-level alternating `:is()` / `:where()` nesting coverage.
+- [x] Assert balanced syntax, round-trip parsing, and rejection of a missing closer.
 - [ ] Verify exact-head cross-platform test/vet and bounded Fuzz.
