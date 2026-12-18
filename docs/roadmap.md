@@ -3220,3 +3220,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify the ancestor Form does not inherit invalidity from a control explicitly owned by a separate Form.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 335 independently.
 - Detailed record: [334-stage-2-css-aggregate-mixed-barred-descendants.md](development/334-stage-2-css-aggregate-mixed-barred-descendants.md).
+
+### Stage 335 — Required Select, Checkbox, and Radio aggregate regression matrix
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify empty required Select placeholder remains invalid until a non-placeholder option is selected.
+- [x] Verify required Checkbox uses its own checkedness and cannot be satisfied by other control types.
+- [x] Verify required Radio members share checkedness within their same-name, same-owner group.
+- [x] Verify Form and Fieldset aggregates are invalid with missing required values and valid when all three models are satisfied.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 336 independently.
+- Detailed record: [335-stage-2-css-required-control-aggregate-matrix.md](development/335-stage-2-css-required-control-aggregate-matrix.md).
