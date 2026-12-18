@@ -1021,7 +1021,7 @@ func TestCSSFormAggregateValidityFollowsExplicitOwnerInsteadOfAncestor(t *testin
 }
 
 
-func TestCSSRangePseudoClassesIgnoreDisabledAndReadonlyValidityBarriers(t *testing.T) {
+func TestCSSRangePseudoClassesExcludeDisabledAndReadonlyValidityBarriers(t *testing.T) {
  doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="disabled-in-range" type="number" disabled min="0" max="10" value="5">
   <input id="disabled-out-range" type="number" disabled min="0" max="10" value="11">
@@ -1030,18 +1030,8 @@ func TestCSSRangePseudoClassesIgnoreDisabledAndReadonlyValidityBarriers(t *testi
  </body></html>`))
  if err != nil { t.Fatal(err) }
 
- for _, selector := range []string{
-  `#disabled-in-range:in-range`,
-  `#disabled-out-range:out-of-range`,
-  `#readonly-in-range:in-range`,
-  `#readonly-out-range:out-of-range`,
- } {
-  if got := findCSSMatch(doc.root, selector); got == nil {
-   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
-  }
- }
  for _, id := range []string{"disabled-in-range", "disabled-out-range", "readonly-in-range", "readonly-out-range"} {
-  for _, suffix := range []string{":valid", ":invalid"} {
+  for _, suffix := range []string{":in-range", ":out-of-range", ":valid", ":invalid"} {
    selector := "#" + id + suffix
    if got := findCSSMatch(doc.root, selector); got != nil {
     t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
