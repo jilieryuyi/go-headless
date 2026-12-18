@@ -1384,7 +1384,7 @@ func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, 
 		if parenDepth != 0 || bracketDepth != 0 || !isCSSWhitespace(ch) { continue }
 		start := i
 		for i+1 < len(source) && isCSSWhitespace(source[i+1]) { i++ }
-		if i+2 >= len(source) || !asciiLower(source[i+1:i+3]) == "of" { continue }
+		if i+2 >= len(source) || asciiLower(source[i+1:i+3]) != "of" { continue }
 		end := i + 3
 		if end >= len(source) || !isCSSWhitespace(source[end]) { continue }
 		for end < len(source) && isCSSWhitespace(source[end]) { end++ }
