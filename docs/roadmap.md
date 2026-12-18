@@ -2707,9 +2707,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 278 — Separate `:required` / `:optional` from constraint-validation candidacy
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Test required and optional pseudo-class applicability independently of disabled/readonly validity candidacy.
-- [ ] Cover unsupported required types and readonly/disabled controls with colocated tests.
+- [x] Test required and optional pseudo-class applicability independently of disabled/readonly validity candidacy.
+- [x] Cover unsupported required types and readonly/disabled controls with colocated tests.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [278-stage-2-css-required-optional-independent-validity.md](development/278-stage-2-css-required-optional-independent-validity.md).
