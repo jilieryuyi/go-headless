@@ -65,3 +65,7 @@ A review of `normalizeCSSCompound` confirmed that nested `:has()` is intentional
 ## Explicit nested-functional matcher regression test
 
 Added `TestCSSHasRelativeNestedIsFunctionalSelector` in root `css_test.go` (commit `435aa7a4f48872f95427698656c820aa08a0f0e2`). Unlike a fuzz seed alone, this test explicitly asserts that `:is(:is(.target))` is accepted and that `:has()` matching returns the expected positive and negative results on separate anchors. The new commit triggers fresh regular CI and bounded fuzz runs.
+
+## Follow-up bounded fuzz result
+
+The corrected nested-functional-selector source commit's bounded fuzz run, [50219426245](https://github.com/jilieryuyi/go-headless/actions/runs/50219426245), completed successfully. The 30-second fuzz step and job both report success. This verifies the valid `:is(:is(.target))` seed; it does not validate the earlier rejected nested-`:has()` input.
