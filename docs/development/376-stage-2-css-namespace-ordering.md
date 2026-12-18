@@ -38,4 +38,4 @@ IN PROGRESS; prelude ordering and stylesheet isolation implementation and tests 
 - Ignore namespace declarations appearing after a style rule or other non-prelude rule.
 - Keep separate style elements' prefix mappings isolated through collectCSSRules.
 - Colocated tests cover late prefix redeclarations, @import-before-@namespace ordering, and conflicting prefixes in separate style elements (d8d2729, fd0fabf).
-- Exact-head Go CI run 50334611631 and CSS fuzz run 50334611617 are queued.
+- Exact-head Go CI run 50334611631 passed Ubuntu and Windows; macOS remains queued. CSS fuzz run 50334611617 is in progress.
