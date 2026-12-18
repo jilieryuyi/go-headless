@@ -1606,10 +1606,21 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 		return matchInRegion(candidate, false)
 	}) { return true }
 
+	// An adjacent-sibling relative selector can only match within the
+	// immediately following element sibling. Traverse later siblings only
+	// when at least one branch starts with the general-sibling combinator.
+	hasGeneralSibling := false
+	for _, selector := range selectors {
+		if len(selector.combinators) > 0 && selector.combinators[0] == '~' {
+			hasGeneralSibling = true
+			break
+		}
+	}
 	for sibling := nextElementSibling(anchor); sibling != nil; sibling = nextElementSibling(sibling) {
 		if visitSubtree(sibling, true, func(candidate *xhtml.Node) bool {
 			return matchInRegion(candidate, true)
 		}) { return true }
+		if !hasGeneralSibling { break }
 	}
 	return false
 }
