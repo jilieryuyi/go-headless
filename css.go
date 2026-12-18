@@ -1417,7 +1417,7 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
 // functions and attribute selectors are deliberately opaque to this scan.
 func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, ok bool) {
 	var quote byte
-	parenDepth, bracketDepth := 0, 0
+	stack := make([]byte, 0, 4)
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if ch == '\\' {
@@ -1430,20 +1430,20 @@ func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, 
 			if ch == quote { quote = 0 }
 			continue
 		}
-		if ch == '"' || ch == '\'' { quote = ch; continue }
-		switch ch {
-		case '(':
-			parenDepth++
-		case ')':
-			if parenDepth == 0 { return "", "", false, false }
-			parenDepth--
-		case '[':
-			bracketDepth++
-		case ']':
-			if bracketDepth == 0 { return "", "", false, false }
-			bracketDepth--
+		if len(stack) > 0 && stack[len(stack)-1] == '[' && (ch == '"' || ch == '\'') {
+			quote = ch
+			continue
 		}
-		if parenDepth != 0 || bracketDepth != 0 || !isCSSWhitespace(ch) { continue }
+		switch ch {
+		case '(', '[':
+			stack = append(stack, ch)
+		case ')', ']':
+			if len(stack) == 0 { return "", "", false, false }
+			opening := stack[len(stack)-1]
+			if ch == ')' && opening != '(' || ch == ']' && opening != '[' { return "", "", false, false }
+			stack = stack[:len(stack)-1]
+		}
+		if len(stack) != 0 || !isCSSWhitespace(ch) { continue }
 		start := i
 		for i+1 < len(source) && isCSSWhitespace(source[i+1]) { i++ }
 		if i+2 >= len(source) || asciiLower(source[i+1:i+3]) != "of" { continue }
@@ -1453,7 +1453,7 @@ func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, 
 		if end == len(source) { return "", "", true, false }
 		return trimCSSWhitespace(source[:start]), trimCSSWhitespace(source[end:]), true, true
 	}
-	if quote != 0 || parenDepth != 0 || bracketDepth != 0 { return "", "", false, false }
+	if quote != 0 || len(stack) != 0 { return "", "", false, false }
 	return trimCSSWhitespace(source), "", false, true
 }
 
