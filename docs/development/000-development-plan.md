@@ -2164,3 +2164,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Apply strict selector-list parsing to stylesheet rules and top-level selector queries.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [219-stage-2-css-top-level-selector-list-error-handling.md](219-stage-2-css-top-level-selector-list-error-handling.md).
+
+
+### Stage 219 — Unforgiving top-level CSS selector lists
+
+- [x] Add colocated tests for invalid top-level branches and forgiving :is()/:where().
+- [x] Apply strict selector-list parsing to stylesheet rules and top-level selector matching.
+- [ ] Verify exact implementation-head full tests, vet, and cross-platform CI (run `50284326485`: Ubuntu/Windows running, macOS queued).
+- Detailed record: [219-stage-2-css-top-level-selector-list-error-handling.md](219-stage-2-css-top-level-selector-list-error-handling.md).
