@@ -258,7 +258,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add `^=`, `$=`, and `*=` prefix, suffix, and substring matching; empty operands do not match these three operators.
 - [x] Support optional `i` ASCII-insensitive and `s` sensitive value flags.
 - [x] Preserve attribute-selector specificity and keep all selector tests in `css_test.go`.
-- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50213169949).
 
 - [ ] Correct Stage 056 quoted-attribute-value newline guard after exact-head CI found invalid multi-character rune literals; rerun tests and vet on all three platforms.
 
