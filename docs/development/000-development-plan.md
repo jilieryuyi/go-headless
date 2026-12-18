@@ -2846,7 +2846,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Identify and remove duplicate roadmap sections for Stages 146, 212–222, 298, and 299 while preserving the first complete entry for each stage.
 - [x] Keep detailed stage records and links unchanged.
 - [x] Verify roadmap stage headings are unique.
-- [ ] Continue feature development in Stage 301; CI does not block progress.
+- [x] Continue feature development in Stage 301; CI did not block progress.
 - [ ] Run local Go tests and vet when a checked-out Go workspace is available.
 - Detailed record: [300-stage-2-development-roadmap-consistency-audit.md](300-stage-2-development-roadmap-consistency-audit.md).
 
@@ -2858,11 +2858,11 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run tests/vet when a checked-out workspace is available; CI does not block Stage 302.
 - Detailed record: [301-stage-2-css-readonly-constraint-validation-applicability.md](301-stage-2-css-readonly-constraint-validation-applicability.md).
 
-### Stage 301 — Readonly applicability and constraint validation
+### Stage 302 — Constraint-validation readonly boundary consistency
 
-- [x] Audit constraint-validation candidacy against readonly input-type applicability.
-- [x] Add colocated regression coverage for required checkbox/radio controls carrying unsupported readonly attributes.
-- [x] Update `isCSSConstraintValidationCandidate` so readonly only bars input types that support it; preserve textarea behavior.
-- [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Record exact-head CI results independently; CI does not block Stage 302.
-- Detailed record: [301-stage-2-css-readonly-constraint-validation-applicability.md](301-stage-2-css-readonly-constraint-validation-applicability.md).
+- [x] Audit readonly applicability and required applicability helpers.
+- [x] Correct stale regression expectations for readonly range/color/checkbox controls in `css_validity_container_test.go`.
+- [x] Remove duplicate Stage 301 roadmap entry.
+- [ ] Run focused/full Go tests and vet when a checked-out Go workspace is available.
+- [ ] Record exact-head CI results independently; CI does not block Stage 303.
+- Detailed record: [302-stage-2-css-readonly-validity-boundary-consistency.md](302-stage-2-css-readonly-validity-boundary-consistency.md).
