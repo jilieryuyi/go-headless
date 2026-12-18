@@ -4149,3 +4149,78 @@ func TestCSSSelectorEscapedStructuralPunctuationMatching(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNthChildAnBCoefficientAndOffsetBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<ul>
+		<li id="item1"></li><li id="item2"></li><li id="item3"></li>
+		<li id="item4"></li><li id="item5"></li>
+	</ul>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		formula string
+		matches []int
+	}{
+		{formula: "0n+3", matches: []int{3}},
+		{formula: "-n+3", matches: []int{1, 2, 3}},
+		{formula: "+2n+1", matches: []int{1, 3, 5}},
+		{formula: "2n-1", matches: []int{1, 3, 5}},
+		{formula: "-2n+5", matches: []int{1, 3, 5}},
+		{formula: "n-2", matches: []int{2, 3, 4, 5}},
+		{formula: "3n-1", matches: []int{2, 5}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.formula, func(t *testing.T) {
+			want := make(map[int]bool, len(tc.matches))
+			for _, index := range tc.matches {
+				want[index] = true
+			}
+			for index := 1; index <= 5; index++ {
+				selector := fmt.Sprintf("li#item%d:nth-child(%s)", index, tc.formula)
+				got := findCSSMatch(doc.root, selector)
+				if matched := got != nil; matched != want[index] {
+					t.Errorf("%s matched=%v, want %v", selector, matched, want[index])
+				}
+			}
+		})
+	}
+}
+
+func TestCSSNthLastChildAnBCoefficientAndOffsetBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<ul>
+		<li id="item1"></li><li id="item2"></li><li id="item3"></li>
+		<li id="item4"></li><li id="item5"></li>
+	</ul>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		formula string
+		matches []int
+	}{
+		{formula: "0n+2", matches: []int{4}},
+		{formula: "-n+2", matches: []int{4, 5}},
+		{formula: "+2n+1", matches: []int{1, 3, 5}},
+		{formula: "2n-1", matches: []int{1, 3, 5}},
+		{formula: "-2n+5", matches: []int{1, 3, 5}},
+		{formula: "n-2", matches: []int{1, 2, 3, 4}},
+		{formula: "3n-1", matches: []int{1, 4}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.formula, func(t *testing.T) {
+			want := make(map[int]bool, len(tc.matches))
+			for _, index := range tc.matches {
+				want[index] = true
+			}
+			for index := 1; index <= 5; index++ {
+				selector := fmt.Sprintf("li#item%d:nth-last-child(%s)", index, tc.formula)
+				got := findCSSMatch(doc.root, selector)
+				if matched := got != nil; matched != want[index] {
+					t.Errorf("%s matched=%v, want %v", selector, matched, want[index])
+				}
+			}
+		})
+	}
+}
