@@ -1585,32 +1585,51 @@ func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
 		references[name] = cssCustomPropertyReferences(value)
 	}
 
+	type frame struct {
+		name string
+		next int
+	}
 	state := make(map[string]uint8, len(custom))
 	position := make(map[string]int)
-	stack := make([]string, 0, len(custom))
+	path := make([]string, 0, len(custom))
+	frames := make([]frame, 0, len(custom))
 	cycles := make(map[string]bool)
-	var visit func(string)
-	visit = func(name string) {
-		state[name] = 1
-		position[name] = len(stack)
-		stack = append(stack, name)
-		for _, dependency := range references[name] {
+
+	// Use an explicit DFS stack so a long, valid dependency chain cannot
+	// exhaust the goroutine stack.
+	for root := range custom {
+		if state[root] != 0 { continue }
+		state[root] = 1
+		position[root] = len(path)
+		path = append(path, root)
+		frames = append(frames, frame{name: root})
+
+		for len(frames) > 0 {
+			top := &frames[len(frames)-1]
+			dependencies := references[top.name]
+			if top.next >= len(dependencies) {
+				state[top.name] = 2
+				delete(position, top.name)
+				path = path[:len(path)-1]
+				frames = frames[:len(frames)-1]
+				continue
+			}
+
+			dependency := dependencies[top.next]
+			top.next++
 			if _, exists := custom[dependency]; !exists { continue }
 			switch state[dependency] {
 			case 0:
-				visit(dependency)
+				state[dependency] = 1
+				position[dependency] = len(path)
+				path = append(path, dependency)
+				frames = append(frames, frame{name: dependency})
 			case 1:
-				for _, member := range stack[position[dependency]:] {
+				for _, member := range path[position[dependency]:] {
 					cycles[member] = true
 				}
 			}
 		}
-		stack = stack[:len(stack)-1]
-		delete(position, name)
-		state[name] = 2
-	}
-	for name := range custom {
-		if state[name] == 0 { visit(name) }
 	}
 	return cycles
 }
