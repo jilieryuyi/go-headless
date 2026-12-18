@@ -2079,3 +2079,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Ubuntu full tests and vet passed on implementation-containing head (run `50282453126`).
 - [ ] Windows tests/vet in progress; macOS queued (run `50282453126`).
 - Detailed record: [214-stage-1-dom-matches-closest.md](214-stage-1-dom-matches-closest.md).
+
+
+### Stage 215 — Element tree navigation and mutation
+
+- [x] Audit Element wrapper and HTML node ownership semantics.
+- [ ] Add `document_test.go` coverage for navigation, mutations, reparenting, and cycle rejection.
+- [ ] Implement element-only parent/child/sibling navigation.
+- [ ] Implement safe append, prepend, replace, and remove operations.
+- [ ] Verify exact-head tests, vet, and cross-platform CI.
+- Detailed record: [215-stage-1-dom-tree-navigation-mutation.md](215-stage-1-dom-tree-navigation-mutation.md).
