@@ -8,9 +8,9 @@ Ensure the prohibition on nested `:has()` is enforced after CSS identifier escap
 
 - [x] Inspect `containsCSSHasPseudo` and `normalizeCSSCompound`.
 - [x] Identify a bypass: an escaped spelling such as `:\\68 as(...)` can decode to `:has(...)` after the pre-scan has skipped the escaped character.
-- [ ] Add root `css_test.go` regressions proving nested escaped `:has()` is rejected.
-- [ ] Add positive controls for escaped identifier text and attribute-string contents that merely resemble `:has(`.
-- [ ] Fix nested detection by comparing decoded pseudo-class identifiers without treating escaped punctuation or strings as syntax.
+- [x] Add root `css_test.go` regressions proving nested escaped `:has()` is rejected.
+- [x] Add positive controls for escaped identifier text and attribute-string contents that merely resemble `:has(`.
+- [x] Fix nested detection by comparing decoded pseudo-class identifiers without treating escaped punctuation or strings as syntax.
 - [ ] Verify full tests/vet, cross-platform CI, and bounded selector Fuzz.
 
 ## Constraints
@@ -19,3 +19,15 @@ Ensure the prohibition on nested `:has()` is enforced after CSS identifier escap
 - Keep the production fix scoped to nested-`:has()` detection.
 - Update this record, global plan, and roadmap.
 - CI failures or queue delays must not stop further development.
+
+
+## Implementation update
+
+- Added `TestCSSHasRejectsEscapedNestedPseudoClassNames` in root `css_test.go`.
+- Confirms escaped lowercase and uppercase spellings of `:has()` cannot bypass the nested-`:has()` restriction.
+- Positive controls confirm an escaped class identifier and attribute-string text containing `:has(...)` remain valid.
+- Updated `containsCSSHasPseudo` to consume CSS escapes in pseudo-class identifiers, decode the identifier, and compare its ASCII-lowercased value to `has`.
+- Test commit: `554d47774f376a85145f1dcb03f8b3721a34e7c8`.
+- Production fix commit: `ab9fae59d6316d69ef37c1ecc13cfcac6d26ed60`.
+- Go run [50280278103](https://github.com/jilieryuyi/go-headless/actions/runs/50280278103) and Fuzz run [50280278263](https://github.com/jilieryuyi/go-headless/actions/runs/50280278263) were queued at latest check.
+- Earlier Go run [50280249785](https://github.com/jilieryuyi/go-headless/actions/runs/50280249785) and Fuzz run [50280249730](https://github.com/jilieryuyi/go-headless/actions/runs/50280249730) were triggered by the test commit before the production fix; do not use them as exact-fix validation.
