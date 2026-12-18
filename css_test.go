@@ -4122,3 +4122,30 @@ func TestCSSSpecificityEscapedIdentifierPunctuation(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSSelectorEscapedStructuralPunctuationMatching(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="id.suffix" class="class:pseudo class[part]"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "div")
+	if target == nil {
+		t.Fatal("escaped-identifier fixture was not found")
+	}
+	for _, selector := range []string{
+		`.class\:pseudo`,
+		`#id\.suffix`,
+		`.class\[part\]`,
+	} {
+		selectors := parseSelectorList(selector)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", selector, len(selectors))
+		}
+		if !selectors[0].matches(target) {
+			t.Errorf("selector %q did not match escaped structural punctuation in DOM identifier", selector)
+		}
+	}
+}
