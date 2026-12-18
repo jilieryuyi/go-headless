@@ -2774,8 +2774,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 279 — `:disabled` inheritance for options and optgroups
 
 - [x] Audit found the `:disabled` matcher handles an option's own `disabled` attribute and a disabled parent optgroup, but misses a disabled nearest ancestor select (including a select disabled by a fieldset).
-- [ ] Add nearest-ancestor-select disabled-state resolution for `option` and `optgroup`, including disabled fieldset inheritance on the select.
-- [ ] Preserve option-level and optgroup-level disabled handling; do not propagate disabledness from an option/optgroup to its select or siblings.
-- [ ] Add colocated tests for disabled select options/optgroups, enabled select, disabled optgroup, option own disabled, and select disabled through fieldset.
+- [x] Add nearest-ancestor-select disabled-state resolution for `option` and `optgroup`, including disabled fieldset inheritance on the select.
+- [x] Preserve option-level and optgroup-level disabled handling; do not propagate disabledness from an option/optgroup to its select or siblings.
+- [x] Add colocated tests for disabled select options/optgroups, enabled select, disabled optgroup, option own disabled, and select disabled through fieldset.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; queued/failed jobs do not block next stages.
 - Detailed record: [279-stage-2-css-disabled-option-select-inheritance.md](279-stage-2-css-disabled-option-select-inheritance.md).
