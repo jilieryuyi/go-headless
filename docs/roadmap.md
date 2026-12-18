@@ -2338,3 +2338,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover whitespace-only and non-empty option text without explicit `value`.
 - [ ] Run tests/vet and cross-platform CI; continue regardless of unrelated CI failures.
 - Detailed record: [243-stage-2-css-select-placeholder-text-value-whitespace.md](development/243-stage-2-css-select-placeholder-text-value-whitespace.md).
+
+
+### Stage 244 — CSS required select implicit default selection
+
+**Status: PLANNED**
+
+- [ ] Model the default selected option for a single-line single-select without explicit `selected` attributes.
+- [ ] Preserve empty placeholder invalidity and disabled option behavior.
+- [ ] Add colocated CSS regression coverage and run cross-platform CI/fuzz.
+- Detailed record: [244-stage-2-css-required-select-implicit-default-selection.md](development/244-stage-2-css-required-select-implicit-default-selection.md).
