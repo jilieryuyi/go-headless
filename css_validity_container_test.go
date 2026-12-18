@@ -3579,3 +3579,34 @@ func TestCSSRequiredRadioGroupsMatchNamesCaseSensitively(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSRadioGroupsRespectCaseSensitiveExplicitFormOwnerIDs(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="CaseOwner">
+			<input id="checked-radio-real-owner" type="radio" name="shared-choice" form="CaseOwner" checked>
+		</form>
+		<input id="required-radio-unresolved-owner" type="radio" name="shared-choice" form="caseowner" required>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#checked-radio-real-owner:valid`,
+		`#CaseOwner:valid`,
+		`#required-radio-unresolved-owner:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#checked-radio-real-owner:invalid`,
+		`#CaseOwner:invalid`,
+		`#required-radio-unresolved-owner:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
