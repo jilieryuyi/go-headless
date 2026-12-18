@@ -8,8 +8,8 @@ Verify that `:has()` rejects its entire relative-selector list if any top-level 
 
 - [x] Inspect `parseCSSRelativeSelectorList`: it validates every top-level branch and returns failure if any branch is malformed.
 - [x] Inspect `:has()` matching: invalid relative lists fail the pseudo-class before candidate traversal.
-- [ ] Add root `css_test.go` regressions proving an invalid top-level `:has()` branch invalidates an otherwise matching branch.
-- [ ] Add nested `:is()` / `:where()` cases showing inner invalid branches are ignored without invalidating the outer relative selector.
+- [x] Add root `css_test.go` regressions proving an invalid top-level `:has()` branch invalidates an otherwise matching branch.
+- [x] Add nested `:is()` / `:where()` cases showing inner invalid branches are ignored without invalidating the outer relative selector.
 - [ ] Verify full tests/vet, cross-platform CI, and bounded selector Fuzz.
 
 ## Constraints
@@ -18,3 +18,12 @@ Verify that `:has()` rejects its entire relative-selector list if any top-level 
 - Do not change production code unless tests expose a semantic mismatch.
 - Keep the stage record, global plan, and roadmap current.
 - CI failures or queue delays must not stop later work.
+
+
+## Implementation update
+
+- Added `TestCSSHasUnforgivingRelativeSelectorLists` to root `css_test.go`.
+- Verifies invalid top-level relative branches invalidate the entire `:has()` argument even when another branch would match.
+- Verifies nested `:is()` and `:where()` retain forgiving inner selector-list behavior.
+- Test commit: `32f624c4b6c061bfd6570b2c4cf5dd9f7d306950`.
+- Exact-head CI has not yet been returned for this commit.
