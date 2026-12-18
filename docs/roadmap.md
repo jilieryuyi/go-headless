@@ -763,3 +763,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Preserve adjacent/general-sibling traversal behavior.
 - [ ] Verify exact-head tests, vet, and Stage 123 benchmarks on Ubuntu, macOS, and Windows.
 - [ ] Compare `-benchmem` against Stage 123 baseline commit `54e7498`.
+
+
+- [Stage 2 CSS `:has()` relative-selector inline memo cache](development/125-stage-2-css-has-inline-memo-cache.md)
+
+### Stage 125 — Inline memo cache for CSS `:has()` relative matching
+
+- [x] Add a bounded eight-entry inline cache for relative match states.
+- [x] Promote to a map when the inline cache is full, preserving memoized results.
+- [x] Add positive and negative coverage that exercises cache promotion in root `css_test.go`.
+- [ ] Verify exact-head tests, vet, benchmark allocations, and cross-platform CI.
+- [ ] Compare benchmark output against the Stage 123 baseline before claiming a performance improvement.
