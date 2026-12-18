@@ -2956,3 +2956,58 @@ func TestCSSRadioGroupsRespectDisabledMembersAndFormOwnerPartitions(t *testing.T
 		}
 	}
 }
+
+
+func TestCSSRequiredCheckboxAndRadioGroupsRemainIsolated(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="checkbox-radio-isolation-form">
+			<fieldset id="checkbox-radio-isolation-fieldset">
+				<input id="checked-checkbox-shared-name" type="checkbox" name="shared" required checked>
+				<input id="required-radio-shared-name" type="radio" name="shared" required>
+				<input id="checked-radio-other-name" type="radio" name="other" required checked>
+				<input id="required-checkbox-other-name" type="checkbox" name="other" required>
+				<input id="second-required-checkbox-shared-name" type="checkbox" name="shared" required>
+			</fieldset>
+		</form>
+		<form id="independent-radio-form">
+			<input id="required-radio-peer-a" type="radio" name="independent" required>
+			<input id="checked-radio-peer-b" type="radio" name="independent" checked>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#checked-checkbox-shared-name:valid`,
+		`#required-radio-shared-name:invalid`,
+		`#checked-radio-other-name:valid`,
+		`#required-checkbox-other-name:invalid`,
+		`#second-required-checkbox-shared-name:invalid`,
+		`#checkbox-radio-isolation-form:invalid`,
+		`#checkbox-radio-isolation-fieldset:invalid`,
+		`#required-radio-peer-a:valid`,
+		`#checked-radio-peer-b:valid`,
+		`#independent-radio-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#checked-checkbox-shared-name:invalid`,
+		`#required-radio-shared-name:valid`,
+		`#checked-radio-other-name:invalid`,
+		`#required-checkbox-other-name:valid`,
+		`#second-required-checkbox-shared-name:valid`,
+		`#checkbox-radio-isolation-form:valid`,
+		`#checkbox-radio-isolation-fieldset:valid`,
+		`#required-radio-peer-a:invalid`,
+		`#checked-radio-peer-b:invalid`,
+		`#independent-radio-form:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
