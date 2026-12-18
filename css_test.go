@@ -8335,3 +8335,55 @@ func TestCSSNamespaceContextPropagatesIntoFunctionalPseudoClasses(t *testing.T) 
 		t.Error(":not() did not inherit the stylesheet namespace bindings")
 	}
 }
+
+
+func TestCSSNamespaceQualifiedAttributeSelectors(t *testing.T) {
+	svg := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg", Attr: []xhtml.Attribute{
+		{Namespace: "xlink", Key: "href", Val: "#shape"},
+		{Namespace: "urn:custom", Key: "data", Val: "yes"},
+		{Key: "id", Val: "svg-use"},
+	}}
+	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "mi", Namespace: "urn:math", Attr: []xhtml.Attribute{
+		{Namespace: "urn:custom", Key: "data", Val: "no"},
+		{Key: "href", Val: "#plain"},
+		{Key: "id", Val: "math-mi"},
+	}}
+	rules := parseCSS("@namespace xlink \"http://www.w3.org/1999/xlink\";"+
+		"@namespace custom \"urn:custom\";"+
+		"[xlink|href] { color: red; } [custom|data] { color: blue; }"+
+		"[*|href] { color: green; } [|href] { color: black; }"+
+		"[href] { color: purple; } [custom|data=\"yes\"] { color: orange; }", 0)
+	if len(rules) != 6 {
+		t.Fatalf("parseCSS returned %d rules, want 6", len(rules))
+	}
+	for _, tc := range []struct {
+		rule int
+		node *xhtml.Node
+		want bool
+	}{
+		{0, svg, true}, {0, math, false},
+		{1, svg, true}, {1, math, true},
+		{2, svg, true}, {2, math, true},
+		{3, svg, false}, {3, math, true},
+		{4, svg, false}, {4, math, true},
+		{5, svg, true}, {5, math, false},
+	} {
+		got := rules[tc.rule].selectors[0].matches(tc.node)
+		if got != tc.want {
+			t.Errorf("attribute selector %q on %s = %v, want %v",
+				rules[tc.rule].selectors[0].parts, tc.node.Data, got, tc.want)
+		}
+	}
+}
+
+func TestCSSNamespaceQualifiedAttributeSelectorsPreserveDashMatchAndEscapedPipes(t *testing.T) {
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{
+		{Key: "data-lang", Val: "en-US"},
+		{Key: "data|token", Val: "present"},
+	}}
+	for _, selector := range []string{"[data-lang|=en]", "[data\\|token]"} {
+		if !matchesCSSCompound(node, selector) {
+			t.Errorf("matchesCSSCompound(%q) = false, want true", selector)
+		}
+	}
+}
