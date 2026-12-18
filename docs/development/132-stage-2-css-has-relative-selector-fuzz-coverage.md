@@ -57,3 +57,7 @@ Extended the fuzz seed corpus in commit `be7776392b0263c9edb0d2de3daaf83e17d0d7b
 The first bounded run, [50219070471](https://github.com/jilieryuyi/go-headless/actions/runs/50219070471), completed successfully. Its dedicated 30-second fuzz step and job both report success. No crash or minimized regression was reported by the workflow.
 
 The added nested functional-pseudo seed is covered by a second run, [50219224645](https://github.com/jilieryuyi/go-headless/actions/runs/50219224645), which was still in progress at the latest check. The successful first run does not substitute for verification of that newer source commit.
+
+## Seed validity correction
+
+A review of `normalizeCSSCompound` confirmed that nested `:has()` is intentionally rejected by `containsCSSHasPseudo`, consistent with the selector grammar. Therefore the earlier three-level nested-`:has()` seed did **not** reach recursive matching and was not a valid recursive-matcher test. Replaced it in commit `0a522c11ba4e68f7daafaaf01c8ee6a01078747e` with the valid nested functional selector `:is(:is(.target))`, which exercises nested functional-selector parsing/matching without violating the `:has()` restriction. The follow-up workflow for the prior seed must not be counted as meaningful recursive-matching coverage; the new source commit triggers fresh CI and fuzz verification.
