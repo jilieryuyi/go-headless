@@ -7,13 +7,13 @@ Audit and regression-test `:required` and `:optional` matching across supported 
 ## Plan and progress
 
 - [x] Inspect current required-attribute applicability and existing pseudo-class test coverage.
-- [ ] Add colocated tests in `css_validity_container_test.go` for required/optional matching on input types, select, and textarea.
-- [ ] Verify barred input types do not acquire requiredness merely from a present required attribute.
-- [ ] Verify optional matching is limited to elements supporting the required attribute.
-- [ ] Verify required and optional are mutually exclusive for supported controls.
+- [x] Add colocated tests in `css_validity_container_test.go` for required/optional matching on input types, select, and textarea.
+- [x] Verify barred input types do not acquire requiredness merely from a present required attribute.
+- [x] Verify optional matching is limited to elements supporting the required attribute.
+- [x] Verify required and optional are mutually exclusive for supported controls.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 323.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
