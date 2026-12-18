@@ -1545,3 +1545,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] CI then exposed that the first cycle-state propagation also blocked the external use-site fallback. Updated the resolver to suppress only fallbacks inside custom-property evaluation while permitting the caller's fallback (commit `4e20a8ab`).
 - [ ] Exact corrected production head `4e20a8ab`: Windows tests in progress, Ubuntu/macOS queued; CI remains non-blocking.
 - Detailed record: [172-stage-2-css-custom-property-cycle-invalidation.md](172-stage-2-css-custom-property-cycle-invalidation.md).
+
+
+### Stage 173 — CSS var() function simple-block boundaries
+
+**Status: IN PROGRESS**
+
+- [x] Audit found that matching the closing parenthesis of var() ignores nested square-bracket and curly-brace blocks; both value substitution and dependency scanning share this boundary logic.
+- [ ] Add regressions for nested simple blocks and dependency extraction.
+- [ ] Track all three simple-block types in the shared function boundary scanner.
+- [ ] Validate exact production head with Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- Detailed record: [173-stage-2-css-var-function-simple-block-boundaries.md](173-stage-2-css-var-function-simple-block-boundaries.md).
