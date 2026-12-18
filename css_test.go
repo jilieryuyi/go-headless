@@ -7381,7 +7381,7 @@ func TestCSSDisabledOptgroupPropagatesToOptions(t *testing.T) {
 		<select>
 			<optgroup id="disabled-group" disabled="">
 				<option id="inherited-disabled-option">one</option>
-				<option id="explicit-enabled-attribute" disabled="false">two</option>
+				<option id="disabled-value-option" disabled="false">two</option>
 			</optgroup>
 			<optgroup id="enabled-group">
 				<option id="enabled-option">three</option>
@@ -7395,7 +7395,7 @@ func TestCSSDisabledOptgroupPropagatesToOptions(t *testing.T) {
 	for _, selector := range []string{
 		`#disabled-group:disabled`,
 		`#inherited-disabled-option:disabled`,
-		`#explicit-enabled-attribute:disabled`,
+		`#disabled-value-option:disabled`,
 		`#explicit-disabled-option:disabled`,
 		`#enabled-option:enabled`,
 		`#select-level-option:enabled`,
