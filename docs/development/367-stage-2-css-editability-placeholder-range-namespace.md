@@ -15,12 +15,24 @@ Prevent foreign SVG / MathML elements with HTML form-control local names from in
 
 - [x] Refresh `main`, inspect current pseudo-class branches, helper predicates, and colocated tests.
 - [x] Identify missing namespace guards in native editability, placeholder, and range matching.
-- [ ] Add narrowly scoped guards in `css.go`.
-- [ ] Add SVG / MathML lookalike regressions and HTML integration-point positive controls in the corresponding test files.
+- [x] Add namespace-aware native editability handling, `:placeholder-shown` applicability, and HTML-only numeric range applicability in `css.go` (`fbd82cb`).
+- [x] Add SVG / MathML lookalike regressions and HTML integration-point positive controls in `css_editability_test.go` (`46ab939`) and new module-focused `css_input_state_test.go` (`3aa90a9`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head CI on Ubuntu, Windows, and macOS; CI does not block Stage 368.
-- [ ] Update plan, roadmap, and this record with exact commits and validation.
+- [ ] Exact-head run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) is queued for Go CI on head `3aa90a9`; record platform results when it starts. CI does not block Stage 368.
+- [x] Update plan, roadmap, and this record with exact commits; final validation remains pending.
 
 ## Status
 
-PLANNED; IMPLEMENTATION NOT YET COMMITTED.
+## Commits
+
+- Implementation: `fbd82cb00da011bb62d3682a312b9ca3b29ad08e`.
+- Editability regressions: `46ab93972f2b0ba4ad6b93877ea130363f92b844`.
+- Placeholder / range regressions: `3aa90a9169f33e38317906f7b2907d3687e02662`.
+
+## Validation
+
+- Exact-head Go workflow [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) is queued; no local Go workspace is available for focused tests or vet.
+
+## Status
+
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI PENDING.
