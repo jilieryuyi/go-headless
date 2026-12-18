@@ -5800,7 +5800,7 @@ func TestFindCSSBlockStartSkipsBracesInsideNestedComponents(t *testing.T) {
 		`[data-x={ignored}] { color: red }`,
 		`:is([data-x="{ignored}"]) { color: red }`,
 	} {
-		want := strings.Index(source, " { color")
+		want := strings.Index(source, "{ color")
 		if got := findCSSBlockStart(source); got != want {
 			t.Errorf("findCSSBlockStart(%q) = %d, want %d", source, got, want)
 		}
