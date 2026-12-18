@@ -719,7 +719,7 @@ func normalizeCSSCompound(source string) (string, bool) {
     selectors, ok := parseCSSRelativeSelectorList(source[i+1:end])
     if !ok { return "", false }
     result.WriteString(":has(")
-    result.WriteString(serializeCSSSelectorList(selectors))
+    result.WriteString(serializeCSSRelativeSelectorList(selectors))
     result.WriteByte(')')
     i = end + 1
    default: return "", false
@@ -1301,6 +1301,25 @@ func parseCSSRelativeSelectorList(source string) ([]cssSelector, bool) {
 	return selectors, len(selectors) > 0
 }
 
+func serializeCSSRelativeSelectorList(selectors []cssSelector) string {
+	branches := make([]string, 0, len(selectors))
+	for _, selector := range selectors {
+		var branch strings.Builder
+		firstCombinator := selector.combinators[0]
+		if firstCombinator != ' ' { branch.WriteByte(firstCombinator); branch.WriteByte(' ') }
+		for i := 1; i < len(selector.parts); i++ {
+			if i > 1 {
+				combinator := selector.combinators[i-1]
+				branch.WriteByte(' ')
+				if combinator != ' ' { branch.WriteByte(combinator); branch.WriteByte(' ') }
+			}
+			branch.WriteString(selector.parts[i])
+		}
+		branches = append(branches, branch.String())
+	}
+	return strings.Join(branches, ", ")
+}
+
 func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 	if anchor == nil || anchor.Type != xhtml.ElementNode { return false }
 	root := anchor
@@ -1348,6 +1367,7 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 			}
 		}
 		if previous == nil || previous.Type != xhtml.ElementNode || !matchesCSSCompound(previous, selector.parts[index]) { return false }
+		if previous == anchor && index != 0 { return false }
 		if index == 0 { return previous == anchor }
 		current = previous
 	}
