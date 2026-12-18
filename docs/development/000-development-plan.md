@@ -329,3 +329,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover odd/even, fixed positions, reverse positions, and computed-style integration in `css_test.go`.
 - [ ] Verify the exact main-branch head on Ubuntu, macOS, and Windows.
 - [ ] Finish pending macOS jobs for Stages 060 and 061.
+
+
+### Stage 064 — CSS :not() functional pseudo-class
+
+- [x] Support `:not()` with a single compound-selector argument.
+- [x] Support tag, ID, class, attribute, and supported structural pseudo-class arguments.
+- [x] Reject empty arguments, selector lists, and combinator-containing arguments.
+- [x] Apply the argument's specificity rather than counting `:not()` as a pseudo-class.
+- [x] Add matching, rejection, and cascade regression tests to `css_test.go`.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows; resolve Stage 063's prior test failure.
