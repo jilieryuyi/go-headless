@@ -2877,6 +2877,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if name == "valid" || name == "invalid" {
   tag := asciiLower(node.Data)
   if tag == "form" || tag == "fieldset" {
+   // Aggregate form validity is defined only for HTML form containers.
    if node.Namespace != "" { return false }
    invalid := isCSSAggregateValidityContainerInvalid(node)
    if name == "invalid" { return invalid }
