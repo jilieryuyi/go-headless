@@ -2366,3 +2366,31 @@ func TestUnsupportedCSSCascadeRollbackKeywordsAreNotExposed(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNthFormulaWhitespaceNormalization(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><ul>
+		<li id="first"></li><li id="second"></li><li id="third"></li><li id="fourth"></li>
+	</ul></body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, selector := range []string{
+		"li:nth-child(2n + 1)",
+		"li:nth-child(2n\t+\t1)",
+		"li:nth-child(2n\n+\n1)",
+		"li:nth-child(2n\r+\r1)",
+		"li:nth-child(2n\f+\f1)",
+	} {
+		if _, err := doc.ComputedStyle(selector); err != nil {
+			t.Errorf("ComputedStyle(%q): valid CSS An+B whitespace rejected: %v", selector, err)
+		}
+	}
+	for _, selector := range []string{
+		"li:nth-child(2 n + 1)",
+		"li:nth-child(2n 1)",
+		"li:nth-child(2n +)",
+	} {
+		if _, err := doc.ComputedStyle(selector); err == nil {
+			t.Errorf("ComputedStyle(%q) unexpectedly accepted invalid An+B formula", selector)
+		}
+	}
+}
