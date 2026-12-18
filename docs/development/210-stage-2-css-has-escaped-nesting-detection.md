@@ -30,7 +30,7 @@ Ensure the prohibition on nested `:has()` is enforced after CSS identifier escap
 - Test commit: `554d47774f376a85145f1dcb03f8b3721a34e7c8`.
 - Production fix commit: `ab9fae59d6316d69ef37c1ecc13cfcac6d26ed60`.
 - Go run [50280278103](https://github.com/jilieryuyi/go-headless/actions/runs/50280278103): Ubuntu and Windows tests/vet passed; macOS remained queued at latest check.
-- Fuzz run [50280278263](https://github.com/jilieryuyi/go-headless/actions/runs/50280278263): bounded relative-selector fuzz was in progress; remaining fuzz steps had not started.
+- Fuzz run [50280278263](https://github.com/jilieryuyi/go-headless/actions/runs/50280278263) completed successfully; all four bounded fuzz steps passed.
 - Earlier Go run [50280249785](https://github.com/jilieryuyi/go-headless/actions/runs/50280249785) and Fuzz run [50280249730](https://github.com/jilieryuyi/go-headless/actions/runs/50280249730) were triggered by the test commit before the production fix; do not use them as exact-fix validation.
 
 
