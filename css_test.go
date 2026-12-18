@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -2020,4 +2021,68 @@ func TestCSSCustomPropertyCycleDetectionIncludesNestedFallbackReferences(t *test
 		if !cycles[name] { t.Errorf("cycle set does not contain %s", name) }
 	}
 	if cycles["--safe"] { t.Error("non-cyclic fallback chain was marked cyclic") }
+}
+
+
+func FuzzCSSCustomPropertyCycleGraph(f *testing.F) {
+	for _, seed := range []string{"", "a", "abcdef", "aaaaaaaa", "0123456789", "cycle-cycle"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input string) {
+		if len(input) > 512 { t.Skip() }
+		count := len(input)
+		if count == 0 { count = 1 }
+		custom := make(map[string]string, count)
+		for i := 0; i < count; i++ {
+			target := 0
+			if len(input) > 0 { target = int(input[i]) % count }
+			custom[fmt.Sprintf("--p%d", i)] = fmt.Sprintf("var(--p%d, var(--missing, value))", target)
+		}
+		first := findCSSCustomPropertyCycles(custom)
+		second := findCSSCustomPropertyCycles(custom)
+		if len(first) != len(second) {
+			t.Fatalf("cycle graph result is nondeterministic: %d entries then %d", len(first), len(second))
+		}
+		for name := range first {
+			if !second[name] { t.Fatalf("cycle graph result changed for %s", name) }
+		}
+		for name := range second {
+			if !first[name] { t.Fatalf("cycle graph result changed for %s", name) }
+		}
+		for name := range first {
+			if _, exists := custom[name]; !exists {
+				t.Fatalf("cycle result contains unknown property %q", name)
+			}
+		}
+	})
+}
+
+func TestCSSCustomPropertyCycleGraphHandlesLongDependencyChains(t *testing.T) {
+	const count = 12000
+	custom := make(map[string]string, count)
+	for i := 0; i < count-1; i++ {
+		custom[fmt.Sprintf("--p%d", i)] = fmt.Sprintf("var(--p%d)", i+1)
+	}
+	custom[fmt.Sprintf("--p%d", count-1)] = "var(--missing, safe)"
+	if cycles := findCSSCustomPropertyCycles(custom); len(cycles) != 0 {
+		t.Fatalf("acyclic dependency chain produced %d cycle members", len(cycles))
+	}
+	custom[fmt.Sprintf("--p%d", count-1)] = "var(--p0)"
+	if cycles := findCSSCustomPropertyCycles(custom); len(cycles) != count {
+		t.Fatalf("closed dependency chain produced %d cycle members, want %d", len(cycles), count)
+	}
+}
+
+func BenchmarkCSSCustomPropertyCycleGraph(b *testing.B) {
+	const count = 512
+	custom := make(map[string]string, count)
+	for i := 0; i < count-1; i++ {
+		custom[fmt.Sprintf("--p%d", i)] = fmt.Sprintf("var(--p%d)", i+1)
+	}
+	custom[fmt.Sprintf("--p%d", count-1)] = "var(--p0)"
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = findCSSCustomPropertyCycles(custom)
+	}
 }
