@@ -527,3 +527,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Include filter-list maximum specificity.
 - [x] Keep regression tests grouped in root `css_test.go`.
 - [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50211683413).
+
+
+- [Stage 2 CSS nth-child nested filters and parser fuzz coverage](development/101-stage-2-css-nth-child-nested-filter-fuzz.md)
+
+### Stage 101 — CSS nth-child nested filters and parser fuzz coverage
+
+- [x] Add nested functional-selector filter regressions.
+- [x] Add delimiter/normalization/selector-parser fuzz target.
+- [x] Keep CSS tests grouped in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
