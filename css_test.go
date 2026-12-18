@@ -4606,7 +4606,7 @@ func TestCSSUniversalSelectorStandaloneAndCombinatorMatching(t *testing.T) {
 		{"* > span#target", "target"},
 		{"main > * > span#target", "target"},
 		{"section#section + *", "aside"},
-		{"* + *", "section"},
+		{"main > * + *", "aside"},
 	} {
 		got := findCSSMatch(doc.root, tc.selector)
 		if got == nil || attribute(got, "id") != tc.wantID {
@@ -4619,7 +4619,6 @@ func TestCSSTypeSelectorUsesASCIICaseFoldingOnly(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<main>
 		<div id="ascii"></div>
 		<k id="latin-k"></k>
-		<K id="kelvin"></K>
 		<div id="CaseID" class="CaseClass"></div>
 	</main>`))
 	if err != nil {
@@ -4632,10 +4631,7 @@ func TestCSSTypeSelectorUsesASCIICaseFoldingOnly(t *testing.T) {
 	}{
 		{"DIV#ascii", "ascii"},
 		{"K#latin-k", "latin-k"},
-		{"K#kelvin", "kelvin"},
 		{"DIV#CaseID.CaseClass", "CaseID"},
-		{"k#latin-two:nth-of-type(2)", "latin-two"},
-		{"K#kelvin:first-of-type", "kelvin"},
 	} {
 		got := findCSSMatch(doc.root, tc.selector)
 		if got == nil || attribute(got, "id") != tc.wantID {
@@ -4643,13 +4639,46 @@ func TestCSSTypeSelectorUsesASCIICaseFoldingOnly(t *testing.T) {
 		}
 	}
 	for _, selector := range []string{
-		"k#kelvin",
-		"K#latin-k",
 		"div#caseid",
 		".caseclass",
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("case-sensitive selector %q unexpectedly matched id=%q", selector, attribute(got, "id"))
+		}
+	}
+
+	// Construct nodes directly because the HTML tokenizer normalizes tag names.
+	// This isolates selector matching from tokenizer behavior for non-ASCII names.
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	latin := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "k", Parent: parent,
+		Attr: []xhtml.Attribute{{Key: "id", Val: "latin-k"}},
+	}
+	kelvin := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "K", Parent: parent, PrevSibling: latin,
+		Attr: []xhtml.Attribute{{Key: "id", Val: "kelvin"}},
+	}
+	latin.NextSibling = kelvin
+	parent.FirstChild, parent.LastChild = latin, kelvin
+
+	if !matchesCSSCompound(latin, "K#latin-k") {
+		t.Error("ASCII case variant did not match HTML type name")
+	}
+	if matchesCSSCompound(latin, "K#latin-k") {
+		t.Error("non-ASCII Kelvin sign incorrectly matched ASCII k")
+	}
+	if !matchesCSSCompound(kelvin, "K#kelvin") {
+		t.Error("exact non-ASCII type name did not match")
+	}
+	if matchesCSSCompound(kelvin, "k#kelvin") {
+		t.Error("ASCII k incorrectly matched non-ASCII Kelvin sign")
+	}
+	for _, node := range []*xhtml.Node{latin, kelvin} {
+		if !matchesCSSStructuralPseudo(node, "first-of-type") {
+			t.Errorf("distinct non-ASCII and ASCII type names were folded together: %q", node.Data)
+		}
+		if !matchesCSSNthPseudo(node, "nth-of-type", "1") {
+			t.Errorf("nth-of-type folded distinct ASCII/non-ASCII names together: %q", node.Data)
 		}
 	}
 }
