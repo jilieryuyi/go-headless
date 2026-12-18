@@ -1444,7 +1444,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 
 <badge color="warning">IN PROGRESS</badge>
 
-- [x] Audit identified that independent delimiter counters do not enforce matching nested block types.
-- [ ] Add crossed-delimiter and malformed-block regression tests.
-- [ ] Use a typed delimiter stack in the shared function scanner.
+- [x] Audit identified that independent counters do not explicitly track the innermost simple block.
+- [x] Added mixed-nesting, embedded-right-parenthesis, quoted, escaped, and substitution regression tests.
+- [x] Updated the shared scanner to use a typed delimiter stack; mismatched closers do not pop or close an outer block.
 - Detailed record: [Stage 174](development/174-stage-2-css-function-boundary-delimiter-pairing.md).
