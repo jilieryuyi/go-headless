@@ -24,7 +24,8 @@ Resolve the known full-suite CI failures without masking implementation defects:
 - [x] Commit the test corrections on `main`.
 - [x] Update the development plan, roadmap, and this stage record.
 - [ ] Run focused/full tests and vet on a local Go workspace (not available in this execution environment).
-- [ ] Validate the exact corrected code head on Ubuntu, Windows, and macOS; CI remains non-blocking.
+- [x] Validate the exact corrected code head on Ubuntu and Windows: Actions run [50325663574](https://github.com/jilieryuyi/go-headless/actions/runs/50325663574) passed `go test ./...` and `go vet ./...` on both platforms.
+- [ ] macOS remains queued in run [50325663574](https://github.com/jilieryuyi/go-headless/actions/runs/50325663574); continue development while it runs.
 
 ## Commits
 
@@ -34,7 +35,7 @@ Resolve the known full-suite CI failures without masking implementation defects:
 ## Validation
 
 - Prior run [50324928876](https://github.com/jilieryuyi/go-headless/actions/runs/50324928876) checked code head `366b70a519bab707e526f8ff854d63643b2d1352`: Ubuntu and Windows failed in disabled-option / validity assertions; macOS was queued.
-- The corrected code head has not yet been validated. Do not mark this stage accepted until the exact corrected head passes the required checks on all three operating systems.
+- Corrected code head `b486f0f1e5cc2cca3bfb260fe6594df88147caac` passed `go test ./...` and `go vet ./...` on Ubuntu and Windows in run [50325663574](https://github.com/jilieryuyi/go-headless/actions/runs/50325663574). macOS is still queued, so the stage remains open pending three-platform validation.
 
 ## Status
 
