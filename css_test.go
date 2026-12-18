@@ -863,6 +863,44 @@ func TestCSSNthOfTypePseudoClasses(t *testing.T) {
 	}
 }
 
+func TestCSSNotPseudoClass(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.target { color: red; }
+		:not(#excluded).target { color: blue; }
+		div:not(.muted) { font-weight: bold; }
+		p:not([hidden]) { text-decoration: underline; }
+		span:not(:first-child) { font-style: italic; }
+	</style>
+	<div id="target" class="target"><p id="visible"></p><p id="hidden" hidden></p><span id="later"></span></div>
+	<div id="excluded" class="target"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, tc := range []struct { selector, wantID string }{
+		{":not(#excluded).target", "target"},
+		{"div:not(.muted)", "target"},
+		{"p:not([hidden])", "visible"},
+		{"span:not(:first-child)", "later"},
+	} {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{":not()", ":not(div span)", ":not(.a,.b)", ":not(div > p)"} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid :not selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf(":not() specificity color = %q, want blue", got)
+	}
+	if got, _ := style.Get("font-weight"); got != "bold" {
+		t.Errorf(":not() compound selector font-weight = %q, want bold", got)
+	}
+}
+
 func TestCSSSelectorListQuotedAndEscapedCommas(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
 		[data-value="a,b"] { color: red; }
