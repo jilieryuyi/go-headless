@@ -2892,20 +2892,12 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   disabled := hasCSSAttribute(node, "disabled")
   if !disabled {
    switch tag {
-   case "option", "optgroup":
-    if tag == "option" && node.Parent != nil && node.Parent.Type == xhtml.ElementNode &&
+   case "option":
+    // An option is disabled by its own attribute or its containing optgroup,
+    // not merely because the owning select is disabled.
+    if node.Parent != nil && node.Parent.Type == xhtml.ElementNode &&
      equalCSSASCIIInsensitive(node.Parent.Data, "optgroup") {
      disabled = hasCSSAttribute(node.Parent, "disabled")
-    }
-    // Options and optgroups inherit disabledness from their owning select.
-    // A select disabled by an ancestor fieldset also disables its options.
-    if !disabled {
-     for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
-      if ancestor.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(ancestor.Data, "select") {
-       disabled = hasCSSAttribute(ancestor, "disabled") || isCSSDisabledByFieldset(ancestor)
-       break
-      }
-     }
     }
    case "button", "input", "select", "textarea":
     disabled = isCSSDisabledByFieldset(node)
