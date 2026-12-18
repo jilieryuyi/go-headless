@@ -2472,3 +2472,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Stage 246 Ubuntu/Windows tests+vet passed in run 50295198389.
 - [ ] Stage 246 macOS queued; bounded CSS fuzz in progress.
 - Detailed record: [246-stage-2-css-required-select-option-list-boundaries.md](246-stage-2-css-required-select-option-list-boundaries.md).
+
+
+### Stage 247 — CSS required select datalist option-list exclusion
+
+- [ ] Exclude datalist descendants from the owning select's option list.
+- [ ] Add colocated root `css_test.go` DOM-level regressions for nested datalist selected options.
+- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [247-stage-2-css-required-select-datalist-exclusion.md](247-stage-2-css-required-select-datalist-exclusion.md).
