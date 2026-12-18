@@ -2007,6 +2007,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add escaped nested :has() rejection tests and positive controls in root `css_test.go`.
 - [x] Decode escaped pseudo-class identifiers in nested :has() detection.
 - [x] Ubuntu and Windows tests/vet passed (run `50280278103`).
-- [ ] macOS tests/vet remains queued; bounded selector Fuzz is in progress (run `50280278263`).
+- [ ] macOS tests/vet remains queued; all bounded selector Fuzz steps passed (run `50280278263`).
 - [x] Expand regression cases to cover multi-escape and six-digit hex-escape spellings (commit `954b23b01b04e26c6782c5a2d5c4486ef0e4b3e4`); exact-head CI lookup pending.
 - Detailed record: [210-stage-2-css-has-escaped-nesting-detection.md](210-stage-2-css-has-escaped-nesting-detection.md).
