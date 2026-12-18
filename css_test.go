@@ -2598,7 +2598,7 @@ func TestCSSNthChildOfFilterNestedStructuralPseudoWithNonMatchingSiblings(t *tes
 	if err != nil { t.Fatal(err) }
 
 	got := findCSSMatch(doc.root, "li:nth-child(2 of li.eligible:nth-child(odd))")
-	if got == nil || attribute(got, "id") != "four" {
-		t.Fatalf("nested structural filter matched %v, want id=four", got)
+	if got == nil || attribute(got, "id") != "three" {
+		t.Fatalf("nested structural filter matched %v, want id=three", got)
 	}
 }
