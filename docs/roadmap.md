@@ -874,7 +874,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Add a bounded 96-level negative descendant-chain regression in root `css_test.go`.
 - [x] Document the test and verification plan.
-- [ ] Verify regular cross-platform CI and bounded Fuzz on the source commit.
+- [x] Verify Ubuntu and Windows regular CI; macOS remains queued (run [50219788750](https://github.com/jilieryuyi/go-headless/actions/runs/50219788750)).
+- [x] Verify bounded relative-selector Fuzz completed successfully (run [50219788735](https://github.com/jilieryuyi/go-headless/actions/runs/50219788735)).
 - [ ] Review runtime evidence before changing production matching behavior.
 
 
