@@ -658,3 +658,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Test maximum specificity when the high-specificity branch is nested in `:is()`.
 - [x] Keep regression tests together in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 103 — Nested structural pseudo-classes in nth-child filters
+
+- [x] Cover nested `:nth-child()` and `:nth-last-child()` in the `of` filter.
+- [x] Verify inner structural indexing remains based on the full sibling list.
+- [x] Cover complex ancestry and siblings excluded by the nested filter.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
