@@ -1659,3 +1659,12 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Add colocated direct tokenizer regressions in root css_test.go.
 - [ ] Verify exact-head Go tests/vet and CSS Fuzz; CI remains non-blocking.
 - Detailed record: [180-stage-2-css-selector-tokenizer-delimiter-pairing.md](180-stage-2-css-selector-tokenizer-delimiter-pairing.md).
+
+
+### Stage 181 — CSS nth-child selector-list delimiter pairing
+
+- [x] Audit splitCSSNthOfArgument independent parenthesis/bracket counters.
+- [x] Use typed delimiter stack; reject crossed closers and only recognize `of` at top level.
+- [x] Add valid quoted-delimiter and malformed nesting tests in root css_test.go.
+- [ ] Verify exact-head Go tests/vet and CSS Fuzz; CI remains non-blocking.
+- Detailed record: [181-stage-2-css-nth-selector-delimiter-pairing.md](181-stage-2-css-nth-selector-delimiter-pairing.md).
