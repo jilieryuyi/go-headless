@@ -1,0 +1,27 @@
+# Stage 198 — CSS selector normalization round-trip invariants
+
+## Goal
+
+Strengthen the CSS selector parser's normalization contract after Stage 195–197 introduced escaped pseudo-class and attribute-name handling. The parser, serializer, and matcher must preserve selector structure across normalization, including escaped punctuation, nested functional selectors, attribute operators, quoted values, and malformed input.
+
+## Plan and progress
+
+- [x] Re-read the current `main` baseline and Stage 195–197 records.
+- [x] Confirm the existing selector Fuzz target checks determinism but does not assert parse/serialize/parse structural stability.
+- [ ] Add focused round-trip regression cases to the existing root `css_test.go`; do not create a separate CSS test file.
+- [ ] Extend `FuzzCSSSelectorParserDeterminism` with round-trip invariants and seeds spanning escaped attribute delimiters, escaped functional pseudo names, nested lists, and malformed boundaries.
+- [ ] Fix only defects demonstrated by the new regressions; preserve unsupported-selector rejection behavior.
+- [ ] Run focused selector tests, full `CGO_ENABLED=0 go test ./...`, `go vet ./...`, and bounded selector fuzz locally when execution is available.
+- [ ] Record exact-head Ubuntu, macOS, and Windows CI plus fuzz results; CI failures remain non-blocking for subsequent stages.
+
+## Baseline findings
+
+- Stage 197 fixed decoded attribute-name delimiters being reinterpreted during selector normalization and added direct DOM coverage plus Fuzz seeds.
+- The existing `FuzzCSSSelectorParserDeterminism` checks repeatability of tokenization and serialized selector lists, but it does not verify that serializing and reparsing preserves the same normalized representation.
+- The latest known main commit is `523da1d31cebd9e9cb6280112a72a8092ee54423`. Push workflow run [50272429349](https://github.com/jilieryuyi/go-headless/actions/runs/50272429349) is queued. No local Go execution was performed during this GitHub-only pass.
+
+## Constraints
+
+- Keep all CSS tests together in root `css_test.go`.
+- Keep this stage incremental; do not rewrite or renumber historical roadmap entries.
+- A failed, queued, or unavailable CI run is recorded accurately and must not stop implementation of later stages.
