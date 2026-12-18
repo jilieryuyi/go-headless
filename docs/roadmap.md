@@ -2816,11 +2816,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 287 — Range pseudo-class applicability versus validity candidacy
 
-**Status: IMPLEMENTED — CI PENDING**
+**Status: TESTS ADDED — CI PENDING**
 
 - [x] Audit `isCSSInputInRange` and its constraint-validation coupling.
 - [x] Add disabled/readonly range-pseudo regression tests in `css_validity_container_test.go`.
-- [x] Decouple range pseudo-class applicability without changing validity candidacy.
-- [x] Verify inclusive bounds and one-sided ranges.
+- [x] Preserve constraint-validation candidacy after existing regression tests confirmed its applicability behavior.
+- [x] Verify supported input types, invalid/missing bounds, range defaults, inclusive bounds, and one-sided ranges.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [287-stage-2-css-range-pseudo-class-applicability.md](development/287-stage-2-css-range-pseudo-class-applicability.md).
