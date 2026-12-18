@@ -2840,3 +2840,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Corrective run [50310574716](https://github.com/jilieryuyi/go-headless/actions/runs/50310574716): Ubuntu full tests/vet passed.
 - [ ] Windows is running; macOS remains queued.
 - Detailed record: [288-stage-2-css-required-select-placeholder-boundaries.md](development/288-stage-2-css-required-select-placeholder-boundaries.md).
+
+
+### Stage 289 — Required/optional applicability and barred-control boundaries
+
+**Status: PLANNED**
+
+- [x] Audit required-attribute applicability separately from constraint-validation candidacy.
+- [ ] Add input-type applicability matrix, including empty/unknown type fallback.
+- [ ] Cover textarea/select and readonly/disabled validity barriers.
+- [ ] Verify aggregate validity ignores barred controls but includes eligible required controls.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- Detailed record: [289-stage-2-css-required-optional-applicability.md](development/289-stage-2-css-required-optional-applicability.md).
