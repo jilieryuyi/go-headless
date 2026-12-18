@@ -47,3 +47,9 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 
 - Previous exact head `113c525e7ac88118eec1b3ae22b17598aa749480`: Go Ubuntu and Windows jobs completed successfully; macOS remained queued at the last check. CSS selector Fuzz remained in progress.
 - New specificity regressions were added on `49ef93aab653a0b1b3c6a18299e4f2f09fc165e4`; exact-head Go and Fuzz workflows are queued. Stage acceptance remains pending.
+
+
+## CI fixture correction
+
+- Go CI on exact head `0c008393d36887f8ac7cfd3b136546ac07a0d945` exposed over-escaped CSS `\\3E` sequences in the new functional-pseudo specificity fixture. Corrected the Go string literals to use `\\3E` in source (one CSS escape at runtime), matching the existing escaped-ID regression conventions. No production matcher or specificity behavior was changed.
+- Re-run exact-head CI after correction; acceptance remains pending.

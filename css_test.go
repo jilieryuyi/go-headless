@@ -6492,7 +6492,7 @@ func FuzzCSSSelectorParserRoundTrip(f *testing.F) {
 
 func TestCSSSelectorEscapedIdentifierSpecificityInNotWhereAndHas(t *testing.T) {
 	t.Run(":not() uses escaped ID argument specificity", func(t *testing.T) {
-		doc, err := parseDocument(strings.NewReader("<html><body><style>:not(#a\\\\3E b) { color: red; } .target { color: blue; }</style><p id=\"other\" class=\"target\">target</p></body></html>"))
+		doc, err := parseDocument(strings.NewReader("<html><body><style>:not(#a\\3E b) { color: red; } .target { color: blue; }</style><p id=\"other\" class=\"target\">target</p></body></html>"))
 		if err != nil { t.Fatal(err) }
 		style, err := doc.ComputedStyle("#other")
 		if err != nil { t.Fatal(err) }
@@ -6500,15 +6500,15 @@ func TestCSSSelectorEscapedIdentifierSpecificityInNotWhereAndHas(t *testing.T) {
 	})
 
 	t.Run(":where() arguments contribute zero specificity", func(t *testing.T) {
-		doc, err := parseDocument(strings.NewReader("<html><body><style>:where(#a\\\\3E b) { color: red; } .target { color: blue; }</style><p id=\"a&gt;b\" class=\"target\">target</p></body></html>"))
+		doc, err := parseDocument(strings.NewReader("<html><body><style>:where(#a\\3E b) { color: red; } .target { color: blue; }</style><p id=\"a&gt;b\" class=\"target\">target</p></body></html>"))
 		if err != nil { t.Fatal(err) }
-		style, err := doc.ComputedStyle("#a\\\\3E b")
+		style, err := doc.ComputedStyle("#a\\3E b")
 		if err != nil { t.Fatal(err) }
 		if got, _ := style.Get("color"); got != "blue" { t.Errorf(":where() escaped ID specificity color = %q, want blue", got) }
 	})
 
 	t.Run(":has() uses maximum escaped relative-branch specificity", func(t *testing.T) {
-		doc, err := parseDocument(strings.NewReader("<html><body><style>.container:has(> #a\\\\3E b) { color: red; } .target { color: blue; }</style><div id=\"parent\" class=\"container target\"><p id=\"a&gt;b\"></p></div></body></html>"))
+		doc, err := parseDocument(strings.NewReader("<html><body><style>.container:has(> #a\\3E b) { color: red; } .target { color: blue; }</style><div id=\"parent\" class=\"container target\"><p id=\"a&gt;b\"></p></div></body></html>"))
 		if err != nil { t.Fatal(err) }
 		style, err := doc.ComputedStyle("#parent")
 		if err != nil { t.Fatal(err) }
