@@ -3437,3 +3437,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep regression in css_validity_container_test.go; no production change was needed.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [358-stage-2-css-disabled-editability-pseudo-cross-product.md](development/358-stage-2-css-disabled-editability-pseudo-cross-product.md).
+
+
+### Stage 359 — Contenteditable editability across disabled Fieldset boundaries
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Verify contenteditable editability is independent of disabled Fieldset state.
+- [ ] Cover nested contenteditable=false and inherited editability across sibling branches.
+- [ ] Keep regression tests in css_validity_container_test.go; CI remains non-blocking.
+- Detailed record: [359-stage-2-css-contenteditable-disabled-fieldset-boundary.md](development/359-stage-2-css-contenteditable-disabled-fieldset-boundary.md).
