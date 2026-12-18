@@ -2952,8 +2952,9 @@ func TestCSSHasLinearCombinatorsUseDeterministicMatching(t *testing.T) {
 func TestCSSHasLeadingSiblingCombinatorsStayWithinRelativeRegion(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		.card:has(+ .next > .target) { color: blue; }
+		.card:has(+ .next .target) { border-color: blue; }
 		.card:has(~ .later .target) { background-color: green; }
-		.card { color: red; background-color: red; }
+		.card { color: red; background-color: red; border-color: red; }
 	</style></head><body>
 		<section class="card" id="adjacent">
 			<span class="target"></span>
@@ -2967,6 +2968,7 @@ func TestCSSHasLeadingSiblingCombinatorsStayWithinRelativeRegion(t *testing.T) {
 		<section class="card" id="negative">
 			<span class="target"></span>
 		</section>
+		<div class="gap"></div>
 		<div class="not-later"><span class="target"></span></div>
 	</body></html>`))
 	if err != nil { t.Fatal(err) }
@@ -2979,6 +2981,7 @@ func TestCSSHasLeadingSiblingCombinatorsStayWithinRelativeRegion(t *testing.T) {
 		{"#adjacent", "color", "blue"},
 		{"#general", "background-color", "green"},
 		{"#negative", "background-color", "red"},
+		{"#negative", "border-color", "red"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
 		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
