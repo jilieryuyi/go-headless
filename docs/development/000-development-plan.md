@@ -1968,6 +1968,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 206 — CSS :has() nested functional pseudo-class matching
 
 - [x] Inspect :is(), :not(), and :where() matcher composition inside compound selectors used by :has().
-- [ ] Add colocated DOM matching regressions, negative cases, and authored/normalized equivalence in root `css_test.go`.
-- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded selector Fuzz.
+- [x] Add colocated DOM matching regressions, negative cases, and authored/normalized equivalence in root `css_test.go`.
+- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded selector Fuzz (new Fuzz run `50278950302` queued at last check).
 - Detailed record: [206-stage-2-css-has-nested-functional-matching.md](206-stage-2-css-has-nested-functional-matching.md).
