@@ -2510,5 +2510,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Apply first non-disabled option as implicit default for single-line selects.
 - [x] Correct disabled-option and disabled-optgroup expectations from earlier stages.
 - [x] Add colocated `css_test.go` regressions for conflicting selected attributes and disabled defaults.
-- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Stage 250 implementation and tests committed; initial fixture failure corrected.
+- [ ] Corrected Go and CSS fuzz runs queued.
 - Detailed record: [250-stage-2-css-required-select-effective-selected-option.md](250-stage-2-css-required-select-effective-selected-option.md).
