@@ -17,3 +17,11 @@ Verify that form-level `:valid` / `:invalid` aggregation composes correctly with
 ## Status
 
 - Plan recorded; integration tests pending.
+
+## Progress update
+
+- [x] Added unchecked/checked required-radio group integration coverage for form aggregate validity.
+- [x] Added external `form` association and cross-form isolation coverage in `css_validity_container_test.go`.
+- [ ] Exact-head focused/full test and vet validation pending.
+
+Implementation/test commit: [323628a4e9890891f7773961004a4b19c511d82e](https://github.com/jilieryuyi/go-headless/commit/323628a4e9890891f7773961004a4b19c511d82e).
