@@ -152,6 +152,10 @@ func findCSSBlockStart(source string) int {
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if ch == '\\' {
+			// A backslash at EOF cannot start a CSS escape.
+			if i+1 >= len(source) {
+				return false
+			}
 			next := consumeCSSEscape(source, i)
 			if next <= i+1 || next > len(source) {
 				return -1
