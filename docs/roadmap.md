@@ -859,3 +859,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Add a path-filtered GitHub Actions workflow for a 30-second bounded relative-selector fuzz run.
 - [x] Verify the initial 30-second bounded fuzz run [50219070471](https://github.com/jilieryuyi/go-headless/actions/runs/50219070471); no crash or minimized regression was reported.
 - [ ] Verify the follow-up run [50219224645](https://github.com/jilieryuyi/go-headless/actions/runs/50219224645) containing the nested `:has()` seed.
+
+
+### Stage 133 — CSS `:has()` long relative-selector chain boundaries
+
+- [x] Add a 2,048-compound descendant-chain regression test in root `css_test.go`.
+- [x] Document the recursive matcher boundary test and verification plan.
+- [ ] Verify regular cross-platform CI on the source commit.
+- [ ] Verify bounded relative-selector fuzzing on the source commit.
+- [ ] Only consider matcher implementation changes if reproducible correctness or resource evidence warrants them.
