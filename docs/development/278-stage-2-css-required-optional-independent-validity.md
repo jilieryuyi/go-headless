@@ -30,3 +30,7 @@ Keep the requiredness pseudo-classes independent from constraint-validation cand
 - [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
 
 Test commit: [5a92a899bb3fea31d321f7aefcec9c167d24047c](https://github.com/jilieryuyi/go-headless/commit/5a92a899bb3fea31d321f7aefcec9c167d24047c).
+
+## CI update
+
+- [ ] Exact-head push run [50306217023](https://github.com/jilieryuyi/go-headless/actions/runs/50306217023) was queued at last check; validation is pending.
