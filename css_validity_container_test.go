@@ -419,3 +419,76 @@ func TestCSSFieldsetAggregateValidityRespectsDisabledLegendCandidates(t *testing
   }
  }
 }
+
+func TestCSSNumericInputStepMismatchValidity(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input type="number" id="number-mismatch" min="0" step="2" value="3">
+  <input type="number" id="number-aligned" min="0" step="2" value="4">
+  <input type="number" id="min-step-base-aligned" min="1" step="2" value="3">
+  <input type="number" id="min-step-base-mismatch" min="1" step="2" value="4">
+  <input type="number" id="value-step-base" step="2" value="3">
+  <input type="number" id="step-any" min="0" step="any" value="3">
+  <input type="number" id="invalid-step-default" min="0" step="0" value="3.5">
+  <input type="number" id="default-step" min="0" value="3.5">
+  <input type="range" id="range-mismatch" min="0" step="2" value="3">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#number-mismatch:invalid`,
+  `#min-step-base-mismatch:invalid`,
+  `#invalid-step-default:invalid`,
+  `#default-step:invalid`,
+  `#range-mismatch:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#number-aligned:valid`,
+  `#min-step-base-aligned:valid`,
+  `#value-step-base:valid`,
+  `#step-any:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+}
+
+func TestCSSNumericStepMismatchContributesToAggregateValidity(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="step-form">
+   <input type="number" id="form-step-mismatch" min="0" step="2" value="3">
+  </form>
+  <fieldset id="step-fieldset">
+   <input type="number" id="fieldset-step-mismatch" min="0" step="2" value="3">
+  </fieldset>
+  <form id="step-any-form">
+   <input type="number" id="form-step-any" min="0" step="any" value="3">
+  </form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#step-form:invalid`,
+  `#form-step-mismatch:invalid`,
+  `#step-fieldset:invalid`,
+  `#fieldset-step-mismatch:invalid`,
+  `#step-any-form:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#step-form:valid`,
+  `#step-fieldset:valid`,
+  `#step-any-form:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
