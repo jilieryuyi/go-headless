@@ -2304,16 +2304,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Exclude selected options inside disabled optgroups from satisfying required select validity.
 - [x] Preserve enabled optgroup selection and add colocated CSS regression coverage.
-- [x] Ubuntu full tests and vet passed in run 50290372683.
-- [ ] Complete Windows/macOS exact-head validation.
+- [x] Ubuntu/Windows full tests and vet passed in run 50290372683.
+- [ ] Complete macOS validation.
 - Detailed record: [240-stage-2-css-required-select-disabled-optgroup-validity.md](development/240-stage-2-css-required-select-disabled-optgroup-validity.md).
 
 
 ### Stage 241 — CSS required select placeholder option validity
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — PARTIAL CI VALIDATION**
 
 - [x] Treat a selected empty-value first direct-child placeholder option as missing for required single-select controls with display size one.
 - [x] Preserve later empty options and multiple/size-two select behavior; add colocated CSS regression tests.
-- [ ] Verify exact-head tests/vet and cross-platform CI.
+- [x] Ubuntu full tests and vet passed in run 50290594757.
+- [ ] Complete Windows/macOS exact-head validation.
 - Detailed record: [241-stage-2-css-required-select-placeholder-validity.md](development/241-stage-2-css-required-select-placeholder-validity.md).
