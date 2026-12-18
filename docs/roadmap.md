@@ -2652,3 +2652,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests in `css_test.go` for range state and validity composition.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [272-stage-2-css-range-value-sanitization.md](development/272-stage-2-css-range-value-sanitization.md).
+
+### Stage 273 — Range input step-value sanitization
+
+**Status: PLANNED**
+
+- [ ] Keep exact number-input step mismatch behavior.
+- [ ] Sanitize range values to the nearest allowed step within min/max bounds.
+- [ ] Resolve equal-distance candidates toward positive infinity.
+- [ ] Add colocated tests in `css_validity_container_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [273-stage-2-css-range-step-sanitization.md](development/273-stage-2-css-range-step-sanitization.md).
