@@ -124,6 +124,7 @@ func parseCSS(source string, baseOrder int) []cssRule {
 	order := baseOrder
 	namespaces := make(map[string]string)
 	var defaultNamespace *string
+	namespacePrelude := true
 	for len(source) > 0 {
 		open := findCSSBlockStart(source)
 		semicolon := findCSSStatementEnd(source)
@@ -131,15 +132,19 @@ func parseCSS(source string, baseOrder int) []cssRule {
 			statement := trimCSSWhitespace(source[:semicolon])
 			source = source[semicolon+1:]
 			if strings.HasPrefix(statement, "@namespace") {
-				prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
-				if ok {
-					if isDefault {
-						value := uri
-						defaultNamespace = &value
-					} else {
-						namespaces[prefix] = uri
+				if namespacePrelude {
+					prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
+					if ok {
+						if isDefault {
+							value := uri
+							defaultNamespace = &value
+						} else {
+							namespaces[prefix] = uri
+						}
 					}
 				}
+			} else if statement != "" && !strings.HasPrefix(statement, "@charset") && !strings.HasPrefix(statement, "@import") {
+				namespacePrelude = false
 			}
 			continue
 		}
@@ -149,7 +154,12 @@ func parseCSS(source string, baseOrder int) []cssRule {
 		if close < 0 { break }
 		body := source[open+1 : close]
 		source = source[close+1:]
-		if header == "" || strings.HasPrefix(header, "@") { continue }
+		if header == "" { continue }
+		if strings.HasPrefix(header, "@") {
+			namespacePrelude = false
+			continue
+		}
+		namespacePrelude = false
 		selectors := parseSelectorList(header)
 		declarations := parseCSSDeclarationsWithoutCommentRemoval(body)
 		if len(selectors) == 0 || len(declarations) == 0 { continue }
