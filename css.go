@@ -2346,7 +2346,7 @@ func isCSSAggregateValidityContainerInvalid(container *xhtml.Node) bool {
 }
 
 func isCSSFormControl(node *xhtml.Node) bool {
- if node == nil || node.Type != xhtml.ElementNode { return false }
+ if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" { return false }
  switch asciiLower(node.Data) {
  case "input", "select", "textarea":
   return true
@@ -2896,6 +2896,9 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   return !required
  }
  if name == "enabled" || name == "disabled" {
+  // These pseudo-classes apply to HTML form-associated elements only.
+  // SVG / MathML elements with matching local names are not form controls.
+  if node.Namespace != "" { return false }
   tag := asciiLower(node.Data)
   switch tag {
   case "button", "fieldset", "input", "optgroup", "option", "select", "textarea":
