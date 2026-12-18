@@ -1701,3 +1701,12 @@ Stage 180/181 follow-up: Fuzz runs 50264143157 and 50264217317 failed at test co
 - Go run 50264615039 failed on the escaped-colon test fixture (two CSS backslashes encoded an escaped backslash plus a real colon); corrected to one CSS escape in a4eaa3ab.
 - Exact-head Go run 50264778996 and CSS Fuzz run 50264779011 are queued. Keep Stage 182 open.
 - Stage 180 exact-head rerun 50264342477: Ubuntu/Windows passed, macOS queued; Fuzz run 50264342500 was still running at last check.
+
+
+### Stage 183 — CSS attribute selector string boundaries
+
+- [x] Audit attribute selector end scanner for malformed quoted-string newline handling.
+- [x] Reject unescaped LF/CR/form-feed while preserving escaped line continuations.
+- [x] Add colocated direct helper regressions in root css_test.go.
+- [ ] Verify exact-head Go tests/vet and CSS Fuzz; CI remains non-blocking.
+- Detailed record: [183-stage-2-css-attribute-selector-string-boundaries.md](183-stage-2-css-attribute-selector-string-boundaries.md).
