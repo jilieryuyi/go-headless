@@ -7089,6 +7089,7 @@ func TestCSSLangMatchesInheritedLanguageRanges(t *testing.T) {
 			<p id="french" lang="fr-CA"></p>
 		</section>
 		<p id="german" lang="de"></p>
+		<p id="xml" xml:lang="es"></p>
 		<p id="english-short" lang="eng"></p>
 	</body></html>`))
 	if err != nil {
@@ -7110,6 +7111,7 @@ func TestCSSLangMatchesInheritedLanguageRanges(t *testing.T) {
 		{selector: `p:lang(EN-us)`, wantID: "inherited"},
 		{selector: `p:lang(fr, de)`, wantID: "french"},
 		{selector: `p:lang(*)`, wantID: "inherited"},
+		{selector: `#xml:lang("ES")`, wantID: "xml"},
 	}
 	for _, tc := range cases {
 		got := findCSSMatch(doc.root, tc.selector)
