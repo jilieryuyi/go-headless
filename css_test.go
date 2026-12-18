@@ -7454,6 +7454,9 @@ func TestCSSFormStatePseudoClassesComposeAcrossInheritedStates(t *testing.T) {
 func TestCSSPlaceholderShownMatchesEmptyPlaceholderControls(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<input id="default-text" placeholder="name">
+		<input id="empty-type" type="" placeholder="name">
+		<input id="unknown-type" type="made-up" placeholder="name">
+		<input id="hidden-type" type="hidden" placeholder="ignored">
 		<input id="search" type="search" placeholder="query">
 		<input id="email" type="email" placeholder="email" value="">
 		<input id="filled" placeholder="name" value="Ada">
@@ -7469,6 +7472,8 @@ func TestCSSPlaceholderShownMatchesEmptyPlaceholderControls(t *testing.T) {
 
 	for _, selector := range []string{
 		`#default-text:placeholder-shown`,
+		`#empty-type:placeholder-shown`,
+		`#unknown-type:placeholder-shown`,
 		`#search:placeholder-shown`,
 		`#email:placeholder-shown`,
 		`#empty-textarea:placeholder-shown`,
@@ -7482,6 +7487,7 @@ func TestCSSPlaceholderShownMatchesEmptyPlaceholderControls(t *testing.T) {
 		`#without-placeholder:placeholder-shown`,
 		`#checkbox:placeholder-shown`,
 		`#number:placeholder-shown`,
+		`#hidden-type:placeholder-shown`,
 		`#filled-textarea:placeholder-shown`,
 		`#without-textarea-placeholder:placeholder-shown`,
 		`#not-control:placeholder-shown`,
@@ -7514,6 +7520,8 @@ func TestCSSPlaceholderShownComposesWithFormStateSelectors(t *testing.T) {
 func TestCSSReadOnlyAndReadWriteFormControls(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<input id="editable-text">
+		<input id="editable-empty-type" type="">
+		<input id="editable-unknown-type" type="made-up">
 		<input id="editable-email" type="email">
 		<textarea id="editable-textarea"></textarea>
 		<input id="readonly-input" readonly="">
@@ -7529,6 +7537,8 @@ func TestCSSReadOnlyAndReadWriteFormControls(t *testing.T) {
 
 	for _, selector := range []string{
 		`#editable-text:read-write`,
+		`#editable-empty-type:read-write`,
+		`#editable-unknown-type:read-write`,
 		`#editable-email:read-write`,
 		`#editable-textarea:read-write`,
 	} {
