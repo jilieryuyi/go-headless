@@ -1289,6 +1289,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found Unicode-wide `strings.EqualFold` in HTML attribute-name matching.
-- [ ] Add direct regressions for ASCII case-insensitivity and non-ASCII lookalikes in root `css_test.go`.
-- [ ] Confirm/fix the behavior and validate; report CI separately from implementation progress.
+- [x] Added direct ASCII/Unicode-lookalike regressions in root `css_test.go` (commit `dd7d3a6e`).
+- [x] Reproduced and fixed Unicode-wide attribute-name folding with ASCII-only matching (commit `74fbcd0a`).
+- [ ] Exact-head Go/Fuzz validation is queued: `50255370124`, `50255370166`.
 - Detailed record: [Stage 160](development/160-stage-2-css-attribute-name-ascii-case.md).
