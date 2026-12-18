@@ -2342,9 +2342,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 244 — CSS required select implicit default selection
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Model the default selected option for a single-line single-select without explicit `selected` attributes.
-- [ ] Preserve empty placeholder invalidity and disabled option behavior.
+- [x] Model the default selected option for a single-line single-select without explicit `selected` attributes.
+- [x] Preserve empty placeholder invalidity and disabled option behavior.
 - [ ] Add colocated CSS regression coverage and run cross-platform CI/fuzz.
 - Detailed record: [244-stage-2-css-required-select-implicit-default-selection.md](development/244-stage-2-css-required-select-implicit-default-selection.md).
