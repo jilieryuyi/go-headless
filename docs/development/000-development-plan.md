@@ -2891,7 +2891,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated regressions in `css_editability_test.go` proving HTML descendants at integration points honor their own `contenteditable` state.
 - [x] Verify foreign SVG/MathML ancestors' literal `contenteditable` attributes remain ignored while HTML editing hosts and their descendants retain inherited editability.
 - [x] Verify nested false/true boundaries; existing native input/textarea editability tests remain in the same module suite.
+- [x] Move the Stage 361 namespace regression from `css_validity_container_test.go` into `css_editability_test.go` to keep editability tests together; correct standalone foreign-node `:read-write` expectations.
 - [x] No production defect demonstrated; this stage is test-only.
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Record exact-head GitHub Actions results independently; CI does not block Stage 363.
+- [ ] Record corrected exact-head GitHub Actions results independently; CI does not block Stage 363.
 - Detailed record: [362-stage-2-css-contenteditable-integration-point-boundaries.md](362-stage-2-css-contenteditable-integration-point-boundaries.md).
