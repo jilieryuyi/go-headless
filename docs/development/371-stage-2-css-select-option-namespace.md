@@ -16,12 +16,12 @@ Ensure select/option/optgroup state and required-select validity calculations on
 
 - [x] Inspect select option collection, placeholder detection, disabled inheritance, and required-select validity evaluation.
 - [x] Identify local-name-only traversal and parent checks in select helpers.
-- [ ] Add HTML namespace guards to select / option / optgroup helpers.
-- [ ] Add foreign-content and HTML integration-point regressions in `css_validity_container_test.go`.
+- [x] Add HTML namespace guards to select display-size, placeholder-option, option-disabled, and option-collection helpers in `css.go` (`58fb38e`).
+- [x] Add SVG / MathML foreign option, HTML integration-point option, foreign optgroup inheritance, and option pseudo-state regressions in `css_validity_container_test.go` (`ca5a227`, `a4dd56b`, `a0a447c`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 372.
-- [ ] Update plan, roadmap, and this record with exact commits and validation.
+- [ ] Exact-head run [50329674636](https://github.com/jilieryuyi/go-headless/actions/runs/50329674636) is running on Ubuntu/Windows and queued on macOS; results pending. CI does not block Stage 372.
+- [x] Update plan, roadmap, and this record with exact commits and validation; CI results will be appended when available.
 
 ## Status
 
-PLANNED; IMPLEMENTATION NOT YET COMMITTED.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI IN PROGRESS.
