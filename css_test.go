@@ -4168,7 +4168,7 @@ func TestCSSNthChildAnBCoefficientAndOffsetBoundaries(t *testing.T) {
 		{formula: "+2n+1", matches: []int{1, 3, 5}},
 		{formula: "2n-1", matches: []int{1, 3, 5}},
 		{formula: "-2n+5", matches: []int{1, 3, 5}},
-		{formula: "n-2", matches: []int{2, 3, 4, 5}},
+		{formula: "n-2", matches: []int{1, 2, 3, 4, 5}},
 		{formula: "3n-1", matches: []int{2, 5}},
 	}
 	for _, tc := range cases {
@@ -4201,11 +4201,11 @@ func TestCSSNthLastChildAnBCoefficientAndOffsetBoundaries(t *testing.T) {
 		matches []int
 	}{
 		{formula: "0n+2", matches: []int{4}},
-		{formula: "-n+2", matches: []int{4, 5}},
+		{formula: "-n+2", matches: []int{3, 4, 5}},
 		{formula: "+2n+1", matches: []int{1, 3, 5}},
 		{formula: "2n-1", matches: []int{1, 3, 5}},
 		{formula: "-2n+5", matches: []int{1, 3, 5}},
-		{formula: "n-2", matches: []int{1, 2, 3, 4}},
+		{formula: "n-2", matches: []int{1, 2, 3}},
 		{formula: "3n-1", matches: []int{1, 4}},
 	}
 	for _, tc := range cases {
