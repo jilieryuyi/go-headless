@@ -4098,3 +4098,27 @@ func TestCSSSpecificityFunctionalPseudoClassCascadeAndSourceOrder(t *testing.T) 
 		}
 	}
 }
+
+
+func TestCSSSpecificityEscapedIdentifierPunctuation(t *testing.T) {
+	for _, tc := range []struct {
+		selector string
+		want     cssSpecificity
+	}{
+		{selector: `.class\\:pseudo`, want: cssSpecificity{classes: 1}},
+		{selector: `#id\\.suffix`, want: cssSpecificity{ids: 1}},
+		{selector: `custom\\:element`, want: cssSpecificity{types: 1}},
+		{selector: `.class\\#fragment\\[part\\]`, want: cssSpecificity{classes: 1}},
+		{selector: `#identifier\\:with\\.punctuation`, want: cssSpecificity{ids: 1}},
+	} {
+		t.Run(tc.selector, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+			}
+			if got := selectorSpecificity(selectors[0]); got != tc.want {
+				t.Errorf("specificity(%q) = %+v, want %+v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
