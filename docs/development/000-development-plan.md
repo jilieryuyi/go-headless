@@ -1770,3 +1770,6 @@ Stage 184 follow-up: Go run 50266487669 exposed off-by-one expectations in the n
 
 
 Stage 184 corrected-head rerun: Go run 50266577629 (Windows running, Ubuntu/macOS queued at last check); CSS Fuzz 50266577647 in progress. Both target the corrected test commit 7d39c17d; remain open.
+
+
+Latest Stage 184 status: Go run 50266577629 has Ubuntu and Windows passed, macOS queued; CSS Fuzz 50266577647 remains in progress (log artifact not yet available). Reviewed comment preprocessing and existing quoted/escaped comment regression coverage; no unsupported changes. Stage remains open.
