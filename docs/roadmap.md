@@ -1371,3 +1371,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Updated `isCSSNameByte` to recognize non-ASCII UTF-8 identifier bytes.
 - [x] Ubuntu/Windows tests/vet passed on exact production head; [ ] macOS queued; bounded Fuzz in progress.
 - Detailed record: [Stage 167](development/167-stage-2-css-var-non-ascii-name-boundary.md).
+
+
+### Stage 168 — CSS escaped custom-property names in var()
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found a mismatch between escaped declaration names and raw `var()` references.
+- [ ] Add escaped-name and dependency-scanning regression tests.
+- [ ] Decode `var()` custom-property names before validation and lookup.
+- Detailed record: [Stage 168](development/168-stage-2-css-var-escaped-custom-property-names.md).
