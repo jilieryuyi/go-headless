@@ -1955,6 +1955,25 @@ func TestCSSVarFunctionNamesAreASCIICaseInsensitive(t *testing.T) {
 }
 
 
+
+func TestCSSCustomPropertyReferenceScannerIgnoresQuotedAndEscapedText(t *testing.T) {
+	for _, value := range []string{
+		`"var(--ignored)"`,
+		`\\var(--escaped)`,
+		`content(var(--visible, var(--nested)))`,
+	} {
+		got := cssCustomPropertyReferences(value)
+		if value == `content(var(--visible, var(--nested)))` {
+			if len(got) != 2 || got[0] != "--visible" || got[1] != "--nested" {
+				t.Errorf("cssCustomPropertyReferences(%q) = %#v, want visible and nested", value, got)
+			}
+		} else if len(got) != 0 {
+			t.Errorf("cssCustomPropertyReferences(%q) = %#v, want no references", value, got)
+		}
+	}
+}
+
+
 func TestCSSCustomPropertyCyclesCannotBeBrokenByFallbacks(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#node {
