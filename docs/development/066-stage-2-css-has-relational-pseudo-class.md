@@ -18,8 +18,8 @@ Add bounded support for the CSS `:has()` relational pseudo-class without claimin
 
 ## Verification
 
-- Static source review completed.
-- Exact-head cross-platform `go test` and `go vet` verification is pending. Do not mark the stage accepted until GitHub Actions succeeds on Ubuntu, macOS, and Windows.
+- Initial Ubuntu CI exposed two implementation defects: synthetic-anchor serialization was being repeated when normalizing `:has()` arguments, and the final relative combinator did not consistently verify the anchor relationship. Both defects were corrected in follow-up commits.
+- Exact-head cross-platform `go test` and `go vet` verification is pending. The initial failing run tested the earlier Stage 066 commit; the latest corrected head must pass a fresh run before acceptance.
 
 ## Follow-up
 
