@@ -2060,3 +2060,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Validate converted attribute names with the shared HTML attribute-name validator (commit `20211c87a5bc34284fa7a6e6d2223d5cf62c0353`).
 - [ ] Verify exact-fix tests, vet, and cross-platform CI.
 - Detailed record: [213-stage-1-dom-dataset.md](213-stage-1-dom-dataset.md).
+
+
+### Stage 214 — Element.matches() and closest()
+
+- [x] Audit the existing selector-chain predicate used by document queries.
+- [ ] Add `document_test.go` coverage for Matches and Closest.
+- [ ] Implement element-scoped matching and nearest-ancestor lookup using the shared selector parser.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [214-stage-1-dom-matches-closest.md](214-stage-1-dom-matches-closest.md).
