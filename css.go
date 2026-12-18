@@ -435,7 +435,7 @@ func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDecl
 // allowing CSS whitespace (including whitespace introduced by comments).
 func findCSSImportantSuffix(value string) int {
 	var quote byte
-	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	stack := make([]byte, 0, 4)
 	candidate := -1
 	for i := 0; i < len(value); i++ {
 		ch := value[i]
@@ -446,14 +446,16 @@ func findCSSImportantSuffix(value string) int {
 		if ch == '\\' { i = consumeCSSEscape(value, i) - 1; continue }
 		if ch == '"' || ch == '\'' { quote = ch; continue }
 		switch ch {
-		case '(': parenDepth++
-		case ')': if parenDepth > 0 { parenDepth-- }
-		case '[': bracketDepth++
-		case ']': if bracketDepth > 0 { bracketDepth-- }
-		case '{': braceDepth++
-		case '}': if braceDepth > 0 { braceDepth-- }
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) > 0 {
+				opening := stack[len(stack)-1]
+				matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
+				if matches { stack = stack[:len(stack)-1] }
+			}
 		case '!':
-			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 { candidate = i }
+			if len(stack) == 0 { candidate = i }
 		}
 	}
 	if candidate >= 0 && asciiLower(trimCSSWhitespace(value[candidate+1:])) == "important" {
@@ -521,7 +523,7 @@ func validCSSPropertyValue(property, value string) bool {
 // strings, comments, and nested component values.
 func findCSSDeclarationColon(source string) int {
 	var quote byte
-	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	stack := make([]byte, 0, 4)
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if quote != 0 {
@@ -537,14 +539,16 @@ func findCSSDeclarationColon(source string) int {
 		if ch == '\\' { i = consumeCSSEscape(source, i) - 1; continue }
 		if ch == '"' || ch == '\'' { quote = ch; continue }
 		switch ch {
-		case '(': parenDepth++
-		case ')': if parenDepth > 0 { parenDepth-- }
-		case '[': bracketDepth++
-		case ']': if bracketDepth > 0 { bracketDepth-- }
-		case '{': braceDepth++
-		case '}': if braceDepth > 0 { braceDepth-- }
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) > 0 {
+				opening := stack[len(stack)-1]
+				matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
+				if matches { stack = stack[:len(stack)-1] }
+			}
 		case ':':
-			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 { return i }
+			if len(stack) == 0 { return i }
 		}
 	}
 	return -1
