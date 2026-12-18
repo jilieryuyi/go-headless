@@ -734,9 +734,11 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
 }
 func findCSSFunctionEnd(source string, open int) int {
 	if open < 0 || open >= len(source) || source[open] != '(' { return -1 }
-	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	// A typed stack enforces CSS simple-block nesting order. Independent
+	// counters can accidentally accept crossed delimiters such as ([)].
+	stack := []byte{'('}
 	var quote byte
-	for i := open; i < len(source); i++ {
+	for i := open + 1; i < len(source); i++ {
 		ch := source[i]
 		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
@@ -750,23 +752,16 @@ func findCSSFunctionEnd(source string, open int) int {
 		}
 		if ch == '"' || ch == '\'' { quote = ch; continue }
 		switch ch {
-		case '(':
-			parenDepth++
-		case ')':
-			if parenDepth > 1 {
-				parenDepth--
-			} else if bracketDepth == 0 && braceDepth == 0 {
-				parenDepth--
-				if parenDepth == 0 { return i }
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) == 0 { return -1 }
+			opening := stack[len(stack)-1]
+			if ch == ')' && opening != '(' || ch == ']' && opening != '[' || ch == '}' && opening != '{' {
+				return -1
 			}
-		case '[':
-			bracketDepth++
-		case ']':
-			if bracketDepth > 0 { bracketDepth-- } else { return -1 }
-		case '{':
-			braceDepth++
-		case '}':
-			if braceDepth > 0 { braceDepth-- } else { return -1 }
+			stack = stack[:len(stack)-1]
+			if len(stack) == 0 { return i }
 		}
 	}
 	return -1
