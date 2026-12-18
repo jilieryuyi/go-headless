@@ -3646,3 +3646,63 @@ func TestCSSRequiredRadioGroupsIncludeUnownedPeersButNotFormOwnedPeers(t *testin
 		}
 	}
 }
+
+func TestCSSRequiredRadioGroupsRespectNestedDisabledFieldsetLegendExceptions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="nested-legend-satisfied-owner"></form>
+		<form id="nested-legend-required-owner"></form>
+		<form id="nested-legend-unrelated-owner"></form>
+
+		<fieldset id="outer-disabled-radio-fieldset" disabled>
+			<legend>
+				<fieldset id="nested-satisfied-radio-fieldset" disabled>
+					<legend>
+						<input id="nested-legend-satisfied-required" type="radio" name="shared-choice" form="nested-legend-satisfied-owner" required>
+					</legend>
+					<input id="nested-satisfied-disabled-peer" type="radio" name="shared-choice" form="nested-legend-satisfied-owner">
+				</fieldset>
+				<fieldset id="nested-isolated-radio-fieldset" disabled>
+					<legend>
+						<input id="nested-legend-isolated-required" type="radio" name="shared-choice" form="nested-legend-required-owner" required>
+					</legend>
+				</fieldset>
+			</legend>
+		</fieldset>
+
+		<input id="nested-satisfied-external-checked" type="radio" name="shared-choice" form="nested-legend-satisfied-owner" checked>
+		<input id="nested-unrelated-external-checked" type="radio" name="shared-choice" form="nested-legend-unrelated-owner" checked>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#nested-legend-satisfied-required:valid`,
+		`#nested-satisfied-radio-fieldset:valid`,
+		`#nested-legend-satisfied-owner:valid`,
+		`#nested-legend-isolated-required:invalid`,
+		`#nested-isolated-radio-fieldset:invalid`,
+		`#nested-legend-required-owner:invalid`,
+		`#outer-disabled-radio-fieldset:invalid`,
+		`#nested-satisfied-external-checked:valid`,
+		`#nested-unrelated-external-checked:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#nested-legend-satisfied-required:invalid`,
+		`#nested-legend-satisfied-required:disabled`,
+		`#nested-satisfied-radio-fieldset:invalid`,
+		`#nested-legend-isolated-required:valid`,
+		`#nested-legend-isolated-required:disabled`,
+		`#nested-isolated-radio-fieldset:valid`,
+		`#nested-legend-required-owner:valid`,
+		`#outer-disabled-radio-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
