@@ -952,6 +952,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Add mixed `:is()`, `:where()`, and `:not()` nested-list regression to root `css_test.go`.
 - [x] Assert mixed nested lists parse and survive serialize/parse round-trip.
+- [x] Assert top-level commas split branches while nested functional commas remain scoped.
 - [x] Assert empty, trailing-comma, leading-comma, and truncated `:not()` arguments are rejected.
 - [ ] Verify corrected exact-head regular CI across Ubuntu, macOS, and Windows.
 - [ ] Verify corrected exact-head bounded relative-selector Fuzz workflow.
