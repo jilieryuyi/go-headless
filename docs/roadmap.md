@@ -2371,5 +2371,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Prevent nested select options from affecting outer required-select validity.
 - [x] Centralize bounded option enumeration and add colocated regression tests in root `css_test.go`.
-- [ ] Run cross-platform CI and bounded CSS fuzz.
+- [x] Ubuntu/Windows tests+vet passed in run 50295198389.
+- [ ] macOS queued; bounded CSS fuzz in progress.
 - Detailed record: [246-stage-2-css-required-select-option-list-boundaries.md](development/246-stage-2-css-required-select-option-list-boundaries.md).
