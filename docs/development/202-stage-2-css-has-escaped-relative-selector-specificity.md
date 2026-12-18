@@ -33,7 +33,7 @@ Pending implementation and exact-head CI.
 - The focused assertion parses `.target:has(> .child\\2B item + #a\\3E b)` and verifies the enclosing selector specificity is one ID and two classes: one outer class plus one escaped class in the relative branch.
 - An initial DOM cascade form of this regression failed the Go test step on Ubuntu and Windows (run `50277248541`). The job summary did not include failing assertion output, so the test was narrowed to the direct specificity contract rather than claiming a cause.
 - The bounded Fuzz workflow's first attempt failed in the relative-selector Fuzz step (run `50277248543`); its second attempt was queued/in progress at the latest check.
-- Latest code/test head after narrowing the assertion: `5589273a9ee15e89979be3aeb382fb9b44588a66`. Exact-head Go/Fuzz reruns pending.
+- Latest code/test head after narrowing the assertion: `5589273a9ee15e89979be3aeb382fb9b44588a66`. Go run [50277515643](https://github.com/jilieryuyi/go-headless/actions/runs/50277515643) is queued; bounded selector/dependency Fuzz run [50277515318](https://github.com/jilieryuyi/go-headless/actions/runs/50277515318) is in progress.
 - No production implementation was changed. Keep Stage 202 open until exact-head checks pass.
 
 ## CI tracking
