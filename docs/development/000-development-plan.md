@@ -2940,8 +2940,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect the `:checked`, `:default`, and `:indeterminate` branches and their colocated test module.
 - [x] Identify local-tag matching that does not distinguish foreign SVG / MathML nodes from HTML controls.
-- [ ] Restrict these pseudo-classes to applicable HTML namespace elements.
-- [ ] Add SVG / MathML foreign-content and HTML integration-point regression tests in `css_default_state_test.go`.
+- [x] Restrict these pseudo-classes to applicable HTML namespace elements in `css.go`.
+- [x] Add SVG / MathML foreign-content and HTML integration-point regression tests in `css_default_state_test.go`.
 - [ ] Run local Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 367.
+- [ ] Verify exact-head Ubuntu, Windows, and macOS CI for head `076d6ba`; no associated run is currently visible. CI does not block Stage 367.
 - Detailed record: [366-stage-2-css-checked-default-indeterminate-namespace.md](366-stage-2-css-checked-default-indeterminate-namespace.md).
