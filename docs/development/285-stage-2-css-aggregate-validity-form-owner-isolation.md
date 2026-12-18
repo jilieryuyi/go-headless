@@ -28,3 +28,7 @@ Test commit: [3019e26326c6c14137b536cbfe5a6b16c2e215e7](https://github.com/jilie
 - Exact test commit: [3019e26326c6c14137b536cbfe5a6b16c2e215e7](https://github.com/jilieryuyi/go-headless/commit/3019e26326c6c14137b536cbfe5a6b16c2e215e7).
 - Workflow run: [50308796301](https://github.com/jilieryuyi/go-headless/actions/runs/50308796301).
 - Last checked: Ubuntu and Windows jobs in progress; macOS job queued. No platform result is claimed yet.
+
+## CI update
+
+- Exact test commit [3019e26326c6c14137b536cbfe5a6b16c2e215e7](https://github.com/jilieryuyi/go-headless/commit/3019e26326c6c14137b536cbfe5a6b16c2e215e7), run [50308796301](https://github.com/jilieryuyi/go-headless/actions/runs/50308796301): Ubuntu and Windows tests/vet passed; macOS remains queued.
