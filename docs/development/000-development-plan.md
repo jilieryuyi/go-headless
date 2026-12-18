@@ -2022,3 +2022,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Corrected exact-head tests/vet passed on Ubuntu and Windows (run `50281152600`).
 - [ ] macOS tests/vet remains queued (run `50281152600`).
 - Detailed record: [211-stage-1-dom-context-aware-innerhtml.md](211-stage-1-dom-context-aware-innerhtml.md).
+
+
+### Stage 212 — DOMTokenList and Element classList
+
+- [x] Audit Element attribute operations and confirm class-list support is absent.
+- [ ] Add `document_test.go` coverage for live ordered-set tokens, mutations, value reflection, validation, and invalid receivers.
+- [ ] Implement `Element.ClassList()` and the `DOMTokenList` API.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [212-stage-1-dom-classlist.md](212-stage-1-dom-classlist.md).
