@@ -22,3 +22,8 @@ This stage covers static parsed markup only. Checkbox indeterminacy depends on r
 - Regression tests committed; CI validation pending.
 
 Test commit: [28ad7aa9b0c2096590c9cfab54383e4ada4b734e](https://github.com/jilieryuyi/go-headless/commit/28ad7aa9b0c2096590c9cfab54383e4ada4b734e).
+
+## CI update
+
+- [x] Exact test commit [28ad7aa9b0c2096590c9cfab54383e4ada4b734e](https://github.com/jilieryuyi/go-headless/commit/28ad7aa9b0c2096590c9cfab54383e4ada4b734e), run [50308218676](https://github.com/jilieryuyi/go-headless/actions/runs/50308218676): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS full tests and vet remain queued at last check.
