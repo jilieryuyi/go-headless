@@ -611,7 +611,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover nested `:is()`, `:not()`, and `:where()` in relative compounds.
 - [x] Verify positive, excluded, hidden, and direct-child matching behavior.
 - [x] Keep CSS regressions in root `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact test commit `04d85fbd0508ade28938ffa554be98772694f826` on Ubuntu, macOS, and Windows (Run 50213808149).
 
 
 - [Stage 2 CSS `:has()` invalid and nested relative selectors](development/110-stage-2-css-has-invalid-and-nested-selectors.md)
