@@ -1357,3 +1357,13 @@ Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-
 - [ ] Run the new bounded Fuzz target and cross-platform tests/vet.
 - [ ] Fix only reproducible parser defects and archive regressions.
 - Detailed record: [156-stage-2-css-declaration-scanner-fuzz.md](156-stage-2-css-declaration-scanner-fuzz.md).
+
+
+### Stage 157 — CSS shorthand expansion and cascade boundaries
+
+**Status: PLANNED**
+
+- [ ] Verify shorthand-expanded longhands retain declaration order, importance, specificity, and stylesheet order.
+- [ ] Cover margin/padding and overflow axis expansion in computed styles.
+- [ ] Keep regression tests in root `css_test.go`; fix only reproducible defects.
+- Detailed record: [157-stage-2-css-shorthand-cascade-boundaries.md](157-stage-2-css-shorthand-cascade-boundaries.md).
