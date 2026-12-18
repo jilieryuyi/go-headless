@@ -424,4 +424,4 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Run the existing variable resolver for declaration values without a case-sensitive substring precheck.
 - [x] Cover uppercase, title-case, mixed-case, fallback, and unresolved references in root `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50208422559).
