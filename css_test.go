@@ -5388,3 +5388,53 @@ func TestCSSVarFallbackDependencyScannerFindsNestedReferences(t *testing.T) {
 		t.Errorf("cssCustomPropertyReferences(%q) = %#v, want %#v", input, refs, want)
 	}
 }
+
+
+func TestCSSCustomPropertyCyclesInvalidateInternalFallbacks(t *testing.T) {
+	cases := []struct {
+		name string
+		custom map[string]string
+		input string
+		want string
+		wantOK bool
+	}{
+		{
+			name: "two node cycle uses external fallback",
+			custom: map[string]string{
+				"--a": "var(--b, blue)",
+				"--b": "var(--a, green)",
+			},
+			input: "var(--a, red)", want: "red", wantOK: true,
+		},
+		{
+			name: "three node cycle uses external fallback",
+			custom: map[string]string{
+				"--a": "var(--b, blue)",
+				"--b": "var(--c, green)",
+				"--c": "var(--a, yellow)",
+			},
+			input: "var(--a, black)", want: "black", wantOK: true,
+		},
+		{
+			name: "cycle without external fallback is invalid",
+			custom: map[string]string{
+				"--a": "var(--b, blue)",
+				"--b": "var(--a, green)",
+			},
+			input: "var(--a)", want: "", wantOK: false,
+		},
+		{
+			name: "ordinary missing reference still uses fallback",
+			custom: map[string]string{"--a": "var(--missing, blue)"},
+			input: "var(--a, red)", want: "blue", wantOK: true,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := resolveCSSVariables(tc.input, tc.custom, nil)
+			if got != tc.want || ok != tc.wantOK {
+				t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, %v)", tc.input, got, ok, tc.want, tc.wantOK)
+			}
+		})
+	}
+}
