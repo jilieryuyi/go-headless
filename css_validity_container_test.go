@@ -1191,3 +1191,113 @@ func TestCSSRequiredSelectExplicitSelectionAndMultipleEmptySelection(t *testing.
   }
  }
 }
+
+
+func TestCSSRequiredOptionalApplicabilityAcrossInputTypeFallbacks(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="missing-type-required" required>
+  <input id="empty-type-required" type="" required>
+  <input id="unknown-type-required" type="future-control" required>
+  <input id="text-required" type="text" required>
+  <input id="search-required" type="search" required>
+  <input id="email-required" type="email" required>
+  <input id="url-required" type="url" required>
+  <input id="number-required" type="number" required>
+  <input id="date-required" type="date" required>
+  <input id="checkbox-required" type="checkbox" required>
+  <input id="radio-required" type="radio" required>
+  <input id="file-required" type="file" required>
+  <input id="hidden-required" type="hidden" required>
+  <input id="button-required" type="button" required>
+  <input id="submit-required" type="submit" required>
+  <input id="reset-required" type="reset" required>
+  <input id="image-required" type="image" required>
+  <input id="range-required" type="range" required>
+  <input id="color-required" type="color" required>
+  <input id="optional-text" type="text">
+  <input id="optional-hidden" type="hidden">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, id := range []string{
+  "missing-type-required", "empty-type-required", "unknown-type-required",
+  "text-required", "search-required", "email-required", "url-required",
+  "number-required", "date-required", "checkbox-required", "radio-required",
+  "file-required",
+ } {
+  if got := findCSSMatch(doc.root, "#"+id+":required"); got == nil {
+   t.Errorf("#%s:required did not match", id)
+  }
+  if got := findCSSMatch(doc.root, "#"+id+":optional"); got != nil {
+   t.Errorf("#%s:optional unexpectedly matched", id)
+  }
+ }
+ for _, id := range []string{"hidden-required", "button-required", "submit-required", "reset-required", "image-required", "range-required", "color-required"} {
+  if got := findCSSMatch(doc.root, "#"+id+":required"); got != nil {
+   t.Errorf("#%s:required unexpectedly matched", id)
+  }
+  if got := findCSSMatch(doc.root, "#"+id+":optional"); got != nil {
+   t.Errorf("#%s:optional unexpectedly matched", id)
+  }
+ }
+ for _, selector := range []string{"#optional-text:optional", "#optional-hidden:optional"} {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("%s did not match", selector)
+  }
+ }
+}
+
+func TestCSSRequiredOptionalTextareaSelectAndBarredValidityBoundaries(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="owner">
+   <textarea id="required-textarea" required></textarea>
+   <textarea id="readonly-textarea" readonly required></textarea>
+   <textarea id="disabled-textarea" disabled required></textarea>
+   <select id="required-select" required><option value="">Choose</option></select>
+   <select id="disabled-select" disabled required><option value="">Choose</option></select>
+   <input id="disabled-empty" type="text" disabled required>
+   <input id="readonly-empty" type="email" readonly required>
+   <input id="eligible-empty" type="text" required>
+  </form>
+  <textarea id="optional-textarea"></textarea>
+  <select id="optional-select"><option>Ready</option></select>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  "#required-textarea:required", "#readonly-textarea:required",
+  "#disabled-textarea:required", "#required-select:required",
+  "#disabled-select:required", "#optional-textarea:optional",
+  "#optional-select:optional",
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  "#required-textarea:optional", "#readonly-textarea:optional",
+  "#disabled-textarea:optional", "#required-select:optional",
+  "#disabled-select:optional", "#optional-textarea:required",
+  "#optional-select:required",
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+ for _, selector := range []string{
+  "#owner:invalid", "#required-textarea:invalid",
+  "#required-select:invalid", "#eligible-empty:invalid",
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, id := range []string{"readonly-textarea", "disabled-textarea", "disabled-select", "disabled-empty", "readonly-empty"} {
+  for _, suffix := range []string{":valid", ":invalid"} {
+   selector := "#"+id+suffix
+   if got := findCSSMatch(doc.root, selector); got != nil {
+    t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+   }
+  }
+ }
+}
