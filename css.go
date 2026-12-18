@@ -1986,6 +1986,81 @@ func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
  return true, true
 }
 
+// cssRadioFormOwner returns the form owner represented by static markup.
+// An explicit form attribute takes precedence over ancestor form association.
+func cssRadioFormOwner(node, treeRoot *xhtml.Node) *xhtml.Node {
+	if node == nil || treeRoot == nil { return nil }
+	if hasCSSAttribute(node, "form") {
+		id := ""
+		for _, attr := range node.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "form" {
+				id = attr.Val
+				break
+			}
+		}
+		if id == "" { return nil }
+		var owner *xhtml.Node
+		var visit func(*xhtml.Node)
+		visit = func(current *xhtml.Node) {
+			if current == nil || owner != nil { return }
+			if current.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(current.Data, "form") && attribute(current, "id") == id {
+				owner = current
+				return
+			}
+			for child := current.FirstChild; child != nil; child = child.NextSibling { visit(child) }
+		}
+		visit(treeRoot)
+		return owner
+	}
+	for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
+		if ancestor.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(ancestor.Data, "form") { return ancestor }
+	}
+	return nil
+}
+
+// isCSSRadioGroupIndeterminate reports the statically observable radio-group
+// state. Radios are grouped by non-empty name, tree root, and form owner.
+func isCSSRadioGroupIndeterminate(node *xhtml.Node) bool {
+	if node == nil || node.Type != xhtml.ElementNode ||
+		!equalCSSASCIIInsensitive(node.Data, "input") || cssInputType(node) != "radio" {
+		return false
+	}
+	name, hasName := "", false
+	for _, attr := range node.Attr {
+		if attr.Namespace == "" && asciiLower(attr.Key) == "name" {
+			name, hasName = attr.Val, true
+			break
+		}
+	}
+	if !hasName || name == "" { return false }
+	treeRoot := node
+	for treeRoot.Parent != nil { treeRoot = treeRoot.Parent }
+	formOwner := cssRadioFormOwner(node, treeRoot)
+	indeterminate := true
+	var visit func(*xhtml.Node)
+	visit = func(current *xhtml.Node) {
+		if current == nil || !indeterminate { return }
+		if current.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(current.Data, "input") &&
+			cssInputType(current) == "radio" {
+			candidateName, candidateHasName := "", false
+			for _, attr := range current.Attr {
+				if attr.Namespace == "" && asciiLower(attr.Key) == "name" {
+					candidateName, candidateHasName = attr.Val, true
+					break
+				}
+			}
+			if candidateHasName && candidateName == name &&
+				cssRadioFormOwner(current, treeRoot) == formOwner && hasCSSAttribute(current, "checked") {
+				indeterminate = false
+				return
+			}
+		}
+		for child := current.FirstChild; child != nil; child = child.NextSibling { visit(child) }
+	}
+	visit(treeRoot)
+	return indeterminate
+}
+
 func cssInputType(node *xhtml.Node) string {
  for _, attr := range node.Attr {
   if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
@@ -2357,7 +2432,8 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   // Static markup can represent the indeterminate progress state by omitting
   // the value attribute. The checkbox IDL state and radio-group state are
   // runtime concerns and are intentionally outside this static matcher.
-  return equalCSSASCIIInsensitive(node.Data, "progress") && !hasCSSAttribute(node, "value")
+  if equalCSSASCIIInsensitive(node.Data, "progress") { return !hasCSSAttribute(node, "value") }
+  return isCSSRadioGroupIndeterminate(node)
  }
  if name == "default" {
   switch asciiLower(node.Data) {
