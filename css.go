@@ -1551,12 +1551,14 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 	}
 	var match func(*xhtml.Node, int) bool
 	match = func(current *xhtml.Node, index int) bool {
+		// Part zero is the synthetic anchor placeholder, not a real
+		// selector compound (the relative selector begins after the anchor).
+		if index == 0 {
+			return current == anchor
+		}
 		if current == nil || current.Type != xhtml.ElementNode ||
 			!matchesCSSCompound(current, selector.parts[index]) {
 			return false
-		}
-		if index == 0 {
-			return current == anchor
 		}
 		switch selector.combinators[index-1] {
 		case '>':
