@@ -4583,3 +4583,71 @@ func TestCSSCombinatorTokensInsideAttributeValues(t *testing.T) {
 		t.Fatalf("combinator-like punctuation inside quoted attribute value split the selector: got %#v", got)
 	}
 }
+
+
+func TestCSSUniversalSelectorStandaloneAndCombinatorMatching(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main id="root">
+		<section id="section"><span id="target"></span></section>
+		<aside id="aside"></aside>
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := findCSSMatch(doc.root, "*"); got == nil {
+		t.Fatal("standalone universal selector did not match an element")
+	}
+	for _, tc := range []struct {
+		selector string
+		wantID   string
+	}{
+		{"main > *", "section"},
+		{"main *", "section"},
+		{"* > span#target", "target"},
+		{"main > * > span#target", "target"},
+		{"section#section + *", "aside"},
+		{"* + *", "section"},
+	} {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("%q matched %#v, want id=%q", tc.selector, got, tc.wantID)
+		}
+	}
+}
+
+func TestCSSTypeSelectorUsesASCIICaseFoldingOnly(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main>
+		<div id="ascii"></div>
+		<k id="latin-k"></k>
+		<K id="kelvin"></K>
+		<div id="CaseID" class="CaseClass"></div>
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		selector string
+		wantID   string
+	}{
+		{"DIV#ascii", "ascii"},
+		{"K#latin-k", "latin-k"},
+		{"K#kelvin", "kelvin"},
+		{"DIV#CaseID.CaseClass", "CaseID"},
+	} {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("type selector %q matched %#v, want id=%q", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{
+		"k#kelvin",
+		"K#latin-k",
+		"div#caseid",
+		".caseclass",
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("case-sensitive selector %q unexpectedly matched id=%q", selector, attribute(got, "id"))
+		}
+	}
+}
