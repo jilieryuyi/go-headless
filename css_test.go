@@ -6438,6 +6438,14 @@ func TestCSSSelectorEscapedStructuralIdentifiersMatchDOM(t *testing.T) {
 	}
 }
 
+func TestCSSSelectorEscapedStructuralIdentifierSpecificity(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body><style>.child\\\\3E item { color: blue; } #a\\\\3E b { color: red; } #a\\\\3E b { outline-color: green; } .child\\\\3E item { outline-color: orange; }</style><p id=\"a&gt;b\" class=\"child&gt;item\">target</p></body></html>"))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#a\\\\3E b")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "red" { t.Errorf("escaped ID specificity color = %q, want red", got) }
+	if got, _ := style.Get("outline-color"); got != "green" { t.Errorf("escaped ID specificity outline-color = %q, want green", got) }
+}
 func FuzzCSSSelectorParserRoundTrip(f *testing.F) {
 	for _, seed := range []string{
 		`[data\3D key=value]`,

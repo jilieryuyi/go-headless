@@ -7,7 +7,7 @@ Ensure selector parsing/normalization, DOM matching, and specificity calculation
 ## Plan and progress
 
 - [ ] Audit parser normalization, matcher decoding, and specificity scanning for identical handling of escaped identifier boundaries.
-- [ ] Add focused colocated DOM matching and cascade regressions for any demonstrated mismatch.
+- [x] Add DOM matching coverage for escaped structural punctuation and a cascade regression proving escaped ID specificity remains stronger than escaped class specificity.
 - [ ] Keep all selector tests in root css_test.go; keep implementation in the existing CSS module.
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures do not block continued development.
 
@@ -21,3 +21,10 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 - Add tests only for demonstrated parser/matcher/specificity mismatches.
 - Keep same-module tests colocated in root css_test.go.
 - Record CI failures and continue independent development; never mark acceptance before exact-head verification.
+
+
+## Matcher and specificity audit update
+
+- The matcher decodes internal identifier markers in type, ID, and class comparisons. The specificity scanner skips complete CSS escapes in source form and counts normalized selector delimiters; the expanded marker pairs remain opaque to its delimiter scan.
+- Added `TestCSSSelectorEscapedStructuralIdentifierSpecificity` in root `css_test.go` to assert escaped structural ID selectors outrank escaped class selectors in both declaration-order directions.
+- Exact-head CI verification is pending.

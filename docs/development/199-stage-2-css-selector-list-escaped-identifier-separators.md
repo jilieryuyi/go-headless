@@ -71,3 +71,5 @@ Stage 198 run [50272907009](https://github.com/jilieryuyi/go-headless/actions/ru
 - The test inspected the internal compound-selector representation directly and expected decoded `(` / `)` bytes. Stage 199 now intentionally stores these structural punctuation characters as reversible marker pairs so they cannot be mistaken for function delimiters.
 - Corrected the assertion to inspect `decodeCSSSelectorName` output. This preserves the semantic assertion while respecting the internal representation boundary; no production behavior was weakened.
 - The failing run is recorded as a test expectation mismatch; rerun on the corrected exact head remains pending.
+
+- Added an escaped structural-identifier cascade regression in root `css_test.go` to ensure the reversible marker representation does not change ID-versus-class specificity.
