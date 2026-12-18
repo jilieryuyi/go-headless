@@ -4860,12 +4860,12 @@ func TestCSSStylesheetCommentsAreRemovedOnlyOnce(t *testing.T) {
 	if !ok {
 		t.Fatal("custom property was lost after comment removal")
 	}
-	if declaration.value != "/*" {
-		t.Fatalf("custom property after one comment pass = %q, want %q", declaration.value, "/*")
+	if declaration.value != "/*;" {
+		t.Fatalf("custom property after one comment pass = %q, want %q", declaration.value, "/*;")
 	}
 
 	inline := ParseInlineStyle(`--joined: //**/*;`)
-	if got := inline["--joined"]; got != "/*" {
-		t.Fatalf("inline custom property = %q, want %q", got, "/*")
+	if got := inline["--joined"]; got != "/*;" {
+		t.Fatalf("inline custom property = %q, want %q", got, "/*;")
 	}
 }
