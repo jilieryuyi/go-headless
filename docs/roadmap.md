@@ -1906,7 +1906,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for data-* name conversion, live updates, ordered keys, and invalid names.
 - [x] Implement live `Element.Dataset()` / `DOMStringMap` operations.
 - [x] Diagnose invalid dataset property-name acceptance and add converted-attribute validation.
-- [ ] Verify exact-fix tests and vet across platforms.
+- [x] Exact-fix Ubuntu and Windows full tests/vet passed.
+- [ ] macOS tests/vet remains queued (run `50282196173`).
 - Detailed record: [Stage 213](development/213-stage-1-dom-dataset.md).
 
 
@@ -1917,4 +1918,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Identify the shared selector-chain matcher.
 - [ ] Add element-scoped selector matching and nearest ancestor lookup.
 - [ ] Add colocated DOM regressions and validate across supported CI platforms.
+- Detailed record: [Stage 214](development/214-stage-1-dom-matches-closest.md).
+
+
+### Stage 214 — Element.matches() and closest()
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated tests for element matching and nearest ancestor lookup.
+- [x] Implement both APIs using the existing shared selector parser.
+- [ ] Verify exact-head tests and vet across supported CI platforms.
 - Detailed record: [Stage 214](development/214-stage-1-dom-matches-closest.md).
