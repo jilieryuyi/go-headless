@@ -561,4 +561,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Require valid UTF-8 before accepting a supported custom-property reference name.
 - [x] Add direct validator and resolver regressions for malformed UTF-8 while retaining valid non-ASCII coverage.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Runs 50208598890 and 50208604729).
+
+
+### Stage 091 — CSS custom-property cycle graph semantics
+
+- [x] Build dependency edges from supported var() references, including nested fallback arguments.
+- [x] Detect all properties participating in mutual and self-cycles before resolving fallback values.
+- [x] Preserve use-site fallback recovery for cyclic custom properties and test quoted/escaped scanner boundaries.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
