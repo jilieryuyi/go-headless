@@ -2786,5 +2786,5 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated tests proving input/textarea descendants of a disabled fieldset match `:read-only`, except controls inside its first legend that remain mutable and match `:read-write`.
 - [x] Cover nested fieldsets and a later legend to ensure only the first legend subtree is exempt.
 - [ ] Preserve contenteditable behavior and readonly-capable input type boundaries.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; queued/failed jobs do not block next stages.
+- [x] Exact-head run [50306609483](https://github.com/jilieryuyi/go-headless/actions/runs/50306609483): Ubuntu and Windows full tests and vet passed; macOS queued.
 - Detailed record: [280-stage-2-css-editability-fieldset-legend.md](280-stage-2-css-editability-fieldset-legend.md).
