@@ -2557,3 +2557,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Preserve default checked/selected attribute matching with regression tests.
 - [ ] Validate focused/full tests, vet, and cross-platform CI; continue constraint-validation audit.
 - Detailed record: [255-stage-2-css-default-form-owner-boundaries.md](255-stage-2-css-default-form-owner-boundaries.md).
+
+### Stage 256 — CSS required radio-group validity
+
+- [x] Extend static `:valid` / `:invalid` evaluation to required radio groups.
+- [x] Use non-empty name, tree root, and form owner to identify group members.
+- [x] Share missing-value state across group members when no member is checked.
+- [x] Add colocated tests for checked recovery, distinct forms, and explicit form owners.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [256-stage-2-css-required-radio-group-validity.md](256-stage-2-css-required-radio-group-validity.md).
