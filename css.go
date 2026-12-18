@@ -1345,6 +1345,26 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 	current := candidate
 	for index := len(selector.parts)-2; index >= 0; index-- {
 		combinator := selector.combinators[index]
+		if index == 0 {
+			switch combinator {
+			case '>':
+				return current.Parent == anchor
+			case '+':
+				return previousElementSibling(current) == anchor
+			case '~':
+				for sibling := previousElementSibling(current); sibling != nil; sibling = previousElementSibling(sibling) {
+					if sibling == anchor { return true }
+				}
+				return false
+			case ' ':
+				for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
+					if ancestor == anchor { return true }
+				}
+				return false
+			default:
+				return false
+			}
+		}
 		var previous *xhtml.Node
 		switch combinator {
 		case '>':
