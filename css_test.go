@@ -2990,3 +2990,46 @@ func TestCSSHasLeadingSiblingCombinatorsStayWithinRelativeRegion(t *testing.T) {
 		}
 	}
 }
+
+func parseCSSHasSelectorsForTest(t *testing.T, selector string) []cssSelector {
+	t.Helper()
+	start := strings.Index(selector, ":has(")
+	if start < 0 { t.Fatalf("selector %q has no :has()", selector) }
+	end := findCSSFunctionEnd(selector, start+4)
+	if end < 0 { t.Fatalf("selector %q has unterminated :has()", selector) }
+	selectors, ok := parseCSSRelativeSelectorList(selector[start+5:end])
+	if !ok { t.Fatalf("could not parse :has() argument in %q", selector) }
+	return selectors
+}
+
+
+func TestCSSHasMixedAdjacentAndGeneralSiblingBranches(t *testing.T) {
+	doc, err := ParseHTML(strings.NewReader(`<!doctype html><html><body>
+		<section class="card" id="adjacent"></section>
+		<div class="next"><span class="target"></span></div>
+		<section class="card" id="general"></section>
+		<div class="gap"></div>
+		<div class="later"><span class="target"></span></div>
+		<section class="card" id="negative"></section>
+		<div class="gap"></div>
+		<div class="unrelated"><span class="other"></span></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	selector := `.card:has(+ .next > .target, ~ .later > .target)`
+	for _, tc := range []struct {
+		id string
+		want bool
+	}{
+		{id: "adjacent", want: true},
+		{id: "general", want: true},
+		{id: "negative", want: false},
+	} {
+		node := findCSSMatch(doc.root, "#"+tc.id)
+		if node == nil { t.Fatalf("fixture node %q not found", tc.id) }
+		got := matchesCSSHas(node, mustParseCSSHasSelectors(t, selector))
+		if got != tc.want {
+			t.Errorf(":has() for %q = %v, want %v", tc.id, got, tc.want)
+		}
+	}
+}
