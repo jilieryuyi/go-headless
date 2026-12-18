@@ -1361,6 +1361,10 @@ func FuzzCSSSelectorParserDeterminism(f *testing.F) {
 	for _, seed := range []string{
 		`div > .item`,
 		`[data-label="a,b > c"]`,
+		`[data\\=key=value]`,
+		`[data\\~]`,
+		`[data\\20 name]`,
+		`[data\\22 key]`,
 		`:is(.active, :not(.disabled))`,
 		`:i\\73 (#target, .missing)`,
 		`div:n\\6ft(.missing)`,
