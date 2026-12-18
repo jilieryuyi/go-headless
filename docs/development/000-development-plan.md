@@ -569,4 +569,4 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Build dependency edges from supported var() references, including nested fallback arguments.
 - [x] Detect all properties participating in mutual and self-cycles before resolving fallback values.
 - [x] Preserve use-site fallback recovery for cyclic custom properties and test quoted/escaped scanner boundaries.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50208844030).
