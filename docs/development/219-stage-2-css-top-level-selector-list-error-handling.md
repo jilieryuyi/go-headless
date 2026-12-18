@@ -21,4 +21,5 @@ Preserve the repository's established forgiving behavior for comma-separated top
 - Test commits: `4687b027abb8decbab27640cf11ecbf74e13b240` (initial strict-contract tests), `3b241f70106bee0f46e982295e971b505c1c9cfe` (corrected recovery tests).
 - Compatibility fix commit: `466f97ce93a82acd4a9c8d30e83606529bf717dd`.
 - Initial exact-head CI run `50284326485` failed due to conflicts with pre-existing forgiving-list compatibility tests; the strict behavior was reverted.
-- Current recovery-test exact-head CI runs [50284786013](https://github.com/jilieryuyi/go-headless/actions/runs/50284786013) and [50284786174](https://github.com/jilieryuyi/go-headless/actions/runs/50284786174) are queued.
+- An intermediate recovery-test run exposed only an incorrect test expectation for the number of valid branches; corrected in commit `cb335376de4bdc03dfdf1c8b3a1fc00c8af356be`.
+- Corrected exact-head Go CI run [50284961124](https://github.com/jilieryuyi/go-headless/actions/runs/50284961124): Ubuntu and Windows tests/vet passed; macOS remains queued.
