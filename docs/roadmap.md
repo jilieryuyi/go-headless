@@ -2467,3 +2467,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for external controls, separate forms, and default checked/selected states.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [255-stage-2-css-default-form-owner-boundaries.md](development/255-stage-2-css-default-form-owner-boundaries.md).
+
+### Stage 256 — CSS required radio-group validity
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Treat requiredness as a radio-group constraint when any member is required.
+- [x] Mark group members invalid when none is checked; restore validity when one is checked.
+- [x] Respect distinct form owners and explicit `form` associations.
+- [x] Add colocated regression tests for group-wide validity.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [256-stage-2-css-required-radio-group-validity.md](development/256-stage-2-css-required-radio-group-validity.md).
