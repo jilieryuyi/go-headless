@@ -2843,7 +2843,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 ### Stage 300 — Development roadmap consistency audit
 
-- [x] Identify and remove duplicate Stage 298 and Stage 299 roadmap sections while preserving the original entries.
+- [x] Identify and remove duplicate roadmap sections for Stages 146, 212–222, 298, and 299 while preserving the first complete entry for each stage.
 - [x] Keep detailed stage records and links unchanged.
 - [x] Verify roadmap stage headings are unique.
 - [ ] Continue feature development in Stage 301; CI does not block progress.
