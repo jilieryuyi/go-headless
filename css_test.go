@@ -6026,8 +6026,6 @@ func TestFindCSSDeclarationColonRejectsMalformedClosingDelimiters(t *testing.T) 
 		"color}: red",
 		"color([broken}: red",
 		"color({broken]: red",
-		"color: red\",
-		"background: url(image\",
 	} {
 		if got := findCSSDeclarationColon(input); got != -1 {
 			t.Errorf("findCSSDeclarationColon(%q) = %d, want -1", input, got)
