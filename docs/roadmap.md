@@ -2367,9 +2367,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 246 — CSS required select option-list traversal boundaries
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Prevent nested select options from affecting outer required-select validity.
-- [ ] Centralize bounded option enumeration and add colocated regression tests.
+- [x] Prevent nested select options from affecting outer required-select validity.
+- [x] Centralize bounded option enumeration and add colocated regression tests in root `css_test.go`.
 - [ ] Run cross-platform CI and bounded CSS fuzz.
 - Detailed record: [246-stage-2-css-required-select-option-list-boundaries.md](development/246-stage-2-css-required-select-option-list-boundaries.md).
