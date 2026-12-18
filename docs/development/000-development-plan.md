@@ -1883,7 +1883,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Audit confirms functional pseudo dispatch uses the Stage 195 escaped-identifier path, but functional and recursive cases lack direct coverage.
 - [x] Add DOM-level escaped `:is()`, `:not()`, and `:nth-child()` tests, including nested functions and malformed escapes (`294a49ed`).
-- [ ] Verify tests, vet, cross-platform CI, and selector fuzz (exact-head validation pending).
+- [ ] Verify tests, vet, cross-platform CI, and selector fuzz (CI caught an intermediate duplicated source tail; corrected in `264adc18`, exact-head validation pending).
 - Detailed record: [Stage 196](196-stage-2-css-escaped-functional-pseudo-identifiers.md).
 
 
