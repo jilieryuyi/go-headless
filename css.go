@@ -702,6 +702,12 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
   ch := source[i]
   if ch == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return nil, false }; current.WriteString(source[i:next]); i = next-1; continue }
   if quote != 0 { current.WriteByte(ch); if ch == quote { quote = 0 }; continue }
+  if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
+   end := strings.Index(source[i+2:], "*/")
+   if end < 0 { break }
+   i += end + 3
+   continue
+  }
   if bracketDepth > 0 && (ch == '"' || ch == '\'') { quote = ch; current.WriteByte(ch); continue }
   if ch == '[' { bracketDepth++; current.WriteByte(ch); continue }
   if ch == ']' { bracketDepth--; if bracketDepth < 0 { return nil, false }; current.WriteByte(ch); continue }
