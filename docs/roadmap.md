@@ -3373,8 +3373,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 352 — Case-sensitive explicit Form Owner radio-group partition regression
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
-- [ ] Verify radio groups partition by exact resolved Form Owner IDs, including case-only mismatches.
-- [ ] Verify an unresolved explicit owner cannot borrow checkedness from a differently cased real Form owner.
-- [ ] Keep tests in css_validity_container_test.go; CI does not gate subsequent work.
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+- [x] Verify radio groups partition by exact resolved Form Owner IDs, including case-only mismatches.
+- [x] Verify an unresolved explicit owner cannot borrow checkedness from a differently cased real Form owner.
+- [x] Keep tests in css_validity_container_test.go; no production change was needed.
+- [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [352-stage-2-css-radio-form-owner-id-case-partition.md](development/352-stage-2-css-radio-form-owner-id-case-partition.md).
