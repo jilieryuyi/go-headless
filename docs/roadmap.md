@@ -2872,11 +2872,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 291 — Enabled/disabled pseudo-class applicability boundaries
 
-**Status: PLANNED**
+**Status: IMPLEMENTATION AND REGRESSION TESTS ADDED — VALIDATION PENDING**
 
 - [x] Audit enabled/disabled matcher and disabled-state helpers.
-- [ ] Add applicability matrix and direct disabled-state coverage.
-- [ ] Verify disabled fieldset and first-legend behavior.
-- [ ] Verify option/optgroup do not inherit disabledness from disabled select alone.
-- [ ] Fix demonstrated implementation defects and validate with tests/CI.
+- [x] Add applicability matrix and direct disabled-state coverage.
+- [x] Verify disabled fieldset and first-legend behavior.
+- [x] Verify option/optgroup do not inherit disabledness from disabled select alone.
+- [x] Fix option/optgroup disabled-state propagation.
+- [ ] Exact-head CI, tests, and vet remain pending; no workflow run was returned for the test commit.
 - Detailed record: [291-stage-2-css-enabled-disabled-applicability.md](development/291-stage-2-css-enabled-disabled-applicability.md).
