@@ -1400,7 +1400,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found escaped CSS spellings of the `var()` function are not recognized.
-- [ ] Add regressions for hex escapes, case normalization, strings, and identifier boundaries.
+- [x] Added regressions for hex escapes, case normalization, strings, and identifier boundaries.
 - [x] Share escape-aware function-name scanning between substitution and dependency collection.
 - [x] Stage 170 Ubuntu/Windows tests/vet and bounded Fuzz passed; [ ] macOS queued.
 - Detailed record: [Stage 170](development/170-stage-2-css-var-escaped-function-names.md).
@@ -1411,6 +1411,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found commas inside CSS square/curly simple blocks can be mistaken for the fallback separator.
-- [ ] Add regressions for nested simple blocks, functions, strings, and escapes.
-- [ ] Make fallback argument splitting track all simple-block delimiters.
+- [x] Added regressions for nested simple blocks, functions, strings, and escapes.
+- [x] Fallback argument splitting now tracks parentheses, square brackets, curly braces, and CSS escapes.
+- [x] Stage 171 exact production head: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded Fuzz in progress.
 - Detailed record: [Stage 171](development/171-stage-2-css-var-fallback-simple-block-boundaries.md).
