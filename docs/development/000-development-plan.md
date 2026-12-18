@@ -1451,7 +1451,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [ ] Add ASCII uppercase/mixed-case and non-ASCII lookalike regressions for CSS-wide keywords, pseudo-class names, nth formulas, attribute flags, and `var()`.
 - [ ] Normalize grammar tokens with ASCII-only folding while preserving custom property names and attribute values.
 - [x] Corrected a compile-time boolean/string comparison error found by CI in `nth-child(... of ...)` parsing (`7bb0191f`).
-- [ ] Exact corrected-head tests/vet and bounded Fuzz queued in `50256716589` and `50256716613`; macOS queued. CI is non-blocking.
+- [x] Corrected Stage 164 production head `7bb0191f`: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded Fuzz in progress.
 - Detailed record: [164-stage-2-css-grammar-ascii-case-normalization.md](164-stage-2-css-grammar-ascii-case-normalization.md).
 
 
@@ -1460,7 +1460,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 **Status: IN PROGRESS**
 
 - [x] Audit found CSS tokenization using Go `strings.Fields`, which treats Unicode whitespace such as NBSP as a separator.
-- [ ] Add regression coverage for class selectors, attribute `~=`, overflow values, and attribute selector flags.
-- [ ] Reuse `splitCSSWhitespace` for CSS grammar tokenization; preserve Unicode whitespace inside tokens.
-- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI does not block later work.
+- [x] Added NBSP/ASCII whitespace regressions for class selectors, attribute `~=`, overflow values, and attribute selector flags in root `css_test.go`.
+- [x] Reused `splitCSSWhitespace` at all five remaining `strings.Fields` CSS tokenization sites (production commit `2bce332b`).
+- [ ] Exact Stage 165 production-head tests/vet and bounded Fuzz pending; test-head runs `50256893762` and `50256893692` are in progress. CI does not block later work.
 - Detailed record: [165-stage-2-css-whitespace-token-boundaries.md](165-stage-2-css-whitespace-token-boundaries.md).
