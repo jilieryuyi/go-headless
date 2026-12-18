@@ -18,13 +18,22 @@ Make CSS comment-removal fuzzing trustworthy and reproducible. Ensure the workfl
 - [x] Added comment scanner Fuzz seeds and deterministic/idempotent invariants in root `css_test.go`.
 - [x] Corrected relative-selector and custom-property Fuzz command syntax.
 - [x] Added a dedicated bounded comment-removal Fuzz job step.
-- [ ] Verify the new workflow run and inspect logs for target names, duration, and execution counts.
+- [ ] Verify the corrected workflow run and inspect logs for target names, duration, and execution counts.
 - [ ] Complete cross-platform Go tests/vet.
 
 ## Findings
 
-The previous workflow command text was malformed: the empty `-run` expression and `-fuzz` expression were not passed as distinct Go test flags. Earlier green workflow status is therefore not accepted as proof that the intended targets ran.
+The previous workflow command text was malformed: the empty `-run` expression and `-fuzz` expression were not passed as distinct Go test flags. The corrected command now visibly invokes each named target.
+
+The first valid comment-scanner Fuzz run found that comment deletion can join a slash before a comment with a star after it, producing a new `/*` sequence. Requiring comment stripping to be idempotent was an invalid invariant: the stylesheet parser was stripping the already-preprocessed declaration body a second time. The parser now has a single-pass stylesheet path (`parseCSSDeclarationsWithoutCommentRemoval`) while the inline-style entry point retains its own one-time preprocessing. A regression covers both paths.
 
 ## Validation
 
 Pending exact-head CI and bounded Fuzz execution.
+
+
+## Implementation update
+
+- [x] Avoided double comment stripping for stylesheet declaration bodies while retaining one-time comment removal for inline styles.
+- [x] Added regression coverage for a delimiter sequence formed across a removed comment.
+- [ ] Re-run Fuzz and full cross-platform CI after the parser refactor.
