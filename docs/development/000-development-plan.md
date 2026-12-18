@@ -2502,3 +2502,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Windows tests+vet passed in run 50296224037.
 - [ ] macOS queued; CSS fuzz run 50296224210 in progress.
 - Detailed record: [249-stage-2-css-required-select-optgroup-implicit-selection.md](249-stage-2-css-required-select-optgroup-implicit-selection.md).
+
+
+### Stage 250 — CSS required single-select effective selected option
+
+- [x] Apply last-selected-option semantics for non-multiple selects.
+- [x] Apply first non-disabled option as implicit default for single-line selects.
+- [x] Correct disabled-option and disabled-optgroup expectations from earlier stages.
+- [x] Add colocated `css_test.go` regressions for conflicting selected attributes and disabled defaults.
+- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [250-stage-2-css-required-select-effective-selected-option.md](250-stage-2-css-required-select-effective-selected-option.md).
