@@ -1985,15 +1985,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 ### Stage 208 — CSS functional pseudo selector-list error handling
 
-- [x] Identify that :not() incorrectly uses the forgiving selector-list parser; an unforgiving parser already exists.
-- [ ] Switch :not() to all-or-nothing argument parsing.
-- [ ] Add colocated :not() / :is() / :where() invalid-branch regressions in root `css_test.go`.
-- [ ] Run full tests/vet, cross-platform CI, and bounded selector Fuzz.
-- Detailed record: [208-stage-2-css-functional-selector-list-error-handling.md](208-stage-2-css-functional-selector-list-error-handling.md).
-
-
-### Stage 208 — CSS functional pseudo selector-list error handling
-
 - [x] Identify and correct :not() forgiving-list behavior by using the existing unforgiving selector-list parser.
 - [x] Add invalid-branch regressions contrasting :not() with forgiving :is() / :where() in root `css_test.go`.
 - [x] Ubuntu and Windows full tests/vet passed (run `50279439004`).
@@ -2006,18 +1997,9 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Inspect all-or-nothing validation in :has() relative selector lists.
 - [x] Add tests for invalid top-level branches invalidating the full :has() list.
 - [x] Add nested forgiving :is() / :where() branch tests inside valid :has() relatives.
-- [ ] Verify exact-head tests/vet, cross-platform CI, and bounded selector Fuzz.
-- [ ] Verify tests/vet, cross-platform CI, and bounded selector Fuzz.
+- [x] Ubuntu and Windows tests/vet passed; all bounded Fuzz steps passed.
+- [ ] macOS tests/vet remains queued.
 - Detailed record: [209-stage-2-css-has-relative-list-error-handling.md](209-stage-2-css-has-relative-list-error-handling.md).
-
-
-### Stage 210 — CSS :has() escaped nested pseudo detection
-
-- [x] Identify mismatch between escape-skipping nested :has() pre-scan and later decoded pseudo-name normalization.
-- [ ] Add escaped nested :has() rejection regressions and false-positive controls.
-- [ ] Fix detection based on decoded pseudo-class identifiers.
-- [ ] Verify tests/vet, cross-platform CI, and bounded selector Fuzz.
-- Detailed record: [210-stage-2-css-has-escaped-nesting-detection.md](210-stage-2-css-has-escaped-nesting-detection.md).
 
 
 ### Stage 210 — CSS :has() escaped nested pseudo detection
