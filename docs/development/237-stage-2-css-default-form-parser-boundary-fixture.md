@@ -9,10 +9,10 @@ Align the nested-form default-button regression with the actual HTML5 parser tre
 - [x] Inspect Stage 235 CI logs and isolate the remaining :default assertion.
 - [x] Confirm the HTML5 parser ignores a nested form start tag rather than preserving a nested form element in this malformed input.
 - [x] Correct the fixture expectation: the first submit-capable button in the parsed outer form remains the sole default button.
+- [x] Reconcile the assertion list after CI exposed an inverted expectation; #outer-default is positive and #outer-later is negative.
 - [x] Keep the test in root css_test.go and retain explicit independent-form coverage.
-- [x] Ubuntu full tests and vet passed in exact-head run 50289453012.
-- [x] Windows full tests and vet passed in run 50289453012.
-- [ ] macOS remains queued.
+- [x] Ubuntu and Windows passed tests/vet on the previous fixture revision, exposing the inverted expectation.
+- [ ] Re-run CI on corrected fixture commit bf9b8d79128111f0858767e0b90fec0fc741bbcb; macOS result on prior run remains queued.
 
 ## Scope and limitations
 
