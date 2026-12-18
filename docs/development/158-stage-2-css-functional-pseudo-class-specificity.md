@@ -1,0 +1,21 @@
+# Stage 158 — CSS functional pseudo-class specificity boundaries
+
+## Goal
+
+Verify that functional pseudo-class arguments contribute the correct specificity to the cascade: `:where()` contributes zero, `:is()`/`:not()`/`:has()` contribute the maximum argument specificity, and `:nth-child(... of ...)` adds the maximum selector-list specificity to its pseudo-class specificity.
+
+## Plan
+
+1. Audit `cssCompoundSpecificity`, selector-list maximum calculation, and relative-selector specificity.
+2. Add one grouped computed-style regression test in root `css_test.go`.
+3. Run focused tests, cross-platform tests/vet, and bounded CSS Fuzz.
+4. Fix only reproducible defects and update the development plan and roadmap with validation evidence.
+
+## Progress
+
+Audited the current implementation and added `TestCSSFunctionalPseudoClassSpecificityUsesMaximumArgument`. The test contrasts each functional pseudo-class against a competing class selector so the winning declaration demonstrates its specificity contribution. No production code change is made without a failing regression.
+
+## Validation
+
+- [ ] Focused and full Go tests/vet pending.
+- [ ] Bounded CSS Fuzz pending.
