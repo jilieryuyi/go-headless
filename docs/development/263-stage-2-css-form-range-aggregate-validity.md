@@ -16,3 +16,12 @@ Verify that form-level static validity aggregation includes applicable numeric r
 ## Status
 
 - Plan recorded; integration tests pending.
+
+## Progress update
+
+- [x] Added enabled out-of-range and in-range form aggregate validity fixtures.
+- [x] Added disabled out-of-range exclusion coverage.
+- [x] Kept all tests in `css_validity_container_test.go`.
+- [ ] Exact-head focused/full tests and vet pending.
+
+Test commit: [a32312ccbd3d5c78bcc7eaf683f9c55535665dbb](https://github.com/jilieryuyi/go-headless/commit/a32312ccbd3d5c78bcc7eaf683f9c55535665dbb).
