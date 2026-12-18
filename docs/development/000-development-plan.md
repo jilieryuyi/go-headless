@@ -2956,7 +2956,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated SVG / MathML regressions and HTML integration-point positive controls in `css_editability_test.go` and `css_input_state_test.go`.
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
 - [x] Run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) exposed invalid `<mi>` MathML fixtures (HTML text integration points), corrected to `<mrow>`.
-- [ ] Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS. CI does not block Stage 368.
+- [x] Run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) passed the corrected MathML cases; it exposed one unrelated invalid `foreignObject` default-submitter assertion, removed in `8d6e3d4`.
+- [ ] Fresh exact-head CI after `8d6e3d4` pending; CI does not block Stage 368.
 - Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](367-stage-2-css-editability-placeholder-range-namespace.md).
 
 
