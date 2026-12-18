@@ -20,3 +20,14 @@ For number inputs, CSS `:in-range` and `:out-of-range` only apply when the contr
 ## Status
 
 - Plan recorded; implementation pending.
+
+## Progress update
+
+- [x] Number-input `:in-range` / `:out-of-range` applicability now requires at least one valid numeric min/max bound; mere attribute presence is insufficient.
+- [x] Invalid bound tokens are ignored, while a valid opposite bound continues to establish applicability.
+- [x] Range inputs retain their default min/max bounds and range pseudo-class applicability.
+- [x] Added colocated regressions for absent bounds, malformed-only bounds, one valid bound, out-of-range values, and range defaults.
+- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+
+Implementation commit: [c78e629d6b19f47e8fc510a819f6eb48589bbe07](https://github.com/jilieryuyi/go-headless/commit/c78e629d6b19f47e8fc510a819f6eb48589bbe07).
+Test commits: [4842d2e791ce9f4a945be3d22d48cf2dcd5a5a5a](https://github.com/jilieryuyi/go-headless/commit/4842d2e791ce9f4a945be3d22d48cf2dcd5a5a5a), [b5554515235ca70350e11b5f28e09d9da57ab88e](https://github.com/jilieryuyi/go-headless/commit/b5554515235ca70350e11b5f28e09d9da57ab88e).
