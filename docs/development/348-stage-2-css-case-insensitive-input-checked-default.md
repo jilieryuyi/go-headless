@@ -8,12 +8,22 @@ Pin ASCII case-insensitive handling of input type values in the :checked and :de
 
 - [x] Confirm Stage 347 mixed-case explicit Form Owner regression is committed; Actions remains queued.
 - [x] Review checked/default test coverage and cssInputType normalization.
-- [ ] Add mixed-case CHECKBOX and RADIO cases to css_default_state_test.go.
-- [ ] Verify checked controls match both :checked and :default where applicable.
-- [ ] Verify unchecked mixed-case controls do not match either pseudo-class.
-- [ ] Keep all cases colocated in the CSS default-state module.
-- [ ] Record validation availability and exact-head Actions; CI does not gate further development.
+- [x] Add mixed-case CHECKBOX and RADIO cases to css_default_state_test.go.
+- [x] Verify checked controls match both :checked and :default where applicable.
+- [x] Verify unchecked mixed-case controls do not match either pseudo-class.
+- [x] Keep all cases colocated in the CSS default-state module; no production change was needed.
+- [ ] Run local Go tests/vet; no local Go workspace is available in this session.
+- [ ] Record exact-head GitHub Actions status; CI does not gate further development.
+
+## Changes
+
+Added TestCSSCheckedAndDefaultPseudoClassesUseCaseInsensitiveInputTypes. It checks mixed-case CHECKBOX and RADIO type values for both checked and unchecked markup states against :checked and :default.
+
+## Validation
+
+- Local go test ./... and go vet ./...: not run because no local Go workspace is available.
+- GitHub Actions: follow up on the exact test commit; CI remains non-blocking.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+REGRESSION TEST COMMITTED; VALIDATION PENDING.
