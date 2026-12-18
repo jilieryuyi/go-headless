@@ -791,6 +791,9 @@ func TestCSSAttributeSelectorEscapedStringValues(t *testing.T) {
 			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
 		}
 	}
+	if got := findCSSMatch(doc.root, `[data-value="caf\\11000000"]`); got != nil {
+		t.Errorf("out-of-range escaped value unexpectedly matched id %q", attribute(got, "id"))
+	}
 	if got := findCSSMatch(doc.root, "[data-value=\"two\\\"]"); got != nil {
 		t.Errorf("malformed escaped value unexpectedly matched id %q", attribute(got, "id"))
 	}
