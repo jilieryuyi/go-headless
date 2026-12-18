@@ -1148,3 +1148,6 @@ Stage 149 closed: structural pseudo-class and An+B boundaries audited; minimum-i
 - [ ] Cover escaped combinator punctuation, whitespace, non-element siblings, and malformed sequences.
 - [ ] Keep all regression tests colocated in root `css_test.go`.
 - Plan: [150-stage-2-css-combinator-tokenization-boundaries.md](development/150-stage-2-css-combinator-tokenization-boundaries.md).
+
+
+Stage 150 initial work: added root `css_test.go` regressions for escaped `>`/`+`/`~` and escaped whitespace in identifiers, mixed combinator chains with whitespace variants, malformed combinator sequences, and selector-list recovery. Exact-head Go CI [50249001711](https://github.com/jilieryuyi/go-headless/actions/runs/50249001711) and Fuzz [50249001759](https://github.com/jilieryuyi/go-headless/actions/runs/50249001759) are pending.
