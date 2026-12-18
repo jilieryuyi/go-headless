@@ -1338,3 +1338,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [ ] Add regressions for CSS-wide keywords, pseudo-classes, nth formulas, attribute flags, and `var()`.
 - [ ] Apply ASCII-only token normalization without altering custom property or attribute value case.
 - Detailed record: [Stage 164](development/164-stage-2-css-grammar-ascii-case-normalization.md).
+
+
+### Stage 165 — CSS whitespace token boundaries
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found Go Unicode whitespace tokenization in CSS grammar paths.
+- [ ] Add ASCII-whitespace/NBSP regression tests for class matching, attribute `~=`, overflow, and attribute flags.
+- [ ] Switch these paths to CSS-whitespace-only tokenization and validate.
+- Detailed record: [Stage 165](development/165-stage-2-css-whitespace-token-boundaries.md).
