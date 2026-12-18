@@ -602,3 +602,10 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Restore inherited values when local declarations are cyclic or fail variable substitution; keep absent values unset when no inherited value exists.
 - [x] Cover self-cycles, mutual cycles, unresolved references, descendants, and no-inherited-value behavior in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 096 — Match CSS-wide keywords case-insensitively
+
+- [x] Recognize mixed-case `inherit`, `initial`, and `unset` in computed-style processing.
+- [x] Preserve case-sensitive ordinary custom-property values and test CSS-wide behavior for custom and ordinary properties.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
