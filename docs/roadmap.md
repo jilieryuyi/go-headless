@@ -2990,3 +2990,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover external required radio peers and shared radio-group validity across a fieldset boundary.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 308 independently.
 - Detailed record: [307-stage-2-css-form-fieldset-aggregate-ownership-cross-check.md](development/307-stage-2-css-form-fieldset-aggregate-ownership-cross-check.md).
+
+### Stage 308 — Datalist-barred controls in aggregate validity
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify required controls inside datalist descendants do not match control validity pseudo-classes or invalidate form/fieldset aggregates.
+- [x] Include eligible invalid controls as positive aggregate-invalid controls.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 309 independently.
+- Detailed record: [308-stage-2-css-datalist-barred-aggregate-validity.md](development/308-stage-2-css-datalist-barred-aggregate-validity.md).
