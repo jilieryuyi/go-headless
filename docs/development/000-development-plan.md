@@ -2692,14 +2692,14 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Exclude `type=range` and `type=color` from `:required` / `:optional` applicability.
 - [x] Ensure required range/color attributes do not create missing-value invalidity.
 - [x] Add colocated tests for range/color versus required number/checkbox/radio controls in `css_validity_container_test.go`.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; continue even if a platform job fails or queues.
+- [x] Exact-head run [50302981195](https://github.com/jilieryuyi/go-headless/actions/runs/50302981195): Ubuntu and Windows full tests and vet passed; macOS remained queued at last check.
 - Detailed record: [270-stage-2-css-required-applicability-range-color.md](270-stage-2-css-required-applicability-range-color.md).
 
 ### Stage 271 — Separate readonly-capable and placeholder-capable input types
 
 - [x] Audit the shared `isCSSInputTextEntryType` helper: it excludes date/month/week/time/datetime-local/number for placeholder matching, but that same exclusion incorrectly affects `:read-write` and readonly constraint-validation barring.
-- [ ] Add a dedicated readonly-capable input-type predicate covering text/search/tel/url/email/password/date/month/week/time/datetime-local/number, with empty/unknown type fallback to text.
-- [ ] Use readonly applicability for `:read-write` / `:read-only` and readonly constraint-validation candidate detection; keep placeholder-shown's narrower type set unchanged.
-- [ ] Add colocated regressions in `css_editability_test.go` and `css_validity_container_test.go` for supported readonly types, unsupported controls, and unknown-type fallback.
+- [x] Add a dedicated readonly-capable input-type predicate covering text/search/tel/url/email/password/date/month/week/time/datetime-local/number, with empty/unknown type fallback to text.
+- [x] Use readonly applicability for `:read-write` / `:read-only` and readonly constraint-validation candidate detection; keep placeholder-shown's narrower type set unchanged.
+- [x] Add colocated regressions in `css_editability_test.go` and `css_validity_container_test.go` for supported readonly types, unsupported controls, and unknown-type fallback.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; document failures without stopping subsequent work.
 - Detailed record: [271-stage-2-css-readonly-input-type-applicability.md](271-stage-2-css-readonly-input-type-applicability.md).
