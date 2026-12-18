@@ -1054,3 +1054,12 @@ Stage 147 note: initial CI [run 50245657655](https://github.com/jilieryuyi/go-he
 - [ ] Verify escaped identifiers and cascade source-order behavior.
 - [ ] Keep tests in root `css_test.go`.
 - Plan: [148-stage-2-css-specificity-cascade-boundaries.md](development/148-stage-2-css-specificity-cascade-boundaries.md).
+
+
+### Stage 148 — CSS specificity and cascade boundary audit
+
+<badge color="warning">IMPLEMENTED — VERIFICATION PENDING</badge>
+
+- [x] Add specificity tuple and cascade/source-order regression tests to root `css_test.go`.
+- [ ] Cross-platform test/vet and bounded Fuzz.
+- Plan and progress: [148-stage-2-css-specificity-cascade-boundaries.md](development/148-stage-2-css-specificity-cascade-boundaries.md).
