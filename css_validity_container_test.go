@@ -2327,3 +2327,64 @@ func TestCSSRequiredSelectPlaceholderDoesNotApplyInsideOptgroup(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSValidityPseudoClassesRespectInputTypeApplicability(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="type-boundary-form">
+			<fieldset id="type-boundary-fieldset">
+				<input id="unknown-required" type="not-a-real-type" required>
+				<input id="hidden-required" type="hidden" required>
+				<input id="button-required" type="button" required>
+				<input id="submit-required" type="submit" required>
+				<input id="reset-required" type="reset" required>
+				<input id="image-required" type="image" required>
+				<input id="range-required" type="range" required>
+				<input id="color-required" type="color" required>
+				<input id="checked-required-checkbox" type="checkbox" required checked>
+				<input id="unchecked-readonly-checkbox" type="checkbox" required readonly>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#unknown-required:invalid`,
+		`#hidden-required:valid`,
+		`#button-required:valid`,
+		`#submit-required:valid`,
+		`#reset-required:valid`,
+		`#image-required:valid`,
+		`#range-required:valid`,
+		`#color-required:valid`,
+		`#checked-required-checkbox:valid`,
+		`#unchecked-readonly-checkbox:invalid`,
+		`#type-boundary-fieldset:invalid`,
+		`#type-boundary-form:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#unknown-required:valid`,
+		`#hidden-required:invalid`,
+		`#hidden-required:valid`,
+		`#button-required:invalid`,
+		`#submit-required:invalid`,
+		`#reset-required:invalid`,
+		`#image-required:invalid`,
+		`#range-required:invalid`,
+		`#color-required:invalid`,
+		`#checked-required-checkbox:invalid`,
+		`#unchecked-readonly-checkbox:valid`,
+		`#type-boundary-fieldset:valid`,
+		`#type-boundary-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
