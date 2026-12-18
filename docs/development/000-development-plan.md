@@ -2347,3 +2347,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated css_test.go regressions.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [234-stage-2-css-default-submit-button-boundaries.md](234-stage-2-css-default-submit-button-boundaries.md).
+
+
+### Stage 235 — CSS range validity composition
+
+- [x] Inspect Stage 234 exact-head CI and isolate range-validity composition failure.
+- [x] Include applicable numeric range state in :valid / :invalid matching.
+- [x] Reuse colocated root css_test.go regression coverage for :out-of-range:invalid.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI; track the unrelated :checked failures separately.
+- Detailed record: [235-stage-2-css-range-validity-composition.md](235-stage-2-css-range-validity-composition.md).
