@@ -261,3 +261,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
 
 - [ ] Correct Stage 056 quoted-attribute-value newline guard after exact-head CI found invalid multi-character rune literals; rerun tests and vet on all three platforms.
+
+### Stage 057 — CSS attribute selector escaped string values
+
+- [x] Decode ordinary CSS string escapes in quoted attribute-selector values.
+- [x] Decode hexadecimal escapes with up to six digits and the optional whitespace terminator; replace invalid scalar values with U+FFFD.
+- [x] Treat escaped LF, CR, CRLF, and form-feed as string continuations that contribute no character.
+- [x] Keep all selector regression tests together in `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Complete pending macOS verification for Stage 056 exact-head run 50196501313 before marking that stage accepted.
