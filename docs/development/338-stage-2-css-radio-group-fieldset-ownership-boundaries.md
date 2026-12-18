@@ -7,14 +7,14 @@ Audit and extend the interaction between radio-group membership, explicit Form O
 ## Plan and progress
 
 - [x] Refresh main HEAD and confirm Stage 337 is recorded.
-- [ ] Review existing radio-group ownership and Fieldset aggregation tests to avoid duplicate scenarios.
-- [ ] Add a focused regression only for a concrete uncovered combination of duplicate Form IDs, nested Fieldsets, and radio membership.
-- [ ] Verify group membership is partitioned by resolved Form Owner and non-empty name.
-- [ ] Verify Fieldset aggregation uses the validity of descendant radio members without incorrectly absorbing external controls as descendants.
-- [ ] Update the stage record and roadmap with exact coverage or an explicit no-change audit result.
+- [x] Review existing radio-group ownership and Fieldset aggregation tests to avoid duplicate scenarios.
+- [x] Audited duplicate Form ID resolution, nested Fieldset aggregation, explicit Form Owner partitions, and external radio peers; existing focused tests already cover these boundaries, so no duplicate test was added.
+- [x] Existing tests cover grouping by resolved Form Owner and non-empty name.
+- [x] Existing tests cover descendant aggregation while external controls affect group validity without becoming Fieldset descendants.
+- [x] Record the no-change audit result and preserve module-local test organization.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions status; CI does not gate Stage 339.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+AUDIT COMPLETE; EXISTING COVERAGE SUFFICIENT; NO DUPLICATE TEST ADDED.
