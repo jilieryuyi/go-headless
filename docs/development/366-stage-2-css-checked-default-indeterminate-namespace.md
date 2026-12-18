@@ -33,7 +33,8 @@ Ensure `:checked`, `:default`, and `:indeterminate` only interpret HTML form con
 ## Validation
 
 - Initial combined CI exposed the `<mi>` text-integration-point fixture issue; the foreign radio now resides in `<mrow>`.
-- Run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) passed the corrected MathML namespace assertions on Ubuntu/Windows but exposed the invalid `foreignObject` default-submitter expectation; that assertion was removed in `8d6e3d4`. A fresh exact-head run is pending.
+- Run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) exposed an invalid `foreignObject` default-submitter expectation, removed in `8d6e3d4`.
+- [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows both passed `go test ./...` and `go vet ./...`; macOS remains queued.
 - Keep the stage open until exact-head cross-platform checks complete.
 
 ## Status
