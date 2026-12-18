@@ -2574,3 +2574,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Record checkbox `:indeterminate` runtime-state boundary in tests.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [257-stage-2-css-disabled-radio-group-validity.md](257-stage-2-css-disabled-radio-group-validity.md).
+
+### Stage 258 — Aggregate form and fieldset validity
+
+- [x] Extend static `:valid` / `:invalid` matching to form and fieldset containers.
+- [x] Resolve form aggregate state through form ownership, including external controls.
+- [x] Resolve fieldset aggregate state through descendant validation candidates.
+- [x] Add colocated tests for invalid descendants, disabled controls, and external form controls.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [258-stage-2-css-aggregate-validity.md](258-stage-2-css-aggregate-validity.md).
