@@ -894,3 +894,78 @@ func assertElementChildren(t *testing.T, parent *Element, want ...*Element) {
 		}
 	}
 }
+
+
+func TestDocumentGetElementsByTagName(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main><i id="first"></i><section><i id="nested"></i></section><b></b></main></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := doc.GetElementsByTagName("I")
+	if len(got) != 2 || got[0].node != doc.GetElementByID("first").node || got[1].node != doc.GetElementByID("nested").node {
+		t.Fatalf("GetElementsByTagName(I) returned unexpected document-order results: %#v", got)
+	}
+	if all := doc.GetElementsByTagName("*"); len(all) == 0 {
+		t.Fatal("GetElementsByTagName(*) returned no elements")
+	}
+	if empty := doc.GetElementsByTagName(""); len(empty) != 0 {
+		t.Fatalf("GetElementsByTagName(empty) = %#v, want empty", empty)
+	}
+}
+
+func TestElementGetElementsByTagNameIsDescendantScoped(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main id="outer"><i id="self"></i><section><i id="nested"></i></section></main><aside><i id="outside"></i></aside></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer := doc.GetElementByID("outer")
+	got := outer.GetElementsByTagName("i")
+	if len(got) != 2 || got[0].node != doc.GetElementByID("self").node || got[1].node != doc.GetElementByID("nested").node {
+		t.Fatalf("Element.GetElementsByTagName returned self/outside nodes or wrong order: %#v", got)
+	}
+	if all := outer.GetElementsByTagName("*"); len(all) != 3 {
+		t.Fatalf("Element.GetElementsByTagName(*) returned %d nodes, want 3", len(all))
+	}
+}
+
+func TestGetElementsByClassNameRequiresAllTokens(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main id="outer"><i id="first" class="alpha beta"></i><i id="second" class="alpha"></i><section><i id="third" class="alpha beta gamma"></i></section></main><i id="outside" class="alpha beta"></i></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := doc.GetElementByID("first")
+	third := doc.GetElementByID("third")
+	got := doc.GetElementsByClassName("alpha beta")
+	if len(got) != 3 || got[0].node != first.node || got[1].node != third.node || got[2].node != doc.GetElementByID("outside").node {
+		t.Fatalf("Document.GetElementsByClassName returned unexpected results: %#v", got)
+	}
+	got = doc.GetElementByID("outer").GetElementsByClassName("beta alpha")
+	if len(got) != 2 || got[0].node != first.node || got[1].node != third.node {
+		t.Fatalf("Element.GetElementsByClassName returned unexpected descendant results: %#v", got)
+	}
+	if empty := doc.GetElementsByClassName("  \t\n"); len(empty) != 0 {
+		t.Fatalf("empty class query returned %#v, want no matches", empty)
+	}
+}
+
+func TestGetElementsByClassNameUsesHTMLASCIIWhitespace(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><i id="ascii" class="alpha beta"></i><i id="nbsp" class="alpha beta"></i></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := doc.GetElementsByClassName("alpha beta")
+	if len(got) != 1 || got[0].node != doc.GetElementByID("ascii").node {
+		t.Fatalf("class query did not use HTML ASCII whitespace semantics: %#v", got)
+	}
+}
+
+func TestGetElementsCollectionInvalidReceivers(t *testing.T) {
+	var doc *Document
+	var element *Element
+	if doc.GetElementsByTagName("div") != nil || doc.GetElementsByClassName("x") != nil {
+		t.Fatal("collection lookup on nil document returned a non-nil result")
+	}
+	if element.GetElementsByTagName("div") != nil || element.GetElementsByClassName("x") != nil {
+		t.Fatal("collection lookup on nil element returned a non-nil result")
+	}
+}
