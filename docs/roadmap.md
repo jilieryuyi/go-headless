@@ -1265,7 +1265,7 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 - [x] Audit `:where()`, `:is()`, `:not()`, `:has()`, and `:nth-child(... of ...)` specificity handling.
 - [x] Add cascade regressions in root `css_test.go`.
 - [x] Ubuntu and Windows tests/vet passed.
-- [ ] macOS and bounded Fuzz pending; do not close stage yet.
+- [x] Bounded Fuzz passed; Ubuntu/Windows tests/vet passed; [ ] macOS remains queued. Do not close stage yet.
 - Detailed record: [Stage 158](development/158-stage-2-css-functional-pseudo-class-specificity.md).
 
 
@@ -1312,5 +1312,5 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit found declaration parsing and computed-style lookup lowercase custom property names.
 - [x] Added parsing and computed-style regressions for case-distinct names and Unicode case-fold boundaries (commit `ce28f244`).
 - [x] Fixed declaration parsing and computed-style lookup to preserve custom-property case and ASCII-fold ordinary names (commit `a8f39e26`).
-- [ ] Exact production-head validation pending.
+- [x] Ubuntu/Windows tests/vet passed on exact production head; [ ] macOS queued; Fuzz in progress.
 - Detailed record: [Stage 162](development/162-stage-2-css-custom-property-case-sensitivity.md).
