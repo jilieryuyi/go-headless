@@ -1756,7 +1756,7 @@ Stage 198 planning commit: `527a572d`; initial round-trip Fuzz/test commit: `c61
 
 ### Stage 200 — CSS selector matcher escape consistency
 
-<badge color="info">PLANNED</badge>
+<badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit parser normalization, matcher decoding, and specificity scanning for escaped identifier boundaries, including nested functional selector arguments.
 - [x] Add DOM matching and cascade regressions for escaped structural punctuation; verify ID specificity remains stronger than class specificity.

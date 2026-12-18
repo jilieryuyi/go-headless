@@ -34,3 +34,10 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 - Added a nested `:is()` cascade regression: an escaped ID argument must contribute ID-level specificity even when the outer selector also contains a nonmatching class alternative.
 
 - Reviewed the failed nested-parenthesis regression against the representation contract: nested functional arguments are serialized as valid CSS escapes; raw DOM identifier decoding occurs at matcher comparison boundaries, not by replacing the source spelling inside the serialized functional expression. Added explicit round-trip validation to the regression.
+
+
+## Expanded functional pseudo-class specificity coverage
+
+- Added focused cascade regressions for escaped ID identifiers inside `:not()`, `:where()`, and a leading-child `:has()` relative selector.
+- Expected behavior: `:not()` inherits its argument's maximum specificity; `:where()` contributes zero; `:has()` inherits the maximum relative-branch specificity. Tests use actual DOM matching and competing class declarations, and remain colocated in root `css_test.go`.
+- Exact-head CI verification pending.

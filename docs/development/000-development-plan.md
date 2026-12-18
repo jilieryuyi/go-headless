@@ -1907,7 +1907,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - Detailed record: [Stage 199](199-stage-2-css-selector-list-escaped-identifier-separators.md).
 
 
-### Stage 200 — CSS selector matcher escape consistency (planned)
+### Stage 200 — CSS selector matcher escape consistency (in progress)
 
 - [x] Audit parser normalization, matcher decoding, and specificity scanning for escaped identifier boundaries, including nested functional selector arguments.
 - [x] Add DOM matching and cascade regressions for escaped structural punctuation; verify ID specificity remains stronger than class specificity.
