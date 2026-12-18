@@ -2004,7 +2004,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 209 — CSS :has() relative-list error handling
 
 - [x] Inspect all-or-nothing validation in :has() relative selector lists.
-- [ ] Add tests for invalid top-level branches invalidating the full :has() list.
-- [ ] Add nested forgiving :is() / :where() branch tests inside valid :has() relatives.
+- [x] Add tests for invalid top-level branches invalidating the full :has() list.
+- [x] Add nested forgiving :is() / :where() branch tests inside valid :has() relatives.
+- [ ] Verify exact-head tests/vet, cross-platform CI, and bounded selector Fuzz.
 - [ ] Verify tests/vet, cross-platform CI, and bounded selector Fuzz.
 - Detailed record: [209-stage-2-css-has-relative-list-error-handling.md](209-stage-2-css-has-relative-list-error-handling.md).
