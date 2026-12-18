@@ -2273,3 +2273,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated regression tests for inherited and direct form states combined with `:not()`.
 - [ ] Verify focused/full tests, vet, and cross-platform CI on the exact test head.
 - Detailed record: [226-stage-2-css-form-state-pseudo-class-composition.md](226-stage-2-css-form-state-pseudo-class-composition.md).
+
+
+### Stage 227 — CSS :placeholder-shown pseudo-class
+
+- [x] Audit form-state selector normalization and matching.
+- [x] Add colocated `css_test.go` coverage for supported input types, textarea, empty/filled states, and selector composition.
+- [x] Implement static markup matching for `:placeholder-shown`.
+- [ ] Verify focused/full tests, vet, and cross-platform CI on the exact implementation head.
+- Detailed record: [227-stage-2-css-placeholder-shown-pseudo-class.md](227-stage-2-css-placeholder-shown-pseudo-class.md).
