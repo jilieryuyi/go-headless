@@ -86,3 +86,10 @@ Code commit: `f73c8ce041424398c34d24096a6eb30c96482788`. Test commit: `2c80fdb24
 - The Go run [50266487669](https://github.com/jilieryuyi/go-headless/actions/runs/50266487669) failed those three assertions; corrected the expected offset to search for the actual `{ color` token in commit `7d39c17d`.
 - The Fuzz run [50266487744](https://github.com/jilieryuyi/go-headless/actions/runs/50266487744) was still running at last inspection.
 - Exact-head verification for the offset correction is pending. Stage remains IN PROGRESS.
+
+
+## Exact-head rerun after offset correction
+
+- Go run [50266577629](https://github.com/jilieryuyi/go-headless/actions/runs/50266577629): Windows running; Ubuntu and macOS queued at the latest check.
+- CSS Fuzz run [50266577647](https://github.com/jilieryuyi/go-headless/actions/runs/50266577647): in progress.
+- These jobs target the corrected test commit `7d39c17d`; no result is yet claimed.
