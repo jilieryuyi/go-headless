@@ -488,7 +488,7 @@ func validCSSPropertyValue(property, value string) bool {
 	if property != "overflow" && property != "overflow-x" && property != "overflow-y" {
 		return true
 	}
-	parts := strings.Fields(value)
+	parts := splitCSSWhitespace(value)
 	if len(parts) == 0 {
 		return false
 	}
@@ -1005,7 +1005,7 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 		}
 		if end < 0 { return "", "", "", "", false }
 		value = valuePart[:end+1]
-		suffix := strings.Fields(valuePart[end+1:])
+		suffix := splitCSSWhitespace(valuePart[end+1:])
 		if len(suffix) > 1 { return "", "", "", "", false }
 		if len(suffix) == 1 {
 			flag = asciiLower(suffix[0])
@@ -1026,7 +1026,7 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 		if end == 0 { return "", "", "", "", false }
 		value = valuePart[:end]
 		if !validCSSSelectorName(value) { return "", "", "", "", false }
-		suffix := strings.Fields(valuePart[end:])
+		suffix := splitCSSWhitespace(valuePart[end:])
 		if len(suffix) > 1 { return "", "", "", "", false }
 		if len(suffix) == 1 {
 			flag = asciiLower(suffix[0])
@@ -1302,7 +1302,7 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
    for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' && selector[i] != ':' { i++ }
    value := decodeCSSSelectorName(selector[start:i]); if value == "" { return false }
    if kind == '#' && attribute(node, "id") != value { return false }
-   if kind == '.' { found := false; for _, className := range strings.Fields(attribute(node, "class")) { if className == value { found = true; break } }; if !found { return false } }
+   if kind == '.' { found := false; for _, className := range splitCSSWhitespace(attribute(node, "class")) { if className == value { found = true; break } }; if !found { return false } }
   case '[':
    end := findCSSAttributeSelectorEnd(selector, i); if end < 0 { return false }
    if !matchesCSSAttributeSelector(node, selector[i+1:end]) { return false }; i = end+1
@@ -1552,7 +1552,7 @@ func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
 		case "": return true
 		case "=": return actual == expected
 		case "~=":
-			for _, token := range strings.Fields(actual) { if token == expected { return true } }
+			for _, token := range splitCSSWhitespace(actual) { if token == expected { return true } }
 			return false
 		case "|=": return actual == expected || strings.HasPrefix(actual, expected+"-")
 		case "^=": return expected != "" && strings.HasPrefix(actual, expected)
