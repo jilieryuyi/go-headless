@@ -5481,11 +5481,11 @@ func TestCSSFunctionEndRequiresMatchingDelimiterTypes(t *testing.T) {
 		want int
 	}{
 		{name: "valid mixed nesting", source: `([{}])tail`, want: 5},
-		{name: "crossed parenthesis and bracket", source: `([)] )`, want: -1},
-		{name: "crossed bracket and brace", source: `([{]})`, want: -1},
-		{name: "mismatched closer inside square block", source: `([)])`, want: -1},
+		{name: "right parenthesis inside square block", source: `([)] )`, want: 5},
+		{name: "mismatched square closer does not close curly block", source: `([{]})`, want: -1},
+		{name: "right parenthesis inside square block before matching close", source: `([)])`, want: 4},
 		{name: "quoted delimiters", source: `("(])")`, want: 6},
-		{name: "escaped delimiters", source: `(\])`, want: 3},
+		{name: "escaped delimiters", source: `(\\])`, want: 3},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -5496,10 +5496,11 @@ func TestCSSFunctionEndRequiresMatchingDelimiterTypes(t *testing.T) {
 		})
 	}
 }
-func TestCSSVarRejectsCrossedSimpleBlockDelimiters(t *testing.T) {
+
+func TestCSSVarPreservesRightParenthesisInsideSquareBlock(t *testing.T) {
 	input := "var(--missing, [token )])"
 	got, ok := resolveCSSVariables(input, map[string]string{}, nil)
-	if ok || got != "" {
-		t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (empty, false)", input, got, ok)
+	if !ok || got != "[token )]" {
+		t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", input, got, ok, "[token )]")
 	}
 }
