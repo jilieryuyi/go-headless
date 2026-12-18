@@ -2,26 +2,18 @@
 
 ## Goal
 
-Implement the already-parsed `:placeholder-shown` pseudo-class using static markup state: supported input types and textarea with a placeholder attribute and empty current/default value match; unsupported controls and non-empty values do not.
+Add focused regression coverage for the existing `:placeholder-shown` pseudo-class matcher. The initial audit was incomplete: the parser and matcher already implement the pseudo-class. Stage 268 therefore validates its existing static markup behavior and input-type boundaries rather than adding duplicate implementation.
 
 ## Plan and progress
 
-- [x] Audit normalization and matcher paths; parser accepts the pseudo-class but matching currently falls through.
-- [ ] Add matcher behavior for supported input types and textarea.
-- [ ] Add colocated positive, negative, and `:not()` composition tests in `css_placeholder_test.go`.
+- [x] Confirm parser normalization and matcher support already exist.
+- [x] Cover supported text-entry inputs and textarea with a placeholder and empty value.
+- [x] Cover unsupported input types, absent placeholder attributes, and non-empty values.
+- [x] Add `:not(:placeholder-shown)` composition coverage in `css_placeholder_test.go`.
 - [ ] Run focused/full tests, vet, and exact-head cross-platform CI.
 
-## Status
+## Correction
 
-- Plan recorded; implementation pending.
+An initial implementation attempt duplicated an existing matcher branch and was immediately removed after inspecting the complete pseudo-class matcher. The final change is test-only; no duplicate matcher helper remains.
 
-## Progress update
-
-- [x] Added `isCSSPlaceholderShown` for input types text/search/url/tel/email/password/number and textarea.
-- [x] Require the placeholder attribute and an empty input value or empty textarea text value.
-- [x] Exclude unsupported input types, absent placeholders, and non-empty values.
-- [x] Added colocated tests in `css_placeholder_test.go`, including `:not(:placeholder-shown)` composition.
-- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
-
-Implementation commit: [2bcf07013f54694dd253497f0fa682847c616e97](https://github.com/jilieryuyi/go-headless/commit/2bcf07013f54694dd253497f0fa682847c616e97).
-Test commit: [d8cbc8e7d4e8652460bf0edcd2379d32c9405a1b](https://github.com/jilieryuyi/go-headless/commit/d8cbc8e7d4e8652460bf0edcd2379d32c9405a1b).
+Test commit: [3af2d40e6b64d60d41d2e6745f573aa65b08541b](https://github.com/jilieryuyi/go-headless/commit/3af2d40e6b64d60d41d2e6745f573aa65b08541b).
