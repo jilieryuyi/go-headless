@@ -1874,6 +1874,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 195 — CSS escaped pseudo-class identifiers
 
 - [x] Audit found pseudo-class names are scanned as ASCII letters/hyphens while type/class/ID identifiers support CSS escapes.
-- [x] Add escaped pseudo-class normalization and matching regressions (`c2c0b6bc`; tests `8d25e447`; corrected fixtures `9f7041ce`, `1c9b0c71`).
+- [x] Add escaped pseudo-class normalization and matching regressions (`c2c0b6bc`; tests `8d25e447`; corrected fixtures `9f7041ce`, `1c9b0c71`, `2bafe61`).
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector fuzz (exact final-head validation pending).
 - Detailed record: [Stage 195](195-stage-2-css-escaped-pseudo-class-identifiers.md).
