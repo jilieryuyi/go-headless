@@ -22,4 +22,4 @@ Audit consistency between the public selector parsing/matching path and the `:ha
 
 ## Progress
 
-<badge>PLANNED</badge> No implementation changes yet. Stage 146 exact-head CI is passing; its bounded Fuzz run is still being observed before closure.
+<badge color="warning">IMPLEMENTED — VERIFICATION PENDING</badge> Added ordinary/relative parser consistency tests and nested malformed functional-selector regressions in root `css_test.go`; expanded the existing Fuzz seed corpus. Implementation commit: `8efad539eaa07cf0b442b839cd9bbf2248e4e138`. Exact-head cross-platform test/vet is running in [run 50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655).
