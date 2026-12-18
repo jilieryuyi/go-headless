@@ -2952,7 +2952,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Audit `:indeterminate` radio grouping by non-empty name, tree root, and form owner.
 - [x] Add colocated coverage for case-sensitive names, whitespace-only names, uppercase radio type, and disabled checked members.
-- [ ] Run focused/full CGO-disabled tests and vet.
+- [ ] Run focused/full CGO-disabled tests and vet (current execution has no checked-out Go workspace).
 - [ ] Record exact-head cross-platform CI results independently; CI does not block Stage 297.
 - Detailed record: [296-stage-2-css-radio-indeterminate-group-isolation.md](296-stage-2-css-radio-indeterminate-group-isolation.md).
 
@@ -2960,6 +2960,6 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Audit option handling in `:checked` and `:default`.
 - [x] Add colocated coverage for selected/unselected options in disabled selects, disabled optgroups, and multiple selects.
-- [ ] Run focused/full CGO-disabled tests and vet.
+- [ ] Run focused/full CGO-disabled tests and vet (current execution has no checked-out Go workspace).
 - [ ] Record exact-head cross-platform CI results independently; CI does not block Stage 298.
 - Detailed record: [297-stage-2-css-selected-option-checked-default-independence.md](297-stage-2-css-selected-option-checked-default-independence.md).
