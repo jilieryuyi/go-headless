@@ -2026,16 +2026,21 @@ func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
   if max >= min && number > max { number = max }
   return true, true
  }
- if !hasMin && !hasMax { return false, false }
+ min, validMin := 0.0, false
+ max, validMax := 0.0, false
+ if hasMin {
+  min, validMin = parseCSSHTMLFloatingPoint(minValue)
+ }
+ if hasMax {
+  max, validMax = parseCSSHTMLFloatingPoint(maxValue)
+ }
+ // Invalid min/max content attributes do not establish range limitations.
+ if !validMin && !validMax { return false, false }
  if !hasValue || trimCSSWhitespace(value) == "" { return false, false }
  number, valid := parseCSSHTMLFloatingPoint(value)
  if !valid { return false, false }
- if hasMin {
-  if min, minValid := parseCSSHTMLFloatingPoint(minValue); minValid && number < min { return false, true }
- }
- if hasMax {
-  if max, maxValid := parseCSSHTMLFloatingPoint(maxValue); maxValid && number > max { return false, true }
- }
+ if validMin && number < min { return false, true }
+ if validMax && number > max { return false, true }
  return true, true
 }
 
