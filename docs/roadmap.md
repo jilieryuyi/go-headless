@@ -1528,3 +1528,14 @@ Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed,
 - [x] Add direct tokenizer regressions in root css_test.go.
 - [ ] Exact-head Go tests/vet and CSS Fuzz pending.
 - Detailed record: [Stage 180](development/180-stage-2-css-selector-tokenizer-delimiter-pairing.md).
+
+
+### Stage 181 — CSS nth-child selector-list delimiter pairing
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit and fix crossed-delimiter handling in nth-child `of` argument scanning.
+- [x] Preserve quoted attribute strings and escaped delimiters.
+- [x] Add direct helper regressions in root css_test.go.
+- [ ] Exact-head Go tests/vet and CSS Fuzz pending.
+- Detailed record: [Stage 181](development/181-stage-2-css-nth-selector-delimiter-pairing.md).
