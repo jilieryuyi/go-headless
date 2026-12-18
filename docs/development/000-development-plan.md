@@ -1193,3 +1193,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Retain native-int fast path for normal An+B matches; use `math/big` only on detected overflow boundaries (production commit `b9a5bbdc`).
 - [ ] Validate optimized final head across OSes and bounded Fuzz.
+
+
+- [x] Correct extreme negative-coefficient/negative-offset case to assert no positive sibling match (test commit `d7e0ee7d`).
+- [ ] Complete exact-head cross-platform CI and bounded Fuzz: [Go 50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394), [Fuzz 50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408).
