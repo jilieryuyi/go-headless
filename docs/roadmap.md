@@ -1326,7 +1326,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Added broad CSS grammar case regressions; pre-fix CI exposed Unicode dotted-I attribute flag acceptance.
 - [x] Switched remaining CSS grammar normalization to ASCII-only folding (`109ebb1d`).
 - [x] Fixed the compile-time `nth-child(... of ...)` comparison error found by CI (`7bb0191f`).
-- [ ] Corrected-head tests/vet and bounded Fuzz queued; macOS queued.
+- [x] Corrected Stage 164 production head: Ubuntu/Windows tests/vet passed; [ ] macOS queued; Fuzz in progress.
 - Detailed record: [Stage 163](development/163-stage-2-css-important-ascii-keyword.md).
 
 
@@ -1345,6 +1345,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found Go Unicode whitespace tokenization in CSS grammar paths.
-- [ ] Add ASCII-whitespace/NBSP regression tests for class matching, attribute `~=`, overflow, and attribute flags.
-- [ ] Switch these paths to CSS-whitespace-only tokenization and validate.
+- [x] Added ASCII-whitespace/NBSP regressions for class matching, attribute `~=`, overflow, and attribute flags.
+- [x] Replaced the five CSS token splitting sites with `splitCSSWhitespace` (`2bce332b`).
+- [ ] Exact production-head validation pending.
 - Detailed record: [Stage 165](development/165-stage-2-css-whitespace-token-boundaries.md).
