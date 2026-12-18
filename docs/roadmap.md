@@ -497,4 +497,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Apply CSS-wide semantics to authored values before substitution.
 - [x] Keep substituted keyword tokens from retroactively acquiring CSS-wide behavior.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50210432284).
+
+
+- [Stage 2 CSS cascade rollback keyword guard](development/098-stage-2-css-cascade-rollback-keyword-guard.md)
+
+### Stage 098 — Guard unsupported CSS cascade rollback keywords
+
+- [x] Document missing cascade origin and layer metadata as explicit implementation limitations.
+- [x] Skip unsupported standalone `revert` and `revert-layer` declarations rather than returning incorrect computed values.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
