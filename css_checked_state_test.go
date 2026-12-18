@@ -206,3 +206,53 @@ func TestCSSIndeterminateRadioGroupNameAndDisabledMemberBoundaries(t *testing.T)
 		}
 	}
 }
+
+func TestCSSSelectedOptionCheckedAndDefaultIgnoreDisabledAncestors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<select id="disabled-select" disabled>
+			<option id="selected-in-disabled-select" selected>Selected</option>
+			<option id="unselected-in-disabled-select">Unselected</option>
+		</select>
+		<select id="enabled-select">
+			<optgroup id="disabled-group" disabled>
+				<option id="selected-in-disabled-group" selected>Selected</option>
+				<option id="unselected-in-disabled-group">Unselected</option>
+			</optgroup>
+		</select>
+		<select id="multiple-select" multiple>
+			<option id="multiple-selected-first" selected>First</option>
+			<option id="multiple-selected-second" selected>Second</option>
+			<option id="multiple-unselected">Third</option>
+		</select>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#selected-in-disabled-select:checked`,
+		`#selected-in-disabled-select:default`,
+		`#selected-in-disabled-group:checked`,
+		`#selected-in-disabled-group:default`,
+		`#multiple-selected-first:checked`,
+		`#multiple-selected-first:default`,
+		`#multiple-selected-second:checked`,
+		`#multiple-selected-second:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#unselected-in-disabled-select:checked`,
+		`#unselected-in-disabled-select:default`,
+		`#unselected-in-disabled-group:checked`,
+		`#unselected-in-disabled-group:default`,
+		`#multiple-unselected:checked`,
+		`#multiple-unselected:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
