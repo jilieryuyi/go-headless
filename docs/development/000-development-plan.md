@@ -878,3 +878,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Document benchmark interpretation and verification limits.
 - [ ] Collect exact-head CI results.
 - [ ] Run the manual benchmark workflow and analyze its artifact.
+
+
+### Stage 132 — Fuzz CSS `:has()` relative-selector matching
+
+- [x] Add a focused fuzz target for `parseCSSRelativeSelectorList` and `matchesCSSHas`.
+- [x] Seed supported relative combinators, mixed selector lists, malformed combinators, nested functional syntax, and empty input.
+- [x] Check deterministic matching for accepted selector lists and cap individual inputs at 64 KiB.
+- [x] Keep the fuzz target in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Run bounded extended fuzzing and record minimized failures, if any.
