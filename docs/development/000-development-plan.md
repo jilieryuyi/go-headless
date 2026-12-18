@@ -2019,5 +2019,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Implement `Element.InnerHTML()` and `Element.SetInnerHTML(string)`.
 - [x] Implement fragment serialization and context-aware replacement with colocated tests.
 - [x] Diagnose initial test failure: unsupported child-combinator assertion in `document_test.go`; replace with supported descendant query and direct child-node assertion (commit `ae4abe291fe4428ed442ce8a13fbb4a50791b555`).
-- [ ] Verify corrected exact-head tests/vet on all platforms (Go run `50281152600` running).
+- [x] Corrected exact-head tests/vet passed on Ubuntu and Windows (run `50281152600`).
+- [ ] macOS tests/vet remains queued (run `50281152600`).
 - Detailed record: [211-stage-1-dom-context-aware-innerhtml.md](211-stage-1-dom-context-aware-innerhtml.md).
