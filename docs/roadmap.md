@@ -1075,3 +1075,6 @@ Stage 148 CI note: corrected an over-escaped Go rune literal in the specificity 
 
 
 Stage 148 follow-up: normalized escaped punctuation now preserves colon and square brackets, and escaped identifier regression fixtures were corrected. Fix `f968953d3b4c3f777c59dd013ea7f3df7f5aa510`; tests `ee77608b62459c559c345955c41407df391faeff`. Cross-platform run [50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497) and Fuzz [50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433) are pending completion.
+
+
+Stage 148 current status: implemented, verification pending. Cross-platform tests/vet passed on Ubuntu/macOS/Windows [run 50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497); bounded Fuzz is still running [run 50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433).
