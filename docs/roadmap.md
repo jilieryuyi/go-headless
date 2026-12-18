@@ -2789,11 +2789,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 285 — Aggregate validity and explicit form-owner isolation
 
-**Status: PLANNED**
+**Status: TEST ADDED — VALIDATION PENDING**
 
 - [x] Audit aggregate validity traversal and existing form-owner coverage.
-- [ ] Add colocated regression coverage in `css_validity_container_test.go`.
-- [ ] Verify DOM ancestor forms ignore controls reassigned through `form` attributes.
-- [ ] Verify the explicit form owner includes its externally associated required controls.
+- [x] Add colocated regression coverage in `css_validity_container_test.go`.
+- [x] Verify DOM ancestor forms ignore controls reassigned through `form` attributes.
+- [x] Verify the explicit form owner includes its externally associated required controls.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [285-stage-2-css-aggregate-validity-form-owner-isolation.md](development/285-stage-2-css-aggregate-validity-form-owner-isolation.md).
