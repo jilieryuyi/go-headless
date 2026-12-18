@@ -10,11 +10,21 @@ Audit the HTML radio-group rule that controls with no Form Owner can group with 
 - [x] Review cssRadioFormOwner and radio-group validity traversal.
 - [x] Check existing tests: covered explicit Form Owner partitions, but no direct same-name unowned peer pairing was found.
 - [x] Confirm implementation compares nil Form Owner pointers, allowing unowned controls to group with other unowned controls.
-- [ ] Add a focused test proving same-name unowned radios share requiredness and checkedness.
-- [ ] Add a same-name Form-owned radio proving a nil-owner radio cannot borrow its checkedness.
-- [ ] Record findings and roadmap progress; no production change unless a defect appears.
-- [ ] Record local validation availability and exact-head Actions; CI does not gate subsequent work.
+- [x] Add a focused test proving same-name unowned radios share requiredness and checkedness.
+- [x] Add a same-name Form-owned radio proving a nil-owner radio cannot borrow its checkedness.
+- [x] Keep the regression in css_validity_container_test.go; no production change was needed.
+- [ ] Run local Go tests/vet; no local Go workspace is available in this session.
+- [ ] Record exact-head GitHub Actions; CI does not gate subsequent work.
+
+## Changes
+
+Added TestCSSRequiredRadioGroupsIncludeUnownedPeersButNotFormOwnedPeers. A checked unowned radio satisfies a same-name required unowned radio. A checked unowned radio does not satisfy a required radio explicitly owned by a Form with the same name; the Form aggregate remains invalid.
+
+## Validation
+
+- Local go test ./... and go vet ./...: not run because no local Go workspace is available.
+- GitHub Actions: follow up against the exact test commit; CI remains non-blocking.
 
 ## Status
 
-AUDIT COMPLETE; TEST-ONLY COVERAGE GAP IDENTIFIED; IMPLEMENTATION NOT STARTED.
+REGRESSION TEST COMMITTED; VALIDATION PENDING.
