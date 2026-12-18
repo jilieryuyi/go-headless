@@ -9,7 +9,7 @@ Preserve escaped punctuation inside CSS type, class, and ID identifiers when sel
 - [x] Create an incremental follow-up from the Stage 198 CI failure.
 - [x] Audit escaped comma handling: type, class, and ID identifiers share encodeCSSSelectorName, so the serializer boundary fix applies to all three.
 - [x] Add colocated type/class/ID escaped-comma round-trip regressions in root css_test.go; the existing round-trip Fuzz seed continues to cover the type-selector reproducer.
-- [x] Reuse the demonstrated Stage 198 production fix in css.go; no additional production change was needed for class/ID because they share the same identifier encoder.
+- [x] Extend the reversible identifier marker and serializer restoration for escaped combinators, parentheses, comment delimiters, and universal-selector punctuation in css.go.
 - [ ] Run focused tests, full CGO_ENABLED=0 go test ./..., go vet ./..., three-platform CI, and bounded selector Fuzz.
 - [ ] Record exact-head results; do not mark acceptance before all required checks complete.
 
@@ -54,3 +54,12 @@ Stage 198 run [50272907009](https://github.com/jilieryuyi/go-headless/actions/ru
 - Added `TestCSSSelectorEscapedStructuralIdentifiersMatchDOM` in root `css_test.go` to verify escaped structural punctuation against real parsed DOM attributes.
 - Each case checks both the original escaped selector and its normalized serialization, exercising normalization and matcher decoding together.
 - Exact-head Go CI and bounded Fuzz remain the acceptance gates.
+
+
+## Exact-head CI tracking
+
+- Latest implementation/test head: `4a5dfb84b95b473038f8d63830532ba4617c29bb`.
+- Go workflow [50274339282](https://github.com/jilieryuyi/go-headless/actions/runs/50274339282): queued at the time this record was updated.
+- CSS Fuzz workflow [50274339137](https://github.com/jilieryuyi/go-headless/actions/runs/50274339137): queued at the time this record was updated.
+- Earlier-head Fuzz workflows completed successfully for `38edaa6` and `782deac`; these do not substitute for validation of the current head.
+- Stage acceptance remains open until the latest head's focused/full tests, vet, platform matrix, and bounded Fuzz are complete.

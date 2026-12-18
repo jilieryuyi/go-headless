@@ -1905,3 +1905,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add DOM matching regressions for escaped structural punctuation, checking original and normalized selectors against actual nodes.
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures remain non-blocking.
 - Detailed record: [Stage 199](199-stage-2-css-selector-list-escaped-identifier-separators.md).
+
+
+### Stage 200 — CSS selector matcher escape consistency (planned)
+
+- [ ] Audit parser normalization, matcher decoding, and specificity scanning for identical handling of escaped identifier boundaries.
+- [ ] Add focused colocated DOM matching and cascade regressions for any demonstrated mismatch.
+- [ ] Keep all selector tests in root `css_test.go`; keep implementation in the existing CSS module.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures do not block continued development.
+- Detailed record: [Stage 200](200-stage-2-css-selector-matcher-escape-consistency.md).
