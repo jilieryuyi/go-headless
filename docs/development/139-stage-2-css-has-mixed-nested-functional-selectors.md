@@ -22,8 +22,8 @@ The first CI run exposed an incorrect test expectation rather than a parser defe
 
 ## Verification
 
-- [ ] Verify the corrected exact-head regular CI across Ubuntu, macOS, and Windows.
-- [ ] Verify the corrected exact-head bounded relative-selector Fuzz workflow.
+- [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50242849989](https://github.com/jilieryuyi/go-headless/actions/runs/50242849989)).
+- [x] Verify bounded relative-selector Fuzz (run [50242850041](https://github.com/jilieryuyi/go-headless/actions/runs/50242850041)).
 - Initial failing CI run: [50242632533](https://github.com/jilieryuyi/go-headless/actions/runs/50242632533) (identified the invalid test assumption).
 - Corrected source commits: `09145c8a0882e81637849710bcf4f65457b43742` and `969d7e3d4ed7fab2a53f47b5268863a991fc4a20`.
 
