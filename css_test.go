@@ -1379,3 +1379,27 @@ func FuzzCSSSelectorMatchingDeterminism(f *testing.F) {
 		}
 	})
 }
+
+
+func TestCSSEmptyPseudoClassIgnoresCommentsButNotText(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="comment-only"><!-- comments do not make an element non-empty --></section>
+		<section id="whitespace"> </section>
+		<section id="text">content</section>
+		<section id="child"><span></span></section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{"#comment-only:empty"} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("selector %q should match an element containing only comments", selector)
+		}
+	}
+	for _, selector := range []string{"#whitespace:empty", "#text:empty", "#child:empty"} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("selector %q unexpectedly matched non-empty element", selector)
+		}
+	}
+}

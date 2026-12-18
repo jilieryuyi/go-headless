@@ -407,3 +407,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Assert repeated matching returns the same node; let Go's fuzz engine detect panics.
 - [x] Keep the fuzz target in the module's existing `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 073 — CSS :empty pseudo-class edge semantics
+
+- [x] Add regression coverage proving comment nodes do not prevent `:empty` from matching.
+- [x] Protect the distinction between comment-only, whitespace-text, ordinary-text, and element-child contents.
+- [x] Keep the regression in the existing root `css_test.go` CSS test module.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

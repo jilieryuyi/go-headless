@@ -317,3 +317,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 
 - [Stage 2 CSS selector matching fuzz safety](development/072-stage-2-css-selector-matching-fuzz-safety.md)
+
+
+- [Stage 2 CSS :empty pseudo-class edge semantics](development/073-stage-2-css-empty-pseudo-class-edge-semantics.md)
