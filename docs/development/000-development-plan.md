@@ -1668,3 +1668,17 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Add valid quoted-delimiter and malformed nesting tests in root css_test.go.
 - [ ] Verify exact-head Go tests/vet and CSS Fuzz; CI remains non-blocking.
 - Detailed record: [181-stage-2-css-nth-selector-delimiter-pairing.md](181-stage-2-css-nth-selector-delimiter-pairing.md).
+
+
+### Stage 180 CI correction
+
+- Initial run 50263832427 failed on an incorrectly escaped test fixture (two backslashes represented an escaped backslash, not an escaped plus). Fixture corrected in ad084e0a; exact-head rerun pending.
+
+### Stage 181 CI correction
+
+- Initial run 50263982732 exposed malformed test inputs after the `of` separator, outside splitCSSNthOfArgument's scan scope. Reworked cases to exercise crossed delimiters in the formula prefix (e9dfac01); exact-head rerun pending.
+
+### Stage 178/179 CI refresh
+
+- Stage 178: Ubuntu/Windows Go tests passed, bounded Fuzz passed; macOS remains queued.
+- Stage 179: Ubuntu/Windows Go tests passed, bounded Fuzz passed; macOS remains queued.
