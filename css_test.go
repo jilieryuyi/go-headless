@@ -3843,3 +3843,137 @@ func TestCSSHasCommentDelimitersInsideAttributeStrings(t *testing.T) {
 		t.Fatalf("parsed %d relative selectors, want 2", len(selectors))
 	}
 }
+
+
+// TestCSSAttributeSelectorOperatorsAndEmptyValues covers the supported
+// attribute operators, including the deliberately non-matching empty-value
+// cases for substring operators.
+func TestCSSAttributeSelectorOperatorsAndEmptyValues(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="target" data-word="alpha beta" data-lang="en-US" data-prefix="alphabet"
+			data-suffix="betalpha" data-substring="xalphay" data-empty="" data-case="MiXeD"></div>
+		<div id="missing"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	missing := findCSSMatch(doc.root, "#missing")
+	if target == nil || missing == nil {
+		t.Fatal("attribute-selector fixtures were not found")
+	}
+
+	tests := []struct {
+		selector string
+		node     *xhtml.Node
+		want     bool
+	}{
+		{"[data-word]", target, true},
+		{"[data-absent]", target, false},
+		{"[data-empty='']", target, true},
+		{"[data-empty=]", target, false},
+		{"[data-word~=beta]", target, true},
+		{"[data-word~=alphabet]", target, false},
+		{"[data-lang|=en]", target, true},
+		{"[data-lang|=en-US]", target, true},
+		{"[data-lang|=e]", target, false},
+		{"[data-prefix^=alpha]", target, true},
+		{"[data-prefix^='']", target, false},
+		{"[data-suffix$=alpha]", target, true},
+		{"[data-suffix$='']", target, false},
+		{"[data-substring*=pha]", target, true},
+		{"[data-substring*='']", target, false},
+		{"[data-word=alpha beta]", target, false},
+		{"[data-word=alpha]", missing, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.selector, func(t *testing.T) {
+			selectors := parseCSSSelectorsForTest(t, tc.selector)
+			if got := selectors[0].matches(tc.node); got != tc.want {
+				t.Errorf("selector match = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestCSSAttributeSelectorCaseFlagsAndMalformedInputs documents supported
+// ASCII-insensitive and explicit-sensitive flags, and rejects malformed
+// suffixes without panicking.
+func TestCSSAttributeSelectorCaseFlagsAndMalformedInputs(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" data-case="MiXeD"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("attribute-selector fixture was not found")
+	}
+
+	for _, tc := range []struct {
+		selector string
+		want     bool
+	}{
+		{"[data-case=mixed]", false},
+		{"[data-case=mixed i]", true},
+		{"[data-case=MiXeD s]", true},
+		{"[data-case=mixed s]", false},
+		{"[DATA-CASE=MiXeD]", true},
+	} {
+		t.Run(tc.selector, func(t *testing.T) {
+			selectors := parseCSSSelectorsForTest(t, tc.selector)
+			if got := selectors[0].matches(target); got != tc.want {
+				t.Errorf("selector match = %v, want %v", got, tc.want)
+			}
+		})
+	}
+
+	for _, malformed := range []string{
+		"[data-case=]",
+		"[data-case= value]",
+		"[data-case=value i s]",
+		"[data-case=value x]",
+		"[data-case=value i trailing]",
+		"[data-case=value",
+		"[data-case value]",
+		"[data-case!=value]",
+		"[data-case~value]",
+		"[data-case==value]",
+		"[data-case='unterminated]",
+		"[data-case=value]]",
+	} {
+		t.Run("invalid_"+malformed, func(t *testing.T) {
+			if selectors := parseSelectorList(malformed); len(selectors) != 0 {
+				t.Errorf("parseSelectorList accepted malformed attribute selector %q", malformed)
+			}
+			if matchesCSSCompound(target, malformed) {
+				t.Errorf("matchesCSSCompound matched malformed attribute selector %q", malformed)
+			}
+		})
+	}
+}
+
+// TestCSSAttributeSelectorEscapedBoundaries checks escaped closing brackets,
+// escaped quotes, and delimiter-looking content inside quoted values.
+func TestCSSAttributeSelectorEscapedBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="target" data]name="bracket" data-label="a&quot;b,]" data-note="left/*x*/right"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("attribute-selector fixture was not found")
+	}
+
+	for _, selector := range []string{
+		`[data\\5d name=bracket]`,
+		`[data-label="a\"b,]"]`,
+		`[data-note="left/*x*/right"]`,
+	} {
+		selectors := parseCSSSelectorsForTest(t, selector)
+		if !selectors[0].matches(target) {
+			t.Errorf("selector %q did not match its fixture", selector)
+		}
+	}
+}
