@@ -32,3 +32,10 @@ Model the HTML disabled state of options inherited from a disabled optgroup.
 - Roadmap and master-plan commits: `d291cae4dea3be4a607f555aa13d216c7138718b`, `26a4988a05e28992ab4cbdb7bc8ff7ec61ce5cfa`.
 - Actions run `50287053875` (Go) was queued; fuzz run `50287053788` was in progress at the latest check.
 - No completed test/vet result yet; Stage 225 remains validation-pending.
+
+## CI progress update
+
+- Go workflow run [`50287053875`](https://github.com/jilieryuyi/go-headless/actions/runs/50287053875): Ubuntu tests/vet passed; Windows job was still in progress; macOS remained queued at the latest check.
+- CSS fuzz workflow run [`50287053788`](https://github.com/jilieryuyi/go-headless/actions/runs/50287053788) was still in progress.
+- Follow-up test naming clarification: commit `adead21990c0ac4a766d18da42e20c76fc1d2b0a` renames the test element ID to make clear that a present `disabled="false"` boolean attribute still means disabled.
+- Stage remains validation-pending until exact-head tests/vet and cross-platform CI finish.
