@@ -1453,3 +1453,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Corrected a compile-time boolean/string comparison error found by CI in `nth-child(... of ...)` parsing (`7bb0191f`).
 - [ ] Exact corrected-head tests/vet and bounded Fuzz queued in `50256716589` and `50256716613`; macOS queued. CI is non-blocking.
 - Detailed record: [164-stage-2-css-grammar-ascii-case-normalization.md](164-stage-2-css-grammar-ascii-case-normalization.md).
+
+
+### Stage 165 — CSS whitespace token boundaries
+
+**Status: IN PROGRESS**
+
+- [x] Audit found CSS tokenization using Go `strings.Fields`, which treats Unicode whitespace such as NBSP as a separator.
+- [ ] Add regression coverage for class selectors, attribute `~=`, overflow values, and attribute selector flags.
+- [ ] Reuse `splitCSSWhitespace` for CSS grammar tokenization; preserve Unicode whitespace inside tokens.
+- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI does not block later work.
+- Detailed record: [165-stage-2-css-whitespace-token-boundaries.md](165-stage-2-css-whitespace-token-boundaries.md).
