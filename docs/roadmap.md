@@ -2403,3 +2403,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Windows tests+vet passed in run 50296224037.
 - [ ] macOS queued; CSS fuzz in progress.
 - Detailed record: [249-stage-2-css-required-select-optgroup-implicit-selection.md](development/249-stage-2-css-required-select-optgroup-implicit-selection.md).
+
+
+### Stage 250 — CSS required single-select effective selected option
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Last selected option wins for non-multiple selects; multiple selects retain any-selected semantics.
+- [x] Implicit selection skips disabled options and disabled optgroups.
+- [x] Colocated regression tests added for conflicting selected options and disabled defaults.
+- [ ] Cross-platform CI and bounded CSS fuzz pending.
+- Detailed record: [250-stage-2-css-required-select-effective-selected-option.md](development/250-stage-2-css-required-select-effective-selected-option.md).
