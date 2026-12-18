@@ -970,7 +970,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Add hex-escaped opening and closing parentheses inside identifiers.
 - [x] Combine escaped identifier parentheses with literal parentheses in quoted attribute values.
-- [x] Assert top-level branch splitting and serialize/parse round-trip.
+- [x] Assert top-level branch splitting and preservation of decoded escaped identifier characters.
 - [x] Assert truncated functional selectors are rejected.
 - [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
 - [ ] Verify exact-head bounded relative-selector Fuzz workflow.
