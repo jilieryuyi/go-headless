@@ -1612,15 +1612,15 @@ func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
 		name string
 		next int
 	}
-	state := make(map[string]uint8, len(custom))
-	position := make(map[string]int)
-	path := make([]string, 0, len(custom))
-	frames := make([]frame, 0, len(custom))
+	state := make(map[string]uint8, len(references))
+	position := make(map[string]int, len(references))
+	path := make([]string, 0, len(references))
+	frames := make([]frame, 0, len(references))
 	cycles := make(map[string]bool)
 
 	// Use an explicit DFS stack so a long, valid dependency chain cannot
 	// exhaust the goroutine stack.
-	for root := range custom {
+	for root := range references {
 		if state[root] != 0 { continue }
 		state[root] = 1
 		position[root] = len(path)
