@@ -271,3 +271,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Count attribute selectors in cascade specificity.
 - [x] Add focused regression coverage in `css_test.go`.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+
+
+### Stage 055 — Correct layout regression fixtures for display:none and overflow cascade
+
+- [x] Ensure the display:none/BFC boundary fixtures apply `display: none` to the auxiliary child in every table case.
+- [x] Exercise one-axis `unset` with the other hidden axis supplied on the same element.
+- [x] Exercise important visible declarations on both axes against a later normal shorthand.
+- [ ] Re-run exact-head tests and vet on Ubuntu, macOS, and Windows; acceptance remains pending until all three pass.

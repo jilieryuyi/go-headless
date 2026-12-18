@@ -873,11 +873,15 @@ func TestLayoutOverflowKeywordsAndDisplayNoneBFCBoundaries(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			hiddenChildStyle := tc.hiddenChild
+			if hiddenChildStyle == "" {
+				hiddenChildStyle = "display: none; overflow: hidden; margin-top: 90px;"
+			}
 			source := `<html><head><style>
 				body { margin: 0; }
 				.outer { overflow: hidden; margin: 0; }
 				.parent { ` + tc.parentStyle + ` margin-top: 10px; margin-bottom: 0; }
-				.hidden { ` + tc.hiddenChild + ` }
+				.hidden { ` + hiddenChildStyle + ` }
 				.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
 			</style></head><body><div class="outer"><div class="parent"><div class="hidden"></div><div class="child"></div></div></div></body></html>`
 			doc, err := parseDocument(strings.NewReader(source))
@@ -914,7 +918,7 @@ func TestLayoutOverflowUnsetAndCascadeSpecificity(t *testing.T) {
 		{name: "unset resets non-inherited overflow", parentStyle: "overflow: hidden;", childStyle: "overflow: unset;", wantBFC: false},
 		{name: "inherit copies parent overflow", parentStyle: "overflow: hidden;", childStyle: "overflow: inherit;", wantBFC: true},
 		{name: "unset both axes independently", parentStyle: "overflow: hidden;", childStyle: "overflow-x: unset; overflow-y: unset;", wantBFC: false},
-		{name: "one unset axis leaves hidden other axis", parentStyle: "overflow: hidden;", childStyle: "overflow-x: unset;", wantBFC: true},
+		{name: "one unset axis leaves hidden other axis", parentStyle: "", childStyle: "overflow: hidden; overflow-x: unset;", wantBFC: true},
 		{name: "unset with clip parent remains initial", parentStyle: "overflow: clip;", childStyle: "overflow: unset;", wantBFC: false},
 		{name: "more specific type class overrides later class", parentStyle: "", childRules: ".target { overflow: hidden; } div.target { overflow: clip; }", wantBFC: false},
 		{name: "id specificity beats later class", parentStyle: "", childRules: "#target { overflow: hidden; } .target { overflow: clip; }", wantBFC: true},
@@ -1010,7 +1014,7 @@ func TestLayoutOverflowImportantDeclarationBlockPrecedence(t *testing.T) {
 		{name: "comment whitespace in important suffix is accepted", declarations: "overflow: visible !/**/important; overflow: hidden;", wantBFC: false},
 		{name: "later important beats earlier important", declarations: "overflow: visible !important; overflow: hidden !important;", wantBFC: true},
 		{name: "important longhand survives later normal shorthand", declarations: "overflow-x: hidden !important; overflow: visible;", wantBFC: true},
-		{name: "important visible longhand survives later normal shorthand", declarations: "overflow-x: visible !important; overflow: hidden;", wantBFC: false},
+		{name: "important visible longhands survive later normal shorthand", declarations: "overflow-x: visible !important; overflow-y: visible !important; overflow: hidden;", wantBFC: false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

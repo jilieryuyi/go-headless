@@ -241,3 +241,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Include attribute-selector specificity in cascade ordering.
 - [x] Keep all CSS selector regression tests together in `css_test.go`.
 - [ ] Verify the exact implementation head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 055 — Correct layout regression fixtures for display:none and overflow cascade
+
+- [x] Make every case in the display:none/BFC boundary table actually hide its auxiliary child; retain the explicit hidden-child overflow/margin stress case.
+- [x] Test axis-level `unset` on the same element as the shorthand that supplies the other axis, matching non-inherited overflow semantics.
+- [x] Test important visible values on both overflow axes before a later normal shorthand, so the fixture measures importance preservation rather than the separate visible/hidden cross-axis computed-value rule.
+- [x] Keep all layout regressions together in `layout_test.go`.
+- [ ] Verify this exact commit with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows. The preceding exact-head CI failures were caused by the three fixture mismatches recorded in Stage 054; no implementation defect has yet been established by those failures.
