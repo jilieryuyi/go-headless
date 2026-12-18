@@ -1,0 +1,28 @@
+# Stage 143 — CSS `:has()` hexadecimal escapes in attribute selectors
+
+## Goal
+
+Verify hexadecimal CSS escapes that encode bracket delimiters in attribute names and punctuation in quoted values. Confirm escape terminator whitespace and six-digit escapes do not corrupt attribute or functional-selector boundary tracking.
+
+## Plan
+
+- [x] Cover hexadecimal escapes in attribute names, including escaped closing and opening brackets.
+- [x] Cover six-digit hexadecimal escapes and optional whitespace terminators in quoted values.
+- [x] Combine escaped attributes with nested `:is()` and `:where()`.
+- [x] Assert malformed quoted and trailing-escape inputs are rejected.
+- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
+- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+
+## Implementation
+
+Added `TestCSSHasHexEscapesInAttributeNamesAndValues` to root `css_test.go` and added the case to the relative-selector Fuzz seed corpus. The test covers hexadecimal escapes for `]` and `[` in attribute names, six-digit escapes for parentheses in quoted values, and malformed quote/escape boundaries.
+
+No production parser code was changed.
+
+## Verification
+
+The source test is committed on `main`. Exact-head CI and bounded Fuzz results are pending.
+
+## Follow-up
+
+Continue grouping CSS parser regressions and Fuzz seeds in root `css_test.go`. Change parser implementation only when a failing case demonstrates a standards-relevant defect.
