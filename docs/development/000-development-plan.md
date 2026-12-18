@@ -2999,8 +2999,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect select option collection, placeholder detection, disabled inheritance, and required-select validity evaluation.
 - [x] Identify local-name-only traversal and parent checks in select helpers.
-- [ ] Add HTML namespace guards to select / option / optgroup helpers.
-- [ ] Add foreign-content and HTML integration-point regressions in `css_validity_container_test.go`.
+- [x] Add HTML namespace guards to select display-size, placeholder-option, option-disabled, and option-collection helpers in `css.go` (`58fb38e`).
+- [x] Add SVG / MathML foreign option, HTML integration-point option, foreign optgroup inheritance, and option pseudo-state regressions in `css_validity_container_test.go` (`ca5a227`, `a4dd56b`, `a0a447c`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 372.
+- [ ] Exact-head run [50329674636](https://github.com/jilieryuyi/go-headless/actions/runs/50329674636) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 372.
 - Detailed record: [371-stage-2-css-select-option-namespace.md](371-stage-2-css-select-option-namespace.md).
