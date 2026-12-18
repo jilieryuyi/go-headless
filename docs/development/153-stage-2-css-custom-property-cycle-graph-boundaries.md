@@ -30,9 +30,11 @@ Audit cycle detection in the CSS custom-property dependency graph. The matcher m
 - [x] Added Stage 153 to the top-level development plan and Roadmap.
 - [x] Added a graph fixture covering a self-cycle, two disconnected multi-node cycles, acyclic paths entering/leaving cyclic components, and an unrelated fallback property. All regression tests remain in root `css_test.go`.
 - [x] Extended the CSS fuzz workflow to run `FuzzCSSCustomPropertyCycleGraph` for a bounded 30-second session after the existing `:has()` fuzz job.
-- [ ] Validate the exact final head on Ubuntu, macOS, and Windows; run both bounded fuzz targets.
+- [ ] Re-run exact-head cross-platform Go tests/vet after the unrelated selector-comment regression is fixed in Stage 154.
 
 ## Validation
 
 - Regression test and fuzz-workflow commits are pushed to `main`.
-- Exact-head cross-platform Go test/vet and both bounded fuzz jobs: pending.
+- Bounded custom-property cycle graph Fuzz passed (30 seconds) in [run 50251734174](https://github.com/jilieryuyi/go-headless/actions/runs/50251734174).
+- The exact-head Go run [50251734146](https://github.com/jilieryuyi/go-headless/actions/runs/50251734146) executed the new cycle-membership test without reporting a failure, but the overall suite failed on existing selector-comment regression cases tracked separately in Stage 154.
+- Re-run full cross-platform tests/vet after the Stage 154 correction: pending.
