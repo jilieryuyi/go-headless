@@ -1851,5 +1851,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add escaped nested :has() regressions and false-positive controls.
 - [x] Implement decoded pseudo-class identifier detection.
 - [x] Ubuntu and Windows tests/vet passed.
-- [ ] macOS remains queued and bounded selector Fuzz is running.
+- [ ] macOS tests/vet remains queued; all bounded selector Fuzz steps passed.
 - Detailed record: [Stage 210](development/210-stage-2-css-has-escaped-nesting-detection.md).
