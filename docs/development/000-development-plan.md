@@ -860,3 +860,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Document the plan and stage implementation.
 - [ ] Collect exact-head cross-platform CI results.
 - [ ] Collect benchmark artifact and use measured evidence before changing cache capacity.
+
+## Stage 130 — Compare positive and negative CSS `:has()` memo paths
+
+- [x] Add positive and negative benchmark groups across the memo-cache boundary sweep.
+- [x] Keep fixture setup and selector parsing outside benchmark timing.
+- [x] Validate expected results before and during timed iterations.
+- [x] Record scope, verification limits, and follow-up in the stage document.
+- [ ] Collect exact-head CI results.
+- [ ] Collect and analyze benchmark artifacts before considering production changes.
