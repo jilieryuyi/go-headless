@@ -2707,9 +2707,9 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 272 — Range input value sanitization for range pseudo-classes
 
 - [x] Audit `isCSSInputInRange`: it reads the raw `value` attribute and classifies values below/above bounds as out-of-range, although HTML range controls sanitize values and never expose an empty value.
-- [ ] Derive range defaults from min/max (defaults 0/100); when max is less than min, use min as the default value.
-- [ ] Apply range value sanitization: missing/empty/invalid values use the default; underflow/overflow values clamp to the effective bounds.
+- [x] Derive range defaults from min/max (defaults 0/100); when max is less than min, use min as the default value.
+- [x] Apply range value sanitization: missing/empty/invalid values use the default; underflow/overflow values clamp to the effective bounds.
 - [ ] Keep `number` input behavior unchanged, including the requirement for at least one bound and explicit parseable value.
-- [ ] Add colocated regressions in `css_test.go` for omitted/empty/invalid values, custom midpoint, min/max clamping, max-below-min, and `:valid`/`:invalid` composition.
+- [x] Add colocated regressions in `css_test.go` for omitted/empty/invalid values, custom midpoint, min/max clamping, max-below-min, and `:valid`/`:invalid` composition.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; keep progressing if CI fails or queues.
 - Detailed record: [272-stage-2-css-range-value-sanitization.md](272-stage-2-css-range-value-sanitization.md).
