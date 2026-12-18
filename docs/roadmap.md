@@ -797,3 +797,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Document the Stage 126 benchmark correction.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
 - [ ] Run the memo-cache benchmark and record actual `-benchmem` results.
+
+- [Stage 2 CSS `:has()` benchmark workflow](development/128-stage-2-css-has-benchmark-workflow.md)
+
+### Stage 128 — Add a repeatable CSS `:has()` benchmark workflow
+
+- [x] Add a manually triggered Ubuntu benchmark workflow.
+- [x] Run the memo-cache benchmark with allocation reporting and five samples.
+- [x] Upload raw benchmark output as a workflow artifact.
+- [x] Keep benchmarks separate from normal cross-platform test/vet CI.
+- [ ] Execute the workflow and inspect benchmark results.
+- [ ] Decide on memo-cache capacity only after comparing measured results.
