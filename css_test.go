@@ -2281,3 +2281,44 @@ func TestCSSWideKeywordsAreCaseInsensitive(t *testing.T) {
 		t.Error("initial custom property should have its guaranteed-invalid initial value")
 	}
 }
+
+
+func TestCSSWideKeywordsFromVarSubstitutionAreNotReinterpreted(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#root { color: navy; }
+		#fallback-inherit { color: var(--missing, inherit); }
+		#fallback-initial { color: var(--missing, initial); }
+		#fallback-unset { color: var(--missing, unset); }
+		#custom-keyword { --keyword: var(--missing, initial); color: var(--keyword); }
+		#direct-inherit { color: inherit; }
+		#direct-initial { color: initial; }
+	</style></head><body><div id="root">
+		<div id="fallback-inherit"></div>
+		<div id="fallback-initial"></div>
+		<div id="fallback-unset"></div>
+		<div id="custom-keyword"></div>
+		<div id="direct-inherit"></div>
+		<div id="direct-initial"></div>
+	</div></body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for selector, want := range map[string]string{
+		"#fallback-inherit": "navy",
+		"#fallback-initial": "navy",
+		"#fallback-unset": "navy",
+		"#custom-keyword": "navy",
+		"#direct-inherit": "navy",
+		"#direct-initial": "black",
+	} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", selector, err) }
+		if got, ok := style.Get("color"); !ok || got != want {
+			t.Errorf("%s color = %q (present=%v), want %q", selector, got, ok, want)
+		}
+	}
+	if style, err := doc.ComputedStyle("#custom-keyword"); err != nil {
+		t.Fatal(err)
+	} else if got, ok := style.Get("--keyword"); !ok || got != "initial" {
+		t.Errorf("custom property --keyword = %q (present=%v), want token value initial", got, ok)
+	}
+}
