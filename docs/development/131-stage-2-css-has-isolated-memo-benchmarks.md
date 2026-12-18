@@ -43,3 +43,10 @@ The first workflow-command edit malformed the benchmark filter, and GitHub rejec
 `go test -run '^$' -bench '^BenchmarkCSSHasRelativeMemoCache(Allocations|Only)$' -benchmem -count=5`
 
 The correction is committed separately. The failed workflow-validation runs are not treated as test failures of the Go code; the corrected workflow still requires a fresh successful CI validation and a manual benchmark run.
+
+
+## CI follow-up
+
+The corrected workflow commit `0e5444ecb393782971f909b4dcc67bdf7570331a` has an associated CI run [50218408462](https://github.com/jilieryuyi/go-headless/actions/runs/50218408462). Ubuntu and Windows test/vet jobs completed successfully. The macOS job remained queued at the latest inspection, so cross-platform acceptance is still open.
+
+The repository integration does not expose a GitHub Actions `workflow_dispatch` operation. The dedicated benchmark workflow was verified from the committed YAML, but it was not triggered from this session and no benchmark artifact or allocation numbers are available. Keep the inline memo capacity unchanged until an actual run is collected.
