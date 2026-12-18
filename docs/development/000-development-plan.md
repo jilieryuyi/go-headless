@@ -415,3 +415,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Protect the distinction between comment-only, whitespace-text, ordinary-text, and element-child contents.
 - [x] Keep the regression in the existing root `css_test.go` CSS test module.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 074 — CSS specificity tuple comparison
+
+- [x] Replace decimal-weight specificity scoring with lexicographic inline/ID/class/type components.
+- [x] Update `:not()`, `:is()`, `:has()`, and `:where()` specificity aggregation to use the tuple representation.
+- [x] Add regressions proving one ID outranks ten classes and inline styles outrank a very long pseudo-class chain.
+- [x] Keep all CSS regressions in the existing root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

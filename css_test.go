@@ -1403,3 +1403,32 @@ func TestCSSEmptyPseudoClassIgnoresCommentsButNotText(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSSpecificityUsesLexicographicComponents(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html id="target" class="a b c d e f g h i j"><body>
+		<style>
+			.a.b.c.d.e.f.g.h.i.j { color: red; }
+			#target { color: blue; }
+		</style>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("one ID must outrank ten classes; color = %q, want blue", got)
+	}
+}
+
+func TestCSSInlineSpecificityOutranksLongCompoundSelector(t *testing.T) {
+	pseudoChain := strings.Repeat(":root", 101)
+	doc, err := parseDocument(strings.NewReader(`<html id="target" style="color: red"><body>
+		<style>`+pseudoChain+` { color: blue; }</style>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf("inline style must outrank arbitrarily long selector specificity; color = %q, want red", got)
+	}
+}

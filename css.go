@@ -30,7 +30,22 @@ func (s ComputedStyle) Properties() map[string]string {
 type cssDeclaration struct { value string; important bool }
 type cssSelector struct { parts []string; combinators []byte }
 type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int }
-type cssCandidate struct { value string; important bool; specificity int; order int }
+type cssSpecificity struct {
+	inline int
+	ids int
+	classes int
+	types int
+}
+
+func (s cssSpecificity) compare(other cssSpecificity) int {
+	if s.inline != other.inline { if s.inline < other.inline { return -1 }; return 1 }
+	if s.ids != other.ids { if s.ids < other.ids { return -1 }; return 1 }
+	if s.classes != other.classes { if s.classes < other.classes { return -1 }; return 1 }
+	if s.types != other.types { if s.types < other.types { return -1 }; return 1 }
+	return 0
+}
+
+type cssCandidate struct { value string; important bool; specificity cssSpecificity; order int }
 
 var inheritedCSSProperties = map[string]bool{
 	"color": true, "font-family": true, "font-size": true, "font-style": true,
@@ -1238,51 +1253,74 @@ func asciiLower(value string) string {
 		return r
 	}, value)
 }
-func selectorSpecificity(selector cssSelector) int {
- score := 0
- for _, part := range selector.parts { score += cssCompoundSpecificity(part) }
- return score
+func selectorSpecificity(selector cssSelector) cssSpecificity {
+	var score cssSpecificity
+	for _, part := range selector.parts {
+		score = addCSSSpecificity(score, cssCompoundSpecificity(part))
+	}
+	return score
 }
 
-func cssCompoundSpecificity(part string) int {
- score := 0
- if part != "" && part != "*" && part[0] != '#' && part[0] != '.' && part[0] != '[' && part[0] != ':' { score++ }
- for i := 0; i < len(part); {
-  switch part[i] {
-  case '[':
-   end := findCSSAttributeSelectorEnd(part, i); if end < 0 { return score }
-   score += 10; i = end + 1
-  case '#': score += 100; i++
-  case '.': score += 10; i++
-  case ':':
-   i++; start := i
-   for i < len(part) && (part[i] >= 'a' && part[i] <= 'z' || part[i] == '-') { i++ }
-   name := part[start:i]
-   if i < len(part) && part[i] == '(' {
-    end := findCSSFunctionEnd(part, i); if end < 0 { return score }
-    switch name {
-    case "not":
-     score += maxCSSSelectorListSpecificity(parseSelectorList(part[i+1:end]))
-    case "is":
-     score += maxCSSSelectorListSpecificity(parseSelectorList(part[i+1:end]))
-    case "where":
-     // :where() and all of its arguments have zero specificity.
-    case "has":
-     score += maxCSSSelectorListSpecificityFromRelative(part[i+1:end])
-    default:
-     score += 10
-    }
-    i = end + 1
-   } else { score += 10 }
-  default: i++
-  }
- }
- return score
+func addCSSSpecificity(a, b cssSpecificity) cssSpecificity {
+	return cssSpecificity{
+		inline: a.inline + b.inline,
+		ids: a.ids + b.ids,
+		classes: a.classes + b.classes,
+		types: a.types + b.types,
+	}
 }
-func maxCSSSelectorListSpecificity(selectors []cssSelector) int {
-	maximum := 0
+
+func cssCompoundSpecificity(part string) cssSpecificity {
+	var score cssSpecificity
+	if part != "" && part != "*" && part[0] != '#' && part[0] != '.' && part[0] != '[' && part[0] != ':' {
+		score.types++
+	}
+	for i := 0; i < len(part); {
+		switch part[i] {
+		case '[':
+			end := findCSSAttributeSelectorEnd(part, i)
+			if end < 0 { return score }
+			score.classes++
+			i = end + 1
+		case '#':
+			score.ids++
+			i++
+		case '.':
+			score.classes++
+			i++
+		case ':':
+			i++
+			start := i
+			for i < len(part) && (part[i] >= 'a' && part[i] <= 'z' || part[i] == '-') { i++ }
+			name := part[start:i]
+			if i < len(part) && part[i] == '(' {
+				end := findCSSFunctionEnd(part, i)
+				if end < 0 { return score }
+				switch name {
+				case "not", "is":
+					score = addCSSSpecificity(score, maxCSSSelectorListSpecificity(parseSelectorList(part[i+1:end])))
+				case "where":
+					// :where() and all of its arguments have zero specificity.
+				case "has":
+					score = addCSSSpecificity(score, maxCSSSelectorListSpecificityFromRelative(part[i+1:end]))
+				default:
+					score.classes++
+				}
+				i = end + 1
+			} else {
+				score.classes++
+			}
+		default:
+			i++
+		}
+	}
+	return score
+}
+
+func maxCSSSelectorListSpecificity(selectors []cssSelector) cssSpecificity {
+	var maximum cssSpecificity
 	for _, selector := range selectors {
-		if specificity := selectorSpecificity(selector); specificity > maximum {
+		if specificity := selectorSpecificity(selector); specificity.compare(maximum) > 0 {
 			maximum = specificity
 		}
 	}
@@ -1421,15 +1459,15 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 	return false
 }
 
-func maxCSSSelectorListSpecificityFromRelative(source string) int {
+func maxCSSSelectorListSpecificityFromRelative(source string) cssSpecificity {
 	selectors, ok := parseCSSRelativeSelectorList(source)
-	if !ok { return 0 }
-	maximum := 0
+	if !ok { return cssSpecificity{} }
+	var maximum cssSpecificity
 	for _, selector := range selectors {
 		// The synthetic anchor compound is not part of :has() argument specificity.
 		if specificity := selectorSpecificity(cssSelector{
 			parts: selector.parts[1:], combinators: selector.combinators[1:],
-		}); specificity > maximum {
+		}); specificity.compare(maximum) > 0 {
 			maximum = specificity
 		}
 	}
@@ -1458,7 +1496,7 @@ func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
 	}
 	if inline := attribute(node, "style"); inline != "" {
 		for property, declaration := range parseCSSDeclarations(inline) {
-			applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: 1000, order: int(^uint(0)>>1)})
+			applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: cssSpecificity{inline: 1}, order: int(^uint(0)>>1)})
 		}
 	}
 	for property, candidate := range candidates {
@@ -1481,8 +1519,8 @@ func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
 func applyCandidate(candidates map[string]cssCandidate, property string, next cssCandidate) {
 	current, exists := candidates[property]
 	if !exists || next.important && !current.important ||
-		next.important == current.important && (next.specificity > current.specificity ||
-			next.specificity == current.specificity && next.order >= current.order) {
+		next.important == current.important && (next.specificity.compare(current.specificity) > 0 ||
+			next.specificity.compare(current.specificity) == 0 && next.order >= current.order) {
 		candidates[property] = next
 	}
 }

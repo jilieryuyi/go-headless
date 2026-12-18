@@ -320,3 +320,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 
 - [Stage 2 CSS :empty pseudo-class edge semantics](development/073-stage-2-css-empty-pseudo-class-edge-semantics.md)
+
+
+- [Stage 2 CSS specificity tuple comparison](development/074-stage-2-css-specificity-tuple-comparison.md)
