@@ -307,7 +307,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Support `:first-of-type`, `:last-of-type`, and `:only-of-type`.
 - [x] Include pseudo-class specificity in the class/attribute specificity tier.
 - [x] Keep structural pseudo-class regression coverage in `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50210183883; Ubuntu and Windows passed, macOS pending).
 - [ ] Complete pending Stage 059 and Stage 060 macOS validation.
 
 
@@ -601,11 +601,19 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Snapshot inherited custom-property values before applying local declarations.
 - [x] Restore inherited values when local declarations are cyclic or fail variable substitution; keep absent values unset when no inherited value exists.
 - [x] Cover self-cycles, mutual cycles, unresolved references, descendants, and no-inherited-value behavior in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50209998244).
 
 
 ### Stage 096 — Match CSS-wide keywords case-insensitively
 
 - [x] Recognize mixed-case `inherit`, `initial`, and `unset` in computed-style processing.
 - [x] Preserve case-sensitive ordinary custom-property values and test CSS-wide behavior for custom and ordinary properties.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 097 — Do not reinterpret CSS-wide keywords after var() substitution
+
+- [x] Apply authored CSS-wide keywords before variable substitution.
+- [x] Treat substituted CSS-wide keyword tokens as invalid at computed-value time without resetting inherited/initial values.
+- [x] Cover fallback-generated keywords, custom-property token values, and direct authored keywords in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
