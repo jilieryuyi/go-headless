@@ -1284,3 +1284,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cross-platform tests/vet passed: [50250830938](https://github.com/jilieryuyi/go-headless/actions/runs/50250830938).
 - [x] Bounded Fuzz passed: 572,553 executions / 31 seconds: [50250830820](https://github.com/jilieryuyi/go-headless/actions/runs/50250830820).
 - Archived detailed record: [151-stage-2-css-type-universal-selector-boundaries.md](151-stage-2-css-type-universal-selector-boundaries.md).
+
+
+### Stage 152 — CSS pseudo-class grammar and name-boundary audit
+
+- [ ] Audit pseudo-class case normalization, argument grammar, and delimiter boundaries.
+- [ ] Verify unsupported pseudo-classes/pseudo-elements and malformed function arguments are rejected consistently.
+- [ ] Keep all regression tests in root `css_test.go`.
+- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- Detailed plan: [152-stage-2-css-pseudo-class-grammar-boundaries.md](152-stage-2-css-pseudo-class-grammar-boundaries.md).
