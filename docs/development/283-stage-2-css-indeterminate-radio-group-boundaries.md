@@ -7,10 +7,10 @@ Lock down statically observable `:indeterminate` behavior for progress elements 
 ## Plan and progress
 
 - [x] Audit `matchesCSSStructuralPseudo`, `isCSSRadioGroupIndeterminate`, and `cssRadioFormOwner`.
-- [ ] Add colocated regression coverage in `css_checked_state_test.go`.
-- [ ] Cover progress value-attribute presence versus absence.
-- [ ] Cover unchecked/checked radios, empty names, missing names, and non-radio controls.
-- [ ] Cover same-name radios separated by form owner, including explicit `form` attributes and ownerless controls.
+- [x] Add colocated regression coverage in `css_checked_state_test.go`.
+- [x] Cover progress value-attribute presence versus absence.
+- [x] Cover unchecked/checked radios, empty names, missing names, and non-radio controls.
+- [x] Cover same-name radios separated by form owner, including explicit `form` attributes and ownerless controls.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head CI on Linux, macOS, and Windows.
 
 ## Scope notes
@@ -19,4 +19,6 @@ This stage covers static parsed markup only. Checkbox indeterminacy depends on r
 
 ## Status
 
-- Plan recorded; regression tests pending.
+- Regression tests committed; CI validation pending.
+
+Test commit: [28ad7aa9b0c2096590c9cfab54383e4ada4b734e](https://github.com/jilieryuyi/go-headless/commit/28ad7aa9b0c2096590c9cfab54383e4ada4b734e).
