@@ -38,3 +38,10 @@ Exact-head validation is pending for [Go 50249001711](https://github.com/jiliery
 Added `TestCSSCombinatorsInsideFunctionalSelectorLists` to ensure combinators nested within `:is()`, `:where()`, and `:not()` arguments remain nested tokens and do not split the outer selector chain. Test commit: `f180d08d001dedd079391f8aaac1e89f38f81050`.
 
 Final-head validation for this expanded Stage 150 slice: [Go 50249189009](https://github.com/jilieryuyi/go-headless/actions/runs/50249189009), [Fuzz 50249188917](https://github.com/jilieryuyi/go-headless/actions/runs/50249188917); jobs are provisioning/running.
+
+
+## Descendant-combinator ancestor backtracking regression
+
+Added `TestCSSDescendantMatchingBacktracksAcrossAncestorCandidates` in root `css_test.go`. The fixture has nested elements that both match the middle compound: the nearest matching ancestor fails the preceding child combinator, while the farther matching ancestor satisfies it. Correct CSS matching must backtrack to the farther candidate rather than stop at the nearest match.
+
+Test commit: `95e18501f159df1f2fb458c6f2d9fa548309fba9`. Exact-head Go CI: [50249514882](https://github.com/jilieryuyi/go-headless/actions/runs/50249514882); bounded Fuzz: [50249514969](https://github.com/jilieryuyi/go-headless/actions/runs/50249514969). Both are queued. This test is intended to establish whether the current right-to-left matcher has a real backtracking defect before changing production code.
