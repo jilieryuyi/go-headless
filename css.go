@@ -1567,9 +1567,8 @@ func serializeCSSRelativeSelectorList(selectors []cssSelector) string {
 func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 	if anchor == nil || anchor.Type != xhtml.ElementNode { return false }
 
-	// A relative selector can only finish inside the anchor's descendant
-	// subtree, or inside a following sibling subtree when it starts with
-	// + or ~. Avoid scanning unrelated branches of the document.
+	// Traverse each relevant region once, rather than rescanning the same
+	// subtree separately for every selector in the :has() selector list.
 	var visitSubtree func(*xhtml.Node, bool, func(*xhtml.Node) bool) bool
 	visitSubtree = func(root *xhtml.Node, includeRoot bool, visit func(*xhtml.Node) bool) bool {
 		if root == nil { return false }
@@ -1581,25 +1580,28 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 		return false
 	}
 
-	for _, selector := range selectors {
-		if len(selector.parts) < 2 || len(selector.combinators) == 0 { continue }
-		visit := func(candidate *xhtml.Node) bool {
-			return matchesCSSRelativeSelector(anchor, candidate, selector)
+	matchInRegion := func(candidate *xhtml.Node, siblingRegion bool) bool {
+		for _, selector := range selectors {
+			if len(selector.parts) < 2 || len(selector.combinators) == 0 { continue }
+			first := selector.combinators[0]
+			isSibling := first == '+' || first == '~'
+			if isSibling != siblingRegion { continue }
+			if matchesCSSRelativeSelector(anchor, candidate, selector) { return true }
 		}
-		switch selector.combinators[0] {
-		case '+':
-			if sibling := nextElementSibling(anchor); sibling != nil && visitSubtree(sibling, true, visit) { return true }
-		case '~':
-			for sibling := nextElementSibling(anchor); sibling != nil; sibling = nextElementSibling(sibling) {
-				if visitSubtree(sibling, true, visit) { return true }
-			}
-		default:
-			if visitSubtree(anchor, false, visit) { return true }
-		}
+		return false
+	}
+
+	if visitSubtree(anchor, false, func(candidate *xhtml.Node) bool {
+		return matchInRegion(candidate, false)
+	}) { return true }
+
+	for sibling := nextElementSibling(anchor); sibling != nil; sibling = nextElementSibling(sibling) {
+		if visitSubtree(sibling, true, func(candidate *xhtml.Node) bool {
+			return matchInRegion(candidate, true)
+		}) { return true }
 	}
 	return false
 }
-
 func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelector) bool {
 	if anchor == nil || candidate == nil || len(selector.parts) < 2 ||
 		len(selector.combinators) != len(selector.parts)-1 {
