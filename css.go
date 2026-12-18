@@ -603,6 +603,23 @@ func parseSelectorList(source string) []cssSelector {
 	return selectors
 }
 
+// parseCSSUnforgivingSelectorList rejects the entire list when any branch
+// is empty or invalid. Functional pseudo-classes such as :not() use this
+// stricter behavior, unlike the forgiving :is() and :where() lists.
+func parseCSSUnforgivingSelectorList(source string) ([]cssSelector, bool) {
+	branches := splitCSS(source, ',')
+	if len(branches) == 0 { return nil, false }
+	selectors := make([]cssSelector, 0, len(branches))
+	for _, branch := range branches {
+		branch = strings.TrimSpace(branch)
+		if branch == "" { return nil, false }
+		parsed := parseSelectorList(branch)
+		if len(parsed) != 1 { return nil, false }
+		selectors = append(selectors, parsed[0])
+	}
+	return selectors, len(selectors) > 0
+}
+
 func serializeCSSSelectorList(selectors []cssSelector) string {
 	branches := make([]string, 0, len(selectors))
 	for _, selector := range selectors {
@@ -699,8 +716,8 @@ func normalizeCSSCompound(source string) (string, bool) {
     end := findCSSFunctionEnd(source, i)
     if end < 0 { return "", false }
     argument := source[i+1:end]
-    selectors := parseSelectorList(argument)
-    if len(selectors) == 0 { return "", false }
+    selectors, valid := parseCSSUnforgivingSelectorList(argument)
+    if !valid { return "", false }
     for _, selector := range selectors {
      for _, part := range selector.parts {
       if strings.Contains(part, ":not(") { return "", false }
