@@ -8272,7 +8272,7 @@ func TestParseCSSNamespaceAtRuleForms(t *testing.T) {
 		{"@namespace math url(urn:math)", "math", "urn:math", false, true},
 		{"@namespace \"urn:default\"", "", "urn:default", true, true},
 		{"@namespace x \"urn:x\"", "x", "urn:x", false, true},
-		{"@namespace bad-prefix \"urn:bad\"", "", "", false, false},
+		{"@namespace 1bad \"urn:bad\"", "", "", false, false},
 		{"@namespace svg", "", "", false, false},
 	} {
 		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(tc.statement)
