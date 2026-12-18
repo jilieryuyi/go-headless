@@ -2500,3 +2500,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated aggregate-validity regression tests.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [258-stage-2-css-aggregate-validity.md](development/258-stage-2-css-aggregate-validity.md).
+
+### Stage 259 — Datalist and nested aggregate validity boundaries
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Exclude datalist descendants from constraint-validation candidacy.
+- [x] Ensure barred controls do not affect form/fieldset aggregate validity.
+- [x] Cover nested, empty, and barred-only fieldsets.
+- [x] Add `:not()` composition regressions.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [259-stage-2-css-datalist-validity-boundaries.md](development/259-stage-2-css-datalist-validity-boundaries.md).
