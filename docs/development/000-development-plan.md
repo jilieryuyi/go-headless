@@ -811,3 +811,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Run exact-head tests, vet, and allocation benchmarks.
 - [ ] Compare against Stage 123 baseline commit `54e7498e2c6a60a59eae7ecc501a33c9f03e0acc`.
 - Decision gate: do not add specialized small/large-list paths without benchmark evidence.
+
+
+## Stage 125 — Inline memo cache for CSS `:has()` relative matching
+
+- [x] Add a fixed-capacity inline cache for the common small set of relative match states.
+- [x] Promote to a map after eight distinct states and migrate cached positive/negative results.
+- [x] Add a many-sibling regression for cache promotion and a negative control.
+- [ ] Run exact-head tests, vet, and allocation benchmarks.
+- [ ] Compare allocation and timing results with the Stage 123 baseline commit.
+- Decision gate: retain the inline cache only if measured results justify its complexity and do not regress larger branching selectors.
