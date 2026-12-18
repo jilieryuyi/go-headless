@@ -1124,7 +1124,7 @@ func encodeCSSAttributeName(name string) string {
 	return result.String()
 }
 
-// decodeCSSString
+// decodeCSSString decodes the contents of a quoted CSS string.
 func decodeCSSString(source string) (string, bool) {
 	var result strings.Builder
 	result.Grow(len(source))
