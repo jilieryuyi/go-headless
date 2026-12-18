@@ -832,7 +832,7 @@ func TestCSSNthOfTypePseudoClasses(t *testing.T) {
 		p:nth-of-type(odd) { color: red; }
 		p:nth-of-type(2) { font-weight: bold; }
 		p:nth-last-of-type(1) { font-style: italic; }
-		p:nth-last-of-type(2n+1) { text-decoration: underline; }
+		p:nth-last-of-type(2n) { text-decoration: underline; }
 	</style>
 	<section><p id="first"></p><span></span><p id="second"></p><div></div><p id="third"></p><p id="fourth"></p></section>
 	</body></html>`))
