@@ -10,18 +10,28 @@ Audit and pin the relationship between Fieldset-derived disabledness (:enabled/:
 - TestCSSReadOnlyReadWriteDisabledFieldsetLegendException covers a single disabled Fieldset and text controls.
 - TestCSSRequiredReadonlyDisabledAndValidityStatesRemainIndependent covers validity/disabled/readonly separation, but not nested Legend editability pseudo-class cross-products.
 
+## Changes
+
+Added TestCSSDisabledAndEditabilityPseudoClassesComposeAcrossNestedFieldsets in css_validity_container_test.go. It verifies that text controls in nested first Legends are enabled and read-write when not readonly; an explicit readonly text input remains enabled but read-only; a checkbox in the same exception path is enabled but read-only because readonly does not apply to checkbox inputs; and controls beyond an inner first Legend, or inside an inner first Legend that is outside the outer first-Legend exception, remain disabled and read-only.
+
 ## Plan and progress
 
 - [x] Refresh main HEAD, roadmap, disabled-state tests, and Actions.
 - [x] Review matchesCSSStructuralPseudo and isCSSDisabledByFieldset.
-- [x] Identify focused gap: nested Fieldset disabledness and read-only/read-write state asserted together, including readonly-inapplicable input types.
-- [ ] Add a matrix to css_validity_container_test.go.
-- [ ] Verify first-Legend exceptions permit editable text controls only when readonly is absent.
-- [ ] Verify disabled controls are read-only even when their own Fieldset is inside a first Legend that is exempt at an inner level but not an outer level.
-- [ ] Verify checkbox remains read-only while enabled because readonly does not apply to checkbox input types.
-- [ ] Update stage record and roadmap; no production change without a demonstrated mismatch.
-- [ ] Record local validation and exact-head Actions; CI remains non-blocking.
+- [x] Identify nested disabledness/editability cross-product gap.
+- [x] Add matrix to css_validity_container_test.go.
+- [x] Verify first-Legend exceptions permit editable text controls only when readonly is absent.
+- [x] Verify explicit readonly text input remains enabled but read-only.
+- [x] Verify checkbox remains read-only while enabled because readonly does not apply to checkbox input types.
+- [x] Verify disabled controls remain read-only across inner/outer Legend boundaries.
+- [x] No production change was indicated by the focused audit.
+- [ ] Local Go tests/vet unavailable in this session; exact-head Actions pending.
+
+## Validation
+
+- Local `go test ./...` and `go vet ./...` were not run because no local Go workspace is available.
+- Exact-head GitHub Actions will be checked; CI remains non-blocking.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+REGRESSION TEST COMMITTED; VALIDATION PENDING.
