@@ -20,4 +20,4 @@ Static HTML attribute state only. Runtime IDL property changes and form submissi
 
 ## Status
 
-IMPLEMENTATION AND REGRESSION TESTS COMMITTED; VALIDATION PENDING. Test commit: [5d39720b](https://github.com/jilieryuyi/go-headless/commit/5d39720bfe0e2b6a7f2f61e4d3a356c86309a805). Added 21 enabled/disabled selector assertions across direct and fieldset-inherited states. No test/vet or CI success is claimed. CI queue/failure does not block the next development increment.
+IMPLEMENTATION AND REGRESSION TESTS COMMITTED; VALIDATION PENDING. Test commit: [5d39720b](https://github.com/jilieryuyi/go-headless/commit/5d39720bfe0e2b6a7f2f61e4d3a356c86309a805). Added 42 selector expectations: 21 positive matches and 21 negative matches across direct and fieldset-inherited states. Exact test-commit Actions run [50312450894](https://github.com/jilieryuyi/go-headless/actions/runs/50312450894) is queued; no test/vet success is claimed. No test/vet or CI success is claimed. CI queue/failure does not block the next development increment.
