@@ -6,10 +6,10 @@ Ensure required-select analysis only considers option descendants belonging to t
 
 ## Plan and progress
 
-- [ ] Audit option-list traversal and identify subtree boundaries that belong to independent select controls.
-- [ ] Centralize option enumeration for a select, stopping at nested select elements and at option elements themselves.
-- [ ] Reuse the bounded option list for explicit selectedness and implicit first-option selection.
-- [ ] Add root `css_test.go` DOM-level regression proving a nested select's selected option cannot satisfy the outer select's required constraint.
+- [x] Audit option-list traversal and identify subtree boundaries that belong to independent select controls.
+- [x] Centralize option enumeration for a select, stopping at nested select elements and at option elements themselves.
+- [x] Reuse the bounded option list for explicit selectedness and implicit first-option selection.
+- [x] Add root `css_test.go` DOM-level regressions proving nested selected options cannot satisfy or override the outer select's required constraint.
 - [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; continue development regardless of CI failures.
 
 ## Scope
@@ -24,7 +24,7 @@ Ensure required-select analysis only considers option descendants belonging to t
 
 ## Commits
 
-- Plan: pending.
-- Implementation: pending.
-- Tests: pending.
-- Verification: pending.
+- Plan: `5e45186fb9baa3c95c568f7ea46eef8bd59d4615`.
+- Implementation: `75c903e73cc549b15723718082f541504fe0c6d1`.
+- Tests: `f1efca00430afcddc461251eec68d9e883236c92`.
+- Verification: pending; CI triggered after the test commit.
