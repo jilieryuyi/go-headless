@@ -1505,3 +1505,14 @@ Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed,
 - [x] Add colocated root css_test.go regressions.
 - [ ] Exact-head Go tests/vet and bounded CSS Fuzz pending.
 - Detailed record: [Stage 178](development/178-stage-2-css-declaration-scanner-delimiter-pairing.md).
+
+
+### Stage 179 — CSS declaration splitting and recovery delimiter pairing
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit splitCSS and hasCSSComponentCloser delimiter tracking.
+- [x] Use typed delimiter stack for splitting and recovery lookahead.
+- [x] Add colocated nested-separator and malformed-value recovery tests.
+- [ ] Exact-head Go tests/vet and bounded CSS Fuzz pending.
+- Detailed record: [Stage 179](development/179-stage-2-css-declaration-splitting-recovery-pairing.md).
