@@ -2333,31 +2333,29 @@ func isCSSSubmitButton(node *xhtml.Node) bool {
 }
 
 func isCSSDefaultSubmitButton(node *xhtml.Node) bool {
- if !isCSSSubmitButton(node) { return false }
- var form *xhtml.Node
- for parent := node.Parent; parent != nil; parent = parent.Parent {
-  if parent.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(parent.Data, "form") {
-   form = parent
-   break
-  }
- }
- if form == nil { return false }
- var first *xhtml.Node
- var visit func(*xhtml.Node)
- visit = func(current *xhtml.Node) {
-  if first != nil { return }
-  for child := current.FirstChild; child != nil; child = child.NextSibling {
-   if child.Type != xhtml.ElementNode { continue }
-   // A nested form starts a separate form subtree and must not contribute
-   // submit buttons to the nearest ancestor form's default-button search.
-   if equalCSSASCIIInsensitive(child.Data, "form") { continue }
-   if isCSSSubmitButton(child) { first = child; return }
-   visit(child)
-   if first != nil { return }
-  }
- }
- visit(form)
- return first == node
+	if !isCSSSubmitButton(node) { return false }
+	treeRoot := node
+	for treeRoot.Parent != nil { treeRoot = treeRoot.Parent }
+	formOwner := cssRadioFormOwner(node, treeRoot)
+	// The default button is defined for a form. Controls without a form
+	// owner cannot be a form's default submit button.
+	if formOwner == nil { return false }
+	var first *xhtml.Node
+	var visit func(*xhtml.Node)
+	visit = func(current *xhtml.Node) {
+		if current == nil || first != nil { return }
+		if current.Type == xhtml.ElementNode && isCSSSubmitButton(current) &&
+			cssRadioFormOwner(current, treeRoot) == formOwner {
+			first = current
+			return
+		}
+		for child := current.FirstChild; child != nil; child = child.NextSibling {
+			visit(child)
+			if first != nil { return }
+		}
+	}
+	visit(treeRoot)
+	return first == node
 }
 
 // isCSSInputTextEntryType reports whether an input is in the HTML Text state
