@@ -2802,12 +2802,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 286 — Placeholder-shown type fallback and value boundaries
 
-**Status: PLANNED**
+**Status: TESTS ADDED — VALIDATION PENDING**
 
 - [x] Audit the existing matcher and baseline test coverage.
-- [ ] Add boundary regressions to `css_placeholder_test.go`.
-- [ ] Cover empty/unknown input type fallback and non-text-entry types.
-- [ ] Cover empty placeholder attributes and whitespace values.
-- [ ] Verify readonly/disabled independence.
+- [x] Add boundary regressions to `css_placeholder_test.go`.
+- [x] Cover empty/unknown input type fallback and non-text-entry types.
+- [x] Cover empty placeholder attributes and whitespace values.
+- [x] Verify readonly/disabled independence.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [286-stage-2-css-placeholder-shown-boundaries.md](development/286-stage-2-css-placeholder-shown-boundaries.md).
