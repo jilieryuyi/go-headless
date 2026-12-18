@@ -18,7 +18,7 @@ The declaration property-name path already validates UTF-8, but `isValidCSSCusto
 ## Verification
 
 - Stage 089 exact-head CI passed on Ubuntu, macOS, and Windows in [Actions run 50208422559](https://github.com/jilieryuyi/go-headless/actions/runs/50208422559).
-- Stage 090 exact-head cross-platform test and vet verification is required before acceptance.
+- Stage 090 exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows in [code CI run 50208598890](https://github.com/jilieryuyi/go-headless/actions/runs/50208598890) and [test CI run 50208604729](https://github.com/jilieryuyi/go-headless/actions/runs/50208604729).
 
 ## Scope
 
