@@ -1735,8 +1735,19 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 - [x] Re-read Stage 195–197 and inspect the current selector parser/Fuzz baseline.
 - [x] Identify missing parse/serialize/parse structural stability assertions in the existing selector Fuzz target.
 - [x] Add `FuzzCSSSelectorParserRoundTrip` and escaped delimiter/nested pseudo seeds in root `css_test.go` (`c615c6d5`).
-- [ ] Review fuzz/CI feedback and fix only demonstrated normalization defects without changing unsupported-selector behavior.
-- [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector fuzz (workflow run not yet published for code/test head).
+- [x] Review exact-head CI feedback and fix the demonstrated escaped-comma serialization defect without changing unsupported-selector behavior.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector fuzz for the corrected head.
 - Detailed record: [Stage 198](development/198-stage-2-css-selector-normalization-round-trip-invariants.md).
 
 Stage 198 planning commit: `527a572d`; initial round-trip Fuzz/test commit: `c615c6d5`; corrected escape-seed commit: `33e20400`; progress record: `0c0d8618`; CI/fix record: `3589e1e7`. Go run [50272723816](https://github.com/jilieryuyi/go-headless/actions/runs/50272723816) exposed a double-backslash test-fixture error on Ubuntu; corrected in `33e20400`. Corrected-head Go run [50272843684](https://github.com/jilieryuyi/go-headless/actions/runs/50272843684) has Ubuntu/Windows in progress and macOS queued; selector/dependency Fuzz [50272843754](https://github.com/jilieryuyi/go-headless/actions/runs/50272843754) is in progress. Detailed CI update: `d18b3adf`. Stage 197 remains open pending exact-head Go CI and selector Fuzz. CI failure was recorded and did not stop correction or further work.
+
+
+### Stage 199 — CSS selector-list escaped identifier separators
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Plan follow-up from Stage 198 CI evidence: escaped comma in a type identifier must remain part of the identifier after serialization, not become a selector-list separator.
+- [ ] Audit equivalent escaped punctuation in class and ID identifiers and selector-list parsing boundaries.
+- [ ] Add only demonstrated regressions and Fuzz seeds to root css_test.go; keep production changes in css.go.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures remain non-blocking.
+- Detailed record: [Stage 199](development/199-stage-2-css-selector-list-escaped-identifier-separators.md).
