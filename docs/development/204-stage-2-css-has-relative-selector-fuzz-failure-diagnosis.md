@@ -34,3 +34,5 @@ Pending failure reproduction and exact-head reruns.
 - Both failures originated at `css_test.go:6646:14`: an accidental backslash before the opening Go raw-string delimiter made the test file syntactically invalid. The Fuzz command therefore failed during package setup, before executing the fuzz target.
 - Removed the two accidental backslashes; fix commit: `0f651049290a8d0ccfc90d5d7ab5600f918850cf`.
 - No runtime fuzz input or production defect was found in this diagnosis. Exact-head revalidation remains pending.
+
+- Corrected-head Go run [50278063896](https://github.com/jilieryuyi/go-headless/actions/runs/50278063896) and bounded Fuzz run [50278063934](https://github.com/jilieryuyi/go-headless/actions/runs/50278063934) have started; exact results pending.
