@@ -20,7 +20,7 @@ The previous recursive resolver detected cycles while expanding a value and allo
 
 ## Verification
 
-- Stage 091 exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows are pending.
+- Initial CI runs [50208795433](https://github.com/jilieryuyi/go-headless/actions/runs/50208795433) and [50208801782](https://github.com/jilieryuyi/go-headless/actions/runs/50208801782) caught invalid backslash rune literals in the scanner; the scanner literals were corrected before acceptance.\n- Stage 091 `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows in [Actions run 50208844030](https://github.com/jilieryuyi/go-headless/actions/runs/50208844030) for the exact implementation-and-test head.
 
 ## Scope
 
