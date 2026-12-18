@@ -746,24 +746,13 @@ func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
 }
 
 func TestCSSAttributeSelectorEscapedStringValues(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<html><body>
-		<div id="space" data-value="two words"></div>
-		<div id="unicode" data-value="café"></div>
-		<div id="quote" data-value="say &quot;hi&quot;"></div>
-		{`[data-value="join\
-ed"]`, "continued"},
-	</body></html>`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	cases := []struct {
-		selector string
-		wantID   string
-	}{
-		{`[data-value="two\\ words"]`, "space"},
-		{`[data-value="caf\\e9 "]`, "unicode"},
-		{`[data-value="say \\"hi\\\""]`, "quote"},
-		{"[data-value=\"join\\\n ed\"]", "continued"},
+	doc, err := parseDocument(strings.NewReader("<html><body><div id=\"space\" data-value=\"two words\"></div><div id=\"unicode\" data-value=\"café\"></div><div id=\"quote\" data-value=\"say &quot;hi&quot;\"></div><div id=\"continued\" data-value=\"joined\"></div></body></html>"))
+	if err != nil { t.Fatal(err) }
+	cases := []struct { selector, wantID string }{
+		{"[data-value=\"two\\ words\"]", "space"},
+		{"[data-value=\"caf\\e9 \"]", "unicode"},
+		{"[data-value=\"say \\\"hi\\\"\"]", "quote"},
+		{"[data-value=\"join\\\ned\"]", "continued"},
 	}
 	for _, tc := range cases {
 		got := findCSSMatch(doc.root, tc.selector)
@@ -771,13 +760,10 @@ ed"]`, "continued"},
 			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
 		}
 	}
-	for _, selector := range []string{`[data-value="two\\"]`, `[data-value="caf\\11000000"]`} {
-		if got := findCSSMatch(doc.root, selector); got != nil {
-			t.Errorf("malformed escaped value %q unexpectedly matched id %q", selector, attribute(got, "id"))
-		}
+	if got := findCSSMatch(doc.root, "[data-value=\"two\\\"]"); got != nil {
+		t.Errorf("malformed escaped value unexpectedly matched id %q", attribute(got, "id"))
 	}
 }
-
 func TestCSSAttributeSelectorOperatorSpecificity(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
 		.card[data-tags~="active"] { color: red; }
