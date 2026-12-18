@@ -1038,3 +1038,21 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 
 - Stage 146 defect found: escaped attribute-name hex escapes decoding to `]` were serialized as literal closing brackets, truncating the normalized selector and breaking matching. Fixed in `css.go` commit `4662b8be0b23df599bb7ac943bacc818adcc9940` by re-escaping closing brackets and decoding names at match time. Regression test is colocated in root `css_test.go`. Exact-head verification remains pending.
+
+
+### Stage 147 — CSS selector consistency and malformed-input audit
+
+- [ ] Compare ordinary selector and `:has()` relative-selector acceptance/rejection.
+- [ ] Cover malformed attribute boundaries and nested `:is()`, `:where()`, and `:not()`.
+- [ ] Verify forgiving versus strict functional selector-list behavior and serialization round trips.
+- [ ] Extend root `css_test.go` Fuzz seeds for any newly discovered edge cases.
+- [ ] Run full test/vet, cross-platform CI, and bounded Fuzz; archive findings.
+- Detailed plan: [147-stage-2-css-selector-consistency-audit.md](147-stage-2-css-selector-consistency-audit.md).
+
+### Stage 146 — CSS attribute-selector boundary audit
+
+- [x] Add operator, empty-value, case-flag, escape, and malformed-input regression coverage in root `css_test.go`.
+- [x] Fix escaped closing-bracket attribute-name normalization/matching in `css.go` (commit `4662b8be0b23df599bb7ac943bacc818adcc9940`).
+- [x] Exact-head Go CI passed tests and vet on Ubuntu, macOS, and Windows: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).
+- [ ] Bounded Fuzz run [50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520) must complete successfully before closure.
+- Detailed record: [146-stage-2-css-attribute-selector-boundaries.md](146-stage-2-css-attribute-selector-boundaries.md).
