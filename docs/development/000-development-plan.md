@@ -3021,5 +3021,5 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Inspect `matchesCSSAttributeSelector`; identify unconditional ASCII-folding of attribute names.
 - [x] Scope ASCII-insensitive attribute-name matching to HTML namespace nodes; foreign namespace nodes compare exact attribute names (`ffdef31`).
 - [x] Add colocated HTML / SVG / MathML attribute-name case regressions in `css_test.go` (`cf79762`).
-- [ ] Exact-head CI [50331040326](https://github.com/jilieryuyi/go-headless/actions/runs/50331040326) and [50331040149](https://github.com/jilieryuyi/go-headless/actions/runs/50331040149) queued; CI does not block Stage 374.
+- [x] Exact-head Go CI [50331040149](https://github.com/jilieryuyi/go-headless/actions/runs/50331040149): Ubuntu and Windows passed tests and vet; macOS remains queued. CSS Fuzz run [50331040326](https://github.com/jilieryuyi/go-headless/actions/runs/50331040326) is in progress; CI does not block Stage 374.
 - Detailed record: [373-stage-2-css-attribute-name-namespace.md](373-stage-2-css-attribute-name-namespace.md).
