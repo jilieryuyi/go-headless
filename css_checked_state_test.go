@@ -276,3 +276,38 @@ func TestCSSIndeterminateRadioExplicitFormOwnerStopsAtEarlierNonFormIDMatch(t *t
 		t.Fatal("checked form-owned radio unexpectedly matched :indeterminate")
 	}
 }
+
+func TestCSSRadioGroupUsesFirstDuplicateFormIDAndEmptyExplicitOwner(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="external-radio" type="radio" name="shared" form="duplicate-form">
+		<form id="duplicate-form">
+			<input id="first-form-checked" type="radio" name="shared" checked>
+		</form>
+		<form id="duplicate-form">
+			<input id="second-form-unchecked" type="radio" name="shared">
+		</form>
+		<form id="empty-owner-form">
+			<input id="explicit-empty-checked" type="radio" name="empty-group" form="" checked>
+			<input id="ancestor-owned-unchecked" type="radio" name="empty-group">
+		</form>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#external-radio:indeterminate`,
+		`#first-form-checked:indeterminate`,
+		`#explicit-empty-checked:indeterminate`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#second-form-unchecked:indeterminate`,
+		`#ancestor-owned-unchecked:indeterminate`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+}
