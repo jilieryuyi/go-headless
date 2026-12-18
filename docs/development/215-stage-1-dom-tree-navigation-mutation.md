@@ -35,4 +35,5 @@ Complete the core element-to-element tree operations on top of the existing HTML
 - Added four focused tests in root `document_test.go`, including text-node skipping, reparenting, sibling ordering, replacement, detached removal, and cycle protection.
 - Test commit: `e46ae8359a8e68346433de7a63cb13b9289cd8dc`.
 - Implementation commit: `ecb907cb6b57d753ed1f864b3c7893a2ad8a89fd`.
-- Exact implementation-head Go CI run [50282854199](https://github.com/jilieryuyi/go-headless/actions/runs/50282854199) is running on Ubuntu/Windows; macOS is queued.
+- Initial CI run [50282854199](https://github.com/jilieryuyi/go-headless/actions/runs/50282854199) failed because tests compared wrapper pointers even though navigation correctly returns fresh wrappers around the same node; implementation behavior was not the cause.
+- Updated tests to compare underlying node identity (commit `54ec04e27bf5ad810a80e0f5d45c5a92e22cbb9c`). Exact-fix CI run is pending.
