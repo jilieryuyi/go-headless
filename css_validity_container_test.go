@@ -814,7 +814,7 @@ func TestCSSNumberRangePseudoClassesRequireValidBounds(t *testing.T) {
   <input id="number-invalid-max" type="number" max="0x1p2" value="5">
   <input id="number-invalid-both" type="number" min="NaN" max="Inf" value="5">
   <input id="number-valid-max" type="number" min="NaN" max="10" value="5">
-  <input id="number-valid-min" type="number" min="0x1p2" max="10" value="5">
+  <input id="number-valid-min" type="number" min="0" max="Inf" value="5">
   <input id="number-over-valid-max" type="number" min="NaN" max="4" value="5">
   <input id="range-default-bounds" type="range" value="50">
  </body></html>`))
