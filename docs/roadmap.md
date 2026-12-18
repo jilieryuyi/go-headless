@@ -3567,3 +3567,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated regressions in css_validity_container_test.go (`ca5a227`, `a4dd56b`, `a0a447c`).
 - [ ] Exact-head run [50329674636](https://github.com/jilieryuyi/go-headless/actions/runs/50329674636) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 372.
 - Detailed record: [371-stage-2-css-select-option-namespace.md](development/371-stage-2-css-select-option-namespace.md).
+
+
+### Stage 372 — Namespace-aware CSS structural type counting
+**Status: PLANNED**
+- [ ] Make `:first-of-type`, `:last-of-type`, and `:only-of-type` count siblings by namespace plus local name.
+- [ ] Add colocated mixed SVG / MathML / HTML structural pseudo regressions.
+- [ ] Verify cross-platform Go CI; CI does not block Stage 373.
+- Detailed record: [372-stage-2-css-structural-pseudo-namespace.md](development/372-stage-2-css-structural-pseudo-namespace.md).
