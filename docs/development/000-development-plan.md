@@ -1343,5 +1343,5 @@ Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-
 - [x] Add deterministic comment-removal Fuzz coverage in root `css_test.go`.
 - [x] Detect and fix double comment removal in stylesheet declaration parsing; preserve one-pass handling for inline styles.
 - [x] All three bounded Fuzz targets passed in [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
-- [ ] Complete cross-platform tests and vet for the parser single-pass refactor and its regression test.
+- [ ] Complete cross-platform tests and vet for the parser single-pass refactor and its regression test; Ubuntu and Windows passed, macOS is pending.
 - Detailed record: [155-stage-2-css-comment-scanner-fuzz.md](155-stage-2-css-comment-scanner-fuzz.md).
