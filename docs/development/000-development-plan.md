@@ -1369,3 +1369,15 @@ Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-
 - [x] Cover selector specificity, stylesheet source order, and overflow axis expansion.
 - [ ] Verify the new regression test in CI; fix only reproducible defects.
 - Detailed record: [157-stage-2-css-shorthand-cascade-boundaries.md](157-stage-2-css-shorthand-cascade-boundaries.md).
+
+
+### Stage 158 — CSS functional pseudo-class specificity boundaries
+
+**Status: IN PROGRESS**
+
+- [x] Audit specificity calculation for :where(), :is(), :not(), :has(), and :nth-child(... of ...).
+- [x] Add computed-style cascade regressions to root `css_test.go`; keep tests for the CSS module together.
+- [ ] Verify expected specificity behavior with focused tests, full cross-platform tests/vet, and bounded Fuzz.
+- [ ] Fix only reproducible implementation defects and archive validation evidence.
+
+Detailed record: [158-stage-2-css-functional-pseudo-class-specificity.md](158-stage-2-css-functional-pseudo-class-specificity.md).
