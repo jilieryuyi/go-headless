@@ -3806,10 +3806,15 @@ func TestCSSHasEscapedParenthesesAndQuotedDelimiters(t *testing.T) {
 		t.Fatalf("parsed %d relative selectors, want 2", len(selectors))
 	}
 
-	for i, want := range []string{"escaped)name", "escaped(name"} {
-		if !strings.Contains(decodeCSSSelectorName(selectors[i].parts[len(selectors[i].parts)-1]), want) {
-			t.Errorf("selector branch %d did not retain decoded escaped identifier %q: %q", i, want, selectors[i].parts[len(selectors[i].parts)-1])
+	for i, want := range []string{String.raw`escaped\)name`, String.raw`escaped\(name`} {
+		if !strings.Contains(serializeCSSSelectorPart(selectors[i].parts[len(selectors[i].parts)-1]), want) {
+			t.Errorf("selector branch %d did not retain re-parseable escaped identifier %q: %q", i, want, selectors[i].parts[len(selectors[i].parts)-1])
 		}
+	}
+	serialized := serializeCSSRelativeSelectorList(selectors)
+	roundTrip, ok := parseCSSRelativeSelectorList(serialized)
+	if !ok || len(roundTrip) != len(selectors) {
+		t.Fatalf("escaped-parenthesis relative selector round-trip failed: ok=%v selectors=%d serialized=%q", ok, len(roundTrip), serialized)
 	}
 
 	for _, malformed := range []string{
