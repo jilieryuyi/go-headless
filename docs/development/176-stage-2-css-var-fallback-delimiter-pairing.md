@@ -36,3 +36,11 @@ Make fallback comma detection in CSS `var()` arguments respect the innermost mat
 ## Verification
 
 Pending CI triggered by code/test commits `bf0196d` and `669d9cb`.
+
+
+## Verification update
+
+- Initial Go run [50262636813](https://github.com/jilieryuyi/go-headless/actions/runs/50262636813) exposed an incorrect integration-level regression fixture: the test input did not contain a balanced inner block, so the parser correctly rejected it. This was a test expectation/input issue, not a production failure.
+- [x] Reworked both regressions to call `splitCSSVarArguments` directly with balanced inputs, asserting that a comma remains nested until the outer matching closer is consumed.
+- [ ] Corrected exact-head Go run [50262792980](https://github.com/jilieryuyi/go-headless/actions/runs/50262792980) is queued; bounded CSS Fuzz run [50262792695](https://github.com/jilieryuyi/go-headless/actions/runs/50262792695) is queued.
+- The initial failed run is recorded transparently; the corrected run will determine stage validation. CI does not block further work.
