@@ -6133,3 +6133,72 @@ func FuzzCSSDeclarationStructuralInvariants(f *testing.F) {
 		}
 	})
 }
+
+
+func TestStripCSSCommentsPreservesEscapeAndStringBoundaries(t *testing.T) {
+	tests := []struct {
+		name, input, want string
+	}{
+		{"escaped slash is not a comment opener", `\\/*literal*/`, `\\/*literal*/`},
+		{"comment after escaped quote", `"value\\\"/*comment*/; color: red`, `"value\\\"/*comment*/; color: red`},
+		{"comment inside quoted string", `content: "a/*literal*/b"`, `content: "a/*literal*/b"`},
+		{"comment joins identifier bytes", `back/**/ground: red`, `background: red`},
+		{"comment can synthesize delimiter", `//**/*`, `/*`},
+		{"unterminated comment consumes suffix", `color: red; /* unterminated`, `color: red; `},
+		{"malformed string newline resumes comment scan", "content: 'broken\n/*removed*/ color: red", "content: 'broken\n color: red"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := stripCSSComments(tt.input); got != tt.want {
+				t.Errorf("stripCSSComments(%q) = %q, want %q", tt.input, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCSSCommentRemovalSinglePassMatchesInlineAndStylesheetDeclarations(t *testing.T) {
+	const value = `--joined: //**/*;`
+	inline := ParseInlineStyle(value)
+	if got := inline["--joined"]; got != `/*;` {
+		t.Fatalf("inline custom property = %q, want %q", got, `/*;`)
+	}
+	rules := parseCSS("#target { "+value+" }", 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+	}
+	if got := rules[0].declarations["--joined"].value; got != `/*;` {
+		t.Errorf("stylesheet custom property = %q, want %q", got, `/*;`)
+	}
+}
+
+func FuzzCSSCommentRemovalLexicalBoundaries(f *testing.F) {
+	for _, seed := range []string{
+		`a/*comment*/b`,
+		`"/* quoted comment */"`,
+		`"escaped quote: \\" /* comment */; color: red`,
+		`\\/* escaped slash opener */`,
+		`//**/*`,
+		`back/**/ground: red`,
+		`color: red; /* unterminated`,
+		"content: 'broken\n/*comment*/ color: red",
+		"content: \"broken\r/*comment*/ color: red",
+		`url(foo\\/*not-comment*/bar)`,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input string) {
+		if len(input) > 4096 {
+			t.Skip()
+		}
+		first := stripCSSComments(input)
+		second := stripCSSComments(input)
+		if first != second {
+			t.Fatalf("comment removal is nondeterministic: %q != %q", first, second)
+		}
+		if len(first) > len(input) {
+			t.Fatalf("comment removal expanded input: %d > %d", len(first), len(input))
+		}
+		// A second pass is intentionally not required to be idempotent:
+		// deleting comments can synthesize a new comment opener.
+	})
+}
