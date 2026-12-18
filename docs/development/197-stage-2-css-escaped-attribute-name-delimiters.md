@@ -26,10 +26,11 @@ normalizeCSSAttributeSelector decoded the attribute name and then serialized it 
 ## Commits
 
 - Regression: b0da198b; expanded fixture: 8560dfc1.
-- Production fix: 0575474e; corrected encoder implementation: 10784438.
+- Production fix: 0575474e; corrected encoder implementation: 10784438; duplicate trailing fragment cleanup after CI compiler feedback: 264adc18.
 - Fuzz seeds: 01f54f46.
 
 ## Verification
 
-- Exact-head Go CI and selector fuzz pending.
+- CI run 50272117080 exposed a duplicated trailing source fragment introduced during an intermediate edit (Go syntax error at css.go:2799); removed the duplicate tail in `264adc18` and rechecked that the encoder/decoder each occur once and the file ends at CSSNumber.
+- Exact-head Go CI and selector fuzz for `264adc18` and subsequent documentation commits pending.
 - No local Go tests or go vet were run in this GitHub-only editing session.
