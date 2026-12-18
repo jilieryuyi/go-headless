@@ -1767,3 +1767,6 @@ Stage 184 latest block-start CI: Go run 50266319941 failed to compile because th
 
 
 Stage 184 follow-up: Go run 50266487669 exposed off-by-one expectations in the nested block-start tests (the fixture selected preceding whitespace). Corrected to assert the opening-brace offset in 7d39c17d. Fuzz run 50266487744 was still running; exact-head CI pending.
+
+
+Stage 184 corrected-head rerun: Go run 50266577629 (Windows running, Ubuntu/macOS queued at last check); CSS Fuzz 50266577647 in progress. Both target the corrected test commit 7d39c17d; remain open.
