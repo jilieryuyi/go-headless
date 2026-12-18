@@ -1157,3 +1157,6 @@ Stage 150 follow-up: added nested combinators inside `:is()`, `:where()`, and `:
 
 
 Stage 150 follow-up: added a targeted ancestor-backtracking regression for descendant combinators, where the nearest matching intermediate ancestor fails a preceding child relation but a farther candidate succeeds. Exact-head validation is queued: [Go 50249514882](https://github.com/jilieryuyi/go-headless/actions/runs/50249514882), [Fuzz 50249514969](https://github.com/jilieryuyi/go-headless/actions/runs/50249514969). Production changes will wait for confirmation.
+
+
+Stage 150 confirmed and fixed a real descendant-combinator backtracking bug. Recursive right-to-left matching now retries ancestor/general-sibling candidates and memoizes node/compound states (production commit `4263ac9c`). Exact-head cross-platform tests/vet and bounded Fuzz are pending; see the [Stage 150 record](development/150-stage-2-css-combinator-tokenization-boundaries.md).
