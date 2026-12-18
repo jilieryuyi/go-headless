@@ -5146,3 +5146,37 @@ func TestCSSImportantKeywordUsesASCIICaseInsensitiveMatching(t *testing.T) {
 		t.Errorf("Unicode lookalike declaration = %#v, want literal value and not important", got)
 	}
 }
+
+
+func TestCSSGrammarKeywordsUseASCIICaseInsensitiveMatching(t *testing.T) {
+	if !isUnsupportedCSSWideKeyword("REVERT") || !isUnsupportedCSSWideKeyword("ReVeRt-LaYeR") {
+		t.Error("CSS-wide rollback keywords should match ASCII case-insensitively")
+	}
+	if !validCSSPropertyValue("overflow", "HIDDEN AUTO") {
+		t.Error("overflow keywords should match ASCII case-insensitively")
+	}
+	if got, ok := normalizeCSSCompound(":ROOT"); !ok || got != ":root" {
+		t.Errorf("normalizeCSSCompound(:ROOT) = %q, %v; want :root, true", got, ok)
+	}
+	if got, ok := normalizeCSSNthFormula("EVEN"); !ok || got != "even" {
+		t.Errorf("normalizeCSSNthFormula(EVEN) = %q, %v; want even, true", got, ok)
+	}
+
+	name, operator, value, flag, ok := parseCSSAttributeSelector(`data-kind="Value" I`)
+	if !ok || name != "data-kind" || operator != "=" || value != `"Value"` || flag != "i" {
+		t.Errorf("parseCSSAttributeSelector uppercase flag = (%q, %q, %q, %q, %v)", name, operator, value, flag, ok)
+	}
+	if _, _, _, _, ok := parseCSSAttributeSelector(`data-kind="Value" İ`); ok {
+		t.Error("attribute selector accepted a non-ASCII case flag")
+	}
+
+	resolved, ok := resolveCSSVariables("VAR(--theme)", map[string]string{"--theme": "blue"}, nil)
+	if !ok || resolved != "blue" {
+		t.Errorf("resolveCSSVariables uppercase VAR() = %q, %v; want blue, true", resolved, ok)
+	}
+	unicodeLookalike := "vаr(--theme)" // Cyrillic small a, not ASCII 'a'.
+	resolved, ok = resolveCSSVariables(unicodeLookalike, map[string]string{"--theme": "blue"}, nil)
+	if !ok || resolved != unicodeLookalike {
+		t.Errorf("resolveCSSVariables(%q) = %q, %v; want unchanged input, true", unicodeLookalike, resolved, ok)
+	}
+}
