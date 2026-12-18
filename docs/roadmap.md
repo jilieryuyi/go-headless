@@ -2419,7 +2419,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 251 — CSS select option-list nested optgroup boundary
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
 - [ ] Stop option-list traversal at nested optgroup descendants.
 - [x] Added colocated root `css_test.go` regressions and committed the implementation.
@@ -2603,8 +2603,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 **Status: PLANNED**
 
-- [ ] Implement static placeholder visibility for supported input types and textarea.
-- [ ] Require a placeholder attribute and empty current/default value.
-- [ ] Cover unsupported types and selector composition in `css_placeholder_test.go`.
+- [x] Implement static placeholder visibility for supported input types and textarea.
+- [x] Require a placeholder attribute and empty current/default value.
+- [x] Cover unsupported types and selector composition in `css_placeholder_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [268-stage-2-css-placeholder-shown.md](development/268-stage-2-css-placeholder-shown.md).
