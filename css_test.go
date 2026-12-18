@@ -2864,6 +2864,43 @@ func TestCSSHasSelectorListSharesCandidateTraversal(t *testing.T) {
 }
 
 
+
+func TestCSSHasRelativeDescendantMatcherHandlesLongSelectorChains(t *testing.T) {
+	const depth = 2048
+	var html strings.Builder
+	var selector strings.Builder
+	html.WriteString(`<html><body><section id="anchor">`)
+	for i := 0; i < depth; i++ {
+		html.WriteString(`<div class="node">`)
+		if i > 0 {
+			selector.WriteByte(' ')
+		}
+		selector.WriteString(".node")
+	}
+	html.WriteString(`<span class="target"></span>`)
+	selector.WriteString(" .target")
+	for i := 0; i < depth; i++ {
+		html.WriteString(`</div>`)
+	}
+	html.WriteString(`</section></body></html>`)
+
+	doc, err := parseDocument(strings.NewReader(html.String()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	selectors, ok := parseCSSRelativeSelectorList(selector.String())
+	if !ok {
+		t.Fatal("parse long descendant relative selector")
+	}
+	anchor := findCSSMatch(doc.root, "#anchor")
+	if anchor == nil {
+		t.Fatal("anchor not found")
+	}
+	if !matchesCSSHas(anchor, selectors) {
+		t.Fatal(":has() failed to match a long descendant selector chain")
+	}
+}
+
 func TestCSSHasIterativeTraversalHandlesDeepElementTrees(t *testing.T) {
 	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	current := anchor
