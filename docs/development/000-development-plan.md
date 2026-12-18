@@ -2976,8 +2976,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect disabled-fieldset inheritance, first-legend handling, datalist barring, and colocated test modules.
 - [x] Identify local-name-only ancestor traversal for `fieldset` and `datalist`.
-- [ ] Restrict disabled-fieldset and datalist ancestor recognition to HTML namespace nodes.
-- [ ] Add foreign SVG / MathML ancestor regressions and genuine HTML ancestor controls in `css_disabled_state_test.go` and `css_validity_container_test.go`.
+- [x] Restrict disabled-fieldset discovery, first-legend handling, and datalist ancestor recognition to HTML namespace nodes in `css.go` (`813b60f`).
+- [x] Add foreign SVG / MathML fieldset and datalist ancestor regressions plus genuine HTML controls in `css_disabled_state_test.go` (`44a9411`) and `css_validity_container_test.go` (`7c9e153`).
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 370.
+- [ ] Exact-head CI for latest implementation/test head `7c9e153` pending; CI does not block Stage 370.
 - Detailed record: [369-stage-2-css-disabled-ancestor-namespace.md](369-stage-2-css-disabled-ancestor-namespace.md).
