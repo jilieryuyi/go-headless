@@ -2246,28 +2246,31 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 235 — CSS range validity composition
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — PARTIAL CI VALIDATION**
 
 - [x] Include applicable numeric range bounds in static :valid / :invalid matching.
 - [x] Reuse colocated css_test.go coverage for :out-of-range:invalid composition.
-- [ ] Verify exact-head tests/vet and cross-platform CI; unrelated :checked failures remain separately tracked.
+- [x] Range composition failure no longer appears in subsequent full-suite CI; Ubuntu tests/vet passed on descendant run 50289453012.
+- [ ] Complete Windows/macOS exact-head validation.
 - Detailed record: [235-stage-2-css-range-validity-composition.md](development/235-stage-2-css-range-validity-composition.md).
 
 
 ### Stage 236 — CSS :checked fixture applicability
 
-**Status: TEST FIXTURE CORRECTION — VALIDATION PENDING**
+**Status: TEST FIXTURE CORRECTION — PARTIAL CI VALIDATION**
 
 - [x] Correct checked-input fixtures to declare type=checkbox, preserving the implemented :checked applicability contract.
-- [ ] Verify exact-head tests/vet and cross-platform CI.
+- [x] Corrected :checked tests passed on Ubuntu and Windows in run 50289357993.
+- [ ] Complete macOS and descendant exact-head validation.
 - Detailed record: [236-stage-2-css-checked-fixture-applicability.md](development/236-stage-2-css-checked-fixture-applicability.md).
 
 
 ### Stage 237 — CSS default button parsed-form boundary fixture
 
-**Status: TEST FIXTURE CORRECTION — VALIDATION PENDING**
+**Status: TEST FIXTURE CORRECTION — PARTIAL CI VALIDATION**
 
 - [x] Align nested-form default-button expectation with HTML5 parser recovery.
 - [x] Preserve colocated CSS tests and separate form coverage.
-- [ ] Verify exact-head tests/vet and cross-platform CI.
+- [x] Ubuntu full tests and vet passed in run 50289453012.
+- [ ] Complete Windows/macOS exact-head validation.
 - Detailed record: [237-stage-2-css-default-form-parser-boundary-fixture.md](development/237-stage-2-css-default-form-parser-boundary-fixture.md).
