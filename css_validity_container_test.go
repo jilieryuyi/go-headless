@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"math/big"
 	"strings"
 	"testing"
 )
@@ -695,5 +696,56 @@ func TestCSSReadonlyDateAndNumberInputsAreBarredFromValidity(t *testing.T) {
   if !isCSSConstraintValidationCandidate(node) {
    t.Errorf("%s unexpectedly barred from constraint validation", id)
   }
+ }
+}
+
+func TestCSSRangeStepMismatchUsesNearestAllowedValue(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="range-midpoint-tie" type="range" min="0" max="100" step="20" value="50">
+  <input id="range-small-tie" type="range" min="0" max="10" step="2" value="3">
+  <input id="range-only-step" type="range" min="0" max="5" step="10" value="3">
+  <input id="range-any" type="range" min="0" max="10" step="any" value="3">
+  <input id="number-mismatch" type="number" min="0" max="10" step="2" value="3">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#range-midpoint-tie:valid`,
+  `#range-small-tie:valid`,
+  `#range-only-step:valid`,
+  `#range-any:valid`,
+  `#number-mismatch:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#range-midpoint-tie:invalid`,
+  `#range-small-tie:invalid`,
+  `#range-only-step:invalid`,
+  `#range-any:invalid`,
+  `#number-mismatch:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+
+ cases := []struct {
+  name string
+  value, base, step, min, max *big.Rat
+  want string
+ }{
+  {"midpoint tie rounds upward", big.NewRat(50,1), big.NewRat(0,1), big.NewRat(20,1), big.NewRat(0,1), big.NewRat(100,1), "60"},
+  {"small tie rounds upward", big.NewRat(3,1), big.NewRat(0,1), big.NewRat(2,1), big.NewRat(0,1), big.NewRat(10,1), "4"},
+  {"clamps to upper step", big.NewRat(99,1), big.NewRat(0,1), big.NewRat(20,1), big.NewRat(0,1), big.NewRat(100,1), "100"},
+ }
+ for _, tc := range cases {
+  t.Run(tc.name, func(t *testing.T) {
+   got, ok := nearestCSSRangeStepValue(tc.value, tc.base, tc.step, tc.min, tc.max)
+   if !ok { t.Fatal("nearestCSSRangeStepValue returned no candidate") }
+   if got.RatString() != tc.want { t.Fatalf("nearest value = %s, want %s", got.RatString(), tc.want) }
+  })
  }
 }
