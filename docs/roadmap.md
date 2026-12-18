@@ -3211,3 +3211,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No safe, high-value test moves or deduplication were identified.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 334 independently.
 - Detailed record: [333-stage-2-css-form-pseudo-class-test-organization-audit.md](development/333-stage-2-css-form-pseudo-class-test-organization-audit.md).
+
+### Stage 334 — Aggregate validity with mixed barred and eligible descendants
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify disabled, readonly-applicable, and datalist-descendant controls do not independently invalidate Form / Fieldset aggregates.
+- [x] Verify an eligible required invalid control invalidates its explicit Form owner.
+- [x] Verify ancestor Fieldsets aggregate the eligible descendant even when it has an explicit Form Owner.
+- [x] Verify the ancestor Form does not inherit invalidity from a control explicitly owned by a separate Form.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 335 independently.
+- Detailed record: [334-stage-2-css-aggregate-mixed-barred-descendants.md](development/334-stage-2-css-aggregate-mixed-barred-descendants.md).
