@@ -18,7 +18,7 @@ Ensure static form-owner and default-submitter calculations only recognize HTML 
 - [x] Add HTML namespace guards to `cssRadioFormOwner`, `isCSSSubmitButton`, and explicit/ancestor form-owner resolution in `css.go` (`87db796`).
 - [x] Add colocated foreign form-owner, foreign submitter, and radio-group peer regressions in `css_default_state_test.go` (`053a107`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343) is running on Ubuntu/Windows and queued on macOS; results pending. CI does not block Stage 371.
+- [x] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343): Ubuntu and Windows both passed `go test ./...` and `go vet ./...`; macOS remains queued. CI does not block Stage 371.
 - [ ] Update plan, roadmap, and this record with exact commits and validation.
 
 ## Status
@@ -34,4 +34,4 @@ Ensure static form-owner and default-submitter calculations only recognize HTML 
 
 ## Status
 
-IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI IN PROGRESS.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; Ubuntu/Windows test and vet checks passed in run `50328530343`; macOS remains queued.
