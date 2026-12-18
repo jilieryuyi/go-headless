@@ -858,7 +858,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Complete macOS test/vet in run 50218843117; it remains queued at the latest check.
 - [x] Add a path-filtered GitHub Actions workflow for a 30-second bounded relative-selector fuzz run.
 - [x] Verify the initial 30-second bounded fuzz run [50219070471](https://github.com/jilieryuyi/go-headless/actions/runs/50219070471); no crash or minimized regression was reported.
-- [ ] Verify the follow-up run [50219224645](https://github.com/jilieryuyi/go-headless/actions/runs/50219224645) containing the nested `:has()` seed.
+- [x] Verify corrected valid nested-functional-selector Fuzz run [50219426245](https://github.com/jilieryuyi/go-headless/actions/runs/50219426245); the 30-second run completed successfully.
 
 
 ### Stage 133 — CSS `:has()` long relative-selector chain boundaries
