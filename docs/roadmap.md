@@ -732,3 +732,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Preserve adjacent/general-sibling traversal bounds.
 - [x] Add positive and negative region-isolation regressions in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+- [Stage 2 CSS `:has()` traversal stack reuse](development/122-stage-2-css-has-traversal-stack-reuse.md)
+
+### Stage 122 — Reuse the `:has()` candidate traversal stack
+
+- [x] Reuse one explicit DFS stack across candidate regions.
+- [x] Reset the stack between independent regions without discarding capacity.
+- [x] Preserve depth-first order and early exit.
+- [x] Add a multi-general-sibling-region regression in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
