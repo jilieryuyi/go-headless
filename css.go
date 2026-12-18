@@ -202,6 +202,20 @@ func findCSSBlockEnd(source string, open int) int {
 		switch ch {
 		case '(', '[', '{':
 			stack = append(stack, ch)
+		case ';':
+			// Keep the parser's declaration-boundary recovery behavior for
+			// an unclosed function/simple block when the suffix cannot close
+			// that component and clearly begins another declaration.
+			recoverable := len(stack) > 1
+			for _, opening := range stack[1:] {
+				if opening == '{' {
+					recoverable = false
+					break
+				}
+			}
+			if recoverable && looksLikeCSSDeclaration(source[i+1:]) && !hasCSSComponentCloser(source[i+1:], stack[1:]) {
+				stack = stack[:1]
+			}
 		case ')', ']', '}':
 			if len(stack) == 0 {
 				continue
