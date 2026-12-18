@@ -1,0 +1,26 @@
+# Stage 225 — CSS disabled optgroup propagation
+
+## Goal
+
+Model the HTML disabled state of options inherited from a disabled optgroup.
+
+## Plan and progress
+
+- [x] Audit existing direct `:enabled` / `:disabled` matching and Stage 224 fieldset inheritance.
+- [x] Add colocated tests for disabled optgroups, inherited option state, explicit option disabled attributes, and ordinary select-level options.
+- [x] Match options as disabled when their parent optgroup has a disabled attribute.
+- [x] Preserve direct option and optgroup disabled attributes.
+- [ ] Run focused/full tests, vet, and exact-head cross-platform CI.
+
+## Scope and semantics
+
+- A disabled optgroup disables its option descendants for `:disabled` matching.
+- An option with its own `disabled` attribute remains disabled regardless of its optgroup.
+- A disabled select does not independently change each option's own disabled state; the select itself matches `:disabled`.
+- Fieldset inheritance remains scoped to the supported form controls handled in Stage 224.
+- CSS tests remain colocated in root `css_test.go`.
+
+## Verification
+
+- Implementation and test commits: pending.
+- CI: pending; failures and queue delays do not block independent work.
