@@ -10,7 +10,8 @@ Align static :read-write and :placeholder-shown matching with the HTML input typ
 - [x] Identify the gap: empty and invalid input type values are currently rejected by explicit allowlists.
 - [x] Add one shared helper that recognizes text-entry input types while preserving known non-text states.
 - [x] Add colocated css_test.go positive/negative tests for omitted, empty, and unknown type values, plus known non-text types.
-- [ ] Run focused/full Go tests and vet; record exact-head cross-platform CI.
+- [x] Ubuntu and Windows full Go tests and vet passed in run 50290047932 on combined commit 6a9d78818789bd1db2e9dda7aba3e8134085e3c9.
+- [ ] macOS remains queued; bounded CSS fuzz workflow is in progress (run 50290047883).
 
 ## Scope and limitations
 
