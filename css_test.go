@@ -3190,22 +3190,20 @@ func BenchmarkCSSHasCandidateTraversalAllocations(b *testing.B) {
 
 func BenchmarkCSSHasRelativeMemoCacheAllocations(b *testing.B) {
 	for _, tc := range []struct {
-		name  string
-		depth int
+		name        string
+		fillerCount int
 	}{
-		{name: "inline-cache", depth: 4},
-		{name: "map-promotion", depth: 32},
+		{name: "inline-cache", fillerCount: 4},
+		{name: "map-promotion", fillerCount: 32},
 	} {
 		b.Run(tc.name, func(b *testing.B) {
 			var html strings.Builder
 			html.WriteString(`<html><body><section class="card">`)
-			for i := 0; i < tc.depth; i++ {
-				html.WriteString(`<div class="level">`)
+			html.WriteString(`<div class="group"></div>`)
+			for i := 0; i < tc.fillerCount; i++ {
+				html.WriteString(`<div class="item"></div>`)
 			}
-			html.WriteString(`<span class="target"></span>`)
-			for i := 0; i < tc.depth; i++ {
-				html.WriteString(`</div>`)
-			}
+			html.WriteString(`<div class="item"><div class="middle"><span class="target"></span></div></div>`)
 			html.WriteString(`</section></body></html>`)
 
 			doc, err := parseDocument(strings.NewReader(html.String()))
@@ -3216,15 +3214,18 @@ func BenchmarkCSSHasRelativeMemoCacheAllocations(b *testing.B) {
 			if anchor == nil {
 				b.Fatal("benchmark anchor was not found")
 			}
-			selectors, ok := parseCSSRelativeSelectorList(`.missing .target`)
+			selectors, ok := parseCSSRelativeSelectorList(`> .group ~ .item .middle > .target`)
 			if !ok {
 				b.Fatal("could not parse benchmark relative selector")
+			}
+			if !matchesCSSHas(anchor, selectors) {
+				b.Fatal("benchmark selector should match the target item")
 			}
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				if matchesCSSHas(anchor, selectors) {
-					b.Fatal("unexpected :has() match")
+				if !matchesCSSHas(anchor, selectors) {
+					b.Fatal("expected :has() match")
 				}
 			}
 		})
