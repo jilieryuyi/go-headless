@@ -35,3 +35,10 @@ Keep attribute-selector boundary scanning consistent with CSS bad-string tokeniz
 ## Verification
 
 Go run [50264898370](https://github.com/jilieryuyi/go-headless/actions/runs/50264898370) is queued. CSS Fuzz run [50264898511](https://github.com/jilieryuyi/go-headless/actions/runs/50264898511) is in progress. No pass is claimed yet.
+
+
+## Exact test-head verification
+
+- Go run [50264919694](https://github.com/jilieryuyi/go-headless/actions/runs/50264919694): Ubuntu and Windows passed; macOS remains queued.
+- CSS Fuzz run [50264919675](https://github.com/jilieryuyi/go-headless/actions/runs/50264919675) remains in progress.
+- Stage remains IN PROGRESS pending macOS and Fuzz.
