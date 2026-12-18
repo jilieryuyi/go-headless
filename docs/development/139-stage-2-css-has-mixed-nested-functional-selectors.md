@@ -15,13 +15,16 @@ Verify comma scoping and malformed-argument rejection when `:is()`, `:where()`, 
 
 ## Implementation
 
-Added `TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries` and extended the seed corpus in root `css_test.go`. The regression checks a mixed `:is(:where(...), :not(...))` expression and malformed `:not()` argument boundaries.
+Added `TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries` and extended the seed corpus in root `css_test.go`. The regression checks a mixed `:is(:where(...), :not(...))` expression and malformed `:not()` argument boundaries. It also verifies forgiving `:is()` behavior: an invalid nested alternative is discarded when a valid alternative remains, while an `:is()` list with no valid alternatives is rejected.
 
-No production parser code was changed; this stage records expected parser behavior with focused regressions.
+The first CI run exposed an incorrect test expectation rather than a parser defect: the test treated an invalid nested `:not()` branch as fatal even though the enclosing `:is()` list is forgiving. The regression was corrected to reflect that behavior, and an explicit positive case was added. No production parser code was changed.
 
 ## Verification
 
-The source test commit is on `main`. Exact-head regular CI and bounded Fuzz results are pending.
+- [ ] Verify the corrected exact-head regular CI across Ubuntu, macOS, and Windows.
+- [ ] Verify the corrected exact-head bounded relative-selector Fuzz workflow.
+- Initial failing CI run: [50242632533](https://github.com/jilieryuyi/go-headless/actions/runs/50242632533) (identified the invalid test assumption).
+- Corrected source commits: `09145c8a0882e81637849710bcf4f65457b43742` and `969d7e3d4ed7fab2a53f47b5268863a991fc4a20`.
 
 ## Follow-up
 
