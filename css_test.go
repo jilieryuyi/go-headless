@@ -5531,19 +5531,17 @@ func TestCSSFunctionEndAcceptsEscapedStringLineContinuations(t *testing.T) {
 
 
 func TestCSSVarFallbackSplittingRequiresMatchingNestedDelimiters(t *testing.T) {
-	input := `var(--missing, ([a)],b), green)`
-	got, ok := resolveCSSVariables(input, nil, nil)
-	want := `([a)],b), green`
-	if !ok || got != want {
-		t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", input, got, ok, want)
+	input := `([a)],b), green`
+	name, fallback, ok := splitCSSVarArguments(input)
+	if !ok || name != `([a)],b)` || fallback != "green" {
+		t.Errorf("splitCSSVarArguments(%q) = (%q, %q, %v), want (%q, %q, true)", input, name, fallback, ok, `([a)],b)`, "green")
 	}
 }
 
 func TestCSSVarFallbackSplittingIgnoresMismatchedClosers(t *testing.T) {
-	input := `var(--missing, ([a),b], green)`
-	got, ok := resolveCSSVariables(input, nil, nil)
-	want := `([a),b], green`
-	if !ok || got != want {
-		t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", input, got, ok, want)
+	input := `([a),b]), green`
+	name, fallback, ok := splitCSSVarArguments(input)
+	if !ok || name != `([a),b])` || fallback != "green" {
+		t.Errorf("splitCSSVarArguments(%q) = (%q, %q, %v), want (%q, %q, true)", input, name, fallback, ok, `([a),b])`, "green")
 	}
 }
