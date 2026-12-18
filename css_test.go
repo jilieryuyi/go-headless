@@ -2708,3 +2708,26 @@ func TestCSSHasGeneralSiblingBacktracksAcrossRelativeCompounds(t *testing.T) {
 		t.Fatalf(":has() should backtrack past the nearest .middle and find the earlier sibling immediately following .outer: got %q, want blue", got)
 	}
 }
+
+
+func TestCSSHasDescendantCombinatorDoesNotEscapeAnchor(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.card:has(.outer .target) { color: blue; }
+		.card { color: red; }
+	</style></head><body>
+		<div class="outer">
+			<section class="card"><span class="target"></span></section>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	style, err := doc.ComputedStyle(".card")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Fatalf(":has() descendant matching must not use an ancestor outside its anchor: got %q, want red", got)
+	}
+}
