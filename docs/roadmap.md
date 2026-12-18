@@ -2707,21 +2707,21 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 278 — Separate `:required` / `:optional` from constraint-validation candidacy
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — UBUNTU/WINDOWS PASSED; MACOS QUEUED**
 
 - [x] Test required and optional pseudo-class applicability independently of disabled/readonly validity candidacy.
 - [x] Cover unsupported required types and readonly/disabled controls with colocated tests.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50306217023](https://github.com/jilieryuyi/go-headless/actions/runs/50306217023): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [278-stage-2-css-required-optional-independent-validity.md](development/278-stage-2-css-required-optional-independent-validity.md).
 
 ### Stage 279 — `:disabled` inheritance for options and optgroups
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — UBUNTU/WINDOWS PASSED; MACOS QUEUED**
 
 - [x] Match option/optgroup as disabled when their nearest ancestor select is disabled, including by fieldset.
 - [x] Preserve direct option and optgroup disabled behavior.
 - [x] Add colocated inheritance regression tests.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50306397842](https://github.com/jilieryuyi/go-headless/actions/runs/50306397842): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [279-stage-2-css-disabled-option-select-inheritance.md](development/279-stage-2-css-disabled-option-select-inheritance.md).
 
 ### Stage 280 — `:read-write` fieldset inheritance and first-legend exception
