@@ -506,3 +506,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify `inherit` resolves to the parent's computed initial values when no shorthand/longhand is declared.
 - [x] Keep regression coverage in the existing root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 084 — CSS custom property inheritance
+
+- [x] Treat custom properties (`--*`) as inherited by default when copying computed values to descendants.
+- [x] Resolve custom-property `inherit` and `unset` from the parent, and represent the guaranteed-invalid initial value by absence.
+- [x] Verify child overrides and missing-parent custom properties do not produce fabricated empty values.
+- [x] Keep all CSS regression tests together in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

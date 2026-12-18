@@ -68,6 +68,13 @@ var inheritedCSSProperties = map[string]bool{
 	"letter-spacing": true, "word-spacing": true,
 }
 
+func isInheritedCSSProperty(property string) bool {
+	// Custom properties inherit by default, unlike most ordinary CSS
+	// properties. Their guaranteed-invalid initial value is represented by
+		// absence from the computed-style map.
+	return inheritedCSSProperties[property] || strings.HasPrefix(property, "--")
+}
+
 // ComputedStyle returns the computed style of the first element matching selector.
 // Styles are collected from embedded style elements and the element's style attribute.
 func (d *Document) ComputedStyle(selector string) (ComputedStyle, error) {
@@ -1509,7 +1516,9 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	values["display"] = defaultDisplay(node.Data)
 	if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
 		parent := computeNodeStyleCached(node.Parent, rules, cache)
-		for property := range inheritedCSSProperties { if value, ok := parent[property]; ok { values[property] = value } }
+		for property, value := range parent {
+			if isInheritedCSSProperty(property) { values[property] = value }
+		}
 	}
 	candidates := make(map[string]cssCandidate)
 	for _, rule := range rules {
@@ -1529,7 +1538,15 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	for property, candidate := range candidates {
 		switch candidate.value {
 		case "inherit":
-			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode { values[property] = computeNodeStyleCached(node.Parent, rules, cache)[property] }
+			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
+				if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok {
+					values[property] = inherited
+				} else {
+					delete(values, property)
+				}
+			} else if strings.HasPrefix(property, "--") {
+				delete(values, property)
+			}
 		case "initial":
 			if initial, ok := initialCSSValues[property]; ok {
 				values[property] = initial
@@ -1539,7 +1556,7 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 		case "unset":
 			// CSS-wide unset behaves as inherit for inherited properties and
 			// as initial for non-inherited properties.
-			if inheritedCSSProperties[property] {
+			if isInheritedCSSProperty(property) {
 				if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
 					if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok {
 						values[property] = inherited

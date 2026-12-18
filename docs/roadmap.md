@@ -367,3 +367,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover explicit parent shorthand expansion and inherited initial values.
 - [x] Keep CSS tests grouped in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS custom property inheritance](development/084-stage-2-css-custom-property-inheritance.md)
+
+
+### Stage 084 — CSS custom property inheritance
+
+- [x] Inherit custom properties by default.
+- [x] Resolve `inherit` and `unset` from the parent and model `initial` as absent.
+- [x] Cover explicit values, overrides, and missing parent values in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.

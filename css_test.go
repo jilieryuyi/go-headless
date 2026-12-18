@@ -1635,6 +1635,41 @@ func TestCSSWideInheritUsesInitialValuesForExpandedProperties(t *testing.T) {
 	}
 }
 
+func TestCSSCustomPropertiesInheritByDefault(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#parent { --theme-color: teal; --spacing: 12px; }
+		#child { --theme-color: inherit; --spacing: unset; --missing: inherit; }
+		#override { --theme-color: orange; }
+		#initial { --theme-color: initial; }
+		#unset { --theme-color: unset; }
+	</style></head><body>
+		<div id="parent">
+			<span id="child"></span>
+			<span id="override"></span>
+			<span id="initial"></span>
+			<span id="unset"></span>
+		</div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector, property, want string; present bool }{
+		{"#child", "--theme-color", "teal", true},
+		{"#child", "--spacing", "12px", true},
+		{"#child", "--missing", "", false},
+		{"#override", "--theme-color", "orange", true},
+		{"#initial", "--theme-color", "", false},
+		{"#unset", "--theme-color", "teal", true},
+	}
+	for _, tc := range cases {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		got, ok := style.Get(tc.property)
+		if ok != tc.present || ok && got != tc.want {
+			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q (present=%v)", tc.selector, tc.property, got, ok, tc.want, tc.present)
+		}
+	}
+}
+
 func TestCSSParsingIsStableAcrossLineEndingsAndWhitespace(t *testing.T) {
 	sources := []string{
 		"#target {\n\tcolor: red;\n\tfont-weight: bold;\n}",
