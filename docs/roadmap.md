@@ -389,3 +389,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Support nested fallbacks and cycle detection.
 - [x] Cover valid, missing, nested, overridden, and cyclic variables in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS var() parsing boundaries and robustness](development/086-stage-2-css-var-parsing-boundaries.md)
+
+### Stage 086 — CSS var() parsing boundaries and robustness
+
+- [x] Respect quoted strings, escapes, and function-name boundaries.
+- [x] Cover nested functions and quoted fallback commas.
+- [ ] Add malformed-input fuzz coverage.
+- [ ] Verify tests and vet on Ubuntu, macOS, and Windows.

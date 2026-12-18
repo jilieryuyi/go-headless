@@ -1699,6 +1699,29 @@ func TestCSSVarSubstitutionAndFallback(t *testing.T) {
 	}
 }
 
+func TestCSSVarSubstitutionRespectsStringsAndFunctionBoundaries(t *testing.T) {
+	custom := map[string]string{"--x": "blue"}
+	cases := []struct {
+		name, input, want string
+		valid bool
+	}{
+		{name: "quoted single", input: "'var(--missing)'", want: "'var(--missing)'", valid: true},
+		{name: "quoted double", input: "\"var(--missing)\"", want: "\"var(--missing)\"", valid: true},
+		{name: "function name boundary", input: "myvar(--x)", want: "myvar(--x)", valid: true},
+		{name: "nested function", input: "calc(1px + var(--x))", want: "calc(1px + blue)", valid: true},
+		{name: "quoted fallback comma", input: "var(--missing, 'a,b')", want: "'a,b'", valid: true},
+		{name: "escaped quote", input: "\"literal \\\" var(--missing)\"", want: "\"literal \\\" var(--missing)\"", valid: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := resolveCSSVariables(tc.input, custom, nil)
+			if ok != tc.valid || got != tc.want {
+				t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, %v)", tc.input, got, ok, tc.want, tc.valid)
+			}
+		})
+	}
+}
+
 func TestCSSVarCyclesUseFallbackOrBecomeInvalid(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#node { --a: var(--b); --b: var(--a); color: var(--a, blue); background: var(--a); }

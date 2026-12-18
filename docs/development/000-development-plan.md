@@ -524,3 +524,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Detect cyclic custom-property references and allow a call-site fallback to recover.
 - [x] Keep CSS regression coverage in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 086 — CSS var() parsing boundaries and robustness
+
+- [x] Avoid substituting var() text inside quoted strings and escaped sequences.
+- [x] Require a function-name boundary before recognizing var().
+- [x] Cover nested functions and quoted fallback commas in root `css_test.go`.
+- [ ] Add fuzz coverage for malformed and nested var() inputs.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

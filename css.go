@@ -1595,22 +1595,55 @@ func applyCSSWideValue(values map[string]string, node *xhtml.Node, property, val
 func resolveCSSVariables(value string, custom map[string]string, stack map[string]bool) (string, bool) {
 	var out strings.Builder
 	for i := 0; i < len(value); {
-		if i+4 > len(value) || !strings.EqualFold(value[i:i+4], "var(") {
-			out.WriteByte(value[i]); i++; continue
+		ch := value[i]
+		// var() is not evaluated inside quoted strings or escaped identifiers.
+		if ch == '"' || ch == 39 {
+			quote := ch
+			out.WriteByte(ch)
+			i++
+			for i < len(value) {
+				ch = value[i]
+				out.WriteByte(ch)
+				i++
+				if ch == '\\' && i < len(value) {
+					out.WriteByte(value[i])
+					i++
+					continue
+				}
+				if ch == quote { break }
+			}
+			continue
+		}
+		if ch == '\\' {
+			out.WriteByte(ch)
+			i++
+			if i < len(value) { out.WriteByte(value[i]); i++ }
+			continue
+		}
+		isVar := i+4 <= len(value) && strings.EqualFold(value[i:i+4], "var(")
+		if isVar && i > 0 && isCSSNameByte(value[i-1]) { isVar = false }
+		if !isVar {
+			out.WriteByte(ch)
+			i++
+			continue
 		}
 		start := i + 4
-		depth, quote := 1, byte(0)
-		end := start
+		depth, quote, end := 1, byte(0), start
 		for ; end < len(value); end++ {
-			ch := value[end]
-			if ch == '\\' { end++; continue }
-			if quote != 0 { if ch == quote { quote = 0 }; continue }
-			if ch == '"' || ch == 39 { quote = ch; continue }
-			if ch == '(' { depth++ } else if ch == ')' { depth--; if depth == 0 { break } }
+			current := value[end]
+			if current == '\\' { end++; continue }
+			if quote != 0 {
+				if current == quote { quote = 0 }
+				continue
+			}
+			if current == '"' || current == 39 { quote = current; continue }
+			if current == '(' { depth++ } else if current == ')' {
+				depth--
+				if depth == 0 { break }
+			}
 		}
 		if end >= len(value) || depth != 0 { return "", false }
-		argument := value[start:end]
-		name, fallback, hasFallback := splitCSSVarArguments(argument)
+		name, fallback, hasFallback := splitCSSVarArguments(value[start:end])
 		if !strings.HasPrefix(name, "--") || len(name) < 3 { return "", false }
 		resolved, ok := resolveCSSCustomProperty(name, custom, stack)
 		if !ok && hasFallback { resolved, ok = resolveCSSVariables(fallback, custom, stack) }
@@ -1619,6 +1652,11 @@ func resolveCSSVariables(value string, custom map[string]string, stack map[strin
 		i = end + 1
 	}
 	return out.String(), true
+}
+
+func isCSSNameByte(ch byte) bool {
+	return ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' ||
+		ch >= '0' && ch <= '9' || ch == '-' || ch == '_' || ch == '\\'
 }
 
 func splitCSSVarArguments(argument string) (name, fallback string, hasFallback bool) {
