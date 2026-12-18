@@ -779,12 +779,24 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 			if flag != "i" && flag != "s" { return "", "", "", "", false }
 		}
 	} else {
-		parts := strings.Fields(valuePart)
-		if len(parts) == 0 || len(parts) > 2 { return "", "", "", "", false }
-		value = parts[0]
+		end := 0
+		for end < len(valuePart) {
+			if valuePart[end] == '\\' {
+				next := consumeCSSEscape(valuePart, end)
+				if next <= end+1 || next > len(valuePart) { return "", "", "", "", false }
+				end = next
+				continue
+			}
+			if isCSSWhitespace(valuePart[end]) { break }
+			end++
+		}
+		if end == 0 { return "", "", "", "", false }
+		value = valuePart[:end]
 		if !validCSSSelectorName(value) { return "", "", "", "", false }
-		if len(parts) == 2 {
-			flag = strings.ToLower(parts[1])
+		suffix := strings.Fields(valuePart[end:])
+		if len(suffix) > 1 { return "", "", "", "", false }
+		if len(suffix) == 1 {
+			flag = strings.ToLower(suffix[0])
 			if flag != "i" && flag != "s" { return "", "", "", "", false }
 		}
 	}
