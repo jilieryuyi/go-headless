@@ -51,3 +51,9 @@ The regular CI run for the source commit, [50218843117](https://github.com/jilie
 ## Nested functional-selector seed
 
 Extended the fuzz seed corpus in commit `be7776392b0263c9edb0d2de3daaf83e17d0d7ba` with a nested `:has(:has(:has(.target)))` case. This drives recursive functional-pseudo matching from the relative-selector path, complementing the existing single-level nested functional seed. The new source commit triggers the path-filtered bounded fuzz workflow again; its result remains pending until Actions completes.
+
+## Completed bounded fuzz run
+
+The first bounded run, [50219070471](https://github.com/jilieryuyi/go-headless/actions/runs/50219070471), completed successfully. Its dedicated 30-second fuzz step and job both report success. No crash or minimized regression was reported by the workflow.
+
+The added nested functional-pseudo seed is covered by a second run, [50219224645](https://github.com/jilieryuyi/go-headless/actions/runs/50219224645), which was still in progress at the latest check. The successful first run does not substitute for verification of that newer source commit.
