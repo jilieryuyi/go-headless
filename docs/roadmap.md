@@ -1069,3 +1069,6 @@ Stage 148 note: initial CI found a non-matching `:where(#zero)` fixture; correct
 
 
 Stage 148 update: fixed escaped punctuation being counted as specificity delimiters in CSS identifiers; added colocated regressions. Production fix `77963dfe1d8eaf5c4f6f196453894560d35611a9`; tests `441c47091d1e913fd3c2f9095883e98a039c1c45`. Exact-head verification pending.
+
+
+Stage 148 CI note: corrected an over-escaped Go rune literal in the specificity scanner (`c74ea41ca1ea519e968b280a0f294177da582a4a`). Earlier failed test/Fuzz runs were compile failures before this correction; exact-head verification pending.
