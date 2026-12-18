@@ -18,4 +18,4 @@ Static document-tree ownership only. No runtime DOM mutation or form submission 
 
 ## Status
 
-PLAN ARCHIVED; REGRESSION TESTS COMMITTED. Local Go test/vet are not available in the current GitHub-only execution environment. CI status is pending; no success is claimed.
+PLAN ARCHIVED; COLOCATED REGRESSION TESTS COMMITTED in `css_checked_state_test.go`, `css_default_state_test.go`, and `css_radio_validity_test.go`. No implementation change was required: Stage 298's resolver already enforces first-match duplicate-ID semantics and treats an empty explicit `form` value as no owner. Local Go test/vet were not run because this execution has GitHub API access but no checked-out Go workspace. CI status is pending; no success is claimed.
