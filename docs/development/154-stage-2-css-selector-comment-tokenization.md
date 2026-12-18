@@ -47,3 +47,8 @@ Exact-head Fuzz [50251871071](https://github.com/jilieryuyi/go-headless/actions/
 - [x] Removed the synthetic whitespace insertion from `stripCSSComments` in commit `76196790c64ec6f66e98e921c576e63cb9b59cf7`.
 - [x] Full tests and `go vet` passed with `CGO_ENABLED=0` on Ubuntu, macOS, and Windows in [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203).
 - [ ] The earlier green Fuzz workflow did not execute its named targets; corrected target execution is tracked in Stage 155.
+
+
+## Stage 155 Fuzz workflow reliability correction
+
+The earlier [50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071) workflow was misconfigured and did not actually run its named Fuzz targets; it should not be treated as Fuzz validation. Stage 155 corrected the shell quoting, added a comment-removal target, and now verifies execution counts. A valid three-target rerun is [50252602136](https://github.com/jilieryuyi/go-headless/actions/runs/50252602136), currently in progress.
