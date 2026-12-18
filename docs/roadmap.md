@@ -2565,3 +2565,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ubuntu and Windows full tests/vet passed in run [50300466390](https://github.com/jilieryuyi/go-headless/actions/runs/50300466390).
 - [ ] macOS exact-head validation remains queued.
 - Detailed record: [264-stage-2-css-fieldset-range-aggregate-validity.md](development/264-stage-2-css-fieldset-range-aggregate-validity.md).
+
+### Stage 265 — Numeric input step-mismatch validity
+
+**Status: PLANNED**
+
+- [ ] Evaluate `step` for number/range inputs with exact decimal arithmetic and HTML step-base precedence.
+- [ ] Include mismatch in control and aggregate form/fieldset invalidity.
+- [ ] Cover `step=any`, default/invalid step, and aligned/misaligned values.
+- [ ] Keep regressions in `css_validity_container_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [265-stage-2-css-numeric-step-mismatch-validity.md](development/265-stage-2-css-numeric-step-mismatch-validity.md).
