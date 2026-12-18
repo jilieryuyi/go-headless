@@ -1264,3 +1264,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Keep all regression tests in root `css_test.go`.
 - [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
 - Detailed plan: [151-stage-2-css-type-universal-selector-boundaries.md](151-stage-2-css-type-universal-selector-boundaries.md).
+
+
+### Stage 151 progress
+
+- [x] Add standalone/universal combinator matching regressions in root `css_test.go`.
+- [x] Fix standalone `*` matching (production commit `49eabfb6`).
+- [x] Replace Unicode-wide type-name folding with ASCII-only matching, including of-type pseudo-classes (production commit `d05a72ef`).
+- [x] Keep ID/class matching case-sensitive; isolate non-ASCII matcher checks from HTML parser normalization.
+- [x] Cross-platform tests/vet passed: [50250830938](https://github.com/jilieryuyi/go-headless/actions/runs/50250830938).
+- [ ] Exact-head bounded Fuzz: [50250830820](https://github.com/jilieryuyi/go-headless/actions/runs/50250830820).
