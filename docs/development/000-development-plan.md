@@ -1310,7 +1310,7 @@ Selector-comment tokenizer coverage was consolidated under Stage 154; the earlie
 
 ### Stage 153 — CSS custom-property dependency graph boundary audit
 
-<badge color="success">COMPLETE</badge>
+<badge color="warning">IN PROGRESS — awaiting verified Fuzz run</badge>
 
 - [x] Audit self-cycles, multi-node cycles, disconnected cycles, and acyclic paths entering/leaving cyclic components.
 - [x] Verify cycle membership is limited to nodes actually participating in a cycle; upstream dependents and unrelated properties remain valid.
@@ -1325,7 +1325,7 @@ Detailed record: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](153
 
 ### Stage 154 — CSS selector comment tokenization boundaries
 
-<badge color="success">COMPLETE</badge>
+<badge color="warning">IN PROGRESS — awaiting verified Fuzz run</badge>
 
 - [x] Remove CSS comments without synthesizing whitespace between adjacent selector tokens.
 - [x] Preserve explicit whitespace around comments as descendant combinator whitespace.
