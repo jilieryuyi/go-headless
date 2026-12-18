@@ -1170,12 +1170,15 @@ Stage 150 closed. A real right-to-left combinator matching defect was fixed: des
 
 ### Stage 151 — CSS type and universal selector matching boundaries
 
-<badge>PLANNED</badge>
+<badge color="success">COMPLETE</badge>
 
-- [ ] Audit standalone/compound universal selectors and combinator matching.
-- [ ] Cover HTML ASCII type-name case behavior, non-ASCII identifiers, escaped names, and ID/class case sensitivity.
-- [ ] Keep all tests colocated in root `css_test.go`.
+- [x] Audit standalone/compound universal selectors and combinator matching.
+- [x] Cover HTML ASCII type-name case behavior, non-ASCII identifiers, escaped names, and ID/class case sensitivity.
+- [x] Keep all tests colocated in root `css_test.go`.
 - Plan: [151-stage-2-css-type-universal-selector-boundaries.md](development/151-stage-2-css-type-universal-selector-boundaries.md).
 
 
 Stage 151 initial audit found and fixed standalone universal selector matching and Unicode-wide case folding of HTML type names. ASCII-only matching now also applies to of-type pseudo-classes; IDs/classes remain case-sensitive. Cross-platform tests/vet passed [50250830938](https://github.com/jilieryuyi/go-headless/actions/runs/50250830938); exact-head bounded Fuzz is pending [50250830820](https://github.com/jilieryuyi/go-headless/actions/runs/50250830820). See the [Stage 151 record](development/151-stage-2-css-type-universal-selector-boundaries.md).
+
+
+Stage 151 closed. Fixed standalone `*` matching and replaced Unicode-wide type-name case folding with ASCII-only comparison, including of-type structural pseudo-classes. IDs/classes remain case-sensitive; all tests remain in root `css_test.go`. Cross-platform tests/vet passed [50250830938](https://github.com/jilieryuyi/go-headless/actions/runs/50250830938); bounded Fuzz passed with 572,553 executions / 31 seconds [50250830820](https://github.com/jilieryuyi/go-headless/actions/runs/50250830820). Detailed closure: [Stage 151 record](development/151-stage-2-css-type-universal-selector-boundaries.md).
