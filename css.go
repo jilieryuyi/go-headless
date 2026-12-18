@@ -2303,8 +2303,17 @@ func isValidCSSCustomPropertyName(name string) bool {
 // dashed-ident validation used when parsing custom-property declarations.
 func decodeCSSCustomPropertyName(name string) (string, bool) {
 	decoded, ok := decodeCSSIdentifier(name)
-	if !ok || !strings.HasPrefix(decoded, "--") || !validDecodedCSSPropertyName(decoded) {
+	if !ok || !strings.HasPrefix(decoded, "--") || len(decoded) <= 2 || !utf8.ValidString(decoded) {
 		return "", false
+	}
+	first, firstSize := utf8.DecodeRuneInString(decoded[2:])
+	if first == utf8.RuneError && firstSize == 1 || unicode.IsDigit(first) {
+		return "", false
+	}
+	for _, r := range decoded[2+firstSize:] {
+		if !isCSSNameChar(r) {
+			return "", false
+		}
 	}
 	return decoded, true
 }
