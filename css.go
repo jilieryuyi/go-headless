@@ -1050,7 +1050,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    if !validName || !validCSSSelectorName(rawName) { return "", false }
    name := asciiLower(decodedName)
    switch name {
-   case "root", "empty", "checked", "required", "optional", "enabled", "disabled", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+   case "root", "empty", "checked", "required", "optional", "enabled", "disabled", "placeholder-shown", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
    case "lang":
     if i >= len(source) || source[i] != '(' { return "", false }
@@ -1943,6 +1943,39 @@ func isCSSDisabledByFieldset(node *xhtml.Node) bool {
 
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
+ if name == "placeholder-shown" {
+  tag := asciiLower(node.Data)
+  switch tag {
+  case "textarea":
+   if !hasCSSAttribute(node, "placeholder") { return false }
+   for child := node.FirstChild; child != nil; child = child.NextSibling {
+    if child.Type == xhtml.TextNode && child.Data != "" { return false }
+   }
+   return true
+  case "input":
+   if !hasCSSAttribute(node, "placeholder") { return false }
+   inputType := "text"
+   for _, attr := range node.Attr {
+    if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+     inputType = asciiLower(attr.Val)
+     break
+    }
+   }
+   switch inputType {
+   case "text", "search", "url", "tel", "email", "password":
+   default:
+    return false
+   }
+   for _, attr := range node.Attr {
+    if attr.Namespace == "" && asciiLower(attr.Key) == "value" && attr.Val != "" {
+     return false
+    }
+   }
+   return true
+  default:
+   return false
+  }
+ }
  if name == "checked" {
   switch asciiLower(node.Data) {
   case "input":
