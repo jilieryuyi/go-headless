@@ -7,9 +7,9 @@ Add language-aware matching for the CSS :lang() pseudo-class, including inherite
 ## Plan and progress
 
 - [x] Audit the existing pseudo-class normalization and matching pipeline.
-- [ ] Add root `css_test.go` coverage for exact/prefix matches, multiple ranges, ancestor inheritance, case insensitivity, and invalid arguments.
-- [ ] Normalize and validate `:lang()` arguments.
-- [ ] Match nearest applicable `lang` / `xml:lang` metadata on the element or its ancestors.
+- [x] Add root `css_test.go` coverage for exact/prefix matches, multiple ranges, ancestor inheritance, case insensitivity, and invalid arguments.
+- [x] Normalize and validate `:lang()` arguments.
+- [x] Match nearest applicable `lang` / `xml:lang` metadata on the element or its ancestors.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 
 ## Matching contract
@@ -22,3 +22,15 @@ Add language-aware matching for the CSS :lang() pseudo-class, including inherite
 - Invalid or empty ranges invalidate the pseudo-class.
 - Tests remain in root `css_test.go`.
 - CI failures or queue delays do not block subsequent development, but validation remains explicitly pending.
+
+
+## Implementation update
+
+- Added `:lang()` support to CSS pseudo-class normalization and matching.
+- Supports ASCII case-insensitive exact and hyphen-delimited prefix matches, comma-separated ranges, and the standalone wildcard.
+- Language metadata is inherited from the nearest ancestor with `lang` or `xml:lang`; an explicitly empty value stops inheritance.
+- Added two tests in root `css_test.go` covering inherited language, prefix boundaries, multiple ranges, wildcard matching, case handling, and invalid arguments.
+- Test commit: `d4c4406ac2f8072a352362b5eba079aef1dc8fa6`.
+- Implementation commit: `1c5a4c1072a17ebf5ce8edd222a9bd276aa8be0c`.
+- A later compatibility fix reverted only the unrelated top-level strict-selector-list change; `:lang()` implementation remains in the current tree.
+- Exact final-head CI validation is pending.
