@@ -19,5 +19,5 @@ Lock down specificity calculation for relative selector lists passed to `:has()`
 
 ## Verification
 
-- Pending exact-head GitHub Actions `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- Passed exact-head GitHub Actions Run `50212513729`: `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` succeeded on Ubuntu, macOS, and Windows.
 
