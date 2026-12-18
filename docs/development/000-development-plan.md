@@ -570,3 +570,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Detect all properties participating in mutual and self-cycles before resolving fallback values.
 - [x] Preserve use-site fallback recovery for cyclic custom properties and test quoted/escaped scanner boundaries.
 - [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50208844030).
+
+
+### Stage 092 — Iterative CSS custom-property cycle traversal
+
+- [x] Replace recursive dependency DFS with an explicit stack.
+- [x] Add a 12,000-property long-chain regression for acyclic and cyclic graphs.
+- [x] Add bounded fuzz coverage and a representative cycle-graph benchmark in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
