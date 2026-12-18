@@ -33,4 +33,5 @@ The first run on the earlier test commit [50301631579](https://github.com/jilier
 
 - [x] Correct the whitespace character set and add direct helper coverage.
 - [x] Exact-head run [50301845228](https://github.com/jilieryuyi/go-headless/actions/runs/50301845228): Ubuntu full tests and vet passed.
-- [ ] Windows test/vet still running; macOS remains queued at last check.
+- [x] Windows full tests and vet also passed in exact-head run [50301845228](https://github.com/jilieryuyi/go-headless/actions/runs/50301845228).
+- [ ] macOS remains queued at last check.
