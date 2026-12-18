@@ -3524,9 +3524,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 367 — HTML namespace applicability for editability, placeholder, and range pseudo-classes
-**Status: PLANNED**
-- [ ] Make native `:read-write` / `:read-only` input and textarea handling namespace-aware.
-- [ ] Restrict `:placeholder-shown`, `:in-range`, and `:out-of-range` to applicable HTML namespace controls.
-- [ ] Add colocated SVG / MathML and HTML integration-point regression coverage.
-- [ ] Verify exact-head Go tests and vet on Ubuntu, Windows, and macOS; CI does not block Stage 368.
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI PENDING**
+- [x] Make native `:read-write` / `:read-only` input and textarea handling namespace-aware.
+- [x] Restrict `:placeholder-shown`, `:in-range`, and `:out-of-range` to applicable HTML namespace controls.
+- [x] Add colocated SVG / MathML and HTML integration-point regressions in `css_editability_test.go` and `css_input_state_test.go`.
+- [x] Commit implementation `fbd82cb`, editability tests `46ab939`, and input-state tests `3aa90a9`.
+- [ ] Exact-head Go CI [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) is queued; CI does not block Stage 368.
 - Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](development/367-stage-2-css-editability-placeholder-range-namespace.md).
