@@ -1,0 +1,26 @@
+# Stage 067 — CSS :not() selector-list support
+
+## Goal
+
+Complete the supported functional-pseudo-class behavior by extending `:not()` to accept selector lists and complex selector branches.
+
+## Implementation
+
+- Parse a non-empty selector list inside `:not()`.
+- Reject unsupported nested `:not()` forms to avoid ambiguous recursion in the bounded selector implementation.
+- Match each argument against the subject element using the existing full selector matcher.
+- Apply the maximum argument specificity to `:not()`.
+- Keep selector implementation in `css.go` and all CSS regression tests together in `css_test.go`.
+
+## Regression coverage
+
+`TestCSSNotFunctionalPseudoClassSelectorLists` covers multiple arguments, complex combinator branches, negative matching, empty argument rejection, and cascade specificity.
+
+## Verification
+
+- Static source review completed.
+- Exact-head cross-platform `go test` and `go vet` verification is pending. Stage acceptance requires all three CI platforms to pass.
+
+## Follow-up
+
+Review nested functional pseudo-class behavior and selector-list invalid-branch recovery without claiming full Selectors Level 4 conformance.
