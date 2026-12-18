@@ -1670,6 +1670,52 @@ func TestCSSCustomPropertiesInheritByDefault(t *testing.T) {
 	}
 }
 
+func TestCSSVarSubstitutionAndFallback(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#parent { --accent: teal; --gap: 8px; color: var(--accent); }
+		#child { color: var(--missing, red); margin: var(--gap); padding: var(--missing, var(--gap, 3px)); }
+		#nested { --alias: var(--accent); color: var(--alias); }
+		#override { --accent: purple; color: var(--accent); }
+		#bad { color: var(--missing); }
+	</style></head><body>
+		<div id="parent"><span id="child"></span><span id="nested"></span><span id="override"></span><span id="bad"></span></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	cases := []struct { selector, property, want string }{
+		{"#parent", "color", "teal"},
+		{"#child", "color", "red"},
+		{"#child", "margin", "8px"},
+		{"#child", "padding", "8px"},
+		{"#nested", "color", "teal"},
+		{"#override", "color", "purple"},
+		{"#bad", "color", "black"},
+	}
+	for _, tc := range cases {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q", tc.selector, tc.property, got, ok, tc.want)
+		}
+	}
+}
+
+func TestCSSVarCyclesUseFallbackOrBecomeInvalid(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#node { --a: var(--b); --b: var(--a); color: var(--a, blue); background: var(--a); }
+		#nested { color: var(--missing, var(--also-missing, green)); }
+	</style></head><body><div id="node"></div><div id="nested"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	node, err := doc.ComputedStyle("#node")
+	if err != nil { t.Fatal(err) }
+	if got, _ := node.Get("color"); got != "blue" { t.Errorf("cyclic var fallback color = %q, want blue", got) }
+	if _, ok := node.Get("--a"); ok { t.Error("cyclic custom property --a should be invalid and absent") }
+	if _, ok := node.Get("--b"); ok { t.Error("cyclic custom property --b should be invalid and absent") }
+	if got, _ := node.Get("background"); got != "transparent" { t.Errorf("invalid background should retain modeled initial absence/default; got %q", got) }
+	nested, err := doc.ComputedStyle("#nested")
+	if err != nil { t.Fatal(err) }
+	if got, _ := nested.Get("color"); got != "green" { t.Errorf("nested fallback = %q, want green", got) }
+}
+
 func TestCSSParsingIsStableAcrossLineEndingsAndWhitespace(t *testing.T) {
 	sources := []string{
 		"#target {\n\tcolor: red;\n\tfont-weight: bold;\n}",

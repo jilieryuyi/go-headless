@@ -515,3 +515,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify child overrides and missing-parent custom properties do not produce fabricated empty values.
 - [x] Keep all CSS regression tests together in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 085 — CSS var() substitution and fallback
+
+- [x] Resolve `var(--name)` in computed custom-property values and ordinary supported declarations.
+- [x] Support nested var() references and comma-separated fallback values.
+- [x] Detect cyclic custom-property references and allow a call-site fallback to recover.
+- [x] Keep CSS regression coverage in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

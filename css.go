@@ -1535,44 +1535,114 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: cssSpecificity{inline: 1}, order: int(^uint(0)>>1)})
 		}
 	}
+	// Resolve custom properties before ordinary declarations so var() can
+	// reference values declared on the same element regardless of map order.
 	for property, candidate := range candidates {
-		switch candidate.value {
-		case "inherit":
-			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
-				if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok {
-					values[property] = inherited
-				} else {
-					delete(values, property)
-				}
-			} else if strings.HasPrefix(property, "--") {
-				delete(values, property)
-			}
-		case "initial":
-			if initial, ok := initialCSSValues[property]; ok {
-				values[property] = initial
-			} else {
-				delete(values, property)
-			}
-		case "unset":
-			// CSS-wide unset behaves as inherit for inherited properties and
-			// as initial for non-inherited properties.
-			if isInheritedCSSProperty(property) {
-				if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
-					if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok {
-						values[property] = inherited
-					}
-				}
-			} else if initial, ok := initialCSSValues[property]; ok {
-				values[property] = initial
-			} else {
-				delete(values, property)
-			}
-		default:
-			values[property] = candidate.value
+		if strings.HasPrefix(property, "--") {
+			applyCSSWideValue(values, node, property, candidate.value, rules, cache)
 		}
+	}
+	customProperties := make(map[string]string)
+	for property, value := range values {
+		if strings.HasPrefix(property, "--") { customProperties[property] = value }
+	}
+	for property, value := range customProperties {
+		resolved, ok := resolveCSSVariables(value, customProperties, nil)
+		if !ok { delete(values, property) } else { values[property] = resolved }
+	}
+	customProperties = make(map[string]string)
+	for property, value := range values {
+		if strings.HasPrefix(property, "--") { customProperties[property] = value }
+	}
+	for property, candidate := range candidates {
+		if strings.HasPrefix(property, "--") { continue }
+		value := candidate.value
+		if strings.Contains(value, "var(") {
+			resolved, ok := resolveCSSVariables(value, customProperties, nil)
+			if !ok { continue } // Invalid at computed-value time; retain modeled initial/inherited value.
+			value = resolved
+		}
+		applyCSSWideValue(values, node, property, value, rules, cache)
 	}
 	cache[node] = values
 	return values
+}
+
+
+func applyCSSWideValue(values map[string]string, node *xhtml.Node, property, value string, rules []cssRule, cache map[*xhtml.Node]map[string]string) {
+	switch value {
+	case "inherit":
+		if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
+			if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok {
+				values[property] = inherited
+			} else { delete(values, property) }
+		} else if strings.HasPrefix(property, "--") { delete(values, property) }
+	case "initial":
+		if initial, ok := initialCSSValues[property]; ok { values[property] = initial } else { delete(values, property) }
+	case "unset":
+		if isInheritedCSSProperty(property) {
+			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
+				if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok { values[property] = inherited } else { delete(values, property) }
+			} else if strings.HasPrefix(property, "--") { delete(values, property) }
+		} else if initial, ok := initialCSSValues[property]; ok { values[property] = initial } else { delete(values, property) }
+	default:
+		values[property] = value
+	}
+}
+
+// resolveCSSVariables substitutes var() references. The stack detects cycles
+// while allowing a fallback to recover from a missing or cyclic reference.
+func resolveCSSVariables(value string, custom map[string]string, stack map[string]bool) (string, bool) {
+	var out strings.Builder
+	for i := 0; i < len(value); {
+		if i+4 > len(value) || !strings.EqualFold(value[i:i+4], "var(") {
+			out.WriteByte(value[i]); i++; continue
+		}
+		start := i + 4
+		depth, quote := 1, byte(0)
+		end := start
+		for ; end < len(value); end++ {
+			ch := value[end]
+			if ch == '\\\\' { end++; continue }
+			if quote != 0 { if ch == quote { quote = 0 }; continue }
+			if ch == '"' || ch == '\\'' { quote = ch; continue }
+			if ch == '(' { depth++ } else if ch == ')' { depth--; if depth == 0 { break } }
+		}
+		if end >= len(value) || depth != 0 { return "", false }
+		argument := value[start:end]
+		name, fallback, hasFallback := splitCSSVarArguments(argument)
+		if !strings.HasPrefix(name, "--") || len(name) < 3 { return "", false }
+		resolved, ok := resolveCSSCustomProperty(name, custom, stack)
+		if !ok && hasFallback { resolved, ok = resolveCSSVariables(fallback, custom, stack) }
+		if !ok { return "", false }
+		out.WriteString(resolved)
+		i = end + 1
+	}
+	return out.String(), true
+}
+
+func splitCSSVarArguments(argument string) (name, fallback string, hasFallback bool) {
+	depth, quote := 0, byte(0)
+	for i := 0; i < len(argument); i++ {
+		ch := argument[i]
+		if ch == '\\\\' { i++; continue }
+		if quote != 0 { if ch == quote { quote = 0 }; continue }
+		if ch == '"' || ch == '\\'' { quote = ch; continue }
+		if ch == '(' { depth++ } else if ch == ')' && depth > 0 { depth-- } else if ch == ',' && depth == 0 {
+			return strings.TrimSpace(argument[:i]), strings.TrimSpace(argument[i+1:]), true
+		}
+	}
+	return strings.TrimSpace(argument), "", false
+}
+
+func resolveCSSCustomProperty(name string, custom map[string]string, stack map[string]bool) (string, bool) {
+	value, ok := custom[name]
+	if !ok || stack[name] { return "", false }
+	if stack == nil { stack = make(map[string]bool) }
+	stack[name] = true
+	resolved, valid := resolveCSSVariables(value, custom, stack)
+	delete(stack, name)
+	return resolved, valid
 }
 
 func applyCandidate(candidates map[string]cssCandidate, property string, next cssCandidate) {

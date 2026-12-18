@@ -378,3 +378,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Resolve `inherit` and `unset` from the parent and model `initial` as absent.
 - [x] Cover explicit values, overrides, and missing parent values in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS var() substitution and fallback](development/085-stage-2-css-var-substitution-fallback.md)
+
+
+### Stage 085 — CSS var() substitution and fallback
+
+- [x] Resolve custom property references in computed values.
+- [x] Support nested fallbacks and cycle detection.
+- [x] Cover valid, missing, nested, overridden, and cyclic variables in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
