@@ -1963,3 +1963,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Verify full tests/vet on Ubuntu and Windows (run `50278474112`).
 - [ ] Verify macOS tests/vet and bounded relative-selector Fuzz (run `50278474185`).
 - Detailed record: [205-stage-2-css-has-nested-pseudo-specificity.md](205-stage-2-css-has-nested-pseudo-specificity.md).
+
+
+### Stage 206 — CSS :has() nested functional pseudo-class matching
+
+- [x] Inspect :is(), :not(), and :where() matcher composition inside compound selectors used by :has().
+- [ ] Add colocated DOM matching regressions, negative cases, and authored/normalized equivalence in root `css_test.go`.
+- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded selector Fuzz.
+- Detailed record: [206-stage-2-css-has-nested-functional-matching.md](206-stage-2-css-has-nested-functional-matching.md).
