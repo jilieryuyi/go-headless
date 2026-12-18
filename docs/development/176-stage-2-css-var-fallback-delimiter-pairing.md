@@ -44,3 +44,11 @@ Pending CI triggered by code/test commits `bf0196d` and `669d9cb`.
 - [x] Reworked both regressions to call `splitCSSVarArguments` directly with balanced inputs, asserting that a comma remains nested until the outer matching closer is consumed.
 - [ ] Corrected exact-head Go run [50262792980](https://github.com/jilieryuyi/go-headless/actions/runs/50262792980) is queued; bounded CSS Fuzz run [50262792695](https://github.com/jilieryuyi/go-headless/actions/runs/50262792695) is queued.
 - The initial failed run is recorded transparently; the corrected run will determine stage validation. CI does not block further work.
+
+
+## Latest CI snapshot
+
+- [x] Corrected Go run [50262792980](https://github.com/jilieryuyi/go-headless/actions/runs/50262792980): Ubuntu and Windows test/vet jobs passed.
+- [ ] macOS remains queued in the same run.
+- [ ] Bounded CSS Fuzz run [50262792695](https://github.com/jilieryuyi/go-headless/actions/runs/50262792695) remains in progress.
+- Stage 176 remains open pending macOS and Fuzz completion; later development continues independently.
