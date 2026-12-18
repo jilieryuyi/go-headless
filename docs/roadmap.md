@@ -3392,9 +3392,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 354 — Radio :indeterminate state across owned and unowned groups
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
-- [ ] Cover unowned radio-group indeterminacy with and without a checked peer.
-- [ ] Verify Form Owner partitions prevent checkedness leakage.
-- [ ] Pin missing/empty name behavior for radio group membership.
-- [ ] Keep tests with CSS form-state pseudo-class coverage; CI does not gate subsequent work.
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+- [x] Cover unowned radio-group indeterminacy with and without a checked peer.
+- [x] Verify Form Owner partitions prevent checkedness leakage.
+- [x] Pin missing/empty name behavior for radio group membership.
+- [x] Keep tests in css_default_state_test.go; no production change was needed.
+- [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [354-stage-2-css-radio-indeterminate-owner-boundaries.md](development/354-stage-2-css-radio-indeterminate-owner-boundaries.md).
