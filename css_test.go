@@ -1201,3 +1201,49 @@ func TestCSSNestedFunctionalPseudoClassComposition(t *testing.T) {
 		t.Errorf("nested :is() alternative should match .featured: border-color = %q", got)
 	}
 }
+
+
+func TestCSSForgivingFunctionalPseudoClassSelectorLists(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.target { color: red; font-style: italic; }
+		:is(.missing, :unsupported, #target, .also-missing >) { color: blue; }
+		:where(.missing, :unknown, #target, .broken >) { font-weight: bold; }
+		:is(.missing, #target,) { text-decoration: underline; }
+		:where(.missing, #target,) { border-color: green; }
+		.target { background-color: yellow; }
+	</style>
+	<div id="target" class="target"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		":is(.missing, :unsupported, #target, .also-missing >)",
+		":where(.missing, :unknown, #target, .broken >)",
+		":is(.missing, #target,)",
+		":where(.missing, #target,)",
+	} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != "target" {
+			t.Errorf("forgiving selector %q matched %#v, want #target", selector, got)
+		}
+	}
+	for _, selector := range []string{":is(:unsupported, :unknown)", ":where(:unsupported, :unknown)", ":is(,)", ":where(,)"} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("selector with no valid branches %q unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	for property, want := range map[string]string{
+		"color": "blue",
+		"font-style": "italic",
+		"font-weight": "bold",
+		"text-decoration": "underline",
+		"border-color": "green",
+	} {
+		if got, _ := style.Get(property); got != want {
+			t.Errorf("%s = %q, want %q", property, got, want)
+		}
+	}
+}
