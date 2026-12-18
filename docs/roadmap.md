@@ -1461,3 +1461,6 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Reject malformed quoted strings at the shared function scanner boundary.
 - [ ] Verify exact-head Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
 - Detailed record: [Stage 175](development/175-stage-2-css-function-string-newline-boundaries.md).
+
+
+Stage 175 verification update: Ubuntu test/vet passed and Windows test/vet steps completed successfully on exact code/test head `903cfd084020d4108e1075eb09058dd1fd133c63`; macOS remains queued in [Go run 50262338845](https://github.com/jilieryuyi/go-headless/actions/runs/50262338845), and bounded CSS Fuzz [50262338779](https://github.com/jilieryuyi/go-headless/actions/runs/50262338779) is running. Stage remains in progress; CI does not block further work.
