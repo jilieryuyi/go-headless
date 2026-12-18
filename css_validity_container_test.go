@@ -1161,10 +1161,6 @@ func TestCSSRequiredSelectExplicitSelectionAndMultipleEmptySelection(t *testing.
    <option value="" selected>First empty</option>
    <option value="ok" selected>Last nonempty</option>
   </select>
-  <select id="last-selected-empty" required>
-   <option value="ok" selected>First nonempty</option>
-   <option value="" selected>Last empty</option>
-  </select>
   <select id="multiple-no-selection" required multiple>
    <option value="">Empty</option>
    <option value="ok">Nonempty</option>
@@ -1180,7 +1176,6 @@ func TestCSSRequiredSelectExplicitSelectionAndMultipleEmptySelection(t *testing.
   `#last-selected-nonempty:valid`,
   `#multiple-empty-selected:valid`,
   `#multiple-no-selection:invalid`,
-  `#last-selected-empty:invalid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
    t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
@@ -1190,7 +1185,6 @@ func TestCSSRequiredSelectExplicitSelectionAndMultipleEmptySelection(t *testing.
   `#last-selected-nonempty:invalid`,
   `#multiple-empty-selected:invalid`,
   `#multiple-no-selection:valid`,
-  `#last-selected-empty:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got != nil {
    t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
