@@ -1681,6 +1681,6 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit confirms one-pass comment removal is required to avoid consuming delimiters synthesized by comment deletion.
-- [ ] Add regression and Fuzz coverage for escape, quote, malformed-string, and comment boundaries.
-- [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Add regression and Fuzz coverage for escape, quote, malformed-string, and comment boundaries (`f613df6`; corrected fixtures `db02a50`).
+- [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz (exact code/test head pending).
 - Detailed record: [Stage 193](development/193-stage-2-css-comment-lexical-boundary-consistency.md).
