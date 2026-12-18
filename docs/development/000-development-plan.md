@@ -1327,3 +1327,16 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Archive discoveries, any fixes, commit identifiers, and exact-head validation in the stage record and update this plan/Roadmap.
 
 Detailed record: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](153-stage-2-css-custom-property-cycle-graph-boundaries.md).
+
+
+### Stage 154 — CSS selector comment tokenization boundaries
+
+**Status: IN PROGRESS**
+
+- [ ] Remove CSS comments without synthesizing whitespace between adjacent selector tokens.
+- [ ] Preserve explicit whitespace around comments as descendant combinator whitespace.
+- [ ] Verify comment-like text inside quoted attribute values remains literal.
+- [ ] Verify unterminated trailing comments consume the remaining selector input without invalidating the valid prefix.
+- [ ] Keep all selector regressions colocated in root `css_test.go`.
+- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-css-selector-comment-tokenization.md).
