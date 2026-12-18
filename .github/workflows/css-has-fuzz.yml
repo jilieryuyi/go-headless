@@ -39,9 +39,14 @@ jobs:
         env:
           CGO_ENABLED: '0'
           GOMAXPROCS: '2'
-        run: go test -run '^ -fuzz '^FuzzCSSHasRelativeSelectorNoPanic -fuzztime=30s .
+        run: go test -run=^$ -fuzz=^FuzzCSSHasRelativeSelectorNoPanic$ -fuzztime=30s .
+      - name: Run bounded CSS comment-removal fuzzing
+        env:
+          CGO_ENABLED: '0'
+          GOMAXPROCS: '2'
+        run: go test -run=^$ -fuzz=^FuzzCSSCommentRemovalDeterminism$ -fuzztime=30s .
       - name: Run bounded custom-property cycle graph fuzzing
         env:
           CGO_ENABLED: '0'
           GOMAXPROCS: '2'
-        run: go test -run '^ -fuzz '^FuzzCSSCustomPropertyCycleGraph -fuzztime=30s .
+        run: go test -run=^$ -fuzz=^FuzzCSSCustomPropertyCycleGraph$ -fuzztime=30s .
