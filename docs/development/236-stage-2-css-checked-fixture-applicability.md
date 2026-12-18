@@ -8,7 +8,7 @@ Correct legacy CSS regression fixtures so checked inputs explicitly use a checkb
 
 - [x] Inspect Stage 235 CI baseline failures and their exact assertions.
 - [x] Confirm :checked is intentionally limited to checkbox/radio inputs and selected options.
-- [ ] Correct the two root css_test.go fixtures that currently use an implicit text input.
+- [x] Correct the two root css_test.go fixtures that currently use an implicit text input.
 - [ ] Run focused/full tests and vet; record exact-head CI status.
 
 ## Scope
@@ -25,5 +25,5 @@ Correct legacy CSS regression fixtures so checked inputs explicitly use a checkb
 ## Commits
 
 - Plan: pending.
-- Test correction: pending.
+- Test correction: 7d9b3fab71c1df486786fe37b941c4aeca2f9b8a.
 - Verification: pending.
