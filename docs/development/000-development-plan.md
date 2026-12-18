@@ -3029,6 +3029,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Audit current matcher and confirm CSS namespace prefixes and `@namespace` are not implemented.
 - [x] Define stylesheet-scoped namespace mappings, explicit namespace constraints, and propagation into functional pseudo-class selector lists; recorded in Stage 374 design decisions.
+- [x] Implement stylesheet-order `@namespace` parsing and rule-local namespace snapshots (`cbbb3b5`, `e754e82`).
+- [x] Add colocated namespace declaration parser tests (`222b7e6`, `5688b5c`).
 - [ ] Implement namespace-qualified type and universal selectors.
 - [ ] Add colocated selector and namespace declaration regressions in `css_test.go`.
 - [ ] Verify exact-head Go CI and CSS fuzz workflow; CI does not block Stage 375.
