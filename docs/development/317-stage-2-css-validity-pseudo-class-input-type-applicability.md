@@ -7,12 +7,12 @@ Audit the boundary between form controls and constraint-validation candidates. V
 ## Plan and progress
 
 - [x] Inspect `:valid`/`:invalid` dispatch, form-control classification, candidate filtering, and required applicability.
-- [ ] Add colocated regression tests in `css_validity_container_test.go` for unknown input type fallback and barred hidden/button/submit/reset/image types.
-- [ ] Cover range/color required-inapplicability and readonly checkbox behavior.
-- [ ] Assert barred controls match neither validity pseudo-class while candidate controls and aggregate form/fieldset states remain consistent.
+- [x] Add colocated regression tests in `css_validity_container_test.go` for unknown input type fallback and barred hidden/button/submit/reset/image types.
+- [x] Cover range/color required-inapplicability and readonly checkbox behavior.
+- [x] Assert barred controls match neither validity pseudo-class while candidate controls and aggregate form/fieldset states remain consistent.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 318.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; IMPLEMENTATION AND REGRESSION TESTS COMMITTED; VALIDATION PENDING.
