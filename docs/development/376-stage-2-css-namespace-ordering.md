@@ -22,11 +22,20 @@ Align stylesheet namespace declaration handling with CSS ordering rules and prov
 ## Progress
 
 - [x] Audit namespace prelude ordering and identify the late-declaration acceptance gap.
-- [ ] Implement stylesheet prelude state and late-declaration rejection.
-- [ ] Add colocated ordering and multi-style isolation regressions.
+- [x] Implement stylesheet prelude state and ignore late @namespace declarations (`76a0803`).
+- [x] Add colocated late-declaration, import ordering, and multiple-style-element isolation regressions (`d8d2729`, `fd0fabf`).
 - [ ] Verify exact-head cross-platform Go CI and CSS fuzzing.
 - [ ] Update plan, roadmap, and this record with exact commits and validation.
 
 ## Status
 
-PLANNED; implementation has not started.
+IN PROGRESS; prelude ordering and stylesheet isolation implementation and tests are committed. Exact-head CI is queued.
+
+
+## Substage 376A — namespace prelude enforcement
+
+- Accept @namespace declarations only while the stylesheet remains in its prelude; @charset and @import statements may precede them.
+- Ignore namespace declarations appearing after a style rule or other non-prelude rule.
+- Keep separate style elements' prefix mappings isolated through collectCSSRules.
+- Colocated tests cover late prefix redeclarations, @import-before-@namespace ordering, and conflicting prefixes in separate style elements (d8d2729, fd0fabf).
+- Exact-head Go CI run 50334611631 and CSS fuzz run 50334611617 are queued.
