@@ -2291,3 +2291,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement bounded static matching for supported text input types and textarea.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [228-stage-2-css-read-only-read-write-pseudo-classes.md](228-stage-2-css-read-only-read-write-pseudo-classes.md).
+
+
+### Stage 229 — CSS :default pseudo-class
+
+- [x] Audit checked state and submit-button selection behavior.
+- [x] Add colocated css_test.go coverage for default checked controls, selected options, and default submit buttons.
+- [x] Implement bounded static :default matching.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [229-stage-2-css-default-pseudo-class.md](229-stage-2-css-default-pseudo-class.md).
