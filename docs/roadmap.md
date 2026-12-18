@@ -3512,3 +3512,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Initial implementation head `0a991e2` passed test and vet on Ubuntu and Windows in [run 50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603); macOS remains queued.
 - [ ] Final expanded head `a8e6a77` requires exact-head validation; CI does not block Stage 366.
 - Detailed record: [365-stage-2-css-disabled-pseudo-namespace-applicability.md](development/365-stage-2-css-disabled-pseudo-namespace-applicability.md).
+
+
+### Stage 366 — HTML namespace applicability for checked/default/indeterminate pseudo-classes
+**Status: PLANNED**
+- [ ] Restrict `:checked`, `:default`, and `:indeterminate` to applicable HTML namespace controls / progress elements.
+- [ ] Add colocated SVG / MathML foreign-content and HTML integration-point tests in css_default_state_test.go.
+- [ ] Verify exact-head Go tests and vet on Ubuntu, Windows, and macOS; CI does not block Stage 367.
+- Detailed record: [366-stage-2-css-checked-default-indeterminate-namespace.md](development/366-stage-2-css-checked-default-indeterminate-namespace.md).
