@@ -2046,3 +2046,22 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add inherited language-range matching for `:lang()`.
 - [ ] Add colocated CSS tests and cross-platform validation.
 - Detailed record: [Stage 220](development/220-stage-2-css-lang-pseudo-class.md).
+
+
+### Stage 219 — Top-level CSS selector-list recovery
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Preserve forgiving recovery of valid branches when other top-level selector-list branches are malformed.
+- [x] Add colocated CSS regression tests for this compatibility contract.
+- [ ] Verify exact-head tests and vet across supported platforms.
+- Detailed record: [Stage 219](development/219-stage-2-css-top-level-selector-list-error-handling.md).
+
+### Stage 220 — CSS :lang() selector support
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated tests for language ranges, inherited metadata, and invalid arguments.
+- [x] Implement inherited `:lang()` matching.
+- [ ] Verify exact-head tests and vet across supported platforms.
+- Detailed record: [Stage 220](development/220-stage-2-css-lang-pseudo-class.md).
