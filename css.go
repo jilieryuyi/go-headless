@@ -1050,7 +1050,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    if !validName || !validCSSSelectorName(rawName) { return "", false }
    name := asciiLower(decodedName)
    switch name {
-   case "root", "empty", "checked", "default", "required", "optional", "enabled", "disabled", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+   case "root", "empty", "checked", "default", "required", "optional", "valid", "invalid", "enabled", "disabled", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
    case "lang":
     if i >= len(source) || source[i] != '(' { return "", false }
@@ -1942,6 +1942,70 @@ func isCSSDisabledByFieldset(node *xhtml.Node) bool {
 }
 
 
+
+func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
+ if node == nil || node.Type != xhtml.ElementNode { return false }
+ tag := asciiLower(node.Data)
+ if tag != "input" && tag != "select" && tag != "textarea" { return false }
+ if hasCSSAttribute(node, "disabled") || isCSSDisabledByFieldset(node) { return false }
+ if tag == "input" {
+  kind := "text"
+  for _, attr := range node.Attr {
+   if attr.Namespace == "" && asciiLower(attr.Key) == "type" { kind = asciiLower(attr.Val); break }
+  }
+  switch kind {
+  case "hidden", "button", "submit", "reset", "image":
+   return false
+  }
+  if hasCSSAttribute(node, "readonly") && (kind == "text" || kind == "search" || kind == "url" || kind == "tel" || kind == "email" || kind == "password") { return false }
+ }
+ return true
+}
+
+func isCSSStaticallyValidControl(node *xhtml.Node) bool {
+ if !isCSSConstraintValidationCandidate(node) { return false }
+ tag := asciiLower(node.Data)
+ value := ""
+	hasValue := false
+ for _, attr := range node.Attr {
+  if attr.Namespace == "" && asciiLower(attr.Key) == "value" { value, hasValue = attr.Val, true; break }
+ }
+ if tag == "textarea" {
+  value = ""
+  for child := node.FirstChild; child != nil; child = child.NextSibling {
+   if child.Type == xhtml.TextNode { value += child.Data }
+  }
+  hasValue = true
+ }
+ if hasCSSAttribute(node, "required") {
+  if tag == "select" {
+   selected := false
+   var walk func(*xhtml.Node)
+   walk = func(current *xhtml.Node) {
+    for child := current.FirstChild; child != nil; child = child.NextSibling {
+     if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") && hasCSSAttribute(child, "selected") && !hasCSSAttribute(child, "disabled") { selected = true }
+     walk(child)
+    }
+   }
+   walk(node)
+   if !selected { return false }
+  } else if !hasValue || value == "" { return false }
+ }
+ if tag == "input" {
+  kind := "text"
+  for _, attr := range node.Attr {
+   if attr.Namespace == "" && asciiLower(attr.Key) == "type" { kind = asciiLower(attr.Val); break }
+  }
+  if kind == "email" && value != "" {
+   if !strings.Contains(value, "@") || strings.HasPrefix(value, "@") || strings.HasSuffix(value, "@") || strings.ContainsAny(value, " \t\r\n") { return false }
+  }
+  if kind == "url" && value != "" {
+   if !strings.Contains(value, "://") { return false }
+  }
+ }
+ return true
+}
+
 func isCSSSubmitButton(node *xhtml.Node) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  switch asciiLower(node.Data) {
@@ -2055,8 +2119,8 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
      break
     }
    }
-   return (inputType == "checkbox" || inputType == "radio") && hasCSSAttribute(node, "checked") ||
-    inputType == "submit" || inputType == "image" && isCSSDefaultSubmitButton(node)
+   if inputType == "checkbox" || inputType == "radio" { return hasCSSAttribute(node, "checked") }
+   return (inputType == "submit" || inputType == "image") && isCSSDefaultSubmitButton(node)
   case "option":
    return hasCSSAttribute(node, "selected")
   case "button":
@@ -2074,6 +2138,11 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   default:
    return false
   }
+ }
+ if name == "valid" || name == "invalid" {
+  valid := isCSSStaticallyValidControl(node)
+  if name == "valid" { return valid }
+  return !valid && isCSSConstraintValidationCandidate(node)
  }
  if name == "required" || name == "optional" {
   tag := asciiLower(node.Data)
