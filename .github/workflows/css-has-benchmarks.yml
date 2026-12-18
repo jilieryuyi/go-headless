@@ -1,0 +1,31 @@
+name: CSS :has() benchmarks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  memo-cache:
+    name: CSS :has() memo-cache benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: true
+      - name: Run memo-cache allocation benchmarks
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          go test -run '^$' -bench '^BenchmarkCSSHasRelativeMemoCacheAllocations$' -benchmem -count=5 | tee css-has-memo-benchmarks.txt
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-has-memo-benchmarks
+          path: css-has-memo-benchmarks.txt
+          if-no-files-found: error
