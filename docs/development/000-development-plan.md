@@ -2155,3 +2155,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Exact-head Windows tests/vet passed; job cleanup was finishing at last check.
 - [ ] macOS tests/vet remains queued (run `50283848005`).
 - Detailed record: [218-stage-1-element-scoped-selector-queries.md](218-stage-1-element-scoped-selector-queries.md).
+
+
+### Stage 219 — Unforgiving top-level CSS selector lists
+
+- [x] Audit selector-list parsing and call sites.
+- [ ] Add `css_test.go` coverage for invalid top-level selector branches and forgiving functional pseudo-classes.
+- [ ] Apply strict selector-list parsing to stylesheet rules and top-level selector queries.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [219-stage-2-css-top-level-selector-list-error-handling.md](219-stage-2-css-top-level-selector-list-error-handling.md).
