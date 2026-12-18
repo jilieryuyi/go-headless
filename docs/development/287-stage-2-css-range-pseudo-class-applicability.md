@@ -22,4 +22,4 @@ The audit and CI exposed that the existing constraint-validation gate is intenti
 - Added colocated coverage for disabled/readonly barriers, supported input types, missing/invalid bounds, range defaults, inclusive bounds, and one-sided limits.
 - Final test commit: [e6fa06d6722ba1d61d8cba0bb1472b1d3efa4d95](https://github.com/jilieryuyi/go-headless/commit/e6fa06d6722ba1d61d8cba0bb1472b1d3efa4d95).
 - The intermediate matcher experiment failed existing Ubuntu regression tests and was reverted in [3dd8ed84](https://github.com/jilieryuyi/go-headless/commit/3dd8ed84e65f382d1f33514f2aca4a8f32dae8b0).
-- Final exact-head CI validation pending.
+- Exact test commit run [50309875770](https://github.com/jilieryuyi/go-headless/actions/runs/50309875770): Ubuntu passed; Windows is running; macOS is queued.
