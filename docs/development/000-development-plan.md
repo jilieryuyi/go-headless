@@ -397,7 +397,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add Go fuzz targets for selector tokenization and selector-list parsing with representative valid and malformed seeds.
 - [x] Assert deterministic tokenizer output and deterministic selector-list serialization for repeated inputs.
 - [x] Keep fuzz targets and all CSS tests together in `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50212124521).
 
 
 ### Stage 072 — CSS selector matching fuzz safety
