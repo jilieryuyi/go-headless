@@ -27,10 +27,12 @@ Ensure `:checked`, `:default`, and `:indeterminate` only interpret HTML form con
 
 - Regression tests: `dd5256225fc2de717d4f50fe566df46ff58fa6e5`.
 - Implementation: `076d6ba716a17e57fd9686050b7a91f91e3f193e`.
+- Corrected MathML fixture to use non-integration-point `<mrow>` rather than `<mi>`: `8bacd879104309b40680681e4c90bf2f51c16116`.
 
 ## Validation
 
-- No exact-head Actions run is currently associated with `076d6ba`; local Go tests/vet are unavailable in this execution environment.
+- Initial combined CI exposed the `<mi>` text-integration-point fixture issue; the foreign radio now resides in `<mrow>`.
+- Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; final result pending.
 - Keep the stage open until exact-head cross-platform checks complete.
 
 ## Status
