@@ -2127,3 +2127,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Implement `AttributeNames`, `AttributeCount`, and `ToggleAttribute`.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [217-stage-1-dom-attribute-introspection-toggle.md](217-stage-1-dom-attribute-introspection-toggle.md).
+
+
+### Stage 217 — Element attribute introspection and toggle
+
+- [x] Add `document_test.go` coverage for ordered attribute names/count and toggle behavior.
+- [x] Implement `AttributeNames`, `AttributeCount`, and `ToggleAttribute`.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI (run `50283621817`: Ubuntu/Windows running, macOS queued).
+- Detailed record: [217-stage-1-dom-attribute-introspection-toggle.md](217-stage-1-dom-attribute-introspection-toggle.md).
