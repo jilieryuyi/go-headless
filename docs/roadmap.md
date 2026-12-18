@@ -3229,3 +3229,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify Form and Fieldset aggregates are invalid with missing required values and valid when all three models are satisfied.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 336 independently.
 - Detailed record: [335-stage-2-css-required-control-aggregate-matrix.md](development/335-stage-2-css-required-control-aggregate-matrix.md).
+
+### Stage 336 — Numeric constraint validity across Form Owner and Fieldset boundaries
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify step-mismatched number invalidates its explicit Form owner but not the ancestor Form.
+- [x] Verify ancestor Fieldsets aggregate the explicitly owned invalid number.
+- [x] Verify disabled step-mismatched number is barred from validity and does not independently invalidate aggregates.
+- [x] Verify step-aligned number remains valid.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 337 independently.
+- Detailed record: [336-stage-2-css-numeric-validity-owner-boundaries.md](development/336-stage-2-css-numeric-validity-owner-boundaries.md).
