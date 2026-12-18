@@ -2674,3 +2674,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated numeric validity and range tests.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [274-stage-2-css-html-floating-point-parser.md](development/274-stage-2-css-html-floating-point-parser.md).
+
+### Stage 275 — Numeric range applicability requires a valid bound
+
+**Status: PLANNED**
+
+- [ ] Require a successfully parsed min or max for number `:in-range` / `:out-of-range` applicability.
+- [ ] Preserve range input's default min/max applicability.
+- [ ] Add colocated tests for invalid and mixed bounds.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [275-stage-2-css-numeric-range-applicability.md](development/275-stage-2-css-numeric-range-applicability.md).
