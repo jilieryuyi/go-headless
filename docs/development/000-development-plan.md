@@ -2431,7 +2431,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Audit default versus present `size` attribute parsing for placeholder-label applicability.
 - [x] Require a valid display size of exactly one; reject zero, malformed, and signed values.
 - [x] Add colocated root `css_test.go` regressions.
-- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded CSS fuzzing; Stage 244 initial CI found a legacy fixture that needed an explicit empty selected placeholder, now corrected; run 50294177453 Ubuntu/Windows tests+vet passed; macOS queued and fuzz in progress.
+- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded CSS fuzzing; Stage 244 initial CI found a legacy fixture that needed an explicit empty selected placeholder, now corrected; run 50294177453 Ubuntu/Windows tests+vet passed; run 50294177479 all bounded fuzz stages passed; macOS remains queued.
 - Detailed record: [242-stage-2-css-select-placeholder-display-size-parsing.md](242-stage-2-css-select-placeholder-display-size-parsing.md).
 
 
