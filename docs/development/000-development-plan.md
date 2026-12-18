@@ -1529,7 +1529,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Added nested-block, nested-function, quoted-comma, escaped-comma, and nested dependency-reference regressions in root `css_test.go` (test commit `1c9034ea`).
 - [x] Updated `splitCSSVarArguments` to track parentheses, square brackets, and curly braces, consuming full CSS escapes before delimiter checks (production commit `74fac048`).
 - [x] Exact production head `74fac048`: Ubuntu/Windows tests/vet passed in run `50259434602`; [ ] macOS queued.
-- [ ] Bounded CSS Fuzz remains in progress in run `50259434605`; test-head fuzz is in progress in run `50259402911`. CI is non-blocking.
+- [x] Bounded CSS Fuzz passed on exact production head in run `50259434605`; test-head fuzz also passed in run `50259402911`. [ ] macOS remained queued. CI is non-blocking.
 - Detailed record: [171-stage-2-css-var-fallback-simple-block-boundaries.md](171-stage-2-css-var-fallback-simple-block-boundaries.md).
 
 
@@ -1540,5 +1540,6 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit found that a fallback nested inside a cyclic custom-property dependency can incorrectly break the cycle.
 - [ ] Add two-node and longer-cycle regressions, including external fallback recovery.
 - [ ] Propagate cycle invalidation through all members of the active resolution chain while preserving ordinary missing-variable fallbacks.
-- [ ] Validate exact production head with Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- [ ] Test commit `e04edcce`: Ubuntu regression tests failed as expected before the fix, showing internal fallbacks incorrectly produced `green`/`yellow` and treated a cycle as valid.
+- [ ] Exact production head `c14e0462`: Ubuntu/Windows tests in progress, macOS queued; bounded Fuzz pending. CI remains non-blocking.
 - Detailed record: [172-stage-2-css-custom-property-cycle-invalidation.md](172-stage-2-css-custom-property-cycle-invalidation.md).
