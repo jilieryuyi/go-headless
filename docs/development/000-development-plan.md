@@ -1486,3 +1486,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Updated `isCSSNameByte` to treat non-ASCII UTF-8 bytes as CSS name bytes.
 - [x] Stage 167 exact production head `7016fd8b`: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded Fuzz in progress.
 - Detailed record: [167-stage-2-css-var-non-ascii-name-boundary.md](167-stage-2-css-var-non-ascii-name-boundary.md).
+
+
+### Stage 168 — CSS escaped custom-property names in var()
+
+**Status: IN PROGRESS**
+
+- [x] Audit confirmed declaration property names are decoded, while `var()` validation, lookup, and dependency scanning still use raw names.
+- [ ] Add hexadecimal/simple escape and Unicode custom-property regressions.
+- [ ] Decode and validate `var()` names consistently with declaration parsing; use decoded names for lookup and dependency edges.
+- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- Detailed record: [168-stage-2-css-var-escaped-custom-property-names.md](168-stage-2-css-var-escaped-custom-property-names.md).
