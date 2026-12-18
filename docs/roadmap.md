@@ -2974,3 +2974,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover externally satisfied groups and isolation from different-form/unowned checked radios.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 306 independently.
 - Detailed record: [305-stage-2-css-explicit-radio-form-owner-fieldset-aggregate.md](development/305-stage-2-css-explicit-radio-form-owner-fieldset-aggregate.md).
+
+### Stage 306 — Fieldset aggregate validity and barred descendants
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [x] Review validity-candidacy and fieldset aggregate regression coverage.
+- [ ] Cover first-legend exceptions, disabled descendants, later legends, nested fieldsets, and readonly applicability in `css_validity_container_test.go`.
+- [ ] Verify descendant and form/fieldset aggregate state consistency; record exact-head CI independently.
+- Detailed record: [306-stage-2-css-fieldset-aggregate-barred-descendants.md](development/306-stage-2-css-fieldset-aggregate-barred-descendants.md).
