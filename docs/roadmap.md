@@ -2892,3 +2892,85 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify direct disabled attributes and disabled-fieldset inheritance independently of type fallback.
 - [ ] Run focused/full CGO-disabled tests and vet; record exact-head CI per platform. No workflow run was returned for test commit `5d39720b`; validation remains pending.
 - Detailed record: [292-stage-2-css-disabled-input-type-applicability.md](development/292-stage-2-css-disabled-input-type-applicability.md).
+
+
+## Stage 293–305 — CSS form-state and aggregate-validity follow-up
+
+### Stage 293 — Option/optgroup disabled-state ownership isolation
+**Status: IMPLEMENTED; CI VALIDATION TRACKED SEPARATELY**
+- [x] Preserve option/optgroup disabledness independently of disabled select ancestry.
+- [x] Add colocated regression coverage in `css_disabled_state_test.go`.
+- Detailed record: [293-stage-2-css-option-optgroup-disabled-state-isolation.md](development/293-stage-2-css-option-optgroup-disabled-state-isolation.md).
+
+### Stage 294 — Indeterminate pseudo-class input-type applicability
+**Status: IMPLEMENTED; VALIDATION TRACKED SEPARATELY**
+- [x] Cover progress and radio states plus unsupported/missing/empty/unknown input types.
+- [x] Add colocated coverage in `css_checked_state_test.go`.
+- Detailed record: [294-stage-2-css-indeterminate-input-type-applicability.md](development/294-stage-2-css-indeterminate-input-type-applicability.md).
+
+### Stage 295 — Default submit button type applicability
+**Status: IMPLEMENTED; VALIDATION TRACKED SEPARATELY**
+- [x] Cover button type fallback and input submit/image candidate boundaries.
+- [x] Add colocated coverage in `css_default_state_test.go`.
+- Detailed record: [295-stage-2-css-default-submit-button-type-applicability.md](development/295-stage-2-css-default-submit-button-type-applicability.md).
+
+### Stage 296 — Radio-group indeterminate state isolation
+**Status: IMPLEMENTED; VALIDATION TRACKED SEPARATELY**
+- [x] Cover exact name matching, whitespace names, case-insensitive type, and disabled checked members.
+- [x] Add colocated coverage in `css_checked_state_test.go`.
+- Detailed record: [296-stage-2-css-radio-indeterminate-group-isolation.md](development/296-stage-2-css-radio-indeterminate-group-isolation.md).
+
+### Stage 297 — Selected option checked/default state independence
+**Status: IMPLEMENTED; VALIDATION TRACKED SEPARATELY**
+- [x] Cover selected-state behavior across disabled select/optgroup and multiple-select contexts.
+- [x] Add colocated coverage in `css_checked_state_test.go`.
+- Detailed record: [297-stage-2-css-selected-option-checked-default-independence.md](development/297-stage-2-css-selected-option-checked-default-independence.md).
+
+### Stage 298 — Explicit form-owner ID resolution
+**Status: IMPLEMENTED; VALIDATION TRACKED SEPARATELY**
+- [x] Resolve the first matching ID before requiring a form element.
+- [x] Cover radio and default-submitter consumers.
+- Detailed record: [298-stage-2-css-explicit-form-owner-id-resolution.md](development/298-stage-2-css-explicit-form-owner-id-resolution.md).
+
+### Stage 299 — Duplicate IDs and empty explicit form owners
+**Status: IMPLEMENTED; VALIDATION TRACKED SEPARATELY**
+- [x] Cover duplicate IDs and empty explicit form values across shared form-owner consumers.
+- Detailed record: [299-stage-2-css-duplicate-and-empty-form-owner.md](development/299-stage-2-css-duplicate-and-empty-form-owner.md).
+
+### Stage 300 — Development roadmap consistency audit
+**Status: COMPLETED**
+- [x] Remove duplicate roadmap entries while preserving complete stage records.
+- Detailed record: [300-stage-2-development-roadmap-consistency-audit.md](development/300-stage-2-development-roadmap-consistency-audit.md).
+
+### Stage 301 — Readonly constraint-validation applicability
+**Status: IMPLEMENTED; VALIDATION TRACKED SEPARATELY**
+- [x] Align readonly-barred candidacy with input-type applicability.
+- [x] Add colocated regression tests.
+- Detailed record: [301-stage-2-css-readonly-constraint-validation-applicability.md](development/301-stage-2-css-readonly-constraint-validation-applicability.md).
+
+### Stage 302 — Readonly validity boundary consistency
+**Status: IMPLEMENTED; VALIDATION TRACKED SEPARATELY**
+- [x] Correct stale expectations for readonly on range/color/checkbox controls.
+- [x] Keep the regression tests aligned with HTML applicability.
+- Detailed record: [302-stage-2-css-readonly-validity-boundary-consistency.md](development/302-stage-2-css-readonly-validity-boundary-consistency.md).
+
+### Stage 303 — Required radio names
+**Status: IMPLEMENTED; LOCAL VALIDATION UNAVAILABLE IN GITHUB-ONLY WORKSPACE**
+- [x] Cover absent and empty radio names and preserve named-group requiredness.
+- [x] Add colocated coverage in `css_radio_validity_test.go`.
+- Detailed record: [303-stage-2-css-required-radio-name-boundaries.md](development/303-stage-2-css-required-radio-name-boundaries.md).
+
+### Stage 304 — Radio-group validity in fieldset aggregates
+**Status: IMPLEMENTED; LOCAL VALIDATION UNAVAILABLE IN GITHUB-ONLY WORKSPACE**
+- [x] Cover full radio-group validity across a fieldset descendant boundary.
+- [x] Cover externally checked peers and form-owner isolation.
+- [x] Add colocated coverage in `css_validity_container_test.go`.
+- Detailed record: [304-stage-2-css-radio-fieldset-aggregate-validity.md](development/304-stage-2-css-radio-fieldset-aggregate-validity.md).
+
+### Stage 305 — Explicit form-owner radio groups in fieldset aggregates
+**Status: REGRESSION TESTS COMMITTED; CI PENDING**
+- [x] Audit shared form-owner and aggregate-validity helpers.
+- [x] Cover explicit form-associated descendant radios and external required peers.
+- [x] Cover externally satisfied groups and isolation from different-form/unowned checked radios.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 306 independently.
+- Detailed record: [305-stage-2-css-explicit-radio-form-owner-fieldset-aggregate.md](development/305-stage-2-css-explicit-radio-form-owner-fieldset-aggregate.md).
