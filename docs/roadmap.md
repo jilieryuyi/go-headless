@@ -672,3 +672,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Reduce per-match memo bookkeeping to one tri-state map.
 - [x] Preserve the Stage 114 mixed-combinator regression coverage.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` linear-selector fast path](development/116-stage-2-css-has-linear-fast-path.md)
+
+### Stage 116 — Linear `:has()` matching fast path
+
+- [x] Bypass memoization for deterministic child/adjacent-sibling chains.
+- [x] Preserve memoized backtracking for branching combinators.
+- [x] Add matching and non-matching regression cases in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
