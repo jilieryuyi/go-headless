@@ -1193,20 +1193,34 @@ func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, 
 	parenDepth, bracketDepth := 0, 0
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
-		if ch == '\\\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return "", "", false, false }; i = next-1; continue }
-		if quote != 0 { if ch == quote { quote = 0 }; continue }
-		if ch == '\"' || ch == '\\'' { quote = ch; continue }
+		if ch == '\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) { return "", "", false, false }
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '"' || ch == '\'' { quote = ch; continue }
 		switch ch {
-		case '(': parenDepth++
-		case ')': if parenDepth == 0 { return "", "", false, false }; parenDepth--
-		case '[': bracketDepth++
-		case ']': if bracketDepth == 0 { return "", "", false, false }; bracketDepth--
+		case '(':
+			parenDepth++
+		case ')':
+			if parenDepth == 0 { return "", "", false, false }
+			parenDepth--
+		case '[':
+			bracketDepth++
+		case ']':
+			if bracketDepth == 0 { return "", "", false, false }
+			bracketDepth--
 		}
 		if parenDepth != 0 || bracketDepth != 0 || !isCSSWhitespace(ch) { continue }
 		start := i
 		for i+1 < len(source) && isCSSWhitespace(source[i+1]) { i++ }
 		if i+2 >= len(source) || !strings.EqualFold(source[i+1:i+3], "of") { continue }
-		end := i+3
+		end := i + 3
 		if end >= len(source) || !isCSSWhitespace(source[end]) { continue }
 		for end < len(source) && isCSSWhitespace(source[end]) { end++ }
 		if end == len(source) { return "", "", true, false }
