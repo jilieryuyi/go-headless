@@ -26,3 +26,11 @@ Replace the weak `type=url` substring check with structured absolute-URL validat
 
 Implementation commits: [cfbb717a10ed94ad1a85570f12d29108dbd5181c](https://github.com/jilieryuyi/go-headless/commit/cfbb717a10ed94ad1a85570f12d29108dbd5181c), [7f47039cc089526de772c7b59db2481e39266b97](https://github.com/jilieryuyi/go-headless/commit/7f47039cc089526de772c7b59db2481e39266b97).
 Test commit: [f31f2f881b148e235fb4f3d77839d23871662506](https://github.com/jilieryuyi/go-headless/commit/f31f2f881b148e235fb4f3d77839d23871662506).
+
+## CI diagnosis and correction
+
+The first run on the earlier test commit [50301631579](https://github.com/jilieryuyi/go-headless/actions/runs/50301631579) exposed an incorrectly escaped whitespace character set in the new helper: the source treated the letters `t`, `r`, `n`, and `f` as forbidden URL characters. Corrected the Go string escapes in [7f47039](https://github.com/jilieryuyi/go-headless/commit/7f47039cc089526de772c7b59db2481e39266b97) and added a direct helper/static-control assertion in [a449393](https://github.com/jilieryuyi/go-headless/commit/a4493938fd037e00908ba4013393961f69279855).
+
+- [x] Correct the whitespace character set and add direct helper coverage.
+- [x] Exact-head run [50301845228](https://github.com/jilieryuyi/go-headless/actions/runs/50301845228): Ubuntu full tests and vet passed.
+- [ ] Windows test/vet still running; macOS remains queued at last check.
