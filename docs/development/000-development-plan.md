@@ -2883,3 +2883,14 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run focused/full Go tests and vet when a checked-out Go workspace is available.
 - [ ] Record exact-head CI results independently; CI does not block Stage 305.
 - Detailed record: [304-stage-2-css-radio-fieldset-aggregate-validity.md](304-stage-2-css-radio-fieldset-aggregate-validity.md).
+
+
+### Stage 362 — Contenteditable across foreign-content HTML integration points
+
+- [ ] Audit SVG `foreignObject` and MathML `annotation-xml` HTML integration-point namespace behavior in the HTML parser.
+- [ ] Add colocated regressions in `css_editability_test.go` proving HTML descendants at integration points honor their own `contenteditable` state.
+- [ ] Verify foreign SVG/MathML ancestors' literal `contenteditable` attributes remain ignored while HTML editing hosts and their descendants retain inherited editability.
+- [ ] Verify nested false/true boundaries and native input/textarea editability remain unchanged.
+- [ ] Keep this stage test-focused unless a demonstrated production defect is found.
+- [ ] Record exact-head GitHub Actions results independently; CI does not block Stage 363.
+- Detailed record: [362-stage-2-css-contenteditable-integration-point-boundaries.md](362-stage-2-css-contenteditable-integration-point-boundaries.md).
