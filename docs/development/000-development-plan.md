@@ -2658,3 +2658,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated tests for valid lists, whitespace, empty/malformed members, single-value mode, and form aggregate invalidity in `css_validity_container_test.go`.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; record results and continue regardless of CI failures.
 - Detailed record: [266-stage-2-css-email-multiple-validity.md](266-stage-2-css-email-multiple-validity.md).
+
+### Stage 267 — URL input type static validity
+
+- [x] Audit the current `type=url` check; it only looks for the substring `://` and accepts malformed absolute URLs.
+- [ ] Parse URL input values as absolute URLs with a non-empty scheme; reject whitespace and malformed escapes.
+- [ ] Require a non-empty host for special network schemes while retaining valid opaque/custom-scheme URLs.
+- [ ] Add colocated tests for valid HTTP/custom/opaque URLs, missing schemes/hosts, whitespace, malformed escapes, and form aggregate invalidity in `css_validity_container_test.go`.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; record results without blocking subsequent work.
+- Detailed record: [267-stage-2-css-url-input-validity.md](267-stage-2-css-url-input-validity.md).
