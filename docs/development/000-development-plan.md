@@ -1944,3 +1944,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Verify focused/full Go tests, vet, exact-head three-platform CI, and bounded selector Fuzz.
 - [ ] Record exact-head evidence; CI remains non-blocking for subsequent work.
 - Detailed record: [203-stage-2-css-has-relative-selector-list-specificity-maximum.md](203-stage-2-css-has-relative-selector-list-specificity-maximum.md).
+
+
+### Stage 204 — Diagnose CSS :has() relative-selector fuzz failure
+
+- [x] Record the failing exact-head Fuzz workflow and identify the failed step.
+- [x] Inspect the existing `FuzzCSSHasRelativeSelectorNoPanic` target and seed corpus in root `css_test.go`.
+- [ ] Obtain runner output or reproduce the failure; do not infer a cause from the job summary.
+- [ ] Add a minimized regression and fix a production defect only if reproducible.
+- [ ] Re-run focused/full tests, vet, cross-platform CI, and bounded relative-selector Fuzz.
+- Detailed record: [204-stage-2-css-has-relative-selector-fuzz-failure-diagnosis.md](204-stage-2-css-has-relative-selector-fuzz-failure-diagnosis.md).
