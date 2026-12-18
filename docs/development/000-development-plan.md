@@ -2566,3 +2566,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated tests for checked recovery, distinct forms, and explicit form owners.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [256-stage-2-css-required-radio-group-validity.md](256-stage-2-css-required-radio-group-validity.md).
+
+### Stage 257 — Disabled radio-group validity boundaries
+
+- [x] Add regression coverage for disabled required radio group members.
+- [x] Distinguish group-level requiredness from per-control validation eligibility.
+- [x] Record checkbox `:indeterminate` runtime-state boundary in tests.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [257-stage-2-css-disabled-radio-group-validity.md](257-stage-2-css-disabled-radio-group-validity.md).
