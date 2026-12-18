@@ -13,14 +13,14 @@ Reference: https://html.spec.whatwg.org/multipage/dom.html#global-attributes and
 ## Changes
 
 - Updated `isCSSContentEditable` to inspect `contenteditable` attributes only on HTML-namespace ancestors (`Namespace == ""`). It continues walking ancestors, so foreign-content descendants still inherit an HTML editing host's state.
-- Added `TestCSSContentEditableAttributesAreScopedToHTMLNamespace` in `css_validity_container_test.go`.
+- Added `TestCSSContentEditableAttributesAreScopedToHTMLNamespace`; Stage 362 moved it into `css_editability_test.go` so editability tests remain colocated, and corrected the standalone foreign-element `:read-write` expectation.
 - The regression covers standalone SVG and MathML nodes with literal `contenteditable=true/false` attributes, plus SVG/MathML descendants inside an HTML editing host where foreign attributes must not override inherited editability.
 
 ## Plan and progress
 
 - [x] Refresh main, roadmap, implementation, related tests, and Actions.
 - [x] Confirm namespace restriction in the HTML Standard.
-- [x] Add SVG and MathML standalone foreign-attribute regression tests.
+- [x] Add SVG and MathML standalone foreign-attribute regression tests (now colocated in `css_editability_test.go`).
 - [x] Verify foreign-content descendants still inherit from an HTML editing host and their foreign attributes do not override that inherited state.
 - [x] Restrict attribute interpretation to HTML-namespace ancestors in `isCSSContentEditable`.
 - [x] Update stage record and roadmap.
