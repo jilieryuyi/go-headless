@@ -86,3 +86,6 @@ Earlier structural/An+B suite exact-head verification passed cross-platform test
 The expanded suite initially failed on `li:nth-child(2n of .active, :is(.featured,))`. CI confirmed this is not malformed: `:is()` uses a forgiving selector list, so its empty member is discarded while the valid `.featured` member remains. Removed this case from the malformed-input expectations and added `TestCSSNthOfClauseForgivingNestedIsList` to assert the forgiving behavior explicitly. Strict outer `of` selector-list failures and malformed delimiters remain covered. This was a test classification correction; no production code changed.
 
 Failing test run: [50247851786](https://github.com/jilieryuyi/go-headless/actions/runs/50247851786). Correction commit: `056f59138345264bd39e0573be752e96f92cceb9`. Exact-head CI/Fuzz are pending.
+
+
+Added one more strict-list boundary: `li:nth-child(2n of .active, :not(.featured,))` must be rejected because `:not()` uses an unforgiving selector list, contrasting with the accepted forgiving nested `:is()` case. Test commit: `960946540d785ceb8df4d3dd98193c6b334b1883`. Exact-head CI and Fuzz are queued: [Go 50248020423](https://github.com/jilieryuyi/go-headless/actions/runs/50248020423), [Fuzz 50248020367](https://github.com/jilieryuyi/go-headless/actions/runs/50248020367).
