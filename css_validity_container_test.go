@@ -923,3 +923,59 @@ func TestCSSRequiredOptionalAreIndependentOfValidityCandidacy(t *testing.T) {
   }
  }
 }
+
+func TestCSSDisabledOptionAndOptgroupInheritSelectState(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <select id="disabled-select" disabled>
+   <optgroup id="disabled-select-group"><option id="disabled-select-option">one</option></optgroup>
+  </select>
+  <select id="enabled-select">
+   <optgroup id="enabled-group"><option id="enabled-option">two</option></optgroup>
+   <optgroup id="disabled-group" disabled><option id="disabled-group-option">three</option></optgroup>
+   <option id="disabled-option" disabled>four</option>
+  </select>
+  <fieldset disabled>
+   <select id="fieldset-disabled-select">
+    <optgroup id="fieldset-disabled-group"><option id="fieldset-disabled-option">five</option></optgroup>
+   </select>
+  </fieldset>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#disabled-select:disabled`,
+  `#disabled-select-group:disabled`,
+  `#disabled-select-option:disabled`,
+  `#disabled-group:disabled`,
+  `#disabled-group-option:disabled`,
+  `#disabled-option:disabled`,
+  `#fieldset-disabled-select:disabled`,
+  `#fieldset-disabled-group:disabled`,
+  `#fieldset-disabled-option:disabled`,
+  `#enabled-select:enabled`,
+  `#enabled-group:enabled`,
+  `#enabled-option:enabled`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#disabled-select:enabled`,
+  `#disabled-select-group:enabled`,
+  `#disabled-select-option:enabled`,
+  `#disabled-group:enabled`,
+  `#disabled-group-option:enabled`,
+  `#disabled-option:enabled`,
+  `#fieldset-disabled-select:enabled`,
+  `#fieldset-disabled-group:enabled`,
+  `#fieldset-disabled-option:enabled`,
+  `#enabled-select:disabled`,
+  `#enabled-group:disabled`,
+  `#enabled-option:disabled`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
