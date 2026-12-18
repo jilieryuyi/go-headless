@@ -24,6 +24,7 @@ Test commit: [3af2d40e6b64d60d41d2e6745f573aa65b08541b](https://github.com/jilie
 The first regression run [50302284914](https://github.com/jilieryuyi/go-headless/actions/runs/50302284914) caught one incorrect test expectation: `number` inputs are intentionally excluded from the HTML placeholder-capable text-entry states in the existing matcher. Corrected the test to assert `number` does not match `:placeholder-shown`.
 
 - [x] Record and correct the unsupported-number test expectation.
-- [ ] Re-run exact-head full tests, vet, and cross-platform CI.
+- [x] Exact-head run [50302400075](https://github.com/jilieryuyi/go-headless/actions/runs/50302400075): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS remains queued at last check.
 
 Correction commit: [d1b07e23dd50e71798ff777eb7cffac1092ab076](https://github.com/jilieryuyi/go-headless/commit/d1b07e23dd50e71798ff777eb7cffac1092ab076).
