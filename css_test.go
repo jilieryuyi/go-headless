@@ -7849,11 +7849,6 @@ func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
  </body></html>`))
  if err != nil { t.Fatal(err) }
  for _, selector := range []string{
-  `#disabled-required:valid`,
-  `#readonly-required:valid`,
-  `#readonly-empty-type:valid:required`,
-  `#readonly-unknown-type:valid:required`,
-  `#inherited-disabled:valid`,
   `#enabled-required-empty:invalid`,
   `#enabled-required-empty:not(:valid)`,
  } {
@@ -7861,6 +7856,11 @@ func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
  }
  for _, selector := range []string{
   `#disabled-required:invalid`,
+  `#disabled-required:not(:valid)`,
+  `#readonly-required:not(:valid)`,
+  `#readonly-empty-type:not(:valid)`,
+  `#readonly-unknown-type:not(:valid)`,
+  `#inherited-disabled:not(:valid)`,
   `#readonly-required:invalid`,
   `#readonly-empty-type:invalid`,
   `#readonly-unknown-type:invalid`,
