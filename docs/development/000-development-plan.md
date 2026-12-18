@@ -1416,7 +1416,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 - [x] Audit found `strings.Fields` in box-model shorthand expansion, which splits functional values containing whitespace.
 - [x] Add three regressions for `calc()` and nested `var()` tokens across margin, padding, and border-width in root `css_test.go` (commit `3eaa4dbb`).
-- [ ] Implement delimiter-aware top-level whitespace splitting; preserve escapes and nested components.
+- [x] Implemented delimiter-aware top-level whitespace splitting; Ubuntu/Windows tests/vet and bounded CSS Fuzz passed, macOS remains queued.
 - [x] Ubuntu/Windows tests/vet and bounded CSS Fuzz passed on exact production head (`50255543260`, `50255543152`); [ ] macOS queued. Continue later stages independently.
 - Detailed record: [161-stage-2-css-shorthand-whitespace-tokenization.md](161-stage-2-css-shorthand-whitespace-tokenization.md).
 
@@ -1437,7 +1437,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 **Status: IN PROGRESS**
 
 - [x] Audit found Unicode-wide `strings.EqualFold` in trailing `!important` recognition.
-- [ ] Add direct regressions for ASCII keyword variants and Unicode dotless-i lookalikes in root `css_test.go`.
-- [ ] Switch to ASCII-only keyword folding and verify cascade importance behavior.
-- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI queue/failure must not block subsequent work.
+- [x] Added direct regressions for ASCII variants and Unicode lookalikes in root `css_test.go`.
+- [x] Switched `!important` keyword recognition to ASCII-only folding; declaration parsing regression coverage added.
+- [ ] Exact Stage 163 test/vet and bounded Fuzz runs are queued (`50256289693`, `50256289764`, `50256257899`, `50256257814`); continue development independently.
 - Detailed record: [163-stage-2-css-important-ascii-keyword.md](163-stage-2-css-important-ascii-keyword.md).
