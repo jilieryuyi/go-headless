@@ -3498,6 +3498,7 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 			":not()",
 			":not(.valid,)",
 			":is(:not(.a, .b), :where(.c, .d))",
+			"[data-label=\"a,b\"] :is(.escaped\\\\,name, [data-value='x,y'])",
 			":is(.valid,)",
 			"> .a > .b > .c > .d",
 		} {
@@ -3685,6 +3686,36 @@ func TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries(t *testing.T) {
 	} {
 		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
 			t.Errorf("parseCSSRelativeSelectorList accepted malformed functional selector %q", malformed)
+		}
+	}
+}
+
+
+// TestCSSHasEscapedIdentifiersAndAttributeCommas verifies that escaped
+// identifier delimiters and commas inside attribute values do not alter
+// functional-selector or top-level relative-selector boundaries.
+func TestCSSHasEscapedIdentifiersAndAttributeCommas(t *testing.T) {
+	const source = "[data-label=\"a,b\"] :is(.escaped\\,name, [data-value='x,y'])"
+	selectors, ok := parseCSSRelativeSelectorList(source)
+	if !ok {
+		t.Fatalf("parseCSSRelativeSelectorList rejected escaped/attribute selector %q", source)
+	}
+	if len(selectors) != 1 {
+		t.Fatalf("parsed %d relative selectors, want 1", len(selectors))
+	}
+
+	serialized := serializeCSSRelativeSelectorList(selectors)
+	roundTrip, ok := parseCSSRelativeSelectorList(serialized)
+	if !ok || len(roundTrip) != 1 {
+		t.Fatalf("escaped/attribute selector round-trip failed: ok=%v selectors=%d", ok, len(roundTrip))
+	}
+
+	for _, malformed := range []string{
+		"[data-label=\"a,b\" :is(.target, .fallback)",
+		":is([data-value='x,y'], .fallback",
+	} {
+		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
+			t.Errorf("parseCSSRelativeSelectorList accepted malformed bracket/function boundary %q", malformed)
 		}
 	}
 }
