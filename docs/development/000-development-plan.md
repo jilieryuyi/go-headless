@@ -821,3 +821,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Run exact-head tests, vet, and allocation benchmarks.
 - [ ] Compare allocation and timing results with the Stage 123 baseline commit.
 - Decision gate: retain the inline cache only if measured results justify its complexity and do not regress larger branching selectors.
+
+
+## Stage 126 — Benchmark CSS `:has()` memo-cache promotion
+
+- [x] Add a shallow descendant-backtracking benchmark for the inline-cache path.
+- [x] Add a deep descendant-backtracking benchmark that exercises map promotion.
+- [x] Keep parsing and DOM construction outside timed loops.
+- [ ] Run exact-head tests, vet, and allocation benchmarks.
+- [ ] Compare results against Stage 123 baseline and Stage 125 code.
+- Decision gate: tune or retain the eight-entry cache only after measured shallow/deep results.
