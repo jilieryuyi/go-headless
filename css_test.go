@@ -3594,3 +3594,44 @@ func TestCSSHasLongRelativeSelectorWithNestedFunctionalSelector(t *testing.T) {
 		t.Fatalf("round-trip final compound = %q, want %q", got, last)
 	}
 }
+
+
+// TestCSSHasDeeplyNestedFunctionalSelectorBoundaries checks balanced and
+// truncated nested functional selectors inside a relative-selector compound.
+func TestCSSHasDeeplyNestedFunctionalSelectorBoundaries(t *testing.T) {
+	const depth = 64
+	var source strings.Builder
+	for i := 0; i < depth; i++ {
+		if i%2 == 0 {
+			source.WriteString(":is(")
+		} else {
+			source.WriteString(":where(")
+		}
+	}
+	source.WriteString(".target")
+	for i := 0; i < depth; i++ {
+		source.WriteByte(')')
+	}
+
+	selectors, ok := parseCSSRelativeSelectorList(source.String())
+	if !ok {
+		t.Fatalf("parseCSSRelativeSelectorList rejected balanced %d-level functional selector nesting", depth)
+	}
+	if len(selectors) != 1 || len(selectors[0].parts) != 2 {
+		t.Fatalf("parsed selector shape = (%d selectors, %d parts), want (1, 2)",
+			len(selectors), func() int {
+				if len(selectors) == 0 { return 0 }
+				return len(selectors[0].parts)
+			}())
+	}
+
+	serialized := serializeCSSRelativeSelectorList(selectors)
+	roundTrip, ok := parseCSSRelativeSelectorList(serialized)
+	if !ok || len(roundTrip) != 1 {
+		t.Fatalf("balanced nested selector round-trip failed: ok=%v selectors=%d", ok, len(roundTrip))
+	}
+
+	if _, ok := parseCSSRelativeSelectorList(source.String()[:source.Len()-1]); ok {
+		t.Fatal("parseCSSRelativeSelectorList accepted a functional selector with a missing closing parenthesis")
+	}
+}
