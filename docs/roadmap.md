@@ -3598,3 +3598,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add colocated mixed HTML / SVG / MathML selector regressions.
 - [ ] Verify cross-platform Go CI and CSS fuzzing; CI does not block Stage 375.
 - Detailed record: [374-stage-2-css-namespaced-type-selectors.md](development/374-stage-2-css-namespaced-type-selectors.md).
+
+
+### Stage 375 — CSS namespace-qualified attribute selectors
+**Status: PLANNED**
+- [x] Audit attribute selector parser, matcher, and node attribute namespace representation.
+- [ ] Implement namespace-qualified attribute selectors and preserve `|=` parsing.
+- [ ] Add colocated mixed HTML / SVG / MathML attribute regressions.
+- [ ] Verify cross-platform Go CI and CSS fuzzing; CI does not block Stage 376.
+- Detailed record: [375-stage-2-css-namespaced-attribute-selectors.md](development/375-stage-2-css-namespaced-attribute-selectors.md).
