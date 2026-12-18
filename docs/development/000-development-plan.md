@@ -1538,12 +1538,12 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 **Status: IN PROGRESS**
 
 - [x] Audit found that a fallback nested inside a cyclic custom-property dependency can incorrectly break the cycle.
-- [ ] Add two-node and longer-cycle regressions, including external fallback recovery.
-- [ ] Propagate cycle invalidation through all members of the active resolution chain while preserving ordinary missing-variable fallbacks.
+- [x] Added two-node and three-node cycle regressions, external fallback recovery, no-fallback invalidation, and ordinary missing-reference fallback coverage (test commit e04edcce).
+- [x] Propagated cycle invalidation through recursive custom-property evaluation while retaining the original resolver signature and external use-site fallback (commits b774c9b5 and 4e20a8ab).
 - [ ] Test commit `e04edcce`: Ubuntu regression tests failed as expected before the fix, showing internal fallbacks incorrectly produced `green`/`yellow` and treated a cycle as valid.
 - [x] CI caught a compile compatibility issue because an existing test calls `resolveCSSCustomProperty` directly; preserved its original signature with a wrapper and moved cycle-state propagation into an internal helper (commit `b774c9b5`).
 - [x] CI then exposed that the first cycle-state propagation also blocked the external use-site fallback. Updated the resolver to suppress only fallbacks inside custom-property evaluation while permitting the caller's fallback (commit `4e20a8ab`).
-- [ ] Exact corrected production head `4e20a8ab`: Windows tests in progress, Ubuntu/macOS queued; CI remains non-blocking.
+- [x] Corrected exact production head `4e20a8ab`: Ubuntu and Windows tests passed; bounded CSS Fuzz passed on `b774c9b5`; macOS remained queued. CI is non-blocking.
 - Detailed record: [172-stage-2-css-custom-property-cycle-invalidation.md](172-stage-2-css-custom-property-cycle-invalidation.md).
 
 
