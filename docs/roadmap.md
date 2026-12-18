@@ -2553,3 +2553,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [263-stage-2-css-form-range-aggregate-validity.md](development/263-stage-2-css-form-range-aggregate-validity.md).
+
+### Stage 264 — Aggregate fieldset validity with nested range controls
+
+**Status: PLANNED**
+
+- [ ] Verify nested out-of-range controls invalidate inner and outer fieldsets.
+- [ ] Verify disabled range controls do not contribute to fieldset invalidity.
+- [ ] Verify the first-legend disabled-fieldset exemption still contributes to invalidity.
+- [ ] Keep tests in `css_validity_container_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [264-stage-2-css-fieldset-range-aggregate-validity.md](development/264-stage-2-css-fieldset-range-aggregate-validity.md).
