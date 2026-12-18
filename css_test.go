@@ -4935,3 +4935,40 @@ func TestCSSShorthandExpansionPreservesCascadeBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSFunctionalPseudoClassSpecificityUsesMaximumArgument(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.where-target { color: red; }
+		:where(#where-target) { color: blue; }
+		.is-target { color: red; }
+		:is(.missing, #is-target) { color: blue; }
+		.not-target { color: red; }
+		.not-target:not(.missing, #never) { color: blue; }
+		.has-target { color: red; }
+		#has-target:has(> .child) { color: blue; }
+		.nth-target { color: red; }
+		.nth-target:nth-child(1 of .item, #nth-target) { color: blue; }
+	</style></head><body>
+		<div id="where-target" class="where-target"></div>
+		<div id="is-target" class="is-target"></div>
+		<div id="not-target" class="not-target"></div>
+		<div id="has-target" class="has-target"><span class="child"></span></div>
+		<div id="nth-target" class="nth-target item"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	cases := []struct { selector, want string }{
+		{"#where-target", "red"},
+		{"#is-target", "blue"},
+		{"#not-target", "blue"},
+		{"#has-target", "blue"},
+		{"#nth-target", "blue"},
+	}
+	for _, tc := range cases {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if got, ok := style.Get("color"); !ok || got != tc.want {
+			t.Errorf("ComputedStyle(%q).color = %q (present=%v), want %q", tc.selector, got, ok, tc.want)
+		}
+	}
+}
