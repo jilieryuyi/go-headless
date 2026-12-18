@@ -444,3 +444,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Preserve fallback recovery at the ordinary declaration use site for cyclic properties.
 - [x] Cover quoted and escaped scanner boundaries in root `css_test.go`.
 - [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50208844030).
+
+
+- [Stage 2 CSS custom-property iterative cycle traversal](development/092-stage-2-css-custom-property-iterative-cycle-traversal.md)
+
+### Stage 092 — Iterative CSS custom-property cycle traversal
+
+- [x] Use iterative DFS to avoid call-stack growth on long dependency chains.
+- [x] Cover 12,000-node chains, fuzz-generated graphs, and a 512-node benchmark in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
