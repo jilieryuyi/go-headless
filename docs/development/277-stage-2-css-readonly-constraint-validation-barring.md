@@ -29,3 +29,8 @@ The HTML Standard states that an input with a `readonly` attribute is barred fro
 
 Implementation commit: [215b74d7570e5924491bede1ca9d12c2e5e09362](https://github.com/jilieryuyi/go-headless/commit/215b74d7570e5924491bede1ca9d12c2e5e09362).
 Test commits: [54ef2c26405619dc11e0c77857a16781f2b7fd51](https://github.com/jilieryuyi/go-headless/commit/54ef2c26405619dc11e0c77857a16781f2b7fd51), [606b94be2ad1547c6bd154cd4cad6a6e94a213d7](https://github.com/jilieryuyi/go-headless/commit/606b94be2ad1547c6bd154cd4cad6a6e94a213d7).
+
+## CI update
+
+- [x] Exact-head run [50305764688](https://github.com/jilieryuyi/go-headless/actions/runs/50305764688): Ubuntu full tests and vet passed.
+- [ ] Windows was running and macOS queued at last check.
