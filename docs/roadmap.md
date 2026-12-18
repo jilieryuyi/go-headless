@@ -2829,7 +2829,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 288 — Required select placeholder and default-selection boundaries
 
-**Status: UBUNTU PASSED — WINDOWS RUNNING; MACOS QUEUED**
+**Status: UBUNTU/WINDOWS PASSED — MACOS QUEUED**
 
 - [x] Audit placeholder-label option detection and required-select evaluation.
 - [x] Add regression matrix to `css_validity_container_test.go`.
@@ -2838,18 +2838,20 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify aggregate form validity follows required-select state.
 - [x] Initial run [50310388505](https://github.com/jilieryuyi/go-headless/actions/runs/50310388505) exposed a malformed duplicate-selected fixture assumption; corrected in commit [8bba3100](https://github.com/jilieryuyi/go-headless/commit/8bba3100cf91c624eb6cc1feaf60007ce14c2c8c).
 - [x] Corrective run [50310574716](https://github.com/jilieryuyi/go-headless/actions/runs/50310574716): Ubuntu full tests/vet passed.
-- [ ] Windows is running; macOS remains queued.
+- [x] Ubuntu and Windows full tests/vet passed in corrective run [50310574716](https://github.com/jilieryuyi/go-headless/actions/runs/50310574716).
+- [ ] macOS remains queued; not fully cross-platform verified.
 - Detailed record: [288-stage-2-css-required-select-placeholder-boundaries.md](development/288-stage-2-css-required-select-placeholder-boundaries.md).
 
 
 ### Stage 289 — Required/optional applicability and barred-control boundaries
 
-**Status: IMPLEMENTATION FIXED — CI PENDING**
+**Status: FIXED — CORRECTIVE CI NOT YET AVAILABLE**
 
 - [x] Audit required-attribute applicability separately from constraint-validation candidacy.
 - [x] Add input-type applicability matrix, including empty/unknown type fallback.
 - [x] Cover textarea/select and readonly/disabled validity barriers.
 - [x] Verify aggregate validity ignores barred controls but includes eligible required controls.
 - [x] Fix readonly textarea being incorrectly treated as a constraint-validation candidate.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- [x] Initial run [50310953511](https://github.com/jilieryuyi/go-headless/actions/runs/50310953511) exposed hidden-input optional expectation and readonly textarea validity-candidate defects; corrected in commits [24bd7562](https://github.com/jilieryuyi/go-headless/commit/24bd75626d8a3c66485b04320bf2404e1c9e2f81) and [64313fe9](https://github.com/jilieryuyi/go-headless/commit/64313fe9993167f4aac549d923983a6d3703c488).
+- [ ] Corrective exact-head CI and cross-platform tests/vet remain unverified.
 - Detailed record: [289-stage-2-css-required-optional-applicability.md](development/289-stage-2-css-required-optional-applicability.md).
