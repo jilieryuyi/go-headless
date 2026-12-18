@@ -35,3 +35,11 @@ Compare the direct benchmark with the end-to-end benchmark:
 ## Follow-up
 
 Run the manual benchmark workflow, retain the artifact, and compare repeated `ns/op`, `B/op`, and `allocs/op` results. Use the direct benchmark to assess memo-cache behavior and the end-to-end benchmark to confirm whole-path impact.
+
+## Workflow correction
+
+The first workflow-command edit malformed the benchmark filter, and GitHub rejected the affected workflow runs before jobs were created. The workflow file was then rewritten in full and re-fetched to verify the exact command:
+
+`go test -run '^$' -bench '^BenchmarkCSSHasRelativeMemoCache(Allocations|Only)$' -benchmem -count=5`
+
+The correction is committed separately. The failed workflow-validation runs are not treated as test failures of the Go code; the corrected workflow still requires a fresh successful CI validation and a manual benchmark run.
