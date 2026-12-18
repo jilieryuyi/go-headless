@@ -918,6 +918,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 ### Stage 139 — CSS `:has()` mixed nested functional-selector lists
 
-- [x] Add mixed `:is()`, `:where()`, and `:not()` nesting and comma-scope coverage.
+- [x] Add mixed `:is()`, `:where()`, and `:not()` nesting and comma-scope coverage, including top-level branch splitting.
 - [x] Assert malformed `:not()` argument boundaries are rejected.
 - [ ] Verify exact-head cross-platform test/vet and bounded Fuzz.
