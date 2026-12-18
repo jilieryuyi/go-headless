@@ -2300,3 +2300,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement bounded static :default matching.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [229-stage-2-css-default-pseudo-class.md](229-stage-2-css-default-pseudo-class.md).
+
+
+### Stage 230 — CSS :valid / :invalid pseudo-classes
+
+- [x] Audit form-state normalization and static constraint-validation behavior.
+- [x] Add colocated css_test.go coverage for required, email/url, textarea, select, and disabled states.
+- [x] Implement bounded static :valid / :invalid matching.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [230-stage-2-css-valid-invalid-pseudo-classes.md](230-stage-2-css-valid-invalid-pseudo-classes.md).
