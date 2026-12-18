@@ -188,3 +188,88 @@ func TestCSSDisabledStatePseudoClassesSelectOptionMatrix(t *testing.T) {
 		`#fieldset-legend-group-option:disabled`,
 	}, false)
 }
+
+
+func TestCSSDisabledPseudoClassesInputTypeApplicabilityMatrix(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="text-enabled" type="text">
+		<input id="hidden-enabled" type="hidden">
+		<input id="checkbox-enabled" type="checkbox">
+		<input id="submit-enabled" type="submit">
+		<input id="missing-type-enabled">
+		<input id="empty-type-enabled" type="">
+		<input id="unknown-type-enabled" type="not-a-real-type">
+
+		<input id="text-disabled" type="text" disabled>
+		<input id="hidden-disabled" type="hidden" disabled>
+		<input id="checkbox-disabled" type="checkbox" disabled>
+		<input id="submit-disabled" type="submit" disabled>
+		<input id="missing-type-disabled" disabled>
+		<input id="empty-type-disabled" type="" disabled>
+		<input id="unknown-type-disabled" type="not-a-real-type" disabled>
+
+		<fieldset disabled>
+			<input id="text-fieldset-disabled" type="text">
+			<input id="hidden-fieldset-disabled" type="hidden">
+			<input id="checkbox-fieldset-disabled" type="checkbox">
+			<input id="submit-fieldset-disabled" type="submit">
+			<input id="missing-type-fieldset-disabled">
+			<input id="empty-type-fieldset-disabled" type="">
+			<input id="unknown-type-fieldset-disabled" type="not-a-real-type">
+		</fieldset>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	assertCSSMatches(t, doc.root, []string{
+		`#text-enabled:enabled`,
+		`#hidden-enabled:enabled`,
+		`#checkbox-enabled:enabled`,
+		`#submit-enabled:enabled`,
+		`#missing-type-enabled:enabled`,
+		`#empty-type-enabled:enabled`,
+		`#unknown-type-enabled:enabled`,
+	}, true)
+
+	assertCSSMatches(t, doc.root, []string{
+		`#text-disabled:disabled`,
+		`#hidden-disabled:disabled`,
+		`#checkbox-disabled:disabled`,
+		`#submit-disabled:disabled`,
+		`#missing-type-disabled:disabled`,
+		`#empty-type-disabled:disabled`,
+		`#unknown-type-disabled:disabled`,
+		`#text-fieldset-disabled:disabled`,
+		`#hidden-fieldset-disabled:disabled`,
+		`#checkbox-fieldset-disabled:disabled`,
+		`#submit-fieldset-disabled:disabled`,
+		`#missing-type-fieldset-disabled:disabled`,
+		`#empty-type-fieldset-disabled:disabled`,
+		`#unknown-type-fieldset-disabled:disabled`,
+	}, true)
+
+	assertCSSMatches(t, doc.root, []string{
+		`#text-enabled:disabled`,
+		`#hidden-enabled:disabled`,
+		`#checkbox-enabled:disabled`,
+		`#submit-enabled:disabled`,
+		`#missing-type-enabled:disabled`,
+		`#empty-type-enabled:disabled`,
+		`#unknown-type-enabled:disabled`,
+		`#text-disabled:enabled`,
+		`#hidden-disabled:enabled`,
+		`#checkbox-disabled:enabled`,
+		`#submit-disabled:enabled`,
+		`#missing-type-disabled:enabled`,
+		`#empty-type-disabled:enabled`,
+		`#unknown-type-disabled:enabled`,
+		`#text-fieldset-disabled:enabled`,
+		`#hidden-fieldset-disabled:enabled`,
+		`#checkbox-fieldset-disabled:enabled`,
+		`#submit-fieldset-disabled:enabled`,
+		`#missing-type-fieldset-disabled:enabled`,
+		`#empty-type-fieldset-disabled:enabled`,
+		`#unknown-type-fieldset-disabled:enabled`,
+	}, false)
+}
