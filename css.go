@@ -2239,14 +2239,14 @@ func applyCSSWideValue(values map[string]string, node *xhtml.Node, property, val
 // while allowing a fallback to recover from a missing or cyclic reference.
 func resolveCSSVariables(value string, custom map[string]string, stack map[string]bool) (string, bool) {
 	cycle := false
-	resolved, ok := resolveCSSVariablesWithCycle(value, custom, stack, &cycle)
+	resolved, ok := resolveCSSVariablesWithCycle(value, custom, stack, &cycle, false)
 	return resolved, ok && !cycle
 }
 
 // resolveCSSVariablesWithCycle shares cycle state across recursive custom-property
 // evaluation. Once a cycle is encountered, no fallback inside that dependency
 // chain may turn the cyclic value back into a valid value.
-func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack map[string]bool, cycle *bool) (string, bool) {
+func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack map[string]bool, cycle *bool, inCustomProperty bool) (string, bool) {
 	var out strings.Builder
 	for i := 0; i < len(value); {
 		ch := value[i]
@@ -2306,7 +2306,13 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 		decodedName, validName := decodeCSSCustomPropertyName(name)
 		if !validName { return "", false }
 		resolved, ok := resolveCSSCustomPropertyWithCycle(decodedName, custom, stack, cycle)
-		if !ok && !*cycle && hasFallback { resolved, ok = resolveCSSVariablesWithCycle(fallback, custom, stack, cycle) }
+		if !ok && hasFallback && (!*cycle || !inCustomProperty) {
+			// A cycle invalidates custom properties along the active chain. An
+			// outer use-site fallback may recover, but a fallback inside one of
+			// those custom-property values must not break the cycle.
+			if *cycle { *cycle = false }
+			resolved, ok = resolveCSSVariablesWithCycle(fallback, custom, stack, cycle, inCustomProperty)
+		}
 		if *cycle { return "", false }
 		if !ok { return "", false }
 		out.WriteString(resolved)
@@ -2459,7 +2465,7 @@ func resolveCSSCustomPropertyWithCycle(name string, custom map[string]string, st
 	}
 	if stack == nil { stack = make(map[string]bool) }
 	stack[name] = true
-	resolved, valid := resolveCSSVariablesWithCycle(value, custom, stack, cycle)
+	resolved, valid := resolveCSSVariablesWithCycle(value, custom, stack, cycle, true)
 	delete(stack, name)
 	return resolved, valid && !*cycle
 }
