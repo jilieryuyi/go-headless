@@ -17,3 +17,22 @@ Separate the HTML input types that support `readonly` from the narrower set that
 ## Status
 
 - Plan recorded; implementation pending.
+
+## Progress update
+
+- [x] Added `isCSSInputReadonlyApplicable`, separate from the narrower placeholder-capable type helper.
+- [x] Included text/search/tel/url/email/password/date/month/week/time/datetime-local/number; excluded hidden/range/color/checkbox/radio/file/submit/image/reset/button.
+- [x] Preserved omitted/empty/unknown input type fallback to the Text state.
+- [x] Updated `:read-write` / `:read-only` matching and readonly constraint-validation candidate detection.
+- [x] Kept `:placeholder-shown` behavior on its existing narrower type set.
+- [x] Added colocated coverage in `css_editability_test.go` and `css_validity_container_test.go`.
+- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+
+Implementation commit: [0820600e355f234154b94ec801fa62fd98d56503](https://github.com/jilieryuyi/go-headless/commit/0820600e355f234154b94ec801fa62fd98d56503).
+Editability test commit: [036b2daff3e8f6364f8ffa7ace28a8513564f54b](https://github.com/jilieryuyi/go-headless/commit/036b2daff3e8f6364f8ffa7ace28a8513564f54b).
+Validity test commit: [048cbd6c95436217250faa8a4c91971d48514429](https://github.com/jilieryuyi/go-headless/commit/048cbd6c95436217250faa8a4c91971d48514429).
+
+## Standards references
+
+- [HTML Standard — readonly and read-write states](https://html.spec.whatwg.org/multipage/semantics-other.html).
+- [MDN — readonly attribute supported input types](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly).
