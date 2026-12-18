@@ -2197,3 +2197,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover disabled controls and pseudo-class composition.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [230-stage-2-css-valid-invalid-pseudo-classes.md](development/230-stage-2-css-valid-invalid-pseudo-classes.md).
+
+
+### Stage 231 — CSS :in-range / :out-of-range pseudo-classes
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Implement bounded range matching for number and range inputs.
+- [x] Cover min/max inclusive boundaries, default range bounds, malformed values, and unsupported controls.
+- [x] Cover composition with validity and disabled states.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [231-stage-2-css-in-range-out-of-range-pseudo-classes.md](development/231-stage-2-css-in-range-out-of-range-pseudo-classes.md).
