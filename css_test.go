@@ -5438,3 +5438,37 @@ func TestCSSCustomPropertyCyclesInvalidateInternalFallbacks(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSVarFunctionBoundariesRespectSimpleBlocks(t *testing.T) {
+	custom := map[string]string{"--theme": "blue"}
+	cases := []struct {
+		name string
+		input string
+		want string
+	}{
+		{name: "right parenthesis in square block", input: "var(--missing, [token )])", want: "[token )]"},
+		{name: "right parenthesis in curly block", input: "var(--missing, {token )})", want: "{token )}"},
+		{name: "nested square and curly blocks", input: "var(--missing, [{token )}])", want: "[{token )}]"},
+		{name: "nested function inside square block", input: "var(--missing, [calc(1 + 2)])", want: "[calc(1 + 2)]"},
+		{name: "quoted right parenthesis in block", input: "var(--missing, [\"token )\"])", want: "[\"token )\"]"},
+		{name: "escaped right parenthesis in block", input: "var(--missing, [token \\)])", want: "[token \\)]"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := resolveCSSVariables(tc.input, custom, nil)
+			if !ok || got != tc.want {
+				t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", tc.input, got, ok, tc.want)
+			}
+		})
+	}
+}
+
+func TestCSSCustomPropertyReferencesRespectSimpleBlockBoundaries(t *testing.T) {
+	input := "var(--missing, [token ) var(--theme)])"
+	got := cssCustomPropertyReferences(input)
+	want := []string{"--missing", "--theme"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("cssCustomPropertyReferences(%q) = %#v, want %#v", input, got, want)
+	}
+}
