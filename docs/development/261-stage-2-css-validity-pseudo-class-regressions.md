@@ -13,6 +13,10 @@ Fix behavioral failures exposed once Stage 260 restored compilation of the CSS t
 - [ ] Keep tests in the existing CSS-focused test files.
 - [ ] Run focused/full tests, vet, and exact-head cross-platform CI.
 
+## Findings
+
+The remaining progress selector failure was a test-fixture defect: the selector-list fixture contained only an indeterminate progress element, so `progress:not(:indeterminate)` correctly matched nothing. A temporary diagnostic with a determinate progress element confirmed type-qualified `:not()` matching works. The fixture now includes `<progress value="0.5">`; the temporary diagnostic was removed.
+
 ## Verification evidence
 
 Actions run [50299393200](https://github.com/jilieryuyi/go-headless/actions/runs/50299393200) compiled the package after Stage 260, then failed three test groups:
