@@ -443,3 +443,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add regression proving later style elements do not override higher specificity.
 - [x] Keep all CSS cascade tests in the existing root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 077 — Integrated CSS selector and cascade regressions
+
+- [x] Add one end-to-end computed-style case combining selector-list matching and specificity with functional pseudo-classes.
+- [x] Verify `:is()` maximum argument specificity and zero-specificity `:where()` against ordinary class selectors.
+- [x] Verify `!important` precedence still compares specificity and then source order across separate style elements.
+- [x] Verify inline `!important` wins over stylesheet `!important`.
+- [x] Keep integrated CSS coverage in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

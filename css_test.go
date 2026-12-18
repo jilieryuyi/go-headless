@@ -1496,3 +1496,41 @@ func TestCSSLaterStyleElementDoesNotOverrideHigherSpecificity(t *testing.T) {
 		t.Errorf("later style element must not beat higher specificity; color = %q, want red", got)
 	}
 }
+
+
+func TestCSSIntegratedSelectorSpecificityAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head>
+		<style>
+			#target, .target.extra.extra.extra { color: blue; }
+			.target { color: red; }
+			:is(.missing, #target) { background-color: blue; }
+			.target.extra.extra { background-color: red; }
+			:where(#target) { font-weight: normal; }
+			.target { font-weight: bold; }
+			#target { border-color: blue !important; }
+			.target { border-color: red !important; }
+		</style>
+		<style>
+			#target { color: green; }
+			#target { border-color: orange !important; }
+		</style>
+	</head><body>
+		<p id="target" class="target extra" style="text-decoration: underline !important"></p>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	cases := []struct { property, want string }{
+		{"color", "green"}, // selector-list ID branch and later equal-specificity source order
+		{"background-color", "blue"}, // :is() takes the maximum argument specificity
+		{"font-weight", "bold"}, // :where() contributes zero specificity
+		{"border-color", "orange"}, // important still compares specificity, then source order
+		{"text-decoration", "underline"}, // inline important wins stylesheet important
+	}
+	for _, tc := range cases {
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("ComputedStyle(#target).%s = %q, want %q", tc.property, got, tc.want)
+		}
+	}
+}

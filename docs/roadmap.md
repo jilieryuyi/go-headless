@@ -329,3 +329,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 
 - [Stage 2 CSS rules across style elements](development/076-stage-2-css-rules-across-style-elements.md)
+
+
+- [Stage 2 integrated CSS selector specificity and cascade regressions](development/077-stage-2-integrated-css-selector-cascade-regressions.md)
