@@ -40,3 +40,11 @@ Make `containsCSSHasPseudo` reliably distinguish nested functional pseudo-classe
 ## Verification
 
 The final test commit is `570f78767edc0d468c7bb4265778cbb89a4dd303`. A matching workflow run was not yet returned when this record was written. Prior Stage 180 rerun `50264342477` has Ubuntu and Windows Go jobs passing; macOS remains queued. Fuzz run `50264342500` remains in progress.
+
+
+## CI snapshot and fixture correction
+
+- Initial Go run `50264615039` failed because the escaped-colon fixture contained two CSS backslashes, representing an escaped backslash followed by a real pseudo-class colon. The intended test is one CSS escape before the colon.
+- Corrected the fixture using a Go double-quoted string in commit `a4eaa3ab3d744852a291403533a07c63682a5e40`.
+- Exact-head Go run [50264778996](https://github.com/jilieryuyi/go-headless/actions/runs/50264778996) and Fuzz run [50264779011](https://github.com/jilieryuyi/go-headless/actions/runs/50264779011) are queued.
+- Stage 182 remains IN PROGRESS; no passing result is claimed.
