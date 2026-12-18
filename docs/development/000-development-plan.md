@@ -1819,3 +1819,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add direct helper, splitter, and fuzz-seed regressions in root `css_test.go`.
 - [ ] Verify focused tests, full CGO-disabled tests/vet, cross-platform CI, and bounded CSS fuzz (Go run [50268573232](https://github.com/jilieryuyi/go-headless/actions/runs/50268573232), fuzz run [50268573179](https://github.com/jilieryuyi/go-headless/actions/runs/50268573179); queued at last check).
 - Detailed record: [Stage 188](188-stage-2-css-declaration-recovery-leading-comments.md).
+
+
+### Stage 189 — CSS declaration recovery with comments inside property names
+
+- [x] Audit found recovery lookahead only skips leading comments and rejects otherwise valid property names containing removable comments.
+- [ ] Ignore complete comments throughout the property token while preserving comment-removal joining semantics.
+- [ ] Add direct and end-to-end regression coverage plus fuzz seeds in root `css_test.go`.
+- [ ] Verify focused tests, full CGO-disabled tests/vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 189](189-stage-2-css-declaration-recovery-inline-comments.md).
