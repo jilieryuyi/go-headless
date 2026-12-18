@@ -2406,3 +2406,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Cover readonly required inputs with empty and unrecognized type values in colocated css_test.go.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [239-stage-2-css-readonly-type-validity-fallback.md](239-stage-2-css-readonly-type-validity-fallback.md).
+
+
+### Stage 240 — CSS required select disabled option validity
+
+- [x] Detect option disabled state from its own attribute or a disabled parent optgroup.
+- [x] Exclude selected disabled-optgroup options from satisfying required select validity.
+- [x] Add colocated positive/negative css_test.go regressions.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [240-stage-2-css-required-select-disabled-optgroup-validity.md](240-stage-2-css-required-select-disabled-optgroup-validity.md).
