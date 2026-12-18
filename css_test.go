@@ -1722,6 +1722,40 @@ func TestCSSVarSubstitutionRespectsStringsAndFunctionBoundaries(t *testing.T) {
 	}
 }
 
+// FuzzCSSVarResolverMalformedInput checks that malformed and deeply nested
+// var() token streams never panic and produce deterministic results.
+func FuzzCSSVarResolverMalformedInput(f *testing.F) {
+	seeds := []string{
+		"var(--missing)",
+		"var(--missing, red)",
+		"var(--x, calc(1px + var(--y, 2px)))",
+		"var(--x",
+		"var(--x,)",
+		"var(--x,, red)",
+		"var(--x, \"a,b\")",
+		"myvar(--x)",
+		"\"var(--x)\"",
+		"var(--a, var(--b, var(--c, green)))",
+		"var(--x, calc((1px + 2px)))",
+	}
+	for _, seed := range seeds { f.Add(seed) }
+	f.Fuzz(func(t *testing.T, input string) {
+		if len(input) > 512 { t.Skip() }
+		custom := map[string]string{
+			"--x": input,
+			"--a": "var(--b, red)",
+			"--b": "var(--a, blue)",
+		}
+		first, firstOK := resolveCSSVariables(input, custom, nil)
+		second, secondOK := resolveCSSVariables(input, custom, nil)
+		if firstOK != secondOK || first != second {
+			t.Fatalf("nondeterministic result: first=(%q,%v), second=(%q,%v)", first, firstOK, second, secondOK)
+		}
+		// Also exercise the recursive custom-property path with fuzzed tokens.
+		_, _ = resolveCSSCustomProperty("--x", custom, nil)
+	})
+}
+
 func TestCSSVarCyclesUseFallbackOrBecomeInvalid(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#node { --a: var(--b); --b: var(--a); color: var(--a, blue); background: var(--a); }

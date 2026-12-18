@@ -388,7 +388,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Resolve custom property references in computed values.
 - [x] Support nested fallbacks and cycle detection.
 - [x] Cover valid, missing, nested, overridden, and cyclic variables in root `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head CI on Ubuntu, macOS, and Windows (Run 50207814863).
 
 
 - [Stage 2 CSS var() parsing boundaries and robustness](development/086-stage-2-css-var-parsing-boundaries.md)
@@ -397,5 +397,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Respect quoted strings, escapes, and function-name boundaries.
 - [x] Cover nested functions and quoted fallback commas.
-- [ ] Add malformed-input fuzz coverage.
+- [x] Verify exact-head CI on Ubuntu, macOS, and Windows (Run 50207814863).
+
+
+- [Stage 2 CSS var() resolver fuzz coverage](development/087-stage-2-css-var-resolver-fuzz.md)
+
+### Stage 087 — CSS var() resolver fuzz coverage
+
+- [x] Seed malformed delimiters, nested fallback, quotes, missing variables, and cycles.
+- [x] Fuzz resolver input with bounded input size and deterministic-result assertions.
 - [ ] Verify tests and vet on Ubuntu, macOS, and Windows.

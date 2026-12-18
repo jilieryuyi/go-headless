@@ -523,7 +523,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Support nested var() references and comma-separated fallback values.
 - [x] Detect cyclic custom-property references and allow a call-site fallback to recover.
 - [x] Keep CSS regression coverage in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head CI on Ubuntu, macOS, and Windows (Run 50207814863).
 
 
 ### Stage 086 — CSS var() parsing boundaries and robustness
@@ -531,5 +531,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Avoid substituting var() text inside quoted strings and escaped sequences.
 - [x] Require a function-name boundary before recognizing var().
 - [x] Cover nested functions and quoted fallback commas in root `css_test.go`.
-- [ ] Add fuzz coverage for malformed and nested var() inputs.
+- [x] Verify exact-head CI on Ubuntu, macOS, and Windows (Run 50207814863).
+
+
+### Stage 087 — CSS var() resolver fuzz coverage
+
+- [x] Add seed corpus for missing variables, nested fallback, malformed delimiters, quoted commas, and cycles.
+- [x] Fuzz malformed and nested var() input with bounded input size.
+- [x] Assert deterministic results and exercise custom-property recursion.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
