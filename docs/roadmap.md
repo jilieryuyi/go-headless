@@ -1572,3 +1572,13 @@ Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed,
 - [x] Add stylesheet-level regression for preserving later declarations and rules.
 - [ ] Exact-head Go tests/vet and bounded CSS Fuzz pending.
 - Detailed record: [Stage 184](development/184-stage-2-css-rule-block-delimiter-pairing.md).
+
+
+### Stage 184 follow-up — block boundary recovery
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Recover malformed unclosed components at the outer rule boundary when no matching closer remains.
+- [x] Audit rule-block start detection for nested functions, brackets, strings, and crossed delimiters.
+- [ ] Latest exact-head Go tests/vet and CSS Fuzz pending.
+- Detailed record: [Stage 184](development/184-stage-2-css-rule-block-delimiter-pairing.md).
