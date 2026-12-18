@@ -991,5 +991,5 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Combine escaped attributes with nested `:is()` and `:where()`.
 - [x] Assert malformed quoted and trailing-escape inputs are rejected.
 - [x] Verify exact-head regular CI across Ubuntu, macOS, and Windows (run [50243986995](https://github.com/jilieryuyi/go-headless/actions/runs/50243986995)).
-- [ ] Verify exact-head bounded relative-selector Fuzz workflow (run [50243986959](https://github.com/jilieryuyi/go-headless/actions/runs/50243986959); still running at the latest check).
+- [x] Verify exact-head bounded relative-selector Fuzz workflow (run [50243986959](https://github.com/jilieryuyi/go-headless/actions/runs/50243986959)).
 
