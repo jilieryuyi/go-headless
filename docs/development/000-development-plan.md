@@ -869,3 +869,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Record scope, verification limits, and follow-up in the stage document.
 - [ ] Collect exact-head CI results.
 - [ ] Collect and analyze benchmark artifacts before considering production changes.
+
+## Stage 131 — Isolate CSS `:has()` relative-selector memo allocations
+
+- [x] Add a direct benchmark for `matchesCSSRelativeSelector` using prebuilt DOM and parsed selector fixtures.
+- [x] Preserve the end-to-end benchmark for integration-level comparison.
+- [x] Extend the manual benchmark workflow to execute both benchmark families.
+- [x] Document benchmark interpretation and verification limits.
+- [ ] Collect exact-head CI results.
+- [ ] Run the manual benchmark workflow and analyze its artifact.
