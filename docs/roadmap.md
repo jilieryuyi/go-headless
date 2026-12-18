@@ -3558,3 +3558,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests in css_default_state_test.go (`053a107`).
 - [x] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [370-stage-2-css-form-owner-namespace.md](development/370-stage-2-css-form-owner-namespace.md).
+
+
+### Stage 371 — HTML namespace boundaries for select option state and validity
+**Status: PLANNED**
+- [ ] Restrict select display-size, placeholder option, disabled inheritance, and option collection to HTML namespace nodes.
+- [ ] Preserve HTML descendants at SVG foreignObject and MathML annotation-xml integration points.
+- [ ] Add colocated regressions in css_validity_container_test.go and verify cross-platform Go CI.
+- [ ] CI does not block Stage 372.
+- Detailed record: [371-stage-2-css-select-option-namespace.md](development/371-stage-2-css-select-option-namespace.md).
