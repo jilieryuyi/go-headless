@@ -21,7 +21,9 @@ Prevent foreign SVG / MathML elements with HTML form-control local names from in
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
 - [x] Investigate run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999): Ubuntu and Windows failed only on MathML cases incorrectly placed under `<mi>`; the same parser integration-point issue affected Stages 365/366.
 - [x] Correct all affected MathML fixtures to use `<mrow>` (`621a1ec`, `8bacd87`, `834ec4a`, `da4ff79`, `f590a04`).
-- [ ] Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; final result pending. CI does not block Stage 368.
+- [x] Remove the separate invalid default-submitter assertion found by the combined run (`8d6e3d4`); default form-owner behavior is already covered by dedicated cases.
+- [x] Run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) passed the corrected MathML namespace cases on Ubuntu/Windows; it exposed one unrelated invalid `foreignObject` default-submitter assertion, removed in `8d6e3d4`.
+- [ ] Fresh exact-head CI after `8d6e3d4` is pending; continue Stage 368 without waiting for it.
 - [x] Update plan, roadmap, and this record with exact commits; final validation remains pending.
 
 ## Status
