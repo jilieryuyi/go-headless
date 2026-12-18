@@ -2874,7 +2874,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Verify multiple/display-size applicability and aggregate form validity.
 - [x] Initial workflow [50310388505](https://github.com/jilieryuyi/go-headless/actions/runs/50310388505) found a malformed duplicate-selected test assumption; corrected in [8bba3100](https://github.com/jilieryuyi/go-headless/commit/8bba3100cf91c624eb6cc1feaf60007ce14c2c8c).
 - [x] Ubuntu full CGO-disabled tests and vet passed in corrective run [50310574716](https://github.com/jilieryuyi/go-headless/actions/runs/50310574716).
-- [ ] Windows is running; macOS remains queued.
+- [x] Ubuntu and Windows full CGO-disabled tests and vet passed in corrective run [50310574716](https://github.com/jilieryuyi/go-headless/actions/runs/50310574716).
+- [ ] macOS remains queued.
 - Detailed record: [288-stage-2-css-required-select-placeholder-boundaries.md](288-stage-2-css-required-select-placeholder-boundaries.md).
 
 
@@ -2886,5 +2887,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add textarea/select and readonly/disabled validity-barrier coverage.
 - [x] Verify barred-control exclusion from aggregate validity.
 - [x] Fix readonly textarea candidate gating in `css.go`.
-- [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI.
+- [x] Correct readonly textarea constraint-validation candidacy in `css.go` and add isolated regression.
+- [ ] Corrective exact-head CI and cross-platform tests/vet remain unverified.
 - Detailed record: [289-stage-2-css-required-optional-applicability.md](289-stage-2-css-required-optional-applicability.md).
