@@ -22,6 +22,7 @@ Ensure declaration-colon lookahead rejects crossed or unmatched closing delimite
 ## Verification
 
 - Scanner implementation commit: `c1696eabf5178ff9c2510a7c72a3e2203618f8a5`.
-- Regression tests and fuzz-seed commit / exact code-test head: `a9edba860e131838c157fc8578bc72c41fcd0aa8`.
-- GitHub Actions had not yet published an exact-head run at the time of this record.
+- Regression tests and fuzz-seed commit: `a9edba860e131838c157fc8578bc72c41fcd0aa8`; corrected regression-fixture commit / exact code-test head: `1b0685dcd94543aa83357420359ca48867d73a55`.
+- - Exact-head Go CI [50269281085](https://github.com/jilieryuyi/go-headless/actions/runs/50269281085): queued at last check.
+- Exact-head bounded CSS Fuzz [50269281171](https://github.com/jilieryuyi/go-headless/actions/runs/50269281171): queued at last check.
 - Local Go test/vet execution is unavailable in this GitHub-only editing session. Keep focused/full tests, vet, three-platform CI, and bounded CSS Fuzz open.
