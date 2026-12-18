@@ -23,3 +23,10 @@ Implement disabled-state propagation from an ancestor `fieldset[disabled]`, incl
 
 - Implementation and test commits: pending.
 - CI: pending. CI delays or failures do not block the next independent stage.
+
+## Implementation update
+
+- Implementation commit: [`aef909470770fb4a2481ce640ad5dd3b5af32e58`](https://github.com/jilieryuyi/go-headless/commit/aef909470770fb4a2481ce640ad5dd3b5af32e58).
+- Regression-test commit: [`f5d0af3a5177101332b30ae400ad5cda614895db`](https://github.com/jilieryuyi/go-headless/commit/f5d0af3a5177101332b30ae400ad5cda614895db).
+- Roadmap and master-plan commits: `122ac3ceff09a333188da9466c12e25751080a97`, `a7d929114fbf7199331926d94560d0650fb9ffe2`.
+- Exact-head automated validation: pending; no test or vet result has been claimed.
