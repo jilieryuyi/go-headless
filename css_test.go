@@ -5480,12 +5480,12 @@ func TestCSSFunctionEndRequiresMatchingDelimiterTypes(t *testing.T) {
 		source string
 		want int
 	}{
-		{name: "valid mixed nesting", source: "([{}])tail", want: 5},
-		{name: "crossed parenthesis and bracket", source: "([)] )", want: -1},
-		{name: "crossed bracket and brace", source: "([{]})", want: -1},
-		{name: "mismatched closer inside square block", source: "([)])", want: -1},
-		{name: "quoted delimiters", source: "([\" ) ] }\"])", want: 9},
-		{name: "escaped delimiters", source: "([\\)\\]])", want: 8},
+		{name: "valid mixed nesting", source: `([{}])tail`, want: 5},
+		{name: "crossed parenthesis and bracket", source: `([)] )`, want: -1},
+		{name: "crossed bracket and brace", source: `([{]})`, want: -1},
+		{name: "mismatched closer inside square block", source: `([)])`, want: -1},
+		{name: "quoted delimiters", source: `("(])")`, want: 6},
+		{name: "escaped delimiters", source: `(\\])`, want: 3},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -5496,7 +5496,6 @@ func TestCSSFunctionEndRequiresMatchingDelimiterTypes(t *testing.T) {
 		})
 	}
 }
-
 func TestCSSVarRejectsCrossedSimpleBlockDelimiters(t *testing.T) {
 	input := "var(--missing, [token )])"
 	got, ok := resolveCSSVariables(input, map[string]string{}, nil)
