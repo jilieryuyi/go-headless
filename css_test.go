@@ -746,6 +746,30 @@ func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
 	}
 }
 
+func TestCSSSelectorListQuotedAndEscapedCommas(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		[data-value="a,b"] { color: red; }
+		[data-value="a\,b"] { background-color: blue; }
+		.missing, [data-value="a,b"] { font-weight: bold; }
+		[data-value="a,b"], :unsupported { text-decoration: underline; }
+	</style>
+	<div id="target" data-value="a,b"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	for property, want := range map[string]string{
+		"color": "red",
+		"background-color": "blue",
+		"font-weight": "bold",
+		"text-decoration": "underline",
+	} {
+		if got, _ := style.Get(property); got != want {
+			t.Errorf("%s = %q, want %q", property, got, want)
+		}
+	}
+}
+
 func TestCSSAttributeSelectorBracketAndEscapeBoundaries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="single" data-value="a]b"></div>
