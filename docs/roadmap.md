@@ -1824,24 +1824,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 208 — CSS functional pseudo selector-list error handling
 
-**Status: IN PROGRESS**
-
-- [x] Identify invalid-branch handling mismatch: :not() currently accepts a forgiving selector list.
-- [ ] Apply the existing unforgiving parser to :not().
-- [ ] Add regression tests contrasting :not() with forgiving :is() / :where().
-- [ ] Verify tests/vet, cross-platform CI, and bounded Fuzz.
-- Detailed record: [Stage 208](development/208-stage-2-css-functional-selector-list-error-handling.md).
-
-
-### Stage 208 — CSS functional pseudo selector-list error handling
-
 **Status: IMPLEMENTED — VALIDATION PENDING**
 
 - [x] Use the unforgiving selector-list parser for :not().
 - [x] Add regression tests for invalid branches in :not(), :is(), and :where().
 - [x] Ubuntu and Windows tests/vet passed.
-- [ ] macOS remains queued and bounded selector Fuzz is running.
-- [x] Expand escaped identifier regression coverage; exact-head CI lookup pending.
+- [ ] macOS tests/vet remains queued; bounded selector Fuzz completed successfully.
 - Detailed record: [Stage 208](development/208-stage-2-css-functional-selector-list-error-handling.md).
 
 
@@ -1851,19 +1839,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Inspect the strict top-level relative-list parser and :has() rejection path.
 - [x] Add all-or-nothing relative-list tests and nested forgiving pseudo-class tests.
-- [x] Ubuntu tests/vet passed; Windows in progress and macOS queued.
-- [ ] Complete cross-platform tests/vet and bounded selector Fuzz.
+- [x] Ubuntu and Windows tests/vet passed; all bounded Fuzz steps passed.
+- [ ] macOS tests/vet remains queued.
 - Detailed record: [Stage 209](development/209-stage-2-css-has-relative-list-error-handling.md).
-
-
-### Stage 210 — CSS :has() escaped nested pseudo detection
-
-**Status: IN PROGRESS**
-
-- [x] Identify escaped pseudo-name bypass in nested :has() detection.
-- [ ] Add regression tests and implement decoded-name detection.
-- [ ] Verify full tests/vet, cross-platform CI, and bounded Fuzz.
-- Detailed record: [Stage 210](development/210-stage-2-css-has-escaped-nesting-detection.md).
 
 
 ### Stage 210 — CSS :has() escaped nested pseudo detection
