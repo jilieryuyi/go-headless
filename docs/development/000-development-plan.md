@@ -1382,3 +1382,6 @@ Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-
 - [ ] Fix only reproducible implementation defects and archive validation evidence.
 
 Detailed record: [158-stage-2-css-functional-pseudo-class-specificity.md](158-stage-2-css-functional-pseudo-class-specificity.md).
+
+
+Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argument specificity regression coverage in commit `41de75eb37a011452a2165b4deb222e883a0eac7`. Awaiting CI for this latest test commit; stage remains IN PROGRESS.
