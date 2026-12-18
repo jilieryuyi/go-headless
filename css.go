@@ -2175,7 +2175,7 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
    for _, option := range options {
     if hasCSSAttribute(option, "selected") {
      hasExplicitSelection = true
-     if !isCSSOptionDisabled(option) && !isCSSSelectPlaceholderOption(node, option) {
+     if !isCSSSelectPlaceholderOption(node, option) {
       selected = true
      }
     }
