@@ -2265,3 +2265,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement option disabled-state inheritance from a disabled parent optgroup.
 - [ ] Verify focused/full tests, vet, and cross-platform CI on the exact implementation head.
 - Detailed record: [225-stage-2-css-disabled-optgroup-propagation.md](225-stage-2-css-disabled-optgroup-propagation.md).
+
+
+### Stage 226 — CSS form-state pseudo-class composition
+
+- [x] Audit functional selector composition with form-state pseudo-classes.
+- [x] Add colocated regression tests for inherited and direct form states combined with `:not()`.
+- [ ] Verify focused/full tests, vet, and cross-platform CI on the exact test head.
+- Detailed record: [226-stage-2-css-form-state-pseudo-class-composition.md](226-stage-2-css-form-state-pseudo-class-composition.md).
