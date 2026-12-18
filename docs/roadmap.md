@@ -1432,9 +1432,19 @@ CI policy: queued or failing CI does not block the next development increment; c
 
 ### Stage 173 — CSS var() function simple-block boundaries
 
-<badge color="warning">IN PROGRESS</badge>
+<badge color="success">IMPLEMENTED; CI PARTIALLY VERIFIED</badge>
 
 - [x] Audit identified a mismatch: comma splitting understands (), [], and {}, but matching the end of var() only understands ().
-- [ ] Add tests for right parentheses inside bracketed/braced blocks and verify dependency extraction agrees with substitution.
-- [ ] Update shared boundary scanning to protect nested simple blocks, strings, and escapes.
+- [x] Added root `css_test.go` coverage for bracketed/braced right parentheses, nested blocks, strings, escapes, and dependency extraction.
+- [x] Updated shared `findCSSFunctionEnd` and used it for both substitution and dependency scanning (commit `df595f74`). Ubuntu/Windows tests passed; macOS queued and Fuzz running at last check.
 - Detailed record: [Stage 173](development/173-stage-2-css-var-function-simple-block-boundaries.md).
+
+
+### Stage 174 — CSS function boundary delimiter pairing
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit identified that independent delimiter counters do not enforce matching nested block types.
+- [ ] Add crossed-delimiter and malformed-block regression tests.
+- [ ] Use a typed delimiter stack in the shared function scanner.
+- Detailed record: [Stage 174](development/174-stage-2-css-function-boundary-delimiter-pairing.md).
