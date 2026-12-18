@@ -10,8 +10,8 @@ Exercise deeply nested functional pseudo-classes inside a relative-selector comp
 - [x] Assert balanced nesting parses as one relative selector with its implicit anchor and one compound.
 - [x] Assert serialized output can be parsed again.
 - [x] Remove the final closing parenthesis and assert rejection.
-- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
-- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+- [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50242498417](https://github.com/jilieryuyi/go-headless/actions/runs/50242498417)).
+- [ ] Verify bounded relative-selector Fuzz workflow (run [50242498380](https://github.com/jilieryuyi/go-headless/actions/runs/50242498380); still running at the latest check).
 
 ## Implementation
 
