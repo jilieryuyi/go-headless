@@ -2462,3 +2462,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Ubuntu/Windows tests+vet passed in run 50294718010.
 - [ ] macOS queued and bounded CSS fuzz in progress.
 - Detailed record: [245-stage-2-css-required-select-disabled-default-option.md](245-stage-2-css-required-select-disabled-default-option.md).
+
+
+### Stage 246 — CSS required select option-list traversal boundaries
+
+- [ ] Stop outer-select option enumeration at nested select subtrees.
+- [ ] Reuse a bounded option list for explicit and implicit selectedness.
+- [ ] Add colocated root `css_test.go` DOM-level regression coverage.
+- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [246-stage-2-css-required-select-option-list-boundaries.md](246-stage-2-css-required-select-option-list-boundaries.md).
