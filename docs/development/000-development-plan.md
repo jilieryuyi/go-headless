@@ -1960,6 +1960,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Audit nested :is() and :where() specificity handling within :has() relative-selector branches.
 - [x] Add table-driven nested-pseudo and branch-order regressions in root `css_test.go`.
-- [ ] Verify focused/full tests and vet on exact HEAD.
-- [ ] Verify bounded relative-selector Fuzz and cross-platform CI.
+- [x] Verify full tests/vet on Ubuntu and Windows (run `50278474112`).
+- [ ] Verify macOS tests/vet and bounded relative-selector Fuzz (run `50278474185`).
 - Detailed record: [205-stage-2-css-has-nested-pseudo-specificity.md](205-stage-2-css-has-nested-pseudo-specificity.md).
