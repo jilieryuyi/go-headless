@@ -1846,7 +1846,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 210 — CSS :has() escaped nested pseudo detection
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — UBUNTU/WINDOWS PASSED; MACOS QUEUED**
 
 - [x] Add escaped nested :has() regressions and false-positive controls.
 - [x] Implement decoded pseudo-class identifier detection.
@@ -2433,7 +2433,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Audit disabled-fieldset ancestor handling and first-legend exemptions.
 - [x] Add colocated regressions for nested fieldsets inside/outside the outer first legend.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50303616167](https://github.com/jilieryuyi/go-headless/actions/runs/50303616167): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [252-stage-2-css-disabled-fieldset-nested-legend-boundaries.md](development/252-stage-2-css-disabled-fieldset-nested-legend-boundaries.md).
 
 
@@ -2444,7 +2444,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Accept the `:indeterminate` pseudo-class in selector normalization.
 - [x] Match static `progress` elements only when the `value` attribute is absent.
 - [x] Add colocated tests for missing, empty, invalid, and present values plus selector-list composition.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50303843623](https://github.com/jilieryuyi/go-headless/actions/runs/50303843623): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [253-stage-2-css-indeterminate-progress-state.md](development/253-stage-2-css-indeterminate-progress-state.md).
 
 ### Stage 254 — CSS :indeterminate radio groups
@@ -2455,7 +2455,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Respect ancestor form ownership and explicit `form` attributes.
 - [x] Match a radio group only when no member has a checked content attribute.
 - [x] Add colocated tests for checked/unchecked members, distinct groups, and form-owner boundaries.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50304365704](https://github.com/jilieryuyi/go-headless/actions/runs/50304365704): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [254-stage-2-css-indeterminate-radio-groups.md](development/254-stage-2-css-indeterminate-radio-groups.md).
 
 ### Stage 255 — CSS :default form-owner boundaries
