@@ -425,3 +425,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Run the existing variable resolver for declaration values without a case-sensitive substring precheck.
 - [x] Cover uppercase, title-case, mixed-case, fallback, and unresolved references in root `css_test.go`.
 - [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50208422559).
+
+
+- [Stage 2 CSS custom-property UTF-8 name validation](development/090-stage-2-css-custom-property-utf8-validation.md)
+
+### Stage 090 — Reject invalid UTF-8 custom-property names
+
+- [x] Reject malformed UTF-8 before accepting a custom-property reference name.
+- [x] Cover malformed and valid non-ASCII names in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
