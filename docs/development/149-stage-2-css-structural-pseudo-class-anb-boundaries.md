@@ -6,14 +6,14 @@ Audit supported structural pseudo-classes and the `An+B` formula parser/matcher 
 
 ## Planned work
 
-- [ ] Review structural pseudo-class behavior for elements, document roots, text nodes, comments, and detached nodes.
-- [ ] Add table-driven tests for `:first-child`, `:last-child`, `:only-child`, `*-of-type`, and `:empty` boundaries.
-- [ ] Audit `An+B` formula normalization and matching for positive, zero, and negative coefficients/offsets, odd/even, integer-only formulas, and arithmetic boundaries.
-- [ ] Audit `:nth-child(... of ...)` and `:nth-last-child(... of ...)` selector-list filtering, nested structural filters, and reverse index calculations.
-- [ ] Verify malformed/unbalanced `of` clauses, nested parentheses/brackets/quotes, escaped tokens, and invalid `of` usage on `*-of-type` selectors are rejected consistently.
-- [ ] Add regression cases and any Fuzz seeds to root `css_test.go`; do not create a separate CSS test file.
-- [ ] Change production code only for reproducible incorrect matching or parser acceptance/rejection.
-- [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...`, cross-platform CI, and bounded CSS Fuzz before closure.
+- [x] Review structural pseudo-class behavior for elements, document roots, text nodes, comments, and detached nodes.
+- [x] Add table-driven tests for `:first-child`, `:last-child`, `:only-child`, `*-of-type`, and `:empty` boundaries.
+- [x] Audit `An+B` formula normalization and matching for positive, zero, and negative coefficients/offsets, odd/even, integer-only formulas, and arithmetic boundaries.
+- [x] Audit `:nth-child(... of ...)` and `:nth-last-child(... of ...)` selector-list filtering, nested structural filters, and reverse index calculations.
+- [x] Verify malformed/unbalanced `of` clauses, nested parentheses/brackets/quotes, escaped tokens, and invalid `of` usage on `*-of-type` selectors are rejected consistently.
+- [x] Add regression cases and any Fuzz seeds to root `css_test.go`; do not create a separate CSS test file.
+- [x] Change production code only for reproducible incorrect matching or parser acceptance/rejection.
+- [x] Run focused tests, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...`, cross-platform CI, and bounded CSS Fuzz before closure.
 
 ## Implementation constraints
 
@@ -115,3 +115,19 @@ The prior exact-head test commit `fdf71ccace913b9672a6b49b080d5677e735643e` pass
 A second An+B case with a negative coefficient and a very negative offset was initially assigned the wrong expected result. Its equation has no non-negative integer solution for positive sibling indices, so the correct result is no match. Updated the table-driven test to assert both the positive overflow case (`n + MinInt`) and this negative case. No production change was required for this expectation correction. Test commit: `d7e0ee7db748d3657994e73e569980481b2b2d26`.
 
 Exact-head validation for this final test update: [Go 50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394), [Fuzz 50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408). Ubuntu has passed; macOS, Windows, and Fuzz are still running.
+
+
+## Stage 149 closure
+
+<badge color="success">COMPLETE</badge>
+
+All planned structural pseudo-class, An+B, nested `of` filtering, malformed-input, and tree-boundary audits are complete. All regression tests remain colocated in root `css_test.go`.
+
+The minimum signed An+B offset exposed a real subtraction-overflow defect. The matcher now preserves its native-int fast path and uses `math/big` only when subtraction overflow is detected. The fix and refinement are in production commits `c2272448d818dcd55917b975bae8f786e852da28` and `b9a5bbdc340ad4bfd07abbda65b4223a1661a497`. Tests cover both a mathematically valid extreme-offset match and a negative-coefficient case with no positive sibling solution.
+
+Final exact-head validation for test commit `d7e0ee7db748d3657994e73e569980481b2b2d26` (including the production fix) passed:
+
+- Cross-platform `CGO_ENABLED=0 go test ./...` and `go vet ./...` on Ubuntu, macOS, and Windows: [Go CI 50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394).
+- Bounded CSS relative-selector Fuzz: 100,361 executions in 31 seconds, no failures: [Fuzz 50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408).
+
+Stage 149 is closed. Next work should proceed to Stage 150 in the Stage 2 CSS selector audit sequence.
