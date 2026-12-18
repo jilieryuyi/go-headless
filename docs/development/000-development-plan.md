@@ -2513,3 +2513,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Stage 250 implementation and tests committed; initial fixture failure corrected.
 - [ ] Corrected Go and CSS fuzz runs queued.
 - Detailed record: [250-stage-2-css-required-select-effective-selected-option.md](250-stage-2-css-required-select-effective-selected-option.md).
+
+
+### Stage 251 — CSS select option-list nested optgroup boundary
+
+- [ ] Exclude options beneath nested optgroups from the owning select's option list.
+- [ ] Add colocated root `css_test.go` DOM-level regressions.
+- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [251-stage-2-css-select-option-list-nested-optgroup-boundary.md](251-stage-2-css-select-option-list-nested-optgroup-boundary.md).
