@@ -30,7 +30,15 @@ Align functional pseudo-class argument parsing with CSS selector-list error hand
 
 - Changed `:not()` to call the existing `parseCSSUnforgivingSelectorList` helper. If any argument branch is invalid, the entire pseudo-class now fails to match.
 - `:is()` and `:where()` retain forgiving `parseSelectorList` behavior.
-- Added `TestCSSNotUsesUnforgivingSelectorLists` in root `css_test.go`, covering invalid combinator and trailing-empty branches plus valid-list control cases.
+- Added `TestCSSNotUsesUnforgivingSelectorLists` in root `css_test.go`, covering invalid combinator, trailing-empty, unsupported-pseudo branches, and valid-list control cases.
 - Production commit: `4f5fe04ca759a84a7cad797bdd1731bc0be149d4`.
 - Test commit: `69088e70bec779478c7a400527f5fdec80560781`.
 - No test execution has been performed locally in this workflow; exact-head CI is pending.
+
+
+## CI tracking
+
+- Go run [50279439004](https://github.com/jilieryuyi/go-headless/actions/runs/50279439004), triggered by the production/test change series: Ubuntu and Windows tests/vet passed; macOS remained queued at latest check.
+- Bounded CSS Fuzz run [50279439093](https://github.com/jilieryuyi/go-headless/actions/runs/50279439093) started; relative-selector fuzz was in progress at latest check.
+- Follow-up regression test commit: `935dc61d9cd230880d0cd74d9104355d328c6231`; exact-head workflow status should be checked again after GitHub registers the push.
+- Stage 208 remains IN PROGRESS until macOS and Fuzz complete.
