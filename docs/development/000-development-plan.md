@@ -1621,3 +1621,12 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - Stage 176 corrected Go run 50262792980: Ubuntu and Windows test/vet passed; macOS queued. Bounded Fuzz run 50262792695 still in progress.
 - Stage 177 exact code/test head 91899389a3ba3704205cfff46343a05d94c4fb12: Ubuntu passed, Windows in progress, macOS queued in Go run 50262961442; Fuzz run 50262961491 in progress.
 - Continue development while queued/running checks complete; record failures and follow-up fixes rather than treating CI as a gate.
+
+
+### Stage 178 — CSS declaration scanner delimiter pairing
+
+- [x] Audit findCSSImportantSuffix and findCSSDeclarationColon for crossed-closer ambiguity.
+- [x] Replace independent counters with typed delimiter stacks.
+- [x] Add crossed-delimiter tests and preserve comment/quoted-colon behavior in root css_test.go.
+- [ ] Verify exact code/test head with Go tests/vet and bounded CSS Fuzz; CI is non-blocking.
+- Detailed record: [178-stage-2-css-declaration-scanner-delimiter-pairing.md](178-stage-2-css-declaration-scanner-delimiter-pairing.md).
