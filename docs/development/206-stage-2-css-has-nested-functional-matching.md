@@ -25,7 +25,10 @@ The matcher supports these nested functional pseudo-classes within a compound: `
 
 ## Verification
 
-Pending implementation and exact-head CI.
+- Implementation commit: `1dc2c1a72c3e43c6d02f8b7cb1f15bb0b90b91e1`.
+- Bounded selector/dependency Fuzz run [50278950302](https://github.com/jilieryuyi/go-headless/actions/runs/50278950302) includes the Stage 206 regression commit; relative-selector fuzz passed, remaining bounded fuzz steps were still in progress at latest check.
+- This Fuzz run does not establish full Go test/vet success; exact-head cross-platform test/vet evidence remains pending.
+- Stage 206 remains IN PROGRESS.
 
 
 ## Implementation update
