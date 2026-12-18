@@ -8467,3 +8467,53 @@ func TestCSSNamespaceDeclarationsFollowStylesheetPreludeOrdering(t *testing.T) {
 			collected[0].namespaces, collected[1].namespaces)
 	}
 }
+
+
+func TestCSSNamespacePreludeImportOrdering(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		source string
+		want   map[string]string
+	}{
+		{
+			name:   "charset then imports then namespaces",
+			source: `@charset "utf-8"; @import url("theme.css"); @namespace svg "urn:svg"; @namespace math "urn:math"; svg|rect { color: red; }`,
+			want:   map[string]string{"svg": "urn:svg", "math": "urn:math"},
+		},
+		{
+			name:   "imports before namespaces",
+			source: `@import url("theme.css"); @namespace svg "urn:svg"; svg|rect { color: red; }`,
+			want:   map[string]string{"svg": "urn:svg"},
+		},
+		{
+			name:   "late import closes namespace prelude",
+			source: `@namespace svg "urn:svg"; @import url("late.css"); @namespace svg "urn:late"; svg|rect { color: red; }`,
+			want:   map[string]string{"svg": "urn:svg"},
+		},
+		{
+			name:   "charset after import is invalid",
+			source: `@import url("theme.css"); @charset "utf-8"; @namespace svg "urn:svg"; svg|rect { color: red; }`,
+			want:   map[string]string{},
+		},
+		{
+			name:   "duplicate charset closes prelude",
+			source: `@charset "utf-8"; @charset "utf-16"; @namespace svg "urn:svg"; svg|rect { color: red; }`,
+			want:   map[string]string{},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := parseCSS(tc.source, 0)
+			if len(rules) != 1 {
+				t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+			}
+			if len(rules[0].namespaces) != len(tc.want) {
+				t.Fatalf("namespace bindings = %#v, want %#v", rules[0].namespaces, tc.want)
+			}
+			for prefix, want := range tc.want {
+				if got := rules[0].namespaces[prefix]; got != want {
+					t.Errorf("namespace %q = %q, want %q", prefix, got, want)
+				}
+			}
+		})
+	}
+}
