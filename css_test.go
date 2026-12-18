@@ -5696,3 +5696,35 @@ func TestCSSAttributeSelectorEndAllowsEscapedStringNewline(t *testing.T) {
 		t.Errorf("findCSSAttributeSelectorEnd(%q) = %d, want %d", source, end, len(source)-1)
 	}
 }
+
+
+func TestFindCSSBlockEndRequiresMatchingNestedDelimiters(t *testing.T) {
+	source := `p { content: fn([x}]); color: red } span { color: blue }`
+	open := strings.IndexByte(source, '{')
+	want := strings.Index(source, "} span") 
+	if got := findCSSBlockEnd(source, open); got != want {
+		t.Fatalf("findCSSBlockEnd() = %d, want matching outer brace at %d", got, want)
+	}
+}
+
+func TestParseCSSBlockScannerRecoversAfterMismatchedNestedCloser(t *testing.T) {
+	rules := parseCSS(`p { content: fn([x}]); color: red } span { color: blue }`, 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
+	}
+	if got := rules[0].declarations["color"].value; got != "red" {
+		t.Errorf("first rule color = %q, want red", got)
+	}
+	if got := rules[1].declarations["color"].value; got != "blue" {
+		t.Errorf("second rule color = %q, want blue", got)
+	}
+}
+
+func TestFindCSSBlockEndKeepsNestedBracesInsideFunctions(t *testing.T) {
+	source := `p { content: fn({ nested: "}" }); color: red }`
+	open := strings.IndexByte(source, '{')
+	want := strings.LastIndexByte(source, '}')
+	if got := findCSSBlockEnd(source, open); got != want {
+		t.Fatalf("findCSSBlockEnd() = %d, want outer closing brace at %d", got, want)
+	}
+}
