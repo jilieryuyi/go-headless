@@ -948,3 +948,10 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover escaped LF and CRLF continuations in quoted attribute values.
 - [x] Assert delimiters remain scoped to strings and unescaped newlines are rejected.
 - [x] Verify exact-head cross-platform CI and bounded Fuzz (CI [50244394727](https://github.com/jilieryuyi/go-headless/actions/runs/50244394727), Fuzz [50244394800](https://github.com/jilieryuyi/go-headless/actions/runs/50244394800)).
+
+- [Stage 2 CSS `:has()` comment-like delimiters in attribute strings](development/145-stage-2-css-has-comment-like-attribute-strings.md)
+
+### Stage 145 — CSS `:has()` comment-like delimiters in attribute strings
+
+- [x] Cover comment-like delimiters and structural punctuation inside quoted attribute values.
+- [ ] Verify exact-head cross-platform CI and bounded Fuzz.
