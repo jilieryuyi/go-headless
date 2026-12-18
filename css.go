@@ -2172,18 +2172,38 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
    selected := false
    hasExplicitSelection := false
    options := cssSelectOptions(node)
-   for _, option := range options {
-    if hasCSSAttribute(option, "selected") {
-     hasExplicitSelection = true
-     if !isCSSSelectPlaceholderOption(node, option) {
-      selected = true
+   if hasCSSAttribute(node, "multiple") {
+    for _, option := range options {
+     if hasCSSAttribute(option, "selected") {
+      hasExplicitSelection = true
+      if !isCSSSelectPlaceholderOption(node, option) {
+       selected = true
+      }
      }
     }
+   } else {
+    // A single-select keeps only the last explicitly selected option in
+    // tree order when malformed markup supplies more than one.
+    var effectiveOption *xhtml.Node
+    for _, option := range options {
+     if hasCSSAttribute(option, "selected") {
+      hasExplicitSelection = true
+      effectiveOption = option
+     }
+    }
+    if effectiveOption != nil {
+     selected = !isCSSSelectPlaceholderOption(node, effectiveOption)
+    }
    }
-   if !hasExplicitSelection && isCSSSelectDisplaySizeOne(node) && len(options) > 0 {
-    // Disabled state does not change the option that receives implicit
-    // selectedness; it is evaluated separately from option ordering.
-    selected = !isCSSSelectPlaceholderOption(node, options[0])
+   if !hasExplicitSelection && isCSSSelectDisplaySizeOne(node) {
+    // The implicit default is the first enabled option, not necessarily
+    // the first option in the list.
+    for _, option := range options {
+     if !isCSSOptionDisabled(option) {
+      selected = !isCSSSelectPlaceholderOption(node, option)
+      break
+     }
+    }
    }
    if !selected { return false }
   } else if !hasValue || value == "" { return false }
