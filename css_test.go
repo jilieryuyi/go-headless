@@ -5504,3 +5504,27 @@ func TestCSSVarPreservesRightParenthesisInsideSquareBlock(t *testing.T) {
 		t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", input, got, ok, "[token )]")
 	}
 }
+
+
+func TestCSSFunctionEndRejectsUnescapedStringNewlines(t *testing.T) {
+	for _, newline := range []string{"\n", "\r", "\f"} {
+		t.Run(fmt.Sprintf("newline_%02x", newline[0]), func(t *testing.T) {
+			input := "var(\"before" + newline + "after\")"
+			if got := findCSSFunctionEnd(input, 3); got != -1 {
+				t.Errorf("findCSSFunctionEnd(%q, 3) = %d; want -1 for an unescaped newline in a string", input, got)
+			}
+		})
+	}
+}
+
+func TestCSSFunctionEndAcceptsEscapedStringLineContinuations(t *testing.T) {
+	for _, newline := range []string{"\n", "\r\n"} {
+		t.Run(fmt.Sprintf("continuation_%d", len(newline)), func(t *testing.T) {
+			input := "var(\"before\\" + newline + "after\")"
+			want := len(input) - 1
+			if got := findCSSFunctionEnd(input, 3); got != want {
+				t.Errorf("findCSSFunctionEnd(%q, 3) = %d; want %d", input, got, want)
+			}
+		})
+	}
+}
