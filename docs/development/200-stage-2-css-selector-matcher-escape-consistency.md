@@ -32,5 +32,3 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 - Corrected the Go string literal escaping in the cascade fixture so the CSS parser receives a single CSS escape introducer (`\\3E`) rather than a literal escaped backslash.
 
 - Added a nested `:is()` cascade regression: an escaped ID argument must contribute ID-level specificity even when the outer selector also contains a nonmatching class alternative.
-
-- Reviewed the failed nested-parenthesis regression against the representation contract: nested functional arguments are serialized as valid CSS escapes; raw DOM identifier decoding occurs at matcher comparison boundaries, not by replacing the source spelling inside the serialized functional expression. Added explicit round-trip validation to the regression.
