@@ -39,7 +39,7 @@ Ensure `:enabled` and `:disabled` apply only to HTML form-associated elements, n
 
 - Run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603) checked out `0a991e2e2f5a69277eab7f91120f4dbbaf91712c`; Ubuntu and Windows test/vet passed, macOS remains queued. This run predates the expanded test and required/optional guard.
 - Initial combined CI for later namespace tests exposed that `input` inside MathML `<mi>` is parsed as HTML at a text integration point, not as a foreign MathML node. The Stage 365 fixture now uses `<mrow>` in commit `621a1ecd8677306e8cb5f24176c46318651ff958`.
-- Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; final result pending.
+- [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows both passed `go test ./...` and `go vet ./...`; macOS remains queued.
 
 ## Status
 
