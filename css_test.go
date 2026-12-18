@@ -4224,3 +4224,48 @@ func TestCSSNthLastChildAnBCoefficientAndOffsetBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="mixed">
+			<p id="first-p"></p><!-- comments and text are not element siblings -->
+			text<span id="middle"></span>
+			<p id="last-p"></p>
+		</div>
+		<div id="single">
+			<!-- only one element child -->
+			<p id="only-p"></p>
+			text
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		selector string
+		wantID   string
+	}{
+		{"#first-p:first-child", "first-p"},
+		{"#last-p:last-child", "last-p"},
+		{"#first-p:first-of-type", "first-p"},
+		{"#last-p:last-of-type", "last-p"},
+		{"#only-p:only-child", "only-p"},
+		{"#only-p:only-of-type", "only-p"},
+	} {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("%s matched %v, want id=%s", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{
+		"#first-p:last-child",
+		"#last-p:first-child",
+		"#first-p:only-child",
+		"#only-p:first-child + #only-p:last-child",
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("%s unexpectedly matched id=%s", selector, attribute(got, "id"))
+		}
+	}
+}
