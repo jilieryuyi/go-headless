@@ -1191,13 +1191,13 @@ func normalizeCSSNthFormula(source string) (string, bool) {
  if formula == "odd" || formula == "even" { return formula, true }
  if formula == "" { return "", false }
  if !strings.Contains(formula, "n") {
-  if strings.ContainsAny(formula, " \\t\\r\\n\\f") { return "", false }
+  if strings.ContainsAny(formula, " \t\r\n\f") { return "", false }
   if !validCSSNthFormula(formula) { return "", false }
   return formula, true
  }
  if strings.Count(formula, "n") != 1 { return "", false }
  parts := strings.SplitN(formula, "n", 2)
- if strings.ContainsAny(parts[0], " \\t\\r\\n\\f") { return "", false }
+ if strings.ContainsAny(parts[0], " \t\r\n\f") { return "", false }
  suffix := strings.TrimSpace(parts[1])
  if suffix != "" {
   sign := suffix[0]
