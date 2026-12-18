@@ -7672,7 +7672,8 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   <textarea id="valid-textarea" required="">hello</textarea>
   <select id="invalid-select" required=""><option value="" selected="">Choose</option></select>
   <select id="valid-select" required=""><option selected="">Chosen</option></select>
-  <select id="invalid-select-disabled-group" required=""><optgroup disabled=""><option selected="">Unavailable</option></optgroup></select>
+  <select id="valid-select-disabled-group" required=""><optgroup disabled=""><option selected="">Unavailable</option></optgroup></select>
+  <select id="valid-select-disabled-option" required=""><option disabled="" selected="">Unavailable</option></select>
   <select id="valid-select-enabled-group" required=""><optgroup><option selected="">Available</option></optgroup></select>
   <select id="invalid-select-placeholder" required=""><option value="" selected="">Choose</option><option value="a">A</option></select>
   <select id="valid-select-later-empty" required=""><option value="a">A</option><option value="" selected="">Empty</option></select>
@@ -7696,6 +7697,8 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   `#valid-select-multiple:valid`,
   `#valid-select-size-two:valid`,
   `#valid-select-implicit:valid`,
+  `#valid-select-disabled-group:valid`,
+  `#valid-select-disabled-option:valid`,
   `#valid-select-implicit-after-disabled:valid`,
   `#invalid-select-disabled-empty-default:invalid`,
   `#disabled:not(:invalid)`, `#ordinary:valid`,
@@ -7705,7 +7708,6 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
  for _, selector := range []string{
   `#invalid-required:invalid`, `#invalid-email:invalid`, `#invalid-url:invalid`,
   `#invalid-textarea:invalid`, `#invalid-select:invalid`,
-  `#invalid-select-disabled-group:invalid`,
   `#invalid-select-placeholder:invalid`,
   `#invalid-select-implicit-placeholder:invalid`,
   `#invalid-select-no-default-multiple:invalid`,
