@@ -1169,3 +1169,9 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Latest Stage 149 structural/An+B test and vet suite passed Ubuntu, Windows, and macOS: [run 50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029).
 - [ ] Exact-head bounded CSS Fuzz still running: [run 50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183).
+
+
+- [x] Add explicit An+B sign/zero coefficient and offset cases.
+- [x] Add malformed nested `of` clause and quoted-keyword boundary tests.
+- [x] Add nested `:is()` / `:not()` filter cases for forward and reverse sibling indexing.
+- [ ] Validate expanded test suite on exact final head; preliminary runs for first test commit: [Go 50247832617](https://github.com/jilieryuyi/go-headless/actions/runs/50247832617), [Fuzz 50247832664](https://github.com/jilieryuyi/go-headless/actions/runs/50247832664).
