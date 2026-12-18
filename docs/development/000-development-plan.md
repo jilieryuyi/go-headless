@@ -3057,3 +3057,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated HTML / SVG / MathML attribute namespace regressions in css_test.go (d559024, nested pseudo-class coverage 5660c90).
 - [ ] Verify exact-head Go CI 50333553461 and CSS fuzzing; CI does not block Stage 376.
 - Detailed record: [375-stage-2-css-namespaced-attribute-selectors.md](375-stage-2-css-namespaced-attribute-selectors.md).
+
+
+### Stage 376 — CSS namespace declaration ordering and stylesheet isolation
+
+- [x] Audit namespace prelude ordering and per-style-element parsing.
+- [ ] Enforce @namespace placement before non-prelude rules.
+- [ ] Add colocated late-declaration and multiple-style-element isolation tests.
+- [ ] Verify exact-head Go CI and CSS fuzzing; CI does not block Stage 377.
+- Detailed record: [376-stage-2-css-namespace-ordering.md](376-stage-2-css-namespace-ordering.md).
