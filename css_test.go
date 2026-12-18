@@ -1432,3 +1432,37 @@ func TestCSSInlineSpecificityOutranksLongCompoundSelector(t *testing.T) {
 		t.Errorf("inline style must outrank arbitrarily long selector specificity; color = %q, want red", got)
 	}
 }
+
+
+func TestCSSImportantCascadePrecedence(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<p id="sheet-important" style="color: red"></p>
+		<p id="inline-important" style="color: red !important"></p>
+		<p id="later-normal"></p>
+		<p id="important-order"></p>
+		<style>
+			#sheet-important { color: blue !important; }
+			p { color: green !important; }
+			#inline-important { color: blue !important; }
+			#later-normal { color: blue !important; }
+			#later-normal { color: green; }
+			#important-order { color: blue !important; }
+			#important-order { color: orange !important; }
+		</style>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector, want string }{
+		{"#sheet-important", "blue"},
+		{"#inline-important", "red"},
+		{"#later-normal", "blue"},
+		{"#important-order", "orange"},
+	}
+	for _, tc := range cases {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if got, _ := style.Get("color"); got != tc.want {
+			t.Errorf("ComputedStyle(%q).color = %q, want %q", tc.selector, got, tc.want)
+		}
+	}
+}

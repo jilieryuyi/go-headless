@@ -424,3 +424,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add regressions proving one ID outranks ten classes and inline styles outrank a very long pseudo-class chain.
 - [x] Keep all CSS regressions in the existing root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 075 — CSS !important cascade precedence
+
+- [x] Add computed-style regression coverage for stylesheet !important versus inline normal declarations.
+- [x] Verify inline !important outranks stylesheet !important.
+- [x] Verify important declarations outrank later normal declarations and source order resolves equal-priority important declarations.
+- [x] Keep all cascade tests in the existing root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
