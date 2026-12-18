@@ -5472,3 +5472,35 @@ func TestCSSCustomPropertyReferencesRespectSimpleBlockBoundaries(t *testing.T) {
 		t.Errorf("cssCustomPropertyReferences(%q) = %#v, want %#v", input, got, want)
 	}
 }
+
+
+func TestCSSFunctionEndRequiresMatchingDelimiterTypes(t *testing.T) {
+	cases := []struct {
+		name string
+		source string
+		want int
+	}{
+		{name: "valid mixed nesting", source: "([{}])tail", want: 5},
+		{name: "crossed parenthesis and bracket", source: "([)] )", want: -1},
+		{name: "crossed bracket and brace", source: "([{]})", want: -1},
+		{name: "unmatched square closer", source: "())]", want: 2},
+		{name: "quoted delimiters", source: "([\" ) ] }\"])", want: 9},
+		{name: "escaped delimiters", source: "([\\)\\]])", want: 8},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := findCSSFunctionEnd(tc.source, 0)
+			if got != tc.want {
+				t.Errorf("findCSSFunctionEnd(%q, 0) = %d, want %d", tc.source, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCSSVarRejectsCrossedSimpleBlockDelimiters(t *testing.T) {
+	input := "var(--missing, [token )])"
+	got, ok := resolveCSSVariables(input, map[string]string{}, nil)
+	if ok || got != "" {
+		t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (empty, false)", input, got, ok)
+	}
+}
