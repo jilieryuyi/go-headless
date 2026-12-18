@@ -3501,6 +3501,7 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 			"[data-label=\"a,b\"] :is(.escaped\\\\,name, [data-value='x,y'])",
 			`:is(.escaped\\29 name, [data-value="a)b"]), :where(.escaped\\28 name, [data-value="c(d"])`,
 			`:is([data-label="a\\\"b,]"], [data-value='x\\'y,(z)']), :where([data-note="m\\29 n"])`,
+			`:is([data\\5d name="x,y"], [data\\5b name='a]b']), :where([data-hex="\\000029,\\000028"])`,
 			":is(.valid,)",
 			"> .a > .b > .c > .d",
 		} {
@@ -3776,6 +3777,29 @@ func TestCSSHasEscapedQuotesAndAttributeDelimiterContents(t *testing.T) {
 	} {
 		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
 			t.Errorf("parseCSSRelativeSelectorList accepted malformed quoted attribute %q", malformed)
+		}
+	}
+}
+
+// TestCSSHasHexEscapesInAttributeNamesAndValues verifies hexadecimal
+// escapes that represent structural delimiters remain part of attribute
+// names and values, including optional escape terminator whitespace.
+func TestCSSHasHexEscapesInAttributeNamesAndValues(t *testing.T) {
+	const source = `:is([data\\5d name="x,y"], [data\\5b name='a]b']), :where([data-hex="\\000029,\\000028"])`
+	selectors, ok := parseCSSRelativeSelectorList(source)
+	if !ok {
+		t.Fatalf("parseCSSRelativeSelectorList rejected hexadecimal attribute escapes %q", source)
+	}
+	if len(selectors) != 2 {
+		t.Fatalf("parsed %d relative selectors, want 2", len(selectors))
+	}
+
+	for _, malformed := range []string{
+		`:is([data\\5d name="unterminated], .fallback)`,
+		`:where([data-hex="trailing\\])`,
+	} {
+		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
+			t.Errorf("parseCSSRelativeSelectorList accepted malformed hexadecimal attribute escape %q", malformed)
 		}
 	}
 }
