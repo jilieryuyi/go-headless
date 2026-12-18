@@ -89,3 +89,15 @@ Failing test run: [50247851786](https://github.com/jilieryuyi/go-headless/action
 
 
 Added one more strict-list boundary: `li:nth-child(2n of .active, :not(.featured,))` must be rejected because `:not()` uses an unforgiving selector list, contrasting with the accepted forgiving nested `:is()` case. Test commit: `960946540d785ceb8df4d3dd98193c6b334b1883`. Exact-head CI and Fuzz are queued: [Go 50248020423](https://github.com/jilieryuyi/go-headless/actions/runs/50248020423), [Fuzz 50248020367](https://github.com/jilieryuyi/go-headless/actions/runs/50248020367).
+
+
+## Detached-node and integer-overflow audit
+
+Added root-level `css_test.go` coverage for detached elements, document-root structural behavior, and the minimum signed integer An+B offset. CI for test commit `c5a2db864329539c81eaabd45f69484e05eec17b` exposed two findings:
+
+1. The document element is an element child of the document node, so it correctly matches `:first-child` and `:nth-child(1)`. The initial negative expectation was a test mistake and has been corrected.
+2. `index - b` used native `int` arithmetic. For a valid minimum-integer offset, subtraction overflowed and rejected a mathematically valid An+B match. This was a reproducible production defect.
+
+Production fix: use `math/big` for the An+B delta, divisibility, and non-negative quotient check, avoiding overflow for all parsed integer coefficients/offsets. Production commit `c2272448d818dcd55917b975bae8f786e852da28`; corrected tests commit `fdf71ccace913b9672a6b49b080d5677e735643e`.
+
+The reproducing CI run is [50248202441](https://github.com/jilieryuyi/go-headless/actions/runs/50248202441). Exact-head validation after the fix is pending: [Go 50248293872](https://github.com/jilieryuyi/go-headless/actions/runs/50248293872), [Fuzz 50248293830](https://github.com/jilieryuyi/go-headless/actions/runs/50248293830).
