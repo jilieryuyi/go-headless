@@ -1567,3 +1567,13 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Replaced counters with a typed stack; only a matching closer pops the innermost block, while mismatched closers remain component-value tokens (commit `08a1f8e7`).
 - [ ] Validate exact production head with Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
 - Detailed record: [174-stage-2-css-function-boundary-delimiter-pairing.md](174-stage-2-css-function-boundary-delimiter-pairing.md).
+
+
+### Stage 175 — CSS function string newline boundaries
+
+- [x] Audit the shared CSS function-end scanner for string-token termination.
+- [x] Add colocated css_test.go regressions for unescaped LF, CR, and form-feed inside quoted function values.
+- [x] Preserve escaped LF and CRLF string continuations.
+- [x] Update findCSSFunctionEnd to reject unescaped CSS string newlines rather than allowing a later quote to hide the function boundary.
+- [ ] Verify exact production/test head with Go tests, vet, and bounded CSS Fuzz; record each platform independently.
+- Detailed record: [175-stage-2-css-function-string-newline-boundaries.md](175-stage-2-css-function-string-newline-boundaries.md).
