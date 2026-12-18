@@ -6634,3 +6634,33 @@ func TestCSSHasEscapedRelativeSelectorSpecificityAcrossSiblingCombinators(t *tes
 		t.Errorf("escaped :has() relative selector specificity = (%d IDs, %d classes), want (1 ID, 2 classes)", got.ids, got.classes)
 	}
 }
+
+
+func TestCSSHasRelativeSelectorListSpecificityUsesMaximumBranch(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+	}{
+		{
+			name:     "escaped ID branch wins over a more-class-heavy branch",
+			selector: \`.target:has(> .child\\2B item + #a\\3E b, + .other.featured)\`,
+		},
+		{
+			name:     "reversing relative branch order preserves maximum specificity",
+			selector: \`.target:has(+ .other.featured, > .child\\2B item + #a\\3E b)\`,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+			}
+			got := selectorSpecificity(selectors[0])
+			if got.ids != 1 || got.classes != 2 || got.types != 0 {
+				t.Errorf("relative selector-list specificity = (IDs=%d, classes=%d, types=%d), want (1, 2, 0)",
+					got.ids, got.classes, got.types)
+			}
+		})
+	}
+}
