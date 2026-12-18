@@ -15,3 +15,14 @@ Extend static constraint validation to include HTML numeric `step` mismatch for 
 ## Status
 
 - Plan recorded; implementation pending.
+
+## Progress update
+
+- [x] Added `isCSSInputStepMismatch` using `math/big.Rat` so decimal step checks avoid binary floating-point rounding errors.
+- [x] Added `step=any`, default step, invalid/non-positive step fallback, and `min` → `value` → zero step-base behavior.
+- [x] Included step mismatch in individual control invalidity and existing form/fieldset aggregate validity.
+- [x] Added colocated control and aggregate regressions in `css_validity_container_test.go`.
+- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+
+Implementation commit: [8d75c0dba6c4be65b993448df85008a95cb86259](https://github.com/jilieryuyi/go-headless/commit/8d75c0dba6c4be65b993448df85008a95cb86259).
+Test commit: [8c502b202de378f3b469993d1410c5050b099bc2](https://github.com/jilieryuyi/go-headless/commit/8c502b202de378f3b469993d1410c5050b099bc2).
