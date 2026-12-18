@@ -2432,3 +2432,76 @@ func TestCSSRequiredCheckboxesAreIndependentAcrossAggregateOwners(t *testing.T) 
 		}
 	}
 }
+
+
+func TestCSSRequiredRadioGroupsAndCheckboxesUseDistinctRequiredness(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="checked-radio-form">
+			<fieldset id="checked-radio-fieldset">
+				<input id="required-radio-member" type="radio" name="shared" required>
+				<input id="checked-radio-peer" type="radio" name="shared" checked>
+			</fieldset>
+		</form>
+		<form id="owner-radio-form"></form>
+		<form id="other-radio-form">
+			<fieldset id="owner-radio-fieldset">
+				<input id="required-owner-radio" type="radio" name="partitioned" form="owner-radio-form" required>
+				<input id="checked-other-owner-radio" type="radio" name="partitioned" checked>
+			</fieldset>
+		</form>
+		<form id="case-radio-form">
+			<fieldset id="case-radio-fieldset">
+				<input id="required-case-radio" type="radio" name="CaseSensitive" required>
+				<input id="checked-different-case-radio" type="radio" name="casesensitive" checked>
+			</fieldset>
+		</form>
+		<form id="independent-checkbox-form">
+			<fieldset id="independent-checkbox-fieldset">
+				<input id="first-required-checkbox" type="checkbox" required checked>
+				<input id="second-required-checkbox" type="checkbox" required>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#required-radio-member:valid`,
+		`#checked-radio-peer:valid`,
+		`#checked-radio-form:valid`,
+		`#checked-radio-fieldset:valid`,
+		`#required-owner-radio:invalid`,
+		`#owner-radio-form:invalid`,
+		`#owner-radio-fieldset:valid`,
+		`#required-case-radio:invalid`,
+		`#case-radio-form:invalid`,
+		`#first-required-checkbox:valid`,
+		`#second-required-checkbox:invalid`,
+		`#independent-checkbox-form:invalid`,
+		`#independent-checkbox-fieldset:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#required-radio-member:invalid`,
+		`#checked-radio-peer:invalid`,
+		`#checked-radio-form:invalid`,
+		`#checked-radio-fieldset:invalid`,
+		`#required-owner-radio:valid`,
+		`#owner-radio-form:valid`,
+		`#owner-radio-fieldset:invalid`,
+		`#required-case-radio:valid`,
+		`#case-radio-form:valid`,
+		`#first-required-checkbox:invalid`,
+		`#second-required-checkbox:valid`,
+		`#independent-checkbox-form:valid`,
+		`#independent-checkbox-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
