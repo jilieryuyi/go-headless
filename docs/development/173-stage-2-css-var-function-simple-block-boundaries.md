@@ -22,5 +22,5 @@ Make var() function-boundary scanning respect nested CSS simple blocks, so closi
 
 - [x] Audited both substitution and dependency scanning; confirmed they duplicate the same incomplete parenthesis-only boundary loop.
 - [ ] Add regressions in root css_test.go.
-- [x] Added `findCSSFunctionEnd` and reused it in both `resolveCSSVariablesWithCycle` and `cssCustomPropertyReferences`, tracking parentheses, square brackets, curly braces, strings, and CSS escapes (production commit `ec3efb1e`).
-- [ ] Exact production head `ec3efb1e`: Ubuntu/Windows tests running, macOS queued; bounded CSS Fuzz running. CI remains non-blocking.
+- [x] Extended the existing shared `findCSSFunctionEnd` helper (rather than adding a duplicate) to track parentheses, square brackets, curly braces, strings, and complete CSS escapes. Both variable substitution and dependency extraction now use the same boundary logic (production commit `df595f74`).
+- [ ] Exact production head `df595f74`: Windows/Ubuntu tests running, macOS queued; bounded CSS Fuzz running. The earlier `ec3efb1e` run exposed a duplicate helper name; the corrected commit reuses the repository's existing scanner. CI remains non-blocking.
