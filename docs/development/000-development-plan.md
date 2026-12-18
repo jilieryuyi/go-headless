@@ -2018,3 +2018,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Fix detection based on decoded pseudo-class identifiers.
 - [ ] Verify tests/vet, cross-platform CI, and bounded selector Fuzz.
 - Detailed record: [210-stage-2-css-has-escaped-nesting-detection.md](210-stage-2-css-has-escaped-nesting-detection.md).
+
+
+### Stage 210 — CSS :has() escaped nested pseudo detection
+
+- [x] Add escaped nested :has() rejection tests and positive controls in root `css_test.go`.
+- [x] Decode escaped pseudo-class identifiers in nested :has() detection.
+- [ ] Verify exact-fix full tests/vet, cross-platform CI, and bounded selector Fuzz (runs `50280278103` / `50280278263`).
+- Detailed record: [210-stage-2-css-has-escaped-nesting-detection.md](210-stage-2-css-has-escaped-nesting-detection.md).
