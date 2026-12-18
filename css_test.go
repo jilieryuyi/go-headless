@@ -6664,3 +6664,45 @@ func TestCSSHasRelativeSelectorListSpecificityUsesMaximumBranch(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSHasRelativeSelectorListNestedPseudoSpecificity(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		ids      int
+		classes  int
+		types    int
+	}{
+		{
+			name:     ":is() contributes its maximum branch specificity",
+			selector: \`.target:has(> :where(#ignored), + :is(.choice, #winner))\`,
+			ids:      1,
+			classes:  1,
+		},
+		{
+			name:     ":where() contributes zero and class branch wins",
+			selector: \`.target:has(> :where(#ignored), + .fallback)\`,
+			classes:  2,
+		},
+		{
+			name:     "reversing nested pseudo branches preserves maximum",
+			selector: \`.target:has(+ :is(#winner, .choice), > :where(#ignored))\`,
+			ids:      1,
+			classes:  1,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+			}
+			got := selectorSpecificity(selectors[0])
+			if got.ids != tc.ids || got.classes != tc.classes || got.types != tc.types {
+				t.Errorf("specificity = (IDs=%d, classes=%d, types=%d), want (%d, %d, %d)",
+					got.ids, got.classes, got.types, tc.ids, tc.classes, tc.types)
+			}
+		})
+	}
+}
