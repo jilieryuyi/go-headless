@@ -34,3 +34,9 @@ Verify that `:has()` rejects its entire relative-selector list if any top-level 
 - Go run [50279801838](https://github.com/jilieryuyi/go-headless/actions/runs/50279801838): Ubuntu passed; Windows was in progress and macOS queued at latest check.
 - Fuzz run [50279801787](https://github.com/jilieryuyi/go-headless/actions/runs/50279801787): relative-selector fuzz was in progress at latest check; remaining bounded fuzz steps had not started.
 - Stage 209 remains IN PROGRESS pending exact-head test/vet and Fuzz completion.
+
+
+## Validation update
+
+- Bounded Fuzz run `50279801787` completed successfully, including relative-selector, CSS comment-removal, custom-property cycle, and declaration-scanner fuzz steps.
+- Go run `50279801838`: Ubuntu and Windows passed; macOS remained queued at latest check.
