@@ -3177,3 +3177,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Avoid speculative regression tests where no uncovered static behavior was confirmed.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 330 independently.
 - Detailed record: [329-stage-2-css-form-state-implementation-coverage-audit.md](development/329-stage-2-css-form-state-implementation-coverage-audit.md).
+
+### Stage 330 — Required select placeholder with explicit owner and nested fieldsets
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify the empty first selected option is a placeholder for display-size-one required select, but not for size two.
+- [x] Verify explicit Form Owner controls Form aggregation while nested ancestor Fieldsets aggregate the descendant select.
+- [x] Verify select, owner Form, inner Fieldset, and outer Fieldset validity consistently.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 331 independently.
+- Detailed record: [330-stage-2-css-required-select-placeholder-nested-owners.md](development/330-stage-2-css-required-select-placeholder-nested-owners.md).
