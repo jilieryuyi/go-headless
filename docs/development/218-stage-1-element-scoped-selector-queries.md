@@ -7,10 +7,10 @@ Expose subtree-scoped selector queries on Element, using exactly the same select
 ## Plan and progress
 
 - [x] Audit Document.QuerySelector / QuerySelectorAll and the shared selector-chain matcher.
-- [ ] Add root `document_test.go` tests for scoped matching, receiver exclusion, document order, invalid selectors, and empty results.
-- [ ] Implement `Element.QuerySelector(selector string) *Element`.
-- [ ] Implement `Element.QuerySelectorAll(selector string) []*Element`.
-- [ ] Reuse `selectorChainPredicate` and the shared element traversal helper.
+- [x] Add root `document_test.go` tests for scoped matching, receiver exclusion, document order, invalid selectors, and empty results.
+- [x] Implement `Element.QuerySelector(selector string) *Element`.
+- [x] Implement `Element.QuerySelectorAll(selector string) []*Element`.
+- [x] Reuse `selectorChainPredicate` and the shared element traversal helper.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 
 ## API contract
@@ -23,3 +23,14 @@ Expose subtree-scoped selector queries on Element, using exactly the same select
 - Invalid receivers return nil.
 - All tests remain in root `document_test.go`.
 - CI failures or queue delays do not block subsequent development, but validation remains explicitly pending.
+
+
+## Implementation update
+
+- Added `Element.QuerySelector` and `Element.QuerySelectorAll`.
+- Queries search descendants only and exclude the receiver itself.
+- Both methods reuse `selectorChainPredicate` and `collectElements`, keeping selector grammar and document-order traversal consistent with Document queries.
+- Added three tests in root `document_test.go` for self-exclusion, descendant scope, document order, ancestor-chain matching, invalid selectors, and invalid receivers.
+- Test commit: `eba57f9766cdb5eddff8aef86cf827b417a2f831`.
+- Implementation commit: `ed3863f1f8f961f648deb8557ea8c005dc346cce`.
+- Exact implementation-head Go CI run [50283848005](https://github.com/jilieryuyi/go-headless/actions/runs/50283848005): Ubuntu/Windows running; macOS queued.
