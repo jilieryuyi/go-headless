@@ -2639,3 +2639,20 @@ func TestCSSHasSpecificityIncludesNestedIsAndExcludesWhere(t *testing.T) {
 		t.Fatalf("zero-specificity :where() argument should not prevent matching: got %q, want green", got)
 	}
 }
+
+
+func TestCSSHasSpecificityAccumulatesAcrossRelativeSelectorCompounds(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		"#card.featured { color: red; }"+
+		".card:has(> .wrap > .deep#missing) { color: blue; }"+
+		"</style></head><body>"+
+		"<div id=\"card\" class=\"card featured\"><span class=\"wrap\"><b class=\"deep\"></b></span></div>"+
+		"</body></html>"))
+	if err != nil { t.Fatal(err) }
+
+	style, err := doc.ComputedStyle("#card")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Fatalf(":has() should accumulate specificity from every relative selector compound, including non-matching trailing ID: got %q, want blue", got)
+	}
+}
