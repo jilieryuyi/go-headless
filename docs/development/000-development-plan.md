@@ -406,7 +406,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Seed combinators, structural and functional pseudo-classes, attribute selectors, malformed delimiters, dangling escapes, and empty input.
 - [x] Assert repeated matching returns the same node; let Go's fuzz engine detect panics.
 - [x] Keep the fuzz target in the module's existing `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50212320216).
 
 
 ### Stage 073 — CSS :empty pseudo-class edge semantics
