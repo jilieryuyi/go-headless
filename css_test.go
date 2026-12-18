@@ -3004,7 +3004,7 @@ func parseCSSHasSelectorsForTest(t *testing.T, selector string) []cssSelector {
 
 
 func TestCSSHasMixedAdjacentAndGeneralSiblingBranches(t *testing.T) {
-	doc, err := ParseHTML(strings.NewReader(`<!doctype html><html><body>
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
 		<section class="card" id="adjacent"></section>
 		<div class="next"><span class="target"></span></div>
 		<section class="card" id="general"></section>
