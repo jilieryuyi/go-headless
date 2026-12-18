@@ -31,3 +31,9 @@ Support the static required/optional state of the core HTML form controls.
 - Test commit: `5fd1aad4887a32b725fd02240d2b802aa25df12a`.
 - Implementation commit: `a0bfc461da653b152f9174802add95fc3a66eccb`.
 - Exact implementation-head Go CI run [50285777682](https://github.com/jilieryuyi/go-headless/actions/runs/50285777682): Ubuntu tests/vet passed; Windows tests/vet passed; macOS remains queued.
+
+## Latest validation update
+
+- A follow-up CI run on the latest documentation head `997c240f1e6e9887efc41d9a4ff423967e1da248` (same Stage 222 implementation tree) passed full tests and vet on Ubuntu and Windows in [run 50286027919](https://github.com/jilieryuyi/go-headless/actions/runs/50286027919).
+- macOS remained queued at the latest check; Stage 222 is therefore still awaiting complete three-platform verification.
+- Work proceeded to Stage 223 while macOS remained queued, per the repository's CI non-blocking policy.
