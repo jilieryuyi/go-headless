@@ -2726,9 +2726,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 280 — `:read-write` fieldset inheritance and first-legend exception
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Cover disabled fieldset editability, first-legend exception, and later legend behavior.
-- [ ] Preserve nested fieldset and contenteditable semantics.
+- [x] Cover disabled fieldset editability, first-legend exception, and later legend behavior.
+- [x] Preserve nested fieldset and contenteditable semantics.
 - [ ] Add colocated editability tests and verify cross-platform CI.
 - Detailed record: [280-stage-2-css-editability-fieldset-legend.md](development/280-stage-2-css-editability-fieldset-legend.md).
