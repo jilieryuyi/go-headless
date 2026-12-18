@@ -443,7 +443,7 @@ func TestCSSNativeEditabilityPseudoClassesIgnoreForeignNamespaceControls(t *test
 			</foreignObject>
 		</svg>
 		<math>
-			<mi><input id="math-input-editable"></input></mi>
+			<mrow><input id="math-input-editable"></input></mrow>
 			<annotation-xml encoding="text/html">
 				<input id="html-input-readonly-in-math" readonly>
 			</annotation-xml>
