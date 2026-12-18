@@ -25,3 +25,10 @@ Strengthen the CSS selector parser's normalization contract after Stage 195–19
 - Keep all CSS tests together in root `css_test.go`.
 - Keep this stage incremental; do not rewrite or renumber historical roadmap entries.
 - A failed, queued, or unavailable CI run is recorded accurately and must not stop implementation of later stages.
+
+
+## CI update
+
+- Exact code/test head `c615c6d5a166434746c057c6207be9a83d657260` has selector/dependency Fuzz run [50272723766](https://github.com/jilieryuyi/go-headless/actions/runs/50272723766) in progress; job setup completed and Go setup is running.
+- Exact code/test head Go run [50272723816](https://github.com/jilieryuyi/go-headless/actions/runs/50272723816): Ubuntu and Windows jobs are in progress (setup phase); macOS is queued.
+- No pass/fail conclusion is available yet. Continue implementation independently of these runs.
