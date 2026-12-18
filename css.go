@@ -2058,7 +2058,7 @@ func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
   // The placeholder-label option applies only when the parsed display size
   // is exactly one. A present but invalid size value is not the absent
   // attribute default; HTML's non-negative-integer syntax also rejects signs.
-  rawSize := strings.Trim(attr.Val, " \\t\\n\\r\\f")
+  rawSize := trimCSSWhitespace(attr.Val)
   if rawSize == "" {
    return false
   }
