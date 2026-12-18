@@ -3011,3 +3011,48 @@ func TestCSSRequiredCheckboxAndRadioGroupsRemainIsolated(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCompoundFormStatePseudoClassSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="compound-form">
+			<fieldset id="compound-fieldset">
+				<input id="compound-required-invalid" type="text" required>
+				<input id="compound-disabled-required" type="checkbox" required checked disabled>
+				<input id="compound-optional-valid" type="text">
+				<input id="compound-barred-required" type="range" required>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#compound-required-invalid:required:invalid`,
+		`#compound-disabled-required:disabled:required`,
+		`#compound-optional-valid:optional:valid`,
+		`#compound-form:invalid`,
+		`#compound-fieldset:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#compound-required-invalid:required:valid`,
+		`#compound-required-invalid:optional:invalid`,
+		`#compound-disabled-required:enabled:required`,
+		`#compound-disabled-required:required:valid`,
+		`#compound-optional-valid:required:valid`,
+		`#compound-optional-valid:optional:invalid`,
+		`#compound-barred-required:required`,
+		`#compound-barred-required:optional`,
+		`#compound-form:valid`,
+		`#compound-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
