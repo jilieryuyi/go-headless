@@ -1605,3 +1605,12 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 - Initial run 50262636813 caught an invalid test fixture (unbalanced nested input); fixture corrected to directly test the helper with balanced delimiter sequences.
 - [ ] Corrected Go run 50262792980 and bounded Fuzz run 50262792695 queued; record results when available.
+
+
+### Stage 177 — CSS whitespace splitting delimiter pairing
+
+- [x] Audit splitCSSWhitespace independent counters and identify crossed-closer whitespace exposure.
+- [x] Add colocated css_test.go regressions for crossed and mixed nested delimiters.
+- [x] Replace independent counters with typed delimiter stack.
+- [ ] Verify exact code/test head with Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- Detailed record: [177-stage-2-css-whitespace-delimiter-pairing.md](177-stage-2-css-whitespace-delimiter-pairing.md).
