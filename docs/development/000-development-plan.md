@@ -2876,3 +2876,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Ubuntu full CGO-disabled tests and vet passed in corrective run [50310574716](https://github.com/jilieryuyi/go-headless/actions/runs/50310574716).
 - [ ] Windows is running; macOS remains queued.
 - Detailed record: [288-stage-2-css-required-select-placeholder-boundaries.md](288-stage-2-css-required-select-placeholder-boundaries.md).
+
+
+### Stage 289 — Required/optional applicability and barred-control boundaries
+
+- [x] Audit `isCSSRequiredAttributeApplicable` separately from `isCSSConstraintValidationCandidate`.
+- [x] Review existing readonly, disabled, hidden/button, range/color, and required/optional regression tests.
+- [ ] Add input-type matrix and textarea/select boundary coverage.
+- [ ] Verify barred-control exclusion from aggregate validity.
+- [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI.
+- Detailed record: [289-stage-2-css-required-optional-applicability.md](289-stage-2-css-required-optional-applicability.md).
