@@ -2172,3 +2172,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Apply strict selector-list parsing to stylesheet rules and top-level selector matching.
 - [ ] Verify exact implementation-head full tests, vet, and cross-platform CI (run `50284326485`: Ubuntu/Windows running, macOS queued).
 - Detailed record: [219-stage-2-css-top-level-selector-list-error-handling.md](219-stage-2-css-top-level-selector-list-error-handling.md).
+
+
+### Stage 220 — CSS :lang() selector support
+
+- [x] Audit pseudo-class normalization and matching.
+- [ ] Add `css_test.go` coverage for language ranges and inheritance.
+- [ ] Implement `:lang()` validation, normalization, and matching.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [220-stage-2-css-lang-pseudo-class.md](220-stage-2-css-lang-pseudo-class.md).
