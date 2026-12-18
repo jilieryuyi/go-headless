@@ -4949,12 +4949,15 @@ func TestCSSFunctionalPseudoClassSpecificityUsesMaximumArgument(t *testing.T) {
 		.has-target:has(> #child) { color: blue; }
 		.nth-target { color: red; }
 		.nth-target:nth-child(1 of .item, #nth-target) { color: blue; }
+		#nth-last-target { color: red; }
+		.nth-last-target:nth-last-child(1 of .item, #nth-last-target) { color: blue; }
 	</style></head><body>
 		<div id="where-target" class="where-target"></div>
 		<div id="is-target" class="is-target"></div>
 		<div id="not-target" class="not-target"></div>
 		<div id="has-target" class="has-target"><span id="child" class="child"></span></div>
 		<div id="nth-target" class="nth-target item"></div>
+		<div id="nth-last-target" class="nth-last-target item"></div>
 	</body></html>`))
 	if err != nil { t.Fatal(err) }
 	cases := []struct { selector, want string }{
@@ -4963,6 +4966,7 @@ func TestCSSFunctionalPseudoClassSpecificityUsesMaximumArgument(t *testing.T) {
 		{"#not-target", "blue"},
 		{"#has-target", "blue"},
 		{"#nth-target", "blue"},
+		{"#nth-last-target", "blue"},
 	}
 	for _, tc := range cases {
 		style, err := doc.ComputedStyle(tc.selector)
