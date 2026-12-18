@@ -7670,7 +7670,7 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   <input id="valid-url" type="url" value="https://example.com">
   <textarea id="invalid-textarea" required=""></textarea>
   <textarea id="valid-textarea" required="">hello</textarea>
-  <select id="invalid-select" required=""><option>Choose</option></select>
+  <select id="invalid-select" required=""><option value="" selected="">Choose</option></select>
   <select id="valid-select" required=""><option selected="">Chosen</option></select>
   <select id="invalid-select-disabled-group" required=""><optgroup disabled=""><option selected="">Unavailable</option></optgroup></select>
   <select id="valid-select-enabled-group" required=""><optgroup><option selected="">Available</option></optgroup></select>
