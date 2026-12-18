@@ -7803,6 +7803,20 @@ func TestCSSRequiredSelectPlaceholderUsesParsedDisplaySize(t *testing.T) {
  }
 }
 
+func TestCSSRequiredSelectPlaceholderTrimsFallbackOptionText(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <select id="whitespace-text" required=""><option selected> &#9;&#10; </option><option value="a">A</option></select>
+  <select id="nonempty-text" required=""><option selected> Choose </option><option value="a">A</option></select>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+ if got := findCSSMatch(doc.root, `#whitespace-text:invalid`); got == nil {
+  t.Error("whitespace-only fallback option text should be an empty placeholder value")
+ }
+ if got := findCSSMatch(doc.root, `#nonempty-text:valid`); got == nil {
+  t.Error("non-empty fallback option text should satisfy required select")
+ }
+}
+
 func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
  doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="disabled-required" disabled="" required="">
