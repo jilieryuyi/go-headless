@@ -2644,7 +2644,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 272 — Range input value sanitization for range pseudo-classes
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — UBUNTU/WINDOWS PASSED; MACOS QUEUED**
 
 - [x] Compute default range values from effective min/max bounds.
 - [x] Sanitize missing, empty, malformed, underflow, and overflow values.
