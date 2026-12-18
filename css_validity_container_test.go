@@ -49,7 +49,6 @@ func TestCSSFormAggregateValidityIgnoresDisabledAndUnownedControls(t *testing.T)
 
 	for _, selector := range []string{
 		`#owner:valid`,
-		`#disabled-empty:valid`,
 		`#unowned-empty:invalid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
@@ -58,6 +57,7 @@ func TestCSSFormAggregateValidityIgnoresDisabledAndUnownedControls(t *testing.T)
 	}
 	for _, selector := range []string{
 		`#owner:invalid`,
+		`#disabled-empty:valid`,
 		`#disabled-empty:invalid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
@@ -183,8 +183,6 @@ func TestCSSNestedFieldsetValidityAggregatesDescendantControls(t *testing.T) {
 		`#empty:valid`,
 		`#barred-only:valid`,
 		`#invalid-control:invalid`,
-		`#readonly-control:valid`,
-		`#hidden-control:valid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
 			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
@@ -195,6 +193,10 @@ func TestCSSNestedFieldsetValidityAggregatesDescendantControls(t *testing.T) {
 		`#inner:valid`,
 		`#empty:invalid`,
 		`#barred-only:invalid`,
+		`#readonly-control:valid`,
+		`#readonly-control:invalid`,
+		`#hidden-control:valid`,
+		`#hidden-control:invalid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
@@ -337,7 +339,6 @@ func TestCSSFormAggregateValidityIgnoresDisabledOutOfRangeControls(t *testing.T)
 
  for _, selector := range []string{
   `#owner:valid`,
-  `#disabled-range:valid`,
   `#disabled-range:disabled`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
@@ -347,6 +348,7 @@ func TestCSSFormAggregateValidityIgnoresDisabledOutOfRangeControls(t *testing.T)
  for _, selector := range []string{
   `#owner:invalid`,
   `#disabled-range:invalid`,
+  `#disabled-range:not(:valid)`,
  } {
   if got := findCSSMatch(doc.root, selector); got != nil {
    t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
