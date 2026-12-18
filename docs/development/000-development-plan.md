@@ -1535,7 +1535,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 ### Stage 172 — CSS custom-property cycle invalidation
 
-**Status: IN PROGRESS**
+**Status: COMPLETE**
 
 - [x] Audit found that a fallback nested inside a cyclic custom-property dependency can incorrectly break the cycle.
 - [x] Added two-node and three-node cycle regressions, external fallback recovery, no-fallback invalidation, and ordinary missing-reference fallback coverage (test commit e04edcce).
