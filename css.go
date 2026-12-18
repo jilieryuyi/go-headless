@@ -1113,8 +1113,18 @@ func encodeCSSAttributeName(name string) string {
 		// selector grammar. Re-escape every character that the attribute
 		// scanner could otherwise reinterpret as a delimiter or token boundary.
 		switch r {
-		case ']', '=', '~', '|', '^', '
+		case ']', '=', '~', '|', '^', '$', '*', '"', '\'', '\\', ' ', '\t', '\n', '\r', '\f':
+			result.WriteByte('\\')
+			result.WriteString(strconv.FormatInt(int64(r), 16))
+			result.WriteByte(' ')
+		default:
+			result.WriteRune(r)
+		}
+	}
+	return result.String()
+}
 
+// decodeCSSString
 func decodeCSSString(source string) (string, bool) {
 	var result strings.Builder
 	result.Grow(len(source))
