@@ -3737,7 +3737,7 @@ func TestCSSHasEscapedParenthesesAndQuotedDelimiters(t *testing.T) {
 	serialized := serializeCSSRelativeSelectorList(selectors)
 	roundTrip, ok := parseCSSRelativeSelectorList(serialized)
 	if !ok || len(roundTrip) != 2 {
-		t.Fatalf("escaped-parenthesis selector round-trip failed: ok=%v selectors=%d", ok, len(roundTrip))
+		t.Fatalf("escaped-parenthesis selector round-trip failed: ok=%v selectors=%d serialized=%q", ok, len(roundTrip), serialized)
 	}
 
 	for _, malformed := range []string{
