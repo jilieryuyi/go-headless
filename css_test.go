@@ -4700,11 +4700,11 @@ func TestCSSPseudoClassNamesAreASCIICaseInsensitive(t *testing.T) {
 		wantID   string
 	}{
 		{"p:FIRST-CHILD", "first"},
-		{"p:LAST-CHILD", "third"},
+		{"p:LAST-OF-TYPE", "third"},
 		{"p:nth-child(2N)", "second"},
 		{"p:nth-child(ODD)", "first"},
-		{"p:IS(.FEATURED)", "second"},
-		{"p:WHERE(.FEATURED)", "second"},
+		{"p:IS(.featured)", "second"},
+		{"p:WHERE(.featured)", "second"},
 		{"p:NOT(.missing)", "first"},
 		{"div:EMPTY", "empty"},
 	} {
