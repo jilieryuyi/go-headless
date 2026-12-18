@@ -2016,3 +2016,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Exact-head Ubuntu and Windows tests/vet passed.
 - [ ] macOS tests/vet remains queued (run `50283848005`).
 - Detailed record: [Stage 218](development/218-stage-1-element-scoped-selector-queries.md).
+
+
+### Stage 219 — Unforgiving top-level CSS selector lists
+
+**Status: IN PROGRESS**
+
+- [x] Audit top-level selector-list parser call sites.
+- [ ] Reject an entire stylesheet rule/query when any top-level selector branch is invalid.
+- [ ] Preserve forgiving :is() / :where() arguments and add colocated CSS tests.
+- Detailed record: [Stage 219](development/219-stage-2-css-top-level-selector-list-error-handling.md).
