@@ -8,9 +8,9 @@ Verify that form-level `:valid` / `:invalid` aggregation follows each form-assoc
 
 - [x] Audit aggregate validity traversal and `cssRadioFormOwner`.
 - [x] Review existing form, fieldset, datalist, disabled, nested-fieldset, and external-radio-owner tests.
-- [ ] Add a colocated regression to `css_validity_container_test.go` for a descendant control explicitly owned by another form.
-- [ ] Verify that the ancestor form ignores the reassigned control and the explicit owner includes it.
-- [ ] Verify an ordinary external required control still contributes to its explicit owner.
+- [x] Add a colocated regression to `css_validity_container_test.go` for a descendant control explicitly owned by another form.
+- [x] Verify that the ancestor form ignores the reassigned control and the explicit owner includes it.
+- [x] Verify an ordinary external required control still contributes to its explicit owner.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 
 ## Scope notes
@@ -19,4 +19,6 @@ This stage is limited to static parsed HTML form ownership and aggregate pseudo-
 
 ## Status
 
-- Plan recorded; regression test pending.
+- Regression test committed; CI validation pending.
+
+Test commit: [3019e26326c6c14137b536cbfe5a6b16c2e215e7](https://github.com/jilieryuyi/go-headless/commit/3019e26326c6c14137b536cbfe5a6b16c2e215e7).
