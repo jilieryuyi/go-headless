@@ -6624,7 +6624,7 @@ func TestCSSHasEscapedRelativeSelectorMatchingAcrossSiblingCombinators(t *testin
 
 
 func TestCSSHasEscapedRelativeSelectorSpecificityAcrossSiblingCombinators(t *testing.T) {
-	selector := ".target:has(> .child\\\\2B item + #a\\\\3E b)"
+	selector := ".target:has(> .child\\2B item + #a\\3E b)"
 	selectors := parseSelectorList(selector)
 	if len(selectors) != 1 {
 		t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", selector, len(selectors))
