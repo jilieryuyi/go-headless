@@ -366,3 +366,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Calculate `:not()` specificity as the maximum specificity of its argument list.
 - [x] Add selector-list, complex-branch, rejection, and cascade regression tests in `css_test.go`.
 - [ ] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 068 — Nested CSS functional pseudo-class composition
+
+- [x] Add regression coverage for `:not()` composed with nested `:is()` and `:where()`.
+- [x] Verify nested matching and branch alternatives across positive and negative elements.
+- [x] Verify nested functional pseudo-class specificity through computed-style cascade assertions.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
