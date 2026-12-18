@@ -3002,15 +3002,15 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add HTML namespace guards to select display-size, placeholder-option, option-disabled, and option-collection helpers in `css.go` (`58fb38e`).
 - [x] Add SVG / MathML foreign option, HTML integration-point option, foreign optgroup inheritance, and option pseudo-state regressions in `css_validity_container_test.go` (`ca5a227`, `a4dd56b`, `a0a447c`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Exact-head run [50329674636](https://github.com/jilieryuyi/go-headless/actions/runs/50329674636) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 372.
+- [ ] Exact-head run [50330104550](https://github.com/jilieryuyi/go-headless/actions/runs/50330104550) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 372.
 - Detailed record: [371-stage-2-css-select-option-namespace.md](371-stage-2-css-select-option-namespace.md).
 
 
 ### Stage 372 — Namespace-aware CSS structural type counting
 
 - [x] Inspect `matchesCSSStructuralPseudo` and identify local-name-only sibling counting for `*-of-type`.
-- [ ] Update of-type sibling matching to compare namespace and local name.
-- [ ] Add colocated mixed-namespace structural pseudo regressions.
+- [x] Update `matchesCSSStructuralPseudo` so `*-of-type` sibling counting compares namespace and local name (`acd35e7`).
+- [x] Add direct DOM regressions for SVG, MathML, and HTML siblings in `css_test.go` (`04b6301`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 373.
+- [ ] Exact-head run [50330104550](https://github.com/jilieryuyi/go-headless/actions/runs/50330104550) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 373.
 - Detailed record: [372-stage-2-css-structural-pseudo-namespace.md](372-stage-2-css-structural-pseudo-namespace.md).
