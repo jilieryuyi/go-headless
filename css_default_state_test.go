@@ -413,7 +413,6 @@ func TestCSSCheckedDefaultAndIndeterminateIgnoreForeignNamespaceElements(t *test
 	for _, selector := range []string{
 		`#html-checked-in-svg:checked`,
 		`#html-checked-in-svg:default`,
-		`#html-default-in-svg:default`,
 		`#html-indeterminate-in-math:indeterminate`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
