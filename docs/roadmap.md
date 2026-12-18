@@ -1323,7 +1323,9 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit found Unicode-wide case folding in `!important` keyword recognition.
 - [x] Added ASCII keyword variant, whitespace, and Unicode lookalike regressions in root `css_test.go`.
 - [x] Aligned `!important` recognition with ASCII-only folding and added declaration-level regression coverage.
-- [ ] Exact-head tests/vet and bounded Fuzz pending; CI does not block further work.
+- [x] Added broad CSS grammar case regressions; pre-fix CI exposed Unicode dotted-I attribute flag acceptance.
+- [x] Switched remaining CSS grammar normalization to ASCII-only folding (`109ebb1d`).
+- [ ] Exact production-head tests/vet and bounded Fuzz in progress; macOS queued.
 - Detailed record: [Stage 163](development/163-stage-2-css-important-ascii-keyword.md).
 
 
