@@ -605,11 +605,17 @@ func findCSSDeclarationColon(source string) int {
 		case '(', '[', '{':
 			stack = append(stack, ch)
 		case ')', ']', '}':
-			if len(stack) > 0 {
-				opening := stack[len(stack)-1]
-				matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
-				if matches { stack = stack[:len(stack)-1] }
+			if len(stack) == 0 {
+				return -1
 			}
+			opening := stack[len(stack)-1]
+			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
+			if !matches {
+				// A crossed closer makes the prefix malformed. Do not let a
+				// later colon masquerade as a declaration separator.
+				return -1
+			}
+			stack = stack[:len(stack)-1]
 		case ':':
 			if len(stack) == 0 { return i }
 		}
