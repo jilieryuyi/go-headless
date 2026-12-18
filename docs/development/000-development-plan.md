@@ -2819,3 +2819,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Verify radio group name/tree-root/form-owner boundaries.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [283-stage-2-css-indeterminate-radio-group-boundaries.md](283-stage-2-css-indeterminate-radio-group-boundaries.md).
+
+
+### Stage 284 — Default submitter and checked-state selector boundaries
+
+- [x] Review existing checked/default pseudo-class tests and matching helpers.
+- [ ] Add `css_default_state_test.go` regression coverage.
+- [ ] Verify default submitter selection by form owner, including explicit `form` association.
+- [ ] Verify checked/default applicability across controls and options.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- Detailed record: [284-stage-2-css-default-checked-form-owner-boundaries.md](284-stage-2-css-default-checked-form-owner-boundaries.md).
