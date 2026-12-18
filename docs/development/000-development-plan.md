@@ -982,7 +982,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Combine quoted attributes with nested `:is()` and `:where()`.
 - [x] Assert serialize/parse round-trip and malformed quoted values are rejected.
 - [x] Verify bounded relative-selector Fuzz workflow (run [50243676383](https://github.com/jilieryuyi/go-headless/actions/runs/50243676383)).
-- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows (run [50243676451](https://github.com/jilieryuyi/go-headless/actions/runs/50243676451); macOS was queued at the latest check).
+- [x] Verify exact-head regular CI across Ubuntu, macOS, and Windows (run [50243676451](https://github.com/jilieryuyi/go-headless/actions/runs/50243676451)).
 
 ## Stage 143 — CSS `:has()` hexadecimal escapes in attribute selectors
 
