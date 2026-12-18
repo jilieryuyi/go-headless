@@ -1102,3 +1102,6 @@ Stage 148 additional regression: direct matching of escaped colon/dot/bracket pu
 - [ ] Audit nested `:nth-child(... of ...)` filtering and reverse indexing.
 - [ ] Keep tests colocated in root `css_test.go`.
 - Plan: [149-stage-2-css-structural-pseudo-class-anb-boundaries.md](development/149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
+
+
+Stage 149 initial work: added colocated table-driven An+B coefficient/offset tests for forward and reverse sibling indexing. Test commits `d7e0d529` and `de6da468`. Exact-head CI [50247221447](https://github.com/jilieryuyi/go-headless/actions/runs/50247221447) and Fuzz [50247221433](https://github.com/jilieryuyi/go-headless/actions/runs/50247221433) are pending.
