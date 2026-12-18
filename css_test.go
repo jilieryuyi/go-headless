@@ -7755,3 +7755,33 @@ func TestCSSRangePseudoClassesComposeWithValidityAndDisabled(t *testing.T) {
   if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
  }
 }
+
+
+func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="disabled-required" disabled="" required="">
+  <input id="readonly-required" readonly="" required="">
+  <input id="fieldset-disabled" required="">
+  <fieldset disabled=""><input id="inherited-disabled" required=""></fieldset>
+  <input id="enabled-required-empty" required="">
+  <button id="not-a-validity-control">Button</button>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+ for _, selector := range []string{
+  `#disabled-required:valid`,
+  `#readonly-required:valid`,
+  `#inherited-disabled:valid`,
+  `#enabled-required-empty:invalid`,
+  `#enabled-required-empty:not(:valid)`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
+ }
+ for _, selector := range []string{
+  `#disabled-required:invalid`,
+  `#readonly-required:invalid`,
+  `#inherited-disabled:invalid`,
+  `#not-a-validity-control:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
+ }
+}
