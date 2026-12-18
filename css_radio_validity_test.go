@@ -164,3 +164,30 @@ func TestCSSIndeterminateCheckboxIDLStateIsNotInferredFromMarkup(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSFormValidityUsesExplicitOwnerIDResolutionBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="external-invalid" type="text" form="duplicate-form" required value="">
+		<form id="duplicate-form"></form>
+		<form id="duplicate-form"></form>
+		<form id="empty-owner-form">
+			<input id="explicit-empty-invalid" type="text" form="" required value="">
+			<input id="valid-ancestor-control" type="text" value="ok">
+		</form>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`form#duplicate-form:first-child:invalid`,
+		`#external-invalid:invalid`,
+		`#explicit-empty-invalid:invalid`,
+		`#empty-owner-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+	if got := findCSSMatch(doc.root, `#empty-owner-form:invalid`); got != nil {
+		t.Fatal("empty explicit form owner incorrectly contributed to ancestor form validity")
+	}
+}
