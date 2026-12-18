@@ -8,9 +8,9 @@ Close the Stage 280 editability handoff by proving that disabled-fieldset inheri
 
 - [x] Inspect `matchesCSSStructuralPseudo`, `isCSSContentEditable`, and `isCSSDisabledByFieldset` in `css.go`.
 - [x] Confirm the implementation applies fieldset disabledness only to input/textarea controls; other elements use the contenteditable state chain.
-- [ ] Add colocated regressions in `css_editability_test.go` for contenteditable roots and inherited descendants inside a disabled fieldset.
-- [ ] Cover explicit `contenteditable=false` boundaries and nested `contenteditable=true` overrides.
-- [ ] Verify that disabled-fieldset controls remain readonly inside a contenteditable subtree, and that a readonly control remains readonly even inside the first legend.
+- [x] Add colocated regressions in `css_editability_test.go` for contenteditable roots and inherited descendants inside a disabled fieldset.
+- [x] Cover explicit `contenteditable=false` boundaries and nested `contenteditable=true` overrides.
+- [x] Verify that disabled-fieldset controls remain readonly inside a contenteditable subtree, and that a readonly control remains readonly even inside the first legend.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 
 ## Implementation notes
@@ -19,4 +19,6 @@ The HTML disabled-fieldset rule affects listed form controls; it does not disabl
 
 ## Status
 
-- Plan recorded; regression tests pending.
+- Regression tests committed; focused/full tests, vet, and exact-head cross-platform CI pending.
+
+Test commit: [3c4d75271c261be80da37fedb6cbd2c9de16f4a7](https://github.com/jilieryuyi/go-headless/commit/3c4d75271c261be80da37fedb6cbd2c9de16f4a7).
