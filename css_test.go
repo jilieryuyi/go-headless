@@ -6676,18 +6676,18 @@ func TestCSSHasRelativeSelectorListNestedPseudoSpecificity(t *testing.T) {
 	}{
 		{
 			name:     ":is() contributes its maximum branch specificity",
-			selector: \`.target:has(> :where(#ignored), + :is(.choice, #winner))\`,
+			selector: `.target:has(> :where(#ignored), + :is(.choice, #winner))\`,
 			ids:      1,
 			classes:  1,
 		},
 		{
 			name:     ":where() contributes zero and class branch wins",
-			selector: \`.target:has(> :where(#ignored), + .fallback)\`,
+			selector: `.target:has(> :where(#ignored), + .fallback)\`,
 			classes:  2,
 		},
 		{
 			name:     "reversing nested pseudo branches preserves maximum",
-			selector: \`.target:has(+ :is(#winner, .choice), > :where(#ignored))\`,
+			selector: `.target:has(+ :is(#winner, .choice), > :where(#ignored))\`,
 			ids:      1,
 			classes:  1,
 		},
