@@ -122,6 +122,32 @@ func (d *Document) GetElementsByClassName(classNames string) []*Element {
 	})
 }
 
+// QuerySelector returns the first descendant matching selector in document order.
+func (e *Element) QuerySelector(selector string) *Element {
+	matches := e.QuerySelectorAll(selector)
+	if len(matches) == 0 {
+		return nil
+	}
+	return matches[0]
+}
+
+// QuerySelectorAll returns matching descendants in document order. The
+// receiver itself is excluded; selector parsing matches Document.QuerySelectorAll.
+func (e *Element) QuerySelectorAll(selector string) []*Element {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return nil
+	}
+	selector = strings.TrimSpace(selector)
+	if selector == "" {
+		return nil
+	}
+	predicate, ok := selectorChainPredicate(selector)
+	if !ok {
+		return nil
+	}
+	return collectElements(e.node, false, predicate)
+}
+
 // HTML serializes the document tree.
 func (d *Document) HTML() (string, error) {
 	if d == nil || d.root == nil {
