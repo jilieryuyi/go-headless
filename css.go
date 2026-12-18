@@ -2080,7 +2080,7 @@ func isCSSRequiredAttributeApplicable(node *xhtml.Node) bool {
   return true
  case "input":
   switch cssInputType(node) {
-  case "hidden", "button", "submit", "reset", "image":
+  case "hidden", "button", "submit", "reset", "image", "range", "color":
    return false
   default:
    return true
@@ -2422,7 +2422,8 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
  }
  // Radio requiredness is evaluated for the whole group above; unlike
  // text-like controls, radio inputs do not require a non-empty value attribute.
- if hasCSSAttribute(node, "required") && !(tag == "input" && cssInputType(node) == "radio") {
+ if hasCSSAttribute(node, "required") && isCSSRequiredAttributeApplicable(node) &&
+  !(tag == "input" && cssInputType(node) == "radio") {
   if tag == "select" {
    selected := false
    hasExplicitSelection := false
