@@ -714,3 +714,44 @@ func TestCSSAttributeSelectorSpecificityAndCombinators(t *testing.T) {
 		t.Errorf("descendant attribute selector background-color = %q, want green", got)
 	}
 }
+
+
+func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="tokens" data-tags="alpha beta gamma" data-lang="en-US" data-prefix="prefix-value" data-suffix="value-suffix" data-substring="a-middle-z" data-case="MiXeD"></div>
+		<div id="empty" data-empty=""></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	cases := []struct { selector, wantID string }{
+		{`[data-tags~="beta"]`, "tokens"},
+		{`[data-lang|="en"]`, "tokens"},
+		{`[data-prefix^="prefix"]`, "tokens"},
+		{`[data-suffix$="suffix"]`, "tokens"},
+		{`[data-substring*="middle"]`, "tokens"},
+		{`[data-case="mixed" i]`, "tokens"},
+		{`[data-case="MiXeD" s]`, "tokens"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID { t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID) }
+	}
+	for _, selector := range []string{
+		`[data-tags~="delta"]`, `[data-lang|="us"]`, `[data-prefix^="fix"]`,
+		`[data-suffix$="value"]`, `[data-substring*=""]`, `[data-case="mixed" s]`,
+		`[data-empty^=""]`, `[data-empty$=""]`, `[data-empty*=""]`,
+		`[data-tags~="beta" x]`, `[data-tags^=beta]`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("selector %q unexpectedly matched id %q", selector, attribute(got, "id")) }
+	}
+}
+
+func TestCSSAttributeSelectorOperatorSpecificity(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.card[data-tags~="active"] { color: red; }
+		#target { color: blue; }
+	</style><div id="target" class="card" data-tags="active selected"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" { t.Errorf("ID specificity should beat class plus attribute operator: color = %q, want blue", got) }
+}

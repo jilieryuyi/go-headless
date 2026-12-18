@@ -279,3 +279,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Exercise one-axis `unset` with the other hidden axis supplied on the same element.
 - [x] Exercise important visible declarations on both axes against a later normal shorthand.
 - [ ] Re-run exact-head tests and vet on Ubuntu, macOS, and Windows; acceptance remains pending until all three pass.
+
+
+### Stage 056 — CSS attribute selector matching operators
+
+- [x] Support token, language-prefix, prefix, suffix, and substring attribute matching.
+- [x] Support optional ASCII-insensitive (`i`) and sensitive (`s`) value flags.
+- [x] Cover positive, negative, empty-operand, invalid-flag, and specificity cases in `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.

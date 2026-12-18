@@ -250,3 +250,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Test important visible values on both overflow axes before a later normal shorthand, so the fixture measures importance preservation rather than the separate visible/hidden cross-axis computed-value rule.
 - [x] Keep all layout regressions together in `layout_test.go`.
 - [ ] Verify this exact commit with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows. The preceding exact-head CI failures were caused by the three fixture mismatches recorded in Stage 054; no implementation defect has yet been established by those failures.
+
+
+### Stage 056 — CSS attribute selector matching operators
+
+- [x] Add `~=` whitespace-token and `|=` language-prefix matching.
+- [x] Add `^=`, `$=`, and `*=` prefix, suffix, and substring matching; empty operands do not match these three operators.
+- [x] Support optional `i` ASCII-insensitive and `s` sensitive value flags.
+- [x] Preserve attribute-selector specificity and keep all selector tests in `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
