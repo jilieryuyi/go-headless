@@ -1032,3 +1032,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 
 - Stage 146 verification update: initial CI run [50245086413](https://github.com/jilieryuyi/go-headless/actions/runs/50245086413) failed because of incorrect test expectations; those expectations and the CSS escape fixture were corrected in `bb68ae58b1d1384517a4dcd92e0f0f3f8a1864fa`. A fresh exact-head CI result is not yet available. Keep Stage 146 verification-pending.
+
+
+- Stage 146 latest test-fixture correction: commit `4ea2d2542e28f6aa42eca026bd15d22bf582f1d3` fixes a doubled CSS escape introducer. Exact-head cross-platform test/vet run [50245277378](https://github.com/jilieryuyi/go-headless/actions/runs/50245277378) and Fuzz run [50245277277](https://github.com/jilieryuyi/go-headless/actions/runs/50245277277) are running; do not close the stage yet.
