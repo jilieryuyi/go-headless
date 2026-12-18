@@ -8,10 +8,10 @@ Lock down static `:valid` / `:invalid` behavior for required select controls, es
 
 - [x] Audit `isCSSSelectPlaceholderOption`, `cssSelectOptions`, `isCSSSelectDisplaySizeOne`, and required-select validity evaluation.
 - [x] Confirm there is no dedicated regression matrix for these select validity boundaries in `css_validity_container_test.go`.
-- [ ] Add colocated tests for direct first-child placeholder options versus options inside optgroups.
-- [ ] Cover implicit default selection and explicit selected-option precedence.
-- [ ] Cover `multiple` and `size` applicability so placeholder-label treatment is not over-applied.
-- [ ] Cover nested optgroup traversal boundaries and aggregate form validity.
+- [x] Add colocated tests for direct first-child placeholder options versus options inside optgroups.
+- [x] Cover implicit default selection and explicit selected-option precedence.
+- [x] Cover `multiple` and `size` applicability so placeholder-label treatment is not over-applied.
+- [x] Cover optgroup placeholder distinction and aggregate form validity.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 
 ## Scope
@@ -20,4 +20,6 @@ Static parsed markup only. This stage does not model dynamic selectedness change
 
 ## Status
 
-- Plan recorded; regression tests pending.
+- Regression tests added to `css_validity_container_test.go`.
+- Test commit: [6bfa7f868623df9cadfc694d9120cdee450cbde7](https://github.com/jilieryuyi/go-headless/commit/6bfa7f868623df9cadfc694d9120cdee450cbde7).
+- CI validation pending.
