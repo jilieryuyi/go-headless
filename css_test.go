@@ -5809,8 +5809,7 @@ func TestFindCSSBlockStartSkipsBracesInsideNestedComponents(t *testing.T) {
 
 func TestFindCSSBlockStartRequiresMatchingNestedClosers(t *testing.T) {
 	source := `:is([data-x={ignored})] { color: red }`
-	want := strings.Index(source, " { color")
-	if got := findCSSBlockStart(source); got != want {
-		t.Fatalf("findCSSBlockStart() = %d, want top-level block at %d", got, want)
+	if got := findCSSBlockStart(source); got != -1 {
+		t.Fatalf("findCSSBlockStart() = %d, want -1 for crossed nested delimiters", got)
 	}
 }
