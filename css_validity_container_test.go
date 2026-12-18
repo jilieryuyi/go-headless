@@ -994,6 +994,7 @@ func TestCSSDisabledPseudoClassApplicabilityAndFieldsetLegendBoundary(t *testing
   <fieldset id="disabled-fieldset" disabled>
    <legend><input id="first-legend-input"></legend>
    <input id="fieldset-descendant">
+   <fieldset id="nested-enabled-fieldset"><input id="nested-fieldset-control"></fieldset>
   </fieldset>
   <div id="ordinary"></div>
   <a id="anchor"></a>
@@ -1008,6 +1009,7 @@ func TestCSSDisabledPseudoClassApplicabilityAndFieldsetLegendBoundary(t *testing
   "#enabled-select:enabled", "#disabled-select:disabled",
   "#enabled-fieldset:enabled", "#disabled-fieldset:disabled",
   "#first-legend-input:enabled", "#fieldset-descendant:disabled",
+  "#nested-enabled-fieldset:enabled", "#nested-fieldset-control:disabled",
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
    t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
@@ -1020,6 +1022,7 @@ func TestCSSDisabledPseudoClassApplicabilityAndFieldsetLegendBoundary(t *testing
   "#enabled-select:disabled", "#disabled-select:enabled",
   "#enabled-fieldset:disabled", "#disabled-fieldset:enabled",
   "#first-legend-input:disabled", "#fieldset-descendant:enabled",
+  "#nested-enabled-fieldset:disabled", "#nested-fieldset-control:enabled",
   "#ordinary:enabled", "#ordinary:disabled",
   "#anchor:enabled", "#anchor:disabled",
   "#form:enabled", "#form:disabled",
