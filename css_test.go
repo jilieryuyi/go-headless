@@ -679,6 +679,7 @@ func TestCSSAttributePresenceAndExactValueSelectors(t *testing.T) {
 		wantID string
 	}{
 		{selector: `[data-kind]`, wantID: "present"},
+		{selector: `[data-kind=primary]`, wantID: "present"},
 		{selector: `a[data-kind="primary"]`, wantID: "present"},
 		{selector: `[data-kind='secondary']`, wantID: "missing"},
 		{selector: `[data-kind=""]`, wantID: "empty"},
@@ -691,7 +692,7 @@ func TestCSSAttributePresenceAndExactValueSelectors(t *testing.T) {
 			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
 		}
 	}
-	for _, selector := range []string{`[data-missing]`, `[data-kind="absent"]`, `[data-kind=primary]`} {
+	for _, selector := range []string{`[data-missing]`, `[data-kind="absent"]`} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("unsupported or non-matching selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
 		}
