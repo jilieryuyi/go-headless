@@ -2694,3 +2694,61 @@ func TestCSSRequiredOptionalPseudoClassesRespectAttributeApplicability(t *testin
 		}
 	}
 }
+
+
+func TestCSSReadonlyAndReadwritePseudoClassesRespectControlApplicability(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form>
+			<input id="editable-text" type="text">
+			<input id="readonly-text" type="text" readonly>
+			<input id="disabled-text" type="text" disabled>
+			<input id="readonly-email" type="email" readonly>
+			<input id="checkbox-no-readonly" type="checkbox">
+			<input id="radio-no-readonly" type="radio">
+			<input id="range-no-readonly" type="range">
+			<input id="color-no-readonly" type="color">
+			<input id="file-no-readonly" type="file">
+			<input id="hidden-no-readonly" type="hidden">
+			<textarea id="editable-textarea"></textarea>
+			<textarea id="readonly-textarea" readonly></textarea>
+			<fieldset disabled>
+				<legend>Disabled controls</legend>
+				<input id="fieldset-disabled-text" type="text">
+				<textarea id="fieldset-disabled-textarea"></textarea>
+			</fieldset>
+		</form>
+		<div id="plain-div">plain</div>
+		<div id="editable-parent" contenteditable="true">
+			<span id="inherited-editable">editable</span>
+			<span id="explicit-noneditable" contenteditable="false">not editable</span>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, id := range []string{
+		"#editable-text", "#editable-textarea", "#inherited-editable",
+	} {
+		if got := findCSSMatch(doc.root, id+":read-write"); got == nil {
+			t.Errorf("%s should match :read-write", id)
+		}
+		if got := findCSSMatch(doc.root, id+":read-only"); got != nil {
+			t.Errorf("%s unexpectedly matched :read-only", id)
+		}
+	}
+	for _, id := range []string{
+		"#readonly-text", "#disabled-text", "#readonly-email",
+		"#checkbox-no-readonly", "#radio-no-readonly", "#range-no-readonly",
+		"#color-no-readonly", "#file-no-readonly", "#hidden-no-readonly",
+		"#readonly-textarea", "#fieldset-disabled-text",
+		"#fieldset-disabled-textarea", "#plain-div", "#explicit-noneditable",
+	} {
+		if got := findCSSMatch(doc.root, id+":read-only"); got == nil {
+			t.Errorf("%s should match :read-only", id)
+		}
+		if got := findCSSMatch(doc.root, id+":read-write"); got != nil {
+			t.Errorf("%s unexpectedly matched :read-write", id)
+		}
+	}
+}
