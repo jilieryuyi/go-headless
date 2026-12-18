@@ -2649,3 +2649,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated tests for mismatch, aligned values, min/value step bases, invalid/default step, `any`, and aggregate containers in `css_validity_container_test.go`.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; record outcomes without blocking subsequent stages.
 - Detailed record: [265-stage-2-css-numeric-step-mismatch-validity.md](265-stage-2-css-numeric-step-mismatch-validity.md).
+
+### Stage 266 — Multiple-value email constraint validation
+
+- [x] Audit the existing static email validity check and confirm comma-separated `multiple` values are currently treated as one address.
+- [ ] Parse `multiple` email values as comma-separated addresses with surrounding ASCII whitespace trimmed per item.
+- [ ] Reject empty list members and malformed individual addresses while preserving the existing single-email behavior.
+- [ ] Add colocated tests for valid lists, whitespace, empty/malformed members, single-value mode, and form aggregate invalidity in `css_validity_container_test.go`.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; record results and continue regardless of CI failures.
+- Detailed record: [266-stage-2-css-email-multiple-validity.md](266-stage-2-css-email-multiple-validity.md).
