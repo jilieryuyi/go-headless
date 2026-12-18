@@ -2773,3 +2773,31 @@ func TestCSSHasNestedFunctionalPseudoClassesInRelativeCompound(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSHasRejectsNestedAndMalformedRelativeSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.card { color: red; }
+		.card:has(.valid) { color: blue; }
+	</style></head><body>
+		<section id="card" class="card"><span class="valid"></span><span class="inner"></span></section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		".card:has()",
+		".card:has(.valid,)",
+		".card:has(,.valid)",
+		".card:has(.valid,,.inner)",
+		".card:has(> .valid +)",
+		".card:has(> .valid >> .inner)",
+		".card:has(:has(.inner))",
+		".card:has(:is(.valid, :has(.inner)))",
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid :has() selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+}
