@@ -1992,7 +1992,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Add colocated attribute introspection and toggle tests.
 - [x] Implement ordered attribute names/count and forced/unforced toggling.
-- [ ] Verify exact-head tests and vet across supported platforms (run `50283621817`: Ubuntu/Windows running, macOS queued).
+- [x] Exact-head Ubuntu and Windows full tests/vet passed.
+- [ ] macOS tests/vet remains queued (run `50283621817`).
 - Detailed record: [Stage 217](development/217-stage-1-dom-attribute-introspection-toggle.md).
 
 
@@ -2003,4 +2004,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Audit existing selector-chain matching and traversal.
 - [ ] Add subtree-scoped Element.QuerySelector / QuerySelectorAll.
 - [ ] Add colocated DOM tests and cross-platform validation.
+- Detailed record: [Stage 218](development/218-stage-1-element-scoped-selector-queries.md).
+
+
+### Stage 218 — Element-scoped selector queries
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated tests for scoped selector matching, receiver exclusion, and document order.
+- [x] Implement Element.QuerySelector / QuerySelectorAll using the shared matcher.
+- [ ] Verify exact-head tests and vet across supported platforms (run `50283848005`: Ubuntu/Windows running, macOS queued).
 - Detailed record: [Stage 218](development/218-stage-1-element-scoped-selector-queries.md).
