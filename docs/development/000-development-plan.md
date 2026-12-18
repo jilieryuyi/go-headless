@@ -2908,8 +2908,9 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Audit `:enabled` / `:disabled` matcher and disabled-state helpers.
 - [x] Review existing option/optgroup and fieldset regression coverage.
-- [ ] Add disable-capable applicability matrix and state propagation tests.
-- [ ] Verify disabled fieldset first-legend exception.
-- [ ] Verify option/optgroup state is independent of disabled select state.
-- [ ] Fix only demonstrated defects; run tests, vet, and cross-platform CI.
+- [x] Add disable-capable applicability matrix and state propagation tests.
+- [x] Verify disabled fieldset first-legend exception.
+- [x] Verify option/optgroup state is independent of disabled select state.
+- [x] Fix demonstrated option/optgroup disabled-state propagation defect in `css.go`.
+- [ ] Exact-head tests, vet, and cross-platform CI pending.
 - Detailed record: [291-stage-2-css-enabled-disabled-applicability.md](291-stage-2-css-enabled-disabled-applicability.md).
