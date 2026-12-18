@@ -2980,7 +2980,11 @@ func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
 	decodedName, validName := decodeCSSIdentifier(name)
 	if !validName { return false }
 	for _, attr := range node.Attr {
-		if asciiLower(attr.Key) != asciiLower(decodedName) { continue }
+		nameMatches := attr.Key == decodedName
+		if node.Namespace == "" {
+			nameMatches = asciiLower(attr.Key) == asciiLower(decodedName)
+		}
+		if !nameMatches { continue }
 		actual := attr.Val
 		if flag == "i" { actual, expected = asciiLower(actual), asciiLower(expected) }
 		switch operator {
