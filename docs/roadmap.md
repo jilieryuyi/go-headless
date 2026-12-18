@@ -1494,3 +1494,14 @@ Stage 176: an initial Go run caught an unbalanced regression fixture; tests now 
 
 
 Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed, macOS queued; Fuzz 50262792695 running. Stage 177 Go run 50262961442 has Ubuntu passed, Windows in progress, macOS queued; Fuzz 50262961491 running. CI remains non-blocking.
+
+
+### Stage 178 — CSS declaration scanner delimiter pairing
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit declaration importance and colon scanners.
+- [x] Use typed delimiter stacks to prevent crossed closers from exposing nested punctuation.
+- [x] Add colocated root css_test.go regressions.
+- [ ] Exact-head Go tests/vet and bounded CSS Fuzz pending.
+- Detailed record: [Stage 178](development/178-stage-2-css-declaration-scanner-delimiter-pairing.md).
