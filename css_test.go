@@ -7449,3 +7449,63 @@ func TestCSSFormStatePseudoClassesComposeAcrossInheritedStates(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSPlaceholderShownMatchesEmptyPlaceholderControls(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="default-text" placeholder="name">
+		<input id="search" type="search" placeholder="query">
+		<input id="email" type="email" placeholder="email" value="">
+		<input id="filled" placeholder="name" value="Ada">
+		<input id="without-placeholder">
+		<input id="checkbox" type="checkbox" placeholder="ignored">
+		<input id="number" type="number" placeholder="ignored">
+		<textarea id="empty-textarea" placeholder="message"></textarea>
+		<textarea id="filled-textarea" placeholder="message">hello</textarea>
+		<textarea id="without-textarea-placeholder"></textarea>
+		<div id="not-control" placeholder="ignored"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#default-text:placeholder-shown`,
+		`#search:placeholder-shown`,
+		`#email:placeholder-shown`,
+		`#empty-textarea:placeholder-shown`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want placeholder-shown match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#filled:placeholder-shown`,
+		`#without-placeholder:placeholder-shown`,
+		`#checkbox:placeholder-shown`,
+		`#number:placeholder-shown`,
+		`#filled-textarea:placeholder-shown`,
+		`#without-textarea-placeholder:placeholder-shown`,
+		`#not-control:placeholder-shown`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
+
+func TestCSSPlaceholderShownComposesWithFormStateSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="required-empty" required="" placeholder="name">
+		<input id="disabled-empty" disabled="" placeholder="name">
+		<input id="filled-required" required="" placeholder="name" value="Ada">
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, selector := range []string{
+		`#required-empty:required:placeholder-shown`,
+		`#disabled-empty:disabled:placeholder-shown`,
+		`#filled-required:required:not(:placeholder-shown)`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+}
