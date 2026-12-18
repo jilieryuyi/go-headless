@@ -1126,3 +1126,6 @@ Stage 149 test semantics correction: nested `:is()` forgiving-list trailing empt
 
 
 Stage 149 strict nested filter boundary added: `:not()` rejects a trailing empty selector-list member while nested `:is()` remains forgiving. Test commit `96094654`; exact-head CI [50248020423](https://github.com/jilieryuyi/go-headless/actions/runs/50248020423) and Fuzz [50248020367](https://github.com/jilieryuyi/go-headless/actions/runs/50248020367) queued.
+
+
+Stage 149: detached/document-root tests added. A minimum-integer An+B offset exposed native subtraction overflow; fixed using overflow-safe big integer arithmetic (production commit `c2272448`). Document-root first-child expectation corrected. Exact-head validation pending: [Go 50248293872](https://github.com/jilieryuyi/go-headless/actions/runs/50248293872), [Fuzz 50248293830](https://github.com/jilieryuyi/go-headless/actions/runs/50248293830).
