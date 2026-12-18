@@ -2218,8 +2218,8 @@ func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
 	if kind != "number" && kind != "range" { return false, false }
 	if !isCSSConstraintValidationCandidate(node) { return false, false }
 
-	valueText, minText, stepText := "", "", ""
-	hasValue, hasMin, hasStep := false, false, false
+	valueText, minText, maxText, stepText := "", "", "", ""
+	hasValue, hasMin, hasMax, hasStep := false, false, false, false
 	for _, attr := range node.Attr {
 		if attr.Namespace != "" { continue }
 		switch asciiLower(attr.Key) {
@@ -2227,12 +2227,14 @@ func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
 			valueText, hasValue = attr.Val, true
 		case "min":
 			minText, hasMin = attr.Val, true
+		case "max":
+			maxText, hasMax = attr.Val, true
 		case "step":
 			stepText, hasStep = attr.Val, true
 		}
 	}
 	if kind == "range" {
-		return isCSSRangeInputStepMismatch(valueText, hasValue, minText, hasMin, "", false, stepText, hasStep), true
+		return isCSSRangeInputStepMismatch(valueText, hasValue, minText, hasMin, maxText, hasMax, stepText, hasStep), true
 	}
 	if !hasValue || trimCSSWhitespace(valueText) == "" { return false, true }
 	value, ok := new(big.Rat).SetString(trimCSSWhitespace(valueText))
