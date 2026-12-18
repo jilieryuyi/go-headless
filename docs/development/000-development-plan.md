@@ -783,3 +783,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add a negative unrelated-sibling case.
 - [x] Keep CSS regression coverage in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 118 — Bound adjacent-sibling `:has()` traversal
+
+- [x] Detect whether any branch requires general-sibling traversal.
+- [x] Limit adjacent-only selector lists to the immediate next element sibling.
+- [x] Preserve full following-sibling traversal for general-sibling branches.
+- [x] Add a negative regression for a later non-adjacent sibling.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
