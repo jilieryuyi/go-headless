@@ -4869,3 +4869,29 @@ func TestCSSStylesheetCommentsAreRemovedOnlyOnce(t *testing.T) {
 		t.Fatalf("inline custom property = %q, want %q", got, "/*;")
 	}
 }
+
+
+func FuzzCSSDeclarationScannerDeterminism(f *testing.F) {
+	seeds := []string{
+		"color: red; width: 12px; height: 8px",
+		"content: \"a;b:c\"; background: url(data:image/svg+xml;a:b)",
+		"--payload: {a:b;c:d}; --list: [one;two]",
+		"width: calc(100% - 2px); color: blue",
+		"width: calc(100% - 2px; color: red; height: 10px",
+		"content: 'broken\ncolor: red; width: 12px",
+		"color: red; /* unterminated; width: 12px",
+		"color: red\\;blue; width: 10px",
+		"color: var(--x, rgb(1, 2, 3)); margin: 0",
+		"\\63 olor: green; width: 1px",
+		string([]byte{0xff, 0xfe, ':', ' ', 'x', ';', 'c', 'o', 'l', 'o', 'r', ':', ' ', 'r', 'e', 'd'}),
+	}
+	for _, seed := range seeds { f.Add(seed) }
+	f.Fuzz(func(t *testing.T, input string) {
+		if len(input) > 8192 { t.Skip() }
+		first := ParseInlineStyle(input)
+		second := ParseInlineStyle(input)
+		if !reflect.DeepEqual(first, second) {
+			t.Fatalf("inline declaration parsing is nondeterministic: first=%#v second=%#v", first, second)
+		}
+	})
+}
