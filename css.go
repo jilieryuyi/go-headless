@@ -2655,34 +2655,6 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
    return false
   }
  }
-func isCSSPlaceholderShown(node *xhtml.Node) bool {
-	if node == nil || node.Type != xhtml.ElementNode || !hasCSSAttribute(node, "placeholder") {
-		return false
-	}
-	switch asciiLower(node.Data) {
-	case "textarea":
-		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			if child.Type == xhtml.TextNode && child.Data != "" { return false }
-		}
-		return true
-	case "input":
-		switch cssInputType(node) {
-		case "text", "search", "url", "tel", "email", "password", "number":
-		default:
-			return false
-		}
-		for _, attr := range node.Attr {
-			if attr.Namespace == "" && asciiLower(attr.Key) == "value" {
-				return attr.Val == ""
-			}
-		}
-		return true
-	default:
-		return false
-	}
-}
-
- if name == "placeholder-shown" { return isCSSPlaceholderShown(node) }
  if name == "in-range" || name == "out-of-range" {
   inRange, applicable := isCSSInputInRange(node)
   if !applicable { return false }
