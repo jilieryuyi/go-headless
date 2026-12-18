@@ -3141,3 +3141,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify unrelated forms and fieldsets remain unaffected.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 326 independently.
 - Detailed record: [325-stage-2-css-form-fieldset-aggregate-validity-cross-control.md](development/325-stage-2-css-form-fieldset-aggregate-validity-cross-control.md).
+
+### Stage 326 — Radio-group validity with disabled members and aggregate owners
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify a checked disabled radio peer satisfies an enabled required member in the same group.
+- [x] Verify disabled radio members match neither `:valid` nor `:invalid`.
+- [x] Verify disabled required radio members do not independently poison form aggregates when a same-group enabled peer is checked.
+- [x] Verify different form owners partition same-name radio groups.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 327 independently.
+- Detailed record: [326-stage-2-css-radio-disabled-membership-aggregate-validity.md](development/326-stage-2-css-radio-disabled-membership-aggregate-validity.md).
