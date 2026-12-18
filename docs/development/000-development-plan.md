@@ -1845,3 +1845,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Reject dangling escapes and add parser regressions plus Fuzz seeds in root `css_test.go` (implementation `7fd2730`; tests `d60e47e`; corrected Fuzz corpus `ead3764`; final test fixture cleanup `d1bcb41`).
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
 - Detailed record: [Stage 191](191-stage-2-css-declaration-value-dangling-escape.md).
+
+
+### Stage 192 — CSS declaration parser structural invariants and malformed-input fuzzing
+
+- [x] Audit found the existing declaration Fuzz target checks repeatability but does not assert validity invariants on emitted declarations.
+- [ ] Add bounded malformed-input Fuzz coverage for parser invariants and table-driven regressions.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 192](192-stage-2-css-declaration-structural-fuzz-invariants.md).
