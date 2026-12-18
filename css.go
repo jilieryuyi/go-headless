@@ -2638,6 +2638,9 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   if isCSSInsideDatalist(node) { return false }
   candidate := isCSSConstraintValidationCandidate(node)
   if !candidate { return name == "valid" }
+  if mismatch, applicable := isCSSInputStepMismatch(node); applicable && mismatch {
+   return name == "invalid"
+  }
   if inRange, applicable := isCSSInputInRange(node); applicable && !inRange {
    return name == "invalid"
   }
