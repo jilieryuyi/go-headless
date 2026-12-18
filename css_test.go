@@ -3189,40 +3189,48 @@ func BenchmarkCSSHasCandidateTraversalAllocations(b *testing.B) {
 
 
 func BenchmarkCSSHasRelativeMemoCacheAllocations(b *testing.B) {
-	for _, fillerCount := range []int{4, 6, 7, 8, 9, 16, 32, 64} {
-		b.Run(fmt.Sprintf("preceding-siblings-%02d", fillerCount), func(b *testing.B) {
-			var html strings.Builder
-			html.WriteString(`<html><body><section class="card">`)
-			html.WriteString(`<div class="group"></div>`)
-			for i := 0; i < fillerCount; i++ {
-				html.WriteString(`<div class="item"></div>`)
-			}
-			html.WriteString(`<div class="item"><div class="middle"><span class="target"></span></div></div>`)
-			html.WriteString(`</section></body></html>`)
-
-			doc, err := parseDocument(strings.NewReader(html.String()))
-			if err != nil {
-				b.Fatal(err)
-			}
-			anchor := findCSSMatch(doc.root, ".card")
-			if anchor == nil {
-				b.Fatal("benchmark anchor was not found")
-			}
-			selectors, ok := parseCSSRelativeSelectorList(`> .group ~ .item .middle > .target`)
-			if !ok {
-				b.Fatal("could not parse benchmark relative selector")
-			}
-			if !matchesCSSHas(anchor, selectors) {
-				b.Fatal("benchmark selector should match the target item")
-			}
-			b.ReportAllocs()
-			b.ResetTimer()
-			for i := 0; i < b.N; i++ {
-				if !matchesCSSHas(anchor, selectors) {
-					b.Fatal("expected :has() match")
+	for _, groupPresent := range []bool{true, false} {
+		outcome := "negative"
+		if groupPresent {
+			outcome = "positive"
+		}
+		for _, fillerCount := range []int{4, 6, 7, 8, 9, 16, 32, 64} {
+			b.Run(fmt.Sprintf("%s/preceding-siblings-%02d", outcome, fillerCount), func(b *testing.B) {
+				var html strings.Builder
+				html.WriteString(`<html><body><section class="card">`)
+				if groupPresent {
+					html.WriteString(`<div class="group"></div>`)
 				}
-			}
-		})
+				for i := 0; i < fillerCount; i++ {
+					html.WriteString(`<div class="item"></div>`)
+				}
+				html.WriteString(`<div class="item"><div class="middle"><span class="target"></span></div></div>`)
+				html.WriteString(`</section></body></html>`)
+
+				doc, err := parseDocument(strings.NewReader(html.String()))
+				if err != nil {
+					b.Fatal(err)
+				}
+				anchor := findCSSMatch(doc.root, ".card")
+				if anchor == nil {
+					b.Fatal("benchmark anchor was not found")
+				}
+				selectors, ok := parseCSSRelativeSelectorList(`> .group ~ .item .middle > .target`)
+				if !ok {
+					b.Fatal("could not parse benchmark relative selector")
+				}
+				if got := matchesCSSHas(anchor, selectors); got != groupPresent {
+					b.Fatalf("benchmark selector match = %v, want %v", got, groupPresent)
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					if got := matchesCSSHas(anchor, selectors); got != groupPresent {
+						b.Fatalf("expected match result %v, got %v", groupPresent, got)
+					}
+				}
+			})
+		}
 	}
 }
 
