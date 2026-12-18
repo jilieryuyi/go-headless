@@ -758,8 +758,8 @@ func normalizeCSSCompound(source string) (string, bool) {
     if i >= len(source) || source[i] != '(' { return "", false }
     end := findCSSFunctionEnd(source, i)
     if end < 0 { return "", false }
-    formula, validFormula := normalizeCSSNthFormula(source[i+1:end])
-    if !validFormula { return "", false }
+    formula, validFormula := normalizeCSSNthArgument(source[i+1:end])
+    if !validFormula || (name != "nth-child" && name != "nth-last-child" && strings.Contains(formula, " of ")) { return "", false }
     result.WriteByte(':'); result.WriteString(name); result.WriteByte('('); result.WriteString(formula); result.WriteByte(')')
     i = end + 1
    case "not":
@@ -1186,6 +1186,47 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
 
 // normalizeCSSNthFormula removes CSS whitespace only where the An+B
 // grammar permits it: around the optional sign and offset after n.
+// splitCSSNthOfArgument separates the optional top-level "of" clause.
+// The keyword must be a standalone token surrounded by CSS whitespace.
+func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, ok bool) {
+	var quote byte
+	parenDepth, bracketDepth := 0, 0
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if ch == '\\\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return "", "", false, false }; i = next-1; continue }
+		if quote != 0 { if ch == quote { quote = 0 }; continue }
+		if ch == '\"' || ch == '\\'' { quote = ch; continue }
+		switch ch {
+		case '(': parenDepth++
+		case ')': if parenDepth == 0 { return "", "", false, false }; parenDepth--
+		case '[': bracketDepth++
+		case ']': if bracketDepth == 0 { return "", "", false, false }; bracketDepth--
+		}
+		if parenDepth != 0 || bracketDepth != 0 || !isCSSWhitespace(ch) { continue }
+		start := i
+		for i+1 < len(source) && isCSSWhitespace(source[i+1]) { i++ }
+		if i+2 >= len(source) || !strings.EqualFold(source[i+1:i+3], "of") { continue }
+		end := i+3
+		if end >= len(source) || !isCSSWhitespace(source[end]) { continue }
+		for end < len(source) && isCSSWhitespace(source[end]) { end++ }
+		if end == len(source) { return "", "", true, false }
+		return strings.TrimSpace(source[:start]), strings.TrimSpace(source[end:]), true, true
+	}
+	if quote != 0 || parenDepth != 0 || bracketDepth != 0 { return "", "", false, false }
+	return strings.TrimSpace(source), "", false, true
+}
+
+func normalizeCSSNthArgument(source string) (string, bool) {
+	formulaSource, selectorSource, hasOf, ok := splitCSSNthOfArgument(source)
+	if !ok { return "", false }
+	formula, ok := normalizeCSSNthFormula(formulaSource)
+	if !ok { return "", false }
+	if !hasOf { return formula, true }
+	selectors, ok := parseCSSUnforgivingSelectorList(selectorSource)
+	if !ok { return "", false }
+	return formula + " of " + serializeCSSSelectorList(selectors), true
+}
+
 func normalizeCSSNthFormula(source string) (string, bool) {
  formula := strings.ToLower(strings.TrimSpace(source))
  if formula == "odd" || formula == "even" { return formula, true }
@@ -1227,12 +1268,26 @@ func validCSSNthFormula(formula string) bool {
 
 func matchesCSSNthPseudo(node *xhtml.Node, name, formula string) bool {
  if node == nil || node.Type != xhtml.ElementNode || node.Parent == nil { return false }
+ formulaSource, selectorSource, hasOf, ok := splitCSSNthOfArgument(formula)
+ if !ok { return false }
+ formula = formulaSource
+ var filters []cssSelector
+ if hasOf {
+  if name != "nth-child" && name != "nth-last-child" { return false }
+  filters, ok = parseCSSUnforgivingSelectorList(selectorSource)
+  if !ok { return false }
+ }
  reverse := name == "nth-last-child" || name == "nth-last-of-type"
  ofType := name == "nth-of-type" || name == "nth-last-of-type"
  index, total := 0, 0
  for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
   if sibling.Type != xhtml.ElementNode { continue }
   if ofType && !strings.EqualFold(sibling.Data, node.Data) { continue }
+  if hasOf {
+   matched := false
+   for _, filter := range filters { if filter.matches(sibling) { matched = true; break } }
+   if !matched { continue }
+  }
   total++
   if sibling == node { index = total }
  }
@@ -1362,6 +1417,14 @@ func cssCompoundSpecificity(part string) cssSpecificity {
 				switch name {
 				case "not", "is":
 					score = addCSSSpecificity(score, maxCSSSelectorListSpecificity(parseSelectorList(part[i+1:end])))
+				case "nth-child", "nth-last-child":
+					score.classes++
+					_, selectorSource, hasOf, valid := splitCSSNthOfArgument(part[i+1:end])
+					if valid && hasOf {
+						if selectors, valid := parseCSSUnforgivingSelectorList(selectorSource); valid {
+							score = addCSSSpecificity(score, maxCSSSelectorListSpecificity(selectors))
+						}
+					}
 				case "where":
 					// :where() and all of its arguments have zero specificity.
 				case "has":
