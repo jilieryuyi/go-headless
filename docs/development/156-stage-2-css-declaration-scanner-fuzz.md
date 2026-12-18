@@ -11,7 +11,8 @@ Strengthen malformed inline-style declaration handling with bounded fuzzing. Ens
 - [x] Assert deterministic `ParseInlineStyle` output and skip inputs larger than 8 KiB without imposing unsupported CSS grammar assumptions.
 - [ ] Add focused recovery regression tests only if fuzzing or audit reveals a reproducible defect.
 - [x] Add a separate 30-second declaration-scanner Fuzz step to `.github/workflows/css-has-fuzz.yml`.
-- [ ] Run all CSS Fuzz targets and cross-platform Go tests/vet.
+- [x] All four CSS Fuzz targets completed successfully for 30 seconds: [run 50253365931](https://github.com/jilieryuyi/go-headless/actions/runs/50253365931).
+- [ ] Complete cross-platform Go tests/vet.
 - [ ] Keep all CSS declaration tests together in root `css_test.go`; update the total plan and roadmap as work progresses.
 
 ## Progress
@@ -21,4 +22,5 @@ Plan created before implementation. Added deterministic `ParseInlineStyle` repea
 ## Validation
 
 - [ ] New Go and CSS Fuzz workflows are queued: [Go run 50253326485](https://github.com/jilieryuyi/go-headless/actions/runs/50253326485), [CSS Fuzz run 50253360629](https://github.com/jilieryuyi/go-headless/actions/runs/50253360629).
-- [ ] Confirm all four Fuzz targets execute for 30 seconds and cross-platform tests/vet pass.
+- [x] Confirmed all four Fuzz targets actually executed and passed, including `FuzzCSSDeclarationScannerDeterminism`: [run 50253365931](https://github.com/jilieryuyi/go-headless/actions/runs/50253365931).
+- [ ] Confirm cross-platform tests/vet pass for current branch.
