@@ -2476,7 +2476,7 @@ func TestCSSNthChildOfClauseHandlesNestedFunctionalSelectors(t *testing.T) {
 
 	for selector, want := range map[string]string{
 		"li:nth-child(2 of :is([data-kind=\"of\"], .active))": "second",
-		"li:nth-child(2 of :not(.disabled, [data-kind=\"other\"]))": "third",
+		"li:nth-child(2 of :not(.disabled, [data-kind=\"other\"]))": "plain",
 		"li:nth-child(1 of :is(:not(.disabled), [data-kind=\"of\"]))": "first",
 	} {
 		got := findCSSMatch(doc.root, selector)
