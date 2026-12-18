@@ -1377,7 +1377,8 @@ Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-
 
 - [x] Audit specificity calculation for :where(), :is(), :not(), :has(), and :nth-child(... of ...).
 - [x] Add computed-style cascade regressions to root `css_test.go`; keep tests for the CSS module together.
-- [ ] Verify expected specificity behavior with focused tests, full cross-platform tests/vet, and bounded Fuzz.
+- [x] Ubuntu and Windows tests/vet passed on `b12d20a`.
+- [ ] macOS test/vet and bounded Fuzz are still pending.
 - [ ] Fix only reproducible implementation defects and archive validation evidence.
 
 Detailed record: [158-stage-2-css-functional-pseudo-class-specificity.md](158-stage-2-css-functional-pseudo-class-specificity.md).
