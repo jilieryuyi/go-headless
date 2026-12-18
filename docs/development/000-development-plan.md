@@ -3092,7 +3092,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 378 — CSS namespace context in :nth-child() selector filters
 
 - [x] Audit nested nth-child filter matching and identify missing namespace context propagation.
-- [ ] Pass stylesheet namespace bindings and default namespace to nth-child / nth-last-child filter matching.
-- [ ] Add colocated mixed HTML/SVG and default-namespace regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 379.
+- [x] Pass stylesheet namespace bindings and default namespace to nth-child / nth-last-child filter matching (`593f246`).
+- [x] Add colocated mixed HTML/SVG and default-namespace regressions in `css_test.go` (`db77d56`).
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing; Go run [50414316870](https://github.com/jilieryuyi/go-headless/actions/runs/50414316870) and CSS fuzz run [50414316858](https://github.com/jilieryuyi/go-headless/actions/runs/50414316858) are queued; CI does not block Stage 379.
 - Detailed record: [378-stage-2-css-nth-child-namespace-context.md](378-stage-2-css-nth-child-namespace-context.md).
