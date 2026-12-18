@@ -1986,6 +1986,16 @@ func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
  return true, true
 }
 
+func isCSSFormControl(node *xhtml.Node) bool {
+ if node == nil || node.Type != xhtml.ElementNode { return false }
+ switch asciiLower(node.Data) {
+ case "input", "select", "textarea":
+  return true
+ default:
+  return false
+ }
+}
+
 func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  tag := asciiLower(node.Data)
@@ -2189,9 +2199,12 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   return !inRange
  }
  if name == "valid" || name == "invalid" {
-  valid := isCSSStaticallyValidControl(node)
-  if name == "valid" { return valid }
-  return !valid && isCSSConstraintValidationCandidate(node)
+  if !isCSSFormControl(node) { return false }
+  candidate := isCSSConstraintValidationCandidate(node)
+  if name == "valid" {
+   return !candidate || isCSSStaticallyValidControl(node)
+  }
+  return candidate && !isCSSStaticallyValidControl(node)
  }
  if name == "required" || name == "optional" {
   tag := asciiLower(node.Data)
