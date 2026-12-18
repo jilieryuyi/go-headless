@@ -1781,3 +1781,6 @@ Latest Stage 184 status: Go run 50266577629 has Ubuntu and Windows passed, macOS
 - [x] Add comment-delimiter regression inside @supports.
 - [ ] Verify exact-head Go tests/vet and CSS Fuzz.
 - Detailed record: [185-stage-2-css-nested-at-rule-recovery.md](185-stage-2-css-nested-at-rule-recovery.md).
+
+
+Stage 185 exact-head CI: Go run 50267136287 Ubuntu passed, Windows running, macOS queued; CSS Fuzz run 50267136257 running. No result is being inferred for unfinished jobs.
