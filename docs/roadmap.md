@@ -2383,3 +2383,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Prevent datalist option descendants from affecting select required validity.
 - [ ] Add colocated regression tests and run cross-platform CI/fuzz.
 - Detailed record: [247-stage-2-css-required-select-datalist-exclusion.md](development/247-stage-2-css-required-select-datalist-exclusion.md).
+
+
+### Stage 248 — CSS required select disabled selected-option validity
+
+**Status: PLANNED**
+
+- [ ] Keep disabledness separate from selectedness in required-select validity.
+- [ ] Add colocated regression coverage and run CI/fuzz.
+- Detailed record: [248-stage-2-css-required-select-disabled-selected-validity.md](development/248-stage-2-css-required-select-disabled-selected-validity.md).
