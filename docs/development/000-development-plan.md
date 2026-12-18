@@ -1379,7 +1379,7 @@ Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-
 - [x] Audit specificity calculation for :where(), :is(), :not(), :has(), and :nth-child(... of ...).
 - [x] Add computed-style cascade regressions to root `css_test.go`; keep tests for the CSS module together.
 - [x] Ubuntu and Windows tests/vet passed on `b12d20a`.
-- [ ] macOS test/vet and bounded Fuzz are still pending.
+- [x] Ubuntu/Windows tests/vet passed on latest recorded test head; [ ] macOS remains queued; bounded Fuzz passed.
 - [ ] Fix only reproducible implementation defects and archive validation evidence.
 
 Detailed record: [158-stage-2-css-functional-pseudo-class-specificity.md](158-stage-2-css-functional-pseudo-class-specificity.md).
@@ -1394,7 +1394,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 - [x] Review specificity tuple comparison, compound accumulation, nested selector-list maximums, and relative-selector anchor handling.
 - [x] Add 12 exact specificity-vector assertions for simple, compound, nested functional, and relative selectors in root `css_test.go` (commit `98ad407a443b467fe2de4976d48171cd88aee8be`).
-- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz; exact-head CI runs `50255222762` and `50255222853` are queued. Continue subsequent stages independently.
+- [x] Bounded CSS Fuzz passed; Ubuntu/Windows tests/vet passed in run `50255222853`; [ ] macOS remains queued. Continue subsequent stages independently.
 - [ ] Fix only reproducible specificity defects; do not block subsequent work on CI status.
 - Detailed record: [159-stage-2-css-specificity-vector-boundaries.md](159-stage-2-css-specificity-vector-boundaries.md).
 
@@ -1406,7 +1406,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit attribute-name comparison; current `strings.EqualFold` performs Unicode-wide case folding.
 - [x] Add direct matcher regressions for ASCII case-insensitivity and Kelvin-sign/ASCII-K separation in root `css_test.go` (commit `dd7d3a6e`).
 - [x] Reproduced Unicode-wide folding and fixed attribute-name comparison with ASCII-only folding (commit `74fbcd0a`); attribute-value behavior is unchanged.
-- [ ] Validate exact production head `74fbcd0a`; Go/Fuzz runs `50255370124` and `50255370166` are queued. Continue subsequent stages independently.
+- [x] Ubuntu/Windows tests/vet passed on exact production head in run `50255370166`; [ ] macOS queued; Fuzz run `50255370124` in progress. Continue subsequent stages independently.
 - Detailed record: [160-stage-2-css-attribute-name-ascii-case.md](160-stage-2-css-attribute-name-ascii-case.md).
 
 
@@ -1417,7 +1417,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit found `strings.Fields` in box-model shorthand expansion, which splits functional values containing whitespace.
 - [x] Add three regressions for `calc()` and nested `var()` tokens across margin, padding, and border-width in root `css_test.go` (commit `3eaa4dbb`).
 - [ ] Implement delimiter-aware top-level whitespace splitting; preserve escapes and nested components.
-- [ ] Validate exact production head `b4d6196f`; pre-fix test CI runs `50255518106` and `50255517975` are queued. Await exact-head checks without blocking later stages.
+- [x] Ubuntu/Windows tests/vet passed on exact production head in run `50255543260`; [ ] macOS queued; Fuzz run `50255543152` in progress. Continue later stages independently.
 - Detailed record: [161-stage-2-css-shorthand-whitespace-tokenization.md](161-stage-2-css-shorthand-whitespace-tokenization.md).
 
 
@@ -1428,5 +1428,5 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit found unconditional Unicode-wide lowercasing in declaration parsing and computed-style lookup, including custom properties.
 - [x] Add inline parsing and computed-style regressions for case-distinct and Unicode-lookalike names in root `css_test.go` (commit `ce28f244`).
 - [x] Preserve custom property names verbatim and use ASCII-only folding for ordinary CSS properties (commit `a8f39e26`).
-- [ ] Validate exact production head `a8f39e26`; pre-fix test runs `50255725977` and `50255725909` are in progress/queued. CI does not block later increments.
+- [ ] Exact production-head Go tests/vet are in progress on Ubuntu/Windows and queued on macOS in run `50255740039`; Fuzz run `50255740075` is in progress. CI does not block later increments.
 - Detailed record: [162-stage-2-css-custom-property-case-sensitivity.md](162-stage-2-css-custom-property-case-sensitivity.md).
