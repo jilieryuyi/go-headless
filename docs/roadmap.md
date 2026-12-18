@@ -612,3 +612,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Verify positive, excluded, hidden, and direct-child matching behavior.
 - [x] Keep CSS regressions in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` invalid and nested relative selectors](development/110-stage-2-css-has-invalid-and-nested-selectors.md)
+
+### Stage 110 — Reject nested and malformed `:has()` relative selectors
+
+- [x] Cover empty selector arguments/branches and malformed combinators.
+- [x] Reject nested `:has()` in direct and nested functional-pseudo positions.
+- [x] Keep CSS regressions in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
