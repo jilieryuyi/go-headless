@@ -113,6 +113,248 @@ type Element struct {
 	node *xhtml.Node
 }
 
+// DOMTokenList is a live, ordered-set view of an element's class attribute.
+type DOMTokenList struct {
+	element *Element
+}
+
+// ClassList returns a live token-list view of the element's class attribute.
+// It returns nil when the receiver is nil or does not wrap an element node.
+func (e *Element) ClassList() *DOMTokenList {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return nil
+	}
+	return &DOMTokenList{element: e}
+}
+
+// Value returns the class attribute exactly as stored on the element.
+func (l *DOMTokenList) Value() string {
+	if l == nil || l.element == nil {
+		return ""
+	}
+	value, _ := l.element.GetAttribute("class")
+	return value
+}
+
+// SetValue replaces the underlying class attribute value.
+func (l *DOMTokenList) SetValue(value string) error {
+	if l == nil || l.element == nil {
+		return errors.New("goheadless: class list is not initialized")
+	}
+	return l.element.SetAttribute("class", value)
+}
+
+// Length returns the number of unique class tokens in tree order.
+func (l *DOMTokenList) Length() int {
+	return len(l.tokens())
+}
+
+// Item returns the token at index, or false when index is out of range.
+func (l *DOMTokenList) Item(index int) (string, bool) {
+	tokens := l.tokens()
+	if index < 0 || index >= len(tokens) {
+		return "", false
+	}
+	return tokens[index], true
+}
+
+// Contains reports whether token is present. Empty tokens and tokens
+// containing HTML ASCII whitespace are rejected.
+func (l *DOMTokenList) Contains(token string) (bool, error) {
+	if err := validateDOMToken(token); err != nil {
+		return false, err
+	}
+	for _, current := range l.tokens() {
+		if current == token {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// Add appends each missing token while preserving existing token order.
+func (l *DOMTokenList) Add(tokens ...string) error {
+	if err := validateDOMTokens(tokens); err != nil {
+		return err
+	}
+	if len(tokens) == 0 {
+		return nil
+	}
+	current := l.tokens()
+	seen := make(map[string]struct{}, len(current)+len(tokens))
+	for _, token := range current {
+		seen[token] = struct{}{}
+	}
+	for _, token := range tokens {
+		if _, exists := seen[token]; exists {
+			continue
+		}
+		current = append(current, token)
+		seen[token] = struct{}{}
+	}
+	return l.setTokens(current)
+}
+
+// Remove removes all occurrences of each requested token.
+func (l *DOMTokenList) Remove(tokens ...string) error {
+	if err := validateDOMTokens(tokens); err != nil {
+		return err
+	}
+	if len(tokens) == 0 {
+		return nil
+	}
+	removed := make(map[string]struct{}, len(tokens))
+	for _, token := range tokens {
+		removed[token] = struct{}{}
+	}
+	current := l.tokens()
+	result := current[:0]
+	for _, token := range current {
+		if _, exists := removed[token]; !exists {
+			result = append(result, token)
+		}
+	}
+	return l.setTokens(result)
+}
+
+// Toggle adds or removes token. When force is supplied, it determines whether
+// the token is present after the operation. The returned bool is the final state.
+func (l *DOMTokenList) Toggle(token string, force ...bool) (bool, error) {
+	if err := validateDOMToken(token); err != nil {
+		return false, err
+	}
+	if len(force) > 1 {
+		return false, errors.New("goheadless: Toggle accepts at most one force argument")
+	}
+	current := l.tokens()
+	index := tokenIndex(current, token)
+	if len(force) == 1 {
+		if force[0] {
+			if index < 0 {
+				current = append(current, token)
+				if err := l.setTokens(current); err != nil {
+					return false, err
+				}
+			}
+			return true, nil
+		}
+		if index >= 0 {
+			current = append(current[:index], current[index+1:]...)
+			if err := l.setTokens(current); err != nil {
+				return false, err
+			}
+		}
+		return false, nil
+	}
+	if index >= 0 {
+		current = append(current[:index], current[index+1:]...)
+		if err := l.setTokens(current); err != nil {
+			return false, err
+		}
+		return false, nil
+	}
+	current = append(current, token)
+	if err := l.setTokens(current); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// Replace replaces oldToken with newToken while preserving ordered-set semantics.
+// It reports false when oldToken is not present.
+func (l *DOMTokenList) Replace(oldToken, newToken string) (bool, error) {
+	if err := validateDOMTokens([]string{oldToken, newToken}); err != nil {
+		return false, err
+	}
+	current := l.tokens()
+	oldIndex := tokenIndex(current, oldToken)
+	if oldIndex < 0 {
+		return false, nil
+	}
+	if oldToken == newToken {
+		return true, nil
+	}
+	if tokenIndex(current, newToken) >= 0 {
+		current = append(current[:oldIndex], current[oldIndex+1:]...)
+	} else {
+		current[oldIndex] = newToken
+	}
+	return true, l.setTokens(current)
+}
+
+func (l *DOMTokenList) tokens() []string {
+	if l == nil || l.element == nil {
+		return nil
+	}
+	value, _ := l.element.GetAttribute("class")
+	var tokens []string
+	seen := make(map[string]struct{})
+	start := -1
+	for i := 0; i <= len(value); i++ {
+		if i < len(value) && !isHTMLASCIIWhitespace(value[i]) {
+			if start < 0 {
+				start = i
+			}
+			continue
+		}
+		if start >= 0 {
+			token := value[start:i]
+			if _, exists := seen[token]; !exists {
+				tokens = append(tokens, token)
+				seen[token] = struct{}{}
+			}
+			start = -1
+		}
+	}
+	return tokens
+}
+
+func (l *DOMTokenList) setTokens(tokens []string) error {
+	if l == nil || l.element == nil {
+		return errors.New("goheadless: class list is not initialized")
+	}
+	return l.element.SetAttribute("class", strings.Join(tokens, " "))
+}
+
+func validateDOMTokens(tokens []string) error {
+	for _, token := range tokens {
+		if err := validateDOMToken(token); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateDOMToken(token string) error {
+	if token == "" {
+		return errors.New("goheadless: class token must not be empty")
+	}
+	for i := 0; i < len(token); i++ {
+		if isHTMLASCIIWhitespace(token[i]) {
+			return errors.New("goheadless: class token must not contain ASCII whitespace")
+		}
+	}
+	return nil
+}
+
+func isHTMLASCIIWhitespace(char byte) bool {
+	switch char {
+	case '\t', '\n', '\f', '\r', ' ':
+		return true
+	default:
+		return false
+	}
+}
+
+func tokenIndex(tokens []string, token string) int {
+	for i, current := range tokens {
+		if current == token {
+			return i
+		}
+	}
+	return -1
+}
+
 // TagName returns the lower-case HTML tag name.
 func (e *Element) TagName() string {
 	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
