@@ -3110,11 +3110,11 @@ func TestCSSHasSkipsIrrelevantCandidateRegions(t *testing.T) {
 
 func BenchmarkCSSHasCandidateTraversalAllocations(b *testing.B) {
 	var html strings.Builder
-	html.WriteString("<html><body><section class=\"card\" id=\"anchor\"></section>")
+	html.WriteString("<html><body><section class=\"card\" id=\"anchor\">")
 	for i := 0; i < 32; i++ {
 		html.WriteString("<div><span class=\"other\"></span></div>")
 	}
-	html.WriteString("</body></html>")
+	html.WriteString("</section></body></html>")
 
 	doc, err := parseDocument(strings.NewReader(html.String()))
 	if err != nil {
