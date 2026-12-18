@@ -79,3 +79,10 @@ Expanded the root `css_test.go` suite with:
 Test commits: `01454dcc7a1a839143aea09ffbed65c0aa10da1d` and `a70a28c4696db608bad613ff8812fe7cd51a37d8`. No production code changed in this slice.
 
 Earlier structural/An+B suite exact-head verification passed cross-platform tests/vet [run 50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029) and bounded Fuzz [run 50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183). Validation for the expanded test suite is pending: [Go run 50247832617](https://github.com/jilieryuyi/go-headless/actions/runs/50247832617), [Fuzz run 50247832664](https://github.com/jilieryuyi/go-headless/actions/runs/50247832664). These runs were created for the first test commit; the final exact-head run will be recorded after the last colocated test adjustment.
+
+
+## CI semantics correction
+
+The expanded suite initially failed on `li:nth-child(2n of .active, :is(.featured,))`. CI confirmed this is not malformed: `:is()` uses a forgiving selector list, so its empty member is discarded while the valid `.featured` member remains. Removed this case from the malformed-input expectations and added `TestCSSNthOfClauseForgivingNestedIsList` to assert the forgiving behavior explicitly. Strict outer `of` selector-list failures and malformed delimiters remain covered. This was a test classification correction; no production code changed.
+
+Failing test run: [50247851786](https://github.com/jilieryuyi/go-headless/actions/runs/50247851786). Correction commit: `056f59138345264bd39e0573be752e96f92cceb9`. Exact-head CI/Fuzz are pending.
