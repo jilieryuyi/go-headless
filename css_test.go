@@ -7647,3 +7647,58 @@ func TestCSSDefaultPseudoClassComposesWithFormStates(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="valid-text" value="hello">
+  <input id="invalid-required" required="">
+  <input id="valid-required" required="" value="present">
+  <input id="invalid-email" type="email" value="not-an-email">
+  <input id="valid-email" type="email" value="a@example.com">
+  <input id="invalid-url" type="url" value="example.com">
+  <input id="valid-url" type="url" value="https://example.com">
+  <textarea id="invalid-textarea" required=""></textarea>
+  <textarea id="valid-textarea" required="">hello</textarea>
+  <select id="invalid-select" required=""><option>Choose</option></select>
+  <select id="valid-select" required=""><option selected="">Chosen</option></select>
+  <input id="disabled" disabled="" required="">
+  <input id="ordinary">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+ for _, selector := range []string{
+  `#valid-text:valid`, `#valid-required:valid`, `#valid-email:valid`,
+  `#valid-url:valid`, `#valid-textarea:valid`, `#valid-select:valid`,
+  `#disabled:not(:invalid)`, `#ordinary:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
+ }
+ for _, selector := range []string{
+  `#invalid-required:invalid`, `#invalid-email:invalid`, `#invalid-url:invalid`,
+  `#invalid-textarea:invalid`, `#invalid-select:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want invalid match", selector) }
+ }
+ for _, selector := range []string{
+  `#invalid-required:valid`, `#valid-required:invalid`, `#valid-email:invalid`,
+  `#valid-url:invalid`, `#disabled:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
+ }
+}
+
+func TestCSSValidityPseudoClassesComposeWithFormStates(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="required-invalid" required="">
+  <input id="disabled-invalid" disabled="" required="">
+  <input id="email-invalid" type="email" value="bad">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+ for _, selector := range []string{
+  `#required-invalid:invalid:required`,
+  `#disabled-invalid:disabled:not(:invalid)`,
+  `#email-invalid:invalid:not(:valid)`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
+ }
+}
