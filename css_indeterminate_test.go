@@ -44,6 +44,7 @@ func TestCSSIndeterminateMatchesProgressWithoutValue(t *testing.T) {
 func TestCSSIndeterminatePseudoClassIsAcceptedInSelectorLists(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<progress id="pending"></progress>
+		<progress id="complete" value="0.5"></progress>
 		<div id="ordinary"></div>
 	</body></html>`))
 	if err != nil {
@@ -139,24 +140,4 @@ func TestCSSIndeterminateRadioGroupsRespectExplicitFormOwner(t *testing.T) {
 			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
 		}
 	}
-}
-
-func TestCSSProgressNotIndeterminateTypeSelectorDiagnostic(t *testing.T) {
- doc, err := parseDocument(strings.NewReader(`<html><body><progress id="pending"></progress><progress id="complete" value="0.5"></progress><progress id="empty-value" value=""></progress><progress id="invalid-value" value="not-a-number"></progress><div id="not-progress"></div></body></html>`))
- if err != nil { t.Fatal(err) }
- complete := findCSSMatch(doc.root, "#complete")
- if complete == nil { t.Fatal("complete progress element not found") }
- selectors := parseSelectorList("progress:not(:indeterminate)")
- if len(selectors) != 1 { t.Fatalf("parsed selectors = %#v, want one selector", selectors) }
- compound := selectors[0].parts[0]
- typeMatch := matchesCSSCompound(complete, "progress")
- notMatch := matchesCSSCompound(complete, ":not(:indeterminate)")
- combinedMatch := matchesCSSCompound(complete, compound)
- selectorMatch := selectors[0].matches(complete)
- lookupMatch := findCSSMatch(doc.root, "progress:not(:indeterminate)")
- if !combinedMatch || !selectorMatch || lookupMatch == nil {
-  t.Fatalf("type-qualified :not failed: normalized=%q typeMatch=%v notMatch=%v compoundMatch=%v selectorMatch=%v lookupMatch=%v indeterminate=%v valueAttr=%v",
-   compound, typeMatch, notMatch, combinedMatch, selectorMatch, lookupMatch != nil,
-   matchesCSSStructuralPseudo(complete, "indeterminate"), hasCSSAttribute(complete, "value"))
- }
 }
