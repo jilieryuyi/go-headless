@@ -2233,10 +2233,14 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if name == "valid" || name == "invalid" {
   if !isCSSFormControl(node) { return false }
   candidate := isCSSConstraintValidationCandidate(node)
-  if name == "valid" {
-   return !candidate || isCSSStaticallyValidControl(node)
+  if !candidate { return name == "valid" }
+  if inRange, applicable := isCSSInputInRange(node); applicable && !inRange {
+   return name == "invalid"
   }
-  return candidate && !isCSSStaticallyValidControl(node)
+  if name == "valid" {
+   return isCSSStaticallyValidControl(node)
+  }
+  return !isCSSStaticallyValidControl(node)
  }
  if name == "required" || name == "optional" {
   if !isCSSRequiredAttributeApplicable(node) { return false }
