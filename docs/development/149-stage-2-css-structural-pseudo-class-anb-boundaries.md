@@ -108,3 +108,10 @@ The reproducing CI run is [50248202441](https://github.com/jilieryuyi/go-headles
 Refined the An+B overflow fix after review: ordinary in-range sibling arithmetic remains on the original native-int fast path. Only subtraction overflow or the `MinInt / -1` quotient edge uses `math/big`. This preserves normal selector matching performance while keeping extreme valid formulas correct. Production commit: `b9a5bbdc340ad4bfd07abbda65b4223a1661a497`.
 
 The prior exact-head test commit `fdf71ccace913b9672a6b49b080d5677e735643e` passed Ubuntu and macOS test/vet; Windows was still completing at the time of this note. Its bounded Fuzz run was also pending. Final optimized-head validation will be recorded separately.
+
+
+## Extreme-offset negative case clarification
+
+A second An+B case with a negative coefficient and a very negative offset was initially assigned the wrong expected result. Its equation has no non-negative integer solution for positive sibling indices, so the correct result is no match. Updated the table-driven test to assert both the positive overflow case (`n + MinInt`) and this negative case. No production change was required for this expectation correction. Test commit: `d7e0ee7db748d3657994e73e569980481b2b2d26`.
+
+Exact-head validation for this final test update: [Go 50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394), [Fuzz 50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408). Ubuntu has passed; macOS, Windows, and Fuzz are still running.
