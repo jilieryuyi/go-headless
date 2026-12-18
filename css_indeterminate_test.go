@@ -61,12 +61,6 @@ func TestCSSIndeterminatePseudoClassIsAcceptedInSelectorLists(t *testing.T) {
 	}
 }
 
-package goheadless
-
-import (
-	"strings"
-	"testing"
-)
 
 func TestCSSIndeterminateRadioGroups(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
