@@ -2378,10 +2378,14 @@ func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
    return false
   }
  }
- // Readonly text-entry controls are barred from constraint validation.
- // This applies to textarea as well as input; input readonly remains barred
- // even when readonly behavior is not meaningful for its particular type.
- if (tag == "input" || tag == "textarea") && hasCSSAttribute(node, "readonly") {
+ // Readonly only bars constraint validation for controls to which the
+ // readonly state applies. Unsupported readonly attributes (for example on
+ // checkbox, radio, range, and color inputs) do not suppress validation.
+ if tag == "textarea" && hasCSSAttribute(node, "readonly") {
+  return false
+ }
+ if tag == "input" && hasCSSAttribute(node, "readonly") &&
+  isCSSInputReadonlyApplicable(cssInputType(node)) {
   return false
  }
  return true
