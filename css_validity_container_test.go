@@ -352,3 +352,70 @@ func TestCSSFormAggregateValidityIgnoresDisabledOutOfRangeControls(t *testing.T)
   }
  }
 }
+
+func TestCSSNestedFieldsetAggregateValidityIncludesRangeFailures(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <fieldset id="outer">
+   <fieldset id="inner">
+    <input type="number" id="nested-too-large" min="1" max="5" value="6">
+   </fieldset>
+  </fieldset>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#outer:invalid`,
+  `#inner:invalid`,
+  `#nested-too-large:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#outer:valid`,
+  `#inner:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
+
+func TestCSSFieldsetAggregateValidityRespectsDisabledLegendCandidates(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <fieldset id="disabled-only" disabled>
+   <input type="number" id="disabled-range" min="1" max="5" value="6">
+  </fieldset>
+  <fieldset id="disabled-with-legend" disabled>
+   <legend>
+    <input type="number" id="legend-range" min="1" max="5" value="6">
+   </legend>
+   <input type="number" id="also-disabled-range" min="1" max="5" value="6">
+  </fieldset>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#disabled-only:valid`,
+  `#disabled-range:valid`,
+  `#disabled-with-legend:invalid`,
+  `#legend-range:invalid`,
+  `#also-disabled-range:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#disabled-only:invalid`,
+  `#disabled-range:invalid`,
+  `#disabled-with-legend:valid`,
+  `#legend-range:valid`,
+  `#also-disabled-range:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
