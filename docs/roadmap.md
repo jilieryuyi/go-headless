@@ -3467,3 +3467,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Restrict contenteditable attribute lookup to HTML-namespace ancestors.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [361-stage-2-css-contenteditable-namespace-applicability.md](development/361-stage-2-css-contenteditable-namespace-applicability.md).
+
+
+### Stage 362 — Contenteditable across foreign-content HTML integration points
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Audit SVG `foreignObject` and MathML `annotation-xml` HTML integration-point namespace behavior.
+- [ ] Add colocated regressions in css_editability_test.go for HTML descendants and editing-state boundaries.
+- [ ] Preserve foreign-namespace attribute exclusion and inherited HTML editing state.
+- [ ] Keep native input/textarea editability unchanged; CI does not gate subsequent work.
+- Detailed record: [362-stage-2-css-contenteditable-integration-point-boundaries.md](development/362-stage-2-css-contenteditable-integration-point-boundaries.md).
