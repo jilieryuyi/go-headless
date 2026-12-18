@@ -8,8 +8,8 @@ Align functional pseudo-class argument parsing with CSS selector-list error hand
 
 - [x] Inspect the matcher and locate the existing `parseCSSUnforgivingSelectorList` helper.
 - [x] Confirm current `:not()` matching incorrectly calls the forgiving `parseSelectorList`, the same parser used by `:is()` and `:where()`.
-- [ ] Change `:not()` to reject its entire argument when any branch is invalid.
-- [ ] Add colocated `css_test.go` regressions for valid branches mixed with invalid branches in `:not()`, `:is()`, and `:where()`.
+- [x] Change `:not()` to reject its entire argument when any branch is invalid.
+- [x] Add colocated `css_test.go` regressions for valid branches mixed with invalid branches in `:not()`, `:is()`, and `:where()`.
 - [ ] Verify full tests/vet, cross-platform CI, and bounded selector Fuzz.
 
 ## Expected semantics
@@ -24,3 +24,13 @@ Align functional pseudo-class argument parsing with CSS selector-list error hand
 - Keep the production change minimal and scoped to functional pseudo argument parsing.
 - Update global plan, roadmap, and this record as implementation and validation progress.
 - CI failures or queue delays must not stop later development.
+
+
+## Implementation update
+
+- Changed `:not()` to call the existing `parseCSSUnforgivingSelectorList` helper. If any argument branch is invalid, the entire pseudo-class now fails to match.
+- `:is()` and `:where()` retain forgiving `parseSelectorList` behavior.
+- Added `TestCSSNotUsesUnforgivingSelectorLists` in root `css_test.go`, covering invalid combinator and trailing-empty branches plus valid-list control cases.
+- Production commit: `4f5fe04ca759a84a7cad797bdd1731bc0be149d4`.
+- Test commit: `69088e70bec779478c7a400527f5fdec80560781`.
+- No test execution has been performed locally in this workflow; exact-head CI is pending.
