@@ -22,5 +22,6 @@ Recognize valid CSS-escaped spellings of the `var()` function, such as `v\\61r(`
 - [x] Confirmed both `var()` scanners only recognize literal `var(` and do not decode escaped function names.
 - [x] Added hexadecimal escape, optional terminator, mixed-case, quoted-string, and escaped-prefix regressions in root `css_test.go` (test commit `b7784e2c`).
 - [x] Added `findCSSVarFunctionOpen` to decode CSS function identifiers and use it in both substitution and dependency scanning; non-matching escapes are consumed as complete CSS escapes (production commits `ea0fd556`, `09baba73`).
-- [x] Ubuntu Go tests/vet passed on production head `09baba73` in run `50258817534`.
+- [x] Ubuntu and Windows Go tests/vet passed on production head `09baba73` in run `50258817534`.
+- [x] An earlier Fuzz attempt caught an invalid multi-character rune literal in the first scanner draft; corrected it in `09baba73`.
 - [ ] Windows remains in progress and macOS queued in `50258817534`; bounded CSS Fuzz is in progress in run `50258817592`.
