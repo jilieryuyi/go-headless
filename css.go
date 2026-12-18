@@ -476,8 +476,8 @@ func setCSSDeclaration(declarations map[string]cssDeclaration, property string, 
 // property value or pretending that revert and revert-layer are equivalent.
 func isUnsupportedCSSWideKeyword(value string) bool {
 	switch {
-	case strings.EqualFold(value, "revert"),
-		strings.EqualFold(value, "revert-layer"):
+	case asciiLower(value) == "revert",
+		asciiLower(value) == "revert-layer":
 		return true
 	default:
 		return false
@@ -500,7 +500,7 @@ func validCSSPropertyValue(property, value string) bool {
 		return false
 	}
 	for _, part := range parts {
-		switch strings.ToLower(part) {
+		switch asciiLower(part) {
 		case "visible", "hidden", "clip", "scroll", "auto", "inherit", "initial", "unset":
 		default:
 			return false
@@ -508,7 +508,7 @@ func validCSSPropertyValue(property, value string) bool {
 	}
 	if len(parts) == 2 {
 		for _, part := range parts {
-			switch strings.ToLower(part) {
+			switch asciiLower(part) {
 			case "inherit", "initial", "unset":
 				return false
 			}
@@ -779,7 +779,7 @@ func findCSSFunctionEnd(source string, open int) int {
 		start := i + 1
 		end := start
 		for end < len(source) && (source[end] >= 'a' && source[end] <= 'z' || source[end] >= 'A' && source[end] <= 'Z' || source[end] == '-') { end++ }
-		if strings.EqualFold(source[start:end], "has") && end < len(source) && source[end] == '(' { return true }
+		if asciiLower(source[start:end]) == "has" && end < len(source) && source[end] == '(' { return true }
 	}
 	return false
 }
@@ -798,7 +798,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    i++
    start := i
    for i < len(source) && (source[i] >= 'a' && source[i] <= 'z' || source[i] >= 'A' && source[i] <= 'Z' || source[i] == '-') { i++ }
-   name := strings.ToLower(source[start:i])
+   name := asciiLower(source[start:i])
    switch name {
    case "root", "empty", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
@@ -1008,7 +1008,7 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 		suffix := strings.Fields(valuePart[end+1:])
 		if len(suffix) > 1 { return "", "", "", "", false }
 		if len(suffix) == 1 {
-			flag = strings.ToLower(suffix[0])
+			flag = asciiLower(suffix[0])
 			if flag != "i" && flag != "s" { return "", "", "", "", false }
 		}
 	} else {
@@ -1029,7 +1029,7 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 		suffix := strings.Fields(valuePart[end:])
 		if len(suffix) > 1 { return "", "", "", "", false }
 		if len(suffix) == 1 {
-			flag = strings.ToLower(suffix[0])
+			flag = asciiLower(suffix[0])
 			if flag != "i" && flag != "s" { return "", "", "", "", false }
 		}
 	}
@@ -1384,7 +1384,7 @@ func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, 
 		if parenDepth != 0 || bracketDepth != 0 || !isCSSWhitespace(ch) { continue }
 		start := i
 		for i+1 < len(source) && isCSSWhitespace(source[i+1]) { i++ }
-		if i+2 >= len(source) || !strings.EqualFold(source[i+1:i+3], "of") { continue }
+		if i+2 >= len(source) || !asciiLower(source[i+1:i+3]) == "of" { continue }
 		end := i + 3
 		if end >= len(source) || !isCSSWhitespace(source[end]) { continue }
 		for end < len(source) && isCSSWhitespace(source[end]) { end++ }
@@ -1408,7 +1408,7 @@ func normalizeCSSNthArgument(source string) (string, bool) {
 
 // normalizeCSSNthFormula removes CSS whitespace only where the An+B grammar permits.
 func normalizeCSSNthFormula(source string) (string, bool) {
- formula := strings.ToLower(strings.TrimSpace(source))
+ formula := asciiLower(strings.TrimSpace(source))
  if formula == "odd" || formula == "even" { return formula, true }
  if formula == "" { return "", false }
  if !strings.Contains(formula, "n") {
@@ -2051,17 +2051,17 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 		// var() substitution. A keyword produced by substitution is ordinary
 		// component-value data and makes the declaration invalid at computed-value
 		// time; it must not acquire inherit/initial/unset semantics retroactively.
-		if strings.EqualFold(value, "inherit") ||
-			strings.EqualFold(value, "initial") ||
-			strings.EqualFold(value, "unset") {
+		if asciiLower(value) == "inherit" ||
+			asciiLower(value) == "initial" ||
+			asciiLower(value) == "unset" {
 			applyCSSWideValue(values, node, property, value, rules, cache)
 			continue
 		}
 		resolved, ok := resolveCSSVariables(value, customProperties, nil)
 		if !ok { continue } // Invalid at computed-value time; retain modeled initial/inherited value.
-		if strings.EqualFold(resolved, "inherit") ||
-			strings.EqualFold(resolved, "initial") ||
-			strings.EqualFold(resolved, "unset") {
+		if asciiLower(resolved) == "inherit" ||
+			asciiLower(resolved) == "initial" ||
+			asciiLower(resolved) == "unset" {
 			continue
 		}
 		values[property] = resolved
@@ -2175,7 +2175,7 @@ func cssCustomPropertyReferences(value string) []string {
 			if i < len(value) { i++ }
 			continue
 		}
-		isVar := i+4 <= len(value) && strings.EqualFold(value[i:i+4], "var(")
+		isVar := i+4 <= len(value) && asciiLower(value[i:i+4]) == "var("
 		if isVar && i > 0 && isCSSNameByte(value[i-1]) { isVar = false }
 		if !isVar { i++; continue }
 
@@ -2206,15 +2206,15 @@ func cssCustomPropertyReferences(value string) []string {
 
 func applyCSSWideValue(values map[string]string, node *xhtml.Node, property, value string, rules []cssRule, cache map[*xhtml.Node]map[string]string) {
 	switch {
-	case strings.EqualFold(value, "inherit"):
+	case asciiLower(value) == "inherit":
 		if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
 			if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok {
 				values[property] = inherited
 			} else { delete(values, property) }
 		} else if strings.HasPrefix(property, "--") { delete(values, property) }
-	case strings.EqualFold(value, "initial"):
+	case asciiLower(value) == "initial":
 		if initial, ok := initialCSSValues[property]; ok { values[property] = initial } else { delete(values, property) }
-	case strings.EqualFold(value, "unset"):
+	case asciiLower(value) == "unset":
 		if isInheritedCSSProperty(property) {
 			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
 				if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok { values[property] = inherited } else { delete(values, property) }
@@ -2255,7 +2255,7 @@ func resolveCSSVariables(value string, custom map[string]string, stack map[strin
 			if i < len(value) { out.WriteByte(value[i]); i++ }
 			continue
 		}
-		isVar := i+4 <= len(value) && strings.EqualFold(value[i:i+4], "var(")
+		isVar := i+4 <= len(value) && asciiLower(value[i:i+4]) == "var("
 		if isVar && i > 0 && isCSSNameByte(value[i-1]) { isVar = false }
 		if !isVar {
 			out.WriteByte(ch)
