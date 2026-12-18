@@ -1701,6 +1701,6 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit identified an ASCII-only pseudo-class name scanner inconsistent with CSS escaped identifier handling.
-- [ ] Add escaped pseudo-class normalization and matching regressions, including malformed escapes.
-- [ ] Verify tests, vet, cross-platform CI, and bounded selector fuzz.
+- [x] Add escaped pseudo-class normalization and matching regressions, including malformed escapes (`c2c0b6bc`; tests `8d25e447`; fixture corrections `9f7041ce`, `1c9b0c71`).
+- [ ] Verify tests, vet, cross-platform CI, and bounded selector fuzz (exact final-head validation pending).
 - Detailed record: [Stage 195](development/195-stage-2-css-escaped-pseudo-class-identifiers.md).
