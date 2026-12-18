@@ -1050,7 +1050,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    if !validName || !validCSSSelectorName(rawName) { return "", false }
    name := asciiLower(decodedName)
    switch name {
-   case "root", "empty", "checked", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+   case "root", "empty", "checked", "required", "optional", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
    case "lang":
     if i >= len(source) || source[i] != '(' { return "", false }
@@ -1925,6 +1925,17 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   default:
    return false
   }
+ }
+ if name == "required" || name == "optional" {
+  tag := asciiLower(node.Data)
+  if tag != "input" && tag != "select" && tag != "textarea" {
+   return false
+  }
+  required := hasCSSAttribute(node, "required")
+  if name == "required" {
+   return required
+  }
+  return !required
  }
  if name == "root" { return node.Parent != nil && node.Parent.Type == xhtml.DocumentNode }
  if name == "empty" {
