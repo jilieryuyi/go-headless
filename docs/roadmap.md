@@ -2186,3 +2186,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add positive/negative and form-state composition regressions.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [229-stage-2-css-default-pseudo-class.md](development/229-stage-2-css-default-pseudo-class.md).
+
+
+### Stage 230 — CSS :valid / :invalid pseudo-classes
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Implement bounded static validity matching for input, select, and textarea.
+- [x] Cover required empty/non-empty controls and basic email/url values.
+- [x] Cover disabled controls and pseudo-class composition.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [230-stage-2-css-valid-invalid-pseudo-classes.md](development/230-stage-2-css-valid-invalid-pseudo-classes.md).
