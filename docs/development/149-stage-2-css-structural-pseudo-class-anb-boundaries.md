@@ -58,3 +58,10 @@ Added `TestCSSStructuralPseudoClassesIgnoreNonElementSiblings` to root `css_test
 Test commits: `c3bd4cd90aa804364e49d99d5dad0873fefdd2a8`, `ee81692594f41bc86b3a747c9c4d2b707ba3b25c`.
 
 The corrected An+B suite passed cross-platform test/vet on Ubuntu, macOS, and Windows: [run 50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760). Fuzz for that commit remains in progress [run 50247404764](https://github.com/jilieryuyi/go-headless/actions/runs/50247404764). The newer structural-test head is undergoing exact-head validation: [Go run 50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029), [Fuzz run 50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183).
+
+
+## Latest exact-head validation
+
+- [x] The latest structural and An+B regression suite passes tests and vet on Ubuntu, Windows, and macOS: [run 50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029).
+- [ ] Bounded CSS relative-selector Fuzz for the same exact head is still running: [run 50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183).
+- No production code changes were necessary in this implementation slice; the changes so far are colocated regression tests and corrected expected sibling sets.
