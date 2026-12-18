@@ -1639,7 +1639,7 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found inline comments within/beside property names are not skipped by declaration recovery lookahead.
-- [ ] Apply CSS comment-removal semantics across the property token.
-- [ ] Add colocated helper, splitter, and fuzz-seed regressions in root `css_test.go`.
-- [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz.
+- [x] Apply CSS comment-removal semantics across the property token.
+- [x] Add colocated helper, splitter, and fuzz-seed regressions in root `css_test.go`.
+- [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz (exact-head `089f4b7989d32162c843b5046c7189f489a179f7`; Actions run not yet published).
 - Detailed record: [Stage 189](development/189-stage-2-css-declaration-recovery-inline-comments.md).
