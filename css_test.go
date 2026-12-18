@@ -7303,3 +7303,74 @@ func TestCSSEnabledAndDisabledUseAttributePresence(t *testing.T) {
 		t.Fatal(":enabled matched a control with a present disabled attribute")
 	}
 }
+
+
+func TestCSSDisabledFieldsetPropagatesExceptFirstLegend(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<fieldset id="disabled-fieldset" disabled="">
+			<legend id="first-legend">
+				<input id="first-legend-input">
+				<span><button id="nested-first-legend-button"></button></span>
+			</legend>
+			<legend id="second-legend"><input id="second-legend-input"></legend>
+			<input id="fieldset-input">
+			<button id="fieldset-button"></button>
+			<select id="fieldset-select"></select>
+			<textarea id="fieldset-textarea"></textarea>
+			<fieldset id="nested-fieldset"><input id="nested-fieldset-input"></fieldset>
+		</fieldset>
+		<fieldset id="enabled-fieldset"><input id="outside-input"></fieldset>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#first-legend-input:enabled`,
+		`#nested-first-legend-button:enabled`,
+		`#outside-input:enabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want enabled match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#second-legend-input:disabled`,
+		`#fieldset-input:disabled`,
+		`#fieldset-button:disabled`,
+		`#fieldset-select:disabled`,
+		`#fieldset-textarea:disabled`,
+		`#nested-fieldset-input:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want disabled match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#first-legend-input:disabled`,
+		`#nested-first-legend-button:disabled`,
+		`#fieldset-input:enabled`,
+		`#fieldset-button:enabled`,
+		`#fieldset-select:enabled`,
+		`#fieldset-textarea:enabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
+
+func TestCSSDisabledFieldsetFirstLegendMustBeFirstElementLegend(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<fieldset disabled="">
+			<div>content</div>
+			<legend><input id="first-legend-control"></legend>
+			<legend><input id="second-legend-control"></legend>
+		</fieldset>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	if got := findCSSMatch(doc.root, `#first-legend-control:enabled`); got == nil {
+		t.Fatal("first legend descendant should be exempt from disabled fieldset")
+	}
+	if got := findCSSMatch(doc.root, `#second-legend-control:disabled`); got == nil {
+		t.Fatal("second legend descendant should inherit disabled fieldset state")
+	}
+}
