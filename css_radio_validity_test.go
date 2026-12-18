@@ -22,7 +22,6 @@ func TestCSSRequiredRadioGroupValidityIsSharedByMembers(t *testing.T) {
 		`#required-member:invalid`,
 		`#optional-member:invalid`,
 		`#required-member:required`,
-		`#optional-member:valid`,
 		`#other-form-member:valid`,
 		`#unrelated-member:valid`,
 	} {
