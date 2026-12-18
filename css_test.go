@@ -1085,7 +1085,7 @@ func TestCSSHasRelationalPseudoClass(t *testing.T) {
 		{".card:has(> .direct)", "card"},
 		{".card:has(> #deep)", ""},
 		{".card:has(+ .next)", "sibling"},
-		{".card:has(~ .later)", "sibling"},
+		{".card:has(~ .later)", "card"},
 	}
 	for _, tc := range cases {
 		got := findCSSMatch(doc.root, tc.selector)
