@@ -747,7 +747,7 @@ func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
 }
 
 func TestCSSStructuralPseudoClasses(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+	doc, err := parseDocument(strings.NewReader(`<html id="root"><body><style>
 		:root { color: red; }
 		section:empty { background-color: red; }
 		section:first-child { font-weight: bold; }
