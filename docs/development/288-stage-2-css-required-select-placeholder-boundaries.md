@@ -30,4 +30,4 @@ Static parsed markup only. This stage does not model dynamic selectedness change
 - Initial run [50310388505](https://github.com/jilieryuyi/go-headless/actions/runs/50310388505) exposed an invalid test assumption: duplicate `selected` attributes on a single-select fixture are normalized by the HTML parser and are not a stable way to test competing selectedness.
 - Removed that malformed fixture; retained valid explicit-selection and multiple-select cases.
 - Corrective test commit: [8bba3100cf91c624eb6cc1feaf60007ce14c2c8c](https://github.com/jilieryuyi/go-headless/commit/8bba3100cf91c624eb6cc1feaf60007ce14c2c8c).
-- Corrective CI run lookup pending.
+- Corrective run [50310574716](https://github.com/jilieryuyi/go-headless/actions/runs/50310574716): Ubuntu full tests/vet passed; Windows is running; macOS is queued.
