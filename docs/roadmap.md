@@ -1123,3 +1123,6 @@ Stage 149 expanded regression coverage: An+B explicit sign/zero cases, malformed
 
 
 Stage 149 test semantics correction: nested `:is()` forgiving-list trailing empty member was moved from malformed expectations to a positive regression test after CI [50247851786](https://github.com/jilieryuyi/go-headless/actions/runs/50247851786). Test-only commit `056f5913`; exact-head validation pending.
+
+
+Stage 149 strict nested filter boundary added: `:not()` rejects a trailing empty selector-list member while nested `:is()` remains forgiving. Test commit `96094654`; exact-head CI [50248020423](https://github.com/jilieryuyi/go-headless/actions/runs/50248020423) and Fuzz [50248020367](https://github.com/jilieryuyi/go-headless/actions/runs/50248020367) queued.
