@@ -4832,6 +4832,7 @@ func FuzzCSSCommentRemovalDeterminism(f *testing.F) {
 		"\"/* inside string */\"",
 		"\\/*escaped slash opener*/",
 		"main/**//**/.root",
+		"//**/*",
 		"\"unterminated\n/*comment*/main",
 	}
 	for _, seed := range seeds { f.Add(seed) }
@@ -4845,8 +4846,26 @@ func FuzzCSSCommentRemovalDeterminism(f *testing.F) {
 		if len(first) > len(input) {
 			t.Fatalf("comment stripping expanded input: input=%d output=%d", len(input), len(first))
 		}
-		if again := stripCSSComments(first); again != first {
-			t.Fatalf("comment stripping is not idempotent: first=%q second=%q", first, again)
-		}
 	})
+}
+
+
+func TestCSSStylesheetCommentsAreRemovedOnlyOnce(t *testing.T) {
+	const source = `#target { --joined: //**/*; }`
+	rules := parseCSS(source, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parsed %d rules, want 1", len(rules))
+	}
+	declaration, ok := rules[0].declarations["--joined"]
+	if !ok {
+		t.Fatal("custom property was lost after comment removal")
+	}
+	if declaration.value != "/*" {
+		t.Fatalf("custom property after one comment pass = %q, want %q", declaration.value, "/*")
+	}
+
+	inline := ParseInlineStyle(`--joined: //**/*;`)
+	if got := inline["--joined"]; got != "/*" {
+		t.Fatalf("inline custom property = %q, want %q", got, "/*")
+	}
 }
