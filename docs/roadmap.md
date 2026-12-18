@@ -1788,3 +1788,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Correct the two malformed literals in commit `0f651049`; no production defect was found.
 - [ ] Re-run exact-head tests/vet and bounded relative-selector Fuzz.
 - Detailed record: [Stage 204](development/204-stage-2-css-has-relative-selector-fuzz-failure-diagnosis.md).
+
+
+### Stage 205 — Nested pseudo-class specificity inside :has() branches
+
+**Status: IN PROGRESS**
+
+- [x] Audit :is() maximum and :where() zero-specificity composition within :has().
+- [x] Add nested pseudo-class specificity regressions to root `css_test.go`.
+- [ ] Run exact-head Go tests/vet, bounded selector Fuzz, and cross-platform CI.
+- Detailed record: [Stage 205](development/205-stage-2-css-has-nested-pseudo-specificity.md).
