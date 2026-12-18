@@ -22,5 +22,5 @@ Make var() function-boundary scanning respect nested CSS simple blocks, so closi
 
 - [x] Audited both substitution and dependency scanning; confirmed they duplicate the same incomplete parenthesis-only boundary loop.
 - [ ] Add regressions in root css_test.go.
-- [ ] Implement shared balanced-simple-block scanning.
-- [ ] Validate exact production head and archive results.
+- [x] Added `findCSSFunctionEnd` and reused it in both `resolveCSSVariablesWithCycle` and `cssCustomPropertyReferences`, tracking parentheses, square brackets, curly braces, strings, and CSS escapes (production commit `ec3efb1e`).
+- [ ] Exact production head `ec3efb1e`: Ubuntu/Windows tests running, macOS queued; bounded CSS Fuzz running. CI remains non-blocking.
