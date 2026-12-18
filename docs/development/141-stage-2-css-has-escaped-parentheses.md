@@ -8,14 +8,16 @@ Check that CSS hexadecimal escapes representing parentheses inside identifiers d
 
 - [x] Add a two-branch relative selector with escaped closing and opening parentheses in identifiers.
 - [x] Combine those identifiers with quoted attribute values containing literal parentheses.
-- [x] Assert top-level branch splitting and serialize/parse round-trip.
+- [x] Assert top-level branch splitting and preservation of decoded escaped identifier characters.
 - [x] Assert truncated functional selector input is rejected.
 - [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
 - [ ] Verify exact-head bounded relative-selector Fuzz workflow.
 
 ## Implementation
 
-Added `TestCSSHasEscapedParenthesesAndQuotedDelimiters` to root `css_test.go` and added the case to the relative-selector Fuzz seed corpus. The test covers hexadecimal CSS escapes for `)` and `(`, as well as quoted attribute strings containing those literal characters.
+Added `TestCSSHasEscapedParenthesesAndQuotedDelimiters` to root `css_test.go` and added the case to the relative-selector Fuzz seed corpus. The test covers hexadecimal CSS escapes for `)` and `(`, quoted attribute strings containing those literal characters, top-level branch splitting, and the decoded identifier text retained by normalization.
+
+An initial assertion expected the internal canonical serializer output to round-trip as source CSS. CI showed that this serializer emits decoded identifier delimiters in its internal representation, so this stage now tests the parser's documented normalization result directly rather than imposing an unsupported source-text round-trip expectation. No production parser behavior was changed.
 
 No production parser code was changed.
 
