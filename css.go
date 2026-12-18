@@ -1235,16 +1235,51 @@ func normalizeCSSCompound(source string) (string, bool) {
 func normalizeCSSAttributeSelector(source string) (string, bool) {
 	name, operator, value, flag, ok := parseCSSAttributeSelector(source)
 	if !ok { return "", false }
-	decoded, ok := decodeCSSIdentifier(name)
-	if !ok || !validCSSSelectorName(name) { return "", false }
-	// Keep a decoded closing bracket escaped in the normalized representation;
-	// otherwise findCSSAttributeSelectorEnd would mistake it for the selector
-	// terminator before the attribute matcher can inspect the name.
-	normalizedName := encodeCSSAttributeName(decoded)
+	prefix, localName, qualified, valid := splitCSSAttributeNamespace(name)
+	if !valid { return "", false }
+	normalizedName := encodeCSSAttributeName(localName)
+	if qualified {
+		if prefix != "" && prefix != "*" { prefix = encodeCSSSelectorName(prefix) }
+		normalizedName = prefix + "|" + normalizedName
+	}
 	if operator == "" { return normalizedName, true }
 	normalized := normalizedName + operator + value
 	if flag != "" { normalized += " " + flag }
 	return normalized, true
+}
+
+// splitCSSAttributeNamespace separates an unescaped namespace pipe from the
+// attribute local name. Escaped pipes remain part of an ordinary attribute name.
+func splitCSSAttributeNamespace(name string) (prefix, localName string, qualified, ok bool) {
+	pipe := -1
+	for i := 0; i < len(name); i++ {
+		if name[i] == '\\\\' {
+			next := consumeCSSEscape(name, i)
+			if next <= i+1 || next > len(name) { return "", "", false, false }
+			i = next - 1
+			continue
+		}
+		if name[i] == '|' {
+			if pipe >= 0 { return "", "", false, false }
+			pipe = i
+		}
+	}
+	if pipe < 0 {
+		decoded, valid := decodeCSSIdentifier(name)
+		return "", decoded, false, valid && validCSSSelectorName(name)
+	}
+	rawPrefix, rawLocal := name[:pipe], name[pipe+1:]
+	if rawLocal == "" { return "", "", false, false }
+	if rawPrefix == "*" {
+		prefix = "*"
+	} else if rawPrefix != "" {
+		decoded, valid := decodeCSSIdentifier(rawPrefix)
+		if !valid || !validCSSSelectorName(rawPrefix) { return "", "", false, false }
+		prefix = decoded
+	}
+	localName, ok = decodeCSSIdentifier(rawLocal)
+	if !ok || !validCSSSelectorName(rawLocal) { return "", "", false, false }
+	return prefix, localName, true, true
 }
 
 // decodeCSSString decodes the contents of a quoted CSS string. Unlike an
@@ -1351,8 +1386,8 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 	}
 	if operatorAt < 0 {
 		name = trimCSSWhitespace(source)
-		_, valid := decodeCSSIdentifier(name)
-		return name, "", "", "", valid && validCSSSelectorName(name)
+		_, _, _, valid := splitCSSAttributeNamespace(name)
+		return name, "", "", "", valid
 	}
 	name = trimCSSWhitespace(source[:operatorAt])
 	operator = source[operatorAt:operatorAt+1]
@@ -1404,7 +1439,7 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 			if flag != "i" && flag != "s" { return "", "", "", "", false }
 		}
 	}
-	if _, valid := decodeCSSIdentifier(name); !valid || !validCSSSelectorName(name) { return "", "", "", "", false }
+	if _, _, _, valid := splitCSSAttributeNamespace(name); !valid { return "", "", "", "", false }
 	return name, operator, value, flag, true
 }
 func encodeCSSSelectorName(name string) string {
@@ -1742,7 +1777,7 @@ func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespa
    if kind == '.' { found := false; for _, className := range splitCSSWhitespace(attribute(node, "class")) { if className == value { found = true; break } }; if !found { return false } }
   case '[':
    end := findCSSAttributeSelectorEnd(selector, i); if end < 0 { return false }
-   if !matchesCSSAttributeSelector(node, selector[i+1:end]) { return false }; i = end+1
+   if !matchesCSSAttributeSelectorWithNamespaces(node, selector[i+1:end], namespaces) { return false }; i = end+1
   case ':':
    i++
    start := i
@@ -3094,8 +3129,14 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
 }
 
 func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
+	return matchesCSSAttributeSelectorWithNamespaces(node, selector, nil)
+}
+
+func matchesCSSAttributeSelectorWithNamespaces(node *xhtml.Node, selector string, namespaces map[string]string) bool {
 	name, operator, rawValue, flag, ok := parseCSSAttributeSelector(selector)
 	if !ok { return false }
+	prefix, localName, qualified, validName := splitCSSAttributeNamespace(name)
+	if !validName { return false }
 	expected := ""
 	if operator != "" {
 		var decoded bool
@@ -3106,9 +3147,21 @@ func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
 		}
 		if !decoded { return false }
 	}
-	decodedName, validName := decodeCSSIdentifier(name)
-	if !validName { return false }
+	decodedName := localName
 	for _, attr := range node.Attr {
+		namespaceMatches := attr.Namespace == ""
+		if qualified {
+			switch prefix {
+			case "":
+				namespaceMatches = attr.Namespace == ""
+			case "*":
+				namespaceMatches = true
+			default:
+				uri, exists := namespaces[prefix]
+				namespaceMatches = exists && cssAttributeNamespaceMatches(attr.Namespace, uri)
+			}
+		}
+		if !namespaceMatches { continue }
 		nameMatches := attr.Key == decodedName
 		if node.Namespace == "" {
 			nameMatches = asciiLower(attr.Key) == asciiLower(decodedName)
@@ -3130,6 +3183,20 @@ func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
 		}
 	}
 	return false
+}
+
+func cssAttributeNamespaceMatches(nodeNamespace, uri string) bool {
+	if nodeNamespace == uri { return true }
+	switch nodeNamespace {
+	case "xlink":
+		return uri == "http://www.w3.org/1999/xlink"
+	case "xml":
+		return uri == "http://www.w3.org/XML/1998/namespace"
+	case "xmlns":
+		return uri == "http://www.w3.org/2000/xmlns/"
+	default:
+		return false
+	}
 }
 
 func asciiLower(value string) string {
