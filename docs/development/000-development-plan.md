@@ -2894,7 +2894,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Move the Stage 361 namespace regression from `css_validity_container_test.go` into `css_editability_test.go` to keep editability tests together; correct standalone foreign-node `:read-write` expectations.
 - [x] No production defect demonstrated; this stage is test-only.
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Record corrected exact-head GitHub Actions results independently; CI does not block Stage 363.
+- [x] Corrected exact-head run [50324769606](https://github.com/jilieryuyi/go-headless/actions/runs/50324769606): Ubuntu and Windows both fail in the same 10 existing disabled-state/constraint-validity tests; the Stage 361 namespace assertion no longer fails. macOS remains queued; Stage 362 is not accepted.
+- [ ] Record macOS and subsequent exact-head CI results independently; CI does not block Stage 363.
 - Detailed record: [362-stage-2-css-contenteditable-integration-point-boundaries.md](362-stage-2-css-contenteditable-integration-point-boundaries.md).
 
 
