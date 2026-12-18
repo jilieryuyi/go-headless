@@ -1382,3 +1382,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Decode escaped custom-property names consistently for validation, lookup, and dependency scanning.
 - [ ] Exact-head CI checks queued; continue development independently.
 - Detailed record: [Stage 168](development/168-stage-2-css-var-escaped-custom-property-names.md).
+
+
+### Stage 169 — Escaped identifier boundaries before var()
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found escaped punctuation can be mistaken for a function boundary before `var()`.
+- [ ] Add regressions for escaped punctuation and backslash parity.
+- [ ] Use a source-aware identifier boundary check in substitution and dependency scanning.
+- Detailed record: [Stage 169](development/169-stage-2-css-var-escaped-identifier-boundary.md).
