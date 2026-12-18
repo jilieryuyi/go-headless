@@ -1682,3 +1682,6 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 - Stage 178: Ubuntu/Windows Go tests passed, bounded Fuzz passed; macOS remains queued.
 - Stage 179: Ubuntu/Windows Go tests passed, bounded Fuzz passed; macOS remains queued.
+
+
+Stage 180/181 follow-up: Fuzz runs 50264143157 and 50264217317 failed at test compilation because the escaped-combinator Go raw-string fixture had an invalid escaped delimiter. Corrected source in 9837e3d3; follow-up Fuzz run 50264342500 is queued, and Go rerun status is pending. These are fixture/compile failures, not passing CI; keep both stages open.
