@@ -5485,7 +5485,7 @@ func TestCSSFunctionEndRequiresMatchingDelimiterTypes(t *testing.T) {
 		{name: "crossed bracket and brace", source: `([{]})`, want: -1},
 		{name: "mismatched closer inside square block", source: `([)])`, want: -1},
 		{name: "quoted delimiters", source: `("(])")`, want: 6},
-		{name: "escaped delimiters", source: `(\\])`, want: 3},
+		{name: "escaped delimiters", source: `(\])`, want: 3},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
