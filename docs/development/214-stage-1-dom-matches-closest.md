@@ -7,9 +7,9 @@ Expose element-scoped selector matching and ancestor lookup using the repository
 ## Plan and progress
 
 - [x] Audit `Document.QuerySelectorAll` and identify the reusable selector-chain predicate.
-- [ ] Add colocated root `document_test.go` tests for self matching, descendant-chain matching, ancestor traversal, no-match behavior, invalid selectors, and invalid receivers.
-- [ ] Implement `Element.Matches(string) bool` and `Element.Closest(string) *Element`.
-- [ ] Reuse `selectorChainPredicate` so element APIs and document queries share the same supported selector grammar.
+- [x] Add colocated root `document_test.go` tests for self matching, descendant-chain matching, ancestor traversal, no-match behavior, invalid selectors, and invalid receivers.
+- [x] Implement `Element.Matches(string) bool` and `Element.Closest(string) *Element`.
+- [x] Reuse `selectorChainPredicate` so element APIs and document queries share the same supported selector grammar.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 
 ## API contract
@@ -20,3 +20,14 @@ Expose element-scoped selector matching and ancestor lookup using the repository
 - Invalid or unsupported selectors and invalid receivers return false/nil, consistent with the existing query API's non-error behavior.
 - DOM tests remain in root `document_test.go`.
 - CI failures or queue delays do not block subsequent development, but validation remains explicitly pending.
+
+
+## Implementation update
+
+- Added `Element.Matches(selector string) bool`.
+- Added `Element.Closest(selector string) *Element`, checking the current element before walking ancestors.
+- Both APIs reuse `selectorChainPredicate` and therefore deliberately share the existing `Document.QuerySelectorAll` selector subset.
+- Added three tests in root `document_test.go` covering self and ancestor matching, nearest match, unsupported selectors, and invalid receivers.
+- Test commit: `bb720940c339decd495c5d6b3f5ae1b99e6d7156`.
+- Implementation commit: `ca76b83a009fb2e4e8f1d57728a5e18ad2ee24cb`.
+- Exact-head CI validation pending.
