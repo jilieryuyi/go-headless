@@ -3115,3 +3115,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify non-controls do not match required/optional.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 323 independently.
 - Detailed record: [322-stage-2-css-required-optional-pseudo-class-applicability.md](development/322-stage-2-css-required-optional-pseudo-class-applicability.md).
+
+### Stage 323 — Read-only and read-write pseudo-class applicability regression
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify editable and readonly text/email controls.
+- [x] Verify checkbox/radio/range/color/file/hidden inputs do not become read-write without readonly support.
+- [x] Verify textarea, disabled-fieldset, and contenteditable inheritance boundaries.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 324 independently.
+- Detailed record: [323-stage-2-css-readonly-readwrite-applicability.md](development/323-stage-2-css-readonly-readwrite-applicability.md).
