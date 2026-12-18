@@ -884,7 +884,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Add a focused fuzz target for `parseCSSRelativeSelectorList` and `matchesCSSHas`.
 - [x] Seed supported relative combinators, mixed selector lists, malformed combinators, nested functional syntax, and empty input.
-- [x] Include a three-level nested `:has()` seed to exercise recursive functional matching.
+- [x] Include a valid nested `:is(:is(.target))` seed; explicitly exclude nested `:has()` because the parser rejects it.
 - [x] Check deterministic matching for accepted selector lists and cap individual inputs at 64 KiB.
 - [x] Keep the fuzz target in root `css_test.go`.
 - [x] Verify source-commit `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu and Windows (Actions run [50218843117](https://github.com/jilieryuyi/go-headless/actions/runs/50218843117)).
