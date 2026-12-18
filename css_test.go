@@ -6139,8 +6139,8 @@ func TestStripCSSCommentsPreservesEscapeAndStringBoundaries(t *testing.T) {
 	tests := []struct {
 		name, input, want string
 	}{
-		{"escaped slash is not a comment opener", `\\/*literal*/`, `\\/*literal*/`},
-		{"comment after escaped quote", `"value\\\"/*comment*/; color: red`, `"value\\\"/*comment*/; color: red`},
+		{"escaped slash is not a comment opener", `\/*literal*/`, `\/*literal*/`},
+		{"comment-like text after escaped quote remains in string", `"value\"/*literal*/"; color: red`, `"value\"/*literal*/"; color: red`},
 		{"comment inside quoted string", `content: "a/*literal*/b"`, `content: "a/*literal*/b"`},
 		{"comment joins identifier bytes", `back/**/ground: red`, `background: red`},
 		{"comment can synthesize delimiter", `//**/*`, `/*`},
@@ -6176,13 +6176,13 @@ func FuzzCSSCommentRemovalLexicalBoundaries(f *testing.F) {
 		`a/*comment*/b`,
 		`"/* quoted comment */"`,
 		`"escaped quote: \\" /* comment */; color: red`,
-		`\\/* escaped slash opener */`,
+		`\/* escaped slash opener */`,
 		`//**/*`,
 		`back/**/ground: red`,
 		`color: red; /* unterminated`,
 		"content: 'broken\n/*comment*/ color: red",
 		"content: \"broken\r/*comment*/ color: red",
-		`url(foo\\/*not-comment*/bar)`,
+		`url(foo\/*not-comment*/bar)`,
 	} {
 		f.Add(seed)
 	}
