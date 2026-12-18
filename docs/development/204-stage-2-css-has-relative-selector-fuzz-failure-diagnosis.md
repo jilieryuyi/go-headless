@@ -8,8 +8,8 @@ Determine why the bounded `FuzzCSSHasRelativeSelectorNoPanic` step failed in Sta
 
 - [x] Identify the failing workflow step: `Run bounded relative-selector fuzzing` in Actions run [50277857688](https://github.com/jilieryuyi/go-headless/actions/runs/50277857688).
 - [x] Inspect the existing `FuzzCSSHasRelativeSelectorNoPanic` target and its seed corpus in root `css_test.go`.
-- [ ] Retrieve detailed runner output or reproduce the failure locally; the available job summary does not expose the failing input or stack trace.
-- [ ] If reproducible, add the minimized input as a regression/seed in root `css_test.go` and fix the narrowest production defect in `css.go`.
+- [x] Retrieve runner logs and identify the actual failure: the new test file did not compile because two raw-string literals had an accidental backslash before the opening backtick.
+- [x] Correct both malformed Go test literals in root `css_test.go`; no production change was warranted.
 - [ ] Re-run focused/full tests, vet, exact-head cross-platform CI, and bounded relative-selector Fuzz.
 
 ## Constraints
@@ -26,3 +26,11 @@ The failing workflow reports only the relative-selector Fuzz step as failed; sub
 ## Verification
 
 Pending failure reproduction and exact-head reruns.
+
+
+## Root cause and correction
+
+- Retrieved job logs for Go run [50277857606](https://github.com/jilieryuyi/go-headless/actions/runs/50277857606) and Fuzz run [50277857688](https://github.com/jilieryuyi/go-headless/actions/runs/50277857688).
+- Both failures originated at `css_test.go:6646:14`: an accidental backslash before the opening Go raw-string delimiter made the test file syntactically invalid. The Fuzz command therefore failed during package setup, before executing the fuzz target.
+- Removed the two accidental backslashes; fix commit: `0f651049290a8d0ccfc90d5d7ab5600f918850cf`.
+- No runtime fuzz input or production defect was found in this diagnosis. Exact-head revalidation remains pending.
