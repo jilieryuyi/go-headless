@@ -1761,3 +1761,6 @@ Stage 184 follow-up: corrected Go run 50265683954 passed most packages but expos
 - [x] Add direct tests for nested braces and crossed delimiters in root css_test.go.
 - [ ] Exact-head Go tests/vet and CSS Fuzz for the latest block-start commits.
 - Go run 50266185119 (outer recovery commit): Ubuntu/Windows passed; macOS queued. Fuzz run 50266185093 in progress. Newer block-start commits do not yet have an exact-head run.
+
+
+Stage 184 latest block-start CI: Go run 50266319941 failed to compile because the new regression referenced cssSelector.raw (the type exposes parts); fixed in 37234422. CSS Fuzz run 50266320009 failed in the same cycle. Await exact-head rerun; do not mark Stage complete.
