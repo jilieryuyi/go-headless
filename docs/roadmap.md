@@ -3238,3 +3238,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify step-aligned number remains valid.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 337 independently.
 - Detailed record: [336-stage-2-css-numeric-validity-owner-boundaries.md](development/336-stage-2-css-numeric-validity-owner-boundaries.md).
+
+### Stage 337 — Cross-family form-state pseudo-class regression matrix
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+- [x] Verify required/optional, checked, readonly, disabled, numeric range, and validity pseudo-classes compose without cross-family leakage.
+- [x] Verify selector-list branches match independently for required-invalid and out-of-range-invalid controls.
+- [x] Verify Form / Fieldset aggregate invalidity comes from eligible controls while disabled and readonly-barred controls do not independently participate.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 338 independently.
+- Detailed record: [337-stage-2-css-form-state-cross-family-matrix.md](development/337-stage-2-css-form-state-cross-family-matrix.md).
