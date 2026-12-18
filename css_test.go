@@ -1408,8 +1408,8 @@ func TestCSSEmptyPseudoClassIgnoresCommentsButNotText(t *testing.T) {
 func TestCSSSpecificityUsesLexicographicComponents(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html id="target" class="a b c d e f g h i j"><body>
 		<style>
-			.a.b.c.d.e.f.g.h.i.j { color: red; }
 			#target { color: blue; }
+			.a.b.c.d.e.f.g.h.i.j { color: red; }
 		</style>
 	</body></html>`))
 	if err != nil { t.Fatal(err) }
