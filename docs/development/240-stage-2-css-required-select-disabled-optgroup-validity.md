@@ -8,8 +8,8 @@ Do not treat a selected option inside a disabled optgroup as a successful value 
 
 - [x] Audit required-select static validity and existing disabled option matching.
 - [x] Identify the gap: required-select validity skips an option with its own disabled attribute but does not account for a disabled parent optgroup.
-- [ ] Centralize option disabled-state detection for the existing static validity walk.
-- [ ] Add colocated css_test.go coverage for selected options inside disabled optgroups and valid enabled selections.
+- [x] Centralize option disabled-state detection for the existing static validity walk.
+- [x] Add colocated css_test.go coverage for selected options inside disabled optgroups and valid enabled selections.
 - [ ] Run focused/full tests and vet; record exact-head cross-platform CI.
 
 ## Scope
@@ -21,6 +21,7 @@ Do not treat a selected option inside a disabled optgroup as a successful value 
 
 ## Commits
 
-- Plan: pending.
-- Implementation/tests: pending.
+- Plan: d5ab6c368f868f8282c10c4e29a5a6d3c58c3d2a.
+- Implementation: undefined
+- Tests: 8c841756685d31c419b3446faa5114b73ee01bb7.
 - Verification: pending.
