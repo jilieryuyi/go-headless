@@ -2349,9 +2349,64 @@ func defaultDisplay(tag string) string {
 	}
 }
 
+// splitCSSWhitespace separates component values only at top-level CSS whitespace.
+// Whitespace inside functions, brackets, braces, strings, or escaped identifiers
+// remains part of the current token.
+func splitCSSWhitespace(source string) []string {
+	var parts []string
+	start := -1
+	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	var quote byte
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if quote != 0 {
+			if ch == '\\' {
+				i = consumeCSSEscape(source, i) - 1
+			} else if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		if ch == '\\' {
+			if start < 0 { start = i }
+			i = consumeCSSEscape(source, i) - 1
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			if start < 0 { start = i }
+			quote = ch
+			continue
+		}
+		switch ch {
+		case '(':
+			parenDepth++
+		case ')':
+			if parenDepth > 0 { parenDepth-- }
+		case '[':
+			bracketDepth++
+		case ']':
+			if bracketDepth > 0 { bracketDepth-- }
+		case '{':
+			braceDepth++
+		case '}':
+			if braceDepth > 0 { braceDepth-- }
+		}
+		if isCSSWhitespace(ch) && parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
+			if start >= 0 {
+				parts = append(parts, source[start:i])
+				start = -1
+			}
+			continue
+		}
+		if start < 0 { start = i }
+	}
+	if start >= 0 { parts = append(parts, source[start:]) }
+	return parts
+}
+
 // expandCSSDeclaration expands the supported box-model shorthand subset.
 func expandCSSDeclaration(property, value string) map[string]string {
-	parts := strings.Fields(value)
+	parts := splitCSSWhitespace(value)
 	if property == "margin" || property == "padding" || property == "border-width" {
 		if len(parts) < 1 || len(parts) > 4 { return map[string]string{property:value} }
 		top, right, bottom, left := parts[0], parts[0], parts[0], parts[0]
