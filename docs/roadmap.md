@@ -3611,7 +3611,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 375 — CSS namespace-qualified attribute selectors
 **Status: IMPLEMENTATION COMMITTED; CI VALIDATION IN PROGRESS**
-- [x] Implement namespace-qualified attribute parsing and matching, preserving the |= operator (23f2ad0, 6ff8c5e).
-- [x] Add colocated namespace-qualified attribute selector tests (d559024).
-- [ ] Verify exact-head Go CI 50333553461 and CSS fuzzing; CI does not block Stage 376.
+- [x] Implement namespace-qualified attribute parsing and matching, preserving the |= operator (23f2ad0, 6ff8c5e, 7cac576).
+- [x] Add colocated namespace-qualified attribute selector tests, including functional pseudo-class context (d559024, 5660c90).
+- [ ] Verify corrected exact-head Go CI 50333939912 and CSS fuzz 50333940193; in progress and non-blocking.
 - Detailed record: [375-stage-2-css-namespaced-attribute-selectors.md](development/375-stage-2-css-namespaced-attribute-selectors.md).
