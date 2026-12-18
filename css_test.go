@@ -2954,7 +2954,7 @@ func TestCSSHasRejectsLongMalformedRelativeSelectorChains(t *testing.T) {
 		validPrefix.String() + " > + .target",
 	} {
 		if selectors, ok := parseCSSRelativeSelectorList(source); ok {
-			t.Errorf("parseCSSRelativeSelectorList accepted malformed long chain with %d selectors: %#v", compounds, selectors)
+			t.Errorf("parseCSSRelativeSelectorList accepted malformed long chain with %d compounds: %#v", compounds, selectors)
 		}
 	}
 }
