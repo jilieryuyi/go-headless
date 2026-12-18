@@ -5587,3 +5587,22 @@ func TestCSSDeclarationColonSkipsCommentsAndQuotedColons(t *testing.T) {
 		t.Errorf("findCSSDeclarationColon(%q) = %d, want %d", input, got, want)
 	}
 }
+
+
+func TestCSSSplitKeepsDelimiterNestedUntilMatchingCloser(t *testing.T) {
+	input := `one ([a)],two),three`
+	got := splitCSS(input, ',')
+	want := []string{`one ([a)],two)`, "three"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("splitCSS(%q, ',') = %#v, want %#v", input, got, want)
+	}
+}
+
+func TestCSSSplitRecoversAfterUnclosedComponentWithCrossedClosers(t *testing.T) {
+	input := `bad: ([x)]; color: [a)]]; next: yes`
+	got := splitCSS(input, ';')
+	want := []string{`bad: ([x)]`, `color: [a)]]`, `next: yes`}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("splitCSS(%q, ';') = %#v, want %#v", input, got, want)
+	}
+}
