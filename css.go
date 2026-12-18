@@ -2138,7 +2138,7 @@ func cssInputType(node *xhtml.Node) string {
 }
 
 func isCSSRequiredAttributeApplicable(node *xhtml.Node) bool {
- if node == nil || node.Type != xhtml.ElementNode { return false }
+ if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" { return false }
  switch asciiLower(node.Data) {
  case "select", "textarea":
   return true
