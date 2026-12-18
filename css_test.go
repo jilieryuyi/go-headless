@@ -3811,7 +3811,7 @@ func TestCSSHasHexEscapesInAttributeNamesAndValues(t *testing.T) {
 // continuations inside quoted attribute values do not terminate strings or
 // expose delimiters to the surrounding functional-selector parser.
 func TestCSSHasEscapedStringLineContinuations(t *testing.T) {
-	source := `:is([data-label="alpha\\` + "\n" + `beta,]"]), :where([data-note='left\\` + "\r\n" + `right,(x)'])`
+	source := `:is([data-label="alpha\` + "\n" + `beta,]"]), :where([data-note='left\` + "\r\n" + `right,(x)'])`
 	selectors, ok := parseCSSRelativeSelectorList(source)
 	if !ok {
 		t.Fatalf("parseCSSRelativeSelectorList rejected escaped string line continuations %q", source)
