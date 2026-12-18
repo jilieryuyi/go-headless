@@ -24,11 +24,21 @@ Implement namespace-aware CSS attribute selectors without regressing existing at
 ## Progress
 
 - [x] Audit existing attribute parser and matcher.
-- [ ] Define and implement attribute namespace parsing and resolution.
-- [ ] Add colocated namespace-qualified attribute selector regressions.
+- [x] Define and implement attribute namespace parsing and resolution (23f2ad0, scanner correction 6ff8c5e).
+- [x] Add colocated namespace-qualified attribute selector regressions in css_test.go (d559024).
 - [ ] Verify exact-head cross-platform Go CI and CSS fuzzing.
 - [ ] Update plan, roadmap, and this record with exact commits and validation.
 
 ## Status
 
-PLANNED; implementation has not started.
+IN PROGRESS; namespace-qualified attribute selector parsing and matching are committed. Exact-head Go CI is running.
+
+
+## Substage 375A — attribute namespace parsing and matching
+
+- Parse and normalize prefix|attr, *|attr, and |attr independently from the existing |= dash-match operator.
+- Resolve explicit prefixes against the stylesheet rule's namespace snapshot; unqualified and explicit-empty attribute selectors match no-namespace attributes, while wildcard prefixes match any attribute namespace.
+- Map the conventional xlink, xml, and xmlns labels used by x/net/html to their standard namespace URIs, while also accepting exact URI values on direct DOM attributes.
+- Keep escaped pipes as part of ordinary attribute names and preserve existing attribute value operators.
+- Add colocated tests for namespace aliases, wildcard/no-namespace behavior, value matching, |= coexistence, and escaped attribute-name pipes (d559024).
+- Exact-head Go CI run 50333553461 is in progress; Stage 374 corrected Go CI 50332867030 passed Ubuntu and Windows, macOS remains queued; CSS fuzz run 50332867179 is still in progress.
