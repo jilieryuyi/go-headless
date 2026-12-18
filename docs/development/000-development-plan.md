@@ -2519,5 +2519,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [ ] Exclude options beneath nested optgroups from the owning select's option list.
 - [ ] Add colocated root `css_test.go` DOM-level regressions.
-- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Stage 251 implementation and colocated regression tests committed.
+- [ ] Go CI run 50297180872 queued; CSS fuzz run 50297180989 in progress.
 - Detailed record: [251-stage-2-css-select-option-list-nested-optgroup-boundary.md](251-stage-2-css-select-option-list-nested-optgroup-boundary.md).
