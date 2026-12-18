@@ -1674,3 +1674,13 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 - [x] Add malformed-input Fuzz seeds and assertions to root `css_test.go` (Fuzz/regressions `bf8bf02`; corrected fixture `893bbc8`).
 - [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz (corrected exact-head validation pending; earlier Go [50270131443](https://github.com/jilieryuyi/go-headless/actions/runs/50270131443) queued, Fuzz [50270131341](https://github.com/jilieryuyi/go-headless/actions/runs/50270131341) running).
 - Detailed record: [Stage 192](development/192-stage-2-css-declaration-structural-fuzz-invariants.md).
+
+
+### Stage 193 — CSS comment removal lexical-boundary regression and fuzz coverage
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit confirms one-pass comment removal is required to avoid consuming delimiters synthesized by comment deletion.
+- [ ] Add regression and Fuzz coverage for escape, quote, malformed-string, and comment boundaries.
+- [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 193](development/193-stage-2-css-comment-lexical-boundary-consistency.md).
