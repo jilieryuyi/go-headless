@@ -52,3 +52,15 @@ A second CI pass isolated one remaining fixture typo: the CSS hexadecimal escape
 - Bounded relative-selector Fuzz: [run 50245277277](https://github.com/jilieryuyi/go-headless/actions/runs/50245277277).
 
 Stage remains verification-pending until both workflows finish successfully.
+
+
+## Production defect found and fixed
+
+The escaped-name fixture exposed a real normalization/matching defect: a CSS hexadecimal escape decoding to `]` was emitted as a literal closing bracket in the normalized selector. The attribute-selector scanner then treated it as the end of the selector, and matching could not resolve the escaped attribute name.
+
+Fixed in `css.go` commit `4662b8be0b23df599bb7ac943bacc818adcc9940`:
+- Preserve decoded closing brackets as a CSS hexadecimal escape in normalized attribute names.
+- Decode the normalized attribute name before comparing it with DOM attribute names.
+- Keep the implementation scoped to attribute-name serialization and matching.
+
+The regression remains colocated in root `css_test.go`. Exact-head test/vet and Fuzz verification for this production fix are still required. Previous test runs [50245277378](https://github.com/jilieryuyi/go-headless/actions/runs/50245277378) failed on the test that exposed this defect; they are not passing verification.
