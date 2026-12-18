@@ -1142,11 +1142,11 @@ Stage 149 closed: structural pseudo-class and An+B boundaries audited; minimum-i
 
 ### Stage 150 — CSS selector combinator and tokenization boundary audit
 
-<badge>PLANNED</badge>
+<badge color="success">COMPLETE</badge>
 
-- [ ] Audit descendant, child, adjacent-sibling, and general-sibling combinators.
-- [ ] Cover escaped combinator punctuation, whitespace, non-element siblings, and malformed sequences.
-- [ ] Keep all regression tests colocated in root `css_test.go`.
+- [x] Audit descendant, child, adjacent-sibling, and general-sibling combinators.
+- [x] Cover escaped combinator punctuation, whitespace, non-element siblings, and malformed sequences.
+- [x] Keep all regression tests colocated in root `css_test.go`.
 - Plan: [150-stage-2-css-combinator-tokenization-boundaries.md](development/150-stage-2-css-combinator-tokenization-boundaries.md).
 
 
@@ -1163,3 +1163,6 @@ Stage 150 confirmed and fixed a real descendant-combinator backtracking bug. Rec
 
 
 Stage 150: recursive descendant/general-sibling backtracking fix passed cross-platform tests/vet and bounded Fuzz. Performance refinement retains the allocation-free greedy path for common successful matches and uses memoized backtracking only on fallback (`0d32d9c3`). Optimized exact-head validation is pending: [Go 50249826895](https://github.com/jilieryuyi/go-headless/actions/runs/50249826895), [Fuzz 50249826872](https://github.com/jilieryuyi/go-headless/actions/runs/50249826872).
+
+
+Stage 150 closed. A real right-to-left combinator matching defect was fixed: descendant/general-sibling candidate matching now backtracks with memoized states, while ordinary successful selectors retain an allocation-free greedy fast path. Tests remain colocated in root `css_test.go`. Cross-platform tests/vet passed on Ubuntu/macOS/Windows [50250035674](https://github.com/jilieryuyi/go-headless/actions/runs/50250035674); bounded Fuzz passed with 668,739 executions / 30 seconds [50250035822](https://github.com/jilieryuyi/go-headless/actions/runs/50250035822). Detailed closure: [Stage 150 record](development/150-stage-2-css-combinator-tokenization-boundaries.md).
