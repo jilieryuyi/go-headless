@@ -1112,6 +1112,14 @@ func (s cssSelector) matches(node *xhtml.Node) bool {
 	return true
 }
 
+func nextElementSibling(node *xhtml.Node) *xhtml.Node {
+	if node == nil { return nil }
+	for sibling := node.NextSibling; sibling != nil; sibling = sibling.NextSibling {
+		if sibling.Type == xhtml.ElementNode { return sibling }
+	}
+	return nil
+}
+
 func previousElementSibling(node *xhtml.Node) *xhtml.Node {
 	if node == nil { return nil }
 	for sibling := node.PrevSibling; sibling != nil; sibling = sibling.PrevSibling {
