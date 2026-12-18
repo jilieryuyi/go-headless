@@ -21,7 +21,7 @@
 - Regression test commit: `acac343685dd1f55ad708a497eff85d03c8fd489`.
 - Latest exact-head CI run for Stage 120: `50216359327`, commit `a379843808013fd98345bbb96c8d7711ec8c1cd4` (includes the Stage 120 implementation, regression, and documentation).
   - Ubuntu: `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed.
-  - Windows: test step is currently running; vet is pending.
+  - Windows: `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed.
   - macOS: job remains queued.
 
 ## Constraints
