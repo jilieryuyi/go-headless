@@ -3352,3 +3352,56 @@ func TestCSSHasReusesTraversalStackAcrossGeneralSiblingRegions(t *testing.T) {
 		}
 	}
 }
+
+
+func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
+	for _, seed := range []string{
+			"> .child",
+			".descendant .target",
+			"+ .next > .target",
+			"~ .later .target",
+			"> .group ~ .item .middle > .target",
+			"> .group, + .next, ~ .later",
+			"",
+			",",
+			">",
+			"~ > .broken",
+			":has(.nested)",
+			":is(.valid,)",
+			"> .a > .b > .c > .d",
+		} {
+		f.Add(seed)
+	}
+
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section class="anchor" id="anchor">
+			<div class="group"></div>
+			<div class="item"><div class="middle"><span class="target"></span></div></div>
+			<div class="child"><span class="target"></span></div>
+		</section>
+		<div class="next"><span class="target"></span></div>
+		<div class="later"><div><span class="target"></span></div></div>
+	</body></html>`))
+	if err != nil {
+		f.Fatal(err)
+	}
+	anchor := findCSSMatch(doc.root, "#anchor")
+	if anchor == nil {
+		f.Fatal("fuzz anchor was not found")
+	}
+
+	f.Fuzz(func(t *testing.T, source string) {
+		if len(source) > 1<<16 {
+			t.Skip()
+		}
+		selectors, ok := parseCSSRelativeSelectorList(source)
+		if !ok {
+			return
+		}
+		first := matchesCSSHas(anchor, selectors)
+		second := matchesCSSHas(anchor, selectors)
+		if first != second {
+			t.Fatalf("matchesCSSHas is nondeterministic for %q: first=%v second=%v", source, first, second)
+		}
+	})
+}
