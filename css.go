@@ -3224,7 +3224,15 @@ func addCSSSpecificity(a, b cssSpecificity) cssSpecificity {
 
 func cssCompoundSpecificity(part string) cssSpecificity {
 	var score cssSpecificity
-	if part != "" && part != "*" && part[0] != '#' && part[0] != '.' && part[0] != '[' && part[0] != ':' {
+	typeNameEnd := len(part)
+	for i := 0; i < len(part); i++ {
+		if part[i] == '#' || part[i] == '.' || part[i] == '[' || part[i] == ':' {
+			typeNameEnd = i
+			break
+		}
+	}
+	typeName := part[:typeNameEnd]
+	if typeName != "" && typeName != "*" && !strings.HasSuffix(typeName, "|*") {
 		score.types++
 	}
 	for i := 0; i < len(part); {
