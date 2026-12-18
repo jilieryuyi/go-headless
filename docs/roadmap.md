@@ -785,3 +785,15 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Keep DOM construction and selector parsing outside the timed loop.
 - [ ] Run exact-head tests, vet, and both CSS `:has()` allocation benchmarks.
 - [ ] Compare measurements with Stage 123 baseline and Stage 125 implementation.
+
+
+- [Stage 2 CSS `:has()` memo-cache benchmark path validation](development/127-stage-2-css-has-memo-benchmark-path-validation.md)
+
+### Stage 127 — Validate CSS `:has()` memo-cache benchmark paths
+
+- [x] Replace the ineffective negative descendant fixture with general-sibling backtracking.
+- [x] Separate four-sibling inline-cache and 32-sibling map-promotion cases.
+- [x] Assert the benchmark selector matches before entering the timed loop.
+- [x] Document the Stage 126 benchmark correction.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows.
+- [ ] Run the memo-cache benchmark and record actual `-benchmem` results.
