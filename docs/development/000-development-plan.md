@@ -1119,3 +1119,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 
 - Stage 148 status: implemented, verification pending. Exact code commit test/vet passed on all three OSes: [run 50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497). Bounded Fuzz [run 50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433) remains in progress.
+
+
+- [x] Add direct DOM matching regression for escaped class/ID punctuation in root `css_test.go` (commit `f54fb3253d8341821effbee642107e9c501a9f2b`).
+- [ ] Verify latest test commit across platforms and rerun Fuzz: [Go run 50246900765](https://github.com/jilieryuyi/go-headless/actions/runs/50246900765), [Fuzz run 50246900778](https://github.com/jilieryuyi/go-headless/actions/runs/50246900778).
