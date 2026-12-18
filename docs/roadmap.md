@@ -1182,3 +1182,13 @@ Stage 151 initial audit found and fixed standalone universal selector matching a
 
 
 Stage 151 closed. Fixed standalone `*` matching and replaced Unicode-wide type-name case folding with ASCII-only comparison, including of-type structural pseudo-classes. IDs/classes remain case-sensitive; all tests remain in root `css_test.go`. Cross-platform tests/vet passed [50250830938](https://github.com/jilieryuyi/go-headless/actions/runs/50250830938); bounded Fuzz passed with 572,553 executions / 31 seconds [50250830820](https://github.com/jilieryuyi/go-headless/actions/runs/50250830820). Detailed closure: [Stage 151 record](development/151-stage-2-css-type-universal-selector-boundaries.md).
+
+
+### Stage 152 — CSS pseudo-class grammar and name-boundary audit
+
+<badge>PLANNED</badge>
+
+- [ ] Audit pseudo-class case normalization, argument grammar, and delimiter boundaries.
+- [ ] Verify unsupported pseudo-classes/pseudo-elements and malformed function arguments are rejected consistently.
+- [ ] Keep all tests colocated in root `css_test.go`.
+- Plan: [152-stage-2-css-pseudo-class-grammar-boundaries.md](development/152-stage-2-css-pseudo-class-grammar-boundaries.md).
