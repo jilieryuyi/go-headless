@@ -1150,3 +1150,8 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Exact-head cross-platform tests/vet: [run 50247221447](https://github.com/jilieryuyi/go-headless/actions/runs/50247221447).
 - [ ] Exact-head bounded CSS Fuzz: [run 50247221433](https://github.com/jilieryuyi/go-headless/actions/runs/50247221433).
 - Detailed plan: [149-stage-2-css-structural-pseudo-class-anb-boundaries.md](149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
+
+
+- Initial Stage 149 CI [50247221447](https://github.com/jilieryuyi/go-headless/actions/runs/50247221447) found an incorrect expected set for `n-2`; corrected test expectations in `de6da468f6ad7e4a519cae74d1851ba3886d90f5`. This was a fixture expectation issue, not a production defect.
+- [ ] Exact corrected-head Go CI: [50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147).
+- [ ] Exact corrected-head bounded Fuzz: [50247241109](https://github.com/jilieryuyi/go-headless/actions/runs/50247241109).
