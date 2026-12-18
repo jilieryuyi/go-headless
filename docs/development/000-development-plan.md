@@ -1828,3 +1828,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add direct and end-to-end regression coverage plus fuzz seeds in root `css_test.go`.
 - [ ] Verify focused tests, full CGO-disabled tests/vet, cross-platform CI, and bounded CSS fuzz (exact-head code/test commit `089f4b7989d32162c843b5046c7189f489a179f7`; Actions run not yet published).
 - Detailed record: [Stage 189](189-stage-2-css-declaration-recovery-inline-comments.md).
+
+
+### Stage 190 — CSS declaration colon scanning with malformed delimiter rejection
+
+- [x] Audit found `findCSSDeclarationColon` ignores mismatched closing delimiters before the top-level colon.
+- [ ] Reject crossed/unmatched closers before recognizing a declaration colon.
+- [ ] Add scanner and parser-level regression cases in root `css_test.go`.
+- [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 190](190-stage-2-css-declaration-colon-scanner-delimiter-validation.md).
