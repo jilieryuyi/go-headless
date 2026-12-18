@@ -1342,7 +1342,7 @@ Detailed record: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](153
 
 - [ ] Correct Fuzz workflow commands to use explicit `-run=^$` and `-fuzz=^TargetName$` arguments.
 - [ ] Add `FuzzCSSCommentRemovalDeterminism` with escaped delimiters, quoted content, adjacent comments, line breaks, and unterminated comments.
-- [ ] Assert deterministic, idempotent comment removal without output expansion.
+- [ ] Assert deterministic comment removal without output expansion; preserve delimiter sequences created by a single preprocessing pass.
 - [ ] Verify each bounded Fuzz target actually runs for 30 seconds and reports execution counts.
 - [ ] Re-run cross-platform Go tests and vet; keep CSS tests in root `css_test.go`.
 - Detailed record: [155-stage-2-css-comment-scanner-fuzz.md](155-stage-2-css-comment-scanner-fuzz.md).
