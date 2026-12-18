@@ -140,3 +140,20 @@ func TestCSSIndeterminateRadioGroupsRespectExplicitFormOwner(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSProgressNotIndeterminateTypeSelectorDiagnostic(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body><progress id="pending"></progress><progress id="complete" value="0.5"></progress></body></html>`))
+ if err != nil { t.Fatal(err) }
+ complete := findCSSMatch(doc.root, "#complete")
+ if complete == nil { t.Fatal("complete progress element not found") }
+ selectors := parseSelectorList("progress:not(:indeterminate)")
+ if len(selectors) != 1 { t.Fatalf("parsed selectors = %#v, want one selector", selectors) }
+ compound := selectors[0].parts[0]
+ typeMatch := matchesCSSCompound(complete, "progress")
+ notMatch := matchesCSSCompound(complete, ":not(:indeterminate)")
+ combinedMatch := matchesCSSCompound(complete, compound)
+ if !combinedMatch {
+  t.Fatalf("type-qualified :not failed: normalized=%q typeMatch=%v notMatch=%v indeterminate=%v valueAttr=%v",
+   compound, typeMatch, notMatch, matchesCSSStructuralPseudo(complete, "indeterminate"), hasCSSAttribute(complete, "value"))
+ }
+}
