@@ -2685,3 +2685,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated tests for editable roots, inherited descendants, nested false/true boundaries, invalid values, and form-control overrides in `css_editability_test.go`.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; record failures and continue development.
 - Detailed record: [269-stage-2-css-contenteditable-editability.md](269-stage-2-css-contenteditable-editability.md).
+
+### Stage 270 — Required attribute applicability for range/color inputs
+
+- [x] Audit `isCSSRequiredAttributeApplicable`; it excludes hidden/button/submit/reset/image but incorrectly treats range and color inputs as supporting `required`.
+- [ ] Exclude `type=range` and `type=color` from `:required` / `:optional` applicability.
+- [ ] Ensure required range/color attributes do not create missing-value invalidity.
+- [ ] Add colocated tests for range/color versus required number/checkbox/radio controls in `css_validity_container_test.go`.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; continue even if a platform job fails or queues.
+- Detailed record: [270-stage-2-css-required-applicability-range-color.md](270-stage-2-css-required-applicability-range-color.md).
