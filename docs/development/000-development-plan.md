@@ -1833,7 +1833,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 190 — CSS declaration colon scanning with malformed delimiter rejection
 
 - [x] Audit found `findCSSDeclarationColon` ignores mismatched closing delimiters before the top-level colon.
-- [ ] Reject crossed/unmatched closers before recognizing a declaration colon.
-- [ ] Add scanner and parser-level regression cases in root `css_test.go`.
-- [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz.
+- [x] Reject crossed/unmatched closers before recognizing a declaration colon.
+- [x] Add scanner and parser-level regression cases in root `css_test.go`.
+- [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz (exact code/test head `a9edba860e131838c157fc8578bc72c41fcd0aa8`; Actions run not yet published).
 - Detailed record: [Stage 190](190-stage-2-css-declaration-colon-scanner-delimiter-validation.md).
