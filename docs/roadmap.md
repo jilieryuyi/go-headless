@@ -2542,3 +2542,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [262-stage-2-css-form-radio-aggregate-validity.md](development/262-stage-2-css-form-radio-aggregate-validity.md).
+
+### Stage 263 — Aggregate form validity with numeric range constraints
+
+**Status: PLANNED**
+
+- [ ] Verify out-of-range number controls contribute to form invalidity.
+- [ ] Verify in-range values clear aggregate invalidity.
+- [ ] Verify disabled out-of-range controls are ignored.
+- [ ] Keep tests in `css_validity_container_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [263-stage-2-css-form-range-aggregate-validity.md](development/263-stage-2-css-form-range-aggregate-validity.md).
