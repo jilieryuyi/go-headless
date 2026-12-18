@@ -938,4 +938,4 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Cover hex-escaped parentheses in identifiers and literal parentheses in quoted attribute values.
 - [x] Assert branch splitting, decoded escaped identifier preservation, and malformed truncation rejection.
-- [ ] Verify exact-head cross-platform test/vet and bounded Fuzz.
+- [ ] Verify corrected exact-head cross-platform test/vet and bounded Fuzz.
