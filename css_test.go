@@ -3785,7 +3785,7 @@ func TestCSSHasEscapedQuotesAndAttributeDelimiterContents(t *testing.T) {
 // escapes that represent structural delimiters remain part of attribute
 // names and values, including optional escape terminator whitespace.
 func TestCSSHasHexEscapesInAttributeNamesAndValues(t *testing.T) {
-	const source = `:is([data\\5d name="x,y"], [data\\5b name='a]b']), :where([data-hex="\\000029,\\000028"])`
+	const source = `:is([data\5d name="x,y"], [data\5b name='a]b']), :where([data-hex="\000029,\000028"])`
 	selectors, ok := parseCSSRelativeSelectorList(source)
 	if !ok {
 		t.Fatalf("parseCSSRelativeSelectorList rejected hexadecimal attribute escapes %q", source)
@@ -3795,7 +3795,7 @@ func TestCSSHasHexEscapesInAttributeNamesAndValues(t *testing.T) {
 	}
 
 	for _, malformed := range []string{
-		`:is([data\\5d name="unterminated], .fallback)`,
+		`:is([data\5d name="unterminated], .fallback)`,
 		`:where([data-hex="trailing\\])`,
 	} {
 		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
