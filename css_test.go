@@ -3234,6 +3234,53 @@ func BenchmarkCSSHasRelativeMemoCacheAllocations(b *testing.B) {
 	}
 }
 
+func BenchmarkCSSHasRelativeMemoCacheOnly(b *testing.B) {
+	for _, groupPresent := range []bool{true, false} {
+		outcome := "negative"
+		if groupPresent {
+			outcome = "positive"
+		}
+		for _, fillerCount := range []int{4, 6, 7, 8, 9, 16, 32, 64} {
+			b.Run(fmt.Sprintf("%s/preceding-siblings-%02d", outcome, fillerCount), func(b *testing.B) {
+				var html strings.Builder
+				html.WriteString(`<html><body><section class="card">`)
+				if groupPresent {
+					html.WriteString(`<div class="group"></div>`)
+				}
+				for i := 0; i < fillerCount; i++ {
+					html.WriteString(`<div class="item"></div>`)
+				}
+				html.WriteString(`<div class="item"><div class="middle"><span class="target"></span></div></div>`)
+				html.WriteString(`</section></body></html>`)
+
+				doc, err := parseDocument(strings.NewReader(html.String()))
+				if err != nil {
+					b.Fatal(err)
+				}
+				anchor := findCSSMatch(doc.root, ".card")
+				candidate := findCSSMatch(doc.root, ".target")
+				if anchor == nil || candidate == nil {
+					b.Fatal("benchmark anchor or candidate was not found")
+				}
+				selectors, ok := parseCSSRelativeSelectorList(`> .group ~ .item .middle > .target`)
+				if !ok || len(selectors) != 1 {
+					b.Fatal("could not parse exactly one benchmark relative selector")
+				}
+				if got := matchesCSSRelativeSelector(anchor, candidate, selectors[0]); got != groupPresent {
+					b.Fatalf("relative selector match = %v, want %v", got, groupPresent)
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					if got := matchesCSSRelativeSelector(anchor, candidate, selectors[0]); got != groupPresent {
+						b.Fatalf("expected relative selector result %v, got %v", groupPresent, got)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestCSSHasMemoCacheInlineCapacityBoundaries(t *testing.T) {
 	for _, fillerCount := range []int{0, 4, 6, 7, 8, 9, 16} {
 		t.Run(fmt.Sprintf("preceding-siblings-%d", fillerCount), func(t *testing.T) {
