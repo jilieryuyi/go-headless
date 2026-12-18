@@ -2192,8 +2192,7 @@ func nearestCSSRangeStepValue(value, base, step, min, max *big.Rat) (*big.Rat, b
 
 func isCSSRangeInputStepMismatch(valueText string, hasValue bool, minText string, hasMin bool, maxText string, hasMax bool, stepText string, hasStep bool) bool {
 	parse := func(raw string) (*big.Rat, bool) {
-		value, ok := new(big.Rat).SetString(trimCSSWhitespace(raw))
-		return value, ok
+		return parseCSSHTMLFloatingPointRat(raw)
 	}
 	min := new(big.Rat)
 	max := big.NewRat(100, 1)
@@ -2267,7 +2266,7 @@ func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
 		return isCSSRangeInputStepMismatch(valueText, hasValue, minText, hasMin, maxText, hasMax, stepText, hasStep), true
 	}
 	if !hasValue || trimCSSWhitespace(valueText) == "" { return false, true }
-	value, ok := new(big.Rat).SetString(trimCSSWhitespace(valueText))
+	value, ok := parseCSSHTMLFloatingPointRat(valueText)
 	if !ok { return false, true }
 
 	if hasStep && equalCSSASCIIInsensitive(trimCSSWhitespace(stepText), "any") {
@@ -2275,7 +2274,7 @@ func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
 	}
 	step := big.NewRat(1, 1)
 	if hasStep {
-		if parsed, valid := new(big.Rat).SetString(trimCSSWhitespace(stepText)); valid && parsed.Sign() > 0 {
+		if parsed, valid := parseCSSHTMLFloatingPointRat(stepText); valid && parsed.Sign() > 0 {
 			step = parsed
 		}
 	}
@@ -2284,12 +2283,12 @@ func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
 	// attribute when valid, otherwise zero.
 	base := new(big.Rat)
 	if hasMin {
-		if parsed, valid := new(big.Rat).SetString(trimCSSWhitespace(minText)); valid {
+		if parsed, valid := parseCSSHTMLFloatingPointRat(minText); valid {
 			base = parsed
-		} else if valueBase, valid := new(big.Rat).SetString(trimCSSWhitespace(valueText)); valid {
+		} else if valueBase, valid := parseCSSHTMLFloatingPointRat(valueText); valid {
 			base = valueBase
 		}
-	} else if valueBase, valid := new(big.Rat).SetString(trimCSSWhitespace(valueText)); valid {
+	} else if valueBase, valid := parseCSSHTMLFloatingPointRat(valueText); valid {
 		base = valueBase
 	}
 	delta := new(big.Rat).Sub(value, base)
