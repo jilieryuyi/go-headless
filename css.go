@@ -2390,14 +2390,45 @@ func isCSSNameByteBefore(source string, index int) bool {
 }
 
 func splitCSSVarArguments(argument string) (name, fallback string, hasFallback bool) {
-	depth, quote := 0, byte(0)
+	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	quote := byte(0)
 	for i := 0; i < len(argument); i++ {
 		ch := argument[i]
-		if ch == '\\' { i++; continue }
-		if quote != 0 { if ch == quote { quote = 0 }; continue }
-		if ch == '"' || ch == 39 { quote = ch; continue }
-		if ch == '(' { depth++ } else if ch == ')' && depth > 0 { depth-- } else if ch == ',' && depth == 0 {
-			return trimCSSWhitespace(argument[:i]), trimCSSWhitespace(argument[i+1:]), true
+		if ch == '\\' {
+			next := consumeCSSEscape(argument, i)
+			if next <= i+1 {
+				return trimCSSWhitespace(argument), "", false
+			}
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
+		switch ch {
+		case '(':
+			parenDepth++
+		case ')':
+			if parenDepth > 0 { parenDepth-- }
+		case '[':
+			bracketDepth++
+		case ']':
+			if bracketDepth > 0 { bracketDepth-- }
+		case '{':
+			braceDepth++
+		case '}':
+			if braceDepth > 0 { braceDepth-- }
+		case ',':
+			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
+				return trimCSSWhitespace(argument[:i]), trimCSSWhitespace(argument[i+1:]), true
+			}
 		}
 	}
 	return trimCSSWhitespace(argument), "", false
