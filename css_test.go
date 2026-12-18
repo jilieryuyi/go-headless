@@ -1252,11 +1252,11 @@ func TestCSSForgivingFunctionalPseudoClassSelectorLists(t *testing.T) {
 func TestCSSTokenizeSelectorMalformedInput(t *testing.T) {
 	invalid := []string{
 		`a]`,
-			`a)`,
-			`a[title="unterminated]`,
-			`a[title='unterminated]`,
-			`a:not(.item`,
-			"a\\",
+		`a)`,
+		`a[title="unterminated]`,
+		`a[title='unterminated]`,
+		`a:not(.item`,
+		"a\\",
 	}
 	for _, source := range invalid {
 		t.Run(source, func(t *testing.T) {
@@ -1273,8 +1273,8 @@ func TestCSSTokenizeSelectorMalformedInput(t *testing.T) {
 		{`section > .item`, []string{"section", ">", ".item"}},
 		{`[title="a > b"]`, []string{`[title="a > b"]`}},
 		{`[data-value='a,b']`, []string{`[data-value='a,b']`}},
-		{`a\\>b`, []string{`a\\>b`}},
-		{`a\\2c b`, []string{`a\\2c b`}},
+		{`a\>b`, []string{`a\>b`}},
+		{`a\2c b`, []string{`a\2c b`}},
 		{`:is(.a, :not(.b))`, []string{`:is(.a, :not(.b))`}},
 		{`[data-x="(a)"] > :is(.b, .c)`, []string{`[data-x="(a)"]`, ">", `:is(.b, .c)`}},
 	}
