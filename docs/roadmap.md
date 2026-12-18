@@ -2983,3 +2983,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head CI remains pending.
 - [ ] Verify descendant and form/fieldset aggregate state consistency; record exact-head CI independently.
 - Detailed record: [306-stage-2-css-fieldset-aggregate-barred-descendants.md](development/306-stage-2-css-fieldset-aggregate-barred-descendants.md).
+
+### Stage 307 — Form and fieldset aggregate ownership cross-check
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Cover descendants reassigned through explicit `form` ownership: excluded from the ancestor form but included in their containing fieldset.
+- [x] Cover external required radio peers and shared radio-group validity across a fieldset boundary.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 308 independently.
+- Detailed record: [307-stage-2-css-form-fieldset-aggregate-ownership-cross-check.md](development/307-stage-2-css-form-fieldset-aggregate-ownership-cross-check.md).
