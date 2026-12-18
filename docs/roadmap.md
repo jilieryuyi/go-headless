@@ -2655,11 +2655,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 273 — Range input step-value sanitization
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Keep exact number-input step mismatch behavior.
-- [ ] Sanitize range values to the nearest allowed step within min/max bounds.
-- [ ] Resolve equal-distance candidates toward positive infinity.
-- [ ] Add colocated tests in `css_validity_container_test.go`.
+- [x] Keep exact number-input step mismatch behavior.
+- [x] Sanitize range values to the nearest allowed step within min/max bounds.
+- [x] Resolve equal-distance candidates toward positive infinity.
+- [x] Add colocated tests in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [273-stage-2-css-range-step-sanitization.md](development/273-stage-2-css-range-step-sanitization.md).
