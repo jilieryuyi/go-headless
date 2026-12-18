@@ -17,8 +17,11 @@ Prevent foreign SVG / MathML elements with HTML form-control local names from in
 - [x] Identify missing namespace guards in native editability, placeholder, and range matching.
 - [x] Add namespace-aware native editability handling, `:placeholder-shown` applicability, and HTML-only numeric range applicability in `css.go` (`fbd82cb`).
 - [x] Add SVG / MathML lookalike regressions and HTML integration-point positive controls in `css_editability_test.go` (`46ab939`) and new module-focused `css_input_state_test.go` (`3aa90a9`).
+- [x] Correct MathML lookalike fixtures to use `<mrow>` because `<mi>` is an HTML text integration point (`834ec4a`, `da4ff79`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Exact-head run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) is queued for Go CI on head `3aa90a9`; record platform results when it starts. CI does not block Stage 368.
+- [x] Investigate run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999): Ubuntu and Windows failed only on MathML cases incorrectly placed under `<mi>`; the same parser integration-point issue affected Stages 365/366.
+- [x] Correct all affected MathML fixtures to use `<mrow>` (`621a1ec`, `8bacd87`, `834ec4a`, `da4ff79`, `f590a04`).
+- [ ] Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; final result pending. CI does not block Stage 368.
 - [x] Update plan, roadmap, and this record with exact commits; final validation remains pending.
 
 ## Status
@@ -28,6 +31,7 @@ Prevent foreign SVG / MathML elements with HTML form-control local names from in
 - Implementation: `fbd82cb00da011bb62d3682a312b9ca3b29ad08e`.
 - Editability regressions: `46ab93972f2b0ba4ad6b93877ea130363f92b844`.
 - Placeholder / range regressions: `3aa90a9169f33e38317906f7b2907d3687e02662`.
+- MathML fixture corrections: `834ec4ad334e7727e6151e4e48eab9f8837094da`, `da4ff79e10ad422bf9a4ff5e6b6e71a192ecc7a7`.
 
 ## Validation
 
