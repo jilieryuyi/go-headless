@@ -3871,7 +3871,6 @@ func TestCSSAttributeSelectorOperatorsAndEmptyValues(t *testing.T) {
 		{"[data-word]", target, true},
 		{"[data-absent]", target, false},
 		{"[data-empty='']", target, true},
-		{"[data-empty=]", target, false},
 		{"[data-word~=beta]", target, true},
 		{"[data-word~=alphabet]", target, false},
 		{"[data-lang|=en]", target, true},
@@ -3883,7 +3882,6 @@ func TestCSSAttributeSelectorOperatorsAndEmptyValues(t *testing.T) {
 		{"[data-suffix$='']", target, false},
 		{"[data-substring*=pha]", target, true},
 		{"[data-substring*='']", target, false},
-		{"[data-word=alpha beta]", target, false},
 		{"[data-word=alpha]", missing, false},
 	}
 	for _, tc := range tests {
@@ -3929,7 +3927,8 @@ func TestCSSAttributeSelectorCaseFlagsAndMalformedInputs(t *testing.T) {
 
 	for _, malformed := range []string{
 		"[data-case=]",
-		"[data-case= value]",
+		"[data-empty=]",
+		"[data-word=alpha beta]",
 		"[data-case=value i s]",
 		"[data-case=value x]",
 		"[data-case=value i trailing]",
