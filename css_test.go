@@ -5606,3 +5606,32 @@ func TestCSSSplitRecoversAfterUnclosedComponentWithCrossedClosers(t *testing.T) 
 		t.Errorf("splitCSS(%q, ';') = %#v, want %#v", input, got, want)
 	}
 }
+
+
+func TestCSSelectorTokenizerRequiresMatchingNestedDelimiters(t *testing.T) {
+	valid := `:not([data-kind="a b"]) > span`
+	got, ok := tokenizeCSSSelector(valid)
+	want := []string{`:not([data-kind="a b"])`, ">", "span"}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Errorf("tokenizeCSSSelector(%q) = (%#v, %v), want (%#v, true)", valid, got, ok, want)
+	}
+
+	for _, malformed := range []string{
+		`:not([data-x)] )`,
+			`:not([data-x) ])`,
+			`div[data-x) > span`,
+	} {
+		if tokens, valid := tokenizeCSSSelector(malformed); valid {
+			t.Errorf("tokenizeCSSSelector(%q) = %#v, true; want malformed delimiter rejection", malformed, tokens)
+		}
+	}
+}
+
+func TestCSSelectorTokenizerPreservesEscapedAndQuotedDelimiters(t *testing.T) {
+	input := `:not([data-kind="a ) b"]) > .item\\+label`
+	got, ok := tokenizeCSSSelector(input)
+	want := []string{`:not([data-kind="a ) b"])`, ">", `.item\\+label`}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Errorf("tokenizeCSSSelector(%q) = (%#v, %v), want (%#v, true)", input, got, ok, want)
+	}
+}
