@@ -742,3 +742,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Preserve depth-first order and early exit.
 - [x] Add a multi-general-sibling-region regression in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` candidate traversal allocation benchmarks](development/123-stage-2-css-has-allocation-benchmarks.md)
+
+### Stage 123 — Measure CSS `:has()` candidate traversal allocations
+
+- [x] Add one-branch and eight-branch negative-match benchmarks.
+- [x] Build the DOM and parse relative selectors outside the timed loop.
+- [x] Report allocations and keep benchmarks colocated in root `css_test.go`.
+- [ ] Verify exact-head tests, vet, and benchmark execution on Ubuntu, macOS, and Windows.
