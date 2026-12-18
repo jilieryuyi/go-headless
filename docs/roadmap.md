@@ -443,4 +443,4 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Detect mutual and self-cycles from custom-property dependency edges, including nested fallback references.
 - [x] Preserve fallback recovery at the ordinary declaration use site for cyclic properties.
 - [x] Cover quoted and escaped scanner boundaries in root `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50208844030).
