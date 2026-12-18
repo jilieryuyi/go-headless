@@ -1050,7 +1050,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    if !validName || !validCSSSelectorName(rawName) { return "", false }
    name := asciiLower(decodedName)
    switch name {
-   case "root", "empty", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+   case "root", "empty", "checked", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
    case "lang":
     if i >= len(source) || source[i] != '(' { return "", false }
@@ -1901,8 +1901,30 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 	return false
 }
 
+func hasCSSAttribute(node *xhtml.Node, name string) bool {
+	if node == nil || node.Type != xhtml.ElementNode {
+		return false
+	}
+	for _, attr := range node.Attr {
+		if attr.Namespace == "" && asciiLower(attr.Key) == asciiLower(name) {
+			return true
+		}
+	}
+	return false
+}
+
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
+ if name == "checked" {
+  switch asciiLower(node.Data) {
+  case "input":
+   return hasCSSAttribute(node, "checked")
+  case "option":
+   return hasCSSAttribute(node, "selected")
+  default:
+   return false
+  }
+ }
  if name == "root" { return node.Parent != nil && node.Parent.Type == xhtml.DocumentNode }
  if name == "empty" {
   for child := node.FirstChild; child != nil; child = child.NextSibling {
