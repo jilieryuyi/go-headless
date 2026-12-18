@@ -54,3 +54,11 @@ The new regression failed on both Ubuntu and macOS in exact-head run [5024951488
 Reworked `cssSelector.matches` into recursive right-to-left matching. Descendant and general-sibling relations now try each candidate and backtrack when the remaining selector chain fails. A memoized `(node, compound-index)` state prevents repeated work. Production fix: `4263ac9c2eb9215f00f88abe8651cd144b10bca1`.
 
 Exact-head validation for the fix is running: the production commit triggered Go CI [50249556516](https://github.com/jilieryuyi/go-headless/actions/runs/50249556516); documentation updates also triggered [50249565450](https://github.com/jilieryuyi/go-headless/actions/runs/50249565450) and [50249573881](https://github.com/jilieryuyi/go-headless/actions/runs/50249573881). The original regression Fuzz run [50249514969](https://github.com/jilieryuyi/go-headless/actions/runs/50249514969) was queued/running against the failing test-only commit and does not validate the production fix.
+
+
+The recursive matcher fix passed exact-head validation before hot-path refinement:
+
+- Cross-platform `CGO_ENABLED=0 go test ./...` and `go vet ./...` passed on Ubuntu, macOS, and Windows: [Go CI 50249625742](https://github.com/jilieryuyi/go-headless/actions/runs/50249625742).
+- Bounded CSS relative-selector Fuzz passed: [50249625632](https://github.com/jilieryuyi/go-headless/actions/runs/50249625632).
+
+A follow-up performance review retained the original allocation-free greedy right-to-left path for ordinary successful matches. Memoized backtracking is now used only when that fast path fails, avoiding per-match map allocations on the common path. Refinement commit: `0d32d9c38e368ee040351fdbd1c6c7025d6ede21`. Exact-head CI/Fuzz for the refined implementation is pending: Go [50249826895](https://github.com/jilieryuyi/go-headless/actions/runs/50249826895), Fuzz [50249826872](https://github.com/jilieryuyi/go-headless/actions/runs/50249826872).
