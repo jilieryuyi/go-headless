@@ -2841,3 +2841,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Verify aggregate validity follows resolved form ownership rather than DOM ancestry.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [285-stage-2-css-aggregate-validity-form-owner-isolation.md](285-stage-2-css-aggregate-validity-form-owner-isolation.md).
+
+
+### Stage 286 — Placeholder-shown type fallback and value boundaries
+
+- [x] Inspect `:placeholder-shown` and `isCSSInputTextEntryType`.
+- [x] Confirm earlier stages already cover baseline empty/filled controls and basic applicability.
+- [ ] Add regression cases to `css_placeholder_test.go` for fallback types, whitespace, and readonly/disabled controls.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- Detailed record: [286-stage-2-css-placeholder-shown-boundaries.md](286-stage-2-css-placeholder-shown-boundaries.md).
