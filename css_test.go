@@ -5035,3 +5035,45 @@ func TestCSSAttributeNamesUseASCIICaseInsensitiveMatching(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSShorthandExpansionPreservesWhitespaceInsideFunctions(t *testing.T) {
+	tests := []struct {
+		property string
+		value    string
+		want     map[string]string
+	}{
+		{
+			property: "margin",
+			value:    "calc(100% - 2px) 1em",
+			want: map[string]string{
+				"margin-top": "calc(100% - 2px)", "margin-right": "1em",
+				"margin-bottom": "calc(100% - 2px)", "margin-left": "1em",
+			},
+		},
+		{
+			property: "padding",
+			value:    "var(--space, calc(2px + 1vw)) 4px",
+			want: map[string]string{
+				"padding-top": "var(--space, calc(2px + 1vw))", "padding-right": "4px",
+				"padding-bottom": "var(--space, calc(2px + 1vw))", "padding-left": "4px",
+			},
+		},
+		{
+			property: "border-width",
+			value:    "calc(1px + 1vw) 2px",
+			want: map[string]string{
+				"border-top-width": "calc(1px + 1vw)", "border-right-width": "2px",
+				"border-bottom-width": "calc(1px + 1vw)", "border-left-width": "2px",
+			},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.property, func(t *testing.T) {
+			got := expandCSSDeclaration(tc.property, tc.value)
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("expandCSSDeclaration(%q, %q) = %#v, want %#v", tc.property, tc.value, got, tc.want)
+			}
+		})
+	}
+}
