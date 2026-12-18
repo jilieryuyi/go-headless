@@ -47,3 +47,6 @@ The first CI run `50263982732` exposed a test-scope mismatch: `splitCSSNthOfArgu
 - [x] Inspect Ubuntu/Windows failure logs and distinguish helper scope from downstream selector parsing.
 - [x] Move malformed delimiter cases into the scanned formula prefix.
 - [ ] Re-run Go tests/vet and bounded Fuzz on the corrected exact head; follow-up workflow result is not yet available.
+
+
+The first follow-up Fuzz run `50264217317` also reported a compile error in the shared selector-tokenizer test fixture (invalid escaped Go raw-string delimiter), not a Fuzz-discovered parser crash. The source fixture was corrected in commit `9837e3d32d4b3baf2c650a185a25b2dcbebfb018`; rerun is pending.
