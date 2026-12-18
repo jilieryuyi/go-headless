@@ -1639,3 +1639,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Add colocated css_test.go coverage for nested separators and crossed-closer recovery.
 - [ ] Verify exact code/test head with Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
 - Detailed record: [179-stage-2-css-declaration-splitting-recovery-pairing.md](179-stage-2-css-declaration-splitting-recovery-pairing.md).
+
+
+### Stage 178 CI snapshot
+
+- Ubuntu and Windows Go test/vet passed in run 50263325173; macOS queued. Bounded CSS Fuzz run 50263324060 is in progress.
+- Stage remains open pending remaining jobs.
+
+### Stage 179 CI snapshot
+
+- Go run 50263473771: Ubuntu and Windows in progress; macOS queued. Bounded CSS Fuzz run 50263473732 in progress.
+- Continue work without waiting for these jobs.
