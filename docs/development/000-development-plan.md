@@ -1259,10 +1259,10 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 ### Stage 151 — CSS type and universal selector matching boundaries
 
-- [ ] Audit standalone/compound universal selectors and their combinator behavior.
-- [ ] Cover HTML ASCII case-insensitive type matching versus non-ASCII exactness, escaped names, and ID/class case sensitivity.
-- [ ] Keep all regression tests in root `css_test.go`.
-- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- [x] Audit standalone/compound universal selectors and their combinator behavior.
+- [x] Cover HTML ASCII case-insensitive type matching versus non-ASCII exactness, escaped names, and ID/class case sensitivity.
+- [x] Keep all regression tests in root `css_test.go`.
+- [x] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
 - Detailed plan: [151-stage-2-css-type-universal-selector-boundaries.md](151-stage-2-css-type-universal-selector-boundaries.md).
 
 
@@ -1274,3 +1274,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Keep ID/class matching case-sensitive; isolate non-ASCII matcher checks from HTML parser normalization.
 - [x] Cross-platform tests/vet passed: [50250830938](https://github.com/jilieryuyi/go-headless/actions/runs/50250830938).
 - [ ] Exact-head bounded Fuzz: [50250830820](https://github.com/jilieryuyi/go-headless/actions/runs/50250830820).
+
+
+### Stage 151 closure
+
+- [x] Standalone and compound universal selectors, including combinator chains, audited and fixed.
+- [x] ASCII-only type-name matching applied to type selectors and of-type structural pseudo-classes.
+- [x] Escaped type names and ID/class case sensitivity covered; all tests colocated in root `css_test.go`.
+- [x] Cross-platform tests/vet passed: [50250830938](https://github.com/jilieryuyi/go-headless/actions/runs/50250830938).
+- [x] Bounded Fuzz passed: 572,553 executions / 31 seconds: [50250830820](https://github.com/jilieryuyi/go-headless/actions/runs/50250830820).
+- Archived detailed record: [151-stage-2-css-type-universal-selector-boundaries.md](151-stage-2-css-type-universal-selector-boundaries.md).
