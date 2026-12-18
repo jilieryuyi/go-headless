@@ -6371,17 +6371,17 @@ func FuzzCSSRuleBlockScannerInvariants(f *testing.F) {
 // normalized output preserves the same selector structure.
 func FuzzCSSSelectorParserRoundTrip(f *testing.F) {
 	for _, seed := range []string{
-		`[data\\3D key=value]`,
-		`[data\\7E key~=value]`,
-		`[data\\20 name="quoted value" i]`,
-		`[data\\22 key='quoted']`,
-		`[data\\5D key=value]`,
-		`:i\\73 (#target, .missing)`,
-		`div:n\\6Ft(.missing)`,
-		`div:i\\73 (:n\\6Ft(.missing))`,
-		`:is(.a, :where(.b, [data\\3D key=value]))`,
+		`[data\3D key=value]`,
+		`[data\7E key~=value]`,
+		`[data\20 name="quoted value" i]`,
+		`[data\22 key='quoted']`,
+		`[data\5D key=value]`,
+		`:i\73 (#target, .missing)`,
+		`div:n\6Ft(.missing)`,
+		`div:i\73 (:n\6Ft(.missing))`,
+		`:is(.a, :where(.b, [data\3D key=value]))`,
 		`[title="a,b > c"] > :is(.active, .featured)`,
-		`a\\2C b, [data-value=primary i]`,
+		`a\2C b, [data-value=primary i]`,
 		`a], #valid, :is(.broken`,
 		`[title='unterminated]`,
 	} {
