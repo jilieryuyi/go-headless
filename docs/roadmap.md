@@ -3011,3 +3011,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify a required control in the first legend remains eligible and invalidates its form.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 311 independently.
 - Detailed record: [310-stage-2-css-form-aggregate-disabled-fieldset-controls.md](development/310-stage-2-css-form-aggregate-disabled-fieldset-controls.md).
+
+### Stage 311 — Required select validity in form and fieldset aggregates
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Cover required single-select placeholder selection versus explicit non-placeholder selection.
+- [x] Cover implicit default selection skipping disabled options and disabled optgroups.
+- [x] Cover required multiple-select selected-option semantics independently.
+- [x] Assert select, fieldset, and form validity states.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 312 independently.
+- Detailed record: [311-stage-2-css-required-select-aggregate-validity.md](development/311-stage-2-css-required-select-aggregate-validity.md).
