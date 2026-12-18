@@ -28,11 +28,12 @@ Ensure `:checked`, `:default`, and `:indeterminate` only interpret HTML form con
 - Regression tests: `dd5256225fc2de717d4f50fe566df46ff58fa6e5`.
 - Implementation: `076d6ba716a17e57fd9686050b7a91f91e3f193e`.
 - Corrected MathML fixture to use non-integration-point `<mrow>` rather than `<mi>`: `8bacd879104309b40680681e4c90bf2f51c16116`.
+- Removed the invalid expectation that a submit button nested under SVG `foreignObject` is necessarily associated with the surrounding form; default-submitter form-owner semantics remain covered by the dedicated tests (`8d6e3d4`).
 
 ## Validation
 
 - Initial combined CI exposed the `<mi>` text-integration-point fixture issue; the foreign radio now resides in `<mrow>`.
-- Combined exact-head run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; final result pending.
+- Run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) passed the corrected MathML namespace assertions on Ubuntu/Windows but exposed the invalid `foreignObject` default-submitter expectation; that assertion was removed in `8d6e3d4`. A fresh exact-head run is pending.
 - Keep the stage open until exact-head cross-platform checks complete.
 
 ## Status
