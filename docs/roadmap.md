@@ -2089,3 +2089,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Diagnose shared Stage 220 `xml:lang` failure and apply the fix.
 - [ ] Verify exact-fix tests and vet across supported platforms (runs `50285568552` / `50285568671` queued).
 - Detailed record: [Stage 221](development/221-stage-2-css-checked-pseudo-class.md).
+
+
+### Stage 222 — CSS :required and :optional pseudo-classes
+
+**Status: IN PROGRESS**
+
+- [x] Audit existing CSS pseudo-class handling.
+- [ ] Add `:required` / `:optional` support for input, select, and textarea.
+- [ ] Add colocated CSS tests and cross-platform validation.
+- Detailed record: [Stage 222](development/222-stage-2-css-required-optional-pseudo-classes.md).
