@@ -1484,5 +1484,5 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit found the byte-level `isCSSNameByte` omits UTF-8 bytes, so an attached `var(` substring can be misidentified as a function.
 - [x] Added regressions for non-ASCII identifier adjacency in `var()` substitution and dependency scanning.
 - [x] Updated `isCSSNameByte` to treat non-ASCII UTF-8 bytes as CSS name bytes.
-- [ ] Stage 167 test-head runs `50257466059` and `50257466050` are queued/in progress; exact production-head checks pending. CI is non-blocking.
+- [x] Stage 167 exact production head `7016fd8b`: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded Fuzz in progress.
 - Detailed record: [167-stage-2-css-var-non-ascii-name-boundary.md](167-stage-2-css-var-non-ascii-name-boundary.md).
