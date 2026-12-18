@@ -7,9 +7,10 @@ Make attribute-selector scanning respect quoted CSS strings and escapes so that 
 ## Implementation
 
 - Added a bracket scanner that skips escaped characters and ignores closing brackets inside quoted strings.
-- Use the scanner when matching attribute selectors inside compound selectors.
+- Use the scanner both when normalizing compound selectors and when matching attribute selectors.
 - Skip CSS escapes while searching for attribute-selector operators.
 - Permit square brackets as ordinary content in quoted attribute values.
+- Preserve escaped closing brackets and ignore bracket-like characters while scanning quoted values.
 
 ## Regression coverage
 
