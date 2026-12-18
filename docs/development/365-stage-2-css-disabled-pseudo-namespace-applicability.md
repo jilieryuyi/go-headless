@@ -15,11 +15,13 @@ Ensure `:enabled` and `:disabled` apply only to HTML form-associated elements, n
 
 - [x] Refresh `main`, inspect `css.go`, `css_disabled_state_test.go`, plan, roadmap, and current Actions status.
 - [x] Identify that disabled-state matching currently switches on local tag name without checking HTML namespace.
-- [ ] Add the narrow namespace guard and colocated regression test.
+- [x] Add the narrow namespace guard and colocated regression test in `css.go` and `css_disabled_state_test.go`.
+- [x] Commit implementation `0a991e2e2f5a69277eab7f91120f4dbbaf91712c` and regression test `1ee7b991954928ff74c356203945c9382b1dadff`.
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
 - [ ] Validate exact-head CI on Ubuntu, Windows, and macOS; CI does not block Stage 366.
-- [ ] Update plan, roadmap, and this record with exact commits and validation.
+- [x] Update plan, roadmap, and this record with exact commits.
+- [ ] Record exact-head CI results after Actions completes.
 
 ## Status
 
-PLANNED; IMPLEMENTATION NOT YET COMMITTED.
+IMPLEMENTATION AND COLOCATED REGRESSION TEST COMMITTED; EXACT-HEAD CI PENDING. Run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603) is running on Ubuntu/Windows and queued on macOS.
