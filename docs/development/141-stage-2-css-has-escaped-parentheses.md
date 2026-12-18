@@ -10,8 +10,8 @@ Check that CSS hexadecimal escapes representing parentheses inside identifiers d
 - [x] Combine those identifiers with quoted attribute values containing literal parentheses.
 - [x] Assert top-level branch splitting and preservation of decoded escaped identifier characters.
 - [x] Assert truncated functional selector input is rejected.
-- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
-- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+- [x] Verify corrected exact-head regular CI across Ubuntu, macOS, and Windows (run [50243504675](https://github.com/jilieryuyi/go-headless/actions/runs/50243504675)).
+- [ ] Verify corrected exact-head bounded relative-selector Fuzz workflow (run [50243504652](https://github.com/jilieryuyi/go-headless/actions/runs/50243504652); still running at the latest check).
 
 ## Implementation
 
@@ -23,7 +23,7 @@ No production parser code was changed.
 
 ## Verification
 
-The source test is committed on `main`. Exact-head CI and bounded Fuzz results are pending.
+The corrected source test is committed on `main`. Cross-platform CI passed; bounded Fuzz remains in progress.
 
 ## Follow-up
 
