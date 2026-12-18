@@ -2876,7 +2876,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Audit enabled/disabled matcher and disabled-state helpers.
 - [x] Add applicability matrix and direct disabled-state coverage.
-- [x] Verify disabled fieldset and first-legend behavior.
+- [x] Verify disabled fieldset, first-legend, and nested-fieldset behavior.
 - [x] Verify option/optgroup do not inherit disabledness from disabled select alone.
 - [x] Fix option/optgroup disabled-state propagation.
 - [ ] Exact-head CI, tests, and vet remain pending; no workflow run was returned for the test commit.
