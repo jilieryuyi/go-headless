@@ -433,4 +433,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Reject malformed UTF-8 before accepting a custom-property reference name.
 - [x] Cover malformed and valid non-ASCII names in root `css_test.go`.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Runs 50208598890 and 50208604729).
+
+
+- [Stage 2 CSS custom-property cycle graph semantics](development/091-stage-2-css-custom-property-cycle-graph-semantics.md)
+
+### Stage 091 — CSS custom-property cycle graph semantics
+
+- [x] Detect mutual and self-cycles from custom-property dependency edges, including nested fallback references.
+- [x] Preserve fallback recovery at the ordinary declaration use site for cyclic properties.
+- [x] Cover quoted and escaped scanner boundaries in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
