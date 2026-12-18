@@ -2687,10 +2687,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 276 — `:valid` applicability for controls barred from constraint validation
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Make barred controls match neither `:valid` nor `:invalid`.
-- [ ] Preserve validity of candidate controls without constraints and aggregate form/fieldset semantics.
-- [ ] Add colocated tests for disabled, readonly, hidden, datalist, and first-legend cases.
+- [x] Make barred controls match neither `:valid` nor `:invalid`.
+- [x] Preserve validity of candidate controls without constraints and aggregate form/fieldset semantics.
+- [x] Add colocated tests for disabled, readonly, hidden, datalist, and first-legend cases.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [276-stage-2-css-validity-candidate-applicability.md](development/276-stage-2-css-validity-candidate-applicability.md).
