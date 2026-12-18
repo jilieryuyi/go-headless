@@ -8,9 +8,9 @@ Strengthen the CSS selector parser's normalization contract after Stage 195–19
 
 - [x] Re-read the current `main` baseline and Stage 195–197 records.
 - [x] Confirm the existing selector Fuzz target checks determinism but does not assert parse/serialize/parse structural stability.
-- [ ] Add focused round-trip regression cases to the existing root `css_test.go`; do not create a separate CSS test file.
+- [x] Add a new round-trip Fuzz target and escaped delimiter/nested pseudo-class seeds to the existing root `css_test.go` (commit `c615c6d5`).
 - [ ] Extend `FuzzCSSSelectorParserDeterminism` with round-trip invariants and seeds spanning escaped attribute delimiters, escaped functional pseudo names, nested lists, and malformed boundaries.
-- [ ] Fix only defects demonstrated by the new regressions; preserve unsupported-selector rejection behavior.
+- [ ] Review fuzz/CI feedback and fix only demonstrated defects; preserve unsupported-selector rejection behavior.
 - [ ] Run focused selector tests, full `CGO_ENABLED=0 go test ./...`, `go vet ./...`, and bounded selector fuzz locally when execution is available.
 - [ ] Record exact-head Ubuntu, macOS, and Windows CI plus fuzz results; CI failures remain non-blocking for subsequent stages.
 
@@ -20,7 +20,7 @@ Strengthen the CSS selector parser's normalization contract after Stage 195–19
 - The existing `FuzzCSSSelectorParserDeterminism` checks repeatability of tokenization and serialized selector lists, but it does not verify that serializing and reparsing preserves the same normalized representation.
 - The latest known main commit is `523da1d31cebd9e9cb6280112a72a8092ee54423`. Push workflow run [50272429349](https://github.com/jilieryuyi/go-headless/actions/runs/50272429349) is queued. No local Go execution was performed during this GitHub-only pass.
 
-## Constraints
+## Implementation update\n\n- Added `FuzzCSSSelectorParserRoundTrip` to root `css_test.go`. It checks that `parseSelectorList` followed by `serializeCSSSelectorList` reaches a fixed point after reparsing.\n- Added seeds for escaped attribute-name delimiters, escaped functional pseudo names, nested functional selector lists, quoted attribute values, and malformed selectors.\n- No production-code change is claimed at this point; the new invariant is intended to expose normalization defects before a targeted fix is made.\n- Code/test commit: `c615c6d5a166434746c057c6207be9a83d657260`. Push workflow run was not yet visible when checked; local Go tests/vet have not been run in this GitHub-only session.\n\n## Constraints
 
 - Keep all CSS tests together in root `css_test.go`.
 - Keep this stage incremental; do not rewrite or renumber historical roadmap entries.
