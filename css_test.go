@@ -4508,7 +4508,7 @@ func TestCSSStructuralPseudoClassesDetachedAndDocumentRootBoundaries(t *testing.
 		}
 	}
 	for _, pseudo := range []string{"nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type"} {
-		if matchesCSSNthPseudo(detached, pseudo, "1") {
+		if matchesCSSNthPseudo(detached, pseudo, "1", nil, nil) {
 			t.Errorf("detached node unexpectedly matched :%s(1)", pseudo)
 		}
 	}
@@ -4528,7 +4528,7 @@ func TestCSSStructuralPseudoClassesDetachedAndDocumentRootBoundaries(t *testing.
 	if !matchesCSSStructuralPseudo(root, "first-child") {
 		t.Fatal("document element should be the first element child of the document node")
 	}
-	if !matchesCSSNthPseudo(root, "nth-child", "1") {
+	if !matchesCSSNthPseudo(root, "nth-child", "1", nil, nil) {
 		t.Fatal("document element should match :nth-child(1)")
 	}
 }
@@ -4815,7 +4815,7 @@ func TestCSSTypeSelectorUsesASCIICaseFoldingOnly(t *testing.T) {
 		if !matchesCSSStructuralPseudo(node, "first-of-type") {
 			t.Errorf("distinct non-ASCII and ASCII type names were folded together: %q", node.Data)
 		}
-		if !matchesCSSNthPseudo(node, "nth-of-type", "1") {
+		if !matchesCSSNthPseudo(node, "nth-of-type", "1", nil, nil) {
 			t.Errorf("nth-of-type folded distinct ASCII/non-ASCII names together: %q", node.Data)
 		}
 	}
