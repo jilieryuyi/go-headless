@@ -28,6 +28,10 @@ func TestCSSDisabledStatePseudoClassesFieldsetMatrix(t *testing.T) {
 				<textarea id="legend-textarea"></textarea>
 				<button id="legend-button"></button>
 				<select id="legend-select"><option id="legend-option">one</option></select>
+				<fieldset id="nested-disabled-in-legend" disabled>
+					<legend><input id="nested-first-legend-input"></legend>
+					<input id="nested-disabled-input">
+				</fieldset>
 			</legend>
 			<input id="outer-input">
 			<textarea id="outer-textarea"></textarea>
@@ -35,10 +39,6 @@ func TestCSSDisabledStatePseudoClassesFieldsetMatrix(t *testing.T) {
 			<select id="outer-select"><option id="outer-option">one</option></select>
 			<fieldset id="nested-enabled">
 				<input id="nested-enabled-input">
-			</fieldset>
-			<fieldset id="nested-disabled" disabled>
-				<legend><input id="nested-first-legend-input"></legend>
-				<input id="nested-disabled-input">
 			</fieldset>
 			<div contenteditable="true">
 				<span id="editable-content">text</span>
