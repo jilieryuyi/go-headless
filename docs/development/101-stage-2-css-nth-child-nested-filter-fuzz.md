@@ -20,7 +20,7 @@ Strengthen the Stage 100 `:nth-child(An+B of S)` implementation around nested fu
 
 ## Verification
 
-- Pending exact-head GitHub Actions `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- Passed exact-head GitHub Actions Run `50211987930`: `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` succeeded on Ubuntu, macOS, and Windows.
 
 ## Scope notes
 
