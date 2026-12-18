@@ -1300,6 +1300,6 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found functional values are split incorrectly by `strings.Fields` during shorthand expansion.
-- [ ] Add and fix regressions for nested `calc()` / `var()` values in root `css_test.go` and shorthand expansion.
+- [x] Added three nested `calc()` / `var()` regressions in root `css_test.go` and fixed top-level whitespace tokenization (`3eaa4dbb`, `b4d6196f`).
 - [ ] Validate with tests/vet and bounded Fuzz; CI does not block subsequent work.
 - Detailed record: [Stage 161](development/161-stage-2-css-shorthand-whitespace-tokenization.md).
