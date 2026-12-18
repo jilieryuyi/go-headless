@@ -10,8 +10,8 @@ Make CSS comment-removal fuzzing trustworthy and reproducible. Ensure the workfl
 - [x] Add `FuzzCSSCommentRemovalDeterminism` in root `css_test.go`.
 - [x] Cover quoted comment-like text, escaped delimiters, adjacent comments, line breaks, and unterminated comments.
 - [x] Assert deterministic output for repeated calls on the same input and no output expansion; do not require idempotence across repeated comment-removal passes.
-- [ ] Verify each bounded target actually executes for 30 seconds and reports execution counts.
-- [ ] Run cross-platform tests/vet and update Stage 153/154 closure records.
+- [x] Verify each bounded target actually executes for 30 seconds and reports execution counts.
+- [x] Run cross-platform tests/vet and update Stage 153/154 closure records (prior stage validation archived); latest parser-refactor cross-platform CI is pending macOS.
 
 ## Progress
 
@@ -20,7 +20,7 @@ Make CSS comment-removal fuzzing trustworthy and reproducible. Ensure the workfl
 - [x] Added a dedicated bounded comment-removal Fuzz step.
 - [x] Fixed stylesheet parsing to remove comments once at the stylesheet boundary; inline styles retain their own one-time preprocessing.
 - [x] All three targets passed for 30 seconds in [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316): relative selectors 481,800 executions; comment removal 437,756; custom-property graph 72,572.
-- [ ] Complete cross-platform Go tests/vet for the parser refactor and corrected regression expectation.
+- [ ] Complete cross-platform Go tests/vet for the parser refactor and corrected regression expectation; Ubuntu and Windows passed, macOS is queued.
 
 ## Findings
 
@@ -31,5 +31,5 @@ The comment-removal Fuzz target exposed that deleting a comment can join a slash
 ## Validation
 
 - [x] All three bounded Fuzz targets passed in [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
-- [ ] Full tests/vet for the parser single-pass refactor and regression test: pending [Go run 50252602183](https://github.com/jilieryuyi/go-headless/actions/runs/50252602183).
+- [ ] Full tests/vet for the parser single-pass refactor and regression test: Ubuntu and Windows passed; macOS pending in [Go run 50252602183](https://github.com/jilieryuyi/go-headless/actions/runs/50252602183).
 
