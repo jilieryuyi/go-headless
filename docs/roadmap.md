@@ -1425,5 +1425,6 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Added two-node and three-node cycle tests, external fallback recovery, no-fallback invalidation, and ordinary missing-reference fallback coverage.
 - [x] Cycle state now propagates through recursive custom-property evaluation; internal fallbacks cannot rescue a cycle, while an external use-site fallback can.
 - [x] Preserved the existing `resolveCSSCustomProperty` helper signature after CI caught an existing direct test call; cycle propagation remains internal.
-- [ ] Corrected production head `b774c9b5`: Windows tests and bounded Fuzz in progress; Ubuntu/macOS queued.
+- [x] Refined cycle-state handling so internal fallbacks cannot rescue a cycle but the external `var()` use-site fallback can recover (commit `4e20a8ab`).
+- [ ] Exact production head `4e20a8ab`: Windows tests in progress; Ubuntu/macOS queued.
 - Detailed record: [Stage 172](development/172-stage-2-css-custom-property-cycle-invalidation.md).
