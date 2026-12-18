@@ -2829,12 +2829,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 288 — Required select placeholder and default-selection boundaries
 
-**Status: PLANNED**
+**Status: TESTS ADDED — CI PENDING**
 
 - [x] Audit placeholder-label option detection and required-select evaluation.
-- [ ] Add regression matrix to `css_validity_container_test.go`.
-- [ ] Verify direct first-option, optgroup, implicit default, and explicit selectedness behavior.
-- [ ] Verify `multiple` and display-size boundaries.
-- [ ] Verify aggregate form validity follows required-select state.
+- [x] Add regression matrix to `css_validity_container_test.go`.
+- [x] Verify direct first-option, optgroup, implicit default, and explicit selectedness behavior.
+- [x] Verify `multiple` and display-size boundaries.
+- [x] Verify aggregate form validity follows required-select state.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [288-stage-2-css-required-select-placeholder-boundaries.md](development/288-stage-2-css-required-select-placeholder-boundaries.md).
