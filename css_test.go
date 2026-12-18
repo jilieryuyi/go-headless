@@ -5658,10 +5658,10 @@ func TestCSSNthOfArgumentRequiresMatchingNestedDelimiters(t *testing.T) {
 
 func TestContainsCSSHasPseudoIgnoresCommentsAndEscapedColons(t *testing.T) {
 	for _, source := range []string{
-		\`/* :has(.hidden) */ .card\`,
-		\`.card /* :has(.hidden) */ > .item\`,
-		\`.card\:has(.escaped)\`,
-		\`[data-note=":has(.quoted)"]\`,
+		"/* :has(.hidden) */ .card",
+		".card /* :has(.hidden) */ > .item",
+		".card\\:has(.escaped)",
+		"[data-note=\":has(.quoted)\"]",
 	} {
 		if containsCSSHasPseudo(source) {
 			t.Errorf("containsCSSHasPseudo(%q) = true, want false", source)
