@@ -7414,3 +7414,38 @@ func TestCSSDisabledOptgroupPropagatesToOptions(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSFormStatePseudoClassesComposeAcrossInheritedStates(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<fieldset disabled="">
+			<legend><input id="legend-enabled"></legend>
+			<input id="fieldset-disabled">
+		</fieldset>
+		<select>
+			<optgroup disabled=""><option id="optgroup-disabled"></option></optgroup>
+			<option id="ordinary-enabled"></option>
+		</select>
+		<input id="required-enabled" required="">
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct {
+		selector string
+		wantID   string
+	}{
+		{selector: `#legend-enabled:enabled:not(:disabled)`, wantID: "legend-enabled"},
+		{selector: `#fieldset-disabled:disabled:not(:enabled)`, wantID: "fieldset-disabled"},
+		{selector: `#optgroup-disabled:disabled:not(:enabled)`, wantID: "optgroup-disabled"},
+		{selector: `#ordinary-enabled:enabled:not(:disabled)`, wantID: "ordinary-enabled"},
+		{selector: `#required-enabled:required:enabled`, wantID: "required-enabled"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			got := findCSSMatch(doc.root, tc.selector)
+			if got == nil || attribute(got, "id") != tc.wantID {
+				t.Errorf("findCSSMatch(%q) = %#v, want #%s", tc.selector, got, tc.wantID)
+			}
+		})
+	}
+}
