@@ -2364,3 +2364,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Correct the two root css_test.go fixtures to use explicit checkbox types.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [236-stage-2-css-checked-fixture-applicability.md](236-stage-2-css-checked-fixture-applicability.md).
+
+
+### Stage 237 — CSS default button parsed-form boundary fixture
+
+- [x] Confirm the HTML5 parser recovery behavior for malformed nested form markup.
+- [x] Align the default-button test expectation with the parsed outer form's actual first submit-capable button.
+- [x] Keep regression coverage in root css_test.go.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [237-stage-2-css-default-form-parser-boundary-fixture.md](237-stage-2-css-default-form-parser-boundary-fixture.md).
