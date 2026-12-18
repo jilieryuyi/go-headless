@@ -35,3 +35,8 @@ Stage 198 run [50272907009](https://github.com/jilieryuyi/go-headless/actions/ru
 
 - The normal selector-list serializer restores the escaped-comma marker, but `serializeCSSRelativeSelectorList` had its own part-writing path and emitted raw internal markers. Escaped comma identifiers inside `:has()` therefore needed the same helper.
 - Updated relative-selector serialization to call `serializeCSSSelectorPart` and added a colocated `:has()` escaped-comma regression to `TestCSSSelectorEscapedCommaRoundTrip`.
+
+## Functional pseudo-class coverage
+
+- Extended the shared escaped-comma round-trip table to cover `:is()`, `:where()`, `:not()`, and nested `:is(:has())` paths. This verifies the ordinary selector-list serializer and relative-selector serializer compose correctly through nested functional pseudo-classes.
+- Exact-head verification remains pending for commit `782deac` and the follow-up regression expansion.
