@@ -938,4 +938,5 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Cover hex-escaped parentheses in identifiers and literal parentheses in quoted attribute values.
 - [x] Assert branch splitting, decoded escaped identifier preservation, and malformed truncation rejection.
-- [ ] Verify corrected exact-head cross-platform test/vet and bounded Fuzz.
+- [x] Verify corrected exact-head cross-platform test/vet (run [50243504675](https://github.com/jilieryuyi/go-headless/actions/runs/50243504675)).
+- [ ] Verify corrected exact-head bounded Fuzz (run [50243504652](https://github.com/jilieryuyi/go-headless/actions/runs/50243504652)).
