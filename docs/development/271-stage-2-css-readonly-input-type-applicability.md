@@ -50,3 +50,7 @@ Correction commit: [4081100fd55992217dd34a96407fea14d10b1eaa](https://github.com
 
 - [x] Exact-head run [50303616167](https://github.com/jilieryuyi/go-headless/actions/runs/50303616167): Ubuntu and Windows full tests and vet passed.
 - [ ] macOS was queued at last check.
+
+## Standards correction
+
+Stage 277 clarifies a distinction in Stage 271: the readonly-capable type predicate remains correct for `:read-only` / `:read-write`, but constraint-validation barring is unconditional for any input carrying the `readonly` attribute, even when that attribute does not apply to the input type. See [HTML Standard readonly rule](https://html.spec.whatwg.org/multipage/input.html#attr-input-readonly).
