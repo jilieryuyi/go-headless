@@ -1897,3 +1897,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Implement a live dataset view with standards-oriented camelCase conversion.
 - [ ] Add colocated DOM regression tests and validate across supported CI platforms.
 - Detailed record: [Stage 213](development/213-stage-1-dom-dataset.md).
+
+
+### Stage 213 — DOMStringMap and Element dataset
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated tests for data-* name conversion, live updates, ordered keys, and invalid names.
+- [x] Implement live `Element.Dataset()` / `DOMStringMap` operations.
+- [ ] Verify exact implementation-head tests and vet across platforms (run `50282069023` queued).
+- Detailed record: [Stage 213](development/213-stage-1-dom-dataset.md).
