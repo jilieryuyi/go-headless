@@ -1631,20 +1631,26 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 		return false
 	}
 
-	if visitSubtree(anchor, false, func(candidate *xhtml.Node) bool {
-		return matchInRegion(candidate, false, false)
-	}) { return true }
+	// Do not walk a candidate region when the selector list has no branch
+	// capable of matching there.
+	if len(descendantSelectors) > 0 {
+		if visitSubtree(anchor, false, func(candidate *xhtml.Node) bool {
+			return matchInRegion(candidate, false, false)
+		}) { return true }
+	}
 
 	// An adjacent-sibling relative selector can only match within the
 	// immediately following element sibling. Traverse later siblings only
 	// when at least one branch starts with the general-sibling combinator.
-	firstFollowingSibling := nextElementSibling(anchor)
-	for sibling := firstFollowingSibling; sibling != nil; sibling = nextElementSibling(sibling) {
-		adjacentSiblingRegion := sibling == firstFollowingSibling
-		if visitSubtree(sibling, true, func(candidate *xhtml.Node) bool {
-			return matchInRegion(candidate, true, adjacentSiblingRegion)
-		}) { return true }
-		if !hasGeneralSibling { break }
+	if len(siblingSelectors) > 0 {
+		firstFollowingSibling := nextElementSibling(anchor)
+		for sibling := firstFollowingSibling; sibling != nil; sibling = nextElementSibling(sibling) {
+			adjacentSiblingRegion := sibling == firstFollowingSibling
+			if visitSubtree(sibling, true, func(candidate *xhtml.Node) bool {
+				return matchInRegion(candidate, true, adjacentSiblingRegion)
+			}) { return true }
+			if !hasGeneralSibling { break }
+		}
 	}
 	return false
 }
