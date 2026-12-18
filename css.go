@@ -1052,6 +1052,16 @@ func normalizeCSSCompound(source string) (string, bool) {
    switch name {
    case "root", "empty", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
+   case "lang":
+    if i >= len(source) || source[i] != '(' { return "", false }
+    end := findCSSFunctionEnd(source, i)
+    if end < 0 { return "", false }
+    ranges, valid := parseCSSLanguageRanges(source[i+1:end])
+    if !valid { return "", false }
+    result.WriteString(":lang(")
+    result.WriteString(strings.Join(ranges, ", "))
+    result.WriteByte(')')
+    i = end + 1
    case "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type":
     if i >= len(source) || source[i] != '(' { return "", false }
     end := findCSSFunctionEnd(source, i)
@@ -1639,6 +1649,13 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
     }
     if !matched { return false }
     i = end + 1
+   } else if name == "lang" {
+    if i >= len(selector) || selector[i] != '(' { return false }
+    end := findCSSFunctionEnd(selector, i)
+    if end < 0 { return false }
+    ranges, valid := parseCSSLanguageRanges(selector[i+1:end])
+    if !valid || !matchesCSSLanguage(node, ranges) { return false }
+    i = end + 1
    } else if name == "has" {
     if i >= len(selector) || selector[i] != '(' { return false }
     end := findCSSFunctionEnd(selector, i)
@@ -1804,6 +1821,84 @@ func matchesCSSNthPseudo(node *xhtml.Node, name, formula string) bool {
  delta := index - b
  if delta == minInt && a == -1 { return overflowSafeMatch() }
  return delta%a == 0 && delta/a >= 0
+}
+
+func parseCSSLanguageRanges(source string) ([]string, bool) {
+	branches := splitCSS(source, ',')
+	if len(branches) == 0 {
+		return nil, false
+	}
+	ranges := make([]string, 0, len(branches))
+	for _, branch := range branches {
+		branch = trimCSSWhitespace(branch)
+		if branch == "" {
+			return nil, false
+		}
+		var value string
+		if len(branch) >= 2 && (branch[0] == '"' || branch[0] == '\'') {
+			if branch[len(branch)-1] != branch[0] {
+				return nil, false
+			}
+			decoded, ok := decodeCSSString(branch[1 : len(branch)-1])
+			if !ok {
+				return nil, false
+			}
+			value = decoded
+		} else {
+			decoded, ok := decodeCSSIdentifier(branch)
+			if !ok {
+				return nil, false
+			}
+			value = decoded
+		}
+		value = asciiLower(value)
+		if value != "*" {
+			parts := strings.Split(value, "-")
+			for index, part := range parts {
+				if len(part) == 0 || len(part) > 8 {
+					return nil, false
+				}
+				for _, ch := range part {
+					isAlpha := ch >= 'a' && ch <= 'z'
+					isDigit := ch >= '0' && ch <= '9'
+					if !isAlpha && (index == 0 || !isDigit) {
+						return nil, false
+					}
+				}
+			}
+		}
+		ranges = append(ranges, value)
+	}
+	return ranges, true
+}
+
+func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
+	var language string
+	found := false
+	for current := node; current != nil && !found; current = current.Parent {
+		for _, attr := range current.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "lang" {
+				language, found = attr.Val, true
+				break
+			}
+			if attr.Namespace == "xml" && asciiLower(attr.Key) == "lang" {
+				language, found = attr.Val, true
+			}
+		}
+	}
+	if !found {
+		return false
+	}
+	language = asciiLower(strings.TrimSpace(language))
+	if language == "" {
+		return false
+	}
+	for _, languageRange := range ranges {
+		if languageRange == "*" || language == languageRange || strings.HasPrefix(language, languageRange+"-") {
+			return true
+		}
+	}
+	return false
 }
 
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
