@@ -492,3 +492,71 @@ func TestCSSNumericStepMismatchContributesToAggregateValidity(t *testing.T) {
   }
  }
 }
+
+func TestCSSMultipleEmailInputValidity(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input type="email" multiple id="valid-list" value="alice@example.com,bob@example.org">
+  <input type="email" multiple id="whitespace-list" value=" alice@example.com ,  bob@example.org ">
+  <input type="email" multiple id="empty-member" value="alice@example.com,">
+  <input type="email" multiple id="malformed-member" value="alice@example.com,bob@@example.org">
+  <input type="email" id="single-valid" value="alice@example.com">
+  <input type="email" id="single-comma-list" value="alice@example.com,bob@example.org">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#valid-list:valid`,
+  `#whitespace-list:valid`,
+  `#single-valid:valid`,
+  `#empty-member:invalid`,
+  `#malformed-member:invalid`,
+  `#single-comma-list:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#valid-list:invalid`,
+  `#whitespace-list:invalid`,
+  `#single-valid:invalid`,
+  `#empty-member:valid`,
+  `#malformed-member:valid`,
+  `#single-comma-list:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
+
+func TestCSSMultipleEmailValidityContributesToFormAggregate(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="invalid-email-form">
+   <input type="email" multiple id="invalid-email-list" value="alice@example.com,not-an-email">
+  </form>
+  <form id="valid-email-form">
+   <input type="email" multiple id="valid-email-list" value="alice@example.com, bob@example.org">
+  </form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#invalid-email-form:invalid`,
+  `#invalid-email-list:invalid`,
+  `#valid-email-form:valid`,
+  `#valid-email-list:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#invalid-email-form:valid`,
+  `#valid-email-form:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
