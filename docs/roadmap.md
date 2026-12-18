@@ -2121,3 +2121,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify focused/full tests, vet, and exact-head Ubuntu/macOS/Windows CI.
 - [ ] Follow-up: implement disabled-fieldset and disabled-select/optgroup propagation semantics.
 - Detailed record: [223-stage-2-css-enabled-disabled-pseudo-classes.md](development/223-stage-2-css-enabled-disabled-pseudo-classes.md).
+
+
+### Stage 224 — CSS disabled fieldset inheritance
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Propagate `:disabled` through ancestor `fieldset[disabled]` to supported descendant controls.
+- [x] Preserve the first direct `legend` child's exemption, including nested controls within that legend.
+- [x] Add colocated CSS regressions for nested fieldsets, later legends, and unaffected controls.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [224-stage-2-css-disabled-fieldset-inheritance.md](development/224-stage-2-css-disabled-fieldset-inheritance.md).
