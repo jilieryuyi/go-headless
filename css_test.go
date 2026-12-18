@@ -2463,3 +2463,67 @@ func TestCSSNthChildOfClauseIgnoresNestedOfText(t *testing.T) {
 		t.Fatalf("nested attribute value containing 'of' was not parsed correctly: %v", got)
 	}
 }
+
+
+func TestCSSNthChildOfClauseHandlesNestedFunctionalSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<ul>"+
+		"<li id=\"first\" data-kind=\"of\"></li>"+
+		"<li id=\"plain\"></li>"+
+		"<li id=\"second\" class=\"active\" data-kind=\"other\"></li>"+
+		"<li id=\"third\" data-kind=\"of\"></li>"+
+		"</ul>"))
+	if err != nil { t.Fatal(err) }
+
+	for selector, want := range map[string]string{
+		"li:nth-child(2 of :is([data-kind=\"of\"], .active))": "second",
+		"li:nth-child(2 of :not(.disabled, [data-kind=\"other\"]))": "third",
+		"li:nth-child(1 of :is(:not(.disabled), [data-kind=\"of\"]))": "first",
+	} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != want {
+			t.Errorf("%s matched %v, want id=%s", selector, got, want)
+		}
+	}
+}
+
+func FuzzCSSNthChildOfArgumentDeterminism(f *testing.F) {
+	for _, seed := range []string{
+		"2n of .active",
+		"odd of :is(.active, [data-kind=\"of\"])",
+		"3 of :not(.disabled, .hidden)",
+		"2n + 1",
+		"2n of ul > li.active",
+		"2n of [title=\"a,b of c\"]",
+		"2n of :is(:not(.x), .y)",
+		"2n of ",
+		"2n of .active,",
+		"2nof .active",
+		"2n of [broken",
+		"2n of .escaped\\,comma",
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, source string) {
+		if len(source) > 2048 { t.Skip() }
+
+		firstFormula, firstSelectors, firstHasOf, firstOK := splitCSSNthOfArgument(source)
+		secondFormula, secondSelectors, secondHasOf, secondOK := splitCSSNthOfArgument(source)
+		if firstFormula != secondFormula || firstSelectors != secondSelectors ||
+			firstHasOf != secondHasOf || firstOK != secondOK {
+			t.Fatalf("split is nondeterministic for %q", source)
+		}
+
+		firstNormalized, firstValid := normalizeCSSNthArgument(source)
+		secondNormalized, secondValid := normalizeCSSNthArgument(source)
+		if firstNormalized != secondNormalized || firstValid != secondValid {
+			t.Fatalf("normalization is nondeterministic for %q", source)
+		}
+
+		selector := "li:nth-child(" + source + ")"
+		firstParsed := parseSelectorList(selector)
+		secondParsed := parseSelectorList(selector)
+		if !reflect.DeepEqual(firstParsed, secondParsed) {
+			t.Fatalf("selector parsing is nondeterministic for %q", selector)
+		}
+	})
+}
