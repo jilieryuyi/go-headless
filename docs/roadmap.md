@@ -818,3 +818,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Keep production cache capacity unchanged pending evidence.
 - [ ] Verify exact-head CI across Ubuntu, Windows, and macOS.
 - [ ] Run the dedicated benchmark workflow and record repeated allocation/timing results.
+
+- [Stage 2 CSS `:has()` positive/negative memo benchmarks](development/130-stage-2-css-has-positive-negative-memo-benchmarks.md)
+
+### Stage 130 — Compare positive and negative CSS `:has()` memo paths
+
+- [x] Split the memo-cache benchmark into positive and negative result paths.
+- [x] Sweep 4, 6, 7, 8, 9, 16, 32, and 64 preceding sibling candidates for each outcome.
+- [x] Validate fixture expectations before timed iterations and check results inside the loop.
+- [x] Keep production cache capacity unchanged pending measured evidence.
+- [ ] Verify exact-head CI across supported platforms.
+- [ ] Run the manual benchmark workflow and record the artifact results.
