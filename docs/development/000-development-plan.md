@@ -2676,3 +2676,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated regressions in `css_placeholder_test.go`, including selector composition.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; record results and continue despite CI failures.
 - Detailed record: [268-stage-2-css-placeholder-shown.md](268-stage-2-css-placeholder-shown.md).
+
+### Stage 269 — Contenteditable `:read-write` / `:read-only` boundaries
+
+- [x] Audit the existing editability matcher: it handles input/textarea state but does not model contenteditable elements or inherited editing state.
+- [ ] Resolve `contenteditable` true/false/plaintext-only and inherited/invalid values through ancestor boundaries.
+- [ ] Preserve input/textarea readonly and disabled behavior independently of contenteditable ancestors.
+- [ ] Add colocated tests for editable roots, inherited descendants, nested false/true boundaries, invalid values, and form-control overrides in `css_editability_test.go`.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; record failures and continue development.
+- Detailed record: [269-stage-2-css-contenteditable-editability.md](269-stage-2-css-contenteditable-editability.md).
