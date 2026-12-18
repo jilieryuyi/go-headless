@@ -2747,8 +2747,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 276 — `:valid` applicability for controls barred from constraint validation
 
 - [x] Audit found the validity matcher returns `:valid` for every form control that is not a constraint-validation candidate, even though HTML `:valid` matches candidates that satisfy constraints; barred controls are neither `:valid` nor `:invalid`.
-- [ ] Make `:valid` and `:invalid` both return false for all controls barred from constraint validation, including disabled, readonly, hidden/button-like states, and datalist descendants.
-- [ ] Preserve `:valid` for enabled candidate controls that have no constraints, and preserve aggregate form/fieldset validity behavior.
-- [ ] Update colocated regression expectations in `css_validity_container_test.go`; cover disabled fieldset descendants, first-legend exceptions, readonly controls, hidden controls, and datalist descendants.
+- [x] Make `:valid` and `:invalid` both return false for all controls barred from constraint validation, including disabled, readonly, hidden/button-like states, and datalist descendants.
+- [x] Preserve `:valid` for enabled candidate controls that have no constraints, and preserve aggregate form/fieldset validity behavior.
+- [x] Update colocated regression expectations in `css_validity_container_test.go`; cover disabled fieldset descendants, first-legend exceptions, readonly controls, hidden controls, and datalist descendants.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; continue through queued/failed jobs.
 - Detailed record: [276-stage-2-css-validity-candidate-applicability.md](276-stage-2-css-validity-candidate-applicability.md).
