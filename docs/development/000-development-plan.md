@@ -1340,3 +1340,15 @@ Detailed record: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](153
 - [ ] Keep all selector regressions colocated in root `css_test.go`.
 - [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
 - Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-css-selector-comment-tokenization.md).
+
+
+### Stage 155 — CSS comment scanner Fuzz and CI reliability
+
+**Status: IN PROGRESS**
+
+- [ ] Correct Fuzz workflow commands to use explicit `-run=^$` and `-fuzz=^TargetName$` arguments.
+- [ ] Add `FuzzCSSCommentRemovalDeterminism` with escaped delimiters, quoted content, adjacent comments, line breaks, and unterminated comments.
+- [ ] Assert deterministic, idempotent comment removal without output expansion.
+- [ ] Verify each bounded Fuzz target actually runs for 30 seconds and reports execution counts.
+- [ ] Re-run cross-platform Go tests and vet; keep CSS tests in root `css_test.go`.
+- Detailed record: [155-stage-2-css-comment-scanner-fuzz.md](155-stage-2-css-comment-scanner-fuzz.md).
