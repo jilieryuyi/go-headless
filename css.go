@@ -587,11 +587,17 @@ func validCSSPropertyValue(property, value string) bool {
 func findCSSDeclarationColon(source string) int {
 	var quote byte
 	stack := make([]byte, 0, 4)
+	baseDepth := len(stack)
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if quote != 0 {
-			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0 }
+			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0 } else if ch == '\n' || ch == '\r' || ch == '\f' { quote = 0 }
 			continue
+		}
+		// A delimiter found in a later declaration or rule must not be
+		// mistaken for the closer of the malformed component we are probing.
+		if len(stack) == baseDepth && (ch == ';' || ch == '{' || ch == '}') {
+			return false
 		}
 		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
 			end := strings.Index(source[i+2:], "*/")
