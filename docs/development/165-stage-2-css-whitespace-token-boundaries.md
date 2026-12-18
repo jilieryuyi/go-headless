@@ -22,6 +22,6 @@ These operations can incorrectly treat NBSP and other Unicode whitespace as CSS 
 ## Progress
 
 - [x] Audited all remaining `strings.Fields` uses in CSS parsing/matching.
-- [ ] Add NBSP and ASCII whitespace regression tests in root `css_test.go`.
-- [ ] Replace CSS token splitting with `splitCSSWhitespace` where the grammar requires CSS whitespace.
-- [ ] Validate exact production head; record platform and Fuzz results.
+- [x] Added NBSP and ASCII whitespace regressions for class matching, attribute `~=`, overflow values, and attribute flags in root `css_test.go` (test commit `910bd525`).
+- [x] Replaced all five remaining `strings.Fields` tokenization sites in `css.go` with the existing `splitCSSWhitespace` helper (production commit `2bce332b`).
+- [ ] Exact production-head Go tests/vet and bounded CSS Fuzz have not yet appeared in Actions; test-head runs `50256893762` and `50256893692` are in progress. CI does not block the next increment.
