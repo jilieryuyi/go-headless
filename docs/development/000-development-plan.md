@@ -1212,10 +1212,10 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 ### Stage 150 — CSS selector combinator and tokenization boundary audit
 
-- [ ] Audit descendant, child, adjacent-sibling, and general-sibling combinators.
-- [ ] Cover escaped combinator punctuation, whitespace, non-element siblings, and malformed sequences.
-- [ ] Keep all regression tests in root `css_test.go`.
-- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- [x] Audit descendant, child, adjacent-sibling, and general-sibling combinators.
+- [x] Cover escaped combinator punctuation, whitespace, non-element siblings, and malformed sequences.
+- [x] Keep all regression tests in root `css_test.go`.
+- [x] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
 - Detailed plan: [150-stage-2-css-combinator-tokenization-boundaries.md](150-stage-2-css-combinator-tokenization-boundaries.md).
 
 
@@ -1244,3 +1244,14 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Recursive backtracking matcher passed cross-platform tests/vet [50249625742](https://github.com/jilieryuyi/go-headless/actions/runs/50249625742) and bounded Fuzz [50249625632](https://github.com/jilieryuyi/go-headless/actions/runs/50249625632).
 - [x] Preserve allocation-free greedy fast path; invoke memoized backtracking only after greedy matching fails (commit `0d32d9c3`).
 - [ ] Validate optimized exact head: Go [50249826895](https://github.com/jilieryuyi/go-headless/actions/runs/50249826895), Fuzz [50249826872](https://github.com/jilieryuyi/go-headless/actions/runs/50249826872).
+
+
+### Stage 150 closure
+
+- [x] Audit all four combinators, escaped punctuation/whitespace, nested functional selector lists, quoted attribute values, and malformed sequence recovery.
+- [x] Reproduce and fix descendant/general-sibling candidate backtracking (production fix `4263ac9c`).
+- [x] Preserve allocation-free greedy matching for common successful selectors; use memoized backtracking only on fallback (`0d32d9c3`).
+- [x] Keep all tests colocated in root `css_test.go`.
+- [x] Cross-platform tests/vet passed on Ubuntu/macOS/Windows: [50250035674](https://github.com/jilieryuyi/go-headless/actions/runs/50250035674).
+- [x] Bounded Fuzz passed: 668,739 executions / 30 seconds: [50250035822](https://github.com/jilieryuyi/go-headless/actions/runs/50250035822).
+- Archived detailed record: [150-stage-2-css-combinator-tokenization-boundaries.md](150-stage-2-css-combinator-tokenization-boundaries.md).
