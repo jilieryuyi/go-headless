@@ -6202,3 +6202,88 @@ func FuzzCSSCommentRemovalLexicalBoundaries(f *testing.F) {
 		// deleting comments can synthesize a new comment opener.
 	})
 }
+
+
+func TestParseCSSRuleScannerRecoversIndependentRulesAfterMalformedBlocks(t *testing.T) {
+	tests := []struct {
+		name, source, wantSelector string
+	}{
+		{
+			name: "malformed nested function",
+			source: `p { color: fn([broken } span { color: blue; }`,
+			wantSelector: "span",
+		},
+		{
+			name: "malformed string before following rule",
+			source: "p { content: 'unterminated\ncolor: red; } span { color: blue; }",
+			wantSelector: "span",
+		},
+		{
+			name: "malformed nested at-rule before following rule",
+			source: `@media screen { p { color: fn([broken } span { color: blue; }`,
+			wantSelector: "span",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rules := parseCSS(tt.source, 0)
+			if len(rules) != 1 {
+				t.Fatalf("parseCSS returned %d rules, want one independent following rule: %#v", len(rules), rules)
+			}
+			if len(rules[0].selectors) == 0 || len(rules[0].selectors[0].parts) == 0 {
+				t.Fatalf("recovered rule has no selector: %#v", rules[0])
+			}
+			if got := strings.Join(rules[0].selectors[0].parts, " "); got != tt.wantSelector {
+				t.Errorf("recovered selector = %q, want %q", got, tt.wantSelector)
+			}
+			if got := rules[0].declarations["color"].value; got != "blue" {
+				t.Errorf("recovered color = %q, want blue", got)
+			}
+		})
+	}
+}
+
+func FuzzCSSRuleBlockScannerInvariants(f *testing.F) {
+	for _, seed := range []string{
+		`p { color: red; } span { color: blue; }`,
+		`@media screen { p { color: red; } } span { color: blue; }`,
+		`p { color: fn([broken } span { color: blue; }`,
+		`@media screen { p { color: fn([broken } span { color: blue; }`,
+		"p { content: 'unterminated\ncolor: red; } span { color: blue; }",
+		`:is([data-x={ignored})] { color: red; }`,
+		`p { content: fn({ nested: "}" }); color: red; }`,
+		`p { color: fn(broken; overflow: hidden; } span { color: blue; }`,
+		`p { --custom: //**/*; } span { color: blue; }`,
+		`p { color: url(image\\; } span { color: blue; }`,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, source string) {
+		if len(source) > 8192 {
+			t.Skip()
+		}
+		first := parseCSS(source, 0)
+		second := parseCSS(source, 0)
+		if !reflect.DeepEqual(first, second) {
+			t.Fatalf("stylesheet parsing is nondeterministic: first=%#v second=%#v", first, second)
+		}
+		for ruleIndex, rule := range first {
+			if len(rule.selectors) == 0 {
+				t.Errorf("rule %d has no selectors from %q", ruleIndex, source)
+			}
+			for selectorIndex, selector := range rule.selectors {
+				if len(selector.parts) == 0 {
+					t.Errorf("rule %d selector %d is empty from %q", ruleIndex, selectorIndex, source)
+				}
+			}
+			for property, declaration := range rule.declarations {
+				if !validCSSPropertyName(property) {
+					t.Errorf("rule %d emitted invalid property %q from %q", ruleIndex, property, source)
+				}
+				if declaration.value == "" || !validCSSDeclarationValue(declaration.value) {
+					t.Errorf("rule %d emitted invalid value %q for %q from %q", ruleIndex, declaration.value, property, source)
+				}
+			}
+		}
+	})
+}
