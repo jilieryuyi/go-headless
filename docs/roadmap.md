@@ -1944,7 +1944,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 215 — Element tree navigation and mutation
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — UBUNTU/WINDOWS PASSED; MACOS QUEUED**
 
 - [x] Add colocated DOM tests for element navigation, reparenting, replacement, removal, and cycle rejection.
 - [x] Implement safe element-only navigation and mutation APIs.
@@ -2509,7 +2509,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ensure barred controls do not affect form/fieldset aggregate validity.
 - [x] Cover nested, empty, and barred-only fieldsets.
 - [x] Add `:not()` composition regressions.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50306609483](https://github.com/jilieryuyi/go-headless/actions/runs/50306609483): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [259-stage-2-css-datalist-validity-boundaries.md](development/259-stage-2-css-datalist-validity-boundaries.md).
 
 ### Stage 260 — CSS indeterminate test-file compilation repair
