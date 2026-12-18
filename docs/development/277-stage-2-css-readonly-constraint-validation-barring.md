@@ -25,7 +25,7 @@ The HTML Standard states that an input with a `readonly` attribute is barred fro
 - [x] `isCSSConstraintValidationCandidate` now bars every input with a `readonly` attribute, regardless of whether the input type supports readonly behavior.
 - [x] Kept `isCSSInputReadonlyApplicable` limited to the readonly-capable types for `:read-only` / `:read-write` matching.
 - [x] Updated candidate tests: readonly date/number/range/color/checkbox inputs are barred; editable date/number controls remain candidates.
-- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+- [x] Exact-head run [50305764688](https://github.com/jilieryuyi/go-headless/actions/runs/50305764688): Ubuntu and Windows full tests and vet passed; macOS remained queued at last check.
 
 Implementation commit: [215b74d7570e5924491bede1ca9d12c2e5e09362](https://github.com/jilieryuyi/go-headless/commit/215b74d7570e5924491bede1ca9d12c2e5e09362).
 Test commits: [54ef2c26405619dc11e0c77857a16781f2b7fd51](https://github.com/jilieryuyi/go-headless/commit/54ef2c26405619dc11e0c77857a16781f2b7fd51), [606b94be2ad1547c6bd154cd4cad6a6e94a213d7](https://github.com/jilieryuyi/go-headless/commit/606b94be2ad1547c6bd154cd4cad6a6e94a213d7).
@@ -33,4 +33,5 @@ Test commits: [54ef2c26405619dc11e0c77857a16781f2b7fd51](https://github.com/jili
 ## CI update
 
 - [x] Exact-head run [50305764688](https://github.com/jilieryuyi/go-headless/actions/runs/50305764688): Ubuntu full tests and vet passed.
-- [ ] Windows was running and macOS queued at last check.
+- [x] Windows full tests and vet subsequently passed.
+- [ ] macOS remained queued at last check.
