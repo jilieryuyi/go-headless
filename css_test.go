@@ -3070,3 +3070,39 @@ func TestCSSHasPreclassifiedDescendantAndSiblingRegions(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSHasSkipsIrrelevantCandidateRegions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+		<section class="card" id="descendant"><div class="inside"><span class="target"></span></div></section>
+		<section class="card" id="sibling"></section>
+		<div class="next"><span class="target"></span></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		id       string
+		selector string
+		want     bool
+	}{
+		{id: "descendant", selector: `.card:has(> .inside .target)`, want: true},
+		{id: "descendant", selector: `.card:has(+ .next .target)`, want: false},
+		{id: "sibling", selector: `.card:has(+ .next .target)`, want: true},
+		{id: "sibling", selector: `.card:has(> .inside .target)`, want: false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.id+"/"+tc.selector, func(t *testing.T) {
+			anchor := findCSSMatch(doc.root, "#"+tc.id)
+			if anchor == nil {
+				t.Fatalf("anchor %q not found", tc.id)
+			}
+			selectors := parseCSSHasSelectorsForTest(t, tc.selector)
+			if got := matchesCSSHas(anchor, selectors); got != tc.want {
+				t.Errorf("matchesCSSHas(%q) = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
