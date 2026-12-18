@@ -1071,3 +1071,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Verify exact-head test/vet on all three operating systems: [run 50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655).
 - [ ] Verify bounded Fuzz for the Stage 147 test commit.
 - Plan and progress: [147-stage-2-css-selector-consistency-audit.md](147-stage-2-css-selector-consistency-audit.md).
+
+
+- Stage 147 CI feedback: first run [50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655) exposed incorrect test expectations for forgiving `:where()` lists. Corrected tests in commit `e6e550cdcebd295dbd1d78e653ec65052cc1ef6d`; no production code change. Exact-head CI remains pending.
