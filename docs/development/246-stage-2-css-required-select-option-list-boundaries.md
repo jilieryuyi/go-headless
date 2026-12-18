@@ -13,7 +13,8 @@ Ensure required-select analysis only considers option descendants belonging to t
 - [x] Ubuntu full tests/vet passed in run `50295198389`.
 - [x] Windows full tests passed and vet completed successfully in run `50295198389`.
 - [x] Bounded relative-selector and comment-removal fuzzing passed in run `50295198537`.
-- [ ] Custom-property cycle graph and declaration-scanner fuzzing are still running; macOS remains queued.
+- [x] All bounded CSS fuzz stages passed in run `50295198537`.
+- [ ] macOS remains queued; Ubuntu and Windows tests+vet passed.
 - [x] Continue development independently of pending CI jobs.
 
 ## Scope
