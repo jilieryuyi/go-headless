@@ -38,3 +38,8 @@ Test commits: [3ab88a8b233a4bd566e3b3fc1a1508c340095e78](https://github.com/jili
 
 - [x] Exact-head run [50304865428](https://github.com/jilieryuyi/go-headless/actions/runs/50304865428): Ubuntu and Windows full tests and vet passed.
 - [ ] macOS remained queued at last check.
+
+## CI update
+
+- [x] Exact-head run [50304865428](https://github.com/jilieryuyi/go-headless/actions/runs/50304865428): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS remained queued at last check.
