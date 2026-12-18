@@ -1116,8 +1116,12 @@ func normalizeCSSCompound(source string) (string, bool) {
    if !ok || !validCSSSelectorName(rawLocal) { return "", false }
    local = encodeCSSSelectorName(decoded)
   }
-  rest, ok := normalizeCSSCompound(source[end:])
-  if !ok { return "", false }
+  rest := ""
+  if end < len(source) {
+   var valid bool
+   rest, valid = normalizeCSSCompound(source[end:])
+   if !valid { return "", false }
+  }
   return prefix + "|" + local + rest, true
  }
  if strings.HasPrefix(source, "*") { source = source[1:]; if source == "" { return "*", true }; if source[0] != '#' && source[0] != '.' && source[0] != '[' && source[0] != ':' { return "", false } }
@@ -1753,6 +1757,7 @@ func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespa
     if end < 0 { return false }
     candidates, ok := parseCSSUnforgivingSelectorList(selector[i+1:end])
     if !ok { return false }
+    for index := range candidates { candidates[index].namespaces = namespaces; candidates[index].defaultNamespace = defaultNamespace }
     excluded := false
     for _, candidate := range candidates {
      if candidate.matches(node) { excluded = true; break }
@@ -1764,7 +1769,9 @@ func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespa
     end := findCSSFunctionEnd(selector, i)
     if end < 0 { return false }
     matched := false
-    for _, candidate := range parseSelectorList(selector[i+1:end]) {
+    candidates := parseSelectorList(selector[i+1:end])
+    for index := range candidates { candidates[index].namespaces = namespaces; candidates[index].defaultNamespace = defaultNamespace }
+    for _, candidate := range candidates {
      if candidate.matches(node) { matched = true; break }
     }
     if !matched { return false }
@@ -1781,7 +1788,9 @@ func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespa
     end := findCSSFunctionEnd(selector, i)
     if end < 0 { return false }
     candidates, ok := parseCSSRelativeSelectorList(selector[i+1:end])
-    if !ok || !matchesCSSHas(node, candidates) { return false }
+    if !ok { return false }
+    for index := range candidates { candidates[index].namespaces = namespaces; candidates[index].defaultNamespace = defaultNamespace }
+    if !matchesCSSHas(node, candidates) { return false }
     i = end + 1
    } else if !matchesCSSStructuralPseudo(node, name) { return false }
   default: return false
@@ -3394,7 +3403,7 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 		current := candidate
 		for index := len(selector.parts)-1; index > 0; index-- {
 			if current == nil || current.Type != xhtml.ElementNode ||
-				!matchesCSSCompound(current, selector.parts[index]) {
+				!matchesCSSCompoundWithNamespaces(current, selector.parts[index], selector.namespaces, selector.defaultNamespace) {
 				return false
 			}
 			switch selector.combinators[index-1] {
@@ -3463,7 +3472,7 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 		if index == 0 {
 			matched = current == anchor
 		} else if current != nil && current.Type == xhtml.ElementNode &&
-			matchesCSSCompound(current, selector.parts[index]) {
+			matchesCSSCompoundWithNamespaces(current, selector.parts[index], selector.namespaces, selector.defaultNamespace) {
 			switch selector.combinators[index-1] {
 			case '>':
 				matched = match(current.Parent, index-1)
