@@ -7029,19 +7029,20 @@ func TestCSSHasRejectsEscapedNestedPseudoClassNames(t *testing.T) {
 
 func TestParseCSSRecoversValidTopLevelSelectorBranches(t *testing.T) {
 	cases := []struct {
-		name   string
-		header string
+		name         string
+		header       string
+		wantBranches int
 	}{
-		{name: "invalid middle branch", header: ".valid, :unsupported, .also-valid"},
-		{name: "empty trailing branch", header: ".valid,"},
-		{name: "empty middle branch", header: ".valid,,.also-valid"},
-		{name: "invalid combinator branch", header: ".valid, >"},
+		{name: "invalid middle branch", header: ".valid, :unsupported, .also-valid", wantBranches: 2},
+		{name: "empty trailing branch", header: ".valid,", wantBranches: 1},
+		{name: "empty middle branch", header: ".valid,,.also-valid", wantBranches: 2},
+		{name: "invalid combinator branch", header: ".valid, >", wantBranches: 1},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			rules := parseCSS(tc.header+" { color: red; }", 0)
-			if len(rules) != 1 || len(rules[0].selectors) != 1 {
-				t.Fatalf("parseCSS(%q) returned %#v, want one rule with one valid selector branch", tc.header, rules)
+			if len(rules) != 1 || len(rules[0].selectors) != tc.wantBranches {
+				t.Fatalf("parseCSS(%q) returned %#v, want one rule with %d valid selector branches", tc.header, rules, tc.wantBranches)
 			}
 		})
 	}
