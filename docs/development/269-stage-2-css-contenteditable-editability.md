@@ -23,7 +23,8 @@ Extend static editability matching beyond form controls to contenteditable eleme
 - [x] Treat empty/true/plaintext-only as editable, false as a boundary, and invalid values as inherited.
 - [x] Preserve input/textarea readonly and disabled state rather than overriding it from a contenteditable ancestor.
 - [x] Added colocated tests in `css_editability_test.go` for inheritance, nested overrides, invalid values, and form controls.
-- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+- [x] Exact-head Actions run [50302562962](https://github.com/jilieryuyi/go-headless/actions/runs/50302562962): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS remains queued at last check.
 
 Implementation commit: [5c1d9172de00ab4d006e3a0b98d6aafeecebded6](https://github.com/jilieryuyi/go-headless/commit/5c1d9172de00ab4d006e3a0b98d6aafeecebded6).
 Test commit: [1945b7db98ee06c7d94219d041d796581a4e705e](https://github.com/jilieryuyi/go-headless/commit/1945b7db98ee06c7d94219d041d796581a4e705e).
