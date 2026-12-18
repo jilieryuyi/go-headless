@@ -1520,6 +1520,13 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			if isInheritedCSSProperty(property) { values[property] = value }
 		}
 	}
+	// Custom properties inherit by default. If a local declaration becomes
+	// invalid at computed-value time (including a dependency cycle), its
+	// effective value is the inherited value, not an absent map entry.
+	inheritedCustomProperties := make(map[string]string)
+	for property, value := range values {
+		if strings.HasPrefix(property, "--") { inheritedCustomProperties[property] = value }
+	}
 	candidates := make(map[string]cssCandidate)
 	for _, rule := range rules {
 		for _, selector := range rule.selectors {
@@ -1551,11 +1558,23 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	// a cycle between custom-property declarations.
 	for property := range findCSSCustomPropertyCycles(customProperties) {
 		delete(customProperties, property)
-		delete(values, property)
+		if inherited, ok := inheritedCustomProperties[property]; ok {
+			values[property] = inherited
+		} else {
+			delete(values, property)
+		}
 	}
 	for property, value := range customProperties {
 		resolved, ok := resolveCSSVariables(value, customProperties, nil)
-		if !ok { delete(values, property) } else { values[property] = resolved }
+		if !ok {
+			if inherited, exists := inheritedCustomProperties[property]; exists {
+				values[property] = inherited
+			} else {
+				delete(values, property)
+			}
+		} else {
+			values[property] = resolved
+		}
 	}
 	customProperties = make(map[string]string)
 	for property, value := range values {
