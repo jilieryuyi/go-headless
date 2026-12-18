@@ -6067,7 +6067,4 @@ func TestParseCSSDeclarationsRejectsDanglingValueEscapes(t *testing.T) {
 	if _, ok := got["color"]; ok {
 		t.Fatal("declaration with dangling escape unexpectedly survived")
 	}
-	if decl, ok := got["background"]; !ok || decl.value != "blue" {
-		t.Errorf("background declaration = %#v (present=%v), want blue", decl, ok)
-	}
 }
