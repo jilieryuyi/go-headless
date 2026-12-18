@@ -2057,18 +2057,25 @@ func cssRadioFormOwner(node, treeRoot *xhtml.Node) *xhtml.Node {
 			}
 		}
 		if id == "" { return nil }
-		var owner *xhtml.Node
+		var firstMatch *xhtml.Node
 		var visit func(*xhtml.Node)
 		visit = func(current *xhtml.Node) {
-			if current == nil || owner != nil { return }
-			if current.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(current.Data, "form") && attribute(current, "id") == id {
-				owner = current
+			if current == nil || firstMatch != nil { return }
+			if current.Type == xhtml.ElementNode && attribute(current, "id") == id {
+				firstMatch = current
 				return
 			}
-			for child := current.FirstChild; child != nil; child = child.NextSibling { visit(child) }
+			for child := current.FirstChild; child != nil; child = child.NextSibling {
+				visit(child)
+				if firstMatch != nil { return }
+			}
 		}
 		visit(treeRoot)
-		return owner
+		if firstMatch != nil && firstMatch.Type == xhtml.ElementNode &&
+			equalCSSASCIIInsensitive(firstMatch.Data, "form") {
+			return firstMatch
+		}
+		return nil
 	}
 	for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
 		if ancestor.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(ancestor.Data, "form") { return ancestor }
