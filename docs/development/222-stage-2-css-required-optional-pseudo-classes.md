@@ -30,4 +30,4 @@ Support the static required/optional state of the core HTML form controls.
 - Added one test in root `css_test.go` covering required/optional input, select, textarea, and unsupported elements.
 - Test commit: `5fd1aad4887a32b725fd02240d2b802aa25df12a`.
 - Implementation commit: `a0bfc461da653b152f9174802add95fc3a66eccb`.
-- Exact implementation-head CI validation pending.
+- Exact implementation-head Go CI run [50285777682](https://github.com/jilieryuyi/go-headless/actions/runs/50285777682): Ubuntu tests/vet passed; Windows tests/vet passed; macOS remains queued.
