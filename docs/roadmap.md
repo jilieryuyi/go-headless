@@ -2885,10 +2885,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 292 — Disabled-state input-type applicability matrix
 
-**Status: PLANNED**
+**Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED — VALIDATION PENDING**
 
 - [x] Audit confirms `:enabled` / `:disabled` applicability is based on the input element and does not vary by its `type` value.
-- [ ] Add colocated input-type coverage for text, hidden, checkbox, submit, missing, empty, and unknown types.
-- [ ] Verify direct disabled attributes and disabled-fieldset inheritance independently of type fallback.
-- [ ] Run focused/full CGO-disabled tests and vet; record exact-head CI per platform without blocking subsequent work.
+- [x] Add colocated input-type coverage for text, hidden, checkbox, submit, missing, empty, and unknown types in `css_disabled_state_test.go`.
+- [x] Verify direct disabled attributes and disabled-fieldset inheritance independently of type fallback.
+- [ ] Run focused/full CGO-disabled tests and vet; record exact-head CI per platform. No workflow run was returned for test commit `5d39720b`; validation remains pending.
 - Detailed record: [292-stage-2-css-disabled-input-type-applicability.md](development/292-stage-2-css-disabled-input-type-applicability.md).
