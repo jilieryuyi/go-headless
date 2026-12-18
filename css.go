@@ -557,7 +557,7 @@ func findCSSDeclarationColon(source string) int {
 func splitCSS(source string, delimiter byte) []string {
 	var parts []string
 	start := 0
-	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	stack := make([]byte, 0, 4)
 	var quote byte
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
@@ -569,7 +569,7 @@ func splitCSS(source string, delimiter byte) []string {
 				parts = append(parts, trimCSSWhitespace(source[start:i]))
 				start = i + 1
 				quote = 0
-				parenDepth, bracketDepth, braceDepth = 0, 0, 0
+				stack = stack[:0]
 			}
 			continue
 		}
@@ -582,31 +582,32 @@ func splitCSS(source string, delimiter byte) []string {
 		if ch == '\\' { i = consumeCSSEscape(source, i) - 1; continue }
 		if ch == '"' || ch == '\'' { quote = ch; continue }
 		switch ch {
-		case '(': parenDepth++
-		case ')': if parenDepth > 0 { parenDepth-- }
-		case '[': bracketDepth++
-		case ']': if bracketDepth > 0 { bracketDepth-- }
-		case '{': braceDepth++
-		case '}': if braceDepth > 0 { braceDepth-- }
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) > 0 {
+				opening := stack[len(stack)-1]
+				matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
+				if matches { stack = stack[:len(stack)-1] }
+			}
 		default:
-			if ch == delimiter && parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
+			if ch == delimiter && len(stack) == 0 {
 				parts = append(parts, trimCSSWhitespace(source[start:i]))
 				start = i + 1
-			} else if ch == ';' && delimiter == ';' && (parenDepth > 0 || bracketDepth > 0 || braceDepth > 0) && looksLikeCSSDeclaration(source[i+1:]) && !hasCSSComponentCloser(source[i+1:], parenDepth, bracketDepth, braceDepth) {
+			} else if ch == ';' && delimiter == ';' && len(stack) > 0 && looksLikeCSSDeclaration(source[i+1:]) && !hasCSSComponentCloser(source[i+1:], stack) {
 				// An unclosed component value is malformed. If the text after a
 				// semicolon starts a declaration, treat it as a recovery boundary.
 				parts = append(parts, trimCSSWhitespace(source[start:i]))
 				start = i + 1
-				parenDepth, bracketDepth, braceDepth = 0, 0, 0
+				stack = stack[:0]
 			}
 		}
 	}
 	return append(parts, trimCSSWhitespace(source[start:]))
 }
 
-
-
-func hasCSSComponentCloser(source string, parenDepth, bracketDepth, braceDepth int) bool {
+func hasCSSComponentCloser(source string, initialStack []byte) bool {
+	stack := append([]byte(nil), initialStack...)
 	var quote byte
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
@@ -623,14 +624,16 @@ func hasCSSComponentCloser(source string, parenDepth, bracketDepth, braceDepth i
 		if ch == '\\' { i = consumeCSSEscape(source, i) - 1; continue }
 		if ch == '"' || ch == '\'' { quote = ch; continue }
 		switch ch {
-		case '(': parenDepth++
-		case ')': if parenDepth > 0 { parenDepth-- }
-		case '[': bracketDepth++
-		case ']': if bracketDepth > 0 { bracketDepth-- }
-		case '{': braceDepth++
-		case '}': if braceDepth > 0 { braceDepth-- }
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) > 0 {
+				opening := stack[len(stack)-1]
+				matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
+				if matches { stack = stack[:len(stack)-1] }
+			}
 		}
-		if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 { return true }
+		if len(stack) == 0 { return true }
 	}
 	return false
 }
