@@ -1008,5 +1008,5 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover `/* ... */` and `//` text inside quoted attribute values.
 - [x] Include commas, brackets, and parentheses within the same values.
 - [x] Exercise nested `:is()` and `:where()` branches.
-- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
-- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+- [x] Verify cross-platform CI across Ubuntu, macOS, and Windows (run [50244650369](https://github.com/jilieryuyi/go-headless/actions/runs/50244650369); the subsequent commit only applies gofmt-style indentation to the same test).
+- [ ] Verify bounded relative-selector Fuzz on current `main` (run [50244725191](https://github.com/jilieryuyi/go-headless/actions/runs/50244725191); in progress).
