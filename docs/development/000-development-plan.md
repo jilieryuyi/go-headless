@@ -1426,7 +1426,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 **Status: IN PROGRESS**
 
 - [x] Audit found unconditional Unicode-wide lowercasing in declaration parsing and computed-style lookup, including custom properties.
-- [ ] Add inline parsing and computed-style lookup regressions for names differing by case and Unicode lookalikes.
-- [ ] Preserve custom property names verbatim and use ASCII-only folding for ordinary CSS properties.
-- [ ] Validate with tests/vet and bounded CSS Fuzz; CI failures/queueing do not block later increments.
+- [x] Add inline parsing and computed-style regressions for case-distinct and Unicode-lookalike names in root `css_test.go` (commit `ce28f244`).
+- [x] Preserve custom property names verbatim and use ASCII-only folding for ordinary CSS properties (commit `a8f39e26`).
+- [ ] Validate exact production head `a8f39e26`; pre-fix test runs `50255725977` and `50255725909` are in progress/queued. CI does not block later increments.
 - Detailed record: [162-stage-2-css-custom-property-case-sensitivity.md](162-stage-2-css-custom-property-case-sensitivity.md).
