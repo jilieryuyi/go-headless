@@ -3379,3 +3379,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in css_validity_container_test.go; no production change was needed.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [352-stage-2-css-radio-form-owner-id-case-partition.md](development/352-stage-2-css-radio-form-owner-id-case-partition.md).
+
+
+### Stage 353 — Unowned radio-group membership and Form Owner isolation audit
+**Status: AUDIT COMPLETE; TEST-ONLY COVERAGE GAP IDENTIFIED**
+- [x] Confirm unowned controls use a nil Form Owner and may group with same-name unowned peers.
+- [x] Confirm explicit Form-owned controls are partitioned by owner pointer.
+- [x] Identify missing direct coverage for unowned peers and nil-vs-non-nil owner isolation.
+- [ ] Add focused regression in css_validity_container_test.go.
+- Detailed record: [353-stage-2-css-unowned-radio-group-owner-audit.md](development/353-stage-2-css-unowned-radio-group-owner-audit.md).
