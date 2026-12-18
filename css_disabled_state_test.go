@@ -398,3 +398,46 @@ func TestCSSDisabledStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.
 		`#html-textarea-in-math:enabled`,
 	}, false)
 }
+
+
+func TestCSSDisabledFieldsetInheritanceIgnoresForeignNamespaceAncestors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<svg>
+			<fieldset disabled>
+				<foreignObject><input id="html-input-in-svg-fieldset"></foreignObject>
+			</fieldset>
+			<foreignObject>
+				<fieldset id="html-fieldset-in-svg" disabled>
+					<input id="html-input-in-html-fieldset">
+				</fieldset>
+			</foreignObject>
+		</svg>
+		<math>
+			<mrow>
+				<fieldset disabled>
+					<annotation-xml encoding="text/html"><input id="html-input-in-math-fieldset"></annotation-xml>
+				</fieldset>
+			</mrow>
+		</math>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#html-input-in-svg-fieldset:enabled`,
+		`#html-input-in-math-fieldset:enabled`,
+		`#html-input-in-html-fieldset:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#html-input-in-svg-fieldset:disabled`,
+		`#html-input-in-math-fieldset:disabled`,
+		`#html-input-in-html-fieldset:enabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
