@@ -2175,3 +2175,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover composition with required/disabled and :not().
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [228-stage-2-css-read-only-read-write-pseudo-classes.md](development/228-stage-2-css-read-only-read-write-pseudo-classes.md).
+
+
+### Stage 229 — CSS :default pseudo-class
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Match default checked checkbox/radio controls and explicitly selected options.
+- [x] Match the first submit-capable button within an ancestor form.
+- [x] Add positive/negative and form-state composition regressions.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [229-stage-2-css-default-pseudo-class.md](development/229-stage-2-css-default-pseudo-class.md).
