@@ -23,3 +23,20 @@ Ensure CSS comments are removed as comments, not converted into whitespace. Only
 ## Validation
 
 Initial CI failure: Go run [50251734146](https://github.com/jilieryuyi/go-headless/actions/runs/50251734146), Ubuntu test output identified the selector-comment regression. The fix is committed as `76196790c64ec6f66e98e921c576e63cb9b59cf7`. Exact-head validation is queued in Go run [50251870990](https://github.com/jilieryuyi/go-headless/actions/runs/50251870990) and CSS fuzz run [50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071).
+
+
+## Consolidated selector-tokenizer coverage
+
+The selector-tokenizer portion was first explored in the earlier Stage 153 workstream and is consolidated here so Stage 153 remains dedicated to the custom-property dependency-graph audit.
+
+Root `css_test.go` includes `TestCSSSelectorCommentsAreRemovedWithoutCreatingWhitespace`, covering:
+
+- Comments between type/class tokens and adjacent to child combinators.
+- Comments adjacent to actual whitespace, preserving descendant combinators only when whitespace is present.
+- Comments inside nested `:is()` and `:not()` arguments, including delimiter-like characters inside the comment.
+- Literal `/* ... */` text inside quoted attribute values.
+- Unterminated trailing comments consuming the remainder while preserving the valid selector prefix.
+
+Selector tokenization fix: `77bea47bc741b189dd0c5cce25df88506b4de5cc`. Stylesheet comment stripping also no longer inserts synthetic whitespace: `76196790c64ec6f66e98e921c576e63cb9b59cf7`.
+
+Exact-head Fuzz [50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071) passed both bounded CSS relative-selector Fuzz and custom-property cycle-graph Fuzz. Exact-head cross-platform Go tests/vet [50251870990](https://github.com/jilieryuyi/go-headless/actions/runs/50251870990): Ubuntu and Windows passed; macOS is still queued.
