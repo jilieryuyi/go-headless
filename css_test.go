@@ -6889,6 +6889,11 @@ func TestCSSNotUsesUnforgivingSelectorLists(t *testing.T) {
 			wantID: "",
 		},
 		{
+			name:   ":not() rejects an unsupported pseudo-class branch",
+			query:  `.target:not(.blocked, :unsupported)`,
+			wantID: "",
+		},
+		{
 			name:   ":is() ignores an invalid branch and matches a valid one",
 			query:  `.target:is(.child, >)`,
 			wantID: "target",
