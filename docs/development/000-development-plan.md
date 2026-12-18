@@ -2151,5 +2151,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Add `document_test.go` coverage for subtree scope, self-exclusion, document order, and invalid selectors.
 - [x] Implement `Element.QuerySelector` and `Element.QuerySelectorAll` using shared selector parsing and traversal.
-- [ ] Verify exact-head tests, vet, and cross-platform CI (run `50283848005`: Ubuntu/Windows running, macOS queued).
+- [x] Exact-head Ubuntu tests/vet passed (run `50283848005`).
+- [x] Exact-head Windows tests/vet passed; job cleanup was finishing at last check.
+- [ ] macOS tests/vet remains queued (run `50283848005`).
 - Detailed record: [218-stage-1-element-scoped-selector-queries.md](218-stage-1-element-scoped-selector-queries.md).
