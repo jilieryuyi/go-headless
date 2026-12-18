@@ -2511,9 +2511,8 @@ func TestCSSRequiredCheckboxValidityRespectsDisabledFieldsetLegendBoundaries(t *
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<form id="barred-checkbox-form">
 			<fieldset id="barred-checkbox-fieldset" disabled>
-				<legend>Disabled controls
-					<input id="barred-required-checkbox" type="checkbox" required>
-				</legend>
+				<legend>Disabled controls</legend>
+				<input id="barred-required-checkbox" type="checkbox" required>
 				<input id="disabled-required-checkbox" type="checkbox" required>
 			</fieldset>
 		</form>
