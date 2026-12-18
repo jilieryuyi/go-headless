@@ -1099,3 +1099,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add functional pseudo-class specificity tuple tests and cascade/source-order regression tests in root `css_test.go`.
 - [ ] Verify exact-head cross-platform tests/vet and bounded Fuzz.
 - Current implementation commits: `591def404e1782df85b6d00bfd85f379f79db10b`, `1dbd8b25ad5edae1586d34308d774ef4980e23b8`.
+
+
+- Stage 148 CI feedback: initial run [50246047294](https://github.com/jilieryuyi/go-headless/actions/runs/50246047294) exposed a test fixture that did not match because `:where(#zero)` correctly failed. Updated to matching `:where(.featured)` in `779a71d383c1ebed286ecba3066e883696fe6d8a`; production code unchanged.
