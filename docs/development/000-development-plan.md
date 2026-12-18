@@ -851,3 +851,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Document invocation and interpretation.
 - [ ] Run the workflow on `main` and collect results.
 - [ ] Use evidence, not assumptions, to evaluate the eight-entry inline capacity.
+
+## Stage 129 — Measure CSS `:has()` memo-cache capacity boundaries
+
+- [x] Add benchmark cases around the eight-entry inline memo capacity.
+- [x] Add correctness tests for matching and non-matching selectors across boundary depths.
+- [x] Keep all CSS tests together in root `css_test.go`.
+- [x] Document the plan and stage implementation.
+- [ ] Collect exact-head cross-platform CI results.
+- [ ] Collect benchmark artifact and use measured evidence before changing cache capacity.
