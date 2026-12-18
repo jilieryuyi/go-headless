@@ -2086,3 +2086,41 @@ func BenchmarkCSSCustomPropertyCycleGraph(b *testing.B) {
 		_ = findCSSCustomPropertyCycles(custom)
 	}
 }
+
+
+func TestCSSCustomPropertyCycleGraphDeduplicatesRepeatedAndMissingEdges(t *testing.T) {
+	var repeated strings.Builder
+	for i := 0; i < 128; i++ {
+		repeated.WriteString("var(--leaf) var(--missing) ")
+	}
+	custom := map[string]string{
+		"--root": repeated.String(),
+		"--leaf": "var(--missing) var(--missing)",
+	}
+	if cycles := findCSSCustomPropertyCycles(custom); len(cycles) != 0 {
+		t.Fatalf("repeated missing references produced %d false cycle members", len(cycles))
+	}
+
+	custom["--leaf"] = "var(--root) var(--root) var(--root)"
+	if cycles := findCSSCustomPropertyCycles(custom); len(cycles) != 2 || !cycles["--root"] || !cycles["--leaf"] {
+		t.Fatalf("repeated edges failed to preserve the real cycle: %#v", cycles)
+	}
+}
+
+func BenchmarkCSSCustomPropertyCycleGraphRepeatedEdges(b *testing.B) {
+	const count, repetitions = 512, 32
+	custom := make(map[string]string, count)
+	for i := 0; i < count; i++ {
+		var value strings.Builder
+		target := (i + 1) % count
+		for j := 0; j < repetitions; j++ {
+			fmt.Fprintf(&value, "var(--p%d) var(--missing) ", target)
+		}
+		custom[fmt.Sprintf("--p%d", i)] = value.String()
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = findCSSCustomPropertyCycles(custom)
+	}
+}
