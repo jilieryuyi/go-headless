@@ -1447,4 +1447,5 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit identified that independent counters do not explicitly track the innermost simple block.
 - [x] Added mixed-nesting, embedded-right-parenthesis, quoted, escaped, and substitution regression tests.
 - [x] Updated the shared scanner to use a typed delimiter stack; mismatched closers do not pop or close an outer block.
+- [x] Latest regression test commit `9bee9fa7`: Ubuntu/Windows tests passed; macOS queued; bounded CSS Fuzz still running. CI remains non-blocking.
 - Detailed record: [Stage 174](development/174-stage-2-css-function-boundary-delimiter-pairing.md).
