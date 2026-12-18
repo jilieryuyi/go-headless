@@ -30,4 +30,5 @@ Support the structural form-state pseudo-class `:checked` for static HTML form s
 - Added two tests in root `css_test.go` covering checked/unchecked inputs, selected/unselected options, non-control elements, and empty boolean attributes.
 - Test commit: `099bc212746f60a398a62fc706e48bba9bd1265f`.
 - Implementation commit: `d4d74eb3fdd1779f9f43591d5ad623918451ae9a`.
-- Exact implementation-head CI validation pending.
+- Initial implementation-head Go run [50285439162](https://github.com/jilieryuyi/go-headless/actions/runs/50285439162) failed only in the shared Stage 220 `xml:lang` test; the `:checked` implementation/tests were not reported as failing.
+- Stage 220's XML language attribute handling was corrected in commit `5b807373c8d2fca9809e52df9c6841d9c7a4ee40`; exact-fix cross-platform validation is pending.
