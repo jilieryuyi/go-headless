@@ -1609,8 +1609,10 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
     if i >= len(selector) || selector[i] != '(' { return false }
     end := findCSSFunctionEnd(selector, i)
     if end < 0 { return false }
+    candidates, ok := parseCSSUnforgivingSelectorList(selector[i+1:end])
+    if !ok { return false }
     excluded := false
-    for _, candidate := range parseSelectorList(selector[i+1:end]) {
+    for _, candidate := range candidates {
      if candidate.matches(node) { excluded = true; break }
     }
     if excluded { return false }
