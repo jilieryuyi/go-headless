@@ -3389,3 +3389,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in css_validity_container_test.go; no production change was needed.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [353-stage-2-css-unowned-radio-group-owner-audit.md](development/353-stage-2-css-unowned-radio-group-owner-audit.md).
+
+
+### Stage 354 — Radio :indeterminate state across owned and unowned groups
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Cover unowned radio-group indeterminacy with and without a checked peer.
+- [ ] Verify Form Owner partitions prevent checkedness leakage.
+- [ ] Pin missing/empty name behavior for radio group membership.
+- [ ] Keep tests with CSS form-state pseudo-class coverage; CI does not gate subsequent work.
+- Detailed record: [354-stage-2-css-radio-indeterminate-owner-boundaries.md](development/354-stage-2-css-radio-indeterminate-owner-boundaries.md).
