@@ -26,3 +26,18 @@ Audit and implement CSS namespace-qualified type selectors in the selector engin
 ## Status
 
 PLANNED; IMPLEMENTATION NOT YET COMMITTED.
+
+
+## Design decisions (Stage 374 audit)
+
+The current selector engine stores each compound as a normalized string in `cssSelector.parts`. Matching is performed by `cssSelector.matches` and `matchesCSSCompound`; selector lists inside functional pseudo-classes are parsed again from their argument text. Stylesheet parsing currently discards every at-rule in `parseCSS`, and `collectCSSRules` parses each `style` element independently.
+
+To avoid an unsafe partial implementation, namespace resolution will be attached to each parsed stylesheet rule rather than stored in package-global state:
+
+- Parse `@namespace` declarations in stylesheet order, accepting the optional prefix and quoted / `url(...)` URI forms.
+- Store an immutable prefix-to-URI mapping on each `cssRule` (or an equivalent parsed-selector context), so separate `style` elements cannot leak prefixes into one another.
+- Represent a type selector's namespace constraint separately from its local-name text. The matcher must distinguish an omitted namespace constraint (default namespace rules apply), an explicit empty namespace (`|type`), wildcard namespace (`*|type`), and a resolved prefix.
+- Thread the same namespace context into selector lists nested in `:is()`, `:where()`, and `:not()`; otherwise qualified selectors would behave differently inside functional pseudo-classes.
+- Keep the public/direct selector helper's unqualified behavior stable. Invalid or unresolved prefixes must make the affected selector branch invalid rather than silently matching by local name.
+
+Implementation order is parser representation, stylesheet-scoped namespace declarations, matcher integration, then colocated regressions. This avoids hardcoding prefixes or changing ordinary unqualified selectors accidentally.
