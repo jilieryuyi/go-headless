@@ -1450,5 +1450,6 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audited remaining CSS grammar comparisons using Unicode-wide `EqualFold` / `ToLower`.
 - [ ] Add ASCII uppercase/mixed-case and non-ASCII lookalike regressions for CSS-wide keywords, pseudo-class names, nth formulas, attribute flags, and `var()`.
 - [ ] Normalize grammar tokens with ASCII-only folding while preserving custom property names and attribute values.
-- [ ] Exact production-head tests/vet running in `50256520408`; bounded Fuzz running in `50256520458`; macOS queued. CI is non-blocking.
+- [x] Corrected a compile-time boolean/string comparison error found by CI in `nth-child(... of ...)` parsing (`7bb0191f`).
+- [ ] Exact corrected-head tests/vet and bounded Fuzz queued in `50256716589` and `50256716613`; macOS queued. CI is non-blocking.
 - Detailed record: [164-stage-2-css-grammar-ascii-case-normalization.md](164-stage-2-css-grammar-ascii-case-normalization.md).
