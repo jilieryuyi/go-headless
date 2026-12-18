@@ -3320,8 +3320,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [345-stage-2-css-form-state-pseudo-class-boundary-audit.md](development/345-stage-2-css-form-state-pseudo-class-boundary-audit.md).
 
 ### Stage 346 — Case-insensitive button type default submitter regression
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
-- [ ] Add mixed-case SUBMIT, BUTTON, and RESET button type cases.
-- [ ] Verify default submitter selection by resolved Form Owner.
-- [ ] Keep tests in css_default_state_test.go; CI does not gate subsequent work.
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+- [x] Add mixed-case SUBMIT, BUTTON, and RESET button type cases.
+- [x] Verify default submitter selection per resolved Form Owner and exclude button/reset states.
+- [x] Keep tests in css_default_state_test.go; no production change was needed.
+- [ ] Local Go tests/vet unavailable in this session; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [346-stage-2-css-case-insensitive-button-default-submitter.md](development/346-stage-2-css-case-insensitive-button-default-submitter.md).
