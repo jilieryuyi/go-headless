@@ -2592,3 +2592,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated selector-composition tests.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [259-stage-2-css-datalist-validity-boundaries.md](259-stage-2-css-datalist-validity-boundaries.md).
+
+### Stage 260 — CSS indeterminate test-file compilation repair
+
+- [x] Inspect the exact-head Ubuntu CI failure and identify the duplicate package/import declaration in `css_indeterminate_test.go`.
+- [ ] Keep progress and radio-group indeterminate regressions together in the same package test file with one package/import block.
+- [ ] Run focused and full CGO-disabled tests plus vet on the corrected head.
+- [ ] Recheck Windows/macOS CI; record infrastructure failures separately and continue development.
+- Detailed record: [260-stage-2-css-indeterminate-test-file-compilation-repair.md](260-stage-2-css-indeterminate-test-file-compilation-repair.md).
