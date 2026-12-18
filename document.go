@@ -213,7 +213,11 @@ func datasetPropertyToAttribute(name string) (string, error) {
 		}
 		attribute.WriteByte(char)
 	}
-	return attribute.String(), nil
+	attributeName := attribute.String()
+	if !validHTMLAttributeName(attributeName) {
+		return "", errors.New("goheadless: dataset property name produces an invalid attribute name")
+	}
+	return attributeName, nil
 }
 
 func datasetAttributeToProperty(attribute string) string {
