@@ -2534,7 +2534,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 262 — Aggregate form validity with required radio groups
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
 - [x] Verify unchecked required radio groups contribute to owning form invalidity.
 - [x] Verify checked group members clear aggregate form invalidity.
@@ -2613,9 +2613,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 **Status: PLANNED**
 
-- [ ] Match editable roots and inherited descendants from `contenteditable` state.
-- [ ] Respect explicit false boundaries and nested true overrides.
-- [ ] Keep input/textarea readonly and disabled semantics unchanged.
-- [ ] Add colocated tests in `css_editability_test.go`.
+- [x] Match editable roots and inherited descendants from `contenteditable` state.
+- [x] Respect explicit false boundaries and nested true overrides.
+- [x] Keep input/textarea readonly and disabled semantics unchanged.
+- [x] Add colocated tests in `css_editability_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [269-stage-2-css-contenteditable-editability.md](development/269-stage-2-css-contenteditable-editability.md).
