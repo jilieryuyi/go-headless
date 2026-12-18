@@ -34,3 +34,7 @@ Add static HTML matching for read-only and user-editable text controls.
 - Exact test-head Go workflow [run `50287781836`](https://github.com/jilieryuyi/go-headless/actions/runs/50287781836) was queued; fuzz [run `50287781892`](https://github.com/jilieryuyi/go-headless/actions/runs/50287781892) was in progress.
 - Latest documentation-head Go workflow [run `50287803327`](https://github.com/jilieryuyi/go-headless/actions/runs/50287803327) was queued.
 - No local test execution is claimed. Queued/in-progress CI is not counted as passing; Stage 228 remains validation-pending.
+
+## Superseded applicability note
+
+Stage 271 corrects the earlier bounded statement that number inputs are read-only: the HTML `readonly` attribute applies to number inputs, so an enabled number input without `readonly` matches `:read-write`. The narrower placeholder-supported type set remains unchanged.
