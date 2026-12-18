@@ -2768,7 +2768,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated regression coverage proving readonly and disabled required controls still match `:required` while matching neither `:valid` nor `:invalid`.
 - [x] Verify supported-but-not-required readonly/disabled controls match `:optional`; range/color/hidden/button-like inputs match neither where required is inapplicable.
 - [x] Preserve existing `:required` applicability for checkbox/radio/date/number/select/textarea and ensure no implementation coupling to constraint-validation candidacy.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; queued/failed jobs do not block next stages.
+- [x] Exact-head run [50306217023](https://github.com/jilieryuyi/go-headless/actions/runs/50306217023): Ubuntu and Windows full tests and vet passed; macOS queued.
 - Detailed record: [278-stage-2-css-required-optional-independent-validity.md](278-stage-2-css-required-optional-independent-validity.md).
 
 ### Stage 279 — `:disabled` inheritance for options and optgroups
@@ -2777,7 +2777,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add nearest-ancestor-select disabled-state resolution for `option` and `optgroup`, including disabled fieldset inheritance on the select.
 - [x] Preserve option-level and optgroup-level disabled handling; do not propagate disabledness from an option/optgroup to its select or siblings.
 - [x] Add colocated tests for disabled select options/optgroups, enabled select, disabled optgroup, option own disabled, and select disabled through fieldset.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; queued/failed jobs do not block next stages.
+- [x] Exact-head run [50306397842](https://github.com/jilieryuyi/go-headless/actions/runs/50306397842): Ubuntu and Windows full tests and vet passed; macOS queued.
 - Detailed record: [279-stage-2-css-disabled-option-select-inheritance.md](279-stage-2-css-disabled-option-select-inheritance.md).
 
 ### Stage 280 — `:read-write` fieldset inheritance and first-legend exception
