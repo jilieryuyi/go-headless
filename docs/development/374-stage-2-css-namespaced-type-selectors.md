@@ -62,3 +62,10 @@ Implementation order is parser representation, stylesheet-scoped namespace decla
 - Added colocated matching regressions for SVG / MathML / HTML namespaces, wildcard and empty namespace forms, default namespace behavior, and nested `:is()` / `:not()` (`203ec62`).
 - Implementation commits: `5193220` (selector context), `406fb19` (qualified type matching), `fce671f` (functional pseudo propagation), `15c7209` (escaped prefixes), `40d58e6` (empty namespace URI).
 - Exact-head Go CI run `50332662700` exposed a regression: the initial namespace-prefix detector also treated the `[attr|=value]` operator and escaped pipes as namespace separators. The detector is now restricted to the leading type-selector segment (`59569d3`). Corrected exact-head Go run `50332867030`: Ubuntu and Windows passed `go test ./...` and `go vet ./...`; macOS remains queued. CSS fuzz run `50332867179` completed successfully. macOS remains queued; Ubuntu and Windows passed. CI remains non-blocking for subsequent work.
+
+
+## Follow-up — namespaced universal specificity
+
+- Corrected type specificity so `prefix|*` and `*|*` contribute zero type specificity, while namespace-qualified type names still contribute one (`11c9f63`).
+- Added colocated specificity regressions for qualified type and universal forms (`eee42e2`).
+- Exact-head validation is included in Go run `50334161437` and CSS fuzz run `50334161575`.
