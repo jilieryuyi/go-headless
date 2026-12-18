@@ -630,3 +630,44 @@ func TestCSSURLInputValidityContributesToFormAggregate(t *testing.T) {
   }
  }
 }
+
+func TestCSSRequiredApplicabilityExcludesRangeAndColorInputs(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input type="range" id="range-required" required>
+  <input type="color" id="color-required" required>
+  <input type="number" id="number-required" required>
+  <input type="checkbox" id="checkbox-required" required>
+  <input type="radio" id="radio-required" name="choice" required>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#range-required:optional`,
+  `#color-required:optional`,
+  `#range-required:valid`,
+  `#color-required:valid`,
+  `#number-required:required`,
+  `#number-required:invalid`,
+  `#checkbox-required:required`,
+  `#checkbox-required:invalid`,
+  `#radio-required:required`,
+  `#radio-required:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#range-required:required`,
+  `#color-required:required`,
+  `#range-required:invalid`,
+  `#color-required:invalid`,
+  `#number-required:optional`,
+  `#checkbox-required:optional`,
+  `#radio-required:optional`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
