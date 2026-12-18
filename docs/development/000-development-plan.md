@@ -3034,5 +3034,5 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Correct parser-only fixture to use unqualified type selectors before qualified matching was implemented (`78b8c45`); Ubuntu parser-only CI passed in run `50332236266`.
 - [x] Implement namespace-qualified type and universal selectors, including default / wildcard / explicit-empty namespaces (`406fb19`, `fce671f`, `15c7209`, `40d58e6`).
 - [x] Add colocated namespace declaration and qualified-selector regressions in `css_test.go` (`222b7e6`, `5688b5c`, `78b8c45`, `203ec62`).
-- [ ] Verify exact-head Go CI and CSS fuzz workflow; CI does not block Stage 375.
+- [x] Corrected exact-head Go CI [50332867030](https://github.com/jilieryuyi/go-headless/actions/runs/50332867030): Ubuntu and Windows passed tests and vet; macOS remains queued. CSS fuzz [50332867179](https://github.com/jilieryuyi/go-headless/actions/runs/50332867179) remains in progress; CI does not block Stage 375.
 - Detailed record: [374-stage-2-css-namespaced-type-selectors.md](374-stage-2-css-namespaced-type-selectors.md).
