@@ -4895,3 +4895,43 @@ func FuzzCSSDeclarationScannerDeterminism(f *testing.F) {
 		}
 	})
 }
+
+
+func TestCSSShorthandExpansionPreservesCascadeBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#ordered { margin: 1px 2px; margin-left: 3px; padding-left: 6px; padding: 5px !important; overflow: hidden auto; overflow-x: scroll; }
+		#reverse { margin-left: 3px; margin: 1px 2px; padding: 4px; padding-left: 9px !important; }
+		#specificity { margin: 8px; }
+		.special { margin-left: 7px; }
+		#source-order { margin: 2px; }
+		#source-order { margin-left: 11px; }
+	</style></head><body>
+		<div id="ordered"></div>
+		<div id="reverse"></div>
+		<div id="specificity" class="special"></div>
+		<div id="source-order"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector, property, want string }{
+		{"#ordered", "margin-top", "1px"},
+		{"#ordered", "margin-left", "3px"},
+		{"#ordered", "padding-top", "5px"},
+		{"#ordered", "padding-left", "5px"},
+		{"#ordered", "overflow-x", "scroll"},
+		{"#ordered", "overflow-y", "auto"},
+		{"#reverse", "margin-left", "2px"},
+		{"#reverse", "padding-left", "9px"},
+		{"#specificity", "margin-top", "8px"},
+		{"#specificity", "margin-left", "7px"},
+		{"#source-order", "margin-top", "2px"},
+		{"#source-order", "margin-left", "11px"},
+	}
+	for _, tc := range cases {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q", tc.selector, tc.property, got, ok, tc.want)
+		}
+	}
+}
