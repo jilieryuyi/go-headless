@@ -2149,6 +2149,12 @@ func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
  tag := asciiLower(node.Data)
  if tag != "input" && tag != "select" && tag != "textarea" { return false }
  if hasCSSAttribute(node, "disabled") || isCSSDisabledByFieldset(node) { return false }
+ // Controls inside a datalist are barred from constraint validation.
+ for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
+  if ancestor.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(ancestor.Data, "datalist") {
+   return false
+  }
+ }
  if tag == "input" {
   kind := cssInputType(node)
   switch kind {
