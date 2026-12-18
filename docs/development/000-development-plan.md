@@ -1650,3 +1650,12 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 - Go run 50263473771: Ubuntu and Windows in progress; macOS queued. Bounded CSS Fuzz run 50263473732 in progress.
 - Continue work without waiting for these jobs.
+
+
+### Stage 180 — CSS selector tokenizer delimiter pairing
+
+- [x] Audit tokenizer's independent bracket/parenthesis counters and identify crossed-closer acceptance.
+- [x] Require typed, matching delimiter nesting; preserve escapes, quoted attribute strings, and top-level combinator splitting.
+- [x] Add colocated direct tokenizer regressions in root css_test.go.
+- [ ] Verify exact-head Go tests/vet and CSS Fuzz; CI remains non-blocking.
+- Detailed record: [180-stage-2-css-selector-tokenizer-delimiter-pairing.md](180-stage-2-css-selector-tokenizer-delimiter-pairing.md).
