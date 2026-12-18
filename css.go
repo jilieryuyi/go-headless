@@ -1986,6 +1986,34 @@ func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
  return true, true
 }
 
+func cssInputType(node *xhtml.Node) string {
+ for _, attr := range node.Attr {
+  if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+   kind := asciiLower(attr.Val)
+   if kind != "" { return kind }
+   break
+  }
+ }
+ return "text"
+}
+
+func isCSSRequiredAttributeApplicable(node *xhtml.Node) bool {
+ if node == nil || node.Type != xhtml.ElementNode { return false }
+ switch asciiLower(node.Data) {
+ case "select", "textarea":
+  return true
+ case "input":
+  switch cssInputType(node) {
+  case "hidden", "button", "submit", "reset", "image":
+   return false
+  default:
+   return true
+  }
+ default:
+  return false
+ }
+}
+
 func isCSSFormControl(node *xhtml.Node) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  switch asciiLower(node.Data) {
@@ -2165,13 +2193,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if name == "default" {
   switch asciiLower(node.Data) {
   case "input":
-   inputType := "text"
-   for _, attr := range node.Attr {
-    if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
-     inputType = asciiLower(attr.Val)
-     break
-    }
-   }
+   inputType := cssInputType(node)
    if inputType == "checkbox" || inputType == "radio" { return hasCSSAttribute(node, "checked") }
    return (inputType == "submit" || inputType == "image") && isCSSDefaultSubmitButton(node)
   case "option":
@@ -2185,7 +2207,8 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if name == "checked" {
   switch asciiLower(node.Data) {
   case "input":
-   return hasCSSAttribute(node, "checked")
+   inputType := cssInputType(node)
+   return (inputType == "checkbox" || inputType == "radio") && hasCSSAttribute(node, "checked")
   case "option":
    return hasCSSAttribute(node, "selected")
   default:
@@ -2207,10 +2230,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   return candidate && !isCSSStaticallyValidControl(node)
  }
  if name == "required" || name == "optional" {
-  tag := asciiLower(node.Data)
-  if tag != "input" && tag != "select" && tag != "textarea" {
-   return false
-  }
+  if !isCSSRequiredAttributeApplicable(node) { return false }
   required := hasCSSAttribute(node, "required")
   if name == "required" {
    return required
