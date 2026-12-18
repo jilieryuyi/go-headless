@@ -1050,7 +1050,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    if !validName || !validCSSSelectorName(rawName) { return "", false }
    name := asciiLower(decodedName)
    switch name {
-   case "root", "empty", "checked", "required", "optional", "enabled", "disabled", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+   case "root", "empty", "checked", "default", "required", "optional", "enabled", "disabled", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
    case "lang":
     if i >= len(source) || source[i] != '(' { return "", false }
@@ -1941,6 +1941,53 @@ func isCSSDisabledByFieldset(node *xhtml.Node) bool {
  return false
 }
 
+
+func isCSSSubmitButton(node *xhtml.Node) bool {
+ if node == nil || node.Type != xhtml.ElementNode { return false }
+ switch asciiLower(node.Data) {
+ case "button":
+  for _, attr := range node.Attr {
+   if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+    return asciiLower(attr.Val) == "submit"
+   }
+  }
+  return true
+ case "input":
+  for _, attr := range node.Attr {
+   if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+    kind := asciiLower(attr.Val)
+    return kind == "submit" || kind == "image"
+   }
+  }
+ }
+ return false
+}
+
+func isCSSDefaultSubmitButton(node *xhtml.Node) bool {
+ if !isCSSSubmitButton(node) { return false }
+ var form *xhtml.Node
+ for parent := node.Parent; parent != nil; parent = parent.Parent {
+  if parent.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(parent.Data, "form") {
+   form = parent
+   break
+  }
+ }
+ if form == nil { return false }
+ var first *xhtml.Node
+ var visit func(*xhtml.Node)
+ visit = func(current *xhtml.Node) {
+  if first != nil { return }
+  for child := current.FirstChild; child != nil; child = child.NextSibling {
+   if child.Type != xhtml.ElementNode { continue }
+   if isCSSSubmitButton(child) { first = child; return }
+   visit(child)
+   if first != nil { return }
+  }
+ }
+ visit(form)
+ return first == node
+}
+
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  if name == "read-only" || name == "read-write" {
@@ -1994,6 +2041,26 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
     }
    }
    return true
+  default:
+   return false
+  }
+ }
+ if name == "default" {
+  switch asciiLower(node.Data) {
+  case "input":
+   inputType := "text"
+   for _, attr := range node.Attr {
+    if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+     inputType = asciiLower(attr.Val)
+     break
+    }
+   }
+   return (inputType == "checkbox" || inputType == "radio") && hasCSSAttribute(node, "checked") ||
+    inputType == "submit" || inputType == "image" && isCSSDefaultSubmitButton(node)
+  case "option":
+   return hasCSSAttribute(node, "selected")
+  case "button":
+   return isCSSDefaultSubmitButton(node)
   default:
    return false
   }
