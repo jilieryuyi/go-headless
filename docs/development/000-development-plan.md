@@ -633,3 +633,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Reject whitespace that splits the coefficient from `n` and malformed offsets.
 - [x] Add tab, newline, carriage-return, form-feed, and invalid-token regressions in root `css_test.go`.
 - [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50210953524).
+
+
+### Stage 100 — CSS :nth-child(An+B of S) selector filtering
+
+- [x] Parse and normalize the top-level `of` selector-list clause.
+- [x] Count only siblings matching the filter for `:nth-child()` and `:nth-last-child()`.
+- [x] Include the filter selector-list maximum specificity.
+- [x] Cover forward/reverse indexing, selector lists, complex selectors, invalid syntax, nested `of` text, and cascade specificity in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
