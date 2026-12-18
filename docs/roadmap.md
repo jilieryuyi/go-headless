@@ -1539,3 +1539,14 @@ Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed,
 - [x] Add direct helper regressions in root css_test.go.
 - [ ] Exact-head Go tests/vet and CSS Fuzz pending.
 - Detailed record: [Stage 181](development/181-stage-2-css-nth-selector-delimiter-pairing.md).
+
+
+### Stage 182 — CSS nested :has() detector boundaries
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit :has() detection for comments, CSS escapes, and nested delimiters.
+- [x] Apply typed delimiter tracking and lexical skipping.
+- [x] Add direct helper regression tests in root css_test.go.
+- [ ] Exact-head Go tests/vet and CSS Fuzz pending.
+- Detailed record: [Stage 182](development/182-stage-2-css-nested-has-detector-boundaries.md).
