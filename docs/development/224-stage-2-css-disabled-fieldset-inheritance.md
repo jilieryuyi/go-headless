@@ -43,3 +43,9 @@ Implement disabled-state propagation from an ancestor `fieldset[disabled]`, incl
 - Go workflow run [`50286934952`](https://github.com/jilieryuyi/go-headless/actions/runs/50286934952): Ubuntu tests/vet passed; Windows tests/vet passed; macOS remained queued at the latest check.
 - CSS fuzz workflow run `50286934942` was in progress at the latest check.
 - Stage remains validation-pending until macOS and the relevant fuzz workflow finish.
+
+## Latest verification check
+
+- Exact implementation/test-head Go run `50286944849`: Ubuntu and Windows tests/vet passed; macOS remained queued.
+- CSS fuzz run `50286944755` was still in progress at the time of checking.
+- Stage 224 remains validation-pending until macOS and fuzz checks complete.
