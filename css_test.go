@@ -7540,6 +7540,7 @@ func TestCSSReadOnlyAndReadWriteFormControls(t *testing.T) {
 		`#editable-empty-type:read-write`,
 		`#editable-unknown-type:read-write`,
 		`#editable-email:read-write`,
+		`#number:read-write`,
 		`#editable-textarea:read-write`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
@@ -7551,7 +7552,6 @@ func TestCSSReadOnlyAndReadWriteFormControls(t *testing.T) {
 		`#readonly-textarea:read-only`,
 		`#disabled-input:read-only`,
 		`#checkbox:read-only`,
-		`#number:read-only`,
 		`#button:read-only`,
 		`#ordinary:read-only`,
 		`#fieldset-disabled:read-only`,
@@ -7565,7 +7565,6 @@ func TestCSSReadOnlyAndReadWriteFormControls(t *testing.T) {
 		`#readonly-textarea:read-write`,
 		`#disabled-input:read-write`,
 		`#checkbox:read-write`,
-		`#number:read-write`,
 		`#fieldset-disabled:read-write`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
