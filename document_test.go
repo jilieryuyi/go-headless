@@ -682,3 +682,73 @@ func TestElementDatasetInvalidReceiver(t *testing.T) {
 		t.Fatal("Dataset() on non-element node returned a dataset")
 	}
 }
+
+
+func TestElementMatchesUsesDocumentSelectorSubset(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main id="outer"><section class="container"><div id="target" class="item"><span class="leaf"></span></div></section></main></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+	if element == nil {
+		t.Fatal("target element was not found")
+	}
+
+	for _, selector := range []string{"div", ".item", "div.item", "main .item", "#outer .container .item"} {
+		if !element.Matches(selector) {
+			t.Errorf("Matches(%q) = false, want true", selector)
+		}
+	}
+	for _, selector := range []string{"span", ".missing", "section .item .leaf", "div > section", ""} {
+		if element.Matches(selector) {
+			t.Errorf("Matches(%q) = true, want false", selector)
+		}
+	}
+}
+
+func TestElementClosestReturnsNearestMatchingElement(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main id="outer"><section class="container"><div id="target" class="item"><span id="leaf" class="leaf"></span></div></section></main></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	leaf := doc.GetElementByID("leaf")
+	if leaf == nil {
+		t.Fatal("leaf element was not found")
+	}
+
+	if got := leaf.Closest(".leaf"); got == nil || got.TagName() != "span" {
+		t.Fatal("Closest(.leaf) did not return the element itself")
+	}
+	if got := leaf.Closest(".item"); got == nil || got.TagName() != "div" {
+		t.Fatal("Closest(.item) did not return the nearest matching ancestor")
+	}
+	if got := leaf.Closest(".container"); got == nil || got.TagName() != "section" {
+		t.Fatal("Closest(.container) did not return the matching section ancestor")
+	}
+	if got := leaf.Closest("main"); got == nil || got.TagName() != "main" {
+		t.Fatal("Closest(main) did not return the matching main ancestor")
+	}
+	if got := leaf.Closest(".missing"); got != nil {
+		t.Fatalf("Closest(.missing) = %#v, want nil", got)
+	}
+	if got := leaf.Closest("div > span"); got != nil {
+		t.Fatalf("Closest(unsupported selector) = %#v, want nil", got)
+	}
+}
+
+func TestElementMatchesAndClosestHandleInvalidReceivers(t *testing.T) {
+	var element *Element
+	if element.Matches("div") {
+		t.Fatal("Matches on nil element returned true")
+	}
+	if got := element.Closest("div"); got != nil {
+		t.Fatal("Closest on nil element returned a match")
+	}
+	nonElement := &Element{node: &xhtml.Node{Type: xhtml.TextNode, Data: "text"}}
+	if nonElement.Matches("div") {
+		t.Fatal("Matches on non-element node returned true")
+	}
+	if got := nonElement.Closest("div"); got != nil {
+		t.Fatal("Closest on non-element node returned a match")
+	}
+}
