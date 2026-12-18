@@ -1464,3 +1464,14 @@ CI policy: queued or failing CI does not block the next development increment; c
 
 
 Stage 175 verification update: Ubuntu test/vet passed and Windows test/vet steps completed successfully on exact code/test head `903cfd084020d4108e1075eb09058dd1fd133c63`; macOS remains queued in [Go run 50262338845](https://github.com/jilieryuyi/go-headless/actions/runs/50262338845), and bounded CSS Fuzz [50262338779](https://github.com/jilieryuyi/go-headless/actions/runs/50262338779) is running. Stage remains in progress; CI does not block further work.
+
+
+### Stage 176 — CSS var fallback delimiter pairing
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit splitCSSVarArguments delimiter ownership.
+- [x] Add crossed-delimiter fallback comma regressions in root css_test.go.
+- [x] Use typed delimiter stack for top-level comma detection.
+- [ ] Exact-head Go tests/vet and bounded CSS Fuzz verification pending.
+- Detailed record: [Stage 176](development/176-stage-2-css-var-fallback-delimiter-pairing.md).
