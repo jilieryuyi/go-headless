@@ -1726,3 +1726,18 @@ Stage 180/181 follow-up: Fuzz runs 50264143157 and 50264217317 failed at test co
 
 - Go run 50264919694: Ubuntu and Windows passed; macOS queued.
 - CSS Fuzz run 50264919675 remains in progress. Stage 183 stays open pending remaining jobs.
+
+
+### Stage 184 — CSS rule block nested delimiter pairing
+
+- [x] Audit `findCSSBlockEnd` curly-only depth tracking.
+- [x] Track parentheses, square brackets, and curly blocks with a typed delimiter stack.
+- [x] Add direct scanner and stylesheet-level regressions in root css_test.go.
+- [ ] Verify exact-head Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- Detailed record: [184-stage-2-css-rule-block-delimiter-pairing.md](184-stage-2-css-rule-block-delimiter-pairing.md).
+
+### Previous CI refresh
+
+- Stage 182: Ubuntu/Windows Go passed; macOS queued; CSS Fuzz passed (50264778996 / 50264779011).
+- Stage 183: Ubuntu/Windows Go passed; macOS queued; CSS Fuzz passed (50264919694 / 50264919675).
+- Stage 184 exact test-head Go run 50265344618: Ubuntu/Windows running, macOS queued; Fuzz 50265344641 running.
