@@ -1349,10 +1349,11 @@ Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-
 
 ### Stage 156 — CSS declaration scanner Fuzz and recovery boundaries
 
-**Status: PLANNED**
+**Status: IN PROGRESS**
 
-- [ ] Add deterministic inline declaration scanner Fuzz coverage in root `css_test.go`.
-- [ ] Seed nested components, escapes, quoted separators, comments, malformed strings, and invalid UTF-8.
-- [ ] Add bounded Fuzz CI and run cross-platform tests/vet.
+- [x] Add deterministic inline declaration scanner Fuzz coverage in root `css_test.go`.
+- [x] Seed nested components, escapes, quoted separators, comments, malformed strings, and invalid UTF-8.
+- [x] Add a dedicated bounded Fuzz CI step.
+- [ ] Run the new bounded Fuzz target and cross-platform tests/vet.
 - [ ] Fix only reproducible parser defects and archive regressions.
 - Detailed record: [156-stage-2-css-declaration-scanner-fuzz.md](156-stage-2-css-declaration-scanner-fuzz.md).
