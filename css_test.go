@@ -6406,6 +6406,38 @@ func TestCSSSelectorEscapedCommaRoundTrip(t *testing.T) {
 		})
 	}
 }
+func TestCSSSelectorEscapedStructuralIdentifiersMatchDOM(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body><p id=\"a&gt;b\" class=\"child&gt;item\">child</p><p id=\"a+b\" class=\"adjacent+item\">adjacent</p><p id=\"a~b\" class=\"general~item\">general</p><p id=\"a(b)c\" class=\"paren(item)\">parentheses</p><p id=\"a/*b\" class=\"comment/*item\">comment</p><p id=\"a*b\" class=\"star*item\">star</p></body></html>"))
+	if err != nil { t.Fatal(err) }
+	cases := []struct { selector string; wantID string }{
+		{selector: "#a\\3E b", wantID: "a>b"},
+		{selector: ".child\\3E item", wantID: "a>b"},
+		{selector: "#a\\2B b", wantID: "a+b"},
+		{selector: ".adjacent\\2B item", wantID: "a+b"},
+		{selector: "#a\\7E b", wantID: "a~b"},
+		{selector: ".general\\7E item", wantID: "a~b"},
+		{selector: "#a\\28 b\\29 c", wantID: "a(b)c"},
+		{selector: ".paren\\28 item\\29", wantID: "a(b)c"},
+		{selector: "#a\\2F \\2A b", wantID: "a/*b"},
+		{selector: ".comment\\2F \\2A item", wantID: "a/*b"},
+		{selector: "#a\\2A b", wantID: "a*b"},
+		{selector: ".star\\2A item", wantID: "a*b"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 { t.Fatalf("parseSelectorList returned %d selectors, want 1", len(selectors)) }
+			normalized := serializeCSSSelectorList(selectors)
+			for _, query := range []string{tc.selector, normalized} {
+				got := findCSSMatch(doc.root, query)
+				if got == nil || attribute(got, "id") != tc.wantID {
+					t.Errorf("findCSSMatch(%q) = %#v, want id %q (normalized %q)", query, got, tc.wantID, normalized)
+				}
+			}
+		})
+	}
+}
+
 func FuzzCSSSelectorParserRoundTrip(f *testing.F) {
 	for _, seed := range []string{
 		`[data\3D key=value]`,

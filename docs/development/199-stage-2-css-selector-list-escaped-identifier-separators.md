@@ -47,3 +47,10 @@ Stage 198 run [50272907009](https://github.com/jilieryuyi/go-headless/actions/ru
 - The selector tokenizer also treats `>`, `+`, and `~` as combinators, parentheses as block delimiters, and `/*` as a comment opener. Decoded identifier punctuation in these positions must remain escaped after normalization.
 - Extended the reversible private-use marker mapping and serializer restoration for those punctuation characters. Added type/class/ID round-trip cases covering the structural delimiters and comment opener.
 - Exact-head test and CI verification pending.
+
+
+## DOM matching verification
+
+- Added `TestCSSSelectorEscapedStructuralIdentifiersMatchDOM` in root `css_test.go` to verify escaped structural punctuation against real parsed DOM attributes.
+- Each case checks both the original escaped selector and its normalized serialization, exercising normalization and matcher decoding together.
+- Exact-head Go CI and bounded Fuzz remain the acceptance gates.
