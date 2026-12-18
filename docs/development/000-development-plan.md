@@ -1313,12 +1313,10 @@ Selector-comment tokenizer coverage was consolidated under Stage 154; the earlie
 <badge color="success">COMPLETE</badge>
 
 - [x] Audit self-cycles, multi-node cycles, disconnected cycles, and acyclic paths entering/leaving cyclic components.
-- [x] Verify cycle membership is limited to nodes actually participating in a cycle; upstream dependents and unrelated properties remain valid.
-- [x] Cover repeated references and deterministic behavior across disconnected graph components.
-- [x] Keep all CSS regression tests and Fuzz seeds colocated in root `css_test.go`.
-- [x] No production defect was found; test-only graph boundary coverage was sufficient.
-- [x] Full tests and vet passed on Ubuntu, macOS, and Windows: [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203). Bounded custom-property graph Fuzz passed: [run 50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071).
-- [x] Archived findings and validation in this stage record, the total plan, and Roadmap.
+- [x] Verify only actual cycle members are marked as cycle members; acyclic dependents and unrelated properties remain valid.
+- [x] Keep regression tests in root `css_test.go`.
+- [x] Full tests and vet passed on Ubuntu, macOS, and Windows: [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203).
+- [x] Custom-property graph Fuzz passed for 30 seconds with 72,572 executions in [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
 
 Detailed record: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](153-stage-2-css-custom-property-cycle-graph-boundaries.md).
 
@@ -1328,33 +1326,22 @@ Detailed record: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](153
 <badge color="success">COMPLETE</badge>
 
 - [x] Remove CSS comments without synthesizing whitespace between adjacent selector tokens.
-- [x] Preserve explicit whitespace around comments as descendant combinator whitespace.
-- [x] Verify comment-like text inside quoted attribute values remains literal.
-- [x] Verify unterminated trailing comments consume the remaining selector input without invalidating the valid prefix.
-- [ ] Keep all selector regressions colocated in root `css_test.go`.
-- [x] Full tests/vet passed on Ubuntu, macOS, and Windows: [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203). CSS Fuzz passed: [run 50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071).
-- Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-css-selector-comment-tokenization.md).
+- [x] Preserve authored whitespace around comments as descendant combinator whitespace.
+- [x] Cover comments in compounds, combinator boundaries, functional selectors, and quoted attribute values.
+- [x] Cover unterminated trailing comments and keep tests in root `css_test.go`.
+- [x] Full tests and vet passed on Ubuntu, macOS, and Windows: [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203).
+- [x] Selector Fuzz passed for 30 seconds with 481,800 executions; comment-removal Fuzz passed for 30 seconds with 437,756 executions in [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
+
+Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-css-selector-comment-tokenization.md).
 
 
 ### Stage 155 — CSS comment scanner Fuzz and CI reliability
 
 **Status: IN PROGRESS**
 
-- [x] Correct Fuzz workflow commands to use explicit quoted `-run='^
-- [x] Add `FuzzCSSCommentRemovalDeterminism` with escaped delimiters, quoted content, adjacent comments, line breaks, and unterminated comments.
-- [x] Assert deterministic comment removal without output expansion; preserve delimiter sequences created by a single preprocessing pass.
-- [ ] Verify each bounded Fuzz target actually runs for 30 seconds and reports execution counts (rerun pending).
-- [ ] Re-run cross-platform Go tests and vet; keep CSS tests in root `css_test.go`.
-- Detailed record: [155-stage-2-css-comment-scanner-fuzz.md](155-stage-2-css-comment-scanner-fuzz.md).
-` and `-fuzz='^TargetName
-- [ ] Add `FuzzCSSCommentRemovalDeterminism` with escaped delimiters, quoted content, adjacent comments, line breaks, and unterminated comments.
-- [ ] Assert deterministic comment removal without output expansion; preserve delimiter sequences created by a single preprocessing pass.
-- [ ] Verify each bounded Fuzz target actually runs for 30 seconds and reports execution counts.
-- [ ] Re-run cross-platform Go tests and vet; keep CSS tests in root `css_test.go`.
-- Detailed record: [155-stage-2-css-comment-scanner-fuzz.md](155-stage-2-css-comment-scanner-fuzz.md).
-` arguments.
-- [ ] Add `FuzzCSSCommentRemovalDeterminism` with escaped delimiters, quoted content, adjacent comments, line breaks, and unterminated comments.
-- [ ] Assert deterministic comment removal without output expansion; preserve delimiter sequences created by a single preprocessing pass.
-- [ ] Verify each bounded Fuzz target actually runs for 30 seconds and reports execution counts.
-- [ ] Re-run cross-platform Go tests and vet; keep CSS tests in root `css_test.go`.
+- [x] Correct Fuzz workflow commands so each named target is passed as a distinct Go test flag.
+- [x] Add deterministic comment-removal Fuzz coverage in root `css_test.go`.
+- [x] Detect and fix double comment removal in stylesheet declaration parsing; preserve one-pass handling for inline styles.
+- [x] All three bounded Fuzz targets passed in [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
+- [ ] Complete cross-platform tests and vet for the parser single-pass refactor and its regression test.
 - Detailed record: [155-stage-2-css-comment-scanner-fuzz.md](155-stage-2-css-comment-scanner-fuzz.md).
