@@ -2237,3 +2237,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Exact implementation-head Ubuntu and Windows full tests/vet passed (run `50285777682`).
 - [ ] macOS tests/vet remains queued (run `50285777682`).
 - Detailed record: [222-stage-2-css-required-optional-pseudo-classes.md](222-stage-2-css-required-optional-pseudo-classes.md).
+
+
+### Stage 223 — CSS :enabled and :disabled pseudo-classes
+
+- [x] Audit existing form-control pseudo-class matching.
+- [x] Add colocated tests for supported controls, direct disabled attribute states, unsupported elements, and boolean-attribute presence.
+- [x] Implement bounded direct-attribute matching for `:enabled` and `:disabled`.
+- [ ] Verify focused/full tests, vet, and cross-platform CI on the exact implementation head.
+- [ ] Track disabled-fieldset / first-legend and disabled-select/optgroup propagation as follow-up work.
+- Detailed record: [223-stage-2-css-enabled-disabled-pseudo-classes.md](223-stage-2-css-enabled-disabled-pseudo-classes.md).
