@@ -8233,3 +8233,52 @@ func TestCSSStructuralOfTypePseudoClassesCountNamespacesSeparately(t *testing.T)
 		}
 	}
 }
+
+
+func TestCSSNamespaceDeclarationsAreScopedPerStylesheetRule(t *testing.T) {
+	rules := parseCSS("@namespace svg \"urn:svg\";\n@namespace math url(\"urn:math\");\n@namespace \"urn:default\";\nsvg|rect { color: red; }\n@namespace svg \"urn:svg-v2\";\nmath|mi { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
+	}
+	if got := rules[0].namespaces["svg"]; got != "urn:svg" {
+		t.Errorf("first rule svg namespace = %q, want urn:svg", got)
+	}
+	if got := rules[0].namespaces["math"]; got != "urn:math" {
+		t.Errorf("first rule math namespace = %q, want urn:math", got)
+	}
+	if rules[0].defaultNamespace == nil || *rules[0].defaultNamespace != "urn:default" {
+		t.Errorf("first rule default namespace = %v, want urn:default", rules[0].defaultNamespace)
+	}
+	if got := rules[1].namespaces["svg"]; got != "urn:svg-v2" {
+		t.Errorf("second rule svg namespace = %q, want urn:svg-v2", got)
+	}
+	if got := rules[0].namespaces["svg"]; got != "urn:svg" {
+		t.Errorf("later namespace declaration mutated earlier rule: got %q", got)
+	}
+	if rules[1].defaultNamespace == nil || *rules[1].defaultNamespace != "urn:default" {
+		t.Errorf("second rule default namespace = %v, want urn:default", rules[1].defaultNamespace)
+	}
+}
+
+func TestParseCSSNamespaceAtRuleForms(t *testing.T) {
+	for _, tc := range []struct {
+		statement string
+		prefix string
+		uri string
+		isDefault bool
+		ok bool
+	}{
+		{"@namespace svg \"urn:svg\"", "svg", "urn:svg", false, true},
+		{"@namespace math url(urn:math)", "math", "urn:math", false, true},
+		{"@namespace \"urn:default\"", "", "urn:default", true, true},
+		{"@namespace x \"urn:x\"", "x", "urn:x", false, true},
+		{"@namespace bad-prefix \"urn:bad\"", "", "", false, false},
+		{"@namespace svg", "", "", false, false},
+	} {
+		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(tc.statement)
+		if prefix != tc.prefix || uri != tc.uri || isDefault != tc.isDefault || ok != tc.ok {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %q, %v, %v), want (%q, %q, %v, %v)",
+				tc.statement, prefix, uri, isDefault, ok, tc.prefix, tc.uri, tc.isDefault, tc.ok)
+		}
+	}
+}
