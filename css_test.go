@@ -1466,3 +1466,33 @@ func TestCSSImportantCascadePrecedence(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCascadePreservesOrderAcrossStyleElements(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head>
+		<style>#target { color: red; }</style>
+		<style>??? { color: black; } #target { color: blue; }</style>
+		<style>#target { color: green; }</style>
+	</head><body><p id="target"></p></body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "green" {
+		t.Errorf("last style element must win equal-specificity cascade; color = %q, want green", got)
+	}
+}
+
+func TestCSSLaterStyleElementDoesNotOverrideHigherSpecificity(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head>
+		<style>#target { color: red; }</style>
+		<style>p { color: blue; }</style>
+	</head><body><p id="target"></p></body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf("later style element must not beat higher specificity; color = %q, want red", got)
+	}
+}

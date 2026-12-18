@@ -326,3 +326,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 
 - [Stage 2 CSS !important cascade precedence](development/075-stage-2-css-important-cascade-precedence.md)
+
+
+- [Stage 2 CSS rules across style elements](development/076-stage-2-css-rules-across-style-elements.md)

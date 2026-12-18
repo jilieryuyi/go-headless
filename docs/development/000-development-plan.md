@@ -433,3 +433,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify important declarations outrank later normal declarations and source order resolves equal-priority important declarations.
 - [x] Keep all cascade tests in the existing root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 076 — CSS rules across style elements
+
+- [x] Verify document-order collection across multiple embedded `style` elements.
+- [x] Add equal-specificity source-order regression across style elements.
+- [x] Verify invalid rules in an intermediate style element do not prevent later valid rules from applying.
+- [x] Add regression proving later style elements do not override higher specificity.
+- [x] Keep all CSS cascade tests in the existing root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
