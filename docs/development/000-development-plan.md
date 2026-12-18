@@ -1497,3 +1497,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [ ] Decode and validate `var()` names consistently with declaration parsing; use decoded names for lookup and dependency edges.
 - [ ] Stage 168 exact production-head tests/vet and bounded CSS Fuzz queued in `50258063598` and `50258063662`; CI remains non-blocking.
 - Detailed record: [168-stage-2-css-var-escaped-custom-property-names.md](168-stage-2-css-var-escaped-custom-property-names.md).
+
+
+### Stage 169 — Escaped identifier boundaries before var()
+
+**Status: IN PROGRESS**
+
+- [x] Audit found raw-byte boundary checks can misread `\\?var(` as a real `var()` function even though the escaped punctuation belongs to the same identifier.
+- [ ] Add substitution/dependency regressions for simple escapes, whitespace separation, and backslash parity.
+- [ ] Add a source-aware boundary helper and use it in both scanners.
+- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI is non-blocking.
+- Detailed record: [169-stage-2-css-var-escaped-identifier-boundary.md](169-stage-2-css-var-escaped-identifier-boundary.md).
