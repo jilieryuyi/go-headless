@@ -3079,3 +3079,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify explicit form owner aggregation differs from ancestor form and fieldset descendant aggregation.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 319 independently.
 - Detailed record: [318-stage-2-css-required-checkbox-aggregate-ownership.md](development/318-stage-2-css-required-checkbox-aggregate-ownership.md).
+
+### Stage 319 — Required radio-group and checkbox validity cross-regression
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify a checked peer satisfies the same required radio group.
+- [x] Verify radio group names are case-sensitive.
+- [x] Verify same-name radios with distinct form owners do not share checkedness.
+- [x] Verify required checkboxes remain independent.
+- [x] Assert form and fieldset aggregates, including explicit-owner descendant distinctions.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 320 independently.
+- Detailed record: [319-stage-2-css-radio-checkbox-requiredness-cross-regression.md](development/319-stage-2-css-radio-checkbox-requiredness-cross-regression.md).
