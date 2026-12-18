@@ -7682,7 +7682,7 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   <select id="valid-select-implicit" required=""><option value="a">A</option><option value="b">B</option></select>
   <select id="invalid-select-implicit-placeholder" required=""><option value="">Choose</option><option value="a">A</option></select>
   <select id="valid-select-implicit-after-disabled" required=""><option disabled="">Unavailable</option><option value="a">A</option></select>
-  <select id="invalid-select-disabled-empty-default" required=""><option value="" disabled="">Choose</option><option value="a">A</option></select>
+  <select id="valid-select-disabled-empty-default" required=""><option value="" disabled="">Choose</option><option value="a">A</option></select>
   <select id="invalid-select-no-default-multiple" multiple="" required=""><option value="a">A</option></select>
   <select id="invalid-select-no-default-size-two" size="2" required=""><option value="a">A</option></select>
   <input id="disabled" disabled="" required="">
@@ -7700,7 +7700,7 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   `#valid-select-disabled-group:valid`,
   `#valid-select-disabled-option:valid`,
   `#valid-select-implicit-after-disabled:valid`,
-  `#invalid-select-disabled-empty-default:invalid`,
+  `#valid-select-disabled-empty-default:valid`,
   `#disabled:not(:invalid)`, `#ordinary:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
@@ -8028,6 +8028,7 @@ func TestCSSRequiredSelectImplicitSelectionInOptgroups(t *testing.T) {
  doc, err := parseDocument(strings.NewReader(`<html><body>
   <select id="optgroup-empty-first" required=""><optgroup><option value="">Empty</option><option value="a">A</option></optgroup></select>
   <select id="optgroup-disabled-first" required=""><optgroup disabled=""><option value="a">Unavailable</option><option value="b">Also unavailable</option></optgroup></select>
+  <select id="optgroup-disabled-then-enabled" required=""><optgroup disabled=""><option value="a">Unavailable</option></optgroup><option value="b">Available</option></select>
   <select id="optgroup-before-direct-placeholder" required=""><optgroup><option value="a">A</option></optgroup><option value="" selected="">Choose</option><option value="b">B</option></select>
  </body></html>`))
  if err != nil {
@@ -8035,8 +8036,29 @@ func TestCSSRequiredSelectImplicitSelectionInOptgroups(t *testing.T) {
  }
  for _, selector := range []string{
   `#optgroup-empty-first:valid`,
-  `#optgroup-disabled-first:valid`,
+  `#optgroup-disabled-first:invalid`,
+  `#optgroup-disabled-then-enabled:valid`,
   `#optgroup-before-direct-placeholder:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+  }
+ }
+}
+
+func TestCSSRequiredSelectEffectiveExplicitSelection(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <select id="last-selected-non-placeholder" required=""><option value="" selected="">Choose</option><option value="a" selected="">A</option></select>
+  <select id="last-selected-placeholder" required=""><option value="" selected="">Choose</option><option value="a">A</option><option value="" selected="">Empty later</option></select>
+  <select id="multiple-selected-options" multiple="" required=""><option value="" selected="">Empty</option><option value="a" selected="">A</option></select>
+ </body></html>`))
+ if err != nil {
+  t.Fatal(err)
+ }
+ for _, selector := range []string{
+  `#last-selected-non-placeholder:valid`,
+  `#last-selected-placeholder:invalid`,
+  `#multiple-selected-options:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
    t.Errorf("findCSSMatch(%q) = nil, want match", selector)
