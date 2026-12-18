@@ -29,7 +29,7 @@ Ensure the prohibition on nested `:has()` is enforced after CSS identifier escap
 - Updated `containsCSSHasPseudo` to consume CSS escapes in pseudo-class identifiers, decode the identifier, and compare its ASCII-lowercased value to `has`.
 - Test commit: `554d47774f376a85145f1dcb03f8b3721a34e7c8`.
 - Production fix commit: `ab9fae59d6316d69ef37c1ecc13cfcac6d26ed60`.
-- Go run [50280278103](https://github.com/jilieryuyi/go-headless/actions/runs/50280278103): Ubuntu and Windows tests/vet passed; macOS remained queued at latest check.
+- Go run [50280278103](https://github.com/jilieryuyi/go-headless/actions/runs/50280278103): Ubuntu and Windows tests/vet passed; macOS remains queued. This run predates the additional escape variants in test commit `954b23b01b04e26c6782c5a2d5c4486ef0e4b3e4`.
 - Fuzz run [50280278263](https://github.com/jilieryuyi/go-headless/actions/runs/50280278263) completed successfully; all four bounded fuzz steps passed.
 - Earlier Go run [50280249785](https://github.com/jilieryuyi/go-headless/actions/runs/50280249785) and Fuzz run [50280249730](https://github.com/jilieryuyi/go-headless/actions/runs/50280249730) were triggered by the test commit before the production fix; do not use them as exact-fix validation.
 
