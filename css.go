@@ -147,25 +147,48 @@ func parseCSS(source string, baseOrder int) []cssRule {
 }
 
 func findCSSBlockStart(source string) int {
+	var stack []byte
 	var quote byte
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if ch == '\\' {
-			i = consumeCSSEscape(source, i) - 1
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) {
+				return -1
+			}
+			i = next - 1
 			continue
 		}
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
 			} else if ch == '\n' || ch == '\r' || ch == '\f' {
-				// An unescaped newline terminates an invalid CSS string. Reset
-				// quote state so later rules and block delimiters remain visible.
 				quote = 0
 			}
 			continue
 		}
-		if ch == '"' || ch == '\'' { quote = ch; continue }
-		if ch == '{' { return i }
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
+		switch ch {
+		case '(', '[':
+			stack = append(stack, ch)
+		case '{':
+			if len(stack) == 0 {
+				return i
+			}
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) == 0 {
+				continue
+			}
+			opening := stack[len(stack)-1]
+			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
+			if matches {
+				stack = stack[:len(stack)-1]
+			}
+		}
 	}
 	return -1
 }
