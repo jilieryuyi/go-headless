@@ -2226,3 +2226,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Implement attribute-backed `:required` and `:optional` matching.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [222-stage-2-css-required-optional-pseudo-classes.md](222-stage-2-css-required-optional-pseudo-classes.md).
+
+
+### Stage 222 — CSS :required and :optional pseudo-classes
+
+- [x] Add `css_test.go` coverage for required/optional controls and unsupported elements.
+- [x] Implement attribute-backed `:required` and `:optional` matching.
+- [ ] Verify exact implementation-head tests, vet, and cross-platform CI.
+- Detailed record: [222-stage-2-css-required-optional-pseudo-classes.md](222-stage-2-css-required-optional-pseudo-classes.md).
