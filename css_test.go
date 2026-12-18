@@ -8282,3 +8282,56 @@ func TestParseCSSNamespaceAtRuleForms(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespaceQualifiedTypeSelectors(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.DocumentNode}
+	svgRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "id", Val: "svg-rect"}}}
+	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math", Attr: []xhtml.Attribute{{Key: "id", Val: "math-rect"}}}
+	htmlRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "id", Val: "html-rect"}}}
+	svgCircle := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "id", Val: "svg-circle"}}}
+	root.AppendChild(svgRect)
+	root.AppendChild(mathRect)
+	root.AppendChild(htmlRect)
+	root.AppendChild(svgCircle)
+
+	rules := parseCSS("@namespace svg \"urn:svg\"; @namespace math \"urn:math\"; @namespace \"\";"+
+		"svg|rect { color: red; } *|rect { color: green; } |rect { color: blue; }"+
+		"svg|* { color: purple; } rect { color: black; }", 0)
+	if len(rules) != 5 {
+		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
+	}
+	for _, tc := range []struct {
+		rule int
+		node *xhtml.Node
+		want bool
+	}{
+		{0, svgRect, true}, {0, mathRect, false}, {0, htmlRect, false},
+		{1, svgRect, true}, {1, mathRect, true}, {1, htmlRect, true},
+		{2, svgRect, false}, {2, mathRect, false}, {2, htmlRect, true},
+		{3, svgRect, true}, {3, mathRect, false}, {3, htmlRect, false}, {3, svgCircle, true},
+		{4, svgRect, false}, {4, mathRect, false}, {4, htmlRect, true},
+	} {
+		got := rules[tc.rule].selectors[0].matches(tc.node)
+		if got != tc.want {
+			t.Errorf("rule %d selector %q matches #%s = %v, want %v",
+				tc.rule, rules[tc.rule].selectors[0].parts, attribute(tc.node, "id"), got, tc.want)
+		}
+	}
+}
+
+func TestCSSNamespaceContextPropagatesIntoFunctionalPseudoClasses(t *testing.T) {
+	svgRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	rules := parseCSS("@namespace svg \"urn:svg\"; @namespace math \"urn:math\";"+
+		"*|rect:is(svg|rect) { color: red; } *|rect:not(math|rect) { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
+	}
+	if !rules[0].selectors[0].matches(svgRect) || rules[0].selectors[0].matches(mathRect) {
+		t.Error(":is() did not inherit the stylesheet namespace bindings")
+	}
+	if rules[1].selectors[0].matches(mathRect) || !rules[1].selectors[0].matches(svgRect) {
+		t.Error(":not() did not inherit the stylesheet namespace bindings")
+	}
+}
