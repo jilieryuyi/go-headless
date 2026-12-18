@@ -1627,12 +1627,12 @@ func cssCustomPropertyReferences(value string) []string {
 			for i < len(value) {
 				ch = value[i]
 				i++
-				if ch == '\\\\' && i < len(value) { i++; continue }
+				if ch == '\\' && i < len(value) { i++; continue }
 				if ch == quote { break }
 			}
 			continue
 		}
-		if ch == '\\\\' {
+		if ch == '\\' {
 			i++
 			if i < len(value) { i++ }
 			continue
@@ -1645,7 +1645,7 @@ func cssCustomPropertyReferences(value string) []string {
 		depth, quote, end := 1, byte(0), start
 		for ; end < len(value); end++ {
 			current := value[end]
-			if current == '\\\\' { end++; continue }
+			if current == '\\' { end++; continue }
 			if quote != 0 {
 				if current == quote { quote = 0 }
 				continue
