@@ -1022,7 +1022,7 @@ func encodeCSSSelectorName(name string) string {
 	// Use private-use marker pairs that cannot be confused with the selector's
 	// structural '#' and '.' delimiters. Escape the marker itself so this
 	// representation remains reversible for arbitrary DOM identifier text.
-	const marker, hashMarker, dotMarker = '\uE000', '\uE001', '\uE002'
+	const marker, hashMarker, dotMarker, colonMarker, openBracketMarker, closeBracketMarker = '\uE000', '\uE001', '\uE002', '\uE003', '\uE004', '\uE005'
 	var result strings.Builder
 	for _, r := range name {
 		switch r {
@@ -1035,6 +1035,15 @@ func encodeCSSSelectorName(name string) string {
 		case '.':
 			result.WriteRune(marker)
 			result.WriteRune(dotMarker)
+		case ':':
+			result.WriteRune(marker)
+			result.WriteRune(colonMarker)
+		case '[':
+			result.WriteRune(marker)
+			result.WriteRune(openBracketMarker)
+		case ']':
+			result.WriteRune(marker)
+			result.WriteRune(closeBracketMarker)
 		default:
 			result.WriteRune(r)
 		}
@@ -1043,7 +1052,7 @@ func encodeCSSSelectorName(name string) string {
 }
 
 func decodeCSSSelectorName(name string) string {
-	const marker, hashMarker, dotMarker = '\uE000', '\uE001', '\uE002'
+	const marker, hashMarker, dotMarker, colonMarker, openBracketMarker, closeBracketMarker = '\uE000', '\uE001', '\uE002', '\uE003', '\uE004', '\uE005'
 	var result strings.Builder
 	for i := 0; i < len(name); {
 		r, size := utf8.DecodeRuneInString(name[i:])
@@ -1065,6 +1074,12 @@ func decodeCSSSelectorName(name string) string {
 			result.WriteRune('#')
 		case dotMarker:
 			result.WriteRune('.')
+		case colonMarker:
+			result.WriteRune(':')
+		case openBracketMarker:
+			result.WriteRune('[')
+		case closeBracketMarker:
+			result.WriteRune(']')
 		default:
 			result.WriteRune(marker)
 			result.WriteRune(next)
