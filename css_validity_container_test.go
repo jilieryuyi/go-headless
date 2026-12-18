@@ -705,6 +705,7 @@ func TestCSSRangeStepMismatchUsesNearestAllowedValue(t *testing.T) {
   <input id="range-small-tie" type="range" min="0" max="10" step="2" value="3">
   <input id="range-only-step" type="range" min="0" max="5" step="10" value="3">
   <input id="range-any" type="range" min="0" max="10" step="any" value="3">
+  <input id="range-no-step-in-bounds" type="range" max="100" step="10000" value="-1000">
   <input id="number-mismatch" type="number" min="0" max="10" step="2" value="3">
  </body></html>`))
  if err != nil { t.Fatal(err) }
@@ -714,6 +715,7 @@ func TestCSSRangeStepMismatchUsesNearestAllowedValue(t *testing.T) {
   `#range-small-tie:valid`,
   `#range-only-step:valid`,
   `#range-any:valid`,
+  `#range-no-step-in-bounds:invalid`,
   `#number-mismatch:invalid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
@@ -725,6 +727,7 @@ func TestCSSRangeStepMismatchUsesNearestAllowedValue(t *testing.T) {
   `#range-small-tie:invalid`,
   `#range-only-step:invalid`,
   `#range-any:invalid`,
+  `#range-no-step-in-bounds:valid`,
   `#number-mismatch:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got != nil {
