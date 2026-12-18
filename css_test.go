@@ -7150,8 +7150,8 @@ func TestCSSLangRejectsInvalidLanguageRanges(t *testing.T) {
 
 func TestCSSCheckedMatchesInputsAndSelectedOptions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
-		<input id="checked-input" checked="">
-		<input id="unchecked-input">
+		<input id="checked-input" type="checkbox" checked="">
+		<input id="unchecked-input" type="checkbox">
 		<div id="not-a-control" checked=""></div>
 		<select>
 			<option id="selected-option" selected="">one</option>
@@ -7187,7 +7187,7 @@ func TestCSSCheckedMatchesInputsAndSelectedOptions(t *testing.T) {
 }
 
 func TestCSSCheckedUsesAttributePresence(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<html><body><input id="empty-checked" checked=""></body></html>`))
+	doc, err := parseDocument(strings.NewReader(`<html><body><input id="empty-checked" type="checkbox" checked=""></body></html>`))
 	if err != nil {
 		t.Fatal(err)
 	}
