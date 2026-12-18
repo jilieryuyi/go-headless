@@ -159,7 +159,7 @@ func findCSSBlockStart(source string) int {
 			}
 			continue
 		}
-			if ch == '"' || ch == 39 { quote = ch; continue }
+		if ch == '"' || ch == '\'' { quote = ch; continue }
 		if ch == '{' { return i }
 	}
 	return -1
@@ -752,7 +752,7 @@ func findCSSFunctionEnd(source string, open int) int {
 			continue
 		}
 		if bracketDepth > 0 {
-			if ch == '"' || ch == '\\'' { quote = ch; continue }
+			if ch == '"' || ch == '\'' { quote = ch; continue }
 			if ch == ']' { bracketDepth-- }
 			continue
 		}
