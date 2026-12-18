@@ -2772,6 +2772,10 @@ func isCSSContentEditable(node *xhtml.Node) bool {
 
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
+ // These HTML state pseudo-classes do not apply to SVG / MathML lookalikes.
+ if (name == "checked" || name == "default" || name == "indeterminate") && node.Namespace != "" {
+  return false
+ }
  if name == "read-only" || name == "read-write" {
   tag := asciiLower(node.Data)
   editable := false
