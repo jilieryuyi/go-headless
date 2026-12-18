@@ -1591,17 +1591,42 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 		return false
 	}
 
+	// Classify branches once before walking candidates. Candidate traversal can
+	// visit many nodes, so repeating this selector-list bookkeeping per node is
+	// unnecessary work.
+	descendantSelectors := make([]cssSelector, 0, len(selectors))
+	siblingSelectors := make([]cssSelector, 0, len(selectors))
+	hasGeneralSibling := false
+	for _, selector := range selectors {
+		if len(selector.parts) < 2 || len(selector.combinators) == 0 {
+			continue
+		}
+		switch selector.combinators[0] {
+		case '+':
+			siblingSelectors = append(siblingSelectors, selector)
+		case '~':
+			siblingSelectors = append(siblingSelectors, selector)
+			hasGeneralSibling = true
+		default:
+			descendantSelectors = append(descendantSelectors, selector)
+		}
+	}
+
 	matchInRegion := func(candidate *xhtml.Node, siblingRegion, adjacentSiblingRegion bool) bool {
-		for _, selector := range selectors {
-			if len(selector.parts) < 2 || len(selector.combinators) == 0 { continue }
-			first := selector.combinators[0]
-			isSibling := first == '+' || first == '~'
-			if isSibling != siblingRegion { continue }
+		branches := descendantSelectors
+		if siblingRegion {
+			branches = siblingSelectors
+		}
+		for _, selector := range branches {
 			// A leading + branch cannot match candidates in a later sibling
 			// subtree. In mixed +/~ lists, avoid running those guaranteed-false
 			// branches while preserving ~ matching across every later sibling.
-			if first == '+' && siblingRegion && !adjacentSiblingRegion { continue }
-			if matchesCSSRelativeSelector(anchor, candidate, selector) { return true }
+			if siblingRegion && selector.combinators[0] == '+' && !adjacentSiblingRegion {
+				continue
+			}
+			if matchesCSSRelativeSelector(anchor, candidate, selector) {
+				return true
+			}
 		}
 		return false
 	}
@@ -1613,13 +1638,6 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 	// An adjacent-sibling relative selector can only match within the
 	// immediately following element sibling. Traverse later siblings only
 	// when at least one branch starts with the general-sibling combinator.
-	hasGeneralSibling := false
-	for _, selector := range selectors {
-		if len(selector.combinators) > 0 && selector.combinators[0] == '~' {
-			hasGeneralSibling = true
-			break
-		}
-	}
 	firstFollowingSibling := nextElementSibling(anchor)
 	for sibling := firstFollowingSibling; sibling != nil; sibling = nextElementSibling(sibling) {
 		adjacentSiblingRegion := sibling == firstFollowingSibling
