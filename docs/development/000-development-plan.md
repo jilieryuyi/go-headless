@@ -1092,3 +1092,10 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cross-platform test/vet passed: [run 50245746371](https://github.com/jilieryuyi/go-headless/actions/runs/50245746371).
 - [x] Bounded Fuzz passed (767,120 executions / 30 seconds): [run 50245746335](https://github.com/jilieryuyi/go-headless/actions/runs/50245746335).
 - [x] Archived: [147-stage-2-css-selector-consistency-audit.md](147-stage-2-css-selector-consistency-audit.md).
+
+
+### Stage 148 progress
+
+- [x] Add functional pseudo-class specificity tuple tests and cascade/source-order regression tests in root `css_test.go`.
+- [ ] Verify exact-head cross-platform tests/vet and bounded Fuzz.
+- Current implementation commits: `591def404e1782df85b6d00bfd85f379f79db10b`, `1dbd8b25ad5edae1586d34308d774ef4980e23b8`.
