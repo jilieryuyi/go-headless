@@ -1727,16 +1727,16 @@ func cssCustomPropertyReferences(value string) []string {
 }
 
 func applyCSSWideValue(values map[string]string, node *xhtml.Node, property, value string, rules []cssRule, cache map[*xhtml.Node]map[string]string) {
-	switch value {
-	case "inherit":
+	switch {
+	case strings.EqualFold(value, "inherit"):
 		if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
 			if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok {
 				values[property] = inherited
 			} else { delete(values, property) }
 		} else if strings.HasPrefix(property, "--") { delete(values, property) }
-	case "initial":
+	case strings.EqualFold(value, "initial"):
 		if initial, ok := initialCSSValues[property]; ok { values[property] = initial } else { delete(values, property) }
-	case "unset":
+	case strings.EqualFold(value, "unset"):
 		if isInheritedCSSProperty(property) {
 			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
 				if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok { values[property] = inherited } else { delete(values, property) }
