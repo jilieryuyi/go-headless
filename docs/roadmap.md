@@ -1773,6 +1773,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IN PROGRESS**
 
 - [x] Audit the helper's per-branch specificity calculation and synthetic-anchor exclusion.
-- [ ] Add escaped-identifier multi-branch specificity regressions in root `css_test.go`.
+- [x] Add escaped-identifier multi-branch specificity regressions in root `css_test.go`.
 - [ ] Verify exact-head tests/vet on Ubuntu, macOS, and Windows plus bounded selector Fuzz.
 - Detailed record: [Stage 203](development/203-stage-2-css-has-relative-selector-list-specificity-maximum.md).
