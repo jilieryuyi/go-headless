@@ -6,11 +6,11 @@ Make required-select placeholder-label detection honor the HTML `size` attribute
 
 ## Plan and progress
 
-- [ ] Audit the display-size default and non-negative-integer parsing used by placeholder-label option applicability.
-- [ ] Keep the absent `size` attribute default distinct from present-but-invalid values.
-- [ ] Require a valid parsed display size of exactly one; reject zero, malformed values, and signed values such as `+1`.
-- [ ] Add colocated root `css_test.go` regressions for absent, `1`, `0`, malformed, `+1`, and `2` values.
-- [ ] Run focused/full tests, vet, cross-platform CI, and bounded CSS fuzzing; record results without blocking later stages.
+- [x] Audit the display-size default and non-negative-integer parsing used by placeholder-label option applicability.
+- [x] Keep the absent `size` attribute default distinct from present-but-invalid values.
+- [x] Require a valid parsed display size of exactly one; reject zero, malformed values, and signed values such as `+1`.
+- [x] Add colocated root `css_test.go` regressions for absent, `1`, `0`, malformed, `+1`, and `2` values.
+- [ ] Run focused/full tests, vet, cross-platform CI, and bounded CSS fuzzing on the Stage 242 head; record results without blocking later stages.
 
 ## Scope
 
@@ -24,7 +24,7 @@ Make required-select placeholder-label detection honor the HTML `size` attribute
 
 ## Commits
 
-- Plan: pending.
-- Implementation: pending.
-- Tests: pending.
-- Verification: pending.
+- Plan: `83cf43831d63076bd77181d3c890afcbbd39b375`.
+- Implementation: `d4d23dfeae156bf9b4b0b80f1b2cb4b37772d050` (follow-up cleanup: `3b380ac6f239a29ac80b4393590bc67b71e60a44`).
+- Tests: `7dfefb150cb2edb11d85e52715e044b9fefc3532`.
+- Verification: Go run `50293351125` and CSS relative-selector fuzz run `50293351046` queued at record time; previous Stage 241 bounded CSS fuzz run `50290594802` completed successfully.
