@@ -1464,3 +1464,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Reused `splitCSSWhitespace` at all five remaining `strings.Fields` CSS tokenization sites (production commit `2bce332b`).
 - [ ] Exact Stage 165 production-head tests/vet and bounded Fuzz pending; test-head runs `50256893762` and `50256893692` are in progress. CI does not block later work.
 - Detailed record: [165-stage-2-css-whitespace-token-boundaries.md](165-stage-2-css-whitespace-token-boundaries.md).
+
+
+### Stage 166 — CSS ASCII whitespace trimming
+
+**Status: IN PROGRESS**
+
+- [x] Audit found Unicode-wide `strings.TrimSpace` at CSS declaration, selector, attribute, nth-formula, variable, and numeric parsing boundaries.
+- [ ] Add regressions for NBSP preservation/rejection and ASCII CSS whitespace trimming.
+- [ ] Replace syntax trimming with a dedicated CSS-whitespace-only helper.
+- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI is non-blocking.
+- Detailed record: [166-stage-2-css-ascii-whitespace-trimming.md](166-stage-2-css-ascii-whitespace-trimming.md).
