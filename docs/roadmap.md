@@ -1202,31 +1202,35 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 
 ### Stage 153 — CSS custom-property dependency graph boundary audit
 
-<badge color="warning">IN PROGRESS</badge>
+<badge color="success">COMPLETE</badge>
 
-- [x] Verify self-cycles, multi-node and disconnected cycles, and acyclic paths around cyclic components.
-- [x] Ensure only actual cycle members are invalidated; acyclic dependents and unrelated properties remain valid.
-- [x] Keep regression coverage in root `css_test.go`.
-- [x] Full tests/vet passed on all three CI platforms. Bounded custom-property Fuzz is pending the corrected workflow in Stage 155.
-- Detailed plan: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](development/153-stage-2-css-custom-property-cycle-graph-boundaries.md).
+- [x] Self-cycles, multi-node cycles, disconnected cycles, and acyclic paths around cycles covered.
+- [x] Only actual cycle members are marked; acyclic dependents remain valid.
+- [x] Tests colocated in root `css_test.go`.
+- [x] Cross-platform tests/vet passed: [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203).
+- [x] Custom-property graph Fuzz passed: 72,572 executions / 30 seconds: [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
+- Detailed record: [Stage 153](development/153-stage-2-css-custom-property-cycle-graph-boundaries.md).
 
 
 ### Stage 154 — CSS selector comment tokenization boundaries
 
 <badge color="success">COMPLETE</badge>
 
-- [x] Remove comments without inserting synthetic whitespace; preserve only authored whitespace.
-- [x] Cover comments in compounds, combinator boundaries, nested functional selectors, and quoted attribute values.
-- [x] Cover unterminated comments and keep tests in root `css_test.go`.
-- [x] Full tests/vet passed on all three CI platforms. Bounded CSS Fuzz is pending the corrected workflow in Stage 155.
-- Detailed plan: [154-stage-2-css-selector-comment-tokenization.md](development/154-stage-2-css-selector-comment-tokenization.md).
+- [x] Comments removed without synthetic whitespace; authored whitespace and quoted content preserved.
+- [x] Compound selectors, combinators, functional arguments, and unterminated comments covered.
+- [x] Tests colocated in root `css_test.go`.
+- [x] Cross-platform tests/vet passed: [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203).
+- [x] Selector Fuzz passed: 481,800 executions / 30 seconds; comment-removal Fuzz passed: 437,756 executions / 30 seconds: [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
+- Detailed record: [Stage 154](development/154-stage-2-css-selector-comment-tokenization.md).
 
 
 ### Stage 155 — CSS comment scanner Fuzz and CI reliability
 
 <badge color="warning">IN PROGRESS</badge>
 
-- [x] Correct Fuzz command-line arguments; verify each target with actual 30-second runs.
-- [x] Add deterministic comment-removal Fuzz coverage in root `css_test.go`.
-- [ ] Complete rerun of three bounded CSS Fuzz targets and cross-platform tests/vet.
-- Detailed record: [155-stage-2-css-comment-scanner-fuzz.md](development/155-stage-2-css-comment-scanner-fuzz.md).
+- [x] Correct Fuzz command arguments and verify real target execution.
+- [x] Add deterministic comment-removal Fuzz coverage.
+- [x] Fix stylesheet double comment removal and add regression coverage.
+- [x] All three bounded Fuzz targets passed: [run 50252478316](https://github.com/jilieryuyi/go-headless/actions/runs/50252478316).
+- [ ] Complete cross-platform tests/vet for the latest parser fix.
+- Detailed record: [Stage 155](development/155-stage-2-css-comment-scanner-fuzz.md).
