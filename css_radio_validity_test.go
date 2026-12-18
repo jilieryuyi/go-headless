@@ -192,3 +192,41 @@ func TestCSSFormValidityUsesExplicitOwnerIDResolutionBoundaries(t *testing.T) {
 		t.Fatal("empty explicit form owner incorrectly contributed to ancestor form validity")
 	}
 }
+
+func TestCSSRequiredRadioWithoutNonEmptyNameDoesNotJoinRadioGroups(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="owner">
+			<input type="radio" id="required-no-name" required>
+			<input type="radio" id="optional-no-name">
+			<input type="radio" name="" id="required-empty-name" required>
+			<input type="radio" name="" id="optional-empty-name">
+			<input type="radio" name="named" id="named-required" required>
+			<input type="radio" name="named" id="named-peer">
+		</form>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#required-no-name:valid`,
+		`#optional-no-name:valid`,
+		`#required-empty-name:valid`,
+		`#optional-empty-name:valid`,
+		`#named-required:invalid`,
+		`#named-peer:invalid`,
+		`#owner:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#required-no-name:invalid`,
+		`#required-empty-name:invalid`,
+		`#named-peer:valid`,
+		`#owner:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
