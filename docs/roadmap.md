@@ -3004,3 +3004,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add valid controls and assert both descendant and aggregate states.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 310 independently.
 - Detailed record: [309-stage-2-css-fieldset-intrinsic-constraint-aggregate-validity.md](development/309-stage-2-css-fieldset-intrinsic-constraint-aggregate-validity.md).
+
+### Stage 310 — Form aggregate validity with disabled fieldset descendants
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify disabled fieldset descendants, including nested first-legend descendants still disabled by an outer fieldset, do not invalidate the owning form.
+- [x] Verify a required control in the first legend remains eligible and invalidates its form.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 311 independently.
+- Detailed record: [310-stage-2-css-form-aggregate-disabled-fieldset-controls.md](development/310-stage-2-css-form-aggregate-disabled-fieldset-controls.md).
