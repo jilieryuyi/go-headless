@@ -9,6 +9,7 @@
 - Prefer small, reviewable increments. Do not overwrite concurrent changes or force-update refs.
 - Every stage gets a development record under `docs/development/` describing scope, decisions, changed files, and verification.
 - Update `docs/roadmap.md` when milestone status or acceptance criteria change.
+- CI is validation evidence, not a development gate: queued or failed runs must be recorded and investigated, but must not stop unrelated planned increments. Never mark a stage validated without successful evidence for the exact relevant code head.
 - Never describe a partial subset as full browser or standards compatibility.
 
 ## Stages
