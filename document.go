@@ -472,6 +472,165 @@ func tokenIndex(tokens []string, token string) int {
 	return -1
 }
 
+// ParentElement returns the nearest parent node when it is an element.
+func (e *Element) ParentElement() *Element {
+	if e == nil || e.node == nil {
+		return nil
+	}
+	parent := e.node.Parent
+	if parent == nil || parent.Type != xhtml.ElementNode {
+		return nil
+	}
+	return &Element{node: parent}
+}
+
+// Children returns the element children in document order, skipping text and
+// comment nodes. The returned slice is independent of the underlying tree.
+func (e *Element) Children() []*Element {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return nil
+	}
+	var children []*Element
+	for child := e.node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type == xhtml.ElementNode {
+			children = append(children, &Element{node: child})
+		}
+	}
+	return children
+}
+
+// FirstElementChild returns the first element child, skipping other node types.
+func (e *Element) FirstElementChild() *Element {
+	if e == nil || e.node == nil {
+		return nil
+	}
+	for child := e.node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type == xhtml.ElementNode {
+			return &Element{node: child}
+		}
+	}
+	return nil
+}
+
+// LastElementChild returns the last element child, skipping other node types.
+func (e *Element) LastElementChild() *Element {
+	if e == nil || e.node == nil {
+		return nil
+	}
+	for child := e.node.LastChild; child != nil; child = child.PrevSibling {
+		if child.Type == xhtml.ElementNode {
+			return &Element{node: child}
+		}
+	}
+	return nil
+}
+
+// NextElementSibling returns the next element sibling, skipping other node types.
+func (e *Element) NextElementSibling() *Element {
+	if e == nil || e.node == nil {
+		return nil
+	}
+	for sibling := e.node.NextSibling; sibling != nil; sibling = sibling.NextSibling {
+		if sibling.Type == xhtml.ElementNode {
+			return &Element{node: sibling}
+		}
+	}
+	return nil
+}
+
+// PreviousElementSibling returns the previous element sibling, skipping other node types.
+func (e *Element) PreviousElementSibling() *Element {
+	if e == nil || e.node == nil {
+		return nil
+	}
+	for sibling := e.node.PrevSibling; sibling != nil; sibling = sibling.PrevSibling {
+		if sibling.Type == xhtml.ElementNode {
+			return &Element{node: sibling}
+		}
+	}
+	return nil
+}
+
+// AppendChild moves child to the end of this element's child nodes.
+func (e *Element) AppendChild(child *Element) error {
+	if err := validateElementInsertion(e, child); err != nil {
+		return err
+	}
+	detachElementNode(child.node)
+	e.node.AppendChild(child.node)
+	return nil
+}
+
+// PrependChild moves child to the beginning of this element's child nodes.
+func (e *Element) PrependChild(child *Element) error {
+	if err := validateElementInsertion(e, child); err != nil {
+		return err
+	}
+	detachElementNode(child.node)
+	if e.node.FirstChild == nil {
+		e.node.AppendChild(child.node)
+	} else {
+		e.node.InsertBefore(child.node, e.node.FirstChild)
+	}
+	return nil
+}
+
+// ReplaceChild replaces oldChild, which must be a direct child, with newChild.
+func (e *Element) ReplaceChild(newChild, oldChild *Element) error {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return errors.New("goheadless: parent element is not initialized")
+	}
+	if newChild == nil || newChild.node == nil || newChild.node.Type != xhtml.ElementNode {
+		return errors.New("goheadless: replacement child is not initialized")
+	}
+	if oldChild == nil || oldChild.node == nil || oldChild.node.Parent != e.node {
+		return errors.New("goheadless: old child is not a direct child")
+	}
+	if newChild.node == oldChild.node {
+		return nil
+	}
+	if err := validateElementInsertion(e, newChild); err != nil {
+		return err
+	}
+	detachElementNode(newChild.node)
+	e.node.InsertBefore(newChild.node, oldChild.node)
+	e.node.RemoveChild(oldChild.node)
+	return nil
+}
+
+// Remove detaches this element from its parent. Removing a detached element is
+// a no-op.
+func (e *Element) Remove() error {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return errors.New("goheadless: element is not initialized")
+	}
+	if e.node.Parent != nil {
+		e.node.Parent.RemoveChild(e.node)
+	}
+	return nil
+}
+
+func validateElementInsertion(parent, child *Element) error {
+	if parent == nil || parent.node == nil || parent.node.Type != xhtml.ElementNode {
+		return errors.New("goheadless: parent element is not initialized")
+	}
+	if child == nil || child.node == nil || child.node.Type != xhtml.ElementNode {
+		return errors.New("goheadless: child element is not initialized")
+	}
+	for ancestor := parent.node; ancestor != nil; ancestor = ancestor.Parent {
+		if ancestor == child.node {
+			return errors.New("goheadless: inserting element would create a cycle")
+		}
+	}
+	return nil
+}
+
+func detachElementNode(node *xhtml.Node) {
+	if node != nil && node.Parent != nil {
+		node.Parent.RemoveChild(node)
+	}
+}
+
 // Matches reports whether this element matches selector using the selector
 // subset supported by Document.QuerySelectorAll.
 func (e *Element) Matches(selector string) bool {
