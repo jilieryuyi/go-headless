@@ -1887,3 +1887,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Windows full tests and vet passed.
 - [ ] macOS tests/vet remains queued (run `50281765856`).
 - Detailed record: [Stage 212](development/212-stage-1-dom-classlist.md).
+
+
+### Stage 213 — DOMStringMap and Element dataset
+
+**Status: IN PROGRESS**
+
+- [x] Audit the current HTML attribute API.
+- [ ] Implement a live dataset view with standards-oriented camelCase conversion.
+- [ ] Add colocated DOM regression tests and validate across supported CI platforms.
+- Detailed record: [Stage 213](development/213-stage-1-dom-dataset.md).
