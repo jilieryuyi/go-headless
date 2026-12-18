@@ -15,7 +15,7 @@ func TestCSSPlaceholderShownIgnoresForeignNamespaceControls(t *testing.T) {
 			</foreignObject>
 		</svg>
 		<math>
-			<mi><input id="math-placeholder-input" placeholder="hint"></input></mi>
+			<mrow><input id="math-placeholder-input" placeholder="hint"></input></mrow>
 			<annotation-xml encoding="text/html">
 				<textarea id="html-placeholder-textarea-in-math" placeholder="hint"></textarea>
 			</annotation-xml>
@@ -53,7 +53,7 @@ func TestCSSRangePseudoClassesIgnoreForeignNamespaceInputs(t *testing.T) {
 			</foreignObject>
 		</svg>
 		<math>
-			<mi><input id="math-in-range" type="number" min="0" max="10" value="5"></input></mi>
+			<mrow><input id="math-in-range" type="number" min="0" max="10" value="5"></input></mrow>
 			<annotation-xml encoding="text/html">
 				<input id="html-in-range-in-math" type="number" min="0" max="10" value="5">
 			</annotation-xml>
