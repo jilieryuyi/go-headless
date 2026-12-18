@@ -33,3 +33,12 @@ Align range-input step mismatch with HTML's range value sanitization. Number inp
 
 Implementation commits: [a4389260bb4ee348459657e9e1fc2a86bc2e3b1a](https://github.com/jilieryuyi/go-headless/commit/a4389260bb4ee348459657e9e1fc2a86bc2e3b1a), [e0c66b665b1011eac2e433067a0f0f7f7f57c62e](https://github.com/jilieryuyi/go-headless/commit/e0c66b665b1011eac2e433067a0f0f7f7f57c62e).
 Test commit: [29bdde37ebc4fa057091a4f6a7212b69e58c9b9d](https://github.com/jilieryuyi/go-headless/commit/29bdde37ebc4fa057091a4f6a7212b69e58c9b9d).
+
+## CI diagnosis and correction
+
+The first exact-head run [50304200879](https://github.com/jilieryuyi/go-headless/actions/runs/50304200879) exposed an existing regression that still expected a range control with `step=2` and `value=3` to be invalid. Under the HTML range state, the user agent sanitizes a step mismatch to the nearest allowed value (ties toward positive infinity), so the control is valid when an in-bounds step value exists. Updated the legacy assertion to expect `:valid` and explicitly not `:invalid`.
+
+- [x] Correct the old range step-mismatch expectation.
+- [ ] Re-run exact-head full tests, vet, and cross-platform CI.
+
+Correction commit: [4b752761af997efbcfe7e7efb99b02c1f1858f7f](https://github.com/jilieryuyi/go-headless/commit/4b752761af997efbcfe7e7efb99b02c1f1858f7f).
