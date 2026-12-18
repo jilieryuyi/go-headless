@@ -1031,3 +1031,6 @@ Stage 146 uncovered and fixed an escaped attribute-name normalization defect in 
 - [ ] Cross-platform test/vet: [run 50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655).
 - [ ] Bounded Fuzz on the Stage 147 test commit.
 - Plan: [147-stage-2-css-selector-consistency-audit.md](development/147-stage-2-css-selector-consistency-audit.md).
+
+
+Stage 147 note: initial CI [run 50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655) caught incorrect expectations around forgiving `:where()` alternatives. Tests corrected in `e6e550cdcebd295dbd1d78e653ec65052cc1ef6d`; production code unchanged. Verification pending.
