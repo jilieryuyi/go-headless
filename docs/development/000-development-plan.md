@@ -2689,8 +2689,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 270 — Required attribute applicability for range/color inputs
 
 - [x] Audit `isCSSRequiredAttributeApplicable`; it excludes hidden/button/submit/reset/image but incorrectly treats range and color inputs as supporting `required`.
-- [ ] Exclude `type=range` and `type=color` from `:required` / `:optional` applicability.
-- [ ] Ensure required range/color attributes do not create missing-value invalidity.
-- [ ] Add colocated tests for range/color versus required number/checkbox/radio controls in `css_validity_container_test.go`.
+- [x] Exclude `type=range` and `type=color` from `:required` / `:optional` applicability.
+- [x] Ensure required range/color attributes do not create missing-value invalidity.
+- [x] Add colocated tests for range/color versus required number/checkbox/radio controls in `css_validity_container_test.go`.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; continue even if a platform job fails or queues.
 - Detailed record: [270-stage-2-css-required-applicability-range-color.md](270-stage-2-css-required-applicability-range-color.md).
