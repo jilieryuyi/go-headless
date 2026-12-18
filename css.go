@@ -1569,13 +1569,24 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 
 	// Traverse each relevant region once, rather than rescanning the same
 	// subtree separately for every selector in the :has() selector list.
-	var visitSubtree func(*xhtml.Node, bool, func(*xhtml.Node) bool) bool
-	visitSubtree = func(root *xhtml.Node, includeRoot bool, visit func(*xhtml.Node) bool) bool {
+	visitSubtree := func(root *xhtml.Node, includeRoot bool, visit func(*xhtml.Node) bool) bool {
 		if root == nil { return false }
 		if includeRoot && root.Type == xhtml.ElementNode && visit(root) { return true }
-		for child := root.FirstChild; child != nil; child = child.NextSibling {
-			if child.Type == xhtml.ElementNode && visit(child) { return true }
-			if visitSubtree(child, false, visit) { return true }
+
+		// An explicit stack avoids recursive calls for deeply nested documents.
+		// Text and comment nodes cannot contain element descendants, so skip them.
+		stack := make([]*xhtml.Node, 0, 16)
+		for child := root.LastChild; child != nil; child = child.PrevSibling {
+			if child.Type == xhtml.ElementNode { stack = append(stack, child) }
+		}
+		for len(stack) > 0 {
+			last := len(stack)-1
+			candidate := stack[last]
+			stack = stack[:last]
+			if visit(candidate) { return true }
+			for child := candidate.LastChild; child != nil; child = child.PrevSibling {
+				if child.Type == xhtml.ElementNode { stack = append(stack, child) }
+			}
 		}
 		return false
 	}
