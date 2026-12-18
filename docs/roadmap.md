@@ -1216,3 +1216,14 @@ Stage 152 closed: pseudo-class names and mixed-case An+B syntax audited; unsuppo
 - [x] Keep regression coverage in root `css_test.go`.
 - [ ] Complete exact-head full tests/vet, cross-platform CI, and bounded custom-property Fuzz.
 - Detailed plan: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](development/153-stage-2-css-custom-property-cycle-graph-boundaries.md).
+
+
+### Stage 154 — CSS selector comment tokenization boundaries
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [ ] Remove comments without inserting synthetic whitespace; preserve only authored whitespace.
+- [ ] Cover comments in compounds, combinator boundaries, nested functional selectors, and quoted attribute values.
+- [ ] Cover unterminated comments and keep tests in root `css_test.go`.
+- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- Detailed plan: [154-stage-2-css-selector-comment-tokenization.md](development/154-stage-2-css-selector-comment-tokenization.md).
