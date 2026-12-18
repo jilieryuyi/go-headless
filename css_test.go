@@ -3499,6 +3499,7 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 			":not(.valid,)",
 			":is(:not(.a, .b), :where(.c, .d))",
 			"[data-label=\"a,b\"] :is(.escaped\\\\,name, [data-value='x,y'])",
+			`:is(.escaped\\29 name, [data-value="a)b"]), :where(.escaped\\28 name, [data-value="c(d"])`,
 			":is(.valid,)",
 			"> .a > .b > .c > .d",
 		} {
@@ -3716,6 +3717,35 @@ func TestCSSHasEscapedIdentifiersAndAttributeCommas(t *testing.T) {
 	} {
 		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
 			t.Errorf("parseCSSRelativeSelectorList accepted malformed bracket/function boundary %q", malformed)
+		}
+	}
+}
+
+// TestCSSHasEscapedParenthesesAndQuotedDelimiters verifies that escaped
+// parentheses in identifiers and literal parentheses in attribute strings
+// do not terminate surrounding functional selectors.
+func TestCSSHasEscapedParenthesesAndQuotedDelimiters(t *testing.T) {
+	const source = `:is(.escaped\29 name, [data-value="a)b"]), :where(.escaped\28 name, [data-value="c(d"])`
+	selectors, ok := parseCSSRelativeSelectorList(source)
+	if !ok {
+		t.Fatalf("parseCSSRelativeSelectorList rejected escaped-parenthesis selector %q", source)
+	}
+	if len(selectors) != 2 {
+		t.Fatalf("parsed %d relative selectors, want 2", len(selectors))
+	}
+
+	serialized := serializeCSSRelativeSelectorList(selectors)
+	roundTrip, ok := parseCSSRelativeSelectorList(serialized)
+	if !ok || len(roundTrip) != 2 {
+		t.Fatalf("escaped-parenthesis selector round-trip failed: ok=%v selectors=%d", ok, len(roundTrip))
+	}
+
+	for _, malformed := range []string{
+		`:is(.escaped\29 name, [data-value="a)b"]`,
+		`:where(.escaped\28 name, [data-value="c(d"])`,
+	} {
+		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
+			t.Errorf("parseCSSRelativeSelectorList accepted malformed functional selector %q", malformed)
 		}
 	}
 }
