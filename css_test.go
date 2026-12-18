@@ -381,6 +381,30 @@ func TestCSSSiblingCombinators(t *testing.T) {
 	}
 }
 
+func TestCSSSelectorEscapedPseudoClassIdentifiers(t *testing.T) {
+	for _, source := range []string{\`:\\72 oot\`, \`:\\72oot\`, \`:\\72 \\6f ot\`} {
+		selectors := parseSelectorList(source)
+		if got := serializeCSSSelectorList(selectors); got != ":root" {
+			t.Errorf("parseSelectorList(%q) = %q, want :root", source, got)
+		}
+	}
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="root"></div><div id="other"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, source := range []string{\`:\\72 oot\`, \`:\\72oot\`} {
+		got := findCSSMatch(doc.root, source)
+		if got == nil || attribute(got, "id") != "root" {
+			t.Errorf("escaped pseudo-class %q matched %#v, want #root", source, got)
+		}
+	}
+	for _, source := range []string{\`:\\`, \`:\\72\`} {
+		if selectors := parseSelectorList(source); len(selectors) != 0 {
+			t.Errorf("malformed escaped pseudo-class %q unexpectedly parsed as %#v", source, selectors)
+		}
+	}
+}
+
 func TestCSSSelectorEscapedIdentifiers(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><main><p id="foo.bar" class="wide.item item">one</p><p id="123" class="hash#tag">two</p><p id="space name" class="space name">three</p></main></body></html>`))
 	if err != nil { t.Fatal(err) }
