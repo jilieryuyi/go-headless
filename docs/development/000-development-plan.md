@@ -919,5 +919,13 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add a 1,024-compound malformed relative-selector parser regression to root `css_test.go`.
 - [x] Cover dangling and consecutive combinators after a long valid prefix.
 - [x] Create the Stage 135 development record and roadmap entry.
-- [ ] Verify source-commit regular CI across Ubuntu, Windows, and macOS.
-- [ ] Verify source-commit bounded Fuzz workflow.
+- [x] Verify source-commit regular CI across Ubuntu, Windows, and macOS (run [50220067873](https://github.com/jilieryuyi/go-headless/actions/runs/50220067873)).
+- [x] Verify source-commit bounded Fuzz workflow (run [50220050781](https://github.com/jilieryuyi/go-headless/actions/runs/50220050781)).
+
+## Stage 136 — CSS `:has()` valid long relative-selector boundaries
+
+- [x] Add a 1,024-compound valid descendant-chain parser regression to root `css_test.go`.
+- [x] Assert that the parser accepts the valid chain as one relative selector.
+- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
+- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+- [ ] Keep production parser behavior unchanged unless validation exposes a reproducible defect.
