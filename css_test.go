@@ -772,6 +772,57 @@ func TestCSSAttributeSelectorSpecificityAndCombinators(t *testing.T) {
 }
 
 
+
+
+func TestCSSAttributeSelectorNameCaseDependsOnNamespace(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.DocumentNode}
+	html := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "html"}, {Key: "DATA-STATE", Val: "active"}},
+	}
+	svg := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "svg",
+		Namespace: "svg",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "svg"}, {Key: "viewBox", Val: "0 0 10 10"}},
+	}
+	math := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "mi",
+		Namespace: "math",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "math"}, {Key: "definitionURL", Val: "urn:example"}},
+	}
+	root.AppendChild(html)
+	root.AppendChild(svg)
+	root.AppendChild(math)
+
+	for _, tc := range []struct {
+		selector string
+		wantID string
+	}{
+		{selector: `#html[data-state="active"]`, wantID: "html"},
+		{selector: `#html[Data-State="active"]`, wantID: "html"},
+		{selector: `#svg[viewBox]`, wantID: "svg"},
+		{selector: `#math[definitionURL]`, wantID: "math"},
+	} {
+		got := findCSSMatch(root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
+	}
+
+	for _, selector := range []string{
+		`#svg[viewbox]`,
+		`#math[definitionurl]`,
+		`#math[DefinitionURL]`,
+	} {
+		if got := findCSSMatch(root, selector); got != nil {
+			t.Errorf("selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+}
+
 func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="tokens" data-tags="alpha beta gamma" data-lang="en-US" data-prefix="prefix-value" data-suffix="value-suffix" data-substring="a-middle-z" data-case="MiXeD"></div>
