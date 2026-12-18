@@ -1593,3 +1593,15 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Replace independent counters with a typed delimiter stack.
 - [ ] Verify exact code/test head with Go tests/vet and bounded CSS Fuzz; CI is non-blocking.
 - Detailed record: [176-stage-2-css-var-fallback-delimiter-pairing.md](176-stage-2-css-var-fallback-delimiter-pairing.md).
+
+
+### Stage 175 CI update
+
+- [x] Bounded CSS Fuzz run 50262338779 completed successfully.
+- [x] Ubuntu and Windows test/vet passed on the Stage 175 code/test head; macOS remained queued in Go run 50262338845 at latest observation.
+- [ ] Keep Stage 175 open for macOS completion; continue later stages without waiting.
+
+### Stage 176 CI update
+
+- Initial run 50262636813 caught an invalid test fixture (unbalanced nested input); fixture corrected to directly test the helper with balanced delimiter sequences.
+- [ ] Corrected Go run 50262792980 and bounded Fuzz run 50262792695 queued; record results when available.
