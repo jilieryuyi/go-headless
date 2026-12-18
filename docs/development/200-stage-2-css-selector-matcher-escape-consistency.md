@@ -28,3 +28,5 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 - The matcher decodes internal identifier markers in type, ID, and class comparisons. The specificity scanner skips complete CSS escapes in source form and counts normalized selector delimiters; the expanded marker pairs remain opaque to its delimiter scan.
 - Added `TestCSSSelectorEscapedStructuralIdentifierSpecificity` in root `css_test.go` to assert escaped structural ID selectors outrank escaped class selectors in both declaration-order directions.
 - Exact-head CI verification is pending.
+
+- Corrected the Go string literal escaping in the cascade fixture so the CSS parser receives a single CSS escape introducer (`\\3E`) rather than a literal escaped backslash.
