@@ -440,7 +440,6 @@ func TestCSSNumericInputStepMismatchValidity(t *testing.T) {
   `#min-step-base-mismatch:invalid`,
   `#invalid-step-default:invalid`,
   `#default-step:invalid`,
-  `#range-mismatch:invalid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
    t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
@@ -451,6 +450,7 @@ func TestCSSNumericInputStepMismatchValidity(t *testing.T) {
   `#min-step-base-aligned:valid`,
   `#value-step-base:valid`,
   `#step-any:valid`,
+  `#range-mismatch:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
    t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
@@ -729,6 +729,7 @@ func TestCSSRangeStepMismatchUsesNearestAllowedValue(t *testing.T) {
   `#range-any:invalid`,
   `#range-no-step-in-bounds:valid`,
   `#number-mismatch:valid`,
+  `#range-mismatch:not(:invalid)`,
  } {
   if got := findCSSMatch(doc.root, selector); got != nil {
    t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
