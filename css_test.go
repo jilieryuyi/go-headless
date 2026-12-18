@@ -388,7 +388,7 @@ func TestCSSSelectorEscapedPseudoClassIdentifiers(t *testing.T) {
 			t.Errorf("parseSelectorList(%q) = %q, want :root", source, got)
 		}
 	}
-	doc, err := parseDocument(strings.NewReader(`<html><body><div id="root"></div><div id="other"></div></body></html>`))
+	doc, err := parseDocument(strings.NewReader(`<html id="root"><body><div id="other"></div></body></html>`))
 	if err != nil {
 		t.Fatal(err)
 	}
