@@ -1976,6 +1976,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 207 — CSS :has() nested functional pseudo matching across sibling regions
 
 - [x] Inspect adjacent/general sibling region classification and branch filtering in `matchesCSSHas`.
-- [ ] Add colocated `:is()`, `:not()`, and `:where()` matching tests across `+` and `~` relative selectors.
-- [ ] Verify adjacent-sibling exclusion of later siblings and general-sibling matching; run focused/full tests, vet, cross-platform CI, and bounded Fuzz.
+- [x] Add colocated `:is()`, `:not()`, and `:where()` matching tests across `+` and `~` relative selectors.
+- [x] Verify the planned adjacent-sibling exclusion and general-sibling cases are represented by regression assertions.
+- [ ] Run focused/full tests, vet, cross-platform CI, and bounded Fuzz on the Stage 207 test head.
 - Detailed record: [207-stage-2-css-has-nested-functional-sibling-matching.md](207-stage-2-css-has-nested-functional-sibling-matching.md).
