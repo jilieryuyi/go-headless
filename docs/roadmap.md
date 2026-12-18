@@ -2261,3 +2261,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Correct checked-input fixtures to declare type=checkbox, preserving the implemented :checked applicability contract.
 - [ ] Verify exact-head tests/vet and cross-platform CI.
 - Detailed record: [236-stage-2-css-checked-fixture-applicability.md](development/236-stage-2-css-checked-fixture-applicability.md).
+
+
+### Stage 237 — CSS default button parsed-form boundary fixture
+
+**Status: TEST FIXTURE CORRECTION — VALIDATION PENDING**
+
+- [x] Align nested-form default-button expectation with HTML5 parser recovery.
+- [x] Preserve colocated CSS tests and separate form coverage.
+- [ ] Verify exact-head tests/vet and cross-platform CI.
+- Detailed record: [237-stage-2-css-default-form-parser-boundary-fixture.md](development/237-stage-2-css-default-form-parser-boundary-fixture.md).
