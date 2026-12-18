@@ -7094,6 +7094,14 @@ func TestCSSLangMatchesInheritedLanguageRanges(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	inherited := doc.GetElementByID("inherited")
+	if !matchesCSSLanguage(inherited.node, []string{"en"}) {
+		t.Fatalf("matchesCSSLanguage did not find inherited lang metadata: %#v", inherited.node.Attr)
+	}
+	parsed := parseSelectorList(`p:lang(en)`)
+	if len(parsed) != 1 || !matchesCSSCompound(inherited.node, parsed[0].parts[0]) {
+		t.Fatalf("normalized :lang selector did not match: %#v", parsed)
+	}
 	cases := []struct {
 		selector string
 		wantID   string
