@@ -3282,3 +3282,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No confirmed implementation defect; no speculative production change made.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 342 independently.
 - Detailed record: [341-stage-2-css-form-state-implementation-audit.md](development/341-stage-2-css-form-state-implementation-audit.md).
+
+### Stage 342 — Form-state regression suite consistency and validation handoff
+**Status: VALIDATION HANDOFF COMPLETE; CI PENDING; LOCAL GO VALIDATION UNAVAILABLE**
+- [x] Verify Stage 333–341 documents exist and are linked from the roadmap.
+- [x] Confirm new regression tests remain colocated in `css_validity_container_test.go`; suite count is 76.
+- [x] Review naming and paired positive/negative assertions; no cleanup churn required.
+- [x] Record recent Actions runs as queued; no completed exact-HEAD result available at handoff time.
+- [x] Record that local `go test ./...` and `go vet ./...` were not run because no local Go workspace is available.
+- [x] Continue development independently of CI status.
+- Detailed record: [342-stage-2-css-form-state-validation-handoff.md](development/342-stage-2-css-form-state-validation-handoff.md).
