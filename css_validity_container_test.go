@@ -753,3 +753,52 @@ func TestCSSRangeStepMismatchUsesNearestAllowedValue(t *testing.T) {
   })
  }
 }
+
+func TestCSSHTMLFloatingPointParserUsesHTMLGrammar(t *testing.T) {
+ valid := []string{"0", "-1", "1.25", ".5", "1.", "1e3", "-1.25E-3", " \t2.5\n"}
+ for _, value := range valid {
+  if _, ok := parseCSSHTMLFloatingPointRat(value); !ok {
+   t.Errorf("parseCSSHTMLFloatingPointRat(%q) rejected valid HTML number", value)
+  }
+ }
+ invalid := []string{"", "+1", "NaN", "Inf", "-Infinity", "0x1p2", "1e", "--1", ".", "1.2.3"}
+ for _, value := range invalid {
+  if _, ok := parseCSSHTMLFloatingPointRat(value); ok {
+   t.Errorf("parseCSSHTMLFloatingPointRat(%q) accepted invalid HTML number", value)
+  }
+ }
+ if _, ok := parseCSSHTMLFloatingPoint("1e9999"); ok {
+  t.Error("parseCSSHTMLFloatingPoint accepted a value that overflows float64")
+ }
+}
+
+func TestCSSNumericRangePseudoClassesRejectNonHTMLNumberTokens(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="number-nan" type="number" min="0" max="10" value="NaN">
+  <input id="number-inf" type="number" min="0" max="10" value="Inf">
+  <input id="number-hex" type="number" min="0" max="10" value="0x1p2">
+  <input id="number-leading-plus" type="number" min="0" max="10" value="+5">
+  <input id="number-exponent" type="number" min="0" max="10" value="1e1">
+  <input id="range-invalid-value" type="range" min="0" max="10" value="NaN">
+  <input id="range-invalid-min" type="range" min="NaN" max="10" value="5">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, id := range []string{"number-nan", "number-inf", "number-hex", "number-leading-plus"} {
+  for _, suffix := range []string{":in-range", ":out-of-range"} {
+   selector := "#"+id+suffix
+   if got := findCSSMatch(doc.root, selector); got != nil {
+    t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+   }
+  }
+ }
+ for _, selector := range []string{
+  `#number-exponent:in-range`,
+  `#range-invalid-value:in-range`,
+  `#range-invalid-min:in-range`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+}
