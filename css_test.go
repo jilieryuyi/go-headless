@@ -2602,3 +2602,40 @@ func TestCSSNthChildOfFilterNestedStructuralPseudoWithNonMatchingSiblings(t *tes
 		t.Fatalf("nested structural filter matched %v, want id=three", got)
 	}
 }
+
+
+func TestCSSHasSpecificityUsesMaximumRelativeSelectorBranch(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		"#card.featured { color: red; }"+
+		".card:has(> .direct, > #never) { color: blue; }"+
+		"</style></head><body>"+
+		"<div id=\"card\" class=\"card featured\"><span class=\"direct\"></span></div>"+
+		"</body></html>"))
+	if err != nil { t.Fatal(err) }
+
+	style, err := doc.ComputedStyle("#card")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Fatalf(":has() should use maximum relative selector-list specificity even for a non-matching branch: got %q, want blue", got)
+	}
+}
+
+func TestCSSHasSpecificityIncludesNestedIsAndExcludesWhere(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		"#card.featured { color: red; }"+
+		".card:has(> :is(.direct, #never)) { color: blue; }"+
+		".card:has(> :where(#never, .direct)) { background-color: green; }"+
+		"</style></head><body>"+
+		"<div id=\"card\" class=\"card featured\"><span class=\"direct\"></span></div>"+
+		"</body></html>"))
+	if err != nil { t.Fatal(err) }
+
+	style, err := doc.ComputedStyle("#card")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Fatalf("nested :is() maximum specificity in :has() = %q, want blue", got)
+	}
+	if got, _ := style.Get("background-color"); got != "green" {
+		t.Fatalf("zero-specificity :where() argument should not prevent matching: got %q, want green", got)
+	}
+}
