@@ -47,3 +47,7 @@ Added `.github/workflows/css-has-fuzz.yml` in commit `e49a8be84980fba93a66b00ca9
 The bounded fuzz workflow was automatically started by the workflow-file push: [run 50219070471](https://github.com/jilieryuyi/go-headless/actions/runs/50219070471). Checkout and Go setup completed; the 30-second fuzz step was still running at the latest inspection. Do not treat this as a pass until the run completes successfully.
 
 The regular CI run for the source commit, [50218843117](https://github.com/jilieryuyi/go-headless/actions/runs/50218843117), still has successful Ubuntu and Windows jobs while macOS remains queued.
+
+## Nested functional-selector seed
+
+Extended the fuzz seed corpus in commit `be7776392b0263c9edb0d2de3daaf83e17d0d7ba` with a nested `:has(:has(:has(.target)))` case. This drives recursive functional-pseudo matching from the relative-selector path, complementing the existing single-level nested functional seed. The new source commit triggers the path-filtered bounded fuzz workflow again; its result remains pending until Actions completes.
