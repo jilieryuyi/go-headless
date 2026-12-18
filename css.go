@@ -2395,7 +2395,7 @@ func isCSSRadioGroupMissingValue(node *xhtml.Node) bool {
 func isCSSValidEmailAddress(value string) bool {
  if value == "" || strings.Count(value, "@") != 1 ||
   strings.HasPrefix(value, "@") || strings.HasSuffix(value, "@") ||
-  strings.ContainsAny(value, " \\t\\r\\n,") {
+  strings.ContainsAny(value, " \t\r\n,") {
   return false
  }
  return true
