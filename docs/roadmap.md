@@ -1984,3 +1984,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add ordered attribute introspection and toggle support.
 - [ ] Add colocated tests and validate across supported platforms.
 - Detailed record: [Stage 217](development/217-stage-1-dom-attribute-introspection-toggle.md).
+
+
+### Stage 217 — Element attribute introspection and toggle
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated attribute introspection and toggle tests.
+- [x] Implement ordered attribute names/count and forced/unforced toggling.
+- [ ] Verify exact-head tests and vet across supported platforms (run `50283621817`: Ubuntu/Windows running, macOS queued).
+- Detailed record: [Stage 217](development/217-stage-1-dom-attribute-introspection-toggle.md).
