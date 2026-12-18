@@ -2798,3 +2798,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Exact test commit run [50308796301](https://github.com/jilieryuyi/go-headless/actions/runs/50308796301): Ubuntu and Windows tests/vet passed.
 - [ ] macOS tests/vet remain queued.
 - Detailed record: [285-stage-2-css-aggregate-validity-form-owner-isolation.md](development/285-stage-2-css-aggregate-validity-form-owner-isolation.md).
+
+
+### Stage 286 — Placeholder-shown type fallback and value boundaries
+
+**Status: PLANNED**
+
+- [x] Audit the existing matcher and baseline test coverage.
+- [ ] Add boundary regressions to `css_placeholder_test.go`.
+- [ ] Cover empty/unknown input type fallback and non-text-entry types.
+- [ ] Cover empty placeholder attributes and whitespace values.
+- [ ] Verify readonly/disabled independence.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- Detailed record: [286-stage-2-css-placeholder-shown-boundaries.md](development/286-stage-2-css-placeholder-shown-boundaries.md).
