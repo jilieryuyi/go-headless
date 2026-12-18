@@ -2123,6 +2123,92 @@ func isCSSControlStaticallyInvalid(node *xhtml.Node) bool {
 
 // isCSSInputStepMismatch evaluates the static step constraint for number and
 // range inputs. Rational arithmetic avoids false mismatches from float rounding.
+func cssFloorRat(value *big.Rat) *big.Int {
+	return new(big.Int).Div(value.Num(), value.Denom())
+}
+
+func cssCeilRat(value *big.Rat) *big.Int {
+	floor := cssFloorRat(value)
+	if new(big.Rat).SetInt(floor).Cmp(value) != 0 {
+		floor.Add(floor, big.NewInt(1))
+	}
+	return floor
+}
+
+// nearestCSSRangeStepValue returns the nearest step-aligned value within the
+// effective range. Exact ties prefer the greater value, per the HTML algorithm.
+func nearestCSSRangeStepValue(value, base, step, min, max *big.Rat) (*big.Rat, bool) {
+	if value == nil || base == nil || step == nil || min == nil || max == nil || step.Sign() <= 0 {
+		return nil, false
+	}
+	lowerQuotient := new(big.Rat).Quo(new(big.Rat).Sub(min, base), step)
+	lower := cssCeilRat(lowerQuotient)
+	var upper *big.Int
+	if max.Cmp(min) >= 0 {
+		upperQuotient := new(big.Rat).Quo(new(big.Rat).Sub(max, base), step)
+		upper = cssFloorRat(upperQuotient)
+		if lower.Cmp(upper) > 0 { return nil, false }
+	}
+	quotient := new(big.Rat).Quo(new(big.Rat).Sub(value, base), step)
+	nearest := cssFloorRat(quotient)
+	fraction := new(big.Rat).Sub(quotient, new(big.Rat).SetInt(nearest))
+	if new(big.Rat).Mul(fraction, big.NewRat(2, 1)).Cmp(big.NewRat(1, 1)) >= 0 {
+		nearest.Add(nearest, big.NewInt(1))
+	}
+	if nearest.Cmp(lower) < 0 { nearest.Set(lower) }
+	if upper != nil && nearest.Cmp(upper) > 0 { nearest.Set(upper) }
+	return new(big.Rat).Add(base, new(big.Rat).Mul(step, new(big.Rat).SetInt(nearest))), true
+}
+
+func isCSSRangeInputStepMismatch(valueText string, hasValue bool, minText string, hasMin bool, maxText string, hasMax bool, stepText string, hasStep bool) bool {
+	parse := func(raw string) (*big.Rat, bool) {
+		value, ok := new(big.Rat).SetString(trimCSSWhitespace(raw))
+		return value, ok
+	}
+	min := new(big.Rat)
+	max := big.NewRat(100, 1)
+	var minAttribute *big.Rat
+	if hasMin {
+		if parsed, ok := parse(minText); ok {
+			min.Set(parsed)
+			minAttribute = new(big.Rat).Set(parsed)
+		}
+	}
+	if hasMax {
+		if parsed, ok := parse(maxText); ok { max.Set(parsed) }
+	}
+	defaultValue := new(big.Rat).Set(min)
+	if max.Cmp(min) >= 0 {
+		defaultValue.Add(min, max)
+		defaultValue.Quo(defaultValue, big.NewRat(2, 1))
+	}
+	value := new(big.Rat).Set(defaultValue)
+	var valueAttribute *big.Rat
+	if hasValue {
+		if parsed, ok := parse(valueText); ok {
+			valueAttribute = new(big.Rat).Set(parsed)
+			value.Set(parsed)
+		}
+	}
+	if value.Cmp(min) < 0 { value.Set(min) }
+	if max.Cmp(min) >= 0 && value.Cmp(max) > 0 { value.Set(max) }
+
+	if hasStep && equalCSSASCIIInsensitive(trimCSSWhitespace(stepText), "any") { return false }
+	step := big.NewRat(1, 1)
+	if hasStep {
+		if parsed, ok := parse(stepText); ok && parsed.Sign() > 0 { step = parsed }
+	}
+	base := new(big.Rat)
+	switch {
+	case minAttribute != nil:
+		base.Set(minAttribute)
+	case valueAttribute != nil:
+		base.Set(valueAttribute)
+	}
+	_, found := nearestCSSRangeStepValue(value, base, step, min, max)
+	return !found
+}
+
 func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
 	if node == nil || node.Type != xhtml.ElementNode ||
 		!equalCSSASCIIInsensitive(node.Data, "input") {
@@ -2144,6 +2230,9 @@ func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
 		case "step":
 			stepText, hasStep = attr.Val, true
 		}
+	}
+	if kind == "range" {
+		return isCSSRangeInputStepMismatch(valueText, hasValue, minText, hasMin, "", false, stepText, hasStep), true
 	}
 	if !hasValue || trimCSSWhitespace(valueText) == "" { return false, true }
 	value, ok := new(big.Rat).SetString(trimCSSWhitespace(valueText))
