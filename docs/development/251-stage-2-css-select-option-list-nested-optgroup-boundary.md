@@ -6,9 +6,9 @@ Match the HTML option-list traversal boundary for nested optgroup elements. An o
 
 ## Plan and progress
 
-- [ ] Audit option-list traversal against the HTML Standard tree-walk exclusions.
-- [ ] Stop traversal when an optgroup is encountered beneath an already-entered optgroup.
-- [ ] Add root `css_test.go` DOM-level regressions proving nested optgroup options cannot satisfy required validity or alter implicit option ordering.
+- [x] Audit option-list traversal against the HTML Standard tree-walk exclusions.
+- [x] Stop traversal when an optgroup is encountered beneath an already-entered optgroup, including intervening wrapper nodes.
+- [x] Add root `css_test.go` DOM-level regressions proving nested optgroup options cannot satisfy required validity or override a placeholder.
 - [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; continue regardless of CI failures.
 
 ## Scope
@@ -24,6 +24,7 @@ Match the HTML option-list traversal boundary for nested optgroup elements. An o
 ## Commits
 
 - Plan: pending.
-- Implementation: pending.
-- Tests: pending.
-- Verification: pending.
+- Plan: `a5e4aaa1cc7fcbd8d26892d195350a260336db85`.
+- Implementation: `fe2c7944c24406e92d9eed11183cfd312ae7f6d4`.
+- Tests: `4c797c05acbfbd90b44db59101f9a4d734d5dfe2`.
+- Verification: Go run `50297180872` queued; CSS fuzz run `50297180989` in progress.
