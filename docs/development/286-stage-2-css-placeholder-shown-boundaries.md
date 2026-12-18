@@ -23,4 +23,10 @@ Static parsed markup only. The tests do not attempt to model browser autofill, u
 
 - Regression tests committed; CI validation pending.
 
-Test commit: [7d19cbb6496b7517ac20de2172c72e666a5358eb](https://github.com/jilieryuyi/go-headless/commit/7d19cbb6496b7517ac20de2172c72e666a5358eb).
+Test commit: [30a79ce6f43f8d60e2e927b9640c51345f737d8a](https://github.com/jilieryuyi/go-headless/commit/30a79ce6f43f8d60e2e927b9640c51345f737d8a).
+
+## CI update
+
+- Exact final test commit: [30a79ce6f43f8d60e2e927b9640c51345f737d8a](https://github.com/jilieryuyi/go-headless/commit/30a79ce6f43f8d60e2e927b9640c51345f737d8a).
+- Workflow run: [50309229888](https://github.com/jilieryuyi/go-headless/actions/runs/50309229888).
+- Run was queued at the last check; platform jobs have not yet reported results.
