@@ -3,6 +3,8 @@ package goheadless
 import (
 	"strings"
 	"testing"
+
+	xhtml "golang.org/x/net/html"
 )
 
 func TestElementAttributeMutation(t *testing.T) {
