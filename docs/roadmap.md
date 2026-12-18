@@ -774,3 +774,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Add positive and negative coverage that exercises cache promotion in root `css_test.go`.
 - [ ] Verify exact-head tests, vet, benchmark allocations, and cross-platform CI.
 - [ ] Compare benchmark output against the Stage 123 baseline before claiming a performance improvement.
+
+
+- [Stage 2 CSS `:has()` memo-cache promotion benchmarks](development/126-stage-2-css-has-memo-cache-benchmarks.md)
+
+### Stage 126 — Benchmark CSS `:has()` memo-cache promotion
+
+- [x] Add a shallow descendant-backtracking benchmark that remains within the inline cache.
+- [x] Add a deep descendant-backtracking benchmark that forces map promotion.
+- [x] Keep DOM construction and selector parsing outside the timed loop.
+- [ ] Run exact-head tests, vet, and both CSS `:has()` allocation benchmarks.
+- [ ] Compare measurements with Stage 123 baseline and Stage 125 implementation.
