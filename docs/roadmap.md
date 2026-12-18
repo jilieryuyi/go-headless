@@ -1776,3 +1776,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add escaped-identifier multi-branch specificity regressions in root `css_test.go`.
 - [ ] Verify exact-head tests/vet on Ubuntu, macOS, and Windows plus bounded selector Fuzz.
 - Detailed record: [Stage 203](development/203-stage-2-css-has-relative-selector-list-specificity-maximum.md).
+
+
+### Stage 204 — Diagnose CSS :has() relative-selector fuzz failure
+
+**Status: PLANNED / INVESTIGATION**
+
+- [x] Identify the failed bounded relative-selector Fuzz step in run [50277857688](https://github.com/jilieryuyi/go-headless/actions/runs/50277857688).
+- [x] Inspect the existing colocated fuzz target and corpus.
+- [ ] Retrieve detailed failure output or reproduce before assigning a root cause.
+- [ ] Add a minimized regression and fix only a demonstrated defect.
+- Detailed record: [Stage 204](development/204-stage-2-css-has-relative-selector-fuzz-failure-diagnosis.md).
