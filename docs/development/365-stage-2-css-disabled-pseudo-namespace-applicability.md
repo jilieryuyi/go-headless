@@ -32,11 +32,12 @@ Ensure `:enabled` and `:disabled` apply only to HTML form-associated elements, n
 - Initial regression test: `1ee7b991954928ff74c356203945c9382b1dadff`.
 - Expanded foreign required/validity coverage: `e2eb28133a436036c84bfc56e02ad7d82c7d7379`.
 - Required/optional namespace guard: `a8e6a77d15cd32bd6516c1ac67fdd49e22bfb0fa`.
+- Helper documentation commit: `a9251d77b53732404ab725c2a5d235a3067b1ac7`.
 
 ## Validation
 
 - Run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603) checked out `0a991e2e2f5a69277eab7f91120f4dbbaf91712c`; Ubuntu and Windows test/vet passed, macOS remains queued. This run predates the expanded test and required/optional guard.
-- Final head `a8e6a77` has no exact-head run associated yet; validation remains pending.
+- Final head `a9251d7` (including expanded tests and required/optional guard) has no exact-head run associated yet; validation remains pending.
 
 ## Status
 
