@@ -1361,9 +1361,10 @@ Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-
 
 ### Stage 157 — CSS shorthand expansion and cascade boundaries
 
-**Status: PLANNED**
+**Status: IN PROGRESS**
 
-- [ ] Verify shorthand-expanded longhands retain declaration order, importance, specificity, and stylesheet order.
-- [ ] Cover margin/padding and overflow axis expansion in computed styles.
-- [ ] Keep regression tests in root `css_test.go`; fix only reproducible defects.
+- [x] Add computed-style regression coverage for shorthand followed by longhand and the reverse order.
+- [x] Cover important shorthand versus normal longhand, and normal shorthand versus important longhand.
+- [x] Cover selector specificity, stylesheet source order, and overflow axis expansion.
+- [ ] Verify the new regression test in CI; fix only reproducible defects.
 - Detailed record: [157-stage-2-css-shorthand-cascade-boundaries.md](157-stage-2-css-shorthand-cascade-boundaries.md).
