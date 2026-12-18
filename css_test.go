@@ -5009,3 +5009,29 @@ func TestCSSSelectorSpecificityVectorBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSAttributeNamesUseASCIICaseInsensitiveMatching(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "DATA-ID", Val: "Alpha"},
+			{Key: "Key", Val: "value"},
+		},
+	}
+	for _, tc := range []struct {
+		selector string
+		want     bool
+	}{
+		{"[data-id]", true},
+		{"[DATA-ID]", true},
+		{"[key]", false},
+		{"[KEY]", false},
+		{"[Key]", true},
+	} {
+		if got := matchesCSSAttributeSelector(node, tc.selector[1:len(tc.selector)-1]); got != tc.want {
+			t.Errorf("matchesCSSAttributeSelector(%q) = %v, want %v", tc.selector, got, tc.want)
+		}
+	}
+}
