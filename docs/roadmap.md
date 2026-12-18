@@ -3481,9 +3481,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 363 — Native form-control editability at foreign-content HTML integration points
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
-- [ ] Audit HTML input/textarea namespace and native editability at SVG `foreignObject` and MathML `annotation-xml` integration points.
-- [ ] Add colocated tests in css_editability_test.go for editable, readonly, and disabled controls.
-- [ ] Verify contenteditable ancestors do not override native control editability.
-- [ ] Keep production code unchanged unless a demonstrated defect is found; CI does not gate subsequent work.
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Audit HTML input/textarea namespace and native editability at SVG `foreignObject` and MathML `annotation-xml` integration points.
+- [x] Add colocated tests in css_editability_test.go for editable, readonly, and disabled controls.
+- [x] Verify contenteditable ancestors do not override native control editability.
+- [x] No production defect demonstrated; this stage is test-only.
+- [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [363-stage-2-css-native-control-editability-integration-points.md](development/363-stage-2-css-native-control-editability-integration-points.md).
