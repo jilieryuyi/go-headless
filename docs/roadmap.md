@@ -2332,9 +2332,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 243 — CSS select placeholder option text-value whitespace
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Align fallback option values with ASCII-whitespace trimming for placeholder applicability.
-- [ ] Cover whitespace-only and non-empty option text without explicit `value`.
+- [x] Align fallback option values with ASCII-whitespace trimming for placeholder applicability.
+- [x] Cover whitespace-only and non-empty option text without explicit `value`.
 - [ ] Run tests/vet and cross-platform CI; continue regardless of unrelated CI failures.
 - Detailed record: [243-stage-2-css-select-placeholder-text-value-whitespace.md](development/243-stage-2-css-select-placeholder-text-value-whitespace.md).
