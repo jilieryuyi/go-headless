@@ -8560,3 +8560,36 @@ func TestCSSNthChildSelectorFiltersInheritDefaultNamespace(t *testing.T) {
 		t.Fatal("HTML sibling unexpectedly matched a default-namespaced nth-child filter")
 	}
 }
+
+
+func TestCSSNthOfTypeCountsNamespacesSeparately(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	htmlFirst := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "id", Val: "html-first"}}}
+	svgFirst := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "id", Val: "svg-first"}}}
+	mathOnly := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math", Attr: []xhtml.Attribute{{Key: "id", Val: "math-only"}}}
+	svgLast := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "id", Val: "svg-last"}}}
+	htmlLast := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "id", Val: "html-last"}}}
+	for _, child := range []*xhtml.Node{htmlFirst, svgFirst, mathOnly, svgLast, htmlLast} {
+		parent.AppendChild(child)
+	}
+
+	for _, tc := range []struct {
+		node     *xhtml.Node
+		selector string
+		want     bool
+	}{
+		{htmlFirst, ":nth-of-type(1)", true},
+		{htmlLast, ":nth-of-type(2)", true},
+		{svgFirst, ":nth-of-type(1)", true},
+		{svgLast, ":nth-of-type(2)", true},
+		{svgLast, ":nth-last-of-type(1)", true},
+		{mathOnly, ":nth-of-type(1)", true},
+		{mathOnly, ":nth-last-of-type(1)", true},
+		{svgFirst, ":nth-of-type(2)", false},
+		{htmlFirst, ":nth-last-of-type(1)", false},
+	} {
+		if got := matchesCSSCompoundWithNamespaces(tc.node, tc.selector, nil, nil); got != tc.want {
+			t.Errorf("matchesCSSCompoundWithNamespaces(%s, %q) = %v, want %v", attribute(tc.node, "id"), tc.selector, got, tc.want)
+		}
+	}
+}
