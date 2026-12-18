@@ -2135,7 +2135,8 @@ func cssSelectOptions(selectNode *xhtml.Node) []*xhtml.Node {
    }
    // A nested select owns its own option list and must not contribute
    // options or selectedness to this select.
-   if equalCSSASCIIInsensitive(child.Data, "select") {
+   if equalCSSASCIIInsensitive(child.Data, "select") ||
+    equalCSSASCIIInsensitive(child.Data, "datalist") {
     continue
    }
    if equalCSSASCIIInsensitive(child.Data, "option") {
