@@ -2505,3 +2505,69 @@ func TestCSSRequiredRadioGroupsAndCheckboxesUseDistinctRequiredness(t *testing.T
 		}
 	}
 }
+
+
+func TestCSSRequiredCheckboxValidityRespectsDisabledFieldsetLegendBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="barred-checkbox-form">
+			<fieldset id="barred-checkbox-fieldset" disabled>
+				<legend>Disabled controls
+					<input id="barred-required-checkbox" type="checkbox" required>
+				</legend>
+				<input id="disabled-required-checkbox" type="checkbox" required>
+			</fieldset>
+		</form>
+		<form id="legend-checkbox-form">
+			<fieldset id="legend-checkbox-fieldset" disabled>
+				<legend>First legend
+					<input id="eligible-legend-required-checkbox" type="checkbox" required>
+				</legend>
+				<input id="barred-peer-checkbox" type="checkbox" required>
+			</fieldset>
+		</form>
+		<form id="nested-disabled-checkbox-form">
+			<fieldset id="outer-disabled-checkbox-fieldset" disabled>
+				<legend>Outer legend</legend>
+				<fieldset id="inner-disabled-checkbox-fieldset" disabled>
+					<legend>Inner legend
+						<input id="nested-legend-required-checkbox" type="checkbox" required>
+					</legend>
+				</fieldset>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#barred-checkbox-form:valid`,
+		`#barred-checkbox-fieldset:valid`,
+		`#legend-checkbox-form:invalid`,
+		`#legend-checkbox-fieldset:invalid`,
+		`#eligible-legend-required-checkbox:invalid`,
+		`#nested-disabled-checkbox-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#barred-required-checkbox:valid`,
+		`#barred-required-checkbox:invalid`,
+		`#disabled-required-checkbox:valid`,
+		`#disabled-required-checkbox:invalid`,
+		`#barred-checkbox-form:invalid`,
+		`#barred-checkbox-fieldset:invalid`,
+		`#eligible-legend-required-checkbox:valid`,
+		`#legend-checkbox-form:valid`,
+		`#legend-checkbox-fieldset:valid`,
+		`#nested-legend-required-checkbox:valid`,
+		`#nested-legend-required-checkbox:invalid`,
+		`#nested-disabled-checkbox-form:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
