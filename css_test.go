@@ -2897,7 +2897,7 @@ func TestCSSHasMemoizedBacktrackingAcrossMixedCombinators(t *testing.T) {
 			<div class="item"><div class="middle"><span class="target"></span></div></div>
 		</section>
 		<section class="card" id="unmatched">
-			<div class="group"><span class="noise"></span></div>
+			<div class="not-group"><span class="noise"></span></div>
 			<div class="item"><div class="middle"><span class="target"></span></div></div>
 		</section>
 	</body></html>`))
@@ -2908,7 +2908,7 @@ func TestCSSHasMemoizedBacktrackingAcrossMixedCombinators(t *testing.T) {
 		want string
 	}{
 		{"matched", "blue"},
-		{"unmatched", "blue"},
+		{"unmatched", "red"},
 	} {
 		style, err := doc.ComputedStyle("#"+tc.id)
 		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.id, err) }
