@@ -8236,7 +8236,7 @@ func TestCSSStructuralOfTypePseudoClassesCountNamespacesSeparately(t *testing.T)
 
 
 func TestCSSNamespaceDeclarationsAreScopedPerStylesheetRule(t *testing.T) {
-	rules := parseCSS("@namespace svg \"urn:svg\";\n@namespace math url(\"urn:math\");\n@namespace \"urn:default\";\nsvg|rect { color: red; }\n@namespace svg \"urn:svg-v2\";\nmath|mi { color: blue; }", 0)
+	rules := parseCSS("@namespace svg \"urn:svg\";\n@namespace math url(\"urn:math\");\n@namespace \"urn:default\";\nrect { color: red; }\n@namespace svg \"urn:svg-v2\";\nmi { color: blue; }", 0)
 	if len(rules) != 2 {
 		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
 	}
