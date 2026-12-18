@@ -15,3 +15,14 @@ Model the static `type=email multiple` constraint: each comma-separated address 
 ## Status
 
 - Plan recorded; implementation pending.
+
+## Progress update
+
+- [x] Added comma-separated parsing for `type=email multiple`.
+- [x] Trimmed surrounding ASCII whitespace on each list member and reject empty/malformed members.
+- [x] Kept single-email mode separate and reject comma-separated values when `multiple` is absent.
+- [x] Added colocated control and form-aggregate regressions in `css_validity_container_test.go`.
+- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+
+Implementation commits: [e90f0d0f81545f57d24285cc2783ad78344d0960](https://github.com/jilieryuyi/go-headless/commit/e90f0d0f81545f57d24285cc2783ad78344d0960), [42024e5a7f1ac844cc2ce0165b5b5c27c7819231](https://github.com/jilieryuyi/go-headless/commit/42024e5a7f1ac844cc2ce0165b5b5c27c7819231).
+Test commit: [2c7ffb85a28d473d75124b7b3b14040aa2302543](https://github.com/jilieryuyi/go-headless/commit/2c7ffb85a28d473d75124b7b3b14040aa2302543).
