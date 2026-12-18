@@ -1950,7 +1950,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implement safe element-only navigation and mutation APIs.
 - [x] Diagnose test-only wrapper pointer identity assumptions; tests now compare the underlying HTML nodes.
 - [x] Correct navigation tests to compare underlying node identity, not wrapper pointers.
-- [ ] Verify exact-fix tests and vet across supported platforms (run `50283317511` queued).
+- [x] Exact-fix Ubuntu and Windows tests/vet passed.
+- [ ] macOS tests/vet remains queued (run `50283317511`).
 - Detailed record: [Stage 215](development/215-stage-1-dom-tree-navigation-mutation.md).
 
 
@@ -1970,5 +1971,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Add colocated tests for tag-name and class-name collections.
 - [x] Implement document and descendant-scoped element collection methods.
-- [ ] Verify exact-head tests and vet across supported platforms.
+- [x] Ubuntu and Windows tests/vet passed on the corrected exact implementation head.
+- [ ] macOS tests/vet remains queued (run `50283317511`).
 - Detailed record: [Stage 216](development/216-stage-1-dom-collection-helpers.md).
