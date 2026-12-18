@@ -2627,3 +2627,70 @@ func TestCSSDisabledFieldsetCheckboxesRespectExplicitFormOwners(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSRequiredOptionalPseudoClassesRespectAttributeApplicability(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form>
+			<input id="required-text" type="text" required>
+			<input id="optional-text" type="text">
+			<input id="required-checkbox" type="checkbox" required>
+			<input id="optional-radio" type="radio" name="choice">
+			<input id="barred-hidden" type="hidden" required>
+			<input id="barred-button" type="button" required>
+			<input id="barred-submit" type="submit" required>
+			<input id="barred-reset" type="reset" required>
+			<input id="barred-image" type="image" required>
+			<input id="barred-range" type="range" required>
+			<input id="barred-color" type="color" required>
+			<input id="required-unknown-type" type="unrecognized-state" required>
+			<input id="optional-empty-type" type="">
+			<input id="optional-omitted-type">
+			<select id="required-select" required></select>
+			<select id="optional-select"></select>
+			<textarea id="required-textarea" required></textarea>
+			<textarea id="optional-textarea"></textarea>
+			<button id="not-required-capable" required>button</button>
+			<div id="not-a-control" required>content</div>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	required := []string{
+		"#required-text", "#required-checkbox", "#required-unknown-type",
+		"#required-select", "#required-textarea",
+	}
+	optional := []string{
+		"#optional-text", "#optional-radio", "#optional-empty-type",
+		"#optional-omitted-type", "#optional-select", "#optional-textarea",
+	}
+	for _, id := range required {
+		if got := findCSSMatch(doc.root, id+":required"); got == nil {
+			t.Errorf("%s should match :required", id)
+		}
+		if got := findCSSMatch(doc.root, id+":optional"); got != nil {
+			t.Errorf("%s unexpectedly matched :optional", id)
+		}
+	}
+	for _, id := range optional {
+		if got := findCSSMatch(doc.root, id+":optional"); got == nil {
+			t.Errorf("%s should match :optional", id)
+		}
+		if got := findCSSMatch(doc.root, id+":required"); got != nil {
+			t.Errorf("%s unexpectedly matched :required", id)
+		}
+	}
+	for _, id := range []string{
+		"#barred-hidden", "#barred-button", "#barred-submit", "#barred-reset",
+		"#barred-image", "#barred-range", "#barred-color",
+		"#not-required-capable", "#not-a-control",
+	} {
+		for _, pseudo := range []string{":required", ":optional"} {
+			if got := findCSSMatch(doc.root, id+pseudo); got != nil {
+				t.Errorf("%s%s unexpectedly matched #%s", id, pseudo, attribute(got, "id"))
+			}
+		}
+	}
+}
