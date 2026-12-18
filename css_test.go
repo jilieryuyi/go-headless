@@ -4262,7 +4262,10 @@ func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
 		"#first-p:last-child",
 		"#last-p:first-child",
 		"#first-p:only-child",
-		"#only-p:first-child + #only-p:last-child",
+		"#first-p:only-of-type",
+		"#last-p:only-of-type",
+		"#middle:first-child",
+		"#middle:only-child",
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("%s unexpectedly matched id=%s", selector, attribute(got, "id"))
