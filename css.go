@@ -657,7 +657,7 @@ func splitCSS(source string, delimiter byte) []string {
 			if ch == delimiter && len(stack) == 0 {
 				parts = append(parts, trimCSSWhitespace(source[start:i]))
 				start = i + 1
-			} else if ch == ';' && delimiter == ';' && len(stack) > 0 && looksLikeCSSDeclaration(source[i+1:]) && !hasCSSComponentCloser(source[i+1:], stack) {
+			} else if ch == ';' && delimiter == ';' && len(stack) > 0 && !hasCSSBlockComponent(stack) && looksLikeCSSDeclaration(source[i+1:]) && !hasCSSComponentCloser(source[i+1:], stack) {
 				// An unclosed component value is malformed. If the text after a
 				// semicolon starts a declaration, treat it as a recovery boundary.
 				parts = append(parts, trimCSSWhitespace(source[start:i]))
@@ -667,6 +667,17 @@ func splitCSS(source string, delimiter byte) []string {
 		}
 	}
 	return append(parts, trimCSSWhitespace(source[start:]))
+}
+
+// hasCSSBlockComponent reports whether recovery is currently inside a curly simple block.
+// Semicolons inside such blocks are component-value content, not declaration boundaries.
+func hasCSSBlockComponent(stack []byte) bool {
+	for _, opening := range stack {
+		if opening == '{' {
+			return true
+		}
+	}
+	return false
 }
 
 func hasCSSComponentCloser(source string, initialStack []byte) bool {

@@ -1790,3 +1790,14 @@ Stage 185 follow-up: a new regression prevents malformed-function recovery from 
 
 
 Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows because the new lookahead guard stopped at semicolons inside existing curly component values. Restricted the guard to dangling parenthesis/bracket stacks in 256bafee. Exact-head Go 50267770424 and CSS Fuzz 50267770283 queued.
+
+
+### Stage 186 — CSS declaration recovery after nested simple blocks
+
+- [x] Prevent malformed declaration recovery from splitting semicolons while a curly simple block remains open.
+- [x] Resume bounded recovery after the curly block closes and an unmatched parenthesis/bracket remains.
+- [x] Add parenthesis, bracket, crossed-delimiter, nested-curly recovery, and balanced-curly negative-control cases in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Verify bounded CSS fuzz on the exact code head.
+- Detailed record: [Stage 186](186-stage-2-css-declaration-recovery-after-nested-simple-blocks.md).
+

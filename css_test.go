@@ -5854,3 +5854,61 @@ func TestParseCSSDoesNotUseFollowingRuleCloserForMalformedFunctionRecovery(t *te
 		t.Fatalf("following rule color = %q, want blue", got)
 	}
 }
+
+
+func TestSplitCSSRecoversAfterUnclosedComponentsOutsideCurlyBlocks(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		first string
+	}{
+		{
+			name:  "unclosed-parenthesis",
+			input: "color: fn(broken; background: red",
+			first: "color: fn(broken",
+		},
+		{
+			name:  "unclosed-bracket",
+			input: "color: [broken; background: red",
+			first: "color: [broken",
+		},
+		{
+			name:  "crossed-nested-delimiters",
+			input: "color: fn([broken); background: red",
+			first: "color: fn([broken)",
+		},
+		{
+			name:  "recover-after-nested-curly-block",
+			input: "color: fn({label: one; next: two}; background: red",
+			first: "color: fn({label: one; next: two}",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parts := splitCSS(tt.input, ';')
+			if len(parts) != 2 {
+				t.Fatalf("splitCSS() returned %d parts, want 2: %#v", len(parts), parts)
+			}
+			if parts[0] != tt.first {
+				t.Errorf("first part = %q, want %q", parts[0], tt.first)
+			}
+			if parts[1] != "background: red" {
+				t.Errorf("second part = %q, want %q", parts[1], "background: red")
+			}
+		})
+	}
+}
+
+func TestSplitCSSPreservesSemicolonsInsideBalancedCurlyComponentValues(t *testing.T) {
+	input := "content: fn({label: one; next: two}); background: red"
+	parts := splitCSS(input, ';')
+	if len(parts) != 2 {
+		t.Fatalf("splitCSS() returned %d parts, want 2: %#v", len(parts), parts)
+	}
+	if parts[0] != "content: fn({label: one; next: two})" {
+		t.Errorf("first part = %q, want complete curly component value", parts[0])
+	}
+	if parts[1] != "background: red" {
+		t.Errorf("second part = %q, want %q", parts[1], "background: red")
+	}
+}

@@ -1597,3 +1597,16 @@ Stage 185 follow-up: added a regression against borrowing a closing delimiter fr
 
 
 Stage 185 CI correction: the first bounded-lookahead implementation incorrectly treated semicolons inside curly component values as recovery boundaries (Go run 50267596934 failed on Ubuntu/Windows). The guard is now limited to dangling parentheses/brackets in commit `256bafee`; corrected-head Go run 50267770424 and CSS Fuzz run 50267770283 are running, with macOS queued.
+
+
+### Stage 186 — CSS declaration recovery after nested simple blocks
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Keep semicolons inside open curly component values from triggering malformed declaration recovery.
+- [x] Resume recovery after the curly component closes when an outer parenthesis/bracket remains malformed.
+- [x] Cover unclosed parentheses/brackets, crossed delimiters, nested curly recovery, and balanced-curly preservation in root `css_test.go`.
+- [ ] Exact-head Go test/vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head bounded CSS fuzz.
+- Detailed record: [Stage 186](development/186-stage-2-css-declaration-recovery-after-nested-simple-blocks.md).
+
