@@ -30,4 +30,4 @@ Make the supported static form-validity matcher treat an applicable numeric inpu
 
 - Plan/record: 8f89d0bdef2cec2c8e01b73af4e7cad8180985f4.
 - Implementation: 1c489aff17c591dc63eeff149fd5a90b3e860577.
-- Verification update: range-composition assertion resolved; Ubuntu full tests/vet passed on descendant commit 85dc645b012ee11c005cf054f05c410962ed296b in run 50289453012. Windows in progress; macOS queued.
+- Verification update: range-composition assertion resolved; Ubuntu and Windows full tests/vet passed on descendant commit 85dc645b012ee11c005cf054f05c410962ed296b in run 50289453012; macOS remains queued.
