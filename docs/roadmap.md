@@ -2816,12 +2816,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 287 — Range pseudo-class applicability versus validity candidacy
 
-**Status: UBUNTU PASSED — WINDOWS RUNNING; MACOS QUEUED**
+**Status: UBUNTU/WINDOWS PASSED — MACOS QUEUED**
 
 - [x] Audit `isCSSInputInRange` and its constraint-validation coupling.
 - [x] Add disabled/readonly range-pseudo regression tests in `css_validity_container_test.go`.
 - [x] Preserve constraint-validation candidacy after existing regression tests confirmed its applicability behavior.
 - [x] Verify supported input types, invalid/missing bounds, range defaults, inclusive bounds, and one-sided ranges.
-- [x] Exact test commit run [50309875770](https://github.com/jilieryuyi/go-headless/actions/runs/50309875770): Ubuntu passed.
-- [ ] Windows job is running; macOS remains queued.
+- [x] Exact test commit run [50309875770](https://github.com/jilieryuyi/go-headless/actions/runs/50309875770): Ubuntu and Windows full tests/vet passed.
+- [ ] macOS remains queued.
 - Detailed record: [287-stage-2-css-range-pseudo-class-applicability.md](development/287-stage-2-css-range-pseudo-class-applicability.md).
