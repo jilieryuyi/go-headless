@@ -2459,5 +2459,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Separate default option ordering from disabled-option eligibility.
 - [x] Ensure a disabled empty first option remains the implicit placeholder when no option has explicit selectedness.
 - [x] Add colocated CSS regression tests for disabled empty default placeholder and disabled non-empty default option.
-- [ ] Run CI/fuzz; record results and continue regardless of failures.
+- [x] Ubuntu/Windows tests+vet passed in run 50294718010.
+- [ ] macOS queued and bounded CSS fuzz in progress.
 - Detailed record: [245-stage-2-css-required-select-disabled-default-option.md](245-stage-2-css-required-select-disabled-default-option.md).
