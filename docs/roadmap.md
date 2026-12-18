@@ -3418,3 +3418,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep regression in css_validity_container_test.go; no production change was needed.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [356-stage-2-css-nested-disabled-fieldset-radio-legend.md](development/356-stage-2-css-nested-disabled-fieldset-radio-legend.md).
+
+
+### Stage 357 — Nested Fieldset disabled-state pseudo-class ownership audit
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Cover :enabled/:disabled across nested disabled Fieldset and first-Legend boundaries.
+- [ ] Exercise input, checkbox, radio, textarea, select, and explicit Form Owner reassignment.
+- [ ] Confirm disabledness is independent of Form Owner; CI does not gate subsequent work.
+- Detailed record: [357-stage-2-css-nested-fieldset-disabled-state-owner-audit.md](development/357-stage-2-css-nested-fieldset-disabled-state-owner-audit.md).
