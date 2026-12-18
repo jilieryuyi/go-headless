@@ -1430,3 +1430,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Preserve custom property names verbatim and use ASCII-only folding for ordinary CSS properties (commit `a8f39e26`).
 - [x] Ubuntu/Windows tests/vet passed on exact production head in run `50255740039`; [ ] macOS queued; Fuzz run `50255740075` in progress. CI does not block later increments.
 - Detailed record: [162-stage-2-css-custom-property-case-sensitivity.md](162-stage-2-css-custom-property-case-sensitivity.md).
+
+
+### Stage 163 — CSS !important ASCII keyword matching
+
+**Status: IN PROGRESS**
+
+- [x] Audit found Unicode-wide `strings.EqualFold` in trailing `!important` recognition.
+- [ ] Add direct regressions for ASCII keyword variants and Unicode dotless-i lookalikes in root `css_test.go`.
+- [ ] Switch to ASCII-only keyword folding and verify cascade importance behavior.
+- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI queue/failure must not block subsequent work.
+- Detailed record: [163-stage-2-css-important-ascii-keyword.md](163-stage-2-css-important-ascii-keyword.md).
