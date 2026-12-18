@@ -2036,3 +2036,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Reject entire stylesheet/query selector lists when any top-level branch is invalid.
 - [ ] Verify exact-head tests and vet across supported platforms (run `50284326485`: Ubuntu/Windows running, macOS queued).
 - Detailed record: [Stage 219](development/219-stage-2-css-top-level-selector-list-error-handling.md).
+
+
+### Stage 220 — CSS :lang() selector support
+
+**Status: IN PROGRESS**
+
+- [x] Audit existing CSS pseudo-class normalization and matching.
+- [ ] Add inherited language-range matching for `:lang()`.
+- [ ] Add colocated CSS tests and cross-platform validation.
+- Detailed record: [Stage 220](development/220-stage-2-css-lang-pseudo-class.md).
