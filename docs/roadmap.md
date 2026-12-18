@@ -2531,3 +2531,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Correct the type-qualified progress `:not()` fixture to include a determinate progress element.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [261-stage-2-css-validity-pseudo-class-regressions.md](development/261-stage-2-css-validity-pseudo-class-regressions.md).
+
+### Stage 262 — Aggregate form validity with required radio groups
+
+**Status: PLANNED**
+
+- [ ] Verify unchecked required radio groups contribute to owning form invalidity.
+- [ ] Verify checked group members clear aggregate form invalidity.
+- [ ] Cover external form-associated members and distinct form-owner isolation.
+- [ ] Keep tests in `css_validity_container_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [262-stage-2-css-form-radio-aggregate-validity.md](development/262-stage-2-css-form-radio-aggregate-validity.md).
