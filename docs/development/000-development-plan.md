@@ -757,3 +757,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Preserve anchor-boundary and combinator behavior.
 - [x] Add mixed-combinator positive/negative regression tests in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 115 — Reduce `:has()` memoization bookkeeping
+
+- [x] Replace parallel visited/result maps with one tri-state memo table.
+- [x] Preserve cached positive and negative match states.
+- [x] Keep memoization local to one relative-selector match.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
