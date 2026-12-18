@@ -1824,7 +1824,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 208 — CSS functional pseudo selector-list error handling
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: REGRESSION TESTS ADDED — VALIDATION PENDING**
 
 - [x] Use the unforgiving selector-list parser for :not().
 - [x] Add regression tests for invalid branches in :not(), :is(), and :where().
@@ -2603,8 +2603,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 **Status: PLANNED**
 
-- [x] Implement static placeholder visibility for supported input types and textarea.
-- [x] Require a placeholder attribute and empty current/default value.
+- [x] Confirm the existing static matcher handles supported text-entry input types and textarea.
+- [x] Verify the placeholder attribute and empty current/default value boundaries.
 - [x] Cover unsupported types and selector composition in `css_placeholder_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [268-stage-2-css-placeholder-shown.md](development/268-stage-2-css-placeholder-shown.md).
