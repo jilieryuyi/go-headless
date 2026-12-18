@@ -2839,7 +2839,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Review existing aggregate validity coverage for form, fieldset, datalist, disabled controls, and external radio groups.
 - [x] Add a generic explicit-form-owner regression in `css_validity_container_test.go`.
 - [x] Verify aggregate validity follows resolved form ownership rather than DOM ancestry.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- [x] Ubuntu and Windows tests/vet passed in [run 50308796301](https://github.com/jilieryuyi/go-headless/actions/runs/50308796301).
+- [ ] macOS tests/vet remain queued.
 - Detailed record: [285-stage-2-css-aggregate-validity-form-owner-isolation.md](285-stage-2-css-aggregate-validity-form-owner-isolation.md).
 
 
@@ -2848,5 +2849,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Inspect `:placeholder-shown` and `isCSSInputTextEntryType`.
 - [x] Confirm earlier stages already cover baseline empty/filled controls and basic applicability.
 - [x] Add regression cases to `css_placeholder_test.go` for fallback types, whitespace, and readonly/disabled controls.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- [x] Exact test commit [30a79ce6f43f8d60e2e927b9640c51345f737d8a](https://github.com/jilieryuyi/go-headless/commit/30a79ce6f43f8d60e2e927b9640c51345f737d8a) has workflow [50309229888](https://github.com/jilieryuyi/go-headless/actions/runs/50309229888), queued at last check.
+- [ ] Record platform test/vet results when available.
 - Detailed record: [286-stage-2-css-placeholder-shown-boundaries.md](286-stage-2-css-placeholder-shown-boundaries.md).
