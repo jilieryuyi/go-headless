@@ -2801,3 +2801,33 @@ func TestCSSHasRejectsNestedAndMalformedRelativeSelectors(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSHasSearchesOnlyRelativeCandidateRegions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div class="outside"><span class="target" id="outside"></span></div>
+		<section id="anchor" class="card"></section>
+		<div class="next"><span class="target" id="next-target"></span></div>
+		<div class="later"><span class="target" id="later-target"></span></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	anchor := findCSSMatch(doc.root, "#anchor")
+	if anchor == nil { t.Fatal("anchor not found") }
+
+	for _, tc := range []struct {
+		selector string
+		want bool
+	}{
+		{"+ .next .target", true},
+		{"~ .later .target", true},
+		{"> .target", false},
+		{".outside .target", false},
+		{"+ .missing .target", false},
+	} {
+		selectors, ok := parseCSSRelativeSelectorList(tc.selector)
+		if !ok { t.Fatalf("parse relative selector %q", tc.selector) }
+		if got := matchesCSSHas(anchor, selectors); got != tc.want {
+			t.Errorf("matchesCSSHas(%q) = %v, want %v", tc.selector, got, tc.want)
+		}
+	}
+}
