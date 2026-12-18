@@ -7,14 +7,14 @@ Verify that checkbox checkedness and radio-group checkedness never satisfy each 
 ## Plan and progress
 
 - [x] Review checkbox requiredness and radio-group missing-value implementation.
-- [ ] Add colocated tests in `css_validity_container_test.go` using identical names across checkbox and radio controls.
-- [ ] Verify a checked checkbox does not satisfy an unchecked required radio group.
-- [ ] Verify a checked radio does not satisfy an unchecked required checkbox.
-- [ ] Verify a checked checkbox satisfies only itself and a checked radio satisfies its own radio group.
-- [ ] Verify form and fieldset aggregate validity reflects the remaining invalid controls.
+- [x] Add colocated tests in `css_validity_container_test.go` using identical names across checkbox and radio controls.
+- [x] Verify a checked checkbox does not satisfy an unchecked required radio group.
+- [x] Verify a checked radio does not satisfy an unchecked required checkbox.
+- [x] Verify a checked checkbox satisfies only itself and a checked radio satisfies its own radio group.
+- [x] Verify form and fieldset aggregate validity reflects the remaining invalid controls.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 328.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
