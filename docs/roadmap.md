@@ -2054,7 +2054,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Preserve forgiving recovery of valid branches when other top-level selector-list branches are malformed.
 - [x] Add colocated CSS regression tests for this compatibility contract.
-- [ ] Verify exact-head tests and vet across supported platforms.
+- [x] Corrected exact-head Ubuntu and Windows tests/vet passed.
+- [ ] macOS remains queued (run `50284961124`).
 - Detailed record: [Stage 219](development/219-stage-2-css-top-level-selector-list-error-handling.md).
 
 ### Stage 220 — CSS :lang() selector support
@@ -2063,5 +2064,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Add colocated tests for language ranges, inherited metadata, and invalid arguments.
 - [x] Implement inherited `:lang()` matching.
-- [ ] Verify exact-head tests and vet across supported platforms.
+- [x] Intermediate implementation-head Ubuntu tests/vet passed.
+- [ ] Verify expanded exact-head tests, including quoted ranges and `xml:lang` (runs `50285243331` / `50285243403` queued).
 - Detailed record: [Stage 220](development/220-stage-2-css-lang-pseudo-class.md).
+
+
+### Stage 221 — CSS :checked pseudo-class
+
+**Status: IN PROGRESS**
+
+- [x] Audit existing CSS pseudo-class parsing and matching.
+- [ ] Add `:checked` support for checked inputs and selected options.
+- [ ] Add colocated CSS tests and cross-platform validation.
+- Detailed record: [Stage 221](development/221-stage-2-css-checked-pseudo-class.md).
