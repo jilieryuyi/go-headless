@@ -2098,3 +2098,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement safe append, prepend, replace, and remove operations.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI (run `50282854199`: Ubuntu/Windows running, macOS queued).
 - Detailed record: [215-stage-1-dom-tree-navigation-mutation.md](215-stage-1-dom-tree-navigation-mutation.md).
+
+
+### Stage 216 — Document and Element collection helpers
+
+- [x] Audit existing ID lookup, selector queries, and tree traversal.
+- [ ] Add `document_test.go` coverage for tag names, multi-class matching, order, and descendant scope.
+- [ ] Implement document- and element-scoped `GetElementsByTagName` / `GetElementsByClassName`.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [216-stage-1-dom-collection-helpers.md](216-stage-1-dom-collection-helpers.md).
