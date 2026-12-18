@@ -3475,5 +3475,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated regressions in css_editability_test.go for HTML descendants and editing-state boundaries.
 - [x] Preserve foreign-namespace attribute exclusion and inherited HTML editing state.
 - [x] Keep native input/textarea editability unchanged; no production change was needed.
-- [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
+- [x] Consolidate the Stage 361 namespace regression into css_editability_test.go and correct standalone SVG/MathML `:read-write` expectations after CI exposed the stale assertion.
+- [ ] Corrected exact-head Actions pending; CI does not gate subsequent work.
 - Detailed record: [362-stage-2-css-contenteditable-integration-point-boundaries.md](development/362-stage-2-css-contenteditable-integration-point-boundaries.md).
