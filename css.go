@@ -2345,7 +2345,7 @@ func findCSSVarFunctionOpen(source string, start int) (int, bool) {
 	}
 	end := start
 	for end < len(source) {
-		if source[end] == '\\\\' {
+		if source[end] == '\\' {
 			next := consumeCSSEscape(source, end)
 			if next <= end+1 {
 				return -1, false
