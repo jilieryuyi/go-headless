@@ -32,3 +32,11 @@ Strengthen the CSS selector parser's normalization contract after Stage 195–19
 - Exact code/test head `c615c6d5a166434746c057c6207be9a83d657260` has selector/dependency Fuzz run [50272723766](https://github.com/jilieryuyi/go-headless/actions/runs/50272723766) in progress; job setup completed and Go setup is running.
 - Exact code/test head Go run [50272723816](https://github.com/jilieryuyi/go-headless/actions/runs/50272723816): Ubuntu and Windows jobs are in progress (setup phase); macOS is queued.
 - No pass/fail conclusion is available yet. Continue implementation independently of these runs.
+
+
+## CI failure and correction
+
+- Go run [50272723816](https://github.com/jilieryuyi/go-headless/actions/runs/50272723816) checked out exact test head `c615c6d5`; Ubuntu failed in the new Fuzz seed because the comma-escape fixture contained two literal backslashes (`a\\\\2C b`) rather than one CSS hex escape. This was a test-fixture defect, not a production-code failure.
+- Corrected all newly added round-trip Fuzz seeds to use single CSS escape backslashes in commit `33e2040086102eee5318b99dc28fb2c801998e79`.
+- Re-run for the corrected head was not yet visible at the time of this update. Windows was still running and macOS queued on the prior head; selector Fuzz run [50272723766](https://github.com/jilieryuyi/go-headless/actions/runs/50272723766) remained in progress.
+- CI failure was recorded and did not stop the next corrective commit.
