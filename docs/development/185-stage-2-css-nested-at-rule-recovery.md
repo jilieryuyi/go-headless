@@ -39,3 +39,11 @@ Verify that the stylesheet parser can skip unsupported nested at-rules without a
 - Scanner fix: `2e65fb4925dcf6f042005ccc1d71faeef0e5b892`.
 - The first scanner-fix CI run `50267497214` failed at compile time because the boundary guard was initially inserted into the integer-returning declaration-colon scanner. The guard was moved into `hasCSSComponentCloser` in the follow-up commit; that failure is recorded rather than hidden.
 - Corrected-head Go run `50267596934` and CSS Fuzz run `50267597077` are queued. Stage remains IN PROGRESS.
+
+
+### CI-discovered compatibility correction
+
+- Corrected-head run `50267596934` failed on Ubuntu and Windows at the existing `TestParseCSSDeclarationsRespectsComponentValueBoundaries`: the new lookahead boundary rule treated semicolons inside a nested curly component value as declaration boundaries.
+- Narrowed the new boundary guard to dangling parenthesis/bracket stacks only; existing curly simple-block scanning retains its matching-closer behavior.
+- Follow-up fix: `256bafee13038b2a2c53610ab540ec6291c59ebe`.
+- New exact-head Go run `50267770424` and CSS Fuzz run `50267770283` are queued. The previous Fuzz run `50267597077` was still running at last check.
