@@ -894,7 +894,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Add a 1,024-compound valid descendant-chain parser regression in root `css_test.go`.
 - [x] Assert successful parsing as one relative selector.
 - [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50242180462](https://github.com/jilieryuyi/go-headless/actions/runs/50242180462)).
-- [ ] Verify bounded relative-selector Fuzz (run [50242147313](https://github.com/jilieryuyi/go-headless/actions/runs/50242147313); still running at last check).
+- [x] Verify bounded relative-selector Fuzz (run [50242147313](https://github.com/jilieryuyi/go-headless/actions/runs/50242147313)).
 
 - [Stage 2 CSS `:has()` long chains with nested functional selectors](development/137-stage-2-css-has-long-nested-functional-selectors.md)
 
