@@ -3504,13 +3504,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 365 — HTML namespace applicability for disabled-state pseudo-classes
-**Status: IMPLEMENTATION AND COLOCATED REGRESSION TEST COMMITTED; EXACT-HEAD CI PENDING**
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; UBUNTU/WINDOWS VALIDATED**
 - [x] Restrict `:enabled` / `:disabled` matching to HTML-namespace form-associated elements.
 - [x] Add colocated SVG / MathML foreign-content and HTML integration-point regressions in css_disabled_state_test.go.
 - [x] Keep the shared form-control predicate and required/optional applicability namespace-aware for validity aggregation.
 - [x] Commit implementation `0a991e2` and test `1ee7b99`.
 - [x] Initial implementation head `0a991e2` passed test and vet on Ubuntu and Windows in [run 50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603); macOS remains queued.
-- [ ] Final expanded head `a8e6a77` requires exact-head validation; CI does not block Stage 366.
+- [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [365-stage-2-css-disabled-pseudo-namespace-applicability.md](development/365-stage-2-css-disabled-pseudo-namespace-applicability.md).
 
 
@@ -3524,14 +3524,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 367 — HTML namespace applicability for editability, placeholder, and range pseudo-classes
-**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI PENDING**
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; UBUNTU/WINDOWS VALIDATED**
 - [x] Make native `:read-write` / `:read-only` input and textarea handling namespace-aware.
 - [x] Restrict `:placeholder-shown`, `:in-range`, and `:out-of-range` to applicable HTML namespace controls.
 - [x] Add colocated SVG / MathML and HTML integration-point regressions in `css_editability_test.go` and `css_input_state_test.go`.
 - [x] Commit implementation `fbd82cb`, editability tests `46ab939`, and input-state tests `3aa90a9`.
 - [x] Run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) exposed invalid `<mi>` MathML test fixtures (HTML text integration points), corrected to `<mrow>`.
 - [x] Run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) passed corrected MathML namespace tests; one unrelated invalid `foreignObject` default-submitter assertion was removed in `8d6e3d4`.
-- [ ] Fresh exact-head CI after `8d6e3d4` pending; CI does not block Stage 368.
+- [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](development/367-stage-2-css-editability-placeholder-range-namespace.md).
 
 
