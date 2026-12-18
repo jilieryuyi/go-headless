@@ -1584,3 +1584,12 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - Exact code/test head `903cfd084020d4108e1075eb09058dd1fd133c63`: Ubuntu test/vet passed; Windows test/vet steps completed successfully; macOS queued in [Go run 50262338845](https://github.com/jilieryuyi/go-headless/actions/runs/50262338845).
 - Bounded CSS Fuzz run [50262338779](https://github.com/jilieryuyi/go-headless/actions/runs/50262338779) remains in progress; it covers configured selector/comment/custom-property/declaration scanner fuzz targets, not a dedicated function-end target.
 - Stage 175 remains in progress until macOS and bounded Fuzz results are recorded. Continue unrelated planned work without waiting.
+
+
+### Stage 176 — CSS var fallback delimiter pairing
+
+- [x] Audit splitCSSVarArguments independent counters and identify crossed-closer ambiguity.
+- [x] Add crossed/mismatched delimiter regressions in root css_test.go.
+- [x] Replace independent counters with a typed delimiter stack.
+- [ ] Verify exact code/test head with Go tests/vet and bounded CSS Fuzz; CI is non-blocking.
+- Detailed record: [176-stage-2-css-var-fallback-delimiter-pairing.md](176-stage-2-css-var-fallback-delimiter-pairing.md).
