@@ -26,4 +26,5 @@ Apply CSS's ASCII case-insensitive matching consistently across remaining gramma
 - [x] The regression exposed that Unicode `strings.ToLower("İ")` normalized a non-ASCII attribute flag to `i`; the pre-fix Ubuntu/Windows test run `50256500673` failed at this assertion as expected.
 - [x] Replaced all remaining `strings.EqualFold` and `strings.ToLower` uses in `css.go` with ASCII-only folding for CSS grammar tokens (production commit `109ebb1d`); custom property names and attribute values remain case-sensitive.
 - [x] The first production validation exposed a compile-time negation error in the `nth-child(... of ...)` delimiter comparison (runs `50256520408`, `50256520458`); corrected it to an explicit `!=` comparison in commit `7bb0191f`.
-- [ ] Exact corrected-head tests/vet and bounded CSS Fuzz are queued in runs `50256716589` and `50256716613`; macOS platform job is also queued. CI queue/failure does not block subsequent increments.
+- [x] Corrected production head `7bb0191f`: Ubuntu and Windows Go tests/vet passed in run `50256716589`.
+- [ ] macOS remains queued in `50256716589`; bounded CSS Fuzz is in progress in run `50256716613`.
