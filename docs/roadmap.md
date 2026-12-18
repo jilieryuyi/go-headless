@@ -838,5 +838,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Add a direct relative-selector benchmark that bypasses outer candidate traversal.
 - [x] Cover positive and negative outcomes across the same eight sibling-count cases.
 - [x] Update the manual benchmark workflow to run both benchmark families with five samples and allocation reporting.
-- [ ] Verify exact-head CI.
+- [x] Verify Ubuntu and Windows test/vet jobs on corrected commit `0e5444ecb393782971f909b4dcc67bdf7570331a` (Actions run [50218408462](https://github.com/jilieryuyi/go-headless/actions/runs/50218408462)).
+- [ ] Complete macOS test/vet for the exact head; its job was still queued at the latest check.
+- [ ] Run the manual benchmark workflow and analyze its artifact; no dispatch operation is available in the connected GitHub tools.
 - [ ] Collect and analyze benchmark artifacts before considering production cache changes.
