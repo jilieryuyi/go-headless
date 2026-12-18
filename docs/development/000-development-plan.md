@@ -2478,5 +2478,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [ ] Exclude datalist descendants from the owning select's option list.
 - [ ] Add colocated root `css_test.go` DOM-level regressions for nested datalist selected options.
-- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Stage 246 Ubuntu/Windows tests+vet passed in run 50295198389.
+- [ ] Stage 246 macOS queued; bounded CSS fuzz run 50295198537 is in progress.
+- [x] Stage 247 implementation and tests completed; validation queued.
 - Detailed record: [247-stage-2-css-required-select-datalist-exclusion.md](247-stage-2-css-required-select-datalist-exclusion.md).
