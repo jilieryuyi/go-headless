@@ -34,4 +34,4 @@ Expose HTML `data-*` attributes through a live `Element.Dataset()` view with the
 - Test commit: `7b693f1f93914949847baffce69a4c133ddb78b5`.
 - Implementation commit: `ff607bb94e1053167b287e65a9d9644acad760fc`.
 - Initial exact implementation-head run [50282069023](https://github.com/jilieryuyi/go-headless/actions/runs/50282069023) exposed missing validation for dataset property names containing ASCII whitespace; Ubuntu and Windows failed the corresponding regression, while macOS remained queued.
-- Fixed by validating the fully converted `data-*` attribute name with the existing HTML attribute-name validator (commit `20211c87a5bc34284fa7a6e6d2223d5cf62c0353`). A new exact-fix CI run is pending.
+- Fixed by validating the fully converted `data-*` attribute name with the existing HTML attribute-name validator (commit `20211c87a5bc34284fa7a6e6d2223d5cf62c0353`). Exact-fix Go CI run [50282196173](https://github.com/jilieryuyi/go-headless/actions/runs/50282196173): Ubuntu and Windows full tests/vet passed; macOS remains queued.
