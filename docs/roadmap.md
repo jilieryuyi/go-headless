@@ -3150,3 +3150,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify different form owners partition same-name radio groups.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 327 independently.
 - Detailed record: [326-stage-2-css-radio-disabled-membership-aggregate-validity.md](development/326-stage-2-css-radio-disabled-membership-aggregate-validity.md).
+
+### Stage 327 — Required checkbox and radio group isolation
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify identical names do not merge checkbox and radio requiredness.
+- [x] Verify checked checkbox state does not satisfy required radio group and vice versa.
+- [x] Verify checkboxes remain individually required while radio peers share their own group state.
+- [x] Verify Form and Fieldset aggregates reflect the remaining invalid controls.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 328 independently.
+- Detailed record: [327-stage-2-css-required-checkbox-radio-group-isolation.md](development/327-stage-2-css-required-checkbox-radio-group-isolation.md).
