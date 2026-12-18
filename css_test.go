@@ -2562,3 +2562,43 @@ func TestCSSNthChildOfSpecificityIncludesNestedIsMaximum(t *testing.T) {
 		t.Fatalf("nested :is() filter specificity produced color %q, want blue", got)
 	}
 }
+
+
+func TestCSSNthChildOfFilterCanContainNestedStructuralPseudo(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<ul>"+
+		"<li id=\"one\" class=\"item\"></li>"+
+		"<li id=\"two\" class=\"item\"></li>"+
+		"<li id=\"three\" class=\"item\"></li>"+
+		"<li id=\"four\" class=\"item\"></li>"+
+		"<li id=\"five\" class=\"item\"></li>"+
+		"</ul>"))
+	if err != nil { t.Fatal(err) }
+
+	for selector, want := range map[string]string{
+		"li:nth-child(2 of li:nth-child(odd))": "three",
+		"li:nth-child(2 of li:nth-last-child(odd))": "three",
+		"li:nth-child(2 of ul > li.item:nth-child(odd))": "three",
+		"li:nth-last-child(1 of li:nth-child(odd))": "five",
+	} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != want {
+			t.Errorf("%s matched %v, want id=%s", selector, got, want)
+		}
+	}
+}
+
+func TestCSSNthChildOfFilterNestedStructuralPseudoWithNonMatchingSiblings(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<ul>"+
+		"<li id=\"one\" class=\"eligible\"></li>"+
+		"<li id=\"two\"></li>"+
+		"<li id=\"three\" class=\"eligible\"></li>"+
+		"<li id=\"four\" class=\"eligible\"></li>"+
+		"<li id=\"five\"></li>"+
+		"</ul>"))
+	if err != nil { t.Fatal(err) }
+
+	got := findCSSMatch(doc.root, "li:nth-child(2 of li.eligible:nth-child(odd))")
+	if got == nil || attribute(got, "id") != "four" {
+		t.Fatalf("nested structural filter matched %v, want id=four", got)
+	}
+}
