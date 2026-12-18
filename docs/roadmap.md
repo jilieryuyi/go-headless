@@ -2387,7 +2387,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 248 — CSS required select disabled selected-option validity
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
 - [ ] Keep disabledness separate from selectedness in required-select validity.
 - [ ] Add colocated regression coverage and run CI/fuzz.
@@ -2581,9 +2581,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 **Status: PLANNED**
 
-- [ ] Validate comma-separated email addresses when `multiple` is present.
-- [ ] Trim surrounding ASCII whitespace and reject empty or malformed list members.
-- [ ] Preserve single-email mode and include failures in form aggregate validity.
-- [ ] Keep tests in `css_validity_container_test.go`.
+- [x] Validate comma-separated email addresses when `multiple` is present.
+- [x] Trim surrounding ASCII whitespace and reject empty or malformed list members.
+- [x] Preserve single-email mode and include failures in form aggregate validity.
+- [x] Keep tests in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [266-stage-2-css-email-multiple-validity.md](development/266-stage-2-css-email-multiple-validity.md).
