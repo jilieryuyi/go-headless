@@ -11,7 +11,7 @@ Fix behavioral failures exposed once Stage 260 restored compilation of the CSS t
 - [x] Ensure a checked radio member satisfies the required group's missing-value constraint for all group members.
 - [x] Add a focused diagnostic regression to separate parsing, type matching, and `:not()` matching; the root cause and final correction remain pending.
 - [ ] Keep tests in the existing CSS-focused test files.
-- [ ] Run focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head Actions run [50300083174](https://github.com/jilieryuyi/go-headless/actions/runs/50300083174): Ubuntu and Windows `go test ./...` and `go vet ./...` passed; macOS remained queued at last check.
 
 ## Findings
 
@@ -29,4 +29,4 @@ The Ubuntu job ran tests and did not reach vet after test failures. Windows and 
 
 ## Status
 
-- Failure diagnosis complete; implementation and regression corrections pending.
+- Datalist validity, required-radio-group validity, and the progress selector fixture are corrected. Ubuntu/Windows full tests and vet passed on the exact Stage 261 code head; macOS validation remains pending.
