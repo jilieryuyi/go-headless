@@ -14,6 +14,6 @@ Ensure box-model shorthand expansion splits values only on top-level CSS whitesp
 ## Progress
 
 - [x] Inspected `expandCSSDeclaration`; it currently uses `strings.Fields`, which splits inside functions such as `calc(100% - 2px)`.
-- [ ] Add direct shorthand expansion regressions in root `css_test.go`.
-- [ ] Implement top-level CSS whitespace tokenization and verify all existing shorthand/cascade tests.
-- [ ] Run tests/vet and bounded CSS Fuzz; record platform results without making CI a development gate.
+- [x] Add three direct regressions in root `css_test.go` for `calc()` in margin/border-width and nested `var()` fallback in padding (test commit `3eaa4dbb7bd81287c6916fa2a85c57e22920d277`).
+- [x] Replaced `strings.Fields` with `splitCSSWhitespace`, respecting nested parentheses/brackets/braces, strings, and CSS escapes (production commit `b4d6196f3e63b06fc9eb31a513bfb5b09c60e040`).
+- [ ] Validate exact production head `b4d6196f3e63b06fc9eb31a513bfb5b09c60e040`; test commit CI runs `50255518106` and `50255517975` were queued before the production fix. Await the new exact-head runs; continue development independently.
