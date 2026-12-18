@@ -1582,7 +1582,22 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
 	references := make(map[string][]string, len(custom))
 	for name, value := range custom {
-		references[name] = cssCustomPropertyReferences(value)
+		parsed := cssCustomPropertyReferences(value)
+		// A dependency graph is a set of edges: repeated var() references to
+		// one property do not change reachability or cycle membership. Drop
+		// missing targets here as they cannot contribute graph edges.
+		var dependencies []string
+		var seen map[string]struct{}
+		for _, dependency := range parsed {
+			if _, exists := custom[dependency]; !exists { continue }
+			if seen == nil {
+				seen = make(map[string]struct{}, len(parsed))
+			}
+			if _, duplicate := seen[dependency]; duplicate { continue }
+			seen[dependency] = struct{}{}
+			dependencies = append(dependencies, dependency)
+		}
+		references[name] = dependencies
 	}
 
 	type frame struct {
@@ -1617,7 +1632,6 @@ func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
 
 			dependency := dependencies[top.next]
 			top.next++
-			if _, exists := custom[dependency]; !exists { continue }
 			switch state[dependency] {
 			case 0:
 				state[dependency] = 1
