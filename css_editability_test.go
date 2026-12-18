@@ -428,3 +428,58 @@ func TestCSSNativeControlEditabilityAtForeignContentHTMLIntegrationPoints(t *tes
 		}
 	}
 }
+
+
+func TestCSSNativeEditabilityPseudoClassesIgnoreForeignNamespaceControls(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<svg>
+			<input id="svg-input-editable"></input>
+			<input id="svg-input-readonly" readonly></input>
+			<textarea id="svg-textarea-editable"></textarea>
+			<textarea id="svg-textarea-readonly" readonly></textarea>
+			<foreignObject>
+				<input id="html-input-editable-in-svg">
+				<textarea id="html-textarea-editable-in-svg"></textarea>
+			</foreignObject>
+		</svg>
+		<math>
+			<mi><input id="math-input-editable"></input></mi>
+			<annotation-xml encoding="text/html">
+				<input id="html-input-readonly-in-math" readonly>
+			</annotation-xml>
+		</math>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#svg-input-editable:read-write`,
+		`#svg-input-readonly:read-write`,
+		`#svg-textarea-editable:read-write`,
+		`#svg-textarea-readonly:read-write`,
+		`#math-input-editable:read-write`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched foreign-namespace control", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#svg-input-editable:read-only`,
+		`#svg-input-readonly:read-only`,
+		`#svg-textarea-editable:read-only`,
+		`#svg-textarea-readonly:read-only`,
+		`#math-input-editable:read-only`,
+		`#html-input-readonly-in-math:read-only`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want non-editable element match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#html-input-editable-in-svg:read-write`,
+		`#html-textarea-editable-in-svg:read-write`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want HTML integration-point match", selector)
+		}
+	}
+}
