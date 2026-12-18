@@ -1406,7 +1406,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit attribute-name comparison; current `strings.EqualFold` performs Unicode-wide case folding.
 - [x] Add direct matcher regressions for ASCII case-insensitivity and Kelvin-sign/ASCII-K separation in root `css_test.go` (commit `dd7d3a6e`).
 - [x] Reproduced Unicode-wide folding and fixed attribute-name comparison with ASCII-only folding (commit `74fbcd0a`); attribute-value behavior is unchanged.
-- [x] Ubuntu/Windows tests/vet passed on exact production head in run `50255370166`; [ ] macOS queued; Fuzz run `50255370124` in progress. Continue subsequent stages independently.
+- [x] Ubuntu/Windows tests/vet and bounded CSS Fuzz passed on exact production head (`50255370166`, `50255370124`); [ ] macOS queued. Continue subsequent stages independently.
 - Detailed record: [160-stage-2-css-attribute-name-ascii-case.md](160-stage-2-css-attribute-name-ascii-case.md).
 
 
@@ -1428,5 +1428,5 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit found unconditional Unicode-wide lowercasing in declaration parsing and computed-style lookup, including custom properties.
 - [x] Add inline parsing and computed-style regressions for case-distinct and Unicode-lookalike names in root `css_test.go` (commit `ce28f244`).
 - [x] Preserve custom property names verbatim and use ASCII-only folding for ordinary CSS properties (commit `a8f39e26`).
-- [ ] Exact production-head Go tests/vet are in progress on Ubuntu/Windows and queued on macOS in run `50255740039`; Fuzz run `50255740075` is in progress. CI does not block later increments.
+- [x] Ubuntu/Windows tests/vet passed on exact production head in run `50255740039`; [ ] macOS queued; Fuzz run `50255740075` in progress. CI does not block later increments.
 - Detailed record: [162-stage-2-css-custom-property-case-sensitivity.md](162-stage-2-css-custom-property-case-sensitivity.md).
