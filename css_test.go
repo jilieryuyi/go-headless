@@ -7822,3 +7822,41 @@ func TestCSSFormStatePseudoClassesRespectApplicableInputTypes(t *testing.T) {
   if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
  }
 }
+
+
+func TestCSSDefaultPseudoClassButtonTypeAndNestedFormBoundaries(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="outer">
+   <div>
+    <form id="inner">
+     <button id="inner-default">Inner</button>
+    </form>
+   </div>
+   <button id="outer-default" type="invalid">Outer</button>
+   <button id="outer-later">Later</button>
+  </form>
+  <form id="empty-type"><button id="empty-type-default" type="">Go</button></form>
+  <form id="button-type"><button id="not-submit" type="button">No</button><button id="after-button">Go</button></form>
+  <form id="reset-type"><button id="not-submit-reset" type="reset">Reset</button><button id="after-reset">Go</button></form>
+  <form id="input-submit"><input id="input-default" type="image"><input id="input-later" type="submit"></form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+ for _, selector := range []string{
+  `#inner-default:default`,
+  `#outer-default:default`,
+  `#empty-type-default:default`,
+  `#after-button:default`,
+  `#after-reset:default`,
+  `#input-default:default`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
+ }
+ for _, selector := range []string{
+  `#outer-later:default`,
+  `#not-submit:default`,
+  `#not-submit-reset:default`,
+  `#input-later:default`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
+ }
+}
