@@ -1175,3 +1175,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add malformed nested `of` clause and quoted-keyword boundary tests.
 - [x] Add nested `:is()` / `:not()` filter cases for forward and reverse sibling indexing.
 - [ ] Validate expanded test suite on exact final head; preliminary runs for first test commit: [Go 50247832617](https://github.com/jilieryuyi/go-headless/actions/runs/50247832617), [Fuzz 50247832664](https://github.com/jilieryuyi/go-headless/actions/runs/50247832664).
+
+
+- CI [50247851786](https://github.com/jilieryuyi/go-headless/actions/runs/50247851786) correctly showed that a trailing empty member inside nested `:is()` is forgiving, not a strict parse failure. Reclassified this as a positive behavior test in `TestCSSNthOfClauseForgivingNestedIsList` (commit `056f5913`); no production changes.
+- [ ] Exact-head cross-platform CI and bounded Fuzz after the semantics correction.
