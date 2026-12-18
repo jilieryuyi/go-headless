@@ -1132,3 +1132,6 @@ Stage 149: detached/document-root tests added. A minimum-integer An+B offset exp
 
 
 Stage 149 An+B overflow handling refined to retain native-int fast path and use big integers only when overflow is detected (commit `b9a5bbdc`). Final optimized-head CI/Fuzz pending.
+
+
+Stage 149 extreme An+B test expectation corrected: negative coefficient plus very negative offset has no positive sibling solution; test commit `d7e0ee7d`. Exact-head validation [Go 50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394), [Fuzz 50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408) is underway.
