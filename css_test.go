@@ -4387,8 +4387,11 @@ func TestCSSStructuralPseudoClassesDetachedAndDocumentRootBoundaries(t *testing.
 	if !matchesCSSStructuralPseudo(root, "root") {
 		t.Fatal("document element did not match :root")
 	}
-	if matchesCSSStructuralPseudo(root, "first-child") {
-		t.Fatal("document element unexpectedly matched :first-child without an element parent")
+	if !matchesCSSStructuralPseudo(root, "first-child") {
+		t.Fatal("document element should be the first element child of the document node")
+	}
+	if !matchesCSSNthPseudo(root, "nth-child", "1") {
+		t.Fatal("document element should match :nth-child(1)")
 	}
 }
 
