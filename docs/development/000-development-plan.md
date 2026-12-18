@@ -1614,3 +1614,10 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Replace independent counters with typed delimiter stack.
 - [ ] Verify exact code/test head with Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
 - Detailed record: [177-stage-2-css-whitespace-delimiter-pairing.md](177-stage-2-css-whitespace-delimiter-pairing.md).
+
+
+### Latest verification snapshot
+
+- Stage 176 corrected Go run 50262792980: Ubuntu and Windows test/vet passed; macOS queued. Bounded Fuzz run 50262792695 still in progress.
+- Stage 177 exact code/test head 91899389a3ba3704205cfff46343a05d94c4fb12: Ubuntu passed, Windows in progress, macOS queued in Go run 50262961442; Fuzz run 50262961491 in progress.
+- Continue development while queued/running checks complete; record failures and follow-up fixes rather than treating CI as a gate.
