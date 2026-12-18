@@ -20,3 +20,15 @@ Align the CSS validity pseudo-classes with the HTML definition: `:valid` matches
 ## Status
 
 - Plan recorded; implementation pending.
+
+## Progress update
+
+- [x] Changed `:valid` / `:invalid` matching to require constraint-validation candidacy; all barred controls now match neither pseudo-class.
+- [x] Preserved aggregate form/fieldset validity evaluation.
+- [x] Preserved `:valid` for enabled candidate controls without constraints.
+- [x] Updated disabled-fieldset and first-legend regression expectations.
+- [x] Added colocated tests for readonly, hidden, button-like, and non-applicable readonly-on-range controls; existing datalist descendant tests remain in place.
+- [ ] Focused/full tests, vet, and exact-head cross-platform CI pending.
+
+Implementation commit: [01960335c871027fc5fab45c6fadfccaf59d1e60](https://github.com/jilieryuyi/go-headless/commit/01960335c871027fc5fab45c6fadfccaf59d1e60).
+Test commit: [6fe0bd2f03345a4d4054f3c234db8b9d3f29a67c](https://github.com/jilieryuyi/go-headless/commit/6fe0bd2f03345a4d4054f3c234db8b9d3f29a67c).
