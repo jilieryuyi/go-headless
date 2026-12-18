@@ -1927,5 +1927,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Add colocated tests for element matching and nearest ancestor lookup.
 - [x] Implement both APIs using the existing shared selector parser.
-- [ ] Verify exact-head tests and vet across supported CI platforms.
+- [x] Ubuntu full tests and vet passed.
+- [ ] Windows in progress; macOS queued (run `50282453126`).
 - Detailed record: [Stage 214](development/214-stage-1-dom-matches-closest.md).
