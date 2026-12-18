@@ -453,3 +453,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Use iterative DFS to avoid call-stack growth on long dependency chains.
 - [x] Cover 12,000-node chains, fuzz-generated graphs, and a 512-node benchmark in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS custom-property dependency edge deduplication](development/093-stage-2-css-custom-property-dependency-edge-deduplication.md)
+
+### Stage 093 — Deduplicate CSS custom-property dependency edges
+
+- [x] Deduplicate repeated references and filter undeclared graph targets.
+- [x] Preserve actual cycle membership and cover duplicate-heavy declarations.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
