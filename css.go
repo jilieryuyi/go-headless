@@ -1820,7 +1820,7 @@ func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespa
    if name == "nth-child" || name == "nth-last-child" || name == "nth-of-type" || name == "nth-last-of-type" {
     if i >= len(selector) || selector[i] != '(' { return false }
     end := findCSSFunctionEnd(selector, i)
-    if end < 0 || !matchesCSSNthPseudo(node, name, selector[i+1:end]) { return false }
+    if end < 0 || !matchesCSSNthPseudo(node, name, selector[i+1:end], namespaces, defaultNamespace) { return false }
     i = end + 1
    } else if name == "not" {
     if i >= len(selector) || selector[i] != '(' { return false }
@@ -1966,7 +1966,7 @@ func validCSSNthFormula(formula string) bool {
  return true
 }
 
-func matchesCSSNthPseudo(node *xhtml.Node, name, formula string) bool {
+func matchesCSSNthPseudo(node *xhtml.Node, name, formula string, namespaces map[string]string, defaultNamespace *string) bool {
  if node == nil || node.Type != xhtml.ElementNode || node.Parent == nil { return false }
  formulaSource, selectorSource, hasOf, ok := splitCSSNthOfArgument(formula)
  if !ok { return false }
@@ -1976,6 +1976,10 @@ func matchesCSSNthPseudo(node *xhtml.Node, name, formula string) bool {
   if name != "nth-child" && name != "nth-last-child" { return false }
   filters, ok = parseCSSUnforgivingSelectorList(selectorSource)
   if !ok { return false }
+  for index := range filters {
+   filters[index].namespaces = namespaces
+   filters[index].defaultNamespace = defaultNamespace
+  }
  }
  reverse := name == "nth-last-child" || name == "nth-last-of-type"
  ofType := name == "nth-of-type" || name == "nth-last-of-type"
