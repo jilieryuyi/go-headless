@@ -2397,7 +2397,7 @@ func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
 // isCSSSelectPlaceholderOption reports whether option is the placeholder-label
 // option of a required single-select control with display size one.
 func isCSSSelectDisplaySizeOne(selectNode *xhtml.Node) bool {
- if selectNode == nil || selectNode.Type != xhtml.ElementNode ||
+ if selectNode == nil || selectNode.Type != xhtml.ElementNode || selectNode.Namespace != "" ||
   !equalCSSASCIIInsensitive(selectNode.Data, "select") || hasCSSAttribute(selectNode, "multiple") {
   return false
  }
@@ -2423,14 +2423,15 @@ func isCSSSelectDisplaySizeOne(selectNode *xhtml.Node) bool {
 
 func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
  if selectNode == nil || option == nil || selectNode.Type != xhtml.ElementNode ||
-  option.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(selectNode.Data, "select") ||
+  option.Type != xhtml.ElementNode || selectNode.Namespace != "" || option.Namespace != "" ||
+  !equalCSSASCIIInsensitive(selectNode.Data, "select") ||
   !equalCSSASCIIInsensitive(option.Data, "option") || option.Parent != selectNode ||
   !isCSSSelectDisplaySizeOne(selectNode) {
   return false
  }
  var firstOption *xhtml.Node
  for child := selectNode.FirstChild; child != nil; child = child.NextSibling {
-  if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") {
+  if child.Type == xhtml.ElementNode && child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "option") {
    firstOption = child
    break
   }
@@ -2460,19 +2461,19 @@ func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
 }
 
 func isCSSOptionDisabled(option *xhtml.Node) bool {
- if option == nil || option.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(option.Data, "option") {
+ if option == nil || option.Type != xhtml.ElementNode || option.Namespace != "" || !equalCSSASCIIInsensitive(option.Data, "option") {
   return false
  }
  if hasCSSAttribute(option, "disabled") {
   return true
  }
  parent := option.Parent
- return parent != nil && parent.Type == xhtml.ElementNode &&
+ return parent != nil && parent.Type == xhtml.ElementNode && parent.Namespace == "" &&
   equalCSSASCIIInsensitive(parent.Data, "optgroup") && hasCSSAttribute(parent, "disabled")
 }
 
 func cssSelectOptions(selectNode *xhtml.Node) []*xhtml.Node {
- if selectNode == nil || selectNode.Type != xhtml.ElementNode ||
+ if selectNode == nil || selectNode.Type != xhtml.ElementNode || selectNode.Namespace != "" ||
   !equalCSSASCIIInsensitive(selectNode.Data, "select") {
   return nil
  }
@@ -2484,16 +2485,16 @@ func cssSelectOptions(selectNode *xhtml.Node) []*xhtml.Node {
     continue
    }
    // A nested select or datalist owns a separate option context.
-   if equalCSSASCIIInsensitive(child.Data, "select") ||
-    equalCSSASCIIInsensitive(child.Data, "datalist") {
+   if child.Namespace == "" && (equalCSSASCIIInsensitive(child.Data, "select") ||
+    equalCSSASCIIInsensitive(child.Data, "datalist")) {
     continue
    }
-   if equalCSSASCIIInsensitive(child.Data, "option") {
+   if child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "option") {
     options = append(options, child)
     // Option descendants are label content, not additional options.
     continue
    }
-   if equalCSSASCIIInsensitive(child.Data, "optgroup") {
+   if child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "optgroup") {
     // The option-list algorithm excludes an optgroup nested inside
     // another optgroup, including through intervening wrapper nodes.
     if insideOptgroup {
