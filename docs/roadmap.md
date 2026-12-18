@@ -546,3 +546,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover maximum specificity from a non-matching selector-list branch.
 - [x] Cover nested `:is()` maximum specificity.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS nth-child nested structural filters](development/103-stage-2-css-nth-child-nested-structural-filters.md)
+
+### Stage 103 — Nested structural pseudo-classes in nth-child filters
+
+- [x] Cover nested forward and reverse structural pseudo-classes.
+- [x] Cover full-sibling indexing and non-matching filtered siblings.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
