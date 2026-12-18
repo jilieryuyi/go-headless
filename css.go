@@ -736,6 +736,36 @@ func findCSSFunctionEnd(source string, open int) int {
  return -1
 }
 
+// containsCSSHasPseudo reports whether source contains a nested :has() pseudo-class.
+ // It skips escaped characters, quoted strings, and attribute-selector contents.
+ func containsCSSHasPseudo(source string) bool {
+	var quote byte
+	bracketDepth := 0
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if ch == '\\' {
+			i++
+			continue
+		}
+		if quote != 0 {
+			if ch == quote { quote = 0 }
+			continue
+		}
+		if bracketDepth > 0 {
+			if ch == '"' || ch == '\\'' { quote = ch; continue }
+			if ch == ']' { bracketDepth-- }
+			continue
+		}
+		if ch == '[' { bracketDepth++; continue }
+		if ch != ':' { continue }
+		start := i + 1
+		end := start
+		for end < len(source) && (source[end] >= 'a' && source[end] <= 'z' || source[end] >= 'A' && source[end] <= 'Z' || source[end] == '-') { end++ }
+		if strings.EqualFold(source[start:end], "has") && end < len(source) && source[end] == '(' { return true }
+	}
+	return false
+}
+
 func normalizeCSSCompound(source string) (string, bool) {
  if source == "*" { return source, true }
  if strings.HasPrefix(source, "*") { source = source[1:]; if source == "" { return "*", true }; if source[0] != '#' && source[0] != '.' && source[0] != '[' && source[0] != ':' { return "", false } }
@@ -789,6 +819,7 @@ func normalizeCSSCompound(source string) (string, bool) {
     if i >= len(source) || source[i] != '(' { return "", false }
     end := findCSSFunctionEnd(source, i)
     if end < 0 { return "", false }
+    if containsCSSHasPseudo(source[i+1:end]) { return "", false }
     selectors, ok := parseCSSRelativeSelectorList(source[i+1:end])
     if !ok { return "", false }
     result.WriteString(":has(")
