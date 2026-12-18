@@ -721,3 +721,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Reject directly nested `:has()` and nesting through `:is()`.
 - [x] Keep CSS regression coverage in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 111 — Restrict `:has()` candidate traversal to relative regions
+
+- [x] Scope descendant/child candidate traversal to the anchor's descendant subtree.
+- [x] Scope adjacent/general sibling traversal to following sibling subtrees.
+- [x] Stop traversal on the first successful candidate and avoid document-wide candidate allocation.
+- [x] Add regression coverage in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
