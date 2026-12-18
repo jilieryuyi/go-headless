@@ -892,7 +892,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Complete macOS test/vet; the job remains queued at the latest check.
 - [x] Add a path-filtered GitHub Actions workflow for a bounded 30-second fuzz session.
 - [x] Verify the initial bounded fuzz workflow run [50219070471](https://github.com/jilieryuyi/go-headless/actions/runs/50219070471); it completed successfully without reported regressions.
-- [ ] Verify follow-up run [50219224645](https://github.com/jilieryuyi/go-headless/actions/runs/50219224645) with the nested `:has()` seed.
+- [x] Verify corrected valid nested-functional-selector Fuzz run [50219426245](https://github.com/jilieryuyi/go-headless/actions/runs/50219426245); it completed successfully.
 
 
 ## Stage 133 — CSS `:has()` long relative-selector chain boundaries
