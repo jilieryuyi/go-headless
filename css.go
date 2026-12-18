@@ -456,7 +456,7 @@ func findCSSImportantSuffix(value string) int {
 			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 { candidate = i }
 		}
 	}
-	if candidate >= 0 && strings.EqualFold(strings.TrimSpace(value[candidate+1:]), "important") {
+	if candidate >= 0 && asciiLower(strings.TrimSpace(value[candidate+1:])) == "important" {
 		return candidate
 	}
 	return -1
