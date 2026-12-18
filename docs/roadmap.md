@@ -355,7 +355,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Preserve tag-specific initial `display` behavior.
 - [x] Cover explicit parent values and inherited computed initial values for margin, padding, opacity, position, and overflow.
 - [x] Keep the regression tests in root `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50212320216).
 
 
 - [Stage 2 CSS-wide inherit for expanded longhand properties](development/083-stage-2-css-wide-inherit-expanded-longhands.md)
