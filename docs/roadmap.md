@@ -972,3 +972,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Add colocated regression tests for empty values, operators, flags, escapes, and malformed brackets.
 - [ ] Add focused fuzz seeds, then run full tests/vet and cross-platform CI.
 - [ ] Record exact implementation and verification results in [146-stage-2-css-attribute-selector-boundaries.md](development/146-stage-2-css-attribute-selector-boundaries.md).
+
+
+### Stage 146 — CSS attribute-selector boundary audit
+
+<badge color="warning">IMPLEMENTED — VERIFICATION PENDING</badge>
+
+- [x] Audit supported attribute-selector operators, flags, escapes, and rejection paths.
+- [x] Add colocated regression tests to root `css_test.go`.
+- [ ] Run Go test/vet CI: [run 50245086413](https://github.com/jilieryuyi/go-headless/actions/runs/50245086413).
+- [ ] Run bounded selector Fuzz: [run 50245086501](https://github.com/jilieryuyi/go-headless/actions/runs/50245086501).
+- [ ] Review results and close stage record.
