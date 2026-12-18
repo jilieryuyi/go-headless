@@ -2928,8 +2928,9 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect `css.go` disabled-state matching and the colocated disabled-state tests.
 - [x] Identify local-tag matching that does not exclude foreign SVG / MathML elements.
-- [x] Add HTML-namespace guards for `:enabled` / `:disabled` and the shared form-control predicate in `css.go`.
-- [x] Add tests proving foreign SVG / MathML tag-name lookalikes match neither pseudo-class while HTML integration-point controls retain normal behavior in `css_disabled_state_test.go`.
+- [x] Add HTML-namespace guards for `:enabled` / `:disabled`, the shared form-control predicate, and `:required` / `:optional` applicability in `css.go`.
+- [x] Add tests proving foreign SVG / MathML tag-name lookalikes match neither disabled-state nor required/validity pseudo-classes, while HTML integration-point controls retain normal behavior in `css_disabled_state_test.go`.
 - [ ] Run local Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI for code head `1ee7b99`; run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603) is running on Ubuntu/Windows and queued on macOS. CI does not block Stage 366.
+- [x] Initial implementation head `0a991e2` passed test and vet on Ubuntu and Windows in run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603); macOS remains queued.
+- [ ] Verify final expanded head `a8e6a77` on Ubuntu, Windows, and macOS; no exact-head run is currently associated. CI does not block Stage 366.
 - Detailed record: [365-stage-2-css-disabled-pseudo-namespace-applicability.md](365-stage-2-css-disabled-pseudo-namespace-applicability.md).
