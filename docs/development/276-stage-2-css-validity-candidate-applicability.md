@@ -48,3 +48,8 @@ A follow-up CI run [50305408573](https://github.com/jilieryuyi/go-headless/actio
 - [ ] Re-run exact-head tests and vet across platforms.
 
 Assertion correction commits: [fadd550f174ca74a853967107f1f7c8762ae478e](https://github.com/jilieryuyi/go-headless/commit/fadd550f174ca74a853967107f1f7c8762ae478e), [024fc0a9041405e72d3d3f9138de8d6d9449a76e](https://github.com/jilieryuyi/go-headless/commit/024fc0a9041405e72d3d3f9138de8d6d9449a76e), [539c5664d1fb0285e5596d6bd5ef7392467a649a](https://github.com/jilieryuyi/go-headless/commit/539c5664d1fb0285e5596d6bd5ef7392467a649a).
+
+## CI update
+
+- [x] Corrected exact-head run [50305600825](https://github.com/jilieryuyi/go-headless/actions/runs/50305600825): Ubuntu and Windows full tests and vet passed after updating the barred-control expectations.
+- [ ] macOS remained queued at last check.
