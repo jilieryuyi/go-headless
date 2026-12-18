@@ -712,3 +712,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Preserve general-sibling matching across all following sibling subtrees.
 - [x] Add mixed-branch positive and negative regressions in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+- [Stage 2 CSS `:has()` relative-selector branch preclassification](development/120-stage-2-css-has-branch-preclassification.md)
+
+### Stage 120 — Preclassify `:has()` relative-selector branches
+
+- [x] Partition descendant/child and sibling-relative branches before candidate traversal.
+- [x] Precompute whether general-sibling traversal is required.
+- [x] Preserve adjacent-sibling filtering for later sibling subtrees.
+- [x] Add combined descendant, adjacent, general-sibling, and negative regressions in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
