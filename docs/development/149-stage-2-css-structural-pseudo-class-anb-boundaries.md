@@ -65,3 +65,17 @@ The corrected An+B suite passed cross-platform test/vet on Ubuntu, macOS, and Wi
 - [x] The latest structural and An+B regression suite passes tests and vet on Ubuntu, Windows, and macOS: [run 50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029).
 - [ ] Bounded CSS relative-selector Fuzz for the same exact head is still running: [run 50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183).
 - No production code changes were necessary in this implementation slice; the changes so far are colocated regression tests and corrected expected sibling sets.
+
+
+## An+B and nested `of` implementation update
+
+Expanded the root `css_test.go` suite with:
+
+- `TestCSSNthFormulaExplicitSignsAndZeroOffset`: explicit plus/minus signs, `+n`, `-n`, zero offsets, and zero coefficients.
+- `TestCSSNthOfClauseMalformedNestingBoundaries`: unbalanced functional/attribute delimiters, empty/trailing selector-list members, and malformed nested filters.
+- `TestCSSNthOfClauseKeywordInsideQuotedAttribute`: confirms the token `of` inside a quoted attribute value is not mistaken for the top-level `of` delimiter.
+- `TestCSSNthOfClauseNestedSelectorListForwardAndReverse`: checks nested `:is()` and `:not()` filters in forward and reverse sibling indexing.
+
+Test commits: `01454dcc7a1a839143aea09ffbed65c0aa10da1d` and `a70a28c4696db608bad613ff8812fe7cd51a37d8`. No production code changed in this slice.
+
+Earlier structural/An+B suite exact-head verification passed cross-platform tests/vet [run 50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029) and bounded Fuzz [run 50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183). Validation for the expanded test suite is pending: [Go run 50247832617](https://github.com/jilieryuyi/go-headless/actions/runs/50247832617), [Fuzz run 50247832664](https://github.com/jilieryuyi/go-headless/actions/runs/50247832664). These runs were created for the first test commit; the final exact-head run will be recorded after the last colocated test adjustment.
