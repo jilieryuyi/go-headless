@@ -3583,3 +3583,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Preserve exact attribute-name matching for SVG / MathML; add colocated regressions in css_test.go (`cf79762`).
 - [x] Exact-head Go CI [50331040149](https://github.com/jilieryuyi/go-headless/actions/runs/50331040149): Ubuntu and Windows passed tests and vet; macOS remains queued. CSS Fuzz run [50331040326](https://github.com/jilieryuyi/go-headless/actions/runs/50331040326) is in progress; CI does not block Stage 374.
 - Detailed record: [373-stage-2-css-attribute-name-namespace.md](development/373-stage-2-css-attribute-name-namespace.md).
+
+
+### Stage 374 — CSS namespace-qualified type selectors
+**Status: PLANNED**
+- [ ] Design and implement CSS namespace declarations and qualified type / universal selectors.
+- [ ] Add colocated mixed HTML / SVG / MathML selector regressions.
+- [ ] Verify cross-platform Go CI and CSS fuzzing; CI does not block Stage 375.
+- Detailed record: [374-stage-2-css-namespaced-type-selectors.md](development/374-stage-2-css-namespaced-type-selectors.md).
