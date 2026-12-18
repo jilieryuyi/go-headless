@@ -488,3 +488,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify inherited values remain correct when parent and child have distinct declarations.
 - [x] Keep cache regressions beside the CSS module tests in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 082 — CSS-wide inherit uses parent computed initial values
+
+- [x] Initialize every element's computed-style map with the modeled CSS initial values before applying declarations.
+- [x] Preserve element-specific initial display defaults while retaining the other modeled initial values.
+- [x] Cover `inherit` for non-inherited properties when the parent has an explicit value and when it only has its computed initial value.
+- [x] Keep all CSS regressions together in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

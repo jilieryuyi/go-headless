@@ -1570,6 +1570,37 @@ func TestCSSWideKeywordsInitialAndUnset(t *testing.T) {
 }
 
 
+func TestCSSWideInheritUsesParentComputedInitialValues(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#parent { margin: 5px; }
+		#child { margin: inherit; padding: inherit; opacity: inherit; position: inherit; overflow: inherit; }
+	</style></head><body>
+		<div id="parent"><span id="child"></span></div>
+		<div id="defaults" style="margin: inherit; padding: inherit; opacity: inherit; position: inherit; overflow: inherit"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector, property, want string }{
+		{"#child", "margin", "5px"}, // explicit parent computed value
+		{"#child", "padding", "0"},
+		{"#child", "opacity", "1"},
+		{"#child", "position", "static"},
+		{"#child", "overflow", "visible"},
+		{"#defaults", "margin", "0"}, // parent has only the modeled initial value
+		{"#defaults", "padding", "0"},
+		{"#defaults", "opacity", "1"},
+		{"#defaults", "position", "static"},
+		{"#defaults", "overflow", "visible"},
+	}
+	for _, tc := range cases {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q", tc.selector, tc.property, got, ok, tc.want)
+		}
+	}
+}
+
 func TestCSSParsingIsStableAcrossLineEndingsAndWhitespace(t *testing.T) {
 	sources := []string{
 		"#target {\n\tcolor: red;\n\tfont-weight: bold;\n}",

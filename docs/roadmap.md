@@ -344,3 +344,15 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 
 - [Stage 2 CSS computed-style cache correctness](development/081-stage-2-css-computed-style-cache-correctness.md)
+
+
+- [Stage 2 CSS-wide inherit and parent computed initial values](development/082-stage-2-css-wide-inherit-computed-initial-values.md)
+
+
+### Stage 082 — CSS-wide inherit uses parent computed initial values
+
+- [x] Initialize each element with the modeled CSS initial values before applying declarations.
+- [x] Preserve tag-specific initial `display` behavior.
+- [x] Cover explicit parent values and inherited computed initial values for margin, padding, opacity, position, and overflow.
+- [x] Keep the regression tests in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.

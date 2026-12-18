@@ -1496,11 +1496,14 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	if values, ok := cache[node]; ok {
 		return values
 	}
-	values := map[string]string{
-		"display": defaultDisplay(node.Data), "color": "black", "font-family": "serif",
-		"font-size": "16px", "font-style": "normal", "font-weight": "normal",
-		"line-height": "normal", "visibility": "visible",
+	// Start with the modeled initial values so CSS-wide `inherit` can
+	// inherit a parent's computed initial value even when no declaration
+	// explicitly set that property on the parent.
+	values := make(map[string]string, len(initialCSSValues))
+	for property, initial := range initialCSSValues {
+		values[property] = initial
 	}
+	values["display"] = defaultDisplay(node.Data)
 	if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
 		parent := computeNodeStyleCached(node.Parent, rules, cache)
 		for property := range inheritedCSSProperties { if value, ok := parent[property]; ok { values[property] = value } }
