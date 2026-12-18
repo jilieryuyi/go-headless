@@ -2804,8 +2804,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 282 — Disabled-state pseudo-class interaction matrix
 
 - [x] Inspect `:enabled` / `:disabled` matching and existing disabledness helpers.
-- [ ] Add a dedicated `css_disabled_state_test.go` regression matrix.
-- [ ] Verify fieldset inheritance, first-legend exemption, nested fieldsets, and contenteditable independence.
-- [ ] Verify select/optgroup/option inheritance and select first-legend exemption.
+- [x] Add a dedicated `css_disabled_state_test.go` regression matrix.
+- [x] Verify fieldset inheritance, first-legend exemption, nested fieldsets, and contenteditable independence.
+- [x] Verify select/optgroup/option inheritance and select first-legend exemption.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [282-stage-2-css-disabled-state-pseudo-class-matrix.md](282-stage-2-css-disabled-state-pseudo-class-matrix.md).
