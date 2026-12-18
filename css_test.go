@@ -3501,7 +3501,7 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 			"[data-label=\"a,b\"] :is(.escaped\\\\,name, [data-value='x,y'])",
 			`:is(.escaped\\29 name, [data-value="a)b"]), :where(.escaped\\28 name, [data-value="c(d"])`,
 			`:is([data-label="a\\\"b,]"], [data-value='x\\'y,(z)']), :where([data-note="m\\29 n"])`,
-			`:is([data\\5d name="x,y"], [data\\5b name='a]b']), :where([data-hex="\\000029,\\000028"])`,
+			`:is([data\5d name="x,y"], [data\5b name='a]b']), :where([data-hex="\000029,\000028"])`,
 			":is(.valid,)",
 			"> .a > .b > .c > .d",
 		} {
@@ -3796,7 +3796,7 @@ func TestCSSHasHexEscapesInAttributeNamesAndValues(t *testing.T) {
 
 	for _, malformed := range []string{
 		`:is([data\5d name="unterminated], .fallback)`,
-		`:where([data-hex="trailing\\])`,
+		`:where([data-hex="trailing\])`,
 	} {
 		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
 			t.Errorf("parseCSSRelativeSelectorList accepted malformed hexadecimal attribute escape %q", malformed)
