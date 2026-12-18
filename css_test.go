@@ -6024,6 +6024,8 @@ func TestFindCSSDeclarationColonRejectsMalformedClosingDelimiters(t *testing.T) 
 		"color}: red",
 		"color([broken}: red",
 		"color({broken]: red",
+		"color: red\\",
+		"background: url(image\\",
 	} {
 		if got := findCSSDeclarationColon(input); got != -1 {
 			t.Errorf("findCSSDeclarationColon(%q) = %d, want -1", input, got)
@@ -6035,6 +6037,38 @@ func TestParseCSSDeclarationsSkipsMalformedPropertyPrefix(t *testing.T) {
 	got := parseCSSDeclarations("color]: red; background: blue")
 	if _, ok := got["color"]; ok {
 		t.Fatal("malformed property prefix unexpectedly produced color declaration")
+	}
+	if decl, ok := got["background"]; !ok || decl.value != "blue" {
+		t.Errorf("background declaration = %#v (present=%v), want blue", decl, ok)
+	}
+}
+
+func TestValidCSSDeclarationValueRejectsDanglingEscapes(t *testing.T) {
+	for _, value := range []string{
+		`red\\`,
+		`url(image\\`,
+		`var(--token, value)\\`,
+	} {
+		if validCSSDeclarationValue(value) {
+			t.Errorf("validCSSDeclarationValue(%q) = true, want false", value)
+		}
+	}
+	for _, value := range []string{
+		`red`,
+		`url(image)`,
+		`content: "escaped\\\" quote"`,
+		`name\\31 value`,
+	} {
+		if !validCSSDeclarationValue(value) {
+			t.Errorf("validCSSDeclarationValue(%q) = false, want true", value)
+		}
+	}
+}
+
+func TestParseCSSDeclarationsRejectsDanglingValueEscapes(t *testing.T) {
+	got := parseCSSDeclarations("color: red\\; background: blue")
+	if _, ok := got["color"]; ok {
+		t.Fatal("declaration with dangling escape unexpectedly survived")
 	}
 	if decl, ok := got["background"]; !ok || decl.value != "blue" {
 		t.Errorf("background declaration = %#v (present=%v), want blue", decl, ok)
