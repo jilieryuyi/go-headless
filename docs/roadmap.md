@@ -1360,3 +1360,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Added `trimCSSWhitespace` and replaced 29 `strings.TrimSpace` calls. CI caught and we corrected an initially over-escaped whitespace cutset (`55a08f82`).
 - [x] Ubuntu/Windows tests/vet passed; [ ] macOS queued; Fuzz in progress.
 - Detailed record: [Stage 166](development/166-stage-2-css-ascii-whitespace-trimming.md).
+
+
+### Stage 167 — CSS non-ASCII identifier boundaries in var() scanning
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found non-ASCII identifier bytes are omitted from `var()` function boundary checks.
+- [ ] Add regression coverage for substitution and dependency scanning.
+- [ ] Fix the identifier boundary and validate.
+- Detailed record: [Stage 167](development/167-stage-2-css-var-non-ascii-name-boundary.md).
