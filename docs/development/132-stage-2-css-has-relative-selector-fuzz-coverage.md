@@ -41,3 +41,9 @@ Added `.github/workflows/css-has-fuzz.yml` in commit `e49a8be84980fba93a66b00ca9
 - Uses Go 1.23.x with `CGO_ENABLED=0` and `GOMAXPROCS=2`.
 - Executes the dedicated fuzz target for 30 seconds with a five-minute job timeout.
 - This workflow commit has been pushed; its run result must be checked before treating extended fuzzing as passed.
+
+## Workflow execution status
+
+The bounded fuzz workflow was automatically started by the workflow-file push: [run 50219070471](https://github.com/jilieryuyi/go-headless/actions/runs/50219070471). Checkout and Go setup completed; the 30-second fuzz step was still running at the latest inspection. Do not treat this as a pass until the run completes successfully.
+
+The regular CI run for the source commit, [50218843117](https://github.com/jilieryuyi/go-headless/actions/runs/50218843117), still has successful Ubuntu and Windows jobs while macOS remains queued.
