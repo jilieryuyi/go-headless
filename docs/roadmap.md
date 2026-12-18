@@ -3294,8 +3294,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [342-stage-2-css-form-state-validation-handoff.md](development/342-stage-2-css-form-state-validation-handoff.md).
 
 ### Stage 343 — Constraint-validation candidate applicability edge audit
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
-- [ ] Audit input type fallback, readonly applicability, disabled Fieldset inheritance, datalist ancestry, and aggregate validity candidate boundaries.
-- [ ] Add a regression only for a concrete uncovered applicability edge.
-- [ ] Update the stage record and roadmap; CI does not gate subsequent work.
+**Status: AUDIT COMPLETE; NO CONFIRMED IMPLEMENTATION DEFECT**
+- [x] Trace candidate, readonly, requiredness, disabled Fieldset, datalist, and Form / Fieldset aggregation branches to existing tests.
+- [x] Confirm missing, empty, and unknown input types already fall back to text behavior.
+- [x] Confirm no production defect; avoid speculative implementation changes.
+- [x] Record mixed-case input type values as a narrow test-only coverage gap for Stage 344.
 - Detailed record: [343-stage-2-css-constraint-candidate-applicability-audit.md](development/343-stage-2-css-constraint-candidate-applicability-audit.md).
+
+### Stage 344 — Case-insensitive input type validity and readonly regression
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Add focused mixed-case type-value cases for text, checkbox, and hidden input behavior.
+- [ ] Verify readonly applicability and validity candidacy remain consistent with HTML case-insensitive type states.
+- [ ] Verify Form / Fieldset aggregates include only the eligible mixed-case controls.
+- [ ] Keep all tests in the existing CSS validity module, `css_validity_container_test.go`.
+- [ ] Record exact-head Actions and local Go validation availability; CI does not gate further development.
+- Detailed record: [344-stage-2-css-case-insensitive-input-type-validity.md](development/344-stage-2-css-case-insensitive-input-type-validity.md).
