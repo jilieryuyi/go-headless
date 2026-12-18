@@ -2047,7 +2047,7 @@ func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
 // cssRadioFormOwner returns the form owner represented by static markup.
 // An explicit form attribute takes precedence over ancestor form association.
 func cssRadioFormOwner(node, treeRoot *xhtml.Node) *xhtml.Node {
-	if node == nil || treeRoot == nil { return nil }
+	if node == nil || treeRoot == nil || node.Type != xhtml.ElementNode || node.Namespace != "" { return nil }
 	if hasCSSAttribute(node, "form") {
 		id := ""
 		for _, attr := range node.Attr {
@@ -2071,14 +2071,14 @@ func cssRadioFormOwner(node, treeRoot *xhtml.Node) *xhtml.Node {
 			}
 		}
 		visit(treeRoot)
-		if firstMatch != nil && firstMatch.Type == xhtml.ElementNode &&
+		if firstMatch != nil && firstMatch.Type == xhtml.ElementNode && firstMatch.Namespace == "" &&
 			equalCSSASCIIInsensitive(firstMatch.Data, "form") {
 			return firstMatch
 		}
 		return nil
 	}
 	for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
-		if ancestor.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(ancestor.Data, "form") { return ancestor }
+		if ancestor.Type == xhtml.ElementNode && ancestor.Namespace == "" && equalCSSASCIIInsensitive(ancestor.Data, "form") { return ancestor }
 	}
 	return nil
 }
@@ -2086,7 +2086,7 @@ func cssRadioFormOwner(node, treeRoot *xhtml.Node) *xhtml.Node {
 // isCSSRadioGroupIndeterminate reports the statically observable radio-group
 // state. Radios are grouped by non-empty name, tree root, and form owner.
 func isCSSRadioGroupIndeterminate(node *xhtml.Node) bool {
-	if node == nil || node.Type != xhtml.ElementNode ||
+	if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" ||
 		!equalCSSASCIIInsensitive(node.Data, "input") || cssInputType(node) != "radio" {
 		return false
 	}
@@ -2105,7 +2105,7 @@ func isCSSRadioGroupIndeterminate(node *xhtml.Node) bool {
 	var visit func(*xhtml.Node)
 	visit = func(current *xhtml.Node) {
 		if current == nil || !indeterminate { return }
-		if current.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(current.Data, "input") &&
+		if current.Type == xhtml.ElementNode && current.Namespace == "" && equalCSSASCIIInsensitive(current.Data, "input") &&
 			cssInputType(current) == "radio" {
 			candidateName, candidateHasName := "", false
 			for _, attr := range current.Attr {
@@ -2513,7 +2513,7 @@ func cssSelectOptions(selectNode *xhtml.Node) []*xhtml.Node {
 // state represented by static radio markup. Every radio in a required group
 // shares this state, even when only one member carries the required attribute.
 func isCSSRadioGroupMissingValue(node *xhtml.Node) bool {
-	if node == nil || node.Type != xhtml.ElementNode ||
+	if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" ||
 		!equalCSSASCIIInsensitive(node.Data, "input") || cssInputType(node) != "radio" {
 		return false
 	}
@@ -2532,7 +2532,7 @@ func isCSSRadioGroupMissingValue(node *xhtml.Node) bool {
 	var visit func(*xhtml.Node)
 	visit = func(current *xhtml.Node) {
 		if current == nil { return }
-		if current.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(current.Data, "input") &&
+		if current.Type == xhtml.ElementNode && current.Namespace == "" && equalCSSASCIIInsensitive(current.Data, "input") &&
 			cssInputType(current) == "radio" {
 			candidateName, candidateHasName := "", false
 			for _, attr := range current.Attr {
@@ -2670,7 +2670,7 @@ func isCSSValidURL(value string) bool {
 }
 
 func isCSSSubmitButton(node *xhtml.Node) bool {
- if node == nil || node.Type != xhtml.ElementNode { return false }
+ if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" { return false }
  switch asciiLower(node.Data) {
  case "button":
   for _, attr := range node.Attr {
