@@ -7942,3 +7942,45 @@ func TestCSSDefaultPseudoClassButtonTypeAndNestedFormBoundaries(t *testing.T) {
   if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
  }
 }
+
+func TestCSSRequiredSelectDoesNotCountNestedSelectOptions(t *testing.T) {
+ newNestedSelect := func() *xhtml.Node {
+  nested := &xhtml.Node{
+   Type: xhtml.ElementNode,
+   Data: "select",
+   Attr: []xhtml.Attribute{{Key: "required"}},
+  }
+  wrapper := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+  inner := &xhtml.Node{
+   Type: xhtml.ElementNode,
+   Data: "select",
+  }
+  inner.AppendChild(&xhtml.Node{
+   Type: xhtml.ElementNode,
+   Data: "option",
+   Attr: []xhtml.Attribute{{Key: "value", Val: "inner"}, {Key: "selected"}},
+  })
+  wrapper.AppendChild(inner)
+  nested.AppendChild(wrapper)
+  return nested
+ }
+
+ t.Run("nested selected option cannot satisfy outer select", func(t *testing.T) {
+  outer := newNestedSelect()
+  if isCSSStaticallyValidControl(outer) {
+   t.Fatal("nested select option must not satisfy outer required select")
+  }
+ })
+
+ t.Run("nested selected option cannot override outer placeholder", func(t *testing.T) {
+  outer := newNestedSelect()
+  outer.InsertBefore(&xhtml.Node{
+   Type: xhtml.ElementNode,
+   Data: "option",
+   Attr: []xhtml.Attribute{{Key: "value", Val: ""}, {Key: "selected"}},
+  }, outer.FirstChild)
+  if isCSSStaticallyValidControl(outer) {
+   t.Fatal("nested selected option must not override outer empty placeholder")
+  }
+ })
+}
