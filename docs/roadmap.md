@@ -3159,3 +3159,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify Form and Fieldset aggregates reflect the remaining invalid controls.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 328 independently.
 - Detailed record: [327-stage-2-css-required-checkbox-radio-group-isolation.md](development/327-stage-2-css-required-checkbox-radio-group-isolation.md).
+
+### Stage 328 — Compound form-state pseudo-class selector regression
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify `:required:invalid`, `:disabled:required`, and `:optional:valid` compound matching.
+- [x] Verify inverse pseudo-class combinations do not match.
+- [x] Verify unsupported requiredness input types remain excluded from required/optional matching.
+- [x] Verify compound control state agrees with Form and Fieldset aggregate validity.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 329 independently.
+- Detailed record: [328-stage-2-css-compound-form-state-pseudo-selectors.md](development/328-stage-2-css-compound-form-state-pseudo-selectors.md).
