@@ -2242,3 +2242,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated regression tests for button and image submit cases.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [234-stage-2-css-default-submit-button-boundaries.md](development/234-stage-2-css-default-submit-button-boundaries.md).
+
+
+### Stage 235 — CSS range validity composition
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Include applicable numeric range bounds in static :valid / :invalid matching.
+- [x] Reuse colocated css_test.go coverage for :out-of-range:invalid composition.
+- [ ] Verify exact-head tests/vet and cross-platform CI; unrelated :checked failures remain separately tracked.
+- Detailed record: [235-stage-2-css-range-validity-composition.md](development/235-stage-2-css-range-validity-composition.md).
