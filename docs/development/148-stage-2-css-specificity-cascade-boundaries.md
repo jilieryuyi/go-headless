@@ -35,3 +35,8 @@ Added two regression tests to root `css_test.go`:
 No production code has been changed. Implementation commits: `591def404e1782df85b6d00bfd85f379f79db10b` and `1dbd8b25ad5edae1586d34308d774ef4980e23b8`.
 
 Exact-head cross-platform test/vet and bounded Fuzz verification are pending.
+
+
+## CI feedback and fixture correction
+
+The first exact-head test run [50246047294](https://github.com/jilieryuyi/go-headless/actions/runs/50246047294) found that the cascade fixture used `:where(#zero)`, which correctly made the selector fail to match the target. This was a test-fixture error, not evidence of a specificity implementation defect. Updated the fixture to `:where(.featured)` so the zero-specificity pseudo-class matches while the `:is()` non-matching ID branch still controls specificity. Correction commit: `779a71d383c1ebed286ecba3066e883696fe6d8a`. Production code remains unchanged.
