@@ -33,3 +33,8 @@ Test commit: [fd5f0f6aa0764cd349f0f9b0e3b33d043c4ef278](https://github.com/jilie
 ## CI update
 
 - [ ] Implementation push run [50306375217](https://github.com/jilieryuyi/go-headless/actions/runs/50306375217) and follow-up test push run [50306397842](https://github.com/jilieryuyi/go-headless/actions/runs/50306397842) were queued at last check; validation is pending.
+
+## CI update
+
+- [x] Exact-head run [50306397842](https://github.com/jilieryuyi/go-headless/actions/runs/50306397842): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS remained queued at last check.
