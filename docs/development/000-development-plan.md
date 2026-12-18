@@ -1999,3 +1999,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Ubuntu and Windows full tests/vet passed (run `50279439004`).
 - [ ] Verify macOS test/vet and complete bounded selector Fuzz (run `50279439093`).
 - Detailed record: [208-stage-2-css-functional-selector-list-error-handling.md](208-stage-2-css-functional-selector-list-error-handling.md).
+
+
+### Stage 209 — CSS :has() relative-list error handling
+
+- [x] Inspect all-or-nothing validation in :has() relative selector lists.
+- [ ] Add tests for invalid top-level branches invalidating the full :has() list.
+- [ ] Add nested forgiving :is() / :where() branch tests inside valid :has() relatives.
+- [ ] Verify tests/vet, cross-platform CI, and bounded selector Fuzz.
+- Detailed record: [209-stage-2-css-has-relative-list-error-handling.md](209-stage-2-css-has-relative-list-error-handling.md).
