@@ -2902,3 +2902,14 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Exact-head CI and test/vet validation pending.
 - [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI.
 - Detailed record: [290-stage-2-css-readonly-readwrite-editability.md](290-stage-2-css-readonly-readwrite-editability.md).
+
+
+### Stage 291 — Enabled/disabled pseudo-class applicability boundaries
+
+- [x] Audit `:enabled` / `:disabled` matcher and disabled-state helpers.
+- [x] Review existing option/optgroup and fieldset regression coverage.
+- [ ] Add disable-capable applicability matrix and state propagation tests.
+- [ ] Verify disabled fieldset first-legend exception.
+- [ ] Verify option/optgroup state is independent of disabled select state.
+- [ ] Fix only demonstrated defects; run tests, vet, and cross-platform CI.
+- Detailed record: [291-stage-2-css-enabled-disabled-applicability.md](291-stage-2-css-enabled-disabled-applicability.md).
