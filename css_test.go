@@ -1737,6 +1737,13 @@ func TestCSSVarRejectsMalformedCustomPropertyNames(t *testing.T) {
 			t.Errorf("resolveCSSVariables(%q) = %q, true; want invalid", input, got)
 		}
 	}
+	invalidUTF8Name := "--" + string([]byte{0xff})
+	if isValidCSSCustomPropertyName(invalidUTF8Name) {
+		t.Errorf("isValidCSSCustomPropertyName(%q) = true; want false", invalidUTF8Name)
+	}
+	if _, ok := resolveCSSVariables("var("+invalidUTF8Name+")", custom, nil); ok {
+		t.Error("var() accepted a custom-property name containing invalid UTF-8")
+	}
 	for _, input := range []string{
 		"var(--valid)",
 		"var(--valid-name, red)",
