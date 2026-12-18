@@ -1213,7 +1213,7 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 
 ### Stage 154 — CSS selector comment tokenization boundaries
 
-<badge color="warning">IN PROGRESS</badge>
+<badge color="success">COMPLETE</badge>
 
 - [x] Remove comments without inserting synthetic whitespace; preserve only authored whitespace.
 - [x] Cover comments in compounds, combinator boundaries, nested functional selectors, and quoted attribute values.
