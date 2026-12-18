@@ -1656,3 +1656,59 @@ func TestCSSFieldsetAggregateValidityUsesExplicitRadioFormOwner(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSFieldsetAggregateValidityRespectsBarredDescendants(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="owner">
+			<fieldset id="legend-exception" disabled>
+				<legend><input id="first-legend-required" type="text" required></legend>
+				<input id="disabled-required" type="text" required>
+				<legend><input id="later-legend-required" type="text" required></legend>
+			</fieldset>
+			<fieldset id="only-disabled-descendants" disabled>
+				<input id="only-disabled-required" type="text" required>
+			</fieldset>
+			<fieldset id="readonly-boundaries">
+				<input id="readonly-text-required" type="text" readonly required>
+				<input id="readonly-checkbox-required" type="checkbox" readonly required>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#first-legend-required:invalid`,
+		`#legend-exception:invalid`,
+		`#only-disabled-descendants:valid`,
+		`#readonly-text-required:required`,
+		`#readonly-text-required:read-only`,
+		`#readonly-checkbox-required:invalid`,
+		`#readonly-boundaries:invalid`,
+		`#owner:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#first-legend-required:valid`,
+		`#legend-exception:valid`,
+		`#disabled-required:valid`,
+		`#disabled-required:invalid`,
+		`#later-legend-required:valid`,
+		`#later-legend-required:invalid`,
+		`#only-disabled-required:valid`,
+		`#only-disabled-required:invalid`,
+		`#readonly-text-required:valid`,
+		`#readonly-text-required:invalid`,
+		`#readonly-checkbox-required:valid`,
+		`#readonly-boundaries:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
