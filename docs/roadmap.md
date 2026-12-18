@@ -930,7 +930,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover escaped identifier commas and commas inside quoted attribute values.
 - [x] Assert parse/serialize round-trip and malformed delimiter rejection.
 - [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50243027819](https://github.com/jilieryuyi/go-headless/actions/runs/50243027819)).
-- [ ] Verify bounded relative-selector Fuzz (run [50243027753](https://github.com/jilieryuyi/go-headless/actions/runs/50243027753); still running at the latest check).
+- [x] Verify bounded relative-selector Fuzz (run [50243027753](https://github.com/jilieryuyi/go-headless/actions/runs/50243027753)).
 
 - [Stage 2 CSS `:has()` escaped parentheses in nested selectors](development/141-stage-2-css-has-escaped-parentheses.md)
 
