@@ -1325,3 +1325,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Aligned `!important` recognition with ASCII-only folding and added declaration-level regression coverage.
 - [ ] Exact-head tests/vet and bounded Fuzz pending; CI does not block further work.
 - Detailed record: [Stage 163](development/163-stage-2-css-important-ascii-keyword.md).
+
+
+### Stage 164 — CSS grammar ASCII case normalization
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audited remaining CSS keyword/function comparisons using Unicode-wide case operations.
+- [ ] Add regressions for CSS-wide keywords, pseudo-classes, nth formulas, attribute flags, and `var()`.
+- [ ] Apply ASCII-only token normalization without altering custom property or attribute value case.
+- Detailed record: [Stage 164](development/164-stage-2-css-grammar-ascii-case-normalization.md).
