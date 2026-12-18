@@ -6621,3 +6621,23 @@ func TestCSSHasEscapedRelativeSelectorMatchingAcrossSiblingCombinators(t *testin
 		})
 	}
 }
+
+
+func TestCSSHasEscapedRelativeSelectorSpecificityAcrossSiblingCombinators(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>" +
+		"#parent { color: blue; }" +
+		".target:has(> .child\\\\2B item + #a\\\\3E b) { color: red; }" +
+		"</style></head><body><div id=\\"parent\\" class=\\"target\\">" +
+		"<span class=\\"child+item\\"></span><p id=\\"a&gt;b\\"></p>" +
+		"</div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#parent")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf(":has() relative selector specificity color = %q, want red", got)
+	}
+}
