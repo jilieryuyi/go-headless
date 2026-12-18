@@ -602,3 +602,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Preserve descendant matching and backtracking within the relative-selector anchor.
 - [x] Keep regression tests in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` nested functional pseudo-classes](development/109-stage-2-css-has-nested-functional-pseudo-classes.md)
+
+### Stage 109 — Nested functional pseudo-classes in `:has()` relative compounds
+
+- [x] Cover nested `:is()`, `:not()`, and `:where()` in relative compounds.
+- [x] Verify positive, excluded, hidden, and direct-child matching behavior.
+- [x] Keep CSS regressions in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
