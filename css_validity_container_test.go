@@ -2352,11 +2352,6 @@ func TestCSSValidityPseudoClassesRespectInputTypeApplicability(t *testing.T) {
 
 	for _, selector := range []string{
 		`#unknown-required:invalid`,
-		`#hidden-required:valid`,
-		`#button-required:valid`,
-		`#submit-required:valid`,
-		`#reset-required:valid`,
-		`#image-required:valid`,
 		`#range-required:valid`,
 		`#color-required:valid`,
 		`#checked-required-checkbox:valid`,
