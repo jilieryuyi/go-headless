@@ -2089,3 +2089,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Implement safe append, prepend, replace, and remove operations.
 - [ ] Verify exact-head tests, vet, and cross-platform CI.
 - Detailed record: [215-stage-1-dom-tree-navigation-mutation.md](215-stage-1-dom-tree-navigation-mutation.md).
+
+
+### Stage 215 — Element tree navigation and mutation
+
+- [x] Add `document_test.go` coverage for navigation, mutations, reparenting, and cycle rejection.
+- [x] Implement element-only parent/child/sibling navigation.
+- [x] Implement safe append, prepend, replace, and remove operations.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI (run `50282854199`: Ubuntu/Windows running, macOS queued).
+- Detailed record: [215-stage-1-dom-tree-navigation-mutation.md](215-stage-1-dom-tree-navigation-mutation.md).
