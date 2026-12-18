@@ -979,3 +979,43 @@ func TestCSSDisabledOptionAndOptgroupInheritSelectState(t *testing.T) {
   }
  }
 }
+
+
+func TestCSSFormAggregateValidityFollowsExplicitOwnerInsteadOfAncestor(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="ancestor-form">
+			<input id="reassigned-required" required form="explicit-owner">
+			<input id="ancestor-valid" value="present">
+		</form>
+		<form id="explicit-owner"></form>
+		<input id="external-required" required form="explicit-owner">
+		<form id="unrelated-form">
+			<input id="unrelated-valid" value="present">
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#ancestor-form:valid`,
+		`#ancestor-valid:valid`,
+		`#explicit-owner:invalid`,
+		`#reassigned-required:invalid`,
+		`#external-required:invalid`,
+		`#unrelated-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#ancestor-form:invalid`,
+		`#explicit-owner:valid`,
+		`#unrelated-form:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
