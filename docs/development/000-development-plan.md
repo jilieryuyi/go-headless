@@ -593,7 +593,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Lazily build adjacency lists and skip traversal-state allocation when no declared dependency edges exist.
 - [x] Start DFS only from properties with outgoing edges and size traversal state from the sparse graph.
 - [x] Cover empty, edge-free, sparse acyclic/cyclic graphs and 2,048-property sparse benchmarks in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50209682434).
 
 
 ### Stage 095 — Preserve inherited custom properties for invalid local values
