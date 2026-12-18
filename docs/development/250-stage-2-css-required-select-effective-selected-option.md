@@ -11,7 +11,8 @@ Align required-select selectedness with the HTML selectedness-setting rules: a n
 - [x] Choose the first non-disabled option for implicit single-line default selection.
 - [x] Correct Stage 245/249 regression expectations that encoded disabled-first-option selectedness incorrectly.
 - [x] Add root `css_test.go` regressions for conflicting selected attributes, disabled placeholder followed by enabled option, and fully disabled optgroups.
-- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; continue regardless of CI failures.
+- [x] Initial CI run `50296836990` exposed an incorrectly constructed regression fixture (the later empty option was not the placeholder-label option); corrected the fixture in commit `23c32080fccdc4c29d0f4137655577939026f5fb`.
+- [ ] Corrected CI runs `50296972457` (Go) and `50296972396` (CSS fuzz) are queued.
 
 ## Scope
 
