@@ -2452,3 +2452,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated root `css_test.go` regressions for ordinary, placeholder, disabled-first, multiple, and size-greater-than-one cases.
 - [ ] Verify focused/full tests, vet, cross-platform CI, and bounded CSS fuzzing.
 - Detailed record: [244-stage-2-css-required-select-implicit-default-selection.md](244-stage-2-css-required-select-implicit-default-selection.md).
+
+
+### Stage 245 — CSS required select disabled first-option default selectedness
+
+- [ ] Separate default option ordering from disabled-option eligibility.
+- [ ] Ensure a disabled empty first option remains the implicit placeholder when no option has explicit selectedness.
+- [ ] Add colocated CSS regression tests and run CI/fuzz.
+- Detailed record: [245-stage-2-css-required-select-disabled-default-option.md](245-stage-2-css-required-select-disabled-default-option.md).
