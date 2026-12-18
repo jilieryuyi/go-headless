@@ -4040,3 +4040,61 @@ func TestCSSSelectorNestedFunctionalMalformedBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSSpecificityFunctionalPseudoClassBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		selector string
+		want     cssSpecificity
+	}{
+		{
+			selector: `div#own.base[data-kind="x"]:is(.candidate, #winner):where(#zero):not(.excluded):has(> span#descendant)`,
+			want:     cssSpecificity{ids: 3, classes: 3, types: 2},
+		},
+		{
+			selector: `li:nth-child(2n of .eligible, #preferred)`,
+			want:     cssSpecificity{ids: 1, classes: 1, types: 1},
+		},
+		{
+			selector: `li:nth-last-child(odd of :is(.eligible, #preferred):where(#zero))`,
+			want:     cssSpecificity{ids: 1, classes: 1, types: 1},
+		},
+	} {
+		t.Run(tc.selector, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+			}
+			if got := selectorSpecificity(selectors[0]); got != tc.want {
+				t.Errorf("specificity(%q) = %+v, want %+v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCSSSpecificityFunctionalPseudoClassCascadeAndSourceOrder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.item.featured { color: red; }
+		.item:is(.featured, #not-present):where(#zero) { color: blue; }
+		.item:not(.missing, #not-present) { background-color: red; }
+		.item:not(.missing) { background-color: blue; }
+		.item:nth-child(1 of .item, #not-present) { border-color: red; }
+		.item:nth-child(1 of .item, #not-present) { border-color: blue; }
+	</style></head><body><div class="item featured" id="target"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"color": "blue",          // :is() maximum branch wins; :where() adds zero.
+		"background-color": "red", // equal specificity resolves by later source order only after checking both rules.
+		"border-color": "blue",    // equal specificity resolves by later source order.
+	} {
+		if got, _ := style.Get(property); got != want {
+			t.Errorf("ComputedStyle(#target).%s = %q, want %q", property, got, want)
+		}
+	}
+}
