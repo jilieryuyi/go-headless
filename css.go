@@ -35,7 +35,7 @@ func (s ComputedStyle) Properties() map[string]string {
 }
 
 type cssDeclaration struct { value string; important bool }
-type cssSelector struct { parts []string; combinators []byte }
+type cssSelector struct { parts []string; combinators []byte; namespaces map[string]string; defaultNamespace *string }
 type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int; namespaces map[string]string; defaultNamespace *string }
 type cssSpecificity struct {
 	inline int
@@ -157,6 +157,10 @@ func parseCSS(source string, baseOrder int) []cssRule {
 		for prefix, uri := range namespaces { bindings[prefix] = uri }
 		var defaultBinding *string
 		if defaultNamespace != nil { value := *defaultNamespace; defaultBinding = &value }
+		for index := range selectors {
+			selectors[index].namespaces = bindings
+			selectors[index].defaultNamespace = defaultBinding
+		}
 		rules = append(rules, cssRule{selectors: selectors, declarations: declarations, order: order, namespaces: bindings, defaultNamespace: defaultBinding})
 		order++
 	}
