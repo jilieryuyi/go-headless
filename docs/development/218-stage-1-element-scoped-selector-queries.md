@@ -33,4 +33,4 @@ Expose subtree-scoped selector queries on Element, using exactly the same select
 - Added three tests in root `document_test.go` for self-exclusion, descendant scope, document order, ancestor-chain matching, invalid selectors, and invalid receivers.
 - Test commit: `eba57f9766cdb5eddff8aef86cf827b417a2f831`.
 - Implementation commit: `ed3863f1f8f961f648deb8557ea8c005dc346cce`.
-- Exact implementation-head Go CI run [50283848005](https://github.com/jilieryuyi/go-headless/actions/runs/50283848005): Ubuntu/Windows running; macOS queued.
+- Exact implementation-head Go CI run [50283848005](https://github.com/jilieryuyi/go-headless/actions/runs/50283848005): Ubuntu tests/vet passed; Windows tests/vet passed (job cleanup was finishing at last check); macOS remains queued.
