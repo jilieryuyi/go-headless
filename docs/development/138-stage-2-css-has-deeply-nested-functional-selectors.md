@@ -21,7 +21,7 @@ No production code was changed. The test targets parser boundaries only and make
 
 ## Verification
 
-The source test is committed on `main`. Exact-head CI and bounded fuzz results are pending.
+The source test is committed on `main`. Regular CI passed on Ubuntu, macOS, and Windows; bounded relative-selector Fuzz also passed.
 
 ## Follow-up
 
