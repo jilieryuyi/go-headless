@@ -2641,3 +2641,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests in `css_editability_test.go` and `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [271-stage-2-css-readonly-input-type-applicability.md](development/271-stage-2-css-readonly-input-type-applicability.md).
+
+### Stage 272 — Range input value sanitization for range pseudo-classes
+
+**Status: PLANNED**
+
+- [ ] Compute default range values from effective min/max bounds.
+- [ ] Sanitize missing, empty, malformed, underflow, and overflow values.
+- [ ] Preserve number input range matching behavior.
+- [ ] Add colocated tests in `css_test.go` for range state and validity composition.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [272-stage-2-css-range-value-sanitization.md](development/272-stage-2-css-range-value-sanitization.md).
