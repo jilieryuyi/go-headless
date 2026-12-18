@@ -42,3 +42,9 @@ Implementation commit: `c2f9b0f2f551a173105b977c76347a7bf7fcfbfe`.
 - Go run [50278669214](https://github.com/jilieryuyi/go-headless/actions/runs/50278669214): Ubuntu and Windows jobs passed; macOS remained queued at latest check.
 - Fuzz run [50278474185](https://github.com/jilieryuyi/go-headless/actions/runs/50278474185) completed successfully; all four bounded fuzz steps passed.
 - macOS remains outstanding; do not mark Stage 205 complete.
+
+
+## Updated validation status
+
+- Fuzz run [50278474185](https://github.com/jilieryuyi/go-headless/actions/runs/50278474185) completed successfully with all bounded fuzz steps passing.
+- Go run [50278669214](https://github.com/jilieryuyi/go-headless/actions/runs/50278669214): Ubuntu and Windows passed; macOS remained queued at latest check.
