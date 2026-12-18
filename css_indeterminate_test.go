@@ -152,8 +152,11 @@ func TestCSSProgressNotIndeterminateTypeSelectorDiagnostic(t *testing.T) {
  typeMatch := matchesCSSCompound(complete, "progress")
  notMatch := matchesCSSCompound(complete, ":not(:indeterminate)")
  combinedMatch := matchesCSSCompound(complete, compound)
- if !combinedMatch {
-  t.Fatalf("type-qualified :not failed: normalized=%q typeMatch=%v notMatch=%v indeterminate=%v valueAttr=%v",
-   compound, typeMatch, notMatch, matchesCSSStructuralPseudo(complete, "indeterminate"), hasCSSAttribute(complete, "value"))
+ selectorMatch := selectors[0].matches(complete)
+ lookupMatch := findCSSMatch(doc.root, "progress:not(:indeterminate)")
+ if !combinedMatch || !selectorMatch || lookupMatch == nil {
+  t.Fatalf("type-qualified :not failed: normalized=%q typeMatch=%v notMatch=%v compoundMatch=%v selectorMatch=%v lookupMatch=%v indeterminate=%v valueAttr=%v",
+   compound, typeMatch, notMatch, combinedMatch, selectorMatch, lookupMatch != nil,
+   matchesCSSStructuralPseudo(complete, "indeterminate"), hasCSSAttribute(complete, "value"))
  }
 }
