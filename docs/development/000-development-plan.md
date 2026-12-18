@@ -1026,3 +1026,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Extend the CSS selector Fuzz seeds with evidence-backed cases.
 - [ ] Run focused tests, full CGO-disabled test/vet, cross-platform CI, and bounded Fuzz.
 - [ ] Archive implementation decisions and exact-head verification in [146-stage-2-css-attribute-selector-boundaries.md](146-stage-2-css-attribute-selector-boundaries.md).
+
+
+- Stage 146 (CSS attribute-selector boundary audit): parser audit completed and colocated regression coverage added in root `css_test.go` for supported operators, empty values, case flags, escapes, and malformed selectors. Implementation commit `277e19c94d96e1aac6e4ebb3b2a6f59f24004065`. Go CI run [50245086413](https://github.com/jilieryuyi/go-headless/actions/runs/50245086413) and bounded Fuzz run [50245086501](https://github.com/jilieryuyi/go-headless/actions/runs/50245086501) were queued at record time; stage remains verification-pending. Details: [146-stage-2-css-attribute-selector-boundaries.md](146-stage-2-css-attribute-selector-boundaries.md).
