@@ -8,7 +8,7 @@ Strengthen malformed inline-style declaration handling with bounded fuzzing. Ens
 
 - [x] Add `FuzzCSSDeclarationScannerDeterminism` to root `css_test.go`.
 - [x] Seed nested functions, brackets/braces, escaped delimiters, quoted semicolons/colons, comments, invalid UTF-8, and unterminated constructs.
-- [ ] Assert deterministic `ParseInlineStyle` output and bounded input handling without imposing unsupported CSS grammar assumptions.
+- [x] Assert deterministic `ParseInlineStyle` output and skip inputs larger than 8 KiB without imposing unsupported CSS grammar assumptions.
 - [ ] Add focused recovery regression tests only if fuzzing or audit reveals a reproducible defect.
 - [x] Add a separate 30-second declaration-scanner Fuzz step to `.github/workflows/css-has-fuzz.yml`.
 - [ ] Run all CSS Fuzz targets and cross-platform Go tests/vet.
