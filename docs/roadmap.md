@@ -1282,3 +1282,13 @@ Stage 158 follow-up: added regression coverage for `:nth-last-child(... of ...)`
 - Detailed record: [Stage 159](development/159-stage-2-css-specificity-vector-boundaries.md).
 
 CI policy: queued or failing CI does not block the next development increment; completion claims still require recorded evidence.
+
+
+### Stage 160 — CSS attribute-name ASCII case matching
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found Unicode-wide `strings.EqualFold` in HTML attribute-name matching.
+- [ ] Add direct regressions for ASCII case-insensitivity and non-ASCII lookalikes in root `css_test.go`.
+- [ ] Confirm/fix the behavior and validate; report CI separately from implementation progress.
+- Detailed record: [Stage 160](development/160-stage-2-css-attribute-name-ascii-case.md).
