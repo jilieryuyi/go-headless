@@ -29,3 +29,7 @@ Implement the HTML definition of actually disabled options and optgroups: they a
 
 Implementation commit: [ff84c89ecf16279629323208001985a40bf8dd77](https://github.com/jilieryuyi/go-headless/commit/ff84c89ecf16279629323208001985a40bf8dd77).
 Test commit: [fd5f0f6aa0764cd349f0f9b0e3b33d043c4ef278](https://github.com/jilieryuyi/go-headless/commit/fd5f0f6aa0764cd349f0f9b0e3b33d043c4ef278).
+
+## CI update
+
+- [ ] Implementation push run [50306375217](https://github.com/jilieryuyi/go-headless/actions/runs/50306375217) and follow-up test push run [50306397842](https://github.com/jilieryuyi/go-headless/actions/runs/50306397842) were queued at last check; validation is pending.
