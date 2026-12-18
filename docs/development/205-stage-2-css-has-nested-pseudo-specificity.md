@@ -26,3 +26,9 @@ The three cases assert the complete specificity tuple:
 - Reversing the nested pseudo branches preserves the first tuple.
 
 Implementation commit: `c2f9b0f2f551a173105b977c76347a7bf7fcfbfe`.
+
+
+## Initial validation tracking
+
+- Exact-head implementation commit: `c2f9b0f2f551a173105b977c76347a7bf7fcfbfe`.
+- The commit triggered Go and bounded CSS Fuzz workflows; fetch and record their exact results after completion.
