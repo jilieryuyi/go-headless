@@ -36,3 +36,11 @@ Ensure shorthand/component-value whitespace splitting only exits a nested CSS si
 ## Verification
 
 Pending CI triggered by code commit `13293b5` and test commit `9189938`.
+
+
+## CI snapshot
+
+- [x] Exact code/test head `91899389a3ba3704205cfff46343a05d94c4fb12`: Ubuntu test job passed in [Go run 50262961442](https://github.com/jilieryuyi/go-headless/actions/runs/50262961442).
+- [ ] Windows test job is in progress; macOS remains queued.
+- [ ] Bounded CSS Fuzz run [50262961491](https://github.com/jilieryuyi/go-headless/actions/runs/50262961491) is in progress.
+- Stage remains IN PROGRESS; no CI wait is required before the next development increment.
