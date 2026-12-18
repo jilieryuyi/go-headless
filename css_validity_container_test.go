@@ -3056,3 +3056,61 @@ func TestCSSCompoundFormStatePseudoClassSelectors(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSRequiredSelectPlaceholderSizeAndNestedOwnerAggregates(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="select-size-one-owner"></form>
+		<form id="select-size-two-owner"></form>
+
+		<fieldset id="select-size-one-outer-fieldset">
+			<fieldset id="select-size-one-inner-fieldset">
+				<select id="select-size-one-placeholder" required form="select-size-one-owner">
+					<option value="" selected>Choose</option>
+					<option value="ready">Ready</option>
+				</select>
+			</fieldset>
+		</fieldset>
+
+		<fieldset id="select-size-two-outer-fieldset">
+			<fieldset id="select-size-two-inner-fieldset">
+				<select id="select-size-two-empty-selection" required size="2" form="select-size-two-owner">
+					<option value="" selected>Choose</option>
+					<option value="ready">Ready</option>
+				</select>
+			</fieldset>
+		</fieldset>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#select-size-one-placeholder:invalid`,
+		`#select-size-one-owner:invalid`,
+		`#select-size-one-inner-fieldset:invalid`,
+		`#select-size-one-outer-fieldset:invalid`,
+		`#select-size-two-empty-selection:invalid`,
+		`#select-size-two-owner:invalid`,
+		`#select-size-two-inner-fieldset:invalid`,
+		`#select-size-two-outer-fieldset:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#select-size-one-placeholder:valid`,
+		`#select-size-one-owner:valid`,
+		`#select-size-one-inner-fieldset:valid`,
+		`#select-size-one-outer-fieldset:valid`,
+		`#select-size-two-empty-selection:valid`,
+		`#select-size-two-owner:valid`,
+		`#select-size-two-inner-fieldset:valid`,
+		`#select-size-two-outer-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
