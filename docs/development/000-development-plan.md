@@ -1419,3 +1419,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [ ] Implement delimiter-aware top-level whitespace splitting; preserve escapes and nested components.
 - [ ] Validate exact production head `b4d6196f`; pre-fix test CI runs `50255518106` and `50255517975` are queued. Await exact-head checks without blocking later stages.
 - Detailed record: [161-stage-2-css-shorthand-whitespace-tokenization.md](161-stage-2-css-shorthand-whitespace-tokenization.md).
+
+
+### Stage 162 — CSS custom-property case sensitivity
+
+**Status: IN PROGRESS**
+
+- [x] Audit found unconditional Unicode-wide lowercasing in declaration parsing and computed-style lookup, including custom properties.
+- [ ] Add inline parsing and computed-style lookup regressions for names differing by case and Unicode lookalikes.
+- [ ] Preserve custom property names verbatim and use ASCII-only folding for ordinary CSS properties.
+- [ ] Validate with tests/vet and bounded CSS Fuzz; CI failures/queueing do not block later increments.
+- Detailed record: [162-stage-2-css-custom-property-case-sensitivity.md](162-stage-2-css-custom-property-case-sensitivity.md).
