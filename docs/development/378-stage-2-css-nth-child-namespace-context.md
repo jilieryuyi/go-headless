@@ -26,9 +26,9 @@ Ensure stylesheet namespace bindings are applied consistently to selectors insid
 - [x] Audit nth-child filter matching and identify missing namespace propagation.
 - [x] Thread namespace context through nth pseudo matching (`593f246`).
 - [x] Add colocated mixed-namespace and default-namespace regression tests in `css_test.go` (`db77d56`).
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing. Go run [50414316870](https://github.com/jilieryuyi/go-headless/actions/runs/50414316870) and CSS fuzz run [50414316858](https://github.com/jilieryuyi/go-headless/actions/runs/50414316858) were queued for code head `db77d569f2ab02bda03480564476ef255fc3e659`.
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing. Go run [50414316870](https://github.com/jilieryuyi/go-headless/actions/runs/50414316870) and CSS fuzz run [50414316858](https://github.com/jilieryuyi/go-headless/actions/runs/50414316858) exposed three stale direct test-helper calls after the signature change. Fixed all three in `44df228`; fresh validation is pending.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head Go CI and CSS fuzzing queued. Stage 377 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; initial CI failure was a compile-time test-helper signature mismatch, fixed in `44df228`; fresh validation pending. Stage 377 validation remains independently tracked.
