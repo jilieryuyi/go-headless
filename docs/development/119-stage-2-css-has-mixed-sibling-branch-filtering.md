@@ -21,9 +21,9 @@
 - Regression test commits: `661b59b1dad9bdd5dada651b0aa5247cc61f4ac8`, `3c87f47be977d0248618738e7a9d9b34281c9c54`.
 - Exact-head CI run `50216110220` on commit `f7f37bd7b957485866b0e97516ce020a859ac4cc`:
   - Ubuntu: `go test ./...` and `go vet ./...` passed with `CGO_ENABLED=0`.
-  - Windows: job is still running; test and vet results are pending.
+  - Windows: `go test ./...` and `go vet ./...` passed with `CGO_ENABLED=0`.
   - macOS: job remains queued; test and vet results are pending.
-- An initial test compile failure (`undefined: ParseHTML`) was fixed in commit `f7f37bd7b957485866b0e97516ce020a859ac4cc` by using the package's existing `parseDocument` helper.
+- An initial test compile failure (`undefined: ParseHTML`) was fixed in commit `f7f37bd7b957485866b0e97516ce020a859ac4cc` by using the package's existing `parseDocument` helper. The subsequent exact-head CI run confirmed both Ubuntu and Windows test/vet jobs pass.
 
 ## Related validation
 
