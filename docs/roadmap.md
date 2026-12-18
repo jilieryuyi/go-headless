@@ -1908,3 +1908,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Diagnose invalid dataset property-name acceptance and add converted-attribute validation.
 - [ ] Verify exact-fix tests and vet across platforms.
 - Detailed record: [Stage 213](development/213-stage-1-dom-dataset.md).
+
+
+### Stage 214 — Element.matches() and closest()
+
+**Status: IN PROGRESS**
+
+- [x] Identify the shared selector-chain matcher.
+- [ ] Add element-scoped selector matching and nearest ancestor lookup.
+- [ ] Add colocated DOM regressions and validate across supported CI platforms.
+- Detailed record: [Stage 214](development/214-stage-1-dom-matches-closest.md).
