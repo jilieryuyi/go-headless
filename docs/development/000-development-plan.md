@@ -554,4 +554,4 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Remove the case-sensitive precheck that skipped uppercase and mixed-case var() function names.
 - [x] Verify uppercase, title-case, mixed-case, fallback, and unresolved references in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50208422559).
