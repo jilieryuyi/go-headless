@@ -926,6 +926,15 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Add a 1,024-compound valid descendant-chain parser regression to root `css_test.go`.
 - [x] Assert that the parser accepts the valid chain as one relative selector.
+- [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50242180462](https://github.com/jilieryuyi/go-headless/actions/runs/50242180462)).
+- [ ] Verify bounded relative-selector Fuzz workflow (run [50242147313](https://github.com/jilieryuyi/go-headless/actions/runs/50242147313); still running at the last check).
+- [x] Keep production parser behavior unchanged; no reproducible defect was exposed by the regression.
+ 
+## Stage 137 — CSS `:has()` long chains with nested functional selectors
+
+- [x] Add a 1,024-compound relative-selector parser regression with nested `:is()` and nested comma lists to root `css_test.go`.
+- [x] Assert the parser preserves the full compound count and nested functional selector.
+- [x] Assert serialize/parse round-trip preservation of the final compound.
 - [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
 - [ ] Verify exact-head bounded relative-selector Fuzz workflow.
 - [ ] Keep production parser behavior unchanged unless validation exposes a reproducible defect.
