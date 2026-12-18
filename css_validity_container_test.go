@@ -3385,3 +3385,54 @@ func TestCSSNumericStepMismatchRespectsExplicitOwnerAndAncestorFieldset(t *testi
 		}
 	}
 }
+
+
+func TestCSSFormStateCrossFamilyPseudoClassMatrix(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="cross-family-form">
+			<fieldset id="cross-family-fieldset">
+				<input id="cross-family-required-invalid" type="text" required>
+				<input id="cross-family-required-checked" type="checkbox" required checked>
+				<input id="cross-family-range-invalid" type="number" min="0" max="10" value="12">
+				<input id="cross-family-disabled-range" type="number" min="0" max="10" value="12" disabled>
+				<input id="cross-family-readonly-required" type="text" required readonly>
+				<input id="cross-family-optional-valid" type="text">
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#cross-family-required-invalid:required:invalid`,
+		`#cross-family-required-checked:required:valid:checked`,
+		`#cross-family-range-invalid:out-of-range:invalid`,
+		`#cross-family-disabled-range:disabled`,
+		`#cross-family-readonly-required:required:read-only`,
+		`#cross-family-optional-valid:optional:valid`,
+		`#cross-family-form:invalid`,
+		`#cross-family-fieldset:invalid`,
+		`#cross-family-required-invalid:required:invalid, #cross-family-range-invalid:out-of-range:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#cross-family-required-invalid:required:valid`,
+		`#cross-family-required-checked:required:invalid`,
+		`#cross-family-range-invalid:in-range`,
+		`#cross-family-disabled-range:out-of-range`,
+		`#cross-family-disabled-range:invalid`,
+		`#cross-family-readonly-required:valid`,
+		`#cross-family-readonly-required:invalid`,
+		`#cross-family-optional-valid:required`,
+		`#cross-family-form:valid`,
+		`#cross-family-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
