@@ -101,3 +101,10 @@ Added root-level `css_test.go` coverage for detached elements, document-root str
 Production fix: use `math/big` for the An+B delta, divisibility, and non-negative quotient check, avoiding overflow for all parsed integer coefficients/offsets. Production commit `c2272448d818dcd55917b975bae8f786e852da28`; corrected tests commit `fdf71ccace913b9672a6b49b080d5677e735643e`.
 
 The reproducing CI run is [50248202441](https://github.com/jilieryuyi/go-headless/actions/runs/50248202441). Exact-head validation after the fix is pending: [Go 50248293872](https://github.com/jilieryuyi/go-headless/actions/runs/50248293872), [Fuzz 50248293830](https://github.com/jilieryuyi/go-headless/actions/runs/50248293830).
+
+
+## Overflow-safe hot-path refinement
+
+Refined the An+B overflow fix after review: ordinary in-range sibling arithmetic remains on the original native-int fast path. Only subtraction overflow or the `MinInt / -1` quotient edge uses `math/big`. This preserves normal selector matching performance while keeping extreme valid formulas correct. Production commit: `b9a5bbdc340ad4bfd07abbda65b4223a1661a497`.
+
+The prior exact-head test commit `fdf71ccace913b9672a6b49b080d5677e735643e` passed Ubuntu and macOS test/vet; Windows was still completing at the time of this note. Its bounded Fuzz run was also pending. Final optimized-head validation will be recorded separately.
