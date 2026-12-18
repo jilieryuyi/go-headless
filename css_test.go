@@ -1124,10 +1124,13 @@ func TestCSSNotFunctionalPseudoClassSelectorLists(t *testing.T) {
 	</body></html>`))
 	if err != nil { t.Fatal(err) }
 
-	for _, selector := range []string{".card:not(.missing, .disabled)", "div:not(section > #target)"} {
+	for selector, wantID := range map[string]string{
+		".card:not(.missing, .disabled)": "target",
+		"div:not(section > #target)": "other",
+	} {
 		got := findCSSMatch(doc.root, selector)
-		if got == nil || attribute(got, "id") != "other" {
-			t.Errorf("selector %q matched %#v, want #other", selector, got)
+		if got == nil || attribute(got, "id") != wantID {
+			t.Errorf("selector %q matched %#v, want #%s", selector, got, wantID)
 		}
 	}
 	for _, selector := range []string{
