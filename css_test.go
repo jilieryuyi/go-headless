@@ -3108,6 +3108,44 @@ func TestCSSHasSkipsIrrelevantCandidateRegions(t *testing.T) {
 }
 
 
+func BenchmarkCSSHasCandidateTraversalAllocations(b *testing.B) {
+	var html strings.Builder
+	html.WriteString("<html><body><section class=\"card\" id=\"anchor\"></section>")
+	for i := 0; i < 32; i++ {
+		html.WriteString("<div><span class=\"other\"></span></div>")
+	}
+	html.WriteString("</body></html>")
+
+	doc, err := parseDocument(strings.NewReader(html.String()))
+	if err != nil {
+		b.Fatal(err)
+	}
+	anchor := findCSSMatch(doc.root, "#anchor")
+	if anchor == nil {
+		b.Fatal("benchmark anchor was not found")
+	}
+
+	for _, tc := range []struct {
+		name     string
+		selector string
+	}{
+		{name: "one-branch", selector: ".card:has(.missing)"},
+		{name: "eight-branches", selector: ".card:has(.missing-a, .missing-b, .missing-c, .missing-d, .missing-e, .missing-f, .missing-g, .missing-h)"},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			selectors := parseCSSHasSelectorsForTest(&testing.T{}, tc.selector)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if matchesCSSHas(anchor, selectors) {
+					b.Fatal("unexpected :has() match")
+				}
+			}
+		})
+	}
+}
+
+
 func TestCSSHasReusesTraversalStackAcrossGeneralSiblingRegions(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
 		<section class="card" id="match"></section>
