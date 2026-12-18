@@ -44,3 +44,8 @@ Exact-head verification pending: [cross-platform Go CI 50247221447](https://gith
 ## Initial CI feedback and fixture correction
 
 The first CI attempt [50247221447](https://github.com/jilieryuyi/go-headless/actions/runs/50247221447) checked commit `d7e0d529` and found an incorrect expected set for `n-2`: the formula also matches sibling index 1 (choose n=3), so the expected set must include all tested positive indices. Corrected the forward and reverse expectations in test commit `de6da468f6ad7e4a519cae74d1851ba3886d90f5`. This was a test expectation error, not a production defect. Exact-head reruns for the corrected commit: [Go CI 50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147), [Fuzz 50247241109](https://github.com/jilieryuyi/go-headless/actions/runs/50247241109).
+
+
+## Reverse-index fixture correction
+
+The corrected-head run [50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147) exposed two remaining expected-set mistakes in the reverse-index cases: `-n+2` selects the final two siblings, and `n-2` eventually generates every positive index. Updated only the table expectations in commit `388c19b9ddaae41ed11f81925587787c0a443a16`; no production behavior has been changed. Exact-head reruns are queued: [Go CI 50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760), [Fuzz 50247404764](https://github.com/jilieryuyi/go-headless/actions/runs/50247404764).
