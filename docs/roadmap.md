@@ -2153,3 +2153,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover inherited fieldset and optgroup states through `:not()`.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [226-stage-2-css-form-state-pseudo-class-composition.md](development/226-stage-2-css-form-state-pseudo-class-composition.md).
+
+
+### Stage 227 — CSS :placeholder-shown pseudo-class
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Normalize and match `:placeholder-shown` for supported input types and textarea.
+- [x] Cover empty/filled values, missing placeholders, unsupported input types, and non-controls.
+- [x] Cover composition with required/disabled and `:not()`.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [227-stage-2-css-placeholder-shown-pseudo-class.md](development/227-stage-2-css-placeholder-shown-pseudo-class.md).
