@@ -8249,8 +8249,8 @@ func TestCSSNamespaceDeclarationsAreScopedPerStylesheetRule(t *testing.T) {
 	if rules[0].defaultNamespace == nil || *rules[0].defaultNamespace != "urn:default" {
 		t.Errorf("first rule default namespace = %v, want urn:default", rules[0].defaultNamespace)
 	}
-	if got := rules[1].namespaces["svg"]; got != "urn:svg-v2" {
-		t.Errorf("second rule svg namespace = %q, want urn:svg-v2", got)
+	if got := rules[1].namespaces["svg"]; got != "urn:svg" {
+		t.Errorf("late namespace declaration changed second rule svg namespace to %q, want urn:svg", got)
 	}
 	if got := rules[0].namespaces["svg"]; got != "urn:svg" {
 		t.Errorf("later namespace declaration mutated earlier rule: got %q", got)
