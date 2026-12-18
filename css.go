@@ -667,6 +667,67 @@ func normalizeCSSAttributeSelector(source string) (string, bool) {
 	return normalized, true
 }
 
+// decodeCSSString decodes the contents of a quoted CSS string. Unlike an
+// identifier escape, a backslash-newline sequence is a valid string
+// continuation and contributes no character to the resulting value.
+func decodeCSSString(source string) (string, bool) {
+	var result strings.Builder
+	result.Grow(len(source))
+	for i := 0; i < len(source); {
+		if source[i] != '\\\\' {
+			r, size := utf8.DecodeRuneInString(source[i:])
+			if r == utf8.RuneError && size == 1 {
+				return "", false
+			}
+			result.WriteRune(r)
+			i += size
+			continue
+		}
+		i++
+		if i >= len(source) {
+			return "", false
+		}
+		if source[i] == '\\n' || source[i] == '\\r' || source[i] == '\\f' {
+			if source[i] == '\\r' && i+1 < len(source) && source[i+1] == '\\n' {
+				i += 2
+			} else {
+				i++
+			}
+			continue
+		}
+		if isCSSHexDigit(source[i]) {
+			start := i
+			for i < len(source) && i-start < 6 && isCSSHexDigit(source[i]) {
+				i++
+			}
+			value, err := strconv.ParseUint(source[start:i], 16, 32)
+			if err != nil {
+				return "", false
+			}
+			if i < len(source) && isCSSWhitespace(source[i]) {
+				if source[i] == '\\r' && i+1 < len(source) && source[i+1] == '\\n' {
+					i += 2
+				} else {
+					i++
+				}
+			}
+			r := rune(value)
+			if r == 0 || r > utf8.MaxRune || r >= 0xD800 && r <= 0xDFFF {
+				r = utf8.RuneError
+			}
+			result.WriteRune(r)
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(source[i:])
+		if r == utf8.RuneError && size == 1 {
+			return "", false
+		}
+		result.WriteRune(r)
+		i += size
+	}
+	return result.String(), true
+}
+
 // parseCSSAttributeSelector parses quoted attribute values and optional i/s flags.
 func parseCSSAttributeSelector(source string) (name, operator, value, flag string, ok bool) {
 	source = strings.TrimSpace(source)
@@ -859,7 +920,13 @@ func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
 	name, operator, rawValue, flag, ok := parseCSSAttributeSelector(selector)
 	if !ok { return false }
 	expected := ""
-	if operator != "" { expected = rawValue[1:len(rawValue)-1] }
+	if operator != "" {
+		var decoded bool
+		expected, decoded = decodeCSSString(rawValue[1:len(rawValue)-1])
+		if !decoded {
+			return false
+		}
+	}
 	for _, attr := range node.Attr {
 		if !strings.EqualFold(attr.Key, name) { continue }
 		actual := attr.Val
