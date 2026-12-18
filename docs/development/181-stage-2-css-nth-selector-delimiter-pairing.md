@@ -50,3 +50,10 @@ The first CI run `50263982732` exposed a test-scope mismatch: `splitCSSNthOfArgu
 
 
 The first follow-up Fuzz run `50264217317` also reported a compile error in the shared selector-tokenizer test fixture (invalid escaped Go raw-string delimiter), not a Fuzz-discovered parser crash. The source fixture was corrected in commit `9837e3d32d4b3baf2c650a185a25b2dcbebfb018`; rerun is pending.
+
+
+## Latest shared verification snapshot
+
+- Go run [50264342477](https://github.com/jilieryuyi/go-headless/actions/runs/50264342477): Ubuntu and Windows passed; macOS remains queued.
+- CSS Fuzz run [50264342500](https://github.com/jilieryuyi/go-headless/actions/runs/50264342500) passed.
+- The shared repository test suite includes both stages' regression tests. macOS is still outstanding, so these stages remain open.
