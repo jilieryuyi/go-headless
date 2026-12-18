@@ -3036,3 +3036,13 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated namespace declaration and qualified-selector regressions in `css_test.go` (`222b7e6`, `5688b5c`, `78b8c45`, `203ec62`).
 - [x] Corrected exact-head Go CI [50332867030](https://github.com/jilieryuyi/go-headless/actions/runs/50332867030): Ubuntu and Windows passed tests and vet; macOS remains queued. CSS fuzz [50332867179](https://github.com/jilieryuyi/go-headless/actions/runs/50332867179) remains in progress; CI does not block Stage 375.
 - Detailed record: [374-stage-2-css-namespaced-type-selectors.md](374-stage-2-css-namespaced-type-selectors.md).
+
+
+### Stage 375 — CSS namespace-qualified attribute selectors
+
+- [x] Audit attribute selector parser, matcher, and `x/net/html` namespace representation.
+- [ ] Implement `prefix|attr`, `*|attr`, and `|attr` with stylesheet-scoped namespace resolution.
+- [ ] Preserve `|=` dash-match and escaped attribute-name behavior.
+- [ ] Add colocated HTML / SVG / MathML attribute namespace regressions in `css_test.go`.
+- [ ] Verify exact-head Go CI and CSS fuzzing; CI does not block Stage 376.
+- Detailed record: [375-stage-2-css-namespaced-attribute-selectors.md](375-stage-2-css-namespaced-attribute-selectors.md).
