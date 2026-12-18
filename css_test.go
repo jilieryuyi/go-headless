@@ -1256,8 +1256,7 @@ func TestCSSTokenizeSelectorMalformedInput(t *testing.T) {
 			`a[title="unterminated]`,
 			`a[title='unterminated]`,
 			`a:not(.item`,
-			`a\\`,
-			`a\\`,
+			"a\\",
 	}
 	for _, source := range invalid {
 		t.Run(source, func(t *testing.T) {
