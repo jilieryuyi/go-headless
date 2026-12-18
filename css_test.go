@@ -6979,3 +6979,47 @@ func TestCSSHasUnforgivingRelativeSelectorLists(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSHasRejectsEscapedNestedPseudoClassNames(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="outer" class="outer">
+			<span id="has-class" class="has" data-note=":has(.child)"></span>
+			<span id="child" class="child"></span>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	invalid := []string{
+		`div.outer:has(:\68 as(.child))`,
+		`div.outer:has(:\48 AS(.child))`,
+	}
+	for _, selector := range invalid {
+		t.Run(selector, func(t *testing.T) {
+			if parsed := parseSelectorList(selector); len(parsed) != 0 {
+				t.Errorf("parseSelectorList(%q) accepted nested escaped :has(): %#v", selector, parsed)
+			}
+			if got := findCSSMatch(doc.root, selector); got != nil {
+				t.Errorf("findCSSMatch(%q) = #%s, want no match", selector, attribute(got, "id"))
+			}
+		})
+	}
+
+	valid := []struct {
+		selector string
+		wantID   string
+	}{
+		{selector: `div.outer:has(.\68 as)`, wantID: "outer"},
+		{selector: `div.outer:has([data-note=":has(.child)"])`, wantID: "outer"},
+	}
+	for _, tc := range valid {
+		t.Run(tc.selector, func(t *testing.T) {
+			got := findCSSMatch(doc.root, tc.selector)
+			if got == nil || attribute(got, "id") != tc.wantID {
+				t.Errorf("findCSSMatch(%q) = %#v, want #%s", tc.selector, got, tc.wantID)
+			}
+		})
+	}
+}
