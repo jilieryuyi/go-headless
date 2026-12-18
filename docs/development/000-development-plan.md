@@ -2723,3 +2723,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated regressions in `css_validity_container_test.go` for midpoint rounding, tie-up behavior, bounds, `step=any`, and number-input control cases.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; continue despite queued or failing jobs.
 - Detailed record: [273-stage-2-css-range-step-sanitization.md](273-stage-2-css-range-step-sanitization.md).
+
+### Stage 274 — HTML floating-point syntax for numeric validity
+
+- [x] Audit found `strconv.ParseFloat` accepts Go-specific spellings such as `NaN`, `Inf`, and hexadecimal floats that are not HTML valid floating-point numbers; numeric `:in-range` can therefore classify malformed values incorrectly.
+- [ ] Add a shared HTML floating-point parser that trims HTML ASCII whitespace, validates decimal/exponent grammar, rejects leading plus, NaN/Inf, and hexadecimal forms, and rejects overflow to infinity.
+- [ ] Use the parser consistently for number/range values and min/max bounds in `:in-range` evaluation.
+- [ ] Preserve exact rational step arithmetic while ensuring malformed numeric tokens do not become valid step bases or values.
+- [ ] Add colocated regressions in `css_validity_container_test.go` and `css_test.go` for valid decimals/exponents, invalid spellings, whitespace, and numeric bound handling.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; CI failures/queues do not block subsequent stages.
+- Detailed record: [274-stage-2-css-html-floating-point-parser.md](274-stage-2-css-html-floating-point-parser.md).
