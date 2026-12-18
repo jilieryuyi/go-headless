@@ -2044,3 +2044,53 @@ func TestCSSRequiredSelectValidityContributesToAggregates(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSRequiredSelectPlaceholderUsesExactExplicitValue(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="explicit-space-form">
+			<fieldset id="explicit-space-fieldset">
+				<select id="explicit-space-value" required>
+					<option value=" " selected>Whitespace value</option>
+					<option value="ready">Ready</option>
+				</select>
+			</fieldset>
+		</form>
+		<form id="fallback-space-form">
+			<fieldset id="fallback-space-fieldset">
+				<select id="fallback-space-value" required>
+					<option selected>   </option>
+					<option value="ready">Ready</option>
+				</select>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#explicit-space-value:valid`,
+		`#explicit-space-fieldset:valid`,
+		`#explicit-space-form:valid`,
+		`#fallback-space-value:invalid`,
+		`#fallback-space-fieldset:invalid`,
+		`#fallback-space-form:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#explicit-space-value:invalid`,
+		`#explicit-space-fieldset:invalid`,
+		`#explicit-space-form:invalid`,
+		`#fallback-space-value:valid`,
+		`#fallback-space-fieldset:valid`,
+		`#fallback-space-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
