@@ -5528,3 +5528,22 @@ func TestCSSFunctionEndAcceptsEscapedStringLineContinuations(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSVarFallbackSplittingRequiresMatchingNestedDelimiters(t *testing.T) {
+	input := `var(--missing, ([a)],b), green)`
+	got, ok := resolveCSSVariables(input, nil, nil)
+	want := `([a)],b), green`
+	if !ok || got != want {
+		t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", input, got, ok, want)
+	}
+}
+
+func TestCSSVarFallbackSplittingIgnoresMismatchedClosers(t *testing.T) {
+	input := `var(--missing, ([a),b], green)`
+	got, ok := resolveCSSVariables(input, nil, nil)
+	want := `([a),b], green`
+	if !ok || got != want {
+		t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", input, got, ok, want)
+	}
+}
