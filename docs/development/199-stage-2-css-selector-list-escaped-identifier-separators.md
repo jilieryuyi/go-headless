@@ -63,3 +63,11 @@ Stage 198 run [50272907009](https://github.com/jilieryuyi/go-headless/actions/ru
 - CSS Fuzz workflow [50274339137](https://github.com/jilieryuyi/go-headless/actions/runs/50274339137): queued at the time this record was updated.
 - Earlier-head Fuzz workflows completed successfully for `38edaa6` and `782deac`; these do not substitute for validation of the current head.
 - Stage acceptance remains open until the latest head's focused/full tests, vet, platform matrix, and bounded Fuzz are complete.
+
+
+## CI regression correction
+
+- Exact-head Go CI on `ff7bd5b8614cc4bcc581906c2c618cc8aaabd0ba` exposed two failures in `TestCSSHasEscapedParenthesesAndQuotedDelimiters` on Ubuntu and Windows.
+- The test inspected the internal compound-selector representation directly and expected decoded `(` / `)` bytes. Stage 199 now intentionally stores these structural punctuation characters as reversible marker pairs so they cannot be mistaken for function delimiters.
+- Corrected the assertion to inspect `decodeCSSSelectorName` output. This preserves the semantic assertion while respecting the internal representation boundary; no production behavior was weakened.
+- The failing run is recorded as a test expectation mismatch; rerun on the corrected exact head remains pending.

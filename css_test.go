@@ -3807,7 +3807,7 @@ func TestCSSHasEscapedParenthesesAndQuotedDelimiters(t *testing.T) {
 	}
 
 	for i, want := range []string{"escaped)name", "escaped(name"} {
-		if !strings.Contains(selectors[i].parts[len(selectors[i].parts)-1], want) {
+		if !strings.Contains(decodeCSSSelectorName(selectors[i].parts[len(selectors[i].parts)-1]), want) {
 			t.Errorf("selector branch %d did not retain decoded escaped identifier %q: %q", i, want, selectors[i].parts[len(selectors[i].parts)-1])
 		}
 	}
