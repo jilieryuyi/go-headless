@@ -2963,3 +2963,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run focused/full CGO-disabled tests and vet (current execution has no checked-out Go workspace).
 - [ ] Record exact-head cross-platform CI results independently; CI does not block Stage 298.
 - Detailed record: [297-stage-2-css-selected-option-checked-default-independence.md](297-stage-2-css-selected-option-checked-default-independence.md).
+
+### Stage 298 — Explicit form-owner ID resolution
+
+- [x] Audit shared explicit form-owner resolution used by radio grouping and default submitter detection.
+- [x] Add regression coverage for an earlier non-form element with the referenced ID.
+- [x] Correct first-matching-ID resolution without changing ancestor ownership behavior.
+- [ ] Run focused/full CGO-disabled tests and vet (current execution has no checked-out Go workspace).
+- [ ] Record exact-head CI results independently; CI does not block Stage 299.
+- Detailed record: [298-stage-2-css-explicit-form-owner-id-resolution.md](298-stage-2-css-explicit-form-owner-id-resolution.md).
