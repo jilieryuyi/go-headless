@@ -2058,7 +2058,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement `Element.Dataset()` and the `DOMStringMap` API.
 - [x] Diagnose CI failure: dataset keys containing ASCII whitespace were not rejected.
 - [x] Validate converted attribute names with the shared HTML attribute-name validator (commit `20211c87a5bc34284fa7a6e6d2223d5cf62c0353`).
-- [ ] Verify exact-fix tests, vet, and cross-platform CI.
+- [x] Exact-fix Ubuntu and Windows full tests/vet passed (run `50282196173`).
+- [ ] macOS tests/vet remains queued (run `50282196173`).
 - Detailed record: [213-stage-1-dom-dataset.md](213-stage-1-dom-dataset.md).
 
 
@@ -2068,4 +2069,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Add `document_test.go` coverage for Matches and Closest.
 - [ ] Implement element-scoped matching and nearest-ancestor lookup using the shared selector parser.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [214-stage-1-dom-matches-closest.md](214-stage-1-dom-matches-closest.md).
+
+
+### Stage 214 — Element.matches() and closest()
+
+- [x] Add `document_test.go` coverage for self matching, selector chains, nearest ancestors, unsupported selectors, and invalid receivers.
+- [x] Implement `Element.Matches` and `Element.Closest` using the shared selector-chain predicate.
+- [ ] Verify exact-head tests, vet, and cross-platform CI.
 - Detailed record: [214-stage-1-dom-matches-closest.md](214-stage-1-dom-matches-closest.md).
