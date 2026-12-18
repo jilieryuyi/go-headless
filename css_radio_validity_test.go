@@ -101,7 +101,6 @@ func TestCSSRequiredRadioGroupIncludesDisabledRequiredMember(t *testing.T) {
 
 	for _, selector := range []string{
 		`#disabled-required:disabled`,
-		`#disabled-required:valid`,
 		`#enabled-peer:invalid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
@@ -110,6 +109,7 @@ func TestCSSRequiredRadioGroupIncludesDisabledRequiredMember(t *testing.T) {
 	}
 	for _, selector := range []string{
 		`#disabled-required:invalid`,
+		`#disabled-required:not(:valid)`,
 		`#enabled-peer:valid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
@@ -131,7 +131,6 @@ func TestCSSRequiredRadioGroupDoesNotValidateDisabledPeerItself(t *testing.T) {
 
 	for _, selector := range []string{
 		`#required-member:invalid`,
-		`#disabled-peer:valid`,
 		`#disabled-peer:disabled`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
@@ -140,6 +139,7 @@ func TestCSSRequiredRadioGroupDoesNotValidateDisabledPeerItself(t *testing.T) {
 	}
 	for _, selector := range []string{
 		`#disabled-peer:invalid`,
+		`#disabled-peer:not(:valid)`,
 		`#required-member:valid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
