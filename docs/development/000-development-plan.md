@@ -413,7 +413,8 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add regression coverage proving comment nodes do not prevent `:empty` from matching.
 - [x] Protect the distinction between comment-only, whitespace-text, ordinary-text, and element-child contents.
 - [x] Keep the regression in the existing root `css_test.go` CSS test module.
-- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (- [x] Verify `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu and Windows (Run 50214592835).
+- [ ] Verify both commands on macOS.
 
 
 ### Stage 074 — CSS specificity tuple comparison
