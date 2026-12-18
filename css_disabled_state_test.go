@@ -351,7 +351,7 @@ func TestCSSDisabledStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.
 			</foreignObject>
 		</svg>
 		<math>
-			<mi><input id="math-input-disabled" disabled required></input></mi>
+			<mrow><input id="math-input-disabled" disabled required></input></mrow>
 			<annotation-xml encoding="text/html">
 				<textarea id="html-textarea-in-math" disabled></textarea>
 			</annotation-xml>
