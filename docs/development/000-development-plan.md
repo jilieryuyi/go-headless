@@ -912,3 +912,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Verify source-commit regular CI across Ubuntu, Windows, and macOS.
 - [ ] Verify source-commit bounded Fuzz workflow.
 - [ ] Review CI runtime and reproducible evidence before modifying matcher implementation.
+
+
+## Stage 135 — CSS `:has()` malformed long relative-selector boundaries
+
+- [x] Add a 1,024-compound malformed relative-selector parser regression to root `css_test.go`.
+- [x] Cover dangling and consecutive combinators after a long valid prefix.
+- [x] Create the Stage 135 development record and roadmap entry.
+- [ ] Verify source-commit regular CI across Ubuntu, Windows, and macOS.
+- [ ] Verify source-commit bounded Fuzz workflow.
