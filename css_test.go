@@ -2938,6 +2938,27 @@ func TestCSSHasRelativeDescendantMatcherRejectsInsufficientLongChains(t *testing
 	}
 }
 
+
+func TestCSSHasRejectsLongMalformedRelativeSelectorChains(t *testing.T) {
+	const compounds = 1024
+	var validPrefix strings.Builder
+	for i := 0; i < compounds; i++ {
+		if i > 0 {
+			validPrefix.WriteByte(' ')
+		}
+		validPrefix.WriteString(".node")
+	}
+
+	for _, source := range []string{
+		validPrefix.String() + " >",
+		validPrefix.String() + " > + .target",
+	} {
+		if selectors, ok := parseCSSRelativeSelectorList(source); ok {
+			t.Errorf("parseCSSRelativeSelectorList accepted malformed long chain with %d selectors: %#v", compounds, selectors)
+		}
+	}
+}
+
 func TestCSSHasIterativeTraversalHandlesDeepElementTrees(t *testing.T) {
 	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	current := anchor
