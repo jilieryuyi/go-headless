@@ -2539,3 +2539,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated tests for matching and selector-list composition.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [253-stage-2-css-indeterminate-progress-state.md](253-stage-2-css-indeterminate-progress-state.md).
+
+### Stage 254 — CSS :indeterminate radio groups
+
+- [x] Group radio inputs by non-empty name, tree root, and form owner.
+- [x] Respect ancestor form ownership and explicit `form` attribute association.
+- [x] Determine indeterminate state from the absence of checked members in the group.
+- [x] Add colocated tests for checked state, distinct names/forms, and explicit/missing form owners.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [254-stage-2-css-indeterminate-radio-groups.md](254-stage-2-css-indeterminate-radio-groups.md).
