@@ -765,3 +765,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Preserve cached positive and negative match states.
 - [x] Keep memoization local to one relative-selector match.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+### Stage 116 — Fast-path linear `:has()` relative selectors
+
+- [x] Detect selectors containing only deterministic child and adjacent-sibling combinators.
+- [x] Match linear chains iteratively without memo-map allocation.
+- [x] Keep branching descendant/general-sibling paths on memoized matching.
+- [x] Add positive and negative mixed-chain regression tests in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
