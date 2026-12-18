@@ -5483,7 +5483,7 @@ func TestCSSFunctionEndRequiresMatchingDelimiterTypes(t *testing.T) {
 		{name: "valid mixed nesting", source: "([{}])tail", want: 5},
 		{name: "crossed parenthesis and bracket", source: "([)] )", want: -1},
 		{name: "crossed bracket and brace", source: "([{]})", want: -1},
-		{name: "unmatched square closer", source: "())]", want: 1},
+		{name: "mismatched closer inside square block", source: "([)])", want: -1},
 		{name: "quoted delimiters", source: "([\" ) ] }\"])", want: 9},
 		{name: "escaped delimiters", source: "([\\)\\]])", want: 8},
 	}
