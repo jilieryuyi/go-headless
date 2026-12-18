@@ -1312,5 +1312,5 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit found declaration parsing and computed-style lookup lowercase custom property names.
 - [x] Added parsing and computed-style regressions for case-distinct names and Unicode case-fold boundaries (commit `ce28f244`).
 - [x] Fixed declaration parsing and computed-style lookup to preserve custom-property case and ASCII-fold ordinary names (commit `a8f39e26`).
-- [x] Ubuntu/Windows tests/vet passed on exact production head; [ ] macOS queued; Fuzz in progress.
+- [x] Ubuntu/Windows tests/vet and bounded CSS Fuzz passed on exact production head; [ ] macOS queued.
 - Detailed record: [Stage 162](development/162-stage-2-css-custom-property-case-sensitivity.md).
