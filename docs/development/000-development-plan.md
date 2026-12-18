@@ -2945,3 +2945,15 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run local Go tests and vet when a checked-out workspace is available.
 - [ ] Verify exact-head Ubuntu, Windows, and macOS CI for head `076d6ba`; no associated run is currently visible. CI does not block Stage 367.
 - Detailed record: [366-stage-2-css-checked-default-indeterminate-namespace.md](366-stage-2-css-checked-default-indeterminate-namespace.md).
+
+
+### Stage 367 — HTML namespace applicability for editability, placeholder, and range pseudo-classes
+
+- [x] Inspect native editability, placeholder-shown, and range pseudo-class branches and their existing test modules.
+- [x] Identify foreign SVG / MathML local-name lookalikes that currently enter HTML input/textarea state logic.
+- [ ] Make native editability and placeholder applicability namespace-aware.
+- [ ] Restrict in-range/out-of-range applicability to HTML namespace inputs.
+- [ ] Add colocated SVG / MathML regressions and HTML integration-point positive controls.
+- [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
+- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 368.
+- Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](367-stage-2-css-editability-placeholder-range-namespace.md).
