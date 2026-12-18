@@ -51,3 +51,11 @@ Code commit: `f73c8ce041424398c34d24096a6eb30c96482788`. Test commit: `2c80fdb24
 - The same CI run also exposed the need to preserve the repository's existing recovery behavior for an unclosed function followed by a declaration boundary. Added conservative semicolon recovery only when the remaining suffix cannot close the dangling component and starts a valid declaration (`8762eb4f`).
 - Added direct regressions for that recovery path (`8565d9b5`).
 - Exact corrected-head Go run [50265683954](https://github.com/jilieryuyi/go-headless/actions/runs/50265683954) and CSS Fuzz run [50265683992](https://github.com/jilieryuyi/go-headless/actions/runs/50265683992) are queued. Stage remains open pending results.
+
+
+## Second CI feedback and recovery-boundary refinement
+
+- Corrected-head run [50265683954](https://github.com/jilieryuyi/go-headless/actions/runs/50265683954) exposed one existing layout regression: malformed declarations without a following recovery declaration were incorrectly recovered because `looksLikeCSSDeclaration` searched for a colon beyond a closing rule brace.
+- Bounded declaration lookahead now stops at unescaped `{`, `}`, or `;`, while consuming CSS escapes before checking delimiters (`f496bc1d`).
+- Added direct tests for valid declaration prefixes and rule-boundary false positives (`828711ea`).
+- A new exact-head CI run for the latest test commit has not yet appeared; Stage remains IN PROGRESS.
