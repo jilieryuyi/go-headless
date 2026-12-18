@@ -2713,3 +2713,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover unsupported required types and readonly/disabled controls with colocated tests.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [278-stage-2-css-required-optional-independent-validity.md](development/278-stage-2-css-required-optional-independent-validity.md).
+
+### Stage 279 — `:disabled` inheritance for options and optgroups
+
+**Status: PLANNED**
+
+- [ ] Match option/optgroup as disabled when their nearest ancestor select is disabled, including by fieldset.
+- [ ] Preserve direct option and optgroup disabled behavior.
+- [ ] Add colocated inheritance regression tests.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [279-stage-2-css-disabled-option-select-inheritance.md](development/279-stage-2-css-disabled-option-select-inheritance.md).
