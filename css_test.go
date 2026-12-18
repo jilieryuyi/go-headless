@@ -4526,3 +4526,24 @@ func TestCSSCombinatorsInsideFunctionalSelectorLists(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSDescendantMatchingBacktracksAcrossAncestorCandidates(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main>
+		<div id="required-parent">
+			<section class="candidate" id="outer-candidate">
+				<article class="candidate" id="inner-candidate">
+					<span id="target"></span>
+				</article>
+			</section>
+		</div>
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := findCSSMatch(doc.root, "div#required-parent > .candidate span#target")
+	if got == nil || attribute(got, "id") != "target" {
+		t.Fatalf("descendant selector failed to backtrack to the outer candidate: got %#v", got)
+	}
+}
