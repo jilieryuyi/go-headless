@@ -2498,7 +2498,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Match fieldset aggregate validity from descendant validation candidates.
 - [x] Ignore disabled and otherwise barred controls in aggregate invalidity.
 - [x] Add colocated aggregate-validity regression tests.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Exact-head run [50305764688](https://github.com/jilieryuyi/go-headless/actions/runs/50305764688): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [258-stage-2-css-aggregate-validity.md](development/258-stage-2-css-aggregate-validity.md).
 
 ### Stage 259 — Datalist and nested aggregate validity boundaries
@@ -2704,3 +2704,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for range/color/checkbox readonly attributes and candidate controls.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [277-stage-2-css-readonly-constraint-validation-barring.md](development/277-stage-2-css-readonly-constraint-validation-barring.md).
+
+### Stage 278 — Separate `:required` / `:optional` from constraint-validation candidacy
+
+**Status: PLANNED**
+
+- [ ] Test required and optional pseudo-class applicability independently of disabled/readonly validity candidacy.
+- [ ] Cover unsupported required types and readonly/disabled controls with colocated tests.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [278-stage-2-css-required-optional-independent-validity.md](development/278-stage-2-css-required-optional-independent-validity.md).
