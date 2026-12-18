@@ -2044,20 +2044,15 @@ func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
 // including inheritance from its containing optgroup.
 // isCSSSelectPlaceholderOption reports whether option is the placeholder-label
 // option of a required single-select control with display size one.
-func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
- if selectNode == nil || option == nil || selectNode.Type != xhtml.ElementNode ||
-  option.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(selectNode.Data, "select") ||
-  !equalCSSASCIIInsensitive(option.Data, "option") || option.Parent != selectNode ||
-  hasCSSAttribute(selectNode, "multiple") {
+func isCSSSelectDisplaySizeOne(selectNode *xhtml.Node) bool {
+ if selectNode == nil || selectNode.Type != xhtml.ElementNode ||
+  !equalCSSASCIIInsensitive(selectNode.Data, "select") || hasCSSAttribute(selectNode, "multiple") {
   return false
  }
  for _, attr := range selectNode.Attr {
   if attr.Namespace != "" || asciiLower(attr.Key) != "size" {
    continue
   }
-  // The placeholder-label option applies only when the parsed display size
-  // is exactly one. A present but invalid size value is not the absent
-  // attribute default; HTML's non-negative-integer syntax also rejects signs.
   rawSize := trimCSSWhitespace(attr.Val)
   if rawSize == "" {
    return false
@@ -2068,9 +2063,18 @@ func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
    }
   }
   size, err := strconv.Atoi(rawSize)
-  if err != nil || size != 1 {
-   return false
-  }
+  return err == nil && size == 1
+ }
+ // A non-multiple select without an explicit size has display size one.
+ return true
+}
+
+func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
+ if selectNode == nil || option == nil || selectNode.Type != xhtml.ElementNode ||
+  option.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(selectNode.Data, "select") ||
+  !equalCSSASCIIInsensitive(option.Data, "option") || option.Parent != selectNode ||
+  !isCSSSelectDisplaySizeOne(selectNode) {
+  return false
  }
  var firstOption *xhtml.Node
  for child := selectNode.FirstChild; child != nil; child = child.NextSibling {
@@ -2135,14 +2139,29 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
  if hasCSSAttribute(node, "required") {
   if tag == "select" {
    selected := false
+   hasExplicitSelection := false
+   var firstEligibleOption *xhtml.Node
    var walk func(*xhtml.Node)
    walk = func(current *xhtml.Node) {
     for child := current.FirstChild; child != nil; child = child.NextSibling {
-     if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") && hasCSSAttribute(child, "selected") && !isCSSOptionDisabled(child) && !isCSSSelectPlaceholderOption(node, child) { selected = true }
+     if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") {
+      if hasCSSAttribute(child, "selected") {
+       hasExplicitSelection = true
+       if !isCSSOptionDisabled(child) && !isCSSSelectPlaceholderOption(node, child) {
+        selected = true
+       }
+      }
+      if firstEligibleOption == nil && !isCSSOptionDisabled(child) {
+       firstEligibleOption = child
+      }
+     }
      walk(child)
     }
    }
    walk(node)
+   if !hasExplicitSelection && isCSSSelectDisplaySizeOne(node) && firstEligibleOption != nil {
+    selected = !isCSSSelectPlaceholderOption(node, firstEligibleOption)
+   }
    if !selected { return false }
   } else if !hasValue || value == "" { return false }
  }
