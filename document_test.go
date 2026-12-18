@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 
@@ -575,5 +576,109 @@ func TestElementClassListInvalidReceiver(t *testing.T) {
 	nonElement := &Element{node: &xhtml.Node{Type: xhtml.TextNode, Data: "text"}}
 	if list := nonElement.ClassList(); list != nil {
 		t.Fatal("ClassList() on non-element node returned a list")
+	}
+}
+
+
+func TestElementDatasetMapsNamesAndReflectsLiveAttributes(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" data-user-id="42" data-ready="yes" title="ignored" data-foo--bar="dash"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+	if element == nil {
+		t.Fatal("target element was not found")
+	}
+	dataset := element.Dataset()
+	if dataset == nil {
+		t.Fatal("Dataset() returned nil for an element")
+	}
+
+	if got, ok, err := dataset.Get("userId"); err != nil || !ok || got != "42" {
+		t.Fatalf("Get(userId) = %q, %v, %v; want 42, true, nil", got, ok, err)
+	}
+	if got, ok, err := dataset.Get("foo-Bar"); err != nil || !ok || got != "dash" {
+		t.Fatalf("Get(foo-Bar) = %q, %v, %v; want dash, true, nil", got, ok, err)
+	}
+	if got, want := dataset.Keys(), []string{"userId", "ready", "foo-Bar"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("Keys() = %#v, want %#v", got, want)
+	}
+
+	if err := dataset.Set("pageCount", "3"); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := element.GetAttribute("data-page-count"); !ok || got != "3" {
+		t.Fatalf("data-page-count = %q, %v; want 3, true", got, ok)
+	}
+	if err := dataset.Set("foo-Bar", "updated"); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := element.GetAttribute("data-foo--bar"); !ok || got != "updated" {
+		t.Fatalf("data-foo--bar = %q, %v; want updated, true", got, ok)
+	}
+
+	if err := element.SetAttribute("data-live-key", "live"); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok, err := dataset.Get("liveKey"); err != nil || !ok || got != "live" {
+		t.Fatalf("live Get(liveKey) = %q, %v, %v; want live, true, nil", got, ok, err)
+	}
+	if got, want := dataset.Keys(), []string{"userId", "ready", "foo-Bar", "pageCount", "liveKey"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("live Keys() = %#v, want %#v", got, want)
+	}
+}
+
+func TestElementDatasetHasAndDelete(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" data-mode="fast"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dataset := doc.GetElementByID("target").Dataset()
+
+	if has, err := dataset.Has("mode"); err != nil || !has {
+		t.Fatalf("Has(mode) = %v, %v; want true, nil", has, err)
+	}
+	if err := dataset.Delete("mode"); err != nil {
+		t.Fatal(err)
+	}
+	if has, err := dataset.Has("mode"); err != nil || has {
+		t.Fatalf("Has(mode) after Delete = %v, %v; want false, nil", has, err)
+	}
+	if err := dataset.Delete("missing"); err != nil {
+		t.Fatalf("Delete(missing) = %v, want nil", err)
+	}
+}
+
+func TestElementDatasetRejectsInvalidPropertyNames(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" data-safe="value"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dataset := doc.GetElementByID("target").Dataset()
+
+	for _, name := range []string{"", "foo-bar", "two words"} {
+		if _, _, err := dataset.Get(name); err == nil {
+			t.Errorf("Get(%q) succeeded, want invalid property name error", name)
+		}
+		if err := dataset.Set(name, "value"); err == nil {
+			t.Errorf("Set(%q) succeeded, want invalid property name error", name)
+		}
+		if err := dataset.Delete(name); err == nil {
+			t.Errorf("Delete(%q) succeeded, want invalid property name error", name)
+		}
+	}
+	if got, ok := doc.GetElementByID("target").GetAttribute("data-safe"); !ok || got != "value" {
+		t.Fatalf("invalid dataset operations changed existing data: %q, %v", got, ok)
+	}
+}
+
+func TestElementDatasetInvalidReceiver(t *testing.T) {
+	var element *Element
+	if dataset := element.Dataset(); dataset != nil {
+		t.Fatal("Dataset() on nil element returned a dataset")
+	}
+	nonElement := &Element{node: &xhtml.Node{Type: xhtml.TextNode, Data: "text"}}
+	if dataset := nonElement.Dataset(); dataset != nil {
+		t.Fatal("Dataset() on non-element node returned a dataset")
 	}
 }
