@@ -4360,3 +4360,47 @@ func TestCSSNthOfClauseNestedSelectorListForwardAndReverse(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSStructuralPseudoClassesDetachedAndDocumentRootBoundaries(t *testing.T) {
+	detached := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	for _, pseudo := range []string{"first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type"} {
+		if matchesCSSStructuralPseudo(detached, pseudo) {
+			t.Errorf("detached node unexpectedly matched :%s", pseudo)
+		}
+	}
+	for _, pseudo := range []string{"nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type"} {
+		if matchesCSSNthPseudo(detached, pseudo, "1") {
+			t.Errorf("detached node unexpectedly matched :%s(1)", pseudo)
+		}
+	}
+	if matchesCSSStructuralPseudo(detached, "root") {
+		t.Fatal("detached node unexpectedly matched :root")
+	}
+	if matchesCSSStructuralPseudo(detached, "empty") != true {
+		t.Fatal("detached empty element should match :empty")
+	}
+
+	document := &xhtml.Node{Type: xhtml.DocumentNode}
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", Parent: document}
+	document.FirstChild, document.LastChild = root, root
+	if !matchesCSSStructuralPseudo(root, "root") {
+		t.Fatal("document element did not match :root")
+	}
+	if matchesCSSStructuralPseudo(root, "first-child") {
+		t.Fatal("document element unexpectedly matched :first-child without an element parent")
+	}
+}
+
+func TestCSSNthFormulaMinimumIntegerOffsetDoesNotOverflow(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<ul><li id="first"></li><li id="second"></li></ul>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	minInt := -int(^uint(0)>>1) - 1
+	selector := "li:nth-child(n" + fmt.Sprintf("%d", minInt) + ")"
+	got := findCSSMatch(doc.root, selector)
+	if got == nil || attribute(got, "id") != "first" {
+		t.Fatalf("%s matched %v, want first item (the An+B solution requires a quotient beyond int range)", selector, got)
+	}
+}
