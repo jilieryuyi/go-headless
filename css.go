@@ -2100,7 +2100,9 @@ func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
   collectText(option)
   value = builder.String()
  }
- return value == ""
+ // The fallback option value is its text with surrounding ASCII
+ // whitespace removed; whitespace-only content therefore has an empty value.
+ return trimCSSWhitespace(value) == ""
 }
 
 func isCSSOptionDisabled(option *xhtml.Node) bool {
