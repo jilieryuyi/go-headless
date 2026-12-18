@@ -1019,3 +1019,56 @@ func TestCSSFormAggregateValidityFollowsExplicitOwnerInsteadOfAncestor(t *testin
 		}
 	}
 }
+
+
+func TestCSSRangePseudoClassesIgnoreDisabledAndReadonlyValidityBarriers(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="disabled-in-range" type="number" disabled min="0" max="10" value="5">
+  <input id="disabled-out-range" type="number" disabled min="0" max="10" value="11">
+  <input id="readonly-in-range" type="number" readonly min="0" max="10" value="5">
+  <input id="readonly-out-range" type="number" readonly min="0" max="10" value="-1">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#disabled-in-range:in-range`,
+  `#disabled-out-range:out-of-range`,
+  `#readonly-in-range:in-range`,
+  `#readonly-out-range:out-of-range`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, id := range []string{"disabled-in-range", "disabled-out-range", "readonly-in-range", "readonly-out-range"} {
+  for _, suffix := range []string{":valid", ":invalid"} {
+   selector := "#" + id + suffix
+   if got := findCSSMatch(doc.root, selector); got != nil {
+    t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+   }
+  }
+ }
+}
+
+func TestCSSRangePseudoClassesIncludeBoundsAndOneSidedLimits(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="equal-bounds" type="number" min="5" max="5" value="5">
+  <input id="min-equality" type="number" min="5" value="5">
+  <input id="max-equality" type="number" max="5" value="5">
+  <input id="below-min-only" type="number" min="5" value="4">
+  <input id="above-max-only" type="number" max="5" value="6">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#equal-bounds:in-range`,
+  `#min-equality:in-range`,
+  `#max-equality:in-range`,
+  `#below-min-only:out-of-range`,
+  `#above-max-only:out-of-range`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+}
