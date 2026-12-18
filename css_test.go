@@ -6460,6 +6460,7 @@ func TestCSSSelectorEscapedIdentifierSpecificityInsideIs(t *testing.T) {
 	if got, _ := style.Get("color"); got != "red" { t.Errorf("escaped ID specificity inside :is() color = %q, want red", got) }
 }
 func FuzzCSSSelectorParserRoundTrip(f *testing.F) {
+	f.Add(`div:has(> .child\\2B item + #a\\3E b)`,)
 	for _, seed := range []string{
 		`[data\3D key=value]`,
 		`[data\7E key~=value]`,
@@ -6570,5 +6571,53 @@ func TestCSSNthChildOfNestedWhereKeepsZeroArgumentSpecificity(t *testing.T) {
 	}
 	if got, _ := style.Get("color"); got != "red" {
 		t.Errorf(":where() argument incorrectly contributed to :nth-child() specificity: color = %q, want red", got)
+	}
+}
+
+
+func TestCSSHasEscapedRelativeSelectorMatchingAcrossSiblingCombinators(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="parent">
+			<span class="child+item"></span>
+			<p id="a&gt;b"></p>
+			<p id="later"></p>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		name     string
+		selector string
+	}{
+		{name: "adjacent sibling", selector: `div:has(> .child\\2B item + #a\\3E b)`},
+		{name: "general sibling", selector: `div:has(> .child\\2B item ~ #a\\3E b)`},
+		{name: "child and adjacent sibling chain", selector: `body:has(> div > .child\\2B item + #a\\3E b)`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+			}
+			normalized := serializeCSSSelectorList(selectors)
+			for _, query := range []string{tc.selector, normalized} {
+				got := findCSSMatch(doc.root, query)
+				wantID := "parent"
+				if strings.HasPrefix(tc.name, "child and") {
+					wantID = ""
+				}
+				if got == nil {
+					t.Fatalf("findCSSMatch(%q) = nil, want a match (normalized %q)", query, normalized)
+				}
+				if wantID != "" && attribute(got, "id") != wantID {
+					t.Errorf("findCSSMatch(%q) id = %q, want %q (normalized %q)", query, attribute(got, "id"), wantID, normalized)
+				}
+				if wantID == "" && got.Data != "body" {
+					t.Errorf("findCSSMatch(%q) tag = %q, want body (normalized %q)", query, got.Data, normalized)
+				}
+			}
+		})
 	}
 }
