@@ -21,4 +21,4 @@ This stage adds focused tests around the existing `tokenizeCSSSelector` implemen
 
 ## Verification
 
-Exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows are pending. Stage acceptance requires all three platforms to pass.
+GitHub Actions Run 497 completed successfully on Ubuntu, macOS, and Windows. Both `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed on all three platforms. Stage 070 is accepted.
