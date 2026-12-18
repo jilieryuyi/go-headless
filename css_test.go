@@ -2885,6 +2885,43 @@ func TestCSSHasIterativeTraversalHandlesDeepElementTrees(t *testing.T) {
 }
 
 
+func TestCSSHasMemoCachePromotesAfterInlineCapacity(t *testing.T) {
+	var html strings.Builder
+	html.WriteString(`<html><body><section class="card" id="matched">`)
+	for i := 0; i < 12; i++ {
+		html.WriteString(`<div class="group"></div>`)
+	}
+	for i := 0; i < 12; i++ {
+		html.WriteString(`<div class="item"><div class="middle"><span class="target"></span></div></div>`)
+	}
+	html.WriteString(`</section><section class="card" id="unmatched">`)
+	for i := 0; i < 12; i++ {
+		html.WriteString(`<div class="item"><div class="middle"><span class="target"></span></div></div>`)
+	}
+	html.WriteString(`</section></body></html>`)
+
+	doc, err := parseDocument(strings.NewReader(html.String()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	selectors := parseCSSHasSelectorsForTest(t, `.card:has(> .group ~ .item .middle > .target)`)
+	for _, tc := range []struct {
+		id   string
+		want bool
+	}{
+		{id: "matched", want: true},
+		{id: "unmatched", want: false},
+	} {
+		anchor := findCSSMatch(doc.root, "#"+tc.id)
+		if anchor == nil {
+			t.Fatalf("anchor %q not found", tc.id)
+		}
+		if got := matchesCSSHas(anchor, selectors); got != tc.want {
+			t.Errorf("matchesCSSHas(%q) = %v, want %v", tc.id, got, tc.want)
+		}
+	}
+}
+
 func TestCSSHasMemoizedBacktrackingAcrossMixedCombinators(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		.card:has(> .group ~ .item .middle > .target) { color: blue; }
