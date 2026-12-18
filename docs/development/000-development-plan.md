@@ -642,3 +642,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Include the filter selector-list maximum specificity.
 - [x] Cover forward/reverse indexing, selector lists, complex selectors, invalid syntax, nested `of` text, and cascade specificity in root `css_test.go`.
 - [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50211683413).
+
+
+### Stage 101 — CSS nth-child nested filters and parser fuzz coverage
+
+- [x] Add nested `:is()` and `:not()` filter regressions.
+- [x] Cover nested commas, parentheses, and quoted `of` text.
+- [x] Add fuzz coverage for delimiter splitting, normalization, and selector parse determinism in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
