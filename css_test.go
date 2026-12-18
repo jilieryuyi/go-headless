@@ -8065,3 +8065,44 @@ func TestCSSRequiredSelectEffectiveExplicitSelection(t *testing.T) {
   }
  }
 }
+
+func TestCSSRequiredSelectDoesNotCountNestedOptgroupOptions(t *testing.T) {
+ newSelect := func(withPlaceholder bool) *xhtml.Node {
+  selectNode := &xhtml.Node{
+   Type: xhtml.ElementNode,
+   Data: "select",
+   Attr: []xhtml.Attribute{{Key: "required"}},
+  }
+  if withPlaceholder {
+   selectNode.AppendChild(&xhtml.Node{
+    Type: xhtml.ElementNode,
+    Data: "option",
+    Attr: []xhtml.Attribute{{Key: "value", Val: ""}, {Key: "selected"}},
+   })
+  }
+  outerGroup := &xhtml.Node{Type: xhtml.ElementNode, Data: "optgroup"}
+  wrapper := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+  nestedGroup := &xhtml.Node{Type: xhtml.ElementNode, Data: "optgroup"}
+  nestedGroup.AppendChild(&xhtml.Node{
+   Type: xhtml.ElementNode,
+   Data: "option",
+   Attr: []xhtml.Attribute{{Key: "value", Val: "nested"}, {Key: "selected"}},
+  })
+  wrapper.AppendChild(nestedGroup)
+  outerGroup.AppendChild(wrapper)
+  selectNode.AppendChild(outerGroup)
+  return selectNode
+ }
+
+ t.Run("nested optgroup option cannot satisfy required select", func(t *testing.T) {
+  if isCSSStaticallyValidControl(newSelect(false)) {
+   t.Fatal("nested optgroup option must not satisfy required select")
+  }
+ })
+
+ t.Run("nested optgroup selected option cannot override placeholder", func(t *testing.T) {
+  if isCSSStaticallyValidControl(newSelect(true)) {
+   t.Fatal("nested optgroup option must not override empty placeholder")
+  }
+ })
+}
