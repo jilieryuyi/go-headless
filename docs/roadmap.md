@@ -2979,6 +2979,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
 - [x] Review validity-candidacy and fieldset aggregate regression coverage.
 - [x] Cover first-legend exceptions, disabled descendants, later legends, and readonly applicability in `css_validity_container_test.go`.
-- [ ] Nested disabled-fieldset follow-up and exact-head CI remain pending.
+- [x] Add nested disabled-fieldset first-legend propagation coverage.
+- [ ] Exact-head CI remains pending.
 - [ ] Verify descendant and form/fieldset aggregate state consistency; record exact-head CI independently.
 - Detailed record: [306-stage-2-css-fieldset-aggregate-barred-descendants.md](development/306-stage-2-css-fieldset-aggregate-barred-descendants.md).
