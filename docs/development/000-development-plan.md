@@ -1230,3 +1230,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Add nested combinators inside `:is()`, `:where()`, and `:not()` selector lists (test commit `f180d08d`).
 - [ ] Final-head cross-platform tests/vet [50249189009](https://github.com/jilieryuyi/go-headless/actions/runs/50249189009) and bounded Fuzz [50249188917](https://github.com/jilieryuyi/go-headless/actions/runs/50249188917).
+
+
+- [x] Add regression for descendant-combinator matching with multiple candidate ancestors (test commit `95e18501`).
+- [ ] Confirm exact-head result before any production matcher change: [Go 50249514882](https://github.com/jilieryuyi/go-headless/actions/runs/50249514882), [Fuzz 50249514969](https://github.com/jilieryuyi/go-headless/actions/runs/50249514969).
