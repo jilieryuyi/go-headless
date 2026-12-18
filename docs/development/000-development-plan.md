@@ -1630,3 +1630,12 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Add crossed-delimiter tests and preserve comment/quoted-colon behavior in root css_test.go.
 - [ ] Verify exact code/test head with Go tests/vet and bounded CSS Fuzz; CI is non-blocking.
 - Detailed record: [178-stage-2-css-declaration-scanner-delimiter-pairing.md](178-stage-2-css-declaration-scanner-delimiter-pairing.md).
+
+
+### Stage 179 — CSS declaration splitting and recovery delimiter pairing
+
+- [x] Audit splitCSS counters and hasCSSComponentCloser loss of delimiter order.
+- [x] Convert splitCSS and recovery lookahead to typed delimiter stacks.
+- [x] Add colocated css_test.go coverage for nested separators and crossed-closer recovery.
+- [ ] Verify exact code/test head with Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- Detailed record: [179-stage-2-css-declaration-splitting-recovery-pairing.md](179-stage-2-css-declaration-splitting-recovery-pairing.md).
