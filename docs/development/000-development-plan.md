@@ -594,3 +594,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Start DFS only from properties with outgoing edges and size traversal state from the sparse graph.
 - [x] Cover empty, edge-free, sparse acyclic/cyclic graphs and 2,048-property sparse benchmarks in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 095 — Preserve inherited custom properties for invalid local values
+
+- [x] Snapshot inherited custom-property values before applying local declarations.
+- [x] Restore inherited values when local declarations are cyclic or fail variable substitution; keep absent values unset when no inherited value exists.
+- [x] Cover self-cycles, mutual cycles, unresolved references, descendants, and no-inherited-value behavior in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
