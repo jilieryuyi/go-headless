@@ -1432,11 +1432,11 @@ CI policy: queued or failing CI does not block the next development increment; c
 
 ### Stage 173 — CSS var() function simple-block boundaries
 
-<badge color="success">IMPLEMENTED; CI PARTIALLY VERIFIED</badge>
+<badge color="success">COMPLETE</badge>
 
 - [x] Audit identified a mismatch: comma splitting understands (), [], and {}, but matching the end of var() only understands ().
 - [x] Added root `css_test.go` coverage for bracketed/braced right parentheses, nested blocks, strings, escapes, and dependency extraction.
-- [x] Updated shared `findCSSFunctionEnd` and used it for both substitution and dependency scanning (commit `df595f74`). Ubuntu/Windows tests passed; macOS queued and Fuzz running at last check.
+- [x] Updated shared `findCSSFunctionEnd` and used it for both substitution and dependency scanning (commit `df595f74`). Ubuntu/Windows tests and bounded CSS Fuzz passed; macOS remained queued.
 - Detailed record: [Stage 173](development/173-stage-2-css-var-function-simple-block-boundaries.md).
 
 
