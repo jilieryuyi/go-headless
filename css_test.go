@@ -7785,3 +7785,40 @@ func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
   if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
  }
 }
+
+
+func TestCSSFormStatePseudoClassesRespectApplicableInputTypes(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="checkbox" type="checkbox" checked="">
+  <input id="radio" type="radio" CHECKED="">
+  <input id="text-checked" type="text" checked="">
+  <input id="hidden-required" type="hidden" required="">
+  <input id="button-required" type="button" required="">
+  <input id="submit-required" type="submit" required="">
+  <input id="unknown-required" type="unknown" required="">
+  <select id="select-required" required=""><option selected="">One</option></select>
+  <textarea id="textarea-optional"></textarea>
+  <button id="ordinary-button" type="button">Button</button>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+ for _, selector := range []string{
+  `#checkbox:checked:default`,
+  `#radio:checked:default`,
+  `#unknown-required:required`,
+  `#select-required:required`,
+  `#textarea-optional:optional`,
+  `#ordinary-button:not(:default)`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
+ }
+ for _, selector := range []string{
+  `#text-checked:checked`,
+  `#hidden-required:required`,
+  `#hidden-required:optional`,
+  `#button-required:required`,
+  `#submit-required:required`,
+  `#ordinary-button:default`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
+ }
+}
