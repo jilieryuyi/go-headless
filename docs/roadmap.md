@@ -1393,3 +1393,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Added source-aware escaped-byte boundary checks to both `var()` scanners.
 - [x] Ubuntu/Windows tests/vet passed on exact Stage 169 production head; [ ] macOS queued; bounded Fuzz in progress.
 - Detailed record: [Stage 169](development/169-stage-2-css-var-escaped-identifier-boundary.md).
+
+
+### Stage 170 — Escaped CSS function names in var() scanning
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found escaped CSS spellings of the `var()` function are not recognized.
+- [ ] Add regressions for hex escapes, case normalization, strings, and identifier boundaries.
+- [ ] Share escape-aware function-name scanning between substitution and dependency collection.
+- Detailed record: [Stage 170](development/170-stage-2-css-var-escaped-function-names.md).
