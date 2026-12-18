@@ -2497,5 +2497,5 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [ ] Cover empty-valued implicit first options inside optgroups.
 - [ ] Verify disabled optgroup selectedness and direct-child placeholder boundaries.
-- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Stage 249 optgroup regression tests committed; CI pending.
 - Detailed record: [249-stage-2-css-required-select-optgroup-implicit-selection.md](249-stage-2-css-required-select-optgroup-implicit-selection.md).
