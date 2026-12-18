@@ -22,3 +22,8 @@ Audit CSS comments inside selector source and their interaction with tokenizatio
 - Preserve CSS lexical behavior: comments are removed; only actual whitespace creates descendant combinators.
 - Preserve quoted attribute string contents and nested functional selector parsing.
 - Record discoveries, corrections, commits, and validation results in this file, the top-level development plan, and roadmap.
+
+
+## Stage-number reconciliation
+
+This selector-comment work was consolidated into the canonical **Stage 154 — CSS selector comment tokenization boundaries** track after Stage 153 was assigned to the CSS custom-property dependency-graph audit. Continue using [Stage 154 record](154-stage-2-css-selector-comment-tokenization.md) for the selector-comment implementation, tests, and validation. This file is retained as an audit trail and is not a separately numbered stage.
