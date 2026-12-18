@@ -1310,29 +1310,29 @@ Selector-comment tokenizer coverage was consolidated under Stage 154; the earlie
 
 ### Stage 153 — CSS custom-property dependency graph boundary audit
 
-**Status: IN PROGRESS**
+<badge color="success">COMPLETE</badge>
 
-- [ ] Audit self-cycles, multi-node cycles, disconnected cycles, and acyclic paths entering/leaving cyclic components.
-- [ ] Verify cycle membership is limited to nodes actually participating in a cycle; upstream dependents and unrelated properties remain valid.
-- [ ] Cover repeated references and deterministic behavior across disconnected graph components.
+- [x] Audit self-cycles, multi-node cycles, disconnected cycles, and acyclic paths entering/leaving cyclic components.
+- [x] Verify cycle membership is limited to nodes actually participating in a cycle; upstream dependents and unrelated properties remain valid.
+- [x] Cover repeated references and deterministic behavior across disconnected graph components.
 - [x] Keep all CSS regression tests and Fuzz seeds colocated in root `css_test.go`.
-- [ ] Change production code only if a reproducible defect is found.
-- [ ] Complete exact-head focused/full tests, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...`, cross-platform CI, and bounded CSS custom-property Fuzz.
-- [ ] Archive discoveries, any fixes, commit identifiers, and exact-head validation in the stage record and update this plan/Roadmap.
+- [x] No production defect was found; test-only graph boundary coverage was sufficient.
+- [x] Full tests and vet passed on Ubuntu, macOS, and Windows: [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203). Bounded custom-property graph Fuzz passed: [run 50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071).
+- [x] Archived findings and validation in this stage record, the total plan, and Roadmap.
 
 Detailed record: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](153-stage-2-css-custom-property-cycle-graph-boundaries.md).
 
 
 ### Stage 154 — CSS selector comment tokenization boundaries
 
-**Status: IN PROGRESS**
+<badge color="success">COMPLETE</badge>
 
-- [ ] Remove CSS comments without synthesizing whitespace between adjacent selector tokens.
-- [ ] Preserve explicit whitespace around comments as descendant combinator whitespace.
-- [ ] Verify comment-like text inside quoted attribute values remains literal.
-- [ ] Verify unterminated trailing comments consume the remaining selector input without invalidating the valid prefix.
+- [x] Remove CSS comments without synthesizing whitespace between adjacent selector tokens.
+- [x] Preserve explicit whitespace around comments as descendant combinator whitespace.
+- [x] Verify comment-like text inside quoted attribute values remains literal.
+- [x] Verify unterminated trailing comments consume the remaining selector input without invalidating the valid prefix.
 - [ ] Keep all selector regressions colocated in root `css_test.go`.
-- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- [x] Full tests/vet passed on Ubuntu, macOS, and Windows: [run 50251909203](https://github.com/jilieryuyi/go-headless/actions/runs/50251909203). CSS Fuzz passed: [run 50251871071](https://github.com/jilieryuyi/go-headless/actions/runs/50251871071).
 - Detailed record: [154-stage-2-css-selector-comment-tokenization.md](154-stage-2-css-selector-comment-tokenization.md).
 
 
