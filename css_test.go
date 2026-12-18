@@ -5304,3 +5304,29 @@ func TestCSSDeclarationsAndVarShareEscapedCustomPropertyNames(t *testing.T) {
 		t.Errorf("escaped var() reference resolved to (%q, %v), want (teal, true)", got, valid)
 	}
 }
+
+
+func TestCSSVarBoundaryRecognizesEscapedIdentifierBytes(t *testing.T) {
+	custom := map[string]string{"--theme": "blue"}
+	cases := []struct {
+		name, input, want string
+		referenceCount int
+	}{
+		{name: "escaped punctuation prefix", input: `\?var(--theme)`, want: `\?var(--theme)`, referenceCount: 0},
+		{name: "whitespace after escaped punctuation", input: `\? var(--theme)`, want: `\? blue`, referenceCount: 1},
+		{name: "even backslash parity", input: `\\?var(--theme)`, want: `\\?blue`, referenceCount: 1},
+		{name: "odd backslash parity", input: `\\\?var(--theme)`, want: `\\\?var(--theme)`, referenceCount: 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := resolveCSSVariables(tc.input, custom, nil)
+			if !ok || got != tc.want {
+				t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", tc.input, got, ok, tc.want)
+			}
+			refs := cssCustomPropertyReferences(tc.input)
+			if len(refs) != tc.referenceCount {
+				t.Errorf("cssCustomPropertyReferences(%q) = %#v, want %d references", tc.input, refs, tc.referenceCount)
+			}
+		})
+	}
+}
