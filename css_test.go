@@ -5628,9 +5628,9 @@ func TestCSSelectorTokenizerRequiresMatchingNestedDelimiters(t *testing.T) {
 }
 
 func TestCSSelectorTokenizerPreservesEscapedAndQuotedDelimiters(t *testing.T) {
-	input := \`:not([data-kind="a ) b"]) > .item\+label\`
+	input := `:not([data-kind="a ) b"]) > .item\+label`
 	got, ok := tokenizeCSSSelector(input)
-	want := []string{\`:not([data-kind="a ) b"])\`, ">", \`.item\+label\`}
+	want := []string{`:not([data-kind="a ) b"])`, ">", `.item\+label`}
 	if !ok || !reflect.DeepEqual(got, want) {
 		t.Errorf("tokenizeCSSSelector(%q) = (%#v, %v), want (%#v, true)", input, got, ok, want)
 	}
