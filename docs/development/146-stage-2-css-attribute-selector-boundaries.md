@@ -10,8 +10,8 @@ Audit and harden the supported CSS attribute-selector parser boundaries used by 
 - [x] Add root `css_test.go` table-driven coverage for empty quoted/unquoted values and each supported attribute operator.
 - [x] Cover case-sensitivity flags and invalid/duplicate/trailing flag tokens; assert the documented supported behavior rather than assuming unsupported syntax.
 - [x] Cover escaped closing brackets, escaped quotes, and delimiter-looking bytes inside quoted values.
-- [ ] Cover malformed/unclosed brackets and invalid operator/value combinations; verify invalid selectors are rejected without panic.
-- [ ] Extend the existing CSS selector Fuzz seed corpus for newly identified edge cases.
+- [x] Cover malformed/unclosed brackets and invalid operator/value combinations; verify invalid selectors are rejected without panic.
+- [x] Extend/verify the existing CSS selector Fuzz seed corpus for escaped attribute names, escaped values, comment-like content, and malformed delimiters.
 - [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...`; verify exact-head cross-platform CI and bounded Fuzz before marking complete.
 
 ## Implementation constraints
@@ -64,3 +64,10 @@ Fixed in `css.go` commit `4662b8be0b23df599bb7ac943bacc818adcc9940`:
 - Keep the implementation scoped to attribute-name serialization and matching.
 
 The regression remains colocated in root `css_test.go`. Exact-head test/vet and Fuzz verification for this production fix are still required. Previous test runs [50245277378](https://github.com/jilieryuyi/go-headless/actions/runs/50245277378) failed on the test that exposed this defect; they are not passing verification.
+
+
+## Final implementation and verification update
+
+The initial “no production code” assessment was superseded after CI exposed the escaped closing-bracket defect. The production fix is in `css.go` commit `4662b8be0b23df599bb7ac943bacc818adcc9940`, with the regression and related boundary cases in root `css_test.go`.
+
+Exact-head Go CI [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559) completed successfully on Ubuntu, macOS, and Windows; each platform passed tests and vet. Bounded relative-selector Fuzz [run 50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520) was still running at the last check. Stage status: **implementation complete; final Fuzz verification pending**.
