@@ -26,5 +26,5 @@ Ensure supported pseudo-class names follow CSS identifier escape decoding, not a
 ## Verification
 
 - Production fix: `c2c0b6bc4fb3d4916cd3ab4a86141734d6869049`.
-- Regression tests: `8d25e447`; fixture corrections: `9f7041ce`, `1c9b0c71`.
-- Exact-head CI pending. Local Go tests/vet were not run in this GitHub-only editing session.
+- Regression tests: `8d25e447`; fixture corrections: `9f7041ce`, `1c9b0c71`, `2bafe61`.
+- Corrected code/test head `2bafe61b6159e7f0a0d9d4f59c0a384858f51699`; Go CI and CSS Fuzz were triggered. An earlier Fuzz run at the initial test commit failed at compile setup due an incorrectly escaped raw-string delimiter; the fixture was corrected and the exact corrected test head has a fresh run pending. Local Go tests/vet were not run in this GitHub-only editing session. Local Go tests/vet were not run in this GitHub-only editing session.
