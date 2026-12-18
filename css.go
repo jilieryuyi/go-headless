@@ -1117,6 +1117,48 @@ func (s cssSelector) matches(node *xhtml.Node) bool {
 		return false
 	}
 
+	// Keep the allocation-free right-to-left path for the common case where
+	// the nearest matching ancestor/sibling satisfies the complete chain.
+	current := node
+	fastMatch := current != nil && current.Type == xhtml.ElementNode &&
+		matchesCSSCompound(current, s.parts[len(s.parts)-1])
+	if fastMatch {
+		for index := len(s.parts)-2; index >= 0; index-- {
+			switch s.combinators[index] {
+			case '>':
+				current = current.Parent
+				fastMatch = current != nil && current.Type == xhtml.ElementNode &&
+					matchesCSSCompound(current, s.parts[index])
+			case ' ':
+				current = current.Parent
+				for current != nil && (current.Type != xhtml.ElementNode ||
+					!matchesCSSCompound(current, s.parts[index])) {
+					current = current.Parent
+				}
+				fastMatch = current != nil
+			case '+':
+				current = previousElementSibling(current)
+				fastMatch = current != nil && matchesCSSCompound(current, s.parts[index])
+			case '~':
+				current = previousElementSibling(current)
+				for current != nil && !matchesCSSCompound(current, s.parts[index]) {
+					current = previousElementSibling(current)
+				}
+				fastMatch = current != nil
+			default:
+				fastMatch = false
+			}
+			if !fastMatch {
+				break
+			}
+		}
+	}
+	if fastMatch {
+		return true
+	}
+
+	// Backtracking is needed only when the nearest candidate fails a later
+	// compound. Memoization bounds repeated work across candidate paths.
 	type matchState struct {
 		node  *xhtml.Node
 		index int
