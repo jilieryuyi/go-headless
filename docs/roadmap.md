@@ -3053,3 +3053,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Assert select, fieldset, and form aggregate states.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 316 independently.
 - Detailed record: [315-stage-2-css-required-select-disabled-selected-options.md](development/315-stage-2-css-required-select-disabled-selected-options.md).
+
+### Stage 316 — Required select placeholder boundaries across optgroups
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify empty-valued options nested in optgroups are not placeholder-label options.
+- [x] Cover implicit default selection after a disabled direct first option is skipped.
+- [x] Assert select, fieldset, and form aggregate states against a direct-child placeholder control.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 317 independently.
+- Detailed record: [316-stage-2-css-select-placeholder-optgroup-boundaries.md](development/316-stage-2-css-select-placeholder-optgroup-boundaries.md).
