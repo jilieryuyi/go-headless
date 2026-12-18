@@ -5768,3 +5768,27 @@ func TestLooksLikeCSSDeclarationStopsAtRuleBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+func TestParseCSSRecoversOuterRuleAfterUnclosedFunctionWithoutDeclaration(t *testing.T) {
+	source := `p { color: fn(broken; } span { color: blue }`
+	rules := parseCSS(source, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want only the following valid rule", len(rules))
+	}
+	if got := rules[0].selectors[0].raw; got != "span" {
+		t.Fatalf("following selector = %q, want span", got)
+	}
+	if got := rules[0].declarations["color"].value; got != "blue" {
+		t.Fatalf("following rule color = %q, want blue", got)
+	}
+}
+
+func TestFindCSSBlockEndKeepsLaterMatchingNestedClosers(t *testing.T) {
+	source := `p { content: fn([x}]); color: red } span { color: blue }`
+	open := strings.IndexByte(source, '{')
+	want := strings.Index(source, "} span")
+	if got := findCSSBlockEnd(source, open); got != want {
+		t.Fatalf("findCSSBlockEnd() = %d, want outer brace at %d", got, want)
+	}
+}
