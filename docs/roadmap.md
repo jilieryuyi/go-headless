@@ -1264,5 +1264,6 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 
 - [x] Audit `:where()`, `:is()`, `:not()`, `:has()`, and `:nth-child(... of ...)` specificity handling.
 - [x] Add cascade regressions in root `css_test.go`.
-- [ ] Verify tests/vet and bounded Fuzz; fix only reproducible defects.
+- [x] Ubuntu and Windows tests/vet passed.
+- [ ] macOS and bounded Fuzz pending; do not close stage yet.
 - Detailed record: [Stage 158](development/158-stage-2-css-functional-pseudo-class-specificity.md).
