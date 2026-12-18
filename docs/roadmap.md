@@ -1628,7 +1628,7 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found that a leading CSS comment containing a colon prevents malformed declaration recovery from recognizing the following property.
-- [ ] Make declaration-start lookahead skip leading whitespace and comments.
-- [ ] Add colocated helper, splitter, and fuzz-corpus regressions in root `css_test.go`.
-- [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz.
+- [x] Make declaration-start lookahead skip leading whitespace and comments.
+- [x] Add colocated helper, splitter, and fuzz-corpus regressions in root `css_test.go`.
+- [ ] Verify focused tests, full CGO-disabled tests/vet, three-platform CI, and bounded CSS fuzz (Go run [50268573232](https://github.com/jilieryuyi/go-headless/actions/runs/50268573232) and fuzz run [50268573179](https://github.com/jilieryuyi/go-headless/actions/runs/50268573179) queued at last check).
 - Detailed record: [Stage 188](development/188-stage-2-css-declaration-recovery-leading-comments.md).
