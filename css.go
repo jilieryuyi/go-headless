@@ -2223,7 +2223,7 @@ func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
   case "hidden", "button", "submit", "reset", "image":
    return false
   }
-  if hasCSSAttribute(node, "readonly") && isCSSInputTextEntryType(kind) { return false }
+  if hasCSSAttribute(node, "readonly") && isCSSInputReadonlyApplicable(kind) { return false }
  }
  return true
 }
@@ -2556,6 +2556,19 @@ func isCSSDefaultSubmitButton(node *xhtml.Node) bool {
 	return first == node
 }
 
+// isCSSInputReadonlyApplicable reports whether an input type supports the
+// HTML readonly attribute. This set is broader than placeholder-capable types.
+func isCSSInputReadonlyApplicable(inputType string) bool {
+	switch inputType {
+	case "hidden", "range", "color", "checkbox", "radio", "file",
+		"submit", "image", "reset", "button":
+		return false
+	default:
+		// Omitted, empty, and unrecognized types fall back to the Text state.
+		return true
+	}
+}
+
 // isCSSInputTextEntryType reports whether an input is in the HTML Text state
 // or another text-entry state that supports read-write and placeholder-shown.
 // Empty and unrecognized type values fall back to the Text state.
@@ -2607,7 +2620,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
      break
     }
    }
-   if isCSSInputTextEntryType(inputType) {
+   if isCSSInputReadonlyApplicable(inputType) {
     editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
    }
   }
