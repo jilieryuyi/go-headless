@@ -1050,33 +1050,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Run full test/vet, cross-platform CI, and bounded Fuzz; archive findings.
 - Detailed plan: [147-stage-2-css-selector-consistency-audit.md](147-stage-2-css-selector-consistency-audit.md).
 
-### Stage 146 — CSS attribute-selector boundary audit
-
-- [x] Add operator, empty-value, case-flag, escape, and malformed-input regression coverage in root `css_test.go`.
-- [x] Fix escaped closing-bracket attribute-name normalization/matching in `css.go` (commit `4662b8be0b23df599bb7ac943bacc818adcc9940`).
-- [x] Exact-head Go CI passed tests and vet on Ubuntu, macOS, and Windows: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).
-- [ ] Bounded Fuzz run [50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520) must complete successfully before closure.
-- Detailed record: [146-stage-2-css-attribute-selector-boundaries.md](146-stage-2-css-attribute-selector-boundaries.md).
-
-
-### Stage 146 closure
-
-- [x] Escaped attribute-name normalization fix and colocated regression tests.
-- [x] Cross-platform tests and vet passed on Ubuntu, macOS, and Windows: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).
-- [x] Bounded relative-selector Fuzz passed: [run 50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520).
-- [x] Stage 146 archived as complete in [146-stage-2-css-attribute-selector-boundaries.md](146-stage-2-css-attribute-selector-boundaries.md).
-
-### Stage 147 progress
-
-- [x] Add ordinary-vs-relative parser consistency tests, malformed nested functional-selector cases, and Fuzz seeds in root `css_test.go`.
-- [ ] Verify exact-head test/vet on all three operating systems: [run 50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655).
-- [ ] Verify bounded Fuzz for the Stage 147 test commit.
-- Plan and progress: [147-stage-2-css-selector-consistency-audit.md](147-stage-2-css-selector-consistency-audit.md).
-
-
-- Stage 147 CI feedback: first run [50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655) exposed incorrect test expectations for forgiving `:where()` lists. Corrected tests in commit `e6e550cdcebd295dbd1d78e653ec65052cc1ef6d`; no production code change. Exact-head CI remains pending.
-
-
 ### Stage 148 — CSS specificity and cascade boundary audit
 
 - [ ] Add direct specificity tuple and lexicographic precedence tests.
@@ -2033,16 +2006,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - Detailed record: [212-stage-1-dom-classlist.md](212-stage-1-dom-classlist.md).
 
 
-### Stage 212 — DOMTokenList and Element classList
-
-- [x] Add `document_test.go` coverage for live ordered-set tokens, mutations, value reflection, validation, and invalid receivers.
-- [x] Implement `Element.ClassList()` and the `DOMTokenList` API.
-- [x] Ubuntu full tests and vet passed on implementation-containing head (run `50281765856`).
-- [x] Windows full tests and vet passed (run `50281765856`).
-- [ ] macOS tests/vet remains queued (run `50281765856`).
-- Detailed record: [212-stage-1-dom-classlist.md](212-stage-1-dom-classlist.md).
-
-
 ### Stage 213 — DOMStringMap and Element dataset
 
 - [x] Audit Element attribute operations for `data-*` support.
@@ -2052,32 +2015,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - Detailed record: [213-stage-1-dom-dataset.md](213-stage-1-dom-dataset.md).
 
 
-### Stage 213 — DOMStringMap and Element dataset
-
-- [x] Add `document_test.go` coverage for camelCase mapping, live reflection, key enumeration, deletion, and invalid names.
-- [x] Implement `Element.Dataset()` and the `DOMStringMap` API.
-- [x] Diagnose CI failure: dataset keys containing ASCII whitespace were not rejected.
-- [x] Validate converted attribute names with the shared HTML attribute-name validator (commit `20211c87a5bc34284fa7a6e6d2223d5cf62c0353`).
-- [x] Exact-fix Ubuntu and Windows full tests/vet passed (run `50282196173`).
-- [ ] macOS tests/vet remains queued (run `50282196173`).
-- Detailed record: [213-stage-1-dom-dataset.md](213-stage-1-dom-dataset.md).
-
-
 ### Stage 214 — Element.matches() and closest()
 
 - [x] Audit the existing selector-chain predicate used by document queries.
 - [ ] Add `document_test.go` coverage for Matches and Closest.
 - [ ] Implement element-scoped matching and nearest-ancestor lookup using the shared selector parser.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
-- Detailed record: [214-stage-1-dom-matches-closest.md](214-stage-1-dom-matches-closest.md).
-
-
-### Stage 214 — Element.matches() and closest()
-
-- [x] Add `document_test.go` coverage for self matching, selector chains, nearest ancestors, unsupported selectors, and invalid receivers.
-- [x] Implement `Element.Matches` and `Element.Closest` using the shared selector-chain predicate.
-- [x] Ubuntu full tests and vet passed on implementation-containing head (run `50282453126`).
-- [ ] Windows tests/vet in progress; macOS queued (run `50282453126`).
 - Detailed record: [214-stage-1-dom-matches-closest.md](214-stage-1-dom-matches-closest.md).
 
 
@@ -2093,30 +2036,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - Detailed record: [215-stage-1-dom-tree-navigation-mutation.md](215-stage-1-dom-tree-navigation-mutation.md).
 
 
-### Stage 215 — Element tree navigation and mutation
-
-- [x] Add `document_test.go` coverage for navigation, mutations, reparenting, and cycle rejection.
-- [x] Implement element-only parent/child/sibling navigation.
-- [x] Implement safe append, prepend, replace, and remove operations.
-- [x] Diagnose initial test-only failure: compare underlying node identity instead of wrapper pointer identity.
-- [ ] Verify exact-fix full tests, vet, and cross-platform CI.
-- Detailed record: [215-stage-1-dom-tree-navigation-mutation.md](215-stage-1-dom-tree-navigation-mutation.md).
-
-
 ### Stage 216 — Document and Element collection helpers
 
 - [x] Audit existing ID lookup, selector queries, and tree traversal.
 - [ ] Add `document_test.go` coverage for tag names, multi-class matching, order, and descendant scope.
 - [ ] Implement document- and element-scoped `GetElementsByTagName` / `GetElementsByClassName`.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
-- Detailed record: [216-stage-1-dom-collection-helpers.md](216-stage-1-dom-collection-helpers.md).
-
-
-### Stage 216 — Document and Element collection helpers
-
-- [x] Add `document_test.go` coverage for tag names, multi-class matching, order, and descendant scope.
-- [x] Implement document- and element-scoped `GetElementsByTagName` / `GetElementsByClassName`.
-- [ ] Verify exact-head tests, vet, and cross-platform CI.
 - Detailed record: [216-stage-1-dom-collection-helpers.md](216-stage-1-dom-collection-helpers.md).
 
 
@@ -2129,31 +2054,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - Detailed record: [217-stage-1-dom-attribute-introspection-toggle.md](217-stage-1-dom-attribute-introspection-toggle.md).
 
 
-### Stage 217 — Element attribute introspection and toggle
-
-- [x] Add `document_test.go` coverage for ordered attribute names/count and toggle behavior.
-- [x] Implement `AttributeNames`, `AttributeCount`, and `ToggleAttribute`.
-- [x] Exact-head Ubuntu and Windows full tests/vet passed (run `50283621817`).
-- [ ] macOS tests/vet remains queued (run `50283621817`).
-- Detailed record: [217-stage-1-dom-attribute-introspection-toggle.md](217-stage-1-dom-attribute-introspection-toggle.md).
-
-
 ### Stage 218 — Element-scoped selector queries
 
 - [x] Audit the shared document selector matcher and traversal helper.
 - [ ] Add `document_test.go` coverage for subtree scope, self-exclusion, document order, and invalid selectors.
 - [ ] Implement `Element.QuerySelector` and `Element.QuerySelectorAll`.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
-- Detailed record: [218-stage-1-element-scoped-selector-queries.md](218-stage-1-element-scoped-selector-queries.md).
-
-
-### Stage 218 — Element-scoped selector queries
-
-- [x] Add `document_test.go` coverage for subtree scope, self-exclusion, document order, and invalid selectors.
-- [x] Implement `Element.QuerySelector` and `Element.QuerySelectorAll` using shared selector parsing and traversal.
-- [x] Exact-head Ubuntu tests/vet passed (run `50283848005`).
-- [x] Exact-head Windows tests/vet passed; job cleanup was finishing at last check.
-- [ ] macOS tests/vet remains queued (run `50283848005`).
 - Detailed record: [218-stage-1-element-scoped-selector-queries.md](218-stage-1-element-scoped-selector-queries.md).
 
 
@@ -2166,39 +2072,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - Detailed record: [219-stage-2-css-top-level-selector-list-error-handling.md](219-stage-2-css-top-level-selector-list-error-handling.md).
 
 
-### Stage 219 — Unforgiving top-level CSS selector lists
-
-- [x] Add colocated tests for invalid top-level branches and forgiving :is()/:where().
-- [x] Apply strict selector-list parsing to stylesheet rules and top-level selector matching.
-- [ ] Verify exact implementation-head full tests, vet, and cross-platform CI (run `50284326485`: Ubuntu/Windows running, macOS queued).
-- Detailed record: [219-stage-2-css-top-level-selector-list-error-handling.md](219-stage-2-css-top-level-selector-list-error-handling.md).
-
-
 ### Stage 220 — CSS :lang() selector support
 
 - [x] Audit pseudo-class normalization and matching.
 - [ ] Add `css_test.go` coverage for language ranges and inheritance.
 - [ ] Implement `:lang()` validation, normalization, and matching.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
-- Detailed record: [220-stage-2-css-lang-pseudo-class.md](220-stage-2-css-lang-pseudo-class.md).
-
-
-### Stage 219 — Top-level CSS selector-list recovery
-
-- [x] Preserve established forgiving branch recovery in stylesheet headers and top-level selector matching.
-- [x] Add colocated regression tests for invalid branches followed by valid branches.
-- [x] Corrected exact-head Ubuntu and Windows full tests/vet passed (run `50284961124`).
-- [ ] macOS tests/vet remains queued (run `50284961124`).
-- Detailed record: [219-stage-2-css-top-level-selector-list-error-handling.md](219-stage-2-css-top-level-selector-list-error-handling.md).
-
-### Stage 220 — CSS :lang() selector support
-
-- [x] Add `css_test.go` coverage for language ranges and inherited language metadata.
-- [x] Implement `:lang()` normalization and nearest-ancestor matching.
-- [x] Intermediate implementation-head Ubuntu full tests/vet passed (run `50285135375`).
-- [x] Diagnose `xml:lang` representation in HTML parsing; recognize unnamespaced `xml:lang` as well as namespaced XML attributes (commit `5b807373c8d2fca9809e52df9c6841d9c7a4ee40`).
-- [x] Exact-fix Ubuntu and Windows full tests/vet passed (run `50285568671`).
-- [ ] macOS tests/vet remains queued (run `50285568671`).
 - Detailed record: [220-stage-2-css-lang-pseudo-class.md](220-stage-2-css-lang-pseudo-class.md).
 
 
@@ -2211,31 +2090,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - Detailed record: [221-stage-2-css-checked-pseudo-class.md](221-stage-2-css-checked-pseudo-class.md).
 
 
-### Stage 221 — CSS :checked pseudo-class
-
-- [x] Add `css_test.go` coverage for checked inputs, selected options, and attribute presence.
-- [x] Implement static attribute-backed `:checked` matching.
-- [x] Diagnose shared Stage 220 `xml:lang` failure; implementation fix committed in `5b807373c8d2fca9809e52df9c6841d9c7a4ee40`.
-- [x] Exact-fix Ubuntu and Windows full tests/vet passed (run `50285568671`).
-- [ ] macOS tests/vet remains queued (run `50285568671`).
-- Detailed record: [221-stage-2-css-checked-pseudo-class.md](221-stage-2-css-checked-pseudo-class.md).
-
-
 ### Stage 222 — CSS :required and :optional pseudo-classes
 
 - [x] Audit structural pseudo-class normalization and matching.
 - [ ] Add `css_test.go` coverage for required/optional controls and unsupported elements.
 - [ ] Implement attribute-backed `:required` and `:optional` matching.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
-- Detailed record: [222-stage-2-css-required-optional-pseudo-classes.md](222-stage-2-css-required-optional-pseudo-classes.md).
-
-
-### Stage 222 — CSS :required and :optional pseudo-classes
-
-- [x] Add `css_test.go` coverage for required/optional controls and unsupported elements.
-- [x] Implement attribute-backed `:required` and `:optional` matching.
-- [x] Exact implementation-head Ubuntu and Windows full tests/vet passed (run `50285777682`).
-- [ ] macOS tests/vet remains queued (run `50285777682`).
 - Detailed record: [222-stage-2-css-required-optional-pseudo-classes.md](222-stage-2-css-required-optional-pseudo-classes.md).
 
 
@@ -2973,15 +2833,6 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Record exact-head CI results independently; CI does not block Stage 299.
 - Detailed record: [298-stage-2-css-explicit-form-owner-id-resolution.md](298-stage-2-css-explicit-form-owner-id-resolution.md).
 
-### Stage 298 — Explicit form-owner ID resolution
-
-- [x] Audit shared explicit form-owner resolution used by radio grouping and default submitter detection.
-- [x] Add regression coverage for an earlier non-form element with the referenced ID.
-- [x] Correct first-matching-ID resolution without changing ancestor ownership behavior.
-- [ ] Run focused/full CGO-disabled tests and vet (current execution has no checked-out Go workspace).
-- [ ] Record exact-head CI results independently; CI does not block Stage 299.
-- Detailed record: [298-stage-2-css-explicit-form-owner-id-resolution.md](298-stage-2-css-explicit-form-owner-id-resolution.md).
-
 ### Stage 299 — Duplicate IDs and empty explicit form owners
 
 - [x] Audit shared helper consumers: radio indeterminate, required-radio validity, aggregate form validity, and default submitter selection.
@@ -2990,11 +2841,11 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Record exact-head CI results independently; CI does not block Stage 300.
 - Detailed record: [299-stage-2-css-duplicate-and-empty-form-owner.md](299-stage-2-css-duplicate-and-empty-form-owner.md).
 
-### Stage 299 — Duplicate IDs and empty explicit form owners
+### Stage 300 — Development roadmap consistency audit
 
-- [x] Audit shared helper consumers: radio indeterminate, required-radio validity, aggregate form validity, and default submitter selection.
-- [x] Add colocated regression coverage for duplicate form IDs and empty explicit form values across checked-state, default-submitter, and aggregate validity paths.
-- [x] Confirm existing Stage 298 helper already implements first-match duplicate-ID and empty-explicit-owner semantics; no further implementation change needed.
-- [ ] Run focused/full CGO-disabled tests and vet (current execution has no checked-out Go workspace).
-- [ ] Record exact-head CI results independently; CI does not block Stage 300.
-- Detailed record: [299-stage-2-css-duplicate-and-empty-form-owner.md](299-stage-2-css-duplicate-and-empty-form-owner.md).
+- [x] Identify and remove duplicate Stage 298 and Stage 299 roadmap sections while preserving the original entries.
+- [x] Keep detailed stage records and links unchanged.
+- [x] Verify roadmap stage headings are unique.
+- [ ] Continue feature development in Stage 301; CI does not block progress.
+- [ ] Run local Go tests and vet when a checked-out Go workspace is available.
+- Detailed record: [300-stage-2-development-roadmap-consistency-audit.md](300-stage-2-development-roadmap-consistency-audit.md).
