@@ -3071,3 +3071,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Assert form and fieldset aggregate invalidity.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 318 independently.
 - Detailed record: [317-stage-2-css-validity-pseudo-class-input-type-applicability.md](development/317-stage-2-css-validity-pseudo-class-input-type-applicability.md).
+
+### Stage 318 — Required checkbox independence and aggregate ownership
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify required checkboxes are independent rather than a shared group.
+- [x] Verify checkedness, not the submitted value attribute, controls checkbox requiredness.
+- [x] Verify explicit form owner aggregation differs from ancestor form and fieldset descendant aggregation.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 319 independently.
+- Detailed record: [318-stage-2-css-required-checkbox-aggregate-ownership.md](development/318-stage-2-css-required-checkbox-aggregate-ownership.md).
