@@ -2756,8 +2756,17 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 277 — `readonly` attribute always bars input constraint validation
 
 - [x] Standards audit found the readonly constraint-validation rule applies whenever an `input` has a `readonly` attribute, even when that input type does not support readonly behavior; Stage 271 incorrectly gated validation barring on readonly applicability.
-- [ ] Make any input with a `readonly` attribute barred from constraint validation, independently of its input type.
-- [ ] Keep `:read-only` / `:read-write` behavior tied to the narrower readonly-capable type set.
+- [x] Make any input with a `readonly` attribute barred from constraint validation, independently of its input type.
+- [x] Keep `:read-only` / `:read-write` behavior tied to the narrower readonly-capable type set.
 - [x] Update the range-with-readonly regression and add unsupported-type readonly cases; preserve `:required` applicability semantics and form/fieldset aggregation.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; continue through queued/failed jobs.
+- [x] Exact-head run [50305764688](https://github.com/jilieryuyi/go-headless/actions/runs/50305764688): Ubuntu and Windows full tests and vet passed; macOS remained queued at last check.
 - Detailed record: [277-stage-2-css-readonly-constraint-validation-barring.md](277-stage-2-css-readonly-constraint-validation-barring.md).
+
+### Stage 278 — Separate `:required` / `:optional` from constraint-validation candidacy
+
+- [x] Audit confirms `:required` and `:optional` are based on whether the control type supports the `required` attribute and whether it is present; disabled/readonly state does not itself change attribute applicability.
+- [ ] Add colocated regression coverage proving readonly and disabled required controls still match `:required` while matching neither `:valid` nor `:invalid`.
+- [ ] Verify supported-but-not-required readonly/disabled controls match `:optional`; range/color/hidden/button-like inputs match neither where required is inapplicable.
+- [ ] Preserve existing `:required` applicability for checkbox/radio/date/number/select/textarea and ensure no implementation coupling to constraint-validation candidacy.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; queued/failed jobs do not block next stages.
+- Detailed record: [278-stage-2-css-required-optional-independent-validity.md](278-stage-2-css-required-optional-independent-validity.md).
