@@ -2908,3 +2908,16 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not block Stage 364.
 - Detailed record: [363-stage-2-css-native-control-editability-integration-points.md](363-stage-2-css-native-control-editability-integration-points.md).
+
+
+### Stage 364 — CSS disabled-state and constraint-validity CI regression audit
+
+- [x] Inspect exact failing assertions and Ubuntu/Windows logs from run [50324928876](https://github.com/jilieryuyi/go-headless/actions/runs/50324928876).
+- [x] Correct stale option `:enabled` / `:disabled` expectations for descendants of disabled selects and fieldsets.
+- [x] Correct readonly candidacy, form aggregate, disabled-fieldset, and number step-base regression fixtures.
+- [x] Add the missing checked radio peer for the explicit form-owner validity fixture.
+- [x] Keep all tests colocated in `css_disabled_state_test.go` and `css_validity_container_test.go`; no production change was justified by this audit.
+- [x] Commit test corrections on `main` (`58ef754`, `b486f0f`).
+- [ ] Run local focused/full Go tests and vet when a checked-out Go workspace is available.
+- [ ] Verify the exact corrected code head on Ubuntu, Windows, and macOS; CI does not block Stage 365.
+- Detailed record: [364-stage-2-css-ci-regression-expectation-audit.md](364-stage-2-css-ci-regression-expectation-audit.md).
