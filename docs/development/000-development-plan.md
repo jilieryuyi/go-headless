@@ -1929,8 +1929,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 202 — CSS :has() escaped relative-selector specificity (in progress)
 
 - [x] Audit relative selector specificity calculation and synthetic-anchor exclusion.
-- [x] Add a colocated DOM cascade regression for escaped class/ID identifiers across child and sibling combinators.
+- [x] Add a colocated selector-specificity regression for escaped class/ID identifiers across child and sibling combinators.
 - [ ] Verify exact-head focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI remains non-blocking.
-- Implementation and colocated cascade test committed as `3976746`, with Go-string CSS escape fixture corrected in `b52ac38`; latest code/test head `b52ac3810a156b653966af2107785368a8f59de8`.
-- Exact-head Go run [50277248541](https://github.com/jilieryuyi/go-headless/actions/runs/50277248541): Ubuntu and Windows jobs in progress, macOS queued; bounded selector/dependency Fuzz run [50277248543](https://github.com/jilieryuyi/go-headless/actions/runs/50277248543) initially failed in the relative-selector Fuzz step; failed-job retry attempt 2 was queued. Record and investigate the retry result; CI does not block Stage 203. Continue without waiting for CI.
+- Initial DOM-cascade test at `b52ac38` failed the Go test step on Ubuntu/Windows; narrowed the regression to directly assert the parser's relative-selector specificity tuple in `5589273`. Latest code/test head `5589273a9ee15e89979be3aeb382fb9b44588a66`; exact-head rerun pending.
+- Exact-head Go run [50277248541](https://github.com/jilieryuyi/go-headless/actions/runs/50277248541): Ubuntu and Windows jobs in progress, macOS queued; bounded selector/dependency Fuzz run [50277248543](https://github.com/jilieryuyi/go-headless/actions/runs/50277248543) initially failed in the relative-selector Fuzz step; failed-job retry attempt 2 was in progress at last check. The first Go run also failed on the initial cascade regression; exact-head validation for the narrowed specificity assertion is pending. CI does not block Stage 203. Continue without waiting for CI.
 - Detailed record: [Stage 202](202-stage-2-css-has-escaped-relative-selector-specificity.md).
