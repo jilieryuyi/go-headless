@@ -3033,3 +3033,40 @@ func TestCSSHasMixedAdjacentAndGeneralSiblingBranches(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSHasPreclassifiedDescendantAndSiblingRegions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+		<section class="card" id="descendant"><div class="inside"><span class="target"></span></div></section>
+		<section class="card" id="adjacent"></section>
+		<div class="next"><span class="target"></span></div>
+		<section class="card" id="general"></section>
+		<div class="gap"></div>
+		<div class="later"><span class="target"></span></div>
+		<section class="card" id="negative"></section>
+		<div class="gap"></div>
+		<div class="unrelated"><span class="other"></span></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	selectors := parseCSSHasSelectorsForTest(t, `.card:has(> .inside .target, + .next > .target, ~ .later > .target)`)
+	for _, tc := range []struct {
+		id   string
+		want bool
+	}{
+		{id: "descendant", want: true},
+		{id: "adjacent", want: true},
+		{id: "general", want: true},
+		{id: "negative", want: false},
+	} {
+		anchor := findCSSMatch(doc.root, "#"+tc.id)
+		if anchor == nil {
+			t.Fatalf("anchor %q not found", tc.id)
+		}
+		if got := matchesCSSHas(anchor, selectors); got != tc.want {
+			t.Errorf("matchesCSSHas for %q = %v, want %v", tc.id, got, tc.want)
+		}
+	}
+}
