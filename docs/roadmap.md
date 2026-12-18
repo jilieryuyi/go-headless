@@ -1160,3 +1160,6 @@ Stage 150 follow-up: added a targeted ancestor-backtracking regression for desce
 
 
 Stage 150 confirmed and fixed a real descendant-combinator backtracking bug. Recursive right-to-left matching now retries ancestor/general-sibling candidates and memoizes node/compound states (production commit `4263ac9c`). Exact-head cross-platform tests/vet and bounded Fuzz are pending; see the [Stage 150 record](development/150-stage-2-css-combinator-tokenization-boundaries.md).
+
+
+Stage 150: recursive descendant/general-sibling backtracking fix passed cross-platform tests/vet and bounded Fuzz. Performance refinement retains the allocation-free greedy path for common successful matches and uses memoized backtracking only on fallback (`0d32d9c3`). Optimized exact-head validation is pending: [Go 50249826895](https://github.com/jilieryuyi/go-headless/actions/runs/50249826895), [Fuzz 50249826872](https://github.com/jilieryuyi/go-headless/actions/runs/50249826872).
