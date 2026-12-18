@@ -2855,3 +2855,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Initial run [50310953511](https://github.com/jilieryuyi/go-headless/actions/runs/50310953511) exposed hidden-input optional expectation and readonly textarea validity-candidate defects; corrected in commits [24bd7562](https://github.com/jilieryuyi/go-headless/commit/24bd75626d8a3c66485b04320bf2404e1c9e2f81) and [64313fe9](https://github.com/jilieryuyi/go-headless/commit/64313fe9993167f4aac549d923983a6d3703c488).
 - [ ] Corrective exact-head CI and cross-platform tests/vet remain unverified.
 - Detailed record: [289-stage-2-css-required-optional-applicability.md](development/289-stage-2-css-required-optional-applicability.md).
+
+
+### Stage 290 — Read-only/read-write editability boundaries
+
+**Status: PLANNED**
+
+- [x] Audit editability pseudo-class implementation and helpers.
+- [ ] Add input-type readonly applicability matrix.
+- [ ] Cover textarea, disabled controls, and fieldset legend exception.
+- [ ] Cover contenteditable inheritance and nested overrides.
+- [ ] Verify non-editable elements and select are not `:read-write`.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- Detailed record: [290-stage-2-css-readonly-readwrite-editability.md](development/290-stage-2-css-readonly-readwrite-editability.md).
