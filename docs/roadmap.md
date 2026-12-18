@@ -335,3 +335,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 
 - [Stage 2 CSS inheritance and CSS-wide keyword semantics](development/078-stage-2-css-inheritance-wide-keywords.md)
+
+
+- [Stage 2 CSS cross-platform stability and boundary regressions](development/079-stage-2-css-cross-platform-stability.md)

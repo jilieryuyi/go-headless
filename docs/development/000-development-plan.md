@@ -462,3 +462,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add regressions for `inherit`, `initial`, `unset`, and descendant inheritance of the resulting computed value.
 - [x] Keep CSS keyword tests together in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 079 — CSS cross-platform stability and boundary regressions
+
+- [x] Add equivalent CSS parser cases for LF, CRLF, tabs, and comments.
+- [x] Add a deep-DOM inheritance regression to exercise recursive computed-style resolution.
+- [x] Keep CSS regression tests grouped in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

@@ -1566,3 +1566,42 @@ func TestCSSWideKeywordsInitialAndUnset(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSParsingIsStableAcrossLineEndingsAndWhitespace(t *testing.T) {
+	sources := []string{
+		"#target {\n\tcolor: red;\n\tfont-weight: bold;\n}",
+		"#target {\r\n\tcolor: red;\r\n\tfont-weight: bold;\r\n}",
+		"#target {/* leading */ color: red; /* middle */ font-weight: bold;}",
+	}
+	for _, source := range sources {
+		rules := parseCSS(source, 0)
+		if len(rules) != 1 {
+			t.Fatalf("parseCSS(%q) produced %d rules, want 1", source, len(rules))
+		}
+		for property, want := range map[string]string{"color": "red", "font-weight": "bold"} {
+			if got := rules[0].declarations[property].value; got != want {
+				t.Errorf("parseCSS(%q): %s = %q, want %q", source, property, got, want)
+			}
+		}
+	}
+}
+
+func TestCSSInheritanceAcrossDeepDOMTree(t *testing.T) {
+	var html strings.Builder
+	html.WriteString("<html><head><style>body { color: teal; font-family: monospace; }</style></head><body>")
+	for i := 0; i < 96; i++ { html.WriteString("<div>") }
+	html.WriteString("<span id=\"deep-target\"></span>")
+	for i := 0; i < 96; i++ { html.WriteString("</div>") }
+	html.WriteString("</body></html>")
+
+	doc, err := parseDocument(strings.NewReader(html.String()))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#deep-target")
+	if err != nil { t.Fatal(err) }
+	for property, want := range map[string]string{"color": "teal", "font-family": "monospace"} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("deep inherited %s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
