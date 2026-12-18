@@ -27,3 +27,10 @@ Tighten :checked, :default, :required, and :optional to their supported form-con
 
 - CI: pending initial lookup.
 - No local test execution is claimed.
+
+## CI status update
+
+Initial workflow lookup:
+- Implementation commit Go/Fuzz workflows: queried; see workflow run state in GitHub Actions for commit `25d7afade5fa047ae73115e33fb5eb3c902dd61a`.
+- Test commit Go/Fuzz workflows: queried; see workflow run state in GitHub Actions for commit `dea5bf6122b6dce1bd71d6fb72b1e3bbcac263c3`.
+- Validation remains pending until jobs complete; no local test execution is claimed.
