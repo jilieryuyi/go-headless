@@ -18,7 +18,7 @@ Add bounded support for the CSS `:has()` relational pseudo-class without claimin
 
 ## Verification
 
-- Initial Ubuntu CI exposed two implementation defects: synthetic-anchor serialization was being repeated when normalizing `:has()` arguments, and the final relative combinator did not consistently verify the anchor relationship. Both defects were corrected in follow-up commits.
+- Initial CI exposed implementation defects in synthetic-anchor serialization and final anchor-relation matching; both were corrected. A subsequent macOS run identified an incorrect test expectation for general-sibling semantics (the earlier matching anchor is also valid); the regression expectation has been corrected.
 - Exact-head cross-platform `go test` and `go vet` verification is pending. The initial failing run tested the earlier Stage 066 commit; the latest corrected head must pass a fresh run before acceptance.
 
 ## Follow-up
