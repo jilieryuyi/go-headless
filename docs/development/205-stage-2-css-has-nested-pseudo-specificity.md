@@ -32,3 +32,6 @@ Implementation commit: `c2f9b0f2f551a173105b977c76347a7bf7fcfbfe`.
 
 - Exact-head implementation commit: `c2f9b0f2f551a173105b977c76347a7bf7fcfbfe`.
 - The commit triggered Go and bounded CSS Fuzz workflows; fetch and record their exact results after completion.
+
+- Go run [50278474112](https://github.com/jilieryuyi/go-headless/actions/runs/50278474112): Ubuntu and Windows full tests/vet passed; macOS remained queued at last check.
+- Bounded CSS Fuzz run [50278474185](https://github.com/jilieryuyi/go-headless/actions/runs/50278474185): relative-selector fuzz step remained in progress at last check.
