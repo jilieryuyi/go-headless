@@ -3430,8 +3430,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 358 — Disabledness and editability pseudo-class cross-product
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
-- [ ] Cross-check :enabled/:disabled with :read-only/:read-write in nested Fieldsets.
-- [ ] Cover nested first-Legend exemptions, explicit readonly, and readonly-inapplicable controls.
-- [ ] Keep assertions beside CSS validity/disabled-state tests; CI remains non-blocking.
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+- [x] Cross-check :enabled/:disabled with :read-only/:read-write in nested Fieldsets.
+- [x] Cover nested first-Legend exemptions and explicit readonly behavior.
+- [x] Verify checkbox readonly-inapplicability while remaining read-only and enabled.
+- [x] Keep regression in css_validity_container_test.go; no production change was needed.
+- [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [358-stage-2-css-disabled-editability-pseudo-cross-product.md](development/358-stage-2-css-disabled-editability-pseudo-cross-product.md).
