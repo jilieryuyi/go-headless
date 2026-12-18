@@ -1751,3 +1751,13 @@ Stage 180/181 follow-up: Fuzz runs 50264143157 and 50264217317 failed at test co
 
 
 Stage 184 follow-up: corrected Go run 50265683954 passed most packages but exposed a recovery false positive where `looksLikeCSSDeclaration` searched past a rule brace. Bounded the lookahead at unescaped `{`, `}`, and `;` in f496bc1d and added direct tests in 828711ea. Latest exact-head CI has not yet appeared; keep Stage 184 open.
+
+
+### Stage 184 follow-up — outer recovery and block-start audit
+
+- [x] Recover the outer rule boundary when an unclosed nested component has no later matching closer.
+- [x] Preserve nested scanning when a later matching closer exists.
+- [x] Audit `findCSSBlockStart` to ignore braces inside nested parentheses, brackets, and quoted values.
+- [x] Add direct tests for nested braces and crossed delimiters in root css_test.go.
+- [ ] Exact-head Go tests/vet and CSS Fuzz for the latest block-start commits.
+- Go run 50266185119 (outer recovery commit): Ubuntu/Windows passed; macOS queued. Fuzz run 50266185093 in progress. Newer block-start commits do not yet have an exact-head run.
