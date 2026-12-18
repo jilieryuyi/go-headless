@@ -972,5 +972,5 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Combine escaped identifier parentheses with literal parentheses in quoted attribute values.
 - [x] Assert top-level branch splitting and preservation of decoded escaped identifier characters.
 - [x] Assert truncated functional selectors are rejected.
-- [ ] Verify corrected exact-head regular CI across Ubuntu, macOS, and Windows.
+- [x] Verify corrected exact-head regular CI across Ubuntu, macOS, and Windows (run [50243504675](https://github.com/jilieryuyi/go-headless/actions/runs/50243504675)).
 - [ ] Verify corrected exact-head bounded relative-selector Fuzz workflow.
