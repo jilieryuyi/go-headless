@@ -2934,3 +2934,14 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Initial implementation head `0a991e2` passed test and vet on Ubuntu and Windows in run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603); macOS remains queued.
 - [ ] Verify final expanded head `a8e6a77` on Ubuntu, Windows, and macOS; no exact-head run is currently associated. CI does not block Stage 366.
 - Detailed record: [365-stage-2-css-disabled-pseudo-namespace-applicability.md](365-stage-2-css-disabled-pseudo-namespace-applicability.md).
+
+
+### Stage 366 — HTML namespace applicability for checked/default/indeterminate pseudo-classes
+
+- [x] Inspect the `:checked`, `:default`, and `:indeterminate` branches and their colocated test module.
+- [x] Identify local-tag matching that does not distinguish foreign SVG / MathML nodes from HTML controls.
+- [ ] Restrict these pseudo-classes to applicable HTML namespace elements.
+- [ ] Add SVG / MathML foreign-content and HTML integration-point regression tests in `css_default_state_test.go`.
+- [ ] Run local Go tests and vet when a checked-out workspace is available.
+- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 367.
+- Detailed record: [366-stage-2-css-checked-default-indeterminate-namespace.md](366-stage-2-css-checked-default-indeterminate-namespace.md).
