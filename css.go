@@ -171,12 +171,19 @@ func findCSSBlockStart(source string) int {
 }
 
 func findCSSBlockEnd(source string, open int) int {
-	depth := 0
+	if open < 0 || open >= len(source) || source[open] != '{' {
+		return -1
+	}
+	stack := []byte{'{'}
 	var quote byte
-	for i := open; i < len(source); i++ {
+	for i := open + 1; i < len(source); i++ {
 		ch := source[i]
 		if ch == '\\' {
-			i = consumeCSSEscape(source, i) - 1
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) {
+				return -1
+			}
+			i = next - 1
 			continue
 		}
 		if quote != 0 {
@@ -188,12 +195,26 @@ func findCSSBlockEnd(source string, open int) int {
 			}
 			continue
 		}
-		if ch == '"' || ch == '\'' { quote = ch; continue }
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
 		switch ch {
-		case '{': depth++
-		case '}':
-			depth--
-			if depth == 0 { return i }
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) == 0 {
+				continue
+			}
+			opening := stack[len(stack)-1]
+			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '}'
+			if !matches {
+				continue
+			}
+			stack = stack[:len(stack)-1]
+			if len(stack) == 0 {
+				return i
+			}
 		}
 	}
 	return -1
