@@ -3952,7 +3952,7 @@ func TestCSSAggregateValidityPseudoClassesIgnoreForeignNamespaceContainers(t *te
 			</foreignObject>
 		</svg>
 		<math>
-			<mi><fieldset id="math-fieldset-invalid"><input id="math-fieldset-control" required></input></fieldset></mi>
+			<mrow><fieldset id="math-fieldset-invalid"><input id="math-fieldset-control" required></input></fieldset></mrow>
 			<annotation-xml encoding="text/html">
 				<fieldset id="html-fieldset-valid-in-math"><input id="html-fieldset-valid-control"></fieldset>
 			</annotation-xml>
