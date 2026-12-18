@@ -7,12 +7,12 @@ Correct required single-select placeholder detection so an explicit option `valu
 ## Plan and progress
 
 - [x] Inspect `isCSSSelectPlaceholderOption` and existing required-select boundary tests.
-- [ ] Add colocated regression tests in `css_validity_container_test.go` for selected explicit whitespace values and whitespace-only text fallback values.
-- [ ] Correct explicit-value handling without changing text-fallback behavior.
-- [ ] Assert select and form/fieldset aggregate validity.
+- [x] Add colocated regression tests in `css_validity_container_test.go` for selected explicit whitespace values and whitespace-only text fallback values.
+- [x] Correct explicit-value handling without changing text-fallback behavior.
+- [x] Assert select and form/fieldset aggregate validity.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 313.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; IMPLEMENTATION AND REGRESSION TESTS COMMITTED; VALIDATION PENDING.
