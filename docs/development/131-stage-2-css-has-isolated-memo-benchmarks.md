@@ -1,0 +1,37 @@
+# Stage 131 — Isolate CSS `:has()` relative-selector memo allocations
+
+## Plan
+
+The Stage 130 benchmark exercises the complete `matchesCSSHas` path, which also creates and uses the candidate traversal stack. To make memo-cache allocation behavior easier to interpret, add a second benchmark that calls the relative-selector matcher directly with a preselected anchor and candidate.
+
+- Retain the end-to-end benchmark as an integration measurement.
+- Add a direct relative-selector benchmark with identical positive/negative fixtures and sibling-count sweep.
+- Keep parsing and DOM construction outside timed iterations.
+- Run both benchmark families in the dedicated workflow.
+- Do not infer a cache-capacity change without collected benchmark output.
+
+## Implementation
+
+- Added `BenchmarkCSSHasRelativeMemoCacheOnly` to root `css_test.go`.
+- The new benchmark calls `matchesCSSRelativeSelector` directly, bypassing the outer candidate traversal stack.
+- It uses the same positive and negative fixture matrix at 4, 6, 7, 8, 9, 16, 32, and 64 preceding siblings.
+- Setup validates the exact relative selector result before timing; each timed iteration checks the expected result.
+- Updated `.github/workflows/css-has-benchmarks.yml` to run both `BenchmarkCSSHasRelativeMemoCacheAllocations` and `BenchmarkCSSHasRelativeMemoCacheOnly`, retaining five samples and `-benchmem`.
+- All CSS test and benchmark code remains in root `css_test.go`.
+
+## Verification
+
+- GitHub Actions was triggered by the source and workflow commits; exact-head status is pending.
+- The benchmark workflow remains manually triggered and has not yet produced results in this stage.
+- No performance improvement or allocation reduction is claimed.
+
+## Interpretation
+
+Compare the direct benchmark with the end-to-end benchmark:
+- Direct benchmark approximates the relative-selector matching and memo-cache cost.
+- End-to-end benchmark includes candidate traversal and region handling.
+- The difference is informative but is not a mathematically exact subtraction of traversal overhead, because runtime allocation and compiler effects may interact.
+
+## Follow-up
+
+Run the manual benchmark workflow, retain the artifact, and compare repeated `ns/op`, `B/op`, and `allocs/op` results. Use the direct benchmark to assess memo-cache behavior and the end-to-end benchmark to confirm whole-path impact.
