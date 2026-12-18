@@ -2849,3 +2849,11 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Continue feature development in Stage 301; CI does not block progress.
 - [ ] Run local Go tests and vet when a checked-out Go workspace is available.
 - Detailed record: [300-stage-2-development-roadmap-consistency-audit.md](300-stage-2-development-roadmap-consistency-audit.md).
+
+### Stage 301 — Readonly applicability and constraint validation
+
+- [x] Audit constraint-validation candidacy against readonly input-type applicability.
+- [x] Identify that unsupported readonly attributes currently bar checkbox/radio validation incorrectly.
+- [ ] Add colocated regression coverage and correct the candidate check.
+- [ ] Run tests/vet when a checked-out workspace is available; CI does not block Stage 302.
+- Detailed record: [301-stage-2-css-readonly-constraint-validation-applicability.md](301-stage-2-css-readonly-constraint-validation-applicability.md).
