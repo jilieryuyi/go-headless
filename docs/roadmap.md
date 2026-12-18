@@ -2360,5 +2360,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Derive implicit selectedness from option order, without skipping a disabled first option.
 - [x] Preserve required placeholder invalidity and existing explicit-selection behavior.
 - [x] Add colocated CSS regression coverage in root `css_test.go`.
-- [ ] Run CI/fuzz and record results.
+- [x] Ubuntu/Windows full tests+vet passed in run 50294718010.
+- [ ] macOS queued; bounded CSS fuzz in progress.
 - Detailed record: [245-stage-2-css-required-select-disabled-default-option.md](development/245-stage-2-css-required-select-disabled-default-option.md).
