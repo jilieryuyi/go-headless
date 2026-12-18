@@ -1875,3 +1875,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Implement a live ordered-set token list for the HTML `class` attribute.
 - [ ] Add colocated DOM regressions and validate across supported CI platforms.
 - Detailed record: [Stage 212](development/212-stage-1-dom-classlist.md).
+
+
+### Stage 212 — DOMTokenList and Element classList
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated DOM regression tests for live token list and mutation semantics.
+- [x] Implement the live ordered-set classList API.
+- [ ] Verify exact implementation-head tests, vet, and cross-platform CI.
+- Detailed record: [Stage 212](development/212-stage-1-dom-classlist.md).
