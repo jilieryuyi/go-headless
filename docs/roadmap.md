@@ -2789,11 +2789,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 285 — Aggregate validity and explicit form-owner isolation
 
-**Status: TEST ADDED — CI RUNNING (UBUNTU/WINDOWS); MACOS QUEUED**
+**Status: UBUNTU/WINDOWS PASSED — MACOS QUEUED**
 
 - [x] Audit aggregate validity traversal and existing form-owner coverage.
 - [x] Add colocated regression coverage in `css_validity_container_test.go`.
 - [x] Verify DOM ancestor forms ignore controls reassigned through `form` attributes.
 - [x] Verify the explicit form owner includes its externally associated required controls.
-- [x] Exact test commit run [50308796301](https://github.com/jilieryuyi/go-headless/actions/runs/50308796301) started; Ubuntu/Windows in progress and macOS queued at last check.
+- [x] Exact test commit run [50308796301](https://github.com/jilieryuyi/go-headless/actions/runs/50308796301): Ubuntu and Windows tests/vet passed.
+- [ ] macOS tests/vet remain queued.
 - Detailed record: [285-stage-2-css-aggregate-validity-form-owner-isolation.md](development/285-stage-2-css-aggregate-validity-form-owner-isolation.md).
