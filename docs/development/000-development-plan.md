@@ -2957,7 +2957,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
 - [x] Run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) exposed invalid `<mi>` MathML fixtures (HTML text integration points), corrected to `<mrow>`.
 - [x] Run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) passed the corrected MathML cases; it exposed one unrelated invalid `foreignObject` default-submitter assertion, removed in `8d6e3d4`.
-- [ ] Fresh exact-head CI after `8d6e3d4` pending; CI does not block Stage 368.
+- [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](367-stage-2-css-editability-placeholder-range-namespace.md).
 
 
@@ -2968,7 +2968,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Restrict aggregate `:valid` / `:invalid` evaluation to HTML namespace form and fieldset elements in `css.go` (`f898c7b`).
 - [x] Add SVG / MathML foreign-content negative tests and HTML integration-point positive controls in `css_validity_container_test.go` (`737a8a3`, MathML fixture correction `f590a04`).
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify combined exact-head Ubuntu, Windows, and macOS CI via run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435); CI does not block Stage 369.
+- [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [368-stage-2-css-aggregate-validity-namespace.md](368-stage-2-css-aggregate-validity-namespace.md).
 
 
@@ -2979,7 +2979,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Restrict disabled-fieldset discovery, first-legend handling, and datalist ancestor recognition to HTML namespace nodes in `css.go` (`813b60f`).
 - [x] Add foreign SVG / MathML fieldset and datalist ancestor regressions plus genuine HTML controls in `css_disabled_state_test.go` (`44a9411`) and `css_validity_container_test.go` (`7c9e153`).
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Exact-head Go CI run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082) is running on Windows and queued on Ubuntu/macOS; CI does not block Stage 370.
+- [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [369-stage-2-css-disabled-ancestor-namespace.md](369-stage-2-css-disabled-ancestor-namespace.md).
 
 
@@ -2987,9 +2987,9 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect form-owner lookup, default submitter selection, and radio-group checked-state scans.
 - [x] Identify local-name-only form/submitter discovery that can cross SVG / MathML namespace boundaries.
-- [ ] Restrict form-owner lookup and submitter discovery to HTML namespace nodes.
-- [ ] Exclude foreign radio lookalikes from HTML radio-group state calculations.
-- [ ] Add colocated regressions in `css_default_state_test.go`.
+- [x] Restrict form-owner lookup and submitter discovery to HTML namespace nodes in `css.go` (`87db796`).
+- [x] Exclude foreign radio lookalikes from HTML radio-group state calculations in `css.go` (`87db796`).
+- [x] Add colocated regressions in `css_default_state_test.go` (`053a107`).
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 371.
+- [ ] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 371.
 - Detailed record: [370-stage-2-css-form-owner-namespace.md](370-stage-2-css-form-owner-namespace.md).
