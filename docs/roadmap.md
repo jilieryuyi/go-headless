@@ -2077,3 +2077,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add `:checked` support for checked inputs and selected options.
 - [ ] Add colocated CSS tests and cross-platform validation.
 - Detailed record: [Stage 221](development/221-stage-2-css-checked-pseudo-class.md).
+
+
+### Stage 221 — CSS :checked pseudo-class
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated tests for checked inputs, selected options, and unchecked controls.
+- [x] Implement attribute-backed `:checked` matching.
+- [ ] Verify exact-head tests and vet across supported platforms.
+- Detailed record: [Stage 221](development/221-stage-2-css-checked-pseudo-class.md).
