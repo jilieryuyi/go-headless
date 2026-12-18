@@ -2132,3 +2132,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated CSS regressions for nested fieldsets, later legends, and unaffected controls.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [224-stage-2-css-disabled-fieldset-inheritance.md](development/224-stage-2-css-disabled-fieldset-inheritance.md).
+
+
+### Stage 225 — CSS disabled optgroup propagation
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Match options as disabled when their parent optgroup is disabled.
+- [x] Preserve direct disabled attributes on option and optgroup elements.
+- [x] Add colocated regressions for inherited and independent option states.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [225-stage-2-css-disabled-optgroup-propagation.md](development/225-stage-2-css-disabled-optgroup-propagation.md).
