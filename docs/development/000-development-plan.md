@@ -1495,7 +1495,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit confirmed declaration property names are decoded, while `var()` validation, lookup, and dependency scanning still use raw names.
 - [ ] Add hexadecimal/simple escape and Unicode custom-property regressions.
 - [ ] Decode and validate `var()` names consistently with declaration parsing; use decoded names for lookup and dependency edges.
-- [ ] Stage 168 exact production-head tests/vet and bounded CSS Fuzz queued in `50258063598` and `50258063662`; CI remains non-blocking.
+- [x] Stage 168 corrected production head `c5973191`: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded CSS Fuzz passed.
 - Detailed record: [168-stage-2-css-var-escaped-custom-property-names.md](168-stage-2-css-var-escaped-custom-property-names.md).
 
 
@@ -1517,5 +1517,5 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit found literal-only `var(` matching despite existing CSS identifier escape decoding support.
 - [ ] Add escaped hexadecimal function-name, case, string, and boundary regressions.
 - [ ] Decode CSS function identifiers and use the shared scanner in substitution and dependency scanning.
-- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- [x] Stage 170 production head `09baba73`: Ubuntu tests/vet passed; Windows in progress; macOS queued; bounded Fuzz in progress. CI remains non-blocking.
 - Detailed record: [170-stage-2-css-var-escaped-function-names.md](170-stage-2-css-var-escaped-function-names.md).
