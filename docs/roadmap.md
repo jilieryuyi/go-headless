@@ -572,4 +572,4 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Cover specificity accumulation across multi-compound relative selectors.
 - [x] Cover non-matching trailing ID branches in cascade calculations.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50212780014).
