@@ -748,3 +748,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Preserve document order and visit only element nodes.
 - [x] Add a 12,000-level nested DOM regression test with text/comment separators in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 114 — Memoize `:has()` relative-selector backtracking
+
+- [x] Key relative-match states by DOM node and selector compound index.
+- [x] Cache positive and negative results within one relative-selector match.
+- [x] Preserve anchor-boundary and combinator behavior.
+- [x] Add mixed-combinator positive/negative regression tests in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
