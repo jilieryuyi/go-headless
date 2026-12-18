@@ -712,6 +712,16 @@ func normalizeCSSCompound(source string) (string, bool) {
     result.WriteByte(':'); result.WriteString(name); result.WriteByte('(')
     result.WriteString(serializeCSSSelectorList(selectors)); result.WriteByte(')')
     i = end + 1
+   case "has":
+    if i >= len(source) || source[i] != '(' { return "", false }
+    end := findCSSFunctionEnd(source, i)
+    if end < 0 { return "", false }
+    selectors, ok := parseCSSRelativeSelectorList(source[i+1:end])
+    if !ok { return "", false }
+    result.WriteString(":has(")
+    result.WriteString(serializeCSSSelectorList(selectors))
+    result.WriteByte(')')
+    i = end + 1
    default: return "", false
    }
    continue
@@ -1082,6 +1092,13 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
     }
     if !matched { return false }
     i = end + 1
+   } else if name == "has" {
+    if i >= len(selector) || selector[i] != '(' { return false }
+    end := findCSSFunctionEnd(selector, i)
+    if end < 0 { return false }
+    candidates, ok := parseCSSRelativeSelectorList(selector[i+1:end])
+    if !ok || !matchesCSSHas(node, candidates) { return false }
+    i = end + 1
    } else if !matchesCSSStructuralPseudo(node, name) { return false }
   default: return false
   }
@@ -1223,6 +1240,8 @@ func cssCompoundSpecificity(part string) int {
      score += maxCSSSelectorListSpecificity(parseSelectorList(part[i+1:end]))
     case "where":
      // :where() and all of its arguments have zero specificity.
+    case "has":
+     score += maxCSSSelectorListSpecificityFromRelative(part[i+1:end])
     default:
      score += 10
     }
@@ -1237,6 +1256,113 @@ func maxCSSSelectorListSpecificity(selectors []cssSelector) int {
 	maximum := 0
 	for _, selector := range selectors {
 		if specificity := selectorSpecificity(selector); specificity > maximum {
+			maximum = specificity
+		}
+	}
+	return maximum
+}
+
+func parseCSSRelativeSelectorList(source string) ([]cssSelector, bool) {
+	branches := splitCSS(source, ',')
+	if len(branches) == 0 { return nil, false }
+	selectors := make([]cssSelector, 0, len(branches))
+	for _, branch := range branches {
+		tokens, ok := tokenizeCSSSelector(strings.TrimSpace(branch))
+		if !ok || len(tokens) == 0 { return nil, false }
+		selector := cssSelector{}
+		first := tokens[0]
+		if len(first) == 1 && strings.ContainsRune(">+~", rune(first[0])) {
+			selector.parts = append(selector.parts, "*")
+			selector.combinators = append(selector.combinators, first[0])
+			tokens = tokens[1:]
+		} else {
+			selector.parts = append(selector.parts, "*")
+			selector.combinators = append(selector.combinators, ' ')
+		}
+		var pending byte
+		for _, token := range tokens {
+			if len(token) == 1 && strings.ContainsRune(">+~", rune(token[0])) {
+				if pending != 0 { return nil, false }
+				pending = token[0]
+				continue
+			}
+			part, valid := normalizeCSSCompound(token)
+			if !valid { return nil, false }
+			if len(selector.parts) > 1 {
+				if pending == 0 { pending = ' ' }
+				selector.combinators = append(selector.combinators, pending)
+			}
+			selector.parts = append(selector.parts, part)
+			pending = 0
+		}
+		if pending != 0 || len(selector.parts) < 2 || len(selector.combinators) != len(selector.parts)-1 { return nil, false }
+		selectors = append(selectors, selector)
+	}
+	return selectors, len(selectors) > 0
+}
+
+func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
+	if anchor == nil || anchor.Type != xhtml.ElementNode { return false }
+	root := anchor
+	for root.Parent != nil { root = root.Parent }
+	var candidates []*xhtml.Node
+	var collect func(*xhtml.Node)
+	collect = func(current *xhtml.Node) {
+		if current.Type == xhtml.ElementNode { candidates = append(candidates, current) }
+		for child := current.FirstChild; child != nil; child = child.NextSibling { collect(child) }
+	}
+	collect(root)
+	for _, selector := range selectors {
+		for _, candidate := range candidates {
+			if matchesCSSRelativeSelector(anchor, candidate, selector) { return true }
+		}
+	}
+	return false
+}
+
+func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelector) bool {
+	if len(selector.parts) < 2 || len(selector.combinators) != len(selector.parts)-1 ||
+		!matchesCSSCompound(candidate, selector.parts[len(selector.parts)-1]) { return false }
+	current := candidate
+	for index := len(selector.parts)-2; index >= 0; index-- {
+		combinator := selector.combinators[index]
+		var previous *xhtml.Node
+		switch combinator {
+		case '>':
+			previous = current.Parent
+		case '+':
+			previous = previousElementSibling(current)
+		case '~':
+			previous = previousElementSibling(current)
+		case ' ':
+			previous = current.Parent
+			for previous != nil && previous != anchor && !matchesCSSCompound(previous, selector.parts[index]) {
+				previous = previous.Parent
+			}
+		default:
+			return false
+		}
+		if combinator == '~' {
+			for previous != nil && previous != anchor && !matchesCSSCompound(previous, selector.parts[index]) {
+				previous = previousElementSibling(previous)
+			}
+		}
+		if previous == nil || previous.Type != xhtml.ElementNode || !matchesCSSCompound(previous, selector.parts[index]) { return false }
+		if index == 0 { return previous == anchor }
+		current = previous
+	}
+	return false
+}
+
+func maxCSSSelectorListSpecificityFromRelative(source string) int {
+	selectors, ok := parseCSSRelativeSelectorList(source)
+	if !ok { return 0 }
+	maximum := 0
+	for _, selector := range selectors {
+		// The synthetic anchor compound is not part of :has() argument specificity.
+		if specificity := selectorSpecificity(cssSelector{
+			parts: selector.parts[1:], combinators: selector.combinators[1:],
+		}); specificity > maximum {
 			maximum = specificity
 		}
 	}
