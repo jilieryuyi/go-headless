@@ -144,6 +144,39 @@ func (e *Element) SetTextContent(value string) error {
 	return nil
 }
 
+// InnerHTML serializes the child nodes of this element without the element itself.
+func (e *Element) InnerHTML() (string, error) {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return "", errors.New("goheadless: element is not initialized")
+	}
+	var output bytes.Buffer
+	for child := e.node.FirstChild; child != nil; child = child.NextSibling {
+		if err := xhtml.Render(&output, child); err != nil {
+			return "", err
+		}
+	}
+	return output.String(), nil
+}
+
+// SetInnerHTML parses markup as an HTML fragment in this element's context,
+// then replaces its existing children with the parsed nodes.
+func (e *Element) SetInnerHTML(markup string) error {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return errors.New("goheadless: element is not initialized")
+	}
+	fragment, err := xhtml.ParseFragment(strings.NewReader(markup), e.node)
+	if err != nil {
+		return err
+	}
+	for e.node.FirstChild != nil {
+		e.node.RemoveChild(e.node.FirstChild)
+	}
+	for _, child := range fragment {
+		e.node.AppendChild(child)
+	}
+	return nil
+}
+
 // HTML serializes this element and its descendants, excluding any parent node.
 func (e *Element) HTML() (string, error) {
 	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
