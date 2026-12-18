@@ -1243,7 +1243,8 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 - [x] Added deterministic inline declaration scanner Fuzz coverage in root `css_test.go`.
 - [x] Seeded nested components, escaped delimiters, quoted separators, comments, malformed strings, and invalid UTF-8.
 - [x] Added a dedicated 30-second Fuzz CI step.
-- [ ] Verify bounded Fuzz execution and cross-platform tests/vet.
+- [x] All four bounded Fuzz targets passed: [run 50253365931](https://github.com/jilieryuyi/go-headless/actions/runs/50253365931).
+- [ ] Complete cross-platform Go tests and vet.
 - Detailed record: [Stage 156](development/156-stage-2-css-declaration-scanner-fuzz.md).
 
 
