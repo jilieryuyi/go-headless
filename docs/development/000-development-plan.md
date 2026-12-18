@@ -2056,5 +2056,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Add `document_test.go` coverage for camelCase mapping, live reflection, key enumeration, deletion, and invalid names.
 - [x] Implement `Element.Dataset()` and the `DOMStringMap` API.
-- [ ] Verify exact implementation-head tests, vet, and cross-platform CI (run `50282069023` queued).
+- [x] Diagnose CI failure: dataset keys containing ASCII whitespace were not rejected.
+- [x] Validate converted attribute names with the shared HTML attribute-name validator (commit `20211c87a5bc34284fa7a6e6d2223d5cf62c0353`).
+- [ ] Verify exact-fix tests, vet, and cross-platform CI.
 - Detailed record: [213-stage-1-dom-dataset.md](213-stage-1-dom-dataset.md).
