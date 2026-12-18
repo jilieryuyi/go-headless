@@ -1050,7 +1050,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    if !validName || !validCSSSelectorName(rawName) { return "", false }
    name := asciiLower(decodedName)
    switch name {
-   case "root", "empty", "checked", "default", "required", "optional", "valid", "invalid", "enabled", "disabled", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+   case "root", "empty", "checked", "default", "required", "optional", "valid", "invalid", "in-range", "out-of-range", "enabled", "disabled", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
    case "lang":
     if i >= len(source) || source[i] != '(' { return "", false }
@@ -1943,6 +1943,49 @@ func isCSSDisabledByFieldset(node *xhtml.Node) bool {
 
 
 
+
+func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
+ if node == nil || node.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(node.Data, "input") {
+  return false, false
+ }
+ if !isCSSConstraintValidationCandidate(node) { return false, false }
+ kind := "text"
+ value, hasValue := "", false
+ minValue, hasMin := "", false
+ maxValue, hasMax := "", false
+ for _, attr := range node.Attr {
+  if attr.Namespace != "" { continue }
+  switch asciiLower(attr.Key) {
+  case "type":
+   kind = asciiLower(attr.Val)
+  case "value":
+   value, hasValue = attr.Val, true
+  case "min":
+   minValue, hasMin = attr.Val, true
+  case "max":
+   maxValue, hasMax = attr.Val, true
+  }
+ }
+ if kind != "number" && kind != "range" { return false, false }
+ if kind == "number" && !hasMin && !hasMax { return false, false }
+ if !hasValue || value == "" { return false, false }
+ number, err := strconv.ParseFloat(value, 64)
+ if err != nil { return false, false }
+ if hasMin {
+  min, parseErr := strconv.ParseFloat(minValue, 64)
+  if parseErr == nil && number < min { return false, true }
+ }
+ if hasMax {
+  max, parseErr := strconv.ParseFloat(maxValue, 64)
+  if parseErr == nil && number > max { return false, true }
+ }
+ if kind == "range" {
+  if !hasMin && number < 0 { return false, true }
+  if !hasMax && number > 100 { return false, true }
+ }
+ return true, true
+}
+
 func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  tag := asciiLower(node.Data)
@@ -2138,6 +2181,12 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   default:
    return false
   }
+ }
+ if name == "in-range" || name == "out-of-range" {
+  inRange, applicable := isCSSInputInRange(node)
+  if !applicable { return false }
+  if name == "in-range" { return inRange }
+  return !inRange
  }
  if name == "valid" || name == "invalid" {
   valid := isCSSStaticallyValidControl(node)
