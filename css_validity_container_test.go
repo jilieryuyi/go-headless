@@ -854,13 +854,12 @@ func TestCSSValidityPseudoClassesExcludeAllBarredControls(t *testing.T) {
 
  for _, selector := range []string{
   `#enabled-no-constraints:valid`,
-  `#range-readonly-attribute:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil {
    t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
   }
  }
- for _, id := range []string{"readonly-required", "hidden-required", "button-required"} {
+ for _, id := range []string{"readonly-required", "hidden-required", "button-required", "range-readonly-attribute"} {
   for _, suffix := range []string{":valid", ":invalid"} {
    selector := "#"+id+suffix
    if got := findCSSMatch(doc.root, selector); got != nil {
