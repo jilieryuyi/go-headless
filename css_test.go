@@ -6447,9 +6447,9 @@ func TestCSSSelectorEscapedStructuralIdentifierSpecificity(t *testing.T) {
 	if got, _ := style.Get("outline-color"); got != "green" { t.Errorf("escaped ID specificity outline-color = %q, want green", got) }
 }
 func TestCSSSelectorEscapedIdentifierSpecificityInsideIs(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><body><style>:is(#a\\\\3E b, .missing) { color: red; } .target { color: blue; }</style><p id=\"a&gt;b\" class=\"target\">target</p></body></html>"))
+	doc, err := parseDocument(strings.NewReader("<html><body><style>:is(#a\\3E b, .missing) { color: red; } .target { color: blue; }</style><p id=\"a&gt;b\" class=\"target\">target</p></body></html>"))
 	if err != nil { t.Fatal(err) }
-	style, err := doc.ComputedStyle("#a\\\\3E b")
+	style, err := doc.ComputedStyle("#a\\3E b")
 	if err != nil { t.Fatal(err) }
 	if got, _ := style.Get("color"); got != "red" { t.Errorf("escaped ID specificity inside :is() color = %q, want red", got) }
 }
