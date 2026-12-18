@@ -2490,7 +2490,9 @@ func trimCSSWhitespace(value string) string {
 func splitCSSWhitespace(source string) []string {
 	var parts []string
 	start := -1
-	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	// Keep whitespace inside the innermost simple block, even when a
+	// mismatched closer appears before the matching outer delimiter.
+	stack := make([]byte, 0, 4)
 	var quote byte
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
@@ -2513,20 +2515,16 @@ func splitCSSWhitespace(source string) []string {
 			continue
 		}
 		switch ch {
-		case '(':
-			parenDepth++
-		case ')':
-			if parenDepth > 0 { parenDepth-- }
-		case '[':
-			bracketDepth++
-		case ']':
-			if bracketDepth > 0 { bracketDepth-- }
-		case '{':
-			braceDepth++
-		case '}':
-			if braceDepth > 0 { braceDepth-- }
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) > 0 {
+				opening := stack[len(stack)-1]
+				matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
+				if matches { stack = stack[:len(stack)-1] }
+			}
 		}
-		if isCSSWhitespace(ch) && parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
+		if isCSSWhitespace(ch) && len(stack) == 0 {
 			if start >= 0 {
 				parts = append(parts, source[start:i])
 				start = -1
