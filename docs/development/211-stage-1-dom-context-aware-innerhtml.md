@@ -31,4 +31,5 @@ Expose fragment-level HTML inspection and replacement on `Element`, complementin
 - Added tests for child-only serialization, HTML entity handling, parsed markup, sibling isolation, empty replacement, table-context `tbody` insertion, and invalid receivers.
 - Test commits: `2b7cce21593eb8d5294726a7d9dad5805ff591bb`, `b5b0b497ce05886703f010317c3c01c49b340cb3`.
 - Implementation commit: `0e1969757f2cedc3126a0e50f51ecb5beb9cfad9`.
-- Go CI run [50280975966](https://github.com/jilieryuyi/go-headless/actions/runs/50280975966) is running: Ubuntu test step and Windows setup/test are in progress; macOS is queued.
+- Initial Go CI run [50280975966](https://github.com/jilieryuyi/go-headless/actions/runs/50280975966) failed on both Ubuntu and Windows because the test used an unsupported child-combinator query in this DOM API. The implementation itself was not identified as the failure; the assertion was corrected to use a supported descendant query and direct child-node check in commit `ae4abe291fe4428ed442ce8a13fbb4a50791b555`.
+- Exact corrected-head Go CI run [50281152600](https://github.com/jilieryuyi/go-headless/actions/runs/50281152600) is running: Ubuntu and Windows are in setup, macOS is queued.
