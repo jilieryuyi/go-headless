@@ -1550,3 +1550,57 @@ func TestCSSReadonlyOnlyBarsConstraintValidationForApplicableInputTypes(t *testi
 		}
 	}
 }
+
+func TestCSSFieldsetAggregateValidityUsesRadioGroupAcrossDescendantBoundary(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="missing-group">
+			<fieldset id="fieldset-with-optional-peer">
+				<input type="radio" name="choice" id="fieldset-peer">
+			</fieldset>
+			<input type="radio" name="choice" id="external-required" required>
+		</form>
+		<form id="satisfied-group">
+			<fieldset id="fieldset-with-satisfied-peer">
+				<input type="radio" name="choice" id="satisfied-fieldset-peer">
+			</fieldset>
+			<input type="radio" name="choice" id="external-checked" required checked>
+		</form>
+		<form id="separate-owner">
+			<fieldset id="fieldset-with-separate-owner">
+				<input type="radio" name="choice" id="separate-owner-peer">
+			</fieldset>
+		</form>
+		<input type="radio" name="choice" id="unowned-required" required>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#fieldset-peer:invalid`,
+		`#fieldset-with-optional-peer:invalid`,
+		`#missing-group:invalid`,
+		`#satisfied-fieldset-peer:valid`,
+		`#fieldset-with-satisfied-peer:valid`,
+		`#satisfied-group:valid`,
+		`#separate-owner-peer:valid`,
+		`#fieldset-with-separate-owner:valid`,
+		`#separate-owner:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#fieldset-peer:valid`,
+		`#fieldset-with-optional-peer:valid`,
+		`#missing-group:valid`,
+		`#satisfied-fieldset-peer:invalid`,
+		`#fieldset-with-satisfied-peer:invalid`,
+		`#satisfied-group:invalid`,
+		`#separate-owner-peer:invalid`,
+		`#fieldset-with-separate-owner:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
