@@ -674,10 +674,28 @@ func hasCSSComponentCloser(source string, initialStack []byte) bool {
 }
 
 func looksLikeCSSDeclaration(source string) bool {
-	colon := strings.IndexByte(source, ':')
-	if colon < 1 { return false }
-	property := trimCSSWhitespace(source[:colon])
-	return validCSSPropertyName(property)
+	for i := 0; i < len(source); i++ {
+		ch := source[i]
+		if ch == '\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) {
+				return false
+			}
+			i = next - 1
+			continue
+		}
+		switch ch {
+		case '{', '}', ';':
+			return false
+		case ':':
+			if i < 1 {
+				return false
+			}
+			property := trimCSSWhitespace(source[:i])
+			return validCSSPropertyName(property)
+		}
+	}
+	return false
 }
 
 func parseSelectorList(source string) []cssSelector {
