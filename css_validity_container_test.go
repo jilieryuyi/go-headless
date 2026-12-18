@@ -1336,3 +1336,119 @@ func TestCSSReadonlyTextareaIsBarredFromConstraintValidation(t *testing.T) {
   }
  }
 }
+
+
+func TestCSSReadOnlyReadWriteInputTypeApplicability(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="text" type="text">
+  <input id="text-readonly" type="text" readonly>
+  <input id="date" type="date">
+  <input id="date-readonly" type="date" readonly>
+  <input id="missing-type">
+  <input id="empty-type" type="">
+  <input id="unknown-type" type="future-widget">
+  <input id="hidden" type="hidden">
+  <input id="range" type="range">
+  <input id="color" type="color">
+  <input id="checkbox" type="checkbox">
+  <input id="button" type="button">
+  <input id="disabled" type="text" disabled>
+  <textarea id="textarea"></textarea>
+  <textarea id="textarea-readonly" readonly></textarea>
+  <textarea id="textarea-disabled" disabled></textarea>
+  <select id="select"><option>Choice</option></select>
+  <div id="ordinary">Static content</div>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, id := range []string{"text", "date", "missing-type", "empty-type", "unknown-type", "textarea"} {
+  if got := findCSSMatch(doc.root, "#"+id+":read-write"); got == nil {
+   t.Errorf("#%s:read-write did not match", id)
+  }
+  if got := findCSSMatch(doc.root, "#"+id+":read-only"); got != nil {
+   t.Errorf("#%s:read-only unexpectedly matched", id)
+  }
+ }
+ for _, id := range []string{"text-readonly", "date-readonly", "hidden", "range", "color", "checkbox", "button", "disabled", "textarea-readonly", "textarea-disabled", "select", "ordinary"} {
+  if got := findCSSMatch(doc.root, "#"+id+":read-only"); got == nil {
+   t.Errorf("#%s:read-only did not match", id)
+  }
+  if got := findCSSMatch(doc.root, "#"+id+":read-write"); got != nil {
+   t.Errorf("#%s:read-write unexpectedly matched", id)
+  }
+ }
+}
+
+func TestCSSReadOnlyReadWriteDisabledFieldsetLegendException(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <fieldset disabled>
+   <legend><input id="first-legend-control" type="text"></legend>
+   <input id="fieldset-control" type="text">
+   <legend><input id="later-legend-control" type="text"></legend>
+  </fieldset>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  "#first-legend-control:read-write",
+  "#fieldset-control:read-only",
+  "#later-legend-control:read-only",
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  "#first-legend-control:read-only",
+  "#fieldset-control:read-write",
+  "#later-legend-control:read-write",
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
+
+func TestCSSReadOnlyReadWriteContentEditableInheritance(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <div id="editable" contenteditable="true">
+   <span id="editable-descendant">Text</span>
+   <span id="invalid-inherits" contenteditable="invalid">Text</span>
+   <span id="nested-readonly" contenteditable="false">
+    <span id="readonly-descendant">Text</span>
+    <span id="invalid-under-readonly" contenteditable="invalid">Text</span>
+    <span id="nested-editable" contenteditable="plaintext-only">Text</span>
+   </span>
+  </div>
+  <div id="empty-true" contenteditable=""></div>
+  <div id="spaced-true" contenteditable=" TRUE "></div>
+  <div id="false-root" contenteditable="false">
+   <span id="false-descendant"></span>
+  </div>
+  <div id="invalid-root" contenteditable="invalid"></div>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, id := range []string{
+  "editable", "editable-descendant", "invalid-inherits",
+  "nested-editable", "empty-true", "spaced-true",
+ } {
+  if got := findCSSMatch(doc.root, "#"+id+":read-write"); got == nil {
+   t.Errorf("#%s:read-write did not match", id)
+  }
+  if got := findCSSMatch(doc.root, "#"+id+":read-only"); got != nil {
+   t.Errorf("#%s:read-only unexpectedly matched", id)
+  }
+ }
+ for _, id := range []string{
+  "nested-readonly", "readonly-descendant", "invalid-under-readonly",
+  "false-root", "false-descendant", "invalid-root",
+ } {
+  if got := findCSSMatch(doc.root, "#"+id+":read-only"); got == nil {
+   t.Errorf("#%s:read-only did not match", id)
+  }
+  if got := findCSSMatch(doc.root, "#"+id+":read-write"); got != nil {
+   t.Errorf("#%s:read-write unexpectedly matched", id)
+  }
+ }
+}
