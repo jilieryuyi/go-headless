@@ -3549,3 +3549,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated foreign SVG / MathML and genuine HTML ancestor tests in css_disabled_state_test.go (`44a9411`) and css_validity_container_test.go (`7c9e153`).
 - [ ] Exact-head Go CI run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082) is running on Windows and queued on Ubuntu/macOS; CI does not block Stage 370.
 - Detailed record: [369-stage-2-css-disabled-ancestor-namespace.md](development/369-stage-2-css-disabled-ancestor-namespace.md).
+
+
+### Stage 370 — HTML namespace boundaries for form ownership and default submitters
+**Status: PLANNED**
+- [ ] Restrict form-owner lookup and default-submitter discovery to HTML namespace controls and forms.
+- [ ] Exclude foreign SVG / MathML radio lookalikes from HTML radio-group state calculations.
+- [ ] Add colocated tests in css_default_state_test.go and verify cross-platform Go CI.
+- [ ] CI does not block Stage 371.
+- Detailed record: [370-stage-2-css-form-owner-namespace.md](development/370-stage-2-css-form-owner-namespace.md).
