@@ -1135,11 +1135,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 ### Stage 149 — CSS structural pseudo-class and An+B boundary audit
 
-- [ ] Audit structural pseudo-classes, sibling indexing, and document/tree edge cases.
-- [ ] Cover An+B sign/zero/negative boundaries and malformed formula / `of` clauses.
-- [ ] Audit nested `:nth-child(... of ...)` filtering and reverse indexing.
-- [ ] Keep all regression tests and Fuzz seeds in root `css_test.go`.
-- [ ] Run focused/full tests, vet, cross-platform CI, and bounded CSS Fuzz.
+- [x] Audit structural pseudo-classes, sibling indexing, and document/tree edge cases.
+- [x] Cover An+B sign/zero/negative boundaries and malformed formula / `of` clauses.
+- [x] Audit nested `:nth-child(... of ...)` filtering and reverse indexing.
+- [x] Keep all regression tests and Fuzz seeds in root `css_test.go`.
+- [x] Run focused/full tests, vet, cross-platform CI, and bounded CSS Fuzz.
 - Detailed plan: [149-stage-2-css-structural-pseudo-class-anb-boundaries.md](149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
 
 
@@ -1197,3 +1197,14 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Correct extreme negative-coefficient/negative-offset case to assert no positive sibling match (test commit `d7e0ee7d`).
 - [ ] Complete exact-head cross-platform CI and bounded Fuzz: [Go 50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394), [Fuzz 50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408).
+
+
+### Stage 149 closure
+
+- [x] Structural pseudo-class, document-root, detached-node, comment/text sibling, and `:empty` boundaries audited.
+- [x] An+B positive/zero/negative coefficients and offsets, including minimum-integer overflow boundaries, audited and fixed.
+- [x] Nested `of` filters, forgiving `:is()` versus strict `:not()`, malformed delimiters, and reverse indexing covered.
+- [x] All tests colocated in root `css_test.go`.
+- [x] Cross-platform tests/vet passed on Ubuntu/macOS/Windows: [50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394).
+- [x] Bounded Fuzz passed: 100,361 executions / 31 seconds: [50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408).
+- Archived detailed record: [149-stage-2-css-structural-pseudo-class-anb-boundaries.md](149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
