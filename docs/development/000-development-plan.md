@@ -1810,3 +1810,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Verify bounded CSS fuzz on the exact code head.
 - Detailed record: [Stage 187](187-stage-2-css-declaration-recovery-fuzz-seeds.md).
 
+
+
+### Stage 188 — CSS declaration recovery after leading comments
+
+- [x] Audit found declaration-start lookahead fails when a valid declaration is prefixed by a CSS comment containing a colon.
+- [ ] Skip leading CSS whitespace and complete comments before validating a recovery declaration.
+- [ ] Add direct helper, splitter, and fuzz-seed regressions in root `css_test.go`.
+- [ ] Verify focused tests, full CGO-disabled tests/vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 188](188-stage-2-css-declaration-recovery-leading-comments.md).
