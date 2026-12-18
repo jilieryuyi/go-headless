@@ -36,3 +36,10 @@ Added colocated table-driven coverage to root `css_test.go` for all of the above
 ## Progress
 
 <badge color="warning">IMPLEMENTED — VERIFICATION PENDING</badge> Parser audit and colocated regression tests are committed. CI and Fuzz remain pending.
+
+
+## CI feedback and correction
+
+The first CI attempt on the initial test commit exposed test expectation issues (not production parser failures): empty unquoted values and unquoted values containing whitespace are rejected during selector parsing, while whitespace after the attribute operator is valid CSS syntax. The tests were corrected in follow-up commit `bb68ae58b1d1384517a4dcd92e0f0f3f8a1864fa`. The escaped attribute-name fixture was also corrected to use a single CSS escape introducer.
+
+The first run [50245086413](https://github.com/jilieryuyi/go-headless/actions/runs/50245086413) therefore failed on the initial test commit `277e19c`. It is not evidence of a production regression. The corrected head still requires fresh exact-head CI; the prior bounded Fuzz run [50245086501](https://github.com/jilieryuyi/go-headless/actions/runs/50245086501) was still running at the last check and targets the earlier test commit.
