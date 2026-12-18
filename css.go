@@ -405,7 +405,8 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 		if index := findCSSImportantSuffix(value); index >= 0 {
 			value, important = strings.TrimSpace(value[:index]), true
 		}
-		if value != "" && validCSSDeclarationValue(value) && validCSSPropertyValue(property, value) {
+		if value != "" && !isUnsupportedCSSWideKeyword(value) &&
+			validCSSDeclarationValue(value) && validCSSPropertyValue(property, value) {
 			decl := cssDeclaration{value: value, important: important}
 			for expanded, expandedValue := range expandCSSDeclaration(property, value) {
 				setCSSDeclaration(result, expanded, cssDeclaration{value: expandedValue, important: important})
@@ -455,6 +456,20 @@ func setCSSDeclaration(declarations map[string]cssDeclaration, property string, 
 	current, exists := declarations[property]
 	if exists && current.important && !next.important { return }
 	declarations[property] = next
+}
+
+// isUnsupportedCSSWideKeyword identifies valid CSS-wide keywords whose
+// cascade-origin/layer rollback semantics are not represented by this parser.
+// Skipping the declaration is safer than exposing the keyword as a computed
+// property value or pretending that revert and revert-layer are equivalent.
+func isUnsupportedCSSWideKeyword(value string) bool {
+	switch {
+	case strings.EqualFold(value, "revert"),
+		strings.EqualFold(value, "revert-layer"):
+		return true
+	default:
+		return false
+	}
 }
 
 func validCSSPropertyValue(property, value string) bool {
