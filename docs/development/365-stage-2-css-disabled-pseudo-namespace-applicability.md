@@ -6,7 +6,7 @@ Ensure `:enabled` and `:disabled` apply only to HTML form-associated elements, n
 
 ## Planned changes
 
-- Add namespace guards to disabled-state pseudo-class matching and the shared HTML form-control predicate used by validity aggregation.
+- Add namespace guards to disabled-state pseudo-class matching, the shared HTML form-control predicate used by validity aggregation, and required/optional applicability.
 - Add regression coverage for foreign SVG / MathML controls and HTML controls parsed at HTML integration points.
 - Keep the regression beside the CSS disabled-state implementation tests in `css_disabled_state_test.go`.
 - Avoid changing unrelated CSS pseudo-class behavior.
@@ -17,11 +17,27 @@ Ensure `:enabled` and `:disabled` apply only to HTML form-associated elements, n
 - [x] Identify that disabled-state matching currently switches on local tag name without checking HTML namespace.
 - [x] Add the narrow namespace guard and colocated regression test in `css.go` and `css_disabled_state_test.go`.
 - [x] Commit implementation `0a991e2e2f5a69277eab7f91120f4dbbaf91712c` and regression test `1ee7b991954928ff74c356203945c9382b1dadff`.
+- [x] Extend regression coverage to foreign required/validity pseudo-classes and guard `:required` / `:optional` in the HTML namespace (`e2eb281`, `a8e6a77`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Validate exact-head CI on Ubuntu, Windows, and macOS; CI does not block Stage 366.
+- [x] Initial implementation head `0a991e2` passed test and vet on Ubuntu and Windows in run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603); macOS remains queued.
+- [ ] Validate final expanded head `a8e6a77` on Ubuntu, Windows, and macOS; no exact-head run is currently associated. CI does not block Stage 366.
 - [x] Update plan, roadmap, and this record with exact commits.
-- [ ] Record exact-head CI results after Actions completes.
+- [x] Record the initial partial CI result; final exact-head validation remains pending.
 
 ## Status
 
-IMPLEMENTATION AND COLOCATED REGRESSION TEST COMMITTED; EXACT-HEAD CI PENDING. Run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603) is running on Ubuntu/Windows and queued on macOS.
+## Commits
+
+- Initial implementation: `0a991e2e2f5a69277eab7f91120f4dbbaf91712c`.
+- Initial regression test: `1ee7b991954928ff74c356203945c9382b1dadff`.
+- Expanded foreign required/validity coverage: `e2eb28133a436036c84bfc56e02ad7d82c7d7379`.
+- Required/optional namespace guard: `a8e6a77d15cd32bd6516c1ac67fdd49e22bfb0fa`.
+
+## Validation
+
+- Run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603) checked out `0a991e2e2f5a69277eab7f91120f4dbbaf91712c`; Ubuntu and Windows test/vet passed, macOS remains queued. This run predates the expanded test and required/optional guard.
+- Final head `a8e6a77` has no exact-head run associated yet; validation remains pending.
+
+## Status
+
+IMPLEMENTATION AND EXPANDED COLOCATED REGRESSION TESTS COMMITTED; FINAL EXACT-HEAD VALIDATION PENDING.
