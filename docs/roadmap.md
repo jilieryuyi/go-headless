@@ -1664,3 +1664,13 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 - [x] Reject dangling escapes; add colocated parser regressions and Fuzz seeds (final code/test head `d1bcb410aaef9e60a002f1862a22c3a3ae4425db`; corrected malformed Go test literals after CI caught them.
 - [ ] Verify focused/full tests, vet, cross-platform CI, and bounded CSS fuzz (Go run [50269676927](https://github.com/jilieryuyi/go-headless/actions/runs/50269676927) queued; Fuzz [50269676882](https://github.com/jilieryuyi/go-headless/actions/runs/50269676882) running; exact final-head CI pending).
 - Detailed record: [Stage 191](development/191-stage-2-css-declaration-value-dangling-escape.md).
+
+
+### Stage 192 — CSS declaration parser structural invariants and malformed-input fuzzing
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit existing fuzz target; repeatability is covered, emitted-value structural invariants are not.
+- [ ] Add malformed-input Fuzz seeds and assertions to root `css_test.go`.
+- [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 192](development/192-stage-2-css-declaration-structural-fuzz-invariants.md).
