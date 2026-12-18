@@ -5645,12 +5645,12 @@ func TestCSSNthOfArgumentRequiresMatchingNestedDelimiters(t *testing.T) {
 	}
 
 	for _, malformed := range []string{
-		`2n of :is([data-x)]`,
-			`2n of :is(.active])`,
-			`2n of [data-x="unterminated]`,
+		`2n :is([data-x)] of .active`,
+			`2n :is(.active] of .active`,
+			`2n [data-x="unterminated of .active`,
 		} {
 			if formula, selectors, hasOf, ok := splitCSSNthOfArgument(malformed); ok {
-				t.Errorf("splitCSSNthOfArgument(%q) = (%q, %q, %v, true); want malformed nesting rejection", malformed, formula, selectors, hasOf)
+				t.Errorf("splitCSSNthOfArgument(%q) = (%q, %q, %v, true); want malformed formula-prefix nesting rejection", malformed, formula, selectors, hasOf)
 			}
 		}
 }
