@@ -2394,3 +2394,72 @@ func TestCSSNthFormulaWhitespaceNormalization(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNthChildOfSelectorListFiltering(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(\`<ul>
+		<li id="first" class="active">one</li>
+		<li id="plain">two</li>
+		<li id="second" class="active featured">three</li>
+		<li id="last" class="active">four</li>
+	</ul>\`))
+	if err != nil { t.Fatal(err) }
+	for selector, want := range map[string]string{
+		"li:nth-child(1 of .active)": "first",
+		"li:nth-child(2 of .active)": "second",
+		"li:nth-child(3 of .active)": "last",
+		"li:nth-last-child(1 of .active)": "last",
+		"li:nth-last-child(2 of .active)": "second",
+		"li:nth-child(2 of .active, .featured)": "second",
+		"li:nth-child(2 of ul > li.active)": "second",
+	} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != want {
+			t.Errorf("%s matched %v, want id=%s", selector, got, want)
+		}
+	}
+	if got := findCSSMatch(doc.root, "li:nth-child(2 of .missing)"); got != nil {
+		t.Fatalf("selector with no filtered siblings matched id=%s", attribute(got, "id"))
+	}
+}
+
+func TestCSSNthChildOfSelectorListSpecificity(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(\`<html><head><style>
+		.active.featured { color: red; }
+		li:nth-child(2 of .active) { color: blue; }
+	</style></head><body><ul>
+		<li class="active">one</li><li id="target" class="active featured">two</li>
+	</ul></body></html>\`))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Fatalf("filtered nth-child specificity produced color %q, want blue", got)
+	}
+}
+
+func TestCSSNthChildOfSelectorListRejectsInvalidArguments(t *testing.T) {
+	for _, selector := range []string{
+		"li:nth-child(2n of )",
+		"li:nth-child(2n of .active,)",
+		"li:nth-child(2n of .active, :unknown)",
+		"li:nth-of-type(2n of .active)",
+		"li:nth-last-of-type(2n of .active)",
+		"li:nth-child(2nof .active)",
+	} {
+		if got := parseSelectorList(selector); len(got) != 0 {
+			t.Errorf("invalid selector %q parsed as %#v", selector, got)
+		}
+	}
+}
+
+func TestCSSNthChildOfClauseIgnoresNestedOfText(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(\`<ul>
+		<li data-kind="of">one</li><li data-kind="other">two</li><li data-kind="of">three</li>
+	</ul>\`))
+	if err != nil { t.Fatal(err) }
+	got := findCSSMatch(doc.root, \`li:nth-child(2 of [data-kind="of"])\`)
+	if got == nil || attribute(got, "data-kind") != "of" {
+		t.Fatalf("nested attribute value containing 'of' was not parsed correctly: %v", got)
+	}
+}
