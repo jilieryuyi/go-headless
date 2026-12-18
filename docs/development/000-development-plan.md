@@ -713,3 +713,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify positive matching and disabled/hidden/direct-child negative cases.
 - [x] Keep regression coverage in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 110 — Reject nested and malformed `:has()` relative selectors
+
+- [x] Cover empty arguments, empty selector-list branches, and malformed combinator sequences.
+- [x] Reject directly nested `:has()` and nesting through `:is()`.
+- [x] Keep CSS regression coverage in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
