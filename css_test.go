@@ -8143,3 +8143,43 @@ func TestCSSRangePseudoClassesUseSanitizedDefaultAndClampedValues(t *testing.T) 
   }
  }
 }
+
+
+func TestCSSStructuralOfTypePseudoClassesCountNamespacesSeparately(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.DocumentNode}
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	root.AppendChild(parent)
+	parent.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "div", Namespace: "svg", Attr: []xhtml.Attribute{{Key: "id", Val: "svg-first"}}})
+	parent.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "id", Val: "html-first"}}})
+	parent.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "div", Namespace: "math", Attr: []xhtml.Attribute{{Key: "id", Val: "math-only"}}})
+	parent.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "id", Val: "html-last"}}})
+	parent.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "span", Attr: []xhtml.Attribute{{Key: "id", Val: "html-span"}}})
+
+	for _, tc := range []struct {
+		selector string
+		wantID   string
+	}{
+		{"#svg-first:first-of-type", "svg-first"},
+		{"#html-first:first-of-type", "html-first"},
+		{"#math-only:only-of-type", "math-only"},
+		{"#html-last:last-of-type", "html-last"},
+		{"#html-span:only-of-type", "html-span"},
+	} {
+		got := findCSSMatch(root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("%s matched %v, want id=%s", tc.selector, got, tc.wantID)
+		}
+	}
+
+	for _, selector := range []string{
+		"#html-first:last-of-type",
+		"#html-first:only-of-type",
+		"#html-last:first-of-type",
+		"#svg-first:only-of-type",
+		"#math-only:first-of-type",
+	} {
+		if got := findCSSMatch(root, selector); got != nil {
+			t.Errorf("%s unexpectedly matched id=%s", selector, attribute(got, "id"))
+		}
+	}
+}
