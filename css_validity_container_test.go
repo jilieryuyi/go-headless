@@ -3160,3 +3160,56 @@ func TestCSSFormStatePseudoClassSelectorListBranchesStayIndependent(t *testing.T
 		}
 	}
 }
+
+
+func TestCSSRequiredReadonlyDisabledAndValidityStatesRemainIndependent(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="cross-family-form">
+			<fieldset id="cross-family-fieldset">
+				<input id="readonly-required-text" type="text" required readonly>
+				<textarea id="readonly-required-textarea" required readonly></textarea>
+				<input id="readonly-required-checkbox" type="checkbox" required readonly>
+				<input id="disabled-required-text" type="text" required disabled>
+				<input id="disabled-optional-text" type="text" disabled>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#readonly-required-text:required`,
+		`#readonly-required-textarea:required`,
+		`#readonly-required-checkbox:required`,
+		`#readonly-required-checkbox:invalid`,
+		`#disabled-required-text:required`,
+		`#disabled-optional-text:optional`,
+		`#cross-family-form:invalid`,
+		`#cross-family-fieldset:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#readonly-required-text:optional`,
+		`#readonly-required-text:valid`,
+		`#readonly-required-text:invalid`,
+		`#readonly-required-textarea:valid`,
+		`#readonly-required-textarea:invalid`,
+		`#readonly-required-checkbox:valid`,
+		`#disabled-required-text:optional`,
+		`#disabled-required-text:valid`,
+		`#disabled-required-text:invalid`,
+		`#disabled-optional-text:required`,
+		`#disabled-optional-text:valid`,
+		`#disabled-optional-text:invalid`,
+		`#cross-family-form:valid`,
+		`#cross-family-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
