@@ -2427,9 +2427,9 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   }
  }
  if name == "indeterminate" {
-  // Static markup can represent the indeterminate progress state by omitting
-  // the value attribute. The checkbox IDL state and radio-group state are
-  // runtime concerns and are intentionally outside this static matcher.
+  // Static markup represents progress indeterminacy through a missing value
+  // attribute and radio-group indeterminacy through the absence of a checked
+  // content attribute in the group. Checkbox IDL indeterminacy is runtime-only.
   if equalCSSASCIIInsensitive(node.Data, "progress") { return !hasCSSAttribute(node, "value") }
   return isCSSRadioGroupIndeterminate(node)
  }
