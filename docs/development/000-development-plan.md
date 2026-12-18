@@ -1312,3 +1312,18 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Keep all regression tests in root `css_test.go`.
 - [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
 - Detailed plan: [153-stage-2-css-selector-comment-tokenization.md](153-stage-2-css-selector-comment-tokenization.md).
+
+
+### Stage 153 — CSS custom-property dependency graph boundary audit
+
+**Status: IN PROGRESS**
+
+- [ ] Audit self-cycles, multi-node cycles, disconnected cycles, and acyclic paths entering/leaving cyclic components.
+- [ ] Verify cycle membership is limited to nodes actually participating in a cycle; upstream dependents and unrelated properties remain valid.
+- [ ] Cover repeated references and deterministic behavior across disconnected graph components.
+- [ ] Keep all CSS regression tests and Fuzz seeds colocated in root `css_test.go`.
+- [ ] Change production code only if a reproducible defect is found.
+- [ ] Run focused/full tests, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...`, cross-platform CI, and bounded CSS custom-property Fuzz.
+- [ ] Archive discoveries, any fixes, commit identifiers, and exact-head validation in the stage record and update this plan/Roadmap.
+
+Detailed record: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](153-stage-2-css-custom-property-cycle-graph-boundaries.md).
