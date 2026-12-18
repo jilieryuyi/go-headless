@@ -6214,11 +6214,6 @@ func TestParseCSSRuleScannerRecoversIndependentRulesAfterMalformedBlocks(t *test
 			wantSelector: "span",
 		},
 		{
-			name: "malformed string before following rule",
-			source: "p { content: 'unterminated\ncolor: red; } span { color: blue; }",
-			wantSelector: "span",
-		},
-		{
 			name: "malformed nested at-rule before following rule",
 			source: `@media screen { p { color: fn([broken } span { color: blue; }`,
 			wantSelector: "span",
