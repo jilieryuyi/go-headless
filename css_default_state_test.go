@@ -326,3 +326,44 @@ func TestCSSDefaultSubmitterExplicitFormOwnerIDIsCaseSensitive(t *testing.T) {
 		t.Fatal("case-mismatched explicit Form Owner unexpectedly resolved or fell back to ancestor Form")
 	}
 }
+
+func TestCSSRadioIndeterminateStateRespectsGroupMembershipAndFormOwners(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="unowned-indeterminate-a" type="radio" name="unowned-empty-group">
+		<input id="unowned-indeterminate-b" type="radio" name="unowned-empty-group">
+		<input id="unowned-checked-a" type="radio" name="unowned-checked-group">
+		<input id="unowned-checked-b" type="radio" name="unowned-checked-group" checked>
+
+		<form id="indeterminate-owner"></form>
+		<form id="checked-owner"></form>
+		<input id="owner-indeterminate-radio" type="radio" name="shared-owner-name" form="indeterminate-owner">
+		<input id="other-owner-checked-radio" type="radio" name="shared-owner-name" form="checked-owner" checked>
+
+		<input id="radio-without-name" type="radio">
+		<input id="radio-with-empty-name" type="radio" name="">
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#unowned-indeterminate-a:indeterminate`,
+		`#unowned-indeterminate-b:indeterminate`,
+		`#owner-indeterminate-radio:indeterminate`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want indeterminate radio", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#unowned-checked-a:indeterminate`,
+		`#unowned-checked-b:indeterminate`,
+		`#other-owner-checked-radio:indeterminate`,
+		`#radio-without-name:indeterminate`,
+		`#radio-with-empty-name:indeterminate`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
