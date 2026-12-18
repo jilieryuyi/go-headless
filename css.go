@@ -1591,19 +1591,23 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 		return false
 	}
 
-	matchInRegion := func(candidate *xhtml.Node, siblingRegion bool) bool {
+	matchInRegion := func(candidate *xhtml.Node, siblingRegion, adjacentSiblingRegion bool) bool {
 		for _, selector := range selectors {
 			if len(selector.parts) < 2 || len(selector.combinators) == 0 { continue }
 			first := selector.combinators[0]
 			isSibling := first == '+' || first == '~'
 			if isSibling != siblingRegion { continue }
+			// A leading + branch cannot match candidates in a later sibling
+			// subtree. In mixed +/~ lists, avoid running those guaranteed-false
+			// branches while preserving ~ matching across every later sibling.
+			if first == '+' && siblingRegion && !adjacentSiblingRegion { continue }
 			if matchesCSSRelativeSelector(anchor, candidate, selector) { return true }
 		}
 		return false
 	}
 
 	if visitSubtree(anchor, false, func(candidate *xhtml.Node) bool {
-		return matchInRegion(candidate, false)
+		return matchInRegion(candidate, false, false)
 	}) { return true }
 
 	// An adjacent-sibling relative selector can only match within the
@@ -1616,9 +1620,11 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 			break
 		}
 	}
-	for sibling := nextElementSibling(anchor); sibling != nil; sibling = nextElementSibling(sibling) {
+	firstFollowingSibling := nextElementSibling(anchor)
+	for sibling := firstFollowingSibling; sibling != nil; sibling = nextElementSibling(sibling) {
+		adjacentSiblingRegion := sibling == firstFollowingSibling
 		if visitSubtree(sibling, true, func(candidate *xhtml.Node) bool {
-			return matchInRegion(candidate, true)
+			return matchInRegion(candidate, true, adjacentSiblingRegion)
 		}) { return true }
 		if !hasGeneralSibling { break }
 	}
