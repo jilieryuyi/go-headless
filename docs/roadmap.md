@@ -1138,3 +1138,13 @@ Stage 149 extreme An+B test expectation corrected: negative coefficient plus ver
 
 
 Stage 149 closed: structural pseudo-class and An+B boundaries audited; minimum-integer subtraction overflow fixed with an overflow-safe fallback while preserving the normal fast path. All regression tests remain in root `css_test.go`. Cross-platform tests/vet passed on Ubuntu/macOS/Windows [50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394); bounded Fuzz passed with 100,361 executions / 31 seconds [50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408). Detailed closure: [Stage 149 record](development/149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
+
+
+### Stage 150 — CSS selector combinator and tokenization boundary audit
+
+<badge>PLANNED</badge>
+
+- [ ] Audit descendant, child, adjacent-sibling, and general-sibling combinators.
+- [ ] Cover escaped combinator punctuation, whitespace, non-element siblings, and malformed sequences.
+- [ ] Keep all regression tests colocated in root `css_test.go`.
+- Plan: [150-stage-2-css-combinator-tokenization-boundaries.md](development/150-stage-2-css-combinator-tokenization-boundaries.md).
