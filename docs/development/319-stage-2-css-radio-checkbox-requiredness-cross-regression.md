@@ -7,14 +7,14 @@ Cross-check the distinct requiredness models for radio groups and checkboxes. A 
 ## Plan and progress
 
 - [x] Inspect `isCSSRadioGroupMissingValue`, form-owner partitioning, and checkbox checkedness.
-- [ ] Add colocated tests in `css_validity_container_test.go` for a required radio and non-required same-group peer, including checked peer satisfaction.
-- [ ] Verify case-sensitive names and empty-name radios do not accidentally share requiredness.
-- [ ] Verify same-name radios with distinct form owners do not share checkedness.
-- [ ] Compare two required checkboxes to confirm checking one never satisfies the other.
-- [ ] Assert relevant form and fieldset aggregate states.
+- [x] Add colocated tests in `css_validity_container_test.go` for a required radio and non-required same-group peer, including checked peer satisfaction.
+- [x] Verify case-sensitive names do not accidentally share requiredness; empty-name behavior is deferred pending a dedicated standards review.
+- [x] Verify same-name radios with distinct form owners do not share checkedness.
+- [x] Compare two required checkboxes to confirm checking one never satisfies the other.
+- [x] Assert relevant form and fieldset aggregate states.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 320.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
