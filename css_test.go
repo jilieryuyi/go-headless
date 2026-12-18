@@ -3888,7 +3888,7 @@ func TestCSSAttributeSelectorOperatorsAndEmptyValues(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.selector, func(t *testing.T) {
-			selectors := parseCSSSelectorsForTest(t, tc.selector)
+			selectors := parseCSSAttributeSelectorsForTest(t, tc.selector)
 			if got := selectors[0].matches(tc.node); got != tc.want {
 				t.Errorf("selector match = %v, want %v", got, tc.want)
 			}
@@ -3920,7 +3920,7 @@ func TestCSSAttributeSelectorCaseFlagsAndMalformedInputs(t *testing.T) {
 		{"[DATA-CASE=MiXeD]", true},
 	} {
 		t.Run(tc.selector, func(t *testing.T) {
-			selectors := parseCSSSelectorsForTest(t, tc.selector)
+			selectors := parseCSSAttributeSelectorsForTest(t, tc.selector)
 			if got := selectors[0].matches(target); got != tc.want {
 				t.Errorf("selector match = %v, want %v", got, tc.want)
 			}
@@ -3971,9 +3971,19 @@ func TestCSSAttributeSelectorEscapedBoundaries(t *testing.T) {
 		`[data-label="a\"b,]"]`,
 		`[data-note="left/*x*/right"]`,
 	} {
-		selectors := parseCSSSelectorsForTest(t, selector)
+		selectors := parseCSSAttributeSelectorsForTest(t, selector)
 		if !selectors[0].matches(target) {
 			t.Errorf("selector %q did not match its fixture", selector)
 		}
 	}
+}
+
+
+func parseCSSAttributeSelectorsForTest(t *testing.T, source string) []cssSelector {
+	t.Helper()
+	selectors := parseSelectorList(source)
+	if len(selectors) != 1 {
+		t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", source, len(selectors))
+	}
+	return selectors
 }
