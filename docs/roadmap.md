@@ -2732,3 +2732,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Preserve nested fieldset and contenteditable semantics.
 - [ ] Add colocated editability tests and verify cross-platform CI.
 - Detailed record: [280-stage-2-css-editability-fieldset-legend.md](development/280-stage-2-css-editability-fieldset-legend.md).
+
+
+### Stage 281 — Editability boundaries inside disabled fieldsets
+
+**Status: PLANNED**
+
+- [x] Audit confirms disabled-fieldset inheritance is applied to form controls, while other elements use contenteditable state.
+- [ ] Add colocated tests for contenteditable roots/descendants inside a disabled fieldset.
+- [ ] Cover explicit false boundaries and nested true overrides.
+- [ ] Verify form controls remain readonly inside contenteditable subtrees, including readonly controls in the first legend.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [281-stage-2-css-editability-fieldset-contenteditable-interaction.md](development/281-stage-2-css-editability-fieldset-contenteditable-interaction.md).
