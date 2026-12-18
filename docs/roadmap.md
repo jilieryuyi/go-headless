@@ -1806,6 +1806,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IN PROGRESS**
 
 - [x] Inspect nested :is(), :not(), and :where() matching paths within :has() relative-selector compounds.
-- [ ] Add DOM matching and negative-case regressions in root `css_test.go`.
-- [ ] Run exact-head tests/vet, three-platform CI, and bounded selector Fuzz.
+- [x] Add DOM matching and negative-case regressions in root `css_test.go`.
+- [ ] Run exact-head tests/vet, three-platform CI, and bounded selector Fuzz (run `50278950302` queued at last check).
 - Detailed record: [Stage 206](development/206-stage-2-css-has-nested-functional-matching.md).
