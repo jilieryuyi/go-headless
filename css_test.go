@@ -5242,3 +5242,23 @@ func TestCSSWhitespaceTrimmingPreservesUnicodeWhitespace(t *testing.T) {
 		t.Errorf("ASCII-whitespace-terminated important annotation = %#v, present=%v", got, ok)
 	}
 }
+
+
+func TestCSSVarFunctionBoundaryIncludesNonASCIINameBytes(t *testing.T) {
+	custom := map[string]string{"--theme": "blue"}
+	attached := "évar(--theme)"
+	if got, ok := resolveCSSVariables(attached, custom, nil); !ok || got != attached {
+		t.Errorf("resolveCSSVariables(%q) = %q, %v; want unchanged identifier, true", attached, got, ok)
+	}
+	if refs := cssCustomPropertyReferences(attached); len(refs) != 0 {
+		t.Errorf("cssCustomPropertyReferences(%q) = %#v; want no function references", attached, refs)
+	}
+
+	separated := "é var(--theme)"
+	if got, ok := resolveCSSVariables(separated, custom, nil); !ok || got != "é blue" {
+		t.Errorf("resolveCSSVariables(%q) = %q, %v; want %q, true", separated, got, ok, "é blue")
+	}
+	if refs := cssCustomPropertyReferences(separated); len(refs) != 1 || refs[0] != "--theme" {
+		t.Errorf("cssCustomPropertyReferences(%q) = %#v; want [--theme]", separated, refs)
+	}
+}
