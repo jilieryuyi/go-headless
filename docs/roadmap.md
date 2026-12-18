@@ -691,3 +691,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Test explicit leading adjacent/general sibling combinators.
 - [x] Cover positive and negative following-sibling cases.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` adjacent-sibling traversal bound](development/118-stage-2-css-has-adjacent-sibling-bound.md)
+
+### Stage 118 — Bound adjacent-sibling candidate traversal
+
+- [x] Traverse only the next element sibling for adjacent-only branches.
+- [x] Retain all following siblings when a general-sibling branch exists.
+- [x] Add a negative non-adjacent-sibling regression.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
