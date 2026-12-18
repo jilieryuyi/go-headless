@@ -1305,13 +1305,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - Archived detailed record: [152-stage-2-css-pseudo-class-grammar-boundaries.md](152-stage-2-css-pseudo-class-grammar-boundaries.md).
 
 
-### Stage 153 — CSS selector comment and lexical-tokenization audit
-
-- [ ] Audit comment removal and actual whitespace boundaries in selector tokenization.
-- [ ] Cover comments around combinators, inside compound selectors, quoted attribute strings, and nested functional arguments.
-- [ ] Keep all regression tests in root `css_test.go`.
-- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
-- Detailed plan: [153-stage-2-css-selector-comment-tokenization.md](153-stage-2-css-selector-comment-tokenization.md).
+Selector-comment tokenizer coverage was consolidated under Stage 154; the earlier audit trail is retained at [153-stage-2-css-selector-comment-tokenization.md](153-stage-2-css-selector-comment-tokenization.md).
 
 
 ### Stage 153 — CSS custom-property dependency graph boundary audit
