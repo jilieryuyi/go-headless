@@ -377,7 +377,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Inherit custom properties by default.
 - [x] Resolve `inherit` and `unset` from the parent and model `initial` as absent.
 - [x] Cover explicit values, overrides, and missing parent values in root `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify tests and vet on Ubuntu and Windows (Run 50214592835).
+- [ ] Verify tests and vet on macOS.
 
 
 - [Stage 2 CSS var() substitution and fallback](development/085-stage-2-css-var-substitution-fallback.md)
