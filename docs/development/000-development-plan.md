@@ -258,7 +258,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add `^=`, `$=`, and `*=` prefix, suffix, and substring matching; empty operands do not match these three operators.
 - [x] Support optional `i` ASCII-insensitive and `s` sensitive value flags.
 - [x] Preserve attribute-selector specificity and keep all selector tests in `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50213169949).
 
 - [ ] Correct Stage 056 quoted-attribute-value newline guard after exact-head CI found invalid multi-character rune literals; rerun tests and vet on all three platforms.
 
@@ -690,3 +690,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Backtrack across candidate ancestors while preserving combinator semantics.
 - [x] Keep the regression in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+### Stage 107 — `:has()` general-sibling backtracking regression
+
+- [x] Add a relative-selector fixture where the nearest general-sibling candidate fails an earlier adjacent-sibling constraint.
+- [x] Verify matching backtracks to the earlier candidate that satisfies the full relative selector.
+- [x] Keep the regression in root `css_test.go`.
+- [ ] Verify the exact resulting head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
