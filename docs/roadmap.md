@@ -632,3 +632,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Limit sibling-relative search to following sibling subtrees.
 - [x] Add regression tests in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` shared selector-list traversal](development/112-stage-2-css-has-shared-candidate-traversal.md)
+
+### Stage 112 — Share candidate traversal across `:has()` selector lists
+
+- [x] Share descendant traversal across descendant/child selector branches.
+- [x] Share following-sibling traversal across adjacent/general-sibling branches.
+- [x] Add mixed selector-list regression tests in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
