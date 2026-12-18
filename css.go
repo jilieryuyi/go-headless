@@ -47,6 +47,17 @@ func (s cssSpecificity) compare(other cssSpecificity) int {
 
 type cssCandidate struct { value string; important bool; specificity cssSpecificity; order int }
 
+// initialCSSValues contains initial values for the CSS properties whose
+// defaults are modeled by this package. Unknown properties remain absent.
+var initialCSSValues = map[string]string{
+	"display": "inline", "color": "black", "font-family": "serif",
+	"font-size": "16px", "font-style": "normal", "font-weight": "normal",
+	"line-height": "normal", "visibility": "visible", "text-align": "start",
+	"white-space": "normal", "letter-spacing": "normal", "word-spacing": "normal",
+	"text-indent": "0", "text-transform": "none", "margin": "0", "padding": "0",
+	"opacity": "1", "position": "static", "overflow": "visible",
+}
+
 var inheritedCSSProperties = map[string]bool{
 	"color": true, "font-family": true, "font-size": true, "font-style": true,
 	"font-weight": true, "line-height": true, "text-align": true, "text-indent": true,
@@ -1504,11 +1515,25 @@ func computeNodeStyle(node *xhtml.Node, rules []cssRule) map[string]string {
 		case "inherit":
 			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode { values[property] = computeNodeStyle(node.Parent, rules)[property] }
 		case "initial":
-			delete(values, property)
+			if initial, ok := initialCSSValues[property]; ok {
+				values[property] = initial
+			} else {
+				delete(values, property)
+			}
 		case "unset":
 			// CSS-wide unset behaves as inherit for inherited properties and
 			// as initial for non-inherited properties.
-			if !inheritedCSSProperties[property] { delete(values, property) }
+			if inheritedCSSProperties[property] {
+				if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
+					if inherited, ok := computeNodeStyle(node.Parent, rules)[property]; ok {
+						values[property] = inherited
+					}
+				}
+			} else if initial, ok := initialCSSValues[property]; ok {
+				values[property] = initial
+			} else {
+				delete(values, property)
+			}
 		default:
 			values[property] = candidate.value
 		}

@@ -453,3 +453,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify inline `!important` wins over stylesheet `!important`.
 - [x] Keep integrated CSS coverage in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 078 — CSS inheritance and CSS-wide keyword semantics
+
+- [x] Correct `initial` to restore modeled CSS initial values instead of merely deleting properties.
+- [x] Correct `unset` to resolve inherited properties from the parent and non-inherited properties to modeled initial values.
+- [x] Add regressions for `inherit`, `initial`, `unset`, and descendant inheritance of the resulting computed value.
+- [x] Keep CSS keyword tests together in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.

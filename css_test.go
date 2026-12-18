@@ -1534,3 +1534,35 @@ func TestCSSIntegratedSelectorSpecificityAndCascade(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSWideKeywordsInitialAndUnset(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		body { color: navy; display: block; font-weight: bold; }
+		#target { color: initial; display: unset; font-weight: unset; }
+		#initial { color: initial; display: initial; margin: initial; }
+		#inherit { display: inherit; }
+	</style></head><body>
+		<div id="target"><span id="child"></span></div>
+		<div id="initial"></div>
+		<div id="inherit"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector, property, want string }{
+		{"#target", "color", "black"}, // initial overrides inherited parent color
+		{"#target", "display", "block"}, // unset on non-inherited property resolves to initial; UA block is overridden
+		{"#target", "font-weight", "bold"}, // unset on inherited property resolves to parent
+		{"#child", "color", "black"}, // child inherits the parent's computed initial value
+		{"#initial", "display", "inline"},
+		{"#initial", "margin", "0"},
+		{"#inherit", "display", "block"},
+	}
+	for _, tc := range cases {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%q): %v", tc.selector, err) }
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("ComputedStyle(%q).%s = %q (present=%v), want %q", tc.selector, tc.property, got, ok, tc.want)
+		}
+	}
+}

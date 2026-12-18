@@ -332,3 +332,6 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 
 - [Stage 2 integrated CSS selector specificity and cascade regressions](development/077-stage-2-integrated-css-selector-cascade-regressions.md)
+
+
+- [Stage 2 CSS inheritance and CSS-wide keyword semantics](development/078-stage-2-css-inheritance-wide-keywords.md)
