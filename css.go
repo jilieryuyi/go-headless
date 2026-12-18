@@ -855,8 +855,12 @@ func normalizeCSSAttributeSelector(source string) (string, bool) {
 	if !ok { return "", false }
 	decoded, ok := decodeCSSIdentifier(name)
 	if !ok || !validCSSSelectorName(name) { return "", false }
-	if operator == "" { return strings.ToLower(decoded), true }
-	normalized := strings.ToLower(decoded) + operator + value
+	// Keep a decoded closing bracket escaped in the normalized representation;
+	// otherwise findCSSAttributeSelectorEnd would mistake it for the selector
+	// terminator before the attribute matcher can inspect the name.
+	normalizedName := encodeCSSAttributeName(decoded)
+	if operator == "" { return normalizedName, true }
+	normalized := normalizedName + operator + value
 	if flag != "" { normalized += " " + flag }
 	return normalized, true
 }
@@ -864,6 +868,18 @@ func normalizeCSSAttributeSelector(source string) (string, bool) {
 // decodeCSSString decodes the contents of a quoted CSS string. Unlike an
 // identifier escape, a backslash-newline sequence is a valid string
 // continuation and contributes no character to the resulting value.
+func encodeCSSAttributeName(name string) string {
+	var result strings.Builder
+	for _, r := range name {
+		if r == ']' {
+			result.WriteString("\\5d ")
+			continue
+		}
+		result.WriteRune(r)
+	}
+	return result.String()
+}
+
 func decodeCSSString(source string) (string, bool) {
 	var result strings.Builder
 	result.Grow(len(source))
@@ -1398,8 +1414,10 @@ func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
 		}
 		if !decoded { return false }
 	}
+	decodedName, validName := decodeCSSIdentifier(name)
+	if !validName { return false }
 	for _, attr := range node.Attr {
-		if !strings.EqualFold(attr.Key, name) { continue }
+		if !strings.EqualFold(attr.Key, decodedName) { continue }
 		actual := attr.Val
 		if flag == "i" { actual, expected = asciiLower(actual), asciiLower(expected) }
 		switch operator {
