@@ -1106,3 +1106,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Source audit found and fixed escaped punctuation being miscounted as CSS selector delimiters in specificity scanning; regression tests added in root `css_test.go`.
 - [ ] Re-run exact-head cross-platform tests/vet and bounded Fuzz after commits `77963dfe1d8eaf5c4f6f196453894560d35611a9` and `441c47091d1e913fd3c2f9095883e98a039c1c45`.
+
+
+- CI found an over-escaped Go rune literal in the new specificity scanner; corrected in `c74ea41ca1ea519e968b280a0f294177da582a4a`. Earlier failed CI/Fuzz runs predate correction and do not count as verification.
+- [ ] Re-run exact-head cross-platform test/vet and bounded Fuzz after correction.
