@@ -132,7 +132,7 @@ func parseCSS(source string, baseOrder int) []cssRule {
 			continue
 		}
 		selectors := parseSelectorList(header)
-		declarations := parseCSSDeclarations(body)
+		declarations := parseCSSDeclarationsWithoutCommentRemoval(body)
 		if len(selectors) == 0 || len(declarations) == 0 {
 			continue
 		}
@@ -390,10 +390,14 @@ func isCSSNameChar(r rune) bool {
 }
 
 func parseCSSDeclarations(source string) map[string]cssDeclaration {
-	// Comments are removed before token boundaries are interpreted. The
-	// comment stripper preserves quoted strings and replaces comments with
-	// whitespace so adjacent identifiers cannot accidentally merge.
-	source = stripCSSComments(source)
+	return parseCSSDeclarationsWithoutCommentRemoval(stripCSSComments(source))
+}
+
+// parseCSSDeclarationsWithoutCommentRemoval parses a declaration block whose
+// containing stylesheet has already had comments removed. Avoiding a second
+// pass is important because removing a comment can join adjacent delimiters
+// (for example, a slash before a comment and a star after it).
+func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDeclaration {
 	result := make(map[string]cssDeclaration)
 	for _, item := range splitCSS(source, ';') {
 		colon := findCSSDeclarationColon(item)
