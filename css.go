@@ -699,9 +699,14 @@ func normalizeCSSCompound(source string) (string, bool) {
     end := findCSSFunctionEnd(source, i)
     if end < 0 { return "", false }
     argument := source[i+1:end]
-    normalized, ok := normalizeCSSCompound(argument)
-    if !ok || strings.ContainsAny(normalized, " >+~,") || strings.Contains(normalized, ":not(") { return "", false }
-    result.WriteString(":not("); result.WriteString(normalized); result.WriteByte(')')
+    selectors := parseSelectorList(argument)
+    if len(selectors) == 0 { return "", false }
+    for _, selector := range selectors {
+     for _, part := range selector.parts {
+      if strings.Contains(part, ":not(") { return "", false }
+     }
+    }
+    result.WriteString(":not("); result.WriteString(serializeCSSSelectorList(selectors)); result.WriteByte(')')
     i = end + 1
    case "is", "where":
     if i >= len(source) || source[i] != '(' { return "", false }
@@ -1080,7 +1085,12 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
    } else if name == "not" {
     if i >= len(selector) || selector[i] != '(' { return false }
     end := findCSSFunctionEnd(selector, i)
-    if end < 0 || matchesCSSCompound(node, selector[i+1:end]) { return false }
+    if end < 0 { return false }
+    excluded := false
+    for _, candidate := range parseSelectorList(selector[i+1:end]) {
+     if candidate.matches(node) { excluded = true; break }
+    }
+    if excluded { return false }
     i = end + 1
    } else if name == "is" || name == "where" {
     if i >= len(selector) || selector[i] != '(' { return false }
@@ -1235,7 +1245,7 @@ func cssCompoundSpecificity(part string) int {
     end := findCSSFunctionEnd(part, i); if end < 0 { return score }
     switch name {
     case "not":
-     score += cssCompoundSpecificity(part[i+1:end])
+     score += maxCSSSelectorListSpecificity(parseSelectorList(part[i+1:end]))
     case "is":
      score += maxCSSSelectorListSpecificity(parseSelectorList(part[i+1:end]))
     case "where":
