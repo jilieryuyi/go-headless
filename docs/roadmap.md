@@ -3591,7 +3591,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implement stylesheet-order `@namespace` declaration parsing and rule-local binding snapshots (`cbbb3b5`, `e754e82`).
 - [x] Add colocated namespace declaration parser tests (`222b7e6`, `5688b5c`, fixture isolation correction `78b8c45`).
 - [ ] Re-run exact-head CI after fixture correction; initial run `50332036518` failed in that parser test.
-- [ ] Implement namespace-qualified type / universal selector matching and nested functional pseudo-class propagation.
+- [x] Implement namespace-qualified type / universal selector matching and nested functional pseudo-class propagation (`406fb19`, `fce671f`, `15c7209`, `40d58e6`).
+- [x] Add colocated namespace and selector matching regressions (`203ec62`).
+- [ ] Verify exact-head CI [50332662700](https://github.com/jilieryuyi/go-headless/actions/runs/50332662700) and CSS fuzz [50332662617](https://github.com/jilieryuyi/go-headless/actions/runs/50332662617); in progress and non-blocking.
 - [ ] Add colocated mixed HTML / SVG / MathML selector regressions.
 - [ ] Verify cross-platform Go CI and CSS fuzzing; CI does not block Stage 375.
 - Detailed record: [374-stage-2-css-namespaced-type-selectors.md](development/374-stage-2-css-namespaced-type-selectors.md).
