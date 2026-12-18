@@ -280,3 +280,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Keep attribute-selector regression tests together in `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
 - [ ] Complete pending macOS verification for Stage 056/057.
+
+### Stage 059 — CSS attribute selector bracket and escape boundaries
+
+- [x] Locate the closing bracket while respecting quoted strings and CSS escapes.
+- [x] Allow literal square brackets inside quoted attribute values.
+- [x] Skip escaped characters while scanning attribute-selector operators.
+- [x] Add regression tests for closing brackets, bracket pairs, escaped closing brackets, and malformed selectors in `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Re-run Stage 058 validation after correcting its legacy test expectation.
