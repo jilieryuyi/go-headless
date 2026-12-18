@@ -856,4 +856,5 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Verify source-commit test/vet on Ubuntu and Windows in Actions run [50218843117](https://github.com/jilieryuyi/go-headless/actions/runs/50218843117).
 - [ ] Complete macOS test/vet in run 50218843117; it remains queued at the latest check.
 - [x] Add a path-filtered GitHub Actions workflow for a 30-second bounded relative-selector fuzz run.
-- [ ] Verify the bounded fuzz workflow result and record any minimized regressions.
+- [x] Verify the initial 30-second bounded fuzz run [50219070471](https://github.com/jilieryuyi/go-headless/actions/runs/50219070471); no crash or minimized regression was reported.
+- [ ] Verify the follow-up run [50219224645](https://github.com/jilieryuyi/go-headless/actions/runs/50219224645) containing the nested `:has()` seed.
