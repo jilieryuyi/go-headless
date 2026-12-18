@@ -842,3 +842,15 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Complete macOS test/vet for the exact head; its job was still queued at the latest check.
 - [ ] Run the manual benchmark workflow and analyze its artifact; no dispatch operation is available in the connected GitHub tools.
 - [ ] Collect and analyze benchmark artifacts before considering production cache changes.
+
+
+- [Stage 2 CSS `:has()` relative-selector fuzz coverage](development/132-stage-2-css-has-relative-selector-fuzz-coverage.md)
+
+### Stage 132 — Fuzz CSS `:has()` relative-selector matching
+
+- [x] Add a focused fuzz target for the relative-selector parser/matcher path.
+- [x] Seed child, descendant, adjacent-sibling, general-sibling, mixed, and malformed selector inputs.
+- [x] Assert deterministic matching for accepted relative selector lists.
+- [x] Keep CSS fuzz tests colocated in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [ ] Run a bounded fuzz session and record any minimized regressions.
