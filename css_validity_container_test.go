@@ -3120,3 +3120,43 @@ func TestCSSRequiredSelectPlaceholderSizeAndNestedOwnerAggregates(t *testing.T) 
 		}
 	}
 }
+
+
+func TestCSSFormStatePseudoClassSelectorListBranchesStayIndependent(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="selector-list-form">
+			<fieldset id="selector-list-fieldset">
+				<input id="selector-list-required-invalid" type="text" required>
+				<input id="selector-list-optional-valid" type="text">
+				<input id="selector-list-barred-required-type" type="range" required>
+				<input id="selector-list-disabled-required" type="text" required disabled>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#selector-list-required-invalid:required:invalid, #selector-list-optional-valid:optional:valid`,
+		`#selector-list-required-invalid:required:invalid, #selector-list-optional-valid:optional:valid, #selector-list-barred-required-type:required`,
+		`#selector-list-form:invalid`,
+		`#selector-list-fieldset:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#selector-list-barred-required-type:required:invalid, #selector-list-barred-required-type:optional:valid`,
+		`#selector-list-disabled-required:required:invalid, #selector-list-disabled-required:optional:valid`,
+		`#selector-list-optional-valid:required:invalid`,
+		`#selector-list-required-invalid:optional:valid`,
+		`#selector-list-form:valid`,
+		`#selector-list-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
