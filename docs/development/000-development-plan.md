@@ -1978,7 +1978,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Inspect adjacent/general sibling region classification and branch filtering in `matchesCSSHas`.
 - [x] Add colocated `:is()`, `:not()`, and `:where()` matching tests across `+` and `~` relative selectors.
 - [x] Verify the planned adjacent-sibling exclusion and general-sibling cases are represented by regression assertions.
-- [ ] Run focused/full tests, vet, cross-platform CI, and bounded Fuzz on the Stage 207 test head.
+- [x] Ubuntu and Windows full tests/vet and all bounded fuzz steps passed (runs `50279153335` and `50279153306`).
+- [ ] macOS test/vet remains queued (run `50279153335`).
 - Detailed record: [207-stage-2-css-has-nested-functional-sibling-matching.md](207-stage-2-css-has-nested-functional-sibling-matching.md).
 
 
@@ -1995,5 +1996,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Identify and correct :not() forgiving-list behavior by using the existing unforgiving selector-list parser.
 - [x] Add invalid-branch regressions contrasting :not() with forgiving :is() / :where() in root `css_test.go`.
-- [ ] Verify exact-head full tests/vet, cross-platform CI, and bounded selector Fuzz.
+- [x] Ubuntu and Windows full tests/vet passed (run `50279439004`).
+- [ ] Verify macOS test/vet and complete bounded selector Fuzz (run `50279439093`).
 - Detailed record: [208-stage-2-css-functional-selector-list-error-handling.md](208-stage-2-css-functional-selector-list-error-handling.md).
