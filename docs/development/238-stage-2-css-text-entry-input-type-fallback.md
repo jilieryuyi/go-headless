@@ -26,3 +26,7 @@ Align static :read-write and :placeholder-shown matching with the HTML input typ
 - Implementation: 9fed6109dc77f9de4e43551cbf19d974da971fdd.
 - Tests: 3543ece21b8c592de63b57ae110888ff48275d57.
 - Verification: pending.
+
+## Applicability split update
+
+Stage 271 separates placeholder-capable types from readonly-capable types. The restriction on known non-text states applies to `:placeholder-shown`; readonly-capable date/time and number states are now handled by a dedicated predicate for `:read-write` and constraint validation.
