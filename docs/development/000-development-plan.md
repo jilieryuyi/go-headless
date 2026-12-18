@@ -1773,3 +1773,11 @@ Stage 184 corrected-head rerun: Go run 50266577629 (Windows running, Ubuntu/macO
 
 
 Latest Stage 184 status: Go run 50266577629 has Ubuntu and Windows passed, macOS queued; CSS Fuzz 50266577647 remains in progress (log artifact not yet available). Reviewed comment preprocessing and existing quoted/escaped comment regression coverage; no unsupported changes. Stage remains open.
+
+
+### Stage 185 — CSS nested at-rule recovery boundaries
+
+- [x] Add malformed nested-component recovery regression inside @media.
+- [x] Add comment-delimiter regression inside @supports.
+- [ ] Verify exact-head Go tests/vet and CSS Fuzz.
+- Detailed record: [185-stage-2-css-nested-at-rule-recovery.md](185-stage-2-css-nested-at-rule-recovery.md).
