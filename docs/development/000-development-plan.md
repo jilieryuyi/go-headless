@@ -1541,5 +1541,6 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [ ] Add two-node and longer-cycle regressions, including external fallback recovery.
 - [ ] Propagate cycle invalidation through all members of the active resolution chain while preserving ordinary missing-variable fallbacks.
 - [ ] Test commit `e04edcce`: Ubuntu regression tests failed as expected before the fix, showing internal fallbacks incorrectly produced `green`/`yellow` and treated a cycle as valid.
-- [ ] Exact production head `c14e0462`: Ubuntu/Windows tests in progress, macOS queued; bounded Fuzz pending. CI remains non-blocking.
+- [x] CI caught a compile compatibility issue because an existing test calls `resolveCSSCustomProperty` directly; preserved its original signature with a wrapper and moved cycle-state propagation into an internal helper (commit `b774c9b5`).
+- [ ] Exact corrected production head `b774c9b5`: Windows tests in progress, Ubuntu/macOS queued; bounded Fuzz in progress. CI remains non-blocking.
 - Detailed record: [172-stage-2-css-custom-property-cycle-invalidation.md](172-stage-2-css-custom-property-cycle-invalidation.md).
