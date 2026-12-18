@@ -2267,10 +2267,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 237 — CSS default button parsed-form boundary fixture
 
-**Status: TEST FIXTURE CORRECTION — PARTIAL CI VALIDATION**
+**Status: CORRECTED ASSERTION — VALIDATION PENDING**
 
 - [x] Align nested-form default-button expectation with HTML5 parser recovery.
-- [x] Preserve colocated CSS tests and separate form coverage.
-- [x] Ubuntu full tests and vet passed in run 50289453012.
-- [ ] Complete Windows/macOS exact-head validation.
+- [x] Make #outer-default the positive :default assertion and #outer-later negative after reviewing CI failure.
+- [ ] Re-run exact-head tests/vet and cross-platform CI on corrected fixture commit bf9b8d79128111f0858767e0b90fec0fc741bbcb.
 - Detailed record: [237-stage-2-css-default-form-parser-boundary-fixture.md](development/237-stage-2-css-default-form-parser-boundary-fixture.md).
