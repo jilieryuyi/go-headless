@@ -747,7 +747,13 @@ func findCSSFunctionEnd(source string, open int) int {
 			continue
 		}
 		if quote != 0 {
-			if ch == quote { quote = 0 }
+			if ch == quote {
+				quote = 0
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
+				// An unescaped newline ends a CSS bad-string token. Do not
+				// let a later quote hide the function's closing delimiter.
+				return -1
+			}
 			continue
 		}
 		if ch == '"' || ch == '\'' { quote = ch; continue }
