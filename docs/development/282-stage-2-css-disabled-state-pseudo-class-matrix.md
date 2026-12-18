@@ -23,3 +23,8 @@ Do not infer dynamic form state, user interaction, or browser layout. The target
 - Regression matrix committed; CI validation pending.
 
 Test commit: [9d3e0810a8fce2d521d16c702ffca0341b21fbb1](https://github.com/jilieryuyi/go-headless/commit/9d3e0810a8fce2d521d16c702ffca0341b21fbb1).
+
+## CI update
+
+- [x] Exact test commit [9d3e0810a8fce2d521d16c702ffca0341b21fbb1](https://github.com/jilieryuyi/go-headless/commit/9d3e0810a8fce2d521d16c702ffca0341b21fbb1), run [50307790406](https://github.com/jilieryuyi/go-headless/actions/runs/50307790406): Windows full tests and vet passed.
+- [ ] Ubuntu full tests and vet are still running; macOS is queued at last check.
