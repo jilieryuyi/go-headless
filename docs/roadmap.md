@@ -3635,3 +3635,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Exact-head Go CI 50334611631: Ubuntu and Windows passed tests and vet; macOS remains queued.
 - [ ] Complete CSS fuzz run 50334611617; CI does not block Stage 377.
 - Detailed record: [376-stage-2-css-namespace-ordering.md](development/376-stage-2-css-namespace-ordering.md).
+
+
+### Stage 377 — CSS @import ordering relative to @namespace declarations
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify the late-`@import` gap in the namespace prelude state machine.
+- [ ] Enforce `@charset` / `@import` / `@namespace` ordering.
+- [ ] Add colocated regressions in css_test.go for valid and invalid prelude ordering.
+- [ ] Verify exact-head Go CI and CSS fuzzing; CI does not block Stage 378.
+- Detailed record: [377-stage-2-css-import-namespace-ordering.md](development/377-stage-2-css-import-namespace-ordering.md).
