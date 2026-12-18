@@ -18,7 +18,7 @@ The low-level resolver already recognized `var(` with `strings.EqualFold`, but c
 ## Verification
 
 - Stage 088 exact-head CI passed `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows in [Actions run 50208206206](https://github.com/jilieryuyi/go-headless/actions/runs/50208206206).
-- Stage 089 exact-head cross-platform verification is required before acceptance.
+- Stage 089 exact-head CI passed `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows in [Actions run 50208422559](https://github.com/jilieryuyi/go-headless/actions/runs/50208422559).
 
 ## Scope
 
