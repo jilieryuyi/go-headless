@@ -1901,7 +1901,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 213 — DOMStringMap and Element dataset
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — UBUNTU/WINDOWS PASSED; MACOS QUEUED**
 
 - [x] Add colocated tests for data-* name conversion, live updates, ordered keys, and invalid names.
 - [x] Implement live `Element.Dataset()` / `DOMStringMap` operations.
@@ -2476,7 +2476,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Mark group members invalid when none is checked; restore validity when one is checked.
 - [x] Respect distinct form owners and explicit `form` associations.
 - [x] Add colocated regression tests for group-wide validity.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Corrected exact-head run [50305600825](https://github.com/jilieryuyi/go-headless/actions/runs/50305600825): Ubuntu and Windows tests and vet passed; macOS queued.
 - Detailed record: [256-stage-2-css-required-radio-group-validity.md](development/256-stage-2-css-required-radio-group-validity.md).
 
 ### Stage 257 — Disabled radio-group validity boundaries
@@ -2700,7 +2700,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: PLANNED**
 
 - [ ] Bar any input with a `readonly` attribute from constraint validation, regardless of type applicability.
-- [ ] Keep readonly pseudo-class matching limited to readonly-capable types.
-- [ ] Add colocated tests for range/color/checkbox readonly attributes and candidate controls.
+- [x] Keep readonly pseudo-class matching limited to readonly-capable types.
+- [x] Add colocated tests for range/color/checkbox readonly attributes and candidate controls.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [277-stage-2-css-readonly-constraint-validation-barring.md](development/277-stage-2-css-readonly-constraint-validation-barring.md).
