@@ -1784,3 +1784,6 @@ Latest Stage 184 status: Go run 50266577629 has Ubuntu and Windows passed, macOS
 
 
 Stage 185 exact-head CI: Go run 50267136287 Ubuntu passed, Windows running, macOS queued; CSS Fuzz run 50267136257 running. No result is being inferred for unfinished jobs.
+
+
+Stage 185 follow-up: a new regression prevents malformed-function recovery from borrowing a closer from a later valid rule; `hasCSSComponentCloser` now stops at declaration/rule boundaries. Initial scanner commit CI 50267497214 failed to compile because the guard was inserted into the wrong scanner; corrected in 2e65fb49. Corrected-head Go 50267596934 and Fuzz 50267597077 are queued.
