@@ -124,3 +124,55 @@ func TestCSSReadonlyInputTypeApplicability(t *testing.T) {
   }
  }
 }
+
+func TestCSSReadWriteFieldsetFirstLegendException(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <fieldset id="disabled-fieldset" disabled>
+   <legend id="first-legend">
+    <input id="first-legend-input">
+    <textarea id="first-legend-textarea"></textarea>
+   </legend>
+   <input id="outside-input">
+   <textarea id="outside-textarea"></textarea>
+   <legend id="later-legend">
+    <input id="later-legend-input">
+   </legend>
+   <fieldset id="nested-fieldset">
+    <input id="nested-outside-input">
+   </fieldset>
+   <fieldset id="nested-disabled-fieldset" disabled>
+    <legend><input id="nested-first-legend-input"></legend>
+   </fieldset>
+  </fieldset>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#first-legend-input:read-write`,
+  `#first-legend-textarea:read-write`,
+  `#first-legend-input:not(:read-only)`,
+  `#first-legend-textarea:not(:read-only)`,
+  `#outside-input:read-only`,
+  `#outside-textarea:read-only`,
+  `#later-legend-input:read-only`,
+  `#nested-outside-input:read-only`,
+  `#nested-first-legend-input:read-only`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#first-legend-input:read-only`,
+  `#first-legend-textarea:read-only`,
+  `#outside-input:read-write`,
+  `#outside-textarea:read-write`,
+  `#later-legend-input:read-write`,
+  `#nested-outside-input:read-write`,
+  `#nested-first-legend-input:read-write`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
