@@ -27,3 +27,14 @@
 - A descendant-only list must not inspect following siblings.
 - A sibling-only list must not inspect the anchor's descendants.
 - Keep adjacent (`+`) branches bounded to the immediate next sibling subtree.
+
+## CI progress update
+
+For exact source HEAD `a8e5bb9e890b2cb00029bd47fb72ca0356cb3a83`, workflow run
+[50216588365](https://github.com/jilieryuyi/go-headless/actions/runs/50216588365)
+reported:
+
+- Ubuntu: `CGO_ENABLED=0 go test ./...` and `go vet ./...` passed.
+- Windows: job still in progress at the time of inspection (Go setup step).
+- macOS: job queued.
+- No failed jobs were reported at that inspection.
