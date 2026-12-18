@@ -653,3 +653,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Skip non-element nodes while preserving element document order.
 - [x] Add deep-tree regression coverage in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` memoized relative-selector backtracking](development/114-stage-2-css-has-memoized-backtracking.md)
+
+### Stage 114 — Memoize `:has()` relative-selector backtracking
+
+- [x] Cache repeated node/selector-index matching states locally.
+- [x] Cover mixed descendant, child, and general-sibling combinators.
+- [x] Keep regression tests in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
