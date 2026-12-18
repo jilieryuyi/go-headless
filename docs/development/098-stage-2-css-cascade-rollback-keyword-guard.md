@@ -25,3 +25,8 @@ This stage does not implement origin rollback or cascade-layer rollback. Proper 
 ## Verification
 
 - Stage 098 exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows are pending.
+
+
+## CI feedback
+
+- Initial regression run 50210578922 exposed a test-fixture mistake: the inline `revert` declaration was on an element without a lower-precedence supported color declaration, so the modeled initial `black` was correct. The fixture now declares `color: maroon` on that same element before applying the inline rollback token. Production behavior was not changed for this correction.
