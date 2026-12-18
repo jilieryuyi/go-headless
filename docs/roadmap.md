@@ -940,3 +940,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Assert branch splitting, decoded escaped identifier preservation, and malformed truncation rejection.
 - [x] Verify corrected exact-head cross-platform test/vet (run [50243504675](https://github.com/jilieryuyi/go-headless/actions/runs/50243504675)).
 - [ ] Verify corrected exact-head bounded Fuzz (run [50243504652](https://github.com/jilieryuyi/go-headless/actions/runs/50243504652)).
+
+- [Stage 2 CSS `:has()` escaped line continuations in attribute strings](development/144-stage-2-css-has-string-line-continuations.md)
+
+### Stage 144 — CSS `:has()` escaped line continuations in attribute strings
+
+- [x] Cover escaped LF and CRLF continuations in quoted attribute values.
+- [x] Assert delimiters remain scoped to strings and unescaped newlines are rejected.
+- [ ] Verify exact-head cross-platform CI and bounded Fuzz.
