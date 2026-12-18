@@ -2307,7 +2307,7 @@ func isValidCSSCustomPropertyName(name string) bool {
 }
 
 func isCSSNameByte(ch byte) bool {
-	return ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' ||
+	return ch >= 0x80 || ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' ||
 		ch >= '0' && ch <= '9' || ch == '-' || ch == '_' || ch == '\\'
 }
 
