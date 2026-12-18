@@ -4,6 +4,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	xhtml "golang.org/x/net/html"
 )
 
 func TestComputedStyleCascadeAndInheritance(t *testing.T) {
@@ -1668,12 +1670,11 @@ func TestCSSComputedStyleCacheReusesAncestorsWithoutMutation(t *testing.T) {
 		t.Fatalf("parent font-style = %q, want italic", got)
 	}
 	cachedParent := computeNodeStyleCached(parent, rules, cache)
-	if &parentStyle == &cachedParent {
-		t.Fatal("map value address comparison unexpectedly aliases local copies")
+	cachedParent["cache-probe"] = "shared"
+	if parentStyle["cache-probe"] != "shared" {
+		t.Fatal("repeated lookup did not return the cached parent map")
 	}
-	if cachedParent["color"] != parentStyle["color"] {
-		t.Fatal("cached parent style changed between lookups")
-	}
+	delete(cachedParent, "cache-probe")
 
 	childStyle := computeNodeStyleCached(child, rules, cache)
 	if got := childStyle["color"]; got != "red" {
