@@ -2089,6 +2089,51 @@ func isCSSRequiredAttributeApplicable(node *xhtml.Node) bool {
  }
 }
 
+// isCSSControlStaticallyInvalid reports whether a constraint-validation
+// candidate is invalid according to the static attributes visible to this parser.
+func isCSSControlStaticallyInvalid(node *xhtml.Node) bool {
+	if !isCSSConstraintValidationCandidate(node) { return false }
+	if inRange, applicable := isCSSInputInRange(node); applicable && !inRange { return true }
+	return !isCSSStaticallyValidControl(node)
+}
+
+// isCSSAggregateValidityContainerInvalid evaluates the aggregate validity of
+// form and fieldset elements. Forms include controls associated through form
+// ownership, while fieldsets include descendant controls.
+func isCSSAggregateValidityContainerInvalid(container *xhtml.Node) bool {
+	if container == nil || container.Type != xhtml.ElementNode { return false }
+	tag := asciiLower(container.Data)
+	if tag != "form" && tag != "fieldset" { return false }
+	treeRoot := container
+	for treeRoot.Parent != nil { treeRoot = treeRoot.Parent }
+	invalid := false
+	var visit func(*xhtml.Node)
+	visit = func(current *xhtml.Node) {
+		if current == nil || invalid { return }
+		if isCSSFormControl(current) {
+			associated := false
+			if tag == "form" {
+				associated = cssRadioFormOwner(current, treeRoot) == container
+			} else {
+				for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
+					if ancestor == container { associated = true; break }
+				}
+			}
+			if associated && isCSSControlStaticallyInvalid(current) {
+				invalid = true
+				return
+			}
+		}
+		for child := current.FirstChild; child != nil; child = child.NextSibling { visit(child) }
+	}
+	if tag == "form" {
+		visit(treeRoot)
+	} else {
+		for child := container.FirstChild; child != nil; child = child.NextSibling { visit(child) }
+	}
+	return invalid
+}
+
 func isCSSFormControl(node *xhtml.Node) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  switch asciiLower(node.Data) {
@@ -2512,6 +2557,12 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   return !inRange
  }
  if name == "valid" || name == "invalid" {
+  tag := asciiLower(node.Data)
+  if tag == "form" || tag == "fieldset" {
+   invalid := isCSSAggregateValidityContainerInvalid(node)
+   if name == "invalid" { return invalid }
+   return !invalid
+  }
   if !isCSSFormControl(node) { return false }
   candidate := isCSSConstraintValidationCandidate(node)
   if !candidate { return name == "valid" }
