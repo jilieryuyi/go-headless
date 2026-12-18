@@ -673,6 +673,13 @@ func hasCSSComponentCloser(source string, initialStack []byte) bool {
 	stack := append([]byte(nil), initialStack...)
 	var quote byte
 	baseDepth := len(stack)
+	boundarySensitive := true
+	for _, opening := range stack {
+		if opening == '{' {
+			boundarySensitive = false
+			break
+		}
+	}
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if quote != 0 {
@@ -680,7 +687,7 @@ func hasCSSComponentCloser(source string, initialStack []byte) bool {
 			continue
 		}
 		// Do not borrow a closer from a later declaration or rule.
-		if len(stack) == baseDepth && (ch == ';' || ch == '{' || ch == '}') {
+		if boundarySensitive && len(stack) == baseDepth && (ch == ';' || ch == '{' || ch == '}') {
 			return false
 		}
 		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
