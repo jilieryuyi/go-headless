@@ -1605,7 +1605,7 @@ func resolveCSSVariables(value string, custom map[string]string, stack map[strin
 			ch := value[end]
 			if ch == '\\' { end++; continue }
 			if quote != 0 { if ch == quote { quote = 0 }; continue }
-			if ch == '"' || ch == '\\'' { quote = ch; continue }
+			if ch == '"' || ch == 39 { quote = ch; continue }
 			if ch == '(' { depth++ } else if ch == ')' { depth--; if depth == 0 { break } }
 		}
 		if end >= len(value) || depth != 0 { return "", false }
@@ -1627,7 +1627,7 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 		ch := argument[i]
 		if ch == '\\' { i++; continue }
 		if quote != 0 { if ch == quote { quote = 0 }; continue }
-		if ch == '"' || ch == '\\'' { quote = ch; continue }
+		if ch == '"' || ch == 39 { quote = ch; continue }
 		if ch == '(' { depth++ } else if ch == ')' && depth > 0 { depth-- } else if ch == ',' && depth == 0 {
 			return strings.TrimSpace(argument[:i]), strings.TrimSpace(argument[i+1:]), true
 		}
