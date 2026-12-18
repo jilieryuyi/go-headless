@@ -3014,3 +3014,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
 - [x] Exact-head run [50330362981](https://github.com/jilieryuyi/go-headless/actions/runs/50330362981): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [372-stage-2-css-structural-pseudo-namespace.md](372-stage-2-css-structural-pseudo-namespace.md).
+
+
+### Stage 373 — Namespace-sensitive CSS attribute-name matching
+
+- [x] Inspect `matchesCSSAttributeSelector`; identify unconditional ASCII-folding of attribute names.
+- [ ] Scope ASCII-insensitive attribute-name matching to HTML namespace nodes.
+- [ ] Add colocated mixed-namespace attribute selector regressions in `css_test.go`.
+- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 374.
+- Detailed record: [373-stage-2-css-attribute-name-namespace.md](373-stage-2-css-attribute-name-namespace.md).
