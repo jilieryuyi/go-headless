@@ -1603,7 +1603,7 @@ func resolveCSSVariables(value string, custom map[string]string, stack map[strin
 		end := start
 		for ; end < len(value); end++ {
 			ch := value[end]
-			if ch == '\\\\' { end++; continue }
+			if ch == '\\' { end++; continue }
 			if quote != 0 { if ch == quote { quote = 0 }; continue }
 			if ch == '"' || ch == '\\'' { quote = ch; continue }
 			if ch == '(' { depth++ } else if ch == ')' { depth--; if depth == 0 { break } }
@@ -1625,7 +1625,7 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 	depth, quote := 0, byte(0)
 	for i := 0; i < len(argument); i++ {
 		ch := argument[i]
-		if ch == '\\\\' { i++; continue }
+		if ch == '\\' { i++; continue }
 		if quote != 0 { if ch == quote { quote = 0 }; continue }
 		if ch == '"' || ch == '\\'' { quote = ch; continue }
 		if ch == '(' { depth++ } else if ch == ')' && depth > 0 { depth-- } else if ch == ',' && depth == 0 {
