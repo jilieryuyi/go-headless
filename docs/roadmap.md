@@ -3097,3 +3097,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify nested disabled fieldset does not override the outer fieldset's disabled boundary.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 321 independently.
 - Detailed record: [320-stage-2-css-disabled-fieldset-required-checkbox-boundaries.md](development/320-stage-2-css-disabled-fieldset-required-checkbox-boundaries.md).
+
+### Stage 321 — Disabled-fieldset checkbox behavior with explicit form owners
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify first-legend checkbox remains eligible with an explicit external form owner.
+- [x] Verify ancestor form exclusion, explicit owner form inclusion, and fieldset descendant inclusion.
+- [x] Verify outside-legend controls remain barred even when explicitly associated with another form.
+- [x] Assert barred controls match neither `:valid` nor `:invalid`.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 322 independently.
+- Detailed record: [321-stage-2-css-disabled-fieldset-checkbox-explicit-form-owner.md](development/321-stage-2-css-disabled-fieldset-checkbox-explicit-form-owner.md).
