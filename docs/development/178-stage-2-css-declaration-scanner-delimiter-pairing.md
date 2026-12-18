@@ -38,3 +38,12 @@ Make CSS declaration importance-suffix and declaration-colon scanners respect ma
 ## Verification
 
 Pending CI for exact code/test head `833571c0913903d9b59776f7c811db227b00550a`.
+
+
+## CI snapshot
+
+- [x] Ubuntu Go test/vet job passed in [Go run 50263325173](https://github.com/jilieryuyi/go-headless/actions/runs/50263325173).
+- [x] Windows Go test/vet job passed in the same run.
+- [ ] macOS job remains queued.
+- [ ] Bounded CSS Fuzz [run 50263324060](https://github.com/jilieryuyi/go-headless/actions/runs/50263324060) remains in progress.
+- Stage 178 remains open pending macOS and Fuzz completion; later work continues independently.
