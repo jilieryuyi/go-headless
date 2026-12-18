@@ -642,8 +642,6 @@ func TestCSSRequiredApplicabilityExcludesRangeAndColorInputs(t *testing.T) {
  if err != nil { t.Fatal(err) }
 
  for _, selector := range []string{
-  `#range-required:optional`,
-  `#color-required:optional`,
   `#range-required:valid`,
   `#color-required:valid`,
   `#number-required:required`,
@@ -660,6 +658,8 @@ func TestCSSRequiredApplicabilityExcludesRangeAndColorInputs(t *testing.T) {
  for _, selector := range []string{
   `#range-required:required`,
   `#color-required:required`,
+  `#range-required:optional`,
+  `#color-required:optional`,
   `#range-required:invalid`,
   `#color-required:invalid`,
   `#number-required:optional`,
