@@ -2957,3 +2957,14 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
 - [ ] Exact-head Go CI run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) is queued; CI does not block Stage 368.
 - Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](367-stage-2-css-editability-placeholder-range-namespace.md).
+
+
+### Stage 368 — HTML namespace applicability for aggregate form validity pseudo-classes
+
+- [x] Inspect `:valid` / `:invalid` aggregate form and fieldset matching.
+- [x] Identify local-name dispatch before HTML namespace validation for form/fieldset nodes.
+- [ ] Restrict aggregate `:valid` / `:invalid` evaluation to HTML namespace form and fieldset elements.
+- [ ] Add SVG / MathML foreign-content negative tests and HTML integration-point positive controls in `css_validity_container_test.go`.
+- [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
+- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 369.
+- Detailed record: [368-stage-2-css-aggregate-validity-namespace.md](368-stage-2-css-aggregate-validity-namespace.md).
