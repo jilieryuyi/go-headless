@@ -15,12 +15,23 @@ Ensure static form-owner and default-submitter calculations only recognize HTML 
 
 - [x] Inspect `cssRadioFormOwner`, `isCSSSubmitButton`, `isCSSDefaultSubmitButton`, and radio-group scans.
 - [x] Identify local-name-only form and submitter discovery that can cross namespace boundaries.
-- [ ] Add HTML namespace guards to form-owner and submitter helpers.
-- [ ] Add colocated foreign-content regressions and HTML integration-point positive controls.
+- [x] Add HTML namespace guards to `cssRadioFormOwner`, `isCSSSubmitButton`, and explicit/ancestor form-owner resolution in `css.go` (`87db796`).
+- [x] Add colocated foreign form-owner, foreign submitter, and radio-group peer regressions in `css_default_state_test.go` (`053a107`).
 - [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head CI on Ubuntu, Windows, and macOS; CI does not block Stage 371.
+- [ ] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343) is running on Ubuntu/Windows and queued on macOS; results pending. CI does not block Stage 371.
 - [ ] Update plan, roadmap, and this record with exact commits and validation.
 
 ## Status
 
-PLANNED; IMPLEMENTATION NOT YET COMMITTED.
+## Commits
+
+- Implementation: `87db796bf658076cd3e1fef1b9f8b91b13305e73`.
+- Regression tests: `053a107927751d17e7218f9e643342e3ea42d9a9`.
+
+## Validation
+
+- Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343) is running on Ubuntu/Windows and queued on macOS; results pending.
+
+## Status
+
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI IN PROGRESS.
