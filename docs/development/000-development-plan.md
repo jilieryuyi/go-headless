@@ -2620,3 +2620,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Keep tests in `css_validity_container_test.go` beside the existing aggregate validity cases.
 - [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI; record exact-head results.
 - Detailed record: [262-stage-2-css-form-radio-aggregate-validity.md](262-stage-2-css-form-radio-aggregate-validity.md).
+
+### Stage 263 — Aggregate form validity with numeric range constraints
+
+- [x] Review the shared control-invalid helper and numeric range applicability rules.
+- [ ] Verify an enabled out-of-range number control makes its owning form `:invalid`.
+- [ ] Verify an in-range value clears form aggregate invalidity.
+- [ ] Verify disabled/out-of-range controls do not invalidate the form.
+- [ ] Keep integration tests in `css_validity_container_test.go`.
+- [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI; record exact-head results.
+- Detailed record: [263-stage-2-css-form-range-aggregate-validity.md](263-stage-2-css-form-range-aggregate-validity.md).
