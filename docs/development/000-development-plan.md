@@ -2733,3 +2733,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated regressions in `css_validity_container_test.go` for valid decimals/exponents, invalid spellings, whitespace, and numeric bound handling.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; CI failures/queues do not block subsequent stages.
 - Detailed record: [274-stage-2-css-html-floating-point-parser.md](274-stage-2-css-html-floating-point-parser.md).
+
+### Stage 275 — Numeric range applicability requires a valid bound
+
+- [x] Audit found number inputs with a present but malformed `min`/`max` attribute are incorrectly treated as `:in-range` candidates even when neither bound parses as a valid HTML floating-point number.
+- [ ] For `type=number`, determine range applicability from at least one successfully parsed min/max value, not attribute presence.
+- [ ] Preserve range-input default bounds and always-applicable range state behavior.
+- [ ] Reuse the Stage 274 HTML numeric parser without reparsing valid bounds inconsistently.
+- [ ] Add colocated regressions for malformed-only bounds, mixed malformed/valid bounds, absent bounds, and range default bounds in `css_validity_container_test.go`.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; keep progressing through queued/failed jobs.
+- Detailed record: [275-stage-2-css-numeric-range-applicability.md](275-stage-2-css-numeric-range-applicability.md).
