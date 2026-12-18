@@ -27,3 +27,10 @@ Verify that `:has()` rejects its entire relative-selector list if any top-level 
 - Verifies nested `:is()` and `:where()` retain forgiving inner selector-list behavior.
 - Test commit: `32f624c4b6c061bfd6570b2c4cf5dd9f7d306950`.
 - Exact-head CI has not yet been returned for this commit.
+
+
+## CI tracking
+
+- Go run [50279801838](https://github.com/jilieryuyi/go-headless/actions/runs/50279801838): Ubuntu passed; Windows was in progress and macOS queued at latest check.
+- Fuzz run [50279801787](https://github.com/jilieryuyi/go-headless/actions/runs/50279801787): relative-selector fuzz was in progress at latest check; remaining bounded fuzz steps had not started.
+- Stage 209 remains IN PROGRESS pending exact-head test/vet and Fuzz completion.
