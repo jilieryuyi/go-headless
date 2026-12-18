@@ -22,7 +22,13 @@ Support the optional selector-list filter in :nth-child() and :nth-last-child() 
 
 ## Verification
 
-- Pending exact-head GitHub Actions `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- Exact-head GitHub Actions Run `50211683413` passed `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+## CI feedback
+
+- The first test run caught an illegal escaped raw-string delimiter in the newly added test fixture; the fixture was corrected.
+- The next run exposed a pre-existing invalid test expectation that plain `color` is not a valid CSS property name, despite the same validator being used for ordinary declaration recovery. The invalid fixture now uses `1color`; production behavior was not changed for this correction.
+- Final exact-head run 50211683413 passed all three platforms.
 
 ## Scope notes
 
