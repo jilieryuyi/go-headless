@@ -1923,3 +1923,26 @@ func TestCSSComputedStyleCacheReusesAncestorsWithoutMutation(t *testing.T) {
 		t.Errorf("cache contains %d computed nodes, want ancestor chain and target", len(cache))
 	}
 }
+
+
+func TestCSSVarFunctionNamesAreASCIICaseInsensitive(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#target { --accent: rebeccapurple; color: VAR(--accent); background: Var(--missing, teal); border-color: vAr(--absent); }
+	</style></head><body><div id="target"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatal(err) }
+	for property, want := range map[string]string{
+		"--accent": "rebeccapurple",
+		"color": "rebeccapurple",
+		"background": "teal",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+	if _, ok := style.Get("border-color"); ok {
+		t.Error("unresolved mixed-case var() should invalidate the declaration")
+	}
+}
