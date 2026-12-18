@@ -1685,3 +1685,12 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 
 Stage 180/181 follow-up: Fuzz runs 50264143157 and 50264217317 failed at test compilation because the escaped-combinator Go raw-string fixture had an invalid escaped delimiter. Corrected source in 9837e3d3; follow-up Fuzz run 50264342500 is queued, and Go rerun status is pending. These are fixture/compile failures, not passing CI; keep both stages open.
+
+
+### Stage 182 — CSS nested :has() detector boundaries
+
+- [x] Audit incomplete escape handling, missing comment skipping, and delimiter-order loss.
+- [x] Use complete CSS escape consumption, comment skipping, and typed delimiter stack.
+- [x] Add colocated helper regressions for comments, escaped colons, quoted attributes, and nested :has().
+- [ ] Verify exact-head Go tests/vet and CSS Fuzz; CI remains non-blocking.
+- Detailed record: [182-stage-2-css-nested-has-detector-boundaries.md](182-stage-2-css-nested-has-detector-boundaries.md).
