@@ -2305,7 +2305,7 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 		name, fallback, hasFallback := splitCSSVarArguments(value[start:end])
 		decodedName, validName := decodeCSSCustomPropertyName(name)
 		if !validName { return "", false }
-		resolved, ok := resolveCSSCustomProperty(decodedName, custom, stack, cycle)
+		resolved, ok := resolveCSSCustomPropertyWithCycle(decodedName, custom, stack, cycle)
 		if !ok && !*cycle && hasFallback { resolved, ok = resolveCSSVariablesWithCycle(fallback, custom, stack, cycle) }
 		if *cycle { return "", false }
 		if !ok { return "", false }
@@ -2444,7 +2444,13 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 	return trimCSSWhitespace(argument), "", false
 }
 
-func resolveCSSCustomProperty(name string, custom map[string]string, stack map[string]bool, cycle *bool) (string, bool) {
+func resolveCSSCustomProperty(name string, custom map[string]string, stack map[string]bool) (string, bool) {
+	cycle := false
+	resolved, ok := resolveCSSCustomPropertyWithCycle(name, custom, stack, &cycle)
+	return resolved, ok && !cycle
+}
+
+func resolveCSSCustomPropertyWithCycle(name string, custom map[string]string, stack map[string]bool, cycle *bool) (string, bool) {
 	value, ok := custom[name]
 	if !ok { return "", false }
 	if stack[name] {
