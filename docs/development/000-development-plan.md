@@ -3076,3 +3076,14 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Exact-head Go CI 50334611631: Ubuntu and Windows passed tests and vet; macOS remains queued.
 - [ ] Complete CSS fuzz run 50334611617; CI does not block Stage 377.
 - Detailed record: [376-stage-2-css-namespace-ordering.md](376-stage-2-css-namespace-ordering.md).
+
+
+### Stage 377 — CSS @import ordering relative to @namespace declarations
+
+- [x] Audit the stylesheet prelude state machine and identify that late `@import` statements are incorrectly treated as prelude-safe.
+- [ ] Track `@charset`, `@import`, and `@namespace` ordering independently.
+- [ ] Permit valid `@charset` / `@import` prelude ordering and consecutive namespace declarations.
+- [ ] Reject late `@import` as a prelude statement so subsequent namespace declarations cannot alter selector bindings.
+- [ ] Add colocated parser regressions in `css_test.go`.
+- [ ] Verify focused/full Go tests, vet, exact-head cross-platform CI, and CSS fuzzing; CI does not block Stage 378.
+- Detailed record: [377-stage-2-css-import-namespace-ordering.md](377-stage-2-css-import-namespace-ordering.md).
