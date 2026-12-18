@@ -1994,3 +1994,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implement ordered attribute names/count and forced/unforced toggling.
 - [ ] Verify exact-head tests and vet across supported platforms (run `50283621817`: Ubuntu/Windows running, macOS queued).
 - Detailed record: [Stage 217](development/217-stage-1-dom-attribute-introspection-toggle.md).
+
+
+### Stage 218 — Element-scoped selector queries
+
+**Status: IN PROGRESS**
+
+- [x] Audit existing selector-chain matching and traversal.
+- [ ] Add subtree-scoped Element.QuerySelector / QuerySelectorAll.
+- [ ] Add colocated DOM tests and cross-platform validation.
+- Detailed record: [Stage 218](development/218-stage-1-element-scoped-selector-queries.md).
