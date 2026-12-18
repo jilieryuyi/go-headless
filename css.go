@@ -2176,7 +2176,7 @@ func cssCustomPropertyReferences(value string) []string {
 			continue
 		}
 		isVar := i+4 <= len(value) && asciiLower(value[i:i+4]) == "var("
-		if isVar && i > 0 && isCSSNameByte(value[i-1]) { isVar = false }
+		if isVar && isCSSNameByteBefore(value, i) { isVar = false }
 		if !isVar { i++; continue }
 
 		start := i + 4
@@ -2258,7 +2258,7 @@ func resolveCSSVariables(value string, custom map[string]string, stack map[strin
 			continue
 		}
 		isVar := i+4 <= len(value) && asciiLower(value[i:i+4]) == "var("
-		if isVar && i > 0 && isCSSNameByte(value[i-1]) { isVar = false }
+		if isVar && isCSSNameByteBefore(value, i) { isVar = false }
 		if !isVar {
 			out.WriteByte(ch)
 			i++
@@ -2321,6 +2321,23 @@ func decodeCSSCustomPropertyName(name string) (string, bool) {
 func isCSSNameByte(ch byte) bool {
 	return ch >= 0x80 || ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' ||
 		ch >= '0' && ch <= '9' || ch == '-' || ch == '_' || ch == '\\'
+}
+
+// isCSSNameByteBefore reports whether the byte immediately before index is
+// part of the same CSS identifier. Escaped punctuation is an identifier byte
+// too, and consecutive backslashes determine whether that byte is escaped.
+func isCSSNameByteBefore(source string, index int) bool {
+	if index <= 0 {
+		return false
+	}
+	if isCSSNameByte(source[index-1]) {
+		return true
+	}
+	backslashes := 0
+	for i := index - 2; i >= 0 && source[i] == '\\'; i-- {
+		backslashes++
+	}
+	return backslashes%2 == 1
 }
 
 func splitCSSVarArguments(argument string) (name, fallback string, hasFallback bool) {
