@@ -663,3 +663,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover mixed descendant, child, and general-sibling combinators.
 - [x] Keep regression tests in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` single memo table](development/115-stage-2-css-has-single-memo-table.md)
+
+### Stage 115 — Single-table `:has()` memoization
+
+- [x] Reduce per-match memo bookkeeping to one tri-state map.
+- [x] Preserve the Stage 114 mixed-combinator regression coverage.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
