@@ -2234,5 +2234,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Add `css_test.go` coverage for required/optional controls and unsupported elements.
 - [x] Implement attribute-backed `:required` and `:optional` matching.
-- [ ] Verify exact implementation-head tests, vet, and cross-platform CI.
+- [x] Exact implementation-head Ubuntu and Windows full tests/vet passed (run `50285777682`).
+- [ ] macOS tests/vet remains queued (run `50285777682`).
 - Detailed record: [222-stage-2-css-required-optional-pseudo-classes.md](222-stage-2-css-required-optional-pseudo-classes.md).
