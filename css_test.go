@@ -6995,6 +6995,8 @@ func TestCSSHasRejectsEscapedNestedPseudoClassNames(t *testing.T) {
 	invalid := []string{
 		`div.outer:has(:\68 as(.child))`,
 		`div.outer:has(:\48 AS(.child))`,
+		`div.outer:has(:\68\61\73(.child))`,
+		`div.outer:has(:\000068 as(.child))`,
 	}
 	for _, selector := range invalid {
 		t.Run(selector, func(t *testing.T) {
