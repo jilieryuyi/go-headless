@@ -3658,7 +3658,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 379 — Namespace-aware :nth-of-type() matching
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify that nth-of-type sibling counts currently compare local names without namespace URIs.
-- [ ] Compare namespace URI and local name when counting siblings.
-- [ ] Add colocated mixed HTML/SVG/MathML regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 380.
+- [x] Compare namespace URI and local name when counting siblings (`a84c905`).
+- [x] Add colocated mixed HTML/SVG/MathML regressions in css_test.go (`690b1aa`).
+- [ ] Verify tests, vet, and CSS fuzzing; initial runs [50414464782](https://github.com/jilieryuyi/go-headless/actions/runs/50414464782) and [50414464808](https://github.com/jilieryuyi/go-headless/actions/runs/50414464808) need fresh validation after test-call-site fix `44df228`; CI does not block Stage 380.
 - Detailed record: [379-stage-2-css-nth-of-type-namespace.md](development/379-stage-2-css-nth-of-type-namespace.md).
