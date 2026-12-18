@@ -3457,3 +3457,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep regression tests in css_validity_container_test.go.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [360-stage-2-css-contenteditable-keyword-and-control-applicability.md](development/360-stage-2-css-contenteditable-keyword-and-control-applicability.md).
+
+
+### Stage 361 — Contenteditable attribute namespace applicability
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Ignore `contenteditable` attributes in foreign namespaces (SVG/MathML).
+- [ ] Preserve inherited editability through foreign-content descendants of an HTML editing host.
+- [ ] Keep regression tests in css_validity_container_test.go; CI remains non-blocking.
+- Detailed record: [361-stage-2-css-contenteditable-namespace-applicability.md](development/361-stage-2-css-contenteditable-namespace-applicability.md).
