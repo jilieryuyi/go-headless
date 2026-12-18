@@ -573,3 +573,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover specificity accumulation across multi-compound relative selectors.
 - [x] Cover non-matching trailing ID branches in cascade calculations.
 - [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50212780014).
+
+
+- [Stage 2 CSS `:has()` relative ancestor backtracking](development/106-stage-2-css-has-relative-ancestor-backtracking.md)
+
+### Stage 106 — `:has()` relative ancestor backtracking
+
+- [x] Cover nested descendant matching requiring a farther ancestor candidate.
+- [x] Backtrack relative-selector matching without relaxing child/sibling combinators.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
