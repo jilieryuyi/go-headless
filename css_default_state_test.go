@@ -96,3 +96,54 @@ func TestCSSDefaultAndCheckedApplicabilityMatrix(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSDefaultSubmitButtonTypeApplicability(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="missing-type">
+			<button id="missing-type-first>Missing</button>
+			<button id="invalid-type-later" type="invalid">Later</button>
+		</form>
+		<form id="empty-type">
+			<button id="empty-type-first" type="">Empty</button>
+			<button id="empty-type-later" type="submit">Later</button>
+		</form>
+		<form id="explicit-non-submit">
+			<button id="explicit-button" type="button">Button</button>
+			<button id="explicit-reset" type="reset">Reset</button>
+			<input id="unknown-input-type" type="invalid">
+			<input id="empty-input-type" type="">
+			<input id="actual-submit" type="submit">
+		</form>
+		<form id="image-first">
+			<input id="image-first-submitter" type="IMAGE">
+			<button id="image-later-submitter">Later</button>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#missing-type-first:default`,
+		`#empty-type-first:default`,
+		`#actual-submit:default`,
+		`#image-first-submitter:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want default submitter", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#invalid-type-later:default`,
+		`#empty-type-later:default`,
+		`#explicit-button:default`,
+		`#explicit-reset:default`,
+		`#unknown-input-type:default`,
+		`#empty-input-type:default`,
+		`#image-later-submitter:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
