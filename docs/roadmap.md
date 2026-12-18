@@ -1948,7 +1948,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Add colocated DOM tests for element navigation, reparenting, replacement, removal, and cycle rejection.
 - [x] Implement safe element-only navigation and mutation APIs.
-- [ ] Verify exact-head tests and vet across supported platforms (run `50282854199`: Ubuntu/Windows running, macOS queued).
+- [x] Diagnose test-only wrapper pointer identity assumptions; tests now compare the underlying HTML nodes.
+- [ ] Verify exact-fix tests and vet across supported platforms.
 - Detailed record: [Stage 215](development/215-stage-1-dom-tree-navigation-mutation.md).
 
 
@@ -1959,4 +1960,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Audit existing lookup and traversal helpers.
 - [ ] Add tag-name and class-name collection methods on Document and Element.
 - [ ] Add colocated tests and validate across supported platforms.
+- Detailed record: [Stage 216](development/216-stage-1-dom-collection-helpers.md).
+
+
+### Stage 216 — Document and Element collection helpers
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated tests for tag-name and class-name collections.
+- [x] Implement document and descendant-scoped element collection methods.
+- [ ] Verify exact-head tests and vet across supported platforms.
 - Detailed record: [Stage 216](development/216-stage-1-dom-collection-helpers.md).
