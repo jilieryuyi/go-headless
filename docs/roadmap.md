@@ -1480,3 +1480,14 @@ Stage 175 verification update: Ubuntu test/vet passed and Windows test/vet steps
 Stage 175: bounded CSS Fuzz run 50262338779 passed; Ubuntu and Windows test/vet passed; macOS remained queued in run 50262338845. Stage stays open for macOS, without blocking development.
 
 Stage 176: an initial Go run caught an unbalanced regression fixture; tests now call splitCSSVarArguments directly with balanced nested inputs. Corrected Go run 50262792980 and Fuzz run 50262792695 are queued.
+
+
+### Stage 177 — CSS whitespace splitting delimiter pairing
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit splitCSSWhitespace nested delimiter ownership.
+- [x] Add crossed-closer and mixed-block regression tests in root css_test.go.
+- [x] Use typed delimiter stack to prevent premature shorthand token splitting.
+- [ ] Exact-head Go tests/vet and bounded CSS Fuzz pending.
+- Detailed record: [Stage 177](development/177-stage-2-css-whitespace-delimiter-pairing.md).
