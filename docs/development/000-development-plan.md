@@ -1517,5 +1517,5 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Audit found literal-only `var(` matching despite existing CSS identifier escape decoding support.
 - [ ] Add escaped hexadecimal function-name, case, string, and boundary regressions.
 - [ ] Decode CSS function identifiers and use the shared scanner in substitution and dependency scanning.
-- [x] Stage 170 production head `09baba73`: Ubuntu tests/vet passed; Windows in progress; macOS queued; bounded Fuzz in progress. CI remains non-blocking.
+- [x] Stage 170 production head `09baba73`: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded Fuzz in progress. CI caught and the commit fixed an invalid rune literal in the initial scanner draft.
 - Detailed record: [170-stage-2-css-var-escaped-function-names.md](170-stage-2-css-var-escaped-function-names.md).
