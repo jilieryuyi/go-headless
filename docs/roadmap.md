@@ -1974,3 +1974,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ubuntu and Windows tests/vet passed on the corrected exact implementation head.
 - [ ] macOS tests/vet remains queued (run `50283317511`).
 - Detailed record: [Stage 216](development/216-stage-1-dom-collection-helpers.md).
+
+
+### Stage 217 — Element attribute introspection and toggle
+
+**Status: IN PROGRESS**
+
+- [x] Audit current attribute operations and validation.
+- [ ] Add ordered attribute introspection and toggle support.
+- [ ] Add colocated tests and validate across supported platforms.
+- Detailed record: [Stage 217](development/217-stage-1-dom-attribute-introspection-toggle.md).
