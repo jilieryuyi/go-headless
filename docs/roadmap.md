@@ -2488,3 +2488,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Document checkbox `:indeterminate` as runtime-only, not inferable from markup.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [257-stage-2-css-disabled-radio-group-validity.md](development/257-stage-2-css-disabled-radio-group-validity.md).
+
+### Stage 258 — Aggregate form and fieldset validity
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Match `:valid` / `:invalid` on forms using all statically associated controls.
+- [x] Include controls outside the form subtree through explicit `form` ownership.
+- [x] Match fieldset aggregate validity from descendant validation candidates.
+- [x] Ignore disabled and otherwise barred controls in aggregate invalidity.
+- [x] Add colocated aggregate-validity regression tests.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [258-stage-2-css-aggregate-validity.md](development/258-stage-2-css-aggregate-validity.md).
