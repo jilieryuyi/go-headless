@@ -1202,23 +1202,23 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 
 ### Stage 153 — CSS custom-property dependency graph boundary audit
 
-<badge color="warning">IN PROGRESS</badge>
+<badge color="success">COMPLETE</badge>
 
-- [ ] Verify self-cycles, multi-node and disconnected cycles, and acyclic paths around cyclic components.
-- [ ] Ensure only actual cycle members are invalidated; acyclic dependents and unrelated properties remain valid.
+- [x] Verify self-cycles, multi-node and disconnected cycles, and acyclic paths around cyclic components.
+- [x] Ensure only actual cycle members are invalidated; acyclic dependents and unrelated properties remain valid.
 - [x] Keep regression coverage in root `css_test.go`.
-- [ ] Complete exact-head full tests/vet, cross-platform CI, and bounded custom-property Fuzz.
+- [x] Full tests/vet passed on all three CI platforms; bounded custom-property Fuzz passed.
 - Detailed plan: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](development/153-stage-2-css-custom-property-cycle-graph-boundaries.md).
 
 
 ### Stage 154 — CSS selector comment tokenization boundaries
 
-<badge color="warning">IN PROGRESS</badge>
+<badge color="success">COMPLETE</badge>
 
-- [ ] Remove comments without inserting synthetic whitespace; preserve only authored whitespace.
-- [ ] Cover comments in compounds, combinator boundaries, nested functional selectors, and quoted attribute values.
-- [ ] Cover unterminated comments and keep tests in root `css_test.go`.
-- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- [x] Remove comments without inserting synthetic whitespace; preserve only authored whitespace.
+- [x] Cover comments in compounds, combinator boundaries, nested functional selectors, and quoted attribute values.
+- [x] Cover unterminated comments and keep tests in root `css_test.go`.
+- [x] Full tests/vet passed on all three CI platforms; bounded CSS Fuzz passed.
 - Detailed plan: [154-stage-2-css-selector-comment-tokenization.md](development/154-stage-2-css-selector-comment-tokenization.md).
 
 
