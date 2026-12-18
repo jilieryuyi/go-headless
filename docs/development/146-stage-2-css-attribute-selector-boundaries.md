@@ -71,3 +71,8 @@ The regression remains colocated in root `css_test.go`. Exact-head test/vet and 
 The initial “no production code” assessment was superseded after CI exposed the escaped closing-bracket defect. The production fix is in `css.go` commit `4662b8be0b23df599bb7ac943bacc818adcc9940`, with the regression and related boundary cases in root `css_test.go`.
 
 Exact-head Go CI [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559) completed successfully on Ubuntu, macOS, and Windows; each platform passed tests and vet. Bounded relative-selector Fuzz [run 50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520) was still running at the last check. Stage status: **implementation complete; final Fuzz verification pending**.
+
+
+## Closure
+
+Bounded relative-selector Fuzz [run 50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520) completed successfully. Together with cross-platform test/vet [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559), all Stage 146 exit checks are satisfied. Stage 146 is **complete**.
