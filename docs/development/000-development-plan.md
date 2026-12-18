@@ -681,4 +681,4 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover specificity contributions from intermediate and trailing relative selector compounds.
 - [x] Compare matching multi-compound specificity against a cascade rule that would tie if an intermediate compound were omitted.
 - [x] Keep the test in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50212780014).
