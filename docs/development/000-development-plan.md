@@ -2499,5 +2499,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Verify disabled optgroup selectedness and direct-child placeholder boundaries.
 - [x] Stage 249 optgroup regression tests committed.
 - [x] Ubuntu tests+vet passed in run 50296224037.
-- [ ] Windows in progress, macOS queued; CSS fuzz in progress.
+- [x] Windows tests+vet passed in run 50296224037.
+- [ ] macOS queued; CSS fuzz run 50296224210 in progress.
 - Detailed record: [249-stage-2-css-required-select-optgroup-implicit-selection.md](249-stage-2-css-required-select-optgroup-implicit-selection.md).
