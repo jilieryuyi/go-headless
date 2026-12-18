@@ -221,7 +221,7 @@ func findCSSBlockEnd(source string, open int) int {
 				continue
 			}
 			opening := stack[len(stack)-1]
-			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '}'
+			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
 			if !matches {
 				continue
 			}
