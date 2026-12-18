@@ -2938,3 +2938,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run focused/full CGO-disabled tests and vet.
 - [ ] Record exact-head cross-platform CI results independently; CI does not block the next increment.
 - Detailed record: [294-stage-2-css-indeterminate-input-type-applicability.md](294-stage-2-css-indeterminate-input-type-applicability.md).
+
+### Stage 295 — Default submit button type applicability
+
+- [x] Audit `:default`, submit-button type detection, and form-owner ordering.
+- [x] Confirm existing coverage for disabled first submitters and external form owners.
+- [x] Add colocated tests for missing/empty/invalid button type fallback and explicit non-submit button types.
+- [ ] Run focused/full CGO-disabled tests and vet.
+- [ ] Record exact-head cross-platform CI results independently; CI does not block the next increment.
+- Detailed record: [295-stage-2-css-default-submit-button-type-applicability.md](295-stage-2-css-default-submit-button-type-applicability.md).
