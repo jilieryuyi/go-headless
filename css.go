@@ -699,7 +699,7 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 	for i := 1; i < len(valuePart); i++ {
 		if valuePart[i] == '\\' { i = consumeCSSEscape(valuePart, i)-1; continue }
 		if valuePart[i] == quote { end = i; break }
-		if valuePart[i] == '\\n' || valuePart[i] == '\\r' || valuePart[i] == '\\f' { return "", "", "", "", false }
+		if valuePart[i] == '\n' || valuePart[i] == '\r' || valuePart[i] == '\f' { return "", "", "", "", false }
 	}
 	if end < 0 || strings.ContainsAny(valuePart[1:end], "[]") { return "", "", "", "", false }
 	value = valuePart[:end+1]

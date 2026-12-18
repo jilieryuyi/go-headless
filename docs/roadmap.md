@@ -287,3 +287,5 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Support optional ASCII-insensitive (`i`) and sensitive (`s`) value flags.
 - [x] Cover positive, negative, empty-operand, invalid-flag, and specificity cases in `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+- [ ] Correct Stage 056 parser newline guard reported by exact-head CI and rerun tests/vet on Ubuntu, macOS, and Windows; acceptance remains pending.

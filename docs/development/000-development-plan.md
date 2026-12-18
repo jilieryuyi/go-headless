@@ -259,3 +259,5 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Support optional `i` ASCII-insensitive and `s` sensitive value flags.
 - [x] Preserve attribute-selector specificity and keep all selector tests in `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+- [ ] Correct Stage 056 quoted-attribute-value newline guard after exact-head CI found invalid multi-character rune literals; rerun tests and vet on all three platforms.
