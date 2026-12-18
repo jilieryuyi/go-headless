@@ -2716,10 +2716,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 279 — `:disabled` inheritance for options and optgroups
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Match option/optgroup as disabled when their nearest ancestor select is disabled, including by fieldset.
-- [ ] Preserve direct option and optgroup disabled behavior.
-- [ ] Add colocated inheritance regression tests.
+- [x] Match option/optgroup as disabled when their nearest ancestor select is disabled, including by fieldset.
+- [x] Preserve direct option and optgroup disabled behavior.
+- [x] Add colocated inheritance regression tests.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [279-stage-2-css-disabled-option-select-inheritance.md](development/279-stage-2-css-disabled-option-select-inheritance.md).
