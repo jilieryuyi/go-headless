@@ -2370,7 +2370,9 @@ func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
   case "hidden", "button", "submit", "reset", "image":
    return false
   }
-  if hasCSSAttribute(node, "readonly") && isCSSInputReadonlyApplicable(kind) { return false }
+  // The readonly attribute bars constraint validation on input elements
+  // even when readonly behavior does not apply to the input type.
+  if hasCSSAttribute(node, "readonly") { return false }
  }
  return true
 }
