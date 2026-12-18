@@ -31,7 +31,7 @@ Ensure HTML disabled-fieldset inheritance and datalist constraint-validation bar
 
 ## Validation
 
-- No exact-head Actions run is currently associated with `7c9e153`; local Go tests/vet are unavailable in this execution environment.
+- Exact-head Go CI run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082) is running on Windows and queued on Ubuntu/macOS; results pending. Local Go tests/vet are unavailable in this execution environment.
 
 ## Status
 
