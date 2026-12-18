@@ -3803,3 +3803,26 @@ func TestCSSHasHexEscapesInAttributeNamesAndValues(t *testing.T) {
 		}
 	}
 }
+
+// TestCSSHasEscapedStringLineContinuations verifies escaped LF and CRLF
+// continuations inside quoted attribute values do not terminate strings or
+// expose delimiters to the surrounding functional-selector parser.
+func TestCSSHasEscapedStringLineContinuations(t *testing.T) {
+	source := `:is([data-label="alpha\\` + "\n" + `beta,]"]), :where([data-note='left\\` + "\r\n" + `right,(x)'])`
+	selectors, ok := parseCSSRelativeSelectorList(source)
+	if !ok {
+		t.Fatalf("parseCSSRelativeSelectorList rejected escaped string line continuations %q", source)
+	}
+	if len(selectors) != 2 {
+		t.Fatalf("parsed %d relative selectors, want 2", len(selectors))
+	}
+
+	for _, malformed := range []string{
+		":is([data-label=\"alpha\nbeta\"], .fallback)",
+		":where([data-note='left\r\nright'])",
+	} {
+		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
+			t.Errorf("parseCSSRelativeSelectorList accepted unescaped newline in quoted attribute %q", malformed)
+		}
+	}
+}
