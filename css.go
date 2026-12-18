@@ -169,7 +169,7 @@ func findCSSStatementEnd(source string) int {
 	var stack []byte
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
-		if ch == '\\\\' {
+		if ch == 92 {
 			next := consumeCSSEscape(source, i)
 			if next <= i+1 || next > len(source) { return -1 }
 			i = next - 1
@@ -179,12 +179,12 @@ func findCSSStatementEnd(source string) int {
 			if ch == quote { quote = 0 }
 			continue
 		}
-		if ch == '"' || ch == '\\'' { quote = ch; continue }
+		if ch == 34 || ch == 39 { quote = ch; continue }
 		switch ch {
-		case '(', '[': stack = append(stack, ch)
-		case ')', ']':
+		case 40, 91: stack = append(stack, ch)
+		case 41, 93:
 			if len(stack) > 0 { stack = stack[:len(stack)-1] }
-		case ';':
+		case 59:
 			if len(stack) == 0 { return i }
 		}
 	}
@@ -195,7 +195,7 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 	if !strings.HasPrefix(statement, "@namespace") { return "", "", false, false }
 	rest := trimCSSWhitespace(strings.TrimPrefix(statement, "@namespace"))
 	if rest == "" { return "", "", false, false }
-	if rest[0] != '"' && rest[0] != '\\'' {
+	if rest[0] != 34 && rest[0] != 39 {
 		end := 0
 		for end < len(rest) && !isCSSWhitespace(rest[end]) { end++ }
 		prefix = rest[:end]
@@ -208,14 +208,14 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 	}
 	if strings.HasPrefix(rest, "url(") && strings.HasSuffix(rest, ")") {
 		value := trimCSSWhitespace(rest[4:len(rest)-1])
-		if len(value) >= 2 && (value[0] == '"' || value[0] == '\\'') && value[len(value)-1] == value[0] {
+		if len(value) >= 2 && (value[0] == 34 || value[0] == 39) && value[len(value)-1] == value[0] {
 			uri, ok = decodeCSSString(value[1:len(value)-1])
 		} else {
 			uri, ok = value, value != ""
 		}
 		return prefix, uri, isDefault, ok
 	}
-	if len(rest) < 2 || (rest[0] != '"' && rest[0] != '\\'') || rest[len(rest)-1] != rest[0] { return "", "", false, false }
+	if len(rest) < 2 || (rest[0] != 34 && rest[0] != 39) || rest[len(rest)-1] != rest[0] { return "", "", false, false }
 	uri, ok = decodeCSSString(rest[1:len(rest)-1])
 	return prefix, uri, isDefault, ok && uri != ""
 }
