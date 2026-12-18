@@ -2993,3 +2993,14 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
 - [x] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [370-stage-2-css-form-owner-namespace.md](370-stage-2-css-form-owner-namespace.md).
+
+
+### Stage 371 — HTML namespace boundaries for select option state and validity
+
+- [x] Inspect select option collection, placeholder detection, disabled inheritance, and required-select validity evaluation.
+- [x] Identify local-name-only traversal and parent checks in select helpers.
+- [ ] Add HTML namespace guards to select / option / optgroup helpers.
+- [ ] Add foreign-content and HTML integration-point regressions in `css_validity_container_test.go`.
+- [ ] Run focused/full Go tests and vet when a checked-out workspace is available.
+- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 372.
+- Detailed record: [371-stage-2-css-select-option-namespace.md](371-stage-2-css-select-option-namespace.md).
