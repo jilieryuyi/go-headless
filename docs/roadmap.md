@@ -3617,3 +3617,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go CI [50333939912](https://github.com/jilieryuyi/go-headless/actions/runs/50333939912): Ubuntu and Windows passed; macOS remains queued. CSS fuzz [50333940193](https://github.com/jilieryuyi/go-headless/actions/runs/50333940193) remains in progress.
 - [ ] Verify latest combined Go CI [50334161437](https://github.com/jilieryuyi/go-headless/actions/runs/50334161437) and CSS fuzz [50334161575](https://github.com/jilieryuyi/go-headless/actions/runs/50334161575).
 - Detailed record: [375-stage-2-css-namespaced-attribute-selectors.md](development/375-stage-2-css-namespaced-attribute-selectors.md).
+
+
+### Stage 376 — CSS namespace declaration ordering and stylesheet isolation
+**Status: PLANNED**
+- [x] Audit stylesheet namespace declaration ordering and style-element scope.
+- [ ] Enforce namespace prelude ordering.
+- [ ] Add colocated namespace ordering and stylesheet-isolation regressions.
+- [ ] Verify cross-platform Go CI and CSS fuzzing; CI does not block Stage 377.
+- Detailed record: [376-stage-2-css-namespace-ordering.md](development/376-stage-2-css-namespace-ordering.md).
