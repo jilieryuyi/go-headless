@@ -17,7 +17,7 @@ Check that CSS hexadecimal escapes representing parentheses inside identifiers d
 
 Added `TestCSSHasEscapedParenthesesAndQuotedDelimiters` to root `css_test.go` and added the case to the relative-selector Fuzz seed corpus. The test covers hexadecimal CSS escapes for `)` and `(`, quoted attribute strings containing those literal characters, top-level branch splitting, and the decoded identifier text retained by normalization.
 
-An initial assertion expected the internal canonical serializer output to round-trip as source CSS. CI showed that this serializer emits decoded identifier delimiters in its internal representation, so this stage now tests the parser's documented normalization result directly rather than imposing an unsupported source-text round-trip expectation. No production parser behavior was changed.
+An initial assertion expected the internal canonical serializer output to round-trip as source CSS. CI showed that this serializer emits decoded identifier delimiters in its internal representation, so this stage now tests the parser's normalization result directly rather than imposing an unsupported source-text round-trip expectation. A subsequent CI run also identified that one purported malformed fixture still contained its closing function parenthesis; the fixture was corrected to omit that closer. No production parser behavior was changed.
 
 No production parser code was changed.
 
