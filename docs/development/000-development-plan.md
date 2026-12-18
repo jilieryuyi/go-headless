@@ -1255,3 +1255,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cross-platform tests/vet passed on Ubuntu/macOS/Windows: [50250035674](https://github.com/jilieryuyi/go-headless/actions/runs/50250035674).
 - [x] Bounded Fuzz passed: 668,739 executions / 30 seconds: [50250035822](https://github.com/jilieryuyi/go-headless/actions/runs/50250035822).
 - Archived detailed record: [150-stage-2-css-combinator-tokenization-boundaries.md](150-stage-2-css-combinator-tokenization-boundaries.md).
+
+
+### Stage 151 — CSS type and universal selector matching boundaries
+
+- [ ] Audit standalone/compound universal selectors and their combinator behavior.
+- [ ] Cover HTML ASCII case-insensitive type matching versus non-ASCII exactness, escaped names, and ID/class case sensitivity.
+- [ ] Keep all regression tests in root `css_test.go`.
+- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- Detailed plan: [151-stage-2-css-type-universal-selector-boundaries.md](151-stage-2-css-type-universal-selector-boundaries.md).
