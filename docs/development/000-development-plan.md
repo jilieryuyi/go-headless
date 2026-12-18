@@ -2482,3 +2482,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Stage 246 macOS queued; bounded CSS fuzz run 50295198537 is in progress.
 - [x] Stage 247 implementation and tests completed; validation queued.
 - Detailed record: [247-stage-2-css-required-select-datalist-exclusion.md](247-stage-2-css-required-select-datalist-exclusion.md).
+
+
+### Stage 248 — CSS required select disabled selected-option validity
+
+- [ ] Preserve selectedness of disabled options when checking required select validity.
+- [ ] Add colocated regressions for selected disabled options and disabled optgroups.
+- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- Detailed record: [248-stage-2-css-required-select-disabled-selected-validity.md](248-stage-2-css-required-select-disabled-selected-validity.md).
