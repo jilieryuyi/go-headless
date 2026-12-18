@@ -1288,8 +1288,18 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 ### Stage 152 — CSS pseudo-class grammar and name-boundary audit
 
-- [ ] Audit pseudo-class case normalization, argument grammar, and delimiter boundaries.
-- [ ] Verify unsupported pseudo-classes/pseudo-elements and malformed function arguments are rejected consistently.
-- [ ] Keep all regression tests in root `css_test.go`.
-- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- [x] Audit pseudo-class case normalization, argument grammar, and delimiter boundaries.
+- [x] Verify unsupported pseudo-classes/pseudo-elements and malformed function arguments are rejected consistently.
+- [x] Keep all regression tests in root `css_test.go`.
+- [x] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
 - Detailed plan: [152-stage-2-css-pseudo-class-grammar-boundaries.md](152-stage-2-css-pseudo-class-grammar-boundaries.md).
+
+
+### Stage 152 closure
+
+- [x] Verify pseudo-class name ASCII case-insensitivity and mixed-case An+B syntax.
+- [x] Cover unsupported pseudo-classes/pseudo-elements, missing/empty/unbalanced/trailing function arguments, and strict/forgiving function behavior.
+- [x] Keep tests colocated in root `css_test.go`.
+- [x] Cross-platform tests/vet passed: [50251293247](https://github.com/jilieryuyi/go-headless/actions/runs/50251293247).
+- [x] Bounded Fuzz passed: 631,867 executions / 30 seconds: [50251293191](https://github.com/jilieryuyi/go-headless/actions/runs/50251293191).
+- Archived detailed record: [152-stage-2-css-pseudo-class-grammar-boundaries.md](152-stage-2-css-pseudo-class-grammar-boundaries.md).
