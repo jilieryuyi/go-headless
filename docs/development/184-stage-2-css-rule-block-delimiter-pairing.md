@@ -78,3 +78,11 @@ Code commit: `f73c8ce041424398c34d24096a6eb30c96482788`. Test commit: `2c80fdb24
 - CSS Fuzz run [50266320009](https://github.com/jilieryuyi/go-headless/actions/runs/50266320009) failed in the same workflow cycle. The Go compile error is independently confirmed in the Go job log.
 - Corrected the assertion to inspect `strings.Join(selector.parts, " ")` in commit `37234422`.
 - Exact-head CI for the corrected test commit has not yet appeared. Stage remains IN PROGRESS; no green status is claimed.
+
+
+## Follow-up CI — expected-offset correction
+
+- Correcting the selector test's invalid struct field exposed an off-by-one in the three nested-block-start expectations: the fixture searched for the preceding whitespace instead of the actual opening brace.
+- The Go run [50266487669](https://github.com/jilieryuyi/go-headless/actions/runs/50266487669) failed those three assertions; corrected the expected offset to search for the actual `{ color` token in commit `7d39c17d`.
+- The Fuzz run [50266487744](https://github.com/jilieryuyi/go-headless/actions/runs/50266487744) was still running at last inspection.
+- Exact-head verification for the offset correction is pending. Stage remains IN PROGRESS.
