@@ -1905,3 +1905,49 @@ func TestCSSFieldsetAggregateValidityIncludesIntrinsicConstraints(t *testing.T) 
 		}
 	}
 }
+
+
+func TestCSSFormAggregateValidityRespectsDisabledFieldsetAndLegendException(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="disabled-only-form">
+			<fieldset disabled>
+				<input id="fieldset-disabled-required" required>
+				<fieldset disabled>
+					<legend><input id="nested-legend-still-disabled" required></legend>
+				</fieldset>
+			</fieldset>
+		</form>
+		<form id="legend-exception-form">
+			<fieldset disabled>
+				<legend><input id="legend-exception-required" required></legend>
+				<input id="fieldset-sibling-disabled" required>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#disabled-only-form:valid`,
+		`#fieldset-disabled-required:disabled`,
+		`#nested-legend-still-disabled:disabled`,
+		`#legend-exception-form:invalid`,
+		`#legend-exception-required:invalid`,
+		`#fieldset-sibling-disabled:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#disabled-only-form:invalid`,
+		`#legend-exception-form:valid`,
+		`#legend-exception-required:disabled`,
+		`#fieldset-sibling-disabled:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
