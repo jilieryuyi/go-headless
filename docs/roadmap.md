@@ -1249,8 +1249,9 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 
 ### Stage 157 — CSS shorthand expansion and cascade boundaries
 
-<badge color="secondary">PLANNED</badge>
+<badge color="warning">IN PROGRESS</badge>
 
-- [ ] Audit shorthand-to-longhand expansion across order, importance, specificity, and stylesheet order.
-- [ ] Cover supported margin, padding, and overflow behavior in computed styles.
+- [x] Added computed-style coverage for shorthand/longhand order and importance.
+- [x] Covered specificity, stylesheet source order, and overflow axis expansion.
+- [ ] Verify CI and fix any reproducible defect.
 - Detailed record: [Stage 157](development/157-stage-2-css-shorthand-cascade-boundaries.md).
