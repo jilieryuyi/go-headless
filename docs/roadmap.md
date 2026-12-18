@@ -876,3 +876,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Document the test and verification plan.
 - [ ] Verify regular cross-platform CI and bounded Fuzz on the source commit.
 - [ ] Review runtime evidence before changing production matching behavior.
+
+
+### Stage 135 — CSS `:has()` malformed long relative-selector boundaries
+
+- [x] Add 1,024-compound malformed-chain parser regression cases in root `css_test.go`.
+- [x] Cover dangling and consecutive combinators after a long valid prefix.
+- [x] Document the stage and verification plan.
+- [ ] Verify regular cross-platform CI and bounded Fuzz on the source commit.
