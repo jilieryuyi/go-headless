@@ -10,7 +10,9 @@ Model the static default selectedness of a single-select control when no option 
 - [x] When no option has an explicit selected attribute, apply bounded default-selection behavior only to a single-line single-select and choose the first eligible option.
 - [x] Preserve placeholder-label invalidity when the implicitly selected first option is the empty first option.
 - [x] Add colocated root `css_test.go` regressions for ordinary first option, empty placeholder, disabled first option, multiple, and size-greater-than-one cases.
-- [ ] Run focused/full tests, vet, cross-platform CI, and bounded CSS fuzzing; record results without blocking later stages.
+- [x] Ubuntu and Windows full tests/vet passed in run `50294177453`.
+- [x] All bounded CSS fuzz stages passed in run `50294177479`.
+- [ ] macOS remains queued.
 
 ## Scope
 
