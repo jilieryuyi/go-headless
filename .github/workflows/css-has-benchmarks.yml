@@ -22,14 +22,7 @@ jobs:
         env:
           CGO_ENABLED: '0'
         run: |
-          go test -run '^$' -bench '^BenchmarkCSSHasRelativeMemoCache(Allocations|Only) -benchmem -count=5 | tee css-has-memo-benchmarks.txt
-      - name: Upload benchmark results
-        uses: actions/upload-artifact@v4
-        with:
-          name: css-has-memo-benchmarks
-          path: css-has-memo-benchmarks.txt
-          if-no-files-found: error
- -benchmem -count=5 | tee css-has-memo-benchmarks.txt
+          go test -run '^$' -bench '^BenchmarkCSSHasRelativeMemoCache(Allocations|Only)$' -benchmem -count=5 | tee css-has-memo-benchmarks.txt
       - name: Upload benchmark results
         uses: actions/upload-artifact@v4
         with:
