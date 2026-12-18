@@ -969,3 +969,76 @@ func TestGetElementsCollectionInvalidReceivers(t *testing.T) {
 		t.Fatal("collection lookup on nil element returned a non-nil result")
 	}
 }
+
+
+func TestElementAttributeNamesAndCount(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" title="hello" data-mode="fast"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+	if got, want := element.AttributeNames(), []string{"id", "title", "data-mode"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("AttributeNames() = %#v, want %#v", got, want)
+	}
+	if got := element.AttributeCount(); got != 3 {
+		t.Fatalf("AttributeCount() = %d, want 3", got)
+	}
+	if err := element.SetAttribute("aria-label", "target"); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := element.AttributeNames(), []string{"id", "title", "data-mode", "aria-label"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("AttributeNames() after SetAttribute = %#v, want %#v", got, want)
+	}
+	if got := element.AttributeCount(); got != 4 {
+		t.Fatalf("AttributeCount() after SetAttribute = %d, want 4", got)
+	}
+}
+
+func TestElementToggleAttribute(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" hidden=""></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	element := doc.GetElementByID("target")
+
+	if present, err := element.ToggleAttribute("hidden"); err != nil || present {
+		t.Fatalf("ToggleAttribute(hidden) = %v, %v; want false, nil", present, err)
+	}
+	if element.HasAttribute("hidden") {
+		t.Fatal("ToggleAttribute did not remove existing attribute")
+	}
+	if present, err := element.ToggleAttribute("disabled"); err != nil || !present {
+		t.Fatalf("ToggleAttribute(disabled) = %v, %v; want true, nil", present, err)
+	}
+	if value, ok := element.GetAttribute("disabled"); !ok || value != "" {
+		t.Fatalf("new boolean attribute = %q, %v; want empty value, true", value, ok)
+	}
+	if present, err := element.ToggleAttribute("disabled", true); err != nil || !present {
+		t.Fatalf("ToggleAttribute(disabled, true) = %v, %v; want true, nil", present, err)
+	}
+	if present, err := element.ToggleAttribute("disabled", false); err != nil || present {
+		t.Fatalf("ToggleAttribute(disabled, false) = %v, %v; want false, nil", present, err)
+	}
+	if present, err := element.ToggleAttribute("hidden", true); err != nil || !present {
+		t.Fatalf("ToggleAttribute(hidden, true) = %v, %v; want true, nil", present, err)
+	}
+	if _, err := element.ToggleAttribute("bad name"); err == nil {
+		t.Fatal("ToggleAttribute accepted an invalid attribute name")
+	}
+	if _, err := element.ToggleAttribute("disabled", true, false); err == nil {
+		t.Fatal("ToggleAttribute accepted multiple force arguments")
+	}
+	if element.HasAttribute("bad name") {
+		t.Fatal("invalid toggle unexpectedly mutated attributes")
+	}
+}
+
+func TestElementAttributeIntrospectionInvalidReceiver(t *testing.T) {
+	var element *Element
+	if element.AttributeNames() != nil || element.AttributeCount() != 0 {
+		t.Fatal("attribute introspection on nil receiver returned data")
+	}
+	if _, err := element.ToggleAttribute("hidden"); err == nil {
+		t.Fatal("ToggleAttribute on nil receiver succeeded")
+	}
+}
