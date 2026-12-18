@@ -339,3 +339,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Apply the argument's specificity rather than counting `:not()` as a pseudo-class.
 - [x] Add matching, rejection, and cascade regression tests to `css_test.go`.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows; resolve Stage 063's prior test failure.
+
+
+### Stage 065 — CSS :is() and :where() functional pseudo-classes
+
+- [x] Parse forgiving selector lists inside `:is()` and `:where()`, retaining valid branches and rejecting an empty valid list.
+- [x] Match compound and complex selector branches through the existing selector engine.
+- [x] Apply maximum argument specificity for `:is()` and zero specificity for `:where()`.
+- [x] Add matching, invalid-branch recovery, complex-branch, and cascade regression tests to `css_test.go`.
+- [ ] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
