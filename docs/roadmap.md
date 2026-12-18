@@ -3649,7 +3649,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 378 — CSS namespace context in :nth-child() selector filters
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify missing stylesheet namespace propagation into `:nth-child(... of ...)` and `:nth-last-child(... of ...)` filters.
-- [ ] Forward namespace bindings and default namespace into sibling filter matching.
-- [ ] Add colocated HTML/SVG/default namespace regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 379.
+- [x] Forward namespace bindings and default namespace into sibling filter matching (`593f246`).
+- [x] Add colocated HTML/SVG/default namespace regressions in css_test.go (`db77d56`).
+- [ ] Verify tests, vet, and CSS fuzzing; Go run [50414316870](https://github.com/jilieryuyi/go-headless/actions/runs/50414316870) and CSS fuzz run [50414316858](https://github.com/jilieryuyi/go-headless/actions/runs/50414316858) are queued; CI does not block Stage 379.
 - Detailed record: [378-stage-2-css-nth-child-namespace-context.md](development/378-stage-2-css-nth-child-namespace-context.md).
