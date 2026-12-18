@@ -62,3 +62,9 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 - Corrected fixture commit `538f6588256d2fe118e20d2ee060785a2de057b4`: Go Ubuntu and Windows jobs completed successfully; macOS was queued at the last check. CSS selector/dependency Fuzz remained in progress.
 - Added the `:nth-child(1 of #a\\3E b)` sibling-filter and specificity regression in `69baa6cd85d980636d16f6d45e04abfaa33428fe`.
 - Latest Go run: [50276173722](https://github.com/jilieryuyi/go-headless/actions/runs/50276173722), queued. Latest CSS Fuzz run: [50276173715](https://github.com/jilieryuyi/go-headless/actions/runs/50276173715), queued. No exact-head test result is available yet.
+
+
+## Nested filtered-list specificity regression
+
+- Added `TestCSSNthChildOfNestedIsEscapedIdentifierSpecificity`: the `of :is(.active, #a\\3E b)` filter must match an escaped DOM ID and contribute the maximum nested `:is()` specificity to `:nth-child()`; a competing two-class selector verifies the cascade result.
+- This extends the existing direct escaped-ID `of` test without changing production code. Test remains in root `css_test.go`.

@@ -6530,3 +6530,24 @@ func TestCSSNthChildOfEscapedIdentifierSpecificity(t *testing.T) {
 		t.Errorf(":nth-child(1 of #escaped-id) specificity/matching color = %q, want red", got)
 	}
 }
+
+
+func TestCSSNthChildOfNestedIsEscapedIdentifierSpecificity(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		".active.featured { color: red; }"+
+		"li:nth-child(2 of :is(.active, #a\\3E b)) { color: blue; }"+
+		"</style></head><body><ul>"+
+		"<li class=\"active\"></li>"+
+		"<li id=\"a&gt;b\" class=\"active featured\"></li>"+
+		"</ul></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#a\\3E b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("nested :is() escaped-ID filter specificity color = %q, want blue", got)
+	}
+}
