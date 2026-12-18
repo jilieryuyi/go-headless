@@ -4747,3 +4747,37 @@ func TestCSSUnsupportedPseudoClassesAndPseudoElementsAreRejected(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSSelectorCommentsAreRemovedWithoutCreatingWhitespace(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main class="root">
+		<section class="featured"><span id="target" data-value="a/*literal*/b"></span></section>
+		<aside id="aside"></aside>
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		"main/*comment*/.root > section/*comment*/.featured span#target",
+		"main/*comment*/>section span#target",
+		"main >/*comment*/section span#target",
+		"main/*comment*/ section span#target",
+		"main /*comment*/section span#target",
+		"main > section:is(.featured/* ) , ] */ , .missing) span#target",
+		"main > section:not(.missing/* ) , ] */) span#target",
+		`main > section span[data-value="a/*literal*/b"]#target`,
+	} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != "target" {
+			t.Errorf("selector comment handling failed for %q: got %#v", selector, got)
+		}
+	}
+
+	if got := findCSSMatch(doc.root, "main/*comment*/section"); got != nil {
+		t.Errorf("comment without surrounding whitespace incorrectly created a descendant combinator: %#v", got)
+	}
+	if got := findCSSMatch(doc.root, "main/*unterminated > section"); got == nil || got.Data != "main" {
+		t.Errorf("unterminated trailing comment should consume to EOF after the valid prefix, got %#v", got)
+	}
+}
