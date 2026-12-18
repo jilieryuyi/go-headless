@@ -6085,7 +6085,7 @@ func TestParseCSSDeclarationsRejectsStructurallyMalformedValues(t *testing.T) {
 	}
 	for _, input := range []string{
 		"color: fn([one]);",
-		"color: url(image);",
+		"--payload: url(image);",
 		"color: red; background: blue",
 		"content: \"a;b:c\";",
 	} {
