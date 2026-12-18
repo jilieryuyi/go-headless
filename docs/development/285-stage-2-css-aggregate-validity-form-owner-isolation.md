@@ -22,3 +22,9 @@ This stage is limited to static parsed HTML form ownership and aggregate pseudo-
 - Regression test committed; CI validation pending.
 
 Test commit: [3019e26326c6c14137b536cbfe5a6b16c2e215e7](https://github.com/jilieryuyi/go-headless/commit/3019e26326c6c14137b536cbfe5a6b16c2e215e7).
+
+## CI update
+
+- Exact test commit: [3019e26326c6c14137b536cbfe5a6b16c2e215e7](https://github.com/jilieryuyi/go-headless/commit/3019e26326c6c14137b536cbfe5a6b16c2e215e7).
+- Workflow run: [50308796301](https://github.com/jilieryuyi/go-headless/actions/runs/50308796301).
+- Last checked: Ubuntu and Windows jobs in progress; macOS job queued. No platform result is claimed yet.
