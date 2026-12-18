@@ -4885,6 +4885,8 @@ func FuzzCSSDeclarationScannerDeterminism(f *testing.F) {
 		"color: fn(broken; background: red",
 		"color]: red; background: blue",
 		"color: fn([broken}): red; background: blue",
+		"color: red\\",
+		"background: url(image\\",
 		"color: [broken; background: red",
 		"color: fn([broken); background: red",
 		"color: fn({label: one; next: two}; background: red",
