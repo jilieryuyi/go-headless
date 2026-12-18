@@ -2526,8 +2526,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: PLANNED — CI BEHAVIORAL FAILURES DIAGNOSED**
 
 - [x] Restore compilation of the CSS indeterminate test file in Stage 260.
-- [ ] Correct datalist validity pseudo-class boundaries.
-- [ ] Correct checked required-radio group validity propagation.
+- [x] Correct datalist validity pseudo-class boundaries.
+- [x] Correct checked required-radio group validity propagation.
 - [ ] Resolve type-qualified progress `:not()` regression.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [261-stage-2-css-validity-pseudo-class-regressions.md](development/261-stage-2-css-validity-pseudo-class-regressions.md).
