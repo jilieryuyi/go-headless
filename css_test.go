@@ -5752,3 +5752,19 @@ func TestParseCSSBlockEndPreservesMalformedFunctionRecovery(t *testing.T) {
 		t.Errorf("following rule color = %q, want blue", got)
 	}
 }
+
+
+func TestLooksLikeCSSDeclarationStopsAtRuleBoundaries(t *testing.T) {
+	if !looksLikeCSSDeclaration(" overflow: hidden; }") {
+		t.Fatal("valid declaration prefix should be recognized")
+	}
+	for _, source := range []string{
+		"} .parent { margin-top: 10px;",
+		"{ color: red;",
+		"; color: red;",
+	} {
+		if looksLikeCSSDeclaration(source) {
+			t.Errorf("looksLikeCSSDeclaration(%q) = true, want false", source)
+		}
+	}
+}
