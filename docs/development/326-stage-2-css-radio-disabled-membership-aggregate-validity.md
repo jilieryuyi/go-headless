@@ -7,14 +7,14 @@ Verify that radio-group checkedness and constraint-validation barredness interac
 ## Plan and progress
 
 - [x] Review radio grouping by tree root, name, and form owner, plus disabled-control validation candidacy.
-- [ ] Add colocated tests in `css_validity_container_test.go` for disabled checked peers in a required radio group.
-- [ ] Verify an enabled required radio is satisfied by a checked disabled peer in the same group.
-- [ ] Verify the disabled peer itself matches neither `:valid` nor `:invalid`.
-- [ ] Verify a disabled required radio does not independently poison unrelated form aggregates when its enabled group peer is checked.
-- [ ] Verify a same-name radio with a different form owner cannot satisfy the required group.
+- [x] Add colocated tests in `css_validity_container_test.go` for disabled checked peers in a required radio group.
+- [x] Verify an enabled required radio is satisfied by a checked disabled peer in the same group.
+- [x] Verify the disabled peer itself matches neither `:valid` nor `:invalid`.
+- [x] Verify a disabled required radio does not independently poison form aggregates when its enabled group peer is checked.
+- [x] Verify a same-name radio with a different form owner cannot satisfy the required group.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 327.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
