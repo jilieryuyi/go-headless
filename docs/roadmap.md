@@ -3515,8 +3515,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 366 — HTML namespace applicability for checked/default/indeterminate pseudo-classes
-**Status: PLANNED**
-- [ ] Restrict `:checked`, `:default`, and `:indeterminate` to applicable HTML namespace controls / progress elements.
-- [ ] Add colocated SVG / MathML foreign-content and HTML integration-point tests in css_default_state_test.go.
-- [ ] Verify exact-head Go tests and vet on Ubuntu, Windows, and macOS; CI does not block Stage 367.
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TEST COMMITTED; EXACT-HEAD VALIDATION PENDING**
+- [x] Restrict `:checked`, `:default`, and `:indeterminate` to applicable HTML namespace controls / progress elements in css.go.
+- [x] Add colocated SVG / MathML foreign-content and HTML integration-point tests in css_default_state_test.go.
+- [x] Commit tests `dd52562` and implementation `076d6ba`.
+- [ ] Exact-head Go tests and vet on Ubuntu, Windows, and macOS pending; CI does not block Stage 367.
 - Detailed record: [366-stage-2-css-checked-default-indeterminate-namespace.md](development/366-stage-2-css-checked-default-indeterminate-namespace.md).
