@@ -17,4 +17,5 @@ CSS keyword matching is ASCII case-insensitive. Ensure the trailing `!important`
 - [x] Audited `findCSSImportantSuffix`; it currently uses `strings.EqualFold` for the keyword comparison.
 - [x] Add table-driven tests for ASCII variants, whitespace, and Unicode lookalikes in root `css_test.go` (initial test commit `b646ec5c`; declaration-level coverage `067a77e1`).
 - [x] Align keyword matching with CSS ASCII-only folding and verify declaration parsing retains Unicode-lookalike text without marking it important (production commit `a2dbc347`).
-- [ ] Exact-head Go tests/vet and bounded CSS Fuzz pending; workflow runs `50256289693`, `50256289764`, `50256257899`, and `50256257814` are queued. CI does not block the next increment.
+- [x] Ubuntu and Windows Go tests/vet passed on production commit `a2dbc347` in run `50256257899`; the declaration-level test commit `067a77e1` also passed Ubuntu/Windows in run `50256289693`.
+- [ ] macOS remains queued in both runs; bounded CSS Fuzz is in progress in runs `50256257814` and `50256289764`. CI does not block the next increment.
