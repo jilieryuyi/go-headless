@@ -2623,6 +2623,10 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
     }
    }
    if !selected { return false }
+  } else if tag == "input" && cssInputType(node) == "checkbox" {
+   // A required checkbox is value-missing when it is not checked; its
+   // submitted value attribute does not determine checkedness.
+   if !hasCSSAttribute(node, "checked") { return false }
   } else if !hasValue || value == "" { return false }
  }
  if tag == "input" {
