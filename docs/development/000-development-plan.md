@@ -2009,3 +2009,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Verify exact-head tests/vet, cross-platform CI, and bounded selector Fuzz.
 - [ ] Verify tests/vet, cross-platform CI, and bounded selector Fuzz.
 - Detailed record: [209-stage-2-css-has-relative-list-error-handling.md](209-stage-2-css-has-relative-list-error-handling.md).
+
+
+### Stage 210 — CSS :has() escaped nested pseudo detection
+
+- [x] Identify mismatch between escape-skipping nested :has() pre-scan and later decoded pseudo-name normalization.
+- [ ] Add escaped nested :has() rejection regressions and false-positive controls.
+- [ ] Fix detection based on decoded pseudo-class identifiers.
+- [ ] Verify tests/vet, cross-platform CI, and bounded selector Fuzz.
+- Detailed record: [210-stage-2-css-has-escaped-nesting-detection.md](210-stage-2-css-has-escaped-nesting-detection.md).
