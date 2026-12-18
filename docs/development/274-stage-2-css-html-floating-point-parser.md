@@ -33,3 +33,8 @@ Use HTML's floating-point token grammar for static number/range validity rather 
 
 Implementation commits: [de7b6d56dfad8ba23bd246a20f07730aae850dc9](https://github.com/jilieryuyi/go-headless/commit/de7b6d56dfad8ba23bd246a20f07730aae850dc9), [f81802ca0754aa2d8115489bb06209a227bd0165](https://github.com/jilieryuyi/go-headless/commit/f81802ca0754aa2d8115489bb06209a227bd0165).
 Test commits: [3ab88a8b233a4bd566e3b3fc1a1508c340095e78](https://github.com/jilieryuyi/go-headless/commit/3ab88a8b233a4bd566e3b3fc1a1508c340095e78), [8aa9489e68ee00d983729ed8b9e0d3cc598ade7c](https://github.com/jilieryuyi/go-headless/commit/8aa9489e68ee00d983729ed8b9e0d3cc598ade7c).
+
+## CI update
+
+- [x] Exact-head run [50304865428](https://github.com/jilieryuyi/go-headless/actions/runs/50304865428): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS remained queued at last check.
