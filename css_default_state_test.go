@@ -271,3 +271,38 @@ func TestCSSDefaultSubmitterMixedCaseButtonTypesRespectExplicitFormOwners(t *tes
 		}
 	}
 }
+
+func TestCSSCheckedAndDefaultPseudoClassesUseCaseInsensitiveInputTypes(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="mixed-input-types">
+			<input id="uppercase-checked-checkbox" type="CHECKBOX" checked>
+			<input id="uppercase-unchecked-checkbox" type="cHeCkBoX">
+			<input id="uppercase-checked-radio" type="RADIO" checked>
+			<input id="uppercase-unchecked-radio" type="rAdIo">
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#uppercase-checked-checkbox:checked`,
+		`#uppercase-checked-checkbox:default`,
+		`#uppercase-checked-radio:checked`,
+		`#uppercase-checked-radio:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#uppercase-unchecked-checkbox:checked`,
+		`#uppercase-unchecked-checkbox:default`,
+		`#uppercase-unchecked-radio:checked`,
+		`#uppercase-unchecked-radio:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
