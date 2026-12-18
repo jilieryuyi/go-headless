@@ -1796,5 +1796,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Audit :is() maximum and :where() zero-specificity composition within :has().
 - [x] Add nested pseudo-class specificity regressions to root `css_test.go`.
-- [ ] Run exact-head Go tests/vet, bounded selector Fuzz, and cross-platform CI.
+- [x] Ubuntu and Windows full Go tests/vet passed (run `50278474112`).
+- [ ] macOS remains queued; bounded relative-selector Fuzz is running (run `50278474185`).
 - Detailed record: [Stage 205](development/205-stage-2-css-has-nested-pseudo-specificity.md).
