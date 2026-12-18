@@ -381,6 +381,34 @@ func TestCSSSiblingCombinators(t *testing.T) {
 	}
 }
 
+func TestCSSSelectorEscapedFunctionalPseudoClassIdentifiers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="first" class="item"></div><div id="target" class="item"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		selector string
+		wantID   string
+	}{
+		{selector: `:i\73 (#target, .missing)`, wantID: "target"},
+		{selector: `div:n\6ft(.missing)`, wantID: "first"},
+		{selector: `div:n\6ft(.missing)#target`, wantID: "target"},
+		{selector: `div:n\74 h-child(2)`, wantID: "target"},
+		{selector: `div:i\73 (:n\6ft(.missing))#target`, wantID: "target"},
+	}
+	for _, tt := range tests {
+		got := findCSSMatch(doc.root, tt.selector)
+		if got == nil || attribute(got, "id") != tt.wantID {
+			t.Errorf("findCSSMatch(%q) = %#v, want element #%s", tt.selector, got, tt.wantID)
+		}
+	}
+	for _, selector := range []string{`:n\6f(#target)`, `:i\73 (`} {
+		if selectors := parseSelectorList(selector); len(selectors) != 0 {
+			t.Errorf("malformed escaped functional pseudo-class %q parsed as %#v", selector, selectors)
+		}
+	}
+}
+
 func TestCSSSelectorEscapedPseudoClassIdentifiers(t *testing.T) {
 	for _, source := range []string{`:\72 oot`, `:\72oot`, `:\72 \6f ot`} {
 		selectors := parseSelectorList(source)
