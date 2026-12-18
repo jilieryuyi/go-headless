@@ -1583,10 +1583,24 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	for property, candidate := range candidates {
 		if strings.HasPrefix(property, "--") { continue }
 		value := candidate.value
+		// CSS-wide keywords are recognized on the authored declaration, before
+		// var() substitution. A keyword produced by substitution is ordinary
+		// component-value data and makes the declaration invalid at computed-value
+		// time; it must not acquire inherit/initial/unset semantics retroactively.
+		if strings.EqualFold(value, "inherit") ||
+			strings.EqualFold(value, "initial") ||
+			strings.EqualFold(value, "unset") {
+			applyCSSWideValue(values, node, property, value, rules, cache)
+			continue
+		}
 		resolved, ok := resolveCSSVariables(value, customProperties, nil)
 		if !ok { continue } // Invalid at computed-value time; retain modeled initial/inherited value.
-		value = resolved
-		applyCSSWideValue(values, node, property, value, rules, cache)
+		if strings.EqualFold(resolved, "inherit") ||
+			strings.EqualFold(resolved, "initial") ||
+			strings.EqualFold(resolved, "unset") {
+			continue
+		}
+		values[property] = resolved
 	}
 	cache[node] = values
 	return values
