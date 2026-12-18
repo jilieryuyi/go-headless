@@ -51,7 +51,7 @@ Implementation order is parser representation, stylesheet-scoped namespace decla
 - `parseCSS` consumes `@namespace` statements in source order, so later declarations affect later rules without mutating earlier rules.
 - Supported declaration URI forms in this substage: quoted strings and `url(...)`; selector prefixes are validated before being stored.
 - Colocated tests cover prefixed declarations, default declarations, URL forms, invalid prefixes, and rule snapshot isolation.
-- First exact-head Go CI on `5688b5c` exposed a fixture issue: the parser-only test used qualified selectors before selector matching existed (Ubuntu run `50332036518`, Ubuntu and Windows failed at that test; macOS was queued). The fixture now uses unqualified type selectors so this substage tests declaration parsing only (`78b8c45`). A fresh exact-head run for the correction has not yet appeared; CSS fuzz run `50332036576` remains in progress. Selector matching remains explicitly pending.
+- First exact-head Go CI on `5688b5c` exposed a fixture issue: the parser-only test used qualified selectors before selector matching existed (Ubuntu run `50332036518`, Ubuntu and Windows failed at that test; macOS was queued). The fixture now uses unqualified type selectors so this substage tests declaration parsing only (`78b8c45`). The corrected parser-only run `50332236266` passed on Ubuntu; Windows and macOS were still pending at the time. The subsequent selector-matching run exposed an attribute-pipe tokenization regression, corrected in `59569d3`.
 
 
 ## Substage 374B — namespace-qualified selector matching
@@ -61,4 +61,4 @@ Implementation order is parser representation, stylesheet-scoped namespace decla
 - Propagated stylesheet namespace context into nested `:not()`, `:is()`, `:where()`, and relative selectors used by `:has()`.
 - Added colocated matching regressions for SVG / MathML / HTML namespaces, wildcard and empty namespace forms, default namespace behavior, and nested `:is()` / `:not()` (`203ec62`).
 - Implementation commits: `5193220` (selector context), `406fb19` (qualified type matching), `fce671f` (functional pseudo propagation), `15c7209` (escaped prefixes), `40d58e6` (empty namespace URI).
-- Exact-head Go CI run `50332662700` and CSS fuzz run `50332662617` are in progress; CI remains non-blocking for subsequent work.
+- Exact-head Go CI run `50332662700` exposed a regression: the initial namespace-prefix detector also treated the `[attr|=value]` operator and escaped pipes as namespace separators. The detector is now restricted to the leading type-selector segment (`59569d3`). Corrected exact-head Go run `50332867030` is underway (Ubuntu / Windows running, macOS queued); CSS fuzz run `50332867179` is in progress. CI remains non-blocking for subsequent work.
