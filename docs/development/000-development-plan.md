@@ -1764,3 +1764,6 @@ Stage 184 follow-up: corrected Go run 50265683954 passed most packages but expos
 
 
 Stage 184 latest block-start CI: Go run 50266319941 failed to compile because the new regression referenced cssSelector.raw (the type exposes parts); fixed in 37234422. CSS Fuzz run 50266320009 failed in the same cycle. Await exact-head rerun; do not mark Stage complete.
+
+
+Stage 184 follow-up: Go run 50266487669 exposed off-by-one expectations in the nested block-start tests (the fixture selected preceding whitespace). Corrected to assert the opening-brace offset in 7d39c17d. Fuzz run 50266487744 was still running; exact-head CI pending.
