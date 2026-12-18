@@ -5262,3 +5262,45 @@ func TestCSSVarFunctionBoundaryIncludesNonASCIINameBytes(t *testing.T) {
 		t.Errorf("cssCustomPropertyReferences(%q) = %#v; want [--theme]", separated, refs)
 	}
 }
+
+
+func TestCSSVarResolvesEscapedCustomPropertyNames(t *testing.T) {
+	custom := map[string]string{
+		"--theme":   "teal",
+		"--éclair": "purple",
+	}
+	cases := []struct {
+		name, input, want string
+	}{
+		{name: "hex escape with terminator", input: String.raw`var(--\74 heme)`, want: "teal"},
+		{name: "hex escape without terminator", input: String.raw`var(--\74heme)`, want: "teal"},
+		{name: "simple escape", input: String.raw`var(--th\65 me)`, want: "teal"},
+		{name: "unicode code point", input: String.raw`var(--\e9 clair)`, want: "purple"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := resolveCSSVariables(tc.input, custom, nil)
+			if !ok || got != tc.want {
+				t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", tc.input, got, ok, tc.want)
+			}
+			refs := cssCustomPropertyReferences(tc.input)
+			decoded := "--theme"
+			if tc.want == "purple" { decoded = "--éclair" }
+			if len(refs) != 1 || refs[0] != decoded {
+				t.Errorf("cssCustomPropertyReferences(%q) = %#v, want [%q]", tc.input, refs, decoded)
+			}
+		})
+	}
+}
+
+func TestCSSDeclarationsAndVarShareEscapedCustomPropertyNames(t *testing.T) {
+	decls := parseCSSDeclarations(String.raw`--\74 heme: teal; color: var(--\74 heme)`)
+	custom, ok := decls["--theme"]
+	if !ok || custom.value != "teal" {
+		t.Fatalf("escaped custom property declaration = %#v, present=%v; want --theme: teal", custom, ok)
+	}
+	got, valid := resolveCSSVariables(decls["color"].value, map[string]string{"--theme": custom.value}, nil)
+	if !valid || got != "teal" {
+		t.Errorf("escaped var() reference resolved to (%q, %v), want (teal, true)", got, valid)
+	}
+}
