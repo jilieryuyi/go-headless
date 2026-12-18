@@ -23,11 +23,11 @@ Make `:nth-of-type()` and `:nth-last-of-type()` count siblings by expanded eleme
 ## Progress
 
 - [x] Audit nth-of-type sibling filtering and identify missing namespace comparison.
-- [ ] Include namespace URI in same-type sibling filtering.
-- [ ] Add colocated mixed-namespace nth-of-type regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing.
+- [x] Include namespace URI in same-type sibling filtering (`a84c905`).
+- [x] Add colocated mixed-namespace nth-of-type regressions in `css_test.go` (`690b1aa`).
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing. Initial runs for implementation head `690b1aa64fba0685b44e1097a1f0439d9a18b7f0`: Go [50414464782](https://github.com/jilieryuyi/go-headless/actions/runs/50414464782), fuzz [50414464808](https://github.com/jilieryuyi/go-headless/actions/runs/50414464808); a follow-up test-call-site fix is committed as `44df228` and requires fresh validation.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-PLANNED; audit complete. Stage 378 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; CI validation pending. Stage 378 validation remains independently tracked.
