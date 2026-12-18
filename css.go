@@ -1921,12 +1921,12 @@ func hasCSSAttribute(node *xhtml.Node, name string) bool {
 // are exempt, as required by the HTML disabled-fieldset rules.
 func isCSSDisabledByFieldset(node *xhtml.Node) bool {
  for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
-  if ancestor.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(ancestor.Data, "fieldset") || !hasCSSAttribute(ancestor, "disabled") {
+  if ancestor.Type != xhtml.ElementNode || ancestor.Namespace != "" || !equalCSSASCIIInsensitive(ancestor.Data, "fieldset") || !hasCSSAttribute(ancestor, "disabled") {
    continue
   }
   var firstLegend *xhtml.Node
   for child := ancestor.FirstChild; child != nil; child = child.NextSibling {
-   if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "legend") {
+   if child.Type == xhtml.ElementNode && child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "legend") {
     firstLegend = child
     break
    }
@@ -2358,7 +2358,7 @@ func isCSSFormControl(node *xhtml.Node) bool {
 
 func isCSSInsideDatalist(node *xhtml.Node) bool {
  for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
-  if ancestor.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(ancestor.Data, "datalist") {
+  if ancestor.Type == xhtml.ElementNode && ancestor.Namespace == "" && equalCSSASCIIInsensitive(ancestor.Data, "datalist") {
    return true
   }
  }
