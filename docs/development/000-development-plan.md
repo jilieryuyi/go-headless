@@ -1549,10 +1549,21 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 ### Stage 173 — CSS var() function simple-block boundaries
 
-**Status: IN PROGRESS**
+**Status: IMPLEMENTED; CI PARTIALLY VERIFIED**
 
 - [x] Audit found that matching the closing parenthesis of var() ignores nested square-bracket and curly-brace blocks; both value substitution and dependency scanning share this boundary logic.
-- [ ] Add regressions for nested simple blocks and dependency extraction.
-- [ ] Track all three simple-block types in the shared function boundary scanner.
-- [ ] Validate exact production head with Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- [x] Added regressions for nested simple blocks, quoted/escaped delimiters, and dependency-reference extraction in root `css_test.go` (test commit `0cb0efc0`).
+- [x] Extended the existing `findCSSFunctionEnd` scanner and reused it in substitution and dependency extraction (production commit `df595f74`).
+- [x] Exact production head `df595f74`: Ubuntu and Windows tests passed; macOS queued. [ ] bounded CSS Fuzz still running at last check. CI remains non-blocking.
 - Detailed record: [173-stage-2-css-var-function-simple-block-boundaries.md](173-stage-2-css-var-function-simple-block-boundaries.md).
+
+
+### Stage 174 — CSS function boundary delimiter pairing
+
+**Status: IN PROGRESS**
+
+- [x] Audit found that Stage 173's independent delimiter counters do not enforce properly nested delimiter types; crossed sequences such as `([)]` can be accepted.
+- [ ] Add malformed/crossed-delimiter tests and valid mixed-nesting controls.
+- [ ] Replace counters with a typed delimiter stack while preserving CSS strings and escapes.
+- [ ] Validate exact production head with Go tests/vet and bounded CSS Fuzz; CI remains non-blocking.
+- Detailed record: [174-stage-2-css-function-boundary-delimiter-pairing.md](174-stage-2-css-function-boundary-delimiter-pairing.md).
