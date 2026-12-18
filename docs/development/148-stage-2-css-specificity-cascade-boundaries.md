@@ -23,7 +23,7 @@ Audit the consistency of selector specificity calculation and cascade outcomes f
 
 ## Progress
 
-<badge color="warning">IMPLEMENTED — VERIFICATION PENDING</badge> Stage 147 is complete. Initial source inspection found specificity and cascade coverage for common functional pseudo-classes; this stage will focus on boundary combinations and testable tuple/cascade invariants before changing production code.
+<badge color="success">COMPLETE</badge> Stage 148 implementation and verification are complete. Initial source inspection found specificity and cascade coverage for common functional pseudo-classes; this stage will focus on boundary combinations and testable tuple/cascade invariants before changing production code.
 
 
 ## Initial implementation
@@ -76,3 +76,17 @@ Corrected the regression fixtures to contain one CSS escape backslash (rather th
 Added `TestCSSSelectorEscapedStructuralPunctuationMatching` to ensure the new reversible marker encoding still matches DOM class and ID values containing escaped colon, dot, and square-bracket punctuation. Test commit: `f54fb3253d8341821effbee642107e9c501a9f2b`.
 
 Exact-head verification for this additional test is pending: [Go run 50246900765](https://github.com/jilieryuyi/go-headless/actions/runs/50246900765) (Ubuntu test/vet passed; macOS and Windows still running) and [Fuzz run 50246900778](https://github.com/jilieryuyi/go-headless/actions/runs/50246900778) (queued). Earlier production-fix commit cross-platform test/vet and bounded Fuzz both passed: [50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497), [50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433).
+
+
+## Stage 148 closure
+
+- [x] Specificity tuple and lexicographic precedence coverage for functional pseudo-classes and nested selectors.
+- [x] Cascade integration coverage for non-matching selector-list branches, `:where()` zero specificity, and source-order ties.
+- [x] Fixed escaped punctuation being misread as selector delimiters during specificity scanning.
+- [x] Preserved escaped colon and square brackets through selector-name normalization/decoding.
+- [x] Added escaped identifier specificity and actual DOM matching regressions in root `css_test.go`.
+- [x] Exact-head cross-platform tests and vet passed on Ubuntu, Windows, and macOS: [run 50246900765](https://github.com/jilieryuyi/go-headless/actions/runs/50246900765).
+- [x] Exact-head bounded CSS relative-selector Fuzz passed: [run 50246900778](https://github.com/jilieryuyi/go-headless/actions/runs/50246900778). Log reports 312,377 executions in 30 seconds with no failures.
+- [x] Updated development plan and roadmap; archived this stage as complete.
+
+Stage 148 is closed. All CSS selector regression tests remain colocated in root `css_test.go`.
