@@ -911,4 +911,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Add 64-level alternating `:is()` / `:where()` nesting coverage.
 - [x] Assert balanced syntax, round-trip parsing, and rejection of a missing closer.
+- [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50242498417](https://github.com/jilieryuyi/go-headless/actions/runs/50242498417)).
+- [ ] Verify bounded relative-selector Fuzz (run [50242498380](https://github.com/jilieryuyi/go-headless/actions/runs/50242498380); still running at the latest check).
+
+- [Stage 2 CSS `:has()` mixed nested functional-selector lists](development/139-stage-2-css-has-mixed-nested-functional-selectors.md)
+
+### Stage 139 — CSS `:has()` mixed nested functional-selector lists
+
+- [x] Add mixed `:is()`, `:where()`, and `:not()` nesting and comma-scope coverage.
+- [x] Assert malformed `:not()` argument boundaries are rejected.
 - [ ] Verify exact-head cross-platform test/vet and bounded Fuzz.
