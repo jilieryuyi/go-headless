@@ -1207,7 +1207,7 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 - [x] Verify self-cycles, multi-node and disconnected cycles, and acyclic paths around cyclic components.
 - [x] Ensure only actual cycle members are invalidated; acyclic dependents and unrelated properties remain valid.
 - [x] Keep regression coverage in root `css_test.go`.
-- [x] Full tests/vet passed on all three CI platforms; bounded custom-property Fuzz passed.
+- [x] Full tests/vet passed on all three CI platforms. Bounded custom-property Fuzz is pending the corrected workflow in Stage 155.
 - Detailed plan: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](development/153-stage-2-css-custom-property-cycle-graph-boundaries.md).
 
 
@@ -1218,7 +1218,7 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 - [x] Remove comments without inserting synthetic whitespace; preserve only authored whitespace.
 - [x] Cover comments in compounds, combinator boundaries, nested functional selectors, and quoted attribute values.
 - [x] Cover unterminated comments and keep tests in root `css_test.go`.
-- [x] Full tests/vet passed on all three CI platforms; bounded CSS Fuzz passed.
+- [x] Full tests/vet passed on all three CI platforms. Bounded CSS Fuzz is pending the corrected workflow in Stage 155.
 - Detailed plan: [154-stage-2-css-selector-comment-tokenization.md](development/154-stage-2-css-selector-comment-tokenization.md).
 
 
