@@ -2390,3 +2390,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Preserve known non-text states and add colocated root css_test.go regressions.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [238-stage-2-css-text-entry-input-type-fallback.md](238-stage-2-css-text-entry-input-type-fallback.md).
+
+
+### Stage 237 follow-up — restore verified parsed-DOM expectation
+
+- [x] Review exact CI logs: #outer-default:default returns nil in the parsed document and must remain a negative assertion.
+- [x] Restore the verified expectation in root css_test.go; keep #inner-default as the positive assertion.
+- [x] Reuse successful Ubuntu/Windows tests and vet evidence from run 50289453012 on commit 85dc645b012ee11c005cf054f05c410962ed296b.
+- [ ] Re-run CI on the latest combined head and complete macOS validation.
