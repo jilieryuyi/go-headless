@@ -1189,3 +1189,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Reproduce and fix An+B subtraction overflow at minimum signed integer offset using overflow-safe arithmetic (production commit `c2272448`).
 - [x] Correct document-root expectation: document element is the document node's first element child.
 - [ ] Verify fixed production code on exact final head: [Go 50248293872](https://github.com/jilieryuyi/go-headless/actions/runs/50248293872), [Fuzz 50248293830](https://github.com/jilieryuyi/go-headless/actions/runs/50248293830).
+
+
+- [x] Retain native-int fast path for normal An+B matches; use `math/big` only on detected overflow boundaries (production commit `b9a5bbdc`).
+- [ ] Validate optimized final head across OSes and bounded Fuzz.
