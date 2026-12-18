@@ -2488,5 +2488,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [ ] Preserve selectedness of disabled options when checking required select validity.
 - [ ] Add colocated regressions for selected disabled options and disabled optgroups.
-- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Stage 248 implementation and colocated regressions committed.
+- [ ] Stage 248 Go CI run 50295930237 is in progress; CSS fuzz run 50295930245 is in progress.
 - Detailed record: [248-stage-2-css-required-select-disabled-selected-validity.md](248-stage-2-css-required-select-disabled-selected-validity.md).
