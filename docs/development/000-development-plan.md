@@ -1102,3 +1102,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 
 - Stage 148 CI feedback: initial run [50246047294](https://github.com/jilieryuyi/go-headless/actions/runs/50246047294) exposed a test fixture that did not match because `:where(#zero)` correctly failed. Updated to matching `:where(.featured)` in `779a71d383c1ebed286ecba3066e883696fe6d8a`; production code unchanged.
+
+
+- [x] Source audit found and fixed escaped punctuation being miscounted as CSS selector delimiters in specificity scanning; regression tests added in root `css_test.go`.
+- [ ] Re-run exact-head cross-platform tests/vet and bounded Fuzz after commits `77963dfe1d8eaf5c4f6f196453894560d35611a9` and `441c47091d1e913fd3c2f9095883e98a039c1c45`.
