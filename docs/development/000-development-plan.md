@@ -361,7 +361,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 ### Stage 067 — CSS :not() selector-list support
 
-- [x] Extend `:not()` arguments from one compound selector to selector lists.
+- [x] Extend `:not()` arguments from one compound selector to non-empty, unforgiving selector lists; reject empty or invalid branches.
 - [x] Match complex selector branches using the existing selector matcher.
 - [x] Calculate `:not()` specificity as the maximum specificity of its argument list.
 - [x] Add selector-list, complex-branch, rejection, and cascade regression tests in `css_test.go`.
