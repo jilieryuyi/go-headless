@@ -2230,3 +2230,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover unsupported types, unknown types, mixed-case attributes, and composition.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [233-stage-2-css-form-state-pseudo-class-applicability.md](development/233-stage-2-css-form-state-pseudo-class-applicability.md).
+
+
+### Stage 234 — CSS :default submit-button boundaries
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Handle missing/empty/invalid button type values as submit-capable.
+- [x] Exclude explicit button/reset types from default submit-button selection.
+- [x] Stop ancestor form traversal at nested form boundaries.
+- [x] Add colocated regression tests for button and image submit cases.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [234-stage-2-css-default-submit-button-boundaries.md](development/234-stage-2-css-default-submit-button-boundaries.md).
