@@ -3202,3 +3202,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify Form and Fieldset ignore barred controls but reflect the eligible invalid checkbox.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 333 independently.
 - Detailed record: [332-stage-2-css-required-readonly-disabled-cross-family.md](development/332-stage-2-css-required-readonly-disabled-cross-family.md).
+
+### Stage 333 — CSS form pseudo-class test organization and overlap audit
+**Status: AUDIT COMPLETE; NO FILE MOVES REQUIRED; VALIDATION PENDING**
+- [x] Inventory focused CSS state suites and broad CSS parser/selector integration tests.
+- [x] Confirm 71 Form / Fieldset aggregate and validity tests remain colocated in `css_validity_container_test.go`.
+- [x] Preserve dedicated checked, disabled, editability, fieldset, placeholder, radio, and default-state test modules.
+- [x] No safe, high-value test moves or deduplication were identified.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 334 independently.
+- Detailed record: [333-stage-2-css-form-pseudo-class-test-organization-audit.md](development/333-stage-2-css-form-pseudo-class-test-organization-audit.md).
