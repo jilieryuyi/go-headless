@@ -17,4 +17,6 @@ Do not interpret a `var(` substring as a CSS function when it is immediately pre
 - [x] Audit found the Stage 167 byte predicate handles ordinary and UTF-8 name bytes but cannot tell whether preceding punctuation was escaped.
 - [x] Added regressions for escaped punctuation, whitespace separation, and even/odd backslash parity in root `css_test.go` (test commit `3d34c6ac`).
 - [x] Added `isCSSNameByteBefore` and applied it to both variable substitution and dependency scanning (production commit `70573504`).
-- [ ] Test-head runs `50258383006` and `50258382949` are queued/in progress; exact production-head tests/vet and bounded Fuzz are queued in `50258424196` and `50258423353`. CI is non-blocking.
+- [x] Ubuntu and Windows Go tests/vet passed on exact production head `70573504` in run `50258423353`.
+- [ ] macOS remains queued in `50258423353`; bounded CSS Fuzz is in progress in run `50258424196`.
+- [x] Pre-fix test commit `3d34c6ac` failed on the escaped-punctuation cases as intended; the source-aware fix resolves those regressions.
