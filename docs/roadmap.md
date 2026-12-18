@@ -1314,3 +1314,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Fixed declaration parsing and computed-style lookup to preserve custom-property case and ASCII-fold ordinary names (commit `a8f39e26`).
 - [x] Ubuntu/Windows tests/vet and bounded CSS Fuzz passed on exact production head; [ ] macOS queued.
 - Detailed record: [Stage 162](development/162-stage-2-css-custom-property-case-sensitivity.md).
+
+
+### Stage 163 — CSS !important ASCII keyword matching
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found Unicode-wide case folding in `!important` keyword recognition.
+- [ ] Add ASCII/Unicode boundary regressions in root `css_test.go`.
+- [ ] Fix recognition with ASCII-only folding and validate; CI does not block further work.
+- Detailed record: [Stage 163](development/163-stage-2-css-important-ascii-keyword.md).
