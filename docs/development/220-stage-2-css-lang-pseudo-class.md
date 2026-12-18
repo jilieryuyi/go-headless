@@ -29,8 +29,9 @@ Add language-aware matching for the CSS :lang() pseudo-class, including inherite
 - Added `:lang()` support to CSS pseudo-class normalization and matching.
 - Supports ASCII case-insensitive exact and hyphen-delimited prefix matches, comma-separated ranges, and the standalone wildcard.
 - Language metadata is inherited from the nearest ancestor with `lang` or `xml:lang`; an explicitly empty value stops inheritance.
-- Added two tests in root `css_test.go` covering inherited language, prefix boundaries, multiple ranges, wildcard matching, case handling, and invalid arguments.
-- Test commit: `d4c4406ac2f8072a352362b5eba079aef1dc8fa6`.
+- Added tests in root `css_test.go` covering inherited language, prefix boundaries, multiple ranges, wildcard matching, case handling, invalid arguments, quoted ranges, and `xml:lang`.
+- Test commits: `d4c4406ac2f8072a352362b5eba079aef1dc8fa6`, `307788a30d43f89c721734f4e6a354a939615993`, and `99bb6535bbc832a1a597cdd56caf79247d0ce8bb`.
 - Implementation commit: `1c5a4c1072a17ebf5ce8edd222a9bd276aa8be0c`.
 - A later compatibility fix reverted only the unrelated top-level strict-selector-list change; `:lang()` implementation remains in the current tree.
-- Exact final-head CI validation is pending.
+- Intermediate implementation-head Go CI run [50285135375](https://github.com/jilieryuyi/go-headless/actions/runs/50285135375): Ubuntu tests/vet passed; Windows was still running and macOS queued at last check.
+- Exact expanded-test-head runs [50285243331](https://github.com/jilieryuyi/go-headless/actions/runs/50285243331) and [50285243403](https://github.com/jilieryuyi/go-headless/actions/runs/50285243403) are queued; the added quoted and `xml:lang` cases remain unverified by CI.
