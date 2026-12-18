@@ -3742,7 +3742,7 @@ func TestCSSHasEscapedParenthesesAndQuotedDelimiters(t *testing.T) {
 
 	for _, malformed := range []string{
 		`:is(.escaped\29 name, [data-value="a)b"]`,
-		`:where(.escaped\28 name, [data-value="c(d"])`,
+		`:where(.escaped\28 name, [data-value="c(d"]`,
 	} {
 		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
 			t.Errorf("parseCSSRelativeSelectorList accepted malformed functional selector %q", malformed)
