@@ -2378,7 +2378,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 247 — CSS required select datalist option-list exclusion
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
 - [ ] Prevent datalist option descendants from affecting select required validity.
 - [ ] Add colocated regression tests and run cross-platform CI/fuzz.
@@ -2570,9 +2570,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 **Status: PLANNED**
 
-- [ ] Evaluate `step` for number/range inputs with exact decimal arithmetic and HTML step-base precedence.
-- [ ] Include mismatch in control and aggregate form/fieldset invalidity.
-- [ ] Cover `step=any`, default/invalid step, and aligned/misaligned values.
-- [ ] Keep regressions in `css_validity_container_test.go`.
+- [x] Evaluate `step` for number/range inputs with exact decimal arithmetic and HTML step-base precedence.
+- [x] Include mismatch in control and aggregate form/fieldset invalidity.
+- [x] Cover `step=any`, default/invalid step, and aligned/misaligned values.
+- [x] Keep regressions in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [265-stage-2-css-numeric-step-mismatch-validity.md](development/265-stage-2-css-numeric-step-mismatch-validity.md).
