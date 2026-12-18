@@ -924,10 +924,10 @@ func TestCSSRequiredOptionalAreIndependentOfValidityCandidacy(t *testing.T) {
  }
 }
 
-func TestCSSDisabledOptionAndOptgroupInheritSelectState(t *testing.T) {
+func TestCSSDisabledOptionAndOptgroupStateIsIndependentOfSelect(t *testing.T) {
  doc, err := parseDocument(strings.NewReader(`<html><body>
   <select id="disabled-select" disabled>
-   <optgroup id="disabled-select-group"><option id="disabled-select-option">one</option></optgroup>
+   <optgroup id="group-in-disabled-select"><option id="option-in-disabled-select">one</option></optgroup>
   </select>
   <select id="enabled-select">
    <optgroup id="enabled-group"><option id="enabled-option">two</option></optgroup>
@@ -944,14 +944,14 @@ func TestCSSDisabledOptionAndOptgroupInheritSelectState(t *testing.T) {
 
  for _, selector := range []string{
   `#disabled-select:disabled`,
-  `#disabled-select-group:disabled`,
-  `#disabled-select-option:disabled`,
+  `#group-in-disabled-select:enabled`,
+  `#option-in-disabled-select:enabled`,
   `#disabled-group:disabled`,
   `#disabled-group-option:disabled`,
   `#disabled-option:disabled`,
   `#fieldset-disabled-select:disabled`,
-  `#fieldset-disabled-group:disabled`,
-  `#fieldset-disabled-option:disabled`,
+  `#fieldset-disabled-group:enabled`,
+  `#fieldset-disabled-option:enabled`,
   `#enabled-select:enabled`,
   `#enabled-group:enabled`,
   `#enabled-option:enabled`,
@@ -962,14 +962,14 @@ func TestCSSDisabledOptionAndOptgroupInheritSelectState(t *testing.T) {
  }
  for _, selector := range []string{
   `#disabled-select:enabled`,
-  `#disabled-select-group:enabled`,
-  `#disabled-select-option:enabled`,
+  `#group-in-disabled-select:disabled`,
+  `#option-in-disabled-select:disabled`,
   `#disabled-group:enabled`,
   `#disabled-group-option:enabled`,
   `#disabled-option:enabled`,
   `#fieldset-disabled-select:enabled`,
-  `#fieldset-disabled-group:enabled`,
-  `#fieldset-disabled-option:enabled`,
+  `#fieldset-disabled-group:disabled`,
+  `#fieldset-disabled-option:disabled`,
   `#enabled-select:disabled`,
   `#enabled-group:disabled`,
   `#enabled-option:disabled`,
@@ -980,6 +980,55 @@ func TestCSSDisabledOptionAndOptgroupInheritSelectState(t *testing.T) {
  }
 }
 
+func TestCSSDisabledPseudoClassApplicabilityAndFieldsetLegendBoundary(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <button id="enabled-button"></button>
+  <button id="disabled-button" disabled></button>
+  <input id="enabled-input">
+  <input id="disabled-input" disabled>
+  <textarea id="enabled-textarea"></textarea>
+  <textarea id="disabled-textarea" disabled></textarea>
+  <select id="enabled-select"><option>one</option></select>
+  <select id="disabled-select" disabled><option>two</option></select>
+  <fieldset id="enabled-fieldset"></fieldset>
+  <fieldset id="disabled-fieldset" disabled>
+   <legend><input id="first-legend-input"></legend>
+   <input id="fieldset-descendant">
+  </fieldset>
+  <div id="ordinary"></div>
+  <a id="anchor"></a>
+  <form id="form"></form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  "#enabled-button:enabled", "#disabled-button:disabled",
+  "#enabled-input:enabled", "#disabled-input:disabled",
+  "#enabled-textarea:enabled", "#disabled-textarea:disabled",
+  "#enabled-select:enabled", "#disabled-select:disabled",
+  "#enabled-fieldset:enabled", "#disabled-fieldset:disabled",
+  "#first-legend-input:enabled", "#fieldset-descendant:disabled",
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  "#enabled-button:disabled", "#disabled-button:enabled",
+  "#enabled-input:disabled", "#disabled-input:enabled",
+  "#enabled-textarea:disabled", "#disabled-textarea:enabled",
+  "#enabled-select:disabled", "#disabled-select:enabled",
+  "#enabled-fieldset:disabled", "#disabled-fieldset:enabled",
+  "#first-legend-input:disabled", "#fieldset-descendant:enabled",
+  "#ordinary:enabled", "#ordinary:disabled",
+  "#anchor:enabled", "#anchor:disabled",
+  "#form:enabled", "#form:disabled",
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
 
 func TestCSSFormAggregateValidityFollowsExplicitOwnerInsteadOfAncestor(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
