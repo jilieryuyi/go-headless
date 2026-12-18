@@ -964,7 +964,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Assert nested functional selector parsing and serialize/parse round-trip.
 - [x] Assert malformed attribute/function delimiter boundaries are rejected.
 - [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50243027819](https://github.com/jilieryuyi/go-headless/actions/runs/50243027819)).
-- [ ] Verify bounded relative-selector Fuzz workflow (run [50243027753](https://github.com/jilieryuyi/go-headless/actions/runs/50243027753); still running at the latest check).
+- [x] Verify bounded relative-selector Fuzz workflow (run [50243027753](https://github.com/jilieryuyi/go-headless/actions/runs/50243027753)).
 
 ## Stage 141 — CSS `:has()` escaped parentheses in nested selectors
 
