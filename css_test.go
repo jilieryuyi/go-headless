@@ -7672,6 +7672,8 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   <textarea id="valid-textarea" required="">hello</textarea>
   <select id="invalid-select" required=""><option>Choose</option></select>
   <select id="valid-select" required=""><option selected="">Chosen</option></select>
+  <select id="invalid-select-disabled-group" required=""><optgroup disabled=""><option selected="">Unavailable</option></optgroup></select>
+  <select id="valid-select-enabled-group" required=""><optgroup><option selected="">Available</option></optgroup></select>
   <input id="disabled" disabled="" required="">
   <input id="ordinary">
  </body></html>`))
@@ -7679,6 +7681,7 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
  for _, selector := range []string{
   `#valid-text:valid`, `#valid-required:valid`, `#valid-email:valid`,
   `#valid-url:valid`, `#valid-textarea:valid`, `#valid-select:valid`,
+  `#valid-select-enabled-group:valid`,
   `#disabled:not(:invalid)`, `#ordinary:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
@@ -7686,6 +7689,7 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
  for _, selector := range []string{
   `#invalid-required:invalid`, `#invalid-email:invalid`, `#invalid-url:invalid`,
   `#invalid-textarea:invalid`, `#invalid-select:invalid`,
+  `#invalid-select-disabled-group:invalid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want invalid match", selector) }
  }
