@@ -1415,3 +1415,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Fallback argument splitting now tracks parentheses, square brackets, curly braces, and CSS escapes.
 - [x] Stage 171 exact production head: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded Fuzz in progress.
 - Detailed record: [Stage 171](development/171-stage-2-css-var-fallback-simple-block-boundaries.md).
+
+
+### Stage 172 — CSS custom-property cycle invalidation
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit identified that a fallback inside a cycle can incorrectly recover the recursive lookup.
+- [ ] Add cycle and fallback regression coverage.
+- [ ] Ensure all members of a cycle become invalid while external fallbacks remain usable.
+- Detailed record: [Stage 172](development/172-stage-2-css-custom-property-cycle-invalidation.md).
