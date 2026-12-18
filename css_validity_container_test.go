@@ -806,3 +806,38 @@ func TestCSSNumericRangePseudoClassesRejectNonHTMLNumberTokens(t *testing.T) {
   }
  }
 }
+
+func TestCSSNumberRangePseudoClassesRequireValidBounds(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="number-no-bounds" type="number" value="5">
+  <input id="number-invalid-min" type="number" min="NaN" value="5">
+  <input id="number-invalid-max" type="number" max="0x1p2" value="5">
+  <input id="number-invalid-both" type="number" min="NaN" max="Inf" value="5">
+  <input id="number-valid-max" type="number" min="NaN" max="10" value="5">
+  <input id="number-valid-min" type="number" min="0x1p2" max="10" value="5">
+  <input id="number-over-valid-max" type="number" min="NaN" max="4" value="5">
+  <input id="range-default-bounds" type="range" value="50">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, id := range []string{
+  "number-no-bounds", "number-invalid-min", "number-invalid-max", "number-invalid-both",
+ } {
+  for _, suffix := range []string{":in-range", ":out-of-range"} {
+   selector := "#"+id+suffix
+   if got := findCSSMatch(doc.root, selector); got != nil {
+    t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+   }
+  }
+ }
+ for _, selector := range []string{
+  `#number-valid-max:in-range`,
+  `#number-valid-min:in-range`,
+  `#number-over-valid-max:out-of-range`,
+  `#range-default-bounds:in-range`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+}
