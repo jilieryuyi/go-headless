@@ -360,8 +360,11 @@ func TestElementSetInnerHTMLReplacesChildren(t *testing.T) {
 	if got, want := element.TextContent(), "new & safeplain text"; got != want {
 		t.Fatalf("TextContent() after SetInnerHTML = %q, want %q", got, want)
 	}
+	if element.node.FirstChild == nil || element.node.FirstChild.Type != xhtml.ElementNode || element.node.FirstChild.Data != "strong" {
+		t.Fatal("SetInnerHTML did not install the parsed strong element as a child")
+	}
 	if got := doc.QuerySelector("#target strong"); got == nil {
-		t.Fatal("SetInnerHTML did not parse markup into child elements")
+		t.Fatal("SetInnerHTML child was not discoverable through the descendant selector")
 	}
 	if got := doc.GetElementByID("sibling"); got == nil || got.TextContent() != "keep" {
 		t.Fatal("SetInnerHTML changed a sibling outside the target element")
