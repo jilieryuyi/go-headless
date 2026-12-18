@@ -3500,6 +3500,7 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 			":is(:not(.a, .b), :where(.c, .d))",
 			"[data-label=\"a,b\"] :is(.escaped\\\\,name, [data-value='x,y'])",
 			`:is(.escaped\\29 name, [data-value="a)b"]), :where(.escaped\\28 name, [data-value="c(d"])`,
+			`:is([data-label="a\\\"b,]"], [data-value='x\\'y,(z)']), :where([data-note="m\\29 n"])`,
 			":is(.valid,)",
 			"> .a > .b > .c > .d",
 		} {
@@ -3746,6 +3747,35 @@ func TestCSSHasEscapedParenthesesAndQuotedDelimiters(t *testing.T) {
 	} {
 		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
 			t.Errorf("parseCSSRelativeSelectorList accepted malformed functional selector %q", malformed)
+		}
+	}
+}
+
+// TestCSSHasEscapedQuotesAndAttributeDelimiterContents verifies escaped
+// quote characters and structural-looking bytes inside quoted attribute
+// values remain scoped to their strings across nested functional selectors.
+func TestCSSHasEscapedQuotesAndAttributeDelimiterContents(t *testing.T) {
+	const source = `:is([data-label="a\"b,]"], [data-value='x\'y,(z)']), :where([data-note="m\29 n"])`
+	selectors, ok := parseCSSRelativeSelectorList(source)
+	if !ok {
+		t.Fatalf("parseCSSRelativeSelectorList rejected escaped quoted attributes %q", source)
+	}
+	if len(selectors) != 2 {
+		t.Fatalf("parsed %d relative selectors, want 2", len(selectors))
+	}
+
+	serialized := serializeCSSRelativeSelectorList(selectors)
+	roundTrip, ok := parseCSSRelativeSelectorList(serialized)
+	if !ok || len(roundTrip) != 2 {
+		t.Fatalf("escaped quoted attribute round-trip failed: ok=%v selectors=%d serialized=%q", ok, len(roundTrip), serialized)
+	}
+
+	for _, malformed := range []string{
+		`:is([data-label="a\"b,]", .fallback)`,
+		`:where([data-note="unterminated])`,
+	} {
+		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
+			t.Errorf("parseCSSRelativeSelectorList accepted malformed quoted attribute %q", malformed)
 		}
 	}
 }
