@@ -54,3 +54,6 @@ IN PROGRESS; namespace-qualified attribute selector parsing and matching are com
 - Exact-head Go CI `50333939912`: Ubuntu and Windows passed `go test ./...` and `go vet ./...`; macOS remains queued.
 - CSS fuzz `50333940193` completed successfully.
 - Latest combined run after namespace ordering and specificity follow-ups: Go `50334611631`, CSS fuzz `50334611617`.
+
+
+- Latest validation update: Go run `50334611631` passed Ubuntu and Windows; macOS remains queued. CSS fuzz run `50334611617` remains in progress.
