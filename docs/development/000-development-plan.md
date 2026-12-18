@@ -1116,3 +1116,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - Corrected CSS escape regression fixtures to use a single backslash in `ee77608b62459c559c345955c41407df391faeff`.
 - [ ] Exact-head cross-platform CI: [run 50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497) (Ubuntu passed; macOS/Windows pending).
 - [ ] Bounded Fuzz: [run 50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433) (running).
+
+
+- Stage 148 status: implemented, verification pending. Exact code commit test/vet passed on all three OSes: [run 50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497). Bounded Fuzz [run 50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433) remains in progress.
