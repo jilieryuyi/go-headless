@@ -1,0 +1,28 @@
+# Stage 144 — CSS `:has()` escaped line continuations in attribute strings
+
+## Goal
+
+Verify escaped newline continuations in quoted CSS attribute values do not terminate strings or disrupt bracket, comma, and functional-selector boundary tracking.
+
+## Plan
+
+- [x] Cover escaped LF line continuation inside a double-quoted attribute value.
+- [x] Cover escaped CRLF line continuation inside a single-quoted attribute value.
+- [x] Combine continued strings with commas, brackets, and parentheses inside nested functional selectors.
+- [x] Assert unescaped LF and CRLF in quoted attribute values are rejected.
+- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
+- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+
+## Implementation
+
+Added `TestCSSHasEscapedStringLineContinuations` to root `css_test.go` and added the same LF/CRLF cases to the relative-selector Fuzz seed corpus. The regression keeps commas, brackets, and parentheses inside the continued quoted strings and checks rejection of unescaped line breaks.
+
+No production parser code was changed.
+
+## Verification
+
+The source test and Fuzz seed are committed on `main`. Exact-head CI and bounded Fuzz results are pending.
+
+## Follow-up
+
+Continue grouping CSS parser regressions and Fuzz seeds in root `css_test.go`. Change parser implementation only when a failing case demonstrates a standards-relevant defect.
