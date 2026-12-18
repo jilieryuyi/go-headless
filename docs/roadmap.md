@@ -2295,3 +2295,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for empty and unrecognized type values composed with :required/:valid.
 - [ ] Verify exact-head tests/vet and cross-platform CI.
 - Detailed record: [239-stage-2-css-readonly-type-validity-fallback.md](development/239-stage-2-css-readonly-type-validity-fallback.md).
+
+
+### Stage 240 — CSS required select disabled option validity
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Exclude selected options inside disabled optgroups from satisfying required select validity.
+- [x] Preserve enabled optgroup selection and add colocated CSS regression coverage.
+- [ ] Verify exact-head tests/vet and cross-platform CI.
+- Detailed record: [240-stage-2-css-required-select-disabled-optgroup-validity.md](development/240-stage-2-css-required-select-disabled-optgroup-validity.md).
