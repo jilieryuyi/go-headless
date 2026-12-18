@@ -2899,7 +2899,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
      equalCSSASCIIInsensitive(node.Parent.Data, "optgroup") {
      disabled = hasCSSAttribute(node.Parent, "disabled")
     }
-   case "button", "fieldset", "input", "select", "textarea":
+   case "button", "input", "select", "textarea":
     disabled = isCSSDisabledByFieldset(node)
    }
   }
