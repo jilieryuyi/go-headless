@@ -2831,3 +2831,34 @@ func TestCSSHasSearchesOnlyRelativeCandidateRegions(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSHasSelectorListSharesCandidateTraversal(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="anchor" class="card">
+			<div class="branch"><span class="deep"></span></div>
+		</section>
+		<div class="next"><span class="next-deep"></span></div>
+		<div class="later"><span class="later-deep"></span></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	anchor := findCSSMatch(doc.root, "#anchor")
+	if anchor == nil { t.Fatal("anchor not found") }
+
+	for _, tc := range []struct {
+		selector string
+		want bool
+	}{
+		{"> .missing, > .branch .deep", true},
+		{"+ .missing, + .next .next-deep", true},
+		{"+ .missing, ~ .later .later-deep", true},
+		{"> .missing, + .missing, ~ .later .later-deep", true},
+		{"> .missing, + .missing, ~ .absent", false},
+	} {
+		selectors, ok := parseCSSRelativeSelectorList(tc.selector)
+		if !ok { t.Fatalf("parse relative selector list %q", tc.selector) }
+		if got := matchesCSSHas(anchor, selectors); got != tc.want {
+			t.Errorf("matchesCSSHas(%q) = %v, want %v", tc.selector, got, tc.want)
+		}
+	}
+}
