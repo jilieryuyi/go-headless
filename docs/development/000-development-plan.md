@@ -318,7 +318,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Preserve pseudo-class arguments, including internal whitespace, during selector tokenization.
 - [x] Reject malformed formulas and add regression coverage in `css_test.go`.
 - [x] Verify style application through computed-style integration tests.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50210432284).
 - [ ] Complete pending Stage 060 macOS validation and Stage 061 macOS validation.
 
 
@@ -616,4 +616,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Apply authored CSS-wide keywords before variable substitution.
 - [x] Treat substituted CSS-wide keyword tokens as invalid at computed-value time without resetting inherited/initial values.
 - [x] Cover fallback-generated keywords, custom-property token values, and direct authored keywords in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 098 — Guard unsupported CSS cascade rollback keywords
+
+- [x] Identify that origin rollback and cascade-layer rollback cannot be represented by the current cascade model.
+- [x] Skip standalone `revert` and `revert-layer` declarations rather than exposing them as computed values or approximating their semantics.
+- [x] Cover stylesheet, inline-style, ordinary-property, and inherited custom-property behavior in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
