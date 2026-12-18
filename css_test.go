@@ -4006,7 +4006,7 @@ func TestCSSSelectorConsistencyAcrossOrdinaryAndRelativeLists(t *testing.T) {
 		{"strict-not-trailing-invalid-branch", ":not(.valid,)", false},
 		{"strict-not-empty", ":not()", false},
 		{"malformed-attribute-in-is", ":is([data-label=\"unterminated], .valid)", false},
-		{"malformed-attribute-in-where", ":where([data-label=value i trailing], .valid)", false},
+		{"forgiving-where-invalid-branch", ":where([data-label=value i trailing], .valid)", true},
 		{"malformed-attribute-in-not", ":not([data-label=value]])", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -4029,7 +4029,7 @@ func TestCSSSelectorConsistencyAcrossOrdinaryAndRelativeLists(t *testing.T) {
 func TestCSSSelectorNestedFunctionalMalformedBoundaries(t *testing.T) {
 	for _, malformed := range []string{
 		":is(:where([data-x=\"unterminated]), .valid)",
-		":where(:is([data-x=value i trailing], .valid))",
+		":where(:is([data-x=value i trailing],))",
 		":not(:is([data-x=value]], .valid))",
 		":is(.valid, :where([data-x=\\5d))",
 		":where(.valid, :not([data-x=\"a\\\"]))",
