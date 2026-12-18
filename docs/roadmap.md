@@ -2285,3 +2285,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ubuntu/Windows full tests and vet passed in run 50290047932.
 - [ ] Complete macOS and bounded CSS fuzz validation.
 - Detailed record: [238-stage-2-css-text-entry-input-type-fallback.md](development/238-stage-2-css-text-entry-input-type-fallback.md).
+
+
+### Stage 239 — CSS readonly input type fallback in validity
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Apply the HTML Text state fallback when determining readonly constraint-validation candidacy.
+- [x] Add colocated tests for empty and unrecognized type values composed with :required/:valid.
+- [ ] Verify exact-head tests/vet and cross-platform CI.
+- Detailed record: [239-stage-2-css-readonly-type-validity-fallback.md](development/239-stage-2-css-readonly-type-validity-fallback.md).
