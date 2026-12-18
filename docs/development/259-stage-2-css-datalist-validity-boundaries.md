@@ -30,8 +30,8 @@ Nested fieldsets aggregate all descendant candidates, so an invalid control insi
 
 ## Verification
 
-- Implementation and regression tests committed; local Go execution is unavailable in this GitHub-only editing session.
-- Exact-head CI validation: pending.
+- Implementation and regression tests committed. The first exact-head Actions run [50299241531](https://github.com/jilieryuyi/go-headless/actions/runs/50299241531) stopped during Go package setup because a separate CSS test file contained a duplicate package declaration. Stage 260 tracks the correction.
+- Exact-head behavioral validation remains pending until the corrected build runs.
 
 ## Status
 
