@@ -2991,5 +2991,5 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Exclude foreign radio lookalikes from HTML radio-group state calculations in `css.go` (`87db796`).
 - [x] Add colocated regressions in `css_default_state_test.go` (`053a107`).
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 371.
+- [x] Exact-head run [50328530343](https://github.com/jilieryuyi/go-headless/actions/runs/50328530343): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
 - Detailed record: [370-stage-2-css-form-owner-namespace.md](370-stage-2-css-form-owner-namespace.md).
