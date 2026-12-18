@@ -3101,7 +3101,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 379 — Namespace-aware :nth-of-type() matching
 
 - [x] Audit nth-of-type sibling filtering and identify missing namespace URI comparison.
-- [ ] Count siblings by namespace URI and local element name.
-- [ ] Add colocated HTML/SVG/MathML nth-of-type regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 380.
+- [x] Count siblings by namespace URI and local element name (`a84c905`).
+- [x] Add colocated HTML/SVG/MathML nth-of-type regressions in `css_test.go` (`690b1aa`).
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing; initial runs [50414464782](https://github.com/jilieryuyi/go-headless/actions/runs/50414464782) and [50414464808](https://github.com/jilieryuyi/go-headless/actions/runs/50414464808) need fresh validation after test-call-site fix `44df228`; CI does not block Stage 380.
 - Detailed record: [379-stage-2-css-nth-of-type-namespace.md](379-stage-2-css-nth-of-type-namespace.md).
