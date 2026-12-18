@@ -3246,3 +3246,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify Form / Fieldset aggregate invalidity comes from eligible controls while disabled and readonly-barred controls do not independently participate.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 338 independently.
 - Detailed record: [337-stage-2-css-form-state-cross-family-matrix.md](development/337-stage-2-css-form-state-cross-family-matrix.md).
+
+### Stage 338 — Radio-group validity across nested Fieldset and Form ownership
+**Status: AUDIT COMPLETE; EXISTING COVERAGE SUFFICIENT; NO DUPLICATE TEST ADDED**
+- [x] Confirm radio grouping is partitioned by resolved Form Owner and non-empty name.
+- [x] Confirm Fieldset descendant aggregation is distinct from radio-group membership, including external group peers.
+- [x] Confirm disabled-member, explicit-owner, duplicate-ID resolution, and nested descendant boundaries already have focused coverage.
+- [x] Avoid redundant regression tests and preserve the dedicated validity-container test module.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 339 independently.
+- Detailed record: [338-stage-2-css-radio-group-fieldset-ownership-boundaries.md](development/338-stage-2-css-radio-group-fieldset-ownership-boundaries.md).
