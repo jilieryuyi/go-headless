@@ -2641,6 +2641,32 @@ func TestCSSHasSpecificityIncludesNestedIsAndExcludesWhere(t *testing.T) {
 }
 
 
+func TestCSSHasDescendantCombinatorBacktracksAcrossNestedCompounds(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.card:has(.outer > .middle .target) { color: blue; }
+		.card { color: red; }
+	</style></head><body>
+		<div class="card">
+			<div class="outer">
+				<div class="middle">
+					<div class="middle"><span class="target"></span></div>
+				</div>
+			</div>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	style, err := doc.ComputedStyle(".card")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Fatalf(":has() should backtrack from the nearest nested .middle to the ancestor satisfying .outer > .middle: got %q, want blue", got)
+	}
+}
+
 func TestCSSHasSpecificityAccumulatesAcrossRelativeSelectorCompounds(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
 		".card:has(> .wrap > .deep#deep) { color: blue; }"+
