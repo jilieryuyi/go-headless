@@ -159,7 +159,7 @@ func findCSSBlockStart(source string) int {
 			}
 			continue
 		}
-		if ch == '"' || ch == '\'' { quote = ch; continue }
+			if ch == '"' || ch == 39 { quote = ch; continue }
 		if ch == '{' { return i }
 	}
 	return -1
