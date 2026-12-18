@@ -5698,6 +5698,7 @@ func TestCSSAttributeSelectorEndAllowsEscapedStringNewline(t *testing.T) {
 }
 
 
+// Stage 184 regressions exercise both delimiter ownership and legacy recovery.
 func TestFindCSSBlockEndRequiresMatchingNestedDelimiters(t *testing.T) {
 	source := `p { content: fn([x}]); color: red } span { color: blue }`
 	open := strings.IndexByte(source, '{')
