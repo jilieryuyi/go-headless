@@ -2217,3 +2217,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Diagnose shared Stage 220 `xml:lang` failure; implementation fix committed in `5b807373c8d2fca9809e52df9c6841d9c7a4ee40`.
 - [ ] Verify exact-fix tests, vet, and cross-platform CI (runs `50285568552` / `50285568671` queued).
 - Detailed record: [221-stage-2-css-checked-pseudo-class.md](221-stage-2-css-checked-pseudo-class.md).
+
+
+### Stage 222 — CSS :required and :optional pseudo-classes
+
+- [x] Audit structural pseudo-class normalization and matching.
+- [ ] Add `css_test.go` coverage for required/optional controls and unsupported elements.
+- [ ] Implement attribute-backed `:required` and `:optional` matching.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [222-stage-2-css-required-optional-pseudo-classes.md](222-stage-2-css-required-optional-pseudo-classes.md).
