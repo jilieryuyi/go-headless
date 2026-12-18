@@ -903,3 +903,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Verify source-commit Ubuntu and Windows regular CI; macOS remains queued (run [50219547728](https://github.com/jilieryuyi/go-headless/actions/runs/50219547728)).
 - [x] Verify the source-commit bounded Fuzz step completed successfully; job finalization was pending at last poll (run [50219547726](https://github.com/jilieryuyi/go-headless/actions/runs/50219547726)).
 - [ ] Use reproducible evidence before changing recursive matcher implementation or memo capacity.
+
+
+## Stage 134 — CSS `:has()` long-chain negative backtracking
+
+- [x] Add a bounded 96-level negative descendant-chain regression to root `css_test.go`.
+- [x] Create the Stage 134 development record and roadmap entry.
+- [ ] Verify source-commit regular CI across Ubuntu, Windows, and macOS.
+- [ ] Verify source-commit bounded Fuzz workflow.
+- [ ] Review CI runtime and reproducible evidence before modifying matcher implementation.
