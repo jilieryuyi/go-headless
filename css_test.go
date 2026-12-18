@@ -5136,4 +5136,13 @@ func TestCSSImportantKeywordUsesASCIICaseInsensitiveMatching(t *testing.T) {
 			t.Errorf("findCSSImportantSuffix(%q) = %d, want %d", tc.value, got, tc.want)
 		}
 	}
+
+	ascii := parseCSSDeclarations("color: red !IMPORTANT")
+	if got := ascii["color"]; got.value != "red" || !got.important {
+		t.Errorf("ASCII !IMPORTANT declaration = %#v, want value red and important", got)
+	}
+	unicodeLookalike := parseCSSDeclarations("color: red !ıMPORTANT")
+	if got := unicodeLookalike["color"]; got.value != "red !ıMPORTANT" || got.important {
+		t.Errorf("Unicode lookalike declaration = %#v, want literal value and not important", got)
+	}
 }
