@@ -116,7 +116,7 @@ func TestCSSPlaceholderShownWhitespaceAndEmptyPlaceholderAttribute(t *testing.T)
 		<input id="tab-value" placeholder="hint" value="&#9;">
 		<textarea id="empty-textarea" placeholder=""></textarea>
 		<textarea id="space-textarea" placeholder="hint"> </textarea>
-		<textarea id="newline-textarea" placeholder="hint">
+		<textarea id="newline-textarea" placeholder="hint"> 
 </textarea>
 	</body></html>`))
 	if err != nil {
