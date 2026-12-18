@@ -2363,3 +2363,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ubuntu/Windows full tests+vet passed in run 50294718010.
 - [ ] macOS queued; bounded CSS fuzz in progress.
 - Detailed record: [245-stage-2-css-required-select-disabled-default-option.md](development/245-stage-2-css-required-select-disabled-default-option.md).
+
+
+### Stage 246 — CSS required select option-list traversal boundaries
+
+**Status: PLANNED**
+
+- [ ] Prevent nested select options from affecting outer required-select validity.
+- [ ] Centralize bounded option enumeration and add colocated regression tests.
+- [ ] Run cross-platform CI and bounded CSS fuzz.
+- Detailed record: [246-stage-2-css-required-select-option-list-boundaries.md](development/246-stage-2-css-required-select-option-list-boundaries.md).
