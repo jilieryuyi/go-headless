@@ -3408,3 +3408,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Confirm Fieldset aggregation scope and radio-group scope remain distinct.
 - [x] No duplicate test or production change added.
 - Detailed record: [355-stage-2-css-radio-fieldset-aggregate-validity-audit.md](development/355-stage-2-css-radio-fieldset-aggregate-validity-audit.md).
+
+
+### Stage 356 — Nested disabled Fieldset Legend radio requiredness regression
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Cover radio requiredness through nested disabled Fieldset first-Legend exceptions.
+- [ ] Verify Form Owner isolation for checked peers across those boundaries.
+- [ ] Verify Fieldset aggregate validity remains scoped to descendant controls.
+- [ ] Keep regression beside CSS validity-container tests; CI does not gate subsequent work.
+- Detailed record: [356-stage-2-css-nested-disabled-fieldset-radio-legend.md](development/356-stage-2-css-nested-disabled-fieldset-radio-legend.md).
