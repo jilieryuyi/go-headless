@@ -1505,6 +1505,6 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 
 - [x] Audit found raw-byte boundary checks can misread `\\?var(` as a real `var()` function even though the escaped punctuation belongs to the same identifier.
 - [ ] Add substitution/dependency regressions for simple escapes, whitespace separation, and backslash parity.
-- [ ] Add a source-aware boundary helper and use it in both scanners.
-- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI is non-blocking.
+- [x] Added `isCSSNameByteBefore` and used it in variable substitution and dependency scanning.
+- [ ] Stage 169 test-head runs `50258383006` and `50258382949` are queued/in progress; exact production-head tests/vet and bounded Fuzz queued in `50258424196` and `50258423353`. CI is non-blocking.
 - Detailed record: [169-stage-2-css-var-escaped-identifier-boundary.md](169-stage-2-css-var-escaped-identifier-boundary.md).
