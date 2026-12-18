@@ -3367,6 +3367,7 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 			">",
 			"~ > .broken",
 			":has(.nested)",
+			":has(:has(:has(.target)))",
 			":is(.valid,)",
 			"> .a > .b > .c > .d",
 		} {
