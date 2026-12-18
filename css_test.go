@@ -5330,3 +5330,30 @@ func TestCSSVarBoundaryRecognizesEscapedIdentifierBytes(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSVarRecognizesEscapedFunctionNames(t *testing.T) {
+	custom := map[string]string{"--theme": "blue"}
+	cases := []struct {
+		name, input, want string
+		referenceCount int
+	}{
+		{name: "hex escape inside name", input: `v\61r(--theme)`, want: "blue", referenceCount: 1},
+		{name: "escaped first character with terminator", input: `\76 ar(--theme)`, want: "blue", referenceCount: 1},
+		{name: "mixed case with escape", input: `V\41R(--theme)`, want: "blue", referenceCount: 1},
+		{name: "quoted escaped function", input: `"v\61r(--theme)"`, want: `"v\61r(--theme)"`, referenceCount: 0},
+		{name: "escaped identifier prefix", input: `\?v\61r(--theme)`, want: `\?v\61r(--theme)`, referenceCount: 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := resolveCSSVariables(tc.input, custom, nil)
+			if !ok || got != tc.want {
+				t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", tc.input, got, ok, tc.want)
+			}
+			refs := cssCustomPropertyReferences(tc.input)
+			if len(refs) != tc.referenceCount {
+				t.Errorf("cssCustomPropertyReferences(%q) = %#v, want %d references", tc.input, refs, tc.referenceCount)
+			}
+		})
+	}
+}
