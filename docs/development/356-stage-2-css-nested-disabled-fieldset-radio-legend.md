@@ -19,7 +19,7 @@ Add radio-specific coverage for nested disabled Fieldset first-Legend exceptions
 
 ## Changes
 
-Added TestCSSRequiredRadioGroupsRespectNestedDisabledFieldsetLegendExceptions. It covers radios inside nested disabled Fieldsets' first Legends, a same-owner checked peer outside the Fieldset tree, and a checked peer belonging to a different Form Owner. The regression checks radio and Fieldset/Form aggregate validity as well as the disabled-state exception.
+Added TestCSSRequiredRadioGroupsRespectNestedDisabledFieldsetLegendExceptions. It covers radios inside nested disabled Fieldsets' first Legends, a checked radio peer that is itself disabled by the nested Fieldset but belongs to the same Form Owner, and a checked peer belonging to a different Form Owner. The regression checks radio and Fieldset/Form aggregate validity as well as the disabled-state exception.
 
 ## Validation
 
