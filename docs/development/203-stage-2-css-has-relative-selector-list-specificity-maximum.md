@@ -54,3 +54,6 @@ Pending regression implementation and exact-head CI.
 - The same malformed Go raw-string prefix prevented the bounded relative-selector Fuzz command in run [50277857688](https://github.com/jilieryuyi/go-headless/actions/runs/50277857688) from compiling. This was a test-fixture syntax failure, not evidence of a matcher/Fuzz-discovered runtime defect.
 - Corrected the two selector literals by removing the accidental backslash before the opening Go raw-string delimiter. Fix commit: `0f651049290a8d0ccfc90d5d7ab5600f918850cf`.
 - Revalidation on the corrected head is pending; keep Stage 203 open until exact-head Go tests/vet and bounded Fuzz complete.
+
+- Corrected-head Go run [50278063896](https://github.com/jilieryuyi/go-headless/actions/runs/50278063896): Ubuntu test in progress, Windows starting, macOS queued at latest check.
+- Corrected-head bounded Fuzz run [50278063934](https://github.com/jilieryuyi/go-headless/actions/runs/50278063934): workflow in progress; relative-selector fuzz step pending.
