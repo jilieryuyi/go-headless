@@ -2523,3 +2523,19 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Stage 251 Ubuntu tests+vet passed.
 - [ ] Windows in progress; macOS queued; CSS fuzz in progress.
 - Detailed record: [251-stage-2-css-select-option-list-nested-optgroup-boundary.md](251-stage-2-css-select-option-list-nested-optgroup-boundary.md).
+
+### Stage 252 — CSS disabled fieldset nested legend boundaries
+
+- [x] Audit disabled-fieldset ancestor handling and first-legend exemptions.
+- [x] Add colocated regressions for nested fieldsets inside/outside the outer first legend.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [252-stage-2-css-disabled-fieldset-nested-legend-boundaries.md](252-stage-2-css-disabled-fieldset-nested-legend-boundaries.md).
+
+
+### Stage 253 — CSS :indeterminate progress state
+
+- [x] Add `:indeterminate` to the supported pseudo-class normalization list.
+- [x] Match static progress elements when the value attribute is absent; preserve present-empty/invalid values as determinate.
+- [x] Add colocated tests for matching and selector-list composition.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [253-stage-2-css-indeterminate-progress-state.md](253-stage-2-css-indeterminate-progress-state.md).
