@@ -2109,5 +2109,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Add colocated tests for required and optional form controls.
 - [x] Implement attribute-backed `:required` / `:optional` matching.
-- [ ] Verify exact-head tests and vet across supported platforms.
+- [x] Exact implementation-head Ubuntu and Windows tests/vet passed.
+- [ ] macOS remains queued (run `50285777682`).
 - Detailed record: [Stage 222](development/222-stage-2-css-required-optional-pseudo-classes.md).
