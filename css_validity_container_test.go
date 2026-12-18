@@ -2570,3 +2570,62 @@ func TestCSSRequiredCheckboxValidityRespectsDisabledFieldsetLegendBoundaries(t *
 		}
 	}
 }
+
+
+func TestCSSDisabledFieldsetCheckboxesRespectExplicitFormOwners(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="legend-ancestor-form"></form>
+		<form id="legend-explicit-owner"></form>
+		<form id="legend-other-owner"></form>
+		<form id="legend-container-form">
+			<fieldset id="explicit-owner-checkbox-fieldset" disabled>
+				<legend>First legend
+					<input id="legend-explicit-required-checkbox" type="checkbox" required form="legend-explicit-owner">
+				</legend>
+				<input id="barred-explicit-required-checkbox" type="checkbox" required form="legend-explicit-owner">
+			</fieldset>
+		</form>
+		<form id="outside-ancestor-form">
+			<fieldset id="outside-explicit-owner-fieldset" disabled>
+				<legend>First legend</legend>
+				<input id="barred-other-owner-checkbox" type="checkbox" required form="legend-other-owner">
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#legend-container-form:valid`,
+		`#legend-ancestor-form:valid`,
+		`#legend-explicit-owner:invalid`,
+		`#explicit-owner-checkbox-fieldset:invalid`,
+		`#legend-explicit-required-checkbox:invalid`,
+		`#outside-ancestor-form:valid`,
+		`#legend-other-owner:valid`,
+		`#barred-explicit-required-checkbox:valid`,
+		`#barred-other-owner-checkbox:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#legend-container-form:invalid`,
+		`#legend-ancestor-form:invalid`,
+		`#legend-explicit-owner:valid`,
+		`#explicit-owner-checkbox-fieldset:valid`,
+		`#legend-explicit-required-checkbox:valid`,
+		`#outside-ancestor-form:invalid`,
+		`#legend-other-owner:invalid`,
+		`#barred-explicit-required-checkbox:invalid`,
+		`#barred-other-owner-checkbox:invalid`,
+		`#barred-explicit-required-checkbox:invalid`,
+		`#barred-other-owner-checkbox:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
