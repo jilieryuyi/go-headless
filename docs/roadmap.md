@@ -1301,7 +1301,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 
 - [x] Audit found functional values are split incorrectly by `strings.Fields` during shorthand expansion.
 - [x] Added three nested `calc()` / `var()` regressions in root `css_test.go` and fixed top-level whitespace tokenization (`3eaa4dbb`, `b4d6196f`).
-- [ ] Validate with tests/vet and bounded Fuzz; CI does not block subsequent work.
+- [x] Ubuntu/Windows tests/vet and bounded CSS Fuzz passed; [ ] macOS remains queued.
 - Detailed record: [Stage 161](development/161-stage-2-css-shorthand-whitespace-tokenization.md).
 
 
@@ -1321,6 +1321,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found Unicode-wide case folding in `!important` keyword recognition.
-- [ ] Add ASCII/Unicode boundary regressions in root `css_test.go`.
-- [ ] Fix recognition with ASCII-only folding and validate; CI does not block further work.
+- [x] Added ASCII keyword variant, whitespace, and Unicode lookalike regressions in root `css_test.go`.
+- [x] Aligned `!important` recognition with ASCII-only folding and added declaration-level regression coverage.
+- [ ] Exact-head tests/vet and bounded Fuzz pending; CI does not block further work.
 - Detailed record: [Stage 163](development/163-stage-2-css-important-ascii-keyword.md).
