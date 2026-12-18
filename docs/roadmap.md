@@ -2829,13 +2829,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 288 — Required select placeholder and default-selection boundaries
 
-**Status: TESTS ADDED — CI QUEUED**
+**Status: TESTS ADDED — CORRECTIVE COMMIT PUSHED; CI PENDING**
 
 - [x] Audit placeholder-label option detection and required-select evaluation.
 - [x] Add regression matrix to `css_validity_container_test.go`.
 - [x] Verify direct first-option, optgroup, implicit default, and explicit selectedness behavior.
 - [x] Verify `multiple` and display-size boundaries.
 - [x] Verify aggregate form validity follows required-select state.
-- [x] Exact test commit run [50310388505](https://github.com/jilieryuyi/go-headless/actions/runs/50310388505) created; queued at last check.
-- [ ] Record platform test/vet results when available.
+- [x] Initial run [50310388505](https://github.com/jilieryuyi/go-headless/actions/runs/50310388505) exposed a malformed duplicate-selected fixture assumption; corrected in commit [8bba3100](https://github.com/jilieryuyi/go-headless/commit/8bba3100cf91c624eb6cc1feaf60007ce14c2c8c).
+- [ ] Record corrective commit platform test/vet results when available.
 - Detailed record: [288-stage-2-css-required-select-placeholder-boundaries.md](development/288-stage-2-css-required-select-placeholder-boundaries.md).
