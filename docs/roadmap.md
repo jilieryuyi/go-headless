@@ -2825,3 +2825,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Exact test commit run [50309875770](https://github.com/jilieryuyi/go-headless/actions/runs/50309875770): Ubuntu and Windows full tests/vet passed.
 - [ ] macOS remains queued.
 - Detailed record: [287-stage-2-css-range-pseudo-class-applicability.md](development/287-stage-2-css-range-pseudo-class-applicability.md).
+
+
+### Stage 288 — Required select placeholder and default-selection boundaries
+
+**Status: PLANNED**
+
+- [x] Audit placeholder-label option detection and required-select evaluation.
+- [ ] Add regression matrix to `css_validity_container_test.go`.
+- [ ] Verify direct first-option, optgroup, implicit default, and explicit selectedness behavior.
+- [ ] Verify `multiple` and display-size boundaries.
+- [ ] Verify aggregate form validity follows required-select state.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- Detailed record: [288-stage-2-css-required-select-placeholder-boundaries.md](development/288-stage-2-css-required-select-placeholder-boundaries.md).
