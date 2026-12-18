@@ -11,7 +11,9 @@ Correct the implicit selectedness model for a single-line single-select: the def
 - [x] Continue applying disabled-state checks to explicitly selected options as currently modeled; do not broaden this stage beyond implicit selection.
 - [x] Add root `css_test.go` regression for a disabled empty first option followed by a non-empty option, and retain the disabled non-empty first-option regression.
 - [x] Run `50294718010`: Ubuntu and Windows full tests/vet passed.
-- [ ] macOS remains queued; bounded CSS fuzz run `50294717936` is in progress.
+- [x] Ubuntu and Windows full tests/vet passed in run `50294718010`.
+- [x] All bounded CSS fuzz stages passed in run `50294717936`.
+- [ ] macOS remains queued.
 
 ## Scope
 
