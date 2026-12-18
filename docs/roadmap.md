@@ -2748,11 +2748,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 282 — Disabled-state pseudo-class interaction matrix
 
-**Status: PLANNED**
+**Status: TESTS ADDED — VALIDATION PENDING**
 
 - [x] Audit the `:enabled` / `:disabled` matcher and its fieldset/select inheritance helpers.
-- [ ] Add dedicated colocated tests in `css_disabled_state_test.go`.
-- [ ] Cover direct and inherited disabled controls, including first-legend and nested-fieldset boundaries.
-- [ ] Cover select/optgroup/option inheritance and first-legend select exemption.
+- [x] Add dedicated colocated tests in `css_disabled_state_test.go`.
+- [x] Cover direct and inherited disabled controls, including first-legend and nested-fieldset boundaries.
+- [x] Cover select/optgroup/option inheritance and first-legend select exemption.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [282-stage-2-css-disabled-state-pseudo-class-matrix.md](development/282-stage-2-css-disabled-state-pseudo-class-matrix.md).
