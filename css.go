@@ -1968,7 +1968,33 @@ func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
   }
  }
  if kind != "number" && kind != "range" { return false, false }
- if kind == "number" && !hasMin && !hasMax { return false, false }
+ if kind == "range" {
+  // Range controls always have a value. Missing, empty, and malformed
+  // values are sanitized to the midpoint (or min when max < min).
+  min, max := 0.0, 100.0
+  if hasMin {
+   if parsed, parseErr := strconv.ParseFloat(trimCSSWhitespace(minValue), 64); parseErr == nil && parsed == parsed {
+    min = parsed
+   }
+  }
+  if hasMax {
+   if parsed, parseErr := strconv.ParseFloat(trimCSSWhitespace(maxValue), 64); parseErr == nil && parsed == parsed {
+    max = parsed
+   }
+  }
+  defaultValue := min
+  if max >= min { defaultValue = min/2 + max/2 }
+  number := defaultValue
+  if hasValue && trimCSSWhitespace(value) != "" {
+   if parsed, parseErr := strconv.ParseFloat(trimCSSWhitespace(value), 64); parseErr == nil && parsed == parsed {
+    number = parsed
+   }
+  }
+  if number < min { number = min }
+  if max >= min && number > max { number = max }
+  return true, true
+ }
+ if !hasMin && !hasMax { return false, false }
  if !hasValue || value == "" { return false, false }
  number, err := strconv.ParseFloat(value, 64)
  if err != nil { return false, false }
@@ -1979,10 +2005,6 @@ func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
  if hasMax {
   max, parseErr := strconv.ParseFloat(maxValue, 64)
   if parseErr == nil && number > max { return false, true }
- }
- if kind == "range" {
-  if !hasMin && number < 0 { return false, true }
-  if !hasMax && number > 100 { return false, true }
  }
  return true, true
 }
