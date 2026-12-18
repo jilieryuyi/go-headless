@@ -2809,3 +2809,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Verify select/optgroup/option inheritance and select first-legend exemption.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [282-stage-2-css-disabled-state-pseudo-class-matrix.md](282-stage-2-css-disabled-state-pseudo-class-matrix.md).
+
+
+### Stage 283 — Indeterminate pseudo-class and radio-group boundaries
+
+- [x] Inspect `:indeterminate` matching and radio form-owner helpers.
+- [ ] Add a dedicated `css_checked_state_test.go` regression suite.
+- [ ] Verify progress value-attribute presence semantics.
+- [ ] Verify radio group name/tree-root/form-owner boundaries.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- Detailed record: [283-stage-2-css-indeterminate-radio-group-boundaries.md](283-stage-2-css-indeterminate-radio-group-boundaries.md).
