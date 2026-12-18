@@ -1003,8 +1003,22 @@ func normalizeCSSCompound(source string) (string, bool) {
   if source[i] == ':' {
    i++
    start := i
-   for i < len(source) && (source[i] >= 'a' && source[i] <= 'z' || source[i] >= 'A' && source[i] <= 'Z' || source[i] == '-') { i++ }
-   name := asciiLower(source[start:i])
+   for i < len(source) {
+    if source[i] == '\\' {
+     next := consumeCSSEscape(source, i)
+     if next <= i+1 || next > len(source) { return "", false }
+     i = next
+     continue
+    }
+    r, size := utf8.DecodeRuneInString(source[i:])
+    if r == utf8.RuneError && size == 1 { return "", false }
+    if !isCSSNameChar(r) && r != '-' { break }
+    i += size
+   }
+   rawName := source[start:i]
+   decodedName, validName := decodeCSSIdentifier(rawName)
+   if !validName || !validCSSSelectorName(rawName) { return "", false }
+   name := asciiLower(decodedName)
    switch name {
    case "root", "empty", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
