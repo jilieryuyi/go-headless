@@ -2392,3 +2392,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep disabledness separate from selectedness in required-select validity.
 - [ ] Add colocated regression coverage and run CI/fuzz.
 - Detailed record: [248-stage-2-css-required-select-disabled-selected-validity.md](development/248-stage-2-css-required-select-disabled-selected-validity.md).
+
+
+### Stage 249 — CSS required select implicit selection in optgroups
+
+**Status: PLANNED**
+
+- [ ] Add colocated regressions for optgroup-first implicit selection and placeholder boundaries.
+- [ ] Run cross-platform CI and bounded CSS fuzz.
+- Detailed record: [249-stage-2-css-required-select-optgroup-implicit-selection.md](development/249-stage-2-css-required-select-optgroup-implicit-selection.md).
