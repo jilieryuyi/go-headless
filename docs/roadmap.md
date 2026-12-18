@@ -1303,3 +1303,13 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Added three nested `calc()` / `var()` regressions in root `css_test.go` and fixed top-level whitespace tokenization (`3eaa4dbb`, `b4d6196f`).
 - [ ] Validate with tests/vet and bounded Fuzz; CI does not block subsequent work.
 - Detailed record: [Stage 161](development/161-stage-2-css-shorthand-whitespace-tokenization.md).
+
+
+### Stage 162 — CSS custom-property case sensitivity
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit found declaration parsing and computed-style lookup lowercase custom property names.
+- [ ] Add regressions for case-distinct custom properties and Unicode case-fold boundaries.
+- [ ] Fix normalization while retaining ASCII-insensitive ordinary property names; validate separately from CI queue state.
+- Detailed record: [Stage 162](development/162-stage-2-css-custom-property-case-sensitivity.md).
