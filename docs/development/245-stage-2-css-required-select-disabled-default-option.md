@@ -10,7 +10,8 @@ Correct the implicit selectedness model for a single-line single-select: the def
 - [x] When there is no explicit selected attribute, choose the first option in the select's option list for single-line single-select default selectedness, including a disabled first option.
 - [x] Continue applying disabled-state checks to explicitly selected options as currently modeled; do not broaden this stage beyond implicit selection.
 - [x] Add root `css_test.go` regression for a disabled empty first option followed by a non-empty option, and retain the disabled non-empty first-option regression.
-- [ ] Run focused/full tests, vet, cross-platform CI, and bounded CSS fuzz; record failures and continue development independently.
+- [x] Run `50294718010`: Ubuntu and Windows full tests/vet passed.
+- [ ] macOS remains queued; bounded CSS fuzz run `50294717936` is in progress.
 
 ## Scope
 
