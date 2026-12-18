@@ -2093,8 +2093,64 @@ func isCSSRequiredAttributeApplicable(node *xhtml.Node) bool {
 // candidate is invalid according to the static attributes visible to this parser.
 func isCSSControlStaticallyInvalid(node *xhtml.Node) bool {
 	if !isCSSConstraintValidationCandidate(node) { return false }
+	if mismatch, applicable := isCSSInputStepMismatch(node); applicable && mismatch { return true }
 	if inRange, applicable := isCSSInputInRange(node); applicable && !inRange { return true }
 	return !isCSSStaticallyValidControl(node)
+}
+
+// isCSSInputStepMismatch evaluates the static step constraint for number and
+// range inputs. Rational arithmetic avoids false mismatches from float rounding.
+func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
+	if node == nil || node.Type != xhtml.ElementNode ||
+		!equalCSSASCIIInsensitive(node.Data, "input") {
+		return false, false
+	}
+	kind := cssInputType(node)
+	if kind != "number" && kind != "range" { return false, false }
+	if !isCSSConstraintValidationCandidate(node) { return false, false }
+
+	valueText, minText, stepText := "", "", ""
+	hasValue, hasMin, hasStep := false, false, false
+	for _, attr := range node.Attr {
+		if attr.Namespace != "" { continue }
+		switch asciiLower(attr.Key) {
+		case "value":
+			valueText, hasValue = attr.Val, true
+		case "min":
+			minText, hasMin = attr.Val, true
+		case "step":
+			stepText, hasStep = attr.Val, true
+		}
+	}
+	if !hasValue || trimCSSWhitespace(valueText) == "" { return false, true }
+	value, ok := new(big.Rat).SetString(trimCSSWhitespace(valueText))
+	if !ok { return false, true }
+
+	if hasStep && equalCSSASCIIInsensitive(trimCSSWhitespace(stepText), "any") {
+		return false, true
+	}
+	step := big.NewRat(1, 1)
+	if hasStep {
+		if parsed, valid := new(big.Rat).SetString(trimCSSWhitespace(stepText)); valid && parsed.Sign() > 0 {
+			step = parsed
+		}
+	}
+
+	// HTML's step base is min when valid, otherwise the value content
+	// attribute when valid, otherwise zero.
+	base := new(big.Rat)
+	if hasMin {
+		if parsed, valid := new(big.Rat).SetString(trimCSSWhitespace(minText)); valid {
+			base = parsed
+		} else if valueBase, valid := new(big.Rat).SetString(trimCSSWhitespace(valueText)); valid {
+			base = valueBase
+		}
+	} else if valueBase, valid := new(big.Rat).SetString(trimCSSWhitespace(valueText)); valid {
+		base = valueBase
+	}
+	delta := new(big.Rat).Sub(value, base)
+	quotient := new(big.Rat).Quo(delta, step)
+	return quotient.Denom().Cmp(big.NewInt(1)) != 0, true
 }
 
 // isCSSAggregateValidityContainerInvalid evaluates the aggregate validity of
