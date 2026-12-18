@@ -1953,3 +1953,52 @@ func TestCSSVarFunctionNamesAreASCIICaseInsensitive(t *testing.T) {
 		t.Error("unresolved mixed-case var() should invalidate the declaration")
 	}
 }
+
+
+func TestCSSCustomPropertyCyclesCannotBeBrokenByFallbacks(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#node {
+			--a: var(--b, red);
+			--b: var(--a, blue);
+			--self: var(--self, orange);
+			--dependent: var(--a, purple);
+			--independent: var(--missing, teal);
+			color: var(--a, green);
+			background: var(--dependent, black);
+			border-color: var(--self, pink);
+		}
+	</style></head><body><div id="node"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	style, err := doc.ComputedStyle("#node")
+	if err != nil { t.Fatal(err) }
+
+	for _, property := range []string{"--a", "--b", "--self"} {
+		if _, ok := style.Get(property); ok {
+			t.Errorf("cyclic custom property %s should be invalid", property)
+		}
+	}
+	for property, want := range map[string]string{
+		"--dependent": "purple",
+		"--independent": "teal",
+		"color": "green",
+		"background": "purple",
+		"border-color": "pink",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
+
+func TestCSSCustomPropertyCycleDetectionIncludesNestedFallbackReferences(t *testing.T) {
+	custom := map[string]string{
+		"--a": "var(--missing, var(--b, red))",
+		"--b": "var(--a)",
+		"--safe": "var(--missing, var(--also-missing, teal))",
+	}
+	cycles := findCSSCustomPropertyCycles(custom)
+	for _, name := range []string{"--a", "--b"} {
+		if !cycles[name] { t.Errorf("cycle set does not contain %s", name) }
+	}
+	if cycles["--safe"] { t.Error("non-cyclic fallback chain was marked cyclic") }
+}
