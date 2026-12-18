@@ -2437,8 +2437,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 ### Stage 243 — CSS select placeholder option text-value whitespace
 
-- [ ] Audit fallback value derivation for options without an explicit `value` attribute.
-- [ ] Treat ASCII-whitespace-only option text as an empty value; preserve non-empty text.
-- [ ] Add colocated root `css_test.go` regressions.
+- [x] Audit fallback value derivation for options without an explicit `value` attribute.
+- [x] Treat ASCII-whitespace-only option text as an empty value; preserve non-empty text.
+- [x] Add colocated root `css_test.go` regressions.
 - [ ] Verify focused/full tests, vet, cross-platform CI, and bounded CSS fuzzing.
 - Detailed record: [243-stage-2-css-select-placeholder-text-value-whitespace.md](243-stage-2-css-select-placeholder-text-value-whitespace.md).
