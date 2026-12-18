@@ -4438,11 +4438,11 @@ func TestCSSCombinatorEscapedIdentifierPunctuation(t *testing.T) {
 		wantTag  string
 		wantID   string
 	}{
-		{`#node\\>edge > .a\\+b`, "div", "first"},
-		{`.a\\+b + .target`, "span", ""},
-		{`.a\\+b ~ p.target`, "p", ""},
-		{`.tilde\\~mark + span.target`, "span", ""},
-		{`#space\\ id > b.child`, "b", ""},
+		{`#node\>edge > .a\+b`, "div", "first"},
+		{`.a\+b + .target`, "span", ""},
+		{`.a\+b ~ p.target`, "p", ""},
+		{`.tilde\~mark + span.target`, "span", ""},
+		{`#space\ id > b.child`, "b", ""},
 	}
 	for _, tc := range cases {
 		got := findCSSMatch(doc.root, tc.selector)
