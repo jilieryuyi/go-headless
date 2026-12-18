@@ -2794,8 +2794,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Inspect the editability matcher and disabled-fieldset helper.
 - [x] Confirm the implementation separates form-control disabledness from contenteditable editing.
-- [ ] Add colocated interaction regressions in `css_editability_test.go`.
-- [ ] Verify contenteditable inheritance/false/true boundaries inside disabled fieldsets.
-- [ ] Verify form-control readonly precedence, including the first-legend exception.
+- [x] Add colocated interaction regressions in `css_editability_test.go`.
+- [x] Verify contenteditable inheritance/false/true boundaries inside disabled fieldsets.
+- [x] Verify form-control readonly precedence, including the first-legend exception.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [281-stage-2-css-editability-fieldset-contenteditable-interaction.md](281-stage-2-css-editability-fieldset-contenteditable-interaction.md).
