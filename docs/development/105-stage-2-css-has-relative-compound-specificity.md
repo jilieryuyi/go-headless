@@ -7,7 +7,7 @@ Verify that specificity for a `:has()` relative selector accumulates contributio
 ## Plan
 
 1. Use a multi-step relative selector with class and type selectors in intermediate compounds and an ID in the trailing compound.
-2. Make the trailing ID branch non-matching while keeping the lower-specificity competing declaration applicable.
+2. Make the multi-compound relative selector match, then compare it against a later declaration whose specificity would tie if the intermediate compound were incorrectly omitted.
 3. Verify the `:has()` rule wins due to the complete relative selector's specificity.
 4. Keep CSS tests in root `css_test.go`.
 5. Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
@@ -15,6 +15,7 @@ Verify that specificity for a `:has()` relative selector accumulates contributio
 ## Changes
 
 - Added `TestCSSHasSpecificityAccumulatesAcrossRelativeSelectorCompounds`.
+- The initial regression assertion exposed that a non-matching `:has()` argument cannot match the anchor; the test was corrected to use a matching relative selector and a cascade competitor that isolates the intermediate-compound contribution.
 
 ## Verification
 
