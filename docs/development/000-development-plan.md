@@ -2018,5 +2018,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Add colocated `document_test.go` coverage for fragment serialization, context-sensitive parsing, replacement, and invalid receivers.
 - [ ] Implement `Element.InnerHTML()` and `Element.SetInnerHTML(string)`.
 - [x] Implement fragment serialization and context-aware replacement with colocated tests.
-- [ ] Verify focused/full tests, vet, and cross-platform CI (Go run `50280975966` running).
+- [x] Diagnose initial test failure: unsupported child-combinator assertion in `document_test.go`; replace with supported descendant query and direct child-node assertion (commit `ae4abe291fe4428ed442ce8a13fbb4a50791b555`).
+- [ ] Verify corrected exact-head tests/vet on all platforms (Go run `50281152600` running).
 - Detailed record: [211-stage-1-dom-context-aware-innerhtml.md](211-stage-1-dom-context-aware-innerhtml.md).
