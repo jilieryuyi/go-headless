@@ -868,3 +868,11 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Verify Ubuntu and Windows regular CI; macOS remains queued (run [50219547728](https://github.com/jilieryuyi/go-headless/actions/runs/50219547728)).
 - [x] Verify the bounded Fuzz step completed successfully; job finalization was pending at last poll (run [50219547726](https://github.com/jilieryuyi/go-headless/actions/runs/50219547726)).
 - [ ] Only consider matcher implementation changes if reproducible correctness or resource evidence warrants them.
+
+
+### Stage 134 — CSS `:has()` long-chain negative backtracking
+
+- [x] Add a bounded 96-level negative descendant-chain regression in root `css_test.go`.
+- [x] Document the test and verification plan.
+- [ ] Verify regular cross-platform CI and bounded Fuzz on the source commit.
+- [ ] Review runtime evidence before changing production matching behavior.
