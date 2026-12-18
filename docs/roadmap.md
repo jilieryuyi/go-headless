@@ -1419,7 +1419,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 
 ### Stage 172 — CSS custom-property cycle invalidation
 
-<badge color="warning">IN PROGRESS</badge>
+<badge color="success">COMPLETE</badge>
 
 - [x] Audit identified that a fallback inside a cycle can incorrectly recover the recursive lookup.
 - [x] Added two-node and three-node cycle tests, external fallback recovery, no-fallback invalidation, and ordinary missing-reference fallback coverage.
