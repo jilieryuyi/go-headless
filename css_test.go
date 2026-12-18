@@ -3532,3 +3532,25 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 		}
 	})
 }
+
+
+// TestCSSHasAcceptsLongValidRelativeSelectorChains guards the parser's
+// successful path at the same scale as the malformed-chain regression.
+func TestCSSHasAcceptsLongValidRelativeSelectorChains(t *testing.T) {
+	const compounds = 1024
+	var source strings.Builder
+	for i := 0; i < compounds; i++ {
+		if i > 0 {
+			source.WriteByte(' ')
+		}
+		source.WriteString(".node")
+	}
+
+	selectors, ok := parseCSSRelativeSelectorList(source.String())
+	if !ok {
+		t.Fatalf("parseCSSRelativeSelectorList rejected a valid %d-compound descendant chain", compounds)
+	}
+	if len(selectors) != 1 {
+		t.Fatalf("parsed %d relative selectors, want 1", len(selectors))
+	}
+}
