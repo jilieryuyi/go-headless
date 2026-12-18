@@ -23,3 +23,12 @@ Add static matching for default checked controls, selected options, and a form's
 ## Verification
 
 - Implementation, tests, and CI: pending. CI queue/failure does not block independent work.
+
+## Implementation and CI update
+
+- Implementation commit: [`b3bdaf63261c03d1a783c0de3631a9ec21b8c34c`](https://github.com/jilieryuyi/go-headless/commit/b3bdaf63261c03d1a783c0de3631a9ec21b8c34c).
+- Regression tests: [`83d59bf7a005751fb5a8777b3c5ede235297981a`](https://github.com/jilieryuyi/go-headless/commit/83d59bf7a005751fb5a8777b3c5ede235297981a).
+- Roadmap update: `976a60ff8bc5943817d49e7fef2512d386b058de`; master-plan update: `018710ecda47491e0101012f464909bd0c791416`.
+- Go workflow [run `50287966339`](https://github.com/jilieryuyi/go-headless/actions/runs/50287966339) was queued when checked; CSS fuzz [run `50287966262`](https://github.com/jilieryuyi/go-headless/actions/runs/50287966262) was in progress.
+- Exact test-head Go workflow [run `50287975209`](https://github.com/jilieryuyi/go-headless/actions/runs/50287975209) was queued; fuzz [run `50287975210`](https://github.com/jilieryuyi/go-headless/actions/runs/50287975210) was in progress.
+- Latest plan-head did not report a separate workflow run at lookup time. No local test execution is claimed. Stage 229 remains validation-pending.
