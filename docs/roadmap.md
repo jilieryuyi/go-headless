@@ -1256,3 +1256,13 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 - [x] Covered specificity, stylesheet source order, and overflow axis expansion.
 - [ ] Verify CI and fix any reproducible defect.
 - Detailed record: [Stage 157](development/157-stage-2-css-shorthand-cascade-boundaries.md).
+
+
+### Stage 158 — CSS functional pseudo-class specificity boundaries
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit `:where()`, `:is()`, `:not()`, `:has()`, and `:nth-child(... of ...)` specificity handling.
+- [x] Add cascade regressions in root `css_test.go`.
+- [ ] Verify tests/vet and bounded Fuzz; fix only reproducible defects.
+- Detailed record: [Stage 158](development/158-stage-2-css-functional-pseudo-class-specificity.md).
