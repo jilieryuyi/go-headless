@@ -4888,6 +4888,8 @@ func FuzzCSSDeclarationScannerDeterminism(f *testing.F) {
 		"color: fn({label: one; next: two}; background: red",
 		"content: fn({label: one; next: two}); background: red",
 		"color: fn(broken; /* note: colon is not a property separator */ background: red",
+		"color: fn(broken; back/**/ground: red",
+		"color: fn(broken; background /* note: colon is ignored */ : red",
 		"color: fn(broken; /* unterminated comment: background: red",
 		"\\63 olor: green; width: 1px",
 		string([]byte{0xff, 0xfe, ':', ' ', 'x', ';', 'c', 'o', 'l', 'o', 'r', ':', ' ', 'r', 'e', 'd'}),
@@ -5952,5 +5954,41 @@ func TestSplitCSSRecoversAfterUnclosedComponentWithLeadingComment(t *testing.T) 
 	}
 	if parts[1] != "/* note: this colon is ignored */ background: red" {
 		t.Errorf("second part = %q, want comment-prefixed declaration", parts[1])
+	}
+}
+
+
+func TestLooksLikeCSSDeclarationSkipsInlineComments(t *testing.T) {
+	tests := []struct {
+		source string
+		want   bool
+	}{
+		{"back/**/ground: red", true},
+		{"background /* note: colon is ignored */ : red", true},
+		{" /* leading: comment */ color: blue", true},
+		{"background /* unterminated: comment", false},
+		{"/* unterminated comment: background: red", false},
+		{"} /* comment */ color: red", false},
+	}
+	for _, tt := range tests {
+		if got := looksLikeCSSDeclaration(tt.source); got != tt.want {
+			t.Errorf("looksLikeCSSDeclaration(%q) = %v, want %v", tt.source, got, tt.want)
+		}
+	}
+}
+
+func TestSplitCSSRecoversAfterUnclosedComponentWithInlinePropertyComment(t *testing.T) {
+	for _, declaration := range []string{
+		"back/**/ground: red",
+		"background /* note: ignored colon */ : red",
+	} {
+		input := "color: fn(broken; " + declaration
+		parts := splitCSS(input, ';')
+		if len(parts) != 2 {
+			t.Fatalf("splitCSS(%q) returned %d parts, want 2: %#v", input, len(parts), parts)
+		}
+		if parts[1] != declaration {
+			t.Errorf("recovered declaration = %q, want %q", parts[1], declaration)
+		}
 	}
 }
