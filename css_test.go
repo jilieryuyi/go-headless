@@ -1688,7 +1688,7 @@ func TestCSSVarSubstitutionAndFallback(t *testing.T) {
 		{"#child", "padding", "8px"},
 		{"#nested", "color", "teal"},
 		{"#override", "color", "purple"},
-		{"#bad", "color", "black"},
+		{"#bad", "color", "teal"},
 	}
 	for _, tc := range cases {
 		style, err := doc.ComputedStyle(tc.selector)

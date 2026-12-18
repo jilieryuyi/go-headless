@@ -10,7 +10,7 @@ Add a bounded implementation of CSS custom-property substitution for the existin
 - Support nested variable references and fallback arguments.
 - Detect recursive custom-property cycles; a fallback at the call site may recover from an invalid reference.
 - Treat a custom property whose resolved token stream is invalid as absent.
-- When an ordinary declaration contains an unresolved var() and has no valid fallback, retain the property's modeled initial/inherited computed value.
+- When an ordinary declaration contains an unresolved var() and has no valid fallback, treat the declaration as unset (inherit for inherited properties, initial for non-inherited properties).
 - Add regression tests for inherited variables, overrides, nested references, missing variables, fallbacks, and cycles.
 - Keep CSS tests in root `css_test.go`.
 
@@ -21,3 +21,8 @@ This is a focused subset. Full CSS tokenization, registered custom properties, C
 ## Verification
 
 The exact-head GitHub Actions run is authoritative for `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows. This stage remains pending until all three jobs pass.
+
+
+## CI follow-up
+
+A regression expectation was corrected: an invalid `color: var(--missing)` declaration computes as unset, so the inherited parent color remains in effect. The correction is covered by the existing CSS test suite.

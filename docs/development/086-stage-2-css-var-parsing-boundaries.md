@@ -14,7 +14,7 @@ Harden the Stage 085 variable substitution scanner against false positives in qu
 
 ## Verification
 
-Stage 085 CI exposed a syntax error that has been corrected in a follow-up commit. The corrected commit's exact-head workflow is still the acceptance gate. Stage 086 remains pending until tests and vet pass on Ubuntu, macOS, and Windows.
+Stage 085 CI exposed a syntax error that has been corrected in a follow-up commit. The exact-head workflow is the acceptance gate. Stage 085's invalid-variable test expectation was corrected to match unset behavior for inherited properties. Stage 086 remains pending until tests and vet pass on Ubuntu, macOS, and Windows.
 
 ## Scope
 
