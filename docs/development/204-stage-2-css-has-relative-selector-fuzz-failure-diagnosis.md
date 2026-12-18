@@ -36,3 +36,7 @@ Pending failure reproduction and exact-head reruns.
 - No runtime fuzz input or production defect was found in this diagnosis. Exact-head revalidation remains pending.
 
 - Corrected-head Go run [50278063896](https://github.com/jilieryuyi/go-headless/actions/runs/50278063896) and bounded Fuzz run [50278063934](https://github.com/jilieryuyi/go-headless/actions/runs/50278063934) have started; exact results pending.
+
+- A first correction removed the stray backslash before the opening raw-string delimiter but left a trailing backslash before the closing delimiter. Go run [50278063896](https://github.com/jilieryuyi/go-headless/actions/runs/50278063896) then compiled and reported both new test cases as invalid selectors (the raw selector strings ended with `\`).
+- Removed the remaining trailing backslashes in commit `5335bf0f1d8de33ee45318d79eb1fce57ea39850`.
+- Revalidation: Go run [50278222915](https://github.com/jilieryuyi/go-headless/actions/runs/50278222915); bounded Fuzz run [50278222814](https://github.com/jilieryuyi/go-headless/actions/runs/50278222814). Both pending at latest check.
