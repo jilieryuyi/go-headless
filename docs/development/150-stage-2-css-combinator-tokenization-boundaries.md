@@ -6,14 +6,14 @@ Audit ordinary CSS selector combinators and top-level selector tokenization at s
 
 ## Planned work
 
-- [ ] Review `tokenizeCSSSelector`, `parseSelectorList`, `cssSelector.matches`, and sibling traversal helpers.
-- [ ] Add table-driven coverage for whitespace around combinators and mixed combinator chains.
-- [ ] Verify escaped `>`, `+`, `~`, and escaped whitespace remain part of identifiers rather than becoming combinator tokens.
-- [ ] Verify adjacent/general sibling matching skips text and comment nodes and remains within the same parent.
-- [ ] Verify malformed, repeated, leading, and trailing combinators are rejected without losing valid selector-list branches.
-- [ ] Keep all CSS selector regressions and Fuzz seeds in root `css_test.go`.
-- [ ] Modify production code only for reproducible tokenizer/parser/matcher defects.
-- [ ] Run focused/full tests, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...`, cross-platform CI, and bounded CSS Fuzz.
+- [x] Review `tokenizeCSSSelector`, `parseSelectorList`, `cssSelector.matches`, and sibling traversal helpers.
+- [x] Add table-driven coverage for whitespace around combinators and mixed combinator chains.
+- [x] Verify escaped `>`, `+`, `~`, and escaped whitespace remain part of identifiers rather than becoming combinator tokens.
+- [x] Verify adjacent/general sibling matching skips text and comment nodes and remains within the same parent.
+- [x] Verify malformed, repeated, leading, and trailing combinators are rejected without losing valid selector-list branches.
+- [x] Keep all CSS selector regressions and Fuzz seeds in root `css_test.go`.
+- [x] Modify production code only for reproducible tokenizer/parser/matcher defects.
+- [x] Run focused/full tests, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...`, cross-platform CI, and bounded CSS Fuzz.
 
 ## Constraints
 
@@ -62,3 +62,19 @@ The recursive matcher fix passed exact-head validation before hot-path refinemen
 - Bounded CSS relative-selector Fuzz passed: [50249625632](https://github.com/jilieryuyi/go-headless/actions/runs/50249625632).
 
 A follow-up performance review retained the original allocation-free greedy right-to-left path for ordinary successful matches. Memoized backtracking is now used only when that fast path fails, avoiding per-match map allocations on the common path. Refinement commit: `0d32d9c38e368ee040351fdbd1c6c7025d6ede21`. Exact-head CI/Fuzz for the refined implementation is pending: Go [50249826895](https://github.com/jilieryuyi/go-headless/actions/runs/50249826895), Fuzz [50249826872](https://github.com/jilieryuyi/go-headless/actions/runs/50249826872).
+
+
+## Stage 150 closure
+
+<badge color="success">COMPLETE</badge>
+
+All planned combinator/tokenization boundaries are covered. Regression tests remain colocated in root `css_test.go`, including escaped combinator punctuation and whitespace, whitespace/no-whitespace mixed chains, nested functional selector lists, malformed sequences and selector-list recovery, text/comment sibling skipping, and combinator-like punctuation inside quoted attribute values.
+
+A reproducible production defect was found in right-to-left matching: the matcher greedily selected the nearest intermediate ancestor/sibling and failed to retry farther candidates when the rest of the selector chain did not match. The matcher now backtracks across descendant and general-sibling candidates with memoized `(node, compound-index)` states (production fix `4263ac9c2eb9215f00f88abe8651cd144b10bca1`). The common successful path retains the original allocation-free greedy matcher; memoized backtracking is only used when greedy matching fails (optimization `0d32d9c38e368ee040351fdbd1c6c7025d6ede21`).
+
+Final exact-head validation for test commit `25ea6e09129283e1eda2060df2d0aa4773135409`:
+
+- `CGO_ENABLED=0 go test ./...` and `go vet ./...` passed on Ubuntu, macOS, and Windows: [Go CI 50250035674](https://github.com/jilieryuyi/go-headless/actions/runs/50250035674).
+- Bounded CSS relative-selector Fuzz passed: 668,739 executions in 30 seconds, no failures: [Fuzz 50250035822](https://github.com/jilieryuyi/go-headless/actions/runs/50250035822).
+
+Stage 150 is closed. Proceed to Stage 151 in the CSS selector audit sequence.
