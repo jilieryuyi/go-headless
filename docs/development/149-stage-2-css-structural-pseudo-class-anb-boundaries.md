@@ -25,3 +25,17 @@ Audit supported structural pseudo-classes and the `An+B` formula parser/matcher 
 ## Initial source review
 
 Existing coverage includes common structural selectors, `:empty`, basic `An+B` expressions, whitespace normalization, `of` filtering, nested functional filters, and specificity. Stage 149 will concentrate on less-covered formula sign/zero boundaries, malformed nested `of` delimiters, and tree-shape edge cases before modifying production code.
+
+
+## Initial implementation
+
+Added two table-driven regressions to root `css_test.go`:
+
+- `TestCSSNthChildAnBCoefficientAndOffsetBoundaries` covers zero, positive, and negative coefficients; signed offsets; and formula sequences that start at or below the first sibling.
+- `TestCSSNthLastChildAnBCoefficientAndOffsetBoundaries` covers the same formula families while checking reverse sibling indexing.
+
+The cases include `0n+3`, `-n+3`, `+2n+1`, `2n-1`, `-2n+5`, `n-2`, and `3n-1`. No production change has been made; the current matcher is being checked against explicit expected sibling sets.
+
+Test commits: `d7e0d529f0d1c8546865d448920ee2568cc317f5` and `de6da468f6ad7e4a519cae74d1851ba3886d90f5`.
+
+Exact-head verification pending: [cross-platform Go CI 50247221447](https://github.com/jilieryuyi/go-headless/actions/runs/50247221447) and [bounded Fuzz 50247221433](https://github.com/jilieryuyi/go-headless/actions/runs/50247221433).
