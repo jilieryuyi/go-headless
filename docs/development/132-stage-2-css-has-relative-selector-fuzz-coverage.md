@@ -32,3 +32,12 @@ GitHub Actions run [50218843117](https://github.com/jilieryuyi/go-headless/actio
 ## Latest CI check
 
 At the latest recheck, run 50218843117 still showed Ubuntu and Windows successful and macOS queued. The same macOS queue condition remains on the earlier Stage 131 run 50218408462; neither run is considered fully green until macOS completes.
+
+## Bounded fuzz automation
+
+Added `.github/workflows/css-has-fuzz.yml` in commit `e49a8be84980fba93a66b00ca9881e59b723bff0`.
+
+- Runs on pushes and pull requests that change the CSS matcher/test or Go module inputs, and supports manual dispatch.
+- Uses Go 1.23.x with `CGO_ENABLED=0` and `GOMAXPROCS=2`.
+- Executes the dedicated fuzz target for 30 seconds with a five-minute job timeout.
+- This workflow commit has been pushed; its run result must be checked before treating extended fuzzing as passed.
