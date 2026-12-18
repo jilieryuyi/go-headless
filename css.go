@@ -1545,60 +1545,43 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 }
 
 func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelector) bool {
-	if len(selector.parts) < 2 || len(selector.combinators) != len(selector.parts)-1 ||
-		!matchesCSSCompound(candidate, selector.parts[len(selector.parts)-1]) { return false }
-	current := candidate
-	for index := len(selector.parts)-2; index >= 0; index-- {
-		combinator := selector.combinators[index]
-		if index == 0 {
-			switch combinator {
-			case '>':
-				return current.Parent == anchor
-			case '+':
-				return previousElementSibling(current) == anchor
-			case '~':
-				for sibling := previousElementSibling(current); sibling != nil; sibling = previousElementSibling(sibling) {
-					if sibling == anchor { return true }
-				}
-				return false
-			case ' ':
-				for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
-					if ancestor == anchor { return true }
-				}
-				return false
-			default:
-				return false
-			}
-		}
-		var previous *xhtml.Node
-		switch combinator {
-		case '>':
-			previous = current.Parent
-		case '+':
-			previous = previousElementSibling(current)
-		case '~':
-			previous = previousElementSibling(current)
-		case ' ':
-			previous = current.Parent
-			for previous != nil && previous != anchor && !matchesCSSCompound(previous, selector.parts[index]) {
-				previous = previous.Parent
-			}
-		default:
+	if anchor == nil || candidate == nil || len(selector.parts) < 2 ||
+		len(selector.combinators) != len(selector.parts)-1 {
+		return false
+	}
+	var match func(*xhtml.Node, int) bool
+	match = func(current *xhtml.Node, index int) bool {
+		if current == nil || current.Type != xhtml.ElementNode ||
+			!matchesCSSCompound(current, selector.parts[index]) {
 			return false
 		}
-		if combinator == '~' {
-			for previous != nil && previous != anchor && !matchesCSSCompound(previous, selector.parts[index]) {
-				previous = previousElementSibling(previous)
+		if index == 0 {
+			return current == anchor
+		}
+		switch selector.combinators[index-1] {
+		case '>':
+			return match(current.Parent, index-1)
+		case ' ':
+			for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
+				if ancestor == anchor {
+					if index-1 == 0 { return true }
+					continue
+				}
+				if ancestor.Type == xhtml.ElementNode && match(ancestor, index-1) {
+					return true
+				}
+			}
+		case '+':
+			return match(previousElementSibling(current), index-1)
+		case '~':
+			for sibling := previousElementSibling(current); sibling != nil; sibling = previousElementSibling(sibling) {
+				if match(sibling, index-1) { return true }
 			}
 		}
-		if previous == nil || previous.Type != xhtml.ElementNode || !matchesCSSCompound(previous, selector.parts[index]) { return false }
-		if previous == anchor && index != 0 { return false }
-		if index == 0 { return previous == anchor }
-		current = previous
+		return false
 	}
-	return false
+	return match(candidate, len(selector.parts)-1)
 }
-
 func maxCSSSelectorListSpecificityFromRelative(source string) cssSpecificity {
 	selectors, ok := parseCSSRelativeSelectorList(source)
 	if !ok { return cssSpecificity{} }
