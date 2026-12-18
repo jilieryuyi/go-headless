@@ -2446,3 +2446,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for missing, empty, invalid, and present values plus selector-list composition.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [253-stage-2-css-indeterminate-progress-state.md](development/253-stage-2-css-indeterminate-progress-state.md).
+
+### Stage 254 — CSS :indeterminate radio groups
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Group radio inputs by non-empty name, tree root, and form owner.
+- [x] Respect ancestor form ownership and explicit `form` attributes.
+- [x] Match a radio group only when no member has a checked content attribute.
+- [x] Add colocated tests for checked/unchecked members, distinct groups, and form-owner boundaries.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [254-stage-2-css-indeterminate-radio-groups.md](development/254-stage-2-css-indeterminate-radio-groups.md).
