@@ -161,3 +161,48 @@ func TestCSSIndeterminatePseudoClassInputTypeApplicability(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSIndeterminateRadioGroupNameAndDisabledMemberBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="case-sensitive">
+			<input id="upper-name-checked" type="radio" name="Choice" checked>
+			<input id="lower-name-first" type="radio" name="choice">
+			<input id="lower-name-second" type="RADIO" name="choice">
+		</form>
+		<form id="whitespace-name">
+			<input id="whitespace-name-checked" type="radio" name="   " checked disabled>
+			<input id="whitespace-name-peer" type="radio" name="   ">
+		</form>
+		<form id="disabled-checked">
+			<input id="disabled-checked-member" type="radio" name="availability" checked disabled>
+			<input id="enabled-unchecked-peer" type="radio" name="availability">
+		</form>
+		<form id="different-name">
+			<input id="different-name-checked" type="radio" name="other" checked>
+			<input id="different-name-unchecked" type="radio" name="availability">
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#lower-name-first:indeterminate`,
+		`#lower-name-second:indeterminate`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#upper-name-checked:indeterminate`,
+		`#whitespace-name-checked:indeterminate`,
+		`#whitespace-name-peer:indeterminate`,
+		`#disabled-checked-member:indeterminate`,
+		`#enabled-unchecked-peer:indeterminate`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
