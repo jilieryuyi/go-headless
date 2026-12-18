@@ -2762,11 +2762,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 283 — Indeterminate pseudo-class and radio-group boundaries
 
-**Status: PLANNED**
+**Status: TESTS ADDED — VALIDATION PENDING**
 
 - [x] Audit progress and radio-group `:indeterminate` matching.
-- [ ] Add colocated tests in `css_checked_state_test.go`.
-- [ ] Cover progress value presence, radio checked state, and empty/missing names.
-- [ ] Cover form-owner and explicit `form` association boundaries.
+- [x] Add colocated tests in `css_checked_state_test.go`.
+- [x] Cover progress value presence, radio checked state, and empty/missing names.
+- [x] Cover form-owner and explicit `form` association boundaries.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [283-stage-2-css-indeterminate-radio-group-boundaries.md](development/283-stage-2-css-indeterminate-radio-group-boundaries.md).
