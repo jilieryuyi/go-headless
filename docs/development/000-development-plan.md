@@ -2076,5 +2076,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Add `document_test.go` coverage for self matching, selector chains, nearest ancestors, unsupported selectors, and invalid receivers.
 - [x] Implement `Element.Matches` and `Element.Closest` using the shared selector-chain predicate.
-- [ ] Verify exact-head tests, vet, and cross-platform CI.
+- [x] Ubuntu full tests and vet passed on implementation-containing head (run `50282453126`).
+- [ ] Windows tests/vet in progress; macOS queued (run `50282453126`).
 - Detailed record: [214-stage-1-dom-matches-closest.md](214-stage-1-dom-matches-closest.md).
