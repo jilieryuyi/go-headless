@@ -2487,7 +2487,7 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
 // isCSSValidURL validates the statically observable parts of an absolute URL.
 // Opaque and custom-scheme URLs are accepted; network schemes require a host.
 func isCSSValidURL(value string) bool {
-	if value == "" || strings.ContainsAny(value, " \\t\\r\\n\\f") {
+	if value == "" || strings.ContainsAny(value, " \t\r\n\f") {
 		return false
 	}
 	for _, r := range value {
