@@ -7582,3 +7582,68 @@ func TestCSSReadOnlyAndReadWriteComposeWithOtherPseudoClasses(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSDefaultPseudoClass(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="form">
+			<input id="default-checkbox" type="checkbox" checked="">
+			<input id="default-radio" type="radio" checked="">
+			<input id="not-default-checkbox" type="checkbox">
+			<button id="first-submit">Save</button>
+			<input id="later-submit" type="submit">
+			<button id="not-submit" type="button">Cancel</button>
+		</form>
+		<form id="second-form"><input id="second-default" type="submit"></form>
+		<select><option id="default-option" selected="">One</option><option id="other-option">Two</option></select>
+		<div id="ordinary"></div>
+		<button id="outside-form">Outside</button>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#default-checkbox:default`,
+		`#default-radio:default`,
+		`#first-submit:default`,
+		`#second-default:default`,
+		`#default-option:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want default match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#not-default-checkbox:default`,
+		`#later-submit:default`,
+		`#not-submit:default`,
+		`#other-option:default`,
+		`#ordinary:default`,
+		`#outside-form:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
+
+func TestCSSDefaultPseudoClassComposesWithFormStates(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form>
+			<input id="default-required" type="checkbox" checked="" required="">
+			<button id="default-enabled">Go</button>
+			<button id="later-disabled" disabled="">No</button>
+		</form>
+		<select><option id="default-selected" selected="">A</option></select>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, selector := range []string{
+		`#default-required:default:required`,
+		`#default-enabled:default:enabled`,
+		`#later-disabled:disabled:not(:default)`,
+		`#default-selected:default`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+}
