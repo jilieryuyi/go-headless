@@ -571,7 +571,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 ### Stage 105 — `:has()` specificity across relative compounds
 
 - [x] Cover specificity accumulation across multi-compound relative selectors.
-- [x] Cover non-matching trailing ID branches in cascade calculations.
+- [x] Cover specificity accumulation across matching multi-compound relative selectors.
 - [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50212780014).
 
 
