@@ -2348,7 +2348,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Preserve empty placeholder invalidity and disabled option behavior.
 - [x] Add colocated CSS regression coverage, including correction of a legacy fixture to explicitly select its empty placeholder.
 - [x] Corrected-head Ubuntu and Windows tests/vet passed in run 50294177453.
-- [ ] macOS remains queued; bounded CSS fuzz is still running.
+- [x] All bounded CSS fuzz stages passed in run 50294177479.
+- [ ] macOS remains queued.
 - Detailed record: [244-stage-2-css-required-select-implicit-default-selection.md](development/244-stage-2-css-required-select-implicit-default-selection.md).
 
 
