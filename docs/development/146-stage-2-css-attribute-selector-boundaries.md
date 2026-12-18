@@ -43,3 +43,12 @@ Added colocated table-driven coverage to root `css_test.go` for all of the above
 The first CI attempt on the initial test commit exposed test expectation issues (not production parser failures): empty unquoted values and unquoted values containing whitespace are rejected during selector parsing, while whitespace after the attribute operator is valid CSS syntax. The tests were corrected in follow-up commit `bb68ae58b1d1384517a4dcd92e0f0f3f8a1864fa`. The escaped attribute-name fixture was also corrected to use a single CSS escape introducer.
 
 The first run [50245086413](https://github.com/jilieryuyi/go-headless/actions/runs/50245086413) therefore failed on the initial test commit `277e19c`. It is not evidence of a production regression. The corrected head still requires fresh exact-head CI; the prior bounded Fuzz run [50245086501](https://github.com/jilieryuyi/go-headless/actions/runs/50245086501) was still running at the last check and targets the earlier test commit.
+
+
+## Latest correction and verification
+
+A second CI pass isolated one remaining fixture typo: the CSS hexadecimal escape was authored with two backslashes rather than one. Corrected in commit `4ea2d2542e28f6aa42eca026bd15d22bf582f1d3`. Exact-head verification is now running:
+- Go cross-platform test/vet: [run 50245277378](https://github.com/jilieryuyi/go-headless/actions/runs/50245277378).
+- Bounded relative-selector Fuzz: [run 50245277277](https://github.com/jilieryuyi/go-headless/actions/runs/50245277277).
+
+Stage remains verification-pending until both workflows finish successfully.
