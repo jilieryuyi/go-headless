@@ -293,3 +293,4 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
 
 - [ ] Correct Stage 056 parser newline guard reported by exact-head CI and rerun tests/vet on Ubuntu, macOS, and Windows; acceptance remains pending.
+- [Stage 2 CSS selector-list comma boundaries and recovery](development/060-stage-2-css-selector-list-comma-boundaries-and-recovery.md)
