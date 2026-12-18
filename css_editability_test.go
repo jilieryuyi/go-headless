@@ -234,3 +234,72 @@ func TestCSSContenteditableInsideDisabledFieldsetBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSContentEditableAcrossForeignContentHTMLIntegrationPoints(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<svg contenteditable="true">
+			<foreignObject>
+				<div id="svg-integration-inherits-foreign-state">not editable</div>
+				<div id="svg-integration-editing-host" contenteditable="true">
+					<span id="svg-integration-inherited">editable</span>
+					<span id="svg-integration-false" contenteditable="false">
+						<span id="svg-integration-false-inherited">not editable</span>
+						<span id="svg-integration-nested-true" contenteditable="true">editable</span>
+					</span>
+				</div>
+			</foreignObject>
+		</svg>
+		<math contenteditable="true">
+			<annotation-xml encoding="text/html">
+				<div id="math-integration-inherits-foreign-state">not editable</div>
+				<div id="math-integration-editing-host" contenteditable="true">
+					<span id="math-integration-inherited">editable</span>
+				</div>
+			</annotation-xml>
+		</math>
+		<div contenteditable="true">
+			<svg>
+				<foreignObject>
+					<div id="html-host-inherited-through-svg">editable</div>
+				</foreignObject>
+			</svg>
+		</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#svg-integration-inherits-foreign-state:read-only`,
+		`#math-integration-inherits-foreign-state:read-only`,
+		`#svg-integration-editing-host:read-write`,
+		`#svg-integration-inherited:read-write`,
+		`#svg-integration-false:read-only`,
+		`#svg-integration-false-inherited:read-only`,
+		`#svg-integration-nested-true:read-write`,
+		`#math-integration-editing-host:read-write`,
+		`#math-integration-inherited:read-write`,
+		`#html-host-inherited-through-svg:read-write`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#svg-integration-inherits-foreign-state:read-write`,
+		`#math-integration-inherits-foreign-state:read-write`,
+		`#svg-integration-editing-host:read-only`,
+		`#svg-integration-inherited:read-only`,
+		`#svg-integration-false:read-write`,
+		`#svg-integration-false-inherited:read-write`,
+		`#svg-integration-nested-true:read-only`,
+		`#math-integration-editing-host:read-only`,
+		`#math-integration-inherited:read-only`,
+		`#html-host-inherited-through-svg:read-only`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
