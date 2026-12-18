@@ -8517,3 +8517,46 @@ func TestCSSNamespacePreludeImportOrdering(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNthChildSelectorFiltersInheritNamespaceContext(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	htmlRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "id", Val: "html"}}}
+	svgFirst := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "id", Val: "svg-first"}}}
+	svgLast := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "id", Val: "svg-last"}}}
+	parent.AppendChild(htmlRect)
+	parent.AppendChild(svgFirst)
+	parent.AppendChild(svgLast)
+
+	namespaces := map[string]string{"svg": "urn:svg"}
+	for _, tc := range []struct {
+		node     *xhtml.Node
+		selector string
+		want     bool
+	}{
+		{svgFirst, ":nth-child(1 of svg|rect)", true},
+		{svgLast, ":nth-child(2 of svg|rect)", true},
+		{svgLast, ":nth-last-child(1 of svg|rect)", true},
+		{htmlRect, ":nth-child(1 of svg|rect)", false},
+	} {
+		if got := matchesCSSCompoundWithNamespaces(tc.node, tc.selector, namespaces, nil); got != tc.want {
+			t.Errorf("matchesCSSCompoundWithNamespaces(%s, %q) = %v, want %v", attribute(tc.node, "id"), tc.selector, got, tc.want)
+		}
+	}
+}
+
+func TestCSSNthChildSelectorFiltersInheritDefaultNamespace(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	htmlRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "id", Val: "html"}}}
+	svgRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "id", Val: "svg"}}}
+	parent.AppendChild(htmlRect)
+	parent.AppendChild(svgRect)
+
+	defaultNamespace := "urn:svg"
+	if !matchesCSSCompoundWithNamespaces(svgRect, ":nth-child(1 of rect)", nil, &defaultNamespace) {
+		t.Fatal("default namespace was not applied to the nth-child selector filter")
+	}
+	if matchesCSSCompoundWithNamespaces(htmlRect, ":nth-child(1 of rect)", nil, &defaultNamespace) {
+		t.Fatal("HTML sibling unexpectedly matched a default-namespaced nth-child filter")
+	}
+}
