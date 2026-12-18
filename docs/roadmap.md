@@ -2666,11 +2666,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 274 — HTML floating-point syntax for numeric validity
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Validate HTML decimal/exponent syntax independently from Go's broader ParseFloat grammar.
-- [ ] Apply consistent parsing to numeric values and range bounds.
-- [ ] Keep rational step arithmetic intact and reject malformed step bases.
-- [ ] Add colocated numeric validity and range tests.
+- [x] Validate HTML decimal/exponent syntax independently from Go's broader ParseFloat grammar.
+- [x] Apply consistent parsing to numeric values and range bounds.
+- [x] Keep rational step arithmetic intact and reject malformed step bases.
+- [x] Add colocated numeric validity and range tests.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [274-stage-2-css-html-floating-point-parser.md](development/274-stage-2-css-html-floating-point-parser.md).
