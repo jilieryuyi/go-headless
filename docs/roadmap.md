@@ -1809,3 +1809,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add DOM matching and negative-case regressions in root `css_test.go`.
 - [ ] Run exact-head tests/vet, three-platform CI, and bounded selector Fuzz (run `50278950302` queued at last check).
 - Detailed record: [Stage 206](development/206-stage-2-css-has-nested-functional-matching.md).
+
+
+### Stage 207 — CSS :has() nested functional pseudo matching across sibling regions
+
+**Status: IN PROGRESS**
+
+- [x] Inspect sibling region classification and leading `+` branch filtering.
+- [ ] Add nested functional pseudo matching regressions for adjacent and general siblings.
+- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded selector Fuzz.
+- Detailed record: [Stage 207](development/207-stage-2-css-has-nested-functional-sibling-matching.md).
