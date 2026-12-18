@@ -7,13 +7,13 @@ Extend datalist constraint-validation exclusion coverage beyond input elements. 
 ## Plan and progress
 
 - [x] Inspect shared datalist exclusion in `isCSSConstraintValidationCandidate` and aggregate traversal.
-- [ ] Add colocated tests in `css_validity_container_test.go` for required select and textarea descendants inside datalist elements.
-- [ ] Assert barred descendants match neither validity pseudo-class.
-- [ ] Assert forms and fieldsets containing only barred select/textarea descendants remain valid.
-- [ ] Include eligible invalid select/textarea controls outside datalist as positive aggregate-invalid controls.
+- [x] Add colocated tests in `css_validity_container_test.go` for required select and textarea descendants inside datalist elements.
+- [x] Assert barred descendants match neither validity pseudo-class.
+- [x] Assert forms and fieldsets containing only barred select/textarea descendants remain valid.
+- [x] Include eligible invalid select/textarea controls outside datalist as positive aggregate-invalid controls.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 315.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
