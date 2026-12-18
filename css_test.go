@@ -5728,3 +5728,26 @@ func TestFindCSSBlockEndKeepsNestedBracesInsideFunctions(t *testing.T) {
 		t.Fatalf("findCSSBlockEnd() = %d, want outer closing brace at %d", got, want)
 	}
 }
+
+
+func TestFindCSSBlockEndRecoversAtUnclosedFunctionDeclarationBoundary(t *testing.T) {
+	source := `p { color: fn(broken; overflow: hidden; } span { color: blue }`
+	open := strings.IndexByte(source, '{')
+	want := strings.Index(source, "} span")
+	if got := findCSSBlockEnd(source, open); got != want {
+		t.Fatalf("findCSSBlockEnd() = %d, want recovered outer brace at %d", got, want)
+	}
+}
+
+func TestParseCSSBlockEndPreservesMalformedFunctionRecovery(t *testing.T) {
+	rules := parseCSS(`p { color: fn(broken; overflow: hidden; } span { color: blue }`, 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
+	}
+	if got := rules[0].declarations["overflow"].value; got != "hidden" {
+		t.Errorf("recovered overflow = %q, want hidden", got)
+	}
+	if got := rules[1].declarations["color"].value; got != "blue" {
+		t.Errorf("following rule color = %q, want blue", got)
+	}
+}
