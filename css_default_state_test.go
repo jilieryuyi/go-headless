@@ -383,7 +383,7 @@ func TestCSSCheckedDefaultAndIndeterminateIgnoreForeignNamespaceElements(t *test
 				</foreignObject>
 			</svg>
 			<math>
-				<mi><input id="math-indeterminate-radio" type="radio" name="foreign-radio"></input></mi>
+				<mrow><input id="math-indeterminate-radio" type="radio" name="foreign-radio"></input></mrow>
 				<annotation-xml encoding="text/html">
 					<input id="html-indeterminate-in-math" type="radio" name="html-radio">
 				</annotation-xml>
