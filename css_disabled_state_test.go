@@ -339,8 +339,9 @@ func TestCSSDisabledStatePseudoClassesOptionOwnershipIsolation(t *testing.T) {
 
 func TestCSSDisabledStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="foreign-controls-form">
 		<svg>
-			<input id="svg-input-disabled" disabled></input>
+			<input id="svg-input-disabled" disabled required></input>
 			<select id="svg-select-disabled" disabled>
 				<option id="svg-option-disabled" disabled>one</option>
 				<optgroup id="svg-optgroup-disabled" disabled></optgroup>
@@ -350,11 +351,12 @@ func TestCSSDisabledStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.
 			</foreignObject>
 		</svg>
 		<math>
-			<mi><input id="math-input-disabled" disabled></input></mi>
+			<mi><input id="math-input-disabled" disabled required></input></mi>
 			<annotation-xml encoding="text/html">
 				<textarea id="html-textarea-in-math" disabled></textarea>
 			</annotation-xml>
 		</math>
+		</form>
 	</body></html>`))
 	if err != nil {
 		t.Fatal(err)
@@ -371,6 +373,14 @@ func TestCSSDisabledStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.
 		`#svg-optgroup-disabled:disabled`,
 		`#math-input-disabled:enabled`,
 		`#math-input-disabled:disabled`,
+		`#svg-input-disabled:required`,
+		`#svg-input-disabled:optional`,
+		`#svg-input-disabled:valid`,
+		`#svg-input-disabled:invalid`,
+		`#math-input-disabled:required`,
+		`#math-input-disabled:optional`,
+		`#math-input-disabled:valid`,
+		`#math-input-disabled:invalid`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
 			t.Errorf("findCSSMatch(%q) unexpectedly matched foreign-namespace element", selector)
@@ -378,10 +388,12 @@ func TestCSSDisabledStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.
 	}
 
 	assertCSSMatches(t, doc.root, []string{
+		`#foreign-controls-form:valid`,
 		`#html-input-in-svg:disabled`,
 		`#html-textarea-in-math:disabled`,
 	}, true)
 	assertCSSMatches(t, doc.root, []string{
+		`#foreign-controls-form:invalid`,
 		`#html-input-in-svg:enabled`,
 		`#html-textarea-in-math:enabled`,
 	}, false)
