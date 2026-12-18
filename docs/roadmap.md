@@ -2219,3 +2219,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add disabled/readonly/fieldset inheritance regression tests.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI.
 - Detailed record: [232-stage-2-css-form-state-pseudo-class-consistency.md](development/232-stage-2-css-form-state-pseudo-class-consistency.md).
+
+
+### Stage 233 — CSS form-state pseudo-class applicability
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Restrict :checked to checkbox/radio inputs and selected options.
+- [x] Restrict :required/:optional to supported input types, select, and textarea.
+- [x] Cover unsupported types, unknown types, mixed-case attributes, and composition.
+- [ ] Verify exact-head full tests, vet, and cross-platform CI.
+- Detailed record: [233-stage-2-css-form-state-pseudo-class-applicability.md](development/233-stage-2-css-form-state-pseudo-class-applicability.md).
