@@ -2112,3 +2112,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Exact implementation-head Ubuntu and Windows tests/vet passed.
 - [ ] macOS remains queued (run `50285777682`).
 - Detailed record: [Stage 222](development/222-stage-2-css-required-optional-pseudo-classes.md).
+
+
+### Stage 223 — CSS :enabled and :disabled
+
+- [x] Add static direct-attribute matching for supported form controls.
+- [x] Add positive/negative selector regressions and boolean-attribute presence coverage in root `css_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head Ubuntu/macOS/Windows CI.
+- [ ] Follow-up: implement disabled-fieldset and disabled-select/optgroup propagation semantics.
+- Detailed record: [223-stage-2-css-enabled-disabled-pseudo-classes.md](development/223-stage-2-css-enabled-disabled-pseudo-classes.md).
