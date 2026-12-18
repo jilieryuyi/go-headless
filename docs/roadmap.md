@@ -3335,3 +3335,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in css_default_state_test.go; no production change was needed.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [347-stage-2-css-mixed-case-default-submitter-explicit-owner.md](development/347-stage-2-css-mixed-case-default-submitter-explicit-owner.md).
+
+
+### Stage 348 — Case-insensitive input type checked/default pseudo-class regression
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Add mixed-case CHECKBOX and RADIO cases to :checked and :default coverage.
+- [ ] Verify checked/unchecked state behavior with case-insensitive input type values.
+- [ ] Keep tests in css_default_state_test.go; CI does not gate subsequent work.
+- Detailed record: [348-stage-2-css-case-insensitive-input-checked-default.md](development/348-stage-2-css-case-insensitive-input-checked-default.md).
