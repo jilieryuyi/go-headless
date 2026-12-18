@@ -91,8 +91,8 @@ func (d *Document) ComputedStyle(selector string) (ComputedStyle, error) {
 
 func findCSSMatch(root *xhtml.Node, selector string) *xhtml.Node {
 	if selector == "" { return nil }
-	selectors, valid := parseCSSUnforgivingSelectorList(selector)
-	if !valid { return nil }
+	selectors := parseSelectorList(selector)
+	if len(selectors) == 0 { return nil }
 	var found *xhtml.Node
 	walk(root, func(node *xhtml.Node) {
 		if found != nil || node.Type != xhtml.ElementNode { return }
@@ -135,9 +135,9 @@ func parseCSS(source string, baseOrder int) []cssRule {
 		if header == "" || strings.HasPrefix(header, "@") {
 			continue
 		}
-		selectors, valid := parseCSSUnforgivingSelectorList(header)
+		selectors := parseSelectorList(header)
 		declarations := parseCSSDeclarationsWithoutCommentRemoval(body)
-		if !valid || len(declarations) == 0 {
+		if len(selectors) == 0 || len(declarations) == 0 {
 			continue
 		}
 		rules = append(rules, cssRule{selectors: selectors, declarations: declarations, order: order})
