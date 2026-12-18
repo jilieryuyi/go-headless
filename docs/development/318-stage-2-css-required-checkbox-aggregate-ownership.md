@@ -7,12 +7,12 @@ Verify that required checkboxes are validated independently rather than as a sha
 ## Plan and progress
 
 - [x] Review required checkbox checkedness handling and existing radio-group aggregate tests.
-- [ ] Add colocated tests in `css_validity_container_test.go` for multiple required checkboxes where one is checked and another is not.
-- [ ] Verify a checked checkbox with no explicit value is valid and an unchecked checkbox remains invalid even with a non-empty value.
-- [ ] Verify explicitly form-associated checkbox contributes to its form owner but not an unrelated ancestor form, while still contributing to its containing fieldset.
+- [x] Add colocated tests in `css_validity_container_test.go` for multiple required checkboxes where one is checked and another is not.
+- [x] Verify a checked checkbox with no explicit value is valid and an unchecked checkbox remains invalid even with a non-empty value.
+- [x] Verify explicitly form-associated checkbox contributes to its form owner but not an unrelated ancestor form, while still contributing to its containing fieldset.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not gate Stage 319.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+PLAN RECORDED; REGRESSION TESTS COMMITTED; VALIDATION PENDING.
