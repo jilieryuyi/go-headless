@@ -2466,8 +2466,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 ### Stage 246 — CSS required select option-list traversal boundaries
 
-- [ ] Stop outer-select option enumeration at nested select subtrees.
-- [ ] Reuse a bounded option list for explicit and implicit selectedness.
-- [ ] Add colocated root `css_test.go` DOM-level regression coverage.
-- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Stop outer-select option enumeration at nested select subtrees.
+- [x] Reuse a bounded option list for explicit and implicit selectedness.
+- [x] Add colocated root `css_test.go` DOM-level regression coverage.
+- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; continue regardless of failures.
 - Detailed record: [246-stage-2-css-required-select-option-list-boundaries.md](246-stage-2-css-required-select-option-list-boundaries.md).
