@@ -5564,3 +5564,26 @@ func TestCSSWhitespaceSplittingKeepsWhitespaceInMixedBlocks(t *testing.T) {
 		t.Errorf("splitCSSWhitespace(%q) = %#v, want %#v", input, got, want)
 	}
 }
+
+
+func TestCSSImportantSuffixRequiresMatchingNestedDelimiters(t *testing.T) {
+	input := `red ([x)] !important`
+	if got := findCSSImportantSuffix(input); got != -1 {
+		t.Errorf("findCSSImportantSuffix(%q) = %d; want -1 while an outer block remains open", input, got)
+	}
+}
+
+func TestCSSDeclarationColonRequiresMatchingNestedDelimiters(t *testing.T) {
+	input := `value ([x)]: nested`
+	if got := findCSSDeclarationColon(input); got != -1 {
+		t.Errorf("findCSSDeclarationColon(%q) = %d; want -1 while an outer block remains open", input, got)
+	}
+}
+
+func TestCSSDeclarationColonSkipsCommentsAndQuotedColons(t *testing.T) {
+	input := `color /* : ignored */: "https://example.test:8443"`
+	want := strings.Index(input, ":")
+	if got := findCSSDeclarationColon(input); got != want {
+		t.Errorf("findCSSDeclarationColon(%q) = %d, want %d", input, got, want)
+	}
+}
