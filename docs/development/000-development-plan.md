@@ -3087,3 +3087,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated parser regressions in `css_test.go` (`143b193`).
 - [ ] Verify focused/full Go tests, vet, exact-head cross-platform CI, and CSS fuzzing; Go run [50414063530](https://github.com/jilieryuyi/go-headless/actions/runs/50414063530) and fuzz run [50414063499](https://github.com/jilieryuyi/go-headless/actions/runs/50414063499) are queued; CI does not block Stage 378.
 - Detailed record: [377-stage-2-css-import-namespace-ordering.md](377-stage-2-css-import-namespace-ordering.md).
+
+
+### Stage 378 — CSS namespace context in :nth-child() selector filters
+
+- [x] Audit nested nth-child filter matching and identify missing namespace context propagation.
+- [ ] Pass stylesheet namespace bindings and default namespace to nth-child / nth-last-child filter matching.
+- [ ] Add colocated mixed HTML/SVG and default-namespace regressions in `css_test.go`.
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 379.
+- Detailed record: [378-stage-2-css-nth-child-namespace-context.md](378-stage-2-css-nth-child-namespace-context.md).
