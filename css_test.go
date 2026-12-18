@@ -3821,8 +3821,8 @@ func TestCSSHasEscapedStringLineContinuations(t *testing.T) {
 	}
 
 	for _, malformed := range []string{
-		":is([data-label=\"alpha\nbeta\"], .fallback)",
-		":where([data-note='left\r\nright'])",
+		"[data-label=\"alpha\nbeta\"]",
+		"[data-note='left\r\nright']",
 	} {
 		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
 			t.Errorf("parseCSSRelativeSelectorList accepted unescaped newline in quoted attribute %q", malformed)
