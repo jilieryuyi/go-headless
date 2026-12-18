@@ -3507,7 +3507,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IMPLEMENTATION AND COLOCATED REGRESSION TEST COMMITTED; EXACT-HEAD CI PENDING**
 - [x] Restrict `:enabled` / `:disabled` matching to HTML-namespace form-associated elements.
 - [x] Add colocated SVG / MathML foreign-content and HTML integration-point regressions in css_disabled_state_test.go.
-- [x] Keep the shared form-control predicate namespace-aware for validity aggregation.
+- [x] Keep the shared form-control predicate and required/optional applicability namespace-aware for validity aggregation.
 - [x] Commit implementation `0a991e2` and test `1ee7b99`.
-- [ ] Exact-head run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603) is running on Ubuntu/Windows and queued on macOS; CI does not block Stage 366.
+- [x] Initial implementation head `0a991e2` passed test and vet on Ubuntu and Windows in [run 50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603); macOS remains queued.
+- [ ] Final expanded head `a8e6a77` requires exact-head validation; CI does not block Stage 366.
 - Detailed record: [365-stage-2-css-disabled-pseudo-namespace-applicability.md](development/365-stage-2-css-disabled-pseudo-namespace-applicability.md).
