@@ -3189,18 +3189,12 @@ func BenchmarkCSSHasCandidateTraversalAllocations(b *testing.B) {
 
 
 func BenchmarkCSSHasRelativeMemoCacheAllocations(b *testing.B) {
-	for _, tc := range []struct {
-		name        string
-		fillerCount int
-	}{
-		{name: "inline-cache", fillerCount: 4},
-		{name: "map-promotion", fillerCount: 32},
-	} {
-		b.Run(tc.name, func(b *testing.B) {
+	for _, fillerCount := range []int{4, 6, 7, 8, 9, 16, 32, 64} {
+		b.Run(fmt.Sprintf("preceding-siblings-%02d", fillerCount), func(b *testing.B) {
 			var html strings.Builder
 			html.WriteString(`<html><body><section class="card">`)
 			html.WriteString(`<div class="group"></div>`)
-			for i := 0; i < tc.fillerCount; i++ {
+			for i := 0; i < fillerCount; i++ {
 				html.WriteString(`<div class="item"></div>`)
 			}
 			html.WriteString(`<div class="item"><div class="middle"><span class="target"></span></div></div>`)
@@ -3226,6 +3220,47 @@ func BenchmarkCSSHasRelativeMemoCacheAllocations(b *testing.B) {
 			for i := 0; i < b.N; i++ {
 				if !matchesCSSHas(anchor, selectors) {
 					b.Fatal("expected :has() match")
+				}
+			}
+		})
+	}
+}
+
+func TestCSSHasMemoCacheInlineCapacityBoundaries(t *testing.T) {
+	for _, fillerCount := range []int{0, 4, 6, 7, 8, 9, 16} {
+		t.Run(fmt.Sprintf("preceding-siblings-%d", fillerCount), func(t *testing.T) {
+			var html strings.Builder
+			html.WriteString(`<html><body><section class="card" id="matched">`)
+			html.WriteString(`<div class="group"></div>`)
+			for i := 0; i < fillerCount; i++ {
+				html.WriteString(`<div class="item"></div>`)
+			}
+			html.WriteString(`<div class="item"><div class="middle"><span class="target"></span></div></div>`)
+			html.WriteString(`</section><section class="card" id="unmatched">`)
+			for i := 0; i < fillerCount+1; i++ {
+				html.WriteString(`<div class="item"></div>`)
+			}
+			html.WriteString(`<div class="item"><div class="middle"><span class="target"></span></div></div>`)
+			html.WriteString(`</section></body></html>`)
+
+			doc, err := parseDocument(strings.NewReader(html.String()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			selectors := parseCSSHasSelectorsForTest(t, `.card:has(> .group ~ .item .middle > .target)`)
+			for _, tc := range []struct {
+				id   string
+				want bool
+			}{
+				{id: "matched", want: true},
+				{id: "unmatched", want: false},
+			} {
+				anchor := findCSSMatch(doc.root, "#"+tc.id)
+				if anchor == nil {
+					t.Fatalf("anchor %q not found", tc.id)
+				}
+				if got := matchesCSSHas(anchor, selectors); got != tc.want {
+					t.Errorf("matchesCSSHas(%q) = %v, want %v", tc.id, got, tc.want)
 				}
 			}
 		})
