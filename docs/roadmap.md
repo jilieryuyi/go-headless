@@ -1865,3 +1865,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Corrected exact-head tests/vet passed on Ubuntu and Windows.
 - [ ] macOS tests/vet remains queued (Go run `50281152600`).
 - Detailed record: [Stage 211](development/211-stage-1-dom-context-aware-innerhtml.md).
+
+
+### Stage 212 — DOMTokenList and Element classList
+
+**Status: IN PROGRESS**
+
+- [x] Audit the existing DOM attribute API.
+- [ ] Implement a live ordered-set token list for the HTML `class` attribute.
+- [ ] Add colocated DOM regressions and validate across supported CI platforms.
+- Detailed record: [Stage 212](development/212-stage-1-dom-classlist.md).
