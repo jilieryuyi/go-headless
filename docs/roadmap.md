@@ -3061,3 +3061,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Assert select, fieldset, and form aggregate states against a direct-child placeholder control.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 317 independently.
 - Detailed record: [316-stage-2-css-select-placeholder-optgroup-boundaries.md](development/316-stage-2-css-select-placeholder-optgroup-boundaries.md).
+
+### Stage 317 — Validity pseudo-class applicability by input type
+**Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify unknown input types use text-state requiredness.
+- [x] Verify hidden/button/submit/reset/image inputs match neither `:valid` nor `:invalid`.
+- [x] Verify range/color ignore the inapplicable required attribute.
+- [x] Fix required checkbox validity to depend on checkedness, not the submitted value attribute; cover readonly checkbox (readonly does not apply).
+- [x] Assert form and fieldset aggregate invalidity.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 318 independently.
+- Detailed record: [317-stage-2-css-validity-pseudo-class-input-type-applicability.md](development/317-stage-2-css-validity-pseudo-class-input-type-applicability.md).
