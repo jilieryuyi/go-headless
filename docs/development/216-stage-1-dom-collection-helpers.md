@@ -7,9 +7,9 @@ Add convenient tag-name and class-name collection queries while preserving docum
 ## Plan and progress
 
 - [x] Audit `Document.GetElementByID`, `QuerySelectorAll`, and the existing tree traversal helper.
-- [ ] Add root `document_test.go` tests for tag-name lookup, multi-class matching, order, descendant-only scope, and empty queries.
-- [ ] Implement `Document.GetElementsByTagName` and `Document.GetElementsByClassName`.
-- [ ] Implement descendant-scoped `Element.GetElementsByTagName` and `Element.GetElementsByClassName`.
+- [x] Add root `document_test.go` tests for tag-name lookup, multi-class matching, order, descendant-only scope, and empty queries.
+- [x] Implement `Document.GetElementsByTagName` and `Document.GetElementsByClassName`.
+- [x] Implement descendant-scoped `Element.GetElementsByTagName` and `Element.GetElementsByClassName`.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 
 ## API contract
@@ -22,3 +22,15 @@ Add convenient tag-name and class-name collection queries while preserving docum
 - Results are fresh slices containing lightweight wrappers around the matching nodes.
 - All DOM tests remain in root `document_test.go`.
 - CI failures or queue delays do not block subsequent development, but validation remains explicitly pending.
+
+
+## Implementation update
+
+- Added document- and element-scoped `GetElementsByTagName` and `GetElementsByClassName`.
+- Tag lookup is case-insensitive and supports the `*` wildcard.
+- Class lookup requires every requested token and uses HTML ASCII whitespace, not broader Unicode whitespace.
+- Element-scoped queries exclude the receiver itself; all results preserve document order.
+- Added five tests in root `document_test.go` covering wildcard/tag lookup, multi-token matching, order, scope, empty inputs, and non-ASCII whitespace.
+- Test commit: `4205f95df8fb2b6c98165014a753e532ba0ede92`.
+- Implementation commit: `33ecf82fa9bb300e88dfd5cf7f6a87a8f65e78b2`.
+- Exact implementation-head CI validation pending.
