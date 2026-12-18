@@ -850,6 +850,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Add a focused fuzz target for the relative-selector parser/matcher path.
 - [x] Seed child, descendant, adjacent-sibling, general-sibling, mixed, and malformed selector inputs.
+- [x] Add a nested `:has()` functional-pseudo seed to exercise recursive matching.
 - [x] Assert deterministic matching for accepted relative selector lists.
 - [x] Keep CSS fuzz tests colocated in root `css_test.go`.
 - [x] Verify source-commit test/vet on Ubuntu and Windows in Actions run [50218843117](https://github.com/jilieryuyi/go-headless/actions/runs/50218843117).
