@@ -1369,5 +1369,5 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit found non-ASCII identifier bytes are omitted from `var()` function boundary checks.
 - [x] Added regressions for non-ASCII identifier adjacency in both substitution and dependency scanning.
 - [x] Updated `isCSSNameByte` to recognize non-ASCII UTF-8 identifier bytes.
-- [ ] Exact-head CI validation pending.
+- [x] Ubuntu/Windows tests/vet passed on exact production head; [ ] macOS queued; bounded Fuzz in progress.
 - Detailed record: [Stage 167](development/167-stage-2-css-var-non-ascii-name-boundary.md).
