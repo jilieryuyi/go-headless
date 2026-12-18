@@ -2752,3 +2752,54 @@ func TestCSSReadonlyAndReadwritePseudoClassesRespectControlApplicability(t *test
 		}
 	}
 }
+
+
+func TestCSSRequirednessPseudoClassesAreIndependentOfDisabledValidationBarredness(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="disabled-required-form">
+			<input id="disabled-required-text" type="text" required disabled>
+			<input id="enabled-required-text" type="text" required>
+			<input id="disabled-optional-text" type="text" disabled>
+			<fieldset id="disabled-required-fieldset" disabled>
+				<legend>First legend</legend>
+				<input id="fieldset-barred-required-text" type="text" required>
+				<input id="fieldset-barred-optional-text" type="text">
+			</fieldset>
+			<input id="disabled-required-range" type="range" required disabled>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#disabled-required-text:required`,
+		`#enabled-required-text:required`,
+		`#disabled-optional-text:optional`,
+		`#fieldset-barred-required-text:required`,
+		`#fieldset-barred-optional-text:optional`,
+		`#disabled-required-form:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#disabled-required-text:optional`,
+		`#enabled-required-text:optional`,
+		`#disabled-optional-text:required`,
+		`#fieldset-barred-required-text:optional`,
+		`#fieldset-barred-optional-text:required`,
+		`#disabled-required-text:valid`,
+		`#disabled-required-text:invalid`,
+		`#fieldset-barred-required-text:valid`,
+		`#fieldset-barred-required-text:invalid`,
+		`#disabled-required-range:required`,
+		`#disabled-required-range:optional`,
+		`#disabled-required-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
