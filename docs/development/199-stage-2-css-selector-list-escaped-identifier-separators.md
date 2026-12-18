@@ -7,9 +7,9 @@ Preserve escaped punctuation inside CSS type, class, and ID identifiers when sel
 ## Plan and progress
 
 - [x] Create an incremental follow-up from the Stage 198 CI failure.
-- [ ] Audit escaped punctuation handling for type, class, and ID identifiers, plus selector-list boundaries.
-- [ ] Add colocated regression and Fuzz seeds in root css_test.go.
-- [ ] Fix only defects demonstrated by regression/Fuzz evidence in css.go.
+- [x] Audit escaped comma handling: type, class, and ID identifiers share encodeCSSSelectorName, so the serializer boundary fix applies to all three.
+- [x] Add colocated type/class/ID escaped-comma round-trip regressions in root css_test.go; the existing round-trip Fuzz seed continues to cover the type-selector reproducer.
+- [x] Reuse the demonstrated Stage 198 production fix in css.go; no additional production change was needed for class/ID because they share the same identifier encoder.
 - [ ] Run focused tests, full CGO_ENABLED=0 go test ./..., go vet ./..., three-platform CI, and bounded selector Fuzz.
 - [ ] Record exact-head results; do not mark acceptance before all required checks complete.
 
@@ -23,3 +23,9 @@ Stage 198 run [50272907009](https://github.com/jilieryuyi/go-headless/actions/ru
 - Keep implementation in the existing CSS module.
 - CI failures are recorded and corrected but do not stop subsequent development.
 - Stage 199 remains open until exact-head verification is recorded.
+
+
+## Implementation update
+
+- Expanded TestCSSSelectorEscapedCommaRoundTrip to cover type, class, and ID identifiers. Each case asserts the escaped comma remains inside one identifier and parse/serialize/parse reaches a fixed point.
+- Tests remain colocated in root css_test.go. Full verification remains pending.

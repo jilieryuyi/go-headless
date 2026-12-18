@@ -1747,7 +1747,7 @@ Stage 198 planning commit: `527a572d`; initial round-trip Fuzz/test commit: `c61
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Plan follow-up from Stage 198 CI evidence: escaped comma in a type identifier must remain part of the identifier after serialization, not become a selector-list separator.
-- [ ] Audit equivalent escaped punctuation in class and ID identifiers and selector-list parsing boundaries.
+- [x] Audit class and ID identifiers; they share the same identifier encoder as type selectors.
 - [ ] Add only demonstrated regressions and Fuzz seeds to root css_test.go; keep production changes in css.go.
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures remain non-blocking.
 - Detailed record: [Stage 199](development/199-stage-2-css-selector-list-escaped-identifier-separators.md).

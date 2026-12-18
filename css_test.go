@@ -6370,21 +6370,32 @@ func FuzzCSSRuleBlockScannerInvariants(f *testing.F) {
 // determinism target: identical output alone does not prove that reparsing the
 // normalized output preserves the same selector structure.
 func TestCSSSelectorEscapedCommaRoundTrip(t *testing.T) {
-	const source = `a\2C b, [data-value=primary i]`
-	selectors := parseSelectorList(source)
-	if len(selectors) != 2 {
-		t.Fatalf("parseSelectorList returned %d selectors, want 2", len(selectors))
+	cases := []struct {
+		name string
+		source string
+		want string
+	}{
+		{name: "type", source: `a\2C b, [data-value=primary i]`, want: `a\,b`},
+		{name: "class", source: `.a\2C b, .other`, want: `.a\,b`},
+		{name: "id", source: `#a\2C b, #other`, want: `#a\,b`},
 	}
-	first := serializeCSSSelectorList(selectors)
-	if !strings.Contains(first, `a\,b`) {
-		t.Fatalf("serialized selector %q lost the escaped comma boundary", first)
-	}
-	second := serializeCSSSelectorList(parseSelectorList(first))
-	if second != first {
-		t.Fatalf("selector round trip = %q, want stable %q", second, first)
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			selectors := parseSelectorList(tt.source)
+			if len(selectors) != 2 {
+				t.Fatalf("parseSelectorList returned %d selectors, want 2", len(selectors))
+			}
+			first := serializeCSSSelectorList(selectors)
+			if !strings.Contains(first, tt.want) {
+				t.Fatalf("serialized selector %q lost escaped identifier boundary %q", first, tt.want)
+			}
+			second := serializeCSSSelectorList(parseSelectorList(first))
+			if second != first {
+				t.Fatalf("selector round trip = %q, want stable %q", second, first)
+			}
+		})
 	}
 }
-
 func FuzzCSSSelectorParserRoundTrip(f *testing.F) {
 	for _, seed := range []string{
 		`[data\3D key=value]`,
