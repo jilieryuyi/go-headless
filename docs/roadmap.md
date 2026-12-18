@@ -1105,3 +1105,6 @@ Stage 148 additional regression: direct matching of escaped colon/dot/bracket pu
 
 
 Stage 149 initial work: added colocated table-driven An+B coefficient/offset tests for forward and reverse sibling indexing. Test commits `d7e0d529` and `de6da468`. Exact-head CI [50247221447](https://github.com/jilieryuyi/go-headless/actions/runs/50247221447) and Fuzz [50247221433](https://github.com/jilieryuyi/go-headless/actions/runs/50247221433) are pending.
+
+
+Stage 149 CI feedback: first run `50247221447` exposed an incorrect `n-2` expected set; corrected in `de6da468f6ad7e4a519cae74d1851ba3886d90f5` (tests only, no production change). Corrected-head Go CI [50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147) and Fuzz [50247241109](https://github.com/jilieryuyi/go-headless/actions/runs/50247241109) are pending.
