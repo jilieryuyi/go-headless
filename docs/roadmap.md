@@ -3498,14 +3498,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Correct readonly constraint-validation candidacy, disabled-fieldset aggregate validity, and number step-base fixtures.
 - [x] Add the missing explicit-form-owner checked radio fixture.
 - [x] Keep tests in css_disabled_state_test.go and css_validity_container_test.go; no production change.
-- [ ] Exact corrected-head Ubuntu/Windows/macOS test and vet validation pending; CI does not block Stage 365.
+- [x] Corrected head `b486f0f` passed test and vet on Ubuntu and Windows in [run 50325663574](https://github.com/jilieryuyi/go-headless/actions/runs/50325663574).
+- [ ] macOS remains queued; CI does not block Stage 365.
 - Detailed record: [364-stage-2-css-ci-regression-expectation-audit.md](development/364-stage-2-css-ci-regression-expectation-audit.md).
 
 
 ### Stage 365 — HTML namespace applicability for disabled-state pseudo-classes
-**Status: PLANNED**
-- [ ] Restrict `:enabled` / `:disabled` matching to HTML-namespace form-associated elements.
-- [ ] Add colocated SVG / MathML foreign-content and HTML integration-point regressions in css_disabled_state_test.go.
-- [ ] Keep the shared form-control predicate namespace-aware for validity aggregation.
-- [ ] Verify exact-head Go tests and vet on Ubuntu, Windows, and macOS; CI does not block Stage 366.
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TEST COMMITTED; EXACT-HEAD CI PENDING**
+- [x] Restrict `:enabled` / `:disabled` matching to HTML-namespace form-associated elements.
+- [x] Add colocated SVG / MathML foreign-content and HTML integration-point regressions in css_disabled_state_test.go.
+- [x] Keep the shared form-control predicate namespace-aware for validity aggregation.
+- [x] Commit implementation `0a991e2` and test `1ee7b99`.
+- [ ] Exact-head run [50325921603](https://github.com/jilieryuyi/go-headless/actions/runs/50325921603) is running on Ubuntu/Windows and queued on macOS; CI does not block Stage 366.
 - Detailed record: [365-stage-2-css-disabled-pseudo-namespace-applicability.md](development/365-stage-2-css-disabled-pseudo-namespace-applicability.md).
