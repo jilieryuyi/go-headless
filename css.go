@@ -2390,6 +2390,17 @@ func isCSSRadioGroupMissingValue(node *xhtml.Node) bool {
 	return required && !checked
 }
 
+// isCSSValidEmailAddress checks the conservative static email-address
+// syntax supported by this package. List separators are handled by the caller.
+func isCSSValidEmailAddress(value string) bool {
+ if value == "" || strings.Count(value, "@") != 1 ||
+  strings.HasPrefix(value, "@") || strings.HasSuffix(value, "@") ||
+  strings.ContainsAny(value, " \\t\\r\\n,") {
+  return false
+ }
+ return true
+}
+
 func isCSSStaticallyValidControl(node *xhtml.Node) bool {
  if !isCSSConstraintValidationCandidate(node) { return false }
  tag := asciiLower(node.Data)
@@ -2457,7 +2468,13 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
    if attr.Namespace == "" && asciiLower(attr.Key) == "type" { kind = asciiLower(attr.Val); break }
   }
   if kind == "email" && value != "" {
-   if !strings.Contains(value, "@") || strings.HasPrefix(value, "@") || strings.HasSuffix(value, "@") || strings.ContainsAny(value, " \t\r\n") { return false }
+   if hasCSSAttribute(node, "multiple") {
+    for _, address := range strings.Split(value, ",") {
+     if !isCSSValidEmailAddress(trimCSSWhitespace(address)) { return false }
+    }
+   } else if !isCSSValidEmailAddress(value) {
+    return false
+   }
   }
   if kind == "url" && value != "" {
    if !strings.Contains(value, "://") { return false }
