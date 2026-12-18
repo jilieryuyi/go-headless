@@ -954,4 +954,5 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 ### Stage 145 — CSS `:has()` comment-like delimiters in attribute strings
 
 - [x] Cover comment-like delimiters and structural punctuation inside quoted attribute values.
-- [ ] Verify exact-head cross-platform CI and bounded Fuzz.
+- [x] Verify cross-platform CI across Ubuntu, macOS, and Windows (run [50244650369](https://github.com/jilieryuyi/go-headless/actions/runs/50244650369)).
+- [ ] Verify bounded relative-selector Fuzz on current `main` (run [50244725191](https://github.com/jilieryuyi/go-headless/actions/runs/50244725191); in progress).
