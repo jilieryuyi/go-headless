@@ -2124,3 +2124,62 @@ func BenchmarkCSSCustomPropertyCycleGraphRepeatedEdges(b *testing.B) {
 		_ = findCSSCustomPropertyCycles(custom)
 	}
 }
+
+
+func TestCSSCustomPropertyCycleGraphSkipsPropertiesWithoutDeclaredEdges(t *testing.T) {
+	if cycles := findCSSCustomPropertyCycles(nil); len(cycles) != 0 {
+		t.Fatalf("empty graph produced cycles: %#v", cycles)
+	}
+	if cycles := findCSSCustomPropertyCycles(map[string]string{
+		"--plain": "red",
+		"--also-plain": "var(--missing, blue)",
+	}); len(cycles) != 0 {
+		t.Fatalf("graph without declared dependency edges produced cycles: %#v", cycles)
+	}
+	if cycles := findCSSCustomPropertyCycles(map[string]string{
+		"--a": "var(--b)",
+		"--b": "green",
+		"--c": "var(--missing)",
+	}); len(cycles) != 0 {
+		t.Fatalf("acyclic sparse graph produced cycles: %#v", cycles)
+	}
+	cycles := findCSSCustomPropertyCycles(map[string]string{
+		"--a": "var(--b)",
+		"--b": "blue",
+		"--c": "var(--d)",
+		"--d": "var(--c)",
+		"--plain": "white",
+	})
+	if len(cycles) != 2 || !cycles["--c"] || !cycles["--d"] {
+		t.Fatalf("sparse graph cycles = %#v, want only --c and --d", cycles)
+	}
+}
+
+func BenchmarkCSSCustomPropertyCycleGraphNoReferences(b *testing.B) {
+	const count = 2048
+	custom := make(map[string]string, count)
+	for i := 0; i < count; i++ {
+		custom[fmt.Sprintf("--p%d", i)] = "rgb(1, 2, 3)"
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = findCSSCustomPropertyCycles(custom)
+	}
+}
+
+func BenchmarkCSSCustomPropertyCycleGraphSparseReferences(b *testing.B) {
+	const count = 2048
+	custom := make(map[string]string, count)
+	for i := 0; i < count; i++ {
+		custom[fmt.Sprintf("--p%d", i)] = "rgb(1, 2, 3)"
+	}
+	custom["--p0"] = "var(--p1)"
+	custom["--p1"] = "var(--p2)"
+	custom["--p2"] = "var(--p0)"
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = findCSSCustomPropertyCycles(custom)
+	}
+}
