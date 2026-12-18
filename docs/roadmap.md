@@ -1830,3 +1830,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add regression tests contrasting :not() with forgiving :is() / :where().
 - [ ] Verify tests/vet, cross-platform CI, and bounded Fuzz.
 - Detailed record: [Stage 208](development/208-stage-2-css-functional-selector-list-error-handling.md).
+
+
+### Stage 208 — CSS functional pseudo selector-list error handling
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Use the unforgiving selector-list parser for :not().
+- [x] Add regression tests for invalid branches in :not(), :is(), and :where().
+- [ ] Verify exact-head tests/vet, cross-platform CI, and bounded selector Fuzz.
+- Detailed record: [Stage 208](development/208-stage-2-css-functional-selector-list-error-handling.md).
