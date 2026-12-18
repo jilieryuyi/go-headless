@@ -24,7 +24,7 @@ This stage does not implement origin rollback or cascade-layer rollback. Proper 
 
 ## Verification
 
-- Stage 098 exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows are pending.
+- Exact-head GitHub Actions Run `50210684646` passed on Ubuntu, macOS, and Windows, including `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 
 
 ## CI feedback
