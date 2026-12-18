@@ -2350,3 +2350,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Corrected-head Ubuntu and Windows tests/vet passed in run 50294177453.
 - [ ] macOS remains queued; bounded CSS fuzz is still running.
 - Detailed record: [244-stage-2-css-required-select-implicit-default-selection.md](development/244-stage-2-css-required-select-implicit-default-selection.md).
+
+
+### Stage 245 — CSS required select disabled first-option default selectedness
+
+**Status: PLANNED**
+
+- [ ] Derive implicit selectedness from option order, without skipping a disabled first option.
+- [ ] Preserve required placeholder invalidity and existing explicit-selection behavior.
+- [ ] Add colocated CSS regression coverage and run CI/fuzz.
+- Detailed record: [245-stage-2-css-required-select-disabled-default-option.md](development/245-stage-2-css-required-select-disabled-default-option.md).
