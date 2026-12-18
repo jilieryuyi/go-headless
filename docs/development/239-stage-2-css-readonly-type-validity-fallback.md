@@ -10,7 +10,8 @@ Apply the HTML Text state fallback consistently when deciding whether readonly i
 - [x] Identify duplicated input type parsing that leaves empty/unknown values outside the readonly Text-state rule.
 - [x] Reuse cssInputType and the Stage 238 text-entry type helper in candidate detection.
 - [x] Add colocated css_test.go composition coverage for readonly required inputs with empty and unknown type values.
-- [ ] Run focused/full tests and vet; record exact-head cross-platform CI.
+- [x] Ubuntu and Windows full tests and vet passed in run 50290249586.
+- [ ] macOS remains queued; bounded CSS fuzz workflow run 50290249643 is still in progress.
 
 ## Scope
 
