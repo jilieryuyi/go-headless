@@ -1861,3 +1861,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add escape/string/malformed-boundary regressions and bounded comment-removal fuzz assertions (`f613df6`; corrected fixtures `db02a50`).
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
 - Detailed record: [Stage 193](193-stage-2-css-comment-lexical-boundary-consistency.md).
+
+
+### Stage 194 — CSS rule-block scanner recovery invariants
+
+- [x] Audit stylesheet rule scanning and existing recovery regressions; identify missing whole-`parseCSS` Fuzz invariants.
+- [ ] Add bounded malformed-stylesheet Fuzz coverage and recovery regressions.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
+- Detailed record: [Stage 194](194-stage-2-css-rule-block-scanner-recovery-invariants.md).
