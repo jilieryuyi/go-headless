@@ -21,6 +21,6 @@ Require properly nested and matching simple-block delimiters while finding the e
 ## Progress
 
 - [x] Audited Stage 173 scanner and identified missing delimiter-type pairing.
-- [ ] Add regression tests in root `css_test.go`.
-- [ ] Implement typed delimiter stack.
-- [ ] Validate exact production head and archive CI status.
+- [x] Added root `css_test.go` coverage for valid mixed nesting, crossed parenthesis/bracket and bracket/brace delimiters, mismatched closers, quoted delimiters, escaped delimiters, and `var()` substitution rejection.
+- [x] Replaced independent counters with a typed delimiter stack in `findCSSFunctionEnd`; both variable substitution and dependency extraction use this shared scanner (production commit `5419d48a`).
+- [ ] Initial test fixtures were corrected after the pre-fix run exposed incorrect expected offsets and malformed test inputs. Latest regression test commit `fec6cfde`: Windows/Ubuntu tests running, macOS queued; bounded CSS Fuzz queued. Exact production head validation pending.
