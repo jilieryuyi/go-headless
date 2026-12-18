@@ -2354,9 +2354,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 245 — CSS required select disabled first-option default selectedness
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Derive implicit selectedness from option order, without skipping a disabled first option.
-- [ ] Preserve required placeholder invalidity and existing explicit-selection behavior.
-- [ ] Add colocated CSS regression coverage and run CI/fuzz.
+- [x] Derive implicit selectedness from option order, without skipping a disabled first option.
+- [x] Preserve required placeholder invalidity and existing explicit-selection behavior.
+- [x] Add colocated CSS regression coverage in root `css_test.go`.
+- [ ] Run CI/fuzz and record results.
 - Detailed record: [245-stage-2-css-required-select-disabled-default-option.md](development/245-stage-2-css-required-select-disabled-default-option.md).
