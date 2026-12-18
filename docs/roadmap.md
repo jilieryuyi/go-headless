@@ -1424,5 +1424,6 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit identified that a fallback inside a cycle can incorrectly recover the recursive lookup.
 - [x] Added two-node and three-node cycle tests, external fallback recovery, no-fallback invalidation, and ordinary missing-reference fallback coverage.
 - [x] Cycle state now propagates through recursive custom-property evaluation; internal fallbacks cannot rescue a cycle, while an external use-site fallback can.
-- [ ] Exact production head `c14e0462`: Ubuntu/Windows tests in progress, macOS queued; bounded Fuzz pending.
+- [x] Preserved the existing `resolveCSSCustomProperty` helper signature after CI caught an existing direct test call; cycle propagation remains internal.
+- [ ] Corrected production head `b774c9b5`: Windows tests and bounded Fuzz in progress; Ubuntu/macOS queued.
 - Detailed record: [Stage 172](development/172-stage-2-css-custom-property-cycle-invalidation.md).
