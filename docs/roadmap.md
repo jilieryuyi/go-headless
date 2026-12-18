@@ -1561,3 +1561,14 @@ Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed,
 - [x] Add direct helper tests in root css_test.go.
 - [ ] Exact-head Go tests/vet and CSS Fuzz pending.
 - Detailed record: [Stage 183](development/183-stage-2-css-attribute-selector-string-boundaries.md).
+
+
+### Stage 184 — CSS rule block nested delimiter pairing
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Replace curly-only rule-block depth with typed delimiter pairing.
+- [x] Cover crossed closers and nested function/simple-block braces.
+- [x] Add stylesheet-level regression for preserving later declarations and rules.
+- [ ] Exact-head Go tests/vet and bounded CSS Fuzz pending.
+- Detailed record: [Stage 184](development/184-stage-2-css-rule-block-delimiter-pairing.md).
