@@ -746,6 +746,31 @@ func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
 	}
 }
 
+func TestCSSAttributeSelectorBracketAndEscapeBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="single" data-value="a]b"></div>
+		<div id="nested" data-value="a[b]c"></div>
+		<div id="escaped" data-value="left]right"></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	cases := []struct { selector, wantID string }{
+		{`[data-value="a]b"]`, "single"},
+		{`[data-value="a[b]c"]`, "nested"},
+		{`[data-value="left\\]right"]`, "escaped"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{`[data-value="a]b]`, `[data-value="a[b]c"]tail]`} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("malformed selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+}
+
 func TestCSSAttributeSelectorUnquotedValues(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<input id="plain" type="text" data-kind="primary">
