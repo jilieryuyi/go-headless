@@ -2309,3 +2309,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement bounded static :valid / :invalid matching.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [230-stage-2-css-valid-invalid-pseudo-classes.md](230-stage-2-css-valid-invalid-pseudo-classes.md).
+
+
+### Stage 231 — CSS :in-range / :out-of-range pseudo-classes
+
+- [x] Audit range-state applicability and current static numeric validation.
+- [x] Add colocated css_test.go coverage for number/range bounds and edge cases.
+- [x] Implement bounded static :in-range / :out-of-range matching.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [231-stage-2-css-in-range-out-of-range-pseudo-classes.md](231-stage-2-css-in-range-out-of-range-pseudo-classes.md).
