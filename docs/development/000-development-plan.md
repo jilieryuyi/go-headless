@@ -1208,3 +1208,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cross-platform tests/vet passed on Ubuntu/macOS/Windows: [50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394).
 - [x] Bounded Fuzz passed: 100,361 executions / 31 seconds: [50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408).
 - Archived detailed record: [149-stage-2-css-structural-pseudo-class-anb-boundaries.md](149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
+
+
+### Stage 150 — CSS selector combinator and tokenization boundary audit
+
+- [ ] Audit descendant, child, adjacent-sibling, and general-sibling combinators.
+- [ ] Cover escaped combinator punctuation, whitespace, non-element siblings, and malformed sequences.
+- [ ] Keep all regression tests in root `css_test.go`.
+- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
+- Detailed plan: [150-stage-2-css-combinator-tokenization-boundaries.md](150-stage-2-css-combinator-tokenization-boundaries.md).
