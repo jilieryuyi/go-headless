@@ -3836,3 +3836,52 @@ func TestCSSDisabledAndEditabilityPseudoClassesComposeAcrossNestedFieldsets(t *t
 		}
 	}
 }
+
+func TestCSSContentEditableStateIsIndependentOfDisabledFieldset(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<fieldset id="disabled-editing-fieldset" disabled>
+			<div id="editing-host" contenteditable="true">
+				<span id="editable-descendant">Editable</span>
+				<span id="readonly-island" contenteditable="false">
+					<span id="readonly-island-descendant">Not editable</span>
+					<span id="nested-editable-island" contenteditable="plaintext-only">Editable again</span>
+				</span>
+				<input id="form-control-in-editing-host" type="text">
+			</div>
+			<div id="non-editable-sibling">Not editable</div>
+		</fieldset>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#editing-host:read-write`,
+		`#editable-descendant:read-write`,
+		`#nested-editable-island:read-write`,
+		`#readonly-island:read-only`,
+		`#readonly-island-descendant:read-only`,
+		`#form-control-in-editing-host:disabled`,
+		`#form-control-in-editing-host:read-only`,
+		`#non-editable-sibling:read-only`,
+		`#disabled-editing-fieldset:disabled`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#editing-host:read-only`,
+		`#editable-descendant:read-only`,
+		`#nested-editable-island:read-only`,
+		`#readonly-island:read-write`,
+		`#readonly-island-descendant:read-write`,
+		`#form-control-in-editing-host:enabled`,
+		`#form-control-in-editing-host:read-write`,
+		`#non-editable-sibling:read-write`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
