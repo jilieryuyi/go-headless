@@ -1063,3 +1063,6 @@ Stage 147 note: initial CI [run 50245657655](https://github.com/jilieryuyi/go-he
 - [x] Add specificity tuple and cascade/source-order regression tests to root `css_test.go`.
 - [ ] Cross-platform test/vet and bounded Fuzz.
 - Plan and progress: [148-stage-2-css-specificity-cascade-boundaries.md](development/148-stage-2-css-specificity-cascade-boundaries.md).
+
+
+Stage 148 note: initial CI found a non-matching `:where(#zero)` fixture; corrected to `:where(.featured)` in `779a71d383c1ebed286ecba3066e883696fe6d8a`. No production change; verification pending.
