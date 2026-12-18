@@ -43,3 +43,11 @@ Pending exact-head Go CI and bounded CSS Fuzz. Do not mark this stage complete u
 - [ ] macOS job remains queued in Go run 50262338845.
 - [ ] Bounded CSS Fuzz run [50262338779](https://github.com/jilieryuyi/go-headless/actions/runs/50262338779) is still running. It exercises the repository's configured CSS fuzz targets, not a dedicated findCSSFunctionEnd target.
 - Stage remains IN PROGRESS; these queued/running jobs do not block the next increment.
+
+
+## Follow-up status
+
+- Stage 175 code and regression tests are committed. The Go workflow run `50262338845` was still reported as queued at the workflow level; its latest job snapshot showed Ubuntu passed, Windows test/vet steps completed successfully, and macOS queued. Bounded CSS Fuzz run `50262338779` remained in progress at the latest check.
+- Stage 175 exact-head verification remains open; CI does not block Stage 176 work.
+- [x] Audited adjacent `splitCSSVarArguments` path and identified independent delimiter counters with the same crossed-closer weakness.
+- Follow-up fix and regressions are tracked in Stage 176.
