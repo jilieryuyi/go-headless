@@ -2289,19 +2289,21 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 239 — CSS readonly input type fallback in validity
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — PARTIAL CI VALIDATION**
 
 - [x] Apply the HTML Text state fallback when determining readonly constraint-validation candidacy.
 - [x] Add colocated tests for empty and unrecognized type values composed with :required/:valid.
-- [ ] Verify exact-head tests/vet and cross-platform CI.
+- [x] Ubuntu/Windows full tests and vet passed in run 50290249586.
+- [ ] Complete macOS and bounded CSS fuzz validation.
 - Detailed record: [239-stage-2-css-readonly-type-validity-fallback.md](development/239-stage-2-css-readonly-type-validity-fallback.md).
 
 
 ### Stage 240 — CSS required select disabled option validity
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — PARTIAL CI VALIDATION**
 
 - [x] Exclude selected options inside disabled optgroups from satisfying required select validity.
 - [x] Preserve enabled optgroup selection and add colocated CSS regression coverage.
-- [ ] Verify exact-head tests/vet and cross-platform CI.
+- [x] Ubuntu full tests and vet passed in run 50290372683.
+- [ ] Complete Windows/macOS exact-head validation.
 - Detailed record: [240-stage-2-css-required-select-disabled-optgroup-validity.md](development/240-stage-2-css-required-select-disabled-optgroup-validity.md).
