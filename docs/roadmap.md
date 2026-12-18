@@ -3036,3 +3036,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover external associated select inclusion in the form but exclusion from the unrelated fieldset.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 314 independently.
 - Detailed record: [313-stage-2-css-select-explicit-form-owner-aggregates.md](development/313-stage-2-css-select-explicit-form-owner-aggregates.md).
+
+### Stage 314 — Datalist-barred select and textarea aggregate validity
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify required select and textarea descendants inside datalist match neither `:valid` nor `:invalid`.
+- [x] Verify datalist-barred controls do not invalidate enclosing form/fieldset aggregates.
+- [x] Include eligible required select/textarea controls as positive aggregate-invalid cases.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 315 independently.
+- Detailed record: [314-stage-2-css-datalist-select-textarea-validity.md](development/314-stage-2-css-datalist-select-textarea-validity.md).
