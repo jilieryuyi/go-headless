@@ -16,7 +16,8 @@ Audit the specificity tuple (inline, IDs, classes/attributes/pseudo-classes, typ
 - [x] Reviewed `cssSpecificity.compare`, `selectorSpecificity`, `cssCompoundSpecificity`, selector-list maximum calculation, and relative-selector specificity.
 - [x] Add table-driven exact specificity-vector regression coverage (12 cases) in root `css_test.go` (test commit `98ad407a443b467fe2de4976d48171cd88aee8be`).
 - [x] Bounded CSS Fuzz passed on test head `98ad407a443b467fe2de4976d48171cd88aee8be` (run `50255222762`).
-- [ ] Cross-platform Go tests/vet remain pending in run `50255222853` (queued); the CI queue does not block Stage 160.
+- [x] Ubuntu and Windows Go tests/vet passed in run `50255222853`.
+- [ ] macOS Go tests/vet remains queued in run `50255222853`; the CI queue does not block Stage 160.
 - [ ] Close only after required checks have reported results.
 
 ## Test organization
