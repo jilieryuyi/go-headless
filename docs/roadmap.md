@@ -2536,9 +2536,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 **Status: PLANNED**
 
-- [ ] Verify unchecked required radio groups contribute to owning form invalidity.
-- [ ] Verify checked group members clear aggregate form invalidity.
-- [ ] Cover external form-associated members and distinct form-owner isolation.
-- [ ] Keep tests in `css_validity_container_test.go`.
+- [x] Verify unchecked required radio groups contribute to owning form invalidity.
+- [x] Verify checked group members clear aggregate form invalidity.
+- [x] Cover external form-associated members and distinct form-owner isolation.
+- [x] Keep tests in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [262-stage-2-css-form-radio-aggregate-validity.md](development/262-stage-2-css-form-radio-aggregate-validity.md).
