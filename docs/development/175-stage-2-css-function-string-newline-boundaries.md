@@ -34,3 +34,12 @@ The findCSSFunctionEnd scanner consumed escapes before quote handling, correctly
 ## Verification
 
 Pending exact-head Go CI and bounded CSS Fuzz. Do not mark this stage complete until relevant checks finish successfully.
+
+
+## CI progress update
+
+- [x] Exact code/test commit `903cfd084020d4108e1075eb09058dd1fd133c63`: Ubuntu test and vet passed in [Go run 50262338845](https://github.com/jilieryuyi/go-headless/actions/runs/50262338845).
+- [x] Windows test and vet steps completed successfully in the same run; the job was still finalizing at the latest observation.
+- [ ] macOS job remains queued in Go run 50262338845.
+- [ ] Bounded CSS Fuzz run [50262338779](https://github.com/jilieryuyi/go-headless/actions/runs/50262338779) is still running. It exercises the repository's configured CSS fuzz targets, not a dedicated findCSSFunctionEnd target.
+- Stage remains IN PROGRESS; these queued/running jobs do not block the next increment.
