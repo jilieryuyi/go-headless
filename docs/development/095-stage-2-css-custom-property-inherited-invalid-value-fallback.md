@@ -24,3 +24,8 @@ Custom properties inherit by default. The computed-value-time invalidation of a 
 ## Scope
 
 This stage changes only invalid local custom-property fallback to the inherited computed value. It does not change cycle detection or use-site fallback parsing.
+
+## CI feedback
+
+- The first regression-test run exposed an incorrect test expectation: an invalid ordinary `color` declaration retains the modeled initial value (`black`), rather than becoming absent. The assertion was corrected to verify that existing behavior; this was a test expectation issue, not a production-code failure.
+- The corrected test commit is `f001604da33fdd980bc37398a3ad582742cada6b`; its cross-platform CI run is pending.
