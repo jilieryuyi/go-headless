@@ -1226,3 +1226,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add malformed combinator sequence and valid-list-branch recovery cases.
 - [ ] Exact-head cross-platform CI [50249001711](https://github.com/jilieryuyi/go-headless/actions/runs/50249001711) and bounded Fuzz [50249001759](https://github.com/jilieryuyi/go-headless/actions/runs/50249001759).
 - Detailed plan: [150-stage-2-css-combinator-tokenization-boundaries.md](150-stage-2-css-combinator-tokenization-boundaries.md).
+
+
+- [x] Add nested combinators inside `:is()`, `:where()`, and `:not()` selector lists (test commit `f180d08d`).
+- [ ] Final-head cross-platform tests/vet [50249189009](https://github.com/jilieryuyi/go-headless/actions/runs/50249189009) and bounded Fuzz [50249188917](https://github.com/jilieryuyi/go-headless/actions/runs/50249188917).
