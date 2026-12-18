@@ -3541,3 +3541,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated SVG / MathML foreign-content and HTML integration-point tests in css_validity_container_test.go (`737a8a3`, fixture correction `f590a04`).
 - [ ] Combined exact-head Go tests and vet run [50327298435](https://github.com/jilieryuyi/go-headless/actions/runs/50327298435) is running on Ubuntu/Windows and queued on macOS; CI does not block Stage 369.
 - Detailed record: [368-stage-2-css-aggregate-validity-namespace.md](development/368-stage-2-css-aggregate-validity-namespace.md).
+
+
+### Stage 369 — HTML namespace boundaries for disabled fieldset and datalist ancestry
+**Status: PLANNED**
+- [ ] Restrict disabled-fieldset and datalist ancestor discovery to HTML namespace nodes.
+- [ ] Add colocated foreign SVG / MathML ancestor and HTML integration-point tests in css_disabled_state_test.go and css_validity_container_test.go.
+- [ ] Verify exact-head Go tests and vet on Ubuntu, Windows, and macOS; CI does not block Stage 370.
+- Detailed record: [369-stage-2-css-disabled-ancestor-namespace.md](development/369-stage-2-css-disabled-ancestor-namespace.md).
