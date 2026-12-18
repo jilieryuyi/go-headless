@@ -2,7 +2,7 @@
 
 ## Goal
 
-Separate `:in-range` / `:out-of-range` applicability from constraint-validation candidacy. Range pseudo-classes describe whether a supported numeric input value lies within its declared range; disabled and readonly states bar constraint validation but do not erase the input's range limits.
+Verify the existing `:in-range` / `:out-of-range` applicability matrix against control type, constraint-validation candidacy, and numeric boundary rules. Disabled and readonly controls are barred from constraint validation and therefore must not match these range pseudo-classes in this implementation.
 
 ## Plan and progress
 
@@ -15,10 +15,11 @@ Separate `:in-range` / `:out-of-range` applicability from constraint-validation 
 
 ## Implementation boundary
 
-Only `:in-range` / `:out-of-range` applicability is decoupled. `:valid`, `:invalid`, and aggregate form/fieldset validity must continue to use constraint-validation candidacy and must not treat disabled or readonly controls as validation failures.
+The audit and CI exposed that the existing constraint-validation gate is intentional: the repository already asserts disabled controls do not match `:out-of-range`. An attempted decoupling was rejected by those regression tests and reverted. The final change is test-only; no matcher behavior was altered.
 
 ## Status
 
-- Regression tests added and matcher adjusted to decouple range pseudo-classes from validation candidacy.
-- Test/fix commit: [41c20336413371fe6f6d0b598fe2d5220e051904](https://github.com/jilieryuyi/go-headless/commit/41c20336413371fe6f6d0b598fe2d5220e051904).
-- CI validation pending.
+- Added colocated coverage for disabled/readonly barriers, supported input types, missing/invalid bounds, range defaults, inclusive bounds, and one-sided limits.
+- Final test commit: [e6fa06d6722ba1d61d8cba0bb1472b1d3efa4d95](https://github.com/jilieryuyi/go-headless/commit/e6fa06d6722ba1d61d8cba0bb1472b1d3efa4d95).
+- The intermediate matcher experiment failed existing Ubuntu regression tests and was reverted in [3dd8ed84](https://github.com/jilieryuyi/go-headless/commit/3dd8ed84e65f382d1f33514f2aca4a8f32dae8b0).
+- Final exact-head CI validation pending.
