@@ -51,4 +51,4 @@ Implementation order is parser representation, stylesheet-scoped namespace decla
 - `parseCSS` consumes `@namespace` statements in source order, so later declarations affect later rules without mutating earlier rules.
 - Supported declaration URI forms in this substage: quoted strings and `url(...)`; selector prefixes are validated before being stored.
 - Colocated tests cover prefixed declarations, default declarations, URL forms, invalid prefixes, and rule snapshot isolation.
-- Exact-head CI is queued for the latest test commit; selector matching remains explicitly pending.
+- First exact-head Go CI on `5688b5c` exposed a fixture issue: the parser-only test used qualified selectors before selector matching existed (Ubuntu run `50332036518`, Ubuntu and Windows failed at that test; macOS was queued). The fixture now uses unqualified type selectors so this substage tests declaration parsing only (`78b8c45`). A fresh exact-head run for the correction has not yet appeared; CSS fuzz run `50332036576` remains in progress. Selector matching remains explicitly pending.
