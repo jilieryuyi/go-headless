@@ -24,3 +24,10 @@ Add bounded static range-state matching for number and range inputs.
 ## Verification
 
 - Implementation, tests, and CI: pending. CI delays/failures do not block independent work.
+
+## Implementation and CI update
+
+- Implementation: [`655bcab67c3d5a8b3e7ac490361574769b26f088`](https://github.com/jilieryuyi/go-headless/commit/655bcab67c3d5a8b3e7ac490361574769b26f088).
+- Regression tests: [`b0b57d7c3fcc5e493565d46ed7c1ac41d919be45`](https://github.com/jilieryuyi/go-headless/commit/b0b57d7c3fcc5e493565d46ed7c1ac41d919be45).
+- Roadmap update: `05b56c26fafb2321a6c0499f96d066d52d4d11b5`; master-plan update: `1aa442d47cb8edc48d3c32811716619eeef97691`.
+- CI runs are tracked below; queued/in-progress jobs are not treated as passing. No local test execution is claimed.
