@@ -33,3 +33,8 @@ Added to root `css_test.go`:
 Test commits: `d339aa955e6b6b8f82fd2e28aa36c346f91fc43f`, `9c9995faaa301173ad0fa8b3061937af257f8e64`, and `d1cff10f339d877882cf9425ee02c9cf5c4f0de3`. The first two commits corrected raw-string delimiter and CSS escape fixture spelling; no production code changed.
 
 Exact-head validation is pending for [Go 50249001711](https://github.com/jilieryuyi/go-headless/actions/runs/50249001711) and [Fuzz 50249001759](https://github.com/jilieryuyi/go-headless/actions/runs/50249001759).
+
+
+Added `TestCSSCombinatorsInsideFunctionalSelectorLists` to ensure combinators nested within `:is()`, `:where()`, and `:not()` arguments remain nested tokens and do not split the outer selector chain. Test commit: `f180d08d001dedd079391f8aaac1e89f38f81050`.
+
+Final-head validation for this expanded Stage 150 slice: [Go 50249189009](https://github.com/jilieryuyi/go-headless/actions/runs/50249189009), [Fuzz 50249188917](https://github.com/jilieryuyi/go-headless/actions/runs/50249188917); jobs are provisioning/running.
