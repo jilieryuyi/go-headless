@@ -1114,3 +1114,6 @@ Stage 149 follow-up: corrected two reverse `:nth-last-child()` expected sets aft
 
 
 Stage 149 structural boundary coverage added: comments/text do not affect element sibling indexing for child and of-type structural pseudo-classes. Corrected An+B cross-platform test/vet passed [50247404760](https://github.com/jilieryuyi/go-headless/actions/runs/50247404760); exact-head validation for latest structural tests is pending [50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029), [50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183).
+
+
+Stage 149 latest: structural sibling and An+B regression suite passed cross-platform tests/vet [50247521029](https://github.com/jilieryuyi/go-headless/actions/runs/50247521029). Exact-head bounded Fuzz remains running [50247521183](https://github.com/jilieryuyi/go-headless/actions/runs/50247521183). No production changes in this test-only slice.
