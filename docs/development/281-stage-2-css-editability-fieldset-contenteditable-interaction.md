@@ -22,3 +22,8 @@ The HTML disabled-fieldset rule affects listed form controls; it does not disabl
 - Regression tests committed; focused/full tests, vet, and exact-head cross-platform CI pending.
 
 Test commit: [3c4d75271c261be80da37fedb6cbd2c9de16f4a7](https://github.com/jilieryuyi/go-headless/commit/3c4d75271c261be80da37fedb6cbd2c9de16f4a7).
+
+## CI update
+
+- [x] Exact test commit [3c4d75271c261be80da37fedb6cbd2c9de16f4a7](https://github.com/jilieryuyi/go-headless/commit/3c4d75271c261be80da37fedb6cbd2c9de16f4a7), run [50307417063](https://github.com/jilieryuyi/go-headless/actions/runs/50307417063): Ubuntu full tests and vet passed.
+- [ ] Windows full tests are running; macOS is queued at last check.
