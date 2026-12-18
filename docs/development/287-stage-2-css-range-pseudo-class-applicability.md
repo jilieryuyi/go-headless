@@ -8,9 +8,9 @@ Separate `:in-range` / `:out-of-range` applicability from constraint-validation 
 
 - [x] Audit existing numeric range tests and `isCSSInputInRange` call sites.
 - [x] Confirm `isCSSInputInRange` currently rejects every control barred from constraint validation before checking type and bounds.
-- [ ] Add colocated regressions for disabled and readonly number inputs that remain in/out of range.
-- [ ] Preserve the validity/aggregate-validity behavior that excludes barred controls.
-- [ ] Cover inclusive min/max equality and one-sided bounds, ensuring existing invalid-bound handling remains unchanged.
+- [x] Add colocated regressions for disabled and readonly number inputs that remain in/out of range.
+- [x] Preserve validity/aggregate-validity exclusion with explicit `:valid` / `:invalid` negative assertions.
+- [x] Cover inclusive min/max equality and one-sided bounds.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 
 ## Implementation boundary
@@ -19,4 +19,6 @@ Only `:in-range` / `:out-of-range` applicability is decoupled. `:valid`, `:inval
 
 ## Status
 
-- Plan recorded; tests and implementation pending.
+- Regression tests added and matcher adjusted to decouple range pseudo-classes from validation candidacy.
+- Test/fix commit: [41c20336413371fe6f6d0b598fe2d5220e051904](https://github.com/jilieryuyi/go-headless/commit/41c20336413371fe6f6d0b598fe2d5220e051904).
+- CI validation pending.
