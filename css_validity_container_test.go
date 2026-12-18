@@ -1951,3 +1951,96 @@ func TestCSSFormAggregateValidityRespectsDisabledFieldsetAndLegendException(t *t
 		}
 	}
 }
+
+
+func TestCSSRequiredSelectValidityContributesToAggregates(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="placeholder-form">
+			<fieldset id="placeholder-fieldset">
+				<select id="placeholder-selected" required>
+					<option value="" selected>Choose one</option>
+					<option value="ready">Ready</option>
+				</select>
+			</fieldset>
+		</form>
+		<form id="explicit-form">
+			<fieldset id="explicit-fieldset">
+				<select id="explicit-selection" required>
+					<option value="">Choose one</option>
+					<option value="ready" selected>Ready</option>
+				</select>
+			</fieldset>
+		</form>
+		<form id="disabled-first-form">
+			<fieldset id="disabled-first-fieldset">
+				<select id="disabled-first-option" required>
+					<option value="" disabled>Unavailable placeholder</option>
+					<option value="ready">Ready</option>
+				</select>
+			</fieldset>
+		</form>
+		<form id="disabled-group-form">
+			<fieldset id="disabled-group-fieldset">
+				<select id="disabled-first-optgroup-option" required>
+					<optgroup label="Unavailable" disabled>
+						<option value="">Unavailable</option>
+					</optgroup>
+					<option value="ready">Ready</option>
+				</select>
+			</fieldset>
+		</form>
+		<form id="multiple-form">
+			<fieldset id="multiple-fieldset">
+				<select id="multiple-selected-empty-value" multiple required>
+					<option value="" selected>Empty value, selected</option>
+				</select>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#placeholder-selected:invalid`,
+		`#placeholder-fieldset:invalid`,
+		`#placeholder-form:invalid`,
+		`#explicit-selection:valid`,
+		`#explicit-fieldset:valid`,
+		`#explicit-form:valid`,
+		`#disabled-first-option:valid`,
+		`#disabled-first-fieldset:valid`,
+		`#disabled-first-form:valid`,
+		`#disabled-first-optgroup-option:valid`,
+		`#disabled-group-fieldset:valid`,
+		`#disabled-group-form:valid`,
+		`#multiple-selected-empty-value:valid`,
+		`#multiple-fieldset:valid`,
+		`#multiple-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#placeholder-selected:valid`,
+		`#placeholder-fieldset:valid`,
+		`#placeholder-form:valid`,
+		`#explicit-selection:invalid`,
+		`#explicit-fieldset:invalid`,
+		`#explicit-form:invalid`,
+		`#disabled-first-option:invalid`,
+		`#disabled-first-fieldset:invalid`,
+		`#disabled-first-form:invalid`,
+		`#disabled-first-optgroup-option:invalid`,
+		`#disabled-group-fieldset:invalid`,
+		`#disabled-group-form:invalid`,
+		`#multiple-selected-empty-value:invalid`,
+		`#multiple-fieldset:invalid`,
+		`#multiple-form:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
