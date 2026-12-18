@@ -842,3 +842,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Run exact-head tests and vet on all CI platforms.
 - [ ] Collect and record actual benchmark allocation and timing output.
 - Decision gate: tune inline cache capacity only after benchmark evidence.
+
+## Stage 128 — Add a repeatable CSS `:has()` benchmark workflow
+
+- [x] Add a `workflow_dispatch` workflow dedicated to memo-cache benchmarks.
+- [x] Run five `-benchmem` samples on Ubuntu with CGO disabled.
+- [x] Upload the raw output artifact for later comparison.
+- [x] Document invocation and interpretation.
+- [ ] Run the workflow on `main` and collect results.
+- [ ] Use evidence, not assumptions, to evaluate the eight-entry inline capacity.
