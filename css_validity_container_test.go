@@ -1604,3 +1604,55 @@ func TestCSSFieldsetAggregateValidityUsesRadioGroupAcrossDescendantBoundary(t *t
 		}
 	}
 }
+
+
+func TestCSSFieldsetAggregateValidityUsesExplicitRadioFormOwner(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="missing-owner"></form>
+		<fieldset id="explicit-owner-missing">
+			<input type="radio" name="choice" form="missing-owner" id="explicit-owner-descendant">
+		</fieldset>
+		<input type="radio" name="choice" form="missing-owner" id="explicit-owner-required" required>
+		<input type="radio" name="choice" form="other-owner" id="different-owner-checked" checked>
+		<input type="radio" name="choice" id="unowned-checked" checked>
+
+		<form id="satisfied-owner"></form>
+		<fieldset id="explicit-owner-satisfied">
+			<input type="radio" name="choice" form="satisfied-owner" id="satisfied-owner-descendant">
+		</fieldset>
+		<input type="radio" name="choice" form="satisfied-owner" id="satisfied-owner-required" required>
+		<input type="radio" name="choice" form="satisfied-owner" id="satisfied-owner-checked" checked>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#explicit-owner-descendant:invalid`,
+		`#explicit-owner-missing:invalid`,
+		`#explicit-owner-required:invalid`,
+		`#missing-owner:valid`,
+		`#different-owner-checked:valid`,
+		`#unowned-checked:valid`,
+		`#satisfied-owner-descendant:valid`,
+		`#explicit-owner-satisfied:valid`,
+		`#satisfied-owner-required:valid`,
+		`#satisfied-owner-checked:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#explicit-owner-descendant:valid`,
+		`#explicit-owner-missing:valid`,
+		`#explicit-owner-required:valid`,
+		`#satisfied-owner-descendant:invalid`,
+		`#explicit-owner-satisfied:invalid`,
+		`#satisfied-owner-required:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
