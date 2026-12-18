@@ -2587,3 +2587,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in `css_validity_container_test.go`.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [266-stage-2-css-email-multiple-validity.md](development/266-stage-2-css-email-multiple-validity.md).
+
+### Stage 267 — URL input type static validity
+
+**Status: PLANNED**
+
+- [ ] Validate absolute URL syntax instead of checking only for `://`.
+- [ ] Reject missing schemes, missing hosts for network schemes, whitespace, and malformed escapes.
+- [ ] Preserve valid opaque and custom-scheme URLs.
+- [ ] Keep tests in `css_validity_container_test.go`.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [267-stage-2-css-url-input-validity.md](development/267-stage-2-css-url-input-validity.md).
