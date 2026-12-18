@@ -982,7 +982,7 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
   switch selector[i] {
   case '#', '.':
    kind := selector[i]; i++; start := i
-   for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' { i++ }
+   for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' && selector[i] != ':' { i++ }
    value := decodeCSSSelectorName(selector[start:i]); if value == "" { return false }
    if kind == '#' && attribute(node, "id") != value { return false }
    if kind == '.' { found := false; for _, className := range strings.Fields(attribute(node, "class")) { if className == value { found = true; break } }; if !found { return false } }
