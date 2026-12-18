@@ -1062,3 +1062,50 @@ func TestCSSIsAndWhereFunctionalPseudoClasses(t *testing.T) {
 		t.Errorf(":is() should support complex selector-list branches: text-decoration = %q, want underline", got)
 	}
 }
+
+
+func TestCSSHasRelationalPseudoClass(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		.card { color: red; }
+		.card:has(.wrap > #deep) { color: blue; }
+		:has(.never) { text-decoration: line-through; }
+	</style>
+	<div id="card" class="card">
+		<span class="wrap"><b id="deep"></b></span>
+		<i class="direct"></i>
+	</div>
+	<div id="sibling" class="card"></div><p class="next"></p><aside class="later"></aside>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector, wantID string }{
+		{".card:has(.deep)", ""},
+		{".card:has(#deep)", "card"},
+		{".card:has(.wrap > #deep)", "card"},
+		{".card:has(> .direct)", "card"},
+		{".card:has(> #deep)", ""},
+		{".card:has(+ .next)", "sibling"},
+		{".card:has(~ .later)", "sibling"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if tc.wantID == "" {
+			if got != nil { t.Errorf("selector %q unexpectedly matched id %q", tc.selector, attribute(got, "id")) }
+			continue
+		}
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{".card:has()", ".card:has(.valid, :unknown)", ".card:has(> )"} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid :has() selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+
+	style, err := doc.ComputedStyle("#card")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf(":has() should include its most specific argument in specificity: color = %q, want blue", got)
+	}
+}
