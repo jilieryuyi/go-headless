@@ -22,4 +22,4 @@ Static parsed markup only. This stage does not model dynamic selectedness change
 
 - Regression tests added to `css_validity_container_test.go`.
 - Test commit: [6bfa7f868623df9cadfc694d9120cdee450cbde7](https://github.com/jilieryuyi/go-headless/commit/6bfa7f868623df9cadfc694d9120cdee450cbde7).
-- CI validation pending.
+- Exact test commit run [50310388505](https://github.com/jilieryuyi/go-headless/actions/runs/50310388505) was created and is queued; no platform result is available yet.
