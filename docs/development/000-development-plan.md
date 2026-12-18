@@ -1217,3 +1217,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Keep all regression tests in root `css_test.go`.
 - [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz.
 - Detailed plan: [150-stage-2-css-combinator-tokenization-boundaries.md](150-stage-2-css-combinator-tokenization-boundaries.md).
+
+
+### Stage 150 progress
+
+- [x] Add escaped combinator punctuation and escaped-whitespace identifier regressions in root `css_test.go`.
+- [x] Add whitespace/mixed combinator chain coverage.
+- [x] Add malformed combinator sequence and valid-list-branch recovery cases.
+- [ ] Exact-head cross-platform CI [50249001711](https://github.com/jilieryuyi/go-headless/actions/runs/50249001711) and bounded Fuzz [50249001759](https://github.com/jilieryuyi/go-headless/actions/runs/50249001759).
+- Detailed plan: [150-stage-2-css-combinator-tokenization-boundaries.md](150-stage-2-css-combinator-tokenization-boundaries.md).
