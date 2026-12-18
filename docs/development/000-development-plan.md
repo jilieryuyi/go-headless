@@ -1980,3 +1980,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Verify the planned adjacent-sibling exclusion and general-sibling cases are represented by regression assertions.
 - [ ] Run focused/full tests, vet, cross-platform CI, and bounded Fuzz on the Stage 207 test head.
 - Detailed record: [207-stage-2-css-has-nested-functional-sibling-matching.md](207-stage-2-css-has-nested-functional-sibling-matching.md).
+
+
+### Stage 208 — CSS functional pseudo selector-list error handling
+
+- [x] Identify that :not() incorrectly uses the forgiving selector-list parser; an unforgiving parser already exists.
+- [ ] Switch :not() to all-or-nothing argument parsing.
+- [ ] Add colocated :not() / :is() / :where() invalid-branch regressions in root `css_test.go`.
+- [ ] Run full tests/vet, cross-platform CI, and bounded selector Fuzz.
+- Detailed record: [208-stage-2-css-functional-selector-list-error-handling.md](208-stage-2-css-functional-selector-list-error-handling.md).
