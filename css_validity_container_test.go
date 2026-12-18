@@ -3436,3 +3436,60 @@ func TestCSSFormStateCrossFamilyPseudoClassMatrix(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNumericBoundsAndStepMismatchRemainIndependentInAggregateValidity(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="in-range-step-mismatch-form">
+			<fieldset id="in-range-step-mismatch-fieldset">
+				<input id="in-range-step-mismatch" type="number" min="1" max="6" step="2" value="6">
+			</fieldset>
+		</form>
+		<form id="out-of-range-step-mismatch-form">
+			<fieldset id="out-of-range-step-mismatch-fieldset">
+				<input id="out-of-range-step-mismatch" type="number" min="1" max="6" step="2" value="7">
+			</fieldset>
+		</form>
+		<form id="step-any-in-range-form">
+			<fieldset id="step-any-in-range-fieldset">
+				<input id="step-any-in-range" type="number" min="1" max="6" step="any" value="6">
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#in-range-step-mismatch:in-range`,
+		`#in-range-step-mismatch:invalid`,
+		`#in-range-step-mismatch-form:invalid`,
+		`#in-range-step-mismatch-fieldset:invalid`,
+		`#out-of-range-step-mismatch:out-of-range`,
+		`#out-of-range-step-mismatch:invalid`,
+		`#out-of-range-step-mismatch-form:invalid`,
+		`#out-of-range-step-mismatch-fieldset:invalid`,
+		`#step-any-in-range:in-range`,
+		`#step-any-in-range:valid`,
+		`#step-any-in-range-form:valid`,
+		`#step-any-in-range-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#in-range-step-mismatch:out-of-range`,
+		`#in-range-step-mismatch:valid`,
+		`#out-of-range-step-mismatch:in-range`,
+		`#out-of-range-step-mismatch:valid`,
+		`#step-any-in-range:out-of-range`,
+		`#step-any-in-range:invalid`,
+		`#step-any-in-range-form:invalid`,
+		`#step-any-in-range-fieldset:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
