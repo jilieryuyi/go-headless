@@ -2135,3 +2135,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement `AttributeNames`, `AttributeCount`, and `ToggleAttribute`.
 - [ ] Verify exact-head full tests, vet, and cross-platform CI (run `50283621817`: Ubuntu/Windows running, macOS queued).
 - Detailed record: [217-stage-1-dom-attribute-introspection-toggle.md](217-stage-1-dom-attribute-introspection-toggle.md).
+
+
+### Stage 218 — Element-scoped selector queries
+
+- [x] Audit the shared document selector matcher and traversal helper.
+- [ ] Add `document_test.go` coverage for subtree scope, self-exclusion, document order, and invalid selectors.
+- [ ] Implement `Element.QuerySelector` and `Element.QuerySelectorAll`.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [218-stage-1-element-scoped-selector-queries.md](218-stage-1-element-scoped-selector-queries.md).
