@@ -3354,8 +3354,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [349-stage-2-css-radio-group-name-owner-audit.md](development/349-stage-2-css-radio-group-name-owner-audit.md).
 
 ### Stage 350 — Case-sensitive radio-group name validity regression
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
-- [ ] Add required radio controls with names differing only by case.
-- [ ] Verify checkedness and Form aggregate validity remain isolated by exact radio name.
-- [ ] Keep tests in css_validity_container_test.go; CI does not gate subsequent work.
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+- [x] Add required radio controls with names differing only by case.
+- [x] Verify checkedness and Form aggregate validity remain isolated by exact radio name.
+- [x] Verify an exactly matching checked peer satisfies its required group.
+- [x] Keep tests in css_validity_container_test.go; no production change was needed.
+- [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [350-stage-2-css-case-sensitive-radio-group-name-validity.md](development/350-stage-2-css-case-sensitive-radio-group-name-validity.md).
