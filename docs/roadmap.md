@@ -1129,3 +1129,6 @@ Stage 149 strict nested filter boundary added: `:not()` rejects a trailing empty
 
 
 Stage 149: detached/document-root tests added. A minimum-integer An+B offset exposed native subtraction overflow; fixed using overflow-safe big integer arithmetic (production commit `c2272448`). Document-root first-child expectation corrected. Exact-head validation pending: [Go 50248293872](https://github.com/jilieryuyi/go-headless/actions/runs/50248293872), [Fuzz 50248293830](https://github.com/jilieryuyi/go-headless/actions/runs/50248293830).
+
+
+Stage 149 An+B overflow handling refined to retain native-int fast path and use big integers only when overflow is detected (commit `b9a5bbdc`). Final optimized-head CI/Fuzz pending.
