@@ -4272,3 +4272,78 @@ func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNthFormulaExplicitSignsAndZeroOffset(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<ul>
+		<li id="item1"></li><li id="item2"></li><li id="item3"></li>
+		<li id="item4"></li><li id="item5"></li>
+	</ul>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		formula string
+		wantID  string
+	}{
+		{"+n", "item1"},
+		{"-n+5", "item1"},
+		{"n+0", "item1"},
+		{"0n+4", "item4"},
+		{"-0n+3", "item3"},
+		{"2n+0", "item2"},
+		{"-2n+5", "item1"},
+	} {
+		selector := "li:nth-child(" + tc.formula + ")"
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("%s matched %v, want id=%s", selector, got, tc.wantID)
+		}
+	}
+}
+
+func TestCSSNthOfClauseMalformedNestingBoundaries(t *testing.T) {
+	for _, selector := range []string{
+		"li:nth-child(2n of :is(.active, .featured)",
+		"li:nth-child(2n of [data-state='active')",
+		"li:nth-child(2n of .active])",
+		"li:nth-child(2n of .active,)",
+		"li:nth-child(2n of )",
+		"li:nth-child(2n of .active, :is(.featured,))",
+		"li:nth-child(2n of .active, :not(.disabled)",
+		"li:nth-child(2n of [data-label='of value'])",
+	} {
+		if got := parseSelectorList(selector); len(got) != 0 {
+			t.Errorf("malformed or invalid selector %q parsed as %#v", selector, got)
+		}
+	}
+}
+
+func TestCSSNthOfClauseNestedSelectorListForwardAndReverse(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<ul>
+		<li id="one" class="active"></li>
+		<li id="two" class="featured"></li>
+		<li id="three" class="inactive"></li>
+		<li id="four" class="active featured"></li>
+		<li id="five" class="featured"></li>
+	</ul>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		selector string
+		wantID   string
+	}{
+		{"li:nth-child(2 of :is(.active, .featured))", "two"},
+		{"li:nth-child(3 of :is(.active, .featured))", "four"},
+		{"li:nth-last-child(2 of :is(.active, .featured))", "four"},
+		{"li:nth-last-child(3 of :is(.active, .featured))", "two"},
+		{"li:nth-child(2 of :not(.inactive, .disabled))", "two"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("%s matched %v, want id=%s", tc.selector, got, tc.wantID)
+		}
+	}
+}
