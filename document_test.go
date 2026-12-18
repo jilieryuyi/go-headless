@@ -1042,3 +1042,56 @@ func TestElementAttributeIntrospectionInvalidReceiver(t *testing.T) {
 		t.Fatal("ToggleAttribute on nil receiver succeeded")
 	}
 }
+
+
+func TestElementQuerySelectorScopesDescendantsInDocumentOrder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main id="outer"><section id="scope"><i id="first" class="match"></i><div><i id="second" class="match"></i></div></section><i id="outside" class="match"></i></main></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	scope := doc.GetElementByID("scope")
+
+	if got := scope.QuerySelector(".match"); got == nil || got.node != doc.GetElementByID("first").node {
+		t.Fatal("QuerySelector did not return the first matching descendant")
+	}
+	got := scope.QuerySelectorAll(".match")
+	if len(got) != 2 || got[0].node != doc.GetElementByID("first").node || got[1].node != doc.GetElementByID("second").node {
+		t.Fatalf("QuerySelectorAll returned unexpected scoped results: %#v", got)
+	}
+	if scope.QuerySelector("#scope") != nil {
+		t.Fatal("QuerySelector included the receiver itself")
+	}
+	if scope.QuerySelector(".outside") != nil {
+		t.Fatal("QuerySelector escaped the receiver's subtree")
+	}
+}
+
+func TestElementQuerySelectorUsesDocumentSelectorGrammar(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main><section id="scope"><i class="match"></i></section></main></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	scope := doc.GetElementByID("scope")
+
+	if got := scope.QuerySelectorAll("main .match"); len(got) != 1 {
+		t.Fatalf("ancestor-chain selector outside scope returned %d matches, want 1", len(got))
+	}
+	if got := scope.QuerySelectorAll("i.match"); len(got) != 1 {
+		t.Fatalf("compound selector returned %d matches, want 1", len(got))
+	}
+	for _, selector := range []string{"", "div > span", ".missing"} {
+		if got := scope.QuerySelectorAll(selector); len(got) != 0 {
+			t.Errorf("QuerySelectorAll(%q) = %#v, want no matches", selector, got)
+		}
+		if got := scope.QuerySelector(selector); got != nil {
+			t.Errorf("QuerySelector(%q) = %#v, want nil", selector, got)
+		}
+	}
+}
+
+func TestElementQuerySelectorInvalidReceiver(t *testing.T) {
+	var element *Element
+	if element.QuerySelector("div") != nil || element.QuerySelectorAll("div") != nil {
+		t.Fatal("selector query on nil receiver returned a match")
+	}
+}
