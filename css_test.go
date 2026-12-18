@@ -4902,7 +4902,7 @@ func TestCSSShorthandExpansionPreservesCascadeBoundaries(t *testing.T) {
 		#ordered { margin: 1px 2px; margin-left: 3px; padding-left: 6px; padding: 5px !important; overflow: hidden auto; overflow-x: scroll; }
 		#reverse { margin-left: 3px; margin: 1px 2px; padding: 4px; padding-left: 9px !important; }
 		#specificity { margin: 8px; }
-		.special { margin-left: 7px; }
+		#specificity.special { margin-left: 7px; }
 		#source-order { margin: 2px; }
 		#source-order { margin-left: 11px; }
 	</style></head><body>
