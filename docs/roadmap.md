@@ -591,4 +591,4 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover a nearest general-sibling candidate that fails the preceding adjacent-sibling constraint.
 - [x] Verify matching backtracks to an earlier sibling candidate satisfying the complete relative selector.
 - [x] Keep CSS regression coverage consolidated in root `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact test commit `950b66b4051b1f9f93571d87dcf35d243f71b881` on Ubuntu, macOS, and Windows (Run 50213429616).
