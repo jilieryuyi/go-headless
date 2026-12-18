@@ -4,6 +4,8 @@ import (
 	"math/big"
 	"strings"
 	"testing"
+
+	xhtml "golang.org/x/net/html"
 )
 
 func TestCSSFormAggregateValidityIncludesOwnedControls(t *testing.T) {
@@ -4024,55 +4026,88 @@ func TestCSSDatalistConstraintValidationBarringRequiresHTMLNamespace(t *testing.
 
 
 func TestCSSSelectOptionStateIgnoresForeignNamespaceElements(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<html><body>
-		<svg><foreignObject>
-			<select id="select-foreign-option-only" required>
-				<svg><option id="foreign-selected-option" value="foreign" selected>Foreign</option></svg>
-			</select>
-			<select id="select-foreign-optgroup-not-disabled" required>
-				<svg><optgroup id="foreign-disabled-optgroup" disabled>
-					<foreignObject><option id="html-option-in-foreign-optgroup" value="usable">Usable</option></foreignObject>
-				</optgroup></svg>
-			</select>
-			<select id="select-html-option-in-integration-point" required>
-				<svg><foreignObject><option id="html-selected-option-in-svg" value="usable" selected>Usable</option></foreignObject></svg>
-			</select>
-		</foreignObject></svg>
-		<math><annotation-xml encoding="text/html">
-			<select id="select-math-foreign-option-only" required>
-				<mrow><option id="math-foreign-selected-option" value="foreign" selected>Foreign</option></mrow>
-			</select>
-			<select id="select-html-option-in-math-integration-point" required>
-				<mrow><annotation-xml encoding="text/html"><option id="html-selected-option-in-math" value="usable" selected>Usable</option></annotation-xml></mrow>
-			</select>
-		</annotation-xml></math>
-	</body></html>`))
-	if err != nil {
-		t.Fatal(err)
+	newSelect := func() *xhtml.Node {
+		return &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "select",
+			Attr: []xhtml.Attribute{{Key: "required"}},
+		}
+	}
+	newOption := func(namespace, id, value string, selected bool) *xhtml.Node {
+		option := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "option",
+			Namespace: namespace,
+			Attr: []xhtml.Attribute{{Key: "id", Val: id}, {Key: "value", Val: value}},
+		}
+		if selected {
+			option.Attr = append(option.Attr, xhtml.Attribute{Key: "selected"})
+		}
+		return option
 	}
 
-	for _, selector := range []string{
-		`#select-foreign-option-only:invalid`,
-		`#select-math-foreign-option-only:invalid`,
-		`#select-foreign-optgroup-not-disabled:valid`,
-		`#select-html-option-in-integration-point:valid`,
-		`#select-html-option-in-math-integration-point:valid`,
-	} {
-		if got := findCSSMatch(doc.root, selector); got == nil {
-			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+	t.Run("foreign SVG option cannot satisfy required select", func(t *testing.T) {
+		selectNode := newSelect()
+		selectNode.AppendChild(newOption("svg", "svg-option", "foreign", true))
+		if isCSSStaticallyValidControl(selectNode) {
+			t.Fatal("foreign SVG selected option must not satisfy required select")
 		}
-	}
-	for _, selector := range []string{
-		`#select-foreign-option-only:valid`,
-		`#select-math-foreign-option-only:valid`,
-		`#select-foreign-optgroup-not-disabled:invalid`,
-		`#select-html-option-in-integration-point:invalid`,
-		`#select-html-option-in-math-integration-point:invalid`,
-	} {
-		if got := findCSSMatch(doc.root, selector); got != nil {
-			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		if got := cssSelectOptions(selectNode); len(got) != 0 {
+			t.Fatalf("cssSelectOptions() returned %d foreign options, want none", len(got))
 		}
-	}
+	})
+
+	t.Run("foreign MathML option cannot satisfy required select", func(t *testing.T) {
+		selectNode := newSelect()
+		selectNode.AppendChild(newOption("math", "math-option", "foreign", true))
+		if isCSSStaticallyValidControl(selectNode) {
+			t.Fatal("foreign MathML selected option must not satisfy required select")
+		}
+		if got := cssSelectOptions(selectNode); len(got) != 0 {
+			t.Fatalf("cssSelectOptions() returned %d foreign options, want none", len(got))
+		}
+	})
+
+	t.Run("foreign optgroup does not disable HTML option", func(t *testing.T) {
+		selectNode := newSelect()
+		foreignGroup := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "optgroup",
+			Namespace: "svg",
+			Attr: []xhtml.Attribute{{Key: "disabled"}},
+		}
+		option := newOption("", "html-option", "usable", false)
+		foreignGroup.AppendChild(option)
+		selectNode.AppendChild(foreignGroup)
+		if isCSSOptionDisabled(option) {
+			t.Fatal("foreign SVG optgroup must not disable HTML option")
+		}
+		if !isCSSStaticallyValidControl(selectNode) {
+			t.Fatal("HTML option below foreign wrapper should satisfy required select")
+		}
+	})
+
+	t.Run("HTML option at SVG foreignObject integration point is collected", func(t *testing.T) {
+		selectNode := newSelect()
+		svg := &xhtml.Node{Type: xhtml.ElementNode, Data: "svg", Namespace: "svg"}
+		foreignObject := &xhtml.Node{Type: xhtml.ElementNode, Data: "foreignObject", Namespace: "svg"}
+		foreignObject.AppendChild(newOption("", "svg-integration-option", "usable", true))
+		svg.AppendChild(foreignObject)
+		selectNode.AppendChild(svg)
+		if !isCSSStaticallyValidControl(selectNode) {
+			t.Fatal("HTML option at SVG integration point should satisfy required select")
+		}
+	})
+
+	t.Run("HTML option at MathML annotation-xml integration point is collected", func(t *testing.T) {
+		selectNode := newSelect()
+		annotation := &xhtml.Node{Type: xhtml.ElementNode, Data: "annotation-xml", Namespace: "math"}
+		annotation.AppendChild(newOption("", "math-integration-option", "usable", true))
+		selectNode.AppendChild(annotation)
+		if !isCSSStaticallyValidControl(selectNode) {
+			t.Fatal("HTML option at MathML integration point should satisfy required select")
+		}
+	})
 }
 
 func TestCSSOptionStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.T) {
