@@ -2271,16 +2271,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Align nested-form default-button expectation with HTML5 parser recovery.
 - [x] Keep #outer-default as a negative assertion; the actual parsed DOM does not match it as the default button.
-- [x] Ubuntu/Windows full tests and vet passed on commit 85dc645b012ee11c005cf054f05c410962ed296b in run 50289453012.
-- [ ] Re-run latest combined head and complete macOS validation.
+- [x] Latest combined run 50290047932 passed Ubuntu/Windows full tests and vet.
+- [ ] Complete macOS validation.
 - Detailed record: [237-stage-2-css-default-form-parser-boundary-fixture.md](development/237-stage-2-css-default-form-parser-boundary-fixture.md).
 
 
 ### Stage 238 — CSS text-entry input type fallback
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — PARTIAL CI VALIDATION**
 
 - [x] Align :read-write and :placeholder-shown with the HTML Text state fallback for empty/unrecognized input types.
 - [x] Keep known non-text input types excluded; add colocated CSS regression tests.
-- [ ] Verify exact-head tests/vet and cross-platform CI.
+- [x] Ubuntu/Windows full tests and vet passed in run 50290047932.
+- [ ] Complete macOS and bounded CSS fuzz validation.
 - Detailed record: [238-stage-2-css-text-entry-input-type-fallback.md](development/238-stage-2-css-text-entry-input-type-fallback.md).
