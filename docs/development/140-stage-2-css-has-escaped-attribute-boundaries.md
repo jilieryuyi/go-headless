@@ -11,7 +11,7 @@ Exercise escaped identifier delimiters and commas inside quoted attribute-select
 - [x] Assert successful parsing and serialize/parse round-trip.
 - [x] Assert malformed attribute and function delimiter boundaries are rejected.
 - [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50243027819](https://github.com/jilieryuyi/go-headless/actions/runs/50243027819)).
-- [ ] Verify bounded relative-selector Fuzz workflow (run [50243027753](https://github.com/jilieryuyi/go-headless/actions/runs/50243027753); still running at the latest check).
+- [x] Verify bounded relative-selector Fuzz workflow (run [50243027753](https://github.com/jilieryuyi/go-headless/actions/runs/50243027753)).
 
 ## Implementation
 
@@ -21,7 +21,7 @@ No production parser code was changed; this stage adds focused regression covera
 
 ## Verification
 
-The source test is committed on `main`. Exact-head CI and bounded Fuzz results are pending.
+The source test is committed on `main`. Cross-platform CI and bounded relative-selector Fuzz both passed.
 
 ## Follow-up
 
