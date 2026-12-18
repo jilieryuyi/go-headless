@@ -5219,3 +5219,26 @@ func TestCSSWhitespaceTokenizationDoesNotSplitUnicodeWhitespace(t *testing.T) {
 		t.Errorf("attribute selector failed to accept CSS tab whitespace before i flag: flag=%q ok=%v", flag, ok)
 	}
 }
+
+
+func TestCSSWhitespaceTrimmingPreservesUnicodeWhitespace(t *testing.T) {
+	ascii := parseCSSDeclarations(" \tcolor\r\n: \tred \n")
+	if got, ok := ascii["color"]; !ok || got.value != "red" {
+		t.Errorf("ASCII CSS whitespace declaration = %#v, present=%v; want red", got, ok)
+	}
+	if _, ok := parseCSSDeclarations("color\u00a0: red")["color"]; ok {
+		t.Error("NBSP was trimmed from a CSS property name")
+	}
+	if got, ok := parseCSSDeclarations("color: red\u00a0")["color"]; !ok || got.value != "red\u00a0" {
+		t.Errorf("NBSP in declaration value was lost: %#v, present=%v", got, ok)
+	}
+	if got := findCSSImportantSuffix("red !important\u00a0"); got != -1 {
+		t.Errorf("findCSSImportantSuffix accepted NBSP after important: %d", got)
+	}
+	if got, ok := parseCSSDeclarations("color: red !important\u00a0")["color"]; !ok || got.important || got.value != "red !important\u00a0" {
+		t.Errorf("NBSP-terminated important annotation was normalized: %#v, present=%v", got, ok)
+	}
+	if got, ok := parseCSSDeclarations("color: red !important \t")["color"]; !ok || !got.important || got.value != "red" {
+		t.Errorf("ASCII-whitespace-terminated important annotation = %#v, present=%v", got, ok)
+	}
+}
