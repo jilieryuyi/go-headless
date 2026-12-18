@@ -18,4 +18,4 @@ Static `selected` content attributes only. Runtime selection changes and browser
 
 ## Status
 
-PLAN ARCHIVED; COLOCATED REGRESSION TEST COMMITTED. Local test/vet and exact-head CI validation remain pending. No CI success is claimed.
+PLAN ARCHIVED; COLOCATED REGRESSION TEST COMMITTED. Local test/vet were not run because this execution has repository API access but no checked-out Go workspace. Exact-head CI validation is pending; no CI success is claimed.
