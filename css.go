@@ -1984,7 +1984,7 @@ func parseCSSHTMLFloatingPoint(raw string) (float64, bool) {
 }
 
 func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
- if node == nil || node.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(node.Data, "input") {
+ if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" || !equalCSSASCIIInsensitive(node.Data, "input") {
   return false, false
  }
  if !isCSSConstraintValidationCandidate(node) { return false, false }
@@ -2781,17 +2781,21 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   editable := false
   switch tag {
   case "textarea":
-   editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
+   if node.Namespace == "" {
+    editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
+   }
   case "input":
-   inputType := "text"
+   if node.Namespace == "" {
+    inputType := "text"
    for _, attr := range node.Attr {
     if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
      inputType = asciiLower(attr.Val)
      break
     }
    }
-   if isCSSInputReadonlyApplicable(inputType) {
-    editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
+    if isCSSInputReadonlyApplicable(inputType) {
+     editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
+    }
    }
   }
   if node.Type == xhtml.ElementNode && tag != "input" && tag != "textarea" {
@@ -2801,6 +2805,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   return !editable
  }
  if name == "placeholder-shown" {
+  if node.Namespace != "" { return false }
   tag := asciiLower(node.Data)
   switch tag {
   case "textarea":
