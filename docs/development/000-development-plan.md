@@ -2017,5 +2017,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Confirm existing `Element.HTML()` is outer-element serialization and `ParseFragment` is available.
 - [ ] Add colocated `document_test.go` coverage for fragment serialization, context-sensitive parsing, replacement, and invalid receivers.
 - [ ] Implement `Element.InnerHTML()` and `Element.SetInnerHTML(string)`.
-- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- [x] Implement fragment serialization and context-aware replacement with colocated tests.
+- [ ] Verify focused/full tests, vet, and cross-platform CI (Go run `50280975966` running).
 - Detailed record: [211-stage-1-dom-context-aware-innerhtml.md](211-stage-1-dom-context-aware-innerhtml.md).
