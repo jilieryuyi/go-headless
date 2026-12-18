@@ -2775,12 +2775,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 284 — Default submitter and checked-state selector boundaries
 
-**Status: TESTS ADDED — VALIDATION PENDING**
+**Status: UBUNTU/WINDOWS PASSED — MACOS QUEUED**
 
 - [x] Review current `:default` and `:checked` matching coverage.
 - [x] Add colocated tests in `css_default_state_test.go`.
 - [x] Cover first submitter selection and disabled-first-submitter behavior.
 - [x] Cover explicit `form` ownership and isolation between forms.
 - [x] Cover applicable and inapplicable `:default` / `:checked` element types.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
+- [x] Ubuntu and Windows full tests/vet passed in [run 50308365567](https://github.com/jilieryuyi/go-headless/actions/runs/50308365567).
+- [ ] macOS tests/vet remain queued.
 - Detailed record: [284-stage-2-css-default-checked-form-owner-boundaries.md](development/284-stage-2-css-default-checked-form-owner-boundaries.md).
