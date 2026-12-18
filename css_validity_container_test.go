@@ -678,17 +678,19 @@ func TestCSSReadonlyDateAndNumberInputsAreBarredFromValidity(t *testing.T) {
   <input id="date-editable" type="date" required>
   <input id="number-editable" type="number" required>
   <input id="range-readonly-attribute" type="range" readonly>
+  <input id="color-readonly" type="color" readonly required>
+  <input id="checkbox-readonly" type="checkbox" readonly required>
  </body></html>`))
  if err != nil { t.Fatal(err) }
 
- for _, id := range []string{"date-readonly", "number-readonly"} {
+ for _, id := range []string{"date-readonly", "number-readonly", "range-readonly-attribute", "color-readonly", "checkbox-readonly"} {
   node := findCSSMatch(doc.root, "#"+id)
   if node == nil { t.Fatalf("missing control %q", id) }
   if isCSSConstraintValidationCandidate(node) {
    t.Errorf("%s unexpectedly participates in constraint validation", id)
   }
  }
- for _, id := range []string{"date-editable", "number-editable", "range-readonly-attribute"} {
+ for _, id := range []string{"date-editable", "number-editable"} {
   node := findCSSMatch(doc.root, "#"+id)
   if node == nil { t.Fatalf("missing control %q", id) }
   if !isCSSConstraintValidationCandidate(node) {
