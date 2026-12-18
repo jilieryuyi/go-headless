@@ -7771,6 +7771,8 @@ func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
  doc, err := parseDocument(strings.NewReader(`<html><body>
   <input id="disabled-required" disabled="" required="">
   <input id="readonly-required" readonly="" required="">
+  <input id="readonly-empty-type" type="" readonly="" required="">
+  <input id="readonly-unknown-type" type="made-up" readonly="" required="">
   <input id="fieldset-disabled" required="">
   <fieldset disabled=""><input id="inherited-disabled" required=""></fieldset>
   <input id="enabled-required-empty" required="">
@@ -7780,6 +7782,8 @@ func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
  for _, selector := range []string{
   `#disabled-required:valid`,
   `#readonly-required:valid`,
+  `#readonly-empty-type:valid:required`,
+  `#readonly-unknown-type:valid:required`,
   `#inherited-disabled:valid`,
   `#enabled-required-empty:invalid`,
   `#enabled-required-empty:not(:valid)`,
@@ -7789,6 +7793,8 @@ func TestCSSValidityPseudoClassesTreatBarredControlsAsValid(t *testing.T) {
  for _, selector := range []string{
   `#disabled-required:invalid`,
   `#readonly-required:invalid`,
+  `#readonly-empty-type:invalid`,
+  `#readonly-unknown-type:invalid`,
   `#inherited-disabled:invalid`,
   `#not-a-validity-control:valid`,
  } {
