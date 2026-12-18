@@ -34,3 +34,8 @@ Stage 125 introduced an eight-entry inline cache that promotes to a map for larg
 ## Follow-up
 
 If shallow cases still allocate, inspect escape analysis and closure behavior before changing the cache. If deep cases regress materially, tune the promotion threshold only with benchmark evidence.
+
+
+## Benchmark review correction
+
+A review of the initial benchmark setup found that the original `.missing .target` selector did not create enough matching memo states to exercise the map-promotion path. The benchmark was corrected in Stage 127 to use a leading-child/general-sibling relative selector with multiple preceding non-matching siblings. The shallow case uses four filler siblings; the deep case uses 32. A one-time untimed assertion verifies that the selector matches before timing begins.
