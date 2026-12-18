@@ -2803,3 +2803,86 @@ func TestCSSRequirednessPseudoClassesAreIndependentOfDisabledValidationBarrednes
 		}
 	}
 }
+
+
+func TestCSSFormAndFieldsetValidityAggregateMixedControlOwners(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="mixed-valid-form">
+			<fieldset id="mixed-valid-fieldset">
+				<input id="mixed-valid-checkbox" type="checkbox" required checked>
+				<input id="mixed-valid-radio-required" type="radio" name="mixed-choice" required>
+				<input id="mixed-valid-radio-checked" type="radio" name="mixed-choice" checked>
+				<select id="mixed-valid-select" required>
+					<option value="">Choose</option>
+					<option value="ready" selected>Ready</option>
+				</select>
+				<textarea id="mixed-valid-textarea" required>ready</textarea>
+			</fieldset>
+		</form>
+
+		<form id="mixed-invalid-owner"></form>
+		<form id="mixed-unrelated-form">
+			<fieldset id="mixed-explicit-owner-fieldset">
+				<input id="mixed-explicit-owner-checkbox" type="checkbox" required form="mixed-invalid-owner">
+				<input id="mixed-barred-datalist-checkbox" type="checkbox" required>
+				<datalist id="mixed-control-list">
+					<textarea id="mixed-barred-datalist-textarea" required></textarea>
+				</datalist>
+			</fieldset>
+		</form>
+
+		<form id="mixed-barred-form">
+			<fieldset id="mixed-disabled-fieldset" disabled>
+				<legend>Disabled controls</legend>
+				<input id="mixed-barred-disabled-checkbox" type="checkbox" required>
+			</fieldset>
+		</form>
+		<form id="mixed-independent-form">
+			<fieldset id="mixed-independent-fieldset">
+				<input id="mixed-independent-checkbox" type="checkbox" required checked>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#mixed-valid-form:valid`,
+		`#mixed-valid-fieldset:valid`,
+		`#mixed-invalid-owner:invalid`,
+		`#mixed-unrelated-form:valid`,
+		`#mixed-explicit-owner-fieldset:invalid`,
+		`#mixed-explicit-owner-checkbox:invalid`,
+		`#mixed-barred-form:valid`,
+		`#mixed-disabled-fieldset:valid`,
+		`#mixed-independent-form:valid`,
+		`#mixed-independent-fieldset:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#mixed-valid-form:invalid`,
+		`#mixed-valid-fieldset:invalid`,
+		`#mixed-invalid-owner:valid`,
+		`#mixed-unrelated-form:invalid`,
+		`#mixed-explicit-owner-fieldset:valid`,
+		`#mixed-explicit-owner-checkbox:valid`,
+		`#mixed-barred-form:invalid`,
+		`#mixed-disabled-fieldset:invalid`,
+		`#mixed-independent-form:invalid`,
+		`#mixed-independent-fieldset:invalid`,
+		`#mixed-barred-datalist-checkbox:valid`,
+		`#mixed-barred-datalist-checkbox:invalid`,
+		`#mixed-barred-datalist-textarea:valid`,
+		`#mixed-barred-datalist-textarea:invalid`,
+		`#mixed-barred-disabled-checkbox:valid`,
+		`#mixed-barred-disabled-checkbox:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
