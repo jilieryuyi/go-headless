@@ -2633,7 +2633,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 271 — Separate readonly-capable and placeholder-capable input types
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — UBUNTU/WINDOWS PASSED; MACOS QUEUED**
 
 - [x] Add a dedicated readonly-capable input type predicate, including date/time and number states.
 - [x] Apply it to read-write/read-only matching and readonly constraint-validation exclusion.
@@ -2644,11 +2644,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 272 — Range input value sanitization for range pseudo-classes
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — VALIDATION PENDING**
 
-- [ ] Compute default range values from effective min/max bounds.
-- [ ] Sanitize missing, empty, malformed, underflow, and overflow values.
-- [ ] Preserve number input range matching behavior.
-- [ ] Add colocated tests in `css_test.go` for range state and validity composition.
+- [x] Compute default range values from effective min/max bounds.
+- [x] Sanitize missing, empty, malformed, underflow, and overflow values.
+- [x] Preserve number input range matching behavior.
+- [x] Add colocated tests in `css_test.go` for range state and validity composition.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [272-stage-2-css-range-value-sanitization.md](development/272-stage-2-css-range-value-sanitization.md).
