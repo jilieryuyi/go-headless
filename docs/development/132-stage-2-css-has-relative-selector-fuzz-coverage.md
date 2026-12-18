@@ -23,3 +23,7 @@ The existing CSS fuzz target exercises stylesheet declarations and ordinary sele
 ## Follow-up
 
 Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on the exact commit across supported CI platforms. If the seed corpus passes, run a bounded fuzz session for `FuzzCSSHasRelativeSelectorNoPanic` and record any minimized regression cases in `css_test.go`.
+
+## CI snapshot
+
+GitHub Actions run [50218843117](https://github.com/jilieryuyi/go-headless/actions/runs/50218843117) was created for the source commit. At the latest inspection, Ubuntu and Windows jobs were in progress and macOS was queued. No platform is marked passed until its job completes successfully.
