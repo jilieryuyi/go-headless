@@ -1940,3 +1940,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add element navigation and safe tree mutation methods.
 - [ ] Add colocated DOM regression tests and cross-platform validation.
 - Detailed record: [Stage 215](development/215-stage-1-dom-tree-navigation-mutation.md).
+
+
+### Stage 215 — Element tree navigation and mutation
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated DOM tests for element navigation, reparenting, replacement, removal, and cycle rejection.
+- [x] Implement safe element-only navigation and mutation APIs.
+- [ ] Verify exact-head tests and vet across supported platforms (run `50282854199`: Ubuntu/Windows running, macOS queued).
+- Detailed record: [Stage 215](development/215-stage-1-dom-tree-navigation-mutation.md).
