@@ -2412,5 +2412,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Last selected option wins for non-multiple selects; multiple selects retain any-selected semantics.
 - [x] Implicit selection skips disabled options and disabled optgroups.
 - [x] Colocated regression tests added for conflicting selected options and disabled defaults.
-- [ ] Cross-platform CI and bounded CSS fuzz pending.
+- [x] Implementation and regression tests committed; initial fixture mismatch corrected.
+- [ ] Corrected cross-platform CI and bounded CSS fuzz runs queued.
 - Detailed record: [250-stage-2-css-required-select-effective-selected-option.md](development/250-stage-2-css-required-select-effective-selected-option.md).
