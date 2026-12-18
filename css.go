@@ -1468,7 +1468,7 @@ func cssCompoundSpecificity(part string) cssSpecificity {
 		// Escaped punctuation belongs to the identifier token, not to a
 		// selector component. Skip the complete CSS escape before looking
 		// for ID, class, attribute, or pseudo-class delimiters.
-		if part[i] == '\\\\' {
+		if part[i] == '\\' {
 			next := consumeCSSEscape(part, i)
 			if next <= i+1 || next > len(part) {
 				return score
