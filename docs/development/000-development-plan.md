@@ -682,3 +682,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Compare matching multi-compound specificity against a cascade rule that would tie if an intermediate compound were omitted.
 - [x] Keep the test in root `css_test.go`.
 - [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50212780014).
+
+
+### Stage 106 — `:has()` relative ancestor backtracking
+
+- [x] Reproduce nested descendant matching where the nearest compound cannot satisfy an earlier child combinator.
+- [x] Backtrack across candidate ancestors while preserving combinator semantics.
+- [x] Keep the regression in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
