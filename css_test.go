@@ -5635,3 +5635,22 @@ func TestCSSelectorTokenizerPreservesEscapedAndQuotedDelimiters(t *testing.T) {
 		t.Errorf("tokenizeCSSSelector(%q) = (%#v, %v), want (%#v, true)", input, got, ok, want)
 	}
 }
+
+
+func TestCSSNthOfArgumentRequiresMatchingNestedDelimiters(t *testing.T) {
+	valid := `2n of :is([data-kind=")"], .active)`
+	formula, selectors, hasOf, ok := splitCSSNthOfArgument(valid)
+	if !ok || !hasOf || formula != "2n" || selectors != `:is([data-kind=")"], .active)` {
+		t.Errorf("splitCSSNthOfArgument(%q) = (%q, %q, %v, %v)", valid, formula, selectors, hasOf, ok)
+	}
+
+	for _, malformed := range []string{
+		`2n of :is([data-x)]`,
+			`2n of :is(.active])`,
+			`2n of [data-x="unterminated]`,
+		} {
+			if formula, selectors, hasOf, ok := splitCSSNthOfArgument(malformed); ok {
+				t.Errorf("splitCSSNthOfArgument(%q) = (%q, %q, %v, true); want malformed nesting rejection", malformed, formula, selectors, hasOf)
+			}
+		}
+}
