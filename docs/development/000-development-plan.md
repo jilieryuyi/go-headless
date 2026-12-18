@@ -792,3 +792,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Preserve full following-sibling traversal for general-sibling branches.
 - [x] Add a negative regression for a later non-adjacent sibling.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+## Stage 123 — CSS `:has()` allocation baseline
+
+- [x] Add focused negative-match benchmarks for one and eight relative-selector branches.
+- [x] Keep benchmarks in the existing CSS test file, `css_test.go`.
+- [x] Exclude DOM and selector setup from timed benchmark loops.
+- [ ] Run exact-head tests, vet, and benchmark execution; confirm cross-platform CI.
+- Decision gate: use measured allocation and timing data before changing `:has()` selector classification or traversal internals.
