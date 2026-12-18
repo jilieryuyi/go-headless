@@ -57,3 +57,6 @@ Pending regression implementation and exact-head CI.
 
 - Corrected-head Go run [50278063896](https://github.com/jilieryuyi/go-headless/actions/runs/50278063896): Ubuntu test in progress, Windows starting, macOS queued at latest check.
 - Corrected-head bounded Fuzz run [50278063934](https://github.com/jilieryuyi/go-headless/actions/runs/50278063934): workflow in progress; relative-selector fuzz step pending.
+
+- Follow-up run [50278063896](https://github.com/jilieryuyi/go-headless/actions/runs/50278063896) showed the two literals still retained an accidental trailing backslash before the closing raw-string delimiter; both cases parsed as invalid selectors. Corrected the closing delimiters in test commit `5335bf0f1d8de33ee45318d79eb1fce57ea39850`.
+- New exact-head Go run [50278222915](https://github.com/jilieryuyi/go-headless/actions/runs/50278222915) and bounded Fuzz run [50278222814](https://github.com/jilieryuyi/go-headless/actions/runs/50278222814) are queued/in progress; acceptance pending.
