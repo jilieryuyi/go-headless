@@ -1141,3 +1141,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Keep all regression tests and Fuzz seeds in root `css_test.go`.
 - [ ] Run focused/full tests, vet, cross-platform CI, and bounded CSS Fuzz.
 - Detailed plan: [149-stage-2-css-structural-pseudo-class-anb-boundaries.md](149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
+
+
+### Stage 149 progress
+
+- [x] Add table-driven `:nth-child()` An+B coefficient/offset cases, including zero and negative coefficients, signed offsets, and sequences starting before the first sibling.
+- [x] Add equivalent `:nth-last-child()` cases to verify reverse sibling indexing.
+- [ ] Exact-head cross-platform tests/vet: [run 50247221447](https://github.com/jilieryuyi/go-headless/actions/runs/50247221447).
+- [ ] Exact-head bounded CSS Fuzz: [run 50247221433](https://github.com/jilieryuyi/go-headless/actions/runs/50247221433).
+- Detailed plan: [149-stage-2-css-structural-pseudo-class-anb-boundaries.md](149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
