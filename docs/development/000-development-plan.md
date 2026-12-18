@@ -1915,3 +1915,11 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Cover nested `:is()` maximum specificity and nested `:where()` zero-argument specificity inside `:nth-child(... of ...)`.
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI failures do not block continued development.
 - Detailed record: [Stage 200](200-stage-2-css-selector-matcher-escape-consistency.md).
+
+### Stage 201 — CSS :has() escaped relative-selector matching (in progress)
+
+- [x] Audit relative-selector parsing, serialization, and matching delegation.
+- [ ] Add colocated DOM regressions for escaped class/ID punctuation across child and sibling combinators, checking authored and normalized selectors.
+- [ ] Add the regression to the existing selector normalization Fuzz seed corpus.
+- [ ] Verify focused/full tests, vet, three-platform CI, and bounded selector Fuzz; CI remains non-blocking.
+- Detailed record: [Stage 201](201-stage-2-css-has-escaped-relative-selector-matching.md).
