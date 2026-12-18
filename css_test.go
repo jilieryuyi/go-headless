@@ -4090,7 +4090,7 @@ func TestCSSSpecificityFunctionalPseudoClassCascadeAndSourceOrder(t *testing.T) 
 	}
 	for property, want := range map[string]string{
 		"color": "blue",          // :is() maximum branch wins; :where() adds zero.
-		"background-color": "red", // equal specificity resolves by later source order only after checking both rules.
+		"background-color": "red", // the non-matching ID branch still contributes :not() specificity.
 		"border-color": "blue",    // equal specificity resolves by later source order.
 	} {
 		if got, _ := style.Get(property); got != want {
