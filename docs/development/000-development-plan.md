@@ -287,7 +287,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Allow literal square brackets inside quoted attribute values.
 - [x] Skip escaped characters while scanning attribute-selector operators.
 - [x] Add regression tests for closing brackets, bracket pairs, escaped closing brackets, and malformed selectors in `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 497 passed).
 - [ ] Re-run Stage 058 validation after correcting its legacy test expectation.
 
 
@@ -389,4 +389,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover unmatched closing delimiters, unterminated quotes/brackets/functions, and dangling escapes.
 - [x] Cover nested delimiters and escaped delimiter characters that must remain inside a compound selector.
 - [x] Verify malformed selectors are rejected without panics and valid neighboring selector-list branches remain recoverable where supported.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+ 
+### Stage 071 — CSS selector parser fuzz seeds and invariants
+
+- [x] Add Go fuzz targets for selector tokenization and selector-list parsing with representative valid and malformed seeds.
+- [x] Assert deterministic tokenizer output and deterministic selector-list serialization for repeated inputs.
+- [x] Keep fuzz targets and all CSS tests together in `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
