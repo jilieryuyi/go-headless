@@ -1238,9 +1238,10 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 
 ### Stage 156 — CSS declaration scanner Fuzz and recovery boundaries
 
-<badge color="secondary">PLANNED</badge>
+<badge color="warning">IN PROGRESS</badge>
 
-- [ ] Fuzz malformed inline declaration input for determinism and panic safety.
-- [ ] Cover nested components, escaped delimiters, quoted separators, comments, and malformed strings.
-- [ ] Keep tests in root `css_test.go`; add CI coverage and cross-platform validation.
+- [x] Added deterministic inline declaration scanner Fuzz coverage in root `css_test.go`.
+- [x] Seeded nested components, escaped delimiters, quoted separators, comments, malformed strings, and invalid UTF-8.
+- [x] Added a dedicated 30-second Fuzz CI step.
+- [ ] Verify bounded Fuzz execution and cross-platform tests/vet.
 - Detailed record: [Stage 156](development/156-stage-2-css-declaration-scanner-fuzz.md).
