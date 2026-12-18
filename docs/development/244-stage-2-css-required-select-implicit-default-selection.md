@@ -28,4 +28,4 @@ Model the static default selectedness of a single-select control when no option 
 - Plan: `7f0c59b73e899581bd530e2c4f42a90a5470fa2e`.
 - Implementation: `7f0187554888c7bbfd6cb10c17c946afcfaf2630`.
 - Tests: `3d7dc4bea643461c839c34183efca16ae73e4dea`; corrected legacy invalid-select fixture: `9af0fd0725b5b50dbc3da43ba149f3b3d7b13b64`.
-- Verification: initial run `50294025203` exposed the legacy test's missing explicit placeholder selection; updated the fixture to match implicit default-selection semantics. Corrected-head run `50294177453`: Ubuntu full tests/vet passed; Windows full tests passed and vet is running; macOS queued. CSS fuzz run `50294177479` is running.
+- Verification: initial run `50294025203` exposed the legacy test's missing explicit placeholder selection; updated the fixture to match implicit default-selection semantics. Corrected-head run `50294177453`: Ubuntu and Windows full tests/vet passed; macOS remains queued. CSS fuzz run `50294177479`: relative-selector fuzz passed; remaining bounded fuzz stages are running.
