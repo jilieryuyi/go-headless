@@ -3536,7 +3536,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 368 — HTML namespace applicability for aggregate form validity pseudo-classes
-**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI PENDING**
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; UBUNTU/WINDOWS VALIDATED**
 - [x] Restrict aggregate `:valid` / `:invalid` form and fieldset matching to HTML namespace containers (`f898c7b`).
 - [x] Add colocated SVG / MathML foreign-content and HTML integration-point tests in css_validity_container_test.go (`737a8a3`, fixture correction `f590a04`).
 - [x] Combined exact-head run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
@@ -3544,7 +3544,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 369 — HTML namespace boundaries for disabled fieldset and datalist ancestry
-**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI PENDING**
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; UBUNTU/WINDOWS VALIDATED**
 - [x] Restrict disabled-fieldset, first-legend, and datalist ancestor discovery to HTML namespace nodes (`813b60f`).
 - [x] Add colocated foreign SVG / MathML and genuine HTML ancestor tests in css_disabled_state_test.go (`44a9411`) and css_validity_container_test.go (`7c9e153`).
 - [x] Run [50328210082](https://github.com/jilieryuyi/go-headless/actions/runs/50328210082): Ubuntu and Windows passed Go tests and vet; macOS remains queued.
