@@ -1704,3 +1704,13 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 - [x] Add escaped pseudo-class normalization and matching regressions, including malformed escapes (`c2c0b6bc`; tests `8d25e447`; fixture corrections `9f7041ce`, `1c9b0c71`, `2bafe61`).
 - [ ] Verify tests, vet, cross-platform CI, and bounded selector fuzz (exact final-head validation pending).
 - Detailed record: [Stage 195](development/195-stage-2-css-escaped-pseudo-class-identifiers.md).
+
+
+### Stage 196 — CSS escaped functional pseudo-class identifiers
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Audit functional pseudo dispatch and identify missing direct escaped-name coverage.
+- [ ] Add escaped functional pseudo-class and nested selector-list regressions.
+- [ ] Verify tests, vet, cross-platform CI, and selector fuzz.
+- Detailed record: [Stage 196](development/196-stage-2-css-escaped-functional-pseudo-identifiers.md).
