@@ -20,3 +20,16 @@ Audit ordinary CSS selector combinators and top-level selector tokenization at s
 - Keep tests colocated in root `css_test.go`.
 - Preserve the existing supported selector subset and forgiving selector-list recovery rules.
 - Record discoveries, corrections, commits, and validation results in this file, the top-level development plan, and roadmap.
+
+
+## Initial regression coverage
+
+Added to root `css_test.go`:
+
+- `TestCSSCombinatorEscapedIdentifierPunctuation`: escaped `>`, `+`, `~`, and whitespace in IDs/classes remain identifier content while real combinators still match. Fixtures include comments and text between siblings.
+- `TestCSSCombinatorWhitespaceAndMixedChains`: checks whitespace/no-whitespace forms and mixed child, adjacent-sibling, and general-sibling chains.
+- `TestCSSCombinatorInvalidSequencesRecoverSelectorListBranches`: verifies repeated, leading, trailing, and unsupported combinator sequences are rejected while a valid selector-list branch still recovers.
+
+Test commits: `d339aa955e6b6b8f82fd2e28aa36c346f91fc43f`, `9c9995faaa301173ad0fa8b3061937af257f8e64`, and `d1cff10f339d877882cf9425ee02c9cf5c4f0de3`. The first two commits corrected raw-string delimiter and CSS escape fixture spelling; no production code changed.
+
+Exact-head validation is pending for [Go 50249001711](https://github.com/jilieryuyi/go-headless/actions/runs/50249001711) and [Fuzz 50249001759](https://github.com/jilieryuyi/go-headless/actions/runs/50249001759).
