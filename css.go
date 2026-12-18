@@ -17,7 +17,11 @@ type ComputedStyle struct { values map[string]string }
 
 // Get returns a computed property value and whether it is present.
 func (s ComputedStyle) Get(property string) (string, bool) {
-	value, ok := s.values[strings.ToLower(strings.TrimSpace(property))]
+	property = strings.TrimSpace(property)
+	if !strings.HasPrefix(property, "--") {
+		property = asciiLower(property)
+	}
+	value, ok := s.values[property]
 	return value, ok
 }
 
@@ -404,7 +408,9 @@ func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDecl
 		if colon < 1 { continue }
 		rawProperty := strings.TrimSpace(item[:colon])
 		property, decoded := decodeCSSIdentifier(rawProperty)
-		property = strings.ToLower(property)
+		if !strings.HasPrefix(property, "--") {
+			property = asciiLower(property)
+		}
 		value := strings.TrimSpace(item[colon+1:])
 		if !decoded || !validDecodedCSSPropertyName(property) || value == "" { continue }
 		important := false
