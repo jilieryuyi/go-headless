@@ -39,3 +39,8 @@ The cases include `0n+3`, `-n+3`, `+2n+1`, `2n-1`, `-2n+5`, `n-2`, and `3n-1`. N
 Test commits: `d7e0d529f0d1c8546865d448920ee2568cc317f5` and `de6da468f6ad7e4a519cae74d1851ba3886d90f5`.
 
 Exact-head verification pending: [cross-platform Go CI 50247221447](https://github.com/jilieryuyi/go-headless/actions/runs/50247221447) and [bounded Fuzz 50247221433](https://github.com/jilieryuyi/go-headless/actions/runs/50247221433).
+
+
+## Initial CI feedback and fixture correction
+
+The first CI attempt [50247221447](https://github.com/jilieryuyi/go-headless/actions/runs/50247221447) checked commit `d7e0d529` and found an incorrect expected set for `n-2`: the formula also matches sibling index 1 (choose n=3), so the expected set must include all tested positive indices. Corrected the forward and reverse expectations in test commit `de6da468f6ad7e4a519cae74d1851ba3886d90f5`. This was a test expectation error, not a production defect. Exact-head reruns for the corrected commit: [Go CI 50247241147](https://github.com/jilieryuyi/go-headless/actions/runs/50247241147), [Fuzz 50247241109](https://github.com/jilieryuyi/go-headless/actions/runs/50247241109).
