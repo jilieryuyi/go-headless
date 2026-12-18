@@ -1392,7 +1392,7 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 **Status: IN PROGRESS**
 
 - [x] Review specificity tuple comparison, compound accumulation, nested selector-list maximums, and relative-selector anchor handling.
-- [ ] Add exact specificity-vector assertions for simple, compound, nested functional, and relative selectors in root `css_test.go`.
-- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz; record exact-head evidence.
+- [x] Add 12 exact specificity-vector assertions for simple, compound, nested functional, and relative selectors in root `css_test.go` (commit `98ad407a443b467fe2de4976d48171cd88aee8be`).
+- [ ] Run full tests/vet, cross-platform CI, and bounded CSS Fuzz; exact-head CI runs `50255222762` and `50255222853` are queued. Continue subsequent stages independently.
 - [ ] Fix only reproducible specificity defects; do not block subsequent work on CI status.
 - Detailed record: [159-stage-2-css-specificity-vector-boundaries.md](159-stage-2-css-specificity-vector-boundaries.md).
