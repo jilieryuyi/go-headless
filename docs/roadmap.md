@@ -415,4 +415,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Validate supported unescaped dashed-ident names used by var().
 - [x] Reject malformed names before custom-property lookup and fallback resolution.
-- [ ] Verify tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify tests and vet on Ubuntu, macOS, and Windows (Run 50208206206).
+
+
+- [Stage 2 CSS var() function-name case insensitivity](development/089-stage-2-css-var-function-name-case-insensitivity.md)
+
+### Stage 089 — Case-insensitive CSS var() function names
+
+- [x] Run the existing variable resolver for declaration values without a case-sensitive substring precheck.
+- [x] Cover uppercase, title-case, mixed-case, fallback, and unresolved references in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
