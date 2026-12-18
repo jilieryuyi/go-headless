@@ -21,7 +21,7 @@ Exercise nested `:is()`, `:not()`, and `:where()` inside a compound selector in 
 ## Verification
 
 - Test commit: `04d85fbd0508ade28938ffa554be98772694f826`.
-- Exact-head three-platform tests and vet: pending.
+- Exact test commit `04d85fbd0508ade28938ffa554be98772694f826`: `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Run 50213808149).
 
 ## Constraints
 
