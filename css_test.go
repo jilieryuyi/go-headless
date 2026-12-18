@@ -7081,3 +7081,60 @@ func TestCSSIsAndWhereKeepForgivingSelectorLists(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSLangMatchesInheritedLanguageRanges(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="english" lang="en-US">
+			<p id="inherited"></p>
+			<p id="empty" lang=""></p>
+			<p id="french" lang="fr-CA"></p>
+		</section>
+		<p id="german" lang="de"></p>
+		<p id="english-short" lang="eng"></p>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		selector string
+		wantID   string
+	}{
+		{selector: `p:lang(en)`, wantID: "inherited"},
+		{selector: `p:lang(EN-us)`, wantID: "inherited"},
+		{selector: `p:lang(fr, de)`, wantID: "french"},
+		{selector: `p:lang(*)`, wantID: "inherited"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("findCSSMatch(%q) = %#v, want #%s", tc.selector, got, tc.wantID)
+		}
+	}
+	if got := findCSSMatch(doc.root, `#empty:lang(en)`); got != nil {
+		t.Fatalf("explicit empty lang inherited an ancestor language: #%s", attribute(got, "id"))
+	}
+	if got := findCSSMatch(doc.root, `#english-short:lang(en)`); got != nil {
+		t.Fatal("language range en incorrectly matched eng")
+	}
+}
+
+func TestCSSLangRejectsInvalidLanguageRanges(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><p id="target" lang="en"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		`p:lang()`,
+		`p:lang(en,)`,
+		`p:lang(en,,fr)`,
+		`p:lang(en US)`,
+		`p:lang(-en)`,
+		`p:lang(en-)`,
+		`p:lang(en_uk)`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) = #%s, want no match for invalid language range", selector, attribute(got, "id"))
+		}
+	}
+}
