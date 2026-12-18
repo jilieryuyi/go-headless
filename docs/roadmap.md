@@ -1186,9 +1186,12 @@ Stage 151 closed. Fixed standalone `*` matching and replaced Unicode-wide type-n
 
 ### Stage 152 — CSS pseudo-class grammar and name-boundary audit
 
-<badge>PLANNED</badge>
+<badge color="success">COMPLETE</badge>
 
-- [ ] Audit pseudo-class case normalization, argument grammar, and delimiter boundaries.
-- [ ] Verify unsupported pseudo-classes/pseudo-elements and malformed function arguments are rejected consistently.
+- [x] Audit pseudo-class case normalization, argument grammar, and delimiter boundaries.
+- [x] Verify unsupported pseudo-classes/pseudo-elements and malformed function arguments are rejected consistently.
 - [ ] Keep all tests colocated in root `css_test.go`.
 - Plan: [152-stage-2-css-pseudo-class-grammar-boundaries.md](development/152-stage-2-css-pseudo-class-grammar-boundaries.md).
+
+
+Stage 152 closed: pseudo-class names and mixed-case An+B syntax audited; unsupported pseudo-classes/pseudo-elements and malformed function argument boundaries covered. Test fixture corrections preserved the rule that class values remain case-sensitive. Cross-platform tests/vet passed [50251293247](https://github.com/jilieryuyi/go-headless/actions/runs/50251293247); bounded Fuzz passed with 631,867 executions / 30 seconds [50251293191](https://github.com/jilieryuyi/go-headless/actions/runs/50251293191). Detailed closure: [Stage 152 record](development/152-stage-2-css-pseudo-class-grammar-boundaries.md).
