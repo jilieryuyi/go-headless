@@ -38,4 +38,5 @@ Pending implementation and exact-head CI.
 ## CI tracking
 
 - Stage 201 code/test head `cc0d664b0a6b51e10d5a3f085fc0786ff7031486`: Go run [50277086382](https://github.com/jilieryuyi/go-headless/actions/runs/50277086382) — Ubuntu test/vet passed; Windows test/vet passed with job cleanup in progress; macOS queued. Bounded selector/dependency Fuzz run [50277086444](https://github.com/jilieryuyi/go-headless/actions/runs/50277086444) in progress.
-- Stage 202 exact-head Go and Fuzz validation pending.
+- Exact-head Go run [50277248541](https://github.com/jilieryuyi/go-headless/actions/runs/50277248541): Ubuntu and Windows jobs in progress, macOS queued. Bounded selector/dependency Fuzz run [50277248543](https://github.com/jilieryuyi/go-headless/actions/runs/50277248543) in progress.
+- Stage 201 remains open: exact-head Go run [50277086382](https://github.com/jilieryuyi/go-headless/actions/runs/50277086382) has Ubuntu/Windows test and vet successful, macOS queued; bounded Fuzz run [50277086444](https://github.com/jilieryuyi/go-headless/actions/runs/50277086444) still in progress.
