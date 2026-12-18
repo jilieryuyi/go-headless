@@ -3966,7 +3966,7 @@ func TestCSSAttributeSelectorEscapedBoundaries(t *testing.T) {
 	}
 
 	for _, selector := range []string{
-		`[data\\5d name=bracket]`,
+		`[data\5d name=bracket]`,
 		`[data-label="a\"b,]"]`,
 		`[data-note="left/*x*/right"]`,
 	} {
