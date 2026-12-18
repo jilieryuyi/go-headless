@@ -2315,6 +2315,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Treat a selected empty-value first direct-child placeholder option as missing for required single-select controls with display size one.
 - [x] Preserve later empty options and multiple/size-two select behavior; add colocated CSS regression tests.
-- [x] Ubuntu full tests and vet passed in run 50290594757.
-- [ ] Complete Windows/macOS exact-head validation.
+- [x] Ubuntu and Windows full tests/vet passed in run 50290594757.
+- [ ] Complete macOS exact-head validation.
 - Detailed record: [241-stage-2-css-required-select-placeholder-validity.md](development/241-stage-2-css-required-select-placeholder-validity.md).
