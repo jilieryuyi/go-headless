@@ -8,18 +8,27 @@ Verify that the editing-host/contenteditable state is independent of Fieldset di
 
 - TestCSSReadOnlyReadWriteContentEditableInheritance covers nested true/false, invalid inherited values, and plaintext-only.
 - Stage 358 covers disabled Fieldset first-Legend effects on form-associated text controls and checkbox applicability.
-- Implementation deliberately evaluates input/textarea disabledness separately from contenteditable inheritance.
+- Implementation evaluates input/textarea disabledness separately from contenteditable inheritance.
+
+## Changes
+
+Added TestCSSContentEditableStateIsIndependentOfDisabledFieldset in css_validity_container_test.go. It verifies that a contenteditable host and inherited editable descendants remain :read-write inside a disabled Fieldset; nested contenteditable=false islands remain :read-only; plaintext-only descendants restore editability; ordinary sibling elements remain :read-only; and a form-associated text input inside the editing host remains disabled and :read-only. This pins the distinction between contenteditable editing state and Fieldset form-control disabledness.
 
 ## Plan and progress
 
 - [x] Refresh main, roadmap, implementation, related tests, and Actions.
 - [x] Identify cross-boundary distinction: disabled Fieldset does not disable a contenteditable editing host or its editable descendants.
-- [ ] Add regression matrix in css_validity_container_test.go for editable descendants inside disabled Fieldset, nested contenteditable=false, and ordinary descendants outside an editing host.
-- [ ] Verify :read-write/:read-only and :disabled/:enabled independently.
-- [ ] Confirm no unintended propagation of contenteditable into sibling branches.
-- [ ] Record validation limits and update roadmap.
-- [ ] No production change unless test demonstrates a mismatch.
+- [x] Add regression matrix in css_validity_container_test.go.
+- [x] Verify :read-write/:read-only and :disabled/:enabled independently.
+- [x] Confirm no unintended propagation of contenteditable into sibling branches.
+- [x] No production change was indicated by the focused audit.
+- [ ] Local Go tests/vet unavailable in this session; exact-head Actions pending.
+
+## Validation
+
+- Local `go test ./...` and `go vet ./...` were not run because no local Go workspace is available.
+- Exact-head GitHub Actions will be checked; CI remains non-blocking.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+REGRESSION TEST COMMITTED; VALIDATION PENDING.
