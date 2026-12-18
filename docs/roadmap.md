@@ -937,5 +937,5 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 ### Stage 141 — CSS `:has()` escaped parentheses in nested selectors
 
 - [x] Cover hex-escaped parentheses in identifiers and literal parentheses in quoted attribute values.
-- [x] Assert branch splitting, round-trip parsing, and malformed truncation rejection.
+- [x] Assert branch splitting, decoded escaped identifier preservation, and malformed truncation rejection.
 - [ ] Verify exact-head cross-platform test/vet and bounded Fuzz.
