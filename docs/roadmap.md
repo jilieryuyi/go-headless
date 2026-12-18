@@ -2868,3 +2868,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify non-editable elements and select are not `:read-write`.
 - [ ] Exact-head CI and local test/vet validation pending; no workflow run was returned for the test commit.
 - Detailed record: [290-stage-2-css-readonly-readwrite-editability.md](development/290-stage-2-css-readonly-readwrite-editability.md).
+
+
+### Stage 291 — Enabled/disabled pseudo-class applicability boundaries
+
+**Status: PLANNED**
+
+- [x] Audit enabled/disabled matcher and disabled-state helpers.
+- [ ] Add applicability matrix and direct disabled-state coverage.
+- [ ] Verify disabled fieldset and first-legend behavior.
+- [ ] Verify option/optgroup do not inherit disabledness from disabled select alone.
+- [ ] Fix demonstrated implementation defects and validate with tests/CI.
+- Detailed record: [291-stage-2-css-enabled-disabled-applicability.md](development/291-stage-2-css-enabled-disabled-applicability.md).
