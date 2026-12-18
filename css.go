@@ -2040,6 +2040,20 @@ func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
  return true
 }
 
+// isCSSOptionDisabled reports the static disabled state of an option,
+// including inheritance from its containing optgroup.
+func isCSSOptionDisabled(option *xhtml.Node) bool {
+ if option == nil || option.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(option.Data, "option") {
+  return false
+ }
+ if hasCSSAttribute(option, "disabled") {
+  return true
+ }
+ parent := option.Parent
+ return parent != nil && parent.Type == xhtml.ElementNode &&
+  equalCSSASCIIInsensitive(parent.Data, "optgroup") && hasCSSAttribute(parent, "disabled")
+}
+
 func isCSSStaticallyValidControl(node *xhtml.Node) bool {
  if !isCSSConstraintValidationCandidate(node) { return false }
  tag := asciiLower(node.Data)
@@ -2061,7 +2075,7 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
    var walk func(*xhtml.Node)
    walk = func(current *xhtml.Node) {
     for child := current.FirstChild; child != nil; child = child.NextSibling {
-     if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") && hasCSSAttribute(child, "selected") && !hasCSSAttribute(child, "disabled") { selected = true }
+     if child.Type == xhtml.ElementNode && equalCSSASCIIInsensitive(child.Data, "option") && hasCSSAttribute(child, "selected") && !isCSSOptionDisabled(child) { selected = true }
      walk(child)
     }
    }
