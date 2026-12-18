@@ -1234,3 +1234,8 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Add regression for descendant-combinator matching with multiple candidate ancestors (test commit `95e18501`).
 - [ ] Confirm exact-head result before any production matcher change: [Go 50249514882](https://github.com/jilieryuyi/go-headless/actions/runs/50249514882), [Fuzz 50249514969](https://github.com/jilieryuyi/go-headless/actions/runs/50249514969).
+
+
+- [x] Reproduce descendant combinator ancestor backtracking failure on Ubuntu/macOS (run `50249514882`).
+- [x] Fix right-to-left matching to backtrack across descendant/general-sibling candidates with memoized node/compound states (production commit `4263ac9c`).
+- [ ] Validate fixed production head with cross-platform tests/vet and bounded Fuzz.
