@@ -1213,6 +1213,6 @@ Stage 152 closed: pseudo-class names and mixed-case An+B syntax audited; unsuppo
 
 - [ ] Verify self-cycles, multi-node and disconnected cycles, and acyclic paths around cyclic components.
 - [ ] Ensure only actual cycle members are invalidated; acyclic dependents and unrelated properties remain valid.
-- [ ] Keep regression coverage in root `css_test.go`.
-- [ ] Run full tests/vet, cross-platform CI, and bounded custom-property Fuzz.
+- [x] Keep regression coverage in root `css_test.go`.
+- [ ] Complete exact-head full tests/vet, cross-platform CI, and bounded custom-property Fuzz.
 - Detailed plan: [153-stage-2-css-custom-property-cycle-graph-boundaries.md](development/153-stage-2-css-custom-property-cycle-graph-boundaries.md).
