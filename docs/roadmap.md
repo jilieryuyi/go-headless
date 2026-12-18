@@ -3089,3 +3089,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Assert form and fieldset aggregates, including explicit-owner descendant distinctions.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 320 independently.
 - Detailed record: [319-stage-2-css-radio-checkbox-requiredness-cross-regression.md](development/319-stage-2-css-radio-checkbox-requiredness-cross-regression.md).
+
+### Stage 320 — Disabled fieldset and required-checkbox validity boundaries
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify disabled-fieldset descendants outside the first legend are barred from constraint validation.
+- [x] Verify the first-legend required checkbox remains eligible and invalid when unchecked.
+- [x] Verify nested disabled fieldset does not override the outer fieldset's disabled boundary.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 321 independently.
+- Detailed record: [320-stage-2-css-disabled-fieldset-required-checkbox-boundaries.md](development/320-stage-2-css-disabled-fieldset-required-checkbox-boundaries.md).
