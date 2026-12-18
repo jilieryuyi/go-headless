@@ -7,10 +7,10 @@ Align required-select selectedness with the HTML selectedness-setting rules: a n
 ## Plan and progress
 
 - [x] Audit single-select selectedness semantics for multiple selected attributes against the HTML Standard.
-- [ ] Evaluate only the last explicitly selected option for non-multiple selects; retain any-selected semantics for multiple selects.
-- [ ] Choose the first non-disabled option for implicit single-line default selection.
-- [ ] Correct Stage 245/249 regression expectations that encoded disabled-first-option selectedness incorrectly.
-- [ ] Add root `css_test.go` regressions for conflicting selected attributes, disabled placeholder followed by enabled option, and fully disabled optgroups.
+- [x] Evaluate only the last explicitly selected option for non-multiple selects; retain any-selected semantics for multiple selects.
+- [x] Choose the first non-disabled option for implicit single-line default selection.
+- [x] Correct Stage 245/249 regression expectations that encoded disabled-first-option selectedness incorrectly.
+- [x] Add root `css_test.go` regressions for conflicting selected attributes, disabled placeholder followed by enabled option, and fully disabled optgroups.
 - [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; continue regardless of CI failures.
 
 ## Scope
@@ -27,6 +27,6 @@ Align required-select selectedness with the HTML selectedness-setting rules: a n
 ## Commits
 
 - Plan: `97faedbf08f5cfff416f2dcc7ce5c58792202733`.
-- Implementation: pending.
-- Tests: pending.
-- Verification: pending.
+- Implementation: `5f732708b1219332f63610f9a9de765da74a01aa`.
+- Tests: `ee64d331eac7686e64273b5eb73dfb7d88f524dd`.
+- Verification: CI pending.
