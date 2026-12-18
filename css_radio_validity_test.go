@@ -178,7 +178,8 @@ func TestCSSFormValidityUsesExplicitOwnerIDResolutionBoundaries(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 
 	for _, selector := range []string{
-		`form#duplicate-form:first-child:invalid`,
+		`form#duplicate-form:invalid`,
+		`form#duplicate-form:valid`,
 		`#external-invalid:invalid`,
 		`#explicit-empty-invalid:invalid`,
 		`#empty-owner-form:valid`,
