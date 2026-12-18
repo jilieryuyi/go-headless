@@ -96,6 +96,32 @@ func (d *Document) QuerySelectorAll(selector string) []*Element {
 	return result
 }
 
+// GetElementsByTagName returns all descendant elements with the given tag
+// name in document order. The wildcard "*" matches every element.
+func (d *Document) GetElementsByTagName(tagName string) []*Element {
+	if d == nil || d.root == nil || tagName == "" {
+		return nil
+	}
+	return collectElements(d.root, true, func(node *xhtml.Node) bool {
+		return tagName == "*" || strings.EqualFold(node.Data, tagName)
+	})
+}
+
+// GetElementsByClassName returns all elements that contain every
+// ASCII-whitespace-separated class token, in document order.
+func (d *Document) GetElementsByClassName(classNames string) []*Element {
+	if d == nil || d.root == nil {
+		return nil
+	}
+	tokens := splitHTMLASCIIWhitespace(classNames)
+	if len(tokens) == 0 {
+		return nil
+	}
+	return collectElements(d.root, true, func(node *xhtml.Node) bool {
+		return elementHasClassTokens(node, tokens)
+	})
+}
+
 // HTML serializes the document tree.
 func (d *Document) HTML() (string, error) {
 	if d == nil || d.root == nil {
@@ -470,6 +496,32 @@ func tokenIndex(tokens []string, token string) int {
 		}
 	}
 	return -1
+}
+
+// GetElementsByTagName returns matching descendant elements in document order.
+// The receiver itself is not included.
+func (e *Element) GetElementsByTagName(tagName string) []*Element {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode || tagName == "" {
+		return nil
+	}
+	return collectElements(e.node, false, func(node *xhtml.Node) bool {
+		return tagName == "*" || strings.EqualFold(node.Data, tagName)
+	})
+}
+
+// GetElementsByClassName returns descendant elements containing every
+// ASCII-whitespace-separated class token. The receiver itself is not included.
+func (e *Element) GetElementsByClassName(classNames string) []*Element {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return nil
+	}
+	tokens := splitHTMLASCIIWhitespace(classNames)
+	if len(tokens) == 0 {
+		return nil
+	}
+	return collectElements(e.node, false, func(node *xhtml.Node) bool {
+		return elementHasClassTokens(node, tokens)
+	})
 }
 
 // ParentElement returns the nearest parent node when it is an element.
@@ -1173,6 +1225,50 @@ func findFirst(root *xhtml.Node, predicate func(*xhtml.Node) bool) *xhtml.Node {
 		}
 	})
 	return found
+}
+
+func collectElements(root *xhtml.Node, includeRoot bool, predicate func(*xhtml.Node) bool) []*Element {
+	var result []*Element
+	walk(root, func(node *xhtml.Node) {
+		if (!includeRoot && node == root) || node.Type != xhtml.ElementNode {
+			return
+		}
+		if predicate(node) {
+			result = append(result, &Element{node: node})
+		}
+	})
+	return result
+}
+
+func elementHasClassTokens(node *xhtml.Node, tokens []string) bool {
+	available := make(map[string]struct{})
+	for _, token := range splitHTMLASCIIWhitespace(attribute(node, "class")) {
+		available[token] = struct{}{}
+	}
+	for _, token := range tokens {
+		if _, ok := available[token]; !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func splitHTMLASCIIWhitespace(value string) []string {
+	var tokens []string
+	start := -1
+	for i := 0; i <= len(value); i++ {
+		if i < len(value) && !isHTMLASCIIWhitespace(value[i]) {
+			if start < 0 {
+				start = i
+			}
+			continue
+		}
+		if start >= 0 {
+			tokens = append(tokens, value[start:i])
+			start = -1
+		}
+	}
+	return tokens
 }
 
 func walk(root *xhtml.Node, visit func(*xhtml.Node)) {
