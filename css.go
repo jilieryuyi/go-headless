@@ -2127,28 +2127,35 @@ func cssSelectOptions(selectNode *xhtml.Node) []*xhtml.Node {
   return nil
  }
  var options []*xhtml.Node
- var visit func(*xhtml.Node)
- visit = func(current *xhtml.Node) {
+ var visit func(*xhtml.Node, bool)
+ visit = func(current *xhtml.Node, insideOptgroup bool) {
   for child := current.FirstChild; child != nil; child = child.NextSibling {
    if child.Type != xhtml.ElementNode {
     continue
    }
-   // A nested select owns its own option list and must not contribute
-   // options or selectedness to this select.
+   // A nested select or datalist owns a separate option context.
    if equalCSSASCIIInsensitive(child.Data, "select") ||
     equalCSSASCIIInsensitive(child.Data, "datalist") {
     continue
    }
    if equalCSSASCIIInsensitive(child.Data, "option") {
     options = append(options, child)
-    // Option descendants are label content, not additional options in
-    // the containing select's option list.
+    // Option descendants are label content, not additional options.
     continue
    }
-   visit(child)
+   if equalCSSASCIIInsensitive(child.Data, "optgroup") {
+    // The option-list algorithm excludes an optgroup nested inside
+    // another optgroup, including through intervening wrapper nodes.
+    if insideOptgroup {
+     continue
+    }
+    visit(child, true)
+    continue
+   }
+   visit(child, insideOptgroup)
   }
  }
- visit(selectNode)
+ visit(selectNode, false)
  return options
 }
 
