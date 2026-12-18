@@ -712,7 +712,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover nested `:is()`, `:not()`, and `:where()` in one relative-selector compound.
 - [x] Verify positive matching and disabled/hidden/direct-child negative cases.
 - [x] Keep regression coverage in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact test commit `04d85fbd0508ade28938ffa554be98772694f826` on Ubuntu, macOS, and Windows (Run 50213808149).
 
 
 ### Stage 110 — Reject nested and malformed `:has()` relative selectors
