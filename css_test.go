@@ -4421,3 +4421,87 @@ func TestCSSNthFormulaMinimumIntegerOffsetDoesNotOverflow(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCombinatorEscapedIdentifierPunctuation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main id="node>edge">
+		<div id="first" class="a+b tilde~mark"></div><!-- sibling comment -->
+		<span class="target"></span>text
+		<p class="target"></p>
+		<section id="space id"><b class="child"></b></section>
+	</main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		selector string
+		wantTag  string
+		wantID   string
+	}{
+		{\`#node\\>edge > .a\\+b\`, "div", "first"},
+		{\`.a\\+b + .target\`, "span", ""},
+		{\`.a\\+b ~ p.target\`, "p", ""},
+		{\`.tilde\\~mark + span.target\`, "span", ""},
+		{\`#space\\ id > b.child\`, "b", ""},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || got.Data != tc.wantTag || tc.wantID != "" && attribute(got, "id") != tc.wantID {
+			t.Errorf("%q matched %#v, want <%s> id=%q", tc.selector, got, tc.wantTag, tc.wantID)
+		}
+	}
+}
+
+func TestCSSCombinatorWhitespaceAndMixedChains(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main><section><div class="anchor"></div><!-- comment --><span class="middle"></span>text<p class="target"></p></section></main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		"main>section",
+		"main > section",
+		"main   >   section",
+		"main>section > div.anchor",
+		"main > section>div.anchor",
+		"main > section > div.anchor + span.middle",
+		"main>section>div.anchor+span.middle",
+		"main > section > div.anchor ~ p.target",
+		"main   > section   > div.anchor   ~   p.target",
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("valid combinator chain %q did not match", selector)
+		}
+	}
+}
+
+func TestCSSCombinatorInvalidSequencesRecoverSelectorListBranches(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<main><p id="valid"></p></main>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{
+		"> #missing, #valid",
+		"#missing >, #valid",
+		"#missing + ~ p, #valid",
+		"#missing ~ > p, #valid",
+		"#missing || p, #valid",
+		"#missing >> p, #valid",
+	} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != "valid" {
+			t.Errorf("selector list %q did not recover to #valid: %#v", selector, got)
+		}
+	}
+	for _, selector := range []string{
+		"> #valid",
+		"#valid >",
+		"#valid + ~ p",
+		"#valid ~ > p",
+		"#valid || p",
+		"#valid >> p",
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid combinator sequence %q unexpectedly matched %#v", selector, got)
+		}
+	}
+}
