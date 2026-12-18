@@ -2875,3 +2875,11 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run focused/full Go tests and vet when a checked-out Go workspace is available.
 - [ ] Record exact-head CI results independently; CI does not block Stage 304.
 - Detailed record: [303-stage-2-css-required-radio-name-boundaries.md](303-stage-2-css-required-radio-name-boundaries.md).
+
+### Stage 304 — Radio-group validity inside fieldset aggregates
+
+- [x] Audit radio-group validity as consumed by fieldset and form aggregate states.
+- [x] Add regression coverage for required group members outside a fieldset, checked peers outside a fieldset, and separate form-owner boundaries.
+- [ ] Run focused/full Go tests and vet when a checked-out Go workspace is available.
+- [ ] Record exact-head CI results independently; CI does not block Stage 305.
+- Detailed record: [304-stage-2-css-radio-fieldset-aggregate-validity.md](304-stage-2-css-radio-fieldset-aggregate-validity.md).
