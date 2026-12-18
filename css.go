@@ -610,6 +610,7 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
  var current strings.Builder
  var quote byte
  bracketDepth := 0
+ parenDepth := 0
  flush := func() { if current.Len() > 0 { tokens = append(tokens, current.String()); current.Reset() } }
  for i := 0; i < len(source); i++ {
   ch := source[i]
@@ -618,11 +619,13 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
   if bracketDepth > 0 && (ch == '"' || ch == '\'') { quote = ch; current.WriteByte(ch); continue }
   if ch == '[' { bracketDepth++; current.WriteByte(ch); continue }
   if ch == ']' { bracketDepth--; if bracketDepth < 0 { return nil, false }; current.WriteByte(ch); continue }
-  if bracketDepth == 0 && isCSSWhitespace(ch) { flush(); continue }
-  if bracketDepth == 0 && (ch == '>' || ch == '+' || ch == '~') { flush(); tokens = append(tokens, string(ch)); continue }
+  if bracketDepth == 0 && ch == '(' { parenDepth++; current.WriteByte(ch); continue }
+  if bracketDepth == 0 && ch == ')' { parenDepth--; if parenDepth < 0 { return nil, false }; current.WriteByte(ch); continue }
+  if bracketDepth == 0 && parenDepth == 0 && isCSSWhitespace(ch) { flush(); continue }
+  if bracketDepth == 0 && parenDepth == 0 && (ch == '>' || ch == '+' || ch == '~') { flush(); tokens = append(tokens, string(ch)); continue }
   current.WriteByte(ch)
  }
- if quote != 0 || bracketDepth != 0 { return nil, false }
+ if quote != 0 || bracketDepth != 0 || parenDepth != 0 { return nil, false }
  flush()
  return tokens, true
 }
