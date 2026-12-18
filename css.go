@@ -1184,10 +1184,9 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
  return true
 }
 
-// normalizeCSSNthFormula removes CSS whitespace only where the An+B
-// grammar permits it: around the optional sign and offset after n.
 // splitCSSNthOfArgument separates the optional top-level "of" clause.
-// The keyword must be a standalone token surrounded by CSS whitespace.
+// The keyword must be a standalone token surrounded by CSS whitespace; nested
+// functions and attribute selectors are deliberately opaque to this scan.
 func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, ok bool) {
 	var quote byte
 	parenDepth, bracketDepth := 0, 0
@@ -1241,6 +1240,7 @@ func normalizeCSSNthArgument(source string) (string, bool) {
 	return formula + " of " + serializeCSSSelectorList(selectors), true
 }
 
+// normalizeCSSNthFormula removes CSS whitespace only where the An+B grammar permits.
 func normalizeCSSNthFormula(source string) (string, bool) {
  formula := strings.ToLower(strings.TrimSpace(source))
  if formula == "odd" || formula == "even" { return formula, true }
