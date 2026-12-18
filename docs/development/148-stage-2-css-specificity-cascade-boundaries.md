@@ -54,3 +54,10 @@ The earlier Stage 148 test/vet run [50246124481](https://github.com/jilieryuyi/g
 ## CI compile feedback and correction
 
 The first post-fix CI/Fuzz attempts on commits `77963dfe` / `441c4709` failed at compilation because the newly added Go rune comparison was emitted with an over-escaped rune literal (`'\\\\'`), not because of a selector test failure. Corrected the literal to the single backslash rune in `c74ea41ca1ea519e968b280a0f294177da582a4a`. The failed run logs are recorded in [Go run 50246374375](https://github.com/jilieryuyi/go-headless/actions/runs/50246374375) and [Fuzz run 50246319434](https://github.com/jilieryuyi/go-headless/actions/runs/50246319434); these runs predate the correction and do not count as verification.
+
+
+## Follow-up normalization fix and verification tracking
+
+The first escaped-punctuation scanner fix exposed a second normalization boundary: escaped colons and brackets were decoded into raw punctuation by `encodeCSSSelectorName`, so the specificity scan still interpreted them as structural delimiters. Extended the reversible private-use marker encoding to preserve `:`, `[`, and `]` in normalized selector names, and extended decoding accordingly. Fix commit: `f968953d3b4c3f777c59dd013ea7f3df7f5aa510`.
+
+Corrected the regression fixtures to contain one CSS escape backslash (rather than an escaped backslash) in `ee77608b62459c559c345955c41407df391faeff`. Ubuntu tests and vet pass on the corrected production commit [run 50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497); macOS and Windows are still running. Bounded Fuzz [run 50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433) is running. Stage 148 remains **verification pending**.
