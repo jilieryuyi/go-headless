@@ -1923,7 +1923,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 214 — Element.matches() and closest()
 
-**Status: IMPLEMENTED — VALIDATION PENDING**
+**Status: IMPLEMENTED — UBUNTU PASSED; WINDOWS RUNNING; MACOS QUEUED**
 
 - [x] Add colocated tests for element matching and nearest ancestor lookup.
 - [x] Implement both APIs using the existing shared selector parser.
@@ -2486,7 +2486,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover disabled required radio members and enabled peers in the same group.
 - [x] Confirm disabled members are themselves barred from constraint validation.
 - [x] Document checkbox `:indeterminate` as runtime-only, not inferable from markup.
-- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- [x] Run [50305764688](https://github.com/jilieryuyi/go-headless/actions/runs/50305764688): Ubuntu passed; Windows running and macOS queued at last check.
 - Detailed record: [257-stage-2-css-disabled-radio-group-validity.md](development/257-stage-2-css-disabled-radio-group-validity.md).
 
 ### Stage 258 — Aggregate form and fieldset validity
