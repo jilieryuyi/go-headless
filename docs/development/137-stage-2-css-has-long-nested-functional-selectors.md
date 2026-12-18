@@ -12,8 +12,8 @@ Exercise the interaction between long relative-selector chains and nested functi
 - [x] Assert the implicit anchor plus all 1,024 compounds are retained.
 - [x] Assert nested alternatives remain in the final compound.
 - [x] Serialize and parse again, checking that the final compound is preserved.
-- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
-- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+- [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50242296109](https://github.com/jilieryuyi/go-headless/actions/runs/50242296109)).
+- [x] Verify bounded relative-selector Fuzz workflow (run [50242296372](https://github.com/jilieryuyi/go-headless/actions/runs/50242296372)).
 
 ## Implementation
 
