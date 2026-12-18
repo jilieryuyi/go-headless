@@ -3302,10 +3302,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [343-stage-2-css-constraint-candidate-applicability-audit.md](development/343-stage-2-css-constraint-candidate-applicability-audit.md).
 
 ### Stage 344 — Case-insensitive input type validity and readonly regression
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
-- [ ] Add focused mixed-case type-value cases for text, checkbox, and hidden input behavior.
-- [ ] Verify readonly applicability and validity candidacy remain consistent with HTML case-insensitive type states.
-- [ ] Verify Form / Fieldset aggregates include only the eligible mixed-case controls.
-- [ ] Keep all tests in the existing CSS validity module, `css_validity_container_test.go`.
-- [ ] Record exact-head Actions and local Go validation availability; CI does not gate further development.
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+- [x] Add mixed-case `TEXT`, `CHECKBOX`, and `HIDDEN` type-value cases.
+- [x] Verify readonly text is barred, readonly checkbox remains a candidate, and hidden input matches neither validity pseudo-class.
+- [x] Verify Form / Fieldset aggregates include only eligible controls.
+- [x] Keep the regression in `css_validity_container_test.go`; no production change was necessary.
+- [ ] Local Go tests/vet unavailable in this session; exact-head Actions result pending.
+- [ ] Continue development independently of CI status.
 - Detailed record: [344-stage-2-css-case-insensitive-input-type-validity.md](development/344-stage-2-css-case-insensitive-input-type-validity.md).
