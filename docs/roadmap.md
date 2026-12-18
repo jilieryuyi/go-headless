@@ -3106,3 +3106,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Assert barred controls match neither `:valid` nor `:invalid`.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 322 independently.
 - Detailed record: [321-stage-2-css-disabled-fieldset-checkbox-explicit-form-owner.md](development/321-stage-2-css-disabled-fieldset-checkbox-explicit-form-owner.md).
+
+### Stage 322 — Required and optional pseudo-class applicability audit
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify required/optional mutual exclusion for applicable input, select, and textarea controls.
+- [x] Verify hidden/button/submit/reset/image/range/color inputs match neither pseudo-class despite a required attribute.
+- [x] Verify unknown, empty, and omitted input types follow text-state fallback behavior.
+- [x] Verify non-controls do not match required/optional.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 323 independently.
+- Detailed record: [322-stage-2-css-required-optional-pseudo-class-applicability.md](development/322-stage-2-css-required-optional-pseudo-class-applicability.md).
