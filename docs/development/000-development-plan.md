@@ -2041,3 +2041,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Windows full tests and vet passed (run `50281765856`).
 - [ ] macOS tests/vet remains queued (run `50281765856`).
 - Detailed record: [212-stage-1-dom-classlist.md](212-stage-1-dom-classlist.md).
+
+
+### Stage 213 — DOMStringMap and Element dataset
+
+- [x] Audit Element attribute operations for `data-*` support.
+- [ ] Add `document_test.go` coverage for camelCase mapping, live reflection, key enumeration, deletion, and invalid names.
+- [ ] Implement `Element.Dataset()` and the `DOMStringMap` API.
+- [ ] Verify focused/full tests, vet, and cross-platform CI.
+- Detailed record: [213-stage-1-dom-dataset.md](213-stage-1-dom-dataset.md).
