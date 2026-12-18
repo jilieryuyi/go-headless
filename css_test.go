@@ -1551,7 +1551,7 @@ func TestCSSWideKeywordsInitialAndUnset(t *testing.T) {
 
 	cases := []struct { selector, property, want string }{
 		{"#target", "color", "black"}, // initial overrides inherited parent color
-		{"#target", "display", "block"}, // unset on non-inherited property resolves to initial; UA block is overridden
+		{"#target", "display", "inline"}, // unset on non-inherited property resolves to initial
 		{"#target", "font-weight", "bold"}, // unset on inherited property resolves to parent
 		{"#child", "color", "black"}, // child inherits the parent's computed initial value
 		{"#initial", "display", "inline"},
