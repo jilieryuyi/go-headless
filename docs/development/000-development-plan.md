@@ -2896,8 +2896,9 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Audit `matchesCSSStructuralPseudo`, `isCSSInputReadonlyApplicable`, and `isCSSContentEditable`.
 - [x] Confirm dedicated regression matrix is absent.
-- [ ] Add input-type readonly applicability matrix and textarea/disabled-fieldset cases.
-- [ ] Add contenteditable inheritance and nested override cases.
-- [ ] Verify non-editable elements and select do not match `:read-write`.
+- [x] Add input-type readonly applicability matrix and textarea/disabled-fieldset cases.
+- [x] Add contenteditable inheritance and nested override cases.
+- [x] Verify non-editable elements and select do not match `:read-write`.
+- [ ] Exact-head CI and test/vet validation pending.
 - [ ] Run focused/full CGO-disabled tests, vet, and cross-platform CI.
 - Detailed record: [290-stage-2-css-readonly-readwrite-editability.md](290-stage-2-css-readonly-readwrite-editability.md).
