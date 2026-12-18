@@ -462,3 +462,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Deduplicate repeated references and filter undeclared graph targets.
 - [x] Preserve actual cycle membership and cover duplicate-heavy declarations.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS custom-property sparse cycle graphs](development/094-stage-2-css-custom-property-sparse-cycle-graphs.md)
+
+### Stage 094 — Skip empty and sparse CSS custom-property graphs
+
+- [x] Skip graph traversal state for empty or edge-free custom-property graphs.
+- [x] Traverse only nodes with outgoing declared-property edges; cover sparse cycle and acyclic cases.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
