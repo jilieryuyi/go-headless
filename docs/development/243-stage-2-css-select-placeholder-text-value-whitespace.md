@@ -9,7 +9,9 @@ Treat an option without an explicit `value` attribute as having an empty value w
 - [x] Audit the fallback value derivation for options without an explicit `value` attribute.
 - [x] Treat ASCII-whitespace-only option text as an empty value while preserving non-whitespace text.
 - [x] Add colocated root `css_test.go` regressions for whitespace-only and non-empty fallback text.
-- [ ] Run focused/full tests, vet, cross-platform CI, and bounded CSS fuzzing on the latest whitespace-regression head; record results without blocking later stages.
+- [x] Ubuntu and Windows full tests/vet passed in run `50293783576`.
+- [x] Bounded CSS fuzz completed successfully in run `50293783575`.
+- [ ] macOS remains queued; no local test/vet run was performed.
 
 ## Scope
 
