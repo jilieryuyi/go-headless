@@ -4075,7 +4075,7 @@ func TestCSSSpecificityFunctionalPseudoClassBoundaries(t *testing.T) {
 func TestCSSSpecificityFunctionalPseudoClassCascadeAndSourceOrder(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		.item.featured { color: red; }
-		.item:is(.featured, #not-present):where(#zero) { color: blue; }
+		.item:is(.featured, #not-present):where(.featured) { color: blue; }
 		.item:not(.missing, #not-present) { background-color: red; }
 		.item:not(.missing) { background-color: blue; }
 		.item:nth-child(1 of .item, #not-present) { border-color: red; }
