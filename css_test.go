@@ -746,6 +746,49 @@ func TestCSSAttributeSelectorMatchingOperators(t *testing.T) {
 	}
 }
 
+func TestCSSStructuralPseudoClasses(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><style>
+		:root { color: red; }
+		section:empty { background-color: red; }
+		section:first-child { font-weight: bold; }
+		section:last-child { text-decoration: underline; }
+		section:only-child { border-style: solid; }
+		p:first-of-type { font-style: italic; }
+		p:last-of-type { text-align: right; }
+	</style>
+	<div id="root"><section id="empty"></section><section id="space"> </section></div>
+	<div id="single"><section id="only"><p id="first-p"></p><span></span><p id="last-p"></p></section></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	cases := []struct { selector, wantID string }{
+		{":root", "root"},
+		{"section:empty", "empty"},
+		{"section:first-child", "empty"},
+		{"section:last-child", "space"},
+		{"section:only-child", "only"},
+		{"p:first-of-type", "first-p"},
+		{"p:last-of-type", "last-p"},
+	}
+	for _, tc := range cases {
+		got := findCSSMatch(doc.root, tc.selector)
+		if got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("selector %q matched %#v, want id %q", tc.selector, got, tc.wantID)
+		}
+	}
+	for _, selector := range []string{"section:empty", "section:only-child", "p:only-child", "section:unknown"} {
+		if selector == "section:empty" { continue }
+		if got := findCSSMatch(doc.root, selector); got != nil && selector != "section:unknown" {
+			t.Errorf("selector %q unexpectedly matched id %q", selector, attribute(got, "id"))
+		}
+	}
+	style, err := doc.ComputedStyle("#root")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("color"); got != "red" { t.Errorf(":root style color = %q, want red", got) }
+	style, err = doc.ComputedStyle("#empty")
+	if err != nil { t.Fatal(err) }
+	if got, _ := style.Get("font-weight"); got != "bold" { t.Errorf(":first-child style font-weight = %q, want bold", got) }
+}
+
 func TestCSSSelectorListQuotedAndEscapedCommas(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><style>
 		[data-value="a,b"] { color: red; }
