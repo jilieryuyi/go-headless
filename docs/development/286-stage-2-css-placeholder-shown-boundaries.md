@@ -29,4 +29,4 @@ Test commit: [30a79ce6f43f8d60e2e927b9640c51345f737d8a](https://github.com/jilie
 
 - Exact final test commit: [30a79ce6f43f8d60e2e927b9640c51345f737d8a](https://github.com/jilieryuyi/go-headless/commit/30a79ce6f43f8d60e2e927b9640c51345f737d8a).
 - Workflow run: [50309229888](https://github.com/jilieryuyi/go-headless/actions/runs/50309229888).
-- Run was queued at the last check; platform jobs have not yet reported results.
+- Ubuntu and Windows full tests/vet passed; macOS remains queued.
