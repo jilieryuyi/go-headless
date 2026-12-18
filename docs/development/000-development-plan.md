@@ -347,7 +347,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Match compound and complex selector branches through the existing selector engine.
 - [x] Apply maximum argument specificity for `:is()` and zero specificity for `:where()`.
 - [x] Add matching, invalid-branch recovery, complex-branch, and cascade regression tests to `css_test.go`.
-- [ ] Verify the exact main-branch head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 479: all three platforms passed).
 
 
 ### Stage 066 — CSS :has() relational pseudo-class
