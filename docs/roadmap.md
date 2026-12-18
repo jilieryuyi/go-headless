@@ -537,3 +537,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Add delimiter/normalization/selector-parser fuzz target.
 - [x] Keep CSS tests grouped in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS nth-child filter-list specificity edge cases](development/102-stage-2-css-nth-child-filter-specificity.md)
+
+### Stage 102 — CSS nth-child filter-list specificity edge cases
+
+- [x] Cover maximum specificity from a non-matching selector-list branch.
+- [x] Cover nested `:is()` maximum specificity.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
