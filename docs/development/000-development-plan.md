@@ -831,3 +831,14 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [ ] Run exact-head tests, vet, and allocation benchmarks.
 - [ ] Compare results against Stage 123 baseline and Stage 125 code.
 - Decision gate: tune or retain the eight-entry cache only after measured shallow/deep results.
+
+
+## Stage 127 — Validate CSS `:has()` memo-cache benchmark paths
+
+- [x] Replace the ineffective negative descendant benchmark with general-sibling backtracking.
+- [x] Use separate four-sibling and 32-sibling benchmark fixtures for inline and promoted cache paths.
+- [x] Validate a positive match outside the timed loop.
+- [x] Record the Stage 126 benchmark correction.
+- [ ] Run exact-head tests and vet on all CI platforms.
+- [ ] Collect and record actual benchmark allocation and timing output.
+- Decision gate: tune inline cache capacity only after benchmark evidence.
