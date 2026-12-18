@@ -1691,6 +1691,6 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit confirms existing tests cover individual scanner paths but no whole-stylesheet parser Fuzz target.
-- [ ] Add malformed stylesheet seeds, rule/declaration invariants, and independent-rule recovery regressions.
-- [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Add malformed stylesheet seeds, rule/declaration invariants, and independent-rule recovery regressions (`184de984`; corrected fixture `7fd3722`).
+- [ ] Verify tests, vet, cross-platform CI, and bounded CSS fuzz (corrected exact-head validation pending).
 - Detailed record: [Stage 194](development/194-stage-2-css-rule-block-scanner-recovery-invariants.md).
