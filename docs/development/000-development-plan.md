@@ -730,3 +730,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Stop traversal on the first successful candidate and avoid document-wide candidate allocation.
 - [x] Add regression coverage in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 112 — Share candidate traversal across `:has()` selector lists
+
+- [x] Share one descendant traversal across descendant/child selector branches.
+- [x] Share following-sibling traversal across adjacent/general-sibling branches.
+- [x] Preserve branch matching through `matchesCSSRelativeSelector` and early exit.
+- [x] Add mixed-branch regression coverage in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
