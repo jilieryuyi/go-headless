@@ -992,7 +992,7 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
   case ':':
    i++
    start := i
-   for i < len(selector) && selector[i] >= 'a' && selector[i] <= 'z' { i++ }
+   for i < len(selector) && (selector[i] >= 'a' && selector[i] <= 'z' || selector[i] == '-') { i++ }
    if !matchesCSSStructuralPseudo(node, selector[start:i]) { return false }
   default: return false
   }
