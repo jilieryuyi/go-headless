@@ -53,3 +53,5 @@ Stage 199 introduces the reversible marker representation for punctuation that c
 
 - Go CI on exact head `0c008393d36887f8ac7cfd3b136546ac07a0d945` exposed over-escaped CSS `\\3E` sequences in the new functional-pseudo specificity fixture. Corrected the Go string literals to use `\\3E` in source (one CSS escape at runtime), matching the existing escaped-ID regression conventions. No production matcher or specificity behavior was changed.
 - Re-run exact-head CI after correction; acceptance remains pending.
+
+- Added `:nth-child(1 of #escaped-id)` cascade regression: the escaped ID must match the sibling filter and contribute ID specificity in addition to the pseudo-class specificity. Exact-head CI pending.

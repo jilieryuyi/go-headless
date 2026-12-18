@@ -6515,3 +6515,18 @@ func TestCSSSelectorEscapedIdentifierSpecificityInNotWhereAndHas(t *testing.T) {
 		if got, _ := style.Get("color"); got != "red" { t.Errorf(":has() escaped relative ID specificity color = %q, want red", got) }
 	})
 }
+
+
+func TestCSSNthChildOfEscapedIdentifierSpecificity(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body><style>:nth-child(1 of #a\\3E b) { color: red; } .target { color: blue; }</style><p id=\"a&gt;b\" class=\"target\">target</p><p id=\"other\"></p></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#a\\3E b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf(":nth-child(1 of #escaped-id) specificity/matching color = %q, want red", got)
+	}
+}
