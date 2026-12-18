@@ -24,5 +24,6 @@ Resolve CSS escapes in custom-property names passed to `var()`, using the same d
 - [x] Added hexadecimal escape, optional terminator, simple escape, Unicode code point, and dependency scanning regressions in root `css_test.go` (test commits `baf08b68`, `2c983cda`).
 - [x] Added `decodeCSSCustomPropertyName`; `var()` validation, custom-property lookup, and dependency references now use decoded dashed-ident names (production commit `6c94a36a`).
 - [x] Corrected production head `c5973191`: Ubuntu and Windows tests/vet passed in run `50258227894`.
-- [ ] macOS remains queued in `50258227894`; bounded CSS Fuzz remains in progress in run `50258228053`.
+- [ ] macOS remains queued in `50258227894`.
+- [x] Bounded CSS Fuzz passed on corrected production head in run `50258228053`.
 - [x] CI caught a compatibility regression where the generic decoded-property validator admitted a leading digit after `--`; restored the existing custom-property name restriction in `c5973191`.
