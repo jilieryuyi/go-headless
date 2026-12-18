@@ -2247,3 +2247,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Verify focused/full tests, vet, and cross-platform CI on the exact implementation head.
 - [ ] Track disabled-fieldset / first-legend and disabled-select/optgroup propagation as follow-up work.
 - Detailed record: [223-stage-2-css-enabled-disabled-pseudo-classes.md](223-stage-2-css-enabled-disabled-pseudo-classes.md).
+
+
+### Stage 224 — CSS disabled fieldset inheritance
+
+- [x] Audit disabled pseudo-class handling and HTML fieldset inheritance requirements.
+- [x] Add root `css_test.go` regression coverage for first-legend exception and descendants.
+- [x] Implement disabled-state propagation from ancestor disabled fieldsets.
+- [ ] Verify focused/full tests, vet, and cross-platform CI on the exact implementation head.
+- Detailed record: [224-stage-2-css-disabled-fieldset-inheritance.md](224-stage-2-css-disabled-fieldset-inheritance.md).
