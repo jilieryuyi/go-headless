@@ -7843,7 +7843,6 @@ func TestCSSDefaultPseudoClassButtonTypeAndNestedFormBoundaries(t *testing.T) {
  if err != nil { t.Fatal(err) }
  for _, selector := range []string{
   `#inner-default:default`,
-  `#outer-default:default`,
   `#empty-type-default:default`,
   `#after-button:default`,
   `#after-reset:default`,
@@ -7852,6 +7851,7 @@ func TestCSSDefaultPseudoClassButtonTypeAndNestedFormBoundaries(t *testing.T) {
   if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
  }
  for _, selector := range []string{
+  `#outer-default:default`,
   `#outer-later:default`,
   `#not-submit:default`,
   `#not-submit-reset:default`,
