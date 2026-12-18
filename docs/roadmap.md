@@ -1861,5 +1861,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Audit the existing Element serialization and mutation API.
 - [x] Add fragment-level innerHTML tests and implementation using context-aware HTML5 fragment parsing.
-- [ ] Verify focused/full tests, vet, and cross-platform CI (Go run `50280975966` running).
+- [x] Diagnose and correct initial test assertion using an unsupported child combinator.
+- [ ] Verify corrected exact-head tests/vet on all platforms (Go run `50281152600` running).
 - Detailed record: [Stage 211](development/211-stage-1-dom-context-aware-innerhtml.md).
