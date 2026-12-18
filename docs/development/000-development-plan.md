@@ -2765,8 +2765,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 278 — Separate `:required` / `:optional` from constraint-validation candidacy
 
 - [x] Audit confirms `:required` and `:optional` are based on whether the control type supports the `required` attribute and whether it is present; disabled/readonly state does not itself change attribute applicability.
-- [ ] Add colocated regression coverage proving readonly and disabled required controls still match `:required` while matching neither `:valid` nor `:invalid`.
-- [ ] Verify supported-but-not-required readonly/disabled controls match `:optional`; range/color/hidden/button-like inputs match neither where required is inapplicable.
-- [ ] Preserve existing `:required` applicability for checkbox/radio/date/number/select/textarea and ensure no implementation coupling to constraint-validation candidacy.
+- [x] Add colocated regression coverage proving readonly and disabled required controls still match `:required` while matching neither `:valid` nor `:invalid`.
+- [x] Verify supported-but-not-required readonly/disabled controls match `:optional`; range/color/hidden/button-like inputs match neither where required is inapplicable.
+- [x] Preserve existing `:required` applicability for checkbox/radio/date/number/select/textarea and ensure no implementation coupling to constraint-validation candidacy.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; queued/failed jobs do not block next stages.
 - Detailed record: [278-stage-2-css-required-optional-independent-validity.md](278-stage-2-css-required-optional-independent-validity.md).
