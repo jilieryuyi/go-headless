@@ -1123,3 +1123,21 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 - [x] Add direct DOM matching regression for escaped class/ID punctuation in root `css_test.go` (commit `f54fb3253d8341821effbee642107e9c501a9f2b`).
 - [ ] Verify latest test commit across platforms and rerun Fuzz: [Go run 50246900765](https://github.com/jilieryuyi/go-headless/actions/runs/50246900765), [Fuzz run 50246900778](https://github.com/jilieryuyi/go-headless/actions/runs/50246900778).
+
+
+### Stage 148 closure
+
+- [x] Specificity tuples, functional pseudo-class nesting, `:nth-child(... of ...)` contribution, and cascade source-order coverage.
+- [x] Fixed escaped punctuation specificity tokenization and normalized-name preservation; regressions remain in root `css_test.go`.
+- [x] Cross-platform tests/vet passed on Ubuntu, Windows, and macOS: [run 50246900765](https://github.com/jilieryuyi/go-headless/actions/runs/50246900765).
+- [x] Bounded relative-selector Fuzz passed: 312,377 executions / 30 seconds, no failures: [run 50246900778](https://github.com/jilieryuyi/go-headless/actions/runs/50246900778).
+- [x] Archived: [148-stage-2-css-specificity-cascade-boundaries.md](148-stage-2-css-specificity-cascade-boundaries.md).
+
+### Stage 149 — CSS structural pseudo-class and An+B boundary audit
+
+- [ ] Audit structural pseudo-classes, sibling indexing, and document/tree edge cases.
+- [ ] Cover An+B sign/zero/negative boundaries and malformed formula / `of` clauses.
+- [ ] Audit nested `:nth-child(... of ...)` filtering and reverse indexing.
+- [ ] Keep all regression tests and Fuzz seeds in root `css_test.go`.
+- [ ] Run focused/full tests, vet, cross-platform CI, and bounded CSS Fuzz.
+- Detailed plan: [149-stage-2-css-structural-pseudo-class-anb-boundaries.md](149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
