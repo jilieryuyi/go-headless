@@ -3273,3 +3273,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify Form / Fieldset aggregates reflect the numeric control's final validity.
 - [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 341 independently.
 - Detailed record: [340-stage-2-css-number-range-constraint-matrix.md](development/340-stage-2-css-number-range-constraint-matrix.md).
+
+### Stage 341 — CSS form-state implementation and standards-boundary audit
+**Status: AUDIT COMPLETE; NO CONFIRMED IMPLEMENTATION DEFECT; VALIDATION PENDING**
+- [x] Trace constraint-validation candidacy, numeric range/step evaluation, radio grouping, Select placeholders, and aggregate Form / Fieldset traversal.
+- [x] Confirm `:in-range` / `:out-of-range` are gated by constraint-validation candidacy, including disabled and applicable readonly barriers.
+- [x] Confirm step mismatch remains independent of min/max range membership; Stage 340 covers an in-range but step-invalid value.
+- [x] No confirmed implementation defect; no speculative production change made.
+- [ ] Exact-head GitHub Actions and local Go tests/vet remain pending; continue with Stage 342 independently.
+- Detailed record: [341-stage-2-css-form-state-implementation-audit.md](development/341-stage-2-css-form-state-implementation-audit.md).
