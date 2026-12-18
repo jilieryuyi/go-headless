@@ -4103,6 +4103,7 @@ func TestCSSOptionStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.T)
 		`#html-selected-option:default`,
 		`#html-disabled-optgroup:disabled`,
 		`#html-disabled-option:disabled`,
+		`#html-option-under-svg-optgroup:enabled`,
 		`#svg-selected-option:checked`,
 		`#svg-selected-option:default`,
 		`#svg-disabled-optgroup:disabled`,
@@ -4122,6 +4123,7 @@ func TestCSSOptionStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.T)
 		`#html-selected-option:default`,
 		`#html-disabled-optgroup:disabled`,
 		`#html-disabled-option:disabled`,
+		`#html-option-under-svg-optgroup:enabled`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
 			t.Errorf("findCSSMatch(%q) = nil, want HTML option state", selector)
