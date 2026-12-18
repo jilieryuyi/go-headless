@@ -3344,3 +3344,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in css_default_state_test.go; no production change was needed.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [348-stage-2-css-case-insensitive-input-checked-default.md](development/348-stage-2-css-case-insensitive-input-checked-default.md).
+
+
+### Stage 349 — Radio-group name and Form Owner matching audit
+**Status: AUDIT COMPLETE; NO CONFIRMED IMPLEMENTATION DEFECT**
+- [x] Audit exact name matching, Form Owner partitioning, and existing duplicate-ID / Fieldset / external-peer coverage.
+- [x] Identify case-only radio name differences as an unpinned regression boundary.
+- [x] Plan a focused test-only follow-up; no production change indicated.
+- Detailed record: [349-stage-2-css-radio-group-name-owner-audit.md](development/349-stage-2-css-radio-group-name-owner-audit.md).
+
+### Stage 350 — Case-sensitive radio-group name validity regression
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Add required radio controls with names differing only by case.
+- [ ] Verify checkedness and Form aggregate validity remain isolated by exact radio name.
+- [ ] Keep tests in css_validity_container_test.go; CI does not gate subsequent work.
+- Detailed record: [350-stage-2-css-case-sensitive-radio-group-name-validity.md](development/350-stage-2-css-case-sensitive-radio-group-name-validity.md).
