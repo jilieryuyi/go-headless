@@ -973,7 +973,7 @@ func findCSSAttributeSelectorEnd(selector string, start int) int {
 func matchesCSSCompound(node *xhtml.Node, selector string) bool {
  if node == nil || node.Type != xhtml.ElementNode || selector == "" { return false }
  i := 0
- if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' {
+ if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' && selector[0] != ':' {
   start := i
   for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' && selector[i] != ':' { i++ }
   if !strings.EqualFold(node.Data, decodeCSSSelectorName(selector[start:i])) { return false }
@@ -1009,6 +1009,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   }
   return true
  }
+ if node.Parent == nil { return false }
  index, count := 0, 0
  for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
   if sibling.Type != xhtml.ElementNode { continue }
