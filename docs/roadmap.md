@@ -555,3 +555,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Cover nested forward and reverse structural pseudo-classes.
 - [x] Cover full-sibling indexing and non-matching filtered siblings.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS `:has()` specificity](development/104-stage-2-css-has-specificity.md)
+
+### Stage 104 — `:has()` relative-selector specificity
+
+- [x] Cover maximum relative selector specificity across branches.
+- [x] Cover nested `:is()` and `:where()` specificity behavior.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
