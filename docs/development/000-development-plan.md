@@ -309,3 +309,14 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Keep structural pseudo-class regression coverage in `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
 - [ ] Complete pending Stage 059 and Stage 060 macOS validation.
+
+
+### Stage 062 — CSS nth-child positional formulas
+
+- [x] Support `:nth-child()` and `:nth-last-child()`.
+- [x] Support integer, `odd`, `even`, and An+B formulas.
+- [x] Preserve pseudo-class arguments, including internal whitespace, during selector tokenization.
+- [x] Reject malformed formulas and add regression coverage in `css_test.go`.
+- [x] Verify style application through computed-style integration tests.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Complete pending Stage 060 macOS validation and Stage 061 macOS validation.
