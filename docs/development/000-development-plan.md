@@ -1074,3 +1074,21 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 
 
 - Stage 147 CI feedback: first run [50245657655](https://github.com/jilieryuyi/go-headless/actions/runs/50245657655) exposed incorrect test expectations for forgiving `:where()` lists. Corrected tests in commit `e6e550cdcebd295dbd1d78e653ec65052cc1ef6d`; no production code change. Exact-head CI remains pending.
+
+
+### Stage 148 — CSS specificity and cascade boundary audit
+
+- [ ] Add direct specificity tuple and lexicographic precedence tests.
+- [ ] Audit nested `:is()`, `:not()`, `:where()`, `:has()`, and `:nth-child(... of ...)` specificity.
+- [ ] Cover escaped punctuation/Unicode identifiers and cascade source-order boundaries.
+- [ ] Keep regressions in root `css_test.go`; change production code only for reproduced defects.
+- [ ] Run focused/full tests, vet, cross-platform CI, and bounded Fuzz.
+- Detailed plan: [148-stage-2-css-specificity-cascade-boundaries.md](148-stage-2-css-specificity-cascade-boundaries.md).
+
+### Stage 147 closure
+
+- [x] Parser consistency and malformed nested functional selector regressions in root `css_test.go`.
+- [x] Correct forgiving `:where()` list expectations; no production changes required.
+- [x] Cross-platform test/vet passed: [run 50245746371](https://github.com/jilieryuyi/go-headless/actions/runs/50245746371).
+- [x] Bounded Fuzz passed (767,120 executions / 30 seconds): [run 50245746335](https://github.com/jilieryuyi/go-headless/actions/runs/50245746335).
+- [x] Archived: [147-stage-2-css-selector-consistency-audit.md](147-stage-2-css-selector-consistency-audit.md).
