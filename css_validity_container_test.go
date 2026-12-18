@@ -1483,6 +1483,8 @@ func TestCSSReadOnlyReadWriteContentEditableInheritance(t *testing.T) {
   </div>
   <div id="empty-true" contenteditable=""></div>
   <div id="spaced-true" contenteditable=" TRUE "></div>
+  <div id="case-insensitive-true" contenteditable="TrUe"><span id="case-insensitive-true-child"></span></div>
+  <div id="case-insensitive-plaintext" contenteditable="PlAiNtExT-OnLy"><span id="case-insensitive-plaintext-child"></span></div>
   <div id="false-root" contenteditable="false">
    <span id="false-descendant"></span>
   </div>
@@ -1492,7 +1494,9 @@ func TestCSSReadOnlyReadWriteContentEditableInheritance(t *testing.T) {
 
  for _, id := range []string{
   "editable", "editable-descendant", "invalid-inherits",
-  "nested-editable", "empty-true", "spaced-true",
+  "nested-editable", "empty-true", "case-insensitive-true",
+  "case-insensitive-true-child", "case-insensitive-plaintext",
+  "case-insensitive-plaintext-child",
  } {
   if got := findCSSMatch(doc.root, "#"+id+":read-write"); got == nil {
    t.Errorf("#%s:read-write did not match", id)
@@ -1503,7 +1507,7 @@ func TestCSSReadOnlyReadWriteContentEditableInheritance(t *testing.T) {
  }
  for _, id := range []string{
   "nested-readonly", "readonly-descendant", "invalid-under-readonly",
-  "false-root", "false-descendant", "invalid-root",
+  "false-root", "false-descendant", "invalid-root", "spaced-true",
  } {
   if got := findCSSMatch(doc.root, "#"+id+":read-only"); got == nil {
    t.Errorf("#%s:read-only did not match", id)
