@@ -1958,7 +1958,7 @@ func serializeCSSRelativeSelectorList(selectors []cssSelector) string {
 				branch.WriteByte(' ')
 				if combinator != ' ' { branch.WriteByte(combinator); branch.WriteByte(' ') }
 			}
-			branch.WriteString(selector.parts[i])
+			branch.WriteString(serializeCSSSelectorPart(selector.parts[i]))
 		}
 		branches = append(branches, branch.String())
 	}

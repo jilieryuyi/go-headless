@@ -6378,6 +6378,7 @@ func TestCSSSelectorEscapedCommaRoundTrip(t *testing.T) {
 		{name: "type", source: `a\2C b, [data-value=primary i]`, want: `a\,b`},
 		{name: "class", source: `.a\2C b, .other`, want: `.a\,b`},
 		{name: "id", source: `#a\2C b, #other`, want: `#a\,b`},
+		{name: "has relative selector", source: `:has(> a\2C b), .other`, want: `a\,b`},
 	}
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {

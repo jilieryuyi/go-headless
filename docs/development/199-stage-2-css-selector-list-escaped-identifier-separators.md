@@ -29,3 +29,9 @@ Stage 198 run [50272907009](https://github.com/jilieryuyi/go-headless/actions/ru
 
 - Expanded TestCSSSelectorEscapedCommaRoundTrip to cover type, class, and ID identifiers. Each case asserts the escaped comma remains inside one identifier and parse/serialize/parse reaches a fixed point.
 - Tests remain colocated in root css_test.go. Full verification remains pending.
+
+
+## Additional boundary discovered
+
+- The normal selector-list serializer restores the escaped-comma marker, but `serializeCSSRelativeSelectorList` had its own part-writing path and emitted raw internal markers. Escaped comma identifiers inside `:has()` therefore needed the same helper.
+- Updated relative-selector serialization to call `serializeCSSSelectorPart` and added a colocated `:has()` escaped-comma regression to `TestCSSSelectorEscapedCommaRoundTrip`.
