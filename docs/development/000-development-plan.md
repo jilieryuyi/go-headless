@@ -2866,3 +2866,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run focused/full Go tests and vet when a checked-out Go workspace is available.
 - [ ] Record exact-head CI results independently; CI does not block Stage 303.
 - Detailed record: [302-stage-2-css-readonly-validity-boundary-consistency.md](302-stage-2-css-readonly-validity-boundary-consistency.md).
+
+### Stage 303 — Required radio groups with missing or empty names
+
+- [x] Audit radio-group membership against the HTML Standard's non-empty-name requirement.
+- [x] Add colocated regression tests for required radios without `name` and with `name=""`.
+- [x] Verify named required-group and form aggregate invalidity remain intact.
+- [ ] Run focused/full Go tests and vet when a checked-out Go workspace is available.
+- [ ] Record exact-head CI results independently; CI does not block Stage 304.
+- Detailed record: [303-stage-2-css-required-radio-name-boundaries.md](303-stage-2-css-required-radio-name-boundaries.md).
