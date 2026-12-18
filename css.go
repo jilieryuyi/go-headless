@@ -643,9 +643,17 @@ func normalizeCSSCompound(source string) (string, bool) {
    name := strings.ToLower(source[start:i])
    switch name {
    case "root", "empty", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+    result.WriteByte(':'); result.WriteString(name)
+   case "nth-child", "nth-last-child":
+    if i >= len(source) || source[i] != '(' { return "", false }
+    end := strings.IndexByte(source[i+1:], ')')
+    if end < 0 { return "", false }
+    formula := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(source[i+1:i+1+end]), " ", ""))
+    if !validCSSNthFormula(formula) { return "", false }
+    result.WriteByte(':'); result.WriteString(name); result.WriteByte('('); result.WriteString(formula); result.WriteByte(')')
+    i += end + 2
    default: return "", false
    }
-   result.WriteByte(':'); result.WriteString(name)
    continue
   }
   if source[i] == '#' || source[i] == '.' {
@@ -993,11 +1001,57 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
    i++
    start := i
    for i < len(selector) && (selector[i] >= 'a' && selector[i] <= 'z' || selector[i] == '-') { i++ }
-   if !matchesCSSStructuralPseudo(node, selector[start:i]) { return false }
+   name := selector[start:i]
+   if name == "nth-child" || name == "nth-last-child" {
+    if i >= len(selector) || selector[i] != '(' { return false }
+    end := strings.IndexByte(selector[i+1:], ')')
+    if end < 0 || !matchesCSSNthPseudo(node, name, selector[i+1:i+1+end]) { return false }
+    i += end + 2
+   } else if !matchesCSSStructuralPseudo(node, name) { return false }
   default: return false
   }
  }
  return true
+}
+
+func validCSSNthFormula(formula string) bool {
+ if formula == "odd" || formula == "even" { return true }
+ if formula == "" { return false }
+ if !strings.Contains(formula, "n") { _, err := strconv.Atoi(formula); return err == nil }
+ if strings.Count(formula, "n") != 1 { return false }
+ parts := strings.SplitN(formula, "n", 2)
+ a := parts[0]
+ if a != "" && a != "+" && a != "-" { if _, err := strconv.Atoi(a); err != nil { return false } }
+ b := parts[1]
+ if b != "" && b != "+" && b != "-" { if _, err := strconv.Atoi(b); err != nil { return false } }
+ return true
+}
+
+func matchesCSSNthPseudo(node *xhtml.Node, name, formula string) bool {
+ if node == nil || node.Type != xhtml.ElementNode || node.Parent == nil { return false }
+ index := 0
+ for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
+  if sibling.Type != xhtml.ElementNode { continue }
+  index++
+  if sibling == node { break }
+ }
+ if index == 0 { return false }
+ if name == "nth-last-child" {
+  total := 0
+  for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling { if sibling.Type == xhtml.ElementNode { total++ } }
+  index = total - index + 1
+ }
+ if formula == "odd" { return index%2 == 1 }
+ if formula == "even" { return index%2 == 0 }
+ if !strings.Contains(formula, "n") { want, err := strconv.Atoi(formula); return err == nil && index == want }
+ parts := strings.SplitN(formula, "n", 2)
+ a := 1
+ if parts[0] == "-" { a = -1 } else if parts[0] != "" && parts[0] != "+" { parsed, err := strconv.Atoi(parts[0]); if err != nil { return false }; a = parsed }
+ b := 0
+ if parts[1] != "" && parts[1] != "+" && parts[1] != "-" { parsed, err := strconv.Atoi(parts[1]); if err != nil { return false }; b = parsed } else if parts[1] == "-" { b = -1 } else if parts[1] == "+" { b = 1 }
+ if a == 0 { return index == b }
+ delta := index - b
+ return delta%a == 0 && delta/a >= 0
 }
 
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
