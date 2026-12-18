@@ -2142,6 +2142,20 @@ func isCSSDefaultSubmitButton(node *xhtml.Node) bool {
  return first == node
 }
 
+// isCSSInputTextEntryType reports whether an input is in the HTML Text state
+// or another text-entry state that supports read-write and placeholder-shown.
+// Empty and unrecognized type values fall back to the Text state.
+func isCSSInputTextEntryType(inputType string) bool {
+ switch inputType {
+ case "hidden", "date", "month", "week", "time", "datetime-local",
+  "number", "range", "color", "checkbox", "radio", "file",
+  "submit", "image", "reset", "button":
+  return false
+ default:
+  return true
+ }
+}
+
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  if name == "read-only" || name == "read-write" {
@@ -2158,8 +2172,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
      break
     }
    }
-   switch inputType {
-   case "text", "search", "url", "tel", "email", "password":
+   if isCSSInputTextEntryType(inputType) {
     editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
    }
   }
@@ -2184,9 +2197,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
      break
     }
    }
-   switch inputType {
-   case "text", "search", "url", "tel", "email", "password":
-   default:
+   if !isCSSInputTextEntryType(inputType) {
     return false
    }
    for _, attr := range node.Attr {
