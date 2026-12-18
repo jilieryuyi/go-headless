@@ -1050,7 +1050,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    if !validName || !validCSSSelectorName(rawName) { return "", false }
    name := asciiLower(decodedName)
    switch name {
-   case "root", "empty", "checked", "default", "required", "optional", "valid", "invalid", "in-range", "out-of-range", "enabled", "disabled", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+   case "root", "empty", "checked", "default", "required", "optional", "valid", "invalid", "in-range", "out-of-range", "enabled", "disabled", "indeterminate", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
    case "lang":
     if i >= len(source) || source[i] != '(' { return "", false }
@@ -2352,6 +2352,12 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
   default:
    return false
   }
+ }
+ if name == "indeterminate" {
+  // Static markup can represent the indeterminate progress state by omitting
+  // the value attribute. The checkbox IDL state and radio-group state are
+  // runtime concerns and are intentionally outside this static matcher.
+  return equalCSSASCIIInsensitive(node.Data, "progress") && !hasCSSAttribute(node, "value")
  }
  if name == "default" {
   switch asciiLower(node.Data) {
