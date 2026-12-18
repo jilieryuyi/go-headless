@@ -4882,6 +4882,11 @@ func FuzzCSSDeclarationScannerDeterminism(f *testing.F) {
 		"color: red; /* unterminated; width: 12px",
 		"color: red\\;blue; width: 10px",
 		"color: var(--x, rgb(1, 2, 3)); margin: 0",
+		"color: fn(broken; background: red",
+		"color: [broken; background: red",
+		"color: fn([broken); background: red",
+		"color: fn({label: one; next: two}; background: red",
+		"content: fn({label: one; next: two}); background: red",
 		"\\63 olor: green; width: 1px",
 		string([]byte{0xff, 0xfe, ':', ' ', 'x', ';', 'c', 'o', 'l', 'o', 'r', ':', ' ', 'r', 'e', 'd'}),
 	}

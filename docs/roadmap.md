@@ -1610,3 +1610,14 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 - [ ] Exact-head bounded CSS fuzz.
 - Detailed record: [Stage 186](development/186-stage-2-css-declaration-recovery-after-nested-simple-blocks.md).
 
+
+
+### Stage 187 — CSS declaration recovery fuzz seeds
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Extend the existing bounded declaration-scanner fuzz corpus with Stage 186 recovery boundaries and balanced-curly controls.
+- [ ] Exact-head Go test/vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head bounded CSS fuzz.
+- Detailed record: [Stage 187](development/187-stage-2-css-declaration-recovery-fuzz-seeds.md).
+

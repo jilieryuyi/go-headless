@@ -1801,3 +1801,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [ ] Verify bounded CSS fuzz on the exact code head.
 - Detailed record: [Stage 186](186-stage-2-css-declaration-recovery-after-nested-simple-blocks.md).
 
+
+
+### Stage 187 — CSS declaration recovery fuzz seeds
+
+- [x] Extend the existing declaration-scanner fuzz corpus with unclosed parenthesis/bracket, crossed-delimiter, nested-curly recovery, and balanced-curly control inputs.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Verify bounded CSS fuzz on the exact code head.
+- Detailed record: [Stage 187](187-stage-2-css-declaration-recovery-fuzz-seeds.md).
+
