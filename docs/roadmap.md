@@ -2997,3 +2997,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Include eligible invalid controls as positive aggregate-invalid controls.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 309 independently.
 - Detailed record: [308-stage-2-css-datalist-barred-aggregate-validity.md](development/308-stage-2-css-datalist-barred-aggregate-validity.md).
+
+### Stage 309 — Fieldset aggregate intrinsic input constraints
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Cover numeric step mismatch, malformed email, and malformed URL controls in a fieldset aggregate.
+- [x] Add valid controls and assert both descendant and aggregate states.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 310 independently.
+- Detailed record: [309-stage-2-css-fieldset-intrinsic-constraint-aggregate-validity.md](development/309-stage-2-css-fieldset-intrinsic-constraint-aggregate-validity.md).
