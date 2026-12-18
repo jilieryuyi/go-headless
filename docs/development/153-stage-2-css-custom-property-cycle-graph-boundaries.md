@@ -28,8 +28,11 @@ Audit cycle detection in the CSS custom-property dependency graph. The matcher m
 - [x] Reviewed the main-branch plan through Stage 152 and the latest selector audit record.
 - [x] Confirmed existing CSS tests are colocated in root `css_test.go`.
 - [x] Added Stage 153 to the top-level development plan and Roadmap.
-- [ ] Implement and validate the graph-boundary regression coverage.
+- [x] Added a graph fixture covering a self-cycle, two disconnected multi-node cycles, acyclic paths entering/leaving cyclic components, and an unrelated fallback property. All regression tests remain in root `css_test.go`.
+- [x] Extended the CSS fuzz workflow to run `FuzzCSSCustomPropertyCycleGraph` for a bounded 30-second session after the existing `:has()` fuzz job.
+- [ ] Validate the exact final head on Ubuntu, macOS, and Windows; run both bounded fuzz targets.
 
 ## Validation
 
-Pending implementation and exact-head CI.
+- Regression test and fuzz-workflow commits are pushed to `main`.
+- Exact-head cross-platform Go test/vet and both bounded fuzz jobs: pending.
