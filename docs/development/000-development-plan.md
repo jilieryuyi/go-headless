@@ -2731,7 +2731,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Use the parser consistently for number/range values and min/max bounds in `:in-range` evaluation.
 - [x] Preserve exact rational step arithmetic while ensuring malformed numeric tokens do not become valid step bases or values.
 - [x] Add colocated regressions in `css_validity_container_test.go` for valid decimals/exponents, invalid spellings, whitespace, and numeric bound handling.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; CI failures/queues do not block subsequent stages.
+- [x] Exact-head run [50304865428](https://github.com/jilieryuyi/go-headless/actions/runs/50304865428): Ubuntu and Windows full tests and vet passed; macOS remained queued at last check.
 - Detailed record: [274-stage-2-css-html-floating-point-parser.md](274-stage-2-css-html-floating-point-parser.md).
 
 ### Stage 275 — Numeric range applicability requires a valid bound
@@ -2741,7 +2741,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Preserve range-input default bounds and always-applicable range state behavior.
 - [x] Reuse the Stage 274 HTML numeric parser without reparsing valid bounds inconsistently.
 - [x] Add colocated regressions for malformed-only bounds, mixed malformed/valid bounds, absent bounds, and range default bounds in `css_validity_container_test.go`.
-- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; keep progressing through queued/failed jobs.
+- [x] Exact-head run [50305038877](https://github.com/jilieryuyi/go-headless/actions/runs/50305038877): Ubuntu and Windows full tests and vet passed; macOS remained queued at last check.
 - Detailed record: [275-stage-2-css-numeric-range-applicability.md](275-stage-2-css-numeric-range-applicability.md).
 
 ### Stage 276 — `:valid` applicability for controls barred from constraint validation
