@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"errors"
+	"math"
 	"math/big"
 	neturl "net/url"
 	"strconv"
@@ -1945,6 +1946,43 @@ func isCSSDisabledByFieldset(node *xhtml.Node) bool {
 
 
 
+// parseCSSHTMLFloatingPointRat accepts the HTML valid floating-point
+// number grammar and returns its exact decimal value. Go's ParseFloat accepts
+// additional spellings (NaN, Inf, hexadecimal floats, and leading plus) that
+// are not valid HTML floating-point tokens.
+func parseCSSHTMLFloatingPointRat(raw string) (*big.Rat, bool) {
+	value := trimCSSWhitespace(raw)
+	if value == "" { return nil, false }
+	i := 0
+	if value[i] == '-' { i++ }
+	integerDigits := 0
+	for i < len(value) && value[i] >= '0' && value[i] <= '9' { i++; integerDigits++ }
+	fractionDigits := 0
+	if i < len(value) && value[i] == '.' {
+		i++
+		for i < len(value) && value[i] >= '0' && value[i] <= '9' { i++; fractionDigits++ }
+	}
+	if integerDigits == 0 && fractionDigits == 0 { return nil, false }
+	if i < len(value) && (value[i] == 'e' || value[i] == 'E') {
+		i++
+		if i < len(value) && (value[i] == '+' || value[i] == '-') { i++ }
+		exponentDigits := 0
+		for i < len(value) && value[i] >= '0' && value[i] <= '9' { i++; exponentDigits++ }
+		if exponentDigits == 0 { return nil, false }
+	}
+	if i != len(value) { return nil, false }
+	rat, ok := new(big.Rat).SetString(value)
+	return rat, ok
+}
+
+func parseCSSHTMLFloatingPoint(raw string) (float64, bool) {
+	rat, ok := parseCSSHTMLFloatingPointRat(raw)
+	if !ok { return 0, false }
+	value, _ := rat.Float64()
+	if math.IsInf(value, 0) || math.IsNaN(value) { return 0, false }
+	return value, true
+}
+
 func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
  if node == nil || node.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(node.Data, "input") {
   return false, false
@@ -1973,38 +2011,30 @@ func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
   // values are sanitized to the midpoint (or min when max < min).
   min, max := 0.0, 100.0
   if hasMin {
-   if parsed, parseErr := strconv.ParseFloat(trimCSSWhitespace(minValue), 64); parseErr == nil && parsed == parsed {
-    min = parsed
-   }
+   if parsed, valid := parseCSSHTMLFloatingPoint(minValue); valid { min = parsed }
   }
   if hasMax {
-   if parsed, parseErr := strconv.ParseFloat(trimCSSWhitespace(maxValue), 64); parseErr == nil && parsed == parsed {
-    max = parsed
-   }
+   if parsed, valid := parseCSSHTMLFloatingPoint(maxValue); valid { max = parsed }
   }
   defaultValue := min
   if max >= min { defaultValue = min/2 + max/2 }
   number := defaultValue
   if hasValue && trimCSSWhitespace(value) != "" {
-   if parsed, parseErr := strconv.ParseFloat(trimCSSWhitespace(value), 64); parseErr == nil && parsed == parsed {
-    number = parsed
-   }
+   if parsed, valid := parseCSSHTMLFloatingPoint(value); valid { number = parsed }
   }
   if number < min { number = min }
   if max >= min && number > max { number = max }
   return true, true
  }
  if !hasMin && !hasMax { return false, false }
- if !hasValue || value == "" { return false, false }
- number, err := strconv.ParseFloat(value, 64)
- if err != nil { return false, false }
+ if !hasValue || trimCSSWhitespace(value) == "" { return false, false }
+ number, valid := parseCSSHTMLFloatingPoint(value)
+ if !valid { return false, false }
  if hasMin {
-  min, parseErr := strconv.ParseFloat(minValue, 64)
-  if parseErr == nil && number < min { return false, true }
+  if min, minValid := parseCSSHTMLFloatingPoint(minValue); minValid && number < min { return false, true }
  }
  if hasMax {
-  max, parseErr := strconv.ParseFloat(maxValue, 64)
-  if parseErr == nil && number > max { return false, true }
+  if max, maxValid := parseCSSHTMLFloatingPoint(maxValue); maxValid && number > max { return false, true }
  }
  return true, true
 }
