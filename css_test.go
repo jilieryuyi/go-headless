@@ -1300,3 +1300,37 @@ func TestCSSSelectorListMalformedBranchRecovery(t *testing.T) {
 		t.Errorf("serialized recovered selector list = %q, want #valid", got)
 	}
 }
+
+
+func FuzzCSSSelectorParserDeterminism(f *testing.F) {
+	for _, seed := range []string{
+		`div > .item`,
+		`[data-label="a,b > c"]`,
+		`:is(.active, :not(.disabled))`,
+		`a\\2c b`,
+			`a]`,
+			`a:not(.broken`,
+			`[title='unterminated]`,
+			`a\\`,
+			`#one, :unknown, .three`,
+			`((((((((`,
+			`\x00\xff\xfe`,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, source string) {
+		firstTokens, firstOK := tokenizeCSSSelector(source)
+		secondTokens, secondOK := tokenizeCSSSelector(source)
+		if firstOK != secondOK || !reflect.DeepEqual(firstTokens, secondTokens) {
+			t.Fatalf("tokenizer is not deterministic for %q: (%#v, %t) != (%#v, %t)", source, firstTokens, firstOK, secondTokens, secondOK)
+		}
+
+		firstSelectors := parseSelectorList(source)
+		secondSelectors := parseSelectorList(source)
+		firstSerialized := serializeCSSSelectorList(firstSelectors)
+		secondSerialized := serializeCSSSelectorList(secondSelectors)
+		if firstSerialized != secondSerialized {
+			t.Fatalf("selector-list parser is not deterministic for %q: %q != %q", source, firstSerialized, secondSerialized)
+		}
+	})
+}
