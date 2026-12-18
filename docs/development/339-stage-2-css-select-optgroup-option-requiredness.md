@@ -7,15 +7,15 @@ Audit and extend required Select placeholder and selected-value behavior around 
 ## Plan and progress
 
 - [x] Refresh main HEAD and confirm Stage 338 audit outcome.
-- [ ] Review existing required Select tests for disabled selected options, Optgroup ownership, multiple selection, and size boundaries.
-- [ ] Add a regression only for a concrete uncovered selected-option/aggregate boundary.
-- [ ] Verify disabled selected options remain selected values where requiredness rules say they count.
-- [ ] Verify disabled Optgroup ancestry does not accidentally change placeholder classification or selectedness.
-- [ ] Verify Form and Fieldset aggregate Select validity consistently.
-- [ ] Update the stage record and roadmap.
+- [x] Review existing required Select tests for disabled selected options, Optgroup ownership, multiple selection, and size boundaries.
+- [x] No uncovered selected-option/aggregate boundary was identified; existing focused tests already exercise these combinations, so no duplicate regression was added.
+- [x] Existing tests verify selected disabled Options and disabled-Optgroup descendants remain selected values.
+- [x] Existing tests distinguish direct placeholder Options from empty-value Options nested in Optgroups, including disabled direct options.
+- [x] Existing tests cover Form / Fieldset aggregate propagation, explicit owners, multiple selection, and size-one versus size-two placeholder classification.
+- [x] Record audit outcome and retain the focused validity-container test organization.
 - [ ] Run focused/full Go tests and `go vet` when a checked-out Go workspace is available.
 - [ ] Record exact-head GitHub Actions status; CI does not gate Stage 340.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION NOT STARTED.
+AUDIT COMPLETE; EXISTING COVERAGE SUFFICIENT; NO DUPLICATE TEST ADDED.
