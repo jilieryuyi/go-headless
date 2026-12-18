@@ -1475,3 +1475,8 @@ Stage 175 verification update: Ubuntu test/vet passed and Windows test/vet steps
 - [x] Use typed delimiter stack for top-level comma detection.
 - [ ] Exact-head Go tests/vet and bounded CSS Fuzz verification pending.
 - Detailed record: [Stage 176](development/176-stage-2-css-var-fallback-delimiter-pairing.md).
+
+
+Stage 175: bounded CSS Fuzz run 50262338779 passed; Ubuntu and Windows test/vet passed; macOS remained queued in run 50262338845. Stage stays open for macOS, without blocking development.
+
+Stage 176: an initial Go run caught an unbalanced regression fixture; tests now call splitCSSVarArguments directly with balanced nested inputs. Corrected Go run 50262792980 and Fuzz run 50262792695 are queued.
