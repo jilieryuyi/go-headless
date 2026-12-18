@@ -1347,7 +1347,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit found Go Unicode whitespace tokenization in CSS grammar paths.
 - [x] Added ASCII-whitespace/NBSP regressions for class matching, attribute `~=`, overflow, and attribute flags.
 - [x] Replaced the five CSS token splitting sites with `splitCSSWhitespace` (`2bce332b`).
-- [ ] Exact production-head validation pending.
+- [x] Stage 165 exact production head: Ubuntu/Windows tests/vet passed; [ ] macOS queued; Fuzz in progress.
 - Detailed record: [Stage 165](development/165-stage-2-css-whitespace-token-boundaries.md).
 
 
@@ -1357,5 +1357,6 @@ CI policy: queued or failing CI does not block the next development increment; c
 
 - [x] Audit found Unicode-wide trimming in CSS syntax paths.
 - [ ] Add NBSP boundary regressions for declarations and `!important`.
-- [ ] Introduce CSS-whitespace-only trimming and validate.
+- [x] Added `trimCSSWhitespace` and replaced 29 `strings.TrimSpace` calls. CI caught and we corrected an initially over-escaped whitespace cutset (`55a08f82`).
+- [x] Ubuntu/Windows tests/vet passed; [ ] macOS queued; Fuzz in progress.
 - Detailed record: [Stage 166](development/166-stage-2-css-ascii-whitespace-trimming.md).
