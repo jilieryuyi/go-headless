@@ -7760,14 +7760,16 @@ func TestCSSInRangeAndOutOfRangePseudoClasses(t *testing.T) {
   `#number-inside:in-range`, `#number-at-min:in-range`,
   `#number-at-max:in-range`, `#range-custom:in-range`,
   `#number-below:out-of-range`, `#number-above:out-of-range`,
-  `#range-default-low:out-of-range`, `#range-default-high:out-of-range`,
-  `#range-custom-out:out-of-range`,
+  `#range-default-low:in-range`, `#range-default-high:in-range`,
+  `#range-custom-out:in-range`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
  }
  for _, selector := range []string{
   `#number-below:in-range`, `#number-above:in-range`,
   `#number-inside:out-of-range`, `#number-no-bounds:in-range`,
+  `#range-default-low:out-of-range`, `#range-default-high:out-of-range`,
+  `#range-custom-out:out-of-range`,
   `#number-bad:out-of-range`, `#text-with-bounds:in-range`,
   `#disabled-number:out-of-range`,
  } {
@@ -8104,4 +8106,46 @@ func TestCSSRequiredSelectDoesNotCountNestedOptgroupOptions(t *testing.T) {
    t.Fatal("nested optgroup option must not override empty placeholder")
   }
  })
+}
+
+func TestCSSRangePseudoClassesUseSanitizedDefaultAndClampedValues(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="range-no-value" type="range">
+  <input id="range-empty-value" type="range" value="">
+  <input id="range-invalid-value" type="range" value="not-a-number">
+  <input id="range-custom-default" type="range" min="10" max="20">
+  <input id="range-clamp-low" type="range" min="10" max="20" value="-5">
+  <input id="range-clamp-high" type="range" min="10" max="20" value="30">
+  <input id="range-reversed-bounds" type="range" min="20" max="10">
+  <input id="number-no-value" type="number" min="0" max="100">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#range-no-value:in-range:valid`,
+  `#range-empty-value:in-range:valid`,
+  `#range-invalid-value:in-range:valid`,
+  `#range-custom-default:in-range:valid`,
+  `#range-clamp-low:in-range:valid`,
+  `#range-clamp-high:in-range:valid`,
+  `#range-reversed-bounds:in-range:valid`,
+  `#number-no-value:not(:in-range):valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#range-no-value:out-of-range`,
+  `#range-empty-value:out-of-range`,
+  `#range-invalid-value:out-of-range`,
+  `#range-custom-default:out-of-range`,
+  `#range-clamp-low:out-of-range`,
+  `#range-clamp-high:out-of-range`,
+  `#range-reversed-bounds:out-of-range`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
 }
