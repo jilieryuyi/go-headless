@@ -1100,6 +1100,26 @@ func findCSSFunctionEnd(source string, open int) int {
 
 func normalizeCSSCompound(source string) (string, bool) {
  if source == "*" { return source, true }
+ if bar := strings.IndexByte(source, '|'); bar >= 0 {
+  prefix := source[:bar]
+  if strings.ContainsAny(prefix, "#.[:|") { return "", false }
+  if prefix != "" && prefix != "*" {
+   if _, ok := decodeCSSIdentifier(prefix); !ok || !validCSSSelectorName(prefix) { return "", false }
+  }
+  end := bar + 1
+  for end < len(source) && source[end] != '#' && source[end] != '.' && source[end] != '[' && source[end] != ':' { end++ }
+  rawLocal := source[bar+1:end]
+  if rawLocal == "" { return "", false }
+  local := rawLocal
+  if rawLocal != "*" {
+   decoded, ok := decodeCSSIdentifier(rawLocal)
+   if !ok || !validCSSSelectorName(rawLocal) { return "", false }
+   local = encodeCSSSelectorName(decoded)
+  }
+  rest, ok := normalizeCSSCompound(source[end:])
+  if !ok { return "", false }
+  return prefix + "|" + local + rest, true
+ }
  if strings.HasPrefix(source, "*") { source = source[1:]; if source == "" { return "*", true }; if source[0] != '#' && source[0] != '.' && source[0] != '[' && source[0] != ':' { return "", false } }
  var result strings.Builder
  for i := 0; i < len(source); {
@@ -1523,27 +1543,27 @@ func (s cssSelector) matches(node *xhtml.Node) bool {
 	// the nearest matching ancestor/sibling satisfies the complete chain.
 	current := node
 	fastMatch := current != nil && current.Type == xhtml.ElementNode &&
-		matchesCSSCompound(current, s.parts[len(s.parts)-1])
+		matchesCSSCompoundWithNamespaces(current, s.parts[len(s.parts)-1], s.namespaces, s.defaultNamespace)
 	if fastMatch {
 		for index := len(s.parts)-2; index >= 0; index-- {
 			switch s.combinators[index] {
 			case '>':
 				current = current.Parent
 				fastMatch = current != nil && current.Type == xhtml.ElementNode &&
-					matchesCSSCompound(current, s.parts[index])
+					matchesCSSCompoundWithNamespaces(current, s.parts[index], s.namespaces, s.defaultNamespace)
 			case ' ':
 				current = current.Parent
 				for current != nil && (current.Type != xhtml.ElementNode ||
-					!matchesCSSCompound(current, s.parts[index])) {
+					!matchesCSSCompoundWithNamespaces(current, s.parts[index], s.namespaces, s.defaultNamespace)) {
 					current = current.Parent
 				}
 				fastMatch = current != nil
 			case '+':
 				current = previousElementSibling(current)
-				fastMatch = current != nil && matchesCSSCompound(current, s.parts[index])
+				fastMatch = current != nil && matchesCSSCompoundWithNamespaces(current, s.parts[index], s.namespaces, s.defaultNamespace)
 			case '~':
 				current = previousElementSibling(current)
-				for current != nil && !matchesCSSCompound(current, s.parts[index]) {
+				for current != nil && !matchesCSSCompoundWithNamespaces(current, s.parts[index], s.namespaces, s.defaultNamespace) {
 					current = previousElementSibling(current)
 				}
 				fastMatch = current != nil
@@ -1577,7 +1597,7 @@ func (s cssSelector) matches(node *xhtml.Node) bool {
 			return memo[state]
 		}
 		visited[state] = true
-		if !matchesCSSCompound(current, s.parts[index]) {
+		if !matchesCSSCompoundWithNamespaces(current, s.parts[index], s.namespaces, s.defaultNamespace) {
 			return false
 		}
 		if index == 0 {
@@ -1676,13 +1696,35 @@ func equalCSSASCIIInsensitive(a, b string) bool {
 }
 
 func matchesCSSCompound(node *xhtml.Node, selector string) bool {
+ return matchesCSSCompoundWithNamespaces(node, selector, nil, nil)
+}
+
+func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespaces map[string]string, defaultNamespace *string) bool {
  if node == nil || node.Type != xhtml.ElementNode || selector == "" { return false }
- if selector == "*" { return true }
+ if selector == "*" {
+  return defaultNamespace == nil || node.Namespace == *defaultNamespace
+ }
  i := 0
  if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' && selector[0] != ':' {
   start := i
   for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' && selector[i] != ':' { i++ }
-  if !equalCSSASCIIInsensitive(node.Data, decodeCSSSelectorName(selector[start:i])) { return false }
+  typeName := selector[start:i]
+  localName := typeName
+  if bar := strings.IndexByte(typeName, '|'); bar >= 0 {
+   prefix := typeName[:bar]
+   localName = typeName[bar+1:]
+   switch prefix {
+   case "":
+    if node.Namespace != "" { return false }
+   case "*":
+   default:
+    uri, exists := namespaces[prefix]
+    if !exists || node.Namespace != uri { return false }
+   }
+  } else if defaultNamespace != nil && node.Namespace != *defaultNamespace {
+   return false
+  }
+  if localName != "*" && !equalCSSASCIIInsensitive(node.Data, decodeCSSSelectorName(localName)) { return false }
  }
  for i < len(selector) {
   switch selector[i] {
