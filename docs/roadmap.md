@@ -1380,7 +1380,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 - [x] Audit found a mismatch between escaped declaration names and raw `var()` references.
 - [x] Added escaped-name and dependency-scanning regressions in root `css_test.go`.
 - [x] Decode escaped custom-property names consistently for validation, lookup, and dependency scanning.
-- [ ] Exact-head CI checks queued; continue development independently.
+- [x] Ubuntu/Windows tests/vet passed on corrected Stage 168 production head; [ ] macOS queued; Fuzz in progress.
 - Detailed record: [Stage 168](development/168-stage-2-css-var-escaped-custom-property-names.md).
 
 
@@ -1389,6 +1389,7 @@ CI policy: queued or failing CI does not block the next development increment; c
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found escaped punctuation can be mistaken for a function boundary before `var()`.
-- [ ] Add regressions for escaped punctuation and backslash parity.
-- [ ] Use a source-aware identifier boundary check in substitution and dependency scanning.
+- [x] Added escaped-punctuation and backslash-parity regressions.
+- [x] Added source-aware escaped-byte boundary checks to both `var()` scanners.
+- [ ] Exact-head CI checks queued; continue development independently.
 - Detailed record: [Stage 169](development/169-stage-2-css-var-escaped-identifier-boundary.md).
