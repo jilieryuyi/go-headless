@@ -17,4 +17,5 @@ Preserve the case-sensitive identity of CSS custom properties from declaration p
 - [x] Add inline parsing and computed-style lookup regressions for ASCII-case and Kelvin-sign/ASCII-k case distinctions in root `css_test.go` (test commit `ce28f2440e4e6e9d27e194941479115bb0a00b5b`).
 - [x] Preserve custom property names verbatim in declaration parsing and lookup; normalize ordinary property names with ASCII-only folding (production commit `a8f39e26f30aa1aa209fac49634eb6a65e19c2d7`).
 - [x] Ubuntu and Windows Go tests/vet passed on exact production head in run `50255740039`.
-- [ ] macOS Go tests/vet remains queued in run `50255740039`; bounded CSS Fuzz is in progress in run `50255740075`. CI does not block the next increment.
+- [ ] macOS Go tests/vet remains queued in run `50255740039`.
+- [x] Bounded CSS Fuzz passed on exact production head in run `50255740075`. CI does not block the next increment.
