@@ -3565,7 +3565,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Restrict select display-size, placeholder option, disabled inheritance, and option collection to HTML namespace nodes (`58fb38e`, `f64a627`).
 - [x] Preserve HTML descendants at SVG foreignObject and MathML annotation-xml integration points.
 - [x] Add colocated regressions in css_validity_container_test.go (`ca5a227`, `a4dd56b`, `a0a447c`).
-- [ ] Exact-head run [50330104550](https://github.com/jilieryuyi/go-headless/actions/runs/50330104550) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 372.
+- [ ] Exact-head run [50330362981](https://github.com/jilieryuyi/go-headless/actions/runs/50330362981) running on Windows and queued on Ubuntu/macOS; CI does not block Stage 372.
 - Detailed record: [371-stage-2-css-select-option-namespace.md](development/371-stage-2-css-select-option-namespace.md).
 
 
@@ -3573,5 +3573,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; EXACT-HEAD CI IN PROGRESS**
 - [x] Make `:first-of-type`, `:last-of-type`, and `:only-of-type` count siblings by namespace plus local name (`acd35e7`).
 - [x] Add colocated mixed SVG / MathML / HTML structural pseudo regressions in css_test.go (`04b6301`).
-- [ ] Exact-head run [50330104550](https://github.com/jilieryuyi/go-headless/actions/runs/50330104550) running on Ubuntu/Windows and queued on macOS; CI does not block Stage 373.
+- [ ] Exact-head run [50330362981](https://github.com/jilieryuyi/go-headless/actions/runs/50330362981) running on Windows and queued on Ubuntu/macOS; CI does not block Stage 373.
 - Detailed record: [372-stage-2-css-structural-pseudo-namespace.md](development/372-stage-2-css-structural-pseudo-namespace.md).
