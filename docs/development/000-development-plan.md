@@ -2548,3 +2548,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated tests for checked state, distinct names/forms, and explicit/missing form owners.
 - [ ] Verify focused/full tests, vet, and cross-platform CI.
 - Detailed record: [254-stage-2-css-indeterminate-radio-groups.md](254-stage-2-css-indeterminate-radio-groups.md).
+
+### Stage 255 — CSS :default form-owner boundaries
+
+- [x] Audit static `:checked`, `:default`, `:valid`, and `:invalid` matching.
+- [x] Correct default submit-button selection using actual static form ownership.
+- [x] Cover explicit `form` associations and buttons outside form descendants.
+- [x] Preserve default checked/selected attribute matching with regression tests.
+- [ ] Validate focused/full tests, vet, and cross-platform CI; continue constraint-validation audit.
+- Detailed record: [255-stage-2-css-default-form-owner-boundaries.md](255-stage-2-css-default-form-owner-boundaries.md).
