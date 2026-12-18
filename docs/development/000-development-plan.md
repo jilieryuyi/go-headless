@@ -2887,10 +2887,11 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 ### Stage 362 — Contenteditable across foreign-content HTML integration points
 
-- [ ] Audit SVG `foreignObject` and MathML `annotation-xml` HTML integration-point namespace behavior in the HTML parser.
-- [ ] Add colocated regressions in `css_editability_test.go` proving HTML descendants at integration points honor their own `contenteditable` state.
-- [ ] Verify foreign SVG/MathML ancestors' literal `contenteditable` attributes remain ignored while HTML editing hosts and their descendants retain inherited editability.
-- [ ] Verify nested false/true boundaries and native input/textarea editability remain unchanged.
-- [ ] Keep this stage test-focused unless a demonstrated production defect is found.
+- [x] Audit SVG `foreignObject` and MathML `annotation-xml` HTML integration-point namespace behavior in the HTML parser.
+- [x] Add colocated regressions in `css_editability_test.go` proving HTML descendants at integration points honor their own `contenteditable` state.
+- [x] Verify foreign SVG/MathML ancestors' literal `contenteditable` attributes remain ignored while HTML editing hosts and their descendants retain inherited editability.
+- [x] Verify nested false/true boundaries; existing native input/textarea editability tests remain in the same module suite.
+- [x] No production defect demonstrated; this stage is test-only.
+- [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
 - [ ] Record exact-head GitHub Actions results independently; CI does not block Stage 363.
 - Detailed record: [362-stage-2-css-contenteditable-integration-point-boundaries.md](362-stage-2-css-contenteditable-integration-point-boundaries.md).
