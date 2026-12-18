@@ -1841,6 +1841,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add regression tests for invalid branches in :not(), :is(), and :where().
 - [x] Ubuntu and Windows tests/vet passed.
 - [ ] macOS remains queued and bounded selector Fuzz is running.
+- [x] Expand escaped identifier regression coverage; exact-head CI lookup pending.
 - Detailed record: [Stage 208](development/208-stage-2-css-functional-selector-list-error-handling.md).
 
 
