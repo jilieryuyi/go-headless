@@ -1594,3 +1594,6 @@ Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed,
 
 
 Stage 185 follow-up: added a regression against borrowing a closing delimiter from a later rule and bounded malformed-component lookahead in `hasCSSComponentCloser`. Corrected-head Go run 50267596934 is running (Ubuntu/Windows), macOS queued; CSS Fuzz 50267597077 is running. The earlier compile failure on run 50267497214 is documented in the Stage 185 record.
+
+
+Stage 185 CI correction: the first bounded-lookahead implementation incorrectly treated semicolons inside curly component values as recovery boundaries (Go run 50267596934 failed on Ubuntu/Windows). The guard is now limited to dangling parentheses/brackets in commit `256bafee`; corrected-head Go run 50267770424 and CSS Fuzz run 50267770283 are running, with macOS queued.
