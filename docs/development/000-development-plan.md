@@ -2914,3 +2914,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Fix demonstrated option/optgroup disabled-state propagation defect in `css.go`.
 - [ ] Exact-head tests, vet, and cross-platform CI pending.
 - Detailed record: [291-stage-2-css-enabled-disabled-applicability.md](291-stage-2-css-enabled-disabled-applicability.md).
+
+
+## Next increment
+
+Stage 292 adds a dedicated input-type applicability matrix for `:enabled` / `:disabled` in `css_disabled_state_test.go`. The matcher should remain independent of input type: hidden, checkbox, submit, missing, empty, and unknown types are still input elements capable of being disabled. Keep direct disabled attributes separate from disabled-fieldset inheritance, and record local/CI verification precisely. A queued or failed CI run must not stop later increments.
