@@ -127,6 +127,8 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 ## Development records
 
+
+- [Stage 2 CSS attribute selector escaped string values](development/057-stage-2-css-attribute-selector-escaped-string-values.md)
 - [Development plan](development/000-development-plan.md)
 - [Stage 0 repository audit](development/001-project-audit.md)
 - [Stage 0 baseline](development/002-stage-0-baseline.md)
