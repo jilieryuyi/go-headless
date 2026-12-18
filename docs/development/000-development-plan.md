@@ -1842,6 +1842,6 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 ### Stage 191 — Reject dangling CSS escapes in declaration values
 
 - [x] Audit confirmed `validCSSDeclarationValue` accepts a final bare backslash because `consumeCSSEscape` returns EOF as a valid offset.
-- [ ] Reject dangling escapes and add parser regressions plus Fuzz seeds in root `css_test.go`.
+- [x] Reject dangling escapes and add parser regressions plus Fuzz seeds in root `css_test.go` (implementation `7fd2730`; tests `d60e47e`; final fixture cleanup `b3f8544`).
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz.
 - Detailed record: [Stage 191](191-stage-2-css-declaration-value-dangling-escape.md).
