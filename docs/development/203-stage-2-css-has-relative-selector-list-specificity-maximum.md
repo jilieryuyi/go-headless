@@ -25,3 +25,15 @@ Stage 202 covers one relative branch containing an escaped class and ID across c
 ## Verification
 
 Pending regression implementation and exact-head CI.
+
+
+## Regression implementation
+
+- Added `TestCSSHasRelativeSelectorListSpecificityUsesMaximumBranch` to root `css_test.go`.
+- The first case compares an escaped class+ID branch against a branch with two classes; the ID-bearing branch must win lexicographically.
+- The second case reverses relative branch order and asserts the identical tuple: one ID, two classes (including the outer `.target`), zero type selectors.
+- No production code changed; the audit found an untested contract rather than a confirmed implementation defect.
+- Code/test commit: `c871b8b1de4ef424dbcd182e5494a3cef2f57ed3`.
+- Exact-head Go workflow [50277857606](https://github.com/jilieryuyi/go-headless/actions/runs/50277857606): Ubuntu and Windows jobs in progress at last check; macOS queued.
+- Exact-head bounded CSS selector/dependency Fuzz [50277857688](https://github.com/jilieryuyi/go-headless/actions/runs/50277857688): workflow in progress; bounded relative-selector fuzz step has not started yet.
+- Stage remains IN PROGRESS; CI does not block the next increment.
