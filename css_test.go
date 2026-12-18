@@ -3834,12 +3834,12 @@ func TestCSSHasEscapedStringLineContinuations(t *testing.T) {
 // TestCSSHasCommentDelimitersInsideAttributeStrings verifies comment-like
 // text remains ordinary quoted attribute content during selector splitting.
 func TestCSSHasCommentDelimitersInsideAttributeStrings(t *testing.T) {
- source := `:is([data-note="/*,]*/"], [data-value='//,(x)']), :where([data-text="a/*b*/c"])`
- selectors, ok := parseCSSRelativeSelectorList(source)
- if !ok {
-  t.Fatalf("parseCSSRelativeSelectorList rejected comment-like attribute contents %q", source)
- }
- if len(selectors) != 2 {
-  t.Fatalf("parsed %d relative selectors, want 2", len(selectors))
- }
+	source := `:is([data-note="/*,]*/"], [data-value='//,(x)']), :where([data-text="a/*b*/c"])`
+	selectors, ok := parseCSSRelativeSelectorList(source)
+	if !ok {
+		t.Fatalf("parseCSSRelativeSelectorList rejected comment-like attribute contents %q", source)
+	}
+	if len(selectors) != 2 {
+		t.Fatalf("parsed %d relative selectors, want 2", len(selectors))
+	}
 }
