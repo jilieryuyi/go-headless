@@ -1100,7 +1100,7 @@ func findCSSFunctionEnd(source string, open int) int {
 
 func normalizeCSSCompound(source string) (string, bool) {
  if source == "*" { return source, true }
- if bar := strings.IndexByte(source, '|'); bar >= 0 {
+ if bar := strings.IndexByte(source, '|'); bar >= 0 && !strings.ContainsAny(source[:bar], "#.[:") {
   prefix := source[:bar]
   if strings.ContainsAny(prefix, "#.[:|") { return "", false }
   if prefix != "" && prefix != "*" {
