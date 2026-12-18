@@ -3531,3 +3531,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Commit implementation `fbd82cb`, editability tests `46ab939`, and input-state tests `3aa90a9`.
 - [ ] Exact-head Go CI [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) is queued; CI does not block Stage 368.
 - Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](development/367-stage-2-css-editability-placeholder-range-namespace.md).
+
+
+### Stage 368 — HTML namespace applicability for aggregate form validity pseudo-classes
+**Status: PLANNED**
+- [ ] Restrict aggregate `:valid` / `:invalid` form and fieldset matching to HTML namespace containers.
+- [ ] Add colocated SVG / MathML foreign-content and HTML integration-point tests in css_validity_container_test.go.
+- [ ] Verify exact-head Go tests and vet on Ubuntu, Windows, and macOS; CI does not block Stage 369.
+- Detailed record: [368-stage-2-css-aggregate-validity-namespace.md](development/368-stage-2-css-aggregate-validity-namespace.md).
