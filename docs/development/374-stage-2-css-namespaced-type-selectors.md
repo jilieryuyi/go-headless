@@ -27,7 +27,7 @@ Audit and implement CSS namespace-qualified type selectors in the selector engin
 
 ## Status
 
-IN PROGRESS; stylesheet namespace declarations and per-rule namespace snapshots are committed. Namespace-qualified selector matching is not yet implemented.
+IMPLEMENTED; stylesheet-scoped namespace declarations and namespace-qualified selector matching are committed. Exact-head cross-platform CI and CSS fuzz validation are in progress.
 
 
 ## Design decisions (Stage 374 audit)
@@ -52,3 +52,13 @@ Implementation order is parser representation, stylesheet-scoped namespace decla
 - Supported declaration URI forms in this substage: quoted strings and `url(...)`; selector prefixes are validated before being stored.
 - Colocated tests cover prefixed declarations, default declarations, URL forms, invalid prefixes, and rule snapshot isolation.
 - First exact-head Go CI on `5688b5c` exposed a fixture issue: the parser-only test used qualified selectors before selector matching existed (Ubuntu run `50332036518`, Ubuntu and Windows failed at that test; macOS was queued). The fixture now uses unqualified type selectors so this substage tests declaration parsing only (`78b8c45`). A fresh exact-head run for the correction has not yet appeared; CSS fuzz run `50332036576` remains in progress. Selector matching remains explicitly pending.
+
+
+## Substage 374B — namespace-qualified selector matching
+
+- Added namespace constraints to normalized type-selector compounds: `prefix|type`, `*|type`, `|type`, and `prefix|*`.
+- Applied each rule's namespace snapshot during selector matching; unqualified type and universal selectors honor a declared default namespace, while absent default namespaces preserve the existing any-namespace behavior.
+- Propagated stylesheet namespace context into nested `:not()`, `:is()`, `:where()`, and relative selectors used by `:has()`.
+- Added colocated matching regressions for SVG / MathML / HTML namespaces, wildcard and empty namespace forms, default namespace behavior, and nested `:is()` / `:not()` (`203ec62`).
+- Implementation commits: `5193220` (selector context), `406fb19` (qualified type matching), `fce671f` (functional pseudo propagation), `15c7209` (escaped prefixes), `40d58e6` (empty namespace URI).
+- Exact-head Go CI run `50332662700` and CSS fuzz run `50332662617` are in progress; CI remains non-blocking for subsequent work.
