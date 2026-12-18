@@ -1515,8 +1515,8 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 **Status: IN PROGRESS**
 
 - [x] Audit found literal-only `var(` matching despite existing CSS identifier escape decoding support.
-- [ ] Add escaped hexadecimal function-name, case, string, and boundary regressions.
-- [ ] Decode CSS function identifiers and use the shared scanner in substitution and dependency scanning.
+- [x] Added escaped hexadecimal function-name, case, string, and boundary regressions in root `css_test.go`.
+- [x] Decode CSS function identifiers and use the shared scanner in substitution and dependency scanning.
 - [x] Stage 170 production head `09baba73`: Ubuntu/Windows tests/vet passed; [ ] macOS queued; bounded Fuzz in progress. CI caught and the commit fixed an invalid rune literal in the initial scanner draft.
 - Detailed record: [170-stage-2-css-var-escaped-function-names.md](170-stage-2-css-var-escaped-function-names.md).
 
@@ -1526,7 +1526,8 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 **Status: IN PROGRESS**
 
 - [x] Audit found `splitCSSVarArguments` tracks parentheses and quotes but not square/curly simple blocks, splitting valid fallback content at nested commas.
-- [ ] Add nested-block, nested-function, quoted-comma, and escaped-comma regressions.
-- [ ] Track all CSS simple-block delimiters and consume full CSS escapes when finding the top-level fallback comma.
-- [ ] Validate exact production head with tests/vet and bounded CSS Fuzz; CI is non-blocking.
+- [x] Added nested-block, nested-function, quoted-comma, escaped-comma, and nested dependency-reference regressions in root `css_test.go` (test commit `1c9034ea`).
+- [x] Updated `splitCSSVarArguments` to track parentheses, square brackets, and curly braces, consuming full CSS escapes before delimiter checks (production commit `74fac048`).
+- [x] Exact production head `74fac048`: Ubuntu/Windows tests/vet passed in run `50259434602`; [ ] macOS queued.
+- [ ] Bounded CSS Fuzz remains in progress in run `50259434605`; test-head fuzz is in progress in run `50259402911`. CI is non-blocking.
 - Detailed record: [171-stage-2-css-var-fallback-simple-block-boundaries.md](171-stage-2-css-var-fallback-simple-block-boundaries.md).
