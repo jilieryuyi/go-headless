@@ -754,21 +754,39 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 	operator = source[operatorAt:operatorAt+1]
 	if operator != "=" { operator += "=" }
 	valuePart := strings.TrimSpace(source[operatorAt+len(operator):])
-	if len(valuePart) < 2 || (valuePart[0] != '"' && valuePart[0] != '\'') { return "", "", "", "", false }
-	quote = valuePart[0]
-	end := -1
-	for i := 1; i < len(valuePart); i++ {
-		if valuePart[i] == '\\' { i = consumeCSSEscape(valuePart, i)-1; continue }
-		if valuePart[i] == quote { end = i; break }
-		if valuePart[i] == '\n' || valuePart[i] == '\r' || valuePart[i] == '\f' { return "", "", "", "", false }
+	if valuePart == "" {
+		return "", "", "", "", false
 	}
-	if end < 0 || strings.ContainsAny(valuePart[1:end], "[]") { return "", "", "", "", false }
-	value = valuePart[:end+1]
-	suffix := strings.Fields(valuePart[end+1:])
-	if len(suffix) > 1 { return "", "", "", "", false }
-	if len(suffix) == 1 {
-		flag = strings.ToLower(suffix[0])
-		if flag != "i" && flag != "s" { return "", "", "", "", false }
+	if valuePart[0] == '"' || valuePart[0] == '\'' {
+		quote = valuePart[0]
+		end := -1
+		for i := 1; i < len(valuePart); i++ {
+			if valuePart[i] == '\\' {
+				next := consumeCSSEscape(valuePart, i)
+				if next <= i+1 || next > len(valuePart) { return "", "", "", "", false }
+				i = next - 1
+				continue
+			}
+			if valuePart[i] == quote { end = i; break }
+			if valuePart[i] == '\n' || valuePart[i] == '\r' || valuePart[i] == '\f' { return "", "", "", "", false }
+		}
+		if end < 0 || strings.ContainsAny(valuePart[1:end], "[]") { return "", "", "", "", false }
+		value = valuePart[:end+1]
+		suffix := strings.Fields(valuePart[end+1:])
+		if len(suffix) > 1 { return "", "", "", "", false }
+		if len(suffix) == 1 {
+			flag = strings.ToLower(suffix[0])
+			if flag != "i" && flag != "s" { return "", "", "", "", false }
+		}
+	} else {
+		parts := strings.Fields(valuePart)
+		if len(parts) == 0 || len(parts) > 2 { return "", "", "", "", false }
+		value = parts[0]
+		if !validCSSSelectorName(value) { return "", "", "", "", false }
+		if len(parts) == 2 {
+			flag = strings.ToLower(parts[1])
+			if flag != "i" && flag != "s" { return "", "", "", "", false }
+		}
 	}
 	if _, valid := decodeCSSIdentifier(name); !valid || !validCSSSelectorName(name) { return "", "", "", "", false }
 	return name, operator, value, flag, true
@@ -922,10 +940,12 @@ func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
 	expected := ""
 	if operator != "" {
 		var decoded bool
-		expected, decoded = decodeCSSString(rawValue[1:len(rawValue)-1])
-		if !decoded {
-			return false
+		if len(rawValue) >= 2 && (rawValue[0] == '"' || rawValue[0] == '\'') {
+			expected, decoded = decodeCSSString(rawValue[1:len(rawValue)-1])
+		} else {
+			expected, decoded = decodeCSSIdentifier(rawValue)
 		}
+		if !decoded { return false }
 	}
 	for _, attr := range node.Attr {
 		if !strings.EqualFold(attr.Key, name) { continue }
