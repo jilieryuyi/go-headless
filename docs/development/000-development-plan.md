@@ -389,7 +389,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Cover unmatched closing delimiters, unterminated quotes/brackets/functions, and dangling escapes.
 - [x] Cover nested delimiters and escaped delimiter characters that must remain inside a compound selector.
 - [x] Verify malformed selectors are rejected without panics and valid neighboring selector-list branches remain recoverable where supported.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Run 50211987930).
 
  
 ### Stage 071 — CSS selector parser fuzz seeds and invariants
