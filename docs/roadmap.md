@@ -2099,3 +2099,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add `:required` / `:optional` support for input, select, and textarea.
 - [ ] Add colocated CSS tests and cross-platform validation.
 - Detailed record: [Stage 222](development/222-stage-2-css-required-optional-pseudo-classes.md).
+
+
+### Stage 222 — CSS :required and :optional pseudo-classes
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Add colocated tests for required and optional form controls.
+- [x] Implement attribute-backed `:required` / `:optional` matching.
+- [ ] Verify exact-head tests and vet across supported platforms.
+- Detailed record: [Stage 222](development/222-stage-2-css-required-optional-pseudo-classes.md).
