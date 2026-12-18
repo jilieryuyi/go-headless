@@ -2328,3 +2328,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover absent, one, zero, malformed, signed, and larger values in colocated CSS tests.
 - [ ] Run tests/vet and cross-platform CI; continue regardless of unrelated CI failures.
 - Detailed record: [242-stage-2-css-select-placeholder-display-size-parsing.md](development/242-stage-2-css-select-placeholder-display-size-parsing.md).
+
+
+### Stage 243 — CSS select placeholder option text-value whitespace
+
+**Status: PLANNED**
+
+- [ ] Align fallback option values with ASCII-whitespace trimming for placeholder applicability.
+- [ ] Cover whitespace-only and non-empty option text without explicit `value`.
+- [ ] Run tests/vet and cross-platform CI; continue regardless of unrelated CI failures.
+- Detailed record: [243-stage-2-css-select-placeholder-text-value-whitespace.md](development/243-stage-2-css-select-placeholder-text-value-whitespace.md).
