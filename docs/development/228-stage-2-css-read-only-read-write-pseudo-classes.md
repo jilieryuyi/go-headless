@@ -24,3 +24,13 @@ Add static HTML matching for read-only and user-editable text controls.
 ## Verification
 
 - Implementation, tests, and CI: pending; CI delays/failures do not block independent work.
+
+## Implementation and CI update
+
+- Implementation commit: [`d55844fe71902bfdd38641e54aa4b003d09d0734`](https://github.com/jilieryuyi/go-headless/commit/d55844fe71902bfdd38641e54aa4b003d09d0734).
+- Regression tests: [`52f003c579640cd912f320fd678fd06ffb57b10d`](https://github.com/jilieryuyi/go-headless/commit/52f003c579640cd912f320fd678fd06ffb57b10d).
+- Roadmap update: `da7385322e3a7df02fc3bf4c953b34922a531135`; master-plan update: `55d6dafe5b85d543b7941a7fc57866826adf0519`.
+- Go workflow [run `50287772450`](https://github.com/jilieryuyi/go-headless/actions/runs/50287772450) was queued when checked; CSS fuzz [run `50287772502`](https://github.com/jilieryuyi/go-headless/actions/runs/50287772502) was in progress.
+- Exact test-head Go workflow [run `50287781836`](https://github.com/jilieryuyi/go-headless/actions/runs/50287781836) was queued; fuzz [run `50287781892`](https://github.com/jilieryuyi/go-headless/actions/runs/50287781892) was in progress.
+- Latest documentation-head Go workflow [run `50287803327`](https://github.com/jilieryuyi/go-headless/actions/runs/50287803327) was queued.
+- No local test execution is claimed. Queued/in-progress CI is not counted as passing; Stage 228 remains validation-pending.
