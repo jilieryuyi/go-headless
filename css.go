@@ -2030,15 +2030,12 @@ func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
  if tag != "input" && tag != "select" && tag != "textarea" { return false }
  if hasCSSAttribute(node, "disabled") || isCSSDisabledByFieldset(node) { return false }
  if tag == "input" {
-  kind := "text"
-  for _, attr := range node.Attr {
-   if attr.Namespace == "" && asciiLower(attr.Key) == "type" { kind = asciiLower(attr.Val); break }
-  }
+  kind := cssInputType(node)
   switch kind {
   case "hidden", "button", "submit", "reset", "image":
    return false
   }
-  if hasCSSAttribute(node, "readonly") && (kind == "text" || kind == "search" || kind == "url" || kind == "tel" || kind == "email" || kind == "password") { return false }
+  if hasCSSAttribute(node, "readonly") && isCSSInputTextEntryType(kind) { return false }
  }
  return true
 }
