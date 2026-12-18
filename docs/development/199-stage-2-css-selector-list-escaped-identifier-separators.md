@@ -73,3 +73,9 @@ Stage 198 run [50272907009](https://github.com/jilieryuyi/go-headless/actions/ru
 - The failing run is recorded as a test expectation mismatch; rerun on the corrected exact head remains pending.
 
 - Added an escaped structural-identifier cascade regression in root `css_test.go` to ensure the reversible marker representation does not change ID-versus-class specificity.
+
+
+## Exact-head CI correction
+
+- Go CI run `50275243837` failed on Ubuntu in `TestCSSHasEscapedParenthesesAndQuotedDelimiters`: the assertion expected decoded raw parentheses from a nested functional selector's serialized compound. The normalized nested argument intentionally retains CSS escapes so it can be parsed again without turning identifier punctuation into function delimiters.
+- Updated the regression to assert the re-parseable escaped spelling (`\\)` / `\\(`) and added a relative-selector serialization round-trip assertion. No production code change is indicated by this failure.
