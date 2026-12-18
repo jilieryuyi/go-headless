@@ -10,7 +10,10 @@ Ensure required-select analysis only considers option descendants belonging to t
 - [x] Centralize option enumeration for a select, stopping at nested select elements and at option elements themselves.
 - [x] Reuse the bounded option list for explicit selectedness and implicit first-option selection.
 - [x] Add root `css_test.go` DOM-level regressions proving nested selected options cannot satisfy or override the outer select's required constraint.
-- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; continue development regardless of CI failures.
+- [x] Ubuntu full tests/vet passed in run `50295198389`.
+- [x] Windows full tests passed and vet completed successfully in run `50295198389`.
+- [ ] macOS remains queued; bounded CSS fuzz run `50295198537` is in progress.
+- [x] Continue development independently of pending CI jobs.
 
 ## Scope
 
