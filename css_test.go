@@ -3494,6 +3494,10 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 			"~ > .broken",
 			":has(.nested)",
 			":is(:is(.target))",
+			":is(:where(.a, .b), :not(.c, .d))",
+			":not()",
+			":not(.valid,)",
+			":is(:not(.a, .b), :where(.c, .d))",
 			":is(.valid,)",
 			"> .a > .b > .c > .d",
 		} {
@@ -3633,5 +3637,41 @@ func TestCSSHasDeeplyNestedFunctionalSelectorBoundaries(t *testing.T) {
 
 	if _, ok := parseCSSRelativeSelectorList(source.String()[:source.Len()-1]); ok {
 		t.Fatal("parseCSSRelativeSelectorList accepted a functional selector with a missing closing parenthesis")
+	}
+}
+
+
+// TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries verifies that
+// nested :is(), :where(), and :not() lists retain their own comma scopes.
+func TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries(t *testing.T) {
+	const valid = ":is(:where(.a, .b), :not(.c, .d))"
+	selectors, ok := parseCSSRelativeSelectorList(valid)
+	if !ok {
+		t.Fatalf("parseCSSRelativeSelectorList rejected mixed functional selector nesting %q", valid)
+	}
+	if len(selectors) != 1 || len(selectors[0].parts) != 2 {
+		t.Fatalf("parsed mixed selector shape = (%d selectors, %d parts), want (1, 2)",
+			len(selectors), func() int {
+				if len(selectors) == 0 { return 0 }
+				return len(selectors[0].parts)
+			}())
+	}
+
+	serialized := serializeCSSRelativeSelectorList(selectors)
+	roundTrip, ok := parseCSSRelativeSelectorList(serialized)
+	if !ok || len(roundTrip) != 1 {
+		t.Fatalf("mixed functional selector round-trip failed: ok=%v selectors=%d", ok, len(roundTrip))
+	}
+
+	for _, malformed := range []string{
+		":not()",
+		":not(.valid,)",
+		":not(, .valid)",
+		":not(.valid",
+		":is(:where(.valid), :not(.other,))",
+	} {
+		if _, ok := parseCSSRelativeSelectorList(malformed); ok {
+			t.Errorf("parseCSSRelativeSelectorList accepted malformed functional selector %q", malformed)
+		}
 	}
 }
