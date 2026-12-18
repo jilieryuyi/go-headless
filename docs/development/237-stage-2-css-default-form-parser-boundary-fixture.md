@@ -11,7 +11,8 @@ Align the nested-form default-button regression with the actual HTML5 parser tre
 - [x] Correct the fixture expectation: the first submit-capable button in the parsed outer form remains the sole default button.
 - [x] Keep the test in root css_test.go and retain explicit independent-form coverage.
 - [x] Ubuntu full tests and vet passed in exact-head run 50289453012.
-- [ ] Windows test/vet is in progress; macOS remains queued.
+- [x] Windows full tests and vet passed in run 50289453012.
+- [ ] macOS remains queued.
 
 ## Scope and limitations
 
