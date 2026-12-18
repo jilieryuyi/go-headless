@@ -572,6 +572,13 @@ func TestCSSURLInputValidity(t *testing.T) {
   <input type="url" id="bad-escape" value="https://example.com/%zz">
  </body></html>`))
  if err != nil { t.Fatal(err) }
+ if !isCSSValidURL("https://example.com/path") {
+  t.Fatal("isCSSValidURL rejected a well-formed HTTPS URL")
+ }
+ validNode := findCSSMatch(doc.root, "#valid-https")
+ if validNode == nil || !isCSSStaticallyValidControl(validNode) {
+  t.Fatalf("static validity rejected HTTPS control: node=%v", validNode != nil)
+ }
 
  for _, selector := range []string{
   `#valid-https:valid`,
