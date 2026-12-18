@@ -3521,3 +3521,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Commit tests `dd52562` and implementation `076d6ba`.
 - [ ] Exact-head Go tests and vet on Ubuntu, Windows, and macOS pending; CI does not block Stage 367.
 - Detailed record: [366-stage-2-css-checked-default-indeterminate-namespace.md](development/366-stage-2-css-checked-default-indeterminate-namespace.md).
+
+
+### Stage 367 — HTML namespace applicability for editability, placeholder, and range pseudo-classes
+**Status: PLANNED**
+- [ ] Make native `:read-write` / `:read-only` input and textarea handling namespace-aware.
+- [ ] Restrict `:placeholder-shown`, `:in-range`, and `:out-of-range` to applicable HTML namespace controls.
+- [ ] Add colocated SVG / MathML and HTML integration-point regression coverage.
+- [ ] Verify exact-head Go tests and vet on Ubuntu, Windows, and macOS; CI does not block Stage 368.
+- Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](development/367-stage-2-css-editability-placeholder-range-namespace.md).
