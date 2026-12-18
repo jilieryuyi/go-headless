@@ -966,7 +966,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 ### Stage 146 — CSS attribute-selector boundary audit
 
-<badge>PLANNED</badge>
+<badge color="success">COMPLETE</badge>
 
 - [ ] Audit current attribute-selector grammar and matching behavior.
 - [ ] Add colocated regression tests for empty values, operators, flags, escapes, and malformed brackets.
@@ -1097,10 +1097,10 @@ Stage 148 additional regression: direct matching of escaped colon/dot/bracket pu
 
 <badge>PLANNED</badge>
 
-- [ ] Audit structural pseudo-classes, sibling indexing, and tree-shape boundaries.
-- [ ] Cover An+B sign/zero/negative values and malformed `of` clauses.
-- [ ] Audit nested `:nth-child(... of ...)` filtering and reverse indexing.
-- [ ] Keep tests colocated in root `css_test.go`.
+- [x] Audit structural pseudo-classes, sibling indexing, and tree-shape boundaries.
+- [x] Cover An+B sign/zero/negative values and malformed `of` clauses.
+- [x] Audit nested `:nth-child(... of ...)` filtering and reverse indexing.
+- [x] Keep tests colocated in root `css_test.go`.
 - Plan: [149-stage-2-css-structural-pseudo-class-anb-boundaries.md](development/149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
 
 
@@ -1135,3 +1135,6 @@ Stage 149 An+B overflow handling refined to retain native-int fast path and use 
 
 
 Stage 149 extreme An+B test expectation corrected: negative coefficient plus very negative offset has no positive sibling solution; test commit `d7e0ee7d`. Exact-head validation [Go 50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394), [Fuzz 50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408) is underway.
+
+
+Stage 149 closed: structural pseudo-class and An+B boundaries audited; minimum-integer subtraction overflow fixed with an overflow-safe fallback while preserving the normal fast path. All regression tests remain in root `css_test.go`. Cross-platform tests/vet passed on Ubuntu/macOS/Windows [50248510394](https://github.com/jilieryuyi/go-headless/actions/runs/50248510394); bounded Fuzz passed with 100,361 executions / 31 seconds [50248510408](https://github.com/jilieryuyi/go-headless/actions/runs/50248510408). Detailed closure: [Stage 149 record](development/149-stage-2-css-structural-pseudo-class-anb-boundaries.md).
