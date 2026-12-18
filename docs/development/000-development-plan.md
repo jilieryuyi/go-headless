@@ -3105,3 +3105,13 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated HTML/SVG/MathML nth-of-type regressions in `css_test.go` (`690b1aa`).
 - [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing; initial runs [50414464782](https://github.com/jilieryuyi/go-headless/actions/runs/50414464782) and [50414464808](https://github.com/jilieryuyi/go-headless/actions/runs/50414464808) need fresh validation after test-call-site fix `44df228`; CI does not block Stage 380.
 - Detailed record: [379-stage-2-css-nth-of-type-namespace.md](379-stage-2-css-nth-of-type-namespace.md).
+
+
+### Stage 380 — CSS at-rule keyword tokenization and case handling
+
+- [x] Audit at-rule dispatch and identify case-sensitivity and keyword-boundary defects.
+- [ ] Parse complete ASCII case-insensitive at-rule keywords.
+- [ ] Require exact `@namespace` keyword matching in declaration parsing.
+- [ ] Add colocated uppercase and keyword-prefix regression tests in `css_test.go`.
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 381.
+- Detailed record: [380-stage-2-css-at-rule-keyword-tokenization.md](380-stage-2-css-at-rule-keyword-tokenization.md).
