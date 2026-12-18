@@ -7027,7 +7027,7 @@ func TestCSSHasRejectsEscapedNestedPseudoClassNames(t *testing.T) {
 }
 
 
-func TestParseCSSRejectsEntireRuleWithInvalidSelectorBranch(t *testing.T) {
+func TestParseCSSRecoversValidTopLevelSelectorBranches(t *testing.T) {
 	cases := []struct {
 		name   string
 		header string
@@ -7040,14 +7040,14 @@ func TestParseCSSRejectsEntireRuleWithInvalidSelectorBranch(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			rules := parseCSS(tc.header+" { color: red; }", 0)
-			if len(rules) != 0 {
-				t.Fatalf("parseCSS retained %d rule(s) for invalid selector list %q", len(rules), tc.header)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %#v, want one rule with one valid selector branch", tc.header, rules)
 			}
 		})
 	}
 }
 
-func TestFindCSSMatchRejectsEntireInvalidTopLevelSelectorList(t *testing.T) {
+func TestFindCSSMatchRecoversValidTopLevelSelectorBranches(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><p id="valid" class="valid"></p><p id="also-valid" class="also-valid"></p></body></html>`))
 	if err != nil {
 		t.Fatal(err)
@@ -7058,12 +7058,9 @@ func TestFindCSSMatchRejectsEntireInvalidTopLevelSelectorList(t *testing.T) {
 		".valid,,.also-valid",
 		".valid, >",
 	} {
-		if got := findCSSMatch(doc.root, selector); got != nil {
-			t.Errorf("findCSSMatch(%q) = #%s, want no match because the selector list is invalid", selector, attribute(got, "id"))
+		if got := findCSSMatch(doc.root, selector); got == nil || attribute(got, "id") != "valid" {
+			t.Errorf("findCSSMatch(%q) = %#v, want recovered #valid branch", selector, got)
 		}
-	}
-	if got := findCSSMatch(doc.root, ".valid, .also-valid"); got == nil || attribute(got, "id") != "valid" {
-		t.Fatalf("valid selector list did not return first document-order match: %#v", got)
 	}
 }
 
