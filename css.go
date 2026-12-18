@@ -1986,7 +1986,7 @@ func matchesCSSNthPseudo(node *xhtml.Node, name, formula string, namespaces map[
  index, total := 0, 0
  for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
   if sibling.Type != xhtml.ElementNode { continue }
-  if ofType && !equalCSSASCIIInsensitive(sibling.Data, node.Data) { continue }
+  if ofType && (sibling.Namespace != node.Namespace || !equalCSSASCIIInsensitive(sibling.Data, node.Data)) { continue }
   if hasOf {
    matched := false
    for _, filter := range filters { if filter.matches(sibling) { matched = true; break } }
