@@ -1078,3 +1078,6 @@ Stage 148 follow-up: normalized escaped punctuation now preserves colon and squa
 
 
 Stage 148 current status: implemented, verification pending. Cross-platform tests/vet passed on Ubuntu/macOS/Windows [run 50246644497](https://github.com/jilieryuyi/go-headless/actions/runs/50246644497); bounded Fuzz is still running [run 50246644433](https://github.com/jilieryuyi/go-headless/actions/runs/50246644433).
+
+
+Stage 148 additional regression: direct matching of escaped colon/dot/bracket punctuation in DOM class and ID values added in `f54fb3253d8341821effbee642107e9c501a9f2b`. Latest exact-head Go CI [50246900765](https://github.com/jilieryuyi/go-headless/actions/runs/50246900765) and Fuzz [50246900778](https://github.com/jilieryuyi/go-headless/actions/runs/50246900778) are pending.
