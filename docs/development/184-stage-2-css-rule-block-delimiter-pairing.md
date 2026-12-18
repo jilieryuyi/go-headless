@@ -42,3 +42,12 @@ Code commit: `f73c8ce041424398c34d24096a6eb30c96482788`. Test commit: `2c80fdb24
 - Go run [50265344618](https://github.com/jilieryuyi/go-headless/actions/runs/50265344618): queued at creation; Ubuntu/Windows subsequently started, macOS queued.
 - CSS Fuzz run [50265344641](https://github.com/jilieryuyi/go-headless/actions/runs/50265344641): in progress.
 - No passing result is claimed yet.
+
+
+## CI feedback and correction
+
+- Initial Go run [50265344618](https://github.com/jilieryuyi/go-headless/actions/runs/50265344618) failed broadly because the first typed-stack implementation compared a closing `}` against `}` rather than its opener `{`. The mismatch caused rule blocks not to close and cascaded into stylesheet/layout failures.
+- Corrected the opener comparison in commit `d7ac12ade275ab8128474fc3a27f89a4c06b1ad2`.
+- The same CI run also exposed the need to preserve the repository's existing recovery behavior for an unclosed function followed by a declaration boundary. Added conservative semicolon recovery only when the remaining suffix cannot close the dangling component and starts a valid declaration (`8762eb4f`).
+- Added direct regressions for that recovery path (`8565d9b5`).
+- Exact corrected-head Go run [50265683954](https://github.com/jilieryuyi/go-headless/actions/runs/50265683954) and CSS Fuzz run [50265683992](https://github.com/jilieryuyi/go-headless/actions/runs/50265683992) are queued. Stage remains open pending results.
