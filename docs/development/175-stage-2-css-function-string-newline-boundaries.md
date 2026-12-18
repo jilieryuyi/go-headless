@@ -51,3 +51,10 @@ Pending exact-head Go CI and bounded CSS Fuzz. Do not mark this stage complete u
 - Stage 175 exact-head verification remains open; CI does not block Stage 176 work.
 - [x] Audited adjacent `splitCSSVarArguments` path and identified independent delimiter counters with the same crossed-closer weakness.
 - Follow-up fix and regressions are tracked in Stage 176.
+
+
+## Final fuzz status update
+
+- [x] Bounded CSS Fuzz run [50262338779](https://github.com/jilieryuyi/go-headless/actions/runs/50262338779) completed successfully.
+- [x] Ubuntu and Windows test/vet jobs passed for the Stage 175 code/test head; macOS remained queued at the latest check in Go run [50262338845](https://github.com/jilieryuyi/go-headless/actions/runs/50262338845).
+- [ ] Stage 175 remains open for macOS completion; this does not block Stage 176.
