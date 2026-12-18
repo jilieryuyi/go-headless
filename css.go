@@ -2238,6 +2238,15 @@ func applyCSSWideValue(values map[string]string, node *xhtml.Node, property, val
 // resolveCSSVariables substitutes var() references. The stack detects cycles
 // while allowing a fallback to recover from a missing or cyclic reference.
 func resolveCSSVariables(value string, custom map[string]string, stack map[string]bool) (string, bool) {
+	cycle := false
+	resolved, ok := resolveCSSVariablesWithCycle(value, custom, stack, &cycle)
+	return resolved, ok && !cycle
+}
+
+// resolveCSSVariablesWithCycle shares cycle state across recursive custom-property
+// evaluation. Once a cycle is encountered, no fallback inside that dependency
+// chain may turn the cyclic value back into a valid value.
+func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack map[string]bool, cycle *bool) (string, bool) {
 	var out strings.Builder
 	for i := 0; i < len(value); {
 		ch := value[i]
@@ -2296,8 +2305,9 @@ func resolveCSSVariables(value string, custom map[string]string, stack map[strin
 		name, fallback, hasFallback := splitCSSVarArguments(value[start:end])
 		decodedName, validName := decodeCSSCustomPropertyName(name)
 		if !validName { return "", false }
-		resolved, ok := resolveCSSCustomProperty(decodedName, custom, stack)
-		if !ok && hasFallback { resolved, ok = resolveCSSVariables(fallback, custom, stack) }
+		resolved, ok := resolveCSSCustomProperty(decodedName, custom, stack, cycle)
+		if !ok && !*cycle && hasFallback { resolved, ok = resolveCSSVariablesWithCycle(fallback, custom, stack, cycle) }
+		if *cycle { return "", false }
 		if !ok { return "", false }
 		out.WriteString(resolved)
 		i = end + 1
@@ -2434,14 +2444,18 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 	return trimCSSWhitespace(argument), "", false
 }
 
-func resolveCSSCustomProperty(name string, custom map[string]string, stack map[string]bool) (string, bool) {
+func resolveCSSCustomProperty(name string, custom map[string]string, stack map[string]bool, cycle *bool) (string, bool) {
 	value, ok := custom[name]
-	if !ok || stack[name] { return "", false }
+	if !ok { return "", false }
+	if stack[name] {
+		*cycle = true
+		return "", false
+	}
 	if stack == nil { stack = make(map[string]bool) }
 	stack[name] = true
-	resolved, valid := resolveCSSVariables(value, custom, stack)
+	resolved, valid := resolveCSSVariablesWithCycle(value, custom, stack, cycle)
 	delete(stack, name)
-	return resolved, valid
+	return resolved, valid && !*cycle
 }
 
 func applyCandidate(candidates map[string]cssCandidate, property string, next cssCandidate) {
