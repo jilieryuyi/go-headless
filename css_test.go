@@ -4302,6 +4302,13 @@ func TestCSSNthFormulaExplicitSignsAndZeroOffset(t *testing.T) {
 	}
 }
 
+func TestCSSNthOfClauseKeywordInsideQuotedAttribute(t *testing.T) {
+	selector := "li:nth-child(2n of [data-label='of value'])"
+	if got := parseSelectorList(selector); len(got) != 1 {
+		t.Fatalf("valid quoted 'of' attribute value was not preserved: %q parsed as %#v", selector, got)
+	}
+}
+
 func TestCSSNthOfClauseMalformedNestingBoundaries(t *testing.T) {
 	for _, selector := range []string{
 		"li:nth-child(2n of :is(.active, .featured)",
@@ -4311,7 +4318,6 @@ func TestCSSNthOfClauseMalformedNestingBoundaries(t *testing.T) {
 		"li:nth-child(2n of )",
 		"li:nth-child(2n of .active, :is(.featured,))",
 		"li:nth-child(2n of .active, :not(.disabled)",
-		"li:nth-child(2n of [data-label='of value'])",
 	} {
 		if got := parseSelectorList(selector); len(got) != 0 {
 			t.Errorf("malformed or invalid selector %q parsed as %#v", selector, got)
