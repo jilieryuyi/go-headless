@@ -3773,3 +3773,66 @@ func TestCSSDisabledStatePseudoClassesRespectNestedFieldsetLegendAndFormOwners(t
 		}
 	}
 }
+
+func TestCSSDisabledAndEditabilityPseudoClassesComposeAcrossNestedFieldsets(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<fieldset id="outer-disabled-editability" disabled>
+			<legend>
+				<fieldset id="inner-disabled-editability" disabled>
+					<legend>
+						<input id="inner-first-legend-editable" type="text">
+						<input id="inner-first-legend-readonly" type="text" readonly>
+						<input id="inner-first-legend-checkbox" type="checkbox">
+					</legend>
+					<input id="inner-after-first-legend" type="text">
+				</fieldset>
+			</legend>
+			<legend>
+				<fieldset id="later-outer-legend-inner-disabled" disabled>
+					<legend><input id="later-outer-legend-inner-first" type="text"></legend>
+				</fieldset>
+			</legend>
+			<input id="outer-disabled-editability-control" type="text">
+		</fieldset>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#inner-first-legend-editable:enabled`,
+		`#inner-first-legend-editable:read-write`,
+		`#inner-first-legend-readonly:enabled`,
+		`#inner-first-legend-readonly:read-only`,
+		`#inner-first-legend-checkbox:enabled`,
+		`#inner-first-legend-checkbox:read-only`,
+		`#inner-after-first-legend:disabled`,
+		`#inner-after-first-legend:read-only`,
+		`#later-outer-legend-inner-first:disabled`,
+		`#later-outer-legend-inner-first:read-only`,
+		`#outer-disabled-editability-control:disabled`,
+		`#outer-disabled-editability-control:read-only`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#inner-first-legend-editable:disabled`,
+		`#inner-first-legend-editable:read-only`,
+		`#inner-first-legend-readonly:disabled`,
+		`#inner-first-legend-readonly:read-write`,
+		`#inner-first-legend-checkbox:disabled`,
+		`#inner-first-legend-checkbox:read-write`,
+		`#inner-after-first-legend:enabled`,
+		`#inner-after-first-legend:read-write`,
+		`#later-outer-legend-inner-first:enabled`,
+		`#later-outer-legend-inner-first:read-write`,
+		`#outer-disabled-editability-control:enabled`,
+		`#outer-disabled-editability-control:read-write`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
