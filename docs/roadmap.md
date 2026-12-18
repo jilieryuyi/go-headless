@@ -1550,3 +1550,14 @@ Latest CI: Stage 176 corrected Go run 50262792980 has Ubuntu and Windows passed,
 - [x] Add direct helper regression tests in root css_test.go.
 - [ ] Exact-head Go tests/vet and CSS Fuzz pending.
 - Detailed record: [Stage 182](development/182-stage-2-css-nested-has-detector-boundaries.md).
+
+
+### Stage 183 — CSS attribute selector string boundaries
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Reject unescaped newline bytes in quoted attribute selector strings.
+- [x] Preserve escaped CSS line continuations.
+- [x] Add direct helper tests in root css_test.go.
+- [ ] Exact-head Go tests/vet and CSS Fuzz pending.
+- Detailed record: [Stage 183](development/183-stage-2-css-attribute-selector-string-boundaries.md).
