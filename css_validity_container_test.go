@@ -671,3 +671,29 @@ func TestCSSRequiredApplicabilityExcludesRangeAndColorInputs(t *testing.T) {
   }
  }
 }
+
+func TestCSSReadonlyDateAndNumberInputsAreBarredFromValidity(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="date-readonly" type="date" readonly required>
+  <input id="number-readonly" type="number" readonly required>
+  <input id="date-editable" type="date" required>
+  <input id="number-editable" type="number" required>
+  <input id="range-readonly-attribute" type="range" readonly>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, id := range []string{"date-readonly", "number-readonly"} {
+  node := findCSSMatch(doc.root, "#"+id)
+  if node == nil { t.Fatalf("missing control %q", id) }
+  if isCSSConstraintValidationCandidate(node) {
+   t.Errorf("%s unexpectedly participates in constraint validation", id)
+  }
+ }
+ for _, id := range []string{"date-editable", "number-editable", "range-readonly-attribute"} {
+  node := findCSSMatch(doc.root, "#"+id)
+  if node == nil { t.Fatalf("missing control %q", id) }
+  if !isCSSConstraintValidationCandidate(node) {
+   t.Errorf("%s unexpectedly barred from constraint validation", id)
+  }
+ }
+}
