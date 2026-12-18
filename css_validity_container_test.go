@@ -3538,3 +3538,44 @@ func TestCSSConstraintValidationUsesCaseInsensitiveInputTypeValues(t *testing.T)
 		}
 	}
 }
+
+func TestCSSRequiredRadioGroupsMatchNamesCaseSensitively(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="case-distinct-radio-form">
+			<input id="required-uppercase-radio" type="radio" name="Choice" required>
+			<input id="checked-lowercase-radio" type="radio" name="choice" checked>
+		</form>
+		<form id="case-exact-radio-form">
+			<input id="required-exact-radio" type="radio" name="Choice" required>
+			<input id="checked-exact-radio" type="radio" name="Choice" checked>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#required-uppercase-radio:invalid`,
+		`#checked-lowercase-radio:valid`,
+		`#case-distinct-radio-form:invalid`,
+		`#required-exact-radio:valid`,
+		`#checked-exact-radio:valid`,
+		`#case-exact-radio-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#required-uppercase-radio:valid`,
+		`#checked-lowercase-radio:invalid`,
+		`#case-distinct-radio-form:valid`,
+		`#required-exact-radio:invalid`,
+		`#checked-exact-radio:invalid`,
+		`#case-exact-radio-form:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+		}
+	}
+}
