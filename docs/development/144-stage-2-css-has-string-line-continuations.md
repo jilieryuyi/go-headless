@@ -17,7 +17,7 @@ Verify escaped newline continuations in quoted CSS attribute values do not termi
 
 Added `TestCSSHasEscapedStringLineContinuations` to root `css_test.go` and added the same LF/CRLF cases to the relative-selector Fuzz seed corpus. The regression keeps commas, brackets, and parentheses inside the continued quoted strings and checks rejection of unescaped line breaks.
 
-No production parser code was changed.
+An initial negative assertion placed malformed attributes inside forgiving `:is()`/`:where()` selector lists, where invalid branches may be discarded while the function remains valid. The rejection checks were corrected to test the malformed attribute selectors directly, isolating string-token validation from forgiving-list semantics. No production parser code was changed.
 
 ## Verification
 
