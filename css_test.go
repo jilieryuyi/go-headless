@@ -7509,3 +7509,76 @@ func TestCSSPlaceholderShownComposesWithFormStateSelectors(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSReadOnlyAndReadWriteFormControls(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="editable-text">
+		<input id="editable-email" type="email">
+		<textarea id="editable-textarea"></textarea>
+		<input id="readonly-input" readonly="">
+		<textarea id="readonly-textarea" readonly=""></textarea>
+		<input id="disabled-input" disabled="">
+		<input id="checkbox" type="checkbox">
+		<input id="number" type="number">
+		<button id="button"></button>
+		<div id="ordinary"></div>
+		<fieldset disabled=""><input id="fieldset-disabled"></fieldset>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, selector := range []string{
+		`#editable-text:read-write`,
+		`#editable-email:read-write`,
+		`#editable-textarea:read-write`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want read-write match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#readonly-input:read-only`,
+		`#readonly-textarea:read-only`,
+		`#disabled-input:read-only`,
+		`#checkbox:read-only`,
+		`#number:read-only`,
+		`#button:read-only`,
+		`#ordinary:read-only`,
+		`#fieldset-disabled:read-only`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want read-only match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#readonly-input:read-write`,
+		`#readonly-textarea:read-write`,
+		`#disabled-input:read-write`,
+		`#checkbox:read-write`,
+		`#number:read-write`,
+		`#fieldset-disabled:read-write`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
+
+func TestCSSReadOnlyAndReadWriteComposeWithOtherPseudoClasses(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<input id="required-editable" required="" placeholder="name">
+		<input id="required-readonly" required="" readonly="">
+		<textarea id="disabled-textarea" disabled=""></textarea>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, selector := range []string{
+		`#required-editable:required:read-write`,
+		`#required-readonly:required:read-only`,
+		`#disabled-textarea:disabled:read-only`,
+		`#required-editable:read-write:not(:read-only)`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+}
