@@ -1987,8 +1987,7 @@ func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
  if node == nil || node.Type != xhtml.ElementNode || !equalCSSASCIIInsensitive(node.Data, "input") {
   return false, false
  }
- // Range pseudo-classes describe numeric bounds, not constraint-validation
- // candidacy. Disabled and readonly controls can still be in or out of range.
+ if !isCSSConstraintValidationCandidate(node) { return false, false }
  kind := "text"
  value, hasValue := "", false
  minValue, hasMin := "", false
