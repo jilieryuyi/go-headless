@@ -27,4 +27,5 @@ Test commit: [9d3e0810a8fce2d521d16c702ffca0341b21fbb1](https://github.com/jilie
 ## CI update
 
 - [x] Exact test commit [9d3e0810a8fce2d521d16c702ffca0341b21fbb1](https://github.com/jilieryuyi/go-headless/commit/9d3e0810a8fce2d521d16c702ffca0341b21fbb1), run [50307790406](https://github.com/jilieryuyi/go-headless/actions/runs/50307790406): Windows full tests and vet passed.
-- [ ] Ubuntu full tests and vet are still running; macOS is queued at last check.
+- [x] Ubuntu full tests and vet passed in run [50307790406](https://github.com/jilieryuyi/go-headless/actions/runs/50307790406).
+- [ ] macOS full tests and vet remain queued at last check.
