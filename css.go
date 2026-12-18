@@ -1558,18 +1558,35 @@ func serializeCSSRelativeSelectorList(selectors []cssSelector) string {
 
 func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 	if anchor == nil || anchor.Type != xhtml.ElementNode { return false }
-	root := anchor
-	for root.Parent != nil { root = root.Parent }
-	var candidates []*xhtml.Node
-	var collect func(*xhtml.Node)
-	collect = func(current *xhtml.Node) {
-		if current.Type == xhtml.ElementNode { candidates = append(candidates, current) }
-		for child := current.FirstChild; child != nil; child = child.NextSibling { collect(child) }
+
+	// A relative selector can only finish inside the anchor's descendant
+	// subtree, or inside a following sibling subtree when it starts with
+	// + or ~. Avoid scanning unrelated branches of the document.
+	var visitSubtree func(*xhtml.Node, bool, func(*xhtml.Node) bool) bool
+	visitSubtree = func(root *xhtml.Node, includeRoot bool, visit func(*xhtml.Node) bool) bool {
+		if root == nil { return false }
+		if includeRoot && root.Type == xhtml.ElementNode && visit(root) { return true }
+		for child := root.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type == xhtml.ElementNode && visit(child) { return true }
+			if visitSubtree(child, false, visit) { return true }
+		}
+		return false
 	}
-	collect(root)
+
 	for _, selector := range selectors {
-		for _, candidate := range candidates {
-			if matchesCSSRelativeSelector(anchor, candidate, selector) { return true }
+		if len(selector.parts) < 2 || len(selector.combinators) == 0 { continue }
+		visit := func(candidate *xhtml.Node) bool {
+			return matchesCSSRelativeSelector(anchor, candidate, selector)
+		}
+		switch selector.combinators[0] {
+		case '+':
+			if sibling := nextElementSibling(anchor); sibling != nil && visitSubtree(sibling, true, visit) { return true }
+		case '~':
+			for sibling := nextElementSibling(anchor); sibling != nil; sibling = nextElementSibling(sibling) {
+				if visitSubtree(sibling, true, visit) { return true }
+			}
+		default:
+			if visitSubtree(anchor, false, visit) { return true }
 		}
 	}
 	return false
