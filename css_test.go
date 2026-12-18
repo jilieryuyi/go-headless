@@ -5582,7 +5582,7 @@ func TestCSSDeclarationColonRequiresMatchingNestedDelimiters(t *testing.T) {
 
 func TestCSSDeclarationColonSkipsCommentsAndQuotedColons(t *testing.T) {
 	input := `color /* : ignored */: "https://example.test:8443"`
-	want := strings.Index(input, ":")
+	want := strings.Index(input, "*/") + 2
 	if got := findCSSDeclarationColon(input); got != want {
 		t.Errorf("findCSSDeclarationColon(%q) = %d, want %d", input, got, want)
 	}
