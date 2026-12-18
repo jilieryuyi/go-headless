@@ -581,4 +581,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Cover nested descendant matching requiring a farther ancestor candidate.
 - [x] Backtrack relative-selector matching without relaxing child/sibling combinators.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50213169949).
+
+
+- [Stage 2 CSS `:has()` general-sibling backtracking](development/107-stage-2-css-has-general-sibling-backtracking.md)
+
+### Stage 107 — `:has()` general-sibling backtracking regression
+
+- [x] Cover a nearest general-sibling candidate that fails the preceding adjacent-sibling constraint.
+- [x] Verify matching backtracks to an earlier sibling candidate satisfying the complete relative selector.
+- [x] Keep CSS regression coverage consolidated in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
