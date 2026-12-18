@@ -1661,6 +1661,6 @@ Stage 185 CI correction: the first bounded-lookahead implementation incorrectly 
 <badge color="warning">IN PROGRESS</badge>
 
 - [x] Audit found a trailing backslash at EOF is currently accepted as an empty escape.
-- [ ] Reject dangling escapes and add colocated parser/Fuzz regressions.
-- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded CSS fuzz.
+- [x] Reject dangling escapes; add colocated parser regressions and Fuzz seeds (final code/test head `b3f85444aca0d204253846b59228ca506f995212`).
+- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded CSS fuzz (Go run [50269676927](https://github.com/jilieryuyi/go-headless/actions/runs/50269676927) queued; Fuzz [50269676882](https://github.com/jilieryuyi/go-headless/actions/runs/50269676882) running; exact final-head CI pending).
 - Detailed record: [Stage 191](development/191-stage-2-css-declaration-value-dangling-escape.md).
