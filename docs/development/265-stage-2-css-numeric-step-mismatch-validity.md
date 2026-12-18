@@ -26,3 +26,12 @@ Extend static constraint validation to include HTML numeric `step` mismatch for 
 
 Implementation commit: [8d75c0dba6c4be65b993448df85008a95cb86259](https://github.com/jilieryuyi/go-headless/commit/8d75c0dba6c4be65b993448df85008a95cb86259).
 Test commit: [8c502b202de378f3b469993d1410c5050b099bc2](https://github.com/jilieryuyi/go-headless/commit/8c502b202de378f3b469993d1410c5050b099bc2).
+
+## CI diagnosis and correction
+
+The first exact-head Actions run [50300888744](https://github.com/jilieryuyi/go-headless/actions/runs/50300888744) failed on Ubuntu and Windows. Logs showed the new helper correctly fed aggregate form/fieldset invalidity, but the individual `:valid` / `:invalid` pseudo-class matcher had a separate fast path that checked only range constraints and bypassed the new step-mismatch helper. Updated that matcher to apply step mismatch before range validity.
+
+- [x] Record and correct the individual validity pseudo-class integration gap.
+- [ ] Re-run exact-head Ubuntu/Windows/macOS tests and vet on the fix.
+
+Follow-up fix: [33c9a65ec9b53ea30229a7c77e0bd3c6d283aaaa](https://github.com/jilieryuyi/go-headless/commit/33c9a65ec9b53ea30229a7c77e0bd3c6d283aaaa).
