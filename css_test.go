@@ -7678,6 +7678,11 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   <select id="valid-select-later-empty" required=""><option value="a">A</option><option value="" selected="">Empty</option></select>
   <select id="valid-select-multiple" multiple="" required=""><option value="" selected="">Empty</option></select>
   <select id="valid-select-size-two" size="2" required=""><option value="" selected="">Empty</option></select>
+  <select id="valid-select-implicit" required=""><option value="a">A</option><option value="b">B</option></select>
+  <select id="invalid-select-implicit-placeholder" required=""><option value="">Choose</option><option value="a">A</option></select>
+  <select id="valid-select-implicit-after-disabled" required=""><option disabled="">Unavailable</option><option value="a">A</option></select>
+  <select id="invalid-select-no-default-multiple" multiple="" required=""><option value="a">A</option></select>
+  <select id="invalid-select-no-default-size-two" size="2" required=""><option value="a">A</option></select>
   <input id="disabled" disabled="" required="">
   <input id="ordinary">
  </body></html>`))
@@ -7689,6 +7694,8 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   `#valid-select-later-empty:valid`,
   `#valid-select-multiple:valid`,
   `#valid-select-size-two:valid`,
+  `#valid-select-implicit:valid`,
+  `#valid-select-implicit-after-disabled:valid`,
   `#disabled:not(:invalid)`, `#ordinary:valid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
@@ -7698,6 +7705,9 @@ func TestCSSValidAndInvalidPseudoClasses(t *testing.T) {
   `#invalid-textarea:invalid`, `#invalid-select:invalid`,
   `#invalid-select-disabled-group:invalid`,
   `#invalid-select-placeholder:invalid`,
+  `#invalid-select-implicit-placeholder:invalid`,
+  `#invalid-select-no-default-multiple:invalid`,
+  `#invalid-select-no-default-size-two:invalid`,
  } {
   if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want invalid match", selector) }
  }
