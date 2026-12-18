@@ -1270,3 +1270,15 @@ Selector-comment tokenizer work was consolidated under Stage 154; earlier audit 
 
 
 Stage 158 follow-up: added regression coverage for `:nth-last-child(... of ...)` in commit `41de75eb37a011452a2165b4deb222e883a0eac7`. CI validation is pending; stage remains in progress.
+
+
+### Stage 159 — CSS selector specificity vector boundaries
+
+<badge color="warning">IN PROGRESS</badge>
+
+- [x] Reviewed specificity tuple comparison and nested selector-list/relative-selector accumulation.
+- [ ] Add exact specificity-vector regressions in root `css_test.go`.
+- [ ] Validate with tests/vet and bounded Fuzz; report each CI platform independently.
+- Detailed record: [Stage 159](development/159-stage-2-css-specificity-vector-boundaries.md).
+
+CI policy: queued or failing CI does not block the next development increment; completion claims still require recorded evidence.
