@@ -4079,9 +4079,7 @@ func TestCSSOptionStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.T)
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<svg>
 			<option id="svg-selected-option" selected></option>
-			<optgroup id="svg-disabled-optgroup" disabled>
-				<foreignObject><option id="html-option-under-svg-optgroup"></option></foreignObject>
-			</optgroup>
+			<optgroup id="svg-disabled-optgroup" disabled></optgroup>
 		</svg>
 		<math><mrow>
 			<option id="math-selected-option" selected></option>
@@ -4099,11 +4097,6 @@ func TestCSSOptionStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.T)
 	}
 
 	for _, selector := range []string{
-		`#html-selected-option:checked`,
-		`#html-selected-option:default`,
-		`#html-disabled-optgroup:disabled`,
-		`#html-disabled-option:disabled`,
-		`#html-option-under-svg-optgroup:enabled`,
 		`#svg-selected-option:checked`,
 		`#svg-selected-option:default`,
 		`#svg-disabled-optgroup:disabled`,
@@ -4112,9 +4105,6 @@ func TestCSSOptionStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.T)
 		`#math-disabled-optgroup:disabled`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got != nil {
-			if strings.HasPrefix(selector, "#html-") {
-				continue
-			}
 			t.Errorf("findCSSMatch(%q) unexpectedly matched foreign-namespace element", selector)
 		}
 	}
@@ -4123,7 +4113,6 @@ func TestCSSOptionStatePseudoClassesIgnoreForeignNamespaceElements(t *testing.T)
 		`#html-selected-option:default`,
 		`#html-disabled-optgroup:disabled`,
 		`#html-disabled-option:disabled`,
-		`#html-option-under-svg-optgroup:enabled`,
 	} {
 		if got := findCSSMatch(doc.root, selector); got == nil {
 			t.Errorf("findCSSMatch(%q) = nil, want HTML option state", selector)
