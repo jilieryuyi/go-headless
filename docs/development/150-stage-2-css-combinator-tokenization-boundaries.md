@@ -45,3 +45,12 @@ Final-head validation for this expanded Stage 150 slice: [Go 50249189009](https:
 Added `TestCSSDescendantMatchingBacktracksAcrossAncestorCandidates` in root `css_test.go`. The fixture has nested elements that both match the middle compound: the nearest matching ancestor fails the preceding child combinator, while the farther matching ancestor satisfies it. Correct CSS matching must backtrack to the farther candidate rather than stop at the nearest match.
 
 Test commit: `95e18501f159df1f2fb458c6f2d9fa548309fba9`. Exact-head Go CI: [50249514882](https://github.com/jilieryuyi/go-headless/actions/runs/50249514882); bounded Fuzz: [50249514969](https://github.com/jilieryuyi/go-headless/actions/runs/50249514969). Both are queued. This test is intended to establish whether the current right-to-left matcher has a real backtracking defect before changing production code.
+
+
+## Confirmed descendant-combinator backtracking defect and fix
+
+The new regression failed on both Ubuntu and macOS in exact-head run [50249514882](https://github.com/jilieryuyi/go-headless/actions/runs/50249514882), confirming a production matcher defect. The previous right-to-left matcher selected the nearest ancestor matching an intermediate compound and committed to it. If that candidate failed an earlier child/adjacent relation, it never considered a farther candidate that could satisfy the full selector.
+
+Reworked `cssSelector.matches` into recursive right-to-left matching. Descendant and general-sibling relations now try each candidate and backtrack when the remaining selector chain fails. A memoized `(node, compound-index)` state prevents repeated work. Production fix: `4263ac9c2eb9215f00f88abe8651cd144b10bca1`.
+
+Exact-head validation for the fix is running: the production commit triggered Go CI [50249556516](https://github.com/jilieryuyi/go-headless/actions/runs/50249556516); documentation updates also triggered [50249565450](https://github.com/jilieryuyi/go-headless/actions/runs/50249565450) and [50249573881](https://github.com/jilieryuyi/go-headless/actions/runs/50249573881). The original regression Fuzz run [50249514969](https://github.com/jilieryuyi/go-headless/actions/runs/50249514969) was queued/running against the failing test-only commit and does not validate the production fix.
