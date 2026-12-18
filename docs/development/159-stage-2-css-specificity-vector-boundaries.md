@@ -14,8 +14,8 @@ Audit the specificity tuple (inline, IDs, classes/attributes/pseudo-classes, typ
 ## Progress
 
 - [x] Reviewed `cssSpecificity.compare`, `selectorSpecificity`, `cssCompoundSpecificity`, selector-list maximum calculation, and relative-selector specificity.
-- [ ] Add exact specificity-vector regression coverage in root `css_test.go`.
-- [ ] Validate the exact code head with tests/vet and bounded CSS Fuzz.
+- [x] Add table-driven exact specificity-vector regression coverage (12 cases) in root `css_test.go` (test commit `98ad407a443b467fe2de4976d48171cd88aee8be`).
+- [ ] Validate exact code head `98ad407a443b467fe2de4976d48171cd88aee8be`; GitHub Actions runs `50255222762` and `50255222853` are queued. The CI queue does not block Stage 160.
 - [ ] Close only after required checks have reported results.
 
 ## Test organization
