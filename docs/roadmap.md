@@ -2013,5 +2013,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Add colocated tests for scoped selector matching, receiver exclusion, and document order.
 - [x] Implement Element.QuerySelector / QuerySelectorAll using the shared matcher.
-- [ ] Verify exact-head tests and vet across supported platforms (run `50283848005`: Ubuntu/Windows running, macOS queued).
+- [x] Exact-head Ubuntu and Windows tests/vet passed.
+- [ ] macOS tests/vet remains queued (run `50283848005`).
 - Detailed record: [Stage 218](development/218-stage-1-element-scoped-selector-queries.md).
