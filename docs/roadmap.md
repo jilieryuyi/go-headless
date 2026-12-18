@@ -3450,8 +3450,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 360 — Contenteditable keyword parsing and form-control applicability
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
-- [ ] Correct whitespace-padded contenteditable keyword handling to follow enumerated-attribute matching.
-- [ ] Cover ASCII case-insensitive keywords, invalid-value inheritance, and native input/textarea editability precedence.
-- [ ] Keep tests in css_validity_container_test.go; CI remains non-blocking.
+**Status: PRODUCTION FIX AND REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Reject whitespace-padded contenteditable keywords; invalid values inherit.
+- [x] Preserve ASCII case-insensitive recognition of valid keywords.
+- [x] Verify native input/textarea editability is not overridden by contenteditable attributes or ancestors.
+- [x] Keep regression tests in css_validity_container_test.go.
+- [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [360-stage-2-css-contenteditable-keyword-and-control-applicability.md](development/360-stage-2-css-contenteditable-keyword-and-control-applicability.md).
