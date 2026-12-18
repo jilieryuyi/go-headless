@@ -472,6 +472,34 @@ func tokenIndex(tokens []string, token string) int {
 	return -1
 }
 
+// Matches reports whether this element matches selector using the selector
+// subset supported by Document.QuerySelectorAll.
+func (e *Element) Matches(selector string) bool {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return false
+	}
+	predicate, ok := selectorChainPredicate(strings.TrimSpace(selector))
+	return ok && predicate(e.node)
+}
+
+// Closest returns the nearest element matching selector, starting with this
+// element and then walking toward the document root.
+func (e *Element) Closest(selector string) *Element {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return nil
+	}
+	predicate, ok := selectorChainPredicate(strings.TrimSpace(selector))
+	if !ok {
+		return nil
+	}
+	for node := e.node; node != nil; node = node.Parent {
+		if node.Type == xhtml.ElementNode && predicate(node) {
+			return &Element{node: node}
+		}
+	}
+	return nil
+}
+
 // TagName returns the lower-case HTML tag name.
 func (e *Element) TagName() string {
 	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
