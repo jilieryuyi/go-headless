@@ -578,3 +578,11 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add a 12,000-property long-chain regression for acyclic and cyclic graphs.
 - [x] Add bounded fuzz coverage and a representative cycle-graph benchmark in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 093 — Deduplicate CSS custom-property dependency edges
+
+- [x] Filter undeclared targets and deduplicate repeated dependency edges.
+- [x] Avoid allocating deduplication maps for declarations with at most one parsed reference.
+- [x] Cover repeated references, missing targets, retained cycles, and repeated-edge performance in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
