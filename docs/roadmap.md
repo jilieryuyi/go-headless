@@ -2415,3 +2415,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implementation and regression tests committed; initial fixture mismatch corrected.
 - [ ] Corrected cross-platform CI and bounded CSS fuzz runs queued.
 - Detailed record: [250-stage-2-css-required-select-effective-selected-option.md](development/250-stage-2-css-required-select-effective-selected-option.md).
+
+
+### Stage 251 — CSS select option-list nested optgroup boundary
+
+**Status: PLANNED**
+
+- [ ] Stop option-list traversal at nested optgroup descendants.
+- [ ] Add colocated regression tests and run CI/fuzz.
+- Detailed record: [251-stage-2-css-select-option-list-nested-optgroup-boundary.md](development/251-stage-2-css-select-option-list-nested-optgroup-boundary.md).
