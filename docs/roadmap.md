@@ -312,3 +312,5 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [Stage 2 CSS forgiving selector-list recovery for `:is()` and `:where()`](development/069-stage-2-css-forgiving-functional-selector-list-recovery.md)
 
 - [Stage 2 CSS selector tokenizer malformed-input regression coverage](development/070-stage-2-css-selector-tokenizer-malformed-input-regressions.md)
+
+- [Stage 2 CSS selector parser fuzz seeds and deterministic invariants](development/071-stage-2-css-selector-parser-fuzz-seeds.md)
