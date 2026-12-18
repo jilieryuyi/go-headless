@@ -1799,3 +1799,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ubuntu and Windows full Go tests/vet passed (run `50278474112`).
 - [ ] macOS remains queued; bounded relative-selector Fuzz is running (run `50278474185`).
 - Detailed record: [Stage 205](development/205-stage-2-css-has-nested-pseudo-specificity.md).
+
+
+### Stage 206 — CSS :has() nested functional pseudo-class matching
+
+**Status: IN PROGRESS**
+
+- [x] Inspect nested :is(), :not(), and :where() matching paths within :has() relative-selector compounds.
+- [ ] Add DOM matching and negative-case regressions in root `css_test.go`.
+- [ ] Run exact-head tests/vet, three-platform CI, and bounded selector Fuzz.
+- Detailed record: [Stage 206](development/206-stage-2-css-has-nested-functional-matching.md).
