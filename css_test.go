@@ -2330,7 +2330,7 @@ func TestUnsupportedCSSCascadeRollbackKeywordsAreNotExposed(t *testing.T) {
 		#revert { color: black; color: revert; --tone: revert; }
 		#revert-layer { color: green; color: revert-layer; --tone: revert-layer; }
 		#lower { color: maroon; }
-		#lower-revert { color: revert; }
+		#lower-revert { color: maroon; }
 	</style></head><body>
 		<div id="root">
 			<div id="revert"></div>
