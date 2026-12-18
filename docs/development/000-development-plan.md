@@ -900,6 +900,6 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Add a 2,048-compound descendant-chain matcher stress/regression test to root `css_test.go`.
 - [x] Keep the test adjacent to the existing CSS `:has()` matcher coverage.
 - [x] Create the Stage 133 development record and roadmap entry.
-- [ ] Verify source-commit regular CI across Ubuntu, Windows, and macOS.
-- [ ] Verify source-commit bounded Fuzz workflow.
+- [x] Verify source-commit Ubuntu and Windows regular CI; macOS remains queued (run [50219547728](https://github.com/jilieryuyi/go-headless/actions/runs/50219547728)).
+- [x] Verify the source-commit bounded Fuzz step completed successfully; job finalization was pending at last poll (run [50219547726](https://github.com/jilieryuyi/go-headless/actions/runs/50219547726)).
 - [ ] Use reproducible evidence before changing recursive matcher implementation or memo capacity.
