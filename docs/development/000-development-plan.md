@@ -2256,3 +2256,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement disabled-state propagation from ancestor disabled fieldsets.
 - [ ] Verify focused/full tests, vet, and cross-platform CI on the exact implementation head.
 - Detailed record: [224-stage-2-css-disabled-fieldset-inheritance.md](224-stage-2-css-disabled-fieldset-inheritance.md).
+
+
+### Stage 225 — CSS disabled optgroup propagation
+
+- [x] Audit option/optgroup disabled-state rules.
+- [x] Add root `css_test.go` coverage for inherited option disabledness and direct attributes.
+- [x] Implement option disabled-state inheritance from a disabled parent optgroup.
+- [ ] Verify focused/full tests, vet, and cross-platform CI on the exact implementation head.
+- Detailed record: [225-stage-2-css-disabled-optgroup-propagation.md](225-stage-2-css-disabled-optgroup-propagation.md).
