@@ -1853,3 +1853,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ubuntu tests/vet passed; Windows in progress and macOS queued.
 - [ ] Complete cross-platform tests/vet and bounded selector Fuzz.
 - Detailed record: [Stage 209](development/209-stage-2-css-has-relative-list-error-handling.md).
+
+
+### Stage 210 — CSS :has() escaped nested pseudo detection
+
+**Status: IN PROGRESS**
+
+- [x] Identify escaped pseudo-name bypass in nested :has() detection.
+- [ ] Add regression tests and implement decoded-name detection.
+- [ ] Verify full tests/vet, cross-platform CI, and bounded Fuzz.
+- Detailed record: [Stage 210](development/210-stage-2-css-has-escaped-nesting-detection.md).
