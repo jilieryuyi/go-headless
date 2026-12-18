@@ -722,3 +722,13 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Preserve adjacent-sibling filtering for later sibling subtrees.
 - [x] Add combined descendant, adjacent, general-sibling, and negative regressions in root `css_test.go`.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+- [Stage 2 CSS `:has()` irrelevant candidate-region skipping](development/121-stage-2-css-has-irrelevant-region-skipping.md)
+
+### Stage 121 — Skip irrelevant `:has()` candidate regions
+
+- [x] Skip descendant traversal without descendant/child-relative branches.
+- [x] Skip sibling traversal without sibling-relative branches.
+- [x] Preserve adjacent/general-sibling traversal bounds.
+- [x] Add positive and negative region-isolation regressions in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
