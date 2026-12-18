@@ -2424,3 +2424,12 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated root css_test.go positive/negative regressions.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [241-stage-2-css-required-select-placeholder-validity.md](241-stage-2-css-required-select-placeholder-validity.md).
+
+
+### Stage 242 — CSS select placeholder display-size parsing
+
+- [ ] Audit default versus present `size` attribute parsing for placeholder-label applicability.
+- [ ] Require a valid display size of exactly one; reject zero, malformed, and signed values.
+- [ ] Add colocated root `css_test.go` regressions.
+- [ ] Verify focused/full tests, vet, cross-platform CI, and bounded CSS fuzzing.
+- Detailed record: [242-stage-2-css-select-placeholder-display-size-parsing.md](242-stage-2-css-select-placeholder-display-size-parsing.md).
