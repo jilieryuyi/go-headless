@@ -7702,3 +7702,56 @@ func TestCSSValidityPseudoClassesComposeWithFormStates(t *testing.T) {
   if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
  }
 }
+
+
+func TestCSSInRangeAndOutOfRangePseudoClasses(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="number-inside" type="number" min="1" max="10" value="5">
+  <input id="number-at-min" type="number" min="1" max="10" value="1">
+  <input id="number-at-max" type="number" min="1" max="10" value="10">
+  <input id="number-below" type="number" min="1" max="10" value="0">
+  <input id="number-above" type="number" min="1" max="10" value="11">
+  <input id="number-no-bounds" type="number" value="5">
+  <input id="number-bad" type="number" min="1" max="10" value="abc">
+  <input id="range-default-low" type="range" value="-1">
+  <input id="range-default-high" type="range" value="101">
+  <input id="range-custom" type="range" min="10" max="20" value="15">
+  <input id="range-custom-out" type="range" min="10" max="20" value="21">
+  <input id="text-with-bounds" type="text" min="1" max="10" value="5">
+  <input id="disabled-number" type="number" min="1" max="10" value="0" disabled="">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+ for _, selector := range []string{
+  `#number-inside:in-range`, `#number-at-min:in-range`,
+  `#number-at-max:in-range`, `#range-custom:in-range`,
+  `#number-below:out-of-range`, `#number-above:out-of-range`,
+  `#range-default-low:out-of-range`, `#range-default-high:out-of-range`,
+  `#range-custom-out:out-of-range`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
+ }
+ for _, selector := range []string{
+  `#number-below:in-range`, `#number-above:in-range`,
+  `#number-inside:out-of-range`, `#number-no-bounds:in-range`,
+  `#number-bad:out-of-range`, `#text-with-bounds:in-range`,
+  `#disabled-number:out-of-range`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil { t.Errorf("findCSSMatch(%q) unexpectedly matched", selector) }
+ }
+}
+
+func TestCSSRangePseudoClassesComposeWithValidityAndDisabled(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <input id="number-in" type="number" min="0" max="10" value="5">
+  <input id="number-out" type="number" min="0" max="10" value="11">
+  <input id="number-disabled" type="number" min="0" max="10" value="11" disabled="">
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+ for _, selector := range []string{
+  `#number-in:in-range:valid`,
+  `#number-out:out-of-range:invalid`,
+  `#number-disabled:disabled:not(:out-of-range)`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil { t.Errorf("findCSSMatch(%q) = nil, want match", selector) }
+ }
+}
