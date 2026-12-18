@@ -6643,11 +6643,11 @@ func TestCSSHasRelativeSelectorListSpecificityUsesMaximumBranch(t *testing.T) {
 	}{
 		{
 			name:     "escaped ID branch wins over a more-class-heavy branch",
-			selector: `.target:has(> .child\\2B item + #a\\3E b, + .other.featured)\`,
+			selector: `.target:has(> .child\\2B item + #a\\3E b, + .other.featured)`,
 		},
 		{
 			name:     "reversing relative branch order preserves maximum specificity",
-			selector: `.target:has(+ .other.featured, > .child\\2B item + #a\\3E b)\`,
+			selector: `.target:has(+ .other.featured, > .child\\2B item + #a\\3E b)`,
 		},
 	}
 	for _, tc := range cases {
