@@ -200,3 +200,97 @@ func TestCSSNestedFieldsetValidityAggregatesDescendantControls(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSFormAggregateValidityIncludesRequiredRadioGroupState(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="required-form">
+   <input type="radio" name="choice" id="required-member" required>
+   <input type="radio" name="choice" id="peer-member">
+  </form>
+  <form id="other-form">
+   <input type="radio" name="choice" id="other-checked" checked>
+  </form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#required-form:invalid`,
+  `#required-member:invalid`,
+  `#peer-member:invalid`,
+  `#other-form:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#required-form:valid`,
+  `#other-form:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
+
+func TestCSSFormAggregateValidityAcceptsCheckedRadioGroupMember(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="owner">
+   <input type="radio" name="choice" id="required-member" required>
+   <input type="radio" name="choice" id="checked-member" checked>
+   <input type="radio" name="choice" id="peer-member">
+  </form>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#owner:valid`,
+  `#required-member:valid`,
+  `#checked-member:valid`,
+  `#peer-member:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#owner:invalid`,
+  `#required-member:invalid`,
+  `#peer-member:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
+
+func TestCSSFormAggregateValidityRespectsExternalRadioFormOwners(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <form id="owner"></form>
+  <form id="other"></form>
+  <input type="radio" name="shared" form="owner" id="owner-required" required>
+  <input type="radio" name="shared" form="owner" id="owner-checked" checked>
+  <input type="radio" name="shared" form="other" id="other-required" required>
+ </body></html>`))
+ if err != nil { t.Fatal(err) }
+
+ for _, selector := range []string{
+  `#owner:valid`,
+  `#owner-required:valid`,
+  `#owner-checked:valid`,
+  `#other:invalid`,
+  `#other-required:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+  }
+ }
+ for _, selector := range []string{
+  `#owner:invalid`,
+  `#other:valid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got != nil {
+   t.Errorf("findCSSMatch(%q) unexpectedly matched", selector)
+  }
+ }
+}
