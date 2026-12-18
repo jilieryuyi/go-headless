@@ -1720,3 +1720,9 @@ Stage 180/181 follow-up: Fuzz runs 50264143157 and 50264217317 failed at test co
 
 - Go run 50264778996: Ubuntu and Windows passed; macOS queued. CSS Fuzz run 50264779011 in progress.
 - Stage 183 exact-head Go run 50264898370: Ubuntu and Windows passed; macOS queued. CSS Fuzz run 50264898511 in progress.
+
+
+### Stage 183 exact test-head CI
+
+- Go run 50264919694: Ubuntu and Windows passed; macOS queued.
+- CSS Fuzz run 50264919675 remains in progress. Stage 183 stays open pending remaining jobs.
