@@ -10,8 +10,8 @@ Exercise escaped identifier delimiters and commas inside quoted attribute-select
 - [x] Include an escaped comma in an identifier and commas in quoted attribute values.
 - [x] Assert successful parsing and serialize/parse round-trip.
 - [x] Assert malformed attribute and function delimiter boundaries are rejected.
-- [ ] Verify exact-head regular CI across Ubuntu, macOS, and Windows.
-- [ ] Verify exact-head bounded relative-selector Fuzz workflow.
+- [x] Verify regular CI on Ubuntu, macOS, and Windows (run [50243027819](https://github.com/jilieryuyi/go-headless/actions/runs/50243027819)).
+- [ ] Verify bounded relative-selector Fuzz workflow (run [50243027753](https://github.com/jilieryuyi/go-headless/actions/runs/50243027753); still running at the latest check).
 
 ## Implementation
 
