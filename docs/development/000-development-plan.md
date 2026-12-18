@@ -774,3 +774,12 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Keep branching descendant/general-sibling paths on memoized matching.
 - [x] Add positive and negative mixed-chain regression tests in root `css_test.go`.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+
+
+### Stage 117 — Cover leading sibling `:has()` relative selectors
+
+- [x] Cover leading adjacent-sibling (`+`) with a child combinator.
+- [x] Cover leading general-sibling (`~`) with a descendant combinator.
+- [x] Add a negative unrelated-sibling case.
+- [x] Keep CSS regression coverage in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
