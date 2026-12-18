@@ -2197,7 +2197,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Implement `:lang()` normalization and nearest-ancestor matching.
 - [x] Intermediate implementation-head Ubuntu full tests/vet passed (run `50285135375`).
 - [x] Diagnose `xml:lang` representation in HTML parsing; recognize unnamespaced `xml:lang` as well as namespaced XML attributes (commit `5b807373c8d2fca9809e52df9c6841d9c7a4ee40`).
-- [ ] Verify exact-fix expanded tests/vet (runs `50285568552` / `50285568671` queued).
+- [x] Exact-fix Ubuntu and Windows full tests/vet passed (run `50285568671`).
+- [ ] macOS tests/vet remains queued (run `50285568671`).
 - Detailed record: [220-stage-2-css-lang-pseudo-class.md](220-stage-2-css-lang-pseudo-class.md).
 
 
@@ -2215,7 +2216,8 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add `css_test.go` coverage for checked inputs, selected options, and attribute presence.
 - [x] Implement static attribute-backed `:checked` matching.
 - [x] Diagnose shared Stage 220 `xml:lang` failure; implementation fix committed in `5b807373c8d2fca9809e52df9c6841d9c7a4ee40`.
-- [ ] Verify exact-fix tests, vet, and cross-platform CI (runs `50285568552` / `50285568671` queued).
+- [x] Exact-fix Ubuntu and Windows full tests/vet passed (run `50285568671`).
+- [ ] macOS tests/vet remains queued (run `50285568671`).
 - Detailed record: [221-stage-2-css-checked-pseudo-class.md](221-stage-2-css-checked-pseudo-class.md).
 
 
