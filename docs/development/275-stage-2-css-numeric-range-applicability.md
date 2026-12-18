@@ -31,3 +31,8 @@ For number inputs, CSS `:in-range` and `:out-of-range` only apply when the contr
 
 Implementation commit: [c78e629d6b19f47e8fc510a819f6eb48589bbe07](https://github.com/jilieryuyi/go-headless/commit/c78e629d6b19f47e8fc510a819f6eb48589bbe07).
 Test commits: [4842d2e791ce9f4a945be3d22d48cf2dcd5a5a5a](https://github.com/jilieryuyi/go-headless/commit/4842d2e791ce9f4a945be3d22d48cf2dcd5a5a5a), [b5554515235ca70350e11b5f28e09d9da57ab88e](https://github.com/jilieryuyi/go-headless/commit/b5554515235ca70350e11b5f28e09d9da57ab88e).
+
+## CI update
+
+- [x] Exact-head run [50305038877](https://github.com/jilieryuyi/go-headless/actions/runs/50305038877): Ubuntu and Windows full tests and vet passed.
+- [ ] macOS remained queued at last check.
