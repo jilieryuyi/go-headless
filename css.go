@@ -1566,8 +1566,9 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 		case ' ':
 			for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
 				if ancestor == anchor {
-					if index-1 == 0 { return true }
-					continue
+					// A relative selector cannot satisfy an earlier compound
+					// with an ancestor outside its :has() anchor.
+					return index-1 == 0
 				}
 				if ancestor.Type == xhtml.ElementNode && match(ancestor, index-1) {
 					return true
