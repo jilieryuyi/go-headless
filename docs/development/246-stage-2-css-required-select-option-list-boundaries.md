@@ -1,0 +1,30 @@
+# Stage 246 — CSS required select option-list traversal boundaries
+
+## Goal
+
+Ensure required-select analysis only considers option descendants belonging to the current select, and never imports options or selectedness from a nested select subtree in malformed or manually constructed DOM trees.
+
+## Plan and progress
+
+- [ ] Audit option-list traversal and identify subtree boundaries that belong to independent select controls.
+- [ ] Centralize option enumeration for a select, stopping at nested select elements and at option elements themselves.
+- [ ] Reuse the bounded option list for explicit selectedness and implicit first-option selection.
+- [ ] Add root `css_test.go` DOM-level regression proving a nested select's selected option cannot satisfy the outer select's required constraint.
+- [ ] Run full tests, vet, cross-platform CI, and bounded CSS fuzz; continue development regardless of CI failures.
+
+## Scope
+
+- Static DOM analysis only; no change to valid HTML select content behavior.
+- CSS tests remain colocated in root `css_test.go`.
+- Preserve existing optgroup, placeholder, disabled, multiple, and display-size semantics.
+
+## Progress log
+
+- Audit found recursive traversal currently descends into every descendant without stopping at a nested select. An inner select's selected option can therefore be mistaken for an option belonging to the outer select.
+
+## Commits
+
+- Plan: pending.
+- Implementation: pending.
+- Tests: pending.
+- Verification: pending.
