@@ -8387,3 +8387,25 @@ func TestCSSNamespaceQualifiedAttributeSelectorsPreserveDashMatchAndEscapedPipes
 		}
 	}
 }
+
+
+func TestCSSAttributeNamespaceContextPropagatesIntoFunctionalPseudoClasses(t *testing.T) {
+	withXLink := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg", Attr: []xhtml.Attribute{
+		{Namespace: "xlink", Key: "href", Val: "#shape"},
+	}}
+	withoutXLink := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg", Attr: []xhtml.Attribute{
+		{Key: "href", Val: "#plain"},
+	}}
+	rules := parseCSS("@namespace xlink \"http://www.w3.org/1999/xlink\";"+
+		"*|use:is([xlink|href]) { color: red; }"+
+		"*|use:not([xlink|href]) { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
+	}
+	if !rules[0].selectors[0].matches(withXLink) || rules[0].selectors[0].matches(withoutXLink) {
+		t.Error(":is() did not inherit attribute namespace bindings")
+	}
+	if rules[1].selectors[0].matches(withXLink) || !rules[1].selectors[0].matches(withoutXLink) {
+		t.Error(":not() did not inherit attribute namespace bindings")
+	}
+}
