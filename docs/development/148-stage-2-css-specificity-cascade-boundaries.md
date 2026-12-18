@@ -24,3 +24,14 @@ Audit the consistency of selector specificity calculation and cascade outcomes f
 ## Progress
 
 <badge>PLANNED</badge> Stage 147 is complete. Initial source inspection found specificity and cascade coverage for common functional pseudo-classes; this stage will focus on boundary combinations and testable tuple/cascade invariants before changing production code.
+
+
+## Initial implementation
+
+Added two regression tests to root `css_test.go`:
+- `TestCSSSpecificityFunctionalPseudoClassBoundaries` checks specificity tuples for nested `:is()`, `:not()`, `:where()`, `:has()`, and `:nth-child(... of ...)` / `:nth-last-child(... of ...)`.
+- `TestCSSSpecificityFunctionalPseudoClassCascadeAndSourceOrder` checks the specificity of non-matching ID branches in `:not()`, zero contribution from `:where()`, and source-order tie breaking.
+
+No production code has been changed. Implementation commits: `591def404e1782df85b6d00bfd85f379f79db10b` and `1dbd8b25ad5edae1586d34308d774ef4980e23b8`.
+
+Exact-head cross-platform test/vet and bounded Fuzz verification are pending.
