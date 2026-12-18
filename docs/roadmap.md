@@ -507,3 +507,12 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Document missing cascade origin and layer metadata as explicit implementation limitations.
 - [x] Skip unsupported standalone `revert` and `revert-layer` declarations rather than returning incorrect computed values.
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+
+
+- [Stage 2 CSS An+B whitespace tokenization](development/099-stage-2-css-nth-child-anb-whitespace-tokenization.md)
+
+### Stage 099 — CSS An+B whitespace token boundaries
+
+- [x] Normalize allowed CSS whitespace around the An+B sign and offset.
+- [x] Reject invalid token boundaries and malformed offsets.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
