@@ -2391,7 +2391,9 @@ func isCSSNameByteBefore(source string, index int) bool {
 }
 
 func splitCSSVarArguments(argument string) (name, fallback string, hasFallback bool) {
-	parenDepth, bracketDepth, braceDepth := 0, 0, 0
+	// Track the innermost simple block, not independent delimiter counts:
+	// a crossed closer must not expose a comma still inside an outer block.
+	stack := make([]byte, 0, 4)
 	quote := byte(0)
 	for i := 0; i < len(argument); i++ {
 		ch := argument[i]
@@ -2406,6 +2408,8 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 		if quote != 0 {
 			if ch == quote {
 				quote = 0
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
+				return trimCSSWhitespace(argument), "", false
 			}
 			continue
 		}
@@ -2414,20 +2418,19 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 			continue
 		}
 		switch ch {
-		case '(':
-			parenDepth++
-		case ')':
-			if parenDepth > 0 { parenDepth-- }
-		case '[':
-			bracketDepth++
-		case ']':
-			if bracketDepth > 0 { bracketDepth-- }
-		case '{':
-			braceDepth++
-		case '}':
-			if braceDepth > 0 { braceDepth-- }
+		case '(', '[', '{':
+			stack = append(stack, ch)
+		case ')', ']', '}':
+			if len(stack) == 0 {
+				continue
+			}
+			opening := stack[len(stack)-1]
+			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
+			if matches {
+				stack = stack[:len(stack)-1]
+			}
 		case ',':
-			if parenDepth == 0 && bracketDepth == 0 && braceDepth == 0 {
+			if len(stack) == 0 {
 				return trimCSSWhitespace(argument[:i]), trimCSSWhitespace(argument[i+1:]), true
 			}
 		}
