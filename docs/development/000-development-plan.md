@@ -2837,7 +2837,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 - [x] Audit `isCSSAggregateValidityContainerInvalid` and `cssRadioFormOwner`.
 - [x] Review existing aggregate validity coverage for form, fieldset, datalist, disabled controls, and external radio groups.
-- [ ] Add a generic explicit-form-owner regression in `css_validity_container_test.go`.
-- [ ] Verify aggregate validity follows resolved form ownership rather than DOM ancestry.
+- [x] Add a generic explicit-form-owner regression in `css_validity_container_test.go`.
+- [x] Verify aggregate validity follows resolved form ownership rather than DOM ancestry.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI.
 - Detailed record: [285-stage-2-css-aggregate-validity-form-owner-isolation.md](285-stage-2-css-aggregate-validity-form-owner-isolation.md).
