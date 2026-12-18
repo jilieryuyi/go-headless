@@ -3447,3 +3447,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep regression in css_validity_container_test.go; no production change was needed.
 - [ ] Local Go tests/vet unavailable; exact-head Actions pending. CI does not gate subsequent work.
 - Detailed record: [359-stage-2-css-contenteditable-disabled-fieldset-boundary.md](development/359-stage-2-css-contenteditable-disabled-fieldset-boundary.md).
+
+
+### Stage 360 — Contenteditable keyword parsing and form-control applicability
+**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+- [ ] Correct whitespace-padded contenteditable keyword handling to follow enumerated-attribute matching.
+- [ ] Cover ASCII case-insensitive keywords, invalid-value inheritance, and native input/textarea editability precedence.
+- [ ] Keep tests in css_validity_container_test.go; CI remains non-blocking.
+- Detailed record: [360-stage-2-css-contenteditable-keyword-and-control-applicability.md](development/360-stage-2-css-contenteditable-keyword-and-control-applicability.md).
