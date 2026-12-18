@@ -1,22 +1,22 @@
-# Stage 293 — Disabled select inheritance for option and optgroup
+# Stage 293 — Option/optgroup disabled-state ownership isolation
 
 ## Goal
 
-Make `:enabled` / `:disabled` state consistent across a disabled select and its descendant options/optgroups, including a select disabled by fieldset inheritance, while preserving the first-legend exception.
+Lock down the distinction between a disabled select and the disabled state of its option/optgroup descendants. An option is disabled by its own `disabled` attribute or a disabled containing optgroup; it does not become disabled merely because its owning select is disabled. A disabled fieldset disables the select control, while option/optgroup pseudo-class state remains independently determined.
 
 ## Plan and progress
 
-- [x] Inspect the disabled-state matcher and existing select/option/optgroup matrix.
-- [x] Identify the missing propagation: option and optgroup checked only their own/optgroup disabled attribute and ignored a disabled owning select.
-- [x] Extend the matcher to inherit disabledness from the nearest owning select, including fieldset-disabled selects.
-- [x] Add a colocated regression test in `css_disabled_state_test.go` for direct select disabledness, fieldset inheritance, first-legend exemption, and enabled-select controls.
+- [x] Inspect the `:enabled` / `:disabled` matcher and existing select/option/optgroup tests.
+- [x] Confirm the existing matcher intentionally keeps option/optgroup disabledness independent from the owning select.
+- [x] Add a colocated regression matrix in `css_disabled_state_test.go` for disabled select ownership, own disabled option/optgroup attributes, fieldset-disabled select, and first-legend exemption.
+- [x] Preserve the existing matcher semantics; reject select-to-option disabled-state propagation because it contradicts the established ownership contract.
 - [ ] Run focused and full CGO-disabled Go tests and `go vet`.
 - [ ] Record exact-head GitHub Actions results independently; queued or failing CI does not block Stage 294.
- 
+
 ## Scope
 
-Only static CSS pseudo-class matching for option/optgroup ownership is changed. Runtime DOM mutation, form submission, and unrelated select algorithms remain out of scope. Tests remain beside the CSS pseudo-class implementation.
+Static CSS pseudo-class state only. Runtime IDL state and form submission remain out of scope. Tests stay beside the CSS pseudo-class implementation.
 
 ## Status
 
-IMPLEMENTATION AND COLOCATED REGRESSION TEST COMMITTED; LOCAL TEST/VET AND EXACT-HEAD CI VALIDATION PENDING. The implementation follows the existing test contract that descendant options and optgroups reflect the disabled owning select. No CI success is claimed.
+COLOCATED REGRESSION TEST COMMITTED; IMPLEMENTATION UNCHANGED AFTER OWNERSHIP AUDIT. Validation remains pending. The existing `TestCSSDisabledOptionAndOptgroupStateIsIndependentOfSelect` contract is preserved. No CI success is claimed.
