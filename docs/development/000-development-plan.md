@@ -2713,3 +2713,13 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 - [x] Add colocated regressions in `css_test.go` for omitted/empty/invalid values, custom midpoint, min/max clamping, max-below-min, and `:valid`/`:invalid` composition.
 - [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; keep progressing if CI fails or queues.
 - Detailed record: [272-stage-2-css-range-value-sanitization.md](272-stage-2-css-range-value-sanitization.md).
+
+### Stage 273 — Range input step-value sanitization
+
+- [x] Audit `isCSSInputStepMismatch`: it applies number-input mismatch reporting directly to raw range `value` attributes, although HTML range controls sanitize step mismatches to the nearest allowed value when one exists.
+- [ ] Preserve exact rational step arithmetic and the existing number-input mismatch behavior.
+- [ ] For range inputs, derive the sanitized value from effective min/max, step base, and step; round to the nearest allowed value with ties toward positive infinity.
+- [ ] Respect bounds when choosing the nearest step; retain mismatch only when no step-aligned value exists within the range.
+- [ ] Add colocated regressions in `css_validity_container_test.go` for midpoint rounding, tie-up behavior, bounds, `step=any`, and number-input control cases.
+- [ ] Run focused/full CGO-disabled tests, vet, and exact-head cross-platform CI; continue despite queued or failing jobs.
+- Detailed record: [273-stage-2-css-range-step-sanitization.md](273-stage-2-css-range-step-sanitization.md).
