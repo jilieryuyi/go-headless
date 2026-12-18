@@ -2140,7 +2140,7 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
   if tag == "select" {
    selected := false
    hasExplicitSelection := false
-   var firstEligibleOption *xhtml.Node
+   var firstOption *xhtml.Node
    var walk func(*xhtml.Node)
    walk = func(current *xhtml.Node) {
     for child := current.FirstChild; child != nil; child = child.NextSibling {
@@ -2151,16 +2151,18 @@ func isCSSStaticallyValidControl(node *xhtml.Node) bool {
         selected = true
        }
       }
-      if firstEligibleOption == nil && !isCSSOptionDisabled(child) {
-       firstEligibleOption = child
+      if firstOption == nil {
+       firstOption = child
       }
      }
      walk(child)
     }
    }
    walk(node)
-   if !hasExplicitSelection && isCSSSelectDisplaySizeOne(node) && firstEligibleOption != nil {
-    selected = !isCSSSelectPlaceholderOption(node, firstEligibleOption)
+   if !hasExplicitSelection && isCSSSelectDisplaySizeOne(node) && firstOption != nil {
+    // Disabled state does not change the option that receives implicit
+    // selectedness; it is evaluated separately from option ordering.
+    selected = !isCSSSelectPlaceholderOption(node, firstOption)
    }
    if !selected { return false }
   } else if !hasValue || value == "" { return false }
