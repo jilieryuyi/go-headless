@@ -3589,7 +3589,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: PLANNED**
 - [x] Define stylesheet-scoped namespace mappings and matcher propagation semantics (design recorded in Stage 374 detail).
 - [x] Implement stylesheet-order `@namespace` declaration parsing and rule-local binding snapshots (`cbbb3b5`, `e754e82`).
-- [x] Add colocated namespace declaration parser tests (`222b7e6`, `5688b5c`).
+- [x] Add colocated namespace declaration parser tests (`222b7e6`, `5688b5c`, fixture isolation correction `78b8c45`).
+- [ ] Re-run exact-head CI after fixture correction; initial run `50332036518` failed in that parser test.
 - [ ] Implement namespace-qualified type / universal selector matching and nested functional pseudo-class propagation.
 - [ ] Add colocated mixed HTML / SVG / MathML selector regressions.
 - [ ] Verify cross-platform Go CI and CSS fuzzing; CI does not block Stage 375.
