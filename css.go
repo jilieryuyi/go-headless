@@ -674,7 +674,7 @@ func decodeCSSString(source string) (string, bool) {
 	var result strings.Builder
 	result.Grow(len(source))
 	for i := 0; i < len(source); {
-		if source[i] != '\\\\' {
+		if source[i] != '\\' {
 			r, size := utf8.DecodeRuneInString(source[i:])
 			if r == utf8.RuneError && size == 1 {
 				return "", false
@@ -687,8 +687,8 @@ func decodeCSSString(source string) (string, bool) {
 		if i >= len(source) {
 			return "", false
 		}
-		if source[i] == '\\n' || source[i] == '\\r' || source[i] == '\\f' {
-			if source[i] == '\\r' && i+1 < len(source) && source[i+1] == '\\n' {
+		if source[i] == '\n' || source[i] == '\r' || source[i] == '\f' {
+			if source[i] == '\r' && i+1 < len(source) && source[i+1] == '\n' {
 				i += 2
 			} else {
 				i++
@@ -705,7 +705,7 @@ func decodeCSSString(source string) (string, bool) {
 				return "", false
 			}
 			if i < len(source) && isCSSWhitespace(source[i]) {
-				if source[i] == '\\r' && i+1 < len(source) && source[i+1] == '\\n' {
+				if source[i] == '\r' && i+1 < len(source) && source[i+1] == '\n' {
 					i += 2
 				} else {
 					i++
