@@ -1590,11 +1590,11 @@ func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
 		var seen map[string]struct{}
 		for _, dependency := range parsed {
 			if _, exists := custom[dependency]; !exists { continue }
-			if seen == nil {
-				seen = make(map[string]struct{}, len(parsed))
+			if len(parsed) > 1 {
+				if seen == nil { seen = make(map[string]struct{}, len(parsed)) }
+				if _, duplicate := seen[dependency]; duplicate { continue }
+				seen[dependency] = struct{}{}
 			}
-			if _, duplicate := seen[dependency]; duplicate { continue }
-			seen[dependency] = struct{}{}
 			dependencies = append(dependencies, dependency)
 		}
 		references[name] = dependencies
