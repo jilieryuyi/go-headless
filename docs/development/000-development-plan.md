@@ -1407,3 +1407,14 @@ Stage 158 incremental update: added `:nth-last-child(... of ...)` maximum-argume
 - [x] Reproduced Unicode-wide folding and fixed attribute-name comparison with ASCII-only folding (commit `74fbcd0a`); attribute-value behavior is unchanged.
 - [ ] Validate exact production head `74fbcd0a`; Go/Fuzz runs `50255370124` and `50255370166` are queued. Continue subsequent stages independently.
 - Detailed record: [160-stage-2-css-attribute-name-ascii-case.md](160-stage-2-css-attribute-name-ascii-case.md).
+
+
+### Stage 161 — CSS shorthand top-level whitespace tokenization
+
+**Status: IN PROGRESS**
+
+- [x] Audit found `strings.Fields` in box-model shorthand expansion, which splits functional values containing whitespace.
+- [ ] Add regressions for `calc()` and nested `var()` tokens across margin, padding, and border-width.
+- [ ] Implement delimiter-aware top-level whitespace splitting; preserve escapes and nested components.
+- [ ] Validate with tests/vet and bounded CSS Fuzz; continue later stages regardless of CI queue/failure.
+- Detailed record: [161-stage-2-css-shorthand-whitespace-tokenization.md](161-stage-2-css-shorthand-whitespace-tokenization.md).
