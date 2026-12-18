@@ -8023,3 +8023,23 @@ func TestCSSRequiredSelectDoesNotCountDatalistOptions(t *testing.T) {
   }
  })
 }
+
+func TestCSSRequiredSelectImplicitSelectionInOptgroups(t *testing.T) {
+ doc, err := parseDocument(strings.NewReader(`<html><body>
+  <select id="optgroup-empty-first" required=""><optgroup><option value="">Empty</option><option value="a">A</option></optgroup></select>
+  <select id="optgroup-disabled-first" required=""><optgroup disabled=""><option value="a">Unavailable</option><option value="b">Also unavailable</option></optgroup></select>
+  <select id="optgroup-before-direct-placeholder" required=""><optgroup><option value="a">A</option></optgroup><option value="" selected="">Choose</option><option value="b">B</option></select>
+ </body></html>`))
+ if err != nil {
+  t.Fatal(err)
+ }
+ for _, selector := range []string{
+  `#optgroup-empty-first:valid`,
+  `#optgroup-disabled-first:valid`,
+  `#optgroup-before-direct-placeholder:invalid`,
+ } {
+  if got := findCSSMatch(doc.root, selector); got == nil {
+   t.Errorf("findCSSMatch(%q) = nil, want match", selector)
+  }
+ }
+}
