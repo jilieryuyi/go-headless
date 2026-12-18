@@ -5180,3 +5180,42 @@ func TestCSSGrammarKeywordsUseASCIICaseInsensitiveMatching(t *testing.T) {
 		t.Errorf("resolveCSSVariables(%q) = %q, %v; want unchanged input, true", unicodeLookalike, resolved, ok)
 	}
 }
+
+
+func TestCSSWhitespaceTokenizationDoesNotSplitUnicodeWhitespace(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "class", Val: "alpha\u00a0beta"},
+			{Key: "data-token", Val: "alpha\u00a0beta"},
+		},
+	}
+	if matchesCSSCompound(node, ".alpha") {
+		t.Error("class matching treated NBSP as a CSS class-token separator")
+	}
+	if matchesCSSAttributeSelector(node, "data-token~=alpha") {
+		t.Error("attribute ~= matching treated NBSP as a CSS whitespace separator")
+	}
+	if validCSSPropertyValue("overflow", "hidden\u00a0auto") {
+		t.Error("overflow validation treated NBSP as CSS whitespace")
+	}
+	if _, _, _, _, ok := parseCSSAttributeSelector("data-kind=\"Value\"\u00a0i"); ok {
+		t.Error("attribute selector accepted NBSP as whitespace before an i flag")
+	}
+
+	node.Attr[0].Val = "alpha\tbeta"
+	node.Attr[1].Val = "alpha\tbeta"
+	if !matchesCSSCompound(node, ".alpha") {
+		t.Error("class matching failed to split on CSS tab whitespace")
+	}
+	if !matchesCSSAttributeSelector(node, "data-token~=alpha") {
+		t.Error("attribute ~= matching failed to split on CSS tab whitespace")
+	}
+	if !validCSSPropertyValue("overflow", "hidden\t auto") {
+		t.Error("overflow validation rejected CSS tab whitespace")
+	}
+	if _, _, _, flag, ok := parseCSSAttributeSelector("data-kind=\"Value\"\ti"); !ok || flag != "i" {
+		t.Errorf("attribute selector failed to accept CSS tab whitespace before i flag: flag=%q ok=%v", flag, ok)
+	}
+}
