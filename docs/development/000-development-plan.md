@@ -688,7 +688,7 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Reproduce nested descendant matching where the nearest compound cannot satisfy an earlier child combinator.
 - [x] Backtrack across candidate ancestors while preserving combinator semantics.
 - [x] Keep the regression in root `css_test.go`.
-- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
+- [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50213169949).
 
 
 ### Stage 107 — `:has()` general-sibling backtracking regression
