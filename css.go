@@ -2170,20 +2170,28 @@ func cssCustomPropertyReferences(value string) []string {
 			}
 			continue
 		}
-		if ch == '\\' {
-			i++
-			if i < len(value) { i++ }
+		open, isVar := findCSSVarFunctionOpen(value, i)
+		if !isVar {
+			if ch == '\\' {
+				next := consumeCSSEscape(value, i)
+				if next <= i+1 { break }
+				i = next
+			} else {
+				i++
+			}
 			continue
 		}
-		isVar := i+4 <= len(value) && asciiLower(value[i:i+4]) == "var("
-		if isVar && isCSSNameByteBefore(value, i) { isVar = false }
-		if !isVar { i++; continue }
 
-		start := i + 4
+		start := open + 1
 		depth, quote, end := 1, byte(0), start
 		for ; end < len(value); end++ {
 			current := value[end]
-			if current == '\\' { end++; continue }
+			if current == '\\' {
+				next := consumeCSSEscape(value, end)
+				if next <= end+1 { break }
+				end = next - 1
+				continue
+			}
 			if quote != 0 {
 				if current == quote { quote = 0 }
 				continue
@@ -2251,24 +2259,29 @@ func resolveCSSVariables(value string, custom map[string]string, stack map[strin
 			}
 			continue
 		}
-		if ch == '\\' {
-			out.WriteByte(ch)
-			i++
-			if i < len(value) { out.WriteByte(value[i]); i++ }
-			continue
-		}
-		isVar := i+4 <= len(value) && asciiLower(value[i:i+4]) == "var("
-		if isVar && isCSSNameByteBefore(value, i) { isVar = false }
+		open, isVar := findCSSVarFunctionOpen(value, i)
 		if !isVar {
-			out.WriteByte(ch)
-			i++
+			if ch == '\\' {
+				next := consumeCSSEscape(value, i)
+				if next <= i+1 { return "", false }
+				out.WriteString(value[i:next])
+				i = next
+			} else {
+				out.WriteByte(ch)
+				i++
+			}
 			continue
 		}
-		start := i + 4
+		start := open + 1
 		depth, quote, end := 1, byte(0), start
 		for ; end < len(value); end++ {
 			current := value[end]
-			if current == '\\' { end++; continue }
+			if current == '\\' {
+				next := consumeCSSEscape(value, end)
+				if next <= end+1 { break }
+				end = next - 1
+				continue
+			}
 			if quote != 0 {
 				if current == quote { quote = 0 }
 				continue
@@ -2321,6 +2334,42 @@ func decodeCSSCustomPropertyName(name string) (string, bool) {
 func isCSSNameByte(ch byte) bool {
 	return ch >= 0x80 || ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' ||
 		ch >= '0' && ch <= '9' || ch == '-' || ch == '_' || ch == '\\'
+}
+
+// findCSSVarFunctionOpen consumes a CSS identifier at start and reports
+// its opening parenthesis when the decoded function name is ASCII-insensitive
+// "var". Escaped spellings such as v\\61r( are therefore recognized.
+func findCSSVarFunctionOpen(source string, start int) (int, bool) {
+	if start < 0 || start >= len(source) || isCSSNameByteBefore(source, start) {
+		return -1, false
+	}
+	end := start
+	for end < len(source) {
+		if source[end] == '\\\\' {
+			next := consumeCSSEscape(source, end)
+			if next <= end+1 {
+				return -1, false
+			}
+			end = next
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(source[end:])
+		if r == utf8.RuneError && size == 1 {
+			return -1, false
+		}
+		if !isCSSNameChar(r) {
+			break
+		}
+		end += size
+	}
+	if end == start || end >= len(source) || source[end] != '(' {
+		return -1, false
+	}
+	decoded, ok := decodeCSSIdentifier(source[start:end])
+	if !ok || asciiLower(decoded) != "var" {
+		return -1, false
+	}
+	return end, true
 }
 
 // isCSSNameByteBefore reports whether the byte immediately before index is
