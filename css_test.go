@@ -6460,7 +6460,7 @@ func TestCSSSelectorEscapedIdentifierSpecificityInsideIs(t *testing.T) {
 	if got, _ := style.Get("color"); got != "red" { t.Errorf("escaped ID specificity inside :is() color = %q, want red", got) }
 }
 func FuzzCSSSelectorParserRoundTrip(f *testing.F) {
-	f.Add(`div:has(> .child\\2B item + #a\\3E b)`,)
+	f.Add(`div:has(> .child\2B item + #a\3E b)`)
 	for _, seed := range []string{
 		`[data\3D key=value]`,
 		`[data\7E key~=value]`,
@@ -6591,9 +6591,9 @@ func TestCSSHasEscapedRelativeSelectorMatchingAcrossSiblingCombinators(t *testin
 		name     string
 		selector string
 	}{
-		{name: "adjacent sibling", selector: `div:has(> .child\\2B item + #a\\3E b)`},
-		{name: "general sibling", selector: `div:has(> .child\\2B item ~ #a\\3E b)`},
-		{name: "child and adjacent sibling chain", selector: `body:has(> div > .child\\2B item + #a\\3E b)`},
+		{name: "adjacent sibling", selector: `div:has(> .child\2B item + #a\3E b)`},
+		{name: "general sibling", selector: `div:has(> .child\2B item ~ #a\3E b)`},
+		{name: "child and adjacent sibling chain", selector: `body:has(> div > .child\2B item + #a\3E b)`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
