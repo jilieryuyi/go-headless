@@ -3044,3 +3044,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Include eligible required select/textarea controls as positive aggregate-invalid cases.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 315 independently.
 - Detailed record: [314-stage-2-css-datalist-select-textarea-validity.md](development/314-stage-2-css-datalist-select-textarea-validity.md).
+
+### Stage 315 — Selected disabled options and required-select validity
+**Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
+- [x] Verify explicitly selected non-empty disabled options remain selected values.
+- [x] Cover selected options inside disabled optgroups.
+- [x] Verify a selected disabled empty placeholder remains value-missing.
+- [x] Assert select, fieldset, and form aggregate states.
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 316 independently.
+- Detailed record: [315-stage-2-css-required-select-disabled-selected-options.md](development/315-stage-2-css-required-select-disabled-selected-options.md).
