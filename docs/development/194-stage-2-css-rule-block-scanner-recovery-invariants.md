@@ -7,9 +7,9 @@ Extend malformed-input coverage from declaration parsing to the complete stylesh
 ## Plan and progress
 
 - [x] Audit `parseCSS`, `findCSSBlockStart`, and `findCSSBlockEnd` plus existing malformed-rule regressions.
-- [ ] Add bounded rule-scanner Fuzz target with nested/malformed stylesheet seeds.
-- [ ] Assert deterministic rule extraction, non-empty selector groups, valid emitted properties, and valid declaration values.
-- [ ] Add table-driven regressions proving malformed nested rules do not consume a subsequent independent top-level rule.
+- [x] Add bounded rule-scanner Fuzz target with nested/malformed stylesheet seeds.
+- [x] Assert deterministic rule extraction, non-empty selector groups, valid emitted properties, and valid declaration values.
+- [x] Add table-driven regression proving malformed nested rules do not consume a subsequent independent top-level rule.
 - [ ] Verify focused/full tests, vet, three-platform CI, and bounded CSS fuzz; record exact-head results.
 
 ## Findings
@@ -20,8 +20,14 @@ Extend malformed-input coverage from declaration parsing to the complete stylesh
 
 ## Implementation
 
-Pending.
+- Added `FuzzCSSRuleBlockScannerInvariants` to root `css_test.go`. It bounds input at 8192 bytes, seeds valid and malformed rules/at-rules, crossed delimiters, malformed strings, escaped delimiters, comments, and unclosed component values.
+- The Fuzz target asserts repeatable `parseCSS` output, non-empty selector groups, valid emitted property names, and non-empty structurally valid declaration values.
+- Added `TestParseCSSRuleScannerRecoversIndependentRulesAfterMalformedBlocks` for malformed nested-function and nested-at-rule recovery. Existing malformed-string recovery coverage was reused rather than duplicated.
+- Removed an overlapping test fixture after reviewing existing `TestParseCSSRecoversAfterUnterminatedStringInRuleBody`; this preserves the established behavior that the malformed first rule can still yield its valid trailing declaration.
+- All CSS tests remain in root `css_test.go`. Audit did not establish a production-code defect, so no speculative parser change was made.
 
 ## Verification
 
-Pending exact-head verification.
+- Initial Fuzz/regression commit: `184de984f5aa6a93cec36f5f0e97a8a14463f18e`.
+- Corrected final code-test head: `7fd3722fbd20f1ce15753b0014a1e9e1f098caee`.
+- Exact-head CI and Fuzz status pending; local Go tests/vet were not run in this GitHub-only editing session.
