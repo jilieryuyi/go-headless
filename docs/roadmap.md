@@ -516,3 +516,14 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Normalize allowed CSS whitespace around the An+B sign and offset.
 - [x] Reject invalid token boundaries and malformed offsets.
 - [x] Verify exact-head tests and vet on Ubuntu, macOS, and Windows (Run 50210953524).
+
+
+- [Stage 2 CSS :nth-child(An+B of S) selector filtering](development/100-stage-2-css-nth-child-of-selector-filtering.md)
+
+### Stage 100 — CSS :nth-child(An+B of S) selector filtering
+
+- [x] Parse and normalize the top-level `of` selector-list clause.
+- [x] Count filtered siblings for forward and reverse indexing.
+- [x] Include filter-list maximum specificity.
+- [x] Keep regression tests grouped in root `css_test.go`.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows.
