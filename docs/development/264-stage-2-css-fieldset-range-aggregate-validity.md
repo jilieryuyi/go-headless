@@ -16,3 +16,12 @@ Verify fieldset aggregate validity across nested fieldsets and disabled-fieldset
 ## Status
 
 - Plan recorded; integration tests pending.
+
+## Progress update
+
+- [x] Added nested inner/outer fieldset range-failure coverage.
+- [x] Added disabled-only and first-legend exception coverage.
+- [x] Kept tests in `css_validity_container_test.go`.
+- [ ] Exact-head tests and vet pending.
+
+Test commit: [9e8050d3d8ecf2c34e8457c4668af1e30b86a092](https://github.com/jilieryuyi/go-headless/commit/9e8050d3d8ecf2c34e8457c4668af1e30b86a092).
