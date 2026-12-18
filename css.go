@@ -2155,6 +2155,49 @@ func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
 
 // cssCustomPropertyReferences extracts var() references without interpreting
 // quoted or escaped text. It scans inside fallback arguments as well.
+
+ // findCSSFunctionEnd returns the matching closing parenthesis for a function
+ // whose opening parenthesis is immediately before start. Nested CSS simple
+ // blocks protect delimiters of other block types; strings and escapes are
+ // consumed atomically.
+func findCSSFunctionEnd(value string, start int) (int, bool) {
+	parenDepth, bracketDepth, braceDepth := 1, 0, 0
+	var quote byte
+	for i := start; i < len(value); i++ {
+		ch := value[i]
+		if ch == '\\' {
+			next := consumeCSSEscape(value, i)
+			if next <= i+1 { return 0, false }
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote { quote = 0 }
+			continue
+		}
+		if ch == '"' || ch == 39 { quote = ch; continue }
+		switch ch {
+		case '(':
+			parenDepth++
+		case ')':
+			if parenDepth > 1 {
+				parenDepth--
+			} else if bracketDepth == 0 && braceDepth == 0 {
+				return i, true
+			}
+		case '[':
+			bracketDepth++
+		case ']':
+			if bracketDepth > 0 { bracketDepth-- }
+		case '{':
+			braceDepth++
+		case '}':
+			if braceDepth > 0 { braceDepth-- }
+		}
+	}
+	return 0, false
+}
+
 func cssCustomPropertyReferences(value string) []string {
 	var references []string
 	for i := 0; i < len(value); {
@@ -2183,26 +2226,8 @@ func cssCustomPropertyReferences(value string) []string {
 		}
 
 		start := open + 1
-		depth, quote, end := 1, byte(0), start
-		for ; end < len(value); end++ {
-			current := value[end]
-			if current == '\\' {
-				next := consumeCSSEscape(value, end)
-				if next <= end+1 { break }
-				end = next - 1
-				continue
-			}
-			if quote != 0 {
-				if current == quote { quote = 0 }
-				continue
-			}
-			if current == '"' || current == 39 { quote = current; continue }
-			if current == '(' { depth++ } else if current == ')' {
-				depth--
-				if depth == 0 { break }
-			}
-		}
-		if end >= len(value) || depth != 0 { break }
+		end, found := findCSSFunctionEnd(value, start)
+		if !found { break }
 		name, _, _ := splitCSSVarArguments(value[start:end])
 		if decodedName, ok := decodeCSSCustomPropertyName(name); ok {
 			references = append(references, decodedName)
@@ -2282,26 +2307,8 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 			continue
 		}
 		start := open + 1
-		depth, quote, end := 1, byte(0), start
-		for ; end < len(value); end++ {
-			current := value[end]
-			if current == '\\' {
-				next := consumeCSSEscape(value, end)
-				if next <= end+1 { break }
-				end = next - 1
-				continue
-			}
-			if quote != 0 {
-				if current == quote { quote = 0 }
-				continue
-			}
-			if current == '"' || current == 39 { quote = current; continue }
-			if current == '(' { depth++ } else if current == ')' {
-				depth--
-				if depth == 0 { break }
-			}
-		}
-		if end >= len(value) || depth != 0 { return "", false }
+		end, found := findCSSFunctionEnd(value, start)
+		if !found { return "", false }
 		name, fallback, hasFallback := splitCSSVarArguments(value[start:end])
 		decodedName, validName := decodeCSSCustomPropertyName(name)
 		if !validName { return "", false }
