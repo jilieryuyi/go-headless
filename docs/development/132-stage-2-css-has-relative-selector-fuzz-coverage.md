@@ -61,3 +61,7 @@ The added nested functional-pseudo seed is covered by a second run, [50219224645
 ## Seed validity correction
 
 A review of `normalizeCSSCompound` confirmed that nested `:has()` is intentionally rejected by `containsCSSHasPseudo`, consistent with the selector grammar. Therefore the earlier three-level nested-`:has()` seed did **not** reach recursive matching and was not a valid recursive-matcher test. Replaced it in commit `0a522c11ba4e68f7daafaaf01c8ee6a01078747e` with the valid nested functional selector `:is(:is(.target))`, which exercises nested functional-selector parsing/matching without violating the `:has()` restriction. The follow-up workflow for the prior seed must not be counted as meaningful recursive-matching coverage; the new source commit triggers fresh CI and fuzz verification.
+
+## Explicit nested-functional matcher regression test
+
+Added `TestCSSHasRelativeNestedIsFunctionalSelector` in root `css_test.go` (commit `435aa7a4f48872f95427698656c820aa08a0f0e2`). Unlike a fuzz seed alone, this test explicitly asserts that `:is(:is(.target))` is accepted and that `:has()` matching returns the expected positive and negative results on separate anchors. The new commit triggers fresh regular CI and bounded fuzz runs.
