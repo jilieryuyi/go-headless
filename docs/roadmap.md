@@ -1930,3 +1930,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Ubuntu full tests and vet passed.
 - [ ] Windows in progress; macOS queued (run `50282453126`).
 - Detailed record: [Stage 214](development/214-stage-1-dom-matches-closest.md).
+
+
+### Stage 215 — Element tree navigation and mutation
+
+**Status: IN PROGRESS**
+
+- [x] Audit current node wrapper and tree ownership behavior.
+- [ ] Add element navigation and safe tree mutation methods.
+- [ ] Add colocated DOM regression tests and cross-platform validation.
+- Detailed record: [Stage 215](development/215-stage-1-dom-tree-navigation-mutation.md).
