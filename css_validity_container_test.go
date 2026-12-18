@@ -2190,3 +2190,69 @@ func TestCSSDatalistBarredSelectAndTextareaDoNotInvalidateAggregates(t *testing.
 		}
 	}
 }
+
+
+func TestCSSRequiredSelectSelectedDisabledOptionsRemainSelectedValues(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<form id="disabled-option-form">
+			<fieldset id="disabled-option-fieldset">
+				<select id="selected-disabled-option" required>
+					<option value="blocked" selected disabled>Blocked value</option>
+					<option value="ready">Ready</option>
+				</select>
+			</fieldset>
+		</form>
+		<form id="disabled-optgroup-form">
+			<fieldset id="disabled-optgroup-fieldset">
+				<select id="selected-disabled-optgroup-option" required>
+					<optgroup label="Blocked" disabled>
+						<option value="blocked" selected>Blocked group value</option>
+					</optgroup>
+					<option value="ready">Ready</option>
+				</select>
+			</fieldset>
+		</form>
+		<form id="disabled-placeholder-form">
+			<fieldset id="disabled-placeholder-fieldset">
+				<select id="selected-disabled-placeholder" required>
+					<option value="" selected disabled>Choose</option>
+					<option value="ready">Ready</option>
+				</select>
+			</fieldset>
+		</form>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{
+		`#selected-disabled-option:valid`,
+		`#disabled-option-fieldset:valid`,
+		`#disabled-option-form:valid`,
+		`#selected-disabled-optgroup-option:valid`,
+		`#disabled-optgroup-fieldset:valid`,
+		`#disabled-optgroup-form:valid`,
+		`#selected-disabled-placeholder:invalid`,
+		`#disabled-placeholder-fieldset:invalid`,
+		`#disabled-placeholder-form:invalid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got == nil {
+			t.Errorf("findCSSMatch(%q) = nil, want a match", selector)
+		}
+	}
+	for _, selector := range []string{
+		`#selected-disabled-option:invalid`,
+		`#disabled-option-fieldset:invalid`,
+		`#disabled-option-form:invalid`,
+		`#selected-disabled-optgroup-option:invalid`,
+		`#disabled-optgroup-fieldset:invalid`,
+		`#disabled-optgroup-form:invalid`,
+		`#selected-disabled-placeholder:valid`,
+		`#disabled-placeholder-fieldset:valid`,
+		`#disabled-placeholder-form:valid`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("findCSSMatch(%q) unexpectedly matched #%s", selector, attribute(got, "id"))
+		}
+	}
+}
