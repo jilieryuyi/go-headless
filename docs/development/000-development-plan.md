@@ -2951,9 +2951,9 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect native editability, placeholder-shown, and range pseudo-class branches and their existing test modules.
 - [x] Identify foreign SVG / MathML local-name lookalikes that currently enter HTML input/textarea state logic.
-- [ ] Make native editability and placeholder applicability namespace-aware.
-- [ ] Restrict in-range/out-of-range applicability to HTML namespace inputs.
-- [ ] Add colocated SVG / MathML regressions and HTML integration-point positive controls.
+- [x] Make native editability and placeholder applicability namespace-aware in `css.go` (`fbd82cb`).
+- [x] Restrict in-range/out-of-range applicability to HTML namespace inputs in `css.go` (`fbd82cb`).
+- [x] Add colocated SVG / MathML regressions and HTML integration-point positive controls in `css_editability_test.go` and `css_input_state_test.go`.
 - [ ] Run local focused/full Go tests and vet when a checked-out workspace is available.
-- [ ] Verify exact-head Ubuntu, Windows, and macOS CI; CI does not block Stage 368.
+- [ ] Exact-head Go CI run [50326939999](https://github.com/jilieryuyi/go-headless/actions/runs/50326939999) is queued; CI does not block Stage 368.
 - Detailed record: [367-stage-2-css-editability-placeholder-range-namespace.md](367-stage-2-css-editability-placeholder-range-namespace.md).
