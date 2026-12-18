@@ -37,3 +37,10 @@ Make declaration/list splitting and malformed-component recovery use the same ty
 ## Verification
 
 Pending CI for exact code/test head `ba49458ad1f1a01412c8576de570dbdae0127278`.
+
+
+## CI snapshot
+
+- [ ] Exact-head Go run [50263473771](https://github.com/jilieryuyi/go-headless/actions/runs/50263473771): Ubuntu and Windows jobs are in progress; macOS is queued.
+- [ ] Bounded CSS Fuzz [run 50263473732](https://github.com/jilieryuyi/go-headless/actions/runs/50263473732) is in progress.
+- Stage remains IN PROGRESS; queued/running CI does not block further development.
