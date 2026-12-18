@@ -947,4 +947,4 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 
 - [x] Cover escaped LF and CRLF continuations in quoted attribute values.
 - [x] Assert delimiters remain scoped to strings and unescaped newlines are rejected.
-- [ ] Verify exact-head cross-platform CI and bounded Fuzz.
+- [x] Verify exact-head cross-platform CI and bounded Fuzz (CI [50244394727](https://github.com/jilieryuyi/go-headless/actions/runs/50244394727), Fuzz [50244394800](https://github.com/jilieryuyi/go-headless/actions/runs/50244394800)).
