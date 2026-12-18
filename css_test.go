@@ -3663,6 +3663,12 @@ func TestCSSHasMixedFunctionalSelectorNestingAndNotBoundaries(t *testing.T) {
 		t.Fatalf("mixed functional selector round-trip failed: ok=%v selectors=%d", ok, len(roundTrip))
 	}
 
+	// :is() uses a forgiving selector list, so an invalid nested :not()
+	// alternative is discarded when another valid alternative remains.
+	if _, ok := parseCSSRelativeSelectorList(":is(:where(.valid), :not(.other,))"); !ok {
+		t.Fatal("parseCSSRelativeSelectorList rejected :is() with one valid alternative and one invalid alternative")
+	}
+
 	for _, malformed := range []string{
 		":not()",
 		":not(.valid,)",
