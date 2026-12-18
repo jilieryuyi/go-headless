@@ -6,18 +6,19 @@ Strengthen malformed inline-style declaration handling with bounded fuzzing. Ens
 
 ## Planned work
 
-- [ ] Add `FuzzCSSDeclarationScannerDeterminism` to root `css_test.go`.
-- [ ] Seed nested functions, brackets/braces, escaped delimiters, quoted semicolons/colons, comments, invalid UTF-8, and unterminated constructs.
+- [x] Add `FuzzCSSDeclarationScannerDeterminism` to root `css_test.go`.
+- [x] Seed nested functions, brackets/braces, escaped delimiters, quoted semicolons/colons, comments, invalid UTF-8, and unterminated constructs.
 - [ ] Assert deterministic `ParseInlineStyle` output and bounded input handling without imposing unsupported CSS grammar assumptions.
 - [ ] Add focused recovery regression tests only if fuzzing or audit reveals a reproducible defect.
-- [ ] Add a separate 30-second declaration-scanner Fuzz step to `.github/workflows/css-has-fuzz.yml`.
+- [x] Add a separate 30-second declaration-scanner Fuzz step to `.github/workflows/css-has-fuzz.yml`.
 - [ ] Run all CSS Fuzz targets and cross-platform Go tests/vet.
 - [ ] Keep all CSS declaration tests together in root `css_test.go`; update the total plan and roadmap as work progresses.
 
 ## Progress
 
-Plan created before implementation. No production-code change is planned unless a reproducible defect is found.
+Plan created before implementation. Added deterministic `ParseInlineStyle` repeated-call comparison; no production-code change is made because no reproducible defect has been established yet.
 
 ## Validation
 
-Pending.
+- [ ] New Go and CSS Fuzz workflows are queued: [Go run 50253326485](https://github.com/jilieryuyi/go-headless/actions/runs/50253326485), [CSS Fuzz run 50253360629](https://github.com/jilieryuyi/go-headless/actions/runs/50253360629).
+- [ ] Confirm all four Fuzz targets execute for 30 seconds and cross-platform tests/vet pass.
