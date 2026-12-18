@@ -1239,3 +1239,8 @@ The repository CI runs these checks on Linux, macOS, and Windows. Never mark a c
 - [x] Reproduce descendant combinator ancestor backtracking failure on Ubuntu/macOS (run `50249514882`).
 - [x] Fix right-to-left matching to backtrack across descendant/general-sibling candidates with memoized node/compound states (production commit `4263ac9c`).
 - [ ] Validate fixed production head with cross-platform tests/vet and bounded Fuzz.
+
+
+- [x] Recursive backtracking matcher passed cross-platform tests/vet [50249625742](https://github.com/jilieryuyi/go-headless/actions/runs/50249625742) and bounded Fuzz [50249625632](https://github.com/jilieryuyi/go-headless/actions/runs/50249625632).
+- [x] Preserve allocation-free greedy fast path; invoke memoized backtracking only after greedy matching fails (commit `0d32d9c3`).
+- [ ] Validate optimized exact head: Go [50249826895](https://github.com/jilieryuyi/go-headless/actions/runs/50249826895), Fuzz [50249826872](https://github.com/jilieryuyi/go-headless/actions/runs/50249826872).
