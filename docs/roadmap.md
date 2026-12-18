@@ -2457,3 +2457,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for checked/unchecked members, distinct groups, and form-owner boundaries.
 - [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
 - Detailed record: [254-stage-2-css-indeterminate-radio-groups.md](development/254-stage-2-css-indeterminate-radio-groups.md).
+
+### Stage 255 — CSS :default form-owner boundaries
+
+**Status: IMPLEMENTED — VALIDATION PENDING**
+
+- [x] Resolve submit-button form ownership, including explicit `form` attributes.
+- [x] Select the first submit button associated with a form in document tree order.
+- [x] Add colocated tests for external controls, separate forms, and default checked/selected states.
+- [ ] Verify focused/full tests, vet, and exact-head cross-platform CI.
+- Detailed record: [255-stage-2-css-default-form-owner-boundaries.md](development/255-stage-2-css-default-form-owner-boundaries.md).
