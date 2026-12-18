@@ -1026,7 +1026,8 @@ func validCSSNthFormula(formula string) bool {
  a := parts[0]
  if a != "" && a != "+" && a != "-" { if _, err := strconv.Atoi(a); err != nil { return false } }
  b := parts[1]
- if b != "" && b != "+" && b != "-" { if _, err := strconv.Atoi(b); err != nil { return false } }
+ if b == "+" || b == "-" { return false }
+ if b != "" { if _, err := strconv.Atoi(b); err != nil { return false } }
  return true
 }
 
