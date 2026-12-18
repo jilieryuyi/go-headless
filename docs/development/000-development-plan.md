@@ -2670,7 +2670,7 @@ Stage 185 CI correction: run 50267596934 failed on both Ubuntu and Windows becau
 
 ### Stage 268 — CSS `:placeholder-shown` static matching
 
-- [x] Audit pseudo-class normalization: `placeholder-shown` is accepted by the parser but has no matcher branch.
+- [x] Audit pseudo-class normalization and matcher: `:placeholder-shown` was already implemented; Stage 268 adds regression coverage rather than duplicating the matcher.
 - [x] Match supported input types and textarea when a placeholder attribute is present and the static value is empty.
 - [x] Exclude unsupported input types, missing placeholder attributes, and non-empty values.
 - [x] Add colocated regressions in `css_placeholder_test.go`, including selector composition.
