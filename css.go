@@ -221,7 +221,7 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 	}
 	if len(rest) < 2 || (rest[0] != 34 && rest[0] != 39) || rest[len(rest)-1] != rest[0] { return "", "", false, false }
 	uri, ok = decodeCSSString(rest[1:len(rest)-1])
-	return prefix, uri, isDefault, ok && uri != ""
+	return prefix, uri, isDefault, ok
 }
 
 func findCSSBlockStart(source string) int {
