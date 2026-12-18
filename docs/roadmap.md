@@ -2066,7 +2066,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implement inherited `:lang()` matching.
 - [x] Intermediate implementation-head Ubuntu tests/vet passed.
 - [x] Diagnose and fix HTML parser's unnamespaced `xml:lang` attribute representation.
-- [ ] Verify exact-fix expanded tests/vet (runs `50285568552` / `50285568671` queued).
+- [x] Exact-fix Ubuntu and Windows tests/vet passed.
+- [ ] macOS remains queued (run `50285568671`).
 - Detailed record: [Stage 220](development/220-stage-2-css-lang-pseudo-class.md).
 
 
@@ -2087,7 +2088,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for checked inputs, selected options, and unchecked controls.
 - [x] Implement attribute-backed `:checked` matching.
 - [x] Diagnose shared Stage 220 `xml:lang` failure and apply the fix.
-- [ ] Verify exact-fix tests and vet across supported platforms (runs `50285568552` / `50285568671` queued).
+- [x] Exact-fix Ubuntu and Windows tests/vet passed.
+- [ ] macOS remains queued (run `50285568671`).
 - Detailed record: [Stage 221](development/221-stage-2-css-checked-pseudo-class.md).
 
 
