@@ -5839,3 +5839,18 @@ func TestParseCSSSkipsNestedAtRuleWithCommentedDelimiters(t *testing.T) {
 		t.Fatalf("retained selector = %q, want span", got)
 	}
 }
+
+
+func TestParseCSSDoesNotUseFollowingRuleCloserForMalformedFunctionRecovery(t *testing.T) {
+	source := `p { color: fn(broken; } span { transform: rotate(1deg); color: blue; }`
+	rules := parseCSS(source, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want only the following valid rule", len(rules))
+	}
+	if got := strings.Join(rules[0].selectors[0].parts, " "); got != "span" {
+		t.Fatalf("following selector = %q, want span", got)
+	}
+	if got := rules[0].declarations["color"].value; got != "blue" {
+		t.Fatalf("following rule color = %q, want blue", got)
+	}
+}
