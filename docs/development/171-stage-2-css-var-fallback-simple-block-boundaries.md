@@ -20,6 +20,7 @@ Split the first `var()` argument from its fallback only at a top-level comma. Co
 ## Progress
 
 - [x] Audit confirmed square/curly block nesting is not tracked by the current argument splitter.
-- [ ] Add focused splitter and resolver regressions in root `css_test.go`.
+- [x] Added fallback regressions for square/curly blocks, nested functions, quoted commas, escaped commas, and nested dependency references in root `css_test.go` (test commit `1c9034ea`).
 - [ ] Track parentheses, brackets, and braces and consume full CSS escapes.
-- [ ] Validate exact production head and record platform/Fuzz results.
+- [ ] Test-head Ubuntu passed; Windows in progress and macOS queued in run `50259403059`; test-head bounded Fuzz in progress in run `50259402911`.
+- [ ] Exact production-head tests in run `50259434602` and bounded Fuzz in run `50259434605` are in progress; CI remains non-blocking.
