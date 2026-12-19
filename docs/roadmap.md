@@ -4866,7 +4866,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go CI exposed an SCC classification defect in the previous active-path back-edge algorithm; replaced it with iterative Kosaraju decomposition in `css.go`.
 - [x] Kept the order-invariance regression beside `css.go` in root `css_test.go`.
 - [ ] Post-fix focused/full tests and vet pending; pre-fix Go [50433302455](https://github.com/jilieryuyi/go-headless/actions/runs/50433302455) failed on Ubuntu/Windows in the exhaustive four-node graph oracle (plus an existing computed-style expectation).
-- [ ] Post-fix exact-head Go [50433573000](https://github.com/jilieryuyi/go-headless/actions/runs/50433573000) and CSS Fuzz [50433573005](https://github.com/jilieryuyi/go-headless/actions/runs/50433573005) are running; CI does not block Stage 493.
+- [ ] Latest exact-head Go [50433666719](https://github.com/jilieryuyi/go-headless/actions/runs/50433666719) and CSS Fuzz [50433666683](https://github.com/jilieryuyi/go-headless/actions/runs/50433666683) are queued/running; CI does not block Stage 493.
 - Detailed record: [492-stage-2-css-cycle-graph-order-invariance.md](development/492-stage-2-css-cycle-graph-order-invariance.md).
 
 
@@ -4877,7 +4877,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added acyclic prefix/suffix nodes and verified expected cycle membership for all 514 properties.
 - [x] Kept the stress regression beside `css.go` in root `css_test.go`; no production mismatch demonstrated.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Pre-fix runs [50433375361](https://github.com/jilieryuyi/go-headless/actions/runs/50433375361) and [50433375430](https://github.com/jilieryuyi/go-headless/actions/runs/50433375430) started before the SCC correction; post-fix exact-head validation is running in [50433573000](https://github.com/jilieryuyi/go-headless/actions/runs/50433573000) and [50433573005](https://github.com/jilieryuyi/go-headless/actions/runs/50433573005). CI does not block Stage 494.
+- [ ] Latest exact-head Go [50433666719](https://github.com/jilieryuyi/go-headless/actions/runs/50433666719) and CSS Fuzz [50433666683](https://github.com/jilieryuyi/go-headless/actions/runs/50433666683) are queued/running; CI does not block Stage 494.
 - Detailed record: [493-stage-2-css-cycle-connected-components-stress.md](development/493-stage-2-css-cycle-connected-components-stress.md).
 
 
@@ -4896,5 +4896,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Remove comments before trimming outer fallback whitespace; existing quote-aware comment handling preserves comment-like strings and nested delimiters.
 - [x] Reuse colocated regressions in root `css_test.go` for leading fallback comments, comma/closer characters inside comments, and quoted comment markers.
-- [ ] Exact-head test/vet and CSS Fuzz CI pending; CI does not block Stage 496.
+- [ ] Latest exact-head Go [50433666719](https://github.com/jilieryuyi/go-headless/actions/runs/50433666719) and CSS Fuzz [50433666683](https://github.com/jilieryuyi/go-headless/actions/runs/50433666683) are queued/running; test/vet conclusions pending. CI does not block Stage 496.
 - Detailed record: [495-stage-2-css-var-fallback-comment-boundaries.md](development/495-stage-2-css-var-fallback-comment-boundaries.md).
