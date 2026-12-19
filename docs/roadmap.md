@@ -3991,3 +3991,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No implementation defect identified; no `css.go` change required.
 - [ ] Go CI [50420067428](https://github.com/jilieryuyi/go-headless/actions/runs/50420067428) and CSS fuzz [50420067316](https://github.com/jilieryuyi/go-headless/actions/runs/50420067316) are queued. Local Go tests/vet have not been run; CI does not block Stage 407.
 - Detailed record: [406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md](development/406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md).
+
+
+### Stage 407 — CSS custom-property fallback dependency-cycle integration
+**Status: PLANNED**
+
+- [x] Audit the dependency scanner/resolver contract and identify fallback-only dependency edges as the next integration boundary.
+- [ ] Add graph and computed-style regressions in root `css_test.go` for nested fallback-only cycles, acyclic controls, and outer use-site recovery.
+- [ ] Fix only demonstrated defects; record focused tests, Go CI, and CSS fuzz independently. CI does not block Stage 408.
+- Detailed record: [407-stage-2-css-var-fallback-dependency-cycle-integration.md](development/407-stage-2-css-var-fallback-dependency-cycle-integration.md).
