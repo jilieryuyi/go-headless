@@ -7659,3 +7659,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified serialization round-trip, positive matching, and computed-style cascade against a stronger .valid.active baseline.
 - [x] Kept coverage in root css_test.go beside the functional-selector recovery suite.
 - [ ] Verify exact-head Go test/vet and CSS fuzz; record each workflow independently.
+
+
+### Stage 669/670 CI checkpoint
+- [x] Go workflow run 5752 passed test and vet on Ubuntu, macOS, and Windows for the multi-layer forgiving recovery regression.
+- [ ] CSS fuzz run 1030 remains in progress; earlier run 1029 has completed relative-selector fuzz successfully, while comment-removal and later stages remain pending/in progress.
+- [ ] Stage 670 exact-head Go run 5755 and CSS fuzz run 1031 are in progress; no success claim until their own jobs complete.
