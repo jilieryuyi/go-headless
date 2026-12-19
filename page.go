@@ -126,10 +126,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	for range pendingChanges {
 		p.notifyChange(doc)
 	}
-	p.jsMu.Lock()
-	loadCallbacks := append([]func(*Page){}, p.onLoad...)
-	p.jsMu.Unlock()
-	for _, callback := range loadCallbacks { callback(p) }
+	p.notifyLoad(doc)
 	return nil
 }
 
@@ -276,6 +273,28 @@ func (p *Page) notifyChange(document *Document) {
 	p.jsMu.Unlock()
 	for _, callback := range callbacks { callback(document) }
 }
+
+func (p *Page) notifyLoad(document *Document) {
+	if p == nil || document == nil { return }
+	p.jsMu.Lock()
+	if p.document != document {
+		p.jsMu.Unlock()
+		return
+	}
+	callbacks := append([]func(*Page){}, p.onLoad...)
+	p.jsMu.Unlock()
+
+	for _, callback := range callbacks {
+		// A callback may synchronously navigate. Stop dispatching callbacks
+		// for this document once it is no longer the active page.
+		p.jsMu.Lock()
+		active := p.document == document
+		p.jsMu.Unlock()
+		if !active { return }
+		callback(p)
+	}
+}
+
 
 func (p *Page) notifyRequest(request *http.Request, response *http.Response, body []byte) {
 	if p == nil || request == nil || response == nil { return }
