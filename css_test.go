@@ -11709,3 +11709,62 @@ func TestCSSVarBorderShorthandHexEscapeTokenBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandEscapedStyleAndColorComponents(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#style-before { border: s\6flid 2px r\65 d; }
+			#color-before { border: r\65 d d\6ftted 3px; }
+			#style-color-only { border: s\6flid r\65 d; }
+			#custom-components {
+				--style: s\6flid;
+				--color: r\65 d;
+				--width: 4px;
+				border: var(--style) var(--width) var(--color);
+			}
+			#fallback-components { border: var(--missing, d\61 shed 5px b\6cue); }
+			#nested-fallback { border: var(--outer, var(--inner, s\6flid 6px r\65 d)); }
+			#fallback-style-color-only { border: var(--missing, s\6flid r\65 d); }
+		</style></head><body>
+			<p id="style-before"></p><p id="color-before"></p>
+			<p id="style-color-only"></p><p id="custom-components"></p>
+			<p id="fallback-components"></p><p id="nested-fallback"></p>
+			<p id="fallback-style-color-only"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id, want string
+	}{
+		{id: "style-before", want: "2px"},
+		{id: "color-before", want: "3px"},
+		{id: "custom-components", want: "4px"},
+		{id: "fallback-components", want: "5px"},
+		{id: "nested-fallback", want: "6px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); !ok || got != tc.want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
+			}
+		}
+	}
+
+	for _, id := range []string{"style-color-only", "fallback-style-color-only"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); ok {
+				t.Errorf("#%s style/color-only components unexpectedly expanded %s = %q", id, property, got)
+			}
+		}
+	}
+}
