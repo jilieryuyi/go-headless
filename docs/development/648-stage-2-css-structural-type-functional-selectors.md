@@ -1,6 +1,6 @@
 # Stage 648 — Structural type pseudos through functional selectors
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 ## Goal
 
@@ -8,10 +8,10 @@ Add regression coverage for `:first-of-type`, `:last-of-type`, and `:only-of-typ
 
 ## Plan
 
-- [ ] Add `TestCSSStructuralTypeFunctionalSelectorsAndCascade` to root `css_test.go`.
-- [ ] Cover mixed `p`/`span` siblings and singleton same-type sibling sets.
-- [ ] Exercise type-position pseudos through `:is()`, `:where()`, `:not()`, and `:has()`.
-- [ ] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
+- [x] Add `TestCSSStructuralTypeFunctionalSelectorsAndCascade` to root `css_test.go`.
+- [x] Cover mixed `p`/`span` siblings and singleton same-type sibling sets.
+- [x] Exercise type-position pseudos through `:is()`, `:where()`, `:not()`, and `:has()`.
+- [x] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
 
 ## File placement
@@ -21,6 +21,11 @@ Add regression coverage for `:first-of-type`, `:last-of-type`, and `:only-of-typ
 - `docs/development/000-development-plan.md` — cumulative plan.
 - `docs/roadmap.md` — roadmap.
 
+## Implementation commit
+
+- Test commit: `265b7032c4634d2dd55118bc80644296e5cfab90`.
+- No production change; this stage exercises existing type-position pseudo-class matching through functional and relative selectors.
+
 ## Validation
 
-Pending implementation and exact-head CI.
+Exact-head Go and CSS fuzz CI pending.
