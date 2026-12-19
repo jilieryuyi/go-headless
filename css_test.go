@@ -18373,3 +18373,63 @@ func TestCSSFunctionalAttributeSpecificityCascade(t *testing.T) {
 		t.Errorf("parent outline-color = %q (present %v), want blue", got, ok)
 	}
 }
+
+
+// TestCSSAttributeNamespaceAndEscapedNameMatching verifies namespace prefixes
+// and escaped attribute names resolve consistently during selector matching.
+func TestCSSAttributeNamespaceAndEscapedNameMatching(t *testing.T) {
+	const xlinkURI = "http://www.w3.org/1999/xlink"
+	const xmlURI = "http://www.w3.org/XML/1998/namespace"
+
+	html := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "DATA-STATE", Val: "ready"},
+			{Key: "data-role", Val: "main"},
+			{Key: "href", Val: "#local"},
+		},
+	}
+	svg := &xhtml.Node{
+		Type:      xhtml.ElementNode,
+		Data:      "use",
+		Namespace: "http://www.w3.org/2000/svg",
+		Attr: []xhtml.Attribute{
+			{Namespace: xlinkURI, Key: "href", Val: "#icon"},
+			{Namespace: xmlURI, Key: "lang", Val: "en"},
+			{Key: "href", Val: "#plain"},
+		},
+	}
+	namespaces := map[string]string{
+		"link": xlinkURI,
+		"xml":  xmlURI,
+	}
+
+	cases := []struct {
+		name      string
+		node      *xhtml.Node
+		selector  string
+		namespaces map[string]string
+		want      bool
+	}{
+		{name: "escaped hyphenated HTML attribute", node: html, selector: `[data\\2d state="ready"]`, want: true},
+		{name: "HTML attribute name is ASCII case insensitive", node: html, selector: `[data-state="ready"]`, want: true},
+		{name: "unprefixed attribute matches no namespace only", node: svg, selector: `[href="#plain"]`, want: true},
+		{name: "unprefixed attribute does not match namespaced attribute", node: svg, selector: `[href="#icon"]`, want: false},
+		{name: "named namespace alias", node: svg, selector: `[link|href="#icon"]`, namespaces: namespaces, want: true},
+		{name: "built in XML namespace", node: svg, selector: `[xml|lang="en"]`, namespaces: namespaces, want: true},
+		{name: "wildcard namespace matches namespaced attribute", node: svg, selector: `[*|href="#icon"]`, want: true},
+		{name: "wildcard namespace matches no namespace attribute", node: svg, selector: `[*|href="#plain"]`, want: true},
+		{name: "empty namespace excludes namespaced attribute", node: svg, selector: `[|href="#icon"]`, want: false},
+		{name: "empty namespace matches unqualified attribute", node: svg, selector: `[|href="#plain"]`, want: true},
+		{name: "unknown namespace prefix does not match", node: svg, selector: `[missing|href]`, namespaces: namespaces, want: false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := matchesCSSAttributeSelectorWithNamespaces(tc.node, tc.selector[1:len(tc.selector)-1], tc.namespaces); got != tc.want {
+				t.Errorf("matchesCSSAttributeSelectorWithNamespaces(%q) = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
