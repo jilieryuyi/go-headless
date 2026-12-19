@@ -4091,3 +4091,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production-code change was required.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 547.
 - Detailed record: [546-stage-2-css-namespace-prefix-case-sensitivity.md](546-stage-2-css-namespace-prefix-case-sensitivity.md).
+
+
+## Incremental development plan — Stage 547
+
+- [x] Plan escaped namespace prefix alias and decoded binding identity coverage.
+- [ ] Add colocated regressions in root `css_test.go`.
+- [ ] Verify equivalent escaped/plain redeclarations share one binding.
+- [ ] Fix production behavior only if tests demonstrate a defect.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 548.
+- Detailed record: [547-stage-2-css-escaped-namespace-prefix-aliases.md](547-stage-2-css-escaped-namespace-prefix-aliases.md).
