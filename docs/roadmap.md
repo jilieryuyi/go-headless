@@ -3667,7 +3667,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 380 — CSS at-rule keyword tokenization and case handling
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify case-sensitive at-rule checks and prefix lookalike acceptance.
-- [ ] Use complete ASCII case-insensitive at-keyword parsing for prelude rules.
-- [ ] Add colocated uppercase and keyword-boundary regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 381.
+- [x] Use complete ASCII case-insensitive at-keyword parsing for prelude rules (`242d276`).
+- [x] Add colocated uppercase and keyword-boundary regressions in css_test.go (`007f553`).
+- [ ] Verify tests, vet, and CSS fuzzing; initial runs [50414665514](https://github.com/jilieryuyi/go-headless/actions/runs/50414665514) and [50414665673](https://github.com/jilieryuyi/go-headless/actions/runs/50414665673) are for the implementation commit; test-commit validation is pending; CI does not block Stage 381.
 - Detailed record: [380-stage-2-css-at-rule-keyword-tokenization.md](development/380-stage-2-css-at-rule-keyword-tokenization.md).
