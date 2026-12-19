@@ -21,9 +21,10 @@ Lock down selector tokenizer behavior when comment-like bytes occur in quoted at
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
 
-- [ ] Add quoted-string and escaped-delimiter tokenizer tests.
-- [ ] Add nested function and comment adjacency cases.
-- [ ] Fix production code only if demonstrated necessary.
-- [ ] Record exact-head CI outcomes.
+- [x] Add quoted attribute-string cases containing `/*` and `*/`.
+- [x] Add escaped identifier delimiter case (`\\2f\\2a`).
+- [x] Add nested functional block and comment-adjacency cases, verifying comments are removed without inserting whitespace.
+- [x] Existing tokenizer behavior passed code inspection; no production change was justified.
+- [x] Triggered exact-head Go [50440927941](https://github.com/jilieryuyi/go-headless/actions/runs/50440927941) and CSS Fuzz [50440928026](https://github.com/jilieryuyi/go-headless/actions/runs/50440928026) for test commit `853a046929d0d09268e7babb13dd23f4f38ea453`; both queued at last check.
