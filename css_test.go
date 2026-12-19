@@ -26561,3 +26561,80 @@ func TestCSSTypeSelectorsUseNamespaceSensitiveLocalNameMatching(t *testing.T) {
 		t.Errorf("nested :has() specificity = %+v, want types:2", got)
 	}
 }
+
+
+// TestCSSLangPrecedenceIgnoresAttributeStorageOrder verifies HTML lang wins
+// over xml:lang independently of how the node stores its attributes.
+func TestCSSLangPrecedenceIgnoresAttributeStorageOrder(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Attr: []xhtml.Attribute{
+		{Key: "lang", Val: "de"},
+	}}
+	xmlFirst := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{
+		{Namespace: "xml", Key: "lang", Val: "fr"},
+		{Key: "lang", Val: "en"},
+	}}
+	langFirst := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{
+		{Key: "lang", Val: "en"},
+		{Namespace: "xml", Key: "lang", Val: "fr"},
+	}}
+	emptyLangXMLFirst := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{
+		{Namespace: "xml", Key: "lang", Val: "fr"},
+		{Key: "lang", Val: ""},
+	}}
+	for _, child := range []*xhtml.Node{xmlFirst, langFirst, emptyLangXMLFirst} {
+		parent.AppendChild(child)
+	}
+
+	cases := []struct {
+		name string
+		node *xhtml.Node
+		selector string
+		want bool
+	}{
+		{"xml first lang wins", xmlFirst, ":lang(en)", true},
+		{"xml first cannot override lang", xmlFirst, ":lang(fr)", false},
+		{"lang first lang wins", langFirst, ":lang(en)", true},
+		{"lang first cannot override xml", langFirst, ":lang(fr)", false},
+		{"empty lang suppresses xml fallback", emptyLangXMLFirst, ":lang(fr)", false},
+		{"empty lang suppresses ancestor", emptyLangXMLFirst, ":lang(de)", false},
+		{"nearest ancestor applies without local language", &xhtml.Node{Type: xhtml.ElementNode, Data: "span", Parent: parent}, ":lang(de)", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors", tc.selector, len(selectors))
+			}
+			if got := selectors[0].matches(tc.node); got != tc.want {
+				t.Errorf("%s match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		selector string
+		want cssSpecificity
+	}{
+		{":lang(en)", cssSpecificity{classes: 1}},
+		{":is(:lang(en))", cssSpecificity{classes: 1}},
+		{":where(:lang(en))", cssSpecificity{}},
+	} {
+		rules := parseCSS(tc.selector+` { color: rebeccapurple; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not produce one selector", tc.selector)
+		}
+		if got := selectorSpecificity(rules[0].selectors[0]); got != tc.want {
+			t.Errorf("%s specificity = %+v, want %+v", tc.selector, got, tc.want)
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: rebeccapurple; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 ||
+			selectorSpecificity(roundTrip[0].selectors[0]) != tc.want {
+			t.Errorf("round-trip %q changed selector specificity", serialized)
+		}
+	}
+	rules := parseCSS(`:lang(en) { color: rebeccapurple; }`, 0)
+	if got := computeNodeStyle(xmlFirst, rules)["color"]; got != "rebeccapurple" {
+		t.Errorf("cascade color = %q, want rebeccapurple", got)
+	}
+}
