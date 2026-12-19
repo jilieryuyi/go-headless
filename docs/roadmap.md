@@ -4571,11 +4571,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [464-stage-2-css-multiple-custom-property-cycle-components.md](development/464-stage-2-css-multiple-custom-property-cycle-components.md).
 
 ### Stage 465 — CSS dependency cycles hidden in unused fallbacks
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit dependency extraction of nested fallback references independently of runtime fallback selection.
-- [ ] Test a cycle that exists only through a fallback branch whose primary reference is valid.
-- [ ] Test non-cyclic and deeper nested-fallback controls.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 466.
+- [x] Audit dependency extraction of nested fallback references independently of runtime fallback selection.
+- [x] Add `TestCSSCustomPropertyCyclesIncludeUnusedNestedFallbackReferences` for a cycle that exists only through a fallback branch whose primary reference is valid.
+- [x] Test a non-cyclic nested fallback and a second cycle through a deeper nested-fallback branch.
+- [x] Keep tests in root `css_test.go`; no implementation change was indicated by the audit.
+- [ ] Focused/full tests and vet not independently run; test-head `22292cf134259d7e3498816254edc3ba21fb7764`: CSS has relative-selector fuzz queued [50428297248](https://github.com/jilieryuyi/go-headless/actions/runs/50428297248); Go queued [50428297229](https://github.com/jilieryuyi/go-headless/actions/runs/50428297229). CI does not block Stage 466.
 - Detailed record: [465-stage-2-css-cycles-in-unused-fallback-branches.md](development/465-stage-2-css-cycles-in-unused-fallback-branches.md).
