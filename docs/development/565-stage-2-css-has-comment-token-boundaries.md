@@ -12,8 +12,9 @@ Ensure text resembling a nested `:has()` pseudo-class inside CSS comments is ign
 ## Progress
 - [x] Reviewed `containsCSSHasPseudo`, `tokenizeCSSSelector`, and attribute-selector normalization comment handling.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate comment-boundary regression cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasDetectionIgnoresCommentContents` in root `css_test.go` for pseudo-like comments in relative-selector arguments and attribute-token adjacency.
+- [x] The attribute-selector case exposed a defect: comments were passed directly into `parseCSSAttributeSelector` and caused rejection.
+- [x] Fixed `normalizeCSSAttributeSelector` to call `removeCSSComments` before parsing, preserving quoted strings and escapes.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 566.
 
 ## Acceptance
@@ -22,4 +23,10 @@ Ensure text resembling a nested `:has()` pseudo-class inside CSS comments is ign
 - The selector matches the expected DOM node.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50449309436](https://github.com/jilieryuyi/go-headless/actions/runs/50449309436): queued.
+- CSS relative-selector Fuzz [50449309482](https://github.com/jilieryuyi/go-headless/actions/runs/50449309482): in progress.
+- Exact-head validation remains pending; CI delay does not block Stage 566.
