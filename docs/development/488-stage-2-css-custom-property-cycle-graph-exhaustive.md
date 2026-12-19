@@ -15,11 +15,12 @@ Validate the directed-cycle detector against an independent reachability oracle 
 
 ## Progress
 
-- [ ] Add exhaustive three-node directed graph coverage.
-- [ ] Compare cycle membership against an independent reachability oracle.
-- [ ] Fix any demonstrated production defect.
-- [ ] Record validation and exact-head CI.
+- [x] Added `TestCSSCustomPropertyCycleGraphMatchesExhaustiveReachabilityOracle`, enumerating all 512 directed graphs over three custom properties.
+- [x] Compared every node's cycle membership against an independent breadth-first reachability oracle, covering self-loops, disconnected components, tails, and cross edges.
+- [x] No mismatch was exposed; production code remains unchanged.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact implementation/test head `140908ba594c525b3ab35d9bc4990d80a1df2bdd`: Go [50432565348](https://github.com/jilieryuyi/go-headless/actions/runs/50432565348) queued; CSS fuzz [50432565671](https://github.com/jilieryuyi/go-headless/actions/runs/50432565671) queued.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
