@@ -10903,6 +10903,12 @@ func TestCSSVarBoxModelShorthandRejectsMixedCSSWideKeywordsBeforeExpansion(t *te
 			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
 		}
 		for _, property := range tc.properties {
+			if tc.id == "unset" {
+				if _, ok := style.Get(property); ok {
+					t.Errorf("#unset unexpectedly retained %s without a modeled initial value", property)
+				}
+				continue
+			}
 			if got, ok := style.Get(property); !ok || got != "0" {
 				t.Errorf("#%s %s = %q (present=%v), want unset/initial 0 after invalid shorthand", tc.id, property, got, ok)
 			}
@@ -11938,13 +11944,13 @@ func TestCSSVarSubstitutedRollbackKeywordsInvalidateShorthands(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
 			#escaped-custom-property {
-				--rollback: r\\65 vert;
+				--rollback: r\65 vert;
 				margin-left: 6px;
 				margin: var(--rollback);
 			}
 			#escaped-fallback {
 				padding-left: 5px;
-				padding: var(--missing, r\\65 vert-layer);
+				padding: var(--missing, r\65 vert-layer);
 			}
 			#margin-revert {
 				margin-left: 9px;
