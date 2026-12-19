@@ -8669,3 +8669,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 717 validation checkpoint
 - [x] Go Test/Vet run [50487687983](https://github.com/jilieryuyi/go-headless/actions/runs/50487687983) passed on Ubuntu, macOS, and Windows.
 - [ ] CSS fuzz run [50487688012](https://github.com/jilieryuyi/go-headless/actions/runs/50487688012) is in progress.
+
+
+### Stage 719 — CSS :dir() foreign-content scopes and bdi inheritance
+
+- [x] Verify foreign-content `dir` scopes are excluded from an ancestor `dir=auto` first-strong scan.
+- [x] Verify foreign-content `Dir` casing remains distinct from `dir`.
+- [x] Verify descendants inherit resolved direction from an automatic `bdi` ancestor.
+- [x] Keep regression coverage in root `css_test.go`.
+- [ ] Verify exact-head Go test/vet on Ubuntu, macOS, and Windows, plus bounded CSS fuzz.
+- Detailed record: [719-stage-2-css-dir-foreign-scope-inheritance.md](development/719-stage-2-css-dir-foreign-scope-inheritance.md).
