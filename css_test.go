@@ -16213,3 +16213,35 @@ func TestCSSNamespaceURIEscapesAdjacentToCommentsPreservePayload(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSNamespacePreludeOrderingWithComments verifies comments do not alter
+// the stylesheet prelude state transitions around imports and block at-rules.
+func TestCSSNamespacePreludeOrderingWithComments(t *testing.T) {
+	for _, tc := range []struct {
+		name, stylesheet string
+		wantMatch        bool
+	}{
+		{
+			name: "comment-bearing import permits following namespace declaration",
+			stylesheet: "@import /**/url(\"unused.css\"); @namespace svg \"urn:svg\"; svg|rect { color: red; }",
+			wantMatch: true,
+		},
+		{
+			name: "comment-bearing block at-rule closes namespace prelude",
+			stylesheet: "@media /**/ all { } @namespace svg \"urn:svg\"; svg|rect { color: blue; }",
+			wantMatch: false,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+			rules := parseCSS(tc.stylesheet, 0)
+			if len(rules) != 1 {
+				t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+			}
+			if got := rules[0].selectors[0].matches(node); got != tc.wantMatch {
+				t.Errorf("namespace-qualified selector match = %v, want %v", got, tc.wantMatch)
+			}
+		})
+	}
+}
