@@ -4539,3 +4539,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was needed.
 - [ ] Focused/full tests and vet not independently run; test-head `925c680ab632f35d393ca3b97e2c8b27201713d0`: CSS has relative-selector fuzz queued [50427935846](https://github.com/jilieryuyi/go-headless/actions/runs/50427935846); Go queued [50427935764](https://github.com/jilieryuyi/go-headless/actions/runs/50427935764). CI does not block Stage 462.
 - Detailed record: [461-stage-2-css-cycle-membership-and-dependent-fallbacks.md](development/461-stage-2-css-cycle-membership-and-dependent-fallbacks.md).
+
+### Stage 462 — Deep CSS custom-property dependency chains
+**Status: PLANNED**
+
+- [ ] Audit iterative dependency graph traversal and recursive variable substitution for deep chains.
+- [ ] Test a long acyclic custom-property chain resolving to its terminal value.
+- [ ] Test a long chain with a missing terminal reference and fallback recovery.
+- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 463.
+- Detailed record: [462-stage-2-css-deep-custom-property-dependency-chains.md](development/462-stage-2-css-deep-custom-property-dependency-chains.md).
