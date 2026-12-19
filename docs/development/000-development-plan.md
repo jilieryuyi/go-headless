@@ -6923,10 +6923,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 738
 
-- [ ] Add root-`bdi` tests proving descendant `script`, `style`, `textarea`, nested `bdi`, and valid `dir` boundaries do not contribute first-strong text.
-- [ ] Verify invalid descendant `dir` remains eligible for first-strong scanning.
-- [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
-- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- [x] Add root-`bdi` tests proving descendant `script`, `style`, `textarea`, nested `bdi`, and valid `dir` boundaries do not contribute first-strong text (`css_test.go`, test commit `9fa6f1603f5b09163770caba25274d4517a365a4`).
+- [x] Verify invalid descendant `dir` remains eligible for first-strong scanning.
+- [x] Keep tests in root `css_test.go`; no production mismatch was reproduced, so `css.go` remains unchanged.
+- [ ] Exact-test-commit Go Test/Vet [50492346435](https://github.com/jilieryuyi/go-headless/actions/runs/50492346435) and CSS fuzz [50492346479](https://github.com/jilieryuyi/go-headless/actions/runs/50492346479) queued.
 - Detailed record: [738-stage-2-css-dir-bdi-descendant-boundaries.md](738-stage-2-css-dir-bdi-descendant-boundaries.md).
 
 
