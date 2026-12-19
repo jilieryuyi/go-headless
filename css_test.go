@@ -20536,3 +20536,49 @@ func TestCSSSelectorSerializationIdempotence(t *testing.T) {
 		})
 	}
 }
+
+// TestCSSNamespacedCommentSelectorSerializationIdempotence verifies comment
+// token boundaries, namespace-qualified attributes, quoted comment markers,
+// and escaped value characters remain stable across repeated serialization.
+func TestCSSNamespacedCommentSelectorSerializationIdempotence(t *testing.T) {
+	const namespace = `@namespace xlink "http://www.w3.org/1999/xlink";`
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Attr: []xhtml.Attribute{
+			{Namespace: "http://www.w3.org/1999/xlink", Key: "href", Val: "#shape"},
+			{Key: "data-value", Val: "literal /* .x */ A+B"},
+		},
+	}
+	sourceSelector := `:is([xlink/**/|href="#shape"], [data-value="literal /* .x */ A\2b B"])`
+	current := parseCSS(namespace+sourceSelector+` { color: olive; }`, 0)
+	if len(current) != 1 || len(current[0].selectors) != 1 {
+		t.Fatalf("initial namespaced selector did not parse")
+	}
+	originalSpecificity := selectorSpecificity(current[0].selectors[0])
+	if !current[0].selectors[0].matches(node) {
+		t.Fatalf("initial namespaced selector did not match")
+	}
+
+	var canonical string
+	for cycle := 0; cycle < 4; cycle++ {
+		serialized := serializeCSSSelectorList(current[0].selectors)
+		if cycle > 0 && serialized != canonical {
+			t.Fatalf("serialization changed at cycle %d: got %q, want %q", cycle+1, serialized, canonical)
+		}
+		canonical = serialized
+		current = parseCSS(namespace+serialized+` { color: olive; }`, 0)
+		if len(current) != 1 || len(current[0].selectors) != 1 {
+			t.Fatalf("cycle %d serialized selector %q did not parse", cycle+1, serialized)
+		}
+		if !current[0].selectors[0].matches(node) {
+			t.Errorf("cycle %d selector %q did not match", cycle+1, serialized)
+		}
+		if got := selectorSpecificity(current[0].selectors[0]); got != originalSpecificity {
+			t.Errorf("cycle %d specificity = %+v, want %+v", cycle+1, got, originalSpecificity)
+		}
+		if got := computeNodeStyle(node, current)["color"]; got != "olive" {
+			t.Errorf("cycle %d computed color = %q, want olive", cycle+1, got)
+		}
+	}
+}
