@@ -25409,3 +25409,68 @@ func TestCSSWhereForgivesInvalidNestedHasBranch(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
+
+
+// TestCSSNotIsForgivingNestedHasRecovery verifies an inner forgiving :is()
+// discards a forbidden nested :has() branch before :not() evaluates and
+// computes specificity from the surviving valid alternative.
+func TestCSSNotIsForgivingNestedHasRecovery(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	anchor := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "anchor"}},
+	}
+	root.AppendChild(anchor)
+	anchor.AppendChild(&xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "allowed"}},
+	})
+
+	const invalidBranch = ":has(> section:has(> span.item))"
+	const source = "div:not(:is(" + invalidBranch + ", .blocked))"
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 || !parsed[0].matches(anchor) {
+		t.Fatalf("selector %q did not match an element without the surviving .blocked alternative", source)
+	}
+	want := cssSpecificity{classes: 1, types: 1}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; :not() must use only surviving :is() branch specificity", got, want)
+	}
+
+	blockedRoot := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	blockedAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	blockedRoot.AppendChild(blockedAnchor)
+	blockedAnchor.AppendChild(&xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "blocked"}},
+	})
+	if parsed[0].matches(blockedAnchor) {
+		t.Errorf("selector %q unexpectedly matched an element satisfying the surviving .blocked alternative", source)
+	}
+
+	rules := parseCSS("#anchor { color: red; }\n"+source+" { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS(%q) returned %d rules, want two", source, len(rules))
+	}
+	if got := computeNodeStyle(anchor, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red; discarded nested :has() must not leak specificity", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	if strings.Contains(serialized, "section:has(") {
+		t.Errorf("serialized selector %q retained the invalid nested :has() branch", serialized)
+	}
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(anchor) {
+		t.Fatalf("round-trip selector %q did not preserve :not(:is()) matching", serialized)
+	}
+	if roundTrip[0].matches(blockedAnchor) {
+		t.Errorf("round-trip selector %q unexpectedly matched the blocked element", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+}
