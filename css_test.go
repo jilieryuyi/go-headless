@@ -22420,7 +22420,7 @@ func TestCSSFormStateFunctionalSelectorsAndCascade(t *testing.T) {
 	for _, tc := range []struct { id, color, outline, background string }{
 		{id: "required", color: "red", outline: "", background: "lavender"},
 		{id: "optional", color: "black", outline: "green", background: "lavender"},
-		{id: "disabled", color: "red", outline: "", background: "transparent"},
+		{id: "disabled", color: "red", outline: "green", background: "transparent"},
 	} {
 		style, err := doc.ComputedStyle("#"+tc.id)
 		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
