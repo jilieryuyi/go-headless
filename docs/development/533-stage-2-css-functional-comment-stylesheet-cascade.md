@@ -12,12 +12,13 @@ Validate that comment-aware functional selectors work through the actual stylesh
 
 ## Progress
 - [x] Inspected parseCSS, collectCSSRules, computeNodeStyleCached, and existing functional-selector integration tests.
-- [ ] Add stylesheet-to-computed-style regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 534.
-- [ ] Clean stale duplicate PLANNED entries for completed Stages 530–532 in docs/roadmap.md.
-- [ ] Archive outcomes and update roadmap.
+- [x] Added a document/style-element integration fixture covering comment-aware `:nth-child()`, `:lang()`, and `:has()` rules.
+- [x] Verified declarations reach the expected nodes through `collectCSSRules` and `computeNodeStyle`.
+- [x] Verified a quoted comment-like `:lang()` selector is rejected by the stylesheet pipeline.
+- [x] No additional production defect demonstrated; no production code changed in this stage.
+- [x] Removed stale duplicate PLANNED entries for completed Stages 530–532 from the roadmap.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; no runs were visible immediately after the test commit.
+- [ ] Run focused/full Go tests and vet; CI failures/queue delays do not block Stage 534.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
