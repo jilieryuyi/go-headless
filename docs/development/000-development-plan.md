@@ -3799,3 +3799,16 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Verify existing computed-style overflow and box-model substitution regressions in exact-head Go CI [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202) and follow-up code run.
 - [ ] Record exact-head CSS Fuzz [50437478389](https://github.com/jilieryuyi/go-headless/actions/runs/50437478389). CI failures do not block Stage 505.
 - Detailed record: [504-stage-2-css-var-property-grammar-after-substitution.md](504-stage-2-css-var-property-grammar-after-substitution.md).
+
+
+## Incremental development plan — Stage 505
+
+### Stage 505 — CSS namespace escaped-prefix and URL-function token boundaries
+**Status: PLANNED**
+
+- [ ] Fix namespace prefix scanning when a hexadecimal escape consumes its whitespace terminator immediately before the namespace URI string.
+- [ ] Correct test fixtures that use doubled backslashes in Go raw strings where a single CSS escape is intended.
+- [ ] Preserve valid escaped URL function names and reject whitespace-separated function lookalikes.
+- [ ] Keep namespace parser tests colocated in root `css_test.go`, beside `css.go`.
+- [ ] Record exact-head Go and CSS Fuzz results; CI failures do not block Stage 506.
+- Detailed record: [505-stage-2-css-namespace-escaped-token-boundaries.md](505-stage-2-css-namespace-escaped-token-boundaries.md).
