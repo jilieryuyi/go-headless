@@ -3249,6 +3249,6 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect namespace prelude handling and per-rule binding snapshots in `parseCSS`.
 - [x] Audit existing namespace parsing and selector matching coverage.
-- [ ] Add colocated end-to-end regressions for duplicate prefix declarations, default namespace matching, explicit prefix matching, and namespace declarations after qualified rules in root `css_test.go`.
-- [ ] Run focused/full tests and vet; record exact-head cross-platform CI and fuzz status. Stage 394 Go run [50417333237](https://github.com/jilieryuyi/go-headless/actions/runs/50417333237) was queued at Stage 395 start; CI does not block Stage 396.
+- [x] Add colocated end-to-end regressions in root `css_test.go` for last-declaration-wins prefix bindings, default and explicit namespace selector matching, and declarations after qualified rules (`879e359`).
+- [ ] Run focused/full tests and vet; exact-head Go run [50417666900](https://github.com/jilieryuyi/go-headless/actions/runs/50417666900) and CSS fuzz run [50417666884](https://github.com/jilieryuyi/go-headless/actions/runs/50417666884) are queued. Stage 394 Go run [50417333237](https://github.com/jilieryuyi/go-headless/actions/runs/50417333237) remains queued and fuzz run [50417333227](https://github.com/jilieryuyi/go-headless/actions/runs/50417333227) is in progress. CI does not block Stage 396.
 - Detailed record: [395-stage-2-css-namespace-declaration-order-and-selector-binding-integration.md](395-stage-2-css-namespace-declaration-order-and-selector-binding-integration.md).
