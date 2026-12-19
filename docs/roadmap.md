@@ -7443,3 +7443,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 659 final validation
 - [x] Go test/vet passed on Ubuntu, macOS, and Windows.
 - [x] All five bounded CSS fuzz steps passed.
+
+
+### Stage 660 CI correction
+- [x] Diagnosed failed descendant-relative `:scope` matching at the synthetic anchor boundary.
+- [x] Patched anchor-boundary matching; corrected-head CI pending.
