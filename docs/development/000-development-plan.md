@@ -6819,7 +6819,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify neutral-only URL values fall back to LTR and type matching is ASCII case-insensitive.
 - [x] Verify missing/invalid `dir` on URL inputs inherits normally, distinguishing the Telephone-state exception.
 - [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
-- [ ] Exact-head Go Test/Vet run [50489959397](https://github.com/jilieryuyi/go-headless/actions/runs/50489959397) and CSS fuzz run [50489959458](https://github.com/jilieryuyi/go-headless/actions/runs/50489959458) are queued.
+- [x] Exact-head Go Test/Vet [50489959397](https://github.com/jilieryuyi/go-headless/actions/runs/50489959397) passed; [ ] CSS fuzz [50489959458](https://github.com/jilieryuyi/go-headless/actions/runs/50489959458) remains in progress.
 - Detailed record: [727-stage-2-css-dir-url-input-state-regressions.md](727-stage-2-css-dir-url-input-state-regressions.md).
 
 
