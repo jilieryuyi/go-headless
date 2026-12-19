@@ -6864,5 +6864,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Add table-driven `cssFirstStrongInText` tests for Latin L, Hebrew R, Arabic AL, supplementary-plane strong characters, mixed order, neutral prefixes, empty and neutral-only strings (`css_test.go`, test commit `578a7d6c30ec7ffb02f9469f2c25295a651b6f9d`).
 - [x] Keep tests in root `css_test.go`; no production change was required.
-- [ ] Verify exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) and CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459).
+- [x] Exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) passed; [ ] CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) remains in progress.
 - Detailed record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](730-stage-2-css-dir-unicode-first-strong-coverage.md).
