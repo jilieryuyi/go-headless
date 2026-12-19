@@ -5749,3 +5749,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Go tests and vet passed on Ubuntu and macOS for corrected cumulative test commit `e60e810a`.
 - [x] Windows Go tests and vet steps passed for the same commit; job cleanup was completing at last check.
 - [ ] CSS fuzz for the corrected cumulative head still running.
+
+## Incremental development plan — Stage 644
+
+- [ ] Cover `:valid`, `:invalid`, `:in-range`, and `:out-of-range` inside `:is()`, `:where()`, and `:not()`.
+- [ ] Assert matching, specificity, serialization round-trip, and computed-style cascade.
+- [ ] Validate exact-head Go/vet and CSS fuzz; CI failures do not block Stage 645.
+- Detailed plan: [644-stage-2-css-validity-range-functional-selectors.md](644-stage-2-css-validity-range-functional-selectors.md).
