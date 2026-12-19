@@ -6903,3 +6903,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root `css_test.go`; change production code only for a reproduced mismatch.
 - [ ] Track exact-head Go Test/Vet and CSS fuzz independently; CI does not block further work.
 - Detailed record: [732-stage-2-css-dir-auto-pre-newline-coverage.md](732-stage-2-css-dir-auto-pre-newline-coverage.md).
+
+
+## Incremental development plan — Stage 733
+
+- [x] Verify `lang=ar` alone does not make a default-LTR HTML element match `:dir(rtl)`.
+- [x] Verify `lang=en` does not override explicit `dir=rtl`.
+- [x] Verify `dir=auto` first-strong direction is independent of `lang`.
+- [x] Verify `:lang()` and `:dir()` can match independently and compose in cascade.
+- [x] Keep regression tests in root `css_test.go`; no production change unless a failure is reproduced.
+- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Test commit: `2ba1bfecd125ff2b7185bac56e281395bd25baba`.
+- Detailed record: [733-stage-2-css-dir-lang-direction-independence.md](733-stage-2-css-dir-lang-direction-independence.md).
