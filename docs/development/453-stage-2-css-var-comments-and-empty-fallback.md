@@ -15,12 +15,12 @@ Cover comment-token handling at the boundaries of `var()` function identifiers, 
 
 ## Progress
 
-- [ ] Audit comment handling and empty fallback behavior.
-- [ ] Add comment-boundary and empty-fallback tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `findCSSVarFunctionOpen`, `removeCSSComments`, `splitCSSVarArguments`, and `resolveCSSVariablesWithCycle`: comment tokens are skipped at function/name/fallback boundaries; the top-level comma distinguishes an empty fallback.
+- [x] Add `TestCSSVarCommentsAndEmptyFallback` in root `css_test.go`, covering comments between `var` and `(`, within a custom-property name, around the comma, an empty fallback, and quoted comment-like text.
+- [x] No implementation change indicated by audit; existing comment removal and fallback splitting support the covered forms.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `3094444e28c355f24e9c879286f572884cc30b83` checked; workflow runs: CSS has relative-selector fuzz queued [50427189657](https://github.com/jilieryuyi/go-headless/actions/runs/50427189657); Go queued [50427189606](https://github.com/jilieryuyi/go-headless/actions/runs/50427189606).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
