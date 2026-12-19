@@ -1,6 +1,6 @@
 # Stage 727 — CSS :dir(auto) URL input-state regression coverage
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head CI queued**
 
 ## Context
 
@@ -8,12 +8,12 @@ Stages 720–726 established the bounded HTML directionality implementation, inc
 
 ## Scope and acceptance criteria
 
-- [ ] Verify an HTML `input type=url dir=auto` resolves from the first strong character in its `value`.
-- [ ] Verify neutral-only URL values fall back to LTR.
-- [ ] Verify type keyword matching is ASCII case-insensitive.
-- [ ] Verify missing/invalid `dir` on URL input inherits normally (unlike the Telephone-state LTR exception).
+- [x] Verify an HTML `input type=url dir=auto` resolves from the first strong character in its `value`.
+- [x] Verify neutral-only URL values fall back to LTR.
+- [x] Verify type keyword matching is ASCII case-insensitive.
+- [x] Verify missing/invalid `dir` on URL input inherits normally (unlike the Telephone-state LTR exception).
 - [ ] Keep all CSS tests in root `css_test.go`; only change `css.go` if a reproduced defect requires it.
-- [ ] Record exact-head Go Test/Vet and bounded CSS fuzz outcomes; CI failures or delays do not block subsequent increments.
+- [ ] Exact-head Go Test/Vet run [50489959397](https://github.com/jilieryuyi/go-headless/actions/runs/50489959397) is queued; bounded CSS fuzz run [50489959458](https://github.com/jilieryuyi/go-headless/actions/runs/50489959458) is queued. Continue development while validation runs.
 
 ## Implementation plan
 
@@ -25,5 +25,5 @@ Stages 720–726 established the bounded HTML directionality implementation, inc
 ## Progress
 
 - [x] Stage plan archived before implementation.
-- [ ] Add colocated URL input directionality regression cases.
+- [x] Add colocated URL input directionality regression cases in `css_test.go` (commit `1458e4758198f5cc1832ac13bff157efda5e3009`).
 - [ ] Verify exact-head CI and update this record.
