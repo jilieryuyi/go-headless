@@ -18527,3 +18527,70 @@ func TestCSSAttributeCaseCascadeAcrossNamespaces(t *testing.T) {
 		t.Errorf("MathML case-sensitive cascade border-color = %q, want green", got)
 	}
 }
+
+
+// TestCSSHTMLAndForeignAttributeCaseCascade verifies HTML attribute names
+// match ASCII-case-insensitively while SVG/MathML attribute names remain
+// case-sensitive during computed-style cascade evaluation.
+func TestCSSHTMLAndForeignAttributeCaseCascade(t *testing.T) {
+	htmlNode := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "id", Val: "html-target"},
+			{Key: "DATA-STATE", Val: "ready"},
+		},
+	}
+	svgNode := &xhtml.Node{
+		Type:      xhtml.ElementNode,
+		Data:      "svg",
+		Namespace: "svg",
+		Attr: []xhtml.Attribute{
+			{Key: "id", Val: "svg-target"},
+			{Key: "viewBox", Val: "0 0 10 10"},
+		},
+	}
+	mathNode := &xhtml.Node{
+		Type:      xhtml.ElementNode,
+		Data:      "mi",
+		Namespace: "math",
+		Attr: []xhtml.Attribute{
+			{Key: "id", Val: "math-target"},
+			{Key: "mathvariant", Val: "italic"},
+		},
+	}
+
+	rules := parseCSS(`
+		[data-state] { color: red; }
+		[DATA-STATE] { background-color: green; }
+		#html-target { color: blue; }
+		[viewBox] { fill: green; }
+		[viewbox] { stroke: red; }
+		[mathvariant] { font-style: italic; }
+		[MATHVARIANT] { font-weight: bold; }
+	`, 0)
+
+	htmlStyle := computeNodeStyle(htmlNode, rules)
+	if got := htmlStyle["color"]; got != "blue" {
+		t.Errorf("HTML color = %q, want blue (ID rule should beat case-insensitive attribute rule)", got)
+	}
+	if got := htmlStyle["background-color"]; got != "green" {
+		t.Errorf("HTML background-color = %q, want green (uppercase selector should match uppercase HTML attribute)", got)
+	}
+
+	svgStyle := computeNodeStyle(svgNode, rules)
+	if got := svgStyle["fill"]; got != "green" {
+		t.Errorf("SVG fill = %q, want green (case-exact viewBox selector should match)", got)
+	}
+	if _, ok := svgStyle["stroke"]; ok {
+		t.Error("SVG lowercase viewbox selector unexpectedly matched case-sensitive viewBox")
+	}
+
+	mathStyle := computeNodeStyle(mathNode, rules)
+	if got := mathStyle["font-style"]; got != "italic" {
+		t.Errorf("MathML font-style = %q, want italic", got)
+	}
+	if _, ok := mathStyle["font-weight"]; ok {
+		t.Error("MathML uppercase MATHVARIANT selector unexpectedly matched lowercase mathvariant")
+	}
+}
