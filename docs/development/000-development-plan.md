@@ -3821,12 +3821,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 506
 
 ### Stage 506 — Isolate CSS namespace parsing and stylesheet environments
-**Status: PLANNED**
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
 
-- [ ] Audit `@namespace` parsing, escaped URL function names, and embedded stylesheet collection.
-- [ ] Validate namespace prefixes and URL-function token boundaries after Stage 505.
-- [ ] Ensure namespace bindings are scoped to each stylesheet while cascade source order remains global.
-- [ ] Cover malformed/empty stylesheet isolation and SVG/MathML namespace matching.
-- [ ] Keep tests beside `css.go` in root `css_test.go`.
-- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 507.
+- [x] Stage 505 fixed escaped namespace prefix terminators and URL-function token fixtures; exact-head Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) no longer reports those parser failures.
+- [x] Keep namespace bindings per stylesheet and preserve global cascade order; verified existing `parseCSS` / `collectCSSRules` scope behavior.
+- [x] Defer invalid `:not()` selector-list rejection to matching so a malformed pseudo-class does not discard its outer selector during selector-list parsing.
+- [x] Correct namespace isolation assertions to account for modeled initial `color: black` and `background-color: transparent` values.
+- [ ] Verify exact-head Go [50438592833](https://github.com/jilieryuyi/go-headless/actions/runs/50438592833) and CSS Fuzz [50438592886](https://github.com/jilieryuyi/go-headless/actions/runs/50438592886); CI does not block Stage 507.
 - Detailed record: [506-stage-2-css-namespace-stylesheet-isolation.md](506-stage-2-css-namespace-stylesheet-isolation.md).
