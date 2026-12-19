@@ -1243,7 +1243,10 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
 			i += end + 3
 			continue
 		}
-		if len(stack) > 0 && stack[len(stack)-1] == '[' && (ch == '"' || ch == '\'') {
+		// Strings can occur in functional pseudo-class arguments as well
+		// as attribute selectors (for example, :lang("en")). Keep comment-like
+		// text inside every quoted CSS string opaque to selector tokenization.
+		if ch == '"' || ch == '\'' {
 			quote = ch
 			current.WriteByte(ch)
 			continue
