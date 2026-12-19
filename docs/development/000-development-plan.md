@@ -6534,3 +6534,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep regressions in root `css_test.go`; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [712-stage-2-css-html-enumerated-attribute-operator-matrix.md](712-stage-2-css-html-enumerated-attribute-operator-matrix.md).
+
+
+## Incremental development plan — Stage 713
+- [ ] Test :lang() composition through :has() descendants and :nth-child(... of :lang(...)) sibling filtering.
+- [ ] Cover inherited, overridden, and explicitly empty language declarations.
+- [ ] Verify serialization, specificity, and cascade integration.
+- [ ] Keep CSS tests in root css_test.go; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [713-stage-2-css-lang-relational-and-filtered-structural-composition.md](713-stage-2-css-lang-relational-and-filtered-structural-composition.md).
