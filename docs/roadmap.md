@@ -9177,3 +9177,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implementation [ba7a974](https://github.com/jilieryuyi/go-headless/commit/ba7a974b33dee7183158934b8dfa0edb26f9d228); test [afea059](https://github.com/jilieryuyi/go-headless/commit/afea059713a8a130467efafa85de573c04c8d814).
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
 - Detailed plan: [784-stage-cancel-superseded-navigation.md](development/784-stage-cancel-superseded-navigation.md).
+
+
+## Stage 785 — Verify caller cancellation and navigation error semantics
+
+**Status: cancellation propagation, error distinction, and colocated regression test committed; exact-head CI pending**
+
+- [x] Caller cancellation interrupts the HTTP request; the committed page remains unchanged.
+- [x] Caller cancellation wraps its cause for errors.Is(context.Canceled / context.DeadlineExceeded).
+- [x] Generation-aware error classification distinguishes supersession from caller cancellation.
+- [x] Document Navigate cancellation semantics; regression test lives in root page_test.go.
+- [x] Implementation [4ec9a4a](https://github.com/jilieryuyi/go-headless/commit/4ec9a4a0e1a2d9fb920a88cf0bf6636dc8a22f02), [cad6b15](https://github.com/jilieryuyi/go-headless/commit/cad6b15104e1ba94823c0e14053e342f32c86d34); test [3ad8ad0](https://github.com/jilieryuyi/go-headless/commit/3ad8ad0790b0d50dc43ea5a36a5e09cb34056244); docs [0ab32d1](https://github.com/jilieryuyi/go-headless/commit/0ab32d162018508e3399d82457464f00d03cd041).
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
+- Detailed plan: [785-stage-navigation-cancellation-semantics.md](development/785-stage-navigation-cancellation-semantics.md).
