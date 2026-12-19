@@ -15,7 +15,8 @@ Stage 728 removed recursion by using an explicit LIFO stack, but it pushes every
 - [x] Add a 30,000-sibling ordering regression in root `css_test.go` (commit `d6b42eb1b35b0aeee8a01f4b23017c8b78ee21b1`).
 - [x] Retain the existing 12,000-level deep-tree regression.
 - [x] Keep CSS implementation and tests in `css.go` and `css_test.go`.
-- [ ] Exact-head Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) is queued; CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) is in progress.
+- [x] Exact-head Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) passed.
+- [ ] CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) remains in progress.
 
 ## Implementation plan
 
