@@ -14,12 +14,12 @@ Verify variable substitution correctly finds function boundaries and splits fall
 
 ## Progress
 
-- [ ] Audit nested function boundary and fallback splitting.
-- [ ] Add nested-function substitution regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `findCSSFunctionEnd` and `splitCSSVarArguments`: both use typed delimiter stacks, preserving commas inside nested function and bracket/brace blocks.
+- [x] Add `TestCSSVarSubstitutionInsideNestedFunctionsPreservesCommas` in root `css_test.go`, covering nested functions, nested `var()` calls, and comma-containing bracket/brace payloads.
+- [x] No implementation change justified by static audit; existing typed-stack handling matches the new regression cases.
+- [ ] Focused/full tests and `go vet` not independently run through the available GitHub connector.
+- [x] Test commit `c202c3c9ca89e6a0c81dec2f8b294350b7fe13d2` checked; workflow runs: none returned.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
