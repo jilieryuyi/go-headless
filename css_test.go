@@ -22009,7 +22009,7 @@ func TestCSSStructuralFunctionalSelectorsMatchAndCascade(t *testing.T) {
 		li:where(:has(> .mark)) { color: green; }
 		li:is(:has(> .mark), #never) { color: red; }
 		:not(li:has(> .missing)) { background-color: lavender; }
-		li:where(:first-child:has(> .mark)) { outline-color: orange; }
+		:where(li:first-child:has(> .mark)) { outline-color: orange; }
 	</style></head><body><ul>
 		<li id="a" class="entry"><span class="mark"></span></li>
 		<li id="b" class="entry"><span class="mark"></span></li>
@@ -22045,9 +22045,9 @@ func TestCSSStructuralFunctionalSelectorsMatchAndCascade(t *testing.T) {
 		},
 		{
 			name:     "where zeroes structural and has specificity",
-			selector: `li:where(:first-child:has(> .mark))`,
+			selector: `:where(li:first-child:has(> .mark))`,
 			wantIDs:  []string{"a"},
-			wantSpec: cssSpecificity{types: 1},
+			wantSpec: cssSpecificity{},
 		},
 	}
 
