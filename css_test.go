@@ -12387,3 +12387,31 @@ func TestCSSVarEscapedIdentifiersAndTokenBoundaries(t *testing.T) {
 		t.Errorf("#consumer color = %q (present=%v), want teal from escaped var() identifier and property name", got, ok)
 	}
 }
+
+
+func TestCSSVarSubstitutionInsideNestedFunctionsPreservesCommas(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#nested {
+				--function-fallback: outer(var(--missing, inner(1, 2)), 3);
+				--nested-variable: outer(var(--missing, inner(var(--also-missing, 5), 6)), 7);
+				--bracket-fallback: outer(var(--missing, inner([1, 2], {x: 3})), 4);
+			}
+		</style></head><body><p id="nested"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#nested")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--function-fallback": "outer(inner(1, 2), 3)",
+		"--nested-variable": "outer(inner(5, 6), 7)",
+		"--bracket-fallback": "outer(inner([1, 2], {x: 3}), 4)",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
