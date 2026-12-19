@@ -8859,5 +8859,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify input `value` mutation updates auto directionality.
 - [x] Verify ancestor `dir` mutation updates inherited descendant matching.
 - [x] Keep tests in root `css_test.go`; no production correction required.
-- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- [x] Go Test/Vet [50492254697](https://github.com/jilieryuyi/go-headless/actions/runs/50492254697) passed on all three platforms.
+- [ ] CSS fuzz [50492254576](https://github.com/jilieryuyi/go-headless/actions/runs/50492254576) remains in progress.
 - Detailed record: [738-stage-2-css-dir-live-mutation.md](development/738-stage-2-css-dir-live-mutation.md).
