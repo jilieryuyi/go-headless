@@ -4755,3 +4755,18 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Correct production behavior only if a regression demonstrates a defect.
 - [ ] Archive detailed results, update the roadmap, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 587.
 - Detailed record: [586-stage-2-css-attribute-namespace-cascade.md](586-stage-2-css-attribute-namespace-cascade.md).
+
+## CI snapshot — Stage 585
+- Go on test commit `4b1bfdb4f8d9c5f1fef0a7ccb8fc5c71e1cc84ee`: run [50450872588](https://github.com/jilieryuyi/go-headless/actions/runs/50450872588) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450872589](https://github.com/jilieryuyi/go-headless/actions/runs/50450872589) **queued**.
+- Prior Stage 584 Go [50450753810](https://github.com/jilieryuyi/go-headless/actions/runs/50450753810) queued; CSS Fuzz [50450753880](https://github.com/jilieryuyi/go-headless/actions/runs/50450753880) queued.
+- No local Go test/vet result is claimed. Continue Stage 586 while CI runs.
+
+## Incremental development plan — Stage 586
+
+- [x] Review cascade comparison ordering for selector specificity, source order, and `!important`.
+- [ ] Add colocated tests for attribute selector specificity inside functional pseudo-classes competing against direct ID/class selectors.
+- [ ] Verify `:where()` zeroing, `:is()` / `:not()` max specificity, and `:has()` specificity interact correctly with the cascade.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 587.
+- Detailed record: [586-stage-2-css-functional-attribute-cascade.md](586-stage-2-css-functional-attribute-cascade.md).
