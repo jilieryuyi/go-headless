@@ -4303,3 +4303,20 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Archived implementation details and updated roadmap/progress; CI failures or queue delays do not block Stage 560.
 - Detailed record: [559-stage-2-css-has-nested-specificity.md](559-stage-2-css-has-nested-specificity.md).
 
+
+
+## CI snapshot — Stage 559
+- Stage 559 CSS relative-selector Fuzz on test commit `bf1d149c793679ecfb2206ad4705384f79be3e6e`: run [50448655986](https://github.com/jilieryuyi/go-headless/actions/runs/50448655986) **in progress**.
+- Stage 559 Go on test commit: run [50448655966](https://github.com/jilieryuyi/go-headless/actions/runs/50448655966) **queued**.
+- Latest documentation head `b794e4158e608e15e2386cd4ddc274165cb566d5`: Go run [50448691270](https://github.com/jilieryuyi/go-headless/actions/runs/50448691270) **queued**.
+- Stage 559 remains validation-pending; do not infer local test/vet success. Continue Stage 560 while CI runs.
+
+## Incremental development plan — Stage 560
+
+- [x] Inspect specificity propagation for `:is()`, `:not()`, `:where()`, and `:nth-child(... of ...)` wrappers.
+- [ ] Add colocated regression cases proving nested `:has()` specificity propagates through each wrapper correctly.
+- [ ] Verify `:where()` still zeroes nested `:has()` specificity and nth-child adds its pseudo-class contribution.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive implementation details, update roadmap, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 561.
+- Detailed record: [560-stage-2-css-has-specificity-functional-wrappers.md](560-stage-2-css-has-specificity-functional-wrappers.md).
+
