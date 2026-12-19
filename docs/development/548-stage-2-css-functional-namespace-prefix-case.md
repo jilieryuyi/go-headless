@@ -14,13 +14,15 @@ Verify exact-case namespace prefix lookup remains intact when namespace-qualifie
 - [x] Added `:is(SVG|rect)` and `:where(svg|rect)` cases for independent case-distinct prefix bindings.
 - [x] Added `:not([SVG|href])` and `:not([svg|href])` cases to verify exact-case attribute lookup.
 - [x] No production-code defect demonstrated; namespace context propagation retains exact-case lookup.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 549.
 
 ## Acceptance
 - Nested selectors resolve exact-case namespace prefixes to their declared URI.
 - Case-distinct prefixes remain independent inside functional pseudo-classes.
 - Existing forgiving/unforgiving selector-list behavior remains unchanged.
+
+- [x] Exact-head Go run [4733](https://github.com/jilieryuyi/go-headless/actions/runs/50446206126) was queued on Ubuntu, Windows, and macOS at last check.
+- [x] Exact-head CSS Fuzz run [786](https://github.com/jilieryuyi/go-headless/actions/runs/50446206154) was in progress at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block the next stage.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
