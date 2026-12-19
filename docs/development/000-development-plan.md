@@ -4624,8 +4624,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 579
 
 - [x] Review how malformed attribute selectors are handled inside `:has()` forgiving relative-selector lists.
-- [ ] Add colocated tests proving invalid attribute branches are discarded while valid relative siblings survive.
-- [ ] Verify all-invalid relative lists reject the containing `:has()` and do not affect following CSS rules.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 580.
+- [x] Added `TestCSSHasInvalidAttributeBranchRecovery` in root `css_test.go` for a malformed attribute branch alongside a valid `.target` branch, an all-invalid `:has()` rule, and a following valid rule.
+- [x] Verified the valid relative sibling survives, the all-invalid rule is dropped, and `#after` remains parsed.
+- [x] No production change indicated; existing forgiving relative-selector parsing and stylesheet rule recovery satisfy the cases.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 580.
 - Detailed record: [579-stage-2-css-has-invalid-attribute-branch-recovery.md](579-stage-2-css-has-invalid-attribute-branch-recovery.md).
+
+
+## CI snapshot — Stage 579
+- Go on test commit `48ddaf76511fe189151ec428288eb10ef6c9ad63`: run [50450348661](https://github.com/jilieryuyi/go-headless/actions/runs/50450348661) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450348707](https://github.com/jilieryuyi/go-headless/actions/runs/50450348707) **queued**.
+- Stage 578 Go [50450282723](https://github.com/jilieryuyi/go-headless/actions/runs/50450282723) queued; CSS Fuzz [50450282731](https://github.com/jilieryuyi/go-headless/actions/runs/50450282731) in progress.
+- No local Go test/vet result is claimed. Continue Stage 580 while CI runs.
+
+## Incremental development plan — Stage 580
+
+- [x] Review CSS attribute-selector serialization and round-trip normalization for escaped names/values.
+- [ ] Add colocated tests proving parse/serialize/parse stability for attribute selectors containing escaped delimiters, namespaces, and matching flags.
+- [ ] Verify serialization does not introduce comments, lose escapes, or change matching/specificity.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 581.
+- Detailed record: [580-stage-2-css-attribute-selector-roundtrip.md](580-stage-2-css-attribute-selector-roundtrip.md).
