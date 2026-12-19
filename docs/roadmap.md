@@ -4956,11 +4956,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 501 — Restore variable-backed shorthand validation and cascade ordering
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit the shared `var()` substitution, shorthand validation, and cascade candidate path.
-- [ ] Reproduce one margin/padding shorthand expansion failure and one invalid-at-computed-value cascade-position failure.
-- [ ] Keep focused regressions beside `css.go` in root `css_test.go`.
-- [ ] Fix the shared path without mixing in unrelated overflow or identifier parsing failures.
-- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 502.
+- [x] Root cause: the single-pass map iteration copied explicit longhand candidates after expanding variable-backed shorthands, so map order could overwrite the cascade-winning expanded candidate.
+- [x] Split candidate seeding and shorthand expansion into two passes; all expanded longhands now arbitrate against the complete authored candidate set.
+- [x] Added 128 repeated computed-style iterations for margin shorthand and important border-width cascade stability in root `css_test.go`.
+- [ ] Track exact-head Go and CSS Fuzz CI; unrelated CI failures do not block Stage 502.
 - Detailed record: [501-stage-2-css-var-shorthand-cascade-validation.md](development/501-stage-2-css-var-shorthand-cascade-validation.md).
