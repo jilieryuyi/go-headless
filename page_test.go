@@ -348,3 +348,34 @@ func TestPageJavaScriptExecutionHonorsContextCancellation(t *testing.T) {
 	}
 	if page.Document() != nil { t.Fatal("cancelled navigation unexpectedly committed its document") }
 }
+
+func TestPageJavaScriptCreatesElementsBeforeOnLoad(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><main id="root"></main><script>
+			var item = document.createElement("article");
+			item.id = "created";
+			item.textContent = "created by JavaScript";
+			document.getElementById("root").appendChild(item);
+		</script></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	changes := 0
+	page.OnChange(func(doc *Document) {
+		changes++
+		if doc != page.Document() { t.Error("DOM construction notification preceded document commit") }
+	})
+	page.OnLoad(func(loaded *Page) {
+		item := loaded.Document().GetElementByID("created")
+		if item == nil { t.Error("OnLoad ran before JS-created element was attached"); return }
+		if got := item.TextContent(); got != "created by JavaScript" {
+			t.Errorf("created element text = %q, want created by JavaScript", got)
+		}
+	})
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if changes != 3 { t.Fatalf("OnChange calls = %d, want 3", changes) }
+}
