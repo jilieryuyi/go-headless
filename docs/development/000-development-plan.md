@@ -7163,3 +7163,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for neutral Unicode prefixes (ASCII/Arabic-Indic digits, punctuation, emoji, combining marks), RTL/LTR first-strong order, and live text mutation; verify composed selectors (test commit `ba5a60d56d08e2735a4d4280f541cafa4ec47714`).
 - [ ] Go Test/Vet [50499534102](https://github.com/jilieryuyi/go-headless/actions/runs/50499534102) queued; CSS fuzz [50499534090](https://github.com/jilieryuyi/go-headless/actions/runs/50499534090) queued.
 - Detailed record: [765-stage-2-css-dir-auto-unicode-first-strong-scalar-precedence.md](765-stage-2-css-dir-auto-unicode-first-strong-scalar-precedence.md).
+
+
+## Incremental development plan — Stage 766
+
+- [x] Archive supplementary-plane Unicode first-strong plan before implementation.
+- [x] Add root `css_test.go` coverage for supplementary RTL Adlam and LTR Deseret scalars, neutral prefixes, precedence in both orders, and live text mutation with composed selectors (test commit `66a071acbc80711d815e060413cef31bb3b1d321`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [766-stage-2-css-dir-auto-supplementary-plane-first-strong.md](766-stage-2-css-dir-auto-supplementary-plane-first-strong.md).
