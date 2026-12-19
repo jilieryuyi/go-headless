@@ -23147,7 +23147,7 @@ func TestCSSPlaceholderShownApplicability(t *testing.T) {
 		{selector: `input:placeholder-shown`, wantIDs: map[string]bool{
 			"text-empty": true, "search-empty": true, "email-empty": true,
 			"password-empty": true, "url-empty": true, "tel-empty": true,
-			"unknown-empty": true, "explicit-empty": true,
+			"unknown-empty": true, "explicit-empty": true, "scoped-empty": true,
 		}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
 		{selector: `textarea:placeholder-shown`, wantIDs: map[string]bool{"textarea-empty": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
 		{selector: `#scope :where(:placeholder-shown)`, wantIDs: map[string]bool{"scoped-empty": true}, wantSpecificity: cssSpecificity{ids: 1}},
