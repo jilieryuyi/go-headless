@@ -5023,8 +5023,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 598
 
 - [x] Review `encodeCSSAttributeName` behavior for decoded names containing punctuation and non-identifier starting characters.
-- [ ] Add colocated round-trip tests for attribute names beginning with digits and containing brackets, parentheses, dots, and hashes.
-- [ ] Verify canonical escaping reparses to the original attribute name and preserves matching/specificity.
-- [ ] Correct serialization only if a demonstrated round-trip regression exists.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 599.
+- [x] Added `TestCSSAttributeNamePunctuationRoundTrip` in root `css_test.go` for digit-leading names and names containing brackets, parentheses, dots, hashes, and colons.
+- [x] Asserted original escaped selectors and canonical serialized/reparsed selectors match the same attributes and retain one class-level specificity component.
+- [x] No new encoder defect demonstrated; the Stage 591 identifier-position escaping fix handles these punctuation forms.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 599.
 - Detailed record: [598-stage-2-css-attribute-name-punctuation-roundtrip.md](598-stage-2-css-attribute-name-punctuation-roundtrip.md).
+
+
+## CI snapshot — Stage 598
+- Go on punctuation round-trip test commit `a14019b9e076791a0e6c4290f50b2f169a8760a9`: run [50452643613](https://github.com/jilieryuyi/go-headless/actions/runs/50452643613) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50452643589](https://github.com/jilieryuyi/go-headless/actions/runs/50452643589) **queued**.
+- Stage 597 Go [50452523546](https://github.com/jilieryuyi/go-headless/actions/runs/50452523546) queued; CSS Fuzz [50452523600](https://github.com/jilieryuyi/go-headless/actions/runs/50452523600) queued.
+- No local Go tests/vet run in this environment. Continue Stage 599 while CI runs.
+
+## Incremental development plan — Stage 599
+
+- [x] Review canonical attribute selector serialization for CSS string quoting and escape preservation.
+- [ ] Add colocated tests for values containing quotes, backslashes, newlines, NUL/replacement characters, and non-ASCII text.
+- [ ] Verify invalid string code points are rejected or replaced according to the parser contract, and round-trip matching remains stable.
+- [ ] Correct serialization only if a demonstrated round-trip regression exists.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 600.
+- Detailed record: [599-stage-2-css-attribute-value-string-roundtrip.md](599-stage-2-css-attribute-value-string-roundtrip.md).
