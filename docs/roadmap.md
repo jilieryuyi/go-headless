@@ -4529,3 +4529,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was required.
 - [ ] Focused/full tests and vet not independently run; test-head `cbdf9caa141a8f46325a4be0872d2ecacaa5814c`: push workflow lookup returned no runs initially. CI does not block Stage 461.
 - Detailed record: [460-stage-2-css-custom-property-cycles-across-inheritance-boundaries.md](development/460-stage-2-css-custom-property-cycles-across-inheritance-boundaries.md).
+
+### Stage 461 — CSS cycle membership and dependent fallbacks
+**Status: PLANNED**
+
+- [ ] Audit cycle-member classification and downstream dependent resolution.
+- [ ] Test a cyclic pair alongside a non-cycle dependent with a valid fallback.
+- [ ] Test a non-cycle dependent without fallback and a disconnected acyclic component.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 462.
+- Detailed record: [461-stage-2-css-cycle-membership-and-dependent-fallbacks.md](development/461-stage-2-css-cycle-membership-and-dependent-fallbacks.md).
