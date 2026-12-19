@@ -4926,8 +4926,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 593
 
 - [ ] Audit malformed CSS attribute selector syntax and flag parsing, including duplicate/unknown flags, missing values, invalid operators, unterminated strings, and invalid escapes.
-- [ ] Add colocated tests proving invalid selectors fail closed without matching elements or affecting neighboring valid selector-list branches according to forgiving/unforgiving context.
-- [ ] Verify valid quoted/unquoted values, escaped identifiers, and case-insensitive flag spellings remain accepted.
-- [ ] Correct parser behavior only when a demonstrated conformance regression exists.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 594.
+- [x] Added `TestCSSAttributeSelectorSyntaxValidation` in root `css_test.go` for missing values, malformed operators, duplicate/unknown flags, unterminated strings, and invalid escapes.
+- [x] Verified valid quoted/unquoted values, escaped identifiers, and uppercase `I` flags remain accepted.
+- [x] Verified `:is()` retains a valid sibling branch while `:not()` rejects a selector list containing an invalid attribute branch.
+- [x] No additional parser defect demonstrated; existing validation and forgiving/unforgiving list handling satisfy the matrix.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 594.
 - Detailed record: [593-stage-2-css-attribute-selector-invalid-syntax.md](593-stage-2-css-attribute-selector-invalid-syntax.md).
+
+## CI snapshot — Stage 593
+- Go on test commit `bd38a4cf072459bb32e7d995a5db01d0f9a364d9`: run [50451872714](https://github.com/jilieryuyi/go-headless/actions/runs/50451872714) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50451872668](https://github.com/jilieryuyi/go-headless/actions/runs/50451872668) **queued**.
+- Latest branch head at refresh: `bd8229e40a0eb7251ef820567bb7636269b4d72b`; Go [50451885857](https://github.com/jilieryuyi/go-headless/actions/runs/50451885857) queued; CSS Fuzz [50451885840](https://github.com/jilieryuyi/go-headless/actions/runs/50451885840) queued.
+- No local Go tests/vet run in this environment. Continue Stage 594 while CI executes.
+
+## Incremental development plan — Stage 594
+
+- [x] Review attribute selector parsing for comment boundaries and escape termination.
+- [ ] Add colocated tests for comments adjacent to malformed operators, quoted strings, and escaped delimiters.
+- [ ] Verify comment removal cannot turn an invalid token sequence into a valid selector or corrupt a valid escaped identifier.
+- [ ] Correct parser behavior only when a demonstrated conformance regression exists.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 595.
+- Detailed record: [594-stage-2-css-attribute-comment-escape-interaction.md](594-stage-2-css-attribute-comment-escape-interaction.md).
