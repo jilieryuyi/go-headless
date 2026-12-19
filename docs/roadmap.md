@@ -8994,5 +8994,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add Document.CreateElement and safe same-document append/remove operations.
 - [x] Expose document.createElement and Element tree mutation methods to JavaScript.
 - [x] Add colocated tests for JS-created nodes, DOM changes and OnLoad ordering.
-- [x] Update docs. [ ] Verify CGO-disabled builds; code head `d9f8ff022b1ee48a4f68908d38a0fec56bb765d2` Actions run [50502746442](https://github.com/jilieryuyi/go-headless/actions/runs/50502746442) queued.
+- [x] Update docs. [ ] Verify CGO-disabled builds; latest code head `ad1fe21ce8d887942981ff296dfb938f5a865a7c` Actions run [50502829161](https://github.com/jilieryuyi/go-headless/actions/runs/50502829161) queued.
 - Detailed plan: [771-stage-javascript-dom-node-construction.md](development/771-stage-javascript-dom-node-construction.md).
