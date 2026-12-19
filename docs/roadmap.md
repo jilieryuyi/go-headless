@@ -8800,10 +8800,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] CSS fuzz [50489704550](https://github.com/jilieryuyi/go-headless/actions/runs/50489704550) passed all five bounded steps.
 
 
-- [~] Stage 727 — CSS `:dir(auto)` URL input-state regression coverage implemented; Go Test/Vet passed and CSS fuzz remains in progress. Record: [727-stage-2-css-dir-url-input-state-regressions.md](development/727-stage-2-css-dir-url-input-state-regressions.md).
+- [x] Stage 727 — CSS `:dir(auto)` URL input-state regression coverage implemented; Go Test/Vet and CSS fuzz passed. Record: [727-stage-2-css-dir-url-input-state-regressions.md](development/727-stage-2-css-dir-url-input-state-regressions.md).
 
 
-- [~] Stage 728 — iterative CSS `:dir(auto)` first-strong traversal implemented in `css.go`, with a 12,000-level regression in `css_test.go`; exact-head CI pending. Record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](development/728-stage-2-css-dir-iterative-first-strong-traversal.md).
+- [~] Stage 728 — iterative CSS `:dir(auto)` first-strong traversal implemented in `css.go`, with a 12,000-level regression; Go Test/Vet passed, CSS fuzz remains in progress. Record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](development/728-stage-2-css-dir-iterative-first-strong-traversal.md).
 
 
-- [ ] Stage 729 — bound CSS `:dir(auto)` first-strong traversal auxiliary memory by DOM depth instead of sibling width; add wide-tree ordering regression. Record: [729-stage-2-css-dir-depth-bounded-traversal.md](development/729-stage-2-css-dir-depth-bounded-traversal.md).
+- [~] Stage 729 — CSS `:dir(auto)` traversal now retains one next-child frame per depth (O(depth) auxiliary memory); 30,000-sibling ordering regression added; Go Test/Vet queued and CSS fuzz running. Record: [729-stage-2-css-dir-depth-bounded-traversal.md](development/729-stage-2-css-dir-depth-bounded-traversal.md).
