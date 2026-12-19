@@ -3914,3 +3914,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Test style elements outside head, inline normal/important declarations, and mixed SVG/MathML namespace selector isolation in root `css_test.go`.
 - [ ] Record validation; CI does not block Stage 404.
 - Detailed record: [403-stage-2-css-document-order-inline-cascade-and-mixed-namespaces.md](development/403-stage-2-css-document-order-inline-cascade-and-mixed-namespaces.md).
+
+
+### Stage 403 — CSS document ordering, inline declarations, and mixed namespaces
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Audit document-order style collection and cascade candidate ranking.
+- [x] Add three integration tests in root `css_test.go` (`a220c86`) for style element placement/order, inline normal/important declarations, and SVG/MathML namespace isolation.
+- [x] No implementation defect was identified in the audited integration path.
+- [ ] Go CI [50419298279](https://github.com/jilieryuyi/go-headless/actions/runs/50419298279) and CSS fuzz [50419298101](https://github.com/jilieryuyi/go-headless/actions/runs/50419298101) are queued; local Go tests and vet have not been run. CI does not block Stage 404.
+- Detailed record: [403-stage-2-css-document-order-inline-cascade-and-mixed-namespaces.md](development/403-stage-2-css-document-order-inline-cascade-and-mixed-namespaces.md).
