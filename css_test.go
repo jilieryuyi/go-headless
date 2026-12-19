@@ -19708,3 +19708,66 @@ func TestCSSAttributeValueStringRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSAttributeSelectorListDelimiterRoundTrip verifies escaped commas in
+// attribute names and commas/parentheses in quoted values survive nested lists.
+func TestCSSAttributeSelectorListDelimiterRoundTrip(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "data,part", Val: "value, (x) :is(.y)"}},
+	}
+	cases := []struct {
+		name     string
+		selector string
+	}{
+		{
+			name:     "direct attribute",
+			selector: `[data\2c part="value, (x) :is(.y)"]`,
+		},
+		{
+			name:     "top level selector list",
+			selector: `[data\2c part="value, (x) :is(.y)"], .fallback`,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			parsed := parseSelectorList(tc.selector)
+			wantCount := 1
+			if tc.name == "top level selector list" {
+				wantCount = 2
+			}
+			if len(parsed) != wantCount {
+				t.Fatalf("parseSelectorList(%q) returned %d branches, want %d", tc.selector, len(parsed), wantCount)
+			}
+			serialized := serializeCSSSelectorList(parsed)
+			reparsed := parseSelectorList(serialized)
+			if len(reparsed) != wantCount {
+				t.Fatalf("round-trip selector %q returned %d branches, want %d", serialized, len(reparsed), wantCount)
+			}
+			if !parsed[0].matches(node) || !reparsed[0].matches(node) {
+				t.Errorf("attribute branch failed to match before/after round trip: %q", serialized)
+			}
+		})
+	}
+
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	node.Parent = parent
+	parent.FirstChild = node
+	for _, selector := range []string{
+		`section:has(> :is([data\2c part="value, (x) :is(.y)"], .fallback))`,
+			`section:has(> :not([data\2c part="other, (x)"], .disabled))`,
+	} {
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || !rules[0].selectors[0].matches(parent) {
+			t.Errorf("nested selector %q did not match", selector)
+			continue
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(parent) {
+			t.Errorf("round-trip nested selector %q did not match", serialized)
+		}
+	}
+}
