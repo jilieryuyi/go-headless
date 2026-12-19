@@ -6546,9 +6546,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 
 ## Incremental development plan — Stage 714
-- [ ] Combine :lang() inheritance and attribute precedence with HTML/SVG namespace boundaries inside :has() and filtered nth-child selectors.
-- [ ] Cover exact-case SVG lang, XML-namespaced xml:lang, and explicit empty language resets.
-- [ ] Verify cascade and selector serialization; keep tests in root css_test.go.
+- [x] Combine :lang() inheritance and attribute precedence with HTML/SVG namespace boundaries inside :has() and filtered nth-child selectors.
+- [x] Cover exact-case SVG lang, XML-namespaced xml:lang, and explicit empty language resets.
+- [x] Verify cascade and selector serialization; keep tests in root css_test.go.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [714-stage-2-css-lang-foreign-content-relational-composition.md](714-stage-2-css-lang-foreign-content-relational-composition.md).
 
@@ -6558,3 +6558,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added mixed HTML/SVG regression coverage in root `css_test.go` (commits `85525064442d7824d93c764489b59c43dff72ca2` and `63593978f308963ee09facd5333d1603a1f75b2f`).
 - [x] Covered inherited language, foreign case-sensitive `Lang`, XML-namespaced `xml:lang`, empty reset, :has(), nth-child/nth-last-child filtering, cascade, and serialization round-trip.
 - [ ] Exact-head Go test/vet and CSS fuzz; workflow dispatch is not yet visible.
+
+
+## Incremental development plan — Stage 714 validation correction
+- [x] Corrected the Stage 713 computed-style negative assertion to avoid assuming an initial border color (51956be480370541d5b17b494e7a4164913eced5).
+- [ ] Verify latest Go Test/Vet and CSS fuzz runs; earlier run 50486266948 checked out 5266c3ba57514bddcbd058a8a3ad55028bdc01b4 and failed only the Stage 713 assertion; Stage 714 regression cases passed.
