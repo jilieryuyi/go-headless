@@ -4082,3 +4082,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Confirmed the single whitespace after the hexadecimal escape is consumed as its terminator; the following name character continues the same identifier token. The regression expectation is therefore a successful namespace match, not a token-separation failure.
 - [ ] Verify the exact-head Go test/vet and CSS Fuzz runs when runners become available; proceed with later stages regardless of CI queue/failure.
+
+
+## Incremental development plan — Stage 546
+
+- [x] Plan namespace prefix case-sensitivity coverage across type and attribute selectors.
+- [ ] Add colocated regressions in root `css_test.go`.
+- [ ] Fix production behavior only if tests demonstrate a defect.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 547.
+- Detailed record: [546-stage-2-css-namespace-prefix-case-sensitivity.md](546-stage-2-css-namespace-prefix-case-sensitivity.md).
