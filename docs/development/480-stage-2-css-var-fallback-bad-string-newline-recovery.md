@@ -15,12 +15,13 @@ Make the CSS var() function-end scanner and argument splitter follow CSS bad-str
 
 ## Progress
 
-- [ ] Audit current function-end and argument-splitter behavior for bad-string newlines inside var() fallbacks.
-- [ ] Add focused LF/CR/form-feed regression coverage, including nested reference discovery and substitution.
-- [ ] Fix scanner behavior only where the regression demonstrates a mismatch.
-- [ ] Run focused/full tests and vet where available; record limitations separately from CI.
-- [ ] Record exact-head Go and CSS fuzz CI results.
+- [x] Audit found both `findCSSFunctionEnd` and `splitCSSVarArguments` treated an unescaped newline inside a quoted fallback as a fatal parse failure, hiding subsequent component values.
+- [x] Add `TestCSSVarFallbackScannersResumeAfterBadStringNewlines` in root `css_test.go`, covering LF, CR, and form-feed, outer function closure, fallback splitting, nested dependency discovery, and runtime substitution.
+- [x] Fix `css.go`: terminate the bad-string quote state at an unescaped newline and continue scanning the surrounding function/fallback.
+- [x] Preserve escaped-newline handling; existing `TestCSSVarScannersKeepEscapedNewlineInsideString` remains in the same CSS test file.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact test-head `bf8cdd0868daa40afce6d9b22c73334d84d01743`: Go [50430684218](https://github.com/jilieryuyi/go-headless/actions/runs/50430684218) queued; CSS fuzz [50430684194](https://github.com/jilieryuyi/go-headless/actions/runs/50430684194) queued.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
