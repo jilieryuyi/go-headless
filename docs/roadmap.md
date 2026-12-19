@@ -5490,12 +5490,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Added escaped-prefix cases where comments are removed inside a single identifier token.
-- [x] Corrected the negative fixture to retain a second whitespace byte after the hexadecimal escape terminator, preserving the actual token separator.
+- [x] Corrected the fixture to use exactly one hexadecimal-escape terminator whitespace; it is consumed by the escape, so the following identifier character remains in the same namespace token.
 - [x] Added URL-token cases for hexadecimal space and parenthesis escapes adjacent to comments.
 - [x] Corrected the initial test expectation: whitespace consumed as a hexadecimal escape terminator does not end the namespace identifier.
-- [x] Exact-head Go run 4662 was queued/running at last check (Ubuntu/macOS queued; Windows running).
-- [x] Exact-head CSS Fuzz run 775 was in progress at last check.
-- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 542.
+- [x] Exact-head Go run 4675 failed only on the earlier double-whitespace fixture expectation on Ubuntu and Windows; macOS remained queued.
+- [ ] Validate corrected single-terminator fixture on the latest commit; workflow lookup is pending.
+- [ ] Complete CSS Fuzz validation; failures/queue delays do not block Stage 542.
 - Detailed record: [541-stage-2-css-namespace-escape-comment-boundaries.md](development/541-stage-2-css-namespace-escape-comment-boundaries.md).
 
 
@@ -5506,8 +5506,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added comment removal between the `url` function name and opening parenthesis.
 - [x] Added escaped `url` function identifier coverage with an adjacent comment.
 - [x] Kept all regressions in root `css_test.go` beside `css.go`.
-- [ ] Run focused/full Go tests and vet; local execution is unavailable through the connected GitHub interface.
-- [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 543.
+- [x] Exact-head Go run 4675 failed only on the Stage 541 escape-terminator fixture; no Stage 542-specific failure was reported.
+- [x] Exact-head CSS Fuzz run 778 was in progress at last check.
+- [ ] Revalidate after the Stage 541 fixture correction; failures or queue delays do not block Stage 543.
 - Detailed record: [542-stage-2-css-namespace-at-rule-escape-comments.md](development/542-stage-2-css-namespace-at-rule-escape-comments.md).
 
 
@@ -5518,8 +5519,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added unquoted URL escape cases for slash and escaped closing parenthesis adjacent to comments.
 - [x] Added quoted URI coverage proving comment-like bytes remain literal after escape decoding.
 - [ ] Fix a production defect only if a regression demonstrates one.
-- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
-- [ ] Continue Stage 544 regardless of CI queue/failure.
+- [x] Exact-head Go run 4675 failed only on the Stage 541 escape-terminator fixture; no Stage 543-specific failure was reported.
+- [x] Exact-head CSS Fuzz run 778 was in progress at last check.
+- [ ] Revalidate after the Stage 541 fixture correction; continue Stage 544 regardless of CI queue/failure.
 - Detailed record: [543-stage-2-css-namespace-uri-escape-comments.md](development/543-stage-2-css-namespace-uri-escape-comments.md).
 
 
