@@ -1,6 +1,6 @@
 # Stage 778 — Page concurrent navigation commit ordering
 
-**Status: plan created; implementation in progress**
+**Status: implementation and colocated regression test committed; CI pending**
 
 ## Problem
 
@@ -18,14 +18,21 @@ Concurrent Navigate calls independently fetch, parse, and execute scripts before
 ## Progress
 
 - [x] Inspect Page.Navigate and identify out-of-order concurrent commit risk.
-- [ ] Add navigation generation tracking and latest-generation commit guard.
-- [ ] Make all committed navigation metadata update in the same critical section as document/runtime/bridge.
-- [ ] Add deterministic concurrent navigation regression test: block earlier response, commit later response, then release earlier response and verify it cannot overwrite.
-- [ ] Add test that a superseded navigation does not fire OnLoad or OnChange for its uncommitted candidate.
-- [ ] Review lock ordering and callback reentrancy.
-- [ ] Update master development plan and roadmap.
+- [x] Add navigation generation tracking and latest-generation commit guard.
+- [x] Make URL, HTTP status, and response headers update in the same jsMu critical section as document/runtime/bridge.
+- [x] Add deterministic concurrent navigation regression test: block earlier response, commit later response, then release earlier response and verify it cannot overwrite.
+- [x] Verify a superseded navigation does not fire OnLoad or OnChange for its uncommitted candidate.
+- [x] Review lock ordering: generation assignment uses navMu alone; commit acquires navMu then jsMu; callbacks run after both locks are released.
+- [x] Update master development plan and roadmap.
 - [ ] Check exact-head Actions; run local tests/vet only if a Go execution environment is available. CI queue/failure must not stop subsequent work.
 
 ## Follow-up
 
 Audit stale OnChange delivery after navigation replacement, navigation cancellation while waiting to commit, and concurrent read accessors in a separate bounded increment.
+
+
+## Commits
+
+- Implementation: 5840f9a3fd335564a2efb78e9c4c04513bb5fd3a.
+- Colocated regression test: 3ea4f252b1ca51569c1de74fb37b66a29633bde4.
+- Local Go test execution is not available through the current repository connector; no local test result is claimed.
