@@ -3441,3 +3441,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head Go CI [50424388438](https://github.com/jilieryuyi/go-headless/actions/runs/50424388438) and CSS fuzz [50424388460](https://github.com/jilieryuyi/go-headless/actions/runs/50424388460) are both queued for `1037ae712d7370f4f424adfe8e36cbae18e6717a`. The earlier test commit's Go CI [50424334846](https://github.com/jilieryuyi/go-headless/actions/runs/50424334846) remains queued and CSS fuzz [50424334795](https://github.com/jilieryuyi/go-headless/actions/runs/50424334795) remains in progress. CI does not block Stage 439.
 - Detailed record: [438-stage-2-css-var-border-comment-token-boundaries.md](438-stage-2-css-var-border-comment-token-boundaries.md).
+
+
+## Incremental development plan — Stage 439
+
+### Stage 439 — CSS variable-backed border shorthand escaped width-token identifiers
+**Status: PLANNED**
+
+- [ ] Cover escaped named width keywords and escaped dimension units in direct and variable-substituted border shorthand.
+- [ ] Ensure escaped whitespace remains within the CSS token and cannot synthesize a width candidate.
+- [ ] Preserve multiple-width and CSS-wide keyword rejection; keep tests in root `css_test.go`.
+- [ ] Fix only demonstrated classification gaps; CI does not block Stage 440.
+- Detailed record: [439-stage-2-css-var-border-escaped-width-token-identifiers.md](development/439-stage-2-css-var-border-escaped-width-token-identifiers.md).
