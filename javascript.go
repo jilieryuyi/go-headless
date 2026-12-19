@@ -25,9 +25,9 @@ type pageScript struct {
 	code string
 }
 
-func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL) error {
+func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL) (*goja.Runtime, *jsDOMBridge, error) {
 	if p == nil || doc == nil || doc.root == nil {
-		return nil
+		return nil, nil, nil
 	}
 
 	var scripts []pageScript
@@ -47,11 +47,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 	})
 	if unsupportedType != "" {
-		return fmt.Errorf("goheadless: %s", unsupportedType)
-	}
-
-	if len(scripts) == 0 {
-		return nil
+		return nil, nil, fmt.Errorf("goheadless: %s", unsupportedType)
 	}
 
 	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
@@ -61,13 +57,13 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	runtime.SetMaxCallStackSize(256)
 	bridge := newJSDOMBridge(runtime, doc)
 	if err := bridge.install(); err != nil {
-		return fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
+		return nil, nil, fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
 	}
 
 	totalBytes := 0
 	for index, script := range scripts {
 		if err := execCtx.Err(); err != nil {
-			return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err)
+			return nil, nil, fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err)
 		}
 		if script.node.Parent == nil {
 			continue
@@ -77,16 +73,16 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		sourceURL := ""
 		if script.src != "" {
 			if baseURL == nil {
-				return fmt.Errorf("goheadless: resolve external script %q: page URL is unavailable", script.src)
+				return nil, nil, fmt.Errorf("goheadless: resolve external script %q: page URL is unavailable", script.src)
 			}
 			reference, err := url.Parse(script.src)
 			if err != nil {
-				return fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err)
+				return nil, nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err)
 			}
 			resolved := baseURL.ResolveReference(reference)
 			source, sourceURL, err = p.fetchScript(execCtx, resolved)
 			if err != nil {
-				return fmt.Errorf("goheadless: load script %q: %w", resolved.Redacted(), err)
+				return nil, nil, fmt.Errorf("goheadless: load script %q: %w", resolved.Redacted(), err)
 			}
 		} else if baseURL != nil {
 			sourceURL = baseURL.String()
@@ -94,17 +90,17 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 
 		totalBytes += len(source)
 		if len(source) > maxScriptBytes || totalBytes > maxTotalScriptBytes {
-			return fmt.Errorf("goheadless: script source exceeds the configured size limit")
+			return nil, nil, fmt.Errorf("goheadless: script source exceeds the configured size limit")
 		}
 		if err := runPageJavaScript(execCtx, runtime, source); err != nil {
 			label := sourceURL
 			if label == "" {
 				label = fmt.Sprintf("inline script %d", index+1)
 			}
-			return fmt.Errorf("goheadless: execute %s: %w", label, err)
+			return nil, nil, fmt.Errorf("goheadless: execute %s: %w", label, err)
 		}
 	}
-	return nil
+	return runtime, bridge, nil
 }
 
 func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL) (string, string, error) {
