@@ -23,4 +23,4 @@ Stage 765 covers neutral Unicode prefixes and BMP RTL/LTR characters. This incre
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add supplementary-plane first-strong regression in test commit `66a071acbc80711d815e060413cef31bb3b1d321`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50499801568](https://github.com/jilieryuyi/go-headless/actions/runs/50499801568) queued; CSS fuzz [50499801638](https://github.com/jilieryuyi/go-headless/actions/runs/50499801638) queued.
