@@ -4099,7 +4099,7 @@ func cssCustomPropertyReferences(value string) []string {
 				}
 				// CSS bad-string tokens end before an unescaped newline;
 				// reprocess that newline as ordinary component whitespace.
-				if ch == '\n' || ch == '\n' || ch == '\n' { break }
+				if ch == '\n' || ch == '\r' || ch == '\f' { break }
 				i++
 				if ch == quote { break }
 			}
@@ -4187,7 +4187,7 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 				}
 				// Leave the newline for the outer scanner: it terminates a
 				// CSS bad-string token and subsequent tokens remain active.
-				if ch == '\n' || ch == '\n' || ch == '\n' { break }
+				if ch == '\n' || ch == '\r' || ch == '\f' { break }
 				out.WriteByte(ch)
 				i++
 				if ch == quote { break }
