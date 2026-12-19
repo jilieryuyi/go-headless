@@ -26795,3 +26795,60 @@ func TestCSSLangForeignNamespaceInheritanceThroughWhere(t *testing.T) {
 		t.Errorf("round-trip selector %q did not preserve matching", serialized)
 	}
 }
+
+
+func TestCSSLangUsesExtendedLanguageRangeFiltering(t *testing.T) {
+	nodes := map[string]*xhtml.Node{
+		"de-latn-de": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "de-Latn-DE"}}},
+		"fr-ch": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "fr-CH"}}},
+		"en-variant-us": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-variant-US"}}},
+		"en-singleton-us": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-a-US"}}},
+		"und": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "und"}}},
+		"empty": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: ""}}},
+		"untagged": {Type: xhtml.ElementNode, Data: "p"},
+	}
+	cases := []struct {
+		name string
+		node string
+		selector string
+		want bool
+	}{
+		{"skip intervening script subtag", "de-latn-de", ":lang(de-DE)", true},
+		{"wildcard first subtag", "fr-ch", `:lang("*-CH")`, true},
+		{"wildcard middle subtag", "en-variant-us", `:lang("en-*-US")`, true},
+		{"singleton blocks skipped subtags", "en-singleton-us", ":lang(en-US)", false},
+		{"wildcard matches undetermined language", "und", ":lang(*)", true},
+		{"wildcard excludes empty language", "empty", ":lang(*)", false},
+		{"wildcard excludes untagged language", "untagged", ":lang(*)", false},
+		{"empty range matches explicit empty lang", "empty", `:lang("")`, true},
+		{"empty range matches untagged language", "untagged", `:lang("")`, true},
+		{"empty range excludes tagged language", "de-latn-de", `:lang("")`, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors", tc.selector, len(selectors))
+			}
+			if got := selectors[0].matches(nodes[tc.node]); got != tc.want {
+				t.Errorf("%s on %s = %v, want %v", tc.selector, tc.node, got, tc.want)
+			}
+		})
+	}
+
+	rules := parseCSS(`:is(:lang("*-CH")) { color: midnightblue; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatal("functional extended :lang selector did not parse")
+	}
+	if got := selectorSpecificity(rules[0].selectors[0]); got != (cssSpecificity{classes: 1}) {
+		t.Errorf("specificity = %+v, want classes:1", got)
+	}
+	if got := computeNodeStyle(nodes["fr-ch"], rules)["color"]; got != "midnightblue" {
+		t.Errorf("cascade color = %q, want midnightblue", got)
+	}
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: midnightblue; }`, 0)
+	if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(nodes["fr-ch"]) {
+		t.Errorf("round-trip selector %q did not preserve matching", serialized)
+	}
+}
