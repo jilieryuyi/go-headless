@@ -20,3 +20,11 @@
 - [ ] Fix any proven implementation defect.
 - [ ] Update master plan and roadmap.
 - [ ] Verify CI and archive results.
+
+
+## Implementation and CI checkpoint
+- [x] Regression coverage confirms HTML `lang` takes precedence over same-element `xml:lang` for both tested attribute orders.
+- [x] Nearest-ancestor XML language inheritance and explicit empty HTML language behavior pass on Ubuntu and Windows in run `50464464109`.
+- [x] No production code change was needed for Stage 657.
+- [ ] macOS Go test/vet is still in progress in run `50464464109`.
+- [ ] Bounded CSS fuzz run `50464464122` is still in progress.
