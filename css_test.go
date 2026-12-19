@@ -30215,3 +30215,91 @@ func TestCSSDirAutoLiveElementReplacementContinuity(t *testing.T) {
 	require("div:not(:dir(ltr))", auto, true)
 	require("section:has(> div#element-replace-auto:dir(rtl))", scope, true)
 }
+
+
+func TestCSSDirAutoLiveSpecialElementScanExclusions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="special-exclusion-scope">
+			<div id="special-exclusion-auto" dir="auto">
+				<bdi id="special-exclusion-bdi">שלום</bdi>
+				<script id="special-exclusion-script">שלום</script>
+				<style id="special-exclusion-style">שלום</style>
+				<textarea id="special-exclusion-textarea">שלום</textarea>
+				<span id="special-exclusion-ltr">English</span>
+			</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#special-exclusion-auto")
+	bdi := findCSSMatch(doc.root, "#special-exclusion-bdi")
+	script := findCSSMatch(doc.root, "#special-exclusion-script")
+	style := findCSSMatch(doc.root, "#special-exclusion-style")
+	textarea := findCSSMatch(doc.root, "#special-exclusion-textarea")
+	ltr := findCSSMatch(doc.root, "#special-exclusion-ltr")
+	scope := findCSSMatch(doc.root, "#special-exclusion-scope")
+	if auto == nil || bdi == nil || script == nil || style == nil || textarea == nil || ltr == nil || scope == nil {
+		t.Fatal("special-element directionality fixtures not found")
+	}
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+
+	require(":dir(ltr)", auto, true)
+	require("div:is(:dir(ltr))", auto, true)
+	require("div:not(:dir(rtl))", auto, true)
+	require("section:has(> div#special-exclusion-auto:dir(ltr))", scope, true)
+
+	// Mutations inside bdi remain excluded from the ancestor's scan.
+	bdi.FirstChild.Data = "עברית שלום"
+	bdi.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	require(":dir(ltr)", auto, true)
+
+	// Removing the bdi boundary exposes its RTL text to the outer scan.
+	bdiText := bdi.FirstChild
+	auto.InsertBefore(bdiText, bdi)
+	auto.RemoveChild(bdi)
+	require(":dir(rtl)", auto, true)
+	require("section:has(> div#special-exclusion-auto:dir(rtl))", scope, true)
+
+	// Restore bdi and confirm script/style/textarea content is ignored
+	// regardless of where these elements occur in the child order.
+	restoredBDI := &xhtml.Node{Type: xhtml.ElementNode, Data: "bdi"}
+	restoredBDI.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	auto.InsertBefore(restoredBDI, ltr)
+	require(":dir(ltr)", auto, true)
+	auto.InsertBefore(script, ltr)
+	auto.InsertBefore(style, ltr)
+	auto.InsertBefore(textarea, ltr)
+	require(":dir(ltr)", auto, true)
+
+	// Moving an excluded element after the LTR candidate does not affect
+	// the result either.
+	auto.AppendChild(script)
+	auto.AppendChild(style)
+	auto.AppendChild(textarea)
+	require(":dir(ltr)", auto, true)
+
+	// Ordinary wrappers still obey valid/invalid dir scan boundaries.
+	wrapper := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "dir", Val: "ltr"}},
+	}
+	wrapper.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	auto.InsertBefore(wrapper, ltr)
+	require(":dir(ltr)", auto, true)
+	wrapper.Attr[0].Val = "invalid"
+	require(":dir(rtl)", auto, true)
+	require("div:is(:dir(rtl))", auto, true)
+	require("div:not(:dir(ltr))", auto, true)
+	require("section:has(> div#special-exclusion-auto:dir(rtl))", scope, true)
+}
