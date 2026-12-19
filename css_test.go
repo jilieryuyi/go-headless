@@ -22739,3 +22739,65 @@ func TestCSSStructuralChildFunctionalSelectorsAndCascade(t *testing.T) {
 		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
 	}
 }
+
+
+func TestCSSStructuralTypeFunctionalSelectorsAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		p:is(:first-of-type, :last-of-type) { color: red; }
+		span:where(:only-of-type) { outline-color: green; }
+		p:not(:first-of-type) { background-color: lavender; }
+		div:has(> p:last-of-type) { border-top-style: solid; }
+	</style></head><body>
+		<div id="mixed">
+			<p id="first-p">First</p>
+			<span id="only-span">Only span</span>
+			<p id="last-p">Last</p>
+		</div>
+		<div id="single"><p id="single-p">Single</p></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector string; wantIDs map[string]bool; wantSpecificity cssSpecificity }{
+		{selector: `p:is(:first-of-type, :last-of-type)`, wantIDs: map[string]bool{"first-p": true, "last-p": true, "single-p": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `span:where(:only-of-type)`, wantIDs: map[string]bool{"only-span": true}, wantSpecificity: cssSpecificity{types: 1}},
+		{selector: `p:not(:first-of-type)`, wantIDs: map[string]bool{"last-p": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `div:has(> p:last-of-type)`, wantIDs: map[string]bool{"mixed": true, "single": true}, wantSpecificity: cssSpecificity{classes: 1, types: 2}},
+	}
+	ids := []string{"first-p", "only-span", "last-p", "single-p", "mixed", "single"}
+	for _, tc := range cases {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		selector := rules[0].selectors[0]
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity) }
+		for _, id := range ids {
+			node := findCSSMatch(doc.root, "#"+id)
+			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			want := tc.wantIDs[id]
+			if got := selector.matches(node); got != want { t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want) }
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 || selectorSpecificity(roundTrip[0].selectors[0]) != tc.wantSpecificity {
+			t.Errorf("round-trip %q changed parse or specificity", serialized)
+			continue
+		}
+		for _, id := range ids {
+			node := findCSSMatch(doc.root, "#"+id)
+			if got := roundTrip[0].selectors[0].matches(node); got != tc.wantIDs[id] { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, tc.wantIDs[id]) }
+		}
+	}
+
+	for _, tc := range []struct { selector, property, want string }{
+		{selector: "#first-p", property: "color", want: "red"},
+		{selector: "#last-p", property: "color", want: "red"},
+		{selector: "#single-p", property: "color", want: "red"},
+		{selector: "#only-span", property: "outline-color", want: "green"},
+		{selector: "#last-p", property: "background-color", want: "lavender"},
+		{selector: "#mixed", property: "border-top-style", want: "solid"},
+		{selector: "#single", property: "border-top-style", want: "solid"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+	}
+}
