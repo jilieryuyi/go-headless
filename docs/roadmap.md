@@ -3842,7 +3842,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 399 — Nested CSS namespace functional selector lists
-**Status: IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit namespace propagation through nested `:is()`, `:where()`, `:not()`, and `:has()`.
 - [x] Audit recursive specificity and selector-list parsing.
@@ -3853,11 +3853,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 400 — CSS namespace defaults, attributes, and declaration boundaries
-**Status: IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit namespace declaration ordering and binding snapshots.
 - [x] Audit default namespace and attribute namespace semantics.
-- [ ] Add default/explicit-empty/wildcard element namespace and attribute namespace regressions in root `css_test.go`.
-- [ ] Verify duplicate and late namespace declarations; fix discovered defects.
-- [ ] Record validation; CI does not block Stage 401.
+- [x] Add default/explicit-empty/wildcard element namespace and attribute namespace regressions in root `css_test.go` (`253ae4c`).
+- [x] Verify duplicate prefix/default namespace rebinding and late declaration boundaries; no implementation fix was required.
+- [ ] Record exact-head Go CI, CSS fuzz, focused/full tests, and vet. CSS fuzz run [50418660918](https://github.com/jilieryuyi/go-headless/actions/runs/50418660918) is queued; CI does not block Stage 401.
 - Detailed record: [400-stage-2-css-namespace-defaults-attributes-and-declaration-boundaries.md](development/400-stage-2-css-namespace-defaults-attributes-and-declaration-boundaries.md).
