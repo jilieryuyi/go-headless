@@ -5011,13 +5011,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [505-stage-2-css-namespace-escaped-token-boundaries.md](development/505-stage-2-css-namespace-escaped-token-boundaries.md).
 
 
-### Stage 505 — Isolate CSS namespace parsing and stylesheet environments
+### Stage 506 — Isolate CSS namespace parsing and stylesheet environments
 **Status: PLANNED**
 
 - [ ] Audit @namespace parsing, escaped URL function names, and embedded stylesheet collection.
-- [ ] Validate namespace prefixes and URL-function token boundaries.
+- [ ] Validate namespace prefixes and URL-function token boundaries after Stage 505.
 - [ ] Ensure namespace bindings are scoped to each stylesheet while cascade source order remains global.
 - [ ] Cover malformed/empty stylesheet isolation and SVG/MathML namespace matching.
 - [ ] Keep tests beside css.go in root css_test.go.
-- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 506.
-- Detailed record: [505-stage-2-css-namespace-stylesheet-isolation.md](development/505-stage-2-css-namespace-stylesheet-isolation.md).
+- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 507.
+- Detailed record: [506-stage-2-css-namespace-stylesheet-isolation.md](development/506-stage-2-css-namespace-stylesheet-isolation.md).
