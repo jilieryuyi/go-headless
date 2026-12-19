@@ -17,7 +17,7 @@ Correct the Stage 495 over-broad comment removal. The fallback parser must trim 
 - [x] CI exposed existing parser contract failures: `TestCSSFunctionEndIgnoresCommentedDelimiters` expects interior fallback comments to survive argument splitting.
 - [x] Added `trimCSSWhitespaceAndBoundaryComments` and applied it only to the fallback segment; custom-property names retain comment elision.
 - [x] Added colocated tests for multiple leading/trailing comments, interior comments, nested function comments, quoted markers, and complete fallback parsing.
-- [ ] Record exact-head Go and CSS Fuzz CI status.
+- [x] Exact implementation/test-head CI queued: Go [50433866492](https://github.com/jilieryuyi/go-headless/actions/runs/50433866492) (Ubuntu/Windows running, macOS queued) and CSS Fuzz [50433866511](https://github.com/jilieryuyi/go-headless/actions/runs/50433866511) (running). Final conclusions pending.
 
 ## Status
 
