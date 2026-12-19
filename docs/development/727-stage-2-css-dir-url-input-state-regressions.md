@@ -27,3 +27,8 @@ Stages 720–726 established the bounded HTML directionality implementation, inc
 - [x] Stage plan archived before implementation.
 - [x] Add colocated URL input directionality regression cases in `css_test.go` (commit `1458e4758198f5cc1832ac13bff157efda5e3009`).
 - [ ] Verify exact-head CI and update this record.
+
+
+## Validation
+- [ ] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz.
