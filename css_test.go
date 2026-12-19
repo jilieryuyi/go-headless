@@ -11514,7 +11514,7 @@ func TestCSSVarBorderShorthandRecognizesEscapedWidthTokens(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
 			#direct-keyword { border: t\68 in solid red; }
-			#direct-dimension { border: 2p\78 solid blue; }
+			#direct-dimension { border: 2p\78  solid blue; }
 			#variable-keyword { --width: t\68 in; border: var(--width) solid green; }
 			#fallback-dimension { border: var(--missing, 3p\78) solid black; }
 			#escaped-whitespace { border: th\ in solid red; }
@@ -11619,7 +11619,7 @@ func TestCSSBorderShorthandClassifiersRejectMalformedEscapedTokens(t *testing.T)
 	}{
 		{value: `t\68 in`, want: true},
 		{value: `2p\78`, want: true},
-		{value: `in\68 erit`, want: true},
+		{value: `in\68 erit`, want: false},
 	} {
 		if got := isCSSBorderWidthComponent(tc.value); got != tc.want {
 			t.Errorf("isCSSBorderWidthComponent(%q) = %v, want %v", tc.value, got, tc.want)
@@ -11689,7 +11689,7 @@ func TestCSSVarBorderShorthandHexEscapeTokenBoundaries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
 			#direct-keyword { border: t\000068 ick solid red; }
-			#direct-dimension { border: 2p\000078 solid blue; }
+			#direct-dimension { border: 2p\000078  solid blue; }
 			#variable-keyword { --width: t\000068 ick; border: var(--width) solid green; }
 			#fallback-dimension { border: var(--missing, 3p\000078) solid black; }
 			#seventh-digit { border: var(--missing, 2p\0000780) solid red; }
