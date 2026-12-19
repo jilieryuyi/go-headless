@@ -6983,3 +6983,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted specificity, serialization round-trip, and computed styles.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 636 — Structural sibling pseudo-classes with mixed node siblings](development/636-stage-2-css-structural-pseudos-mixed-siblings.md)
+
+
+### Stage 636 CI follow-up
+
+- [x] Renamed the newly added structural pseudo test to avoid collision with an existing test.
+- [x] Root cause of initial Go/Fuzz failures was compile-time duplicate test declaration.
+- [ ] Exact-head validation reruns pending.
