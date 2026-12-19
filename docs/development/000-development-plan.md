@@ -6339,3 +6339,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 704 corrected-head CI checkpoint
 - [x] Go run `50472216184`: Ubuntu and Windows passed; macOS was still running at last check.
 - [ ] CSS fuzz run `50472216122` in progress.
+
+
+### Stage 704 Go CI update
+- [x] Corrected-head Go test/vet run `50472216184` passed on Ubuntu, macOS, and Windows.
+- [ ] CSS relative-selector fuzz run `50472216122` remains in progress.
