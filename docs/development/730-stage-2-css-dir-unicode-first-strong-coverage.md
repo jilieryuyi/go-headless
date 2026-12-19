@@ -14,7 +14,9 @@ Stages 727–729 expanded URL input handling and made first-strong subtree scann
 - [x] Verify the first strong character wins when LTR and RTL scripts are mixed in either order.
 - [x] Verify empty and neutral-only strings return no strong direction.
 - [x] Keep tests colocated in root `css_test.go`; no production change was necessary.
-- [ ] Exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) and CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) are queued; later main-head Go run [50490749951](https://github.com/jilieryuyi/go-headless/actions/runs/50490749951) is also queued.
+- [x] Exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) passed.
+- [ ] CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) is in progress.
+- [ ] Later main-head Go run [50490749951](https://github.com/jilieryuyi/go-headless/actions/runs/50490749951) is queued.
 
 ## Implementation plan
 
