@@ -7064,7 +7064,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive excluded-subtree mutation plan before implementation.
 - [x] Add table-driven root `css_test.go` coverage for dynamic insertion/removal of `bdi`, `script`, `style`, and `textarea` containing Hebrew text; verify the ancestor scan excludes each subtree, and `bdi` still resolves its own direction (test commit `870bc5396f2ec378554c62863312fcd94d9639fb`).
-- [ ] Go Test/Vet [50496792196](https://github.com/jilieryuyi/go-headless/actions/runs/50496792196) and CSS fuzz [50496792192](https://github.com/jilieryuyi/go-headless/actions/runs/50496792192) queued.
+- [ ] Go Test/Vet [50496792196](https://github.com/jilieryuyi/go-headless/actions/runs/50496792196) queued; CSS fuzz [50496792192](https://github.com/jilieryuyi/go-headless/actions/runs/50496792192) running.
 - Detailed record: [752-stage-2-css-dir-auto-excluded-subtree-mutation.md](752-stage-2-css-dir-auto-excluded-subtree-mutation.md).
 
 
@@ -7072,7 +7072,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive the live input mutation plan before implementation.
 - [x] Add root `css_test.go` coverage for changing `dir=auto` input `value` and `type` attributes after parsing; verify `:dir()`, `:is()`, `:not()`, ancestor `:has()`, explicit dir overrides, and restoring automatic value-derived direction (test commit `18f3a4b26f0749dd63d2863602a7eaa72b1d3505`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50497071561](https://github.com/jilieryuyi/go-headless/actions/runs/50497071561) queued; CSS fuzz [50497071595](https://github.com/jilieryuyi/go-headless/actions/runs/50497071595) running.
 - Detailed record: [753-stage-2-css-dir-auto-live-input-value-type-mutation.md](753-stage-2-css-dir-auto-live-input-value-type-mutation.md).
 
 
@@ -7080,5 +7080,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive the textarea mutation plan before implementation.
 - [x] Add root `css_test.go` coverage for live textarea text-node updates from neutral to RTL, LTR, RTL, and neutral; verify textarea `:dir()`, `:is()`, `:not()`, ancestor `:has()`, and that the textarea remains excluded from its ancestor's auto-direction scan (test commit `678aadcb705e65c2a7178f749027c99056136407`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50497167864](https://github.com/jilieryuyi/go-headless/actions/runs/50497167864) queued; CSS fuzz [50497167903](https://github.com/jilieryuyi/go-headless/actions/runs/50497167903) running.
 - Detailed record: [754-stage-2-css-dir-auto-live-textarea-value-mutation.md](754-stage-2-css-dir-auto-live-textarea-value-mutation.md).
