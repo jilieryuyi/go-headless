@@ -6497,3 +6497,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added grandfathered/extlang/variant/extension/private-use canonicalization idempotence tests, wildcard-range idempotence/position tests, and extension-singleton matching regressions in root `css_test.go` (commit `17c9621d78f5e78885495e66a8bf68f8ca11db6e`).
 - [ ] Exact-head Go test/vet run `50484258902` queued; bounded CSS fuzz run `50484258883` queued.
 - [ ] Production fix, if any, depends on reproduced test failure and source audit.
+
+
+### Stage 709 final acceptance
+- [x] Fixed-head Go test/vet run `50475743610` passed on Ubuntu, macOS, and Windows.
+- [x] Fixed-head CSS relative-selector fuzz run `50475743607` passed.
+- [x] Follow-up documentation-head Go test/vet run `50475925816` passed.
+- [x] Stage 709 accepted and archived; Stage 710 proceeds independently.
