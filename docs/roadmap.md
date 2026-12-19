@@ -4961,6 +4961,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Root cause: the single-pass map iteration copied explicit longhand candidates after expanding variable-backed shorthands, so map order could overwrite the cascade-winning expanded candidate.
 - [x] Split candidate seeding and shorthand expansion into two passes; all expanded longhands now arbitrate against the complete authored candidate set.
 - [x] Added 128 repeated computed-style iterations for margin shorthand and important border-width cascade stability in root `css_test.go`.
+- [x] Corrected invalid expected values in cross-stylesheet and inheritance fixtures: the important shorthand consumes the later winning custom property (8px 9px), and children inherit `--spacing` from their nearest parent.
 - [ ] Track exact-head Go and CSS Fuzz CI; unrelated CI failures do not block Stage 502.
 - Detailed record: [501-stage-2-css-var-shorthand-cascade-validation.md](development/501-stage-2-css-var-shorthand-cascade-validation.md).
 
