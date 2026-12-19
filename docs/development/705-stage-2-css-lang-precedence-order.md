@@ -27,7 +27,7 @@ The :lang() matcher walks attributes on each element and currently accepts the f
 ## Progress
 
 - [x] Stage recorded before implementation.
-- [ ] Regression tests committed.
-- [ ] Production fix committed (if required).
-- [ ] Go test/vet and CSS fuzz results recorded.
+- [x] Added `TestCSSLangPrecedenceIgnoresAttributeStorageOrder` in root `css_test.go` (test commit `1b95ea3b2b90e61392172a267498efaf5bd2f507`); direct fixtures cover reversed attribute order, explicit empty `lang`, ancestor inheritance, functional selectors, specificity, cascade, and serialization.
+- [x] Reproduced order-dependent precedence and changed `matchesCSSLanguage` to select HTML `lang` before `xml:lang` on each element, preserving empty-value inheritance stopping (fix commit `9499a716b6bc18a6902898aab1f2484309640c96`).
+- [ ] Go test/vet and CSS fuzz validation for the fixed head pending.
 - [ ] Stage accepted.
