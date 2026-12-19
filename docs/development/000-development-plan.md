@@ -6732,7 +6732,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Do not treat SVG/MathML/foreign literal `dir` attributes as directionality overrides or nested auto-scan boundaries.
 - [x] Keep foreign-content text eligible in ancestor HTML `dir=auto` first-strong scans.
 - [x] Correct prior Stage 718/719 foreign-content test expectations; keep tests in root `css_test.go`.
-- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, Windows and bounded CSS fuzz independently.
+- [x] Exact-head Go Test/Vet [50488734403](https://github.com/jilieryuyi/go-headless/actions/runs/50488734403) and bounded CSS fuzz [50488734427](https://github.com/jilieryuyi/go-headless/actions/runs/50488734427) passed.
 - Detailed record: [722-stage-2-css-dir-foreign-namespace-inheritance.md](722-stage-2-css-dir-foreign-namespace-inheritance.md).
 
 ### Stage 722 implementation commits
