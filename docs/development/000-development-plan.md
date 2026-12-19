@@ -7179,3 +7179,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for uppercase/mixed-case `LTR`, `AUTO`, and `RTL`, invalid and removed values, outer scan boundaries, and composed selectors (test commit `2af78745f428d85d1c63b3456da92bd98ab713a3`).
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
 - Detailed record: [767-stage-2-css-dir-auto-live-case-insensitive-dir-keywords.md](767-stage-2-css-dir-auto-live-case-insensitive-dir-keywords.md).
+
+
+## Incremental development plan — Stage 768
+
+- [x] Archive bidi mark / isolate-control first-strong plan before implementation.
+- [x] Add root `css_test.go` coverage for LRM/RLM strong bidi classes, LRI/RLI/FSI/PDI non-strong controls, live text mutation, and composed selectors (test commit `e8fb07221aafc484081cd3f1270f2e88eefa8479`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [768-stage-2-css-dir-auto-bidi-marks-isolate-controls.md](768-stage-2-css-dir-auto-bidi-marks-isolate-controls.md).
