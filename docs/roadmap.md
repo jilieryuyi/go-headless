@@ -4956,7 +4956,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 501 — Restore variable-backed shorthand validation and cascade ordering
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: TARGETED CASCADE REGRESSIONS PASS; FULL CI HAS OTHER FAILURES**
 
 - [x] Root cause: the single-pass map iteration copied explicit longhand candidates after expanding variable-backed shorthands, so map order could overwrite the cascade-winning expanded candidate.
 - [x] Split candidate seeding and shorthand expansion into two passes; all expanded longhands now arbitrate against the complete authored candidate set.
