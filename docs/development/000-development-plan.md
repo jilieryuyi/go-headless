@@ -6540,7 +6540,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Test :lang() composition through :has() descendants and :nth-child(... of :lang(...)) sibling filtering (tests in root `css_test.go`; implementation commit `e89e66a7271f68fc36a21f6686a424a8648a5a8f`).
 - [x] Cover inherited, overridden, and explicitly empty language declarations.
 - [x] Add serialization, specificity, and cascade integration assertions; CI validation pending.
-- [ ] Keep CSS tests in root css_test.go; production changes require a reproduced defect.
+- [x] Keep CSS tests in root css_test.go; no production defect was reproduced in this increment.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [713-stage-2-css-lang-relational-and-filtered-structural-composition.md](713-stage-2-css-lang-relational-and-filtered-structural-composition.md).
 
@@ -6551,3 +6551,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify cascade and selector serialization; keep tests in root css_test.go.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [714-stage-2-css-lang-foreign-content-relational-composition.md](714-stage-2-css-lang-foreign-content-relational-composition.md).
+
+
+## Incremental development plan — Stage 714 progress
+- [x] Audited existing foreign-content language inheritance and namespace-aware attribute-name coverage.
+- [x] Added mixed HTML/SVG regression coverage in root `css_test.go` (commits `85525064442d7824d93c764489b59c43dff72ca2` and `63593978f308963ee09facd5333d1603a1f75b2f`).
+- [x] Covered inherited language, foreign case-sensitive `Lang`, XML-namespaced `xml:lang`, empty reset, :has(), nth-child/nth-last-child filtering, cascade, and serialization round-trip.
+- [ ] Exact-head Go test/vet and CSS fuzz; workflow dispatch is not yet visible.
