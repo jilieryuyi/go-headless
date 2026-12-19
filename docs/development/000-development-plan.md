@@ -3110,8 +3110,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 380 — CSS at-rule keyword tokenization and case handling
 
 - [x] Audit at-rule dispatch and identify case-sensitivity and keyword-boundary defects.
-- [ ] Parse complete ASCII case-insensitive at-rule keywords.
-- [ ] Require exact `@namespace` keyword matching in declaration parsing.
-- [ ] Add colocated uppercase and keyword-prefix regression tests in `css_test.go`.
-- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 381.
+- [x] Parse complete ASCII case-insensitive at-rule keywords (`242d276`).
+- [x] Require exact `@namespace` keyword matching in declaration parsing (`242d276`).
+- [x] Add colocated uppercase and keyword-prefix regression tests in `css_test.go` (`007f553`).
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; initial runs [50414665514](https://github.com/jilieryuyi/go-headless/actions/runs/50414665514) and [50414665673](https://github.com/jilieryuyi/go-headless/actions/runs/50414665673) are for the implementation commit; the test commit's runs are being queued; CI does not block Stage 381.
 - Detailed record: [380-stage-2-css-at-rule-keyword-tokenization.md](380-stage-2-css-at-rule-keyword-tokenization.md).
