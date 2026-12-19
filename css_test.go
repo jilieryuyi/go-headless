@@ -17268,3 +17268,57 @@ func TestCSSAttributeCommentEscapeAndMalformedRecovery(t *testing.T) {
 		}
 	})
 }
+
+
+// TestCSSFunctionalPseudoCommentBoundaries verifies comments inside nth and
+// language pseudo arguments do not alter their tokenization or selector match.
+func TestCSSFunctionalPseudoCommentBoundaries(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		child    *xhtml.Node
+	}{
+		{
+			name:     "nth child of selector list",
+			selector: `section:has(> li:nth-child(1 /* :has(.fake), ) */ of .item))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "li",
+				Attr: []xhtml.Attribute{{Key: "class", Val: "item"}},
+			},
+		},
+		{
+			name:     "nth last child of selector list",
+			selector: `section:has(> li:nth-last-child(1 /* :has(.fake), ) */ of .item))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "li",
+				Attr: []xhtml.Attribute{{Key: "class", Val: "item"}},
+			},
+		},
+		{
+			name:     "lang range list",
+			selector: `section:has(> div:lang(en /* :has(.fake), ) */))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Key: "lang", Val: "en-US"}},
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+			tc.child.Parent = anchor
+			anchor.FirstChild = tc.child
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
+			}
+			if got := rules[0].selectors[0].matches(anchor); !got {
+				t.Errorf("selector %q did not match its intended relative child", tc.selector)
+			}
+		})
+	}
+}
