@@ -5607,7 +5607,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Inspected `matchesCSSNthPseudo` and confirmed namespace context is copied into `of` selector candidates.
 - [x] Verified nested `:is()` / `:where()` filters count only elements in the default namespace.
 - [x] Verified reverse counting with `:nth-last-child()` and confirmed attribute-only filters count across namespaces.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] No production-code change was needed.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 550 regardless of CI queue/failure.
 - Detailed record: [549-stage-2-css-default-namespace-nth-child-filters.md](development/549-stage-2-css-default-namespace-nth-child-filters.md).
@@ -5636,13 +5636,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 551 — Explicit namespace prefixes in `:has()` relative selectors
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Reviewed namespace propagation into `:has()` candidates and compound matching.
-- [ ] Verify prefixed type selectors in direct-child and descendant relative selectors.
-- [ ] Verify prefixed attribute selectors inside nested functional arguments.
-- [ ] Verify undeclared and case-mismatched prefixes do not match.
+- [x] Verified prefixed type selectors in direct-child and descendant relative selectors.
+- [x] Verified prefixed attribute selectors inside nested functional arguments.
+- [x] Verified undeclared and case-mismatched prefixes do not match.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 552 regardless of CI queue/failure.
 - Detailed record: [551-stage-2-css-prefixed-namespace-has-selectors.md](development/551-stage-2-css-prefixed-namespace-has-selectors.md).
+
+
+### Stage 551 source correction
+- [x] Corrected the escaped raw-string delimiter in the appended Go test before CI validation.
+- [ ] Verify exact-head Go and CSS Fuzz results.
