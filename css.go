@@ -119,7 +119,6 @@ func collectCSSRules(root *xhtml.Node) []cssRule {
 }
 
 func parseCSS(source string, baseOrder int) []cssRule {
-	source = stripCSSComments(source)
 	var rules []cssRule
 	order := baseOrder
 	namespaces := make(map[string]string)
@@ -131,7 +130,7 @@ func parseCSS(source string, baseOrder int) []cssRule {
 		open := findCSSBlockStart(source)
 		semicolon := findCSSStatementEnd(source)
 		if semicolon >= 0 && (open < 0 || semicolon < open) {
-			statement := trimCSSWhitespace(source[:semicolon])
+			statement := trimCSSWhitespace(stripCSSComments(source[:semicolon]))
 			source = source[semicolon+1:]
 			switch {
 			case cssAtRuleName(statement) == "charset":
@@ -169,10 +168,10 @@ func parseCSS(source string, baseOrder int) []cssRule {
 			continue
 		}
 		if open < 0 { break }
-		header := trimCSSWhitespace(source[:open])
+		header := trimCSSWhitespace(stripCSSComments(source[:open]))
 		close := findCSSBlockEnd(source, open)
 		if close < 0 { break }
-		body := source[open+1 : close]
+		body := stripCSSComments(source[open+1 : close])
 		source = source[close+1:]
 		if header == "" { continue }
 		if strings.HasPrefix(header, "@") {
@@ -215,6 +214,10 @@ func findCSSStatementEnd(source string) int {
 		}
 		if quote != 0 {
 			if ch == quote { quote = 0 }
+			continue
+		}
+		if next, comment := skipCSSComment(source, i); comment {
+			i = next - 1
 			continue
 		}
 		if ch == 34 || ch == 39 { quote = ch; continue }
@@ -451,6 +454,10 @@ func findCSSBlockStart(source string) int {
 			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				quote = 0
 			}
+			continue
+		}
+		if next, comment := skipCSSComment(source, i); comment {
+			i = next - 1
 			continue
 		}
 		if ch == '"' || ch == '\'' {
@@ -772,8 +779,8 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 // (for example, a slash before a comment and a star after it).
 func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDeclaration {
 	result := make(map[string]cssDeclaration)
-	for declarationOrder, item := range splitCSS(source, ';') {
-		colon := findCSSDeclarationColon(item)
+	for declarationOrder, item := range splitCSSWithoutCommentRemoval(source, ';') {
+		colon := findCSSDeclarationColonWithoutCommentRemoval(item)
 		if colon < 1 { continue }
 		rawProperty := trimCSSWhitespace(item[:colon])
 		property, decoded := decodeCSSIdentifier(rawProperty)
@@ -917,6 +924,14 @@ func validCSSPropertyValue(property, value string) bool {
 // findCSSDeclarationColon finds the declaration separator, ignoring colons in
 // strings, comments, and nested component values.
 func findCSSDeclarationColon(source string) int {
+	return findCSSDeclarationColonInternal(source, true)
+}
+
+func findCSSDeclarationColonWithoutCommentRemoval(source string) int {
+	return findCSSDeclarationColonInternal(source, false)
+}
+
+func findCSSDeclarationColonInternal(source string, skipComments bool) int {
 	var quote byte
 	stack := make([]byte, 0, 4)
 	for i := 0; i < len(source); i++ {
@@ -925,7 +940,7 @@ func findCSSDeclarationColon(source string) int {
 			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0 }
 			continue
 		}
-		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
+		if skipComments && ch == '/' && i+1 < len(source) && source[i+1] == '*' {
 			end := strings.Index(source[i+2:], "*/")
 			if end < 0 { return -1 }
 			i += end + 3
@@ -965,6 +980,14 @@ func isCSSCustomPropertyDeclarationPrefix(prefix string) bool {
 }
 
 func splitCSS(source string, delimiter byte) []string {
+	return splitCSSInternal(source, delimiter, true)
+}
+
+func splitCSSWithoutCommentRemoval(source string, delimiter byte) []string {
+	return splitCSSInternal(source, delimiter, false)
+}
+
+func splitCSSInternal(source string, delimiter byte, skipComments bool) []string {
 	var parts []string
 	start := 0
 	stack := make([]byte, 0, 4)
@@ -987,7 +1010,7 @@ func splitCSS(source string, delimiter byte) []string {
 			}
 			continue
 		}
-		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
+		if skipComments && ch == '/' && i+1 < len(source) && source[i+1] == '*' {
 			end := strings.Index(source[i+2:], "*/")
 			if end < 0 { break }
 			i += end + 3
