@@ -11,7 +11,8 @@ Verify comment removal does not change the stylesheet prelude state machine for 
 
 ## Progress
 - [x] Inspected `parseCSS` prelude state transitions for charset, import, namespace, and block at-rules.
-- [ ] Add comment-bearing prelude ordering regression cases.
+- [x] Added a comment-separated `@import` followed by a valid `@namespace` declaration.
+- [x] Added a comment-bearing block at-rule case proving later namespace declarations are ignored.
 - [ ] Fix a production defect only if demonstrated.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 545.
@@ -22,4 +23,4 @@ Verify comment removal does not change the stylesheet prelude state machine for 
 - Existing rules and stylesheet-local bindings remain deterministic.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
