@@ -7645,3 +7645,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted invalid inner branch isolation, surviving positive/negative matching, maximum specificity, selector serialization round-trip, and computed-style application.
 - [x] Kept the regression adjacent to other CSS selector tests in root css_test.go.
 - [ ] Verify exact-head Go test/vet across supported platforms and continue bounded CSS fuzz independently.
+
+
+### Stage 668 CI result
+- [x] Go workflow run 5749 passed test and vet on Ubuntu, macOS, and Windows for the nested unforgiving-boundary test.
+- [ ] CSS fuzz run 1029 remains in progress; relative-selector fuzz and comment-removal fuzz steps are still running/advancing, later fuzz stages pending.
+- [ ] Stage 669 exact-head Go run 5752 and CSS fuzz run 1030 are queued/in progress; results must be recorded separately.
