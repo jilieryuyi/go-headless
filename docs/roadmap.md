@@ -5337,7 +5337,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added end-to-end `parseSelectorList` coverage for unquoted comment removal and quoted-string preservation.
 - [x] Fixed tokenizer quote tracking inside functional pseudo-class arguments, not only attribute selectors.
 - [x] Made language-range parsing remove comments with the quote/escape-aware shared helper.
-- [ ] Run focused/full Go tests and vet; exact-commit CI lookup for final test commit is pending.
+- [x] Final Stage 531 Go run 4568 was queued; CSS Fuzz run 756 was in progress.
+- [ ] Complete cross-platform and Fuzz validation; run vet where available.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 532.
 - Detailed record: [531-stage-2-css-lang-comment-boundaries.md](development/531-stage-2-css-lang-comment-boundaries.md).
 
