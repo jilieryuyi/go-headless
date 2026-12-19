@@ -763,12 +763,12 @@ func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDecl
 			property = asciiLower(property)
 		}
 		value := trimCSSWhitespace(item[colon+1:])
-		if !decoded || !validDecodedCSSPropertyName(property) || value == "" { continue }
+		if !decoded || !validDecodedCSSPropertyName(property) || value == "" && !strings.HasPrefix(property, "--") { continue }
 		important := false
 		if index := findCSSImportantSuffix(value); index >= 0 {
 			value, important = trimCSSWhitespace(value[:index]), true
 		}
-		if value != "" && !isUnsupportedCSSWideKeyword(value) &&
+		if (value != "" || strings.HasPrefix(property, "--")) && !isUnsupportedCSSWideKeyword(value) &&
 			validCSSDeclarationValueForProperty(value, strings.HasPrefix(property, "--")) && validCSSPropertyValue(property, value) {
 			decl := cssDeclaration{value: value, important: important, order: declarationOrder}
 			// A shorthand containing var() cannot be split until its custom
@@ -4001,7 +4001,8 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 		}
 		resolved, ok := resolveCSSVariables(value, customProperties, nil)
 		if !ok { continue } // Invalid at computed-value time; retain modeled initial/inherited value.
-		if asciiLower(resolved) == "inherit" ||
+		if trimCSSWhitespace(resolved) == "" ||
+			asciiLower(resolved) == "inherit" ||
 			asciiLower(resolved) == "initial" ||
 			asciiLower(resolved) == "unset" ||
 			!validCSSPropertyValue(property, resolved) {
