@@ -4631,11 +4631,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [470-stage-2-css-malformed-var-tokens-and-dependency-recovery.md](development/470-stage-2-css-malformed-var-tokens-and-dependency-recovery.md).
 
 ### Stage 471 — Ignore comment delimiters when finding CSS function boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit comment handling in `findCSSFunctionEnd`.
-- [ ] Test comments containing closing delimiters inside nested var() fallback functions.
-- [ ] Fix premature function closure if demonstrated by regression tests.
+- [x] Audit comment handling in `findCSSFunctionEnd`; found that it previously counted delimiters inside comments.
+- [x] Add `TestCSSFunctionEndIgnoresCommentedDelimiters` and `TestCSSVarFallbackPreservesNestedFunctionAcrossCommentedDelimiters` in root `css_test.go`.
+- [x] Fix premature function closure by skipping CSS comments in `findCSSFunctionEnd`.
 - [ ] Keep tests in root `css_test.go`.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 472.
+- [ ] Focused/full tests and vet not independently run; test-head `f3ccf5da802da6fd0de41ab065805c22a964012b`: Go queued [50429067172](https://github.com/jilieryuyi/go-headless/actions/runs/50429067172); CSS has relative-selector fuzz queued [50429067196](https://github.com/jilieryuyi/go-headless/actions/runs/50429067196). CI does not block Stage 472.
 - Detailed record: [471-stage-2-css-function-boundaries-ignore-comment-delimiters.md](development/471-stage-2-css-function-boundaries-ignore-comment-delimiters.md).
