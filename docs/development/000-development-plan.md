@@ -3796,9 +3796,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Preserve eager property-specific validation for declarations without `var()`.
 - [x] Add `TestCSSVarBackedDeclarationsDeferPropertyGrammarValidation` in root `css_test.go`.
 - [x] Defer grammar validation until substitution, then apply CSS unset behavior to all longhands controlled by invalid shorthand candidates while preserving cascade metadata.
-- [x] Correct regression fixtures to assert unset behavior and preserve only the relevant shorthand property check.
-- [ ] Verify existing computed-style overflow and box-model substitution regressions in exact-head Go CI [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094).
-- [ ] Record exact-head CSS Fuzz [50438230156](https://github.com/jilieryuyi/go-headless/actions/runs/50438230156). CI failures do not block Stage 505.
+- [x] Allow authored single CSS-wide keywords through shorthand validation while continuing to reject mixed keyword components.
+- [x] Model the initial `background-color` as transparent for invalid empty substitutions.
+- [x] Repair missing shorthand fixture elements and align invalid border shorthand expectations.
+- [ ] Verify existing computed-style overflow, box-model, inheritance, and empty-substitution regressions in Go CI [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461).
+- [ ] Record exact-head CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412). CI failures do not block Stage 505.
 - Detailed record: [504-stage-2-css-var-property-grammar-after-substitution.md](504-stage-2-css-var-property-grammar-after-substitution.md).
 
 
@@ -3809,7 +3811,8 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 
 - [x] Fix namespace prefix scanning after a hex escape consumes its whitespace terminator before a quoted namespace URI.
 - [x] Correct doubled-backslash raw-string fixtures for escaped URL function names and whitespace-separated lookalikes.
-- [ ] Verify Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) and CSS Fuzz [50438230156](https://github.com/jilieryuyi/go-headless/actions/runs/50438230156).
+- [x] Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) no longer reports escaped namespace prefix/URL function token failures; other namespace integration, comment, and variable-cycle failures remain.
+- [ ] Verify latest Go [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461) and CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412).
 - [x] Keep namespace parser tests colocated in root `css_test.go`.
 - [ ] Verify exact-head Go/CSS Fuzz results for the latest fixture correction; CI failures do not block Stage 506.
 - Detailed record: [505-stage-2-css-namespace-escaped-token-boundaries.md](505-stage-2-css-namespace-escaped-token-boundaries.md).
