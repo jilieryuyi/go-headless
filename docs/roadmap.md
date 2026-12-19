@@ -3943,3 +3943,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No implementation defect identified by code inspection; no `css.go` change made.
 - [ ] Exact-head Go CI and CSS fuzz validation pending; local Go test/vet have not been run. CI does not block Stage 405.
 - Detailed record: [404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md](development/404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md).
+
+
+### Stage 405 — CSS variable-backed shorthand computed-value expansion
+**Status: IN PROGRESS**
+
+- [x] Identify eager shorthand expansion before `var()` substitution as a component-boundary defect.
+- [ ] Test variable-backed shorthand expansion, invalid/fallback values, and cascade interaction in root `css_test.go`.
+- [ ] Implement post-substitution expansion while retaining cascade metadata; CI does not block Stage 406.
+- Detailed record: [405-stage-2-css-var-backed-shorthand-computed-value-expansion.md](development/405-stage-2-css-var-backed-shorthand-computed-value-expansion.md).
