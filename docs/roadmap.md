@@ -5401,3 +5401,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Validate corrected tests on the exact commit; initial run 4610 exposed only the incorrect negative expectation.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 538.
 - Detailed record: [537-stage-2-css-attribute-selector-comment-boundaries.md](development/537-stage-2-css-attribute-selector-comment-boundaries.md).
+
+
+### Stage 538 — Comment boundaries in namespace-qualified attribute selectors
+**Status: PLANNED**
+
+- [x] Inspected existing qualified, wildcard, empty, and escaped-pipe attribute namespace tests.
+- [ ] Add comment-aware namespace-qualified attribute selector regression cases.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 539.
+- Detailed record: [538-stage-2-css-attribute-namespace-comment-boundaries.md](development/538-stage-2-css-attribute-namespace-comment-boundaries.md).
