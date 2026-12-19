@@ -21,7 +21,8 @@ Investigate the recurring Go CI failures in variable-backed shorthand expansion.
 - [x] Root cause: the shorthand-expansion loop seeded `computedCandidates` and expanded shorthands in the same map iteration. When a shorthand was visited before an explicit longhand, the later unconditional copy of that longhand overwrote the cascade-winning expanded candidate; the opposite map order happened to work.
 - [x] Split the operation into two passes: copy all authored candidates first, then expand variable-backed shorthands using `applyCandidate` so importance, specificity, stylesheet order, and declaration order are compared consistently.
 - [x] Added a 128-iteration repeated-computation regression for margin and important border-width shorthand cascade stability in root `css_test.go`.
-- [ ] Record exact-head CI outcomes.
+- [x] Exact-head Go run [50436584075](https://github.com/jilieryuyi/go-headless/actions/runs/50436584075) failed on Ubuntu and Windows; macOS remained queued. The run used the Stage 501 code tree plus a documentation-only progress commit. CSS Fuzz run [50435593803](https://github.com/jilieryuyi/go-headless/actions/runs/50435593803) passed on the preceding code head; it is not exact-head validation of Stage 501.
+- [ ] Stage 501 remains validation-pending; follow-up CI and independent shorthand regressions remain to be addressed.
 
 ## Status
 
