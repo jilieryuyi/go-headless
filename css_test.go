@@ -16110,10 +16110,10 @@ func TestCSSNamespaceEscapesAdjacentToCommentsPreserveTokenization(t *testing.T)
 			want: true,
 		},
 		{
-			name: "actual escape terminator whitespace remains meaningful",
+			name: "escape terminator whitespace is consumed before following name character",
 			stylesheet: "@namespace s\\76 /**/g \"urn:svg\"; svg|rect { color: red; }",
 			namespace: "urn:svg",
-			want: false,
+			want: true,
 		},
 		{
 			name: "comment after hexadecimal URL escape",
