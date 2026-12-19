@@ -23628,7 +23628,7 @@ func TestCSSScopeDocumentRoot(t *testing.T) {
 		{selector: `:is(:scope)`, node: root, want: true, specificity: cssSpecificity{classes: 1}},
 		{selector: `:where(:scope)`, node: root, want: true, specificity: cssSpecificity{}},
 		{selector: `:not(:scope)`, node: body, want: true, specificity: cssSpecificity{classes: 1}},
-		{selector: `:scope:has(> body)`, node: root, want: true, specificity: cssSpecificity{classes: 2, types: 1}},
+		{selector: `:scope:has(> body)`, node: root, want: true, specificity: cssSpecificity{classes: 1, types: 1}},
 	} {
 		rules := parseCSS(tc.selector+` { color: red; }`, 0)
 		if len(rules) != 1 || len(rules[0].selectors) != 1 {
