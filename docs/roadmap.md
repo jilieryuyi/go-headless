@@ -8525,3 +8525,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Diagnosed the first Go CI failure: the test incorrectly treated computed default `opacity` as evidence of selector matching.
 - [x] Replaced that assertion with non-default `word-spacing` and `letter-spacing` declarations; no production code changed.
 - [ ] Corrected-head Go test/vet [50484961093](https://github.com/jilieryuyi/go-headless/actions/runs/50484961093) and CSS fuzz [50484961126](https://github.com/jilieryuyi/go-headless/actions/runs/50484961126) pending.
+
+
+### Stage 712 test-fixture follow-up
+- [x] Replaced property-absence assertion with value comparison because computed styles include initial values even when no selector matches.
+- [x] Latest correction commit: `46c928cfb1945137cc9b5cab92d409751c6da3f`.
+- [ ] Fresh exact-head Go test/vet and CSS fuzz runs are awaiting workflow dispatch.
