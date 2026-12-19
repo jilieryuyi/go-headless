@@ -6284,3 +6284,19 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 590 regardless of CI queue/failure.
 - Detailed record: [589-stage-2-css-wildcard-attribute-namespace-cascade.md](development/589-stage-2-css-wildcard-attribute-namespace-cascade.md).
+
+
+### CI update — Stage 589
+- Go [50451284596](https://github.com/jilieryuyi/go-headless/actions/runs/50451284596): queued.
+- CSS relative-selector Fuzz [50451284664](https://github.com/jilieryuyi/go-headless/actions/runs/50451284664): queued.
+- Stage 589 remains validation-pending; continue Stage 590 regardless of CI delays.
+
+### Stage 590 — Namespaced attribute operators
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed attribute matching operators and namespace filtering behavior.
+- [x] Planned exact/token/prefix/suffix/substring coverage across named/wildcard/empty namespaces.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 591 regardless of CI queue/failure.
+- Detailed record: [590-stage-2-css-namespaced-attribute-operators.md](development/590-stage-2-css-namespaced-attribute-operators.md).
