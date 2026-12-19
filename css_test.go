@@ -9238,3 +9238,93 @@ func TestCSSNamespaceSelectorSpecificityAndCascade(t *testing.T) {
 		t.Errorf("namespace selector cascade color = %q, want blue (class specificity wins over later type rule)", got)
 	}
 }
+
+
+func TestCSSNamespaceNestedFunctionalSelectorLists(t *testing.T) {
+	svgRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	otherRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:other"}
+	svgParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	mathParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:math"}
+	svgParent.AppendChild(svgRect)
+	mathParent.AppendChild(mathRect)
+
+	rules := parseCSS(`@namespace svg "urn:svg"; @namespace math "urn:math";
+		:is(:where(svg|rect), :where(math|rect)) { color: red; }
+		:not(:is(svg|rect, math|rect)) { color: blue; }
+		:not(:where(svg|rect)) { color: green; }
+		:is(svg|rect, math|rect) { color: purple; }
+		:has(> :is(svg|rect)) { color: orange; }
+		:has(> :where(math|rect)) { color: black; }`, 0)
+	if len(rules) != 6 {
+		t.Fatalf("parseCSS returned %d rules, want 6", len(rules))
+	}
+	match := func(rule int, node *xhtml.Node, want bool) {
+		t.Helper()
+		if got := rules[rule].selectors[0].matches(node); got != want {
+			t.Errorf("rule %d selector %q on <%s> namespace %q = %v, want %v",
+				rule, rules[rule].selectors[0].parts, node.Data, node.Namespace, got, want)
+		}
+	}
+	match(0, svgRect, true)
+	match(0, mathRect, true)
+	match(0, otherRect, false)
+	match(1, svgRect, false)
+	match(1, mathRect, false)
+	match(1, otherRect, true)
+	match(2, svgRect, false)
+	match(2, mathRect, true)
+	match(3, svgRect, true)
+	match(3, mathRect, true)
+	match(3, otherRect, false)
+	match(4, svgParent, true)
+	match(4, mathParent, false)
+	match(5, svgParent, false)
+	match(5, mathParent, true)
+}
+
+func TestCSSNamespaceNestedFunctionalSpecificity(t *testing.T) {
+	tests := []struct {
+		selector string
+		want     cssSpecificity
+	}{
+		{":not(:is(svg|rect, #chosen))", cssSpecificity{ids: 1}},
+		{":is(:where(#chosen), svg|rect)", cssSpecificity{types: 1}},
+		{":not(:where(#chosen, svg|rect))", cssSpecificity{}},
+		{":has(> :is(svg|rect, #chosen))", cssSpecificity{ids: 1}},
+		{":nth-child(1 of :is(svg|rect, #chosen))", cssSpecificity{ids: 1, classes: 1}},
+		{":is(:not(svg|rect), :where(#chosen))", cssSpecificity{types: 1}},
+	}
+	for _, test := range tests {
+		selectors := parseSelectorList(test.selector)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", test.selector, len(selectors))
+		}
+		if got := selectorSpecificity(selectors[0]); got != test.want {
+			t.Errorf("selectorSpecificity(%q) = %+v, want %+v", test.selector, got, test.want)
+		}
+	}
+}
+
+func TestCSSNamespaceFunctionalSelectorListErrorHandling(t *testing.T) {
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	namespaces := map[string]string{"svg": "urn:svg"}
+	for _, test := range []struct {
+		selector string
+		want     bool
+	}{
+		{":is(svg|rect, >)", true},
+		{":where(>, svg|rect)", true},
+		{":not(svg|circle, >)", false},
+		{":not(svg|rect, >)", false},
+	} {
+		selectors := parseSelectorList(test.selector)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", test.selector, len(selectors))
+		}
+		selectors[0].namespaces = namespaces
+		if got := selectors[0].matches(node); got != test.want {
+			t.Errorf("selector %q matches = %v, want %v", test.selector, got, test.want)
+		}
+	}
+}
