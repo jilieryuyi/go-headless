@@ -3963,6 +3963,10 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 			case '>':
 				matched = match(current.Parent, index-1)
 			case ' ':
+				if current == anchor && index-1 == 0 && strings.Contains(selector.parts[index], ":scope") {
+					matched = true
+					break
+				}
 				for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
 					if ancestor == anchor {
 						// A relative selector cannot satisfy an earlier compound
