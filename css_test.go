@@ -30417,3 +30417,86 @@ func TestCSSDirAutoSupplementaryPlaneFirstStrongPrecedence(t *testing.T) {
 	content.Data = "𐐀 𞤀"
 	assertDirection("ltr")
 }
+
+
+func TestCSSDirAutoLiveCaseInsensitiveDirectionKeywords(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="dir-keyword-scope">
+			<div id="dir-keyword-auto" dir="auto">
+				<span id="dir-keyword-boundary" dir="LTR">שלום</span>
+				<span id="dir-keyword-later">English</span>
+			</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#dir-keyword-auto")
+	boundary := findCSSMatch(doc.root, "#dir-keyword-boundary")
+	scope := findCSSMatch(doc.root, "#dir-keyword-scope")
+	if auto == nil || boundary == nil || scope == nil {
+		t.Fatal("direction keyword fixtures not found")
+	}
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+	setDir := func(value string) {
+		t.Helper()
+		for i := range boundary.Attr {
+			if boundary.Attr[i].Namespace == "" && asciiLower(boundary.Attr[i].Key) == "dir" {
+				boundary.Attr[i].Val = value
+				return
+			}
+		}
+		boundary.Attr = append(boundary.Attr, xhtml.Attribute{Key: "dir", Val: value})
+	}
+	removeDir := func() {
+		t.Helper()
+		for i := 0; i < len(boundary.Attr); i++ {
+			if boundary.Attr[i].Namespace == "" && asciiLower(boundary.Attr[i].Key) == "dir" {
+				boundary.Attr = append(boundary.Attr[:i], boundary.Attr[i+1:]...)
+				return
+			}
+		}
+	}
+	assertOuter := func(want string) {
+		t.Helper()
+		require(":dir("+want+")", auto, true)
+		other := "rtl"
+		if want == "rtl" {
+			other = "ltr"
+		}
+		require(":dir("+other+")", auto, false)
+		require("div:is(:dir("+want+"))", auto, true)
+		require("div:not(:dir("+other+"))", auto, true)
+		require("section:has(> div#dir-keyword-auto:dir("+want+"))", scope, true)
+	}
+
+	assertOuter("ltr")
+	require(":dir(ltr)", boundary, true)
+
+	setDir("AUTO")
+	assertOuter("ltr")
+	require(":dir(rtl)", boundary, true)
+
+	setDir("RTL")
+	assertOuter("ltr")
+	require(":dir(rtl)", boundary, true)
+
+	setDir("invalid")
+	assertOuter("rtl")
+
+	removeDir()
+	assertOuter("rtl")
+
+	setDir("lTr")
+	assertOuter("ltr")
+	require(":dir(ltr)", boundary, true)
+}
