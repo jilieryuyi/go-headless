@@ -13558,7 +13558,12 @@ func TestCSSBadStringCustomPropertyComputedValueInheritanceAcrossCRAndFormFeed(t
 				t.Fatal(err)
 			}
 
-			wantInherited := `"broken` + newline.value + `teal`
+			expectedNewline := newline.value
+			// HTML input preprocessing normalizes CR to LF before CSS parsing.
+			if expectedNewline == "\r" {
+				expectedNewline = "\n"
+			}
+			wantInherited := `"broken` + expectedNewline + `teal`
 			for _, id := range []string{"bad-string-parent", "bad-string-child", "bad-string-grandchild"} {
 				computed, err := doc.ComputedStyle("#" + id)
 				if err != nil {
