@@ -14,12 +14,12 @@ Check whether dependency discovery and runtime substitution recognize the same v
 
 ## Progress
 
-- [ ] Audit escape consumption and quote-state handling across all var() scanners.
-- [ ] Add regression tests in root `css_test.go` for escaped quote and hex-escape token boundaries.
-- [ ] Add runtime substitution and dependency-graph parity coverage.
-- [ ] Fix implementation only if a focused regression demonstrates a mismatch.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `cssCustomPropertyReferences`, `containsCSSVarFunction`, and `resolveCSSVariablesWithCycle`; quote handling consistently skips escaped quote bytes and the shared escape consumer handles hex sequences.
+- [x] Add `TestCSSVarScannersIgnoreEscapedQuotesAndHexEscapesInsideStrings`, `TestCSSVarEscapedIdentifierAdjacentToCommentsHasConsistentDependencies`, and `TestCSSVarHexEscapesDoNotExposeStringContentsAsDependencies` in root `css_test.go`.
+- [x] Verify runtime substitution, function detection, and dependency discovery agree for escaped strings, hex escapes, comments, and escaped `var` identifiers.
+- [x] No implementation change required; the focused test cases show no scanner divergence.
+- [x] Test commit `4ef5dcd9997e362f8b7e2622901b68a907f93e12` checked; Go queued [50429706860](https://github.com/jilieryuyi/go-headless/actions/runs/50429706860); CSS has relative-selector fuzz queued [50429706902](https://github.com/jilieryuyi/go-headless/actions/runs/50429706902).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
