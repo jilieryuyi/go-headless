@@ -16800,19 +16800,16 @@ func TestCSSHasMixedRegionSelectorListOrder(t *testing.T) {
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
 	anchorMatch := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
 	childMatch := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "child"}}}
-	childMatch.Parent = anchorMatch
-	anchorMatch.FirstChild = childMatch
+	anchorMatch.AppendChild(childMatch)
 
 	wrapperMatch := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "wrapper"}}}
 	svgDescendant := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
-	svgDescendant.Parent = wrapperMatch
-	wrapperMatch.FirstChild = svgDescendant
+	wrapperMatch.AppendChild(svgDescendant)
 
 	anchorNegative := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
 	wrapperNegative := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "wrapper"}}}
 	htmlDescendant := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
-	htmlDescendant.Parent = wrapperNegative
-	wrapperNegative.FirstChild = htmlDescendant
+	wrapperNegative.AppendChild(htmlDescendant)
 
 	children := []*xhtml.Node{anchorMatch, wrapperMatch, anchorNegative, wrapperNegative}
 	parent.FirstChild = children[0]
@@ -17068,8 +17065,7 @@ func TestCSSHasForgivingRecoveryWithNestedNthLastChild(t *testing.T) {
 		Data: "div",
 		Attr: []xhtml.Attribute{{Key: "class", Val: "fallback"}},
 	}
-	fallback.Parent = anchor
-	anchor.FirstChild = fallback
+	anchor.AppendChild(fallback)
 
 	rules := parseCSS(
 		"section:has(> li:nth-last-child(2n of .valid, :unsupported), > .fallback) { color: red; }\n"+
@@ -17095,8 +17091,7 @@ func TestCSSHasNestedHasForgivingRecovery(t *testing.T) {
 		Data: "div",
 		Attr: []xhtml.Attribute{{Key: "class", Val: "fallback"}},
 	}
-	fallback.Parent = anchor
-	anchor.FirstChild = fallback
+	anchor.AppendChild(fallback)
 
 	rules := parseCSS(
 		"section:has(> div:has(+ .nested), > .fallback) { color: red; }\n"+
@@ -17768,8 +17763,7 @@ func TestCSSHasInvalidAttributeBranchRecovery(t *testing.T) {
 		Data: "div",
 		Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
 	}
-	child.Parent = anchor
-	anchor.FirstChild = child
+	anchor.AppendChild(child)
 
 	rules := parseCSS(
 		`section:has(> [data-state="ready" bogus], > .target) { color: red; }`+
@@ -19056,8 +19050,7 @@ func TestCSSWhereInvalidAttributeBranchRecovery(t *testing.T) {
 		Data: "div",
 		Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
 	}
-	child.Parent = anchor
-	anchor.FirstChild = child
+	anchor.AppendChild(child)
 
 	rules := parseCSS(
 		`section:has(> :where(.target, [data-state="ready" bogus])) { color: red; }`+
@@ -19733,8 +19726,7 @@ func TestCSSAttributeSelectorListDelimiterRoundTrip(t *testing.T) {
 	}
 
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-	node.Parent = parent
-	parent.FirstChild = node
+	parent.AppendChild(node)
 	for _, selector := range []string{
 		`section:has(> :is([data\2c part="value, (x) :is(.y)"], .fallback))`,
 			`section:has(> :not([data\2c part="other, (x)"], .disabled))`,
