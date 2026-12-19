@@ -28,3 +28,9 @@ Audit malformed CSS attribute selector syntax and ensure invalid selectors fail 
 
 ## Status
 REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI/LOCAL TEST VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50451872714](https://github.com/jilieryuyi/go-headless/actions/runs/50451872714): queued.
+- CSS relative-selector Fuzz [50451872668](https://github.com/jilieryuyi/go-headless/actions/runs/50451872668): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 594.
