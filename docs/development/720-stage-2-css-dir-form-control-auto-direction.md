@@ -1,6 +1,6 @@
 # Stage 720 — CSS :dir() form-control auto direction
 
-**Status: IMPLEMENTED — exact-head verification pending**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
 
 ## Context
 
@@ -27,9 +27,10 @@ The directionality resolver already reads the `value` attribute for `input dir=a
 
 - [x] Audited existing input value handling and nested textarea exclusion.
 - [x] Archived Stage 720 plan before implementation.
-- [ ] Add form-control directionality regressions to root `css_test.go`.
+- [x] Added input/textarea form-control directionality regressions to root `css_test.go` (commit `3e7bcc8f7adff4db5253c9f0e7ca3215ca3f696b`), including nested textarea exclusion and input type-state coverage.
 - [x] Corrected root textarea scanning and input type-state handling in `css.go`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes.
+- [x] Go Test/Vet run `50488260326` passed on Ubuntu, macOS, and Windows for the latest implementation/test head `96b3df5dc2e7117d9fdc96f6c81439258a3da958`.
+- [ ] CSS fuzz run `50488260340` remains in progress.
 
 
 ## Implementation commits
@@ -46,5 +47,5 @@ The directionality resolver already reads the `value` attribute for `input dir=a
 ## Latest validation checkpoint
 
 - [x] The intermediate follow-up test commit `27c0b7654b524139abf52549357234acd4beef33` passed Go Test/Vet on Ubuntu, macOS, and Windows in run [50488193726](https://github.com/jilieryuyi/go-headless/actions/runs/50488193726).
-- [ ] Latest implementation/test head `96b3df5dc2e7117d9fdc96f6c81439258a3da958` Go Test/Vet run [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) is in progress.
+- [x] Latest implementation/test head `96b3df5dc2e7117d9fdc96f6c81439258a3da958` Go Test/Vet run [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) passed on all three platforms.
 - [ ] Latest CSS fuzz run [50488260340](https://github.com/jilieryuyi/go-headless/actions/runs/50488260340) is in progress.
