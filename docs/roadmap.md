@@ -8558,3 +8558,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify cascade and serialization round-trip; keep tests in root css_test.go.
 - [ ] Track exact-head Go test/vet and CSS fuzz independently.
 - Detailed record: [714-stage-2-css-lang-foreign-content-relational-composition.md](development/714-stage-2-css-lang-foreign-content-relational-composition.md).
+
+
+### Stage 713 correction
+- [x] Added :lang() relational and filtered structural composition regression tests to root `css_test.go`.
+- [ ] Exact-head Go test/vet and fuzz remain pending; no successful exact-head CI is currently available.
+
+### Stage 714 implementation checkpoint
+- [x] Added mixed HTML/SVG :lang() composition regression coverage in root `css_test.go` (latest test commit `63593978f308963ee09facd5333d1603a1f75b2f`).
+- [x] Covered namespace-aware `lang`/ `xml:lang`, inheritance reset, :has(), filtered forward/reverse sibling positions, cascade, and selector round-trip.
+- [ ] Exact-head Go test/vet and CSS fuzz are not yet visible; continue development independently.
