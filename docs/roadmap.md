@@ -3800,3 +3800,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify namespace fuzz execution in the corrected fuzz workflow; run [50416967310](https://github.com/jilieryuyi/go-headless/actions/runs/50416967310) completed successfully.
 - CI does not block Stage 394.
 - Detailed record: [393-stage-2-css-namespace-token-scan-scope-fix.md](development/393-stage-2-css-namespace-token-scan-scope-fix.md).
+
+
+### Stage 395 — CSS namespace declaration order and selector binding integration
+**Status: PLANNED; AUDIT COMPLETE**
+
+- [x] Audit namespace prelude handling and per-rule binding snapshots.
+- [x] Review existing namespace parsing and selector matching regressions.
+- [ ] Add colocated integration coverage for duplicate prefix declarations, default and prefixed selector matching, and late namespace declarations.
+- [ ] Record tests, vet, exact-head CI, and fuzz results; CI does not block Stage 396.
+- Detailed record: [395-stage-2-css-namespace-declaration-order-and-selector-binding-integration.md](development/395-stage-2-css-namespace-declaration-order-and-selector-binding-integration.md).
