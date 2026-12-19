@@ -8139,3 +8139,19 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify invalid alternatives are discarded inside :is() while :has() relative-list unforgiving behavior remains intact.
 - [ ] Verify positive/negative matching, specificity maximum, cascade precedence, and serialization round-trip/idempotence.
 - [ ] Keep regression in root css_test.go and track exact-head Go/fuzz independently.
+
+
+### Stage 697 implementation checkpoint
+- [x] Added mixed adjacent/general-sibling `:has()` relative-list coverage with valid and invalid alternatives nested in forgiving `:is()` functions.
+- [x] Covered positive matching through each sibling region, negative matching, maximum specificity, cascade precedence, and serialization round-trip/idempotence in root `css_test.go`.
+- [x] Added a negative control proving an invalid top-level relative-list branch remains unforgiving.
+- [x] Existing parser/matcher audit did not yet demonstrate a production defect; no `css.go` change made.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz results remain pending; no run was returned at first inspection. CI is non-blocking.
+- Detailed record: [697-stage-2-css-forgiving-is-alternatives-in-mixed-has-relative-lists.md](development/697-stage-2-css-forgiving-is-alternatives-in-mixed-has-relative-lists.md).
+
+## Stage 698 — Audit mixed :has() branch normalization and forgiving functional nesting
+- [ ] Inspect interactions among nested `:is()` / `:where()` invalid alternatives, leading relative combinators, and comments/whitespace at branch boundaries.
+- [ ] Add only regression cases for gaps not already covered by Stages 694–697.
+- [ ] Verify the distinction between forgiving inner selector lists and the unforgiving outer `:has()` relative list.
+- [ ] Keep CSS tests in root `css_test.go`; change production code only for a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
