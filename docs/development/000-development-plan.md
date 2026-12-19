@@ -6193,7 +6193,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify each valid exclusion alternative participates in matching and invalid/empty `:not()` alternatives reject the containing selector.
 - [ ] Verify maximum argument specificity propagates through `:not()` and `:has()`, including cascade precedence.
 - [ ] Verify selector serialization round-trip/idempotence.
-- [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
+- [x] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md](700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md).
 
@@ -6837,7 +6837,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Replace the pending-node stack in CSS `:dir(auto)` first-strong scanning with parent frames retaining the next unvisited child (`css.go`, commit `8ebb9ed8f6cf1352b7224d903ba68e5409339aa3`).
 - [x] Bound auxiliary traversal state by DOM depth (O(depth)), preserving preorder and every HTML/foreign namespace boundary.
 - [x] Add a 30,000-sibling ordering regression in root `css_test.go` (commit `d6b42eb1b35b0aeee8a01f4b23017c8b78ee21b1`); retain the 12,000-depth regression.
-- [x] Exact-head Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) passed; [ ] CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) in progress.
+- [x] Exact-head Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) and CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) passed.
 - Detailed record: [729-stage-2-css-dir-depth-bounded-traversal.md](729-stage-2-css-dir-depth-bounded-traversal.md).
 
 
@@ -6858,3 +6858,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
 - Test commit: `a80c10b8c37de9ca0eebe1f45a9627a66389e23c`.
 - Detailed record: [730-stage-2-css-dir-supplementary-bidi.md](730-stage-2-css-dir-supplementary-bidi.md).
+
+
+## Incremental development plan — Stage 730
+
+- [x] Add table-driven `cssFirstStrongInText` tests for Latin L, Hebrew R, Arabic AL, supplementary-plane strong characters, mixed order, neutral prefixes, empty and neutral-only strings (`css_test.go`, test commit `578a7d6c30ec7ffb02f9469f2c25295a651b6f9d`).
+- [x] Keep tests in root `css_test.go`; no production change was required.
+- [ ] Verify exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) and CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459).
+- Detailed record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](730-stage-2-css-dir-unicode-first-strong-coverage.md).
