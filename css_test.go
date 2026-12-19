@@ -27611,3 +27611,139 @@ func TestCSSLangMathMLComposesThroughHasAndNthFilters(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSDirPseudoClassResolvesInheritedAndAutoDirection verifies :dir()
+// matching for inherited explicit direction, first-strong auto direction,
+// foreign-content attribute-name casing, and selector composition.
+func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#inherited:dir(rtl) { color: red; }
+		#auto-rtl:dir(rtl) { background-color: blue; }
+		#explicit-ltr:dir(ltr) { outline-color: green; }
+		#rtl-last:dir(rtl) { border-top-color: purple; }
+	</style></head><body>
+		<section id="rtl" dir="rtl">
+			<p id="inherited">English text</p>
+			<p id="explicit-ltr" dir="ltr">English text</p>
+			<p id="auto-rtl" dir="auto">123 שלום</p>
+			<p id="auto-ltr" dir="auto">123 hello</p>
+			<p id="auto-empty" dir="auto">123 !!!</p>
+			<p id="rtl-last" dir="rtl">آخر</p>
+			<svg id="foreign">
+				<text id="foreign-mixed-dir" Dir="ltr"></text>
+				<text id="foreign-exact-dir" dir="ltr"></text>
+			</svg>
+		</section>
+		<p id="html-upper-dir" DIR="rtl">HTML uppercase dir attribute</p>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Preserve foreign attribute spelling after HTML tokenization, which
+	// normalizes attribute names before the CSS matcher sees the tree.
+	foreignMixed := findCSSMatch(doc.root, "#foreign-mixed-dir")
+	if foreignMixed == nil {
+		t.Fatal("fixture #foreign-mixed-dir not found")
+	}
+	for index := range foreignMixed.Attr {
+		if foreignMixed.Attr[index].Namespace == "" && foreignMixed.Attr[index].Key == "dir" {
+			foreignMixed.Attr[index].Key = "Dir"
+			break
+		}
+	}
+	htmlUpper := findCSSMatch(doc.root, "#html-upper-dir")
+	if htmlUpper == nil {
+		t.Fatal("fixture #html-upper-dir not found")
+	}
+	for index := range htmlUpper.Attr {
+		if htmlUpper.Attr[index].Namespace == "" && htmlUpper.Attr[index].Key == "dir" {
+			htmlUpper.Attr[index].Key = "DIR"
+			break
+		}
+	}
+
+	cases := []struct {
+		selector string
+		id       string
+		want     bool
+	}{
+		{":dir(rtl)", "rtl", true},
+		{":dir(rtl)", "inherited", true},
+		{":dir(ltr)", "inherited", false},
+		{":dir(ltr)", "explicit-ltr", true},
+		{":dir(rtl)", "explicit-ltr", false},
+		{":dir(rtl)", "auto-rtl", true},
+		{":dir(ltr)", "auto-rtl", false},
+		{":dir(ltr)", "auto-ltr", true},
+		{":dir(ltr)", "auto-empty", true},
+		{":dir(rtl)", "rtl-last", true},
+		{":dir(rtl)", "foreign-mixed-dir", true},
+		{":dir(ltr)", "foreign-mixed-dir", false},
+		{":dir(ltr)", "foreign-exact-dir", true},
+		{":dir(rtl)", "html-upper-dir", true},
+		{":dir(auto)", "inherited", false},
+		{":dir()", "inherited", false},
+		{":dir(unknown)", "inherited", false},
+		{":dir("rtl")", "inherited", false},
+		{":dir(rtl ltr)", "inherited", false},
+		{":dir(\\72 tl)", "inherited", true},
+		{"p:is(:dir(rtl))", "auto-rtl", true},
+		{"p:not(:dir(rtl))", "explicit-ltr", true},
+		{"p:not(:dir(rtl))", "inherited", false},
+		{"section:has(> p:nth-child(2 of :dir(rtl)))", "rtl", true},
+		{"p:nth-child(2 of :dir(rtl))", "auto-rtl", true},
+		{"p:nth-last-child(1 of :dir(rtl))", "rtl-last", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector+"#"+tc.id, func(t *testing.T) {
+			node := findCSSMatch(doc.root, "#"+tc.id)
+			if node == nil {
+				t.Fatalf("fixture #%s not found", tc.id)
+			}
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			if got := rules[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("%q match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+
+	selector := "p:nth-child(2 of :dir(rtl))"
+	rules := parseCSS(selector+` { color: red; }`, 0)
+	wantSpecificity := cssSpecificity{classes: 2, types: 1}
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatalf("parseCSS(%q) did not return one selector", selector)
+	}
+	if got := selectorSpecificity(rules[0].selectors[0]); got != wantSpecificity {
+		t.Errorf("%q specificity = %+v, want %+v", selector, got, wantSpecificity)
+	}
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+	autoRTL := findCSSMatch(doc.root, "#auto-rtl")
+	if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 ||
+		selectorSpecificity(roundTrip[0].selectors[0]) != wantSpecificity ||
+		autoRTL == nil || !roundTrip[0].selectors[0].matches(autoRTL) {
+		t.Errorf("round-trip %q did not preserve match and specificity", serialized)
+	}
+
+	for _, tc := range []struct {
+		selector, property, want string
+	}{
+		{"#inherited", "color", "red"},
+		{"#auto-rtl", "background-color", "blue"},
+		{"#explicit-ltr", "outline-color", "green"},
+		{"#rtl-last", "border-top-color", "purple"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
