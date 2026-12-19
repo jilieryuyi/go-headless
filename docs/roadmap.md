@@ -4730,3 +4730,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact test-head `bf8cdd0868daa40afce6d9b22c73334d84d01743`: Go [50430684218](https://github.com/jilieryuyi/go-headless/actions/runs/50430684218) queued; CSS fuzz [50430684194](https://github.com/jilieryuyi/go-headless/actions/runs/50430684194). CI does not block Stage 481.
 - Detailed record: [480-stage-2-css-var-fallback-bad-string-newline-recovery.md](development/480-stage-2-css-var-fallback-bad-string-newline-recovery.md).
+
+
+### Stage 481 — Resume shorthand component tokenization after CSS bad strings
+**Status: PLANNED**
+
+- [ ] Add LF/CR/form-feed bad-string recovery cases to `splitCSSWhitespace`.
+- [ ] Preserve nested functions, escaped newlines, and ordinary quoted strings.
+- [ ] Keep tests in root `css_test.go`; record validation and CI independently.
+- [ ] CI does not block Stage 482.
+- Detailed record: [481-stage-2-css-shorthand-tokenization-bad-string-recovery.md](development/481-stage-2-css-shorthand-tokenization-bad-string-recovery.md).
