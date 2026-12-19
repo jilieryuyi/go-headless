@@ -1,6 +1,6 @@
 # Stage 779 — Page accessor synchronization and stale event suppression
 
-**Status: plan created; implementation in progress**
+**Status: implementation and colocated regression tests committed; CI pending**
 
 ## Scope
 
@@ -12,14 +12,21 @@
 ## Progress
 
 - [x] Audit Page state accessors and event dispatch; identify unsynchronized reads and stale-document notification path.
-- [ ] Synchronize Page-owned state accessors.
-- [ ] Suppress stale-document OnChange delivery.
-- [ ] Synchronize callback registration/snapshot without invoking callbacks under jsMu.
-- [ ] Add stale-document mutation regression test.
-- [ ] Add concurrent accessor/navigation regression coverage.
-- [ ] Update master plan and roadmap.
+- [x] Synchronize Document, Title, URL, StatusCode, ResponseHeaders, HTML, and Layout accessors under jsMu.
+- [x] Suppress OnChange from replaced documents by checking active Document identity.
+- [x] Synchronize OnLoad/OnChange/OnRequest registration and callback snapshots; invoke callbacks after releasing jsMu.
+- [x] Add TestPageSuppressesOnChangeFromReplacedDocument.
+- [x] Add TestPageAccessorsConcurrentWithNavigation.
+- [x] Update master plan and roadmap.
 - [ ] Check Actions and run local focused/race/full tests when an execution environment is available; CI does not block development.
 
 ## API boundary
 
 Document() continues returning the existing mutable *Document API for compatibility. The lock protects the Page's retrieval of the current pointer, not arbitrary caller operations performed on a retained Document after the method returns. Stale-document notifications are suppressed, but callers remain responsible for coordinating direct concurrent mutation of retained DOM objects.
+
+
+## Commits
+
+- Implementation: 0cee45bf7d70fbcd460bcea9243f81fa16cc6932.
+- Colocated tests: e48f23f3fade78edae9d7c0dbd21a48348de41e3.
+- No local Go test/race/vet result is claimed; repository access is via GitHub connector.
