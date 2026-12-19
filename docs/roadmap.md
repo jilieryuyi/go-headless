@@ -4211,3 +4211,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Recognize `thin`, `medium`, and `thick` as border-width tokens while preserving the existing non-negative pixel-length support (`775254d`). `calc()` remains unsupported by the current layout length parser.
 - [ ] Go CI [50422901260](https://github.com/jilieryuyi/go-headless/actions/runs/50422901260) and CSS fuzz [50422901333](https://github.com/jilieryuyi/go-headless/actions/runs/50422901333) queued; local tests/vet not run. CI does not block Stage 429.
 - Detailed record: [428-stage-2-css-var-border-token-validation.md](development/428-stage-2-css-var-border-token-validation.md).
+
+
+### Stage 429 — CSS variable-backed border shorthand zero and token casing
+**Status: PLANNED**
+
+- [x] Stage 428 recognizes named border-width keywords and supported pixel lengths.
+- [ ] Add root `css_test.go` coverage for unitless zero, mixed-case named widths, and style/color tokens.
+- [ ] Fix only demonstrated token-recognition gaps; track Go CI and CSS fuzz independently. CI does not block Stage 430.
+- Detailed record: [429-stage-2-css-var-border-zero-token-casing.md](development/429-stage-2-css-var-border-zero-token-casing.md).
