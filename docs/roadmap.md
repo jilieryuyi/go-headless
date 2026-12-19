@@ -4094,9 +4094,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 417 — CSS-wide keywords produced by var() substitution
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stage 416 covered variable-backed shorthand validity and cascade order.
-- [ ] Add root `css_test.go` regressions for substituted `inherit`, `initial`, and `unset`-like values in longhands/shorthands.
-- [ ] Fix only proven behavior gaps; track Go CI and CSS fuzz independently. CI does not block Stage 418.
+- [x] Existing tests cover fallback-produced `inherit`/`initial`/`unset`; add concatenated `inherit` regression for longhand and shorthand in root `css_test.go` (`811ee6d`).
+- [x] No implementation change required; substituted keyword handling already invalidates at computed-value time.
+- [ ] Go CI [50421588195](https://github.com/jilieryuyi/go-headless/actions/runs/50421588195) and CSS fuzz [50421588160](https://github.com/jilieryuyi/go-headless/actions/runs/50421588160) queued; local tests/vet not run. CI does not block Stage 418.
 - Detailed record: [417-stage-2-css-var-produced-css-wide-keywords.md](development/417-stage-2-css-var-produced-css-wide-keywords.md).
