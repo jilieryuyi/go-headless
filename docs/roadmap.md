@@ -4531,11 +4531,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [460-stage-2-css-custom-property-cycles-across-inheritance-boundaries.md](development/460-stage-2-css-custom-property-cycles-across-inheritance-boundaries.md).
 
 ### Stage 461 — CSS cycle membership and dependent fallbacks
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit cycle-member classification and downstream dependent resolution.
-- [ ] Test a cyclic pair alongside a non-cycle dependent with a valid fallback.
-- [ ] Test a non-cycle dependent without fallback and a disconnected acyclic component.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 462.
+- [x] Audit cycle-member classification and downstream dependent resolution.
+- [x] Add `TestCSSCustomPropertyCycleMembersAndDependentFallbacks` for a cyclic pair alongside a non-cycle dependent with a valid fallback.
+- [x] Test a non-cycle dependent without fallback and an independent acyclic declaration.
+- [x] Keep tests in root `css_test.go`; no implementation change was needed.
+- [ ] Focused/full tests and vet not independently run; test-head `925c680ab632f35d393ca3b97e2c8b27201713d0`: CSS has relative-selector fuzz queued [50427935846](https://github.com/jilieryuyi/go-headless/actions/runs/50427935846); Go queued [50427935764](https://github.com/jilieryuyi/go-headless/actions/runs/50427935764). CI does not block Stage 462.
 - Detailed record: [461-stage-2-css-cycle-membership-and-dependent-fallbacks.md](development/461-stage-2-css-cycle-membership-and-dependent-fallbacks.md).
