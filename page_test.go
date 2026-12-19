@@ -609,6 +609,9 @@ func TestPageEvalDOMMutationAndRecovery(t *testing.T) {
 	page.OnChange(func(doc *Document) {
 		changes++
 		if doc != page.Document() { t.Error("Eval OnChange received a non-active document") }
+		if _, err := page.Eval(context.Background(), "2 + 2"); err != nil {
+			t.Errorf("reentrant Eval from OnChange callback: %v", err)
+		}
 	})
 	if _, err := page.Eval(context.Background(), "document.title"); err != nil { t.Fatal(err) }
 	if changes != 0 { t.Fatalf("read-only Eval triggered %d OnChange callbacks, want 0", changes) }
