@@ -5736,3 +5736,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Fixed the disabled-control expectation: disabled controls are still optional, so `:where(:optional)` matches them.
 - [ ] Corrected-head Go/vet and CSS fuzz validation pending for `b7676ff3` and subsequent cumulative test head.
+
+
+#### Stage 643 CI correction
+
+- [x] Corrected nth-filter specificity expectations to include the `:nth-child()` pseudo-class plus its `of` filter specificity.
+- [ ] Exact-head Go/vet and CSS fuzz validation pending for `e60e810a`.
