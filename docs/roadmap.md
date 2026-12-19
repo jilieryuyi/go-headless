@@ -7111,3 +7111,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Corrected nth-filter specificity expectations to include both `:nth-child()` and its `of` filter.
 - [ ] Corrected-head validation pending.
+
+
+### Stages 642–643 corrected-head validation progress
+
+- [x] Go tests and vet passed on Ubuntu and macOS; Windows test/vet steps passed for cumulative corrected commit `e60e810a`.
+- [ ] CSS fuzz for the corrected cumulative head remains in progress.
