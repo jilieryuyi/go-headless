@@ -7937,3 +7937,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify forgiving recovery preserves valid relational matching while the entire :where() contributes zero specificity.
 - [ ] Assert positive/negative matching, cascade behavior against a lower-specificity baseline, and serialization round-trip.
 - [ ] Keep tests in root css_test.go and track exact-head Go/fuzz independently.
+
+
+### Stage 686 implementation checkpoint
+- [x] Added :is() forgiving-recovery coverage with an invalid nested :has() branch and a surviving independent valid :has() branch.
+- [x] Verified valid branch matching, invalid-branch removal from serialization, maximum specificity from surviving branches, negative matching, and cascade.
+- [x] Kept test in root css_test.go; commit 7ccd0cdfc67ae8890d514f477c9cd42fc9439ee7.
+- [ ] Exact-head Go/fuzz outcomes pending.
+
+### Stage 687 implementation checkpoint
+- [x] Added matching :where() forgiving-recovery coverage for invalid nested :has() and surviving valid :has().
+- [x] Verified zero specificity, positive/negative matching, cascade precedence, and serialization filtering/round-trip.
+- [x] Kept test in root css_test.go; commit 838fba63d49e27f1cc86f58851d0aee5755bb710.
+- [ ] Exact-head Go/fuzz outcomes pending.
