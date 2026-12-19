@@ -5460,3 +5460,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 541.
 - Detailed record: [540-stage-2-css-namespace-at-rule-comment-boundaries.md](development/540-stage-2-css-namespace-at-rule-comment-boundaries.md).
+
+
+### Stage 540 — Comment boundaries in CSS @namespace prelude declarations
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added cases for comments between the namespace prefix and quoted URI or `url()` function.
+- [x] Verified comment-like bytes inside quoted namespace URIs remain literal.
+- [x] Verified a comment does not synthesize required whitespace between the `@namespace` keyword and its prefix.
+- [x] Preserved the actual whitespace boundary before `url()` where prefix and function name would otherwise merge into one identifier.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 541.
+- Detailed record: [540-stage-2-css-namespace-at-rule-comment-boundaries.md](development/540-stage-2-css-namespace-at-rule-comment-boundaries.md).
