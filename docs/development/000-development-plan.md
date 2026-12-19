@@ -6317,3 +6317,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Cover escaped names, functional wrappers, `:has()`, specificity, cascade, and serialization.
 - [ ] Keep regressions in root `css_test.go`; track Go and Fuzz independently.
 - Detailed record: [704-stage-2-css-namespace-sensitive-type-selectors.md](704-stage-2-css-namespace-sensitive-type-selectors.md).
+
+
+### Stage 703 final verification
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows in run `50471752918`.
+- [x] Bounded CSS relative-selector fuzz passed in run `50471752894`.
+- [x] Stage 703 accepted and archived.
+
+### Stage 704 test/CI correction
+- [x] Initial run `50472001087` exercised test-only commit `b4cf10119b0c31c39cef3c60a3dbf523490b6adf` before the production type-matcher fix; the expected foreign-case mismatches reproduced.
+- [x] Corrected the nested `:has()` specificity expectation (no extra pseudo-class weight) in commit `b8cce810a786fd4f114841eebda3e1e4c452f4b8`.
+- [ ] Corrected-head Go test/vet and CSS fuzz validation pending.
