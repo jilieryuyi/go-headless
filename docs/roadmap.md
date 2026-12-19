@@ -8356,3 +8356,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added :lang() attribute-order regression tests in root `css_test.go` (test commit `1b95ea3b2b90e61392172a267498efaf5bd2f507`).
 - [x] Fixed HTML `lang` precedence over `xml:lang` independent of attribute order, including explicit empty `lang` (fix commit `9499a716b6bc18a6902898aab1f2484309640c96`).
 - [ ] Go run [50472616782](https://github.com/jilieryuyi/go-headless/actions/runs/50472616782) and CSS fuzz run [50472616751](https://github.com/jilieryuyi/go-headless/actions/runs/50472616751) for the fixed head in progress.
+
+
+### Stage 705 Go CI update
+- [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50472616782](https://github.com/jilieryuyi/go-headless/actions/runs/50472616782)).
+- [ ] Fixed-head CSS relative-selector fuzz run [50472616751](https://github.com/jilieryuyi/go-headless/actions/runs/50472616751) remains in progress.
+
+## Stage 706 — Case-sensitive XML xml:lang identity
+- [ ] Verify XML namespace local name `lang` is case-sensitive.
+- [ ] Preserve HTML no-namespace language attribute behavior and ancestor fallback.
+- [ ] Cover direct/functional `:lang()`, specificity, cascade, and serialization.
+- Detailed record: [706-stage-2-css-xml-lang-name-case.md](development/706-stage-2-css-xml-lang-name-case.md).
