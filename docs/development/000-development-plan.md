@@ -6775,3 +6775,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Go Test/Vet run 50489079467 passed on Ubuntu, macOS, and Windows.
 - [ ] CSS fuzz run 50489079461 remains in progress.
 - Detailed record: [724-stage-2-css-dir-first-strong-tree-order.md](724-stage-2-css-dir-first-strong-tree-order.md).
+
+
+## Incremental development plan — Stage 725
+- [ ] Verify :dir() argument ASCII case-insensitivity and CSS identifier escape decoding.
+- [ ] Verify comments and CSS whitespace around :dir() arguments normalize consistently.
+- [ ] Reject empty, quoted, unknown, and multiple-token arguments without affecting valid sibling selectors in forgiving :is() contexts.
+- [ ] Verify canonical serialization, specificity, and cascade through :is(), :not(), and :has().
+- [ ] Keep CSS tests in root css_test.go; production changes require a reproduced defect.
+- [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Detailed record: [725-stage-2-css-dir-argument-normalization.md](725-stage-2-css-dir-argument-normalization.md).
