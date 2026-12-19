@@ -8439,3 +8439,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 708 CI checkpoint
 - [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50474062994](https://github.com/jilieryuyi/go-headless/actions/runs/50474062994)).
 - [ ] Fixed-head CSS fuzz run [50474062968](https://github.com/jilieryuyi/go-headless/actions/runs/50474062968) remains in progress.
+
+
+## Stage 709 — BCP 47 canonicalization for :lang()
+- [ ] Canonicalize language tags/ranges before extended filtering, including extlang and deprecated aliases.
+- [ ] Preserve wildcard structure and valid unregistered subtags.
+- [ ] Reuse the existing x/text dependency where suitable.
+- Detailed record: [709-stage-2-css-lang-bcp47-canonicalization.md](development/709-stage-2-css-lang-bcp47-canonicalization.md).
