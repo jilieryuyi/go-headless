@@ -1127,6 +1127,8 @@ func TestElementMutationsNotifyOwningDocument(t *testing.T) {
 func TestJavaScriptDOMBridgeReflectsElementPropertiesAndMethods(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target">before</div></body></html>`))
 	if err != nil { t.Fatal(err) }
+	changes := 0
+	doc.onChange = func() { changes++ }
 	runtime := goja.New()
 	bridge := newJSDOMBridge(runtime, doc)
 	if err := bridge.install(); err != nil { t.Fatal(err) }
@@ -1139,6 +1141,7 @@ func TestJavaScriptDOMBridgeReflectsElementPropertiesAndMethods(t *testing.T) {
 
 	target := doc.GetElementByID("target")
 	if got := target.TextContent(); got != "after" { t.Fatalf("TextContent() = %q, want after", got) }
+	if changes != 3 { t.Fatalf("DOM bridge change notifications = %d, want 3", changes) }
 	if got, ok := target.GetAttribute("data-state"); !ok || got != "ready" {
 		t.Fatalf("data-state = %q, %v; want ready", got, ok)
 	}
