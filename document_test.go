@@ -1095,3 +1095,24 @@ func TestElementQuerySelectorInvalidReceiver(t *testing.T) {
 		t.Fatal("selector query on nil receiver returned a match")
 	}
 }
+
+
+func TestElementMutationsNotifyOwningDocument(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body><div id='target'><span>old</span></div></body></html>"))
+	if err != nil { t.Fatal(err) }
+	changes := 0
+	doc.onChange = func() { changes++ }
+
+	target := doc.GetElementByID("target")
+	if err := target.SetAttribute("title", "new"); err != nil { t.Fatal(err) }
+	if changes != 1 { t.Fatalf("attribute mutation notifications = %d, want 1", changes) }
+	target.RemoveAttribute("missing")
+	if changes != 1 { t.Fatalf("no-op attribute removal notifications = %d, want 1", changes) }
+	target.RemoveAttribute("title")
+	if changes != 2 { t.Fatalf("attribute removal notifications = %d, want 2", changes) }
+	if err := target.SetTextContent("updated"); err != nil { t.Fatal(err) }
+	if changes != 3 { t.Fatalf("text mutation notifications = %d, want 3", changes) }
+	if got := target.TextContent(); got != "updated" {
+		t.Fatalf("TextContent() = %q, want updated", got)
+	}
+}
