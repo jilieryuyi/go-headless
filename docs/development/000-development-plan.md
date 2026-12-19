@@ -5350,3 +5350,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production change was required.
 - [ ] Exact-head Go run [50456394430](https://github.com/jilieryuyi/go-headless/actions/runs/50456394430) and CSS Fuzz [50456394446](https://github.com/jilieryuyi/go-headless/actions/runs/50456394446) were queued at inspection.
 - Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](616-stage-2-css-selector-serialization-idempotence.md).
+
+
+## Incremental development plan — Stage 618
+
+- [x] Identified the symmetric \`:nth-last-child()\` case after Stage 617 covered \`:nth-child()\` nested forgiving-filter round-trips.
+- [ ] Add a colocated invalid-UTF-8 nested \`:is()\` filter regression in root \`css_test.go\`.
+- [ ] Assert sibling counting from the end and matching after parse/serialize/parse.
+- [ ] Assert specificity and computed-style cascade remain stable.
+- [ ] Change production code only if a reproducible defect is demonstrated.
+- [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 619.
+- Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
