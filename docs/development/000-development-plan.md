@@ -7213,5 +7213,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add Page.OnChange and notifications from public Element attribute, text, innerHTML and tree mutation methods; tests are colocated in document_test.go and page_test.go.
 - [x] Add Page.OnRequest(request, response) for navigation responses. Each callback receives an independent response snapshot; its body is reset after callback dispatch so it remains readable, while parsing uses the original bounded buffer.
 - [x] Add README architecture overview and navigation/event pipeline to docs/architecture.md.
-- [ ] Verify exact implementation head with CGO_ENABLED=0 go test ./... and go vet ./... on Linux, macOS and Windows; CI run 50501323488 was queued at last check.
+- [ ] Verify exact implementation test head a63e8953c1324276eda796a3061138405752ae0b with CGO_ENABLED=0 go test ./... and go vet ./... on Linux, macOS and Windows; Actions run [50501502954](https://github.com/jilieryuyi/go-headless/actions/runs/50501502954) queued. Latest documentation head ecf5a65d8c030cacbb57ff0b7fe9dc32b1aec4ad has Actions run [50501535446](https://github.com/jilieryuyi/go-headless/actions/runs/50501535446) queued.
 - Detailed record: [769-stage-page-lifecycle-dom-change-network-hooks.md](769-stage-page-lifecycle-dom-change-network-hooks.md).
