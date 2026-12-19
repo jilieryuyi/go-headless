@@ -3774,3 +3774,16 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` where execution is available; record limitations honestly.
 - [ ] Record exact-head Go and CSS Fuzz CI results. CI failures or queued jobs do not block Stage 503.
 - Detailed record: [502-stage-2-css-var-fallback-bad-string-comment-recovery.md](502-stage-2-css-var-fallback-bad-string-comment-recovery.md).
+
+
+## Incremental development plan — Stage 503
+
+### Stage 503 — Preserve explicitly empty custom-property values
+**Status: PLANNED**
+
+- [ ] Trace `--name:` / whitespace-only custom-property declarations through declaration splitting, parsing, inheritance, and computed-style resolution.
+- [ ] Preserve an authored empty custom-property token stream as a present value without treating an empty ordinary-property declaration as valid.
+- [ ] Verify `var(--empty)`, empty fallbacks, inherited empty values, and sibling/local overrides.
+- [ ] Keep all regressions in root `css_test.go`, beside `css.go`.
+- [ ] Validate exact-head Go and CSS Fuzz CI; failures do not block Stage 504.
+- Detailed record: [503-stage-2-css-empty-custom-property-values.md](503-stage-2-css-empty-custom-property-values.md).
