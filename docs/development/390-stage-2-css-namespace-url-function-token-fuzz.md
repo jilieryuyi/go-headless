@@ -20,7 +20,7 @@ Exercise the namespace at-rule parser against valid, escaped, malformed, and loo
 - [x] Inspect Stage 389 exact-head CI failure: run `50416180702` failed Go tests on Ubuntu and Windows; failures exposed URL functions being consumed as namespace prefixes and trailing semicolons not being stripped for direct parser calls.
 - [x] Correct namespace URI-vs-prefix dispatch and semicolon handling (`a83136b`).
 - [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` for latest main HEAD `6cf286fa334c8d08380881b319b43bdae0404cf7`.
-- [ ] Record exact-head cross-platform CI and update the plan and roadmap; Go run `50416411408` and CSS fuzz run `50416411411` are queued.
+- [ ] Record exact-head cross-platform CI and update the plan and roadmap; Go run `50416437457` is queued and CSS fuzz run `50416437377` is in progress.
 
 ## Status
 
