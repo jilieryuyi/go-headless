@@ -322,6 +322,11 @@ func consumeCSSNamespacePrefixToken(source string) (int, bool) {
 			}
 			continue
 		}
+		// A quoted URI is a distinct CSS token even without intervening
+		// whitespace. Do not absorb its opening quote into the namespace prefix.
+		if source[end] == '"' || source[end] == '\'' {
+			break
+		}
 		r, size := utf8.DecodeRuneInString(source[end:])
 		if r == utf8.RuneError && size == 1 {
 			return 0, false
