@@ -20309,3 +20309,28 @@ func TestCSSFunctionalSelectorListsRejectInvalidUTF8AccordingToForgivingMode(t *
 		}
 	}
 }
+
+// TestCSSWhereForgivesInvalidUTF8BranchesWithoutAddingSpecificity verifies
+// :where() drops invalid UTF-8 branches and retains its zero-specificity rule.
+func TestCSSWhereForgivesInvalidUTF8BranchesWithoutAddingSpecificity(t *testing.T) {
+	invalid := string([]byte{0xff})
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+
+	selector := ":where(." + invalid + ", .valid)"
+	parsed := parseSelectorList(selector)
+	if len(parsed) != 1 || !parsed[0].matches(node) {
+		t.Fatalf("forgiving :where() did not retain its valid branch: %#v", parsed)
+	}
+	if got := selectorSpecificity(parsed[0]); got != (cssSpecificity{}) {
+		t.Errorf(":where() specificity = %+v, want zero", got)
+	}
+
+	rules := parseCSS(selector+` { color: purple; } .valid { color: green; }`, 0)
+	if got := computeNodeStyle(node, rules)["color"]; got != "green" {
+		t.Errorf("computed color = %q, want green from the higher-specificity class rule", got)
+	}
+}
