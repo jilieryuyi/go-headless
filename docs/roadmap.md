@@ -3820,3 +3820,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated wildcard, empty-namespace, explicit-prefix, and undeclared-prefix type/attribute matching tests (`43dddc9`).
 - [ ] Record tests and vet plus exact-head CI/fuzz results. Go run [50417880418](https://github.com/jilieryuyi/go-headless/actions/runs/50417880418) is queued; CSS fuzz run [50417880416](https://github.com/jilieryuyi/go-headless/actions/runs/50417880416) is in progress for code/test commit `43dddc9`. CI does not block Stage 397.
 - Detailed record: [396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md](development/396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md).
+
+
+### Stage 397 — CSS namespace bindings in functional and relative selectors
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Diagnose and fix duplicate test declaration that caused Stage 396 fuzz workflow compile failure.
+- [x] Add colocated namespace propagation coverage for `:where()`, `:is()`, `:has()`, and `:nth-child(... of ...)`.
+- [ ] Verify exact-head Go CI, CSS fuzz, focused/full tests, and vet. CI does not block Stage 398.
+- Detailed record: [397-stage-2-css-namespace-functional-selector-binding-integration.md](development/397-stage-2-css-namespace-functional-selector-binding-integration.md).
