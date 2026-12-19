@@ -1,6 +1,6 @@
 # Stage 647 — Structural child pseudos through functional selectors
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: COMPLETE**
 
 ## Goal
 
@@ -12,7 +12,7 @@ Extend CSS structural pseudo-class regression coverage through `:is()`, `:where(
 - [x] Cover first, middle, last, and only-child elements in separate parent sibling sets.
 - [x] Exercise `:first-child`, `:last-child`, and `:only-child` inside `:is()`, `:where()`, `:not()`, and relative `:has()`.
 - [x] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
-- [ ] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
+- [x] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
 
 ## File placement
 
@@ -48,3 +48,10 @@ Exact-head Go and CSS fuzz CI pending.
 ## Final fuzz validation
 
 - [x] All five bounded CSS fuzz steps completed successfully in run `50461952917`.
+
+
+## Final validation
+
+- [x] Corrected-head `CGO_ENABLED=0 go test ./...` passed on Ubuntu, macOS, and Windows (Go run `50461952921`).
+- [x] Corrected-head `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Go run `50461952921`).
+- [x] All five bounded CSS fuzz steps passed (fuzz run `50461952917`).
