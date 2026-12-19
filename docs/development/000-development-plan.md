@@ -6538,8 +6538,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 713
 - [ ] Test :lang() composition through :has() descendants and :nth-child(... of :lang(...)) sibling filtering.
-- [ ] Cover inherited, overridden, and explicitly empty language declarations.
-- [ ] Verify serialization, specificity, and cascade integration.
+- [x] Cover inherited, overridden, and explicitly empty language declarations.
+- [x] Add serialization, specificity, and cascade integration assertions; CI validation pending.
 - [ ] Keep CSS tests in root css_test.go; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [713-stage-2-css-lang-relational-and-filtered-structural-composition.md](713-stage-2-css-lang-relational-and-filtered-structural-composition.md).
