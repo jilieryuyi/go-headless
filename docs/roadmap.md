@@ -3839,3 +3839,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover computed-style cascade precedence for namespace-qualified rules.
 - [ ] Record focused/full tests, vet, and exact-head CI/fuzz. Stage 397 Go run [50418062850](https://github.com/jilieryuyi/go-headless/actions/runs/50418062850) remains queued and fuzz run [50418062839](https://github.com/jilieryuyi/go-headless/actions/runs/50418062839) remains in progress. Stage 398 Go run [50418218535](https://github.com/jilieryuyi/go-headless/actions/runs/50418218535) is queued and CSS fuzz run [50418218668](https://github.com/jilieryuyi/go-headless/actions/runs/50418218668) is in progress; CI does not block Stage 399.
 - Detailed record: [398-stage-2-css-namespace-combinators-and-specificity-cascade.md](development/398-stage-2-css-namespace-combinators-and-specificity-cascade.md).
+
+
+### Stage 399 — Nested CSS namespace functional selector lists
+**Status: IN PROGRESS**
+
+- [x] Audit namespace propagation through nested `:is()`, `:where()`, `:not()`, and `:has()`.
+- [x] Audit recursive specificity and selector-list parsing.
+- [ ] Add nested namespace matching and specificity regression coverage in root `css_test.go`.
+- [ ] Fix discovered defects and record validation; CI does not block Stage 400.
+- Detailed record: [399-stage-2-css-nested-namespace-functional-selector-lists.md](development/399-stage-2-css-nested-namespace-functional-selector-lists.md).
