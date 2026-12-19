@@ -5172,3 +5172,20 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted matching, specificity, and computed style through parse/serialize/parse.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for fix commit `b1915e8f7e206339759407b305c1eb166cf59762`. The commit-specific workflow query returned no runs at inspection; CI does not block Stage 608.
 - Detailed record: [607-stage-2-css-escaped-attribute-selector-modifiers.md](607-stage-2-css-escaped-attribute-selector-modifiers.md).
+
+
+## CI follow-up — Stage 604
+- Go run [50454054212](https://github.com/jilieryuyi/go-headless/actions/runs/50454054212): Ubuntu and Windows `Test without CGO` failed; macOS remained queued at inspection.
+- CSS relative-selector Fuzz run [50454054255](https://github.com/jilieryuyi/go-headless/actions/runs/50454054255): completed successfully.
+- Failure logs show clusters in `:has()` relative selectors, comment boundaries, namespaced attribute matching, escaped attribute values, and malformed UTF-8 handling. These failures are from the Stage 604 test-only commit and predate Stages 605–607; root cause is not yet isolated.
+- Do not mark these stages validated; continue implementation while Stage 608 triages the failures.
+
+## Incremental development plan — Stage 608
+
+- [x] Retrieved Ubuntu and Windows failure logs and confirmed CSS Fuzz succeeded.
+- [x] Grouped failures into `:has()` relative-selector recovery, CSS comment/token boundaries, and attribute selector namespace/escape handling.
+- [ ] Compare failures with current implementation and isolate the earliest shared regression.
+- [ ] Reproduce one narrow failure in colocated `css_test.go` coverage before changing production code.
+- [ ] Fix the smallest demonstrated defect and add regression coverage.
+- [ ] Re-run focused/full tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 609.
+- Detailed record: [608-stage-2-css-selector-ci-regression-triage.md](608-stage-2-css-selector-ci-regression-triage.md).
