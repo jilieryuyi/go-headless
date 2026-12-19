@@ -5491,3 +5491,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted selector matching, canonical serialization, specificity, and computed-style cascade.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failure or queue delay does not block Stage 628.
 - Detailed record: [627-stage-2-css-nth-anb-sign-whitespace-normalization.md](627-stage-2-css-nth-anb-sign-whitespace-normalization.md).
+
+
+## Incremental development plan — Stage 628
+
+- [x] Added direct `normalizeCSSNthArgument` tests in root `css_test.go`.
+- [x] Covered malformed signs, missing offsets, invalid whitespace, and incomplete `of` clauses.
+- [x] Added valid neighboring An+B, comment-removal, and selector-filter cases.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 629.
+- Detailed record: [628-stage-2-css-reject-malformed-nth-anb-formulas.md](628-stage-2-css-reject-malformed-nth-anb-formulas.md).
