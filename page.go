@@ -22,6 +22,8 @@ type Page struct {
 	document     *Document
 	jsRuntime    *goja.Runtime
 	jsMu         sync.Mutex
+	navMu        sync.Mutex
+	navSeq       uint64
 	jsBridge     *jsDOMBridge
 	current      *url.URL
 	status       int
@@ -59,6 +61,13 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if parsed.Host == "" {
 		return errors.New("goheadless: navigation URL must include a host")
 	}
+
+	// A newer navigation intent supersedes any older candidate that has not
+	// committed yet. Candidate fetching and script execution remain concurrent.
+	p.navMu.Lock()
+	p.navSeq++
+	navigationSeq := p.navSeq
+	p.navMu.Unlock()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
 	if err != nil {
@@ -99,14 +108,20 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if err != nil {
 		return err
 	}
+	p.navMu.Lock()
+	if navigationSeq != p.navSeq {
+		p.navMu.Unlock()
+		return errors.New("goheadless: navigation superseded by a newer navigation")
+	}
 	p.jsMu.Lock()
 	p.document = doc
 	p.jsRuntime = runtime
 	p.jsBridge = bridge
-	p.jsMu.Unlock()
 	p.current = finalURL
 	p.status = resp.StatusCode
 	p.headers = resp.Header.Clone()
+	p.jsMu.Unlock()
+	p.navMu.Unlock()
 	doc.onChange = func() { p.notifyChange(doc) }
 	for range pendingChanges {
 		p.notifyChange(doc)
