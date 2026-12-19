@@ -13149,9 +13149,9 @@ func TestCSSCommentSeparatedVarFunctionTokens(t *testing.T) {
 			}
 			#comment-var-child {
 				--tone: var/**/(--accent);
-				--accent: var /* between name and open */ ( --tone );
-				--resolved: var/**/(--missing, var /* nested */ ( --source ));
-				color: var /* consumer */ ( --resolved);
+				--accent: var/**/( --tone );
+				--resolved: var/**/(--missing, var/**/( --source ));
+				color: var/**/( --resolved);
 			}
 		</style></head><body>
 			<div id="comment-var-parent"><p id="comment-var-child"></p></div>
@@ -14432,5 +14432,28 @@ func TestCSSDeclarationScannerStillRecoversOrdinaryBadStrings(t *testing.T) {
 	}
 	if got, ok := declarations["--next"]; !ok || got.value != "blue" {
 		t.Errorf("--next = (%q, %v), want blue after ordinary bad-string recovery", got.value, ok)
+	}
+}
+
+
+func TestCSSWhitespaceSeparatesVarFunctionNameFromBlock(t *testing.T) {
+	for _, value := range []string{
+		"var ( --source )",
+		"var /* comment */ ( --source )",
+		"var/**/ ( --source )",
+	} {
+		if containsCSSVarFunction(value) {
+			t.Errorf("containsCSSVarFunction(%q) = true, want false", value)
+		}
+		if refs := cssCustomPropertyReferences(value); len(refs) != 0 {
+			t.Errorf("cssCustomPropertyReferences(%q) = %#v, want no references", value, refs)
+		}
+		got, ok := resolveCSSVariables(value, map[string]string{"--source": "green"}, nil)
+		if !ok || got != value {
+			t.Errorf("resolveCSSVariables(%q) = (%q, %v), want unchanged input", value, got, ok)
+		}
+	}
+	if !containsCSSVarFunction("var/**/(--source)") {
+		t.Fatal("comment-adjacent var/**/( was not recognized as a function token")
 	}
 }
