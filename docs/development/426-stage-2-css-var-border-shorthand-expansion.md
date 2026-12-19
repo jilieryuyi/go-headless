@@ -15,9 +15,11 @@ Audit the supported `border` shorthand width extraction when custom properties a
 ## Progress
 
 - [x] Stages 423–425 validated box-model shorthand component counts, pre-expansion invalidation, and cascade metadata.
-- [ ] Add focused variable-backed `border` expansion regressions.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBorderShorthandExpandsOnlyUnambiguousWidth` in root `css_test.go` (`69f883f`), covering a valid mixed style/width/color value, no-width value, and ambiguous two-width value.
+- [x] Reproduced that the border shorthand expansion selected the first width-like component and ignored a second one, producing a misleading `border-*-width` result.
+- [x] Update `expandCSSDeclaration` to expand border widths only when exactly one width-like component is present; zero or multiple matches do not produce width longhands (`802af81`).
+- [ ] Go CI [50422601173](https://github.com/jilieryuyi/go-headless/actions/runs/50422601173) and CSS fuzz [50422601105](https://github.com/jilieryuyi/go-headless/actions/runs/50422601105) are queued for implementation commit `802af81`. Local Go tests/vet have not been run. CI does not block Stage 427.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
