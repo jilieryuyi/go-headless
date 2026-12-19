@@ -26,4 +26,4 @@ Verify attribute selector normalization and serialization preserve semantics acr
 - Computed-style winners do not change after round-trip.
 
 ## Status
-PLANNED.
+ROUND-TRIP REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI VALIDATION PENDING.
