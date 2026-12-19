@@ -2384,9 +2384,12 @@ func parseCSSLanguageRanges(source string) ([]string, bool) {
 			value = decoded
 		}
 		value = asciiLower(value)
-		if value != "*" {
+		if value != "" && value != "*" {
 			parts := strings.Split(value, "-")
 			for index, part := range parts {
+				if part == "*" {
+					continue
+				}
 				if len(part) == 0 || len(part) > 8 {
 					return nil, false
 				}
@@ -2430,19 +2433,54 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 			language, found = xmlLanguage, true
 		}
 	}
-	if !found {
-		return false
-	}
 	language = asciiLower(strings.TrimSpace(language))
-	if language == "" {
-		return false
-	}
+	tagged := found && language != ""
 	for _, languageRange := range ranges {
-		if languageRange == "*" || language == languageRange || strings.HasPrefix(language, languageRange+"-") {
+		if languageRange == "" {
+			if !tagged {
+				return true
+			}
+			continue
+		}
+		if !tagged {
+			continue
+		}
+		if matchesCSSLanguageRange(language, languageRange) {
 			return true
 		}
 	}
 	return false
+}
+
+// matchesCSSLanguageRange implements RFC 4647 extended filtering. A range
+// subtag may skip intervening non-singleton language-tag subtags; a singleton
+// extension subtag cannot be skipped.
+func matchesCSSLanguageRange(language, languageRange string) bool {
+	if languageRange == "*" {
+		return language != ""
+	}
+	tagParts := strings.Split(language, "-")
+	rangeParts := strings.Split(languageRange, "-")
+	tagIndex := 0
+	for _, rangePart := range rangeParts {
+		matched := false
+		for tagIndex < len(tagParts) {
+			tagPart := tagParts[tagIndex]
+			if rangePart == "*" || rangePart == tagPart {
+				tagIndex++
+				matched = true
+				break
+			}
+			if len(tagPart) == 1 {
+				return false
+			}
+			tagIndex++
+		}
+		if !matched {
+			return false
+		}
+	}
+	return true
 }
 
 func hasCSSAttribute(node *xhtml.Node, name string) bool {
