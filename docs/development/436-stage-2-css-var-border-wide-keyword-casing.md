@@ -15,9 +15,10 @@ Ensure CSS-wide keyword component invalidation is ASCII case-insensitive and rem
 ## Progress
 
 - [x] Stage 435 rejects mixed CSS-wide keyword components before border width expansion.
-- [ ] Add case-folding and nested-substitution regressions.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBorderShorthandWideKeywordComponentsAreCaseInsensitive` in root `css_test.go` (`c2b79f4`), covering mixed-case `inherit`, `initial`, `unset`, `revert`, `revert-layer`, nested substitution, and a valid mixed-case width control.
+- [x] Existing `asciiLower`-based component classifier handles all cases; no further source change was needed.
+- [ ] Go CI for test commit is pending/awaiting latest Actions listing. Local Go tests/vet have not been run. CI does not block Stage 437.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
