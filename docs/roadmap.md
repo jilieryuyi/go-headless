@@ -7803,3 +7803,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Assert computed-style cascade precedence against an ID/class selector and serialization round-trip.
 - [ ] Keep all regression cases in root css_test.go with existing :has() tests.
 - [ ] Record exact-head Go and fuzz results separately; CI failure/queue does not stop subsequent development.
+
+
+## Stage 680 — Nested :is(:where()) specificity in :has() relative chains
+- [ ] Cover a sibling-to-descendant :has() relative chain whose intermediate compound uses :is(:where(...), .fallback), with valid unmatched ID/class alternatives nested under :where().
+- [ ] Verify matching follows the surviving fallback branch and rejects a negative intermediate compound.
+- [ ] Verify specificity takes the maximum valid :is() branch while the nested :where() branch contributes zero, then accumulates terminal compound specificity.
+- [ ] Assert cascade precedence and selector serialization round-trip.
+- [ ] Keep tests in root css_test.go; record exact-head Go/fuzz CI separately and continue despite CI delays/failures.
