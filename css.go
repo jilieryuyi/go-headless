@@ -297,18 +297,8 @@ func consumeCSSNamespacePrefixToken(source string) (int, bool) {
 			if next <= end+1 || next > len(source) {
 				return 0, false
 			}
-			hasTerminator := next > end+1 && isCSSWhitespace(source[next-1])
 			end = next
 			first = false
-			if hasTerminator && end < len(source) {
-				r, size := utf8.DecodeRuneInString(source[end:])
-				if r == utf8.RuneError && size == 1 {
-					return 0, false
-				}
-				if !isCSSNameChar(r) && source[end] != '\\' {
-					break
-				}
-			}
 			continue
 		}
 		r, size := utf8.DecodeRuneInString(source[end:])
@@ -3963,30 +3953,12 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 		resolved, ok := resolveCSSVariables(candidate.value, customProperties, nil)
 		if !ok || isCSSWideKeywordComponent(trimCSSWhitespace(resolved)) ||
 			!validCSSPropertyValue(property, resolved) {
-			// A shorthand that becomes invalid at computed-value time behaves
-			// as unset for each longhand it controls. Keep the authored
-			// declaration's cascade metadata so lower-priority longhands do
-			// not reappear merely because substitution failed.
-			invalidLonghands := expandCSSDeclaration(property, "unset")
-			if property == "border" {
-				invalidLonghands = map[string]string{
-					"border-top-width": "unset", "border-right-width": "unset",
-					"border-bottom-width": "unset", "border-left-width": "unset",
-				}
-			}
-			for expanded, expandedValue := range invalidLonghands {
-				if expanded == property {
-					continue
-				}
-				applyCandidate(computedCandidates, expanded, cssCandidate{
-					value: expandedValue, important: candidate.important,
-					specificity: candidate.specificity, order: candidate.order,
-					declarationOrder: candidate.declarationOrder,
-				})
-			}
-			// These modeled shorthand keys are synthetic conveniences, not
-			// independently computed longhand properties.
-			if property == "margin" || property == "padding" || property == "border-width" || property == "border" {
+			// A shorthand that becomes invalid after var() substitution is
+			// discarded as a declaration. It must not synthesize longhand
+			// candidates that overwrite independently authored longhands.
+			// Omit the modeled margin/padding shorthand values as well: those
+			// shorthand keys are otherwise seeded with synthetic initial values.
+			if property == "margin" || property == "padding" || property == "border-width" {
 				delete(values, property)
 			}
 			continue
