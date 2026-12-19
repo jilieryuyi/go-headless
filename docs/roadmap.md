@@ -7021,3 +7021,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for corrected commit `b493eb29`.
 - [ ] CSS relative-selector fuzz remained in progress at the last check.
+
+
+## Recent CSS selector progress — Stage 639
+
+- [x] Added document-root structural pseudo-class coverage through functional selectors.
+- [x] Asserted matching, specificity, serialization round-trip, and computed-style cascade.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [Stage 639 — Document-root structural pseudo-classes through functional selectors](development/639-stage-2-css-root-functional-selectors.md)
