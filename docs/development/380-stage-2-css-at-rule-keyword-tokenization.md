@@ -24,12 +24,12 @@ Recognize stylesheet prelude at-rules by their complete CSS at-keyword token, us
 ## Progress
 
 - [x] Audit at-rule dispatch and identify case-sensitivity and keyword-boundary defects.
-- [ ] Implement complete ASCII case-insensitive at-keyword extraction.
-- [ ] Update namespace declaration parsing to require the exact keyword.
-- [ ] Add colocated parser regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing.
+- [x] Implement complete ASCII case-insensitive at-keyword extraction (`242d276`).
+- [x] Update namespace declaration parsing to require the exact keyword (`242d276`).
+- [x] Add colocated parser regressions in `css_test.go` (`007f553`).
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing. Code head `007f553325f641f1c9639296e7e67824a7889a69`; initial implementation CI runs [50414665514](https://github.com/jilieryuyi/go-headless/actions/runs/50414665514) and [50414665673](https://github.com/jilieryuyi/go-headless/actions/runs/50414665673) are for the prior implementation commit and the test commit has newly queued runs.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-PLANNED; audit complete. Stages 378 and 379 CI validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head validation pending. Stages 378 and 379 CI validation remains independently tracked.
