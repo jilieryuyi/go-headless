@@ -16340,3 +16340,36 @@ func TestCSSNamespacePrefixCaseSensitivity(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSNamespaceEscapedPrefixAliasesShareBindingIdentity verifies escaped
+// and plain CSS identifier spellings resolve to the same namespace prefix.
+func TestCSSNamespaceEscapedPrefixAliasesShareBindingIdentity(t *testing.T) {
+	oldNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:namespace:old"}
+	newNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:namespace:new"}
+
+	rules := parseCSS(\`@namespace s\76 g "urn:namespace:old";
+		svg|rect { color: red; }
+		s\76 g|rect { color: blue; }
+		@namespace svg "urn:namespace:new";
+		s\76 g|rect { color: green; }\`, 0)
+	if len(rules) != 3 {
+		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
+	}
+	for index, tc := range []struct {
+		node *xhtml.Node
+		want bool
+	}{
+		{oldNode, true}, {oldNode, true},
+	} {
+		if got := rules[index].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("rule %d escaped/plain prefix alias match = %v, want %v", index, got, tc.want)
+		}
+	}
+	if got := rules[2].selectors[0].matches(oldNode); got {
+		t.Error("escaped selector alias matched superseded namespace URI")
+	}
+	if got := rules[2].selectors[0].matches(newNode); !got {
+		t.Error("escaped selector alias did not observe plain-spelling redeclaration")
+	}
+}
