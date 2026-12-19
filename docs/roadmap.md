@@ -4591,11 +4591,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [466-stage-2-css-ignore-strings-and-comments-in-cycle-graphs.md](development/466-stage-2-css-ignore-strings-and-comments-in-cycle-graphs.md).
 
 ### Stage 467 — Cycles discovered inside nested CSS functions
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit dependency extraction of var() calls nested inside ordinary CSS functions.
-- [ ] Test a cycle spanning nested function wrappers and inherited-value recovery.
-- [ ] Test acyclic nested references and nested fallback traversal.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 468.
+- [x] Audit dependency extraction of var() calls nested inside ordinary CSS functions.
+- [x] Add `TestCSSCustomPropertyCyclesInsideNestedFunctions` for a cycle spanning nested function wrappers and inherited-value recovery.
+- [x] Test nested fallback traversal and ordinary-property consumers.
+- [x] Keep tests in root `css_test.go`; no implementation change was indicated.
+- [ ] Focused/full tests and vet not independently run; test-head `8126989e39213e41b66cb28c944d5aea9658e4b8`: Go queued [50428424105](https://github.com/jilieryuyi/go-headless/actions/runs/50428424105); CSS has relative-selector fuzz queued [50428423998](https://github.com/jilieryuyi/go-headless/actions/runs/50428423998). CI does not block Stage 468.
 - Detailed record: [467-stage-2-css-cycles-inside-nested-functions.md](development/467-stage-2-css-cycles-inside-nested-functions.md).
