@@ -6928,3 +6928,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
 - [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
 - Detailed record: [738-stage-2-css-dir-bdi-descendant-boundaries.md](738-stage-2-css-dir-bdi-descendant-boundaries.md).
+
+
+## Incremental development plan — Stage 738
+
+- [x] Verify text-node mutations under `dir=auto` update `:dir()` from LTR to RTL and back.
+- [x] Verify adding/removing a valid nested `dir` boundary changes the ancestor auto-direction scan.
+- [x] Verify changing an `input dir=auto` value updates `:dir()` matching.
+- [x] Verify changing an explicit ancestor `dir` updates inherited descendant matches.
+- [x] Keep all regressions in root `css_test.go`; no production correction was required.
+- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Test commit: `75d6bd9e4a484774745a106bb364041dde8f9ee0`.
+- Detailed record: [738-stage-2-css-dir-live-mutation.md](738-stage-2-css-dir-live-mutation.md).
