@@ -5312,8 +5312,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified quoted attribute comment-like text is preserved.
 - [x] Verified comment removal does not synthesize the whitespace required by the `of` keyword.
 - [x] Fixed the demonstrated defect by removing comments before splitting the An+B argument, preserving strings and escapes.
-- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 531.
+- [x] Go run 4548: Ubuntu and Windows passed; macOS was queued at last check.
+- [x] CSS Fuzz run 750 was in progress at last check.
+- [ ] Complete macOS and Fuzz validation; run vet where available.
 - Detailed record: [530-stage-2-css-nth-of-comment-boundaries.md](development/530-stage-2-css-nth-of-comment-boundaries.md).
 
 
@@ -5324,5 +5325,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add language-range comment-boundary regression cases.
 - [ ] Fix any demonstrated production defect, if present.
 - [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 532.
+- Detailed record: [531-stage-2-css-lang-comment-boundaries.md](development/531-stage-2-css-lang-comment-boundaries.md).
+
+
+### Stage 531 — CSS comments in `:lang()` language ranges
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added tests for comments joining unquoted language identifiers and comments around comma-separated ranges.
+- [x] Added rejection tests for comment-only range members.
+- [x] Verified quoted comment-like bytes remain literal and invalid rather than being stripped into a valid range.
+- [x] Fixed the demonstrated defect by removing comments before language-range parsing with the quote/escape-aware shared helper.
+- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 532.
 - Detailed record: [531-stage-2-css-lang-comment-boundaries.md](development/531-stage-2-css-lang-comment-boundaries.md).
