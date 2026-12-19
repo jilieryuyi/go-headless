@@ -8773,5 +8773,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover competing LTR/RTL strong characters and ensure the first strong character wins.
 - [x] Cover neutral-only text nodes, descendant tree order, and bidi formatting/isolation controls.
 - [x] Keep all regressions in root `css_test.go`; no production change was required.
-- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- [x] Go Test/Vet [50489079467](https://github.com/jilieryuyi/go-headless/actions/runs/50489079467) passed on all three platforms.
+- [ ] CSS fuzz [50489079461](https://github.com/jilieryuyi/go-headless/actions/runs/50489079461) remains in progress.
 - Detailed record: [724-stage-2-css-dir-first-strong-tree-order.md](development/724-stage-2-css-dir-first-strong-tree-order.md).
