@@ -3805,11 +3805,6 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 				if leadingCombinator != '+' && leadingCombinator != '~' {
 					continue
 				}
-				// A leading + branch cannot match candidates in a later sibling
-				// subtree. In mixed +/~ lists, skip that guaranteed-false branch.
-				if leadingCombinator == '+' && !adjacentSiblingRegion {
-					continue
-				}
 			} else if leadingCombinator == '+' || leadingCombinator == '~' {
 				continue
 			}
