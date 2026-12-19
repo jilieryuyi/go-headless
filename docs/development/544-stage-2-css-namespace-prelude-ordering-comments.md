@@ -1,0 +1,25 @@
+# Stage 544 — Namespace prelude ordering across comment-bearing at-rules
+
+## Goal
+Verify comment removal does not change the stylesheet prelude state machine for `@import`, `@namespace`, and other at-rules.
+
+## Scope
+- Confirm a comment-separated `@import` remains in the import prelude and permits a subsequent namespace declaration.
+- Confirm a non-ignored block at-rule before `@namespace` closes the namespace prelude even when comments occur in its header.
+- Confirm namespace declarations remain stylesheet-local and only valid prelude declarations affect qualified selectors.
+- Keep all CSS regressions in root `css_test.go`; change production code only if a test demonstrates incorrect behavior.
+
+## Progress
+- [x] Inspected `parseCSS` prelude state transitions for charset, import, namespace, and block at-rules.
+- [ ] Add comment-bearing prelude ordering regression cases.
+- [ ] Fix a production defect only if demonstrated.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 545.
+
+## Acceptance
+- Valid imports followed by namespace declarations bind the expected namespace.
+- Namespace declarations after a disallowed block at-rule are ignored.
+- Existing rules and stylesheet-local bindings remain deterministic.
+
+## Status
+PLANNED.
