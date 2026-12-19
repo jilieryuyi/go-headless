@@ -14,10 +14,10 @@ Lock down the distinction between an absent custom property with an explicitly e
 ## Progress
 
 - [x] Reviewed `splitCSSVarArguments` and `resolveCSSCustomPropertyWithCycle`; both preserve the distinction between a missing name and a present empty-string value in the resolver path.
-- [ ] Add resolver and document-level regression tests in root `css_test.go`.
-- [ ] Fix any demonstrated defect; run focused tests where available.
-- [ ] Record exact-head Go CI and CSS fuzz outcomes independently. CI does not block Stage 411.
+- [x] Add `TestCSSVarEmptyFallbackAndPresentEmptyCustomProperty` in root `css_test.go` (`49e39b7`), covering explicit/nested empty fallbacks, present-empty values suppressing fallback, and computed-style invalidation after empty substitution.
+- [x] Resolver paths preserve missing-versus-present-empty distinction by inspection; no `css.go` change was justified.
+- [ ] Go CI [50420670004](https://github.com/jilieryuyi/go-headless/actions/runs/50420670004) and CSS fuzz [50420669963](https://github.com/jilieryuyi/go-headless/actions/runs/50420669963) are queued for `49e39b7`. Local Go tests/vet have not been run in this environment. CI does not block Stage 411.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
