@@ -8780,3 +8780,33 @@ func TestCSSEscapedNamespacePrefixMatchesStylesheetSelector(t *testing.T) {
 		t.Fatal("selector using escaped namespace prefix did not match the SVG element")
 	}
 }
+
+
+func TestCSSNamespaceQuotedURIRejectsRawNewlines(t *testing.T) {
+	for _, statement := range []string{
+		`@namespace "urn:raw` + "\n" + `newline";`,
+		`@namespace "urn:raw` + "\r" + `newline";`,
+		`@namespace "urn:raw` + "\f" + `newline";`,
+		`@namespace url("urn:raw` + "\n" + `newline");`,
+		`@namespace url("urn:raw` + "\r" + `newline");`,
+		`@namespace url("urn:raw` + "\f" + `newline");`,
+	} {
+		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
+		}
+	}
+}
+
+func TestCSSNamespaceQuotedURIAllowsEscapedLineContinuations(t *testing.T) {
+	for _, statement := range []string{
+		`@namespace "urn:line\
+continuation";`,
+		`@namespace url("urn:line\
+continuation");`,
+	} {
+		_, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
+		if !ok || !isDefault || uri != "urn:linecontinuation" {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %v, %v), want (urn:linecontinuation, true, true)", statement, uri, isDefault, ok)
+		}
+	}
+}
