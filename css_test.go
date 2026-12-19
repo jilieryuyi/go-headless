@@ -29222,3 +29222,59 @@ func TestCSSDirPseudoClassAutoLiveNestedElementMutation(t *testing.T) {
 	require(":dir(ltr)", "nested-tree-auto-parent", true)
 	require(":dir(ltr)", "nested-tree-auto-child", true)
 }
+
+
+func TestCSSDirPseudoClassAutoChildTreeMutationUpdatesComposedSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="tree-composed-parent">
+			<p id="tree-composed-first" dir="auto"><span id="tree-composed-child">123 !!!</span></p>
+			<p id="tree-composed-second" dir="auto">שלום</p>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+
+	first := findCSSMatch(doc.root, "#tree-composed-first")
+	if first == nil {
+		t.Fatal("first directionality fixture not found")
+	}
+	require("p:is(:dir(ltr))", "tree-composed-first", true)
+	require("p:not(:dir(rtl))", "tree-composed-first", true)
+	require(":dir(ltr)", "tree-composed-child", true)
+	require("section:has(> p#tree-composed-first:dir(rtl))", "tree-composed-parent", false)
+	require("p:nth-child(1 of p:dir(rtl))", "tree-composed-second", true)
+	require("p:nth-child(1 of p:dir(rtl))", "tree-composed-first", false)
+
+	rtl := &xhtml.Node{Type: xhtml.TextNode, Data: " שלום"}
+	first.AppendChild(rtl)
+	require("p:is(:dir(rtl))", "tree-composed-first", true)
+	require("p:not(:dir(ltr))", "tree-composed-first", true)
+	require(":dir(rtl)", "tree-composed-child", true)
+	require("section:has(> p#tree-composed-first:dir(rtl))", "tree-composed-parent", true)
+	require("p:nth-child(1 of p:dir(rtl))", "tree-composed-first", true)
+	require("p:nth-child(2 of p:dir(rtl))", "tree-composed-second", true)
+
+	first.RemoveChild(rtl)
+	require("p:is(:dir(ltr))", "tree-composed-first", true)
+	require("p:not(:dir(rtl))", "tree-composed-first", true)
+	require(":dir(ltr)", "tree-composed-child", true)
+	require("section:has(> p#tree-composed-first:dir(rtl))", "tree-composed-parent", false)
+	require("p:nth-child(1 of p:dir(rtl))", "tree-composed-second", true)
+	require("p:nth-child(1 of p:dir(rtl))", "tree-composed-first", false)
+}
