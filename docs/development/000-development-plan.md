@@ -7031,3 +7031,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Run focused Go tests and exact-head Go Test/Vet; current exact-head CI status has no reported run yet.
 - [ ] Track CSS fuzz independently; CI delay/failure does not block subsequent development.
 - Detailed record: [748-stage-2-css-dir-auto-live-child-tree-mutation.md](748-stage-2-css-dir-auto-live-child-tree-mutation.md).
+
+
+## Incremental development plan — Stage 749
+
+- [x] Archive the nested-element mutation plan before implementation.
+- [x] Add root `css_test.go` coverage for appending an RTL element subtree, inserting an earlier LTR subtree, removing it, and removing the RTL subtree; verify the ancestor and existing inherited descendant update at each step (test commit `6ebce210f9c939026c0326306ea84bbd098f08ab`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes.
+- Detailed record: [749-stage-2-css-dir-auto-nested-element-mutation.md](749-stage-2-css-dir-auto-nested-element-mutation.md).
