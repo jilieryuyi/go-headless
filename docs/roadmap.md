@@ -7899,3 +7899,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified matching, serialization filtering/round-trip, and computed-style application from the surviving valid branch.
 - [x] Kept regression in root css_test.go; test commit 76b6661e7dc6320b0f6c5557927513249121586a.
 - [ ] Exact-head Go/fuzz outcomes pending; continue independently of CI.
+
+
+## Stage 685 — :not(:has()) relational negation and specificity
+- [ ] Cover :not(:has(> ...)) on an outer selector, confirming relational negation is allowed when :has() is not nested inside another :has().
+- [ ] Verify positive matching when no blocked descendant exists and negative matching when the relative selector matches.
+- [ ] Verify :not() adopts the specificity of its :has() argument, including its relative selector compound.
+- [ ] Assert computed-style cascade and serialization round-trip.
+- [ ] Keep regression in root css_test.go; record exact-head Go/fuzz outcomes independently.
