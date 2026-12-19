@@ -4767,10 +4767,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 484 — Preserve escaped var identifiers across comment elision
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test CSS hexadecimal escapes interleaved with comments in `var` function identifiers.
-- [ ] Keep dependency discovery and runtime substitution consistent.
-- [ ] Cover escaped custom-property names and invalid escapes; tests remain beside `css.go` in root `css_test.go`.
-- [ ] Record validation and CI independently; CI does not block Stage 485.
+- [x] Test hexadecimal escapes interleaved with comments in `var` function identifiers.
+- [x] Verify dependency discovery and runtime substitution remain consistent.
+- [x] Cover escaped custom-property names, whitespace terminators, and invalid escaped newlines; tests remain beside `css.go` in root `css_test.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Record exact-head CI independently; CI does not block Stage 485.
 - Detailed record: [484-stage-2-css-var-escaped-identifiers-comments.md](development/484-stage-2-css-var-escaped-identifiers-comments.md).
