@@ -21852,3 +21852,82 @@ func TestCSSNthFilterNestedHasUsesMaximumRelativeSpecificity(t *testing.T) {
 		t.Errorf("nested :has() maximum-branch specificity produced color %q, want blue", got)
 	}
 }
+
+
+func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#first:first-child { color: red; }
+		#last:last-child { background-color: lavender; }
+		#first-li:first-of-type { border-color: blue; }
+		#last-li:last-of-type { outline-color: green; }
+		#only:only-child { text-decoration: underline; }
+		ul:has(> li:last-of-type) { display: block; }
+		:is(#first:first-child, #last:last-child) { font-weight: bold; }
+		:where(#only:only-child) { opacity: 0.5; }
+	</style></head><body>
+		<ul id="list">leading text<!-- before first --> <li id="first">one</li>
+			<span id="middle"></span><!-- between -->text<li id="last">two</li> trailing text
+		</ul>
+		<div id="single">text<!-- before only --><li id="only">solo</li><!-- after only -->text</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector string
+		wantID   string
+		wantSpec cssSpecificity
+	}{
+		{selector: "#first:first-child", wantID: "first", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
+		{selector: "#last:last-child", wantID: "last", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
+		{selector: "#first-li:first-of-type", wantID: "first-li", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
+		{selector: "#last-li:last-of-type", wantID: "last-li", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
+		{selector: "#only:only-child", wantID: "only", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			selector := strings.ReplaceAll(tc.selector, "first-li", "first")
+			selector = strings.ReplaceAll(selector, "last-li", "last")
+			got := findCSSMatch(doc.root, selector)
+			if got == nil || attribute(got, "id") != tc.wantID {
+				t.Fatalf("%s matched %v, want id=%s", selector, got, tc.wantID)
+			}
+			rules := parseCSS(selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", selector)
+			}
+			if gotSpec := selectorSpecificity(rules[0].selectors[0]); gotSpec != tc.wantSpec {
+				t.Errorf("specificity = %+v, want %+v", gotSpec, tc.wantSpec)
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(got) {
+				t.Errorf("round-trip selector %q did not match id=%s", serialized, tc.wantID)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		selector string
+		property string
+		want     string
+	}{
+		{"#first", "color", "red"},
+		{"#last", "background-color", "lavender"},
+		{"#first", "border-top-color", "blue"},
+		{"#last", "outline-color", "green"},
+		{"#only", "text-decoration-line", "underline"},
+		{"#list", "display", "block"},
+		{"#only", "opacity", "0.5"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Errorf("ComputedStyle(%q): %v", tc.selector, err)
+			continue
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
