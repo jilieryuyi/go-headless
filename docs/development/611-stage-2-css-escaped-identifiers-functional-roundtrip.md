@@ -1,6 +1,6 @@
 # Stage 611 — Escaped selector identifiers through functional round-trips
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; UBUNTU PASSED; WINDOWS/MACOS/FUZZ PENDING**
 
 ## Changes
 - Added \`TestCSSFunctionalEscapedIdentifierRoundTrip\` in root \`css_test.go\`.
@@ -11,8 +11,9 @@
 
 ## Validation
 - Test commit: \`4f464e50e84493dde655f31ed6a2a08967e76a4b\`.
-- Exact-head Go run [50455901197](https://github.com/jilieryuyi/go-headless/actions/runs/50455901197): queued at inspection.
-- CSS Fuzz run [50455901245](https://github.com/jilieryuyi/go-headless/actions/runs/50455901245): in progress at inspection.
+- Go run [50456234870](https://github.com/jilieryuyi/go-headless/actions/runs/50456234870): Ubuntu passed; Windows running; macOS queued.
+- CSS Fuzz run [50456234925](https://github.com/jilieryuyi/go-headless/actions/runs/50456234925): in progress.
+- The initial failures were test-fixture errors: the pseudo-like leading colon was not escaped, and the `:not()` branch excluded the only candidate. Both fixtures were corrected without production changes.
 - Prior Stage 610 Go run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu and Windows passed; macOS remained queued.
 - Prior CSS Fuzz run [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447): in progress at inspection.
 
