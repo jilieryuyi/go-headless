@@ -7774,3 +7774,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Kept regression in root css_test.go beside existing :has() tests.
 - [x] Test implementation committed as 699a1641ada98fadfa08eb7479a6a6b9b817ad12.
 - [ ] Exact-head Go test/vet and CSS fuzz results pending; continue independently of CI.
+
+
+## Stage 678 — Nested forgiving recovery in multi-compound :has() relations
+- [ ] Cover a sibling-to-descendant relative selector whose intermediate compound contains a forgiving :is() with an invalid high-specificity nested :not() alternative.
+- [ ] Verify matching traverses the complete relative chain and rejects a chain whose intermediate sibling only satisfies the discarded alternative.
+- [ ] Verify specificity accumulates from the anchor-external intermediate and terminal compounds without counting the discarded ID.
+- [ ] Assert cascade precedence and serialization round-trip preserve both matching and specificity.
+- [ ] Keep tests in root css_test.go and record exact-head Go/fuzz outcomes independently.
