@@ -37,3 +37,10 @@ Pending exact-head Go and fuzz checks. Do not mark validated until checks for th
 
 - Corrected implementation commit `72f848ef`: Ubuntu `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed in Actions run `50460740045`.
 - macOS/Windows Go matrix and CSS relative-selector fuzz were still running at last check.
+
+
+## Latest validation status
+
+- [x] Corrected commit `72f848ef`: `CGO_ENABLED=0 go test ./...` and `go vet ./...` passed on Ubuntu and macOS.
+- [x] Windows `go test ./...` and `go vet ./...` steps passed; job cleanup was in progress at last check.
+- [ ] CSS relative-selector fuzz run `50460740109` remained in progress.
