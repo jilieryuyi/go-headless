@@ -24428,3 +24428,43 @@ func TestCSSForgivingRecoverySpecificityIsIndependentOfInvalidBranchOrder(t *tes
 		})
 	}
 }
+
+ 
+// TestCSSForgivingSpecificityKeepsUnmatchedValidMaximum verifies :is() keeps
+// specificity from a valid but non-matching alternative while excluding an
+// invalid nested alternative with a different high-specificity selector.
+func TestCSSForgivingSpecificityKeepsUnmatchedValidMaximum(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid active"}},
+	}
+	const selector = `:is(.valid, #legitimate-but-absent, :not(#discarded, ))`
+	parsed := parseSelectorList(selector)
+	if len(parsed) != 1 || !parsed[0].matches(node) {
+		t.Fatalf("selector %q did not match through .valid", selector)
+	}
+	want := cssSpecificity{ids: 1}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; valid non-matching #id must count, invalid #discarded must not", got, want)
+	}
+
+	rules := parseCSS(`
+		.valid.active { color: red; }
+		`+selector+` { color: blue; }
+	`, 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want two", len(rules))
+	}
+	if got := computeNodeStyle(node, rules)["color"]; got != "blue" {
+		t.Errorf("computed color = %q, want blue from valid unmatched ID specificity", got)
+	}
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(node) {
+		t.Fatalf("round-trip selector %q did not preserve matching", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+}
