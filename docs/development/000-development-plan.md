@@ -4169,3 +4169,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Corrected the escaped raw-string delimiter in the appended Go test before CI validation.
 - [ ] Record exact-head Go, vet, and CSS Fuzz outcomes; failures/queue delays do not block Stage 552.
+
+
+## Incremental development plan — Stage 552
+
+- [x] Plan namespace-aware sibling combinator coverage inside `:has()`.
+- [ ] Add colocated tests in root `css_test.go` for `+`, `~`, nested functional, and default namespace cases.
+- [ ] Fix production behavior only if tests demonstrate a defect.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 553.
+- Detailed record: [552-stage-2-css-namespace-has-sibling-combinators.md](552-stage-2-css-namespace-has-sibling-combinators.md).
