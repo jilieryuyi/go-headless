@@ -1,6 +1,6 @@
 # Stage 730 — CSS `:dir(auto)` Unicode first-strong conformance coverage
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head CI queued**
 
 ## Context
 
@@ -8,13 +8,13 @@ Stages 727–729 expanded URL input handling and made first-strong subtree scann
 
 ## Scope and acceptance criteria
 
-- [ ] Add table-driven unit coverage for `cssFirstStrongInText` in root `css_test.go`.
-- [ ] Verify neutral punctuation and Arabic-Indic digits do not override the first strong character.
-- [ ] Verify Arabic AL and Hebrew R resolve RTL; Latin and a supplementary-plane L character resolve LTR.
-- [ ] Verify the first strong character wins when LTR and RTL scripts are mixed in either order.
-- [ ] Verify empty and neutral-only strings return no strong direction.
-- [ ] Keep tests colocated in root `css_test.go`; no production change absent a reproduced defect.
-- [ ] Track exact-head Go Test/Vet and CSS fuzz independently; CI failures or delays do not block subsequent increments.
+- [x] Add table-driven unit coverage for `cssFirstStrongInText` in root `css_test.go` (test commit `578a7d6c30ec7ffb02f9469f2c25295a651b6f9d`).
+- [x] Verify neutral punctuation and Arabic-Indic digits do not override the first strong character.
+- [x] Verify Arabic AL, Hebrew R, and supplementary-plane Adlam R resolve RTL; Latin and supplementary-plane Deseret L resolve LTR.
+- [x] Verify the first strong character wins when LTR and RTL scripts are mixed in either order.
+- [x] Verify empty and neutral-only strings return no strong direction.
+- [x] Keep tests colocated in root `css_test.go`; no production change was necessary.
+- [ ] Exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) and CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) are queued; later main-head Go run [50490749951](https://github.com/jilieryuyi/go-headless/actions/runs/50490749951) is also queued.
 
 ## Implementation plan
 
@@ -26,5 +26,5 @@ Stages 727–729 expanded URL input handling and made first-strong subtree scann
 ## Progress
 
 - [x] Stage plan archived before implementation.
-- [ ] Add Unicode bidi-class and first-strong ordering test cases.
-- [ ] Record exact-head CI outcomes.
+- [x] Add Unicode bidi-class and first-strong ordering test cases in `css_test.go`.
+- [ ] Record exact-head CI outcomes when runs complete.
