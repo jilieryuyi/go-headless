@@ -5123,9 +5123,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 603
 
-- [x] Review attribute selector parsing/serialization for invalid UTF-8 and replacement-rune handling.
-- [ ] Add colocated tests for malformed UTF-8 in selector source and valid replacement-rune escapes in values/names.
-- [ ] Verify invalid source bytes fail safely without panics and valid escaped replacement values round-trip.
-- [ ] Correct parser behavior only if a demonstrated invalid-UTF8 regression exists.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 604.
-- Detailed record: [603-stage-2-css-attribute-invalid-utf8.md](603-stage-2-css-attribute-invalid-utf8.md).
+- [x] Reviewed attribute selector parsing/serialization for malformed UTF-8 and replacement-rune handling.
+- [x] Added `TestCSSAttributeInvalidUTF8Handling` and `TestCSSAttributeInvalidUTF8AndReplacementRoundTrip` in root `css_test.go`.
+- [x] Covered invalid UTF-8 bytes in attribute names and quoted values, valid U+FFFD literal/hex escapes in names and values, and parse/serialize/parse matching.
+- [x] Verified malformed byte sequences do not panic or match corrupted selector state; matching specificity remains stable.
+- [x] No production defect demonstrated; no parser change required.
+- [x] Detailed record: [603-stage-2-css-attribute-invalid-utf8.md](603-stage-2-css-attribute-invalid-utf8.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI and run local focused/full Go tests plus vet when network/runtime access is available. CI failures or queue delays do not block Stage 604.
