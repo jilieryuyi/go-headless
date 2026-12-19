@@ -6709,3 +6709,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified the test asserts matching, round-trip serialization, specificity, and computed-style cascade.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation remain pending; CI does not block further development.
 - [Stage 612 — CSS functional replacement-character round-trip](development/612-stage-2-css-functional-replacement-character-roundtrip.md)
+
+## Recent CSS selector progress — Stage 613
+
+- [x] Added invalid UTF-8 regression coverage for forgiving `:is()` and unforgiving `:has()` / `:not()` selector lists.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; proceed independently of CI.
+- [Stage 613 — CSS functional invalid UTF-8 selector lists](development/613-stage-2-css-functional-invalid-utf8-selector-lists.md)
