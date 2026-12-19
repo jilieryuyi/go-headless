@@ -8964,11 +8964,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 769 — Page lifecycle, DOM change and request hooks
 
-**Status: planned / implementation pending**
+**Status: implemented; exact-head CI pending**
 
-- [ ] Add Page.OnLoad after HTML parsing and the currently unsupported/no-op script phase; do not imply JavaScript execution support.
-- [ ] Add Page.OnChange for public Document/Element mutations, with callbacks tested in colocated document_test.go.
-- [ ] Add OnRequest(request, response) for navigation requests. The hook receives a readable response snapshot; navigation parsing remains independent if the hook consumes or closes its body.
-- [ ] Document event timing, body ownership, mutation scope, current JS boundary and architecture in README / docs/architecture.md.
+- [x] Add Page.OnLoad after HTML parsing and the currently unsupported/no-op script phase; do not imply JavaScript execution support.
+- [x] Add Page.OnChange for public Document/Element mutations, with callbacks tested in colocated document_test.go.
+- [x] Add OnRequest(request, response) for navigation requests. The hook receives a readable response snapshot; navigation parsing remains independent if the hook consumes or closes its body.
+- [x] Document event timing, body ownership, mutation scope, current JS boundary and architecture in README / docs/architecture.md.
 - [ ] Run focused tests, CGO_ENABLED=0 go test ./..., and CGO_ENABLED=0 go vet ./...; record Actions outcomes without blocking the next increment.
 - Detailed plan: [769-stage-page-lifecycle-dom-change-network-hooks.md](development/769-stage-page-lifecycle-dom-change-network-hooks.md).
