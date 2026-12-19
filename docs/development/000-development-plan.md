@@ -4765,8 +4765,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 586
 
 - [x] Review cascade comparison ordering for selector specificity, source order, and `!important`.
-- [ ] Add colocated tests for attribute selector specificity inside functional pseudo-classes competing against direct ID/class selectors.
-- [ ] Verify `:where()` zeroing, `:is()` / `:not()` max specificity, and `:has()` specificity interact correctly with the cascade.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 587.
+- [x] Added `TestCSSFunctionalAttributeSpecificityCascade` in root `css_test.go` covering `:is()`, `:not()`, `:where()`, and `:has()` with attribute selectors against competing type/class selectors.
+- [x] Asserted `:is()` max-ID specificity wins, `:where()` remains zero, `:not()` ties by source order, and `:has()` relative attribute specificity beats a type selector.
+- [x] No production change indicated; existing functional specificity and cascade ordering satisfy these cases.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 587.
 - Detailed record: [586-stage-2-css-functional-attribute-cascade.md](586-stage-2-css-functional-attribute-cascade.md).
+
+
+## CI snapshot — Stage 586
+- Go on test commit `2a6859d40f39f0ee05f311239c23950994f11baf`: run [50450952544](https://github.com/jilieryuyi/go-headless/actions/runs/50450952544) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450952451](https://github.com/jilieryuyi/go-headless/actions/runs/50450952451) **queued**.
+- Stage 585 Go [50450872588](https://github.com/jilieryuyi/go-headless/actions/runs/50450872588) queued; CSS Fuzz [50450872589](https://github.com/jilieryuyi/go-headless/actions/runs/50450872589) in progress.
+- No local Go test/vet result is claimed. Continue Stage 587 while CI runs.
+
+## Incremental development plan — Stage 587
+
+- [x] Review cascade behavior for namespaced and escaped attribute selectors in compounds and functional pseudo-classes.
+- [ ] Add colocated tests proving namespaced/escaped attribute selectors participate in cascade specificity without namespace inflation.
+- [ ] Verify case-sensitive foreign-content attributes and HTML attribute matching remain consistent under competing declarations.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 588.
+- Detailed record: [587-stage-2-css-namespaced-attribute-cascade.md](587-stage-2-css-namespaced-attribute-cascade.md).
