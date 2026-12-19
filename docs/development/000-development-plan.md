@@ -7153,7 +7153,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive special-element directionality scan exclusion plan before implementation.
 - [x] Add root `css_test.go` coverage for live `bdi` mutation/removal, `script`/`style`/`textarea` exclusion under reorder, ordinary valid/invalid direction boundaries, and composed selectors (test commit `b398e1f95f5d88d7e55aa936e30d5f2a4347e4cf`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50499413025](https://github.com/jilieryuyi/go-headless/actions/runs/50499413025) queued; CSS fuzz [50499413016](https://github.com/jilieryuyi/go-headless/actions/runs/50499413016) queued.
 - Detailed record: [764-stage-2-css-dir-auto-live-special-element-exclusions.md](764-stage-2-css-dir-auto-live-special-element-exclusions.md).
 
 
@@ -7161,5 +7161,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive Unicode first-strong scalar precedence plan before implementation.
 - [x] Add root `css_test.go` coverage for neutral Unicode prefixes (ASCII/Arabic-Indic digits, punctuation, emoji, combining marks), RTL/LTR first-strong order, and live text mutation; verify composed selectors (test commit `ba5a60d56d08e2735a4d4280f541cafa4ec47714`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50499534102](https://github.com/jilieryuyi/go-headless/actions/runs/50499534102) queued; CSS fuzz [50499534090](https://github.com/jilieryuyi/go-headless/actions/runs/50499534090) queued.
 - Detailed record: [765-stage-2-css-dir-auto-unicode-first-strong-scalar-precedence.md](765-stage-2-css-dir-auto-unicode-first-strong-scalar-precedence.md).
