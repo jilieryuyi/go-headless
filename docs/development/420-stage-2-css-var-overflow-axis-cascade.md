@@ -15,9 +15,10 @@ Verify that variable-backed `overflow` shorthand expansion produces both axis ca
 ## Progress
 
 - [x] Stage 419 added coverage for inherited and multi-hop custom-property chains feeding box-model shorthands.
-- [ ] Add axis-cascade regression tests for variable-backed overflow.
-- [ ] Record Go CI and CSS fuzz independently. CI does not block Stage 421.
+- [x] Add `TestCSSVarBackedOverflowShorthandValidatesAfterSubstitution` in root `css_test.go` (`118acdf`, `ab29073`), covering valid two-axis substitution, later axis-specific override, important shorthand propagation, and invalid three-component substitution.
+- [x] Reproduced a defect: substituted `overflow` values bypassed `validCSSPropertyValue`, allowing invalid shorthand text into computed style. Fixed computed-value assignment to validate the resolved value before storing it (`776ae63`). Invalid shorthand no longer overrides the initial shorthand value or expanded axis candidates.
+- [ ] Go CI [50421951245](https://github.com/jilieryuyi/go-headless/actions/runs/50421951245) and CSS fuzz [50421951253](https://github.com/jilieryuyi/go-headless/actions/runs/50421951253) are queued for implementation commit `776ae63`. Local Go tests/vet have not been run. CI does not block Stage 421.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
