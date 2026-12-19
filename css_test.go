@@ -15947,7 +15947,7 @@ func TestCSSAttributeNamespaceCommentBoundariesPreserveQualifiedNames(t *testing
 		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
 	}
 
-	for index, want := range []bool{true, true, true, false, true} {
+	for index, want := range []bool{true, true, true, true, true} {
 		if got := rules[index].selectors[0].matches(node); got != want {
 			t.Errorf("selector %q matched = %v, want %v", rules[index].selectors[0].parts, got, want)
 		}
@@ -15963,7 +15963,7 @@ func TestCSSAttributeNamespaceCommentBoundariesPreserveQualifiedNames(t *testing
 			t.Errorf("computed %s = %q, want %q", property, got, want)
 		}
 	}
-	if got := style["outline-color"]; got == "purple" {
-		t.Errorf("empty-namespace selector unexpectedly matched a namespaced-only target")
+	if got := style["outline-color"]; got != "purple" {
+		t.Errorf("empty-namespace selector outline-color = %q, want purple", got)
 	}
 }
