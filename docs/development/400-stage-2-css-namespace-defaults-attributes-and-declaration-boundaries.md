@@ -18,12 +18,12 @@ Validate CSS namespace semantics at the edges: default namespaces for type/unive
 
 - [x] Audit namespace declaration prelude handling and binding snapshots in `parseCSS`.
 - [x] Audit default namespace handling for type/universal selectors and no-default handling for attributes.
-- [ ] Add colocated default/explicit-empty/wildcard element namespace tests.
-- [ ] Add attribute namespace matrix under a default element namespace.
-- [ ] Add duplicate/reordered namespace declaration regressions.
-- [ ] Fix any behavior defect exposed by the new tests.
-- [ ] Record exact-head Go CI, CSS fuzz, focused/full tests, and vet; CI does not block Stage 401.
+- [x] Add colocated default/explicit-empty/wildcard element namespace tests in root `css_test.go` (`253ae4c`).
+- [x] Add attribute namespace matrix under a default element namespace, including unprefixed, explicit empty, wildcard, and prefixed attributes.
+- [x] Add duplicate prefix/default namespace rebinding and late-declaration boundary regressions.
+- [x] Existing namespace declaration snapshots and matching behavior satisfy the new regressions; no implementation change was required.
+- [ ] Record exact-head Go CI, CSS fuzz, focused/full tests, and vet. CSS fuzz run [50418660918](https://github.com/jilieryuyi/go-headless/actions/runs/50418660918) is queued; CI does not block Stage 401.
 
 ## Status
 
-IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
