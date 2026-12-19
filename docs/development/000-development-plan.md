@@ -5323,15 +5323,22 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md](616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md).
 
 
-## Incremental development plan — Stage 616
+## Incremental development plan — Stage 618
 
-- [x] Identified repeated serialization idempotence as an end-to-end guard after escaped punctuation serializer changes.
-- [x] Added `TestCSSSelectorSerializationIdempotence` in root `css_test.go` for escaped class punctuation, attribute names/values, and nested functional selectors.
-- [x] Exercised direct selectors and nested `:has()`/`:is()` combinations through three parse/serialize cycles.
-- [x] Asserted canonical output stability, matching, specificity, and computed-style cascade across all cycles.
+- [x] Reconciled the already-landed `TestCSSSelectorSerializationIdempotence` with its correct stage number; no duplicate test was added.
+- [x] Covered escaped class punctuation, attribute names/values, and nested functional selectors through three parse/serialize cycles.
+- [x] Asserted canonical output stability, matching, specificity, and computed-style cascade across cycles.
 - [x] No production idempotence defect demonstrated; no production change required.
-- [x] Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](616-stage-2-css-selector-serialization-idempotence.md).
-- [ ] Exact-head Go [50456394430](https://github.com/jilieryuyi/go-headless/actions/runs/50456394430) queued and CSS Fuzz [50456394446](https://github.com/jilieryuyi/go-headless/actions/runs/50456394446) in progress; local Go tests/vet unavailable. CI delay/failure does not block Stage 617.
+- [x] Detailed record: [618-stage-2-css-selector-serialization-idempotence.md](618-stage-2-css-selector-serialization-idempotence.md).
+- [ ] Exact-head Go tests/vet and CSS Fuzz pending; CI delay/failure does not block Stage 619.
+
+## Incremental development plan — Stage 619
+
+- [x] Added `TestCSSNamespacedCommentSelectorSerializationIdempotence` in root `css_test.go`.
+- [x] Covered namespace-qualified attribute selectors, comment token boundaries, quoted comment-like text, and escaped attribute-value characters inside `:is()`.
+- [x] Asserted canonical stability across four parse/serialize cycles, matching, specificity, and computed-style cascade.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `a53a0d7b58b5794eb0a4ad4e3542216d9d042e1f`. CI failure or queue delay does not block Stage 620.
+- Detailed record: [619-stage-2-css-namespaced-comment-selector-idempotence.md](619-stage-2-css-namespaced-comment-selector-idempotence.md).
 
 ## Incremental development plan — Stage 617
 
