@@ -16,10 +16,10 @@ Verify that custom-property dependency cycles and fallback recovery remain corre
 ## Progress
 
 - [x] Audit cycle graph construction and resolution: fallback references contribute dependency edges; cycles invalidate participating custom properties; an outer use-site fallback may recover.
-- [ ] Add focused root `css_test.go` integration regressions for cyclic shorthand consumers, inherited custom properties, and unrelated valid variables.
-- [ ] Fix any defect exposed by the tests and retain exact shorthand candidate metadata.
-- [ ] Record exact-head Go CI and CSS fuzz status; local Go test/vet evidence must be stated separately. CI does not block Stage 407.
+- [x] Add `TestCSSVarBackedShorthandCycleRecoveryAndInheritance` in root `css_test.go` (test commit `19762d5`). covering use-site fallback recovery from a cycle, internal fallback invalidation, inherited custom-property fallback resolution, and unrelated valid variables.
+- [x] Existing dependency graph and deferred shorthand expansion passed code-path audit; no implementation defect was identified, so `css.go` remains unchanged.
+- [ ] Verify Go CI [50420067428](https://github.com/jilieryuyi/go-headless/actions/runs/50420067428) and CSS fuzz [50420067316](https://github.com/jilieryuyi/go-headless/actions/runs/50420067316), both queued for test commit `19762d5`. Stage 405 Go CI [50419937553](https://github.com/jilieryuyi/go-headless/actions/runs/50419937553) remains queued and CSS fuzz [50419937612](https://github.com/jilieryuyi/go-headless/actions/runs/50419937612) is in progress. Local Go test/vet have not been run. CI does not block Stage 407.
 
 ## Status
 
-IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
