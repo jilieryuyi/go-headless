@@ -26,4 +26,4 @@ Stage 761 exercises text-node structure changes. This increment checks that comm
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add comment/non-element boundary regression in test commit `8cfaab265e44660bf8297b6a8513aa04f7b65e0a`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50498983490](https://github.com/jilieryuyi/go-headless/actions/runs/50498983490) queued; CSS fuzz [50498983453](https://github.com/jilieryuyi/go-headless/actions/runs/50498983453) queued.
