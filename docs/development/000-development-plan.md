@@ -3124,3 +3124,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated uppercase, mixed-case, quoted/unquoted, and malformed URL regressions in `css_test.go` (`206c3dd`).
 - [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for head `206c3dd72f314eea929d05f1012baf2c1fd1d20f`; CI does not block Stage 382.
 - Detailed record: [381-stage-2-css-namespace-url-function-case.md](381-stage-2-css-namespace-url-function-case.md).
+
+
+### Stage 382 — Decode CSS escapes in unquoted namespace URLs
+
+- [x] Audit namespace URL payload handling and identify missing unquoted escape decoding.
+- [ ] Decode CSS escapes in unquoted URL payloads.
+- [ ] Add colocated escaped-URI and malformed-escape regressions in `css_test.go`.
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 383.
+- Detailed record: [382-stage-2-css-namespace-url-escape-decoding.md](382-stage-2-css-namespace-url-escape-decoding.md).
