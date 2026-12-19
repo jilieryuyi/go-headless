@@ -1,0 +1,34 @@
+# Stage 717 — CSS :dir() pseudo-class
+
+**Status: IN PROGRESS — plan archived before implementation**
+
+## Context
+
+The selector matcher supports :lang() and several structural/relational pseudo-classes, but the pseudo-class dispatcher has no :dir() branch. CSS Selectors Level 4 defines :dir(ltr) and :dir(rtl) based on the element's resolved directionality. Implement a focused, interoperable subset using inherited HTML dir attributes and first-strong resolution for dir=auto.
+
+## Scope and acceptance criteria
+
+- [ ] Parse and match only valid :dir(ltr) and :dir(rtl) arguments (ASCII case-insensitive); reject empty/unknown/malformed arguments.
+- [ ] Resolve nearest explicit dir=ltr/rtl declaration and inherit through descendants; default to ltr when no directionality override exists.
+- [ ] Resolve dir=auto from the first strong Unicode bidi character in descendant text; skip non-strong characters.
+- [ ] Treat HTML dir attribute names ASCII case-insensitively and foreign-content names case-sensitively.
+- [ ] Exercise :dir() through :is(), :not(), :has(), and nth-child(... of ...); verify specificity, serialization, and cascade.
+- [ ] Keep all CSS tests in root css_test.go; modify css.go only for this feature.
+- [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently; CI failures do not block development.
+
+## Implementation plan
+
+1. Audit pseudo-class dispatch, HTML directionality inheritance, and available Unicode bidi utilities.
+2. Add parser/matcher tests for valid and invalid :dir() arguments and inherited explicit direction values.
+3. Implement first-strong scanning for dir=auto using the existing x/text dependency where possible.
+4. Add foreign-content namespace, functional/relational/structural composition, specificity, serialization, and cascade tests.
+5. Update the master plan, roadmap, and this stage record with exact commits and validation outcomes.
+
+## Progress
+
+- [x] Confirmed :dir() has no matcher branch in the current pseudo-class dispatcher.
+- [x] Confirmed `golang.org/x/text` is already a direct dependency.
+- [x] Archived Stage 717 plan before implementation.
+- [ ] Add :dir() implementation and colocated regression tests.
+- [ ] Validate behavior and correct any reproduced defects.
+- [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes.
