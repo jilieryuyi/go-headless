@@ -34,7 +34,7 @@ func (s ComputedStyle) Properties() map[string]string {
 	return result
 }
 
-type cssDeclaration struct { value string; important bool }
+type cssDeclaration struct { value string; important bool; order int }
 type cssSelector struct { parts []string; combinators []byte; namespaces map[string]string; defaultNamespace *string }
 type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int; namespaces map[string]string; defaultNamespace *string }
 type cssSpecificity struct {
@@ -52,7 +52,7 @@ func (s cssSpecificity) compare(other cssSpecificity) int {
 	return 0
 }
 
-type cssCandidate struct { value string; important bool; specificity cssSpecificity; order int }
+type cssCandidate struct { value string; important bool; specificity cssSpecificity; order int; declarationOrder int }
 
 // initialCSSValues contains initial values for the CSS properties whose
 // defaults are modeled by this package. Unknown properties remain absent.
@@ -738,7 +738,7 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 // (for example, a slash before a comment and a star after it).
 func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDeclaration {
 	result := make(map[string]cssDeclaration)
-	for _, item := range splitCSS(source, ';') {
+	for declarationOrder, item := range splitCSS(source, ';') {
 		colon := findCSSDeclarationColon(item)
 		if colon < 1 { continue }
 		rawProperty := trimCSSWhitespace(item[:colon])
@@ -754,14 +754,14 @@ func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDecl
 		}
 		if value != "" && !isUnsupportedCSSWideKeyword(value) &&
 			validCSSDeclarationValue(value) && validCSSPropertyValue(property, value) {
-			decl := cssDeclaration{value: value, important: important}
+			decl := cssDeclaration{value: value, important: important, order: declarationOrder}
 			// A shorthand containing var() cannot be split until its custom
 			// property references have been substituted. The replacement may
 			// contain multiple top-level components that determine the shorthand
 			// longhands.
 			if !containsCSSVarFunction(value) {
 				for expanded, expandedValue := range expandCSSDeclaration(property, value) {
-					setCSSDeclaration(result, expanded, cssDeclaration{value: expandedValue, important: important})
+					setCSSDeclaration(result, expanded, cssDeclaration{value: expandedValue, important: important, order: declarationOrder})
 				}
 			}
 			setCSSDeclaration(result, property, decl)
@@ -3840,13 +3840,13 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			if !selector.matches(node) { continue }
 			specificity := selectorSpecificity(selector)
 			for property, declaration := range rule.declarations {
-				applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: specificity, order: rule.order})
+				applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: specificity, order: rule.order, declarationOrder: declaration.order})
 			}
 		}
 	}
 	if inline := attribute(node, "style"); inline != "" {
 		for property, declaration := range parseCSSDeclarations(inline) {
-			applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: cssSpecificity{inline: 1}, order: int(^uint(0)>>1)})
+			applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: cssSpecificity{inline: 1}, order: int(^uint(0)>>1), declarationOrder: declaration.order})
 		}
 	}
 	// Resolve custom properties before ordinary declarations so var() can
@@ -4341,7 +4341,8 @@ func applyCandidate(candidates map[string]cssCandidate, property string, next cs
 	current, exists := candidates[property]
 	if !exists || next.important && !current.important ||
 		next.important == current.important && (next.specificity.compare(current.specificity) > 0 ||
-			next.specificity.compare(current.specificity) == 0 && next.order >= current.order) {
+			next.specificity.compare(current.specificity) == 0 &&
+			(next.order > current.order || next.order == current.order && next.declarationOrder >= current.declarationOrder)) {
 		candidates[property] = next
 	}
 }
