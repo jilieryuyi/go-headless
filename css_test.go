@@ -13751,25 +13751,25 @@ func TestCSSVarFunctionIdentifiersPreserveEscapesAcrossComments(t *testing.T) {
 	}{
 		{
 			name: "hex escape before embedded comment",
-			input: `v\\61/**/r(--tone)`,
+			input: `v\61/**/r(--tone)`,
 			custom: map[string]string{"--tone": "blue"},
 			want: "blue",
 		},
 		{
 			name: "hex escape after embedded comment",
-			input: `v/**/\\61r(--tone)`,
+			input: `v/**/\61r(--tone)`,
 			custom: map[string]string{"--tone": "green"},
 			want: "green",
 		},
 		{
 			name: "escaped custom property name",
-			input: `v/**/ar(--t\\6f ne)`,
+			input: `v/**/ar(--t\6f ne)`,
 			custom: map[string]string{"--tone": "purple"},
 			want: "purple",
 		},
 		{
 			name: "hex escape whitespace terminator",
-			input: `\\76 ar(--tone)`,
+			input: `\76 ar(--tone)`,
 			custom: map[string]string{"--tone": "orange"},
 			want: "orange",
 		},
