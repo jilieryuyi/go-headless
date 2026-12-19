@@ -13,11 +13,13 @@ Verify comment removal around attribute-selector operators, quoted values, and c
 
 ## Progress
 - [x] Inspected existing attribute operator, escaped-string, case-flag, and malformed-selector tests.
-- [ ] Add comment-aware attribute selector regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added direct matching cases for comments around attribute names, operators, values, and `i`/`s` flags.
+- [x] Added negative coverage proving comments do not synthesize the whitespace required before a case flag.
+- [x] Added stylesheet cascade coverage for case-insensitive, case-sensitive, and unquoted attribute values.
+- [x] Verified comment-like text inside a quoted attribute value remains literal.
+- [ ] Run focused/full Go tests and vet; no exact-commit workflow run was visible immediately after the test commit.
+- [ ] Fix any production defect demonstrated by tests.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 538.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
