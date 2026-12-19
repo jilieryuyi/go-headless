@@ -5858,3 +5858,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Go [50449010964](https://github.com/jilieryuyi/go-headless/actions/runs/50449010964): queued.
 - CSS relative-selector Fuzz [50449010842](https://github.com/jilieryuyi/go-headless/actions/runs/50449010842): queued.
 - Stage 563 remains validation-pending; continue Stage 564 regardless of CI delays.
+
+
+### Stage 564 — `:has()` detection token boundaries
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed escape and quoted attribute-value handling in `containsCSSHasPseudo`.
+- [x] Planned attribute-string and escaped-identifier regression cases.
+- [ ] Add colocated tests; modify production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI.
+- [ ] Continue Stage 565 regardless of CI queue/failure.
+- Detailed record: [564-stage-2-css-has-detection-token-boundaries.md](development/564-stage-2-css-has-detection-token-boundaries.md).
