@@ -508,3 +508,43 @@ func TestPageJavaScriptElementTreeNavigation(t *testing.T) {
 	want := "parent|first|second|second|first|2|true|true|true|true|true|true|true|true|0"
 	if got != want { t.Fatalf("element navigation results = %q, want %q", got, want) }
 }
+
+
+func TestPageJavaScriptRuntimeLifecycle(t *testing.T) {
+	request := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		request++
+		switch request {
+		case 1:
+			_, _ = w.Write([]byte(`<html><body><script>globalThis.pageMarker = "first";</script></body></html>`))
+		case 2:
+			_, _ = w.Write([]byte(`<html><body><p id="target">second</p></body></html>`))
+		default:
+			_, _ = w.Write([]byte(`<html><body><script>function ( {</script></body></html>`))
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	firstRuntime, firstBridge := page.jsRuntime, page.jsBridge
+	if firstRuntime == nil || firstBridge == nil { t.Fatal("navigation did not retain a JavaScript runtime and bridge") }
+	if firstBridge.document != page.Document() { t.Fatal("active bridge is not bound to the committed document") }
+
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if page.jsRuntime == nil || page.jsBridge == nil { t.Fatal("script-free navigation did not initialize a JavaScript runtime and bridge") }
+	if page.jsRuntime == firstRuntime { t.Fatal("successful navigation reused the previous JavaScript runtime") }
+	if page.jsBridge == firstBridge { t.Fatal("successful navigation reused the previous JavaScript bridge") }
+	if page.jsBridge.document != page.Document() { t.Fatal("new bridge is not bound to the committed document") }
+
+	committedDocument, committedRuntime, committedBridge := page.Document(), page.jsRuntime, page.jsBridge
+	if err := page.Navigate(context.Background(), server.URL); err == nil { t.Fatal("Navigate succeeded for invalid JavaScript") }
+	if page.Document() != committedDocument || page.jsRuntime != committedRuntime || page.jsBridge != committedBridge {
+		t.Fatal("failed navigation replaced part of the active document/runtime state")
+	}
+}
