@@ -19602,6 +19602,8 @@ func TestCSSAttributeNamePunctuationRoundTrip(t *testing.T) {
 		Data: "div",
 		Attr: []xhtml.Attribute{
 			{Key: "1data", Val: "one"},
+			{Key: "-1data", Val: "hyphen-digit"},
+			{Key: "-", Val: "hyphen-only"},
 			{Key: "data[part]", Val: "bracket"},
 			{Key: "data(part)", Val: "paren"},
 			{Key: "data.name", Val: "dot"},
@@ -19610,6 +19612,8 @@ func TestCSSAttributeNamePunctuationRoundTrip(t *testing.T) {
 		},
 	}
 	selectors := []string{
+		`[-\\31 data="hyphen-digit"]`,
+		`[\\2d ="hyphen-only"]`,
 		`[\31 data="one"]`,
 			`[data\5b part\5d ="bracket"]`,
 				`[data\28 part\29 ="paren"]`,
