@@ -8661,3 +8661,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated regression cases in root `css_test.go`; implementation in `css.go`.
 - [ ] Verify exact-head CGO-disabled Go test/vet on Ubuntu, macOS, and Windows, plus bounded CSS fuzz independently.
 - Detailed record: [718-stage-2-css-dir-auto-scope-boundaries.md](development/718-stage-2-css-dir-auto-scope-boundaries.md).
+
+
+### Stage 716 fuzz retry
+- [ ] CSS fuzz run [50486925042](https://github.com/jilieryuyi/go-headless/actions/runs/50486925042) failed during setup before fuzz steps; retry was accepted and is queued.
+
+### Stage 717 validation checkpoint
+- [x] Go Test/Vet run [50487687983](https://github.com/jilieryuyi/go-headless/actions/runs/50487687983) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz run [50487688012](https://github.com/jilieryuyi/go-headless/actions/runs/50487688012) is in progress.
