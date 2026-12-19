@@ -6563,3 +6563,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 714 validation correction
 - [x] Corrected the Stage 713 computed-style negative assertion to avoid assuming an initial border color (51956be480370541d5b17b494e7a4164913eced5).
 - [ ] Verify latest Go Test/Vet and CSS fuzz runs; earlier run 50486266948 checked out 5266c3ba57514bddcbd058a8a3ad55028bdc01b4 and failed only the Stage 713 assertion; Stage 714 regression cases passed.
+
+
+## Incremental development plan — Stage 715
+- [ ] Compose comma-separated :lang() ranges and extended wildcard patterns through :has() and nth-child/nth-last-child of-filters.
+- [ ] Cover empty/unrelated language exclusions, :is()/:not(), specificity, serialization, and cascade.
+- [ ] Keep CSS tests in root css_test.go; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [715-stage-2-css-lang-multi-range-relational-filtering.md](715-stage-2-css-lang-multi-range-relational-filtering.md).
