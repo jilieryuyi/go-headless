@@ -5175,7 +5175,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Added escaped identifier and nested functional selector comma-boundary tests.
 - [x] Covered escaped quotes and commas inside nested attribute selectors.
-- [ ] Verify exact-commit CI jobs; workflow lookup did not yet return runs.
+- [x] Exact test commit Go CI: Ubuntu and Windows passed; macOS remained queued at last check ([run 50441193709](https://github.com/jilieryuyi/go-headless/actions/runs/50441193709)).
+- [x] CSS Fuzz passed ([run 50441193553](https://github.com/jilieryuyi/go-headless/actions/runs/50441193553)).
+- [ ] macOS result and full test/vet evidence remain pending.
 - Detailed record: [520-stage-2-css-escaped-nested-selector-delimiters.md](development/520-stage-2-css-escaped-nested-selector-delimiters.md).
 
 
@@ -5187,7 +5189,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added crossed/mismatched nested-delimiter rejection tests.
 - [x] Added escaped-versus-real combinator tokenization coverage.
 - [x] Kept all regression tests in root `css_test.go`; no production defect was demonstrated.
-- [x] Recorded CI compile failures and corrected the malformed escaped-comma fuzz seed plus the redundant malformed selector-fixture statement.
+- [x] Recorded CI compile failures and corrected the malformed escaped-comma fuzz seed plus the malformed selector-fixture declaration (`:=`).
 - [ ] Re-run focused/full Go tests and vet on corrected HEAD; validation remains pending.
 - [ ] Inspect exact-commit CI; failures or queued jobs do not stop subsequent stages.
 - Detailed record: [521-stage-2-css-escaped-structural-delimiters.md](development/521-stage-2-css-escaped-structural-delimiters.md).
