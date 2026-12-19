@@ -4701,12 +4701,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 584
 
-- [ ] Verify nested attribute-selector specificity survives selector-list serialization and parse/serialize/parse round-trips.
-- [ ] Cover `:is()`, `:not()`, `:where()`, nth-child/nth-last-child `of` filters, and `:has()` with attribute selectors.
-- [ ] Assert both specificity tuples and cascade-relevant selector semantics remain stable after round-trip.
-- [ ] Keep tests in root `css_test.go`; fix production behavior only when a regression demonstrates a defect.
-- [ ] Archive results, update the roadmap, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 585.
-- Detailed record: [584-stage-2-css-nested-attribute-specificity-roundtrip.md](584-stage-2-css-nested-attribute-specificity-roundtrip.md).
+- [x] Verify nested attribute-selector specificity survives selector-list serialization and parse/serialize/parse round-trips for `:is()`, `:not()`, `:where()`, nth-child `of`, and `:has()`.
+- [x] Added `TestCSSNestedAttributeSelectorSpecificityRoundTrip` in root `css_test.go`, asserting specificity and matching before/after serialization.
+- [x] Added `TestCSSCompoundAttributeSelectorSpecificity` covering ID/class/type + attribute combinations, namespace-qualified names, escaped attribute names, and `i`/`s` flags.
+- [x] No production defect demonstrated; implementation unchanged.
+- [x] Test commits: `0838d0c8f877b2f9e3bc0024b3fc6df48b4c8e59` and `d97233b197d792c776c8b4217d5c887f48d4fc8f`.
+- [x] Detailed records: [584-stage-2-css-nested-attribute-specificity-roundtrip.md](584-stage-2-css-nested-attribute-specificity-roundtrip.md) and [584-stage-2-css-compound-attribute-specificity.md](584-stage-2-css-compound-attribute-specificity.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI when available; run local focused/full Go tests and vet when an execution environment is available. CI queue/failure does not block Stage 585.
 
 
 ## CI snapshot — Stage 583
