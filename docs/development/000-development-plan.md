@@ -7284,3 +7284,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Diagnose all-platform Go 1.23 test startup failure: go.mod required updates before tests could run.
 - [x] Add pinned indirect dependencies declared by the pinned Goja module without upgrading Goja or Go.
 - [ ] Verify go mod tidy consistency, CGO_ENABLED=0 go test ./..., and go vet ./... on Linux/macOS/Windows; exact-head runs [50552924042](https://github.com/jilieryuyi/go-headless/actions/runs/50552924042) and [50552924075](https://github.com/jilieryuyi/go-headless/actions/runs/50552924075) queued at last check.
+
+
+## Stage 777 — Eval result export synchronization
+
+- [x] Move Goja result Export into the Page.jsMu critical section so runtime-owned values are converted before another Eval or navigation commit can access the runtime.
+- [x] Preserve OnChange callback reentrancy by restoring the mutation hook and unlocking before callback dispatch.
+- [x] Add structured object/array snapshot regression coverage in root page_test.go.
+- [x] Archive detailed scope and progress in docs/development/777-stage-eval-result-export-synchronization.md; implementation commit b94c60b8d46a426370674cf84c21c1e4ae3814d6, test commit 95b71b3e77ea9491288cb131c964fa0200969f6e.
+- [ ] Exact-head CI and local focused/full test plus vet verification remain pending. The implementation commit has a queued Actions run; continue development independently of CI.
