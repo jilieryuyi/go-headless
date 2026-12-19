@@ -13,8 +13,8 @@ Extend specificity regression coverage after forgiving relative-selector recover
 ## Progress
 - [x] Inspected Stage 558, `selectorSpecificity`, and `maxCSSSelectorListSpecificityFromRelative`.
 - [x] Archived this incremental plan before implementation.
-- [ ] Add and validate colocated specificity regression cases.
-- [ ] Fix production behavior only if demonstrated by a regression.
+- [x] Added `TestCSSHasNestedSpecificityComposition` in root `css_test.go` covering five nested/branch-specificity cases.
+- [x] No production-code change made; existing helpers appear to implement the expected composition. Exact-head CI remains the validation gate.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI queue/failures do not block Stage 560.
 
 ## Acceptance
@@ -24,4 +24,4 @@ Extend specificity regression coverage after forgiving relative-selector recover
 - Nested `:has()` contributions compose; synthetic anchors do not count.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
