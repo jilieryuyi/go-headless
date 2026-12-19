@@ -1,6 +1,6 @@
 # Stage 610 — CSS namespace prefix identity and at-rule boundaries
 
-**Status: IMPLEMENTED; CROSS-PLATFORM VALIDATION PENDING**
+**Status: IMPLEMENTED; UBUNTU/WINDOWS PASSED; MACOS/FUZZ PENDING**
 
 ## Objective
 Resolve namespace declaration edge cases surfaced by exact-head CI: escaped prefix aliases must share the same decoded binding identity, and comments must preserve CSS token boundaries in `@namespace` preludes.
@@ -16,7 +16,8 @@ The Go matrix has reported:
 - [x] Updated `TestCSSNamespaceEscapedPrefixAliasesShareBindingIdentity` so both escaped/plain aliases resolve to the same decoded prefix binding and redeclaration is tested within the valid namespace prelude.
 - [x] Confirmed prefix declarations and selectors use decoded identifier identity; allowed a quoted URI token to terminate a prefix even without literal whitespace after comment removal.
 - [x] Added/retained CI coverage for namespace prefix identity, quoted URI token boundaries, and nested functional selector namespace resolution.
-- [ ] Exact-head Go run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu passed; Windows running; macOS queued. CSS Fuzz run [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447) running. A follow-up cleanup commit `475368a` removes a redundant token-boundary check; validation of the final head remains pending.
+- [x] Go run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu and Windows passed; macOS queued at last inspection. CSS Fuzz [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447) remained in progress.
+- [ ] Final exact-head validation is pending on the subsequent Stage 611 test commit.
 
 ## Constraints
 - Continue directly on `main`.
