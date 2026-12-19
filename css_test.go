@@ -13708,7 +13708,7 @@ func TestCSSVarArgumentSplitterIgnoresCommentMarkersInsideQuotedFallbackStrings(
 				t.Fatalf("splitCSSVarArguments() = (%q, %q, %v), want (--missing, %q, true)", name, fallback, hasFallback, tc.fallback)
 			}
 			got, ok := resolveCSSVariables(tc.input, map[string]string{"--tone": "blue"}, nil)
-			want := strings.Replace(tc.input, "var(--tone)", "blue", 1)
+			want := strings.Replace(tc.fallback, "var(--tone)", "blue", 1)
 			if !ok || got != want {
 				t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
 			}
