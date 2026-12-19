@@ -33,3 +33,9 @@ ROUND-TRIP REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI VALI
 - Go [50452148425](https://github.com/jilieryuyi/go-headless/actions/runs/50452148425): queued.
 - CSS relative-selector Fuzz [50452149430](https://github.com/jilieryuyi/go-headless/actions/runs/50452149430): queued.
 - Local Go tests/vet not run in this environment; CI delay does not block Stage 596.
+
+
+## CI snapshot
+- Go [50452148425](https://github.com/jilieryuyi/go-headless/actions/runs/50452148425): queued.
+- CSS relative-selector Fuzz [50452149430](https://github.com/jilieryuyi/go-headless/actions/runs/50452149430): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 596.
