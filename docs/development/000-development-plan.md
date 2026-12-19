@@ -3448,8 +3448,8 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ### Stage 439 — CSS variable-backed border shorthand escaped width-token identifiers
 **Status: PLANNED**
 
-- [ ] Cover escaped named width keywords and escaped dimension units in direct and variable-substituted border shorthand.
-- [ ] Ensure escaped whitespace remains within the CSS token and cannot synthesize a width candidate.
-- [ ] Preserve multiple-width and CSS-wide keyword rejection; keep tests in root `css_test.go`.
-- [ ] Fix only demonstrated classification gaps; CI does not block Stage 440.
+- [x] Add `TestCSSVarBorderShorthandRecognizesEscapedWidthTokens` in root `css_test.go` for escaped named widths, escaped dimension units, custom-property substitution, fallback substitution, escaped whitespace, and multiple-width rejection.
+- [x] Fix `isCSSBorderWidthComponent` to decode CSS escapes for classification while retaining the original authored token as the expanded width value.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head Go CI [50424609347](https://github.com/jilieryuyi/go-headless/actions/runs/50424609347) and CSS fuzz [50424609402](https://github.com/jilieryuyi/go-headless/actions/runs/50424609402) are queued for test commit `ed56ebf226e6c609b4d6e02f096e430e089075fe`. CI does not block Stage 440.
 - Detailed record: [439-stage-2-css-var-border-escaped-width-token-identifiers.md](development/439-stage-2-css-var-border-escaped-width-token-identifiers.md).
