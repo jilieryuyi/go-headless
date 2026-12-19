@@ -6886,3 +6886,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
 - Test commit: `8b54de3385b0e66cdb07bacfbc7169d413a535b4`.
 - Detailed record: [731-stage-2-css-dir-css-direction-independence.md](731-stage-2-css-dir-css-direction-independence.md).
+
+
+## Incremental development plan — Stage 731
+
+- [x] Add `cssFirstStrongDirection` matrix for all value-derived input states (Hidden, Text, Search, Telephone, URL, Email, Password, Submit, Reset, Button) and non-value-derived states (checkbox, radio, file, image, number, range, color, date, month, week, time, datetime-local).
+- [x] Verify ASCII case-insensitive type matching, missing type default, invalid type fallback, neutral-only and empty values. Tests remain in root `css_test.go`; no production changes required (test commit `c8a33c9d0c917dbb28687816f028a42dff441151`).
+- [ ] Exact-head Go Test/Vet [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) and CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) queued.
+- Detailed record: [731-stage-2-css-dir-input-state-conformance.md](731-stage-2-css-dir-input-state-conformance.md).
