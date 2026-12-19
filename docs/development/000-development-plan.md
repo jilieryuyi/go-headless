@@ -4366,8 +4366,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 563
 
 - [x] Inspect `normalizeCSSCompound` and confirm nested `:has()` is explicitly prohibited by `containsCSSHasPseudo`.
-- [ ] Add colocated regression tests proving nested `:has()` invalidates only its containing forgiving relative branch, while a valid sibling branch survives.
-- [ ] Verify an outer `:has()` with only nested-`:has()` branches is rejected.
-- [ ] Correct production code only if a regression demonstrates a defect.
-- [ ] Archive details, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 564.
+- [x] Added `TestCSSHasNestedHasForgivingRecovery` in root `css_test.go`, proving a nested-`:has()` branch is rejected while a valid sibling branch survives.
+- [x] Added the all-nested-`:has()` case and asserted the containing selector is rejected.
+- [x] No production-code change made; existing `containsCSSHasPseudo` rejection is now covered by regression tests.
+- [x] Archived details and updated roadmap; exact-head CI is queued and does not block Stage 564.
 - Detailed record: [563-stage-2-css-has-nesting-prohibition-recovery.md](563-stage-2-css-has-nesting-prohibition-recovery.md).
+
+
+## CI snapshot — Stage 563
+- Stage 563 Go on test commit `0a977c747814a1b85cd91be2af8937cfbf5658a2`: run [50449010964](https://github.com/jilieryuyi/go-headless/actions/runs/50449010964) **queued**.
+- Stage 563 CSS relative-selector Fuzz on the same commit: run [50449010842](https://github.com/jilieryuyi/go-headless/actions/runs/50449010842) **queued**.
+- Stage 562 Go [50448934525](https://github.com/jilieryuyi/go-headless/actions/runs/50448934525) remains queued; CSS Fuzz [50448934533](https://github.com/jilieryuyi/go-headless/actions/runs/50448934533) remains in progress.
+- Stage 561 Go [50448867723](https://github.com/jilieryuyi/go-headless/actions/runs/50448867723) remains queued; CSS Fuzz [50448867773](https://github.com/jilieryuyi/go-headless/actions/runs/50448867773) remains in progress.
+- No local Go test/vet result is claimed. Continue development while CI executes.
