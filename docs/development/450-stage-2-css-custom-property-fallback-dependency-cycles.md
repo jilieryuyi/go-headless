@@ -24,8 +24,4 @@ Strengthen regression coverage for custom-property dependency cycles whose refer
 
 ## Status
 
-PLANNED.
-
-## Status
-
 IMPLEMENTED; VALIDATION PENDING.
