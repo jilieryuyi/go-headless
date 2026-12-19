@@ -9080,3 +9080,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify test coverage in colocated `page_test.go`; includes globals from inline and external classic scripts, Go value conversion, null/undefined, DOM access/mutation, errors, cancellation/recovery, concurrent Eval, callback re-entry, realm reset, and failed navigation retention.
 - [ ] Run local focused tests, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...`, and exact-head CI. Implementation-code-head Actions run [50554935080](https://github.com/jilieryuyi/go-headless/actions/runs/50554935080) is queued; documentation-head Actions run [50554959472](https://github.com/jilieryuyi/go-headless/actions/runs/50554959472) is queued; continue regardless of CI queue/failure.
 - Detailed plan: [776-stage-page-eval-persistent-javascript-runtime.md](development/776-stage-page-eval-persistent-javascript-runtime.md).
+
+
+## Stage 777 — Eval result export synchronization
+
+**Status: implementation and colocated regression test committed; exact-head CI pending**
+
+- [x] Export non-nil Goja results while holding Page.jsMu, preventing another Eval or navigation commit from concurrently accessing the runtime during conversion.
+- [x] Preserve the callback contract: restore the document mutation hook, release the mutex, then dispatch OnChange.
+- [x] Add TestPageEvalExportsStructuredValuesBeforeRuntimeReuse to root page_test.go, covering nested object and array snapshots after subsequent JavaScript mutation.
+- [x] Implementation commit [b94c60b](https://github.com/jilieryuyi/go-headless/commit/b94c60b8d46a426370674cf84c21c1e4ae3814d6); regression test commit [95b71b3](https://github.com/jilieryuyi/go-headless/commit/95b71b3e77ea9491288cb131c964fa0200969f6e).
+- [ ] Focused tests, CGO_ENABLED=0 go test ./..., CGO_ENABLED=0 go vet ./..., and exact-head Actions verification pending; continue development independently of CI queue/failure.
+- Detailed plan: [777-stage-eval-result-export-synchronization.md](development/777-stage-eval-result-export-synchronization.md).
