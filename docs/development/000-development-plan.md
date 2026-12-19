@@ -5598,3 +5598,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted specificity, serialization round-trip, and computed-style application.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; failures or queue delays do not block Stage 637.
 - Detailed record: [636-stage-2-css-structural-pseudos-mixed-siblings.md](636-stage-2-css-structural-pseudos-mixed-siblings.md).
+
+
+## Stage 636 CI follow-up — duplicate test name
+
+- [x] Renamed new regression test to `TestCSSStructuralPseudoClassesIgnoreInterleavedNonElementSiblings` after CI found a duplicate name already present at line 4366.
+- [x] Identified the earlier Go and CSS fuzz failures as compile-time duplicate test declaration, not selector behavior.
+- [ ] Exact-head Go/vet/CSS Fuzz reruns pending; proceed with Stage 637 regardless of CI delays.
