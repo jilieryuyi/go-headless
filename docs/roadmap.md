@@ -4271,3 +4271,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Existing resolver/expander behavior meets these boundaries; no source change required.
 - [ ] CI pending for test commit; local Go tests/vet not run. CI does not block Stage 435.
 - Detailed record: [434-stage-2-css-var-border-fallback-recovery.md](development/434-stage-2-css-var-border-fallback-recovery.md).
+
+
+### Stage 435 — CSS variable-backed border shorthand invalid CSS-wide keyword components
+**Status: PLANNED**
+
+- [x] Stages 426–434 cover width tokens, ambiguity, cascade, and fallback handling.
+- [ ] Add root `css_test.go` regressions for mixed and nested CSS-wide keywords in substituted `border` shorthand.
+- [ ] Fix only demonstrated invalidation gaps; track Go CI and CSS fuzz independently. CI does not block Stage 436.
+- Detailed record: [435-stage-2-css-var-border-wide-keyword-components.md](development/435-stage-2-css-var-border-wide-keyword-components.md).
