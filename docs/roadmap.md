@@ -3924,3 +3924,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No implementation defect was identified in the audited integration path.
 - [ ] Go CI [50419298279](https://github.com/jilieryuyi/go-headless/actions/runs/50419298279) and CSS fuzz [50419298101](https://github.com/jilieryuyi/go-headless/actions/runs/50419298101) are queued; local Go tests and vet have not been run. CI does not block Stage 404.
 - Detailed record: [403-stage-2-css-document-order-inline-cascade-and-mixed-namespaces.md](development/403-stage-2-css-document-order-inline-cascade-and-mixed-namespaces.md).
+
+
+### Stage 404 — CSS shorthand/longhand cascade and namespace-functional integration
+**Status: IN PROGRESS**
+
+- [x] Audit shorthand expansion and cascade ordering for expanded longhands.
+- [ ] Test inline shorthand vs stylesheet longhand, important crossovers, declaration order, and namespace-qualified functional selector cascade in root `css_test.go`.
+- [ ] Fix demonstrated defects and record validation; CI does not block Stage 405.
+- Detailed record: [404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md](development/404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md).
