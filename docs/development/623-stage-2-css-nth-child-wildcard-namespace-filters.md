@@ -1,20 +1,16 @@
 # Stage 623 — Wildcard and empty namespace nth-child filters
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-## Objective
-Verify wildcard-namespace and explicit no-namespace attribute selectors remain distinct and correctly counted inside nested forgiving filters used by `:nth-child()`, including evaluation through `:has()`.
+## Changes
+- Added TestCSSNthChildWildcardAndEmptyNamespaceFiltersRoundTrip in root css_test.go.
+- Covered *|href across named, empty, and other namespace attributes inside :is().
+- Covered |href to select only the no-namespace attribute sibling.
+- Exercised wildcard namespace filtering through :has() and :nth-child().
+- Asserted matching, specificity, parse/serialize/parse stability, and computed-style cascade.
+- No production change was required; this stage adds integration coverage.
 
-## Plan
-- [ ] Add colocated tests in root `css_test.go` with sibling elements carrying wildcard, named, and no-namespace attributes.
-- [ ] Cover `*|attr` and `|attr` inside nested `:is()` filters.
-- [ ] Assert the first matching sibling is selected for each namespace mode.
-- [ ] Exercise the wildcard filter inside `:has()` and verify parse/serialize/parse stability.
-- [ ] Assert specificity and computed-style cascade remain stable.
-- [ ] Change production behavior only if a reproducible namespace matching defect is demonstrated.
-- [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 624.
-
-## Constraints
-- Work directly on `main`.
-- Keep CSS tests in root `css_test.go`.
-- Archive progress in this record, aggregate plan, and roadmap.
+## Validation
+- Test commit: 5664a985da9d6bf66add3e2f7d30c679dcb36dfd.
+- Exact-head Go/CSS Fuzz runs pending inspection.
+- CI failures or queue delays do not block Stage 624.
