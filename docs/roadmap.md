@@ -4744,10 +4744,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 482 — Preserve comment markers inside quoted var() fallback strings
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Add scanner and end-to-end regression coverage for comment-looking text inside quoted fallback strings.
-- [ ] Preserve quoted commas/closing delimiters and ordinary real-comment handling.
-- [ ] Keep tests in root `css_test.go`; record validation and CI independently.
-- [ ] CI does not block Stage 483.
+- [x] Add scanner and end-to-end regression coverage for comment-looking text inside quoted fallback strings.
+- [x] Preserve quoted commas/closing delimiters and ordinary real-comment handling by checking quote state before comments.
+- [x] Keep tests in root `css_test.go` beside `css.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact implementation/test head `ef9ff169fb370a1cf45bc9fb6ced7628aecad336`: Go [50431298043](https://github.com/jilieryuyi/go-headless/actions/runs/50431298043) queued; CSS fuzz [50431297880](https://github.com/jilieryuyi/go-headless/actions/runs/50431297880). CI does not block Stage 483.
 - Detailed record: [482-stage-2-css-var-fallback-quoted-comment-markers.md](development/482-stage-2-css-var-fallback-quoted-comment-markers.md).
