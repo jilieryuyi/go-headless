@@ -16,9 +16,10 @@ Verify that the stricter pre-expansion validation from Stage 424 preserves norma
 
 - [x] Stage 423 added substituted box-model shorthand component-count validation.
 - [x] Stage 424 rejects invalid substituted shorthand values before longhand expansion.
-- [ ] Add cascade metadata regressions for valid substitutions.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBoxModelShorthandPreservesCascadeMetadata` in root `css_test.go` (`d31267e`), covering shorthand/longhand source order and both directions of `!important` precedence across margin, padding, and border-width.
+- [x] Reviewed candidate expansion: substituted longhands carry the source shorthand's original importance, specificity, and declaration order; no implementation change was required.
+- [ ] Go CI [50422499726](https://github.com/jilieryuyi/go-headless/actions/runs/50422499726) and CSS fuzz [50422499665](https://github.com/jilieryuyi/go-headless/actions/runs/50422499665) are queued for test commit `d31267e`. Local Go tests/vet have not been run. CI does not block Stage 426.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
