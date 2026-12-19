@@ -11858,11 +11858,16 @@ func TestCSSVarBackedShorthandInvalidAtComputedValueRetainsCascadePosition(t *te
 				margin: var(--missing) !important;
 				margin-left: 12px !important;
 			}
+			#border-invalid-later {
+				border-left-width: 13px;
+				border: var(--missing);
+			}
 		</style></head><body>
 			<p id="unresolved-later"></p>
 			<p id="invalid-fallback-later"></p>
 			<p id="important-invalid"></p>
 			<p id="later-important-longhand"></p>
+			<p id="border-invalid-later"></p>
 		</body></html>`))
 	if err != nil {
 		t.Fatal(err)
@@ -11882,5 +11887,26 @@ func TestCSSVarBackedShorthandInvalidAtComputedValueRetainsCascadePosition(t *te
 		if got, ok := style.Get(tc.property); !ok || got != tc.want {
 			t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, tc.property, got, ok, tc.want)
 		}
+	}
+}
+
+
+func TestCSSVarBackedBorderInvalidAtComputedValueDoesNotRevealEarlierWidth(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#invalid-border {
+				border-left-width: 13px;
+				border: var(--missing);
+			}
+		</style></head><body><p id="invalid-border"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#invalid-border")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := style.Get("border-left-width"); ok {
+		t.Errorf("invalid variable-backed border shorthand revealed earlier border-left-width %q", got)
 	}
 }
