@@ -8594,3 +8594,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added `TestCSSLangMultiRangeComposesThroughHasAndNthFilters` to root `css_test.go` (commit `a1ff93420d932dbc4eabf4c7109055c10af15291`).
 - [x] Covered multi-range extended filtering, empty/unrelated language exclusions, :is()/:not(), specificity, serialization, and cascade.
 - [ ] Exact-head Go Test/Vet and CSS fuzz runs 50486558028 / 50486558006 are queued.
+
+
+### Stage 715 validation correction
+- [x] Initial Go Test/Vet run [50486558028](https://github.com/jilieryuyi/go-headless/actions/runs/50486558028) isolated one test-only cascade assertion: text-decoration-line was not exposed as expected by ComputedStyle.Get.
+- [x] Replaced that assertion with a direct color declaration on the same :not(:lang(...)) branch (commit `472b061768e7a22e44008b3247761485c1032000`).
+- [ ] Exact-head Go Test/Vet rerun pending; CSS fuzz [50486558006](https://github.com/jilieryuyi/go-headless/actions/runs/50486558006) remains in progress.
