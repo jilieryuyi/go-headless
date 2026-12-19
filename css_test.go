@@ -28592,6 +28592,59 @@ func TestCSSDirPseudoClassReevaluatesAfterDOMMutation(t *testing.T) {
 }
 
 
+func TestCSSDirPseudoClassNestedBDILiveMutationIsolation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<bdi id="outer-bdi">English <bdi id="inner-bdi">שלום</bdi></bdi>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	matches := func(selector, id string) bool {
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		return rules[0].selectors[0].matches(node)
+	}
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		if got := matches(selector, id); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+
+	outer := findCSSMatch(doc.root, "#outer-bdi")
+	inner := findCSSMatch(doc.root, "#inner-bdi")
+	if outer == nil || inner == nil || outer.FirstChild == nil || inner.FirstChild == nil {
+		t.Fatal("nested bdi mutation fixtures not found")
+	}
+
+	// The ancestor scans its own first-strong text, not the nested bdi.
+	require(":dir(ltr)", "outer-bdi", true)
+	require(":dir(rtl)", "outer-bdi", false)
+	require(":dir(rtl)", "inner-bdi", true)
+	require(":dir(ltr)", "inner-bdi", false)
+
+	outer.FirstChild.Data = "שלום "
+	require(":dir(rtl)", "outer-bdi", true)
+	require(":dir(rtl)", "inner-bdi", true)
+
+	// Changing nested content affects the nested bdi but cannot leak back
+	// across its automatic-directionality boundary into the outer bdi.
+	inner.FirstChild.Data = "English"
+	require(":dir(rtl)", "outer-bdi", true)
+	require(":dir(ltr)", "inner-bdi", true)
+
+	inner.FirstChild.Data = "123 !!!"
+	require(":dir(rtl)", "outer-bdi", true)
+	require(":dir(ltr)", "inner-bdi", true)
+}
+
 func TestCSSDirPseudoClassLiveMutationUpdatesComposedSelectors(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="live-parent">
