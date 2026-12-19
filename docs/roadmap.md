@@ -8916,3 +8916,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 753 — added live input `value`/`type` mutation coverage for `:dir(auto)`, `:is()`, `:not()`, ancestor `:has()`, explicit direction overrides and restoration in root `css_test.go`; exact-head CI pending. Record: [753-stage-2-css-dir-auto-live-input-value-type-mutation.md](development/753-stage-2-css-dir-auto-live-input-value-type-mutation.md).
+
+
+- [~] Stage 754 — added live textarea text-node mutation coverage for its own `:dir(auto)`, composed selectors, ancestor `:has()`, and exclusion from the ancestor directionality scan in root `css_test.go`; exact-head CI pending. Record: [754-stage-2-css-dir-auto-live-textarea-value-mutation.md](development/754-stage-2-css-dir-auto-live-textarea-value-mutation.md).
