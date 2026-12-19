@@ -7350,3 +7350,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover complex filters and exclusion of nonmatching element siblings.
 - [x] Assert specificity, serialization, invalid filter rejection, and computed-style cascade in root `css_test.go`.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+
+## Stage 657 — CSS :lang precedence and inheritance boundaries
+- [x] Cover both lang/xml:lang attribute orders and nearest-ancestor language declarations.
+- [x] Cover XML-only language metadata and explicit empty HTML lang declarations.
+- [x] Assert specificity, serialization round-trip, and computed-style cascade.
+- [ ] Confirm whether implementation correction is needed and verify CI.
