@@ -4,7 +4,7 @@
 
 ## Context
 
-Stage 769 introduced Page.OnLoad, but the repository currently has no JavaScript runtime. OnLoad therefore fires after HTML parsing and document installation only. This stage begins the runtime integration so that page scripts execute before OnLoad.
+Stage 769 introduced Page.OnLoad before a JavaScript runtime existed. Stage 770 now adds an initial Goja integration so supported classic page scripts execute before OnLoad. The runtime is intentionally a subset of browser JavaScript.
 
 The repository currently targets Go 1.23 and requires CGO-disabled builds on Linux, macOS and Windows. The runtime dependency must preserve those constraints. A pinned Goja revision whose module declares Go 1.20 is the preferred initial candidate; do not upgrade the module's Go directive just to consume a newer runtime.
 
