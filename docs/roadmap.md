@@ -9104,3 +9104,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implementation commit [5840f9a](https://github.com/jilieryuyi/go-headless/commit/5840f9a3fd335564a2efb78e9c4c04513bb5fd3a); test commit [3ea4f25](https://github.com/jilieryuyi/go-headless/commit/3ea4f252b1ca51569c1de74fb37b66a29633bde4).
 - [ ] Verify exact-head CI and local focused/full tests plus vet; queued/failed CI does not block subsequent development.
 - Detailed plan: [778-stage-page-concurrent-navigation-ordering.md](development/778-stage-page-concurrent-navigation-ordering.md).
+
+
+## Stage 779 — Page accessor synchronization and stale event suppression
+
+**Status: implementation and colocated regression tests committed; exact-head CI pending**
+
+- [x] Protect Page-owned Document, Title, URL, StatusCode, ResponseHeaders, HTML, and Layout reads with jsMu.
+- [x] Suppress OnChange delivery when the mutated Document is no longer the committed active document.
+- [x] Synchronize lifecycle callback registration/snapshot while always invoking callbacks outside jsMu.
+- [x] Add root page_test.go coverage for stale retained Document mutation and concurrent accessors during navigation.
+- [x] Implementation [0cee45b](https://github.com/jilieryuyi/go-headless/commit/0cee45bf7d70fbcd460bcea9243f81fa16cc6932); tests [e48f23f](https://github.com/jilieryuyi/go-headless/commit/e48f23f3fade78edae9d7c0dbd21a48348de41e3).
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; continue independently of CI.
+- Detailed plan: [779-stage-page-accessor-and-stale-event-synchronization.md](development/779-stage-page-accessor-and-stale-event-synchronization.md).
