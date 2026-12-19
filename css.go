@@ -2411,12 +2411,14 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 		var htmlLanguage, xmlLanguage string
 		hasHTMLLanguage, hasXMLLanguage := false, false
 		for _, attr := range current.Attr {
-			if attr.Namespace == "" && asciiLower(attr.Key) == "lang" {
+			if attr.Namespace == "" &&
+				(current.Namespace == "" && asciiLower(attr.Key) == "lang" ||
+					current.Namespace != "" && attr.Key == "lang") {
 				htmlLanguage, hasHTMLLanguage = attr.Val, true
 				continue
 			}
 			if attr.Namespace == "xml" && attr.Key == "lang" ||
-				attr.Namespace == "" && asciiLower(attr.Key) == "xml:lang" {
+				current.Namespace == "" && attr.Namespace == "" && asciiLower(attr.Key) == "xml:lang" {
 				xmlLanguage, hasXMLLanguage = attr.Val, true
 			}
 		}
