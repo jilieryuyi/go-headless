@@ -13810,8 +13810,8 @@ func TestCSSComputedStyleResolvesCommentedAndEscapedVarFunctionIdentifiers(t *te
 			#target {
 				--tone: teal;
 				color: v/**/ar(--tone);
-				background-color: v\\61/**/r(--tone);
-				border-color: v/**/\\61r(--tone);
+				background-color: v\61/**/r(--tone);
+				border-color: v/**/\61r(--tone);
 				outline-color: var(--missing, v/**/ar(--tone));
 			}
 		</style></head><body><div id="target"></div></body></html>`))
@@ -13837,7 +13837,7 @@ func TestCSSComputedStyleResolvesCommentedAndEscapedVarFunctionIdentifiers(t *te
 func TestCSSCustomPropertyCycleGraphFindsCommentedEscapedNestedVarIdentifiers(t *testing.T) {
 	custom := map[string]string{
 		"--first": `var(--missing, v/**/ar(--second))`,
-		"--second": `v\\61/**/r(--first)`,
+		"--second": `v\61/**/r(--first)`,
 	}
 	refs := cssCustomPropertyReferences(custom["--first"])
 	if want := []string{"--missing", "--second"}; !reflect.DeepEqual(refs, want) {
