@@ -14,12 +14,13 @@ Make the shared CSS component-value whitespace tokenizer recover from bad-string
 
 ## Progress
 
-- [ ] Audit current whitespace tokenization behavior around bad-string newlines.
-- [ ] Add LF/CR/form-feed regression coverage, including nested component values.
-- [ ] Fix tokenizer behavior only where the regression demonstrates a mismatch.
-- [ ] Run focused/full tests and vet where available; record limitations separately from CI.
-- [ ] Record exact-head Go and CSS fuzz CI results.
+- [x] Audit found `splitCSSWhitespace` stayed in quote state after LF/CR/form-feed, so later top-level shorthand components remained incorrectly grouped.
+- [x] Add `TestCSSSplitWhitespaceResumesAfterBadStringNewlines` in root `css_test.go`, covering all three newline forms, nested `calc()` grouping, and shorthand expansion.
+- [x] Fix `css.go`: end the bad-string quote state and reprocess the newline through normal top-level whitespace handling.
+- [x] Preserve escaped-newline handling and ordinary quoted-string grouping in explicit regression cases.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact test-head `340f5121c455d3ee03255deb7dad28e5a32fd5a7`: Go [50430991495](https://github.com/jilieryuyi/go-headless/actions/runs/50430991495) queued; CSS fuzz [50430991536](https://github.com/jilieryuyi/go-headless/actions/runs/50430991536) queued.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
