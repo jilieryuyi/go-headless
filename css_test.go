@@ -16425,13 +16425,8 @@ func TestCSSNamespaceDefaultPropagationThroughNestedNthChildFilters(t *testing.T
 	svgLast := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "data-kind", Val: "item"}}}
 
 	children := []*xhtml.Node{htmlRect, svgFirst, htmlCircle, svgLast}
-	parent.FirstChild = children[0]
-	for index, child := range children {
-		child.Parent = parent
-		if index > 0 {
-			child.PrevSibling = children[index-1]
-			children[index-1].NextSibling = child
-		}
+	for _, child := range children {
+		parent.AppendChild(child)
 	}
 
 	rules := parseCSS(`@namespace "urn:svg";
@@ -16595,13 +16590,8 @@ func TestCSSNamespaceAwareHasSiblingCombinators(t *testing.T) {
 	immediateHTML := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
 
 	children := []*xhtml.Node{generalAnchor, htmlGap, laterSVG, adjacentAnchor, immediateSVG, htmlOnlyAnchor, immediateHTML}
-	parent.FirstChild = children[0]
-	for index, child := range children {
-		child.Parent = parent
-		if index > 0 {
-			child.PrevSibling = children[index-1]
-			children[index-1].NextSibling = child
-		}
+	for _, child := range children {
+		parent.AppendChild(child)
 	}
 
 	rules := parseCSS(`@namespace "urn:svg";
@@ -16675,13 +16665,8 @@ func TestCSSHasMixedSiblingCombinatorChains(t *testing.T) {
 		anchorWrongNamespace, bridgeWrongNamespace, gapWrongNamespace, htmlTarget,
 		anchorNonAdjacent, bridgeNonAdjacent, gapNonAdjacent, targetNonAdjacent,
 	}
-	parent.FirstChild = children[0]
-	for index, child := range children {
-		child.Parent = parent
-		if index > 0 {
-			child.PrevSibling = children[index-1]
-			children[index-1].NextSibling = child
-		}
+	for _, child := range children {
+		parent.AppendChild(child)
 	}
 
 	rules := parseCSS(`@namespace svg "urn:svg";
@@ -16753,13 +16738,8 @@ func TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses(t *testing.T) {
 		anchorNotPositive, ordinaryBridge, targetAfterOrdinary,
 		anchorWrongNamespace, bridgeWrongNamespace, htmlTarget,
 	}
-	parent.FirstChild = children[0]
-	for index, child := range children {
-		child.Parent = parent
-		if index > 0 {
-			child.PrevSibling = children[index-1]
-			children[index-1].NextSibling = child
-		}
+	for _, child := range children {
+		parent.AppendChild(child)
 	}
 
 	rules := parseCSS(`@namespace svg "urn:svg";
@@ -16812,13 +16792,8 @@ func TestCSSHasMixedRegionSelectorListOrder(t *testing.T) {
 	wrapperNegative.AppendChild(htmlDescendant)
 
 	children := []*xhtml.Node{anchorMatch, wrapperMatch, anchorNegative, wrapperNegative}
-	parent.FirstChild = children[0]
-	for index, child := range children {
-		child.Parent = parent
-		if index > 0 {
-			child.PrevSibling = children[index-1]
-			children[index-1].NextSibling = child
-		}
+	for _, child := range children {
+		parent.AppendChild(child)
 	}
 
 	rules := parseCSS(`@namespace svg "urn:svg";
