@@ -23451,7 +23451,7 @@ func TestCSSFilteredNthChildSelectorLists(t *testing.T) {
 		{
 			selector: `#four:nth-child(3 of ul > li.eligible)`,
 			wantIDs: map[string]bool{"four": true},
-			wantSpecificity: cssSpecificity{ids: 1, classes: 2, types: 3},
+			wantSpecificity: cssSpecificity{ids: 1, classes: 2, types: 2},
 		},
 	}
 	ids := []string{"one", "skip-one", "two", "three", "four", "skip-two"}
