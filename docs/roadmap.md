@@ -6548,3 +6548,20 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 604 regardless of CI queue/failure.
 - Detailed record: [603-stage-2-css-attribute-invalid-utf8.md](development/603-stage-2-css-attribute-invalid-utf8.md).
+
+
+### Stage 604 — Namespaced Unicode attribute selector round-trips
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added colocated namespace-qualified Unicode attribute local-name coverage in root `css_test.go`.
+- [x] Covered named, wildcard, and empty namespace selectors, nested functional selector lists, specificity, and computed style.
+- [ ] Exact-head Go run [50454054212](https://github.com/jilieryuyi/go-headless/actions/runs/50454054212) and CSS Fuzz run [50454054255](https://github.com/jilieryuyi/go-headless/actions/runs/50454054255) remain pending.
+- Detailed record: [604-stage-2-css-namespaced-unicode-attribute-roundtrip.md](development/604-stage-2-css-namespaced-unicode-attribute-roundtrip.md).
+
+### Stage 605 — Namespaced Unicode attribute value round-trips
+**Status: PLANNED**
+
+- [x] Plan literal and escaped Latin, CJK, combining-mark, astral, and replacement-rune values on namespace-qualified attributes.
+- [ ] Add colocated parse/serialize/parse matching, specificity, and computed-style regression coverage.
+- [ ] Inspect exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 606.
+- Detailed record: [605-stage-2-css-namespaced-unicode-attribute-values.md](development/605-stage-2-css-namespaced-unicode-attribute-values.md).
