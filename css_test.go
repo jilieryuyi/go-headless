@@ -29335,3 +29335,50 @@ func TestCSSDirPseudoClassAutoLiveBoundarySubtreeMutation(t *testing.T) {
 	require(":dir(ltr)", "boundary-live-parent", true)
 	require("section:has(> div#boundary-live-parent:dir(rtl))", "boundary-live-scope", false)
 }
+
+
+func TestCSSDirPseudoClassAutoLiveExcludedSubtreeMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="excluded-live-parent" dir="auto">English</div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := findCSSMatch(doc.root, "#excluded-live-parent")
+	if parent == nil {
+		t.Fatal("excluded-subtree parent fixture not found")
+	}
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+
+	for _, tag := range []string{"bdi", "script", "style", "textarea"} {
+		id := "excluded-live-" + tag
+		subtree := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: tag,
+			Attr: []xhtml.Attribute{{Key: "id", Val: id}},
+		}
+		subtree.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+		parent.InsertBefore(subtree, parent.FirstChild)
+
+		require(":dir(ltr)", "excluded-live-parent", true)
+		if tag == "bdi" {
+			require(":dir(rtl)", id, true)
+		} else {
+			require(":dir(ltr)", id, true)
+		}
+
+		parent.RemoveChild(subtree)
+		require(":dir(ltr)", "excluded-live-parent", true)
+	}
+}
