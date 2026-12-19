@@ -4024,9 +4024,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 410 — CSS var() empty fallback and empty custom-property values
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit resolver behavior for empty fallback arguments versus present empty custom-property values.
-- [ ] Add resolver and computed-style regression tests in root `css_test.go`.
-- [ ] Fix only demonstrated defects; record local tests and CI/fuzz separately. CI does not block Stage 411.
+- [x] Add `TestCSSVarEmptyFallbackAndPresentEmptyCustomProperty` in root `css_test.go` (`49e39b7`) for empty fallback, present-empty values, and computed-style invalidation.
+- [x] No resolver defect demonstrated; `css.go` unchanged.
+- [ ] Go CI [50420670004](https://github.com/jilieryuyi/go-headless/actions/runs/50420670004) and CSS fuzz [50420669963](https://github.com/jilieryuyi/go-headless/actions/runs/50420669963) queued; local Go tests/vet not run. CI does not block Stage 411.
 - Detailed record: [410-stage-2-css-var-empty-fallback-semantics.md](development/410-stage-2-css-var-empty-fallback-semantics.md).
