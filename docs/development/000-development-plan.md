@@ -5321,3 +5321,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Exercised stylesheet parsing and computed-style application.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `163e3faae8f806305b15cb70f24309f79ea11c99`. CI failure or queue delay does not block Stage 617.
 - Detailed record: [616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md](616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md).
+
+
+## Incremental development plan — Stage 616
+
+- [x] Identified repeated serialization idempotence as a useful end-to-end guard after Stage 610's escaped punctuation serializer changes.
+- [ ] Add colocated tests for escaped class punctuation, attribute names/values, and nested functional selectors.
+- [ ] Run at least three parse/serialize cycles and assert canonical output stability.
+- [ ] Assert matching, specificity, and computed-style cascade remain unchanged across cycles.
+- [ ] Change production behavior only if a reproducible idempotence defect is demonstrated.
+- [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 617.
+- Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](616-stage-2-css-selector-serialization-idempotence.md).
