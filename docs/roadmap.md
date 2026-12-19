@@ -5229,3 +5229,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures or queue delays do not stop the next stage.
 - Detailed record: [524-stage-2-css-comment-escape-adjacency.md](development/524-stage-2-css-comment-escape-adjacency.md).
+
+
+### Stage 524 — Selector comment boundaries adjacent to CSS escapes
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added escaped slash/star and actual-comment adjacency regression cases.
+- [x] Covered comments adjacent to six-digit escapes and optional hex-escape terminators.
+- [x] Added nested functional selector coverage with escaped commas and quoted comment-like text.
+- [x] No production-code defect was demonstrated; production code was left unchanged.
+- [ ] Run focused/full Go tests and vet for the Stage 524 test commit.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures or queue delays do not stop the next stage.
+- Detailed record: [524-stage-2-css-comment-escape-adjacency.md](development/524-stage-2-css-comment-escape-adjacency.md).
