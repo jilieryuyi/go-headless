@@ -12,8 +12,9 @@ Verify attribute selector parse/serialize/parse cycles preserve escaped names, n
 ## Progress
 - [x] Reviewed attribute selector normalization and serialization helpers.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate round-trip stability cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSAttributeSelectorRoundTripNormalization` in root `css_test.go` for escaped attribute names, quoted values, matching flags, and namespace-qualified attributes.
+- [x] Asserted parse/serialize/parse preserves matching and specificity for unqualified selectors and matching for namespaced selectors.
+- [x] No production change indicated; existing canonical serialization and parsing preserve these cases.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 581.
 
 ## Acceptance
@@ -22,4 +23,10 @@ Verify attribute selector parse/serialize/parse cycles preserve escaped names, n
 - Matching and specificity remain stable across the round trip.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50450425963](https://github.com/jilieryuyi/go-headless/actions/runs/50450425963): queued.
+- CSS relative-selector Fuzz [50450425991](https://github.com/jilieryuyi/go-headless/actions/runs/50450425991): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 581.
