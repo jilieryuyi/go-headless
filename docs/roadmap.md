@@ -8937,3 +8937,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 760 — added deep descendant first-strong text mutation coverage across nested wrappers, including RTL/LTR/neutral changes, later-sibling fallback, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [760-stage-2-css-dir-auto-live-deep-descendant-text-mutation.md](development/760-stage-2-css-dir-auto-live-deep-descendant-text-mutation.md).
+
+
+- [~] Stage 761 — added live text-node insertion/removal/replacement coverage, including empty and neutral text nodes, first-strong precedence changes, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [761-stage-2-css-dir-auto-live-text-node-structure-mutation.md](development/761-stage-2-css-dir-auto-live-text-node-structure-mutation.md).
