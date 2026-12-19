@@ -8848,3 +8848,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 737 — added default-`auto` `bdi` regressions for empty/neutral fallback to LTR and first-strong ordering under RTL ancestors; exact-head Go Test/Vet and CSS fuzz running. Record: [737-stage-2-css-dir-bdi-auto-fallback.md](development/737-stage-2-css-dir-bdi-auto-fallback.md).
+
+
+- [ ] Stage 738 — add root-`bdi` `:dir(auto)` descendant-boundary coverage for special HTML elements, nested `bdi`, valid `dir` boundaries, and invalid `dir` eligibility. Record: [738-stage-2-css-dir-bdi-descendant-boundaries.md](development/738-stage-2-css-dir-bdi-descendant-boundaries.md).
