@@ -4629,3 +4629,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated.
 - [ ] Focused/full tests and vet not independently run; test-head `326efbfac126b6dc0eb96663e384e95d7bee57c1`: Go queued [50428850102](https://github.com/jilieryuyi/go-headless/actions/runs/50428850102); CSS has relative-selector fuzz queued [50428850055](https://github.com/jilieryuyi/go-headless/actions/runs/50428850055). CI does not block Stage 471.
 - Detailed record: [470-stage-2-css-malformed-var-tokens-and-dependency-recovery.md](development/470-stage-2-css-malformed-var-tokens-and-dependency-recovery.md).
+
+### Stage 471 — Ignore comment delimiters when finding CSS function boundaries
+**Status: PLANNED**
+
+- [ ] Audit comment handling in `findCSSFunctionEnd`.
+- [ ] Test comments containing closing delimiters inside nested var() fallback functions.
+- [ ] Fix premature function closure if demonstrated by regression tests.
+- [ ] Keep tests in root `css_test.go`.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 472.
+- Detailed record: [471-stage-2-css-function-boundaries-ignore-comment-delimiters.md](development/471-stage-2-css-function-boundaries-ignore-comment-delimiters.md).
