@@ -8830,13 +8830,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Stage 731 — complete CSS `:dir(auto)` input type-state conformance matrix for value-derived and LTR-only states; verify case folding and invalid-type fallback. Record: [731-stage-2-css-dir-input-state-conformance.md](development/731-stage-2-css-dir-input-state-conformance.md).
 
 
-### Stage 732 — CSS :dir() independent of computed CSS direction
+### Stage 734 — CSS :dir() independent of computed CSS direction
 - [x] Verify CSS `direction` declarations do not alter document-language directionality matching.
 - [x] Verify markup `dir=rtl` still matches `:dir(rtl)` under CSS `direction:ltr`.
 - [x] Verify computed CSS direction values continue to apply.
 - [x] Go Test/Vet [50490983842](https://github.com/jilieryuyi/go-headless/actions/runs/50490983842) passed on all three platforms.
 - [x] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) completed successfully.
-- Detailed record: [732-stage-2-css-dir-css-direction-independence.md](development/732-stage-2-css-dir-css-direction-independence.md).
+- Detailed record: [734-stage-2-css-dir-css-direction-independence.md](development/734-stage-2-css-dir-css-direction-independence.md).
 
 
 - [x] Stage 731 — complete `:dir(auto)` input type-state matrix added to root `css_test.go`, including all value-derived and non-value-derived input states, case folding, and invalid-type fallback; no production change needed. Go Test/Vet and CSS fuzz passed [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363). Record: [731-stage-2-css-dir-input-state-conformance.md](development/731-stage-2-css-dir-input-state-conformance.md).
