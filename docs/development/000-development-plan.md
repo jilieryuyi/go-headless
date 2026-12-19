@@ -5704,3 +5704,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Stage 640 remaining bounded fuzz jobs still running at last check.
 - [x] Stage 641 Go tests and vet passed on Ubuntu and macOS; Windows test/vet steps passed.
 - [ ] Stage 641 fuzz still running.
+
+## Incremental development plan — Stage 642
+
+- [ ] Add colocated regression coverage for required/optional and enabled/disabled form-state pseudo-classes through `:is()`, `:where()`, and `:not()`.
+- [ ] Assert matching, specificity, serialization round-trip, and computed-style cascade.
+- [ ] Validate exact implementation head with Go tests/vet and CSS fuzz CI; CI delays do not block Stage 643.
+- Detailed plan: [642-stage-2-css-form-state-functional-selectors.md](642-stage-2-css-form-state-functional-selectors.md).
