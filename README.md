@@ -48,6 +48,31 @@ Lifecycle hooks observe implemented boundaries: load completion currently means 
 - **Incremental compatibility:** document support honestly and test each feature.
 - **Headless-first:** prioritize deterministic page loading, inspection, and raster output before any GUI.
 
+## Page lifecycle hooks
+
+Pages expose three navigation/document events:
+
+- `Page.OnLoad(func(*Page))` runs after a successful navigation has parsed and installed the new Document.
+- `Page.OnChange(func(*Document))` runs after a public DOM mutation changes the document (attribute, text, HTML-fragment, or element-tree operations).
+- `Page.OnRequest(func(*http.Request, *http.Response))` observes each top-level navigation request and its response. Each callback gets a readable response-body snapshot; consuming or closing it does not consume the parser's independent body buffer.
+
+Example:
+
+```go
+page.OnLoad(func(p *goheadless.Page) {
+    fmt.Println("loaded:", p.URL())
+})
+page.OnChange(func(doc *goheadless.Document) {
+    fmt.Println("document changed:", doc.Title())
+})
+page.OnRequest(func(req *http.Request, resp *http.Response) {
+    body, _ := io.ReadAll(resp.Body)
+    fmt.Println(req.Method, req.URL, resp.StatusCode, len(body))
+})
+```
+
+JavaScript execution is not implemented yet. Accordingly, OnLoad currently marks HTML parsing/document installation complete, not completion of page-script execution. Once a script runtime is added, the callback boundary must be moved after the script phase.
+
 ## Current capabilities
 
 - Create a browser instance and isolated page objects.
