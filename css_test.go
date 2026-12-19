@@ -17526,7 +17526,7 @@ func TestCSSAttributeNamespaceNameNormalizationWithComments(t *testing.T) {
 	svg := &xhtml.Node{
 		Type: xhtml.ElementNode,
 		Data: "use",
-		Namespace: "svg",
+		Namespace: "urn:svg",
 		Attr: []xhtml.Attribute{{Namespace: "urn:svg", Key: "viewBox", Val: "0 0 10 10"}},
 	}
 	html := &xhtml.Node{
