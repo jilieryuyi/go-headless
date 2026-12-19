@@ -2581,17 +2581,13 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 		if current.Type == xhtml.TextNode {
 			return cssFirstStrongInText(current.Data)
 		}
-		if current.Type == xhtml.ElementNode {
+		if current.Type == xhtml.ElementNode && current.Namespace == "" {
 			tag := asciiLower(current.Data)
-			if tag == "script" || tag == "style" || tag == "textarea" && !root {
-				return ""
-			}
 			if !root {
-				// Nested directionality scopes do not contribute text to the
-				// first-strong scan of an ancestor dir=auto element. A bdi
-				// element is an automatic directionality scope even without
-				// an explicit dir attribute.
-				if tag == "bdi" {
+				// Only HTML descendants create these directionality scan
+				// boundaries. The root itself is not excluded when computing
+				// its own auto directionality.
+				if tag == "bdi" || tag == "script" || tag == "style" || tag == "textarea" {
 					return ""
 				}
 				for _, attr := range current.Attr {
