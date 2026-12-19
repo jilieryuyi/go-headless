@@ -5988,11 +5988,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 570 remains validation-pending; continue Stage 571 regardless of CI delays.
 
 ### Stage 571 — `:has()` comment forgiving recovery
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed forgiving relative-selector recovery and comment handling for commas/delimiters.
-- [x] Planned valid-sibling recovery and unterminated-comment rejection cases.
-- [ ] Add colocated tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSHasCommentForgivingRecovery` in root `css_test.go` for comments containing commas, unmatched parentheses, and fake pseudo fragments.
+- [x] Verified a valid sibling relative branch still matches and unterminated comments reject the containing selector.
+- [x] No production change indicated; existing comment skipping and malformed-function handling fail safely.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 572 regardless of CI queue/failure.
 - Detailed record: [571-stage-2-css-has-comment-forgiving-recovery.md](development/571-stage-2-css-has-comment-forgiving-recovery.md).
+
+
+### CI update — Stage 571
+- Go [50449734877](https://github.com/jilieryuyi/go-headless/actions/runs/50449734877): queued.
+- CSS relative-selector Fuzz [50449734907](https://github.com/jilieryuyi/go-headless/actions/runs/50449734907): queued.
+- Stage 571 remains validation-pending; continue Stage 572 regardless of CI delays.
+
+### Stage 572 — Attribute namespace selector comments
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed attribute namespace parsing and prior comment normalization coverage.
+- [x] Planned namespace separator, escaped prefix, and wildcard/empty namespace tests.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 573 regardless of CI queue/failure.
+- Detailed record: [572-stage-2-css-attribute-namespace-comments.md](development/572-stage-2-css-attribute-namespace-comments.md).
