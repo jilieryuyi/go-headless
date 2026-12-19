@@ -15,10 +15,10 @@ Validate the supported box-model shorthand arity after custom-property substitut
 ## Progress
 
 - [x] Stages 420–422 hardened overflow shorthand/longhand computed-value validation and fallback handling.
-- [ ] Add box-model shorthand arity regressions.
-- [ ] Implement the smallest validation fix supported by the tests.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution` in root `css_test.go` (`5cb6fd4`), covering invalid five-component values for `margin`, `padding`, and `border-width`, a surviving independent `margin-left`, and valid four-component expansion.
+- [x] Fix the demonstrated gap in `validCSSPropertyValue`: variable-substituted supported box-model shorthands now require one to four whitespace-separated components before computed values are stored (`603f55e`).
+- [ ] Go CI [50422282840](https://github.com/jilieryuyi/go-headless/actions/runs/50422282840) and CSS fuzz [50422282843](https://github.com/jilieryuyi/go-headless/actions/runs/50422282843) are queued for implementation commit `603f55e`. Local Go tests/vet have not been run. CI does not block Stage 424.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
