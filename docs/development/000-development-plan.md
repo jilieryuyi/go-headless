@@ -3852,7 +3852,8 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Correct sibling-scope test setup so a custom property is defined on the shared parent rather than only on a sibling.
 - [x] Correct malformed declaration expectation: a parse-invalid child custom-property declaration is discarded, so the inherited parent value remains available to dependent declarations.
 - [x] Rejected and reverted an experiment that retained unclosed custom-property blocks: it incorrectly made the malformed child var() recover through fallback lime rather than discard the declaration and inherit parent teal.
-- [ ] Verify exact-head Go [50439040202](https://github.com/jilieryuyi/go-headless/actions/runs/50439040202) and CSS Fuzz [50439040187](https://github.com/jilieryuyi/go-headless/actions/runs/50439040187).
+- [x] Ubuntu Go [50439259612](https://github.com/jilieryuyi/go-headless/actions/runs/50439259612) passed `go test ./...` and `go vet ./...` with `CGO_ENABLED=0`.
+- [ ] Windows Go is still running, macOS is queued, and CSS Fuzz [50439259609](https://github.com/jilieryuyi/go-headless/actions/runs/50439259609) is in progress.
 - CI failures do not block Stage 509.
 - Detailed record: [508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md](508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md).
 
