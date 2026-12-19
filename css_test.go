@@ -16177,3 +16177,39 @@ func TestCSSNamespaceAtRuleEscapesAdjacentToCommentsPreserveTokens(t *testing.T)
 		})
 	}
 }
+
+
+// TestCSSNamespaceURIEscapesAdjacentToCommentsPreservePayload verifies URL
+// escapes remain payload characters while quoted comment markers remain literal.
+func TestCSSNamespaceURIEscapesAdjacentToCommentsPreservePayload(t *testing.T) {
+	for _, tc := range []struct {
+		name, stylesheet, namespace string
+	}{
+		{
+			name: "escaped slash in unquoted URL payload",
+			stylesheet: "@namespace svg url(urn:svg\\2f/**/v1); svg|rect { color: red; }",
+			namespace: "urn:svg/v1",
+		},
+		{
+			name: "escaped closing parenthesis in URL payload",
+			stylesheet: "@namespace svg url(urn:svg\\29/**/v1); svg|rect { color: blue; }",
+			namespace: "urn:svg)v1",
+		},
+		{
+			name: "comment markers remain literal in escaped quoted URI",
+			stylesheet: "@namespace svg \"urn:svg\\2d/**/v1\"; svg|rect { color: green; }",
+			namespace: "urn:svg-/**/v1",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: tc.namespace}
+			rules := parseCSS(tc.stylesheet, 0)
+			if len(rules) != 1 {
+				t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+			}
+			if got := rules[0].selectors[0].matches(node); !got {
+				t.Errorf("namespace-qualified selector did not match decoded URI %q", tc.namespace)
+			}
+		})
+	}
+}
