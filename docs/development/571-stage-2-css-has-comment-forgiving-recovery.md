@@ -11,8 +11,9 @@ Verify comments containing selector-like delimiters do not interfere with forgiv
 ## Progress
 - [x] Reviewed forgiving relative-selector recovery and comment handling in selector tokenization.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate branch-recovery and malformed-comment cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasCommentForgivingRecovery` in root `css_test.go`.
+- [x] Verified comments containing commas, unmatched parentheses, and fake pseudo fragments do not suppress a valid sibling branch.
+- [x] Verified an unterminated comment rejects the containing selector; no production change indicated.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 572.
 
 ## Acceptance
@@ -21,4 +22,10 @@ Verify comments containing selector-like delimiters do not interfere with forgiv
 - No partial malformed branch is retained.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50449734877](https://github.com/jilieryuyi/go-headless/actions/runs/50449734877): queued.
+- CSS relative-selector Fuzz [50449734907](https://github.com/jilieryuyi/go-headless/actions/runs/50449734907): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 572.
