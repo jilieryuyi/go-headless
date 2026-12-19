@@ -12351,11 +12351,11 @@ func TestCSSVarEscapedIdentifiersAndTokenBoundaries(t *testing.T) {
 		<html><head><style>
 			#escaped {
 				--tone: teal;
-				--resolved: v\\61r(--t\\6f ne);
+				--resolved: v\61r(--t\6f ne);
 				--lookalike: notvar(--missing);
 				--quoted: "var(--missing)";
 			}
-			#consumer { color: v\\61r(--t\\6f ne); }
+			#consumer { color: v\61r(--t\6f ne); }
 		</style></head><body>
 			<p id="escaped"></p>
 			<p id="consumer"></p>
