@@ -26815,7 +26815,7 @@ func TestCSSLangUsesExtendedLanguageRangeFiltering(t *testing.T) {
 	}{
 		{"skip intervening script subtag", "de-latn-de", ":lang(de-DE)", true},
 		{"wildcard first subtag", "fr-ch", `:lang("*-CH")`, true},
-		{"wildcard middle subtag", "en-variant-us", `:lang("zh-*-CN")`, true},
+		{"wildcard middle subtag", "zh-Latn-CN", `:lang("zh-*-CN")`, true},
 		{"singleton blocks skipped subtags", "en-singleton-us", ":lang(en-US)", false},
 		{"wildcard matches undetermined language", "und", ":lang(*)", true},
 		{"wildcard excludes empty language", "empty", ":lang(*)", false},
