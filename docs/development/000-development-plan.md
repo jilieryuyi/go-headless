@@ -5369,3 +5369,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Change production behavior only if a reproducible namespace propagation defect is demonstrated.
 - [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 620.
 - Detailed record: [619-stage-2-css-nth-child-namespace-functional-filters.md](619-stage-2-css-nth-child-namespace-functional-filters.md).
+
+## Incremental development plan — Stage 620
+
+- [x] Added `TestCSSNthLastChildWhereFilterKeepsZeroSpecificity` in root `css_test.go`.
+- [x] Verified `:nth-last-child(2 of :where(.valid, .other))` counts only filtered siblings from the end.
+- [x] Asserted `:where()` contributes zero specificity and the pseudo-class contributes the expected specificity.
+- [x] Verified parse/serialize/parse matching, specificity stability, and computed-style cascade.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `9e70f603bba91bb565035759b20d072b2f938531`. CI failure or queue delay does not block Stage 621.
+- Detailed record: [620-stage-2-css-nth-last-child-where-filter-specificity.md](620-stage-2-css-nth-last-child-where-filter-specificity.md).
