@@ -1,6 +1,6 @@
 # Stage 714 — CSS :lang() composition across HTML and foreign-content namespaces
 
-**Status: IMPLEMENTED — test correction and exact-head validation pending**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
 
 ## Context
 
@@ -31,5 +31,6 @@ Existing tests cover :lang() inheritance on foreign elements and HTML/XML langua
 - [x] Archived Stage 714 plan before implementation.
 - [x] Added `TestCSSLangForeignContentComposesThroughHasAndNthFilters` to root `css_test.go` (latest test commit `5266c3ba57514bddcbd058a8a3ad55028bdc01b4`).
 - [x] Reviewed namespace-aware language lookup paths; the matcher requires exact foreign-content attribute-name casing. The initial HTML-parsed fixture normalized Lang to lang; the regression now restores mixed case after parsing.
-- [ ] Exact-head Go test/vet for 5266c3ba57514bddcbd058a8a3ad55028bdc01b4 exposed only the separate Stage 713 computed-style expectation; Stage 714 cases no longer fail. Stage 713 assertion corrected in 51956be480370541d5b17b494e7a4164913eced5; rerun pending.
+- [x] Go Test/Vet run 50486397140 passed on Ubuntu, macOS, and Windows against corrected Stage 714 + Stage 713 test assertions (commit 51956be480370541d5b17b494e7a4164913eced5).
 - [x] CSS fuzz run 50485911170 passed all five bounded fuzz steps.
+- [ ] CSS fuzz run 50486397145 is still in progress; relative-selector and comment-removal steps passed, custom-property-cycle fuzz is running.
