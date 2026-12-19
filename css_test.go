@@ -20187,3 +20187,48 @@ func TestCSSAttributeSelectorCommentTokenBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSFunctionalEscapedIdentifierRoundTrip(t *testing.T) {
+	const className = `:has(x)#[],>+~/(*)`
+	const escapedClass = `.:has\(x\)\#\[\]\.\,\>\+\~\/\(\*\)`
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	child := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: className}},
+	}
+	node.AppendChild(child)
+
+	selectors := []string{
+		`section:has(> ` + escapedClass + `)`,
+		`section:has(> :is(` + escapedClass + `))`,
+		`section:has(> :not(.missing, ` + escapedClass + `))`,
+	}
+	for _, sourceSelector := range selectors {
+		t.Run(sourceSelector, func(t *testing.T) {
+			rules := parseCSS(sourceSelector+` { color: fuchsia; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", sourceSelector)
+			}
+			if !rules[0].selectors[0].matches(node) {
+				t.Fatalf("original selector %q did not match escaped class identifier", sourceSelector)
+			}
+
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: fuchsia; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(node) {
+				t.Errorf("round-trip selector %q did not match escaped class identifier", serialized)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(rules[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(node, roundTrip)["color"]; got != "fuchsia" {
+				t.Errorf("round-trip computed color = %q, want fuchsia", got)
+			}
+		})
+	}
+}
