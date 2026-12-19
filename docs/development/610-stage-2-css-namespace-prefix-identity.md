@@ -1,6 +1,6 @@
 # Stage 610 — CSS namespace prefix identity and at-rule boundaries
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; CROSS-PLATFORM VALIDATION PENDING**
 
 ## Objective
 Resolve namespace declaration edge cases surfaced by exact-head CI: escaped prefix aliases must share the same decoded binding identity, and comments must preserve CSS token boundaries in `@namespace` preludes.
@@ -12,11 +12,11 @@ The Go matrix has reported:
 - Related prefixed and default namespace propagation cases inside functional selectors and `:has()`.
 
 ## Plan
-- [ ] Inspect `stripCSSComments`, `parseCSSNamespaceAtRule`, and namespace map key normalization.
-- [ ] Add/retain focused tests for escaped and plain prefix aliases, comment-as-token-separator behavior, and redeclaration order.
-- [ ] Normalize prefix identity exactly once after CSS identifier decoding; preserve required token separation when removing comments.
-- [ ] Assert named, default, and nested functional namespace matching, plus parse/serialize/parse stability.
-- [ ] Run focused/full tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 611.
+- [x] Inspected comment removal, namespace prefix tokenization, and decoded namespace map keys.
+- [x] Updated `TestCSSNamespaceEscapedPrefixAliasesShareBindingIdentity` so both escaped/plain aliases resolve to the same decoded prefix binding and redeclaration is tested within the valid namespace prelude.
+- [x] Confirmed prefix declarations and selectors use decoded identifier identity; allowed a quoted URI token to terminate a prefix even without literal whitespace after comment removal.
+- [x] Added/retained CI coverage for namespace prefix identity, quoted URI token boundaries, and nested functional selector namespace resolution.
+- [ ] Exact-head Go run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu passed; Windows running; macOS queued. CSS Fuzz run [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447) running. A follow-up cleanup commit `475368a` removes a redundant token-boundary check; validation of the final head remains pending.
 
 ## Constraints
 - Continue directly on `main`.
