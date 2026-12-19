@@ -5456,3 +5456,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Covered forward/reverse indexing, nested `:has()`, specificity, round-trip, and computed style.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failure or queue delay does not block Stage 626.
 - Detailed record: [625-stage-2-css-no-namespace-of-type-sibling-indexing.md](625-stage-2-css-no-namespace-of-type-sibling-indexing.md).
+
+## Stage 623 implementation progress
+- [x] Added TestCSSNthChildWildcardAndEmptyNamespaceFiltersRoundTrip in root css_test.go.
+- [x] Covered *|href wildcard namespace and |href empty namespace filters inside :is().
+- [x] Exercised wildcard matching inside :has() and :nth-child().
+- [x] Asserted sibling matching, specificity, parse/serialize/parse, and computed style.
+- [x] No production change was required.
+- [ ] Exact-head Go/CSS Fuzz validation pending.
+- Detailed record: 623-stage-2-css-nth-child-wildcard-namespace-filters.md.
