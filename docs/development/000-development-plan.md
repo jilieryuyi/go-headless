@@ -3914,3 +3914,17 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Run focused/full Go tests and vet where available.
 - [x] Triggered exact-head Go [50439868850](https://github.com/jilieryuyi/go-headless/actions/runs/50439868850) and CSS Fuzz [50439868777](https://github.com/jilieryuyi/go-headless/actions/runs/50439868777) for test commit `696153a91be3f6dda8471d2cfda6374cb3784789`; both queued at last check. Final outcomes pending; CI failures do not block Stage 513.
 - Detailed record: [512-stage-2-css-namespace-has-functional-cascade.md](512-stage-2-css-namespace-has-functional-cascade.md).
+
+
+## Incremental development plan — Stage 513
+
+### Stage 513 — Namespace-aware structural pseudo-class filter lists
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Add colocated namespace-aware nth-child/of filter regression tests.
+- [x] Cover nested :is(), :where(), and :not() filters in forward/reverse positions.
+- [x] Include same-local-name cross-namespace siblings and wrong-namespace exclusions.
+- [x] Keep tests beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go and CSS Fuzz outcomes for test commit `321c0864336b39b489f6acb4ae3a75e43a9d12aa`.
+- Detailed record: [513-stage-2-css-namespace-nth-of-filters.md](513-stage-2-css-namespace-nth-of-filters.md).
