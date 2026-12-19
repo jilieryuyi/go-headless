@@ -8540,3 +8540,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep regressions in root css_test.go; production fixes require a reproduced defect.
 - [ ] Track Go test/vet and CSS fuzz independently.
 - Detailed record: [713-stage-2-css-lang-relational-and-filtered-structural-composition.md](development/713-stage-2-css-lang-relational-and-filtered-structural-composition.md).
+
+
+### Stage 713 implementation checkpoint
+- [x] Added :lang() composition coverage through :has() and :nth-child(... of :lang(...)) in root `css_test.go` (latest test commit `6ada017ddd32f9007a5e2c6b4b92120db3dadcb2`).
+- [x] Covered inherited, explicit language override, empty-language inheritance stop, specificity, serialization, and cascade assertions.
+- [ ] Exact-head Go test/vet and CSS fuzz are not yet visible for this increment.
+
+### Stage 712 validation correction
+- [x] CSS fuzz run [50484961126](https://github.com/jilieryuyi/go-headless/actions/runs/50484961126) passed all five bounded fuzz steps.
+- [ ] Go CI run [50484961093](https://github.com/jilieryuyi/go-headless/actions/runs/50484961093) failed on the earlier test assertion; no exact-head successful run is available yet. Continue without blocking development.
