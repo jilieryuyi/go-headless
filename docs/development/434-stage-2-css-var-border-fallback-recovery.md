@@ -16,9 +16,10 @@ Verify that failed custom-property substitution and invalid substituted border v
 ## Progress
 
 - [x] Stages 426–433 cover width token recognition, ambiguity, and cascade boundaries.
-- [ ] Add fallback-resolution regressions for variable-backed `border`.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBorderShorthandFallbackExpansionBoundaries` in root `css_test.go` (`ad50d83`), covering unresolved variables, valid single-width fallback, ambiguous multiple-width fallback, nested valid fallback, and preservation of an independent width longhand.
+- [x] Source review indicates the existing variable resolver feeds substituted fallback values through the same conservative shorthand expansion path; no implementation change was needed.
+- [ ] Go CI for the test commit is pending/awaiting latest Actions listing. Local Go tests/vet have not been run. CI does not block Stage 435.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
