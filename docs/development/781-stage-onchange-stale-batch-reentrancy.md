@@ -1,0 +1,22 @@
+# Stage 781 — Stop stale OnChange callback batches after reentrant navigation
+
+**Status: plan created; implementation in progress**
+
+## Problem
+
+notifyChange checks that the source Document is active and snapshots callbacks under jsMu, but then invokes the entire snapshot without rechecking. If an early OnChange callback synchronously navigates, later callbacks in that same batch still receive the replaced Document.
+
+## Design
+
+- Keep callback snapshotting under jsMu and callback execution outside the lock.
+- Recheck active Document identity before each callback, stopping the batch after replacement.
+- Add a colocated regression test where the first OnChange callback navigates and the second callback must not receive the stale event.
+- Preserve normal fan-out when callbacks do not replace the active document.
+
+## Progress
+
+- [x] Inspect notifyChange callback fan-out and confirm reentrant navigation can stale the remaining batch.
+- [ ] Add active-document recheck before each OnChange callback.
+- [ ] Add reentrant-navigation callback-batch regression test.
+- [ ] Update master plan and roadmap.
+- [ ] Check Actions; no local Go execution is available through the current connector path. CI does not block continued development.
