@@ -4432,6 +4432,49 @@ func removeCSSComments(value string) string {
 	return out.String()
 }
 
+// trimCSSWhitespaceAndBoundaryComments removes CSS whitespace and comments
+// only at the outer edges of a component-value sequence. Interior comments are
+// preserved so callers that split tokens can defer comment elision until the
+// value is actually interpreted.
+func trimCSSWhitespaceAndBoundaryComments(source string) string {
+	start, end := 0, len(source)
+	for {
+		for start < end && isCSSWhitespace(source[start]) {
+			start++
+		}
+		if next, comment := skipCSSComment(source[:end], start); comment {
+			start = next
+			continue
+		}
+		break
+	}
+	for {
+		for end > start && isCSSWhitespace(source[end-1]) {
+			end--
+		}
+		if end-start < 4 || source[end-2] != '*' || source[end-1] != '/' {
+			break
+		}
+		commentStart := strings.LastIndex(source[start:end], "/*")
+		if commentStart < 0 {
+			break
+		}
+		commentStart += start
+		next, comment := skipCSSComment(source[:end], commentStart)
+		if !comment || next != end {
+			break
+		}
+		end = commentStart
+	}
+	for start < end && isCSSWhitespace(source[start]) {
+		start++
+	}
+	for end > start && isCSSWhitespace(source[end-1]) {
+		end--
+	}
+	return source[start:end]
+}
+
 func splitCSSVarArguments(argument string) (name, fallback string, hasFallback bool) {
 	// Track the innermost simple block, not independent delimiter counts:
 	// a crossed closer must not expose a comma still inside an outer block.
@@ -4480,7 +4523,7 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 			}
 		case ',':
 			if len(stack) == 0 {
-				return trimCSSWhitespace(removeCSSComments(argument[:i])), trimCSSWhitespace(removeCSSComments(argument[i+1:])), true
+				return trimCSSWhitespace(removeCSSComments(argument[:i])), trimCSSWhitespaceAndBoundaryComments(argument[i+1:]), true
 			}
 		}
 	}
