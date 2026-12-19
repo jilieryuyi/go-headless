@@ -14398,3 +14398,39 @@ func TestSplitCSSVarArgumentsPreservesInteriorFallbackComments(t *testing.T) {
 		t.Fatalf("splitCSSVarArguments() = (%q, %q, %v), want (--missing, %q, true)", name, fallback, ok, want)
 	}
 }
+
+
+func TestCSSDeclarationScannerPreservesBadStringNewlinesInCustomProperties(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		newline string
+	}{
+		{name: "LF", newline: "\n"},
+		{name: "CR", newline: "\r"},
+		{name: "form feed", newline: "\f"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := "--label: \"broken" + tc.newline + "var(--tone); color: red; --next: blue;"
+			declarations := parseCSSDeclarations(source)
+			if got, ok := declarations["--label"]; !ok || got.value != "\"broken"+tc.newline+"var(--tone)" {
+				t.Errorf("--label = (%q, %v), want preserved bad-string component value", got.value, ok)
+			}
+			if got, ok := declarations["color"]; !ok || got.value != "red" {
+				t.Errorf("color = (%q, %v), want red after bad-string newline", got.value, ok)
+			}
+			if got, ok := declarations["--next"]; !ok || got.value != "blue" {
+				t.Errorf("--next = (%q, %v), want blue after bad-string declaration", got.value, ok)
+			}
+		})
+	}
+}
+
+func TestCSSDeclarationScannerStillRecoversOrdinaryBadStrings(t *testing.T) {
+	declarations := parseCSSDeclarations("color: \"broken\nred; --next: blue;")
+	if _, ok := declarations["color"]; ok {
+		t.Fatal("ordinary declaration with a bad-string token unexpectedly survived")
+	}
+	if got, ok := declarations["--next"]; !ok || got.value != "blue" {
+		t.Errorf("--next = (%q, %v), want blue after ordinary bad-string recovery", got.value, ok)
+	}
+}
