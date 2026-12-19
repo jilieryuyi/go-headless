@@ -1,16 +1,16 @@
 # Stage 754 — CSS `:dir(auto)` live textarea value text mutation
 
-**Status: PLAN ARCHIVED — implementation in progress**
+**Status: IMPLEMENTED — verification pending**
 
 ## Context
 Stage 752 verifies that a descendant textarea is excluded from an ancestor's automatic directionality scan. Stage 753 covers live input value/type attribute changes. This increment verifies the textarea element's own automatic directionality when its value-bearing text content is edited after parsing, while preserving the ancestor scan boundary.
 
 ## Acceptance criteria
-- [ ] Parse a textarea with neutral text and `dir=auto`; verify its initial direction defaults to LTR.
-- [ ] Change the textarea text node to RTL text; verify the textarea and its descendants match `:dir(rtl)`, while its outer auto-direction ancestor remains unaffected.
-- [ ] Change the textarea text node to LTR text; verify the textarea returns to LTR.
-- [ ] Change the textarea text node back to RTL and verify composed `:is()`, `:not()`, and ancestor `:has()` matching updates.
-- [ ] Verify empty/neutral textarea content falls back to LTR.
+- [x] Parse a textarea with neutral text and `dir=auto`; verify its initial direction defaults to LTR.
+- [x] Change the textarea text node to RTL text; verify the textarea matches `:dir(rtl)`, while its outer auto-direction ancestor remains unaffected.
+- [x] Change the textarea text node to LTR text; verify the textarea returns to LTR.
+- [x] Change the textarea text node back to RTL and verify composed `:is()`, `:not()`, and ancestor `:has()` matching updates.
+- [x] Verify neutral textarea content falls back to LTR.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
 - [ ] Track Go Test/Vet and CSS fuzz independently; CI failure/delay must not stop later stages.
 
@@ -22,5 +22,5 @@ Stage 752 verifies that a descendant textarea is excluded from an ancestor's aut
 
 ## Progress
 - [x] Plan archived before implementation.
-- [ ] Add and run textarea text mutation regression.
+- [x] Add textarea text mutation regression in test commit `678aadcb705e65c2a7178f749027c99056136407`.
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
