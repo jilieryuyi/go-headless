@@ -8701,3 +8701,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go Test/Vet [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) passed on all three platforms.
 - [ ] CSS fuzz [50488260340](https://github.com/jilieryuyi/go-headless/actions/runs/50488260340) remains in progress.
 - Detailed record: [720-stage-2-css-dir-form-control-auto-direction.md](development/720-stage-2-css-dir-form-control-auto-direction.md).
+
+
+### Stage 721 — CSS :dir() HTML input directionality state conformance
+
+- [x] Correct the auto-directionality input-state allowlist to match WHATWG HTML (hidden/text/search/tel/url/email/password/submit/reset/button).
+- [x] Keep checkbox/radio/file/image/number/range/color/date/time states out of value-based auto directionality.
+- [x] Apply Telephone-state LTR when `dir` is missing or invalid, while preserving explicit valid `dir` values.
+- [x] Keep regressions in root `css_test.go`.
+- [ ] Exact-head Go Test/Vet on Ubuntu/macOS/Windows and bounded CSS fuzz pending.
+- Detailed record: [721-stage-2-css-dir-input-state-conformance.md](development/721-stage-2-css-dir-input-state-conformance.md).
