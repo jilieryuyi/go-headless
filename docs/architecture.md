@@ -2,9 +2,9 @@
 
 ## Product boundary
 
-go-headless is an independent, headless web engine written in Go. The immediate goal is static HTML/CSS parsing, style calculation, layout, and rendering without JavaScript.
+go-headless is an independent, headless web engine written in Go. The current goal is an incremental headless web engine: HTML/CSS parsing, an initial JavaScript execution subset, style calculation and layout, with pixel rendering still under development.
 
-The current implementation is experimental: HTTP(S) navigation, HTML5 parsing, DOM inspection/mutation, an initial embedded/inline CSS cascade subset, and an early block-flow geometry pass. It does not yet paint pixels or execute scripts. Lifecycle hooks describe only implemented phases; OnLoad currently follows HTML parsing/document installation, not JavaScript execution.
+The current implementation is experimental: HTTP(S) navigation, HTML5 parsing, DOM inspection/mutation, an initial embedded/inline CSS cascade subset, and an early block-flow geometry pass. It executes classic inline and external scripts through a pure-Go ECMAScript runtime, but does not yet implement the full browser JavaScript environment or paint pixels.
 
 ## Rendering configuration
 
@@ -23,16 +23,22 @@ Browser
        ├─ HTTP client / redirect handling
        ├─ OnRequest(request, response snapshot)
        ├─ bounded response buffering
-       ├─ HTML5 parse -> Document
-       ├─ install Page document + URL/status/headers
-       └─ OnLoad(Page)  [no JS runtime: script phase is currently absent]
+       ├─ bounded response buffering
+       ├─ HTML5 parse -> candidate Document
+       ├─ create one Goja runtime for this navigation
+       ├─ install limited document / Element DOM bridge
+       ├─ execute supported classic inline/external scripts in document order
+       │    └─ external script GET -> OnRequest(request, response snapshot)
+       ├─ commit Document + URL/status/headers (only after scripts succeed)
+       ├─ dispatch queued JS-originated DOM changes -> OnChange(Document)
+       └─ OnLoad(Page)
 
 Page / Document
   └─ public Element mutation methods
        └─ Document change notification -> Page.OnChange(Document)
 ```
 
-The request hook receives a response snapshot with a readable body. Navigation retains an independent buffered copy so hook consumption or closure cannot deprive the parser of response bytes. DOM change events cover mutations performed through public package APIs; they do not observe arbitrary out-of-band changes to parser internals.
+The request hook receives an independent response snapshot with a readable body for both navigation and external classic-script requests. The navigation/script loader retains its own buffered copy so hook consumption or closure cannot deprive the parser/runtime of bytes. The initial JS bridge supports document lookup/query and element attribute, text and HTML-fragment operations; script-originated mutations use the same public Element methods and are delivered after the candidate document is committed. Module scripts, parser-time execution, async/defer scheduling, timers, workers, fetch/XHR and a full event loop are not implemented. DOM change events cover mutations performed through public package APIs; they do not observe arbitrary out-of-band changes to parser internals.
 
 ## Static rendering pipeline
 
