@@ -16,8 +16,8 @@ Exercise the namespace at-rule parser against valid, escaped, malformed, and loo
 
 - [x] Audit current namespace URL function tokenization and Stage 389 regression coverage.
 - [x] Add `FuzzCSSNamespaceAtRuleDeterminism` with repeated-result checks in `css_test.go` (commit `267d3c9`).
-- [ ] Add representative valid and invalid seeds.
-- [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...`.
+- [x] Add representative valid and invalid seeds (`0de20c7`).
+- [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` for latest main HEAD `0de20c728e36ed64490af420a9383e2811ee6597`.
 - [ ] Record exact-head cross-platform CI and update the plan and roadmap.
 
 ## Status
