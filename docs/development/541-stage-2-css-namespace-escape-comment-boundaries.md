@@ -26,3 +26,9 @@ Verify comments adjacent to CSS escapes in @namespace prefixes and unquoted URL 
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
+
+
+## Latest exact-head CI
+- Go run [4775](https://github.com/jilieryuyi/go-headless/actions/runs/50446746999): Ubuntu and Windows were running; macOS was queued at last check.
+- CSS Fuzz run [795](https://github.com/jilieryuyi/go-headless/actions/runs/50446747010) was running at last check.
+- Continue subsequent stages regardless of queue or failure.
