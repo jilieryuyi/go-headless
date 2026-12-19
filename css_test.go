@@ -20276,3 +20276,33 @@ func TestCSSFunctionalEscapedIdentifierReplacementRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+// TestCSSFunctionalSelectorListsRejectInvalidUTF8AccordingToForgivingMode
+// verifies forgiving :is() recovery does not weaken the unforgiving :has() and
+// :not() selector-list rules when an identifier contains invalid UTF-8.
+func TestCSSFunctionalSelectorListsRejectInvalidUTF8AccordingToForgivingMode(t *testing.T) {
+	invalid := string([]byte{0xff})
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	parent.AppendChild(node)
+
+	forgiving := parseSelectorList(":is(." + invalid + ", .valid)")
+	if len(forgiving) != 1 || !forgiving[0].matches(node) {
+		t.Fatalf("forgiving :is() did not retain its valid branch: %#v", forgiving)
+	}
+
+	for _, selector := range []string{
+		":has(> ." + invalid + ", > .valid)",
+		":not(." + invalid + ", .valid)",
+	} {
+		for _, candidate := range parseSelectorList(selector) {
+			if candidate.matches(parent) || candidate.matches(node) {
+				t.Errorf("unforgiving selector %q matched despite an invalid UTF-8 branch", selector)
+			}
+		}
+	}
+}
