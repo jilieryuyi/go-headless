@@ -6372,3 +6372,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 597 regardless of CI queue/failure.
 - Detailed record: [596-stage-2-css-functional-attribute-roundtrip.md](development/596-stage-2-css-functional-attribute-roundtrip.md).
+
+
+### Stage 596 — Functional attribute selector round-trips
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSFunctionalAttributeSelectorRoundTrip` in root `css_test.go` for namespaced attributes inside `:is()`, `:not()`, `:where()`, nth-child `of`, and `:has()` relative branches.
+- [x] Included comment-bearing namespace syntax; asserted matching, specificity, and computed color remain stable after parse/serialize/parse.
+- [x] No new serialization defect demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- Detailed record: [596-stage-2-css-functional-attribute-roundtrip.md](development/596-stage-2-css-functional-attribute-roundtrip.md).
+
+### CI update — Stage 596
+- Go [50452345722](https://github.com/jilieryuyi/go-headless/actions/runs/50452345722): queued.
+- CSS relative-selector Fuzz [50452345828](https://github.com/jilieryuyi/go-headless/actions/runs/50452345828): queued.
+
+### Stage 597 — Namespace alias round-trips
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed serialization of nested namespace bindings and escaped local names.
+- [x] Planned multiple namespace aliases bound to the same URI across functional selector lists.
+- [ ] Add colocated regression tests; change production code only if a round-trip defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 598 regardless of CI queue/failure.
+- Detailed record: [597-stage-2-css-namespace-alias-roundtrip.md](development/597-stage-2-css-namespace-alias-roundtrip.md).
