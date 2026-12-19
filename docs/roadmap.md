@@ -6876,3 +6876,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted matching, specificity, selector round-trip, and computed-style behavior.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - [Stage 626 — CSS nth An+B integer boundaries](development/626-stage-2-css-nth-anb-integer-boundaries.md)
+
+
+## Recent CSS selector progress — Stage 627
+
+- [x] Added regression coverage for valid An+B coefficient/sign variants and whitespace normalization.
+- [x] Covered zero coefficients and integer-only formulas.
+- [x] Asserted matching, canonical serialization, specificity, and computed-style cascade.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
+- [Stage 627 — CSS nth An+B sign and whitespace normalization](development/627-stage-2-css-nth-anb-sign-whitespace-normalization.md)
