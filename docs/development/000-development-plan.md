@@ -6408,3 +6408,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Cover direct/functional selectors, specificity, cascade, and serialization.
 - [ ] Keep tests in root `css_test.go`; only fix reproduced defects.
 - Detailed record: [707-stage-2-css-lang-namespace-aware-attributes.md](707-stage-2-css-lang-namespace-aware-attributes.md).
+
+
+### Stage 706 final verification
+- [x] Go test/vet run `50472797219` passed on Ubuntu, macOS, and Windows.
+- [x] CSS relative-selector fuzz run `50472797197` passed.
+- [x] Stage 706 accepted and archived.
+
+### Stage 707 implementation checkpoint
+- [x] Added namespace-sensitive :lang() regression matrix in root `css_test.go` (test commit `9efcc78f24824dd5f3383ff14920a4ac9b0f1b74`).
+- [x] Fixed HTML-only case folding for no-namespace language attributes on foreign elements (fix commit `c932f2dcce2df59a644ba5c22dc56d918d974685`).
+- [ ] Go run `50473280903` / `50473296422` and CSS fuzz run `50473280923` in progress.
