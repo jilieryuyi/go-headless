@@ -17418,3 +17418,31 @@ func TestCSSFunctionalSelectorSpecificityWithComments(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSHasCommentForgivingRecovery verifies comment contents cannot split
+// relative branches and unterminated comments cannot leave partial selectors.
+func TestCSSHasCommentForgivingRecovery(t *testing.T) {
+	t.Run("comment delimiters do not suppress valid sibling branch", func(t *testing.T) {
+		anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+		child := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "div",
+			Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
+		}
+		child.Parent = anchor
+		anchor.FirstChild = child
+		selector := `section:has(> .missing /* , ) :unsupported( */, > .target)`
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || !rules[0].selectors[0].matches(anchor) {
+			t.Fatalf("comment contents interfered with the valid relative branch")
+		}
+	})
+
+	t.Run("unterminated comment rejects containing selector", func(t *testing.T) {
+		rules := parseCSS(`section:has(> .target /* unterminated) { color: red; }`, 0)
+		if len(rules) != 0 {
+			t.Fatalf("unterminated comment produced %d rules, want no valid rule", len(rules))
+		}
+	})
+}
