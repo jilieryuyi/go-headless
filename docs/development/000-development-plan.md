@@ -6800,3 +6800,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Cover foreign SVG lookalikes and nested HTML special elements in root `css_test.go`.
 - [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
 - Detailed record: [726-stage-2-css-dir-html-subtree-exclusions.md](726-stage-2-css-dir-html-subtree-exclusions.md).
+
+
+### Stage 726 validation update
+- [x] Go Test/Vet [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) remains in progress.
