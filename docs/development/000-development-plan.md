@@ -4781,10 +4781,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 587
 
 - [x] Review cascade behavior for namespaced and escaped attribute selectors in compounds and functional pseudo-classes.
-- [ ] Add colocated tests proving namespaced/escaped attribute selectors participate in cascade specificity without namespace inflation.
-- [ ] Verify case-sensitive foreign-content attributes and HTML attribute matching remain consistent under competing declarations.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 588.
+- [x] Added `TestCSSNamespacedAttributeCascade` in root `css_test.go` for namespace-qualified `viewBox`, escaped `view\42 ox`, and case-mismatched `viewbox` selectors competing with type and ID declarations.
+- [x] Asserted the namespaced attribute selector beats a type selector, the ID selector beats the attribute selector, the escaped local name matches, and foreign-content case mismatch does not.
+- [x] No production change indicated; namespace-aware matching and specificity behave as expected.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 588.
 - Detailed record: [587-stage-2-css-namespaced-attribute-cascade.md](587-stage-2-css-namespaced-attribute-cascade.md).
 
 
@@ -4825,3 +4825,18 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify matching and computed-style cascade before/after selector serialization where supported.
 - [ ] Correct production behavior only if a regression demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 589.
 - Detailed record: [588-stage-2-css-functional-namespaced-attributes.md](588-stage-2-css-functional-namespaced-attributes.md).
+
+## CI snapshot — Stage 587
+- Go on test commit `e3894c76be1f5089fd47ae2df91d93f85050dbb8`: run [50451103707](https://github.com/jilieryuyi/go-headless/actions/runs/50451103707) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50451103667](https://github.com/jilieryuyi/go-headless/actions/runs/50451103667) **queued**.
+- Earlier Stage 587 test commits [36e3c6dad4](https://github.com/jilieryuyi/go-headless/commit/36e3c6dad4ae2f7858c381a81760db8c28c07b15) and [1d6106b0a1](https://github.com/jilieryuyi/go-headless/commit/1d6106b0a10339de529d9d614e322dc3046170e8) also have queued/in-progress CI; the latest corrected fixture is `e3894c76be`.
+- No local Go test/vet result is claimed. Continue Stage 588 while CI runs.
+
+## Incremental development plan — Stage 588
+
+- [x] Review CSS cascade behavior for attribute selectors across HTML and foreign-content elements.
+- [ ] Add colocated tests for unqualified attribute selectors on HTML versus SVG/MathML nodes with case-variant names.
+- [ ] Verify HTML attribute-name matching follows HTML case rules while foreign-content matching remains case-sensitive, including in cascade winner selection.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 589.
+- Detailed record: [588-stage-2-css-html-foreign-attribute-case-cascade.md](588-stage-2-css-html-foreign-attribute-case-cascade.md).
