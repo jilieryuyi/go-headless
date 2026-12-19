@@ -13027,3 +13027,42 @@ func TestCSSCustomPropertyCycleGraphIgnoresStringsAndComments(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCyclesInsideNestedFunctions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#nested-function-parent {
+				--a: 10px;
+				--b: 20px;
+				--independent: 3px;
+			}
+			#nested-function-child {
+				--a: calc(1px + var(--b));
+				--b: min(2px, var(--a));
+				--safe: calc(1px + var(--missing, var(--independent)));
+				margin-left: var(--a);
+				padding-left: var(--safe);
+			}
+		</style></head><body>
+			<div id="nested-function-parent"><p id="nested-function-child"></p></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#nested-function-child")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--a": "10px",
+		"--b": "20px",
+		"--safe": "calc(1px + 3px)",
+		"margin-left": "10px",
+		"padding-left": "calc(1px + 3px)",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
