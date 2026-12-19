@@ -11067,3 +11067,42 @@ func TestCSSVarBorderShorthandPreservesWidthCascadeMetadata(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandRecognizesNamedWidthTokens(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#thin { --border: solid thin red; border: var(--border); }
+			#medium { --border: medium dashed blue; border: var(--border); }
+			#thick { --border: green dotted thick; border: var(--border); }
+			#pixel { --border: solid 3px red; border: var(--border); }
+			#negative { --border: solid -2px red; border: var(--border); }
+		</style></head><body>
+			<p id="thin"></p><p id="medium"></p><p id="thick"></p>
+			<p id="pixel"></p><p id="negative"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ id, want string }{
+		{id: "thin", want: "thin"},
+		{id: "medium", want: "medium"},
+		{id: "thick", want: "thick"},
+		{id: "pixel", want: "3px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); !ok || got != tc.want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
+			}
+		}
+	}
+	style, err := doc.ComputedStyle("#negative")
+	if err != nil { t.Fatal(err) }
+	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+		if _, ok := style.Get(property); ok {
+			t.Errorf("#negative unexpectedly expanded %s", property)
+		}
+	}
+}
