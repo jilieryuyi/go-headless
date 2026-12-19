@@ -12,11 +12,12 @@ Verify comments in @namespace at-rule preludes preserve at-keyword, namespace-pr
 
 ## Progress
 - [x] Inspected parseCSS prelude handling, stripCSSComments, and existing @namespace URI/prefix token tests.
-- [ ] Add comment-aware @namespace prelude regression cases.
-- [ ] Fix any demonstrated production defect, if present.
+- [x] Added cases for comments between the namespace prefix and quoted URI or `url()` function.
+- [x] Verified comment-like bytes inside quoted namespace URIs remain literal.
+- [x] Verified a comment does not synthesize required whitespace between the `@namespace` keyword and its prefix.
+- [x] Preserved the actual whitespace boundary before `url()` where the prefix and function name would otherwise merge into one identifier.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 541.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
