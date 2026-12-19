@@ -15729,3 +15729,59 @@ func TestCSSCommentAwareFunctionalSpecificityControlsStylesheetCascade(t *testin
 		t.Errorf("comment-aware :has() specificity cascade = %q, want blue", got)
 	}
 }
+
+
+// TestCSSLangFunctionalStringsDecodeEscapesAndLineContinuations verifies
+// CSS strings inside :lang() decode LF/CRLF continuations and hex escapes.
+func TestCSSLangFunctionalStringsDecodeEscapesAndLineContinuations(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		"li:lang(\"en\\"+"\n"+"-US\") { color: red; }"+
+		"li:lang(\"en\\"+"\r\n"+"-GB\") { background-color: blue; }"+
+		"li:lang(\"en\\2d US\") { border-color: green; }"+
+		"</style></head><body><ul>"+
+		"<li id=\"us\" lang=\"en-US\"></li>"+
+		"<li id=\"gb\" lang=\"en-GB\"></li>"+
+		"<li id=\"fr\" lang=\"fr\"></li>"+
+		"</ul></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		selector, wantID string
+	}{
+		{":lang(\"en\\"+"\n"+"-US\")", "us"},
+		{":lang(\"en\\"+"\r\n"+"-GB\")", "gb"},
+		{":lang(\"en\\2d US\")", "us"},
+	} {
+		if got := findCSSMatch(doc.root, "li"+tc.selector); got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("findCSSMatch(%q) = %v, want id=%s", "li"+tc.selector, got, tc.wantID)
+		}
+	}
+
+	rules := collectCSSRules(doc.root)
+	if len(rules) != 3 {
+		t.Fatalf("collectCSSRules() returned %d rules, want 3", len(rules))
+	}
+	us := findCSSMatch(doc.root, "#us")
+	gb := findCSSMatch(doc.root, "#gb")
+	fr := findCSSMatch(doc.root, "#fr")
+	if us == nil || gb == nil || fr == nil {
+		t.Fatal("language fixture elements were not found")
+	}
+	usStyle := computeNodeStyle(us, rules)
+	gbStyle := computeNodeStyle(gb, rules)
+	frStyle := computeNodeStyle(fr, rules)
+	if got := usStyle["color"]; got != "red" {
+		t.Errorf("en-US color = %q, want red from LF continuation", got)
+	}
+	if got := gbStyle["background-color"]; got != "blue" {
+		t.Errorf("en-GB background-color = %q, want blue from CRLF continuation", got)
+	}
+	if got := usStyle["border-color"]; got != "green" {
+		t.Errorf("en-US border-color = %q, want green from hexadecimal escape", got)
+	}
+	if got := frStyle["color"]; got == "red" || got == "blue" || got == "green" {
+		t.Errorf("unrelated language unexpectedly matched :lang() rules: %+v", frStyle)
+	}
+}
