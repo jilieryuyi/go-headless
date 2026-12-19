@@ -7105,6 +7105,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Archive sibling reorder / first-strong precedence plan before implementation.
 - [x] Add root `css_test.go` coverage for reordering existing RTL/LTR children, neutral sibling insertion, valid/invalid nested dir scan boundaries, and composed selector updates (test commit `d8c3d76eb1b1011b939ac9d70013c0a430e59b35`).
 - [ ] Go Test/Vet [50497948783](https://github.com/jilieryuyi/go-headless/actions/runs/50497948783) queued; CSS fuzz [50497948704](https://github.com/jilieryuyi/go-headless/actions/runs/50497948704) queued.
+- [ ] Stage 758 Go [50498178847](https://github.com/jilieryuyi/go-headless/actions/runs/50498178847) queued; CSS fuzz [50498178846](https://github.com/jilieryuyi/go-headless/actions/runs/50498178846) queued.
+- Detailed record: [758-stage-2-css-dir-auto-live-first-strong-text-mutation.md](758-stage-2-css-dir-auto-live-first-strong-text-mutation.md).
 - Detailed record: [757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md](757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md).
 
 
