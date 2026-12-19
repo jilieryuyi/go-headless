@@ -8880,4 +8880,4 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Corrected-head Go Test/Vet [50492738661](https://github.com/jilieryuyi/go-headless/actions/runs/50492738661) passed; CSS fuzz [50492738612](https://github.com/jilieryuyi/go-headless/actions/runs/50492738612) running.
 
 
-- [ ] Stage 741 — add a focused `bdi` `:dir()` matrix for explicit `auto`, `ltr`, and `rtl` states, case-insensitive keywords, and content conflicts. Record: [741-stage-2-css-dir-bdi-explicit-direction-states.md](development/741-stage-2-css-dir-bdi-explicit-direction-states.md).
+- [~] Stage 741 — added a focused `bdi` `:dir()` matrix for explicit `auto`, `ltr`, and `rtl` states, case-insensitive keywords, and content conflicts; exact-head Go Test/Vet and CSS fuzz running [50493163764](https://github.com/jilieryuyi/go-headless/actions/runs/50493163764) [50493163593](https://github.com/jilieryuyi/go-headless/actions/runs/50493163593). Record: [741-stage-2-css-dir-bdi-explicit-direction-states.md](development/741-stage-2-css-dir-bdi-explicit-direction-states.md).
