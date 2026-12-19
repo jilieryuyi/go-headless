@@ -377,8 +377,8 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 		rest = trimCSSWhitespace(rest[:len(rest)-1])
 	}
 	if rest == "" { return "", "", false, false }
-	functionEnd, isFunctionName = consumeCSSNameToken(rest)
-	functionName = ""
+	functionEnd, isFunctionName := consumeCSSNameToken(rest)
+	functionName := ""
 	if isFunctionName {
 		functionName, isFunctionName = decodeCSSIdentifier(rest[:functionEnd])
 	}
@@ -393,7 +393,7 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 		isDefault = true
 	}
 	functionEnd, isFunctionName = consumeCSSNameToken(rest)
-	functionName := ""
+	functionName = ""
 	if isFunctionName {
 		functionName, isFunctionName = decodeCSSIdentifier(rest[:functionEnd])
 	}

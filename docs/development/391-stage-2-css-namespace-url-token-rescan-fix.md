@@ -23,8 +23,9 @@ Correct the namespace at-rule parser's second URL-function token scan while pres
 - [x] Correct the repeated short declaration in the second token scan.
 - [x] Add URL-function token-boundary regression tests in `css_test.go`.
 - [ ] Run focused namespace tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...`.
-- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows in [run 50416606559](https://github.com/jilieryuyi/go-headless/actions/runs/50416606559); the bounded fuzz workflow is [run 50416606528](https://github.com/jilieryuyi/go-headless/actions/runs/50416606528). Both were queued at the time of this update.
+- [x] Inspect fuzz run [50416606528](https://github.com/jilieryuyi/go-headless/actions/runs/50416606528): the initial correction changed the first scan to assignment, causing undefined variables at compile time; follow-up correction is Stage 393.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows in [run 50416606559](https://github.com/jilieryuyi/go-headless/actions/runs/50416606559); it remains queued.
 
 ## Status
 
-IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED (`3fcff09`); EXACT-HEAD VALIDATION PENDING. CI results will be recorded without blocking the next development increment.
+INITIAL IMPLEMENTATION COMMITTED (`3fcff09`); FUZZ CI EXPOSED A VARIABLE-SCOPE ERROR IN THE FIRST SCAN. FOLLOW-UP FIX IS TRACKED IN STAGE 393; VALIDATION PENDING. CI results will be recorded without blocking the next development increment.

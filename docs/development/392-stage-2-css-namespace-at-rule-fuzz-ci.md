@@ -26,4 +26,4 @@ Ensure the deterministic namespace at-rule fuzz target is exercised by the repos
 
 ## Status
 
-WORKFLOW CHANGE AND COMMAND-LINE CORRECTION COMMITTED; VALIDATION PENDING. A failed or queued fuzz run will be recorded and will not block Stage 393.
+WORKFLOW CHANGE AND COMMAND-LINE CORRECTION COMMITTED; VALIDATION PENDING. Stage 391's first follow-up fuzz run failed during compilation; Stage 393 corrects the parser before the next workflow attempt. A failed or queued fuzz run will be recorded and will not block Stage 393.

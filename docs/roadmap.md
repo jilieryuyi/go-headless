@@ -3780,3 +3780,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify the corrected workflow runs the namespace fuzz target on the exact commit.
 - The fuzz job remains supplementary validation and does not block Stage 393.
 - Detailed record: [392-stage-2-css-namespace-at-rule-fuzz-ci.md](development/392-stage-2-css-namespace-at-rule-fuzz-ci.md).
+
+### Stage 393 — Correct namespace token-scan variable scopes
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Restore the initial token scan's short declarations.
+- [x] Reuse those variables in the second scan.
+- [ ] Verify exact-head tests, vet, and cross-platform CI.
+- [ ] Verify namespace fuzz execution in the corrected fuzz workflow.
+- CI does not block Stage 394.
+- Detailed record: [393-stage-2-css-namespace-token-scan-scope-fix.md](development/393-stage-2-css-namespace-token-scan-scope-fix.md).
