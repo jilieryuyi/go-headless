@@ -7102,6 +7102,35 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 
 
+
+## Incremental development plan — Stage 757
+
+- [x] Archive sibling reorder / first-strong precedence plan.
+- [x] Add root `css_test.go` coverage for RTL/LTR sibling reorder, neutral sibling insertion, valid/invalid nested boundaries, and composed selectors (test commit `d8c3d76eb1b1011b939ac9d70013c0a430e59b35`).
+- [ ] Go Test/Vet [50497948783](https://github.com/jilieryuyi/go-headless/actions/runs/50497948783) queued; CSS fuzz [50497948704](https://github.com/jilieryuyi/go-headless/actions/runs/50497948704) queued.
+- Detailed record: [757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md](757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md).
+
+## Incremental development plan — Stage 758
+
+- [x] Archive first-strong text mutation plan.
+- [x] Add root `css_test.go` coverage for RTL/LTR/neutral text changes and sibling candidate fallback (test commit `29dd764a397496d59c1d4a8c1dab93f161166b1e`).
+- [ ] Go Test/Vet [50498178847](https://github.com/jilieryuyi/go-headless/actions/runs/50498178847) queued; CSS fuzz [50498178846](https://github.com/jilieryuyi/go-headless/actions/runs/50498178846) queued.
+- Detailed record: [758-stage-2-css-dir-auto-live-first-strong-text-mutation.md](758-stage-2-css-dir-auto-live-first-strong-text-mutation.md).
+
+## Incremental development plan — Stage 759
+
+- [x] Archive nested directionality boundary / cross-depth preorder plan.
+- [x] Add root `css_test.go` coverage for nested auto hosts, valid/invalid intermediate boundaries, and cross-depth wrapper reparenting (test commit `2495312f2c5afb096a129a53f362638df0385da6`).
+- [ ] Go Test/Vet [50498459369](https://github.com/jilieryuyi/go-headless/actions/runs/50498459369) queued; CSS fuzz [50498459393](https://github.com/jilieryuyi/go-headless/actions/runs/50498459393) queued.
+- Detailed record: [759-stage-2-css-dir-auto-nested-boundary-cross-depth-order.md](759-stage-2-css-dir-auto-nested-boundary-cross-depth-order.md).
+
+## Incremental development plan — Stage 760
+
+- [x] Archive deep descendant text mutation plan.
+- [x] Add root `css_test.go` coverage for deep RTL/LTR/neutral text changes and later-sibling fallback (test commit `7ef61cf7e0e44c0740d5696c2b89fb4c7e467cf7`).
+- [ ] Go Test/Vet [50498599954](https://github.com/jilieryuyi/go-headless/actions/runs/50498599954) queued; CSS fuzz [50498599941](https://github.com/jilieryuyi/go-headless/actions/runs/50498599941) queued.
+- Detailed record: [760-stage-2-css-dir-auto-live-deep-descendant-text-mutation.md](760-stage-2-css-dir-auto-live-deep-descendant-text-mutation.md).
+
 ## Incremental development plan — Stage 761
 
 - [x] Archive text-node structural mutation plan before implementation.
@@ -7110,9 +7139,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [761-stage-2-css-dir-auto-live-text-node-structure-mutation.md](761-stage-2-css-dir-auto-live-text-node-structure-mutation.md).
 
 
-## Incremental development plan — Stage 762
 
-- [x] Archive comment/non-element directionality boundary plan before implementation.
-- [x] Add root `css_test.go` coverage for comments interleaved with text candidates, comment relocation, candidate reorder, and valid/invalid nested direction boundaries (test commit `8cfaab265e44660bf8297b6a8513aa04f7b65e0a`).
+
+## Incremental development plan — Stage 763
+
+- [x] Archive element replacement / subtree continuity plan before implementation.
+- [x] Add root `css_test.go` coverage for replacing neutral/strong candidate elements, removing stale candidates, moving a candidate under a valid/invalid direction boundary, and composed selector updates (test commit `78e55fe52000d644a7c1bb21513605c574a135d8`).
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
-- Detailed record: [762-stage-2-css-dir-auto-live-comment-non-element-boundaries.md](762-stage-2-css-dir-auto-live-comment-non-element-boundaries.md).
+- Detailed record: [763-stage-2-css-dir-auto-live-element-replacement-continuity.md](763-stage-2-css-dir-auto-live-element-replacement-continuity.md).
