@@ -5659,7 +5659,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Inspected `:has()` sibling-region traversal and relative combinator matching.
 - [x] Verified explicit namespace prefixes with adjacent and general sibling combinators.
 - [x] Verified nested functional and default namespace sibling selectors.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] No production-code change was needed.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 553 regardless of CI queue/failure.
 - Detailed record: [552-stage-2-css-namespace-has-sibling-combinators.md](development/552-stage-2-css-namespace-has-sibling-combinators.md).
@@ -5689,11 +5689,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 554 — Functional pseudo-classes in mixed `:has()` sibling chains
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Reviewed functional pseudo-class matching and namespace propagation in relative selector compounds.
-- [ ] Verify nested `:is()` / `:where()` positive cases in mixed `+` / `~` chains.
-- [ ] Verify `:not()` / nested functional negative cases and namespace controls.
+- [x] Verified nested `:is()` / `:where()` positive cases in mixed `+` / `~` chains.
+- [x] Added `:not()` / nested functional negative cases and namespace controls.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 555 regardless of CI queue/failure.

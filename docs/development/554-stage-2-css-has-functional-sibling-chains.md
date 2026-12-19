@@ -12,9 +12,9 @@ Verify nested functional pseudo-classes preserve selector semantics and namespac
 
 ## Progress
 - [x] Reviewed existing functional pseudo-class matching and namespace propagation in relative selector compounds.
-- [ ] Add nested `:is()` / `:where()` positive cases in mixed `+` / `~` chains.
-- [ ] Add `:not()` / nested functional negative cases and namespace controls.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `:is()` intermediate alternatives and namespace-qualified `:where()` terminal compounds in mixed sibling chains.
+- [x] Added `:not()` and nested `:not(:is(...))` cases with excluded-class and wrong-namespace controls.
+- [x] No production-code defect demonstrated; existing functional matching and relative-selector logic are retained.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 555 regardless of CI queue/failure.
 
@@ -24,4 +24,4 @@ Verify nested functional pseudo-classes preserve selector semantics and namespac
 - `:not()` rejects excluded intermediate siblings without broadening sibling matching.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.

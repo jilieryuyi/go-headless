@@ -4204,7 +4204,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 554
 
 - [x] Plan nested functional pseudo-class coverage inside mixed `:has()` sibling chains.
-- [ ] Add colocated `css_test.go` cases for intermediate `:is()` / `:not()` and terminal `:where()` / `:is()` compounds.
-- [ ] Fix production behavior only if tests demonstrate a defect.
+- [x] Added `TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses` to root `css_test.go` for intermediate `:is()` / `:not()` and terminal `:where()` / `:is()` compounds.
+- [x] No production-code change was required.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 555.
 - Detailed record: [554-stage-2-css-has-functional-sibling-chains.md](554-stage-2-css-has-functional-sibling-chains.md).
+
+
+## Stage 554 implementation progress
+
+- [x] Added positive nested `:is()` / `:where()` and negative `:not()` / nested functional selector cases.
+- [x] Corrected the `:not()` controls to exclude the interposed gap sibling, preventing false-positive matches in the test fixture.
+- [ ] Record exact-head Go, vet, and CSS Fuzz outcomes; failures/queue delays do not block Stage 555.
