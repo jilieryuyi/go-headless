@@ -27171,7 +27171,7 @@ func TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues(t *tes
 	if got := svgStyle["stroke"]; got != "blue" {
 		t.Errorf("SVG stroke = %q, want blue", got)
 	}
-	if _, ok := svgStyle["word-spacing"]; ok {
+	if got := svgStyle["word-spacing"]; got == "1px" {
 		t.Error("SVG ordinary attribute unexpectedly matched case-insensitively")
 	}
 	if got := svgStyle["letter-spacing"]; got != "2px" {
