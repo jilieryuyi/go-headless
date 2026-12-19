@@ -20476,3 +20476,63 @@ func TestCSSNthChildNestedForgivingFilterRoundTrip(t *testing.T) {
 		t.Errorf("round-trip computed color = %q, want maroon", got)
 	}
 }
+
+
+func TestCSSSelectorSerializationIdempotence(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	child := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "class", Val: `:has(x)#[]`},
+			{Key: "data-key", Val: "a+b"},
+		},
+	}
+	parent.AppendChild(child)
+
+	cases := []struct {
+		name     string
+		selector string
+		target   *xhtml.Node
+	}{
+		{name: "escaped class in has", selector: `section:has(> .\:has\(x\)\#\[\])`, target: parent},
+		{name: "escaped attribute name and value", selector: `div[data\2d key="a\2b b"]`, target: child},
+		{name: "nested is with escaped class and attribute", selector: `section:has(> :is(.\:has\(x\)\#\[\], [data\2d key="a\2b b"]))`, target: parent},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: darkgreen; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", tc.selector)
+			}
+			originalSpecificity := selectorSpecificity(rules[0].selectors[0])
+			if !rules[0].selectors[0].matches(tc.target) {
+				t.Fatalf("original selector %q did not match", tc.selector)
+			}
+
+			current := rules
+			var canonical string
+			for cycle := 0; cycle < 3; cycle++ {
+				serialized := serializeCSSSelectorList(current[0].selectors)
+				if cycle > 0 && serialized != canonical {
+					t.Fatalf("serialization changed at cycle %d: got %q, want stable %q", cycle+1, serialized, canonical)
+				}
+				canonical = serialized
+				current = parseCSS(serialized+` { color: darkgreen; }`, 0)
+				if len(current) != 1 || len(current[0].selectors) != 1 {
+					t.Fatalf("cycle %d selector %q did not parse", cycle+1, serialized)
+				}
+				if !current[0].selectors[0].matches(tc.target) {
+					t.Errorf("cycle %d selector %q did not match", cycle+1, serialized)
+				}
+				if got := selectorSpecificity(current[0].selectors[0]); got != originalSpecificity {
+					t.Errorf("cycle %d specificity = %+v, want %+v", cycle+1, got, originalSpecificity)
+				}
+				if got := computeNodeStyle(tc.target, current)["color"]; got != "darkgreen" {
+					t.Errorf("cycle %d computed color = %q, want darkgreen", cycle+1, got)
+				}
+			}
+		})
+	}
+}
