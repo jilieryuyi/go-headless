@@ -6953,3 +6953,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
 - Test commit: `4d2d0b9f32bbb63139d552112341d249711ff112`.
 - Detailed record: [739-stage-2-css-dir-live-functional-mutation.md](739-stage-2-css-dir-live-functional-mutation.md).
+
+
+### Stage 739 CI checkpoint
+- [x] Go run [50492519014](https://github.com/jilieryuyi/go-headless/actions/runs/50492519014) exposed an incorrect filtered `:nth-child(of ...)` test expectation, not a production defect.
+- [x] Corrected the expectation in test commit `8f5155fcb2ae04468d04ee0a661da147287f772c`.
+- [ ] Corrected-head Go Test/Vet [50492738661](https://github.com/jilieryuyi/go-headless/actions/runs/50492738661) and CSS fuzz [50492738612](https://github.com/jilieryuyi/go-headless/actions/runs/50492738612) queued.
