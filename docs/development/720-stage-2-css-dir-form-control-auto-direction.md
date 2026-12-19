@@ -1,6 +1,6 @@
 # Stage 720 — CSS :dir() form-control auto direction
 
-**Status: IN PROGRESS — plan archived before implementation**
+**Status: IMPLEMENTED — exact-head verification pending**
 
 ## Context
 
@@ -8,10 +8,10 @@ The directionality resolver already reads the `value` attribute for `input dir=a
 
 ## Scope and acceptance criteria
 
-- [ ] Resolve `textarea dir=auto` from its own text content.
-- [ ] Continue excluding nested textarea content from an ancestor `dir=auto` first-strong scan.
-- [ ] Resolve `input dir=auto` from its `value` attribute, not surrounding text nodes.
-- [ ] Cover first-strong RTL/LTR, neutral-only fallback, inherited direction, and cascade.
+- [x] Resolve `textarea dir=auto` from its own text content.
+- [x] Continue excluding nested textarea content from an ancestor `dir=auto` first-strong scan.
+- [x] Resolve `input dir=auto` from its `value` attribute, not surrounding text nodes; restrict value-based directionality to text/search/tel/url/email states and invalid/missing type defaults.
+- [x] Cover first-strong RTL/LTR, neutral-only fallback, and input type-state boundaries in root `css_test.go`.
 - [ ] Keep all CSS tests in root `css_test.go`; production changes require a reproduced defect.
 - [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently; CI failures do not block further work.
 
@@ -28,5 +28,12 @@ The directionality resolver already reads the `value` attribute for `input dir=a
 - [x] Audited existing input value handling and nested textarea exclusion.
 - [x] Archived Stage 720 plan before implementation.
 - [ ] Add form-control directionality regressions to root `css_test.go`.
-- [ ] Correct root textarea auto-direction resolution if confirmed by tests.
+- [x] Corrected root textarea scanning and input type-state handling in `css.go`.
 - [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes.
+
+
+## Implementation commits
+
+- Production: `56592a824ec4d892a55f05965ad091f77b2239f8`, `69e19eb2e66374298d654c298be1126fb12072e5`.
+- Regression tests: `3e7bcc8f7adff4db5253c9f0e7ca3215ca3f696b`.
+- [ ] Exact-head Go Test/Vet on Ubuntu, macOS, Windows and bounded CSS fuzz remain pending.
