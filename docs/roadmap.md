@@ -8377,3 +8377,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added XML `xml:lang` local-name case-sensitivity regressions in root `css_test.go` (test commit `4b841b63e8998c1d5895cf7f298523715e72a163`).
 - [x] Fixed namespaced XML `xml:Lang` being treated as `xml:lang`, while preserving HTML no-namespace fallback (fix commit `d42bc6e5e38f8fc80e45b4e954eda42069e58a35`).
 - [ ] Go run [50472797219](https://github.com/jilieryuyi/go-headless/actions/runs/50472797219) and CSS fuzz run [50472797197](https://github.com/jilieryuyi/go-headless/actions/runs/50472797197) queued.
+
+
+### Stage 705 final verification
+- [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50472616782](https://github.com/jilieryuyi/go-headless/actions/runs/50472616782)).
+- [x] Fixed-head CSS relative-selector fuzz passed (run [50472616751](https://github.com/jilieryuyi/go-headless/actions/runs/50472616751)).
+- [x] Stage 705 accepted and archived.
+
+### Stage 706 verification update
+- [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50472797219](https://github.com/jilieryuyi/go-headless/actions/runs/50472797219)).
+- [ ] Fixed-head CSS relative-selector fuzz run [50472797197](https://github.com/jilieryuyi/go-headless/actions/runs/50472797197) remains in progress.
