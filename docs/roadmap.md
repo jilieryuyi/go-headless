@@ -8188,3 +8188,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No production defect demonstrated by source inspection; no `css.go` change made.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
 - Detailed record: [699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md](development/699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md).
+
+
+## Stage 700 — Unforgiving :not() lists in mixed :has() sibling branches
+- [ ] Cover valid multi-branch `:not()` arguments inside adjacent- and general-sibling `:has()` branches.
+- [ ] Verify exclusions, invalid/empty alternative rejection, and maximum specificity propagation.
+- [ ] Verify cascade precedence and selector serialization round-trip/idempotence.
+- [ ] Keep tests in root `css_test.go`; change production code only for a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md](development/700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md).
