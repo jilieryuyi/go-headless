@@ -5293,3 +5293,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Stage 611 exact-head Go run [50455901197](https://github.com/jilieryuyi/go-headless/actions/runs/50455901197) was queued at the prior inspection; CSS Fuzz run [50455901245](https://github.com/jilieryuyi/go-headless/actions/runs/50455901245) was in progress.
 - Stage 612 exact test commit `7ea3ebd81324a93ad8d14074280c2c50f59df873`: Go run [50456020721](https://github.com/jilieryuyi/go-headless/actions/runs/50456020721) queued and CSS Fuzz run [50456020762](https://github.com/jilieryuyi/go-headless/actions/runs/50456020762) in progress at inspection.
 - Validation remains pending until exact-head results are available; continued development is not gated on these runs.
+
+## Incremental development plan — Stage 614
+
+- [x] Added `TestCSSWhereForgivesInvalidUTF8BranchesWithoutAddingSpecificity` in root `css_test.go`.
+- [x] Verified forgiving `:where()` recovery retains a valid branch after an invalid UTF-8 branch.
+- [x] Asserted `:where()` specificity remains zero.
+- [x] Verified a class selector wins the cascade over the recovered `:where()` rule.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `85b80c070421c01ca5ad89eed99105d5ae64fc1d`. CI failure or queue delay does not block Stage 615.
+- Detailed record: [614-stage-2-css-where-invalid-utf8-forgiving-recovery.md](614-stage-2-css-where-invalid-utf8-forgiving-recovery.md).
