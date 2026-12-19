@@ -6151,7 +6151,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Audit nested forgiving `:is()` / `:where()` alternatives with leading relative combinators and comment/whitespace boundaries.
 - [ ] Add only missing regression cases; preserve the unforgiving outer `:has()` relative-list contract.
 - [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
-- [x] Track exact-head Go test/vet and bounded CSS fuzz independently; Go Test/Vet run 50486397140 passed on all three platforms, fuzz 50486397145 still in progress.
+- [x] Track exact-head Go test/vet and bounded CSS fuzz independently; Go Test/Vet run 50486397140 and CSS fuzz run 50486397145 both passed.
 
 
 ### Stage 697 verification
