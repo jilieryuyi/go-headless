@@ -6772,5 +6772,6 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify neutral-only text nodes do not stop traversal before a later strong text node.
 - [x] Verify descendant tree order and bidi formatting/isolation controls before strong characters.
 - [x] Keep regressions in root `css_test.go`; no production defect was reproduced.
-- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- [x] Go Test/Vet run 50489079467 passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz run 50489079461 remains in progress.
 - Detailed record: [724-stage-2-css-dir-first-strong-tree-order.md](724-stage-2-css-dir-first-strong-tree-order.md).
