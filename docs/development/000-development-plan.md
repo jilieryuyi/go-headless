@@ -7318,3 +7318,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Implementation [0cee45b](https://github.com/jilieryuyi/go-headless/commit/0cee45bf7d70fbcd460bcea9243f81fa16cc6932); tests [e48f23f](https://github.com/jilieryuyi/go-headless/commit/e48f23f3fade78edae9d7c0dbd21a48348de41e3).
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; continue independently of CI.
 - Detailed plan: [779-stage-page-accessor-and-stale-event-synchronization.md](development/779-stage-page-accessor-and-stale-event-synchronization.md).
+
+
+## Stage 780 — Suppress stale OnLoad dispatch after reentrant navigation
+
+**Status: implementation and colocated regression tests committed; exact-head CI pending**
+
+- [x] Guard OnLoad dispatch by active Document identity.
+- [x] Re-check active Document before each callback and stop the old callback batch if a callback navigates to a replacement page.
+- [x] Add root page_test.go regressions for OnChange-triggered and OnLoad-triggered reentrant navigation.
+- [x] Implementation [7702ed5](https://github.com/jilieryuyi/go-headless/commit/7702ed58d78179c3461f6857de14f17fd894c3b9); tests [8c222f7](https://github.com/jilieryuyi/go-headless/commit/8c222f77c1553f21807e512a6e00f32b644da0a8).
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; continue independently of CI.
+- Detailed plan: [780-stage-onload-stale-dispatch-reentrancy.md](development/780-stage-onload-stale-dispatch-reentrancy.md).
