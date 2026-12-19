@@ -26075,3 +26075,59 @@ func TestCSSHasMixedSiblingListUsesForgivingIsAlternatives(t *testing.T) {
 		t.Errorf("invalid top-level :has() branch yielded %d selectors, want none", len(invalidOuter))
 	}
 }
+
+
+// TestCSSHasRelativeListCommentBoundaries verifies comments adjacent to
+// relative combinators, branch commas, and nested forgiving :is() tokens are
+// removed without changing matching or normalized selector serialization.
+func TestCSSHasRelativeListCommentBoundaries(t *testing.T) {
+	const clean = "div:has(+ span:is(.adjacent, >), ~ span:is(.later, #))"
+	const commented = "div:has(/*lead*/+/**/span:is(/*inner*/.adjacent, >)/*tail*/,/*branch*/~/**/span:is(/*inner*/.later, #)/*end*/)"
+	cleanSelectors := parseSelectorList(clean)
+	commentedSelectors := parseSelectorList(commented)
+	if len(cleanSelectors) != 1 || len(commentedSelectors) != 1 {
+		t.Fatalf("clean/commented selector counts = %d/%d, want one each", len(cleanSelectors), len(commentedSelectors))
+	}
+
+	makeAnchor := func(adjacent, later bool) *xhtml.Node {
+		root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+		anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+		root.AppendChild(anchor)
+		if adjacent {
+			root.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "span", Attr: []xhtml.Attribute{{Key: "class", Val: "adjacent"}}})
+		} else {
+			root.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "em"})
+		}
+		if later {
+			root.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "span", Attr: []xhtml.Attribute{{Key: "class", Val: "later"}}})
+		}
+		return anchor
+	}
+	for _, fixture := range []struct {
+		name string
+		node *xhtml.Node
+		want bool
+	}{
+		{name: "adjacent", node: makeAnchor(true, false), want: true},
+		{name: "general sibling", node: makeAnchor(false, true), want: true},
+		{name: "no matching sibling", node: makeAnchor(false, false), want: false},
+	} {
+		cleanMatch := cleanSelectors[0].matches(fixture.node)
+		commentedMatch := commentedSelectors[0].matches(fixture.node)
+		if cleanMatch != fixture.want || commentedMatch != fixture.want {
+			t.Errorf("%s matching clean/commented = %v/%v, want %v", fixture.name, cleanMatch, commentedMatch, fixture.want)
+		}
+	}
+	if got, want := selectorSpecificity(commentedSelectors[0]), selectorSpecificity(cleanSelectors[0]); got != want {
+		t.Errorf("commented specificity = %+v, clean specificity = %+v", got, want)
+	}
+	cleanSerialized := serializeCSSSelectorList(cleanSelectors)
+	commentedSerialized := serializeCSSSelectorList(commentedSelectors)
+	if commentedSerialized != cleanSerialized {
+		t.Errorf("commented selector normalized to %q, want %q", commentedSerialized, cleanSerialized)
+	}
+	if roundTrip := parseSelectorList(commentedSerialized); len(roundTrip) != 1 ||
+		serializeCSSSelectorList(roundTrip) != commentedSerialized {
+		t.Errorf("normalized selector %q did not round-trip idempotently", commentedSerialized)
+	}
+}
