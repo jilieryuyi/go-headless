@@ -26951,3 +26951,17 @@ func TestCSSLangCanonicalizationKeepsNonSuppressScript(t *testing.T) {
 		t.Errorf("extended filtering of %q by %q failed", tag, rangeValue)
 	}
 }
+
+
+func TestCSSLangCanonicalizationPreservesUnknownValidAndRejectsMalformedTags(t *testing.T) {
+	unknown := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-foobar"}}}
+	if !matchesCSSLanguage(unknown, []string{"en-foobar"}) {
+		t.Fatal("well-formed unregistered variant was not preserved for extended filtering")
+	}
+	for _, value := range []string{"en--US", "en_US", "en-", "-en"} {
+		node := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: value}}}
+		if matchesCSSLanguage(node, []string{"en"}) {
+			t.Errorf("malformed language tag %q matched :lang(en)", value)
+		}
+	}
+}
