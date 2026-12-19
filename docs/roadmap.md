@@ -5221,17 +5221,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 524 — Selector comment boundaries adjacent to CSS escapes
-**Status: PLANNED**
-
-- [x] Reviewed existing selector comment, string, escape, and nested-list tests.
-- [ ] Add a compact adjacent-comment/escape regression matrix.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet where available.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures or queue delays do not stop the next stage.
-- Detailed record: [524-stage-2-css-comment-escape-adjacency.md](development/524-stage-2-css-comment-escape-adjacency.md).
-
-
-### Stage 524 — Selector comment boundaries adjacent to CSS escapes
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Added escaped slash/star and actual-comment adjacency regression cases.
@@ -5243,18 +5232,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Latest Go run 4519: Ubuntu passed; Windows running and macOS queued. CSS Fuzz run 745 running.
 - [ ] Complete Windows/macOS and Fuzz validation.
 - Detailed record: [524-stage-2-css-comment-escape-adjacency.md](development/524-stage-2-css-comment-escape-adjacency.md).
-
-
-### Stage 525 — Escaped line continuations in selector tokenization
-**Status: PLANNED**
-
-- [x] Reviewed existing relative-selector and declaration-string continuation coverage.
-- [ ] Add direct generic tokenizer and selector-list regression tests for LF/CRLF.
-- [ ] Fix any demonstrated production defect, if present.
-- [x] Initial Go run 4511 failed on the preceding Stage 524 assertion before reaching these tests.
-- [x] Latest combined Go run 4519 includes these tests; Ubuntu passed, Windows running, macOS queued; CSS Fuzz run 745 running.
-- [ ] Complete cross-platform and Fuzz validation.
-- Detailed record: [525-stage-2-css-selector-string-continuations.md](development/525-stage-2-css-selector-string-continuations.md).
 
 
 ### Stage 525 — Escaped line continuations in selector tokenization
@@ -5270,17 +5247,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 526 — Comment-only branches in forgiving and unforgiving selector lists
-**Status: PLANNED**
-
-- [x] Inspected `parseSelectorList` and `parseCSSUnforgivingSelectorList` branch handling.
-- [ ] Add comment-only branch regression matrix.
-- [ ] Fix any demonstrated behavior defect, if present.
-- [x] Latest combined Go run 4519: Ubuntu and Windows passed; macOS remains queued. CSS Fuzz run 745 remains in progress.
-- [ ] Complete macOS and Fuzz validation.
-- Detailed record: [526-stage-2-css-comment-only-selector-branches.md](development/526-stage-2-css-comment-only-selector-branches.md).
-
-
-### Stage 526 — Comment-only branches in forgiving and unforgiving selector lists
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Added forgiving-list coverage for leading, middle, consecutive, and trailing comment-only branches.
@@ -5289,3 +5255,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit CI; continue regardless of CI queue/failure.
 - Detailed record: [526-stage-2-css-comment-only-selector-branches.md](development/526-stage-2-css-comment-only-selector-branches.md).
+
+
+### Stage 527 — Selector comments adjacent to combinators and compound boundaries
+**Status: PLANNED**
+
+- [x] Inspected current tokenizer comment removal and combinator tokenization.
+- [ ] Add focused comment/combinator adjacency matrix.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 528.
+- Detailed record: [527-stage-2-css-selector-comment-combinator-boundaries.md](development/527-stage-2-css-selector-comment-combinator-boundaries.md).
