@@ -1,8 +1,8 @@
 package goheadless
 
 import (
-	"context"
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -106,6 +106,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	for range pendingChanges {
 		p.notifyChange(doc)
 	}
+	doc.onChange = func() { p.notifyChange(doc) }
 	for _, callback := range append([]func(*Page){}, p.onLoad...) { callback(p) }
 	return nil
 }
