@@ -5265,8 +5265,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered actual whitespace around comments and escaped combinators.
 - [x] Added parser/serializer integration tests.
 - [x] No production-code defect demonstrated; production code remains unchanged.
-- [ ] Run focused/full Go tests and vet; exact-commit CI lookup has not returned runs yet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 528.
+- [x] Go run 4529: Ubuntu and Windows passed; macOS remained queued at last check.
+- [x] CSS Fuzz run 746 was in progress at last check.
+- [ ] Complete macOS and CSS Fuzz validation.
 - Detailed record: [527-stage-2-css-selector-comment-combinator-boundaries.md](development/527-stage-2-css-selector-comment-combinator-boundaries.md).
 
 
