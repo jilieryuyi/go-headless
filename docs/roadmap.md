@@ -3694,7 +3694,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 383 — Decode CSS escapes in at-rule keywords
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify raw-only at-rule keyword matching and fixed-length namespace prelude slicing.
-- [ ] Decode CSS escapes in at-keyword identifiers.
-- [ ] Add colocated escaped-keyword regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 384.
+- [x] Decode CSS escapes in at-keyword identifiers (`cd0ffed`).
+- [x] Add colocated escaped-keyword regressions in css_test.go (`103f8d3`).
+- [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `103f8d33d661c8d03fa9438f490e17de61be71bf`; CI does not block Stage 384.
 - Detailed record: [383-stage-2-css-at-rule-escape-decoding.md](development/383-stage-2-css-at-rule-escape-decoding.md).
