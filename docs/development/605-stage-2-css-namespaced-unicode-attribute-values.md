@@ -17,3 +17,10 @@ Extend namespace-qualified attribute selector round-trip coverage from Unicode l
 - Target `main` directly.
 - Keep CSS tests together in root `css_test.go`.
 - Update the aggregate plan and roadmap as progress changes.
+
+
+## CI snapshot
+- Test commit: `15dfeb9ba20feb55a29e9a9da1606044f76ad571`.
+- Go [50454200206](https://github.com/jilieryuyi/go-headless/actions/runs/50454200206): queued.
+- CSS relative-selector Fuzz [50454200256](https://github.com/jilieryuyi/go-headless/actions/runs/50454200256): in progress.
+- Local Go tests and `go vet` unavailable because the container could not resolve `github.com`. CI queue delays do not block Stage 606.
