@@ -13740,3 +13740,65 @@ func TestCSSVarFunctionIdentifiersIgnoreEmbeddedComments(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSVarFunctionIdentifiersPreserveEscapesAcrossComments(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		custom map[string]string
+		want  string
+	}{
+		{
+			name: "hex escape before embedded comment",
+			input: `v\\61/**/r(--tone)`,
+			custom: map[string]string{"--tone": "blue"},
+			want: "blue",
+		},
+		{
+			name: "hex escape after embedded comment",
+			input: `v/**/\\61r(--tone)`,
+			custom: map[string]string{"--tone": "green"},
+			want: "green",
+		},
+		{
+			name: "escaped custom property name",
+			input: `v/**/ar(--t\\6f ne)`,
+			custom: map[string]string{"--tone": "purple"},
+			want: "purple",
+		},
+		{
+			name: "hex escape whitespace terminator",
+			input: `\\76 ar(--tone)`,
+			custom: map[string]string{"--tone": "orange"},
+			want: "orange",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			open, ok := findCSSVarFunctionOpen(tc.input, 0)
+			if !ok || open != strings.IndexByte(tc.input, '(') {
+				t.Fatalf("findCSSVarFunctionOpen() = (%d, %v)", open, ok)
+			}
+			if !containsCSSVarFunction(tc.input) {
+				t.Fatal("containsCSSVarFunction() = false, want true")
+			}
+			if got, want := cssCustomPropertyReferences(tc.input), []string{"--tone"}; !reflect.DeepEqual(got, want) {
+				t.Fatalf("cssCustomPropertyReferences() = %#v, want %#v", got, want)
+			}
+			if got, ok := resolveCSSVariables(tc.input, tc.custom, nil); !ok || got != tc.want {
+				t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, tc.want)
+			}
+		})
+	}
+}
+
+func TestCSSVarFunctionIdentifierRejectsEscapedNewline(t *testing.T) {
+	input := "v\\\nar(--tone)"
+	if _, ok := findCSSVarFunctionOpen(input, 0); ok {
+		t.Fatal("findCSSVarFunctionOpen() accepted an escaped newline in an identifier")
+	}
+	if containsCSSVarFunction(input) {
+		t.Fatal("containsCSSVarFunction() accepted an escaped newline in an identifier")
+	}
+}
