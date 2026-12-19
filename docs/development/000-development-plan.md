@@ -5624,3 +5624,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] `go vet` passed on Ubuntu, Windows, and macOS for the same commit.
 - [x] Includes Stage 636 structural sibling tests and Stage 637 namespace-aware of-type tests.
 - [ ] CSS relative-selector fuzz remained in progress at the last check.
+
+
+## Incremental development plan — Stage 638
+
+- [x] Added `TestCSSStructuralFunctionalSelectorsMatchAndCascade` in root `css_test.go`.
+- [x] Covered structural matching nested through `:has()`, `:is()`, `:where()`, and `:not()`.
+- [x] Asserted match sets, functional-pseudo specificity, and serialization round-trip.
+- [x] Verified computed-style cascade: `:where()` contributes zero specificity while `:is()`/`:not()` use their maximum argument specificity.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; failures or queue delays do not block Stage 639.
+- Detailed record: [638-stage-2-css-structural-functional-cascade.md](638-stage-2-css-structural-functional-cascade.md).
