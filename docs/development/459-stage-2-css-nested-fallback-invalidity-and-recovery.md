@@ -16,12 +16,12 @@ Verify nested fallback evaluation: an invalid nested fallback makes the enclosin
 
 ## Progress
 
-- [ ] Audit recursive fallback evaluation and short-circuit behavior.
-- [ ] Add nested-invalid, nested-recovery, and unused-fallback tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `resolveCSSVariablesWithCycle`: fallback branches are evaluated recursively only when the primary reference is unresolved; successful primary references short-circuit fallback evaluation.
+- [x] Add `TestCSSNestedVarFallbackInvalidityAndRecovery` in root `css_test.go`, covering invalid nested fallback inheritance, deeper fallback recovery, and an unused invalid fallback branch.
+- [x] No implementation change indicated by audit; recursive fallback handling and short-circuiting already implement the expected behavior.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `11ede550aa5247626e145a52b8d44f9912dfa136` checked; workflow runs: no workflow runs returned yet.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
