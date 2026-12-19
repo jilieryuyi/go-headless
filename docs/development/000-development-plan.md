@@ -4027,3 +4027,18 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Asserted `splitCSS` boundaries and top-level parsed selector count.
 - [ ] Verify exact-commit CI jobs; workflow lookup for `3bd288d4ed5ebad52c009b7005c08ad8eec1c780` did not yet return runs.
 - Detailed record: [520-stage-2-css-escaped-nested-selector-delimiters.md](520-stage-2-css-escaped-nested-selector-delimiters.md).
+
+
+## Development progress synchronization — Stages 521–542
+
+The detailed stage-by-stage source of truth for recent CSS parser work is `docs/roadmap.md`; this checkpoint synchronizes the long-running development plan with that roadmap.
+
+- [x] Stages 521–537: selector escape, string, comment, functional pseudo-class, and attribute-selector boundaries were incrementally covered; see the roadmap and individual stage records.
+- [x] Stage 538: namespace-qualified attribute-selector comment boundaries.
+- [x] Stage 539: namespace propagation through nested functional selectors.
+- [x] Stage 540: comments in `@namespace` preludes.
+- [x] Stage 541: escaped namespace prefix and URL token boundaries; corrected the escape-terminator fixture to distinguish consumed terminator whitespace from a real separator.
+- [x] Stage 542: escaped `@namespace` at-rule keyword and URL-function comment boundaries.
+- [ ] Exact-head Go test/vet and CSS Fuzz validation for Stages 541–542 remains pending; CI queue/failure does not block Stage 543.
+- [ ] Continue Stage 543 with adjacent escape/comment cases in namespace URI token decoding and malformed-token recovery, changing production code only when a regression demonstrates a defect.
+- All CSS regressions remain colocated in root `css_test.go`; detailed records remain under `docs/development/`.
