@@ -6875,3 +6875,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify case-insensitive type matching and invalid-type fallback; keep tests in root `css_test.go`.
 - [ ] Run exact-head Go Test/Vet and CSS fuzz independently; CI does not gate continued development.
 - Detailed record: [731-stage-2-css-dir-input-state-conformance.md](731-stage-2-css-dir-input-state-conformance.md).
+
+
+## Incremental development plan — Stage 731
+
+- [x] Verify CSS `direction: rtl` alone does not change a default-LTR element's `:dir()` match.
+- [x] Verify HTML `dir=rtl` remains directionally RTL even when CSS sets `direction: ltr`.
+- [x] Verify computed CSS `direction` declarations still apply normally.
+- [x] Keep regression tests in root `css_test.go`; no production change unless a failure is reproduced.
+- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Test commit: `8b54de3385b0e66cdb07bacfbc7169d413a535b4`.
+- Detailed record: [731-stage-2-css-dir-css-direction-independence.md](731-stage-2-css-dir-css-direction-independence.md).
