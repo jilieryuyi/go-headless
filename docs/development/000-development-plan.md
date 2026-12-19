@@ -4277,3 +4277,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production-code change was required.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 559.
 - Detailed record: [558-stage-2-css-has-specificity-after-recovery.md](558-stage-2-css-has-specificity-after-recovery.md).
+
+
+## CI update — Stages 556–558
+
+- Stage 556 CSS Fuzz runs `50447720468` and `50447794220`: success. Go runs `50447720520` and `50447794162`: queued.
+- Stage 557 CSS Fuzz `50447941590`: in progress; Go `50447941598`: queued.
+- Stage 558 CSS Fuzz `50448100421`: in progress; Go `50448100397`: queued.
+- Continue implementation while queued checks execute; do not mark Go validation complete prematurely.

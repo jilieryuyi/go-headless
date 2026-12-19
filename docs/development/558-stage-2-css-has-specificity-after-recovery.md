@@ -13,7 +13,8 @@ Verify selector specificity is computed from the surviving valid relative-select
 - [x] Inspected `maxCSSSelectorListSpecificityFromRelative`; it reuses `parseCSSRelativeSelectorList`.
 - [x] Added `TestCSSHasSpecificityIgnoresDiscardedInvalidBranches` with invalid ID-bearing branches in both list orders.
 - [x] No production-code defect demonstrated; relative specificity already reuses the corrected forgiving parser.
-- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
+- [ ] CSS relative-selector Fuzz is in progress on test commit `5abb8265f274aacf8cdb469d06575e1e0dd79a7f` ([50448100421](https://github.com/jilieryuyi/go-headless/actions/runs/50448100421)).
+- [ ] Go CI is queued ([50448100397](https://github.com/jilieryuyi/go-headless/actions/runs/50448100397)); stage validation pending.
 - [ ] Continue Stage 559 regardless of CI queue/failure.
 
 ## Acceptance

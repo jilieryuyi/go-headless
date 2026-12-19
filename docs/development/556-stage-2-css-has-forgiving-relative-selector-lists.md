@@ -13,7 +13,8 @@ Implement the forgiving-relative-selector-list behavior required for `:has()`: d
 - [x] Inspected `parseCSSRelativeSelectorList` and confirmed it rejected the entire list on the first invalid branch.
 - [x] Added `TestCSSHasForgivingRelativeSelectorList` for valid-first, valid-last, and all-invalid cases.
 - [x] Updated the parser to skip invalid branches and fail only when no valid branches remain.
-- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
+- [x] CSS relative-selector Fuzz passed on implementation commit `4a25291fb48110e689c800b2ef7cd09ac02e923a` ([50447720468](https://github.com/jilieryuyi/go-headless/actions/runs/50447720468)) and corrected-test commit `dcbe2fc32cf534fb0efdd2fcec7f57fc8bde2a66` ([50447794220](https://github.com/jilieryuyi/go-headless/actions/runs/50447794220)).
+- [ ] Go CI remains queued ([50447720520](https://github.com/jilieryuyi/go-headless/actions/runs/50447720520), [50447794162](https://github.com/jilieryuyi/go-headless/actions/runs/50447794162)); stage validation pending.
 - [ ] Continue Stage 557 regardless of CI queue/failure.
 
 ## Acceptance

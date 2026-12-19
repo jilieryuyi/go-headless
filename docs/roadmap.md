@@ -5764,3 +5764,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 559 regardless of CI queue/failure.
 - Detailed record: [558-stage-2-css-has-specificity-after-recovery.md](development/558-stage-2-css-has-specificity-after-recovery.md).
+
+
+### CI update — Stages 556–558
+- Stage 556 CSS Fuzz succeeded on implementation commit `4a25291fb48110e689c800b2ef7cd09ac02e923a` (`50447720468`) and corrected-test commit `dcbe2fc32cf534fb0efdd2fcec7f57fc8bde2a66` (`50447794220`); both corresponding Go runs remain queued (`50447720520`, `50447794162`).
+- Stage 557 CSS Fuzz `50447941590` is in progress; Go `50447941598` queued.
+- Stage 558 CSS Fuzz `50448100421` is in progress; Go `50448100397` queued.
+- No Go validation is claimed as complete.
