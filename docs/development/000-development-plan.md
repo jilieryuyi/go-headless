@@ -5730,3 +5730,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added colocated form-state matching through direct-child `:has()` and `:nth-child(... of ...)` filters.
 - [x] Covered nested `:is()`, matching, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Exact-head Go/vet and CSS fuzz validation pending.
+
+
+#### Stage 642 CI correction
+
+- [x] Fixed the disabled-control expectation: disabled controls are still optional, so `:where(:optional)` matches them.
+- [ ] Corrected-head Go/vet and CSS fuzz validation pending for `b7676ff3` and subsequent cumulative test head.
