@@ -5199,3 +5199,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Exact-head Go run [50454597397](https://github.com/jilieryuyi/go-headless/actions/runs/50454597397) and CSS Fuzz run [50454597377](https://github.com/jilieryuyi/go-headless/actions/runs/50454597377) were queued at inspection; do not mark validation complete until exact-head results are available.
 - [ ] Continue investigating remaining `:has()`, comments, namespace, escaped-control-value, and forgiving-list failures; proceed with Stage 609 regardless of CI queue/failure.
 - Detailed record: [608-stage-2-css-selector-ci-regression-triage.md](608-stage-2-css-selector-ci-regression-triage.md).
+
+
+## Incremental development plan — Stage 609
+
+- [x] Reviewed Stage 604 CI logs and identified comment-boundary failures in namespaced attribute selectors and quoted values.
+- [ ] Add isolated colocated tests for comments around namespace separators/operators and comment-like text inside quoted values.
+- [ ] Compare top-level and nested functional pseudo-class parsing.
+- [ ] Fix only a reproduced tokenization/normalization defect while preserving quoted strings and CSS escapes.
+- [ ] Assert matching, round-trip serialization, specificity, and computed style.
+- [ ] Run focused/full tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 610.
+- Detailed record: [609-stage-2-css-selector-comment-token-boundaries.md](609-stage-2-css-selector-comment-token-boundaries.md).
