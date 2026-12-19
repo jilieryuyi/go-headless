@@ -4511,11 +4511,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [458-stage-2-css-custom-property-cascade-before-invalidation.md](development/458-stage-2-css-custom-property-cascade-before-invalidation.md).
 
 ### Stage 459 — Nested var() fallback invalidity and recovery
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit recursive fallback evaluation and short-circuit behavior.
-- [ ] Test nested invalid fallback restoring inherited custom-property values.
-- [ ] Test deeper nested fallback recovery and unused invalid fallback branches.
-- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 460.
+- [x] Audit recursive fallback evaluation and short-circuit behavior.
+- [x] Add `TestCSSNestedVarFallbackInvalidityAndRecovery` for nested invalid fallback restoring inherited custom-property values.
+- [x] Test deeper nested fallback recovery and unused invalid fallback branches.
+- [x] Keep tests in root `css_test.go`; no implementation change was needed.
+- [ ] Focused/full tests and vet not independently run; test-head `11ede550aa5247626e145a52b8d44f9912dfa136`: Go queued [50427702148](https://github.com/jilieryuyi/go-headless/actions/runs/50427702148); CSS has relative-selector fuzz queued [50427702128](https://github.com/jilieryuyi/go-headless/actions/runs/50427702128). CI does not block Stage 460.
 - Detailed record: [459-stage-2-css-nested-fallback-invalidity-and-recovery.md](development/459-stage-2-css-nested-fallback-invalidity-and-recovery.md).
