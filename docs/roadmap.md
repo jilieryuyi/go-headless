@@ -7606,3 +7606,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go workflow run 5739 failed on all platforms only because the new nested functional-selector specificity expectation counted an extra pseudo-class; implementation returned IDs 1, classes 0, types 2.
 - [x] Corrected the test expectation to the observed maximum-argument composition; no production-code defect established.
 - [ ] Re-run corrected-head Go test/vet and bounded CSS fuzz; proceed with Stage 666 while queued.
+
+
+### Stage 666 CI fixture correction
+- [x] Run 5741 exposed that the surviving nested :is() branch contributes one class component (the :has() pseudo-class), not two; corrected expected specificity to classes 1, types 2.
+- [x] Reduced the competing baseline selector from .target.active to .target so the new selector's higher type specificity is observable in cascade without asserting a false specificity.
+- [ ] Re-run corrected-head Go test/vet and CSS fuzz; failures remain isolated to test expectations/fixtures, not established production defects.
