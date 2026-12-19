@@ -8843,3 +8843,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [ ] Stage 732 — add CSS `:dir(auto)` integration coverage for newline-delimited `pre` content, first-strong ordering across paragraphs, and neutral-only fallback. Record: [732-stage-2-css-dir-auto-pre-newline-coverage.md](development/732-stage-2-css-dir-auto-pre-newline-coverage.md).
+
+
+### Stage 733 — CSS :dir() independent of language metadata
+- [x] Verify language-only metadata does not set directionality.
+- [x] Verify explicit `dir=rtl` and `dir=auto` remain authoritative regardless of `lang`.
+- [x] Verify `:lang()` and `:dir()` compose independently in selector matching and cascade.
+- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- Detailed record: [733-stage-2-css-dir-lang-direction-independence.md](development/733-stage-2-css-dir-lang-direction-independence.md).
