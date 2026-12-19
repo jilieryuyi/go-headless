@@ -30,3 +30,10 @@ Verify that HTML form-state pseudo-classes remain correctly matched when used in
 ## Validation
 
 Exact-head Go and CSS fuzz CI pending.
+
+
+## CI correction
+
+- Initial Stage 643 test commit `327e39513116b89b5baf44a814746f346dd30973` exposed an incorrect specificity expectation: `:nth-child()` contributes its own pseudo-class specificity in addition to the maximum specificity of its `of` filter.
+- Updated both nth-filter expectations to two class components plus one type component in `e60e810a49368a72ac79e58afadc64cb1d4e8a2f`.
+- No production behavior change was required; exact-head rerun pending.
