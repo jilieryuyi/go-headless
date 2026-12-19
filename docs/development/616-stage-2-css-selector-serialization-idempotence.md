@@ -1,6 +1,6 @@
 # Stage 616 — Repeated CSS selector serialization idempotence
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: VALIDATED — ALL GO PLATFORMS AND CSS FUZZ PASSED**
 
 ## Objective
 Verify repeated parse/serialize cycles converge to a stable selector representation for escaped identifiers, attribute names/values, and nested functional selectors.
@@ -11,7 +11,9 @@ Verify repeated parse/serialize cycles converge to a stable selector representat
 - [x] Ran three parse/serialize cycles in the regression and asserted serialized output stabilizes after canonicalization.
 - [x] Asserted matching, specificity, and computed-style cascade remain unchanged across cycles.
 - [x] No reproducible defect was demonstrated; no production change was needed.
-- [ ] Test commit: `8c644982dd1b4179f7bf931ef78ffda41d3234a0`. Exact-head Go run [50456394430](https://github.com/jilieryuyi/go-headless/actions/runs/50456394430) and CSS Fuzz [50456394446](https://github.com/jilieryuyi/go-headless/actions/runs/50456394446) were queued at inspection. CI failure or queue delay does not block Stage 617.
+- [x] Test commit: `8c644982dd1b4179f7bf931ef78ffda41d3234a0`.
+- [x] Go run [50456394430](https://github.com/jilieryuyi/go-headless/actions/runs/50456394430): Ubuntu, Windows, and macOS passed.
+- [x] CSS Fuzz run [50456394446](https://github.com/jilieryuyi/go-headless/actions/runs/50456394446): passed.
 
 ## Constraints
 - Work directly on `main`.
