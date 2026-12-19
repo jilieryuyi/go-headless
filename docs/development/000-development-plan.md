@@ -4063,7 +4063,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 544
 
 - [x] Plan namespace prelude ordering coverage around comment-bearing `@import` and block at-rules.
-- [ ] Add colocated tests in root `css_test.go`.
-- [ ] Fix production behavior only if demonstrated by tests.
+- [x] Added colocated tests in root `css_test.go` for comment-bearing imports and block at-rules.
+- [x] No production-code defect demonstrated; prelude state handling remains unchanged.
 - [ ] Record focused/full Go, vet, and exact-head CI status; failures/queue delays do not block Stage 545.
 - Detailed record: [544-stage-2-css-namespace-prelude-ordering-comments.md](544-stage-2-css-namespace-prelude-ordering-comments.md).
