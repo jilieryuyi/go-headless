@@ -5694,7 +5694,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Reviewed functional pseudo-class matching and namespace propagation in relative selector compounds.
 - [x] Verified nested `:is()` / `:where()` positive cases in mixed `+` / `~` chains.
 - [x] Added `:not()` / nested functional negative cases and namespace controls.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] No production defect demonstrated; existing nested parser behavior is retained.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 555 regardless of CI queue/failure.
 - Detailed record: [554-stage-2-css-has-functional-sibling-chains.md](development/554-stage-2-css-has-functional-sibling-chains.md).
@@ -5736,12 +5736,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 557 — Nested forgiving and unforgiving lists inside `:has()`
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected nested selector-list parsing and comment handling.
-- [ ] Verify `:is()` forgiving alternatives survive inside a `:has()` relative branch.
-- [ ] Verify invalid `:not()` arguments invalidate only their containing relative branch.
-- [ ] Verify empty comma branches and comments preserve neighboring valid branches.
+- [x] Added nested `:is()` forgiving alternatives inside a `:has()` relative branch.
+- [x] Added invalid nested `:not()` arguments beside a valid sibling branch, and an all-invalid counterpart.
+- [x] Added empty comma branch and comment-separated invalid branch controls.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 558 regardless of CI queue/failure.

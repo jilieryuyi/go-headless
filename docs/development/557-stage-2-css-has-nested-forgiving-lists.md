@@ -12,8 +12,8 @@ Verify nested selector-list error handling composes correctly inside forgiving `
 
 ## Progress
 - [x] Inspected `parseSelectorList`, `parseCSSUnforgivingSelectorList`, and `splitCSS` comment handling.
-- [ ] Add nested `:is()` / `:not()` composition tests.
-- [ ] Add empty-branch and comment recovery tests.
+- [x] Added `TestCSSHasNestedForgivingAndUnforgivingLists` for nested `:is()` and invalid `:not()` branches.
+- [x] Included an empty comma branch and comment-separated invalid branch alongside a valid branch.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 558 regardless of CI queue/failure.
@@ -24,4 +24,7 @@ Verify nested selector-list error handling composes correctly inside forgiving `
 - Invalid or empty `:has()` branches do not poison valid neighboring branches.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
+
+## Source correction
+- [x] Corrected the Go test's CSS source separators before CI validation.

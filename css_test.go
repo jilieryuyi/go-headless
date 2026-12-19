@@ -16893,9 +16893,9 @@ func TestCSSHasNestedForgivingAndUnforgivingLists(t *testing.T) {
 	child.Parent = anchor
 	anchor.FirstChild = child
 
-	rules := parseCSS("section:has(> :is(.valid, :unsupported)) { color: red; }\\n"+
-		"section:has(> :not(.valid, :unsupported), > .valid) { color: blue; }\\n"+
-		"section:has(> :not(.valid, :unsupported)) { color: green; }\\n"+
+	rules := parseCSS("section:has(> :is(.valid, :unsupported)) { color: red; }\n"+
+		"section:has(> :not(.valid, :unsupported), > .valid) { color: blue; }\n"+
+		"section:has(> :not(.valid, :unsupported)) { color: green; }\n"+
 		"section:has(> .valid, /* ignored branch follows */ , > :unsupported) { color: purple; }", 0)
 	if len(rules) != 3 {
 		t.Fatalf("parseCSS returned %d rules, want 3 (invalid-only nested :not() must be discarded)", len(rules))
