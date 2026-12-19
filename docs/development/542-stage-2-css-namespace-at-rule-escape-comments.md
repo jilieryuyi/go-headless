@@ -24,5 +24,9 @@ Verify comment removal preserves CSS tokenization when an escaped `@namespace` a
 - Each rule's namespace-qualified selector matches an element with the expected namespace URI.
 - No whitespace is synthesized or removed beyond CSS comment and escape-token semantics.
 
+- [x] Exact-head Go run [4733](https://github.com/jilieryuyi/go-headless/actions/runs/50446206126) was queued on Ubuntu, Windows, and macOS at last check.
+- [x] Exact-head CSS Fuzz run [786](https://github.com/jilieryuyi/go-headless/actions/runs/50446206154) was in progress at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block the next stage.
+
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
