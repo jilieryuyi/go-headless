@@ -4281,3 +4281,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Reject mixed `inherit`, `initial`, `unset`, `revert`, and `revert-layer` before border width expansion (`e0d728e`).
 - [ ] CI pending for implementation commit; local tests/vet not run. CI does not block Stage 436.
 - Detailed record: [435-stage-2-css-var-border-wide-keyword-components.md](development/435-stage-2-css-var-border-wide-keyword-components.md).
+
+
+### Stage 436 — CSS variable-backed border shorthand CSS-wide keyword casing
+**Status: PLANNED**
+
+- [x] Stage 435 rejects mixed CSS-wide keyword components before border width expansion.
+- [ ] Add root `css_test.go` coverage for mixed-case keywords and nested fallback substitution.
+- [ ] Fix only demonstrated casing gaps; track Go CI and CSS fuzz independently. CI does not block Stage 437.
+- Detailed record: [436-stage-2-css-var-border-wide-keyword-casing.md](development/436-stage-2-css-var-border-wide-keyword-casing.md).
