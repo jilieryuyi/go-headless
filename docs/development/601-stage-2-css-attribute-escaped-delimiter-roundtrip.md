@@ -12,8 +12,9 @@ Verify escaped closing brackets, parentheses, and quotes in attribute names/valu
 ## Progress
 - [x] Reviewed serializer handling for escaped delimiters and nested functional arguments.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate escaped delimiter round-trip cases.
-- [ ] Fix serialization only if a demonstrated regression exists.
+- [x] Added `TestCSSAttributeEscapedDelimiterRoundTrip` in root `css_test.go` for escaped `]`, `)`, and quotes in attribute names, escaped delimiters/backslashes in quoted values, and malformed trailing escapes.
+- [x] Asserted original and serialized/reparsed selectors preserve matching; malformed trailing escapes fail closed.
+- [x] No new delimiter serialization defect demonstrated.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 602.
 
 ## Acceptance
@@ -22,4 +23,10 @@ Verify escaped closing brackets, parentheses, and quotes in attribute names/valu
 - Malformed trailing escapes fail closed.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50453383799](https://github.com/jilieryuyi/go-headless/actions/runs/50453383799): queued.
+- CSS relative-selector Fuzz [50453383619](https://github.com/jilieryuyi/go-headless/actions/runs/50453383619): in progress.
+- Exact-head validation remains pending; CI delay does not block Stage 602.
