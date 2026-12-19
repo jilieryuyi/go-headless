@@ -1125,7 +1125,7 @@ func TestElementMutationsNotifyOwningDocument(t *testing.T) {
 
 
 func TestJavaScriptDOMBridgeReflectsElementPropertiesAndMethods(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target">before</div></body></html>`))
+	doc, err := parseDocument(strings.NewReader(`<html><head><title>before</title></head><body><div id="target">before</div></body></html>`))
 	if err != nil { t.Fatal(err) }
 	changes := 0
 	doc.onChange = func() { changes++ }
@@ -1137,11 +1137,13 @@ func TestJavaScriptDOMBridgeReflectsElementPropertiesAndMethods(t *testing.T) {
 		target.textContent = "after";
 		target.setAttribute("data-state", "ready");
 		target.className = "active";
+		document.title = "updated";
 	`); err != nil { t.Fatal(err) }
 
 	target := doc.GetElementByID("target")
 	if got := target.TextContent(); got != "after" { t.Fatalf("TextContent() = %q, want after", got) }
-	if changes != 3 { t.Fatalf("DOM bridge change notifications = %d, want 3", changes) }
+	if changes != 4 { t.Fatalf("DOM bridge change notifications = %d, want 4", changes) }
+	if got := doc.Title(); got != "updated" { t.Fatalf("Document.Title() = %q, want updated", got) }
 	if got, ok := target.GetAttribute("data-state"); !ok || got != "ready" {
 		t.Fatalf("data-state = %q, %v; want ready", got, ok)
 	}
