@@ -5762,3 +5762,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added colocated coverage for `:valid`, `:invalid`, `:in-range`, and `:out-of-range` through `:is()`, `:where()`, and `:not()`.
 - [x] Covered in-range, out-of-range, and required-empty number inputs; asserted matching, specificity, round-trip, and cascade.
 - [ ] Exact-head Go/vet and CSS fuzz validation pending.
+
+
+#### Latest validation checkpoint — Stages 642–644
+
+- [x] Stage 642 Go tests/vet passed on all three platforms; all bounded CSS fuzz steps passed.
+- [x] Stage 643 Go tests/vet passed on all three platforms; first three bounded fuzz steps passed.
+- [x] Stage 644 Ubuntu Go tests/vet passed.
+- [ ] Stage 643 remaining fuzz steps and Stage 644 macOS/Windows/fuzz remain in progress.
