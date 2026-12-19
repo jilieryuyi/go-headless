@@ -16883,3 +16883,27 @@ func TestCSSHasForgivingRelativeSelectorList(t *testing.T) {
 		t.Error("selector unexpectedly matched an anchor without the valid child")
 	}
 }
+
+
+// TestCSSHasNestedForgivingAndUnforgivingLists verifies nested :is() and
+// :not() list semantics compose correctly with forgiving :has() branches.
+func TestCSSHasNestedForgivingAndUnforgivingLists(t *testing.T) {
+	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}}
+	child.Parent = anchor
+	anchor.FirstChild = child
+
+	rules := parseCSS("section:has(> :is(.valid, :unsupported)) { color: red; }\\n"+
+		"section:has(> :not(.valid, :unsupported), > .valid) { color: blue; }\\n"+
+		"section:has(> :not(.valid, :unsupported)) { color: green; }\\n"+
+		"section:has(> .valid, /* ignored branch follows */ , > :unsupported) { color: purple; }", 0)
+	if len(rules) != 3 {
+		t.Fatalf("parseCSS returned %d rules, want 3 (invalid-only nested :not() must be discarded)", len(rules))
+	}
+	for index, rule := range rules {
+		if got := rule.selectors[0].matches(anchor); !got {
+			t.Errorf("rule %d selector %q did not match through its surviving valid branch",
+				index, rule.selectors[0].parts)
+		}
+	}
+}

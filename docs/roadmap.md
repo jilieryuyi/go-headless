@@ -5733,3 +5733,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 556 test source correction
 - [x] Corrected the Go test CSS source separators before CI validation.
+
+
+### Stage 557 — Nested forgiving and unforgiving lists inside `:has()`
+**Status: PLANNED**
+
+- [x] Inspected nested selector-list parsing and comment handling.
+- [ ] Verify `:is()` forgiving alternatives survive inside a `:has()` relative branch.
+- [ ] Verify invalid `:not()` arguments invalidate only their containing relative branch.
+- [ ] Verify empty comma branches and comments preserve neighboring valid branches.
+- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 558 regardless of CI queue/failure.
+- Detailed record: [557-stage-2-css-has-nested-forgiving-lists.md](development/557-stage-2-css-has-nested-forgiving-lists.md).

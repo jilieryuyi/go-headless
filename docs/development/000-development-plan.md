@@ -4252,3 +4252,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Stage 556 source correction
 - [x] Corrected the Go test CSS source separators before CI validation.
+
+
+## Incremental development plan — Stage 557
+
+- [x] Plan nested forgiving/unforgiving selector-list composition inside `:has()`.
+- [ ] Add colocated `css_test.go` cases for nested `:is()`, invalid `:not()`, empty branches and comments.
+- [ ] Fix production behavior only if tests demonstrate a defect.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 558.
+- Detailed record: [557-stage-2-css-has-nested-forgiving-lists.md](557-stage-2-css-has-nested-forgiving-lists.md).
