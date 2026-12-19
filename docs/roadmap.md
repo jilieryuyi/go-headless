@@ -3676,7 +3676,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 381 — Case-insensitive CSS namespace URL function
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify case-sensitive `url(` detection in namespace URI declarations.
-- [ ] Make URL function token matching ASCII case-insensitive.
-- [ ] Add colocated URL-case and malformed-form regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 382.
+- [x] Make URL function token matching ASCII case-insensitive (`c785a10`).
+- [x] Add colocated URL-case and malformed-form regressions in css_test.go (`206c3dd`).
+- [ ] Verify tests, vet, and CSS fuzzing for head `206c3dd72f314eea929d05f1012baf2c1fd1d20f`; CI does not block Stage 382.
 - Detailed record: [381-stage-2-css-namespace-url-function-case.md](development/381-stage-2-css-namespace-url-function-case.md).
