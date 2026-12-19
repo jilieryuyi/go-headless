@@ -6509,3 +6509,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 710 CI update
 - [x] Exact-head Go test/vet run `50484258902` passed on Ubuntu, macOS, and Windows.
 - [ ] Bounded CSS fuzz run `50484258883` remains in progress; continue development without waiting for it.
+
+
+## Incremental development plan — Stage 711
+- [ ] Lock down empty-value behavior for all CSS attribute selector operators.
+- [ ] Verify the empty-value dash-match boundary and `i`/`s` modifiers.
+- [ ] Cover named, wildcard, and explicitly empty attribute namespaces.
+- [ ] Keep CSS regressions in root `css_test.go`; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently; CI failures do not block continued development.
+- Detailed record: [711-stage-2-css-namespaced-attribute-operator-edges.md](711-stage-2-css-namespaced-attribute-operator-edges.md).
