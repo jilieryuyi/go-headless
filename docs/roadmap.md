@@ -6339,3 +6339,36 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Go [50451872714](https://github.com/jilieryuyi/go-headless/actions/runs/50451872714): queued.
 - CSS relative-selector Fuzz [50451872668](https://github.com/jilieryuyi/go-headless/actions/runs/50451872668): queued.
 - Current branch head `bd8229e40a0eb7251ef820567bb7636269b4d72b`: Go [50451885857](https://github.com/jilieryuyi/go-headless/actions/runs/50451885857) queued; CSS Fuzz [50451885840](https://github.com/jilieryuyi/go-headless/actions/runs/50451885840) queued.
+
+
+### Stage 594 — Attribute comment/escape interaction
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSAttributeCommentEscapeInteraction` in root `css_test.go` for comments after escaped literal-colon names, between attribute names/operators, and around quoted value flags.
+- [x] Existing colocated tests cover malformed operator spacing, invalid suffixes, unterminated strings/comments, and comments inside multi-character operators.
+- [x] No additional production defect demonstrated; existing comment removal and escape parsing preserve token boundaries.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- Detailed record: [594-stage-2-css-attribute-comment-escape-interaction.md](development/594-stage-2-css-attribute-comment-escape-interaction.md).
+
+### Stage 595 — Attribute selector round-trips
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSAttributeNamespaceRoundTripMatrix` in root `css_test.go` for named, wildcard, empty, and literal-colon namespace selectors, including comments and escaped delimiters.
+- [x] Asserted parse/serialize/parse preserves matching, specificity, and computed-style cascade values.
+- [x] No new serialization defect demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- Detailed record: [595-stage-2-css-attribute-selector-roundtrip.md](development/595-stage-2-css-attribute-selector-roundtrip.md).
+
+### CI update — Stage 595
+- Go [50452148425](https://github.com/jilieryuyi/go-headless/actions/runs/50452148425): queued.
+- CSS relative-selector Fuzz [50452149430](https://github.com/jilieryuyi/go-headless/actions/runs/50452149430): queued.
+
+### Stage 596 — Functional attribute selector round-trips
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed serialization of functional pseudo arguments containing attributes and namespace aliases.
+- [x] Planned round-trip cases for `:is()`, `:not()`, `:where()`, nth-child `of`, and `:has()`.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 597 regardless of CI queue/failure.
+- Detailed record: [596-stage-2-css-functional-attribute-roundtrip.md](development/596-stage-2-css-functional-attribute-roundtrip.md).
