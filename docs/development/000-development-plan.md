@@ -3567,3 +3567,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head CI: [Go 50426365015](https://github.com/jilieryuyi/go-headless/actions/runs/50426365015) queued; [CSS fuzz 50426365067](https://github.com/jilieryuyi/go-headless/actions/runs/50426365067) in progress. CI does not block Stage 449.
 - Detailed record: [448-stage-2-css-var-fallback-tokenization-cross-block-cascade.md](development/448-stage-2-css-var-fallback-tokenization-cross-block-cascade.md).
+
+
+## Incremental development plan — Stage 449
+
+### Stage 449 — CSS custom-property reset semantics and shorthand keyword substitution
+**Status: PLANNED**
+
+- [ ] Cover multilevel custom-property `initial`, `inherit`, and `unset` semantics.
+- [ ] Verify CSS-wide keyword text produced by `var()` does not acquire authored-keyword semantics.
+- [ ] Verify invalid var()-backed shorthand longhand reset behavior with importance and cascade.
+- [ ] Keep tests in root `css_test.go`; CI does not block Stage 450.
+- Detailed record: [449-stage-2-css-custom-property-reset-and-shorthand-keywords.md](development/449-stage-2-css-custom-property-reset-and-shorthand-keywords.md).
