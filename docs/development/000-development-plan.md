@@ -6986,3 +6986,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
 - [ ] Go Test/Vet [50493966546](https://github.com/jilieryuyi/go-headless/actions/runs/50493966546) passed; CSS fuzz [50493966566](https://github.com/jilieryuyi/go-headless/actions/runs/50493966566) running.
 - Detailed record: [743-stage-2-css-dir-nested-bdi-attribute-mutation.md](743-stage-2-css-dir-nested-bdi-attribute-mutation.md).
+
+
+## Incremental development plan — Stage 744
+
+- [ ] Test interleaved `bdi` and descendant `dir=auto` boundaries in both nesting orders.
+- [ ] Verify inner text changes stay local while direct text outside each boundary controls the containing direction.
+- [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
+- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- Detailed record: [744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md](744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md).
