@@ -6468,3 +6468,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 601 regardless of CI queue/failure.
 - Detailed record: [600-stage-2-css-attribute-selector-list-delimiters.md](development/600-stage-2-css-attribute-selector-list-delimiters.md).
+
+
+### Stage 582 CI failure follow-up
+- CSS Fuzz [50452904464](https://github.com/jilieryuyi/go-headless/actions/runs/50452904464) and [50453052913](https://github.com/jilieryuyi/go-headless/actions/runs/50453052913) failed during Go compilation because `TestCSSAttributeSelectorSpecificityMatrix` contained duplicated closing braces.
+- Repaired the test function in commit `6b062831f21344470d0b55f62d24518634ce4df6`; no production code defect was implicated.
+- Revalidation Go [50453122532](https://github.com/jilieryuyi/go-headless/actions/runs/50453122532) and CSS Fuzz [50453122506](https://github.com/jilieryuyi/go-headless/actions/runs/50453122506) are queued.
+- CI failure did not block subsequent development.
