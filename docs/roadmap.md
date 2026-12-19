@@ -8279,3 +8279,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 702 verification update
 - [x] Corrected-head Go test CI passed on Ubuntu, macOS, and Windows in run [50471352316](https://github.com/jilieryuyi/go-headless/actions/runs/50471352316).
 - [ ] Bounded CSS relative-selector fuzz run [50471352309](https://github.com/jilieryuyi/go-headless/actions/runs/50471352309) remains in progress.
+
+
+## Stage 703 — Namespace-sensitive of-type identity
+- [ ] Verify differently cased foreign-namespace local names do not share of-type sibling indices.
+- [ ] Preserve HTML namespace ASCII case-insensitive matching and cross-namespace separation.
+- [ ] Cover forward/reverse indices, first/last/only-of-type, nested `:has()`, specificity, cascade, and serialization.
+- [ ] Keep CSS regressions in root `css_test.go`.
+- Detailed record: [703-stage-2-css-namespace-sensitive-of-type-identity.md](development/703-stage-2-css-namespace-sensitive-of-type-identity.md).
