@@ -4087,7 +4087,6 @@ func TestCSSAttributeSelectorEscapedNamesPreserveParserDelimiters(t *testing.T) 
 	}
 	for _, name := range []string{"data=key", "data~", "data|", "data^", "data$", "data*", "data name", "data\"key", "data'key", "data]key"} {
 		target.Attr = append(target.Attr, xhtml.Attribute{Key: name, Val: "present"})
-		selector := "[" + strings.ReplaceAll(strings.ReplaceAll(name, "\\", "\\\"), " ", "\\ ") + "]"
 		// Escape punctuation that has meaning to the attribute-selector scanner.
 		selector = "[" + strings.NewReplacer("=", "\\=", "~", "\\~", "|", "\\|", "^", "\\^", "$", "\\$", "*", "\\*", " ", "\\ ", "\"", "\\\"", "'", "\\'", "]", "\\]").Replace(name) + "]"
 		got := findCSSMatch(doc.root, selector)
