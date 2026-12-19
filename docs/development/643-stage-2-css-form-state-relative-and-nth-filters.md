@@ -1,6 +1,6 @@
 # Stage 643 — Form-state pseudos in relative and nth-child filters
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 ## Goal
 
@@ -8,10 +8,10 @@ Verify that HTML form-state pseudo-classes remain correctly matched when used in
 
 ## Plan
 
-- [ ] Add `TestCSSFormStatePseudosInHasAndNthFilters` to root `css_test.go`.
-- [ ] Cover direct-child `:has()` queries for required and disabled controls.
-- [ ] Cover `:nth-child(... of ...)` filters using direct and nested functional form-state selectors.
-- [ ] Assert match sets, specificity, selector serialization round-trip, and computed-style cascade.
+- [x] Add `TestCSSFormStatePseudosInHasAndNthFilters` to root `css_test.go`.
+- [x] Cover direct-child `:has()` queries for required and disabled controls.
+- [x] Cover `:nth-child(... of ...)` filters using direct and nested functional form-state selectors.
+- [x] Assert match sets, specificity, selector serialization round-trip, and computed-style cascade.
 - [ ] Run focused CSS tests, Go test/vet matrix, and CSS fuzz CI for the exact head.
 - [ ] Record CI failures and proceed with the next increment without blocking.
 
@@ -22,6 +22,11 @@ Verify that HTML form-state pseudo-classes remain correctly matched when used in
 - `docs/development/000-development-plan.md` — cumulative plan.
 - `docs/roadmap.md` — roadmap.
 
+## Implementation commit
+
+- Test commit: `327e39513116b89b5baf44a814746f346dd30973`.
+- No production change; this stage adds integration coverage for existing relative-selector and nth-filter behavior.
+
 ## Validation
 
-Pending implementation and exact-head CI.
+Exact-head Go and CSS fuzz CI pending.
