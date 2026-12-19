@@ -8176,3 +8176,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep tests in root `css_test.go`; change production code only for a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md](development/699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md).
+
+
+### Stage 698 verification update
+- [x] Exact-head Go test/vet passed on Ubuntu, macOS, and Windows in run [50470339827](https://github.com/jilieryuyi/go-headless/actions/runs/50470339827) for test commit `6b2deaaf05179ef51d0a2423f3ada321f23059f3`.
+- [ ] Bounded CSS relative-selector fuzz run [50470339834](https://github.com/jilieryuyi/go-headless/actions/runs/50470339834) remains in progress.
+
+### Stage 699 implementation checkpoint
+- [x] Added `TestCSSHasMixedSiblingListUsesForgivingWhereAlternatives` in root `css_test.go`.
+- [x] Covered valid/invalid nested `:where()` alternatives in adjacent- and general-sibling branches, negative matching, zero specificity, cascade precedence, and serialization.
+- [x] No production defect demonstrated by source inspection; no `css.go` change made.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
+- Detailed record: [699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md](development/699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md).
