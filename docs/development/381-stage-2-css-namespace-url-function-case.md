@@ -25,7 +25,7 @@ Accept CSS namespace URI declarations whose `url()` function uses any ASCII lett
 - [x] Audit namespace URI URL-function detection and identify case-sensitive token handling.
 - [x] Make URL function recognition ASCII case-insensitive (`c785a10`).
 - [x] Add colocated URL case and malformed-form regressions in `css_test.go` (`206c3dd`).
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing. Code/test head: `206c3dd72f314eea929d05f1012baf2c1fd1d20f`; push-triggered validation is being tracked.
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing. Code/test head `206c3dd72f314eea929d05f1012baf2c1fd1d20f`: Go [50414903935](https://github.com/jilieryuyi/go-headless/actions/runs/50414903935) and CSS fuzz [50414903877](https://github.com/jilieryuyi/go-headless/actions/runs/50414903877) were queued; newer Stage 382 commits supersede this head for final validation.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
