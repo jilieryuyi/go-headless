@@ -1,0 +1,23 @@
+# Stage 536 — CSS comments at functional pseudo-class name boundaries
+
+## Goal
+Verify CSS comment removal at functional pseudo-class name and opening-parenthesis boundaries preserves tokenization and matching semantics.
+
+## Scope
+- Cover comments between the pseudo-class colon and function name.
+- Cover comments between the function name and opening parenthesis.
+- Cover comments within a pseudo-class identifier where removal joins the name token.
+- Exercise case-insensitive functional pseudo names with comment boundaries.
+- Validate :lang(), :nth-child(), :is(), and :has() through parsing and stylesheet matching.
+- Keep tests in root css_test.go; change production code only for demonstrated defects.
+
+## Progress
+- [x] Inspected pseudo-class name normalization and existing ASCII case-insensitivity/comment-adjacency tests.
+- [ ] Add functional pseudo name boundary regression cases.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 537.
+- [ ] Archive outcomes and update roadmap.
+
+## Status
+PLANNED.
