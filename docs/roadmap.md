@@ -7448,3 +7448,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 660 CI correction
 - [x] Diagnosed failed descendant-relative `:scope` matching at the synthetic anchor boundary.
 - [x] Patched anchor-boundary matching; corrected-head CI pending.
+
+
+### Stage 660 scope sibling coverage
+- [x] Added adjacent-sibling relative selector regression coverage.
+- [ ] Re-run exact-head Go/vet and CSS fuzz.
