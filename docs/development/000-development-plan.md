@@ -5899,3 +5899,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Go tests/vet passed on Ubuntu, macOS, and Windows (run `50462581373`).
 - [x] All five bounded CSS fuzz steps passed (run `50462581393`).
+
+
+#### Stage 650 corrected-head validation checkpoint
+
+- [x] Corrected-head Go tests/vet passed on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz validation pending.
