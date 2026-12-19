@@ -6798,7 +6798,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Restrict `bdi`, `script`, `style`, and nested `textarea` scan exclusions to HTML-namespace descendants.
 - [x] Preserve root-vs-descendant semantics so a root element's own auto-directionality scan is not suppressed by its local name.
 - [x] Cover foreign SVG lookalikes and nested HTML special elements in root `css_test.go`.
-- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- [x] Go Test/Vet run 50489434750 passed on Ubuntu, macOS, and Windows.
+- [x] CSS fuzz run 50489434716 passed all five bounded fuzz steps.
 - Detailed record: [726-stage-2-css-dir-html-subtree-exclusions.md](726-stage-2-css-dir-html-subtree-exclusions.md).
 
 
