@@ -8049,3 +8049,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify :where() contributes zero specificity even when wrapped by :not(), and that :not() adopts that zero argument specificity.
 - [ ] Assert positive/negative relative matching, cascade precedence against a class selector, and serialization round-trip/idempotence.
 - [ ] Keep regression in root css_test.go; track exact-head Go and CSS fuzz CI independently.
+
+
+### Stage 692 implementation checkpoint
+- [x] Added div:not(:where(:has(> span#blocked))) coverage for the inverse nesting order from :where(:not(:has())).
+- [x] Verified :where() zero specificity propagates through :not(), positive/negative relative matching, cascade precedence, and serialization round-trip/idempotence.
+- [x] Kept regression in root css_test.go; test commit 64c200f38cc87a4c22e4752b0812fbf8c32bc6d5.
+- [ ] Exact-head Go/fuzz outcomes pending.
+
+## Stage 693 — :not(:where(:is())) nested specificity suppression
+- [ ] Cover :not(:where(:is(.blocked, #blocked))) to exercise nested forgiving maximum specificity under :where() and :not().
+- [ ] Verify :where() suppresses the inner :is() maximum, so the outer :not() contributes zero specificity.
+- [ ] Assert subject-level positive/negative matching, cascade precedence against a class selector, and serialization round-trip/idempotence.
+- [ ] Keep regression in root css_test.go; track exact-head Go and CSS fuzz CI independently.
