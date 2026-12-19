@@ -32,3 +32,9 @@ IMPLEMENTED; VALIDATION PENDING.
 
 ## CI correction
 The first exact-head CSS Fuzz run (50446009971) exposed a Go source syntax error in the newly appended raw-string fixtures: escaped backtick delimiters had been written literally. The delimiters were corrected in `css_test.go` and a new commit was pushed. Revalidation is pending on the corrected head.
+
+
+## Latest exact-head CI
+- Go run [4775](https://github.com/jilieryuyi/go-headless/actions/runs/50446746999): Ubuntu and Windows were running; macOS was queued at last check.
+- CSS Fuzz run [795](https://github.com/jilieryuyi/go-headless/actions/runs/50446747010) was running at last check.
+- Continue subsequent stages regardless of queue or failure.
