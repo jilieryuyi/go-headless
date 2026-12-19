@@ -15,12 +15,12 @@ Fix and verify function-boundary scanning when CSS comments contain delimiter ch
 
 ## Progress
 
-- [ ] Audit comment handling in function-end scanning.
-- [ ] Add direct scanner and end-to-end fallback regression tests in root `css_test.go`.
-- [ ] Fix function-end scanning if the regression demonstrates premature closure.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `findCSSFunctionEnd`: unlike `splitCSSVarArguments` and runtime substitution, it previously interpreted delimiter bytes inside comments.
+- [x] Add `TestCSSFunctionEndIgnoresCommentedDelimiters` and `TestCSSVarFallbackPreservesNestedFunctionAcrossCommentedDelimiters` in root `css_test.go`; cases include `)`, `]`, `}`, comma, and quote-like characters inside a comment.
+- [x] Update `findCSSFunctionEnd` to skip CSS comments before processing delimiter characters.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `f3ccf5da802da6fd0de41ab065805c22a964012b` checked; workflow runs: Go queued [50429067172](https://github.com/jilieryuyi/go-headless/actions/runs/50429067172); CSS has relative-selector fuzz queued [50429067196](https://github.com/jilieryuyi/go-headless/actions/runs/50429067196).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
