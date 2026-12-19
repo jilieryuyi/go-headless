@@ -28,6 +28,6 @@ The CSS selector matcher already supports namespace-qualified attribute selector
 
 - [x] Reviewed the latest `main` state and existing matcher/tests.
 - [x] Archived this plan before implementation.
-- [ ] Add the Stage 711 regression matrix.
-- [ ] Review test results and make a minimal production correction only if required.
-- [ ] Verify exact-head Go test/vet and bounded CSS fuzz.
+- [x] Added `TestCSSNamespacedAttributeOperatorEmptyValueEdges` to root `css_test.go` (commit `1226c6de12f86bc5b9c9261e0aec766890df8a36`).
+- [x] Reviewed matcher behavior against the new matrix; no production defect was reproduced, so `css.go` remains unchanged.
+- [ ] Verify exact-head Go test/vet and bounded CSS fuzz (Go run `50484615950` is in progress; fuzz run `50484615933` is queued).
