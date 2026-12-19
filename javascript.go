@@ -1,0 +1,287 @@
+package goheadless
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/dop251/goja"
+	xhtml "golang.org/x/net/html"
+)
+
+const (
+	maxScriptBytes       = 4 << 20
+	maxTotalScriptBytes  = 16 << 20
+	scriptExecutionLimit = 5 * time.Second
+)
+
+type pageScript struct {
+	node *xhtml.Node
+	src  string
+	code string
+}
+
+func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL) error {
+	if p == nil || doc == nil || doc.root == nil {
+		return nil
+	}
+
+	var scripts []pageScript
+	walk(doc.root, func(node *xhtml.Node) {
+		if node.Type != xhtml.ElementNode || !strings.EqualFold(node.Data, "script") {
+			return
+		}
+		scriptType := strings.ToLower(strings.TrimSpace(strings.Split(attribute(node, "type"), ";")[0]))
+		switch scriptType {
+		case "", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript":
+			scripts = append(scripts, pageScript{node: node, src: attribute(node, "src"), code: textContent(node)})
+		default:
+			// Data blocks (for example application/ld+json) are not executable.
+		}
+	})
+
+	if len(scripts) == 0 {
+		return nil
+	}
+
+	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
+	defer cancel()
+
+	runtime := goja.New()
+	runtime.SetMaxCallStackSize(256)
+	bridge := newJSDOMBridge(runtime, doc)
+	if err := bridge.install(); err != nil {
+		return fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
+	}
+
+	totalBytes := 0
+	for index, script := range scripts {
+		if err := execCtx.Err(); err != nil {
+			return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err)
+		}
+		if script.node.Parent == nil {
+			continue
+		}
+
+		source := script.code
+		sourceURL := ""
+		if script.src != "" {
+			if baseURL == nil {
+				return fmt.Errorf("goheadless: resolve external script %q: page URL is unavailable", script.src)
+			}
+			reference, err := url.Parse(script.src)
+			if err != nil {
+				return fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err)
+			}
+			resolved := baseURL.ResolveReference(reference)
+			source, sourceURL, err = p.fetchScript(execCtx, resolved)
+			if err != nil {
+				return fmt.Errorf("goheadless: load script %q: %w", resolved.Redacted(), err)
+			}
+		} else if baseURL != nil {
+			sourceURL = baseURL.String()
+		}
+
+		totalBytes += len(source)
+		if len(source) > maxScriptBytes || totalBytes > maxTotalScriptBytes {
+			return fmt.Errorf("goheadless: script source exceeds the configured size limit")
+		}
+		if err := runPageJavaScript(execCtx, runtime, source); err != nil {
+			label := sourceURL
+			if label == "" {
+				label = fmt.Sprintf("inline script %d", index+1)
+			}
+			return fmt.Errorf("goheadless: execute %s: %w", label, err)
+		}
+	}
+	return nil
+}
+
+func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL) (string, string, error) {
+	if scriptURL == nil || (scriptURL.Scheme != "http" && scriptURL.Scheme != "https") || scriptURL.Host == "" {
+		return "", "", fmt.Errorf("unsupported script URL")
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, scriptURL.String(), nil)
+	if err != nil {
+		return "", "", err
+	}
+	request.Header.Set("User-Agent", p.userAgent)
+	request.Header.Set("Accept", "*/*")
+
+	response, err := p.client.Do(request)
+	if err != nil {
+		return "", "", err
+	}
+	defer response.Body.Close()
+
+	body, err := io.ReadAll(io.LimitReader(response.Body, maxScriptBytes+1))
+	if err != nil {
+		return "", "", err
+	}
+	if len(body) > maxScriptBytes {
+		return "", "", fmt.Errorf("script response exceeds %d bytes", maxScriptBytes)
+	}
+	p.notifyRequest(request, response, body)
+	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+		return "", "", fmt.Errorf("unexpected HTTP status %s", response.Status)
+	}
+	finalURL := scriptURL
+	if response.Request != nil && response.Request.URL != nil {
+		finalURL = response.Request.URL
+	}
+	return string(body), finalURL.String(), nil
+}
+
+func runPageJavaScript(ctx context.Context, runtime *goja.Runtime, source string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	finished := make(chan struct{})
+	watcherDone := make(chan struct{})
+	go func() {
+		defer close(watcherDone)
+		select {
+		case <-ctx.Done():
+			runtime.Interrupt(ctx.Err())
+		case <-finished:
+		}
+	}()
+	_, err := runtime.RunString(source)
+	close(finished)
+	<-watcherDone
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	return err
+}
+
+type jsDOMBridge struct {
+	runtime  *goja.Runtime
+	document *Document
+	elements map[*xhtml.Node]*goja.Object
+}
+
+func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
+	return &jsDOMBridge{
+		runtime: runtime, document: document,
+		elements: make(map[*xhtml.Node]*goja.Object),
+	}
+}
+
+func (b *jsDOMBridge) install() error {
+	rt := b.runtime
+	document := rt.NewObject()
+	if err := document.Set("getElementById", func(call goja.FunctionCall) goja.Value {
+		return b.elementValue(b.document.GetElementByID(call.Argument(0).String()))
+	}); err != nil { return err }
+	if err := document.Set("querySelector", func(call goja.FunctionCall) goja.Value {
+		return b.elementValue(b.document.QuerySelector(call.Argument(0).String()))
+	}); err != nil { return err }
+	if err := document.Set("querySelectorAll", func(call goja.FunctionCall) goja.Value {
+		matches := b.document.QuerySelectorAll(call.Argument(0).String())
+		values := make([]interface{}, 0, len(matches))
+		for _, element := range matches { values = append(values, b.elementValue(element)) }
+		return rt.ToValue(values)
+	}); err != nil { return err }
+	if err := document.Set("getElementsByTagName", func(call goja.FunctionCall) goja.Value {
+		matches := b.document.GetElementsByTagName(call.Argument(0).String())
+		values := make([]interface{}, 0, len(matches))
+		for _, element := range matches { values = append(values, b.elementValue(element)) }
+		return rt.ToValue(values)
+	}); err != nil { return err }
+
+	titleGetter := rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(b.document.Title()) })
+	if err := document.DefineAccessorProperty("title", titleGetter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
+	for _, entry := range []struct{name, tag string}{
+		{name: "body", tag: "body"}, {name: "head", tag: "head"}, {name: "documentElement", tag: "html"},
+	} {
+		tag := entry.tag
+		getter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+			elements := b.document.GetElementsByTagName(tag)
+			if len(elements) == 0 { return goja.Null() }
+			return b.elementValue(elements[0])
+		})
+		if err := document.DefineAccessorProperty(entry.name, getter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
+	}
+	if err := rt.Set("document", document); err != nil { return err }
+
+	window := rt.NewObject()
+	if err := window.Set("document", document); err != nil { return err }
+	if err := window.Set("window", window); err != nil { return err }
+	if err := window.Set("self", window); err != nil { return err }
+	if err := rt.Set("window", window); err != nil { return err }
+	if err := rt.Set("self", window); err != nil { return err }
+
+	console := rt.NewObject()
+	noop := func(goja.FunctionCall) goja.Value { return goja.Undefined() }
+	for _, method := range []string{"log", "info", "warn", "error", "debug"} {
+		if err := console.Set(method, noop); err != nil { return err }
+	}
+	return rt.Set("console", console)
+}
+
+func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
+	if element == nil || element.node == nil { return goja.Null() }
+	if existing := b.elements[element.node]; existing != nil { return existing }
+	rt := b.runtime
+	object := rt.NewObject()
+	b.elements[element.node] = object
+
+	if err := object.Set("getAttribute", func(call goja.FunctionCall) goja.Value {
+		value, ok := element.GetAttribute(call.Argument(0).String())
+		if !ok { return goja.Null() }
+		return rt.ToValue(value)
+	}); err != nil { panic(err) }
+	if err := object.Set("hasAttribute", func(call goja.FunctionCall) goja.Value {
+		_, ok := element.GetAttribute(call.Argument(0).String())
+		return rt.ToValue(ok)
+	}); err != nil { panic(err) }
+	if err := object.Set("setAttribute", func(call goja.FunctionCall) goja.Value {
+		_ = element.SetAttribute(call.Argument(0).String(), call.Argument(1).String())
+		return goja.Undefined()
+	}); err != nil { panic(err) }
+	if err := object.Set("removeAttribute", func(call goja.FunctionCall) goja.Value {
+		element.RemoveAttribute(call.Argument(0).String())
+		return goja.Undefined()
+	}); err != nil { panic(err) }
+	if err := object.Set("querySelector", func(call goja.FunctionCall) goja.Value {
+		return b.elementValue(element.QuerySelector(call.Argument(0).String()))
+	}); err != nil { panic(err) }
+	if err := object.Set("querySelectorAll", func(call goja.FunctionCall) goja.Value {
+		matches := element.QuerySelectorAll(call.Argument(0).String())
+		values := make([]interface{}, 0, len(matches))
+		for _, match := range matches { values = append(values, b.elementValue(match)) }
+		return rt.ToValue(values)
+	}); err != nil { panic(err) }
+
+	defineAccessor := func(name string, getter func() string, setter func(string) error) {
+		get := rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(getter()) })
+		set := goja.Undefined()
+		if setter != nil {
+			set = rt.ToValue(func(call goja.FunctionCall) goja.Value {
+				_ = setter(call.Argument(0).String())
+				return goja.Undefined()
+			})
+		}
+		if err := object.DefineAccessorProperty(name, get, set, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+	}
+	defineAccessor("textContent", element.TextContent, element.SetTextContent)
+	defineAccessor("innerHTML", func() string {
+		html, _ := element.InnerHTML()
+		return html
+	}, element.SetInnerHTML)
+	defineAccessor("id", func() string { value, _ := element.GetAttribute("id"); return value }, func(value string) error {
+		return element.SetAttribute("id", value)
+	})
+	defineAccessor("className", func() string { value, _ := element.GetAttribute("class"); return value }, func(value string) error {
+		return element.SetAttribute("class", value)
+	})
+	tagName := strings.ToUpper(element.node.Data)
+	_ = object.Set("tagName", tagName)
+	_ = object.Set("nodeName", tagName)
+	return object
+}
