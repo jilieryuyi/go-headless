@@ -4092,8 +4092,15 @@ func cssCustomPropertyReferences(value string) []string {
 			i++
 			for i < len(value) {
 				ch = value[i]
+				if ch == '\\' {
+					next := consumeCSSEscape(value, i)
+					if next <= i { i++; } else { i = next }
+					continue
+				}
+				// CSS bad-string tokens end before an unescaped newline;
+				// reprocess that newline as ordinary component whitespace.
+				if ch == '\\n' || ch == '\\r' || ch == '\\f' { break }
 				i++
-				if ch == '\\' && i < len(value) { i++; continue }
 				if ch == quote { break }
 			}
 			continue
@@ -4171,13 +4178,18 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 			i++
 			for i < len(value) {
 				ch = value[i]
-				out.WriteByte(ch)
-				i++
-				if ch == '\\' && i < len(value) {
-					out.WriteByte(value[i])
-					i++
+				if ch == '\\' {
+					next := consumeCSSEscape(value, i)
+					if next <= i { next = i + 1 }
+					out.WriteString(value[i:next])
+					i = next
 					continue
 				}
+				// Leave the newline for the outer scanner: it terminates a
+				// CSS bad-string token and subsequent tokens remain active.
+				if ch == '\\n' || ch == '\\r' || ch == '\\f' { break }
+				out.WriteByte(ch)
+				i++
 				if ch == quote { break }
 			}
 			continue
@@ -4231,9 +4243,11 @@ func containsCSSVarFunction(value string) bool {
 			i++
 			for i < len(value) {
 				if value[i] == '\\' {
-					i = consumeCSSEscape(value, i)
+					next := consumeCSSEscape(value, i)
+					if next <= i { i++; } else { i = next }
 					continue
 				}
+				if value[i] == '\\n' || value[i] == '\\r' || value[i] == '\\f' { break }
 				if value[i] == quote {
 					i++
 					break
