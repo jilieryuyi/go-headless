@@ -29122,3 +29122,52 @@ func TestCSSDirPseudoClassLiveMutationUpdatesComposedSelectors(t *testing.T) {
 	require("p:is(:dir(ltr))", "live-first", true)
 	require("p:not(:dir(rtl))", "live-first", true)
 }
+
+
+func TestCSSDirPseudoClassAutoLiveChildTreeMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="tree-auto-parent" dir="auto"><span id="tree-auto-child">123 !!!</span></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := findCSSMatch(doc.root, "#tree-auto-parent")
+	child := findCSSMatch(doc.root, "#tree-auto-child")
+	if parent == nil || child == nil {
+		t.Fatal("child-tree directionality fixtures not found")
+	}
+
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+
+	// Neutral content falls back to LTR until a strong character enters
+	// the scanned child tree.
+	require(":dir(ltr)", "tree-auto-parent", true)
+	require(":dir(ltr)", "tree-auto-child", true)
+
+	rtl := &xhtml.Node{Type: xhtml.TextNode, Data: " שלום"}
+	parent.AppendChild(rtl)
+	require(":dir(rtl)", "tree-auto-parent", true)
+	require(":dir(rtl)", "tree-auto-child", true)
+
+	// First-strong selection follows current tree order, not insertion time
+	// or a previously cached direction.
+	ltr := &xhtml.Node{Type: xhtml.TextNode, Data: "English "}
+	parent.InsertBefore(ltr, parent.FirstChild)
+	require(":dir(ltr)", "tree-auto-parent", true)
+	require(":dir(ltr)", "tree-auto-child", true)
+
+	parent.RemoveChild(ltr)
+	require(":dir(rtl)", "tree-auto-parent", true)
+	require(":dir(rtl)", "tree-auto-child", true)
+}
