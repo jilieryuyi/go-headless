@@ -4545,11 +4545,18 @@ func expandCSSDeclaration(property, value string) map[string]string {
 		return map[string]string{"overflow-x": x, "overflow-y": y, property: value}
 	}
 	if property == "border" {
+		width := ""
 		for _, part := range parts {
 			if _, ok := layoutLengthValue(part); ok {
-				return map[string]string{"border-top-width":part,"border-right-width":part,
-					"border-bottom-width":part,"border-left-width":part}
+				if width != "" {
+					return map[string]string{property: value}
+				}
+				width = part
 			}
+		}
+		if width != "" {
+			return map[string]string{"border-top-width":width,"border-right-width":width,
+				"border-bottom-width":width,"border-left-width":width}
 		}
 	}
 	return map[string]string{property:value}
