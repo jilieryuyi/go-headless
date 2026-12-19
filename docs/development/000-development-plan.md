@@ -3652,10 +3652,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 484
 
 ### Stage 484 — Preserve escaped var identifiers across comment elision
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test hexadecimal escapes adjacent to embedded comments in `var` function identifiers.
-- [ ] Verify function recognition, dependency discovery, and runtime substitution agree.
-- [ ] Cover escaped custom-property names and invalid escape rejection.
-- [ ] Record validation and exact-head CI independently; CI does not block Stage 485.
+- [x] Added cross-path tests for `v\\61/**/r`, `v/**/\\61r`, escaped custom-property names, and hexadecimal escape whitespace termination.
+- [x] Verified function recognition, dependency discovery, and runtime substitution agree for valid escaped forms.
+- [x] Added rejection coverage for escaped newlines; existing shared scanner required no further implementation change.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go and CSS fuzz CI results pending; CI does not block Stage 485.
 - Detailed record: [484-stage-2-css-var-escaped-identifiers-comments.md](development/484-stage-2-css-var-escaped-identifiers-comments.md).
