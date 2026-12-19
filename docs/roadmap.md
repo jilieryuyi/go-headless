@@ -8989,10 +8989,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
  
 ## Stage 771 — JavaScript DOM node construction
 
-**Status: planned**
+**Status: implementation in progress; exact-head CI pending**
 
-- [ ] Add Document.CreateElement and safe same-document append/remove operations.
-- [ ] Expose document.createElement and Element tree mutation methods to JavaScript.
-- [ ] Add colocated tests for JS-created nodes, DOM changes and OnLoad ordering.
+- [x] Add Document.CreateElement and safe same-document append/remove operations.
+- [x] Expose document.createElement and Element tree mutation methods to JavaScript.
+- [x] Add colocated tests for JS-created nodes, DOM changes and OnLoad ordering.
 - [ ] Update docs and verify CGO-disabled builds.
 - Detailed plan: [771-stage-javascript-dom-node-construction.md](development/771-stage-javascript-dom-node-construction.md).
