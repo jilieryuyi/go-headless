@@ -13,7 +13,8 @@ The `:nth-child(An+B of selector-list)` filter is an unforgiving selector list, 
 - [ ] Verify matching and specificity for a valid mixed filter list.
 - [ ] Verify serialization round-trip/idempotence for the valid selector.
 - [ ] Keep regressions in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Await macOS completion of corrected-head Go run `50471352316`; bounded CSS fuzz passed in run `50470783722`.
+- [x] Corrected-head Go run `50471352316` passed on Ubuntu, macOS, and Windows.
+- [x] Bounded CSS relative-selector fuzz passed in run `50470783722`.
 
 ## Implementation plan
 
@@ -30,4 +31,4 @@ The `:nth-child(An+B of selector-list)` filter is an unforgiving selector list, 
 - [x] Source audit confirmed outer `of` filters use `parseCSSUnforgivingSelectorList`, nested `:is()` uses forgiving parsing, and nested `:not()` uses unforgiving parsing; no production change made before verification.
 - [x] Bounded CSS relative-selector fuzz passed in run `50470783722`.
 - [ ] Go run `50470783770` failed on an earlier commit (`9c790f8023e2ea2af5fa58593e82f2a276c00580`) because it still contained Stage 700's stale specificity expectation (`ids:1` instead of `ids:2`). The assertion was corrected in commit `7313c61456f58ba07d6201769e5077b4c947ec1c`; corrected-head validation is queued in run `50471238254`.
-- [ ] Stage accepted after corrected-head Go test/vet passes.
+- [x] Stage accepted and archived.
