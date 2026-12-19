@@ -1770,7 +1770,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 203 — CSS :has() relative-selector list specificity maximum
 
-**Status: IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit the helper's per-branch specificity calculation and synthetic-anchor exclusion.
 - [x] Add escaped-identifier multi-branch specificity regressions in root `css_test.go`.
@@ -3846,6 +3846,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Audit namespace propagation through nested `:is()`, `:where()`, `:not()`, and `:has()`.
 - [x] Audit recursive specificity and selector-list parsing.
-- [ ] Add nested namespace matching and specificity regression coverage in root `css_test.go`.
-- [ ] Fix discovered defects and record validation; CI does not block Stage 400.
+- [x] Add nested namespace matching, recursive specificity, and invalid-list handling regressions in root `css_test.go` (`02a0e23`).
+- [x] Audit confirms current namespace propagation and recursive specificity behavior covers the added cases; no implementation fix required by this test expansion.
+- [ ] Verify Go run [50418424089](https://github.com/jilieryuyi/go-headless/actions/runs/50418424089) and CSS fuzz run [50418424084](https://github.com/jilieryuyi/go-headless/actions/runs/50418424084), both queued; full tests and vet remain pending. CI does not block Stage 400.
 - Detailed record: [399-stage-2-css-nested-namespace-functional-selector-lists.md](development/399-stage-2-css-nested-namespace-functional-selector-lists.md).
