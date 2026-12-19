@@ -20,7 +20,7 @@ func TestComputedStyleCascadeAndInheritance(t *testing.T) {
 	style, err := doc.ComputedStyle("#target")
 	if err != nil { t.Fatal(err) }
 	for property, want := range map[string]string{"color":"red", "font-size":"18px", "padding":"4px", "margin":"2px", "border":"1px solid black", "display":"block"} {
-		if got, ok := style.Get(tc.property); !ok || got != tc.want { t.Errorf("%s = %q (present %v), want %q", property, got, ok, want) }
+		if got, ok := style.Get(property); !ok || got != want { t.Errorf("%s = %q (present %v), want %q", property, got, ok, want) }
 	}
 	child, err := doc.ComputedStyle("span")
 	if err != nil { t.Fatal(err) }
@@ -9851,7 +9851,7 @@ func TestCSSNamespaceFunctionalSelectorsParticipateInIntegratedCascade(t *testin
 		}
 	}
 	for _, id := range []string{"svg-circle", "math-number"} {
-		style, err := doc.ComputedStyle("#" + tc.id)
+		style, err := doc.ComputedStyle("#" + id)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -10831,7 +10831,7 @@ func TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution(t *test
 	for _, id := range []string{"invalid-margin", "invalid-padding", "invalid-border-width"} {
 		style, err := doc.ComputedStyle("#" + id)
 		if err != nil {
-			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
 		}
 		for _, property := range []string{"margin", "padding", "border-width"} {
 			if _, ok := style.Get(property); ok {
@@ -14555,11 +14555,11 @@ func TestCSSStyleElementExtractionKeepsBadStringCustomProperty(t *testing.T) {
 		{"bad-string-grandchild", "--label", "\"broken\nteal"},
 		{"bad-string-override", "--label", "orange"},
 	} {
-		style, err := doc.ComputedStyle("#" + id)
+		style, err := doc.ComputedStyle("#" + tc.id)
 		if err != nil {
-			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
 		}
-		if got, ok := style.Get(property); !ok || got != want {
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
 			t.Errorf("ComputedStyle(#%s).Get(%s) = (%q, %v), want %q", tc.id, tc.property, got, ok, tc.want)
 		}
 	}
