@@ -4231,3 +4231,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Existing classification extracts the unique width regardless of token order and ignores style/color tokens; no implementation change required.
 - [ ] CI pending for test commit; latest CSS fuzz [50422990908](https://github.com/jilieryuyi/go-headless/actions/runs/50422990908) was in progress. Local tests/vet not run. CI does not block Stage 431.
 - Detailed record: [430-stage-2-css-var-border-style-color-isolation.md](development/430-stage-2-css-var-border-style-color-isolation.md).
+
+
+### Stage 431 — CSS variable-backed border shorthand multiple-token ambiguity
+**Status: PLANNED**
+
+- [x] Stages 426–430 cover unique width extraction, named widths, zero, casing, and style/color order.
+- [ ] Add root `css_test.go` regressions for duplicate and mixed width candidates in substituted border shorthand.
+- [ ] Fix only demonstrated ambiguity gaps; track Go CI and CSS fuzz independently. CI does not block Stage 432.
+- Detailed record: [431-stage-2-css-var-border-width-ambiguity.md](development/431-stage-2-css-var-border-width-ambiguity.md).
