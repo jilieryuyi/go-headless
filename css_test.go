@@ -16926,3 +16926,53 @@ func TestCSSHasSpecificityIgnoresDiscardedInvalidBranches(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSHasNestedSpecificityComposition verifies :has() takes the maximum
+// surviving relative-branch specificity and composes nested functional
+// pseudo-class specificity without counting its synthetic anchor.
+func TestCSSHasNestedSpecificityComposition(t *testing.T) {
+	cases := []struct {
+		name       string
+		selector   string
+		want       cssSpecificity
+	}{
+		{
+			name:     "maximum across relative branches",
+			selector: `section:has(> .item, + #target)`,
+			want:     cssSpecificity{ids: 1, types: 1},
+		},
+		{
+			name:     "nested is uses maximum argument",
+			selector: `section:has(> :is(.item, #target))`,
+			want:     cssSpecificity{ids: 1, types: 1},
+		},
+		{
+			name:     "nested where contributes zero",
+			selector: `section:has(> :where(#target, .item))`,
+			want:     cssSpecificity{types: 1},
+		},
+		{
+			name:     "nth child of selector list",
+			selector: `section:has(> :nth-child(2n of .item, #target))`,
+			want:     cssSpecificity{ids: 1, classes: 1, types: 1},
+		},
+		{
+			name:     "nested has composes specificity",
+			selector: `section:has(> div:has(+ #target))`,
+			want:     cssSpecificity{ids: 1, types: 2},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules; want one valid selector", tc.selector, len(rules))
+			}
+			if got := selectorSpecificity(rules[0].selectors[0]); got != tc.want {
+				t.Errorf("specificity for %q = %+v, want %+v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
