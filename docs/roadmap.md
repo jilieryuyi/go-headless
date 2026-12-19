@@ -6308,11 +6308,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 590 remains validation-pending; continue Stage 591 regardless of CI delays.
 
 ### Stage 591 — Prefixed attribute namespaces
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed XML namespace aliases and prefixed attribute parsing.
-- [x] Planned `xml:*` namespace and literal-colon attribute name cases.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSPrefixedXMLAttributesAndLiteralColons` in root `css_test.go` for XML namespace URI attributes, the `xml` DOM alias, alternate namespace prefixes, and literal-colon attribute names.
+- [x] Fixed a demonstrated defect in `encodeCSSAttributeName`: decoded literal colons were not re-escaped. The helper now escapes all code points invalid at the CSS identifier position.
+- [x] Computed-style assertions cover both namespace-qualified and literal-colon declarations.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 592 regardless of CI queue/failure.
 - Detailed record: [591-stage-2-css-prefixed-attribute-namespaces.md](development/591-stage-2-css-prefixed-attribute-namespaces.md).
+
+
+### CI update — Stage 591
+- Go [50451564403](https://github.com/jilieryuyi/go-headless/actions/runs/50451564403): queued.
+- CSS relative-selector Fuzz [50451564369](https://github.com/jilieryuyi/go-headless/actions/runs/50451564369): queued.
+- Stage 591 remains validation-pending; continue Stage 592 regardless of CI delays.
