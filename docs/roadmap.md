@@ -5577,3 +5577,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Inspected failed CSS Fuzz run 50446009971 and found compile/setup failure: literal backslashes before raw-string delimiters in appended Go tests (`css_test.go` around line 16292).
 - [x] Corrected the raw-string delimiters in the Stage 546 and Stage 547 tests and committed the fix.
 - [ ] Verify Go and CSS Fuzz workflows on the corrected head; do not stop subsequent development while runs are queued.
+
+
+### Stage 548 — Case-sensitive namespace prefixes in functional selector arguments
+**Status: PLANNED**
+
+- [x] Reviewed existing namespace propagation coverage through `:is()`, `:where()`, and `:not()`.
+- [ ] Verify case-distinct prefixes inside functional type and attribute selectors.
+- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 549 regardless of CI queue/failure.
+- Detailed record: [548-stage-2-css-functional-namespace-prefix-case.md](development/548-stage-2-css-functional-namespace-prefix-case.md).
