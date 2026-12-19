@@ -34,3 +34,8 @@
 - [ ] macOS Go test still in progress.
 - [ ] Bounded CSS fuzz run `50464464122` still in progress.
 - Validation run: `50464464109`.
+
+
+## Go test/vet result
+- [x] Corrected-head Go test/vet steps passed on Ubuntu, macOS, and Windows (run `50464464109`).
+- [ ] Bounded CSS fuzz run `50464464122` remains in progress.
