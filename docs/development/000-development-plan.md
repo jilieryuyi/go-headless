@@ -4835,8 +4835,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 588
 
 - [x] Review CSS cascade behavior for attribute selectors across HTML and foreign-content elements.
-- [ ] Add colocated tests for unqualified attribute selectors on HTML versus SVG/MathML nodes with case-variant names.
-- [ ] Verify HTML attribute-name matching follows HTML case rules while foreign-content matching remains case-sensitive, including in cascade winner selection.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 589.
+- [x] Added `TestCSSAttributeCaseCascadeAcrossNamespaces` in root `css_test.go` for mixed-case unqualified attributes on HTML, SVG, and MathML nodes.
+- [x] Asserted HTML attribute matching is case-insensitive and equal-specificity source order wins; SVG/MathML remain case-sensitive and cascade only the exact-case selector.
+- [x] No production change indicated; existing namespace-sensitive attribute matching satisfies the tests.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 589.
 - Detailed record: [588-stage-2-css-html-foreign-attribute-case-cascade.md](588-stage-2-css-html-foreign-attribute-case-cascade.md).
+
+
+## CI snapshot — Stage 588
+- Go on test commit `ddde72b01c887e20d2c25942cc08c7579bc3a939`: run [50451187480](https://github.com/jilieryuyi/go-headless/actions/runs/50451187480) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50451187472](https://github.com/jilieryuyi/go-headless/actions/runs/50451187472) **queued**.
+- Stage 587 Go [50451103707](https://github.com/jilieryuyi/go-headless/actions/runs/50451103707) queued; CSS Fuzz [50451103667](https://github.com/jilieryuyi/go-headless/actions/runs/50451103667) in progress.
+- No local Go test/vet result is claimed. Continue Stage 589 while CI runs.
+
+## Incremental development plan — Stage 589
+
+- [x] Review attribute selector cascade behavior for SVG/MathML namespace-qualified attributes and wildcard namespace matching.
+- [ ] Add colocated tests for wildcard and empty namespace attribute selectors competing in the cascade.
+- [ ] Verify namespace matching and specificity remain correct when attributes exist in multiple namespaces.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 590.
+- Detailed record: [589-stage-2-css-wildcard-attribute-namespace-cascade.md](589-stage-2-css-wildcard-attribute-namespace-cascade.md).
