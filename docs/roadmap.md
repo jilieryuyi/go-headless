@@ -5058,3 +5058,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Exact-head Go [50439309846](https://github.com/jilieryuyi/go-headless/actions/runs/50439309846) passed on Ubuntu and Windows; macOS queued.
 - [ ] CSS Fuzz [50439259609](https://github.com/jilieryuyi/go-headless/actions/runs/50439259609) still running.
 - Detailed record: [509-stage-2-css-namespace-attribute-functional-context.md](development/509-stage-2-css-namespace-attribute-functional-context.md).
+
+
+### Stage 510 — Propagate namespace context into :has() relative selectors
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added a colocated regression for namespace-qualified element and attribute selectors in :has() relative child selectors.
+- [x] Covered nested :is(), xlink-qualified [xlink|href], and unnamespaced [href] with a default element namespace.
+- [x] Kept the test beside css.go in root css_test.go.
+- [ ] Run focused/full tests and vet; local Go execution is unavailable through the connected GitHub interface.
+- [ ] Record exact-head Go and CSS Fuzz outcomes; CI failures do not block Stage 511.
+- Detailed record: [510-stage-2-css-namespace-has-relative-context.md](development/510-stage-2-css-namespace-has-relative-context.md).
