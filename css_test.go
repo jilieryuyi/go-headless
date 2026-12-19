@@ -29278,3 +29278,62 @@ func TestCSSDirPseudoClassAutoChildTreeMutationUpdatesComposedSelectors(t *testi
 	require("p:nth-child(1 of p:dir(rtl))", "tree-composed-second", true)
 	require("p:nth-child(1 of p:dir(rtl))", "tree-composed-first", false)
 }
+
+
+func TestCSSDirPseudoClassAutoLiveBoundarySubtreeMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="boundary-live-scope">
+			<div id="boundary-live-parent" dir="auto"><span id="boundary-live-child">123 !!!</span></div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := findCSSMatch(doc.root, "#boundary-live-parent")
+	if parent == nil {
+		t.Fatal("directionality boundary parent fixture not found")
+	}
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+
+	rtlSubtree := &xhtml.Node{Type: xhtml.ElementNode, Data: "span"}
+	rtlSubtree.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	parent.AppendChild(rtlSubtree)
+	require(":dir(rtl)", "boundary-live-parent", true)
+	require(":dir(rtl)", "boundary-live-child", true)
+	require("section:has(> div#boundary-live-parent:dir(rtl))", "boundary-live-scope", true)
+
+	// A valid explicit direction on a descendant creates a scan boundary:
+	// the subtree's Hebrew text no longer determines the ancestor's auto dir.
+	rtlSubtree.Attr = []xhtml.Attribute{{Key: "dir", Val: "ltr"}}
+	require(":dir(ltr)", "boundary-live-parent", true)
+	require(":dir(ltr)", "boundary-live-child", true)
+	require(":dir(ltr)", "boundary-live-child", true)
+	require("section:has(> div#boundary-live-parent:dir(rtl))", "boundary-live-scope", false)
+
+	// Invalid values do not establish a boundary, so the Hebrew text is
+	// included in the ancestor's first-strong scan again.
+	rtlSubtree.Attr[0].Val = "invalid"
+	require(":dir(rtl)", "boundary-live-parent", true)
+	require(":dir(rtl)", "boundary-live-child", true)
+	require("section:has(> div#boundary-live-parent:dir(rtl))", "boundary-live-scope", true)
+
+	rtlSubtree.Attr[0].Val = "ltr"
+	require(":dir(ltr)", "boundary-live-parent", true)
+	parent.RemoveChild(rtlSubtree)
+	require(":dir(ltr)", "boundary-live-parent", true)
+	require(":dir(ltr)", "boundary-live-child", true)
+	require("section:has(> div#boundary-live-parent:dir(rtl))", "boundary-live-scope", false)
+}
