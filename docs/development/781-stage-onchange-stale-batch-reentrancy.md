@@ -1,6 +1,6 @@
 # Stage 781 — Stop stale OnChange callback batches after reentrant navigation
 
-**Status: plan created; implementation in progress**
+**Status: implementation and colocated regression test committed; CI pending**
 
 ## Problem
 
@@ -16,7 +16,14 @@ notifyChange checks that the source Document is active and snapshots callbacks u
 ## Progress
 
 - [x] Inspect notifyChange callback fan-out and confirm reentrant navigation can stale the remaining batch.
-- [ ] Add active-document recheck before each OnChange callback.
-- [ ] Add reentrant-navigation callback-batch regression test.
-- [ ] Update master plan and roadmap.
+- [x] Add active-document recheck before each OnChange callback; stop the batch after replacement.
+- [x] Add TestPageOnChangeNavigationStopsStaleCallbackBatch in root page_test.go.
+- [x] Update master plan and roadmap.
 - [ ] Check Actions; no local Go execution is available through the current connector path. CI does not block continued development.
+
+
+## Commits
+
+- Implementation: 32e6abdc6b7a1b751b39fa59723fd06018b005a5.
+- Colocated regression test: bc747e5862df9f1d85d6837fc0638658e2dafb1b.
+- Local Go tests/race/vet were not run; no passing result is claimed.
