@@ -15,12 +15,12 @@ Verify that custom-property cycle detection includes references nested in fallba
 
 ## Progress
 
-- [ ] Audit recursive dependency extraction in nested fallback branches.
-- [ ] Add unused-fallback cycle, non-cyclic fallback, and deeper nested-fallback regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a focused regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `cssCustomPropertyReferences`: after recognizing an outer `var()`, scanning resumes at its body start, so nested fallback `var()` functions are also visited even when runtime substitution short-circuits on a valid primary.
+- [x] Add `TestCSSCustomPropertyCyclesIncludeUnusedNestedFallbackReferences` in root `css_test.go`, covering a cycle reachable only through an unused fallback, a second cycle behind a deeper nested fallback, and a successful non-cyclic nested fallback.
+- [x] No implementation change indicated by source audit; dependency extraction deliberately traverses nested fallback branches independently of runtime fallback selection.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `22292cf134259d7e3498816254edc3ba21fb7764` checked; workflow runs: CSS has relative-selector fuzz queued [50428297248](https://github.com/jilieryuyi/go-headless/actions/runs/50428297248); Go queued [50428297229](https://github.com/jilieryuyi/go-headless/actions/runs/50428297229).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
