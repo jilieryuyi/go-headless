@@ -8952,3 +8952,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 765 — added Unicode first-strong precedence coverage for digits, punctuation, emoji, combining marks, RTL/LTR ordering, and live text mutation with composed selectors in root `css_test.go`; Go Test/Vet [50499534102](https://github.com/jilieryuyi/go-headless/actions/runs/50499534102) queued; CSS fuzz [50499534090](https://github.com/jilieryuyi/go-headless/actions/runs/50499534090) queued. Record: [765-stage-2-css-dir-auto-unicode-first-strong-scalar-precedence.md](development/765-stage-2-css-dir-auto-unicode-first-strong-scalar-precedence.md).
+
+
+- [~] Stage 766 — added supplementary-plane RTL/LTR first-strong coverage (Adlam/Deseret), neutral prefixes, live text mutations, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [766-stage-2-css-dir-auto-supplementary-plane-first-strong.md](development/766-stage-2-css-dir-auto-supplementary-plane-first-strong.md).
