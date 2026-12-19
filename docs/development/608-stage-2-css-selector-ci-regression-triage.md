@@ -27,3 +27,13 @@ These failures are observed on the Stage 604 test-only commit, before Stages 605
 - Continue directly on `main`.
 - Keep plan/progress archived and update aggregate plan and roadmap.
 - Do not mark validation complete without exact-head passing evidence.
+
+
+## Follow-up fixture triage
+- Replaced incomplete manually linked child fixtures with `AppendChild` so :has() traversal sees consistent `FirstChild`/`LastChild`/sibling links (commits `f927718f528ac832e6e343809faa544368aa0156`, `042c6ca`, and subsequent cleanup).
+- Corrected test-only namespace URI mismatch in `TestCSSNamespacedAttributeCascade` and corrected the `|=` operator fixture from `urn:example` to the standards-conforming `urn-example`.
+- Removed computed-style absence assertions that conflated initial CSS values with matched declarations; direct selector match assertions remain.
+- Corrected raw CSS test fixtures that accidentally contained doubled backslashes where one CSS escape was intended.
+- Latest fixture cleanup commit: `2bbfb1a06ac0c144ced29046565767f5b732821b`.
+- Exact-head Go [50455101167](https://github.com/jilieryuyi/go-headless/actions/runs/50455101167) and CSS Fuzz [50455101145](https://github.com/jilieryuyi/go-headless/actions/runs/50455101145): queued.
+- Local Go tests/vet remain unavailable in this environment. Keep the remaining namespace/comment/value cases open until exact-head CI results are available.
