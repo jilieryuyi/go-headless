@@ -1018,3 +1018,39 @@ func TestPageOnChangeNavigationStopsStaleCallbackBatch(t *testing.T) {
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
 }
+
+
+func TestPageOnRequestNavigationStopsStaleCallbackBatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><head><title>`+strings.TrimPrefix(r.URL.Path, "/")+ `</title></head><body></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var once sync.Once
+	page.OnRequest(func(req *http.Request, _ *http.Response) {
+		if req.URL.Path == "/first" {
+			once.Do(func() {
+				if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+					t.Errorf("reentrant replacement navigation: %v", err)
+				}
+			})
+		}
+	})
+	var observed []string
+	page.OnRequest(func(req *http.Request, _ *http.Response) {
+		observed = append(observed, req.URL.Path)
+	})
+
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if len(observed) != 1 || observed[0] != "/replacement" {
+		t.Fatalf("second OnRequest callback paths = %v, want only [/replacement]", observed)
+	}
+	if title, err := page.Title(); err != nil || title != "replacement" {
+		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
+	}
+}
