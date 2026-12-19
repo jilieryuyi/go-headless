@@ -6100,11 +6100,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 577 remains validation-pending; continue Stage 578 regardless of CI delays.
 
 ### Stage 578 — Invalid attribute selector recovery
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed attribute-selector parsing and current malformed value/flag validation.
-- [x] Planned malformed matcher/value/flag and trailing-garbage recovery tests.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSInvalidAttributeSelectorRecovery` in root `css_test.go` for missing values, malformed operators, invalid flags, and trailing garbage.
+- [x] Verified valid top-level siblings/later rules survive, `:is()` discards invalid branches, and `:not()` rejects invalid lists.
+- [x] No production change indicated; existing parser and forgiving/unforgiving list semantics cover these cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 579 regardless of CI queue/failure.
 - Detailed record: [578-stage-2-css-attribute-invalid-selector-recovery.md](development/578-stage-2-css-attribute-invalid-selector-recovery.md).
+
+
+### CI update — Stage 578
+- Go [50450282723](https://github.com/jilieryuyi/go-headless/actions/runs/50450282723): queued.
+- CSS relative-selector Fuzz [50450282731](https://github.com/jilieryuyi/go-headless/actions/runs/50450282731): queued.
+- Stage 578 remains validation-pending; continue Stage 579 regardless of CI delays.
+
+### Stage 579 — Invalid attribute branches in `:has()`
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed attribute-selector failure handling in forgiving relative-selector lists.
+- [x] Planned invalid-branch recovery, all-invalid rejection, and following-rule preservation cases.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 580 regardless of CI queue/failure.
+- Detailed record: [579-stage-2-css-has-invalid-attribute-branch-recovery.md](development/579-stage-2-css-has-invalid-attribute-branch-recovery.md).
