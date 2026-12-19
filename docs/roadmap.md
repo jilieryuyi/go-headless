@@ -8955,3 +8955,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 766 — added supplementary-plane RTL/LTR first-strong coverage (Adlam/Deseret), neutral prefixes, live text mutations, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [766-stage-2-css-dir-auto-supplementary-plane-first-strong.md](development/766-stage-2-css-dir-auto-supplementary-plane-first-strong.md).
+
+
+- [~] Stage 767 — added live case-insensitive `dir` keyword mutation coverage (`LTR`, `AUTO`, `RTL`, invalid, removed, mixed-case), ancestor scan boundaries, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [767-stage-2-css-dir-auto-live-case-insensitive-dir-keywords.md](development/767-stage-2-css-dir-auto-live-case-insensitive-dir-keywords.md).
