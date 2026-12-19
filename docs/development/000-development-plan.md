@@ -3336,3 +3336,9 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] No integration defect was identified; no implementation change was necessary.
 - [ ] Verify Go CI, CSS fuzz, full tests, and vet. Push-run lookup for `c876be5` returned no runs yet; latest branch runs are listed in the Roadmap. CI does not block Stage 403.
 - Detailed record: [402-stage-2-css-namespace-isolation-across-stylesheets.md](402-stage-2-css-namespace-isolation-across-stylesheets.md).
+
+
+#### Stage 402 validation update
+- Go CI [50419077683](https://github.com/jilieryuyi/go-headless/actions/runs/50419077683): queued.
+- CSS fuzz [50419077722](https://github.com/jilieryuyi/go-headless/actions/runs/50419077722): in progress.
+- Full tests and vet have not been independently run. CI does not block Stage 403.
