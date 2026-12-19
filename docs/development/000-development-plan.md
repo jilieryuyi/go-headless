@@ -3342,3 +3342,11 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - Go CI [50419077683](https://github.com/jilieryuyi/go-headless/actions/runs/50419077683): queued.
 - CSS fuzz [50419077722](https://github.com/jilieryuyi/go-headless/actions/runs/50419077722): in progress.
 - Full tests and vet have not been independently run. CI does not block Stage 403.
+
+
+### Stage 403 — CSS document ordering, inline declarations, and mixed namespaces
+
+- [x] Audit document-order style collection and cascade candidate ranking (importance before specificity; inline specificity for style attributes).
+- [ ] Add integration tests for style element placement/order, inline declaration importance, and SVG/MathML namespace selector isolation in root `css_test.go`.
+- [ ] Fix defects if exposed; record exact-head Go CI/fuzz and distinguish remote status from local test/vet evidence. CI does not block Stage 404.
+- Detailed record: [403-stage-2-css-document-order-inline-cascade-and-mixed-namespaces.md](403-stage-2-css-document-order-inline-cascade-and-mixed-namespaces.md).
