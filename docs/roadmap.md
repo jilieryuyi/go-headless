@@ -4834,10 +4834,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 490 — Exhaustively verify four-node graphs with duplicate and missing edges
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Exercise all 65,536 directed graphs over four custom properties.
-- [ ] Verify duplicate dependency deduplication and missing-target filtering.
-- [ ] Compare exact cycle membership against the independent reachability oracle.
-- [ ] Keep tests beside `css.go` in root `css_test.go`; CI does not block Stage 491.
+- [x] Exercise all 65,536 directed graphs over four custom properties.
+- [x] Verify duplicate dependency deduplication and missing-target filtering.
+- [x] Compare exact cycle membership against the independent reachability oracle; no production mismatch found.
+- [x] Keep tests beside `css.go` in root `css_test.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go [50432904126](https://github.com/jilieryuyi/go-headless/actions/runs/50432904126) and CSS fuzz [50432904169](https://github.com/jilieryuyi/go-headless/actions/runs/50432904169) queued; CI does not block Stage 491.
 - Detailed record: [490-stage-2-css-four-node-cycle-graph-exhaustive.md](development/490-stage-2-css-four-node-cycle-graph-exhaustive.md).
