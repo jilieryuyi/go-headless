@@ -4335,3 +4335,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head Go CI [50424950164](https://github.com/jilieryuyi/go-headless/actions/runs/50424950164) and CSS fuzz [50424950256](https://github.com/jilieryuyi/go-headless/actions/runs/50424950256) are queued for test commit `ab3fb3717429f9feb96a5fd25c22c11d48171ec3`. CI does not block Stage 442.
 - Detailed record: [441-stage-2-css-border-malformed-escaped-token-rejection.md](development/441-stage-2-css-border-malformed-escaped-token-rejection.md).
+
+### Stage 442 — CSS border shorthand hexadecimal escape token boundaries
+**Status: PLANNED**
+
+- [ ] Cover one-to-six hex digits, optional whitespace terminators, and seventh-digit behavior in width tokens.
+- [ ] Verify tokenization does not split a hex escape at its optional whitespace terminator.
+- [ ] Exercise direct, custom-property, and fallback declarations; keep tests in root `css_test.go`.
+- [ ] Fix only demonstrated decoder/tokenizer gaps; CI does not block Stage 443.
+- Detailed record: [442-stage-2-css-border-hex-escape-token-boundaries.md](development/442-stage-2-css-border-hex-escape-token-boundaries.md).
