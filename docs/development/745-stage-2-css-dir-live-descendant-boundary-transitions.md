@@ -1,6 +1,6 @@
 # Stage 745 — CSS `:dir(auto)` live descendant boundary transitions
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz running**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -31,4 +31,4 @@ Stage 744 verifies static and text-mutation isolation between interleaved `bdi` 
 ## CI
 
 - [x] Go Test/Vet [50494811075](https://github.com/jilieryuyi/go-headless/actions/runs/50494811075) passed.
-- [ ] CSS fuzz [50494811087](https://github.com/jilieryuyi/go-headless/actions/runs/50494811087) running.
+- [x] CSS fuzz [50494811087](https://github.com/jilieryuyi/go-headless/actions/runs/50494811087) passed.
