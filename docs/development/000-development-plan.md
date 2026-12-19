@@ -7013,3 +7013,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
 - [ ] Exact-test-commit Go Test/Vet [50495378121](https://github.com/jilieryuyi/go-headless/actions/runs/50495378121) and CSS fuzz [50495378139](https://github.com/jilieryuyi/go-headless/actions/runs/50495378139) queued.
 - Detailed record: [746-stage-2-css-dir-attribute-mutation-composed-selectors.md](746-stage-2-css-dir-attribute-mutation-composed-selectors.md).
+
+
+## Incremental development plan — Stage 747
+
+- [ ] Test live ancestor `dir` transitions (`auto`, `ltr`, `rtl`, invalid, missing) and inherited direction on descendants.
+- [ ] Verify descendant `:is()`/`:not()` and ancestor `:has()` selectors refresh after ancestor attribute and text changes.
+- [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
+- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- Detailed record: [747-stage-2-css-dir-ancestor-attribute-inheritance.md](747-stage-2-css-dir-ancestor-attribute-inheritance.md).
