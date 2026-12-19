@@ -6830,3 +6830,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add a 12,000-level nested DOM regression and keep tests in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
 - [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows and bounded CSS fuzz independently; runs not yet visible.
 - Detailed record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](728-stage-2-css-dir-iterative-first-strong-traversal.md).
+
+
+## Incremental development plan — Stage 729
+
+- [ ] Replace the pending-node stack in CSS `:dir(auto)` first-strong scanning with parent frames that retain the next unvisited child.
+- [ ] Bound auxiliary traversal state by DOM depth (O(depth)), preserving preorder and every HTML/foreign namespace boundary.
+- [ ] Add a 30,000-sibling ordering regression in root `css_test.go`; retain the 12,000-depth regression.
+- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently; prior CI delays/failures do not block development.
+- Detailed record: [729-stage-2-css-dir-depth-bounded-traversal.md](729-stage-2-css-dir-depth-bounded-traversal.md).
