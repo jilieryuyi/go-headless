@@ -7593,3 +7593,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify malformed unforgiving branches remain rejected at the correct functional-selector boundary.
 - [ ] Check maximum specificity and serialization stability after recovery.
 - [ ] Add only distinct cases to root css_test.go and record CI outcomes independently.
+
+
+### Stage 666 forgiving nested-alternative recovery
+- [x] Added a nested invalid :not() alternative inside forgiving :is() within :has(); the valid .item alternative must remain usable.
+- [x] Asserted discarded-branch specificity, serialization round-trip, positive and negative matching, and computed-style fallback behavior.
+- [x] Kept the new regression test in root css_test.go.
+- [ ] Validate exact-head Go test/vet and CSS fuzz; continue regardless of CI queue or failure.
