@@ -3716,3 +3716,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated escaped-prefix parsing and selector regressions in css_test.go (`a16742f`).
 - [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `a16742fef1bcd3f37ed2190b2c8cdbc4ac8bbca9`; CI does not block Stage 386.
 - Detailed record: [385-stage-2-css-namespace-prefix-tokenization.md](development/385-stage-2-css-namespace-prefix-tokenization.md).
+
+
+### Stage 386 — Reject raw newlines in quoted namespace URIs
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify raw newline acceptance in quoted namespace URI decoding.
+- [ ] Reject raw newlines but preserve escaped line continuations.
+- [ ] Add colocated quoted URI regressions in css_test.go.
+- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 387.
+- Detailed record: [386-stage-2-css-namespace-quoted-string-validation.md](development/386-stage-2-css-namespace-quoted-string-validation.md).
