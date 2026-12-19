@@ -6968,3 +6968,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go vet passed on Ubuntu, Windows, and macOS.
 - [x] Includes CSS regression additions through Stage 634 and the corrected Stage 623 namespace-attribute fixtures.
 - [ ] CSS relative-selector fuzz was still in progress at the last check; Stage 635 remains pending validation.
+
+
+## Stage 635 validation checkpoint
+
+- [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS.
+- [ ] CSS relative-selector fuzz remains pending.
