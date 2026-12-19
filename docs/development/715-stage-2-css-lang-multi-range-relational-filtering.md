@@ -1,6 +1,6 @@
 # Stage 715 — CSS :lang() multi-range filtering in relational and structural selectors
 
-**Status: IMPLEMENTED — exact-head validation pending**
+**Status: IMPLEMENTED — test assertion corrected; exact-head validation pending**
 
 ## Context
 
@@ -30,4 +30,6 @@ Direct :lang() coverage already exercises BCP 47 canonicalization, wildcard exte
 - [x] Archived Stage 715 plan before implementation.
 - [x] Added `TestCSSLangMultiRangeComposesThroughHasAndNthFilters` to root `css_test.go` (commit `a1ff93420d932dbc4eabf4c7109055c10af15291`).
 - [x] Audited existing range matching and composition paths; no production defect has been demonstrated yet.
-- [ ] Record exact-head Go test/vet and CSS fuzz outcomes; runs `50486558028` and `50486558006` are queued.
+- [x] Initial Go Test/Vet run `50486558028` isolated a test-only cascade assertion mismatch for `text-decoration-line`; the matcher cases passed.
+- [x] Corrected the cascade assertion to use `color: orange` in commit `472b061768e7a22e44008b3247761485c1032000`.
+- [ ] Record exact-head Go Test/Vet rerun and CSS fuzz outcomes; run `50486558006` remains in progress.
