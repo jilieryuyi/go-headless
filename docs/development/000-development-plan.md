@@ -6764,3 +6764,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Go Test/Vet [50488645826](https://github.com/jilieryuyi/go-headless/actions/runs/50488645826) passed on Ubuntu, macOS, and Windows.
 - [ ] CSS fuzz [50488645796](https://github.com/jilieryuyi/go-headless/actions/runs/50488645796) remains in progress.
 - Detailed record: [723-stage-2-css-dir-invalid-attribute-fallback.md](723-stage-2-css-dir-invalid-attribute-fallback.md).
+
+
+## Incremental development plan — Stage 724
+
+- [x] Verify first-strong LTR wins over later RTL in the same text node, and first-strong RTL wins over later LTR.
+- [x] Verify neutral-only text nodes do not stop traversal before a later strong text node.
+- [x] Verify descendant tree order and bidi formatting/isolation controls before strong characters.
+- [x] Keep regressions in root `css_test.go`; no production defect was reproduced.
+- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Detailed record: [724-stage-2-css-dir-first-strong-tree-order.md](724-stage-2-css-dir-first-strong-tree-order.md).
