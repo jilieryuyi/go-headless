@@ -8084,3 +8084,24 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify :where() suppresses the nested :is() maximum as it propagates through :not() and :has().
 - [ ] Assert computed-style cascade, serialization round-trip/idempotence, and exact-head Go/fuzz tracking.
 - [ ] Keep regression in root css_test.go.
+
+
+### Stage 694 implementation checkpoint
+- [x] Added adjacent-sibling :has() coverage with nested :not(:where(:is(.blocked, #blocked))).
+- [x] Verified positive/negative sibling matching for blocked class and ID, zeroed nested specificity, cascade precedence, and serialization round-trip/idempotence.
+- [x] Kept regression in root css_test.go; test commit e416f661a39bd2056fcbe688214f1daf6b548915.
+- [ ] Exact-head Go/fuzz outcomes pending.
+
+### Stage 692 CI result
+- [x] Exact-head Go run 50469508863 on 64c200f38cc87a4c22e4752b0812fbf8c32bc6d5 passed.
+- [ ] Exact-head CSS fuzz run 50469508740 remained in progress at last inspection.
+
+### Stage 693 CI status
+- [ ] Go run 50469591501 remained in progress at last inspection.
+
+## Stage 695 — general-sibling :has() with nested :not(:where(:is()))
+- [ ] Extend the deeply nested functional sibling regression from adjacent (+) to subsequent (~) siblings.
+- [ ] Verify intervening non-matching siblings do not prevent a later valid sibling from satisfying :has().
+- [ ] Verify blocked class/ID alternatives reject the later sibling and nested :where() specificity remains zero.
+- [ ] Assert cascade precedence, serialization round-trip/idempotence, and exact-head Go/fuzz tracking.
+- [ ] Keep regression in root css_test.go.
