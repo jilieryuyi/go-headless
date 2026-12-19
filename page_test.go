@@ -423,3 +423,42 @@ func TestPageOnRequestUsesResponseProducingRequestAfterRedirect(t *testing.T) {
 		t.Fatalf("navigation title = %q, err = %v; want redirected", got, err)
 	}
 }
+
+func TestPageJavaScriptDOMCollectionLookups(t *testing.T) {
+	markup := `<!doctype html><html><body>
+		<section id="scope">
+			<p class="item">first</p><div><p class="item">second</p></div>
+			<span class="other">third</span>
+		</section>
+		<p class="item">outside</p>
+		<script>
+			const allByClass = document.getElementsByClassName("item");
+			const allByTag = document.getElementsByTagName("p");
+			const scope = document.getElementById("scope");
+			const scopedByClass = scope.getElementsByClassName("item");
+			const scopedByTag = scope.getElementsByTagName("p");
+			document.body.setAttribute("data-results", [
+				allByClass.length, allByClass[0].textContent, allByClass[2].textContent,
+				allByTag.length, scopedByClass.length, scopedByClass[1].textContent,
+				scopedByTag.length, scopedByTag[0] === scopedByClass[0],
+				scope.getElementsByClassName("missing").length
+			].join("|"));
+		</script>
+	</body></html>`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(markup))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	got, ok := page.Document().QuerySelector("body").GetAttribute("data-results")
+	if !ok { t.Fatal("JavaScript collection lookup results were not written to the document") }
+	want := "3|first|outside|3|2|second|2|true|0"
+	if got != want { t.Fatalf("collection results = %q, want %q", got, want) }
+}
