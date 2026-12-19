@@ -7198,3 +7198,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added functional-selector coverage for first/last/only-of-type across mixed and singleton sibling sets.
 - [x] Asserted matching, specificity, serialization, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS fuzz validation pending.
+
+
+### Validation checkpoint — Stages 645–648
+
+- [x] Stage 645 Go/vet matrix and all bounded CSS fuzz steps passed.
+- [x] Stage 646 Go/vet matrix and all bounded CSS fuzz steps passed.
+- [x] Stage 647 corrected-head Go/vet matrix passed; first two fuzz steps passed.
+- [x] Stage 648 Go/vet matrix passed on all platforms.
+- [ ] Stage 647/648 remaining fuzz checks pending.
