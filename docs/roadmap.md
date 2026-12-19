@@ -8800,7 +8800,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] CSS fuzz [50489704550](https://github.com/jilieryuyi/go-headless/actions/runs/50489704550) passed all five bounded steps.
 
 
-- [~] Stage 727 — CSS `:dir(auto)` URL input-state regression coverage implemented in `css_test.go`; exact-head Go Test/Vet and CSS fuzz are queued. Record: [727-stage-2-css-dir-url-input-state-regressions.md](development/727-stage-2-css-dir-url-input-state-regressions.md).
+- [~] Stage 727 — CSS `:dir(auto)` URL input-state regression coverage implemented; Go Test/Vet passed and CSS fuzz remains in progress. Record: [727-stage-2-css-dir-url-input-state-regressions.md](development/727-stage-2-css-dir-url-input-state-regressions.md).
 
 
 - [~] Stage 728 — iterative CSS `:dir(auto)` first-strong traversal implemented in `css.go`, with a 12,000-level regression in `css_test.go`; exact-head CI pending. Record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](development/728-stage-2-css-dir-iterative-first-strong-traversal.md).
