@@ -3183,7 +3183,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 388 — Validate leading hyphens in namespace prefixes
 
 - [x] Audit namespace prefix start handling and identify unconditional leading-hyphen acceptance.
-- [ ] Enforce valid CSS identifier starts after a leading hyphen.
-- [ ] Add colocated valid/invalid prefix regressions in `css_test.go`.
-- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 389.
+- [x] Enforce valid CSS identifier starts after a leading hyphen (`dd0971f`).
+- [x] Add colocated valid/invalid prefix regressions in `css_test.go` (`dcf61c6`).
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `dcf61c6f420083f695aabc60f38e2cbafb873ff3`; CI does not block Stage 389.
 - Detailed record: [388-stage-2-css-namespace-prefix-start-validation.md](388-stage-2-css-namespace-prefix-start-validation.md).
