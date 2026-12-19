@@ -2561,8 +2561,8 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 
 func cssFirstStrongInText(value string) string {
 	for _, r := range value {
-		class := bidi.LookupRune(r).Class()
-		switch class {
+		properties, _ := bidi.LookupRune(r)
+		switch properties.Class() {
 		case bidi.L:
 			return "ltr"
 		case bidi.R, bidi.AL:
