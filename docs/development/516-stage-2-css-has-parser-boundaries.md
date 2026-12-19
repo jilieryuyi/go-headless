@@ -20,8 +20,10 @@ Ensure nested :has() is rejected wherever it appears inside a :has() relative se
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
 
-- [ ] Add nested :has() rejection and false-positive boundary tests.
-- [ ] Verify normalization and parser behavior.
-- [ ] Record exact-head CI outcomes.
+- [x] Add nested :has() rejection tests through :is(), :where(), and :not().
+- [x] Add valid quoted-attribute and escaped-identifier false-positive boundary tests.
+- [x] Keep tests beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head CI outcomes for test commit `0b59fb44fa74d0a14eeaadd4cffa309445d0074c`.
