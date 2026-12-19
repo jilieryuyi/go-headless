@@ -4549,3 +4549,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was required by source review.
 - [ ] Focused/full tests and vet not independently run; corrected test-head `91644f9c4e5143706295b74a726fed2d13e25ded`: CSS has relative-selector fuzz queued [50428036766](https://github.com/jilieryuyi/go-headless/actions/runs/50428036766); Go queued [50428036787](https://github.com/jilieryuyi/go-headless/actions/runs/50428036787). CI does not block Stage 463.
 - Detailed record: [462-stage-2-css-deep-custom-property-dependency-chains.md](development/462-stage-2-css-deep-custom-property-dependency-chains.md).
+
+### Stage 463 — Escaped identifiers in CSS custom-property dependency cycles
+**Status: PLANNED**
+
+- [ ] Audit escaped function and custom-property identifier decoding in dependency extraction.
+- [ ] Test escaped custom-property references and escaped var() function names in cycle detection.
+- [ ] Test a non-cyclic escaped reference control.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 464.
+- Detailed record: [463-stage-2-css-escaped-identifiers-in-cycle-detection.md](development/463-stage-2-css-escaped-identifiers-in-cycle-detection.md).
