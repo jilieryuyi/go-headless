@@ -4087,7 +4087,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 546
 
 - [x] Plan namespace prefix case-sensitivity coverage across type and attribute selectors.
-- [ ] Add colocated regressions in root `css_test.go`.
-- [ ] Fix production behavior only if tests demonstrate a defect.
+- [x] Added colocated `TestCSSNamespacePrefixCaseSensitivity` coverage in root `css_test.go` for type and attribute selectors.
+- [x] No production-code change was required.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 547.
 - Detailed record: [546-stage-2-css-namespace-prefix-case-sensitivity.md](546-stage-2-css-namespace-prefix-case-sensitivity.md).
