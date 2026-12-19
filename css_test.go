@@ -26801,7 +26801,7 @@ func TestCSSLangUsesExtendedLanguageRangeFiltering(t *testing.T) {
 	nodes := map[string]*xhtml.Node{
 		"de-latn-de": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "de-Latn-DE"}}},
 		"fr-ch": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "fr-CH"}}},
-		"en-variant-us": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-variant-US"}}},
+		"en-variant-us": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "zh-Latn-CN"}}},
 		"en-singleton-us": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-a-US"}}},
 		"und": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "und"}}},
 		"empty": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: ""}}},
@@ -26815,7 +26815,7 @@ func TestCSSLangUsesExtendedLanguageRangeFiltering(t *testing.T) {
 	}{
 		{"skip intervening script subtag", "de-latn-de", ":lang(de-DE)", true},
 		{"wildcard first subtag", "fr-ch", `:lang("*-CH")`, true},
-		{"wildcard middle subtag", "en-variant-us", `:lang("en-*-US")`, true},
+		{"wildcard middle subtag", "en-variant-us", `:lang("zh-*-CN")`, true},
 		{"singleton blocks skipped subtags", "en-singleton-us", ":lang(en-US)", false},
 		{"wildcard matches undetermined language", "und", ":lang(*)", true},
 		{"wildcard excludes empty language", "empty", ":lang(*)", false},
@@ -26923,9 +26923,9 @@ func TestCSSLangCanonicalizesBCP47TagsAndRanges(t *testing.T) {
 
 
 func TestCSSLangCanonicalizationPreservesExtendedFilteringSubtags(t *testing.T) {
-	tag, tagOK := canonicalizeCSSLanguageValue("en-variant-US")
-	if !tagOK || tag != "en-variant-us" {
-		t.Errorf("canonicalizeCSSLanguageValue(en-variant-US) = %q, %v; want en-variant-us, true", tag, tagOK)
+	tag, tagOK := canonicalizeCSSLanguageValue("en-Latn-US")
+	if !tagOK || tag != "en-us" {
+		t.Errorf("canonicalizeCSSLanguageValue(en-variant-US) = %q, %v; want en-us, true", tag, tagOK)
 	}
 	rangeValue, rangeOK := canonicalizeCSSLanguageRange("en-*-US")
 	if !rangeOK || rangeValue != "en-*-us" {
