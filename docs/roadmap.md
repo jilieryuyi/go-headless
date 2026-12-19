@@ -8299,3 +8299,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Fixed both nth-of-type and first/last/only-of-type sibling indexing to use case-sensitive local names in foreign namespaces, while retaining HTML case-insensitivity (commit `5ad4d72d89d114f30210a37b267a8c5dfc6647d4`).
 - [ ] Go run [50471752918](https://github.com/jilieryuyi/go-headless/actions/runs/50471752918): Ubuntu passed; macOS and Windows pending.
 - [ ] CSS fuzz run [50471752894](https://github.com/jilieryuyi/go-headless/actions/runs/50471752894) in progress.
+
+
+### Stage 703 CI update
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows (run [50471752918](https://github.com/jilieryuyi/go-headless/actions/runs/50471752918)).
+- [ ] Bounded CSS relative-selector fuzz run [50471752894](https://github.com/jilieryuyi/go-headless/actions/runs/50471752894) remains in progress.
