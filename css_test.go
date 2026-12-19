@@ -16386,12 +16386,12 @@ func TestCSSNamespacePrefixCaseSensitivityInFunctionalSelectors(t *testing.T) {
 	lowerNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: lowerURI,
 		Attr: []xhtml.Attribute{{Namespace: lowerURI, Key: "href", Val: "#lower"}}}
 
-	rules := parseCSS(\`@namespace SVG "urn:functional:upper";
+	rules := parseCSS(`@namespace SVG "urn:functional:upper";
 		@namespace svg "urn:functional:lower";
 		:is(SVG|rect) { color: red; }
 		:where(svg|rect) { color: blue; }
 		:not([SVG|href]) { border-color: green; }
-		:not([svg|href]) { outline-color: purple; }\`, 0)
+		:not([svg|href]) { outline-color: purple; }`, 0)
 	if len(rules) != 4 {
 		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
 	}
