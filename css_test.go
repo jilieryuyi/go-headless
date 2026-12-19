@@ -25169,3 +25169,57 @@ func TestCSSHasRejectsNestedHasPseudo(t *testing.T) {
 		t.Errorf("parseCSS(%q) returned %d rules, want nested :has() rule discarded", source, len(rules))
 	}
 }
+
+
+// TestCSSHasNestedHasRecoveryBoundaries verifies invalid nested :has() is
+// discarded as a top-level selector-list branch, but invalidates the entire
+// unforgiving relative selector list when nested inside one :has().
+func TestCSSHasNestedHasRecoveryBoundaries(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	anchor := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "anchor"}},
+	}
+	root.AppendChild(anchor)
+	anchor.AppendChild(&xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	})
+
+	const invalidBranch = "div:has(> section:has(> span.item))"
+	const validBranch = "div:has(> span.valid)"
+	combined := invalidBranch + ", " + validBranch
+	parsed := parseSelectorList(combined)
+	if len(parsed) != 1 {
+		t.Fatalf("parseSelectorList(%q) returned %d selectors, want only the valid top-level branch", combined, len(parsed))
+	}
+	if !parsed[0].matches(anchor) {
+		t.Errorf("surviving selector %q did not match the valid child", serializeCSSSelectorList(parsed))
+	}
+	serialized := serializeCSSSelectorList(parsed)
+	if strings.Contains(serialized, ":has(> section:has(") {
+		t.Errorf("serialized selector %q retained the invalid nested :has() branch", serialized)
+	}
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(anchor) {
+		t.Errorf("round-trip selector %q did not preserve the surviving valid branch", serialized)
+	}
+
+	unforgiving := "div:has(> section:has(> span.item), > span.valid)"
+	if got := parseSelectorList(unforgiving); len(got) != 0 {
+		t.Errorf("parseSelectorList(%q) returned %d selectors, want entire :has() rejected", unforgiving, len(got))
+	}
+	if got := parseCSS(unforgiving+" { color: blue; }", 0); len(got) != 0 {
+		t.Errorf("parseCSS(%q) returned %d rules, want invalid unforgiving :has() rule discarded", unforgiving, len(got))
+	}
+
+	rules := parseCSS("div { color: red; }\n"+combined+" { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS(combined selector) returned %d rules, want baseline plus surviving valid rule", len(rules))
+	}
+	if got := computeNodeStyle(anchor, rules)["color"]; got != "blue" {
+		t.Errorf("computed color = %q, want blue from surviving valid :has() branch", got)
+	}
+}
