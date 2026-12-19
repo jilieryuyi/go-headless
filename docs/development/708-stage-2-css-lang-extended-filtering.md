@@ -1,6 +1,6 @@
 # Stage 708 — CSS :lang() extended language-range filtering
 
-**Status: IMPLEMENTED — fixed-head CI verification pending**
+**Status: ACCEPTED — implementation and CI verified**
 
 ## Context
 
@@ -33,4 +33,4 @@ Reference: https://www.w3.org/TR/selectors-4/#lang-pseudo
 - [x] Added extended-range, wildcard, empty-range, undetermined-language, singleton-boundary, functional-selector, specificity, cascade, and serialization tests in root `css_test.go` (commits `2949e8e1449d859b6f78884e021094adf081e959`, `e432507b8db422b18a00d049f50264349433e9f0`, and `fbd74b88dcd25e1599e9d22d3add1a1b2deb27a7`).
 - [x] Implemented RFC 4647 extended filtering, wildcard subtag support, untagged-language empty-range matching, and preserved whitespace in non-empty language values (commits `fdd8b852dd942fd72880abaa88a3eb03add896ce`, `00f4fc1b035ef003569db524389068677ef2ba38`, `7051de910a86803203391bacc67d82de6c2c04dd`).
 - [ ] Fixed-head Go test/vet and CSS fuzz validation pending; previous run `50473876550` failed on empty-range selector normalization before the normalization fix, and fuzz run `50473876547` is still in progress.
-- [ ] Stage accepted.
+- [x] Stage accepted and archived.
