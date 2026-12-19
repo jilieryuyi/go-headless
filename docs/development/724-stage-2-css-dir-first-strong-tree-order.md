@@ -34,14 +34,14 @@ Reference: [WHATWG HTML — text node directionality and contained text auto dir
 - [x] Add first-strong ordering, neutral-node traversal, and bidi-control regressions in root `css_test.go` (commit `f4aeb515c8d2ac432943c48b92df19c1088ddfca`).
 - [x] No production change was required; current first-strong traversal already follows the tested tree-order behavior.
 - [x] Go Test/Vet run `50489079467` passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz run `50489079461` remains in progress.
+- [x] CSS fuzz run `50489079461` passed all five bounded fuzz steps.
 
 CI failures or delays do not block unrelated development increments.
 
 
 ## Validation
 - [x] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows in run `50489079467`.
-- [ ] Bounded CSS fuzz in run `50489079461`.
+- [x] Bounded CSS fuzz in run `50489079461` passed all five steps.
 
 
 ## Validation checkpoint
