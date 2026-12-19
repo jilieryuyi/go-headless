@@ -10,8 +10,9 @@ Verify invalid namespace declarations do not create partial prefix bindings and 
 
 ## Progress
 - [x] Inspected namespace binding updates and invalid-declaration handling in `parseCSS` / `parseCSSNamespaceAtRule`.
-- [ ] Add invalid-declaration and repeated-prefix regression cases.
-- [ ] Fix production behavior only if a test demonstrates a defect.
+- [x] Added a malformed declaration with trailing tokens and verified it does not bind the prefix.
+- [x] Added repeated valid prefix declarations with a comment boundary and verified the final URI wins.
+- [x] No production-code defect demonstrated; existing namespace map replacement and invalid-declaration handling are retained.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 546.
 
@@ -21,4 +22,4 @@ Verify invalid namespace declarations do not create partial prefix bindings and 
 - Namespace matching is verified against distinct URI values.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
