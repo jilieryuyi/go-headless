@@ -5473,3 +5473,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 541.
 - Detailed record: [540-stage-2-css-namespace-at-rule-comment-boundaries.md](development/540-stage-2-css-namespace-at-rule-comment-boundaries.md).
+
+
+### Stage 541 — Comments adjacent to escaped @namespace prefix and URL tokens
+**Status: PLANNED**
+
+- [x] Inspected existing escaped namespace-prefix and escaped URL-token tests.
+- [ ] Add comment/escape interaction regression cases.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 542.
+- Detailed record: [541-stage-2-css-namespace-escape-comment-boundaries.md](development/541-stage-2-css-namespace-escape-comment-boundaries.md).
