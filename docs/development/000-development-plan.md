@@ -4941,9 +4941,21 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 594
 
-- [x] Review attribute selector parsing for comment boundaries and escape termination.
-- [ ] Add colocated tests for comments adjacent to malformed operators, quoted strings, and escaped delimiters.
-- [ ] Verify comment removal cannot turn an invalid token sequence into a valid selector or corrupt a valid escaped identifier.
-- [ ] Correct parser behavior only when a demonstrated conformance regression exists.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 595.
-- Detailed record: [594-stage-2-css-attribute-comment-escape-interaction.md](594-stage-2-css-attribute-comment-escape-interaction.md).
+- [x] Reviewed attribute selector parsing for comment boundaries and escape termination.
+- [x] Added `TestCSSAttributeCommentOperatorAndQuotedValueBoundaries` to root `css_test.go`.
+- [x] Covered malformed operator spacing, missing values, invalid suffixes, unterminated quoted values, valid comments between operator characters, and literal comment-like quoted text.
+- [x] Existing colocated tests cover escaped comment delimiters, unterminated comments, and namespace-prefix comments.
+- [x] No parser production defect demonstrated; no production change required.
+- [x] Test commit: `7fd6cbe70e36aac6fa3e797d83cadd4cf32cfa3b`.
+- [x] Detailed record: [594-stage-2-css-attribute-comment-escape-interaction.md](594-stage-2-css-attribute-comment-escape-interaction.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI and record local focused/full Go tests plus vet when available. CI failures/queue delays do not block Stage 595.
+
+
+## Incremental development plan — Stage 595
+
+- [ ] Audit attribute selector normalization and serialization across escaped local names, literal colons, namespace prefixes, comments, and value flags.
+- [ ] Add colocated parse/serialize/parse round-trip tests for named, wildcard, and empty namespace selectors.
+- [ ] Verify round-tripped selectors preserve matching, specificity, and computed-style cascade winners.
+- [ ] Include comment-bearing and escaped delimiters to ensure normalization does not create or remove token boundaries.
+- [ ] Correct serialization only if a demonstrated round-trip regression exists; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 596.
+- Detailed record: [595-stage-2-css-attribute-selector-roundtrip.md](595-stage-2-css-attribute-selector-roundtrip.md).
