@@ -7902,8 +7902,31 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ## Stage 685 — :not(:has()) relational negation and specificity
-- [ ] Cover :not(:has(> ...)) on an outer selector, confirming relational negation is allowed when :has() is not nested inside another :has().
-- [ ] Verify positive matching when no blocked descendant exists and negative matching when the relative selector matches.
-- [ ] Verify :not() adopts the specificity of its :has() argument, including its relative selector compound.
-- [ ] Assert computed-style cascade and serialization round-trip.
-- [ ] Keep regression in root css_test.go; record exact-head Go/fuzz outcomes independently.
+- [x] Added :not(:has(> span.blocked)) coverage, confirming relational negation is allowed outside another :has().
+- [x] Verified positive matching without a blocked descendant and negative matching when the relative selector matches.
+- [x] Verified :not() adopts the specificity of its :has() argument, including its relative selector compound.
+- [x] Added computed-style cascade and serialization round-trip assertions.
+- [x] Kept regression in root css_test.go; record exact-head Go/fuzz outcomes independently.
+
+
+### Stage 683 CI result
+- [x] Exact-head Go run 50468692976 on 0cef626032ebed76739928196e346eac1c1b25af passed test and vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head CSS fuzz run 50468692971 was still in progress at last inspection.
+
+### Stage 684 CI result
+- [x] Exact-head Go run 50468738588 on 76b6661e7dc6320b0f6c5557927513249121586a passed test and vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head CSS fuzz run 50468738600 was still in progress at last inspection.
+
+### Stage 685 implementation checkpoint
+- [x] Added :not(:has(> span.blocked)) positive/negative matching coverage.
+- [x] Verified recursive specificity, computed-style cascade, and serialization round-trip.
+- [x] Kept regression in root css_test.go; test commit 8a8fb754a110d2c1cb50f94eaf4f307e0f288d45.
+- [ ] Exact-head Go/fuzz outcomes pending; continue without waiting.
+
+
+## Stage 686 — :is() forgiving branches containing relational :has()
+- [ ] Cover :is() with one invalid nested :has() branch and one valid independent :has() branch.
+- [ ] Verify forgiving :is() discards the invalid branch and still matches the valid relational branch.
+- [ ] Verify the :is() specificity maximum is calculated only from surviving valid branches.
+- [ ] Assert negative matching, cascade precedence, and serialization round-trip.
+- [ ] Keep tests in root css_test.go and track exact-head Go/fuzz independently.
