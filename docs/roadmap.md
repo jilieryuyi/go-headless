@@ -8471,3 +8471,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added strict hyphenated-subtag validation before x/text canonicalization after CI exposed underscore-separated locale acceptance.
 - [x] Final Go test/vet [50475743610](https://github.com/jilieryuyi/go-headless/actions/runs/50475743610) passed on Ubuntu, macOS, and Windows.
 - [ ] Final CSS fuzz [50475743607](https://github.com/jilieryuyi/go-headless/actions/runs/50475743607) remains in progress.
+
+
+## Stage 710 — BCP 47 :lang() canonicalization boundary audit
+- [ ] Audit grandfathered/redundant tags, private-use sequences, variants, extensions, wildcard positions, and canonicalization idempotence.
+- [ ] Verify RFC 4647 extension-singleton behavior and preserve valid unregistered subtags.
+- [ ] Keep CSS regressions in root `css_test.go`; production changes require a reproduced defect.
+- Detailed record: [710-stage-2-css-lang-bcp47-boundary-audit.md](development/710-stage-2-css-lang-bcp47-boundary-audit.md).
