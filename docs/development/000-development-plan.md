@@ -6448,3 +6448,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 708 CI checkpoint
 - [x] Fixed-head Go test/vet run `50474062994` passed on Ubuntu, macOS, and Windows.
 - [ ] Fixed-head CSS fuzz run `50474062968` remains in progress.
+
+
+## Stage 709 — BCP 47 language canonicalization
+- [ ] Canonicalize language tags and fixed language-range subtags to BCP 47/extlang form before RFC 4647 filtering.
+- [ ] Preserve wildcard positions, valid unknown subtags, and Stage 708 behavior.
+- [ ] Use the existing golang.org/x/text dependency after verifying its v0.23 behavior.
+- Detailed record: [709-stage-2-css-lang-bcp47-canonicalization.md](709-stage-2-css-lang-bcp47-canonicalization.md).
