@@ -15,7 +15,7 @@ Make the CSS bad-string whitespace tests agree with the actual token and shortha
 ## Progress
 
 - [x] Confirmed exact CI failures in `TestCSSSplitWhitespaceResumesAfterBadStringNewlines`: the direct token split assertion passes; two downstream expected values contradict the implementation and CSS component/shorthand behavior.
-- [ ] Correct the two inconsistent expectations and annotate the test.
+- [x] Corrected the three-value margin bottom expectation to `3px` and retained the valid closing quote in the escaped-newline string token; added explanatory comments.
 - [ ] Record exact-head CI.
 
 ## Status
