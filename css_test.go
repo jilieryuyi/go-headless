@@ -15031,7 +15031,7 @@ func TestCSSHasParserRejectsNestedHasWithoutLiteralFalsePositives(t *testing.T) 
 
 	for _, selector := range []string{
 		`:has(> [data-note=":has(.literal)"])`,
-		`:has(> .card\\:has)`,
+		`:has(> .card\:has)`,
 	} {
 		if normalized, ok := normalizeCSSCompound(selector); !ok {
 			t.Errorf("normalizeCSSCompound(%q) = %q, false; want valid literal selector", selector, normalized)
