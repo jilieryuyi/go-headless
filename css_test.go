@@ -21654,7 +21654,7 @@ func TestCSSNthOfFilterSupportsNestedHasForwardAndReverse(t *testing.T) {
 		{
 			selector: "li:nth-last-child(1 of li:has(span.marker))",
 			wantID:   "last",
-			wantSpec: cssSpecificity{classes: 2, types: 2},
+			wantSpec: cssSpecificity{classes: 2, types: 3},
 		},
 	}
 	for _, tc := range cases {
