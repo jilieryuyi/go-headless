@@ -25,3 +25,7 @@ Verify comments in @namespace at-rule preludes preserve at-keyword, namespace-pr
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
+
+
+## Standards correction
+The namespace grammar is `@namespace <namespace-prefix>? [ <string> | <url> ] ;`; whitespace tokens may appear between tokens but are not required between an identifier prefix and a quoted string token. The regression now expects the quoted URI to remain a distinct token immediately after the prefix.
