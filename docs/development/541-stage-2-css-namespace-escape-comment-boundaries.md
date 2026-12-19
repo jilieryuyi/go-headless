@@ -15,9 +15,10 @@ Verify comments adjacent to CSS escapes in @namespace prefixes and unquoted URL 
 - [x] Added escaped-prefix cases where comments are removed inside a single identifier token.
 - [x] Added a negative case showing real escape-terminator whitespace is not replaced by comment removal.
 - [x] Added URL-token cases for hexadecimal space and parenthesis escapes adjacent to comments.
-- [ ] Run focused/full Go tests and vet; exact-head workflow lookup is pending.
-- [ ] Fix any production defect demonstrated by tests.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 542.
+- [x] Corrected the initial test expectation: whitespace consumed as a hexadecimal escape terminator does not end the namespace identifier.
+- [x] Exact-head Go run [4662](https://github.com/jilieryuyi/go-headless/actions/runs/50445492187) was queued/running at last check (Ubuntu/macOS queued; Windows running).
+- [x] Exact-head CSS Fuzz run [775](https://github.com/jilieryuyi/go-headless/actions/runs/50445492213) was in progress at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 542.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
