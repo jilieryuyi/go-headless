@@ -7686,3 +7686,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go workflow run 5758 passed test and vet on Ubuntu, macOS, and Windows for forgiving branch-order invariance.
 - [x] CSS fuzz workflow run 1031 completed successfully across relative-selector, comment-removal, custom-property cycle graph, declaration-scanner, and namespace at-rule stages.
 - [ ] Stage 672 exact-head Go run 5760 and CSS fuzz run 1033 are in progress; results will be tracked separately.
+
+
+## Stage 673 — :where() recovery and zero specificity
+- [x] Added a nested forgiving :where() selector containing an invalid high-specificity :not() branch, a valid non-matching ID alternative, and a matching class alternative.
+- [x] Asserted matching survives while :where() specificity remains exactly zero.
+- [x] Verified a normal class selector wins the cascade, plus serialization round-trip matching and specificity.
+- [x] Kept regression in root css_test.go with the functional selector tests.
+- [ ] Verify exact-head Go test/vet and continue CSS fuzz independently.
