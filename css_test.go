@@ -12947,3 +12947,49 @@ func TestCSSMultipleCustomPropertyCycleComponentsAreIsolated(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCyclesIncludeUnusedNestedFallbackReferences(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#fallback-cycle-parent {
+				--a: amber;
+				--b: blue;
+				--x: coral;
+				--y: darkgreen;
+				--source: orange;
+				--independent: purple;
+			}
+			#fallback-cycle-child {
+				--source: green;
+				--a: var(--source, var(--b));
+				--b: var(--a);
+				--x: var(--missing, var(--missing-again, var(--y)));
+				--y: var(--x);
+				--safe: var(--source, var(--independent));
+				color: var(--safe);
+			}
+		</style></head><body>
+			<div id="fallback-cycle-parent"><p id="fallback-cycle-child"></p></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#fallback-cycle-child")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--a": "amber",
+		"--b": "blue",
+		"--x": "coral",
+		"--y": "darkgreen",
+		"--source": "green",
+		"--safe": "green",
+		"color": "green",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
