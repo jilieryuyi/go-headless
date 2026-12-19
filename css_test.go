@@ -23029,3 +23029,78 @@ func TestCSSContentEditableInheritanceFunctionalSelectorsAndCascade(t *testing.T
 		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
 	}
 }
+
+
+// TestCSSReadOnlyReadWriteControlBoundaries covers HTML form-control
+// applicability, readonly/disabled boundaries, and inherited editability.
+func TestCSSReadOnlyReadWriteControlBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		input:is(:read-write, :read-only), textarea:is(:read-write, :read-only) { color: red; }
+		#editor :where(:read-write) { outline-color: green; }
+		#editor :not(:read-write) { background-color: lavender; }
+	</style></head><body>
+		<input id="text-default">
+		<input id="text-readonly" readonly>
+		<input id="number-default" type="number">
+		<input id="checkbox" type="checkbox">
+		<input id="hidden" type="hidden">
+		<input id="disabled" disabled>
+		<textarea id="textarea-default"></textarea>
+		<textarea id="textarea-readonly" readonly></textarea>
+		<fieldset disabled><input id="fieldset-disabled"></fieldset>
+		<section id="editor" contenteditable="true">
+			<p id="editable-child">Editable</p>
+			<div contenteditable="false"><span id="locked-child">Locked</span></div>
+		</section>
+		<p id="ordinary">Ordinary</p>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct {
+		selector string
+		wantIDs map[string]bool
+		wantSpecificity cssSpecificity
+	}{
+		{selector: `input:read-write`, wantIDs: map[string]bool{"text-default": true, "number-default": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `input:read-only`, wantIDs: map[string]bool{"text-readonly": true, "checkbox": true, "hidden": true, "disabled": true, "fieldset-disabled": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `textarea:read-write`, wantIDs: map[string]bool{"textarea-default": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `textarea:read-only`, wantIDs: map[string]bool{"textarea-readonly": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `#editor :where(:read-write)`, wantIDs: map[string]bool{"editable-child": true}, wantSpecificity: cssSpecificity{ids: 1}},
+		{selector: `#editor :not(:read-write)`, wantIDs: map[string]bool{"locked-child": true}, wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+	}
+	ids := []string{"text-default", "text-readonly", "number-default", "checkbox", "hidden", "disabled", "textarea-default", "textarea-readonly", "fieldset-disabled", "editor", "editable-child", "locked-child", "ordinary"}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+			selector := rules[0].selectors[0]
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if node == nil { t.Fatalf("missing fixture #%s", id) }
+				if got, want := selector.matches(node), tc.wantIDs[id]; got != want { t.Errorf("matched #%s = %v, want %v", id, got, want) }
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 { t.Fatalf("round-trip selector %q did not parse", serialized) }
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity { t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want) }
+			}
+		})
+	}
+
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#text-default", "color", "red"},
+		{"#number-default", "color", "red"},
+		{"#checkbox", "color", "red"},
+		{"#textarea-default", "color", "red"},
+		{"#editable-child", "outline-color", "green"},
+		{"#locked-child", "background-color", "lavender"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+	}
+}
