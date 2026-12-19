@@ -15,9 +15,10 @@ Verify that ambiguous variable-backed border shorthand expansion does not erase 
 ## Progress
 
 - [x] Stages 426–432 cover unique/multiple width tokens, named widths, zero, casing, token ordering, and non-width token isolation.
-- [ ] Add cascade regressions for ambiguous shorthand fallbacks.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBorderAmbiguousShorthandPreservesWidthCascade` in root `css_test.go` (`e452d0e`), covering an earlier longhand, a later longhand, important longhand versus ambiguous shorthand, and important ambiguous shorthand versus ordinary longhand.
+- [x] Existing variable-resolution cascade skips shorthand expansion when the result is ambiguous, so it does not synthesize width candidates or disturb independent longhand candidates. No implementation change was needed.
+- [ ] Go CI for test commit is pending/awaiting Actions listing. Local Go tests/vet have not been run. CI does not block Stage 434.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
