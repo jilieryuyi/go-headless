@@ -155,10 +155,10 @@ func (b *Browser) NewPage() (*Page, error) {
 	if b == nil || b.client == nil {
 		return nil, errors.New("goheadless: browser is not initialized")
 	}
-	return &Page{
-		client: b.client, userAgent: b.userAgent,
-		renderConfig: b.renderConfig, document: newDocument(),
-	}, nil
+	doc := newDocument()
+	page := &Page{client: b.client, userAgent: b.userAgent, renderConfig: b.renderConfig, document: doc}
+	doc.onChange = func() { page.notifyChange(doc) }
+	return page, nil
 }
 
 // Close releases idle connections owned by the browser's HTTP transport.
