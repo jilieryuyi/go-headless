@@ -5103,3 +5103,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz outcomes; CI failures do not block Stage 514.
 - Detailed record: [513-stage-2-css-namespace-nth-of-filters.md](development/513-stage-2-css-namespace-nth-of-filters.md).
+
+
+### Stage 514 — Compose :has() with namespace-aware nth-child(of ...) filters
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added :has() relative selectors with namespace-aware :nth-child(of ...) and :nth-last-child(of ...) filters.
+- [x] Covered nested functional filters, mixed SVG/MathML siblings, and specificity.
+- [x] Kept tests beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go and CSS Fuzz outcomes; CI failures do not block Stage 515.
+- Detailed record: [514-stage-2-css-has-nth-namespace-composition.md](development/514-stage-2-css-has-nth-namespace-composition.md).
