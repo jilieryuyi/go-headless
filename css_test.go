@@ -15588,3 +15588,29 @@ func TestCSSLangLanguageRangesPreserveQuotedCommentText(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSFunctionalCommentSelectorsMatchThroughTheFullPipeline verifies
+// comment-aware functional selectors survive stylesheet tokenization and DOM matching.
+func TestCSSFunctionalCommentSelectorsMatchThroughTheFullPipeline(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<ul>"+
+		"<li id=\"first\" class=\"active featured\" lang=\"en-US\"></li>"+
+		"<li id=\"plain\" lang=\"fr\"></li>"+
+		"<li id=\"third\" class=\"active featured\" lang=\"en-US\"></li>"+
+		"</ul>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for selector, wantID := range map[string]string{
+		"li:nth-child(2n/**/ of .active/**/.featured)": "third",
+		"li:lang(en/**/-US)":                         "first",
+	} {
+		got := findCSSMatch(doc.root, selector)
+		if got == nil || attribute(got, "id") != wantID {
+			t.Errorf("findCSSMatch(%q) = %v, want id=%s", selector, got, wantID)
+		}
+	}
+	if got := findCSSMatch(doc.root, "li:lang(\"en/**/-US\")"); got != nil {
+		t.Errorf("quoted comment-like language range unexpectedly matched id=%s", attribute(got, "id"))
+	}
+}
