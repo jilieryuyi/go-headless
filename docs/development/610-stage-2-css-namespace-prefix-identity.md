@@ -22,3 +22,11 @@ The Go matrix has reported:
 - Continue directly on `main`.
 - Keep CSS tests together in root `css_test.go`.
 - Archive decisions and progress in this file, aggregate plan, and roadmap.
+
+
+## CI snapshot
+- Go matrix for namespace fix commit [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu and Windows passed; macOS remained queued at last inspection.
+- CSS relative-selector Fuzz [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447): in progress at last inspection.
+- Follow-up cleanup commit `475368a486abdf721b19ff86c63c2e13962c1ddd`: Go [50455752163](https://github.com/jilieryuyi/go-headless/actions/runs/50455752163) queued; CSS Fuzz [50455752199](https://github.com/jilieryuyi/go-headless/actions/runs/50455752199) in progress.
+- Current main HEAD at refresh: `4c8fdb207bef0339af04da9091fbdf16761ce299`; Go [50455804266](https://github.com/jilieryuyi/go-headless/actions/runs/50455804266) queued.
+- Local Go tests and vet unavailable because the container could not resolve `github.com`. CI failures or queue delays do not block Stage 611.
