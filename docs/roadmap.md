@@ -4561,11 +4561,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [463-stage-2-css-escaped-identifiers-in-cycle-detection.md](development/463-stage-2-css-escaped-identifiers-in-cycle-detection.md).
 
 ### Stage 464 — Multiple CSS custom-property cycle components
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit DFS state and path bookkeeping across multiple dependency-graph components.
-- [ ] Test multiple independent cycles and a one-way dependency between cycle components.
-- [ ] Test fallback consumers and a disconnected acyclic property.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 465.
+- [x] Audit DFS state and path bookkeeping across multiple dependency-graph components.
+- [x] Add `TestCSSMultipleCustomPropertyCycleComponentsAreIsolated` for multiple independent cycles and a one-way dependency between cycle components.
+- [x] Test fallback consumers and a disconnected acyclic property.
+- [x] Keep tests in root `css_test.go`; no implementation change was indicated by the audit.
+- [ ] Focused/full tests and vet not independently run; test-head `93e20c0b175c14ea1394bae19f329f4fb9edc9cc`: Go queued [50428235162](https://github.com/jilieryuyi/go-headless/actions/runs/50428235162); CSS has relative-selector fuzz queued [50428235187](https://github.com/jilieryuyi/go-headless/actions/runs/50428235187). CI does not block Stage 465.
 - Detailed record: [464-stage-2-css-multiple-custom-property-cycle-components.md](development/464-stage-2-css-multiple-custom-property-cycle-components.md).
