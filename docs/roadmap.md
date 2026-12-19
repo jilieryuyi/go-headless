@@ -3662,3 +3662,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated mixed HTML/SVG/MathML regressions in css_test.go (`690b1aa`).
 - [ ] Verify tests, vet, and CSS fuzzing; initial runs [50414464782](https://github.com/jilieryuyi/go-headless/actions/runs/50414464782) and [50414464808](https://github.com/jilieryuyi/go-headless/actions/runs/50414464808) need fresh validation after test-call-site fix `44df228`; CI does not block Stage 380.
 - Detailed record: [379-stage-2-css-nth-of-type-namespace.md](development/379-stage-2-css-nth-of-type-namespace.md).
+
+
+### Stage 380 — CSS at-rule keyword tokenization and case handling
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify case-sensitive at-rule checks and prefix lookalike acceptance.
+- [ ] Use complete ASCII case-insensitive at-keyword parsing for prelude rules.
+- [ ] Add colocated uppercase and keyword-boundary regressions in css_test.go.
+- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 381.
+- Detailed record: [380-stage-2-css-at-rule-keyword-tokenization.md](development/380-stage-2-css-at-rule-keyword-tokenization.md).
