@@ -4534,7 +4534,7 @@ func splitCSSWhitespace(source string) []string {
 			} else if ch == quote {
 				quote = 0
 				continue
-			} else if ch != '\\n' && ch != '\\r' && ch != '\\f' {
+			} else if ch != '\n' && ch != '\r' && ch != '\f' {
 				continue
 			}
 			// An unescaped newline terminates a CSS bad-string token.
