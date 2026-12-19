@@ -21776,7 +21776,7 @@ func TestCSSNthOfFilterSupportsSiblingRelativeHas(t *testing.T) {
 		},
 	}
 	for _, tc := range cases {
-		t.Run(tc.wantID+tc.selector[len("li:nth-"):len("li:nth-")+5], func(t *testing.T) {
+		t.Run(tc.selector, func(t *testing.T) {
 			got := findCSSMatch(doc.root, tc.selector)
 			if got == nil || attribute(got, "id") != tc.wantID {
 				t.Fatalf("%s matched %v, want id=%s", tc.selector, got, tc.wantID)
@@ -21796,15 +21796,14 @@ func TestCSSNthOfFilterSupportsSiblingRelativeHas(t *testing.T) {
 		})
 	}
 
-	for selector, expected := range map[string][2]string{
-		"#third": {"color", "darkslateblue"},
-	} {
-		style, err := doc.ComputedStyle(selector)
-		if err != nil {
-			t.Fatalf("ComputedStyle(%q): %v", selector, err)
-		}
-		if got, _ := style.Get(expected[0]); got != expected[1] {
-			t.Errorf("%s %s = %q, want %q", selector, expected[0], got, expected[1])
-		}
+	style, err := doc.ComputedStyle("#third")
+	if err != nil {
+		t.Fatalf("ComputedStyle(#third): %v", err)
+	}
+	if got, _ := style.Get("color"); got != "darkslateblue" {
+		t.Errorf("#third color = %q, want darkslateblue", got)
+	}
+	if got, _ := style.Get("background-color"); got != "lavender" {
+		t.Errorf("#third background-color = %q, want lavender", got)
 	}
 }
