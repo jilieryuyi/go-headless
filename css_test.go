@@ -19133,3 +19133,43 @@ func TestCSSAttributeCommentOperatorAndQuotedValueBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSAttributeCommentEscapeInteraction verifies comment stripping does
+// not corrupt escaped names or turn malformed attribute tokens into valid ones.
+func TestCSSAttributeCommentEscapeInteraction(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "xml:lang", Val: "fr"},
+			{Key: "data-state", Val: "ready"},
+			{Key: "data-note", Val: "literal /* :has(.fake) */ value"},
+		},
+	}
+	valid := []string{
+		`[xml\:lang/**/="fr"]`,
+			`[data-state/**/=ready]`,
+				`[data-note="literal /* :has(.fake) */ value"/**/i]`,
+	}
+	for _, source := range valid {
+		selectors := parseSelectorList(source)
+		if len(selectors) != 1 {
+			t.Errorf("valid selector %q returned %d selectors, want 1", source, len(selectors))
+			continue
+		}
+		if !selectors[0].matches(node) {
+			t.Errorf("valid selector %q did not match its intended attribute", source)
+		}
+	}
+	invalid := []string{
+				`[data-state/**/==ready]`,
+					`[data-state/**/="ready" bogus]`,
+					`[data-state=ready\]`,
+	}
+	for _, source := range invalid {
+		if got := parseSelectorList(source); len(got) != 0 {
+			t.Errorf("malformed selector %q returned %d selectors, want 0", source, len(got))
+		}
+	}
+}
