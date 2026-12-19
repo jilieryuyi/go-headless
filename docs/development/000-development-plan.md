@@ -4887,3 +4887,18 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Add representative computed-style cascade assertions and negative cross-namespace cases.
 - [ ] Correct production behavior only if a regression demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 592.
 - Detailed record: [591-stage-2-css-attribute-flags-namespaces.md](591-stage-2-css-attribute-flags-namespaces.md).
+
+## CI snapshot — Stage 590
+- Go on test commit `f99a9624192aea696d8a90850f26371a54064a67`: run [50451385695](https://github.com/jilieryuyi/go-headless/actions/runs/50451385695) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50451385722](https://github.com/jilieryuyi/go-headless/actions/runs/50451385722) **queued**.
+- Stage 589 Go [50451284596](https://github.com/jilieryuyi/go-headless/actions/runs/50451284596) queued; CSS Fuzz [50451284664](https://github.com/jilieryuyi/go-headless/actions/runs/50451284664) in progress.
+- No local Go test/vet result is claimed. Continue Stage 591 while CI runs.
+
+## Incremental development plan — Stage 591
+
+- [x] Review attribute selector behavior for `xml:*` and other prefixed attributes in HTML foreign-content nodes.
+- [ ] Add colocated tests for XML namespace aliases and `xml:lang` / `xml:space`-style attributes with namespace-aware matching.
+- [ ] Verify prefixed attribute selectors do not confuse literal colons in unqualified attribute names with namespace separators.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 592.
+- Detailed record: [591-stage-2-css-prefixed-attribute-namespaces.md](591-stage-2-css-prefixed-attribute-namespaces.md).
