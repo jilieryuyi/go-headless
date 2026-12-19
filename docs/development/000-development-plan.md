@@ -6913,8 +6913,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 737
 
-- [ ] Add empty and neutral-only default-auto `bdi` cases under an RTL ancestor; verify LTR fallback.
-- [ ] Add mixed-script and neutral-prefix cases for `bdi` first-strong ordering.
-- [ ] Keep tests in root `css_test.go`; only modify production code for a reproduced mismatch.
-- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- [x] Add empty and neutral-only default-auto `bdi` cases under an RTL ancestor; verify LTR fallback.
+- [x] Add mixed-script and neutral-prefix cases for `bdi` first-strong ordering.
+- [x] Keep tests in root `css_test.go`; no production change was required.
+- [ ] Exact-test-commit Go Test/Vet [50491978586](https://github.com/jilieryuyi/go-headless/actions/runs/50491978586) and CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) queued.
 - Detailed record: [737-stage-2-css-dir-bdi-auto-fallback.md](737-stage-2-css-dir-bdi-auto-fallback.md).
