@@ -1,6 +1,6 @@
 # Stage 739 — CSS :dir() live mutation with functional and relational selectors
 
-**Status: PLAN ARCHIVED — regression tests in progress**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
 
 ## Context
 
