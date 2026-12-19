@@ -4131,3 +4131,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Fix computed-value validation gap: substituted overflow values are now checked with `validCSSPropertyValue` before assignment (`776ae63`).
 - [ ] Go CI [50421951245](https://github.com/jilieryuyi/go-headless/actions/runs/50421951245) and CSS fuzz [50421951253](https://github.com/jilieryuyi/go-headless/actions/runs/50421951253) queued; local tests/vet not run. CI does not block Stage 421.
 - Detailed record: [420-stage-2-css-var-overflow-axis-cascade.md](development/420-stage-2-css-var-overflow-axis-cascade.md).
+
+
+### Stage 421 — CSS variable-backed overflow longhand validation
+**Status: PLANNED**
+
+- [x] Stage 420 fixed post-substitution validation for variable-backed `overflow` shorthand.
+- [ ] Add root `css_test.go` regressions for substituted `overflow-x` and `overflow-y` values.
+- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 422.
+- Detailed record: [421-stage-2-css-var-overflow-longhand-validation.md](development/421-stage-2-css-var-overflow-longhand-validation.md).
