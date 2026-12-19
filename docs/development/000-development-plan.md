@@ -3436,8 +3436,8 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 
 ### Stage 438 — CSS variable-backed border shorthand comment/token boundaries
 
-- [ ] Cover adjacent-token comment removal and whitespace-preserving comment removal.
-- [ ] Cover both cases through nested `var()` fallback substitution.
-- [ ] Assert that only a standalone supported width token generates border-width longhands.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect. CI does not block Stage 439.
+- [x] Add `TestCSSVarBorderShorthandCommentRemovalPreservesTokenBoundaries` in root `css_test.go` for comment-joined tokens, comment-adjacent whitespace, and both cases through variable fallback.
+- [x] Source audit confirms comment removal does not synthesize whitespace and the existing tokenizer preserves the expected boundaries; no `css.go` change was justified by this matrix.
+- [ ] Record focused/full tests and vet when execution evidence is available.
+- [ ] Record exact-head Go CI and CSS fuzz independently. CI does not block Stage 439.
 - Detailed record: [438-stage-2-css-var-border-comment-token-boundaries.md](438-stage-2-css-var-border-comment-token-boundaries.md).
