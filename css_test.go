@@ -10858,3 +10858,64 @@ func TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution(t *test
 		}
 	}
 }
+
+
+func TestCSSVarBoxModelShorthandRejectsMixedCSSWideKeywordsBeforeExpansion(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#inherit {
+				--mixed: inherit 1px;
+				margin: var(--mixed);
+			}
+			#initial {
+				--mixed: 1px initial;
+				padding: var(--mixed);
+			}
+			#unset {
+				--mixed: 1px 2px unset;
+				border-width: var(--mixed);
+			}
+			#valid {
+				--valid: 1px 2px;
+				margin: var(--valid);
+			}
+		</style></head><body>
+			<p id="inherit"></p>
+			<p id="initial"></p>
+			<p id="unset"></p>
+			<p id="valid"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id string
+		properties []string
+	}{
+		{id: "inherit", properties: []string{"margin-top", "margin-right", "margin-bottom", "margin-left"}},
+		{id: "initial", properties: []string{"padding-top", "padding-right", "padding-bottom", "padding-left"}},
+		{id: "unset", properties: []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"}},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for _, property := range tc.properties {
+			if _, ok := style.Get(property); ok {
+				t.Errorf("#%s unexpectedly expanded invalid shorthand into %s", tc.id, property)
+			}
+		}
+	}
+	style, err := doc.ComputedStyle("#valid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"margin-top": "1px", "margin-right": "2px",
+		"margin-bottom": "1px", "margin-left": "2px",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("valid %s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
