@@ -14970,3 +14970,46 @@ func TestCSSNamespaceHasComposesWithNthOfFilters(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSNamespaceHasNthOfFiltersPreserveAttributeNamespaces verifies that
+// attribute namespace bindings survive nested structural filters evaluated
+// while :has() walks relative selector candidates.
+func TestCSSNamespaceHasNthOfFiltersPreserveAttributeNamespaces(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	xlinkRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math",
+		Attr: []xhtml.Attribute{{Namespace: "http://www.w3.org/1999/xlink", Key: "href", Val: "#xlink"}}}
+	otherNamespaceRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math",
+		Attr: []xhtml.Attribute{{Namespace: "urn:other", Key: "href", Val: "#other"}}}
+	plainRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math",
+		Attr: []xhtml.Attribute{{Key: "href", Val: "#plain"}}}
+	parent.AppendChild(xlinkRect)
+	parent.AppendChild(otherNamespaceRect)
+	parent.AppendChild(plainRect)
+
+	rules := parseCSS(`@namespace svg "urn:svg";
+		@namespace math "urn:math";
+		@namespace xlink "http://www.w3.org/1999/xlink";
+		svg|g:has(> math|rect:nth-child(1 of [xlink|href])) { color: red; }
+		svg|g:has(> math|rect:nth-child(2 of [xlink|href])) { background-color: red; }
+		svg|g:has(> math|rect:nth-child(2 of :is([xlink|href], [|href]))) { outline-color: blue; }
+		svg|g:has(> math|rect:nth-child(1 of :not([xlink|href]))) { border-color: green; }`, 0)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+	for index, want := range []bool{true, false, true, true} {
+		if got := rules[index].selectors[0].matches(parent); got != want {
+			t.Errorf("selector %q matches parent = %v, want %v",
+				rules[index].selectors[0].parts, got, want)
+		}
+	}
+
+	selectors := parseSelectorList("svg|g:has(> math|rect:nth-child(1 of [xlink|href]))")
+	if len(selectors) != 1 {
+		t.Fatalf("parseSelectorList returned %d selectors, want 1", len(selectors))
+	}
+	wantSpecificity := cssSpecificity{classes: 2, types: 2}
+	if got := selectorSpecificity(selectors[0]); got != wantSpecificity {
+		t.Errorf("selectorSpecificity() = %+v, want %+v", got, wantSpecificity)
+	}
+}
