@@ -24,6 +24,7 @@ type Page struct {
 	jsMu         sync.Mutex
 	navMu        sync.Mutex
 	navSeq       uint64
+	navCancel    context.CancelFunc
 	jsBridge     *jsDOMBridge
 	current      *url.URL
 	status       int
@@ -66,14 +67,27 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return errors.New("goheadless: navigation URL must include a host")
 	}
 
-	// A newer navigation intent supersedes any older candidate that has not
-	// committed yet. Candidate fetching and script execution remain concurrent.
+	// A newer valid navigation intent actively cancels the previous candidate.
+	// Keep navSeq as the final guard because cancellation may race with progress.
+	navigationCtx, cancelNavigation := context.WithCancel(ctx)
 	p.navMu.Lock()
+	if p.navCancel != nil {
+		p.navCancel()
+	}
 	p.navSeq++
 	navigationSeq := p.navSeq
+	p.navCancel = cancelNavigation
 	p.navMu.Unlock()
+	defer func() {
+		p.navMu.Lock()
+		if p.navSeq == navigationSeq {
+			p.navCancel = nil
+		}
+		p.navMu.Unlock()
+		cancelNavigation()
+	}()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
+	req, err := http.NewRequestWithContext(navigationCtx, http.MethodGet, parsed.String(), nil)
 	if err != nil {
 		return fmt.Errorf("goheadless: create navigation request: %w", err)
 	}
@@ -108,7 +122,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if resp.Request != nil && resp.Request.URL != nil {
 		finalURL = resp.Request.URL
 	}
-	runtime, bridge, err := p.executeDocumentScripts(ctx, doc, finalURL)
+	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL)
 	if err != nil {
 		return err
 	}
