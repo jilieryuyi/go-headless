@@ -4111,3 +4111,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Candidate expansion preserves declaration priority metadata; no implementation change needed.
 - [ ] Go CI [50421657258](https://github.com/jilieryuyi/go-headless/actions/runs/50421657258) and CSS fuzz [50421657201](https://github.com/jilieryuyi/go-headless/actions/runs/50421657201) queued; local tests/vet not run. CI does not block Stage 419.
 - Detailed record: [418-stage-2-css-var-shorthand-important-propagation.md](development/418-stage-2-css-var-shorthand-important-propagation.md).
+
+
+### Stage 419 — CSS inherited custom-property chains in shorthand substitution
+**Status: PLANNED**
+
+- [x] Reviewed custom-property resolution order, cycle invalidation, and deferred shorthand expansion.
+- [ ] Add root `css_test.go` regressions for multi-hop and inherited custom-property chains feeding shorthands.
+- [ ] Fix only reproduced defects; track Go CI and CSS fuzz independently. CI does not block Stage 420.
+- Detailed record: [419-stage-2-css-inherited-var-shorthand-chains.md](development/419-stage-2-css-inherited-var-shorthand-chains.md).
