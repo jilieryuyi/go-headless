@@ -5425,3 +5425,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 539.
 - Detailed record: [538-stage-2-css-attribute-namespace-comment-boundaries.md](development/538-stage-2-css-attribute-namespace-comment-boundaries.md).
+
+
+### Stage 539 — Comment-aware namespace bindings inside functional selectors
+**Status: PLANNED**
+
+- [x] Inspected existing namespace propagation tests for `:is()`, `:where()`, `:not()`, `:nth-child()`, and `:has()`.
+- [ ] Add nested functional-selector namespace/comment regression cases.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 540.
+- Detailed record: [539-stage-2-css-functional-namespace-comment-boundaries.md](development/539-stage-2-css-functional-namespace-comment-boundaries.md).
