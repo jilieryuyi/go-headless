@@ -13,11 +13,13 @@ Verify CSS comments are removed without synthesizing whitespace, while real whit
 
 ## Progress
 - [x] Inspected current tokenizer comment removal and combinator tokenization.
-- [ ] Add focused comment/combinator adjacency matrix.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added tokenizer cases for comments joining compound fragments without inventing descendant whitespace.
+- [x] Covered comments adjacent to child, adjacent-sibling, and general-sibling combinators.
+- [x] Covered real whitespace around comments and combinators, plus escaped `>` adjacent to a real `+` combinator.
+- [x] Added parser/serializer integration checks for compound, descendant, and explicit combinator relationships.
+- [x] No production-code defect demonstrated by inspection; production code remains unchanged.
+- [ ] Run focused/full Go tests and vet; exact-commit CI lookup has not returned runs yet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 528.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
