@@ -4739,7 +4739,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Preserve escaped newlines and ordinary quoted strings.
 - [x] Keep tests in root `css_test.go` beside `css.go`.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact test-head `340f5121c455d3ee03255deb7dad28e5a32fd5a7`: Go [50430991495](https://github.com/jilieryuyi/go-headless/actions/runs/50430991495) queued; CSS fuzz [50430991536](https://github.com/jilieryuyi/go-headless/actions/runs/50430991536). CI does not block Stage 482.
+- [x] CSS fuzz [50430991536](https://github.com/jilieryuyi/go-headless/actions/runs/50430991536) passed on exact test head `340f5121c455d3ee03255deb7dad28e5a32fd5a7`.
+- [ ] Go [50430991495](https://github.com/jilieryuyi/go-headless/actions/runs/50430991495) remains queued. CI does not block Stage 482.
 - Detailed record: [481-stage-2-css-shorthand-tokenization-bad-string-recovery.md](development/481-stage-2-css-shorthand-tokenization-bad-string-recovery.md).
 
 
