@@ -8,7 +8,7 @@
 - [x] Add `TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad`; the replaced document receives no OnLoad.
 - [x] Add `TestPageOnLoadCallbackNavigationStopsStaleCallbackBatch`; remaining old-document callbacks stop.
 - [x] Reviewed dispatchers: callbacks are invoked after releasing navMu/jsMu; each subsequent callback checks generation or active document.
-- [ ] Update Stage 787 checklist, roadmap, and master plan.
+- [x] Update Stage 787 checklist, roadmap, and master plan.
 - [ ] Check exact-head Actions; local Go tests/race/vet remain unavailable through the current connector path.
 
 ## Invariants
