@@ -379,3 +379,47 @@ func TestPageJavaScriptCreatesElementsBeforeOnLoad(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 	if changes != 3 { t.Fatalf("OnChange calls = %d, want 3", changes) }
 }
+
+
+func TestPageOnRequestUsesResponseProducingRequestAfterRedirect(t *testing.T) {
+	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<html><head><title>redirected</title></head><body>ok</body></html>"))
+	}))
+	defer finalServer.Close()
+
+	redirectServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, finalServer.URL+"/final", http.StatusFound)
+	}))
+	defer redirectServer.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	calls := 0
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		calls++
+		if request.URL.String() != finalServer.URL+"/final" {
+			t.Errorf("hook request URL = %q, want final response URL %q", request.URL, finalServer.URL+"/final")
+		}
+		if response.Request == nil || response.Request.URL.String() != request.URL.String() {
+			t.Errorf("response.Request does not match callback request: request=%v response.Request=%v", request.URL, response.Request)
+		}
+		body, err := io.ReadAll(response.Body)
+		if err != nil { t.Errorf("read redirected response body: %v", err) }
+		if !strings.Contains(string(body), "<title>redirected</title>") {
+			t.Errorf("redirected response body = %q", body)
+		}
+	})
+	if err := page.Navigate(context.Background(), redirectServer.URL); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Fatalf("OnRequest calls = %d, want one callback for the final response", calls)
+	}
+	if got := page.Title(); got != "redirected" {
+		t.Fatalf("navigation title = %q, want redirected", got)
+	}
+}

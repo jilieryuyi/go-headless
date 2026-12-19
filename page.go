@@ -186,6 +186,12 @@ func (p *Page) notifyChange(document *Document) {
 
 func (p *Page) notifyRequest(request *http.Request, response *http.Response, body []byte) {
 	if p == nil || request == nil || response == nil { return }
+	// net/http follows redirects by default. Response.Request identifies the
+	// request that produced this response, while request may still be the
+	// original navigation request. Keep the callback pair internally consistent.
+	if response.Request != nil {
+		request = response.Request
+	}
 	for _, callback := range append([]func(*http.Request, *http.Response){}, p.onRequest...) {
 		requestSnapshot := request.Clone(request.Context())
 		responseSnapshot := new(http.Response)

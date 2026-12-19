@@ -56,7 +56,7 @@ Pages expose three navigation/document events:
 
 - `Page.OnLoad(func(*Page))` runs after a successful navigation has parsed the HTML, executed all supported classic scripts in document order, and installed the new Document.
 - `Page.OnChange(func(*Document))` runs after a public DOM mutation changes the document (attribute, text, HTML-fragment, or element-tree operations).
-- `Page.OnRequest(func(*http.Request, *http.Response))` observes navigation and external classic-script requests and their responses. Each callback gets a readable response-body snapshot; consuming or closing it does not consume the navigation parser's or script runtime's independent buffer.
+- `Page.OnRequest(func(*http.Request, *http.Response))` observes navigation and external classic-script requests and their responses. Each callback gets a readable response-body snapshot; consuming or closing it does not consume the navigation parser's or script runtime's independent buffer. After redirects, the request argument identifies the request that produced the returned response; intermediate redirect hops are not separately reported.
 
 Example:
 
