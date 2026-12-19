@@ -29483,3 +29483,63 @@ func TestCSSDirAutoLiveInputValueAndTypeMutation(t *testing.T) {
 	require(":dir(ltr)", true)
 	require(":dir(rtl)", false)
 }
+
+
+func TestCSSDirAutoLiveTextareaValueMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="textarea-mutation-scope" dir="auto">
+			<textarea id="textarea-mutation-target" dir="auto">123 !!!</textarea>
+			<span id="textarea-mutation-tail">English</span>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	textarea := findCSSMatch(doc.root, "#textarea-mutation-target")
+	if textarea == nil || textarea.FirstChild == nil || textarea.FirstChild.Type != xhtml.TextNode {
+		t.Fatal("textarea text mutation fixture not found")
+	}
+	textNode := textarea.FirstChild
+	scope := findCSSMatch(doc.root, "#textarea-mutation-scope")
+	if scope == nil {
+		t.Fatal("textarea mutation scope fixture not found")
+	}
+
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+
+	require(":dir(ltr)", textarea, true)
+	require(":dir(rtl)", textarea, false)
+	require(":dir(ltr)", scope, true)
+
+	textNode.Data = "שלום"
+	require(":dir(rtl)", textarea, true)
+	require(":dir(ltr)", textarea, false)
+	require("textarea:is(:dir(rtl))", textarea, true)
+	require("textarea:not(:dir(ltr))", textarea, true)
+	require(":dir(ltr)", scope, true)
+	require("section:has(> textarea:dir(rtl))", scope, true)
+
+	textNode.Data = "English"
+	require(":dir(ltr)", textarea, true)
+	require(":dir(rtl)", textarea, false)
+	require("section:has(> textarea:dir(rtl))", scope, false)
+
+	textNode.Data = "שלום"
+	require(":dir(rtl)", textarea, true)
+	require("section:has(> textarea:dir(rtl))", scope, true)
+
+	textNode.Data = "123 !!!"
+	require(":dir(ltr)", textarea, true)
+	require(":dir(rtl)", textarea, false)
+	require(":dir(ltr)", scope, true)
+	require("section:has(> textarea:dir(rtl))", scope, false)
+}
