@@ -26486,3 +26486,78 @@ func TestCSSOfTypeStructuralPseudoUsesNamespaceSensitiveLocalNameIdentity(t *tes
 		t.Errorf("nested :has() outline-color = %q, want orange", got)
 	}
 }
+
+
+// TestCSSTypeSelectorsUseNamespaceSensitiveLocalNameMatching verifies
+// case-sensitive type names in foreign namespaces and unchanged HTML rules.
+func TestCSSTypeSelectorsUseNamespaceSensitiveLocalNameMatching(t *testing.T) {
+	const namespaces = `@namespace svg "urn:svg";`
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	upper := &xhtml.Node{Type: xhtml.ElementNode, Data: "Rect", Namespace: "urn:svg"}
+	lower := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	parent.AppendChild(upper)
+	parent.AppendChild(lower)
+
+	cases := []struct {
+		name, selector string
+		target *xhtml.Node
+		want bool
+	}{
+		{"explicit uppercase", "svg|Rect", upper, true},
+		{"explicit uppercase rejects lowercase", "svg|Rect", lower, false},
+		{"explicit lowercase", "svg|rect", lower, true},
+		{"explicit lowercase rejects uppercase", "svg|rect", upper, false},
+		{"wildcard namespace preserves case", "*|Rect", upper, true},
+		{"wildcard namespace rejects case variant", "*|Rect", lower, false},
+		{"escaped uppercase local name", `svg|R\65 ct`, upper, true},
+		{"nested is preserves case", ":is(svg|Rect)", upper, true},
+		{"nested is rejects case variant", ":is(svg|Rect)", lower, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := parseCSS(namespaces+tc.selector+` { color: darkgreen; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			selector := rules[0].selectors[0]
+			if got := selector.matches(tc.target); got != tc.want {
+				t.Fatalf("selector %q match = %v, want %v", tc.selector, got, tc.want)
+			}
+			if got := selectorSpecificity(selector); got != (cssSpecificity{types: 1}) {
+				t.Errorf("specificity = %+v, want types:1", got)
+			}
+			if tc.want {
+				if got := computeNodeStyle(tc.target, rules)["color"]; got != "darkgreen" {
+					t.Errorf("computed color = %q, want darkgreen", got)
+				}
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: darkgreen; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 ||
+				roundTrip[0].selectors[0].matches(tc.target) != tc.want {
+				t.Errorf("round-trip %q did not preserve expected matching", serialized)
+			}
+		})
+	}
+
+	htmlParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	upperHTML := &xhtml.Node{Type: xhtml.ElementNode, Data: "DIV"}
+	lowerHTML := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	htmlParent.AppendChild(upperHTML)
+	htmlParent.AppendChild(lowerHTML)
+	htmlSelector := parseSelectorList("div")
+	if len(htmlSelector) != 1 || !htmlSelector[0].matches(upperHTML) || !htmlSelector[0].matches(lowerHTML) {
+		t.Fatal("HTML/no-namespace type selectors must remain ASCII case-insensitive")
+	}
+
+	hasRules := parseCSS(namespaces+`svg|g:has(> svg|Rect) { outline-color: olive; }`, 0)
+	if len(hasRules) != 1 || !hasRules[0].selectors[0].matches(parent) {
+		t.Fatal("nested :has() failed to match the exact-case foreign type")
+	}
+	if hasRules[0].selectors[0].matches(&xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}) {
+		t.Error("nested :has() matched without the exact-case foreign descendant")
+	}
+	if got := selectorSpecificity(hasRules[0].selectors[0]); got != (cssSpecificity{classes: 1, types: 2}) {
+		t.Errorf("nested :has() specificity = %+v, want classes:1 types:2", got)
+	}
+}
