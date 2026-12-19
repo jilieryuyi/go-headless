@@ -8925,3 +8925,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 756 — added nested contenteditable `:dir(auto)` reparenting coverage, including valid/invalid direction boundaries and composed selectors in root `css_test.go`; Go Test/Vet [50497545829](https://github.com/jilieryuyi/go-headless/actions/runs/50497545829) queued; CSS fuzz [50497545862](https://github.com/jilieryuyi/go-headless/actions/runs/50497545862) queued. Record: [756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md](development/756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md).
+
+
+- [~] Stage 757 — added live sibling reorder and first-strong precedence coverage, neutral sibling insertion, valid/invalid nested direction boundaries, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md](development/757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md).
