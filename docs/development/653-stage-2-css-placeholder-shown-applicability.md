@@ -26,3 +26,8 @@
 - [x] Corrected the expected match set in `css_test.go` (commit `22aa50c`); no production behavior change was needed.
 - [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows (run `50463822337`).
 - [ ] Bounded CSS fuzz workflow still running (run `50463793096`).
+
+
+## Final validation
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows (run `50463822337`).
+- [x] All five bounded CSS fuzz steps passed (run `50463793096`).
