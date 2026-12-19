@@ -4349,8 +4349,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 562
 
 - [x] Review current relative-selector parsing and Stage 556–561 coverage.
-- [ ] Add regression tests for `:has()` forgiving relative-selector branches containing nested `:nth-last-child(... of ...)` with invalid and valid alternatives.
-- [ ] Verify an invalid nested branch is discarded without suppressing a valid sibling branch, while all-invalid nested arguments invalidate the containing selector.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive details, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; CI failures or queue delays do not block Stage 563.
+- [x] Added `TestCSSHasForgivingRecoveryWithNestedNthLastChild` to root `css_test.go` for invalid nested `of` lists, valid sibling recovery, and all-invalid selectors.
+- [x] Asserted that the valid `.fallback` relative branch remains matchable after the invalid nth-last-child branch is discarded.
+- [x] No production-code change made; regression coverage targets the existing unforgiving nested-list / forgiving outer-list contract.
+- [x] Detailed record and roadmap updated; exact-head CI is queued and does not block Stage 563.
 - Detailed record: [562-stage-2-css-has-nth-last-child-forgiving-recovery.md](562-stage-2-css-has-nth-last-child-forgiving-recovery.md).
+
+
+## CI snapshot — Stage 562
+- Stage 562 Go on test commit `f71c80ee73bc25e5e9b12fe10a583e4ef7ee0771`: run [50448934525](https://github.com/jilieryuyi/go-headless/actions/runs/50448934525) **queued**.
+- Stage 562 CSS relative-selector Fuzz on the same commit: run [50448934533](https://github.com/jilieryuyi/go-headless/actions/runs/50448934533) **queued**.
+- Stage 561 Go [50448867723](https://github.com/jilieryuyi/go-headless/actions/runs/50448867723) remains queued; Stage 561 CSS Fuzz [50448867773](https://github.com/jilieryuyi/go-headless/actions/runs/50448867773) remains in progress.
+- No local Go test/vet result is claimed. Continue development while CI runs.
