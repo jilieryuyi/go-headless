@@ -15,9 +15,9 @@ Verify comment removal preserves CSS tokenization when an escaped `@namespace` a
 - [x] Added comment-separated `url()` function-name coverage.
 - [x] Added escaped URL function identifier coverage.
 - [x] Kept tests beside the CSS implementation in root `css_test.go`.
-- [x] Exact-head Go run [4675](https://github.com/jilieryuyi/go-headless/actions/runs/50445621236) failed only on the Stage 541 escape-terminator fixture; no Stage 542-specific failure was reported.
-- [x] Exact-head CSS Fuzz run [778](https://github.com/jilieryuyi/go-headless/actions/runs/50445621187) was in progress at last check.
-- [ ] Revalidate after the Stage 541 fixture correction; failures or queue delays do not block Stage 543.
+- [x] Exact-head Go run [4698](https://github.com/jilieryuyi/go-headless/actions/runs/50445825867) was queued at last check after the Stage 541 fixture correction.
+- [x] Exact-head CSS Fuzz run [782](https://github.com/jilieryuyi/go-headless/actions/runs/50445825889) was queued at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures or queue delays do not block Stage 543.
 
 ## Acceptance
 - Each valid stylesheet produces exactly one CSS rule.
