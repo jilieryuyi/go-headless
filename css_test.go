@@ -9548,6 +9548,29 @@ func TestCSSNamespaceBindingsAreSnapshottedPerRule(t *testing.T) {
 }
 
 
+func TestCSSNamespaceElementURIMapsToHTMLParserTokens(t *testing.T) {
+	const svgURI = "http://www.w3.org/2000/svg"
+	const mathURI = "http://www.w3.org/1998/Math/MathML"
+	for _, tc := range []struct {
+		nodeNamespace, uri string
+		want bool
+	}{
+		{"svg", svgURI, true},
+		{"math", mathURI, true},
+		{svgURI, svgURI, true},
+		{mathURI, mathURI, true},
+		{"math", svgURI, false},
+		{"svg", mathURI, false},
+		{"", svgURI, false},
+		{"", mathURI, false},
+	} {
+		if got := cssElementNamespaceMatches(tc.nodeNamespace, tc.uri); got != tc.want {
+			t.Errorf("cssElementNamespaceMatches(%q, %q) = %v, want %v",
+				tc.nodeNamespace, tc.uri, got, tc.want)
+		}
+	}
+}
+
 func TestCSSNamespacePrefixIsolationAcrossEmbeddedStylesheets(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head>
