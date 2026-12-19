@@ -23,11 +23,11 @@ Recognize the CSS `url()` function by its decoded CSS identifier, not only by a 
 ## Progress
 
 - [x] Audit literal-only URL function detection and identify escaped function-name incompatibility.
-- [ ] Recognize URL functions using decoded CSS identifier tokens.
-- [ ] Add colocated escaped-function and lookalike regressions in `css_test.go`.
+- [x] Recognize URL functions using decoded CSS identifier tokens (`70333f2`, scanner correction `81120c1`).
+- [x] Add colocated escaped-function and lookalike regressions in `css_test.go` (`63d653f`).
 - [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-PLANNED; audit complete. Stage 388 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head validation pending. Stage 388 validation remains independently tracked.
