@@ -4084,9 +4084,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 416 — CSS variable substitution and shorthand cascade integration
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audited deferred shorthand expansion and candidate application in computed-style construction.
-- [ ] Add root `css_test.go` computed-style regressions for invalid substituted shorthand and longhand precedence.
-- [ ] Fix only proven defects; track Go CI and CSS fuzz independently. CI does not block Stage 417.
+- [x] Add `TestCSSVarBackedShorthandExpansionRespectsValidityAndCascadeOrder` in root `css_test.go` (`a93f668`).
+- [x] No proven implementation defect; deferred expansion path retained.
+- [ ] Go CI [50421501713](https://github.com/jilieryuyi/go-headless/actions/runs/50421501713) and CSS fuzz [50421501634](https://github.com/jilieryuyi/go-headless/actions/runs/50421501634) queued; local tests/vet not run. CI does not block Stage 417.
 - Detailed record: [416-stage-2-css-var-shorthand-cascade-integration.md](development/416-stage-2-css-var-shorthand-cascade-integration.md).
