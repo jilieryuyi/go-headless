@@ -28,3 +28,11 @@ CI failures and queue delays are recorded but do not block continued development
 - Renamed the new coverage to `TestCSSStructuralPseudoClassesIgnoreInterleavedNonElementSiblings`.
 - Correction commit: `e092eaf06ab18a56a814df38c2f17b062defc5c3`.
 - The CSS fuzz workflow failure on the earlier commit had the same compile-time cause; exact-head reruns are pending.
+
+
+## CI follow-up — fixture and duplicate-name corrections
+
+- Subsequent CI showed the first rename had changed the pre-existing test declaration instead of the new declaration, leaving the duplicate in place. Restored the original test name at line 4366 and renamed the appended regression to `TestCSSStructuralPseudoClassesIgnoreInterleavedNonElementSiblings`.
+- CI also exposed unsupported computed-style lookups for `border-top-color` via the `border-color` shorthand and `text-decoration-line` via `text-decoration`. Replaced those assertions with directly declared `outline-color` and `color` properties.
+- Corrective commit: `e380e38139647a2c46221b80dc482df54eb7e2cd`.
+- Exact-head Go/vet/CSS Fuzz validation pending.
