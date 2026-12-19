@@ -22290,3 +22290,74 @@ func TestCSSEmptyPseudoClassFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSLangFunctionalSelectorsAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		p:is(:lang(en), #never) { color: red; }
+		p:where(:lang(en)) { outline-color: green; }
+		p:not(:lang(fr)) { background-color: lavender; }
+	</style></head><body>
+		<section lang="en-US"><p id="inherited"></p><p id="empty" lang=""></p></section>
+		<p id="french" lang="fr-CA"></p>
+		<p id="xml" xml:lang="es"></p>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector string
+		wantIDs []string
+		wantSpec cssSpecificity
+	}{
+		{selector: `p:is(:lang(en), #never)`, wantIDs: []string{"inherited"}, wantSpec: cssSpecificity{ids: 1, types: 1}},
+		{selector: `p:where(:lang(en))`, wantIDs: []string{"inherited"}, wantSpec: cssSpecificity{types: 1}},
+		{selector: `p:not(:lang(fr))`, wantIDs: []string{"inherited", "empty", "xml"}, wantSpec: cssSpecificity{classes: 1, types: 1}},
+	}
+	for _, tc := range cases {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		selector := rules[0].selectors[0]
+		if got := selectorSpecificity(selector); got != tc.wantSpec {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpec)
+		}
+		want := make(map[string]bool, len(tc.wantIDs))
+		for _, id := range tc.wantIDs { want[id] = true }
+		for _, id := range []string{"inherited", "empty", "french", "xml"} {
+			node := findCSSMatch(doc.root, "#"+id)
+			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if got := selector.matches(node); got != want[id] {
+				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want[id])
+			}
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || selectorSpecificity(roundTrip[0].selectors[0]) != tc.wantSpec {
+			t.Errorf("round-trip %q changed parse or specificity", serialized)
+		}
+		for _, id := range []string{"inherited", "empty", "french", "xml"} {
+			node := findCSSMatch(doc.root, "#"+id)
+			if got := roundTrip[0].selectors[0].matches(node); got != want[id] {
+				t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want[id])
+			}
+		}
+	}
+
+	for _, tc := range []struct { id, color, outline, background string }{
+		{id: "inherited", color: "red", outline: "green", background: "lavender"},
+		{id: "empty", color: "black", outline: "", background: "lavender"},
+		{id: "french", color: "black", outline: "", background: ""},
+		{id: "xml", color: "black", outline: "", background: "lavender"},
+	} {
+		style, err := doc.ComputedStyle("#"+tc.id)
+		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		for property, want := range map[string]string{"color": tc.color, "outline-color": tc.outline, "background-color": tc.background} {
+			if got, _ := style.Get(property); got != want {
+				t.Errorf("#%s %s = %q, want %q", tc.id, property, got, want)
+			}
+		}
+	}
+}
