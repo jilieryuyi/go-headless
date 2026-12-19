@@ -7316,3 +7316,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Exercise `:is()`, `:where()`, `:not()`, and relative `:has()` with match sets, specificity, serialization, and cascade assertions.
 - [x] Keep regression tests in root `css_test.go`.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+
+### Stage 653 validation update
+- [x] Corrected-head Go tests/vet passed on all three platforms.
+- [ ] Bounded CSS fuzz run remains in progress; follow up before final acceptance.
