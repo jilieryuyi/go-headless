@@ -8510,7 +8510,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added namespaced attribute empty-value/operator boundary matrix to root `css_test.go` (commit `1226c6de12f86bc5b9c9261e0aec766890df8a36`).
 - [x] Existing matcher behavior satisfied the matrix; no production change was necessary.
 - [ ] Go test/vet [50484615950](https://github.com/jilieryuyi/go-headless/actions/runs/50484615950) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50484615933](https://github.com/jilieryuyi/go-headless/actions/runs/50484615933) is in progress; relative-selector fuzz passed.
+- [ ] CSS fuzz [50484615933](https://github.com/jilieryuyi/go-headless/actions/runs/50484615933) passed all five bounded fuzz steps.
 
 
 ### Stage 712 — HTML enumerated attribute operator case matching
