@@ -19173,3 +19173,56 @@ func TestCSSAttributeCommentEscapeInteraction(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSAttributeNamespaceRoundTripMatrix verifies named, wildcard, empty,
+// and literal-colon selectors preserve matching and cascade after serialization.
+func TestCSSAttributeNamespaceRoundTripMatrix(t *testing.T) {
+	const namespacePrelude = `@namespace xlink "urn:xlink"; @namespace custom "urn:custom";`
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Attr: []xhtml.Attribute{
+			{Namespace: "urn:xlink", Key: "href", Val: "shape linked"},
+			{Namespace: "urn:custom", Key: "href", Val: "other"},
+			{Key: "href", Val: "plain value"},
+			{Key: "xml:lang", Val: "fr"},
+		},
+	}
+	source := namespacePrelude +
+		`[xlink|href="shape linked" i] { color: red; }` +
+			`[*|href="plain value"] { background-color: blue; }` +
+				`[|href="plain value"] { border-color: green; }` +
+				`[xml\:lang="fr"] { outline-color: purple; }` +
+					`[xlink/**/|href="shape linked" i] { text-decoration-color: orange; }`
+	rules := parseCSS(source, 0)
+	if len(rules) != 5 {
+		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
+	}
+	properties := []string{"color", "background-color", "border-color", "outline-color", "text-decoration-color"}
+	before := computeNodeStyle(node, rules)
+	for i, rule := range rules {
+		if !rule.selectors[0].matches(node) {
+			t.Errorf("original selector %q did not match", rule.selectors[0].parts)
+		}
+		serialized := serializeCSSSelectorList(rule.selectors)
+		roundTrip := parseCSS(namespacePrelude+serialized+` { `+properties[i]+`: roundtrip; }`, 0)
+		if len(roundTrip) != 1 {
+			t.Fatalf("round-trip selector %q returned %d rules, want 1", serialized, len(roundTrip))
+		}
+		if !roundTrip[0].selectors[0].matches(node) {
+			t.Errorf("round-trip selector %q did not match", serialized)
+		}
+		if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(rule.selectors[0]); got != want {
+			t.Errorf("round-trip specificity for %q = %+v, want %+v", serialized, got, want)
+		}
+		if got := computeNodeStyle(node, roundTrip)[properties[i]]; got != "roundtrip" {
+			t.Errorf("round-trip cascade property %s = %q, want roundtrip", properties[i], got)
+		}
+	}
+	for _, property := range properties {
+		if _, ok := before[property]; !ok {
+			t.Errorf("original cascade did not produce %s", property)
+		}
+	}
+}
