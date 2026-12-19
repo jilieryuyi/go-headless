@@ -10327,6 +10327,7 @@ func TestCSSVarCommentsDoNotBreakFunctionTokensOrDependencyScanning(t *testing.T
 		{name: "comment after function", input: "var(--theme)/* trailing comment */", want: "teal"},
 		{name: "comment before function", input: "/* leading comment */var(--theme)", want: "teal"},
 		{name: "nested fallback comment", input: "var(--missing, /* fallback note */ var(--theme))", want: "teal"},
+		{name: "comma and closer inside fallback comment", input: "var(--missing, /* , ) ignored */ var(--theme))", want: "teal"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
