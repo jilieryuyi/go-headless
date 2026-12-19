@@ -1,6 +1,6 @@
 # Stage 737 — CSS `:dir()` default-`auto` behavior for `bdi`
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -25,7 +25,7 @@ HTML `bdi` elements default to automatic directionality even when the `dir` attr
 - [x] Plan archived before implementation.
 - [x] Add default-`auto` `bdi` fallback and ordering cases in root `css_test.go` (test commit `dde09013da91a767c9547f1a3f856aa0a600f084`).
 - [x] Go Test/Vet [50491978586](https://github.com/jilieryuyi/go-headless/actions/runs/50491978586) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) remains in progress.
+- [x] CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) completed successfully.
 
 
 ## CI
