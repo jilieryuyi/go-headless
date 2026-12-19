@@ -20,8 +20,12 @@ Exercise nested :is(), :where(), and :not() compositions inside :has() and verif
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
 
-- [ ] Add colocated nested functional namespace matching and cascade tests.
+- [x] Add colocated nested functional namespace matching tests for :is(), :where(), and :not() in :has().
+- [x] Verify namespace-aware positive matching and specificity (including :where() zero specificity).
+- [x] Verify computed-style cascade for :has(:is()) and :has(:where()).
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go and CSS Fuzz outcomes for test commit `696153a91be3f6dda8471d2cfda6374cb3784789`.
 - [ ] Run focused/full tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz outcomes.
