@@ -8062,3 +8062,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify :where() suppresses the inner :is() maximum, so the outer :not() contributes zero specificity.
 - [ ] Assert subject-level positive/negative matching, cascade precedence against a class selector, and serialization round-trip/idempotence.
 - [ ] Keep regression in root css_test.go; track exact-head Go and CSS fuzz CI independently.
+
+
+### Stage 693 implementation checkpoint
+- [x] Added div:not(:where(:is(.blocked, #blocked))) subject-level matching coverage for both blocked class and blocked ID cases.
+- [x] Verified :where() suppresses inner :is() maximum specificity through :not(), positive/negative matching, cascade precedence, and serialization round-trip/idempotence.
+- [x] Kept regression in root css_test.go; test commit 04fb56345ba62f3f8f946d940bae1e66159dc374.
+- [ ] Exact-head Go/fuzz outcomes queued at last inspection.
+
+### Stage 691 CI result
+- [x] Exact-head Go run 50469454193 on 9362b61473ecc4a152025f63d27e4b6518721446 passed.
+- [ ] Exact-head CSS fuzz run 50469454119 remained in progress at last inspection.
+
+### Stage 692 CI status
+- [ ] Go run 50469508863 and CSS fuzz run 50469508740 were still in progress at last inspection.
