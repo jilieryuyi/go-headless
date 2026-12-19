@@ -2184,6 +2184,10 @@ func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, 
 }
 
 func normalizeCSSNthArgument(source string) (string, bool) {
+	// CSS comments are removed before tokenization. Preserve quoted strings and
+	// escaped delimiters while eliding comments so they cannot split or merge
+	// the An+B formula and its optional whitespace-delimited "of" keyword.
+	source = removeCSSComments(source)
 	formulaSource, selectorSource, hasOf, ok := splitCSSNthOfArgument(source)
 	if !ok { return "", false }
 	formula, ok := normalizeCSSNthFormula(formulaSource)
