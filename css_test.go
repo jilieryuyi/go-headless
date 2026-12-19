@@ -24026,7 +24026,9 @@ func TestCSSHasAdjacentAndGeneralSiblingScopeBranches(t *testing.T) {
 // TestCSSHasRelativeBranchOrderInvariance verifies reordering mixed relative
 // branches does not change matching or maximum-argument specificity.
 func TestCSSHasRelativeBranchOrderInvariance(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+		:has(:scope > .child, :scope + #next, :scope ~ .later) { color: red; }
+	</style></head><body>
 		<div id="child"><span class="child"></span></div>
 		<div id="adjacent"></div><aside id="next"></aside>
 		<div id="general"></div><aside></aside><p class="later"></p>
@@ -24068,6 +24070,23 @@ func TestCSSHasRelativeBranchOrderInvariance(t *testing.T) {
 				t.Errorf("round-trip selector order %d did not match #%s", i, id)
 			}
 		}
+		if roundTrip[0].selectors[0].matches(findCSSMatch(doc.root, "#neither")) {
+			t.Errorf("round-trip selector order %d unexpectedly matched #neither", i)
+		}
+	}
+	style, err := doc.ComputedStyle("#child")
+	if err != nil {
+		t.Fatalf("ComputedStyle(#child): %v", err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf("#child color = %q, want red from :has() cascade", got)
+	}
+	negativeStyle, err := doc.ComputedStyle("#neither")
+	if err != nil {
+		t.Fatalf("ComputedStyle(#neither): %v", err)
+	}
+	if got, ok := negativeStyle.Get("color"); ok && got == "red" {
+		t.Errorf("#neither unexpectedly received :has() color %q", got)
 	}
 	for _, tc := range []struct {
 		id string
