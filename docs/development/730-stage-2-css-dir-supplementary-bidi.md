@@ -1,6 +1,6 @@
 # Stage 730 — CSS :dir(auto) supplementary-plane bidi directionality
 
-**Status: PLAN ARCHIVED — regression tests in progress**
+**Status: TESTS ADDED — exact-head verification pending**
 
 ## Context
 
@@ -8,9 +8,9 @@ The first-strong resolver iterates Go runes and consults Unicode bidi classes. E
 
 ## Scope and acceptance criteria
 
-- [ ] Verify a supplementary-plane RTL strong character (Adlam U+1E900) determines RTL before later LTR text.
-- [ ] Verify a supplementary-plane LTR strong character (Deseret U+10400) determines LTR before later RTL text.
-- [ ] Verify a combining mark (U+0301, NSM) does not count as a strong character and scanning continues to the next strong character.
+- [x] Verify a supplementary-plane RTL strong character (Adlam U+1E900) determines RTL before later LTR text.
+- [x] Verify a supplementary-plane LTR strong character (Deseret U+10400) determines LTR before later RTL text.
+- [x] Verify a combining mark (U+0301, NSM) does not count as a strong character and scanning continues to the next strong character.
 - [ ] Keep regressions in root `css_test.go`; production changes only if tests reproduce a defect.
 - [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, Windows and bounded CSS fuzz independently.
 
@@ -26,7 +26,7 @@ The first-strong resolver iterates Go runes and consults Unicode bidi classes. E
 
 - [x] Audited Unicode bidi classes for Adlam, Deseret, and combining acute accent.
 - [x] Archived Stage 730 plan before implementation.
-- [ ] Add colocated supplementary-plane regression cases.
+- [x] Add colocated supplementary-plane regression cases in root `css_test.go` (commit `a80c10b8c37de9ca0eebe1f45a9627a66389e23c`).
 - [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes.
 
 CI failures or delays do not block unrelated development increments.
