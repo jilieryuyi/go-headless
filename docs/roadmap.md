@@ -2622,7 +2622,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 270 — Required attribute applicability for range/color inputs
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Exclude range and color inputs from `:required` / `:optional` applicability.
 - [x] Ensure their `required` attribute does not cause missing-value invalidity.
@@ -4329,3 +4329,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head Go CI [50424735954](https://github.com/jilieryuyi/go-headless/actions/runs/50424735954) and CSS fuzz [50424735878](https://github.com/jilieryuyi/go-headless/actions/runs/50424735878) are queued for test commit `8827306a0d6852db25761aef82570fd6fd1d5c2f`. CI does not block Stage 441.
 - Detailed record: [440-stage-2-css-var-border-escaped-css-wide-keywords.md](development/440-stage-2-css-var-border-escaped-css-wide-keywords.md).
+
+### Stage 441 — CSS border shorthand malformed escaped-token rejection
+**Status: PLANNED**
+
+- [ ] Cover trailing backslashes, escaped newlines, invalid UTF-8, and escaped punctuation in width and CSS-wide keyword classifiers.
+- [ ] Verify malformed width candidates are not expanded in direct declarations or `var()` fallbacks.
+- [ ] Preserve valid escaped tokens and original authored values; tests remain in root `css_test.go`.
+- [ ] Fix only demonstrated defects; CI does not block Stage 442.
+- Detailed record: [441-stage-2-css-border-malformed-escaped-token-rejection.md](development/441-stage-2-css-border-malformed-escaped-token-rejection.md).
