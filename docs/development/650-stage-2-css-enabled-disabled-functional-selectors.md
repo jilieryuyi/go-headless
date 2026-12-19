@@ -1,6 +1,6 @@
 # Stage 650 — Enabled and disabled controls through functional selectors
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: COMPLETE**
 
 ## Goal
 
@@ -12,7 +12,7 @@ Extend functional-selector coverage for `:enabled` and `:disabled` across HTML f
 - [x] Cover enabled controls, disabled fieldset descendants, first-legend exemption, later legends, disabled optgroups, and options under a disabled select.
 - [x] Exercise `:is()`, `:where()`, `:not()`, and relative `:has()` with enabled/disabled states.
 - [x] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
-- [ ] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
+- [x] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
 
 ## File placement
 
@@ -42,3 +42,10 @@ Exact-head Go and CSS fuzz CI pending.
 
 - [x] Corrected commit `56bf430d4544f571089602616ad5b4228c946f2e` passed `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Go run `50462943000`).
 - [ ] Bounded CSS fuzz workflow `50462943008` remained in progress at last check.
+
+
+## Final validation
+
+- [x] Corrected-head `CGO_ENABLED=0 go test ./...` passed on Ubuntu, macOS, and Windows (Go run `50462943000`).
+- [x] Corrected-head `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Go run `50462943000`).
+- [x] All five bounded CSS fuzz steps passed (fuzz run `50462943008`).
