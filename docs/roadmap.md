@@ -4498,3 +4498,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was needed.
 - [ ] Focused/full tests and vet not independently run; exact test-head `1b9af23687c473d8d7145f3a8f4fdbe6816c8ba8`: [Go 50427570805](https://github.com/jilieryuyi/go-headless/actions/runs/50427570805) queued; [CSS fuzz 50427570844](https://github.com/jilieryuyi/go-headless/actions/runs/50427570844) queued. CI does not block Stage 458.
 - Detailed record: [457-stage-2-css-invalid-var-consumer-unset-behavior.md](development/457-stage-2-css-invalid-var-consumer-unset-behavior.md).
+
+### Stage 458 — CSS custom-property cascade before computed-value invalidation
+**Status: PLANNED**
+
+- [ ] Audit custom-property candidate cascade and computed-value invalidation order.
+- [ ] Test higher-specificity invalid declarations and inherited recovery.
+- [ ] Test invalid `!important` declarations against normal valid declarations.
+- [ ] Test a valid winning declaration control.
+- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 459.
+- Detailed record: [458-stage-2-css-custom-property-cascade-before-invalidation.md](development/458-stage-2-css-custom-property-cascade-before-invalidation.md).
