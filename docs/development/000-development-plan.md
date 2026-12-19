@@ -6712,3 +6712,30 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Diagnosed Go run [50488505463](https://github.com/jilieryuyi/go-headless/actions/runs/50488505463): invalid/missing input type must retain Text-state fallback, not default to LTR.
 - [x] Corrected the non-auto state exclusion list in `css.go` (commit `d6fbc8f33b155a7cfb9be2426a8fb8c7b84cd618`).
 - [ ] Exact-head Go Test/Vet and CSS fuzz for the correction pending.
+
+
+## Stage 720 validation closure
+
+- [x] Exact Stage 720 Go Test/Vet run [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) passed on Ubuntu, macOS, and Windows for the pre-Stage-721 head.
+- [x] Bounded CSS fuzz run [50488260340](https://github.com/jilieryuyi/go-headless/actions/runs/50488260340) completed successfully across all configured fuzz steps.
+- [!] Stage 721 subsequently corrected input-state semantics that the Stage 720 tests had not fully covered; see the Stage 721 standards correction record.
+
+## Stage 721 validation tracking
+
+- [x] Initial Go run [50488505463](https://github.com/jilieryuyi/go-headless/actions/runs/50488505463) exposed invalid input types incorrectly becoming LTR; fixed in `d6fbc8f33b155a7cfb9be2426a8fb8c7b84cd618`.
+- [ ] Correction Go Test/Vet run [50488613755](https://github.com/jilieryuyi/go-headless/actions/runs/50488613755) in progress.
+- [ ] CSS fuzz run [50488613788](https://github.com/jilieryuyi/go-headless/actions/runs/50488613788) in progress.
+
+## Incremental development plan — Stage 722
+
+- [x] Recognize the HTML `dir` attribute only on HTML-namespace elements.
+- [x] Do not treat SVG/MathML/foreign literal `dir` attributes as directionality overrides or nested auto-scan boundaries.
+- [x] Keep foreign-content text eligible in ancestor HTML `dir=auto` first-strong scans.
+- [x] Correct prior Stage 718/719 foreign-content test expectations; keep tests in root `css_test.go`.
+- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, Windows and bounded CSS fuzz independently.
+- Detailed record: [722-stage-2-css-dir-foreign-namespace-inheritance.md](722-stage-2-css-dir-foreign-namespace-inheritance.md).
+
+### Stage 722 implementation commits
+- [x] Production: `2edf97d380e701d76a8c0eb706afd3e2ac10dd78`.
+- [x] Colocated tests: `2019956085364dfb84b954757b2091ca5ae1abcd`.
+- [ ] Exact-head CI/fuzz pending (Go run [50488734403](https://github.com/jilieryuyi/go-headless/actions/runs/50488734403), fuzz run [50488734427](https://github.com/jilieryuyi/go-headless/actions/runs/50488734427)).
