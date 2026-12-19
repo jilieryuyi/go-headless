@@ -4161,3 +4161,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Validate one-to-four component counts for substituted `margin`, `padding`, and `border-width` values before computed-style assignment (`603f55e`).
 - [ ] Go CI [50422282840](https://github.com/jilieryuyi/go-headless/actions/runs/50422282840) and CSS fuzz [50422282843](https://github.com/jilieryuyi/go-headless/actions/runs/50422282843) queued; local tests/vet not run. CI does not block Stage 424.
 - Detailed record: [423-stage-2-css-var-box-model-shorthand-arity.md](development/423-stage-2-css-var-box-model-shorthand-arity.md).
+
+
+### Stage 424 — CSS variable-backed shorthand CSS-wide token invalidation
+**Status: PLANNED**
+
+- [x] Stage 423 added component-count validation for substituted box-model shorthands.
+- [ ] Add root `css_test.go` regressions for CSS-wide tokens mixed into shorthand substitutions.
+- [ ] Reject invalid substituted shorthand values before expanding longhand candidates; track Go CI and CSS fuzz independently. CI does not block Stage 425.
+- Detailed record: [424-stage-2-css-var-shorthand-wide-token-invalidation.md](development/424-stage-2-css-var-shorthand-wide-token-invalidation.md).
