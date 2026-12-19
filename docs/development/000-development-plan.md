@@ -6093,3 +6093,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 658 final validation
 - [x] Go test/vet passed on all three platforms (run `50464948247`).
 - [x] All five bounded CSS fuzz steps passed (run `50464948256`).
+
+
+## Incremental development plan — Stage 660
+- [x] Record the `:scope` anchor-context gap inside `:has()` before implementation.
+- [x] Add tests for `:has(:scope > .child)`, `:has(:scope .deep)`, nonmatching empty anchors, neighboring anchors, specificity, round-trip, and cascade.
+- [x] Bind explicit `:scope` compounds to the relative selector's anchor in `matchesCSSRelativeSelector`.
+- [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
+- Detailed plan: [660-stage-2-css-scope-has-anchor-context.md](660-stage-2-css-scope-has-anchor-context.md).
