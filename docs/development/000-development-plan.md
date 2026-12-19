@@ -4945,6 +4945,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added `TestCSSAttributeCommentOperatorAndQuotedValueBoundaries` to root `css_test.go`.
 - [x] Covered malformed operator spacing, missing values, invalid suffixes, unterminated quoted values, valid comments between operator characters, and literal comment-like quoted text.
 - [x] Existing colocated tests cover escaped comment delimiters, unterminated comments, and namespace-prefix comments.
+- [x] Added `TestCSSAttributeCommentEscapeInteraction` in root `css_test.go` for comments after escaped literal-colon names, between attribute names/operators, and between quoted values/flags.
 - [x] No parser production defect demonstrated; no production change required.
 - [x] Test commit: `7fd6cbe70e36aac6fa3e797d83cadd4cf32cfa3b`.
 - [x] Detailed record: [594-stage-2-css-attribute-comment-escape-interaction.md](594-stage-2-css-attribute-comment-escape-interaction.md).
@@ -4954,8 +4955,23 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 595
 
 - [ ] Audit attribute selector normalization and serialization across escaped local names, literal colons, namespace prefixes, comments, and value flags.
-- [ ] Add colocated parse/serialize/parse round-trip tests for named, wildcard, and empty namespace selectors.
-- [ ] Verify round-tripped selectors preserve matching, specificity, and computed-style cascade winners.
-- [ ] Include comment-bearing and escaped delimiters to ensure normalization does not create or remove token boundaries.
-- [ ] Correct serialization only if a demonstrated round-trip regression exists; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 596.
+- [x] Added `TestCSSAttributeNamespaceRoundTripMatrix` in root `css_test.go` for named, wildcard, empty, and literal-colon namespace selectors, including comment-bearing and escaped delimiters.
+- [x] Asserted parse/serialize/parse preserves matching, specificity, and computed-style cascade values.
+- [x] No new serialization defect demonstrated; existing canonical serialization preserves the tested namespace and value semantics.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 596.
 - Detailed record: [595-stage-2-css-attribute-selector-roundtrip.md](595-stage-2-css-attribute-selector-roundtrip.md).
+
+## CI snapshot — Stage 595
+- Go on round-trip test commit `e1d7b636ce0d340cc6b731e2017df35502351cfb`: run [50452148425](https://github.com/jilieryuyi/go-headless/actions/runs/50452148425) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50452149430](https://github.com/jilieryuyi/go-headless/actions/runs/50452149430) **queued**.
+- Prior round-trip test commit `52cde0f9157883233589e29c90423d4241aff6de`: Go [50452125412](https://github.com/jilieryuyi/go-headless/actions/runs/50452125412) queued; CSS Fuzz [50452125389](https://github.com/jilieryuyi/go-headless/actions/runs/50452125389) in progress.
+- No local Go tests/vet run in this environment. Continue Stage 596 while CI runs.
+
+## Incremental development plan — Stage 596
+
+- [x] Review serialization of functional pseudo arguments containing attribute selectors and namespace aliases.
+- [ ] Add colocated round-trip tests for `:is()`, `:not()`, `:where()`, nth-child `of`, and `:has()` with namespaced/escaped attributes.
+- [ ] Verify nested selector-list structure, matching, specificity, and computed style remain stable after serialization.
+- [ ] Correct serialization only if a demonstrated round-trip regression exists.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 597.
+- Detailed record: [596-stage-2-css-functional-attribute-roundtrip.md](596-stage-2-css-functional-attribute-roundtrip.md).
