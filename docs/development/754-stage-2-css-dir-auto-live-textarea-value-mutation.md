@@ -23,4 +23,4 @@ Stage 752 verifies that a descendant textarea is excluded from an ancestor's aut
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add textarea text mutation regression in test commit `678aadcb705e65c2a7178f749027c99056136407`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50497167864](https://github.com/jilieryuyi/go-headless/actions/runs/50497167864) queued; CSS fuzz [50497167903](https://github.com/jilieryuyi/go-headless/actions/runs/50497167903) in progress.
