@@ -26403,3 +26403,86 @@ func TestCSSScopeDocumentRootAcrossFunctionalAndHasSelectors(t *testing.T) {
 		t.Errorf("body background-color = %q, want lavender from :not(:scope)", got)
 	}
 }
+
+
+// TestCSSOfTypeStructuralPseudoUsesNamespaceSensitiveLocalNameIdentity
+// verifies foreign-namespace element names remain case-sensitive when
+// structural pseudo-classes compute sibling positions.
+func TestCSSOfTypeStructuralPseudoUsesNamespaceSensitiveLocalNameIdentity(t *testing.T) {
+	const namespaces = `@namespace svg "urn:svg"; @namespace math "urn:math";`
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	lowerRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	firstRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "Rect", Namespace: "urn:svg"}
+	circle := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg"}
+	lastRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "Rect", Namespace: "urn:svg"}
+	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "Rect", Namespace: "urn:math"}
+	for _, child := range []*xhtml.Node{lowerRect, firstRect, circle, lastRect, mathRect} {
+		parent.AppendChild(child)
+	}
+
+	cases := []struct {
+		name, selector string
+		target *xhtml.Node
+		want bool
+		spec cssSpecificity
+	}{
+		{"foreign first-of-type", "svg|Rect:first-of-type", firstRect, true, cssSpecificity{classes: 1, types: 1}},
+		{"foreign last-of-type", "svg|Rect:last-of-type", lastRect, true, cssSpecificity{classes: 1, types: 1}},
+		{"foreign only-of-type", "svg|circle:only-of-type", circle, true, cssSpecificity{classes: 1, types: 1}},
+		{"foreign nth-of-type", "svg|Rect:nth-of-type(1)", firstRect, true, cssSpecificity{classes: 1, types: 1}},
+		{"foreign nth-last-of-type", "svg|Rect:nth-last-of-type(1)", lastRect, true, cssSpecificity{classes: 1, types: 1}},
+		{"foreign lowercase remains separate", "svg|rect:first-of-type", lowerRect, true, cssSpecificity{classes: 1, types: 1}},
+		{"foreign different namespace remains separate", "math|Rect:only-of-type", mathRect, true, cssSpecificity{classes: 1, types: 1}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := namespaces + tc.selector + ` { color: darkslateblue; }`
+			rules := parseCSS(source, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", source)
+			}
+			selector := rules[0].selectors[0]
+			if got := selector.matches(tc.target); got != tc.want {
+				t.Fatalf("selector %q match = %v, want %v", tc.selector, got, tc.want)
+			}
+			if got := selectorSpecificity(selector); got != tc.spec {
+				t.Errorf("specificity = %+v, want %+v", got, tc.spec)
+			}
+			if got := computeNodeStyle(tc.target, rules)["color"]; got != "darkslateblue" {
+				t.Errorf("computed color = %q, want darkslateblue", got)
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(namespaces + serialized + ` { color: darkslateblue; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(tc.target) {
+				t.Errorf("round-trip selector %q did not match target", serialized)
+			}
+		})
+	}
+
+	htmlParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	upperHTML := &xhtml.Node{Type: xhtml.ElementNode, Data: "DIV"}
+	lowerHTML := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	htmlParent.AppendChild(upperHTML)
+	htmlParent.AppendChild(lowerHTML)
+	htmlRules := parseCSS("div:nth-of-type(2) { color: teal; }", 0)
+	if len(htmlRules) != 1 || !htmlRules[0].selectors[0].matches(lowerHTML) {
+		t.Fatal("HTML type identity should remain ASCII case-insensitive")
+	}
+	if got := computeNodeStyle(lowerHTML, htmlRules)["color"]; got != "teal" {
+		t.Errorf("HTML second-of-type color = %q, want teal", got)
+	}
+
+	hasRules := parseCSS(namespaces+`svg|g:has(> svg|Rect:nth-of-type(1)) { outline-color: orange; }`, 0)
+	if len(hasRules) != 1 || !hasRules[0].selectors[0].matches(parent) {
+		t.Fatal("nested :has() should preserve case-sensitive foreign of-type indexing")
+	}
+	if got := selectorSpecificity(hasRules[0].selectors[0]); got != (cssSpecificity{classes: 1, types: 2}) {
+		t.Errorf("nested :has() specificity = %+v, want classes:1 types:2", got)
+	}
+	if got := computeNodeStyle(parent, hasRules)["outline-color"]; got != "orange" {
+		t.Errorf("nested :has() outline-color = %q, want orange", got)
+	}
+}
