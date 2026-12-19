@@ -24,9 +24,9 @@ Reject unescaped occurrences of the active quote delimiter inside quoted namespa
 - [x] Audit quoted namespace URI delimiter handling and identify acceptance of unescaped matching quotes.
 - [ ] Reject raw matching delimiters while preserving escaped quote characters.
 - [ ] Add colocated positive and negative regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing.
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `6e4e305a959c51db546204d1b6a73a35e62e1aa0`.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-PLANNED; audit complete. Stage 386 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head validation pending. Stage 386 validation remains independently tracked.
