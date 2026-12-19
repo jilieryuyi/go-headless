@@ -6015,3 +6015,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Run tests to determine whether production behavior needs correction.
 - [ ] Verify exact-head Go/vet matrix and bounded CSS fuzz workflow.
 - Detailed plan: [657-stage-2-css-lang-precedence-inheritance.md](657-stage-2-css-lang-precedence-inheritance.md).
+
+
+### Stage 655 final validation
+- [x] Go test/vet passed on all three platforms (run `50464133566`).
+- [x] All five bounded CSS fuzz steps passed (run `50464133547`).
+
+### Stage 656 CI correction
+- [x] Corrected an over-counted expected type specificity in the complex filtered nth-child test; implementation behavior was not changed.
+- [ ] Corrected-head Go/vet and CSS fuzz runs remain in progress.
