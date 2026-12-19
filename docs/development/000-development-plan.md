@@ -5932,3 +5932,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Go tests/vet passed on Ubuntu, macOS, and Windows.
 - [ ] Bounded CSS fuzz validation pending; relative-selector and comment-removal steps passed.
+
+
+### Stage 652 — CSS read-only/read-write control boundaries
+- [x] Record the incremental plan and acceptance criteria before implementation.
+- [x] Cover input/textarea readonly applicability, disabled controls and fieldset inheritance, and editable-content boundaries in root `css_test.go`.
+- [x] Assert selector matching, specificity, serialization round-trip, and computed-style cascade.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Verify the bounded CSS fuzz workflow.
