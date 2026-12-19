@@ -8511,3 +8511,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Existing matcher behavior satisfied the matrix; no production change was necessary.
 - [ ] Go test/vet [50484615950](https://github.com/jilieryuyi/go-headless/actions/runs/50484615950) is in progress.
 - [ ] CSS fuzz [50484615933](https://github.com/jilieryuyi/go-headless/actions/runs/50484615933) is queued.
+
+
+### Stage 712 — HTML enumerated attribute operator case matching
+- [ ] Cover all six attribute operators on HTML enumerated attributes with mixed-case values.
+- [ ] Verify explicit `i`/`s`, ordinary HTML attributes, foreign-content isolation, and computed cascade.
+- [ ] Keep CSS regressions in root `css_test.go`; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [712-stage-2-css-html-enumerated-attribute-operator-matrix.md](development/712-stage-2-css-html-enumerated-attribute-operator-matrix.md).
