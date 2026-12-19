@@ -10353,3 +10353,64 @@ func TestCSSVarCommentsInsideQuotedStringsRemainLiteral(t *testing.T) {
 		t.Errorf("cssCustomPropertyReferences(%q) = %#v, want no references", input, refs)
 	}
 }
+
+
+func TestCSSCustomPropertyCycleGraphDecodesEscapedReferenceNames(t *testing.T) {
+	custom := map[string]string{
+		"--theme": `var(--\62 rand)`,
+		"--brand": `var(--\74 heme)`,
+		"--accent": `var(--missing, var(--\74 heme))`,
+		"--independent": "orange",
+	}
+	cycles := findCSSCustomPropertyCycles(custom)
+	for _, name := range []string{"--theme", "--brand", "--accent"} {
+		if !cycles[name] {
+			t.Errorf("escaped dependency cycle omitted %s: %#v", name, cycles)
+		}
+	}
+	if cycles["--independent"] {
+		t.Errorf("independent custom property incorrectly marked cyclic: %#v", cycles)
+	}
+
+	acyclic := map[string]string{
+		"--theme": "teal",
+		"--accent": `var(--missing, var(--\74 heme))`,
+	}
+	if got := findCSSCustomPropertyCycles(acyclic); len(got) != 0 {
+		t.Errorf("acyclic escaped fallback references produced cycles: %#v", got)
+	}
+	if got, ok := resolveCSSCustomProperty("--accent", acyclic, nil); !ok || got != "teal" {
+		t.Errorf("escaped fallback reference resolved to (%q, %v), want (teal, true)", got, ok)
+	}
+}
+
+func TestCSSComputedStyleResolvesEscapedCustomPropertyCycleNames(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#target {
+				--\74 heme: var(--br\61 nd);
+				--brand: var(--th\65 me);
+				--safe: var(--missing, var(--th\65 me));
+				color: var(--theme, purple);
+				background-color: var(--safe, orange);
+			}
+		</style></head><body><p id="target"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, property := range []string{"--theme", "--brand"} {
+		if _, ok := style.Get(property); ok {
+			t.Errorf("%s should be invalidated as part of escaped-name cycle", property)
+		}
+	}
+	if got, ok := style.Get("color"); !ok || got != "purple" {
+		t.Errorf("color = %q (present %v), want outer fallback purple", got, ok)
+	}
+	if got, ok := style.Get("background-color"); !ok || got != "orange" {
+		t.Errorf("background-color = %q (present %v), want fallback orange after cyclic dependency", got, ok)
+	}
+}
