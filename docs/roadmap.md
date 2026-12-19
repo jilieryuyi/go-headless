@@ -3899,3 +3899,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No integration defect was exposed; no implementation change was necessary.
 - [ ] Verify Go CI, CSS fuzz, full tests, and vet. Push-run lookup for `c876be5` returned no runs yet; CI does not block Stage 403.
 - Detailed record: [402-stage-2-css-namespace-isolation-across-stylesheets.md](development/402-stage-2-css-namespace-isolation-across-stylesheets.md).
+
+
+#### Stage 402 validation update
+- Go CI [50419077683](https://github.com/jilieryuyi/go-headless/actions/runs/50419077683): queued.
+- CSS fuzz [50419077722](https://github.com/jilieryuyi/go-headless/actions/runs/50419077722): in progress.
+- Full tests and vet have not been independently run; CI does not block Stage 403.
