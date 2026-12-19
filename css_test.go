@@ -13175,3 +13175,45 @@ func TestCSSCommentSeparatedVarFunctionTokens(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSMalformedVarTokensDoNotCreateDependencyCycles(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#malformed-var-parent {
+				--broken: teal;
+				--dependent: navy;
+				--source: orange;
+			}
+			#malformed-var-child {
+				--broken: var(--missing;
+				--dependent: var(--broken, lime);
+				--safe: var(--source);
+				--literal: "var(--broken";
+				color: var(--dependent);
+				background-color: var(--safe);
+			}
+		</style></head><body>
+			<div id="malformed-var-parent"><p id="malformed-var-child"></p></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#malformed-var-child")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--broken": "teal",
+		"--dependent": "lime",
+		"--source": "orange",
+		"--safe": "orange",
+		"--literal": `"var(--broken"`,
+		"color": "lime",
+		"background-color": "orange",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
