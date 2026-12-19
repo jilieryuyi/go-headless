@@ -16976,3 +16976,47 @@ func TestCSSHasNestedSpecificityComposition(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSHasSpecificityThroughFunctionalWrappers verifies nested :has()
+// specificity propagates through outer functional pseudo-classes.
+func TestCSSHasSpecificityThroughFunctionalWrappers(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		want     cssSpecificity
+	}{
+		{
+			name:     "is preserves nested has specificity",
+			selector: `section:is(:has(> #target), .fallback)`,
+			want:     cssSpecificity{ids: 1, types: 1},
+		},
+		{
+			name:     "not preserves nested has specificity",
+			selector: `section:not(:has(> #target))`,
+			want:     cssSpecificity{ids: 1, types: 1},
+		},
+		{
+			name:     "where zeroes nested has specificity",
+			selector: `section:where(:has(> #target))`,
+			want:     cssSpecificity{types: 1},
+		},
+		{
+			name:     "nth child of adds pseudo and nested has specificity",
+			selector: `section:nth-child(2n of :has(> #target))`,
+			want:     cssSpecificity{ids: 1, classes: 1, types: 1},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules; want one valid selector", tc.selector, len(rules))
+			}
+			if got := selectorSpecificity(rules[0].selectors[0]); got != tc.want {
+				t.Errorf("specificity for %q = %+v, want %+v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
