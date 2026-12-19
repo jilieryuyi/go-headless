@@ -27691,6 +27691,10 @@ English</pre>
 			<bdi id="bdi-neutral">123 !!!</bdi>
 			<bdi id="bdi-ltr-before-rtl">English שלום</bdi>
 			<bdi id="bdi-neutral-then-rtl">123 !!! שלום</bdi>
+			<bdi id="bdi-explicit-auto" dir="auto">123 שלום English</bdi>
+			<bdi id="bdi-explicit-auto-uppercase" dir="AUTO">123 שלום English</bdi>
+			<bdi id="bdi-explicit-ltr" dir="ltr">שלום</bdi>
+			<bdi id="bdi-explicit-rtl" dir="rtl">English</bdi>
 			<bdi id="bdi-descendant-exclusions"><script>English</script><style>English</style><textarea>English</textarea><bdi>English</bdi><span dir="ltr">English</span><span dir="rtl">English</span><span dir="auto">English</span>שלום</bdi>
 			<bdi id="bdi-invalid-descendant-dir"><span dir="invalid">שלום</span>English</bdi>
 			<bdi id="bdi-invalid" dir="invalid">שלום</bdi>
@@ -27831,6 +27835,12 @@ English</pre>
 		{":dir(ltr)", "bdi-ltr-before-rtl", true},
 		{":dir(rtl)", "bdi-ltr-before-rtl", false},
 		{":dir(rtl)", "bdi-neutral-then-rtl", true},
+		{":dir(rtl)", "bdi-explicit-auto", true},
+		{":dir(rtl)", "bdi-explicit-auto-uppercase", true},
+		{":dir(ltr)", "bdi-explicit-ltr", true},
+		{":dir(rtl)", "bdi-explicit-ltr", false},
+		{":dir(rtl)", "bdi-explicit-rtl", true},
+		{":dir(ltr)", "bdi-explicit-rtl", false},
 		{":dir(ltr)", "bdi-neutral-then-rtl", false},
 		{":dir(rtl)", "bdi-descendant-exclusions", true},
 		{":dir(ltr)", "bdi-descendant-exclusions", false},
