@@ -14522,4 +14522,10 @@ func TestCSSStyleElementExtractionKeepsBadStringCustomProperty(t *testing.T) {
 	if got, ok := childValues["--tone"]; !ok || got != "red" {
 		t.Errorf("computed child --tone = (%q, %v), want red", got, ok)
 	}
+	if got, ok := childValues["--label"]; !ok || got != "\"broken\nteal" {
+		t.Errorf("computed inherited child --label = (%q, %v), want parent's computed value", got, ok)
+	}
+	if got, ok := childValues["color"]; !ok || got != "blue" {
+		t.Errorf("computed child color = (%q, %v), want blue", got, ok)
+	}
 }
