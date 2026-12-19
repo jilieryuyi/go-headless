@@ -3817,6 +3817,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Audit namespace-aware type and attribute matching.
 - [x] Review current end-to-end namespace regressions.
-- [ ] Add colocated wildcard, empty-namespace, explicit-prefix, and undeclared-prefix matching tests.
+- [x] Add colocated wildcard, empty-namespace, explicit-prefix, and undeclared-prefix type/attribute matching tests (`43dddc9`).
 - [ ] Record tests, vet, exact-head CI, and fuzz results; CI does not block Stage 397.
 - Detailed record: [396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md](development/396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md).
