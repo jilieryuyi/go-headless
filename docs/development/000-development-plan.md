@@ -6024,3 +6024,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 656 CI correction
 - [x] Corrected an over-counted expected type specificity in the complex filtered nth-child test; implementation behavior was not changed.
 - [ ] Corrected-head Go/vet and CSS fuzz runs remain in progress.
+
+
+### Stage 656 corrected-head validation checkpoint
+- [x] Ubuntu and Windows Go test/vet passed in run `50464464109`.
+- [ ] macOS Go test/vet remains in progress.
+- [ ] Bounded CSS fuzz run `50464464122` remains in progress.
+
+### Stage 657 language precedence checkpoint
+- [x] Language precedence/inheritance regression tests passed on Ubuntu and Windows in run `50464464109`; no production change required.
+- [ ] macOS Go test/vet and bounded CSS fuzz remain in progress.
