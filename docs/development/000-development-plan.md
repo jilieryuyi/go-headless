@@ -6352,3 +6352,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Cover `:lang()` ranges, functional wrappers, specificity, cascade, and serialization.
 - [ ] Keep tests in root `css_test.go`; only fix demonstrated defects.
 - Detailed record: [705-stage-2-css-lang-precedence-order.md](705-stage-2-css-lang-precedence-order.md).
+
+
+### Stage 704 final verification
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows in run `50472216184`.
+- [x] Corrected-head CSS relative-selector fuzz passed in run `50472216122`.
+- [x] Stage 704 accepted and archived.
+
+### Stage 705 implementation checkpoint
+- [x] Added attribute-order independent :lang() precedence regressions in root `css_test.go` (test commit `1b95ea3b2b90e61392172a267498efaf5bd2f507`).
+- [x] Fixed HTML `lang` precedence over `xml:lang` regardless of attribute order, including explicit empty `lang` (fix commit `9499a716b6bc18a6902898aab1f2484309640c96`).
+- [ ] Go run `50472616782` and CSS fuzz run `50472616751` for the fixed head in progress.
