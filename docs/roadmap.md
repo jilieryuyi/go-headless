@@ -4449,11 +4449,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [452-stage-2-css-var-substitution-nested-functions.md](development/452-stage-2-css-var-substitution-nested-functions.md).
 
 ### Stage 453 — CSS var() comments and empty fallback token handling
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit comment skipping in function names, custom-property name tokens, and fallback argument splitting.
-- [ ] Test comments between `var` and `(`, and inside custom-property name tokens.
-- [ ] Test valid empty fallback `var(--missing,)` and quoted comment-like text.
-- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 454.
+- [x] Audit comment skipping in function names, custom-property name tokens, and fallback argument splitting.
+- [x] Test comments between `var` and `(`, and inside custom-property name tokens.
+- [x] Test valid empty fallback `var(--missing,)` and quoted comment-like text.
+- [x] Keep tests in root `css_test.go`; no implementation change was indicated by the audit.
+- [ ] Focused/full tests and vet not independently run; test-head `3094444e28c355f24e9c879286f572884cc30b83`: [Go 50427189606](https://github.com/jilieryuyi/go-headless/actions/runs/50427189606) queued; [CSS fuzz 50427189657](https://github.com/jilieryuyi/go-headless/actions/runs/50427189657) queued. CI does not block Stage 454.
 - Detailed record: [453-stage-2-css-var-comments-and-empty-fallback.md](development/453-stage-2-css-var-comments-and-empty-fallback.md).
