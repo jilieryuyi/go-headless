@@ -4808,3 +4808,20 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Change production behavior only when a regression demonstrates a defect.
 - [ ] Archive detailed results, update the roadmap, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 588.
 - Detailed record: [587-stage-2-css-functional-attribute-cascade.md](587-stage-2-css-functional-attribute-cascade.md).
+
+## Stage 587 progress update — namespaced attribute cascade
+
+- [x] Added `TestCSSNamespacedAttributeCascade` to root `css_test.go` for `@namespace` binding, SVG `viewBox`, escaped local names, namespace specificity, ID/class/type ordering, and foreign-content case sensitivity.
+- [x] Added computed-style assertions for winning declarations and case-mismatch non-matching.
+- [x] No production defect demonstrated; test commits: `36e3c6dad4ae2f7858c381a81760db8c28c07b15` and `1d6106b0a10339de529d9d614e322dc3046170e8`.
+- [x] Exact-head Go [50451070969](https://github.com/jilieryuyi/go-headless/actions/runs/50451070969) and CSS Fuzz [50451071021](https://github.com/jilieryuyi/go-headless/actions/runs/50451071021) queued. Local Go tests/vet not run.
+- Detailed record: [587-stage-2-css-namespaced-attribute-cascade.md](587-stage-2-css-namespaced-attribute-cascade.md).
+
+## Incremental development plan — Stage 588
+
+- [ ] Audit namespace-qualified attribute selectors inside functional pseudo-classes and nested selector lists.
+- [ ] Add colocated tests for namespace bindings inside `:is()`, `:not()`, `:where()`, `:has()`, and nth-child `of` filters.
+- [ ] Verify namespace prefixes do not inflate specificity and default namespace propagation does not accidentally qualify attributes.
+- [ ] Verify matching and computed-style cascade before/after selector serialization where supported.
+- [ ] Correct production behavior only if a regression demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 589.
+- Detailed record: [588-stage-2-css-functional-namespaced-attributes.md](588-stage-2-css-functional-namespaced-attributes.md).
