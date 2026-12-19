@@ -12,11 +12,11 @@ Reference: [WHATWG HTML — The dir attribute, foreign namespace rule and direct
 
 ## Scope and acceptance criteria
 
-- [ ] Only recognize `dir` attributes on HTML-namespace elements in `cssResolvedDirection`.
-- [ ] Only treat valid HTML-namespace `dir` states as nested directionality boundaries during `dir=auto` first-strong scans.
-- [ ] Ignore literal `dir` and differently cased `Dir` attributes on SVG/MathML/other foreign elements for `:dir()`.
-- [ ] Ensure foreign-content text still contributes to an ancestor HTML `dir=auto` scan.
-- [ ] Correct Stage 719 tests that previously encoded foreign attributes as directionality boundaries.
+- [x] Only recognize `dir` attributes on HTML-namespace elements in `cssResolvedDirection`.
+- [x] Only treat valid HTML-namespace `dir` states as nested directionality boundaries during `dir=auto` first-strong scans.
+- [x] Ignore literal `dir` and differently cased `Dir` attributes on SVG/MathML/other foreign elements for `:dir()`.
+- [x] Ensure foreign-content text still contributes to an ancestor HTML `dir=auto` scan.
+- [x] Correct Stage 719 tests that previously encoded foreign attributes as directionality boundaries.
 - [ ] Keep all CSS regression tests colocated in root `css_test.go`.
 - [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, Windows and bounded CSS fuzz independently.
 
@@ -32,8 +32,13 @@ Reference: [WHATWG HTML — The dir attribute, foreign namespace rule and direct
 
 - [x] Audited the foreign-content rule in the current WHATWG HTML Living Standard.
 - [x] Archived this plan before implementation.
-- [ ] Correct production direction resolution and first-strong scope handling.
-- [ ] Correct colocated regression tests.
+- [x] Correct production direction resolution and first-strong scope handling in `css.go` (commit `2edf97d380e701d76a8c0eb706afd3e2ac10dd78`).
+- [x] Correct colocated regression tests in `css_test.go` (commit `2019956085364dfb84b954757b2091ca5ae1abcd`).
 - [ ] Record exact-head CI and fuzz results.
 
 CI failures or delays do not block unrelated development increments.
+
+
+## Validation
+- [ ] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz.
