@@ -11,9 +11,9 @@ Verify a stylesheet's default element namespace is consistently propagated throu
 
 ## Progress
 - [x] Inspected `matchesCSSNthPseudo` and confirmed namespace/default-namespace context is copied into `of` selector candidates.
-- [ ] Add stylesheet-level interleaved sibling regression cases.
-- [ ] Add an attribute-only `of` filter control case.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added stylesheet-level cases with interleaved HTML and SVG siblings for nested `:is()` / `:where()` filters.
+- [x] Added an attribute-only `of` filter control proving it counts matching attributes across namespaces.
+- [x] No production-code defect demonstrated; existing default namespace propagation is retained.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 550 regardless of CI queue/failure.
 
@@ -23,4 +23,7 @@ Verify a stylesheet's default element namespace is consistently propagated throu
 - Attribute-only filters do not accidentally inherit the element default namespace.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
+
+## Source correction
+The newly added Go test initially contained an escaped raw-string delimiter from the write payload. It was corrected in a follow-up commit before CI validation.
