@@ -7064,7 +7064,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive excluded-subtree mutation plan before implementation.
 - [x] Add table-driven root `css_test.go` coverage for dynamic insertion/removal of `bdi`, `script`, `style`, and `textarea` containing Hebrew text; verify the ancestor scan excludes each subtree, and `bdi` still resolves its own direction (test commit `870bc5396f2ec378554c62863312fcd94d9639fb`).
-- [ ] Go Test/Vet [50496792196](https://github.com/jilieryuyi/go-headless/actions/runs/50496792196) queued; CSS fuzz [50496792192](https://github.com/jilieryuyi/go-headless/actions/runs/50496792192) running.
+- [x] Go Test/Vet [50496792196](https://github.com/jilieryuyi/go-headless/actions/runs/50496792196) passed on macOS, Ubuntu, and Windows; CSS fuzz [50496792192](https://github.com/jilieryuyi/go-headless/actions/runs/50496792192) passed.
 - Detailed record: [752-stage-2-css-dir-auto-excluded-subtree-mutation.md](752-stage-2-css-dir-auto-excluded-subtree-mutation.md).
 
 
@@ -7072,7 +7072,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive the live input mutation plan before implementation.
 - [x] Add root `css_test.go` coverage for changing `dir=auto` input `value` and `type` attributes after parsing; verify `:dir()`, `:is()`, `:not()`, ancestor `:has()`, explicit dir overrides, and restoring automatic value-derived direction (test commit `18f3a4b26f0749dd63d2863602a7eaa72b1d3505`).
-- [ ] Go Test/Vet [50497071561](https://github.com/jilieryuyi/go-headless/actions/runs/50497071561) queued; CSS fuzz [50497071595](https://github.com/jilieryuyi/go-headless/actions/runs/50497071595) running.
+- [ ] Go Test/Vet [50497071561](https://github.com/jilieryuyi/go-headless/actions/runs/50497071561) queued; [CSS fuzz 50497071595](https://github.com/jilieryuyi/go-headless/actions/runs/50497071595) passed.
 - Detailed record: [753-stage-2-css-dir-auto-live-input-value-type-mutation.md](753-stage-2-css-dir-auto-live-input-value-type-mutation.md).
 
 
@@ -7088,7 +7088,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive the contenteditable mutation plan before implementation.
 - [x] Add root `css_test.go` coverage for dynamic RTL text insertion/removal in a contenteditable `dir=auto` host, valid/invalid nested direction boundaries, moving the subtree to an outer sibling, and composed selector updates (test commit `54886c6df4457207df55e720b7962a9fef24489f`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50497417739](https://github.com/jilieryuyi/go-headless/actions/runs/50497417739) queued; CSS fuzz [50497417701](https://github.com/jilieryuyi/go-headless/actions/runs/50497417701) running.
 - Detailed record: [755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md](755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md).
 
 
@@ -7096,5 +7096,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive nested contenteditable reparenting plan before implementation.
 - [x] Add root `css_test.go` coverage for moving RTL text between nested and outer editable hosts, valid/invalid dir scan boundaries, and composed selector updates (test commit `a6732356dcf7e4b9fcb3c8babceff1f3d1e314f9`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50497545829](https://github.com/jilieryuyi/go-headless/actions/runs/50497545829) queued; CSS fuzz [50497545862](https://github.com/jilieryuyi/go-headless/actions/runs/50497545862) queued.
 - Detailed record: [756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md](756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md).
