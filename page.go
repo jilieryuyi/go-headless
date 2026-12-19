@@ -139,6 +139,12 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	previousHook := doc.onChange
 	doc.onChange = func() { pendingChanges++ }
 	value, err := runPageJavaScriptValue(ctx, runtime, source)
+	var result any
+	if value != nil {
+		// Goja values belong to this runtime. Export while jsMu still protects
+		// the runtime from another Eval or a navigation commit.
+		result = value.Export()
+	}
 	doc.onChange = previousHook
 	p.jsMu.Unlock()
 
@@ -148,10 +154,7 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("goheadless: evaluate JavaScript: %w", err)
 	}
-	if value == nil {
-		return nil, nil
-	}
-	return value.Export(), nil
+	return result, nil
 }
 
 // Document returns the page's current document.
