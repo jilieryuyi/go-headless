@@ -6322,3 +6322,20 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Go [50451564403](https://github.com/jilieryuyi/go-headless/actions/runs/50451564403): queued.
 - CSS relative-selector Fuzz [50451564369](https://github.com/jilieryuyi/go-headless/actions/runs/50451564369): queued.
 - Stage 591 remains validation-pending; continue Stage 592 regardless of CI delays.
+
+
+### Stage 593 — Attribute selector invalid syntax
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSAttributeSelectorSyntaxValidation` in root `css_test.go` for malformed operators, missing values, duplicate/unknown flags, unterminated strings, and invalid escapes.
+- [x] Verified valid quoted/unquoted values, escaped identifiers, and uppercase `I` flag spellings remain accepted.
+- [x] Verified forgiving `:is()` retains valid siblings and unforgiving `:not()` rejects invalid argument lists.
+- [x] No additional parser defect demonstrated; existing validation behavior covers the cases.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 594 regardless of CI queue/failure.
+- Detailed record: [593-stage-2-css-attribute-selector-invalid-syntax.md](development/593-stage-2-css-attribute-selector-invalid-syntax.md).
+
+### CI update — Stage 593
+- Go [50451872714](https://github.com/jilieryuyi/go-headless/actions/runs/50451872714): queued.
+- CSS relative-selector Fuzz [50451872668](https://github.com/jilieryuyi/go-headless/actions/runs/50451872668): queued.
+- Current branch head `bd8229e40a0eb7251ef820567bb7636269b4d72b`: Go [50451885857](https://github.com/jilieryuyi/go-headless/actions/runs/50451885857) queued; CSS Fuzz [50451885840](https://github.com/jilieryuyi/go-headless/actions/runs/50451885840) queued.
