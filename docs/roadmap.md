@@ -8934,3 +8934,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 759 — added nested `dir=auto` scan-boundary and cross-depth preorder coverage, including invalid/valid intermediate boundaries and wrapper reparenting, with composed selector assertions in root `css_test.go`; exact-head CI pending. Record: [759-stage-2-css-dir-auto-nested-boundary-cross-depth-order.md](development/759-stage-2-css-dir-auto-nested-boundary-cross-depth-order.md).
+
+
+- [~] Stage 760 — added deep descendant first-strong text mutation coverage across nested wrappers, including RTL/LTR/neutral changes, later-sibling fallback, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [760-stage-2-css-dir-auto-live-deep-descendant-text-mutation.md](development/760-stage-2-css-dir-auto-live-deep-descendant-text-mutation.md).
