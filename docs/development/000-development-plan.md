@@ -4869,7 +4869,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Review attribute selector matching behavior for namespaced attributes with identical local names and different values.
 - [x] Added `TestCSSNamespacedAttributeValueOperators` in root `css_test.go` covering exact, token, language-prefix, prefix, suffix, and substring operators against named namespace attributes.
 - [x] Covered wildcard and empty namespace matching and verified same-local-name attributes in other namespaces do not cross-match.
-- [x] Added computed-style assertions for all positive operator/namespace combinations; no production defect demonstrated.
+- [x] Added computed-style assertions for all positive operator/namespace combinations.
+- [x] Regression exposed wildcard matching stopping at the first same-local-name attribute with a nonmatching value; fixed by continuing across eligible attributes in commit `a5bb398d114cc364fe6988239ee956140e0d3062`.
 - [x] Test commit: `ad9b47552b501836bba1af7b64e26039469a68d4`.
 - [x] Detailed record: [590-stage-2-css-namespaced-attribute-operators.md](590-stage-2-css-namespaced-attribute-operators.md).
 - [ ] Inspect exact-head Go/CSS Fuzz CI and record local focused/full Go tests plus vet when an execution environment is available. CI failures/queue delays do not block Stage 591.
