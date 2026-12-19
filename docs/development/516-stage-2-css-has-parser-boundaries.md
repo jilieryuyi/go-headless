@@ -26,4 +26,4 @@ IMPLEMENTED; VALIDATION PENDING.
 - [x] Add valid quoted-attribute and escaped-identifier false-positive boundary tests.
 - [x] Keep tests beside css.go in root css_test.go.
 - [ ] Run focused/full Go tests and vet where available.
-- [ ] Record exact-head CI outcomes for test commit `0b59fb44fa74d0a14eeaadd4cffa309445d0074c`.
+- [x] Triggered exact-head Go [50440395234](https://github.com/jilieryuyi/go-headless/actions/runs/50440395234) and CSS Fuzz [50440395188](https://github.com/jilieryuyi/go-headless/actions/runs/50440395188) for test commit `0b59fb44fa74d0a14eeaadd4cffa309445d0074c`; Go queued and CSS Fuzz in progress at last check. Final outcomes pending.
