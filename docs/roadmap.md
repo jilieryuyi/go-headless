@@ -4054,9 +4054,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 413 — CSS custom-property escaped-name dependency graph consistency
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stage 412 established comment-aware var tokenization, including comments containing commas and closing delimiters.
-- [ ] Add root `css_test.go` coverage for escaped-name references in dependency graphs, cycle invalidation, and nested fallback recovery.
-- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 414.
+- [x] Add escaped-name graph and computed-style regressions in root `css_test.go` (`81ee2c7`, `cfa7417`) for cycle membership, non-cycle dependents, and fallback recovery.
+- [x] Graph and resolver canonicalization agree; no implementation change required.
+- [ ] Go CI [50421084146](https://github.com/jilieryuyi/go-headless/actions/runs/50421084146) and CSS fuzz [50421084206](https://github.com/jilieryuyi/go-headless/actions/runs/50421084206) queued; local tests/vet not run. CI does not block Stage 414.
 - Detailed record: [413-stage-2-css-escaped-custom-property-dependency-graph.md](development/413-stage-2-css-escaped-custom-property-dependency-graph.md).
