@@ -1,6 +1,6 @@
 # Stage 747 — CSS `:dir()` ancestor attribute mutation and inherited descendants
 
-**Status: IMPLEMENTED — exact-test-commit CI running**
+**Status: COMPLETE — exact-test-commit CI passed**
 
 ## Context
 
@@ -25,10 +25,10 @@ Stage 746 covers a nested descendant changing its `dir` attribute and the result
 
 - [x] Plan archived before implementation.
 - [x] Add ancestor-attribute inheritance regression in root `css_test.go` (test commit `ecbf7cf5e2ba64f16f28a077a8bbd9bfadbde7a6`).
-- [ ] Record exact-head CI outcomes.
+- [x] Record exact-head CI outcomes.
 
 
 ## CI
 
-- [ ] Go Test/Vet [50495594137](https://github.com/jilieryuyi/go-headless/actions/runs/50495594137) running.
-- [ ] CSS fuzz [50495594214](https://github.com/jilieryuyi/go-headless/actions/runs/50495594214) running.
+- [x] Go Test/Vet [50495594137](https://github.com/jilieryuyi/go-headless/actions/runs/50495594137) passed on Ubuntu/macOS/Windows.
+- [x] CSS fuzz [50495594214](https://github.com/jilieryuyi/go-headless/actions/runs/50495594214) passed.
