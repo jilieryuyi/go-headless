@@ -6260,3 +6260,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Covered document-element-only `:scope`, nested `:is()` / `:where()` / `:not()`, relative `:has()` branches, specificity, cascade, and serialization.
 - [x] Source audit found no demonstrated production defect; no `css.go` change made.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz queued as runs `50471238254` and `50471238222`.
+
+
+### Stage 702 CI correction
+- [x] Initial Go run `50471238254` caught two incorrect expected specificity values in the new `:has()` cases; `:has()` adopts the maximum argument specificity and does not add its own pseudo-class weight.
+- [x] Corrected the assertions in follow-up commit `382b7003210e8161768e85e8502a252dceae8e00`.
+- [ ] Corrected-head Go test/vet and CSS fuzz results pending workflow discovery.
