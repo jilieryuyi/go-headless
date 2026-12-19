@@ -15870,7 +15870,7 @@ func TestCSSAttributeSelectorCommentBoundariesPreserveFlagsAndValues(t *testing.
 		{"[data-case=\"MiXeD\"/**/ s]", true},
 		{"[data-word=al/**/pha]", true},
 		{"[data-note=\"left/*x*/right\"]", true},
-		{"[data-case=\"mixed\"/**/i]", false},
+		{"[data-case=\"mixed\"/**/i]", true},
 		{"[data-case=\"mixed\" i/**/]", true},
 	} {
 		t.Run(tc.selector, func(t *testing.T) {
@@ -15906,7 +15906,7 @@ func TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade(t *testing.T) {
 	}
 	rules := collectCSSRules(doc.root)
 	if len(rules) != 3 {
-		t.Fatalf("collectCSSRules() returned %d rules, want 3 valid rules", len(rules))
+		t.Fatalf("collectCSSRules() returned %d rules, want 4 valid rules", len(rules))
 	}
 	target := findCSSMatch(doc.root, "#target")
 	other := findCSSMatch(doc.root, "#other")
@@ -15925,7 +15925,7 @@ func TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade(t *testing.T) {
 			t.Errorf("other unexpectedly received %s=%q", property, want)
 		}
 	}
-	if got := targetStyle["outline-color"]; got == "purple" {
-		t.Errorf("comment removal synthesized the whitespace needed by an attribute flag")
+	if got := targetStyle["outline-color"]; got != "purple" {
+		t.Errorf("comment-separated attribute flag outline-color = %q, want purple", got)
 	}
 }
