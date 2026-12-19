@@ -29764,3 +29764,67 @@ func TestCSSDirAutoLiveSiblingReorderFirstStrongPrecedence(t *testing.T) {
 	require(":dir(ltr)", auto, false)
 	require("section:has(> div#dir-reorder-auto:dir(rtl))", scope, true)
 }
+
+
+func TestCSSDirAutoLiveFirstStrongCandidateTextMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="first-strong-mutation-scope">
+			<div id="first-strong-mutation-auto" dir="auto">
+				<span id="first-strong-mutation-first">שלום</span>
+				<span id="first-strong-mutation-second">English</span>
+			</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#first-strong-mutation-auto")
+	first := findCSSMatch(doc.root, "#first-strong-mutation-first")
+	second := findCSSMatch(doc.root, "#first-strong-mutation-second")
+	scope := findCSSMatch(doc.root, "#first-strong-mutation-scope")
+	if auto == nil || first == nil || second == nil || scope == nil ||
+		first.FirstChild == nil || first.FirstChild.Type != xhtml.TextNode ||
+		second.FirstChild == nil || second.FirstChild.Type != xhtml.TextNode {
+		t.Fatal("first-strong candidate mutation fixtures not found")
+	}
+	firstText := first.FirstChild
+	secondText := second.FirstChild
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+
+	require(":dir(rtl)", auto, true)
+	require("div:is(:dir(rtl))", auto, true)
+	require("div:not(:dir(ltr))", auto, true)
+	require("section:has(> div#first-strong-mutation-auto:dir(rtl))", scope, true)
+
+	firstText.Data = "123 !!!"
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", auto, false)
+	require("section:has(> div#first-strong-mutation-auto:dir(ltr))", scope, true)
+
+	secondText.Data = "שלום"
+	require(":dir(rtl)", auto, true)
+	require("section:has(> div#first-strong-mutation-auto:dir(rtl))", scope, true)
+
+	firstText.Data = "English"
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", auto, false)
+
+	firstText.Data = "!!!"
+	require(":dir(rtl)", auto, true)
+
+	secondText.Data = "123 !!!"
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", auto, false)
+	require("div:is(:dir(ltr))", auto, true)
+	require("div:not(:dir(rtl))", auto, true)
+	require("section:has(> div#first-strong-mutation-auto:dir(ltr))", scope, true)
+}
