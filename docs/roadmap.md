@@ -4906,7 +4906,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added boundary-only comment/whitespace trimming for fallback arguments.
 - [x] Preserved interior comments, nested delimiters, and quoted comment markers during argument splitting.
 - [x] Added helper and parser regressions beside `css.go` in root `css_test.go`.
-- [ ] Exact-head Go [50433866492](https://github.com/jilieryuyi/go-headless/actions/runs/50433866492) (Ubuntu/Windows running, macOS queued) and CSS Fuzz [50433866511](https://github.com/jilieryuyi/go-headless/actions/runs/50433866511) (running); final results pending. CI does not block Stage 497.
+- [x] Go [50433866492](https://github.com/jilieryuyi/go-headless/actions/runs/50433866492) failed on Ubuntu/Windows in existing shorthand/comment-separated-var/malformed-var/bad-string cases; new Stage 496 tests are not among reported failures. CSS Fuzz [50433866511](https://github.com/jilieryuyi/go-headless/actions/runs/50433866511) passed relative-selector and comment-removal fuzzing and is running cycle-graph fuzzing. CI does not block Stage 497.
 - Detailed record: [496-stage-2-css-var-fallback-interior-comments.md](development/496-stage-2-css-var-fallback-interior-comments.md).
 
 
