@@ -6576,4 +6576,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 715 progress
 - [x] Added multi-range :lang() relational and nth-child/nth-last-child regression coverage to root `css_test.go` (commit `a1ff93420d932dbc4eabf4c7109055c10af15291`).
 - [x] Covered extended wildcard matching, alternate range, empty/unrelated language exclusion, :is()/:not(), specificity, serialization, and cascade.
-- [ ] Exact-head Go Test/Vet and CSS fuzz queued as runs 50486558028 and 50486558006.
+- [ ] Initial Go Test/Vet run 50486558028 failed only the new cascade assertion for text-decoration-line; corrected to a direct color declaration in commit 472b061768e7a22e44008b3247761485c1032000. Rerun pending.
+- [ ] CSS fuzz run 50486558006 is in progress; relative-selector fuzz passed and comment-removal fuzz is running.
