@@ -30303,3 +30303,61 @@ func TestCSSDirAutoLiveSpecialElementScanExclusions(t *testing.T) {
 	require("div:not(:dir(ltr))", auto, true)
 	require("section:has(> div#special-exclusion-auto:dir(rtl))", scope, true)
 }
+
+
+func TestCSSDirAutoUnicodeFirstStrongScalarPrecedence(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="unicode-first-strong-scope">
+			<div id="unicode-first-strong-auto" dir="auto"><span id="unicode-first-strong-text">123 !!! 😀 ١٢٣ ́ שלום</span></div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#unicode-first-strong-auto")
+	textNode := findCSSMatch(doc.root, "#unicode-first-strong-text")
+	scope := findCSSMatch(doc.root, "#unicode-first-strong-scope")
+	if auto == nil || textNode == nil || scope == nil ||
+		textNode.FirstChild == nil || textNode.FirstChild.Type != xhtml.TextNode {
+		t.Fatal("Unicode first-strong fixtures not found")
+	}
+	textContent := textNode.FirstChild
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+	assertDirection := func(want string) {
+		t.Helper()
+		require(":dir("+want+")", auto, true)
+		other := "rtl"
+		if want == "rtl" {
+			other = "ltr"
+		}
+		require(":dir("+other+")", auto, false)
+		require("div:is(:dir("+want+"))", auto, true)
+		require("div:not(:dir("+other+"))", auto, true)
+		require("section:has(> div#unicode-first-strong-auto:dir("+want+"))", scope, true)
+	}
+
+	assertDirection("rtl")
+	textContent.Data = "123 !!! 😀 ١٢٣ ́ English שלום"
+	assertDirection("ltr")
+
+	textContent.Data = "١٢٣ 😀 ؟؟ שלום English"
+	assertDirection("rtl")
+
+	textContent.Data = "١٢٣ 😀 ́ !!!"
+	assertDirection("ltr")
+
+	textContent.Data = "!!! 😀 ́ English שלום"
+	assertDirection("ltr")
+
+	textContent.Data = "!!! 😀 ́ שלום English"
+	assertDirection("rtl")
+}
