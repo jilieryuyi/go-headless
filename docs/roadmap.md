@@ -5493,8 +5493,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Corrected the fixture to use exactly one hexadecimal-escape terminator whitespace; it is consumed by the escape, so the following identifier character remains in the same namespace token.
 - [x] Added URL-token cases for hexadecimal space and parenthesis escapes adjacent to comments.
 - [x] Corrected the initial test expectation: whitespace consumed as a hexadecimal escape terminator does not end the namespace identifier.
-- [x] Exact-head Go run 4698 was queued at last check on all three platforms after correcting the escape-terminator fixture.
-- [x] Exact-head CSS Fuzz run 782 was queued at last check.
+- [x] Exact-head Go run 4733 was queued on Ubuntu, Windows, and macOS at last check on all three platforms after correcting the escape-terminator fixture.
+- [x] Exact-head CSS Fuzz run 786 was in progress at last check.
 - [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 542.
 - Detailed record: [541-stage-2-css-namespace-escape-comment-boundaries.md](development/541-stage-2-css-namespace-escape-comment-boundaries.md).
 
@@ -5506,8 +5506,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added comment removal between the `url` function name and opening parenthesis.
 - [x] Added escaped `url` function identifier coverage with an adjacent comment.
 - [x] Kept all regressions in root `css_test.go` beside `css.go`.
-- [x] Exact-head Go run 4698 was queued at last check after the Stage 541 fixture correction.
-- [x] Exact-head CSS Fuzz run 782 was queued at last check.
+- [x] Exact-head Go run 4733 was queued on Ubuntu, Windows, and macOS at last check after the Stage 541 fixture correction.
+- [x] Exact-head CSS Fuzz run 786 was in progress at last check.
 - [ ] Complete cross-platform and Fuzz validation; failures or queue delays do not block Stage 543.
 - Detailed record: [542-stage-2-css-namespace-at-rule-escape-comments.md](development/542-stage-2-css-namespace-at-rule-escape-comments.md).
 
@@ -5519,8 +5519,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added unquoted URL escape cases for slash and escaped closing parenthesis adjacent to comments.
 - [x] Added quoted URI coverage proving comment-like bytes remain literal after escape decoding.
 - [ ] Fix a production defect only if a regression demonstrates one.
-- [x] Exact-head Go run 4698 was queued at last check after the Stage 541 fixture correction.
-- [x] Exact-head CSS Fuzz run 782 was queued at last check.
+- [x] Exact-head Go run 4733 was queued on Ubuntu, Windows, and macOS at last check after the Stage 541 fixture correction.
+- [x] Exact-head CSS Fuzz run 786 was in progress at last check.
 - [ ] Complete cross-platform and Fuzz validation; continue Stage 544 regardless of CI queue/failure.
 - Detailed record: [543-stage-2-css-namespace-uri-escape-comments.md](development/543-stage-2-css-namespace-uri-escape-comments.md).
 
@@ -5532,8 +5532,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified a comment-separated `@import` followed by `@namespace` remains valid.
 - [x] Verified a comment-bearing block at-rule closes the namespace prelude.
 - [x] No production-code change was needed.
-- [x] Exact-head Go run 4698 was queued at last check.
-- [x] Exact-head CSS Fuzz run 782 was queued at last check.
+- [x] Exact-head Go run 4733 was queued on Ubuntu, Windows, and macOS at last check.
+- [x] Exact-head CSS Fuzz run 786 was in progress at last check.
 - [ ] Complete cross-platform and Fuzz validation; continue Stage 545 regardless of CI queue/failure.
 - Detailed record: [544-stage-2-css-namespace-prelude-ordering-comments.md](development/544-stage-2-css-namespace-prelude-ordering-comments.md).
 
@@ -5545,8 +5545,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified a malformed declaration with trailing tokens does not create a prefix binding.
 - [x] Verified repeated valid declarations resolve to the final URI.
 - [x] No production-code change was needed.
-- [x] Exact-head Go run 4698 was queued at last check.
-- [x] Exact-head CSS Fuzz run 782 was queued at last check.
+- [x] Exact-head Go run 4733 was queued on Ubuntu, Windows, and macOS at last check.
+- [x] Exact-head CSS Fuzz run 786 was in progress at last check.
 - [ ] Complete cross-platform and Fuzz validation; continue Stage 546 regardless of CI queue/failure.
 - Detailed record: [545-stage-2-css-namespace-declaration-recovery.md](development/545-stage-2-css-namespace-declaration-recovery.md).
 
@@ -5558,7 +5558,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified case-distinct prefixes bind independently to different namespace URIs.
 - [x] Verified type and attribute selectors resolve prefixes using exact-case matching; undeclared case variants do not match.
 - [x] No production-code change was needed.
-- [ ] Revalidate exact-head Go and CSS Fuzz after fixing raw-string delimiter syntax; failures/queue delays do not block Stage 547.
+- [x] Corrected raw-string delimiter syntax in the appended test fixtures.
+- [x] Exact-head Go run 4733 was queued on all platforms; CSS Fuzz run 786 was in progress.
+- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 547.
 - Detailed record: [546-stage-2-css-namespace-prefix-case-sensitivity.md](development/546-stage-2-css-namespace-prefix-case-sensitivity.md).
 
 
@@ -5569,14 +5571,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified escaped declarations and plain/escaped selector prefixes resolve to one decoded prefix.
 - [x] Verified a plain-spelling redeclaration updates the binding referenced by an escaped selector.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
-- [ ] Revalidate exact-head Go and CSS Fuzz after fixing raw-string delimiter syntax; failures/queue delays do not block Stage 548.
+- [x] Corrected raw-string delimiter syntax in the appended test fixtures.
+- [x] Exact-head Go run 4733 was queued on all platforms; CSS Fuzz run 786 was in progress.
+- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 548.
 - Detailed record: [547-stage-2-css-escaped-namespace-prefix-aliases.md](development/547-stage-2-css-escaped-namespace-prefix-aliases.md).
 
 
 ### CI follow-up — Stages 546–547
 - [x] Inspected failed CSS Fuzz run 50446009971 and found compile/setup failure: literal backslashes before raw-string delimiters in appended Go tests (`css_test.go` around line 16292).
 - [x] Corrected the raw-string delimiters in the Stage 546 and Stage 547 tests and committed the fix.
-- [ ] Verify Go and CSS Fuzz workflows on the corrected head; do not stop subsequent development while runs are queued.
+- [x] Exact-head Go run 4733 was queued on all platforms; CSS Fuzz run 786 was in progress.
+- [ ] Complete cross-platform and Fuzz validation; do not stop subsequent development while runs are queued.
 
 
 ### Stage 548 — Case-sensitive namespace prefixes in functional selector arguments
@@ -5585,14 +5590,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Reviewed existing namespace propagation coverage through `:is()`, `:where()`, and `:not()`.
 - [x] Verified case-distinct prefixes inside `:is()`, `:where()`, and `:not()` type/attribute selector arguments.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
-- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
-- [ ] Continue Stage 549 regardless of CI queue/failure.
+- [x] Exact-head Go run 4733 was queued on all platforms; CSS Fuzz run 786 was in progress.
+- [ ] Complete cross-platform and Fuzz validation; continue Stage 549 regardless of CI queue/failure.
 - Detailed record: [548-stage-2-css-functional-namespace-prefix-case.md](development/548-stage-2-css-functional-namespace-prefix-case.md).
 
 
 ### CI source correction — Stage 548
 - [x] Corrected an escaped raw-string delimiter in the newly added test before validation.
-- [ ] Verify exact-head Go and CSS Fuzz results on the corrected source.
+- [x] Exact-head Go run 4733 was queued on all platforms; CSS Fuzz run 786 was in progress.
+- [ ] Complete cross-platform and Fuzz validation.
 
 
 ### Stage 549 — Default namespace propagation through nested nth-child filters
