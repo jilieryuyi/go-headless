@@ -8262,3 +8262,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Initial Go run [50471238254](https://github.com/jilieryuyi/go-headless/actions/runs/50471238254) exposed two incorrect specificity expectations: `:has()` adopts its argument maximum without adding its own pseudo-class weight.
 - [x] Corrected both assertions in follow-up commit `382b7003210e8161768e85e8502a252dceae8e00`.
 - [ ] Corrected-head Go test/vet and CSS fuzz results pending workflow discovery.
+
+
+### Corrected-head CI update — Stages 701–702
+- [x] Stage 701 corrected-head Go run [50471352316](https://github.com/jilieryuyi/go-headless/actions/runs/50471352316): Ubuntu and Windows passed; macOS was still running at last check. CSS fuzz passed in [50470783722](https://github.com/jilieryuyi/go-headless/actions/runs/50470783722).
+- [x] Stage 702 corrected the `:has()` maximum-specificity expectations in commit `382b7003210e8161768e85e8502a252dceae8e00`.
+- [ ] Stage 702 Go run [50471352316](https://github.com/jilieryuyi/go-headless/actions/runs/50471352316): Ubuntu and Windows passed; macOS pending.
+- [ ] Stage 702 CSS fuzz run [50471352309](https://github.com/jilieryuyi/go-headless/actions/runs/50471352309) in progress.
