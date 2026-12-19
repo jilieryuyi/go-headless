@@ -15514,3 +15514,33 @@ func TestCSSHasRejectsCommentOnlyRelativeBranches(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSNthChildOfClauseRemovesCommentsAtTokenBoundaries verifies comments
+// are removed before locating the whitespace-delimited An+B "of" keyword.
+func TestCSSNthChildOfClauseRemovesCommentsAtTokenBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		name, source, want string
+	}{
+		{name: "comment before of whitespace", source: ":nth-child(2n/**/ of .active)", want: ":nth-child(2n of .active)"},
+		{name: "comments around of", source: ":nth-child(2n /* formula */ of .active, .featured)", want: ":nth-child(2n of .active, .featured)"},
+		{name: "comment joins filter compound", source: ":nth-child(2n of .active/**/.featured)", want: ":nth-child(2n of .active.featured)"},
+		{name: "quoted comment-like attribute text", source: ":nth-child(2n of [data-label=\"a/**/b\"])", want: ":nth-child(2n of [data-label=\"a/**/b\"])"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := normalizeCSSCompound(tc.source)
+			if !ok || got != tc.want {
+				t.Fatalf("normalizeCSSCompound(%q) = %q, %v; want %q, true", tc.source, got, ok, tc.want)
+			}
+		})
+	}
+}
+
+// TestCSSNthChildOfKeywordStillRequiresWhitespace verifies comment removal
+// cannot turn a concatenated identifier into the standalone "of" keyword.
+func TestCSSNthChildOfKeywordStillRequiresWhitespace(t *testing.T) {
+	source := ":nth-child(2n/**/of .active)"
+	if got, ok := normalizeCSSCompound(source); ok {
+		t.Errorf("normalizeCSSCompound(%q) = %q, true; want rejection", source, got)
+	}
+}
