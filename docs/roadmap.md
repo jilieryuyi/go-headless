@@ -8230,3 +8230,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Initial Go run [50470656511](https://github.com/jilieryuyi/go-headless/actions/runs/50470656511) caught a test expectation error, not a production defect: the outer `#subject` adds a second ID to the specificity.
 - [x] Corrected the assertion in follow-up commit `7313c61456f58ba07d6201769e5077b4c947ec1c`.
 - [ ] Corrected-head Go run [50470883988](https://github.com/jilieryuyi/go-headless/actions/runs/50470883988) and CSS fuzz run [50470883971](https://github.com/jilieryuyi/go-headless/actions/runs/50470883971) queued.
+
+
+## Stage 702 — Document-root :scope through functional selectors
+- [ ] Verify document-element-only `:scope` matching directly and through `:is()`, `:where()`, and `:not()`.
+- [ ] Verify `:has()` relative branches do not re-root scope at candidate descendants.
+- [ ] Verify specificity, cascade, and selector serialization round-trip/idempotence.
+- [ ] Keep tests in root `css_test.go`; change production code only for a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [702-stage-2-css-scope-functional-and-has-boundaries.md](development/702-stage-2-css-scope-functional-and-has-boundaries.md).
