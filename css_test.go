@@ -10134,3 +10134,81 @@ func TestCSSInvalidWinningCustomPropertyUsesInheritedValue(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head>
+			<style>
+				#root { --tone: teal; --spacing: 7px 8px; --accent: orange; }
+				.sheet-order { --tone: navy; }
+				#initial-node { --tone: initial; }
+				#inherit-node { --tone: inherit; }
+			</style>
+			<style>
+				#middle { --tone: var(--missing-middle); }
+				.sheet-order { --tone: var(--missing-later-sheet); }
+				#unset-node { --tone: unset; }
+			</style>
+		</head><body>
+			<div id="root">
+				<section id="middle">
+					<div id="inherit-node">
+						<p id="unset-node"></p>
+					</div>
+					<div id="initial-node">
+						<p id="initial-consumer" style="color: var(--tone, purple)"></p>
+					</div>
+					<div id="sheet-order"><span id="sheet-order-consumer"></span></div>
+				</section>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{"#middle", "#inherit-node", "#unset-node"} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
+		for property, want := range map[string]string{
+			"--tone": "teal",
+			"--spacing": "7px 8px",
+			"--accent": "orange",
+			"color": "teal",
+		} {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("%s %s = %q (present %v), want inherited %q", selector, property, got, ok, want)
+			}
+		}
+	}
+
+	initial, err := doc.ComputedStyle("#initial-node")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := initial.Get("--tone"); ok {
+		t.Fatal("#initial-node --tone should be absent after the initial keyword")
+	}
+	consumer, err := doc.ComputedStyle("#initial-consumer")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := consumer.Get("color"); !ok || got != "purple" {
+		t.Errorf("#initial-consumer color = %q (present %v), want purple from var() fallback", got, ok)
+	}
+
+	for _, selector := range []string{"#sheet-order", "#sheet-order-consumer"} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
+		if got, ok := style.Get("--tone"); !ok || got != "teal" {
+			t.Errorf("%s --tone = %q (present %v), want inherited teal after later stylesheet winner becomes invalid", selector, got, ok)
+		}
+		if got, ok := style.Get("color"); !ok || got != "teal" {
+			t.Errorf("%s color = %q (present %v), want teal from inherited custom property", selector, got, ok)
+		}
+	}
+}
