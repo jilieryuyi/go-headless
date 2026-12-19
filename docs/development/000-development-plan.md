@@ -6328,3 +6328,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Initial run `50472001087` exercised test-only commit `b4cf10119b0c31c39cef3c60a3dbf523490b6adf` before the production type-matcher fix; the expected foreign-case mismatches reproduced.
 - [x] Corrected the nested `:has()` specificity expectation (no extra pseudo-class weight) in commit `b8cce810a786fd4f114841eebda3e1e4c452f4b8`.
 - [ ] Corrected-head Go test/vet and CSS fuzz validation pending.
+
+
+### Stage 704 follow-up
+- [x] Post-fix run `50472107256` confirmed the case-sensitive type matching tests passed; it exposed two specificity expectations that needed to reflect existing CSS rules.
+- [x] Restored Stage 703's `:nth-of-type()` pseudo-class contribution and removed the nonexistent extra `:has()` pseudo-class contribution in commit `307c43e648a9d543fbf00034dcce07bafd5c28c7`.
+- [ ] Corrected-head Go test/vet and CSS fuzz results pending.
