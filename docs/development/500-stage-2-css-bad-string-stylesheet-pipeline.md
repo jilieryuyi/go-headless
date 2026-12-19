@@ -16,7 +16,8 @@ Diagnose and fix the remaining end-to-end failure where direct declaration parsi
 
 - [x] Stage 498 direct declaration-scanner tests pass, but exact-head Go [50434262042](https://github.com/jilieryuyi/go-headless/actions/runs/50434262042) still fails the existing end-to-end computed-style tests for bad-string custom-property inheritance.
 - [x] Stage 499 corrected invalid whitespace-separated var() fixtures and added explicit negative token-boundary tests.
-- [ ] Add pipeline-level assertions and isolate the failing stage.
+- [x] Added `TestCSSStylesheetParserKeepsBadStringCustomPropertyAndFollowingRules` to inspect the stylesheet-rule parser output independently of HTML document construction.
+- [ ] Run exact-head CI and compare stylesheet parser assertions with `Document.ComputedStyle` inheritance results.
 - [ ] Implement the narrow integration fix and verify on CI.
 
 ## Status
