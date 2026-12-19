@@ -91,7 +91,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: response body exceeds %d bytes", maxDocumentBytes)
 	}
 
-	p.notifyRequest(req, resp, body)
+	p.notifyRequest(req, resp, body, navigationSeq)
 
 	doc, err := parseDocument(strings.NewReader(string(body)))
 	if err != nil {
@@ -303,7 +303,7 @@ func (p *Page) notifyLoad(document *Document) {
 }
 
 
-func (p *Page) notifyRequest(request *http.Request, response *http.Response, body []byte) {
+func (p *Page) notifyRequest(request *http.Request, response *http.Response, body []byte, navigationSeq uint64) {
 	if p == nil || request == nil || response == nil { return }
 	// net/http follows redirects by default. Response.Request identifies the
 	// request that produced this response, while request may still be the
@@ -311,10 +311,20 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 	if response.Request != nil {
 		request = response.Request
 	}
+	p.navMu.Lock()
+	current := navigationSeq == p.navSeq
+	p.navMu.Unlock()
+	if !current { return }
+
 	p.jsMu.Lock()
 	callbacks := append([]func(*http.Request, *http.Response){}, p.onRequest...)
 	p.jsMu.Unlock()
 	for _, callback := range callbacks {
+		p.navMu.Lock()
+		current = navigationSeq == p.navSeq
+		p.navMu.Unlock()
+		if !current { return }
+
 		requestSnapshot := request.Clone(request.Context())
 		responseSnapshot := new(http.Response)
 		*responseSnapshot = *response
