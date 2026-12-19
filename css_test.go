@@ -27646,6 +27646,11 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<input id="auto-input-text" type="text" dir="auto" value="שלום">
 			<input id="auto-input-search" type="search" dir="auto" value="שלום">
 			<input id="auto-input-email" type="email" dir="auto" value="שלום">
+			<input id="auto-input-url" type="url" dir="auto" value="שלום">
+			<input id="auto-input-url-empty" type="url" dir="auto" value="123 !!!">
+			<input id="auto-input-url-uppercase" type="URL" dir="auto" value="שלום">
+			<input id="auto-input-url-inherited" type="url">
+			<input id="auto-input-url-invalid-dir" type="url" dir="invalid">
 			<input id="auto-input-hidden" type="hidden" dir="auto" value="שלום">
 			<input id="auto-input-password" type="password" dir="auto" value="שלום">
 			<input id="auto-input-submit" type="submit" dir="auto" value="שלום">
@@ -27760,6 +27765,11 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(rtl)", "auto-input-text", true},
 		{":dir(rtl)", "auto-input-search", true},
 		{":dir(rtl)", "auto-input-email", true},
+		{":dir(rtl)", "auto-input-url", true},
+		{":dir(ltr)", "auto-input-url-empty", true},
+		{":dir(rtl)", "auto-input-url-uppercase", true},
+		{":dir(rtl)", "auto-input-url-inherited", true},
+		{":dir(rtl)", "auto-input-url-invalid-dir", true},
 		{":dir(rtl)", "auto-input-hidden", true},
 		{":dir(rtl)", "auto-input-password", true},
 		{":dir(rtl)", "auto-input-submit", true},
