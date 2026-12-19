@@ -5397,3 +5397,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Stage 619 CI follow-up
 - [x] Fixed a test-only unused loop index caught by CSS Fuzz's compile step (commit 845ea584e69894e5ac18529dbdee0ea71ce8f0d3).
 - [ ] Corrected-head Go run 50456901658 and CSS Fuzz run 50456901644 queued at inspection.
+
+## Incremental development plan — Stage 622
+
+- [x] Added `TestCSSNamespaceNthLastChildFunctionalFilterRoundTrip` in root `css_test.go`.
+- [x] Verified namespace-qualified `:where()` and `:is()` filters inside `:nth-last-child()`.
+- [x] Exercised direct reverse sibling matching and the nested `:has()` case.
+- [x] Asserted exact specificity, parse/serialize/parse matching, and computed-style cascade.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `3bf5329d64bae329be59b2b8fa8a5b23fff7e7a8`. CI failure or queue delay does not block Stage 623.
+- Detailed record: [622-stage-2-css-namespace-nth-last-child-functional-filters.md](622-stage-2-css-namespace-nth-last-child-functional-filters.md).
