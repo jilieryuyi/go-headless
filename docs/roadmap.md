@@ -4439,11 +4439,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [451-stage-2-css-var-escaped-identifiers-and-token-boundaries.md](development/451-stage-2-css-var-escaped-identifiers-and-token-boundaries.md).
 
 ### Stage 452 — CSS var() substitution inside nested functions
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit nested function boundary detection and fallback argument splitting.
-- [ ] Test `var()` substitution inside nested functions with comma-containing fallback payloads.
-- [ ] Ensure commas inside nested blocks do not split the outer `var()` arguments.
+- [x] Audit nested function boundary detection and fallback argument splitting.
+- [x] Add `TestCSSVarSubstitutionInsideNestedFunctionsPreservesCommas` for nested functions, nested `var()` calls, and comma-containing bracket/brace payloads.
+- [x] Ensure commas inside nested blocks do not split the outer `var()` arguments.
 - [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 453.
+- [ ] Focused/full tests and vet not independently run; exact test-head `c202c3c9ca89e6a0c81dec2f8b294350b7fe13d2` CI lookup initially returned no runs. CI does not block Stage 453.
 - Detailed record: [452-stage-2-css-var-substitution-nested-functions.md](development/452-stage-2-css-var-substitution-nested-functions.md).
