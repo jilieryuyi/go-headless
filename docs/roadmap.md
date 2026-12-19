@@ -7891,3 +7891,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify forgiving top-level selector-list parsing discards only the invalid branch where applicable, while :has()'s own relative selector list remains unforgiving.
 - [ ] Verify valid sibling/child :has() branches still match and invalid nested relational branches do not leak into serialization or computed style.
 - [ ] Keep tests in root css_test.go and track exact-head Go/fuzz independently.
+
+
+### Stage 684 implementation checkpoint
+- [x] Added top-level selector-list recovery coverage: an invalid nested :has() branch is discarded while an independent valid :has() branch survives.
+- [x] Added unforgiving-boundary coverage: a nested :has() inside one :has() relative list invalidates that entire selector/rule.
+- [x] Verified matching, serialization filtering/round-trip, and computed-style application from the surviving valid branch.
+- [x] Kept regression in root css_test.go; test commit 76b6661e7dc6320b0f6c5557927513249121586a.
+- [ ] Exact-head Go/fuzz outcomes pending; continue independently of CI.
