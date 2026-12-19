@@ -16111,7 +16111,7 @@ func TestCSSNamespaceEscapesAdjacentToCommentsPreserveTokenization(t *testing.T)
 		},
 		{
 			name: "escape terminator whitespace is consumed before following name character",
-			stylesheet: "@namespace s\\76  /**/g \"urn:svg\"; svg|rect { color: red; }",
+			stylesheet: "@namespace s\\76 /**/g \"urn:svg\"; svg|rect { color: red; }",
 			namespace: "urn:svg",
 			want: true,
 		},
