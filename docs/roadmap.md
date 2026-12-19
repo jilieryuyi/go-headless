@@ -8519,3 +8519,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep CSS regressions in root `css_test.go`; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [712-stage-2-css-html-enumerated-attribute-operator-matrix.md](development/712-stage-2-css-html-enumerated-attribute-operator-matrix.md).
+
+
+### Stage 712 CI correction
+- [x] Diagnosed the first Go CI failure: the test incorrectly treated computed default `opacity` as evidence of selector matching.
+- [x] Replaced that assertion with non-default `word-spacing` and `letter-spacing` declarations; no production code changed.
+- [ ] Corrected-head Go test/vet [50484961093](https://github.com/jilieryuyi/go-headless/actions/runs/50484961093) and CSS fuzz [50484961126](https://github.com/jilieryuyi/go-headless/actions/runs/50484961126) pending.
