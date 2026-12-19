@@ -6921,13 +6921,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [737-stage-2-css-dir-bdi-auto-fallback.md](737-stage-2-css-dir-bdi-auto-fallback.md).
 
 
-## Incremental development plan — Stage 738
+## Incremental development plan — Stage 740
 
 - [x] Add root-`bdi` tests proving descendant `script`, `style`, `textarea`, nested `bdi`, and valid `dir` boundaries do not contribute first-strong text (`css_test.go`, test commit `9fa6f1603f5b09163770caba25274d4517a365a4`).
 - [x] Verify invalid descendant `dir` remains eligible for first-strong scanning.
 - [x] Keep tests in root `css_test.go`; no production mismatch was reproduced, so `css.go` remains unchanged.
-- [ ] Go Test/Vet [50492346435](https://github.com/jilieryuyi/go-headless/actions/runs/50492346435) passed; CSS fuzz [50492346479](https://github.com/jilieryuyi/go-headless/actions/runs/50492346479) running.
-- Detailed record: [738-stage-2-css-dir-bdi-descendant-boundaries.md](738-stage-2-css-dir-bdi-descendant-boundaries.md).
+- [x] Go Test/Vet [50492346435](https://github.com/jilieryuyi/go-headless/actions/runs/50492346435) and CSS fuzz [50492346479](https://github.com/jilieryuyi/go-headless/actions/runs/50492346479) passed.
+- Detailed record: [740-stage-2-css-dir-bdi-descendant-boundaries.md](740-stage-2-css-dir-bdi-descendant-boundaries.md).
 
 
 ## Incremental development plan — Stage 739
