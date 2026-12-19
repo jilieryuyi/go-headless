@@ -8950,4 +8950,33 @@ func FuzzCSSNamespaceAtRuleDeterminism(f *testing.F) {
 	})
 }
 
+func TestCSSNamespaceAtRuleURLFunctionTokenBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		statement string
+		prefix    string
+		wantURI   string
+		isDefault bool
+	}{
+		{statement: `@namespace url(urn:svg);`, wantURI: "urn:svg", isDefault: true},
+		{statement: `@namespace u\72l(urn:svg);`, wantURI: "urn:svg", isDefault: true},
+		{statement: `@namespace svg url(urn:svg);`, prefix: "svg", wantURI: "urn:svg"},
+		{statement: `@namespace svg "urn:svg";`, prefix: "svg", wantURI: "urn:svg"},
+	} {
+		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(tc.statement)
+		if !ok || prefix != tc.prefix || uri != tc.wantURI || isDefault != tc.isDefault {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %q, %v, %v), want (%q, %q, %v, true)",
+				tc.statement, prefix, uri, isDefault, ok, tc.prefix, tc.wantURI, tc.isDefault)
+		}
+	}
+	for _, statement := range []string{
+		`@namespace urlx("urn:svg");`,
+		`@namespace u\72lx("urn:svg");`,
+		`@namespace u\72l "urn:svg";`,
+		`@namespace svg urlx(urn:svg);`,
+	} {
+		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
+		}
+	}
+}
 

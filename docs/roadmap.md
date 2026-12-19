@@ -3761,3 +3761,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Fix URL-function-vs-prefix dispatch and trailing-semicolon handling (`a83136b`).
 - [ ] Run focused/full tests, vet, and exact-head cross-platform CI; CI does not block Stage 391.
 - Detailed record: [390-stage-2-css-namespace-url-function-token-fuzz.md](development/390-stage-2-css-namespace-url-function-token-fuzz.md).
+
+
+### Stage 391 — Correct namespace URL function token rescan
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Reuse token-scan variables in the namespace URL-function rescan instead of repeating short declarations.
+- [x] Cover literal and escaped URL function names, prefixed namespace URI forms, quoted URI values, and lookalike rejection in root `css_test.go`.
+- [ ] Run focused/full tests and vet; capture exact-head cross-platform CI evidence.
+- CI remains validation evidence and does not block Stage 392.
+- Detailed record: [391-stage-2-css-namespace-url-token-rescan-fix.md](development/391-stage-2-css-namespace-url-token-rescan-fix.md).

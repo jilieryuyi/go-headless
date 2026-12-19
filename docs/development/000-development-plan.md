@@ -3207,3 +3207,13 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Correct namespace URI-vs-prefix dispatch and semicolon handling (`a83136b`).
 - [ ] Run focused/full tests, vet, and exact-head cross-platform CI for latest code/test head `99a2b69eb86a8c29470fec9984b7ef7ef364a1dc`; Go run `50416437457` is queued and CSS fuzz run `50416437377` is in progress. CI does not block Stage 391.
 - Detailed record: [390-stage-2-css-namespace-url-function-token-fuzz.md](390-stage-2-css-namespace-url-function-token-fuzz.md).
+
+
+### Stage 391 — Correct CSS namespace URL function token rescan
+
+- [x] Inspect Stage 390 parser correction and identify the repeated short declaration in the second URL-function token scan.
+- [x] Reuse the existing token-scan variables with assignment instead of redeclaring them.
+- [x] Add colocated regression coverage for literal/escaped URL functions, prefixed namespace URIs, quoted URI values, and URL-function lookalikes in `css_test.go`.
+- [ ] Run focused namespace tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Record exact-head Linux, macOS, and Windows CI results; CI failures or queued jobs do not block Stage 392.
+- Detailed record: [391-stage-2-css-namespace-url-token-rescan-fix.md](391-stage-2-css-namespace-url-token-rescan-fix.md).
