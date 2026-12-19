@@ -10100,8 +10100,8 @@ func TestCSSInvalidWinningCustomPropertyUsesInheritedValue(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
 			#root { --tone: teal; --accent: orange; }
-			.scope #specificity { --tone: navy; }
-			#specificity { --tone: var(--missing-specificity); }
+			#specificity { --tone: navy; }
+			.scope #specificity { --tone: var(--missing-specificity); }
 			#source-order { --tone: navy; }
 			#source-order { --tone: var(--missing-order); }
 			#important { --tone: navy; }
