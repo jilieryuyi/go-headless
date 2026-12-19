@@ -17,8 +17,8 @@ Correct the regression fixture that currently expects whitespace-separated `var`
 - [x] CI run [50434011493](https://github.com/jilieryuyi/go-headless/actions/runs/50434011493) showed `TestCSSCommentSeparatedVarFunctionTokens` failing because the fixture used whitespace around comments and expected function-token joining.
 - [x] Updated positive fixtures to use comment-adjacent `var/**/(...)` syntax.
 - [x] Added negative coverage for plain whitespace, whitespace around comments, and comment-followed-by-whitespace; verified function detection, dependency scanning, and substitution all leave them untouched.
-- [x] Exact-head Go [50434346388](https://github.com/jilieryuyi/go-headless/actions/runs/50434346388) queued and CSS Fuzz [50434346414](https://github.com/jilieryuyi/go-headless/actions/runs/50434346414) running; results pending.
+- [x] Go [50434476706](https://github.com/jilieryuyi/go-headless/actions/runs/50434476706) failed on the remaining Stage 498 bad-string inheritance regression, but neither `TestCSSCommentSeparatedVarFunctionTokens` nor `TestCSSWhitespaceSeparatesVarFunctionNameFromBlock` appears in the failure list. Stage 499 targeted CI checks pass.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; TARGETED TESTS PASS IN CI.
