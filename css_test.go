@@ -28877,6 +28877,101 @@ func TestCSSDirPseudoClassNestedBDILiveMutationIsolation(t *testing.T) {
 	require(":dir(ltr)", "inner-bdi", true)
 }
 
+func TestCSSDirPseudoClassDirAttributeMutationUpdatesComposedSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="attribute-live-parent">
+			<p id="attribute-live-first" dir="auto">123 !!! <span id="attribute-live-child" dir="ltr">שלום</span></p>
+			<p id="attribute-live-second" dir="auto">שלום</p>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	matches := func(selector, id string) bool {
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		return rules[0].selectors[0].matches(node)
+	}
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		if got := matches(selector, id); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+	setDir := func(node *xhtml.Node, value string) {
+		for index := range node.Attr {
+			if node.Attr[index].Namespace == "" && asciiLower(node.Attr[index].Key) == "dir" {
+				node.Attr[index].Val = value
+				return
+			}
+		}
+		node.Attr = append(node.Attr, xhtml.Attribute{Key: "dir", Val: value})
+	}
+	removeDir := func(node *xhtml.Node) {
+		attrs := node.Attr[:0]
+		for _, attr := range node.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "dir" {
+				continue
+			}
+			attrs = append(attrs, attr)
+		}
+		node.Attr = attrs
+	}
+
+	first := findCSSMatch(doc.root, "#attribute-live-first")
+	child := findCSSMatch(doc.root, "#attribute-live-child")
+	second := findCSSMatch(doc.root, "#attribute-live-second")
+	if first == nil || child == nil || second == nil {
+		t.Fatal("attribute mutation selector fixtures not found")
+	}
+
+	// A valid nested direction boundary excludes its Hebrew text from
+	// the parent's auto scan. The sibling is initially the only RTL p.
+	require("p:is(:dir(ltr))", "attribute-live-first", true)
+	require("p:not(:dir(rtl))", "attribute-live-first", true)
+	require(":dir(ltr)", "attribute-live-child", true)
+	require("section:has(> p#attribute-live-first:dir(rtl))", "attribute-live-parent", false)
+	require("p:nth-child(1 of p:dir(rtl))", "attribute-live-second", true)
+	require("p:nth-child(1 of p:dir(rtl))", "attribute-live-first", false)
+
+	// Invalid dir no longer establishes a scan boundary. The child's
+	// inherited direction and every composed selector must update.
+	setDir(child, "invalid")
+	require("p:is(:dir(rtl))", "attribute-live-first", true)
+	require("p:not(:dir(ltr))", "attribute-live-first", true)
+	require(":dir(rtl)", "attribute-live-child", true)
+	require("section:has(> p#attribute-live-first:dir(rtl))", "attribute-live-parent", true)
+	require("p:nth-child(1 of p:dir(rtl))", "attribute-live-first", true)
+	require("p:nth-child(2 of p:dir(rtl))", "attribute-live-second", true)
+
+	// Restoring a valid boundary makes the parent LTR again while the
+	// explicit RTL child remains RTL; the filtered sibling order changes.
+	setDir(child, "rtl")
+	require("p:is(:dir(ltr))", "attribute-live-first", true)
+	require(":dir(rtl)", "attribute-live-child", true)
+	require("section:has(> p#attribute-live-first:dir(rtl))", "attribute-live-parent", false)
+	require("p:nth-child(1 of p:dir(rtl))", "attribute-live-second", true)
+	require("p:nth-child(1 of p:dir(rtl))", "attribute-live-first", false)
+
+	// Missing and auto are validly distinct attribute states: missing
+	// inherits the parent's computed direction, while auto resolves locally.
+	removeDir(child)
+	require("p:is(:dir(rtl))", "attribute-live-first", true)
+	require(":dir(rtl)", "attribute-live-child", true)
+	require("section:has(> p#attribute-live-first:dir(rtl))", "attribute-live-parent", true)
+	setDir(child, "auto")
+	require("p:is(:dir(ltr))", "attribute-live-first", true)
+	require(":dir(rtl)", "attribute-live-child", true)
+	require("section:has(> p#attribute-live-first:dir(rtl))", "attribute-live-parent", false)
+}
+
 func TestCSSDirPseudoClassLiveMutationUpdatesComposedSelectors(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="live-parent">
