@@ -19065,3 +19065,31 @@ func TestCSSAttributeSelectorSyntaxValidation(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCSSWhereInvalidAttributeBranchRecovery(t *testing.T) {
+	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	child := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
+	}
+	child.Parent = anchor
+	anchor.FirstChild = child
+
+	rules := parseCSS(
+		`section:has(> :where(.target, [data-state="ready" bogus])) { color: red; }`+
+			`section:has(> :where([data-state="ready" bogus])) { background-color: blue; }`+
+			`#after { border-color: green; }`,
+		0,
+	)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want valid :where() sibling rule and following rule", len(rules))
+	}
+	if !rules[0].selectors[0].matches(anchor) {
+		t.Error("valid :where() branch did not survive the invalid attribute branch")
+	}
+	if rules[1].selectors[0].parts[0] != "#after" {
+		t.Errorf("following valid rule selector = %q, want #after", rules[1].selectors[0].parts[0])
+	}
+}
