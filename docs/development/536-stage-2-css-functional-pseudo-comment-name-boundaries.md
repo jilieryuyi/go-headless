@@ -13,11 +13,12 @@ Verify CSS comment removal at functional pseudo-class name and opening-parenthes
 
 ## Progress
 - [x] Inspected pseudo-class name normalization and existing ASCII case-insensitivity/comment-adjacency tests.
-- [ ] Add functional pseudo name boundary regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added parser/runtime cases for comments between `:` and the pseudo name, between the pseudo name and `(`, and inside the pseudo name.
+- [x] Covered case-insensitive `:IS()` and `:HAS()` functional names.
+- [x] Added stylesheet cascade coverage for `:lang()`, `:nth-child()`, `:is()`, and `:has()` comment boundaries.
+- [x] No production-code defect demonstrated by the current source-level inspection; production code remains unchanged pending CI.
+- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 537.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
