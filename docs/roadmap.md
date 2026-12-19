@@ -7665,3 +7665,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go workflow run 5752 passed test and vet on Ubuntu, macOS, and Windows for the multi-layer forgiving recovery regression.
 - [ ] CSS fuzz run 1030 remains in progress; earlier run 1029 has completed relative-selector fuzz successfully, while comment-removal and later stages remain pending/in progress.
 - [ ] Stage 670 exact-head Go run 5755 and CSS fuzz run 1031 are in progress; no success claim until their own jobs complete.
+
+
+## Stage 671 — Forgiving branch-order invariance
+- [x] Added cases with a discarded high-specificity :not(#phantom, ) branch first, last, and between valid :is() alternatives.
+- [x] Asserted surviving matching, class-only maximum specificity, computed style, and serialization round-trip are invariant across branch positions.
+- [x] Kept all selector regression tests together in root css_test.go.
+- [ ] Verify exact-head Go test/vet and continue CSS fuzz independently.
