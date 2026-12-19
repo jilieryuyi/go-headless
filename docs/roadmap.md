@@ -8801,3 +8801,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 727 — CSS `:dir(auto)` URL input-state regression coverage implemented in `css_test.go`; exact-head Go Test/Vet and CSS fuzz are queued. Record: [727-stage-2-css-dir-url-input-state-regressions.md](development/727-stage-2-css-dir-url-input-state-regressions.md).
+
+
+- [ ] Stage 728 — make CSS `:dir(auto)` first-strong subtree traversal iterative while preserving document order and HTML directionality boundaries. Record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](development/728-stage-2-css-dir-iterative-first-strong-traversal.md).
