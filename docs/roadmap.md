@@ -4214,9 +4214,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 429 — CSS variable-backed border shorthand zero and token casing
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stage 428 recognizes named border-width keywords and supported pixel lengths.
-- [ ] Add root `css_test.go` coverage for unitless zero, mixed-case named widths, and style/color tokens.
-- [ ] Fix only demonstrated token-recognition gaps; track Go CI and CSS fuzz independently. CI does not block Stage 430.
+- [x] Add `TestCSSVarBorderShorthandZeroAndCaseInsensitiveNamedWidths` in root `css_test.go` (`db924e1`) for unitless zero, mixed-case named width, and style/color-only input.
+- [x] Existing zero handling and case-insensitive named-token matching satisfy these cases; no implementation change required.
+- [ ] CI pending for test commit; Stage 428 fuzz [50422901333](https://github.com/jilieryuyi/go-headless/actions/runs/50422901333) was in progress at last check. Local tests/vet not run. CI does not block Stage 430.
 - Detailed record: [429-stage-2-css-var-border-zero-token-casing.md](development/429-stage-2-css-var-border-zero-token-casing.md).
