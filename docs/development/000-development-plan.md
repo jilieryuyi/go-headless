@@ -6654,7 +6654,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 720
 - [x] Resolve dir=auto directionality for textarea text content while keeping nested textarea content out of ancestor first-strong scans.
 - [x] Verify input dir=auto uses its value attribute and first-strong bidi character; restrict this behavior to text/search/tel/url/email input states and invalid/missing type defaults.
-- [x] Cover LTR/RTL, neutral-only fallback, input type-state boundaries, and nested textarea exclusion.
+- [x] Cover LTR/RTL, neutral-only fallback, input type-state boundaries (including whitespace-invalid tokens), and nested textarea exclusion.
 - [x] Keep tests in root css_test.go; production changes are limited to reproduced defects.
 - [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
 - Detailed record: [720-stage-2-css-dir-form-control-auto-direction.md](720-stage-2-css-dir-form-control-auto-direction.md).
