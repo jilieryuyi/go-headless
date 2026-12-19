@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dop251/goja"
+
 	xhtml "golang.org/x/net/html"
 )
 
@@ -1118,5 +1120,29 @@ func TestElementMutationsNotifyOwningDocument(t *testing.T) {
 	if changes != 5 { t.Fatalf("text mutation notifications = %d, want 5", changes) }
 	if got := target.TextContent(); got != "updated" {
 		t.Fatalf("TextContent() = %q, want updated", got)
+	}
+}
+
+
+func TestJavaScriptDOMBridgeReflectsElementPropertiesAndMethods(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target">before</div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, doc)
+	if err := bridge.install(); err != nil { t.Fatal(err) }
+	if _, err := runtime.RunString(`
+		var target = document.getElementById("target");
+		target.textContent = "after";
+		target.setAttribute("data-state", "ready");
+		target.className = "active";
+	`); err != nil { t.Fatal(err) }
+
+	target := doc.GetElementByID("target")
+	if got := target.TextContent(); got != "after" { t.Fatalf("TextContent() = %q, want after", got) }
+	if got, ok := target.GetAttribute("data-state"); !ok || got != "ready" {
+		t.Fatalf("data-state = %q, %v; want ready", got, ok)
+	}
+	if got, ok := target.GetAttribute("class"); !ok || got != "active" {
+		t.Fatalf("class = %q, %v; want active", got, ok)
 	}
 }
