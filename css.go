@@ -1448,7 +1448,14 @@ func normalizeCSSCompound(source string) (string, bool) {
     if end < 0 { return "", false }
     argument := source[i+1:end]
     selectors, valid := parseCSSUnforgivingSelectorList(argument)
-    if !valid { return "", false }
+    if !valid {
+     // Keep a balanced but invalid :not() argument in the outer selector.
+     // Matching applies the unforgiving-list rule and returns false; rejecting
+     // the whole outer selector here would incorrectly drop sibling rules.
+     result.WriteString(":not("); result.WriteString(argument); result.WriteByte(')')
+     i = end + 1
+     continue
+    }
     for _, selector := range selectors {
      for _, part := range selector.parts {
       if strings.Contains(part, ":not(") { return "", false }
