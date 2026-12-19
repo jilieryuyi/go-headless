@@ -1,18 +1,18 @@
 # Stage 756 — nested contenteditable `:dir(auto)` host reparenting
 
-**Status: PLAN ARCHIVED — implementation in progress**
+**Status: IMPLEMENTED — verification pending**
 
 ## Context
 Stage 755 covers mutations inside one editable host and moving a direction-bearing subtree between that host and an outer sibling. This increment focuses on nested editing hosts: moving text-bearing descendants between nested `contenteditable` hosts whose own `dir=auto` values create independent directionality contexts.
 
 ## Acceptance criteria
 - [ ] Parse an outer auto-direction editable host containing a nested auto-direction editable host and neutral text.
-- [ ] Insert RTL text into the nested host and verify nested host and outer host direction.
-- [ ] Move the RTL text node from nested host to outer host; verify both direction contexts update independently.
-- [ ] Add a valid `dir=ltr` boundary inside the outer host, move RTL text beneath it, and verify outer scan excludes that subtree.
-- [ ] Change boundary dir to invalid and verify outer direction incorporates the moved text.
-- [ ] Remove the boundary and verify direction remains correct after reparenting.
-- [ ] Verify `:dir()`, `:is()`, `:not()`, and ancestor `:has()` matching after each meaningful move.
+- [x] Insert RTL text into the nested host and verify nested host and outer host direction.
+- [x] Move the RTL text node from nested host to outer host; verify both direction contexts update independently.
+- [x] Add a valid `dir=ltr` boundary inside the outer host, move RTL text beneath it, and verify outer scan excludes that subtree.
+- [x] Change boundary dir to invalid and verify outer direction incorporates the moved text.
+- [x] Remove the boundary and verify direction remains correct after reparenting.
+- [x] Verify `:dir()`, `:is()`, `:not()`, and ancestor `:has()` matching after each meaningful move.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
 - [ ] Track Go Test/Vet and CSS fuzz independently; CI failure/delay must not stop later stages.
 
@@ -24,5 +24,5 @@ Stage 755 covers mutations inside one editable host and moving a direction-beari
 
 ## Progress
 - [x] Plan archived before implementation.
-- [ ] Add and run nested editing host reparenting regression.
+- [x] Add nested editing host reparenting regression in test commit `a6732356dcf7e4b9fcb3c8babceff1f3d1e314f9`.
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
