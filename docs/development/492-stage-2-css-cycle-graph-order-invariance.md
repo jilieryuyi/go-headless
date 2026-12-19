@@ -15,10 +15,10 @@ Strengthen the CSS custom-property dependency graph regression suite by proving 
 ## Progress
 
 - [x] Reviewed Stage 491 implementation, roadmap, and existing graph-oracle tests.
-- [ ] Add order-invariance regression coverage to root `css_test.go`.
+- [x] Added `TestCSSCustomPropertyCycleGraphOrderInvariantAcrossInsertionAndEdgeOrders` to root `css_test.go`; covers all 120 property insertion permutations and both orders of the multi-edge dependency list.
 - [ ] Run focused and full Go tests plus vet when execution is available.
 - [ ] Record exact-head CI results without treating pending/failing CI as a development gate.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
