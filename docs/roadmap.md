@@ -8119,3 +8119,23 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify fallback matching is independent of the relational branch's match result while :is() specificity still uses the maximum valid branch specificity.
 - [ ] Assert positive/negative subject matching, cascade precedence, and serialization round-trip/idempotence.
 - [ ] Keep regression in root css_test.go; track exact-head Go/fuzz independently.
+
+
+### Stage 696 implementation checkpoint
+- [x] Added :is() fallback-path coverage where :where(:not(:has())) fails due to a blocked descendant.
+- [x] Verified fallback matching, negative matching without fallback, specificity maximum, cascade precedence, and serialization round-trip/idempotence.
+- [x] Kept regression in root css_test.go; test commit fb9db572ee6730c263c6961a7b350bd9bb36b8f2.
+- [ ] Exact-head Go/fuzz outcomes pending.
+
+### Stage 694 CI result
+- [x] Exact-head Go run 50469642884 on e416f661a39bd2056fcbe688214f1daf6b548915 passed.
+- [ ] Exact-head CSS fuzz run 50469642971 remained in progress at last inspection.
+
+### Stage 695 CI status
+- [ ] Exact-head Go run 50469697245 and CSS fuzz run 50469697256 remained in progress at last inspection.
+
+## Stage 697 — forgiving :is() alternatives within mixed relative :has() lists
+- [ ] Cover a :has() relative selector list containing sibling-relative branches whose compounds use nested forgiving :is() alternatives.
+- [ ] Verify invalid alternatives are discarded inside :is() while :has() relative-list unforgiving behavior remains intact.
+- [ ] Verify positive/negative matching, specificity maximum, cascade precedence, and serialization round-trip/idempotence.
+- [ ] Keep regression in root css_test.go and track exact-head Go/fuzz independently.
