@@ -4327,3 +4327,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Stage 560 CSS relative-selector Fuzz on the same commit: run [50448743485](https://github.com/jilieryuyi/go-headless/actions/runs/50448743485) **queued**.
 - Stage 559 Go run [50448655966](https://github.com/jilieryuyi/go-headless/actions/runs/50448655966) remains **queued**; CSS Fuzz run [50448655986](https://github.com/jilieryuyi/go-headless/actions/runs/50448655986) remains **in progress**.
 - No local Go test/vet result is claimed. Continue development while checks execute.
+
+
+## Incremental development plan — Stage 561
+
+- [x] Review the Stage 559–560 specificity coverage and current `:nth-child()` / `:nth-last-child()` handling.
+- [ ] Add colocated regression cases for nested `:has()` specificity inside `:nth-last-child(... of ...)`, including nested selector-list maxima.
+- [ ] Verify `:where()` remains zero-specificity inside the `of` selector list and both nth-child variants add exactly one class-level contribution.
+- [ ] Correct production code only if a regression demonstrates a defect.
+- [ ] Archive the detailed record, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; CI failures or queue delays do not block Stage 562.
+- Detailed record: [561-stage-2-css-has-nth-last-child-specificity.md](561-stage-2-css-has-nth-last-child-specificity.md).
+
