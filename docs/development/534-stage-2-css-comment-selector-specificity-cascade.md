@@ -12,11 +12,12 @@ Verify CSS comments do not change selector specificity or cascade precedence bey
 
 ## Progress
 - [x] Inspected selectorSpecificity, maxCSSSelectorListSpecificity, and existing functional-selector cascade tests.
-- [ ] Add comment-aware specificity equivalence and cascade regression tests.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added specificity equivalence tests for compound comments and nested `:is()`, `:where()`, `:not()`, and `:has()` arguments.
+- [x] Added stylesheet cascade coverage for equal-specificity source-order behavior.
+- [x] Verified a comment-bearing `:has()` selector retains its higher specificity and wins the cascade.
+- [x] No production-code defect demonstrated; production code remains unchanged.
+- [ ] Run focused/full Go tests and vet; exact-commit workflow lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 535.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
