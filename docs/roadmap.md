@@ -9030,3 +9030,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add missing pinned indirect requirements from the Goja module graph; no Goja or Go version upgrade.
 - [ ] Verify exact-head tests and vet on all CI operating systems; runs [50552924042](https://github.com/jilieryuyi/go-headless/actions/runs/50552924042) and [50552924075](https://github.com/jilieryuyi/go-headless/actions/runs/50552924075) queued.
 - Detailed plan: [773-stage-goja-module-graph-reconciliation.md](development/773-stage-goja-module-graph-reconciliation.md).
+
+
+## Stage 774 — JavaScript DOM collection lookups
+
+- [x] Expose `document.getElementsByClassName` in the Goja bridge.
+- [x] Expose element-scoped `getElementsByTagName` and `getElementsByClassName`.
+- [x] Cover scope, ordering, empty results, and wrapper identity in `page_test.go`.
+- [ ] Exact-head CI and local Go test/vet verification remain pending; continue development while queued or failing.
+- Plan and progress: [Stage 774](development/774-stage-javascript-dom-collection-lookups.md).
