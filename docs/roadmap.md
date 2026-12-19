@@ -8886,8 +8886,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [~] Stage 742 — added live-mutation coverage proving nested `bdi` directionality is isolated from its ancestor while each element responds to its own text changes; Go Test/Vet and CSS fuzz passed [50493709769](https://github.com/jilieryuyi/go-headless/actions/runs/50493709769) [50493709793](https://github.com/jilieryuyi/go-headless/actions/runs/50493709793). Record: [742-stage-2-css-dir-nested-bdi-mutation-isolation.md](development/742-stage-2-css-dir-nested-bdi-mutation-isolation.md).
 
 
-- [~] Stage 743 — added nested `bdi` `dir` attribute mutation coverage; Go Test/Vet passed and CSS fuzz running [50493966546](https://github.com/jilieryuyi/go-headless/actions/runs/50493966546) [50493966566](https://github.com/jilieryuyi/go-headless/actions/runs/50493966566). Record: [743-stage-2-css-dir-nested-bdi-attribute-mutation.md](development/743-stage-2-css-dir-nested-bdi-attribute-mutation.md).
+- [~] Stage 743 — added nested `bdi` `dir` attribute mutation coverage; Go Test/Vet and CSS fuzz passed [50493966546](https://github.com/jilieryuyi/go-headless/actions/runs/50493966546) [50493966566](https://github.com/jilieryuyi/go-headless/actions/runs/50493966566). Record: [743-stage-2-css-dir-nested-bdi-attribute-mutation.md](development/743-stage-2-css-dir-nested-bdi-attribute-mutation.md).
 
 
 
-- [ ] Stage 744 — test interleaved `bdi` and `dir=auto` containers in both nesting orders, including live text changes that must remain isolated across boundaries. Record: [744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md](development/744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md).
+- [~] Stage 744 — added interleaved `bdi` and `dir=auto` mutation coverage in both nesting orders; exact-head Go Test/Vet and CSS fuzz running [50494491051](https://github.com/jilieryuyi/go-headless/actions/runs/50494491051) [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073). Record: [744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md](development/744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md).
