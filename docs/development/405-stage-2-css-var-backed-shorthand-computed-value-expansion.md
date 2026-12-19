@@ -18,9 +18,9 @@ Correct the computed-value boundary for supported shorthand declarations contain
 
 - [x] Audit declaration parsing: `parseCSSDeclarationsWithoutCommentRemoval` eagerly expands shorthand before `var()` resolution, losing the post-substitution component boundaries.
 - [x] Audit computed-style candidate collection: shorthand candidates and longhand candidates share importance/specificity/order ranking via `applyCandidate`.
-- [x] Add three focused regressions in root `css_test.go` (test commit `d897073`): one-to-four component substitution, fallback/invalid values, shorthand-vs-longhand priority, same-rule declaration order, and CSS-wide keyword substitution.
-- [x] Defer expansion for declarations containing an actual `var()` function; expand after successful substitution and apply expanded longhands as candidates carrying the original importance, specificity, rule order, and declaration order (`3066040`).
-- [ ] Verify exact-head Go CI [50419845862](https://github.com/jilieryuyi/go-headless/actions/runs/50419845862), queued for implementation commit `3066040`. CSS fuzz [50419814489](https://github.com/jilieryuyi/go-headless/actions/runs/50419814489) is in progress on the preceding implementation commit `71963c3`; a fresh fuzz run for `3066040` has not yet appeared. Local Go test/vet have not been run. CI does not block Stage 406.
+- [x] Add three focused regressions in root `css_test.go` (test commits `d897073` and `1f16c19`): one-to-four component substitution, fallback/invalid values, shorthand-vs-longhand priority, same-rule declaration order, and CSS-wide keyword substitution.
+- [x] Defer expansion for declarations containing an actual `var()` function; expand after successful substitution and apply expanded longhands as candidates carrying the original importance, specificity, rule order, and declaration order (`3066040`, with escaped function-name detection in `9860dc4`).
+- [ ] Verify exact-head CI. Go CI [50419937553](https://github.com/jilieryuyi/go-headless/actions/runs/50419937553) and CSS fuzz [50419937612](https://github.com/jilieryuyi/go-headless/actions/runs/50419937612) are queued for final test commit `1f16c19`. Local Go test/vet have not been run. CI does not block Stage 406.
 
 ## Status
 
