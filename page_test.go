@@ -419,7 +419,7 @@ func TestPageOnRequestUsesResponseProducingRequestAfterRedirect(t *testing.T) {
 	if calls != 1 {
 		t.Fatalf("OnRequest calls = %d, want one callback for the final response", calls)
 	}
-	if got := page.Title(); got != "redirected" {
-		t.Fatalf("navigation title = %q, want redirected", got)
+	if got, err := page.Title(); err != nil || got != "redirected" {
+		t.Fatalf("navigation title = %q, err = %v; want redirected", got, err)
 	}
 }
