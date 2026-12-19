@@ -5653,3 +5653,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verified computed-style cascade for zero-specificity `:where()` and maximum-branch `:is()` / `:not()`.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; failures or queue delays do not block Stage 640.
 - Detailed record: [639-stage-2-css-root-functional-selectors.md](639-stage-2-css-root-functional-selectors.md).
+
+
+## Stage 639 validation update
+
+- [x] Go tests passed on Ubuntu, Windows, and macOS for `e1ae118d020799154fdebce6e71fb0c6baa2a928`.
+- [x] `go vet` passed on all three platforms for the same commit.
+- [ ] CSS relative-selector fuzz remained in progress at the last check.
+- Detailed record: [639-stage-2-css-root-functional-selectors.md](639-stage-2-css-root-functional-selectors.md).
