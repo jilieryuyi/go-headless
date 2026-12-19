@@ -17711,3 +17711,62 @@ func TestCSSAttributeOperatorsWithUnicodeValues(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSInvalidAttributeSelectorRecovery verifies malformed attribute
+// selectors are rejected without suppressing valid sibling selectors/rules.
+func TestCSSInvalidAttributeSelectorRecovery(t *testing.T) {
+	for _, selector := range []string{
+		`[data-state=]`,
+		`[data-state~]`,
+		`[data-state="ready" x]`,
+		`[data-state="ready" i junk]`,
+		`[data-state="ready" bogus]`,
+		`[data-state==ready]`,
+	} {
+		if got := parseSelectorList(selector); len(got) != 0 {
+			t.Errorf("parseSelectorList(%q) returned %d selectors, want 0", selector, len(got))
+		}
+	}
+
+	t.Run("valid top level sibling and later rule survive", func(t *testing.T) {
+		rules := parseCSS(
+			`[data-state="ready" bogus] { color: red; }`+
+					`#target, [data-state="ready" bogus] { color: blue; }`,
+			0,
+		)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS returned %d rules, want only the later rule with its valid selector", len(rules))
+		}
+		node := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "div",
+			Attr: []xhtml.Attribute{{Key: "id", Val: "target"}},
+		}
+		if !rules[0].selectors[0].matches(node) {
+			t.Error("valid sibling selector did not survive malformed attribute selector")
+		}
+	})
+
+	t.Run("is discards invalid attribute branch", func(t *testing.T) {
+		anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+		child := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "div",
+			Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
+		}
+		child.Parent = anchor
+		anchor.FirstChild = child
+		rules := parseCSS(`section:has(> :is(.target, [data-state="ready" bogus])) { color: red; }`, 0)
+		if len(rules) != 1 || !rules[0].selectors[0].matches(anchor) {
+			t.Error(":is() did not preserve its valid selector branch")
+		}
+	})
+
+	t.Run("not rejects invalid attribute branch", func(t *testing.T) {
+		rules := parseCSS(`section:has(> :not(.disabled, [data-state="ready" bogus])) { color: red; }`, 0)
+		if len(rules) != 0 {
+			t.Errorf(":not() with an invalid branch produced %d rules, want 0", len(rules))
+		}
+	})
+}
