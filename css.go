@@ -3953,28 +3953,13 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 		resolved, ok := resolveCSSVariables(candidate.value, customProperties, nil)
 		if !ok || isCSSWideKeywordComponent(trimCSSWhitespace(resolved)) ||
 			!validCSSPropertyValue(property, resolved) {
-			// A shorthand that becomes invalid at computed-value time still
-			// wins the cascade. Its affected longhands take their unset values;
-			// do not let lower-priority longhand declarations reappear.
-			invalidLonghands := expandCSSDeclaration(property, "unset")
-			// The modeled border shorthand subset expands only border widths.
-			// Preserve that subset's unset behavior even though the generic
-			// shorthand expander intentionally does not expand border-wide values.
-			if property == "border" {
-				invalidLonghands = map[string]string{
-					"border-top-width": "unset", "border-right-width": "unset",
-					"border-bottom-width": "unset", "border-left-width": "unset",
-				}
-			}
-			for expanded, expandedValue := range invalidLonghands {
-				if expanded == property {
-					continue
-				}
-				applyCandidate(computedCandidates, expanded, cssCandidate{
-					value: expandedValue, important: candidate.important,
-					specificity: candidate.specificity, order: candidate.order,
-					declarationOrder: candidate.declarationOrder,
-				})
+			// A shorthand that becomes invalid after var() substitution is
+			// discarded as a declaration. It must not synthesize longhand
+			// candidates that overwrite independently authored longhands.
+			// Omit the modeled margin/padding shorthand values as well: those
+			// shorthand keys are otherwise seeded with synthetic initial values.
+			if property == "margin" || property == "padding" || property == "border-width" {
+				delete(values, property)
 			}
 			continue
 		}
