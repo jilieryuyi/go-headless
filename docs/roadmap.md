@@ -8446,3 +8446,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Preserve wildcard structure and valid unregistered subtags.
 - [ ] Reuse the existing x/text dependency where suitable.
 - Detailed record: [709-stage-2-css-lang-bcp47-canonicalization.md](development/709-stage-2-css-lang-bcp47-canonicalization.md).
+
+
+## Stage 708 accepted
+- [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50474062994](https://github.com/jilieryuyi/go-headless/actions/runs/50474062994)).
+- [x] Fixed-head CSS fuzz passed (run [50474062968](https://github.com/jilieryuyi/go-headless/actions/runs/50474062968)).
+- [x] Stage 708 accepted and archived.
+
+## Stage 709 implementation checkpoint
+- [x] Added BCP 47 alias/extlang/suppress-script/wildcard-region regressions in root `css_test.go`.
+- [x] Implemented BCP 47 canonicalization using existing x/text v0.23 and preserved wildcard positions.
+- [ ] Fixed-head Go test/vet [50474460442](https://github.com/jilieryuyi/go-headless/actions/runs/50474460442) and CSS fuzz [50474460432](https://github.com/jilieryuyi/go-headless/actions/runs/50474460432) in progress.
+- Detailed record: [709-stage-2-css-lang-bcp47-canonicalization.md](development/709-stage-2-css-lang-bcp47-canonicalization.md).
