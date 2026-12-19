@@ -19,8 +19,9 @@ Verify comment removal around attribute-selector operators, quoted values, and c
 - [x] Verified comment-like text inside a quoted attribute value remains literal.
 - [x] Corrected the initial invalid negative expectation after checking Selectors Level 4; no production defect was demonstrated.
 - [x] Corrected a stale rule-count assertion found by Go run 4614.
-- [x] The exact-head validation run [4628](https://github.com/jilieryuyi/go-headless/actions/runs/50444718066) includes the corrected Stage 537 tests; Ubuntu and Windows were running and macOS queued at last check.
-- [ ] Complete exact-head Go and CSS Fuzz validation; failures/queue delays do not block Stage 538.
+- [x] Stage 537-specific assertions were corrected; later run 4628 failures came from a neighboring namespace fixture that was accidentally edited while adjusting Stage 538 coverage.
+- [x] Restored the pre-existing unqualified `href` fixture in commit `b6b74bb`.
+- [ ] Validate current exact HEAD; latest workflow runs were not yet visible. Continue Stage 538/539 regardless of queue or failure.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
