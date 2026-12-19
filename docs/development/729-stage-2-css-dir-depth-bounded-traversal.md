@@ -1,6 +1,6 @@
 # Stage 729 — Bound CSS `:dir(auto)` traversal memory by DOM depth
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -36,3 +36,8 @@ Stage 728 removed recursion by using an explicit LIFO stack, but it pushes every
 ## Validation checkpoint
 - [x] Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) passed on all three platforms.
 - [ ] CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) remains in progress.
+
+
+## Validation closure
+- [x] Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) passed on all three platforms.
+- [x] CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) passed all configured fuzz steps.
