@@ -3956,3 +3956,16 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Run focused/full Go tests and vet where available.
 - [x] Triggered exact-head Go [50440296072](https://github.com/jilieryuyi/go-headless/actions/runs/50440296072) for test commit `48d96829d0adbb1dcef9fb14d4cd9b9a04654aef`; queued at last check.
 - Detailed record: [515-stage-2-css-has-nth-attribute-namespace.md](515-stage-2-css-has-nth-attribute-namespace.md).
+
+
+## Incremental development plan — Stage 516
+
+### Stage 516 — Validate nested :has() rejection boundaries
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Verify nested :has() rejection through :is(), :where(), and :not().
+- [x] Verify :has()-like text inside quoted attribute values and escaped identifiers remains valid.
+- [x] Keep parser regression tests in root css_test.go beside css.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go and CSS Fuzz outcomes for test commit `0b59fb44fa74d0a14eeaadd4cffa309445d0074c`.
+- Detailed record: [516-stage-2-css-has-parser-boundaries.md](516-stage-2-css-has-parser-boundaries.md).
