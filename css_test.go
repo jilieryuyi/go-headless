@@ -26868,3 +26868,30 @@ func TestCSSLangDoesNotTrimLanguageTagValues(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSLangEmptyRangeSurvivesFunctionalNormalization(t *testing.T) {
+	untagged := &xhtml.Node{Type: xhtml.ElementNode, Data: "p"}
+	tagged := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en"}}}
+	rules := parseCSS(`:is(:lang("")) { color: darkgreen; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatal("functional empty :lang range did not parse")
+	}
+	if !rules[0].selectors[0].matches(untagged) {
+		t.Fatal("empty :lang range did not match untagged element")
+	}
+	if rules[0].selectors[0].matches(tagged) {
+		t.Fatal("empty :lang range matched a tagged element")
+	}
+	if got := selectorSpecificity(rules[0].selectors[0]); got != (cssSpecificity{classes: 1}) {
+		t.Errorf("specificity = %+v, want classes:1", got)
+	}
+	if got := computeNodeStyle(untagged, rules)["color"]; got != "darkgreen" {
+		t.Errorf("cascade color = %q, want darkgreen", got)
+	}
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: darkgreen; }`, 0)
+	if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(untagged) {
+		t.Errorf("round-trip selector %q did not preserve empty-range matching", serialized)
+	}
+}
