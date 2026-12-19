@@ -3202,7 +3202,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Audit current namespace URL function tokenization and Stage 389 regression coverage.
 - [x] Add `FuzzCSSNamespaceAtRuleDeterminism` with repeated-result checks in `css_test.go` (`267d3c9`).
-- [x] Seed literal, escaped, mixed-case, lookalike, malformed-escape, quoted, and unquoted URL forms.
+- [x] Seed literal, escaped, mixed-case, lookalike, malformed-escape, quoted, and unquoted URL forms (`267d3c9`); consolidate duplicate fuzz target (`99a2b69`).
+- [x] Fix URL-function-vs-prefix dispatch and strip trailing semicolons for direct namespace parser calls (`a83136b`), prompted by Stage 389 Go CI failures.
 - [x] Inspect Stage 389 exact-head CI failure `50416180702`: Ubuntu and Windows exposed URL-function/prefix dispatch and trailing-semicolon handling regressions.
 - [x] Correct namespace URI-vs-prefix dispatch and semicolon handling (`a83136b`).
 - [ ] Run focused/full tests, vet, and exact-head cross-platform CI for correction head `a83136b65c33cf3e12a652bf93d06f5903ecb4f4`; Go run `50416411408` and CSS fuzz run `50416411411` are queued. CI does not block Stage 391.
