@@ -18867,3 +18867,71 @@ func TestCSSPrefixedAttributeNamespaceDistinguishesLiteralColon(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSPrefixedXMLAttributesAndLiteralColons(t *testing.T) {
+	const xmlURI = "http://www.w3.org/XML/1998/namespace"
+	xmlNode := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "p",
+		Attr: []xhtml.Attribute{
+			{Namespace: xmlURI, Key: "lang", Val: "en"},
+			{Namespace: xmlURI, Key: "space", Val: "preserve"},
+		},
+	}
+	xmlAliasNode := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "p",
+		Attr: []xhtml.Attribute{{Namespace: "xml", Key: "lang", Val: "fr"}},
+	}
+	literalNode := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "p",
+		Attr: []xhtml.Attribute{
+			{Key: "xml:lang", Val: "de"},
+			{Key: "xml:space", Val: "default"},
+		},
+	}
+	rules := parseCSS(
+		`@namespace xml "http://www.w3.org/XML/1998/namespace";`+
+			`@namespace language "http://www.w3.org/XML/1998/namespace";`+
+			`[xml|lang="en"] { color: red; }`+
+			`[language|space="preserve"] { white-space: pre; }`+
+			`[xml|lang="fr"] { background-color: blue; }`+
+			`[xml\\:lang="de"] { border-color: green; }`+
+			`[|xml\\:space="default"] { outline-color: purple; }`,
+		0,
+	)
+	if len(rules) != 5 {
+		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
+	}
+	assert := func(rule int, node *xhtml.Node, want bool) {
+		t.Helper()
+		if got := rules[rule].selectors[0].matches(node); got != want {
+			t.Errorf("selector %q on attributes %+v = %v, want %v",
+				rules[rule].selectors[0].parts, node.Attr, got, want)
+		}
+	}
+	assert(0, xmlNode, true)
+	assert(0, literalNode, false)
+	assert(1, xmlNode, true)
+	assert(1, literalNode, false)
+	assert(2, xmlAliasNode, true)
+	assert(2, literalNode, false)
+	assert(3, literalNode, true)
+	assert(3, xmlNode, false)
+	assert(4, literalNode, true)
+	assert(4, xmlNode, false)
+
+	xmlStyle := computeNodeStyle(xmlNode, rules)
+	if got := xmlStyle["color"]; got != "red" {
+		t.Errorf("XML color = %q, want red", got)
+	}
+	if got := xmlStyle["white-space"]; got != "pre" {
+		t.Errorf("XML white-space = %q, want pre", got)
+	}
+	literalStyle := computeNodeStyle(literalNode, rules)
+	if got := literalStyle["border-color"]; got != "green" {
+		t.Errorf("literal-colon border-color = %q, want green", got)
+	}
+	if got := literalStyle["outline-color"]; got != "purple" {
+		t.Errorf("literal-colon outline-color = %q, want purple", got)
+	}
+}
