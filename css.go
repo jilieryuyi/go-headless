@@ -3920,7 +3920,17 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			// A shorthand that becomes invalid at computed-value time still
 			// wins the cascade. Its affected longhands take their unset values;
 			// do not let lower-priority longhand declarations reappear.
-			for expanded, expandedValue := range expandCSSDeclaration(property, "unset") {
+			invalidLonghands := expandCSSDeclaration(property, "unset")
+			// The modeled border shorthand subset expands only border widths.
+			// Preserve that subset's unset behavior even though the generic
+			// shorthand expander intentionally does not expand border-wide values.
+			if property == "border" {
+				invalidLonghands = map[string]string{
+					"border-top-width": "unset", "border-right-width": "unset",
+					"border-bottom-width": "unset", "border-left-width": "unset",
+				}
+			}
+			for expanded, expandedValue := range invalidLonghands {
 				if expanded == property {
 					continue
 				}
