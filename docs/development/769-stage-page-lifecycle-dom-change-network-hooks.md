@@ -1,6 +1,6 @@
 # Stage 769 — Page lifecycle, DOM change and request hooks
 
-**Status: IMPLEMENTED — exact-head CI pending**
+**Status: API implemented — JavaScript execution integration and exact-head CI pending**
 
 ## Context
 
@@ -8,7 +8,8 @@ The current Page navigation path performs an HTTP GET, buffers and parses HTML5,
 
 ## Acceptance criteria
 
-- [x] Page.OnLoad(func(*Page)) registers a callback invoked after a successful navigation has installed the parsed document and the current script phase (currently unsupported/no-op) has completed.
+- [x] Page.OnLoad(func(*Page)) is registered and invoked after successful navigation has installed the parsed document; the current script phase is absent because JavaScript is not implemented.
+- [ ] When a JavaScript runtime is introduced, move the OnLoad dispatch point to after script execution and any load-blocking tasks complete.
 - [x] Page.OnChange(func(*Document)) registers a callback for document-tree mutations; mutations made through public Element APIs notify the owning Page/Document.
 - [x] Callback dispatch is deterministic, supports multiple registrations, and does not invoke callbacks while holding internal mutation locks.
 - [x] Page.OnRequest(func(*http.Request, *http.Response)) observes navigation requests and responses.
@@ -26,7 +27,8 @@ The current Page navigation path performs an HTTP GET, buffers and parses HTML5,
 5. [x] Implement OnChange for public DOM mutation methods and test attribute, text and tree mutations.
 6. [x] Implement OnRequest with an isolated/replayable response body and test callback body consumption/closure.
 7. [x] Update README architecture overview and detailed architecture pipeline.
-8. [ ] Run focused/full Go tests and vet; trigger/inspect CI; update this record, master plan and roadmap.
+8. [ ] When JS runtime work is scheduled, integrate OnLoad after actual script execution (separate runtime stage).
+9. [ ] Run focused/full Go tests and vet; trigger/inspect CI; update this record, master plan and roadmap.
 
 ## Design constraints
 
@@ -40,7 +42,7 @@ The current Page navigation path performs an HTTP GET, buffers and parses HTML5,
 
 - [x] Baseline HEAD verified: 10fd9c070e4c84bb1b40331357428322b9af927a.
 - [x] Existing test placement confirmed: page_test.go, document_test.go.
-- [x] Implemented Page.OnLoad, Page.OnChange and Page.OnRequest.
+- [x] Implemented Page.OnLoad, Page.OnChange and Page.OnRequest. OnLoad currently means HTML parse/document installation only; script-execution ordering remains a follow-up because no JS engine exists.
 - [x] Added tests for load ordering, multiple callbacks, response-body consumption/closure and continued readability, and attribute/text/tree mutation notifications.
 - [x] Added README architecture and lifecycle hook documentation plus docs/architecture.md event pipeline.
 - [ ] Exact implementation test head a63e8953c1324276eda796a3061138405752ae0b: Actions run [50501502954](https://github.com/jilieryuyi/go-headless/actions/runs/50501502954) queued.
