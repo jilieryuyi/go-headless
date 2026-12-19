@@ -4524,6 +4524,17 @@ func splitCSSWhitespace(source string) []string {
 	return parts
 }
 
+// isCSSBorderWidthComponent reports whether a border shorthand token belongs
+// to the supported border-width subset.
+func isCSSBorderWidthComponent(value string) bool {
+	switch asciiLower(value) {
+	case "thin", "medium", "thick":
+		return true
+	}
+	_, ok := layoutLengthValue(value)
+	return ok
+}
+
 // expandCSSDeclaration expands the supported box-model shorthand subset.
 func expandCSSDeclaration(property, value string) map[string]string {
 	parts := splitCSSWhitespace(value)
@@ -4547,7 +4558,7 @@ func expandCSSDeclaration(property, value string) map[string]string {
 	if property == "border" {
 		width := ""
 		for _, part := range parts {
-			if _, ok := layoutLengthValue(part); ok {
+			if isCSSBorderWidthComponent(part) {
 				if width != "" {
 					return map[string]string{property: value}
 				}
