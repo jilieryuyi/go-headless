@@ -17087,3 +17087,29 @@ func TestCSSHasForgivingRecoveryWithNestedNthLastChild(t *testing.T) {
 		t.Errorf("selector %q did not match through its surviving .fallback relative branch", rules[0].selectors[0].parts)
 	}
 }
+
+
+// TestCSSHasNestedHasForgivingRecovery verifies nested :has() is rejected
+// inside a relative branch without suppressing a valid sibling branch.
+func TestCSSHasNestedHasForgivingRecovery(t *testing.T) {
+	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	fallback := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "fallback"}},
+	}
+	fallback.Parent = anchor
+	anchor.FirstChild = fallback
+
+	rules := parseCSS(
+		"section:has(> div:has(+ .nested), > .fallback) { color: red; }\n"+
+			"section:has(> div:has(+ .nested)) { color: blue; }",
+		0,
+	)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want 1 (nested :has() is forbidden, but the valid sibling branch survives)", len(rules))
+	}
+	if got := rules[0].selectors[0].matches(anchor); !got {
+		t.Errorf("selector %q did not match through its surviving .fallback relative branch", rules[0].selectors[0].parts)
+	}
+}
