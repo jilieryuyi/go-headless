@@ -462,3 +462,49 @@ func TestPageJavaScriptDOMCollectionLookups(t *testing.T) {
 	want := "3|first|outside|3|2|second|2|true|0"
 	if got != want { t.Fatalf("collection results = %q, want %q", got, want) }
 }
+
+
+func TestPageJavaScriptElementTreeNavigation(t *testing.T) {
+	markup := `<!doctype html><html><body>
+		<section id="parent">before<!-- gap --><p id="first">one</p>middle<span id="second">two</span>after</section>
+		<script>
+			const parent = document.getElementById("parent");
+			const first = document.getElementById("first");
+			const second = document.getElementById("second");
+			const missing = document.createElement("aside");
+			parent.setAttribute("data-results", [
+				first.parentElement.id,
+				parent.firstElementChild.id,
+				parent.lastElementChild.id,
+				first.nextElementSibling.id,
+				second.previousElementSibling.id,
+				parent.childElementCount,
+				first.parentElement === parent,
+				parent.firstElementChild === first,
+				first.nextElementSibling === second,
+				second.previousElementSibling === first,
+				first.previousElementSibling === null,
+				second.nextElementSibling === null,
+				missing.parentElement === null,
+				missing.firstElementChild === null,
+				missing.childElementCount
+			].join("|"));
+		</script>
+	</body></html>`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(markup))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	got, ok := page.Document().GetElementByID("parent").GetAttribute("data-results")
+	if !ok { t.Fatal("JavaScript element navigation results were not written to the document") }
+	want := "parent|first|second|second|first|2|true|true|true|true|true|true|true|true|0"
+	if got != want { t.Fatalf("element navigation results = %q, want %q", got, want) }
+}
