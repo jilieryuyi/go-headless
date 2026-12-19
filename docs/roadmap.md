@@ -3880,3 +3880,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Existing parser behavior satisfies the regression expectations; imported stylesheet resource fetching is outside this parser-level stage.
 - [ ] Verify Go CI [50418880083](https://github.com/jilieryuyi/go-headless/actions/runs/50418880083) and CSS fuzz [50418880132](https://github.com/jilieryuyi/go-headless/actions/runs/50418880132), both queued; full tests and vet remain pending. CI does not block Stage 402.
 - Detailed record: [401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md](development/401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md).
+
+
+### Stage 402 — CSS namespace isolation across embedded stylesheets
+**Status: IN PROGRESS**
+
+- [x] Audit per-`<style>` parsing and cumulative rule order in `collectCSSRules`.
+- [ ] Test prefix/default namespace isolation and document-level cascade across separate style elements, including empty and malformed stylesheet recovery.
+- [ ] Record validation; CI does not block Stage 403.
+- Detailed record: [402-stage-2-css-namespace-isolation-across-stylesheets.md](development/402-stage-2-css-namespace-isolation-across-stylesheets.md).
