@@ -6593,3 +6593,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added MathML language composition regressions to root `css_test.go` (commit `894f8f57431574184ce0b8545068e784612569b3`).
 - [x] Covered HTML ancestor inheritance, exact-case MathML lang, XML-namespaced xml:lang, empty reset, :has(), filtered nth-child/nth-last-child, specificity, serialization, and cascade.
 - [ ] Exact-head Go Test/Vet and bounded CSS fuzz validation pending.
+
+
+## Incremental development plan — Stage 717
+- [ ] Implement the CSS :dir(ltr|rtl) pseudo-class with inherited HTML directionality and first-strong dir=auto resolution.
+- [ ] Keep foreign-content dir attribute-name matching namespace-sensitive.
+- [ ] Cover functional/relational/filtered structural composition, specificity, serialization, and cascade.
+- [ ] Keep CSS regressions in root css_test.go; update css.go only for this planned feature.
+- [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Detailed record: [717-stage-2-css-dir-pseudo-class.md](717-stage-2-css-dir-pseudo-class.md).
