@@ -7326,3 +7326,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 654 validation checkpoint
 - [x] Go test/vet steps passed on all three platforms.
 - [ ] Bounded CSS fuzz workflow remains in progress.
+
+
+## Stage 655 — CSS indeterminate radio-group ownership boundaries
+- [x] Verify grouping boundaries across non-empty name, tree root, and form owner, including explicit external form association.
+- [x] Cover unchecked groups, unnamed/empty-name controls, and checked radios in distinct form owners.
+- [x] Cover progress value presence, SVG namespace lookalikes, functional selectors, specificity, serialization, and cascade.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
