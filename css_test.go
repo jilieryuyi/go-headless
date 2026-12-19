@@ -12415,3 +12415,37 @@ func TestCSSVarSubstitutionInsideNestedFunctionsPreservesCommas(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarCommentsAndEmptyFallback(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#comments {
+				--tone: teal;
+				--between-function: var/**/(--tone);
+				--inside-name: var(--/* name comment */tone);
+				--around-comma: var(/**/--tone/**/,/**/fallback);
+				--empty-fallback: var(--missing,);
+				--quoted-comment: "/* var(--missing) */";
+			}
+		</style></head><body><p id="comments"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#comments")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--tone": "teal",
+		"--between-function": "teal",
+		"--inside-name": "teal",
+		"--around-comma": "teal",
+		"--empty-fallback": "",
+		"--quoted-comment": `"/* var(--missing) */"`,
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
