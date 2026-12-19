@@ -4509,3 +4509,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was required.
 - [ ] Focused/full tests and vet not independently run; test-head `4df04253abb452c92b80e8439f7367926a3e8b25`: CSS has relative-selector fuzz queued [50427638179](https://github.com/jilieryuyi/go-headless/actions/runs/50427638179); Go queued [50427638164](https://github.com/jilieryuyi/go-headless/actions/runs/50427638164). CI does not block Stage 459.
 - Detailed record: [458-stage-2-css-custom-property-cascade-before-invalidation.md](development/458-stage-2-css-custom-property-cascade-before-invalidation.md).
+
+### Stage 459 — Nested var() fallback invalidity and recovery
+**Status: PLANNED**
+
+- [ ] Audit recursive fallback evaluation and short-circuit behavior.
+- [ ] Test nested invalid fallback restoring inherited custom-property values.
+- [ ] Test deeper nested fallback recovery and unused invalid fallback branches.
+- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 460.
+- Detailed record: [459-stage-2-css-nested-fallback-invalidity-and-recovery.md](development/459-stage-2-css-nested-fallback-invalidity-and-recovery.md).
