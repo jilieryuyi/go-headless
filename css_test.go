@@ -162,7 +162,7 @@ func TestCSSPropertyNameValidation(t *testing.T) {
 			t.Errorf("validCSSPropertyName(%q) = false, want true", property)
 		}
 	}
-	for _, property := range []string{"", "-", "--", "-1bad", "1bad", "bad name", "bad/name", "bad:name", "bad\\\\name"} {
+	for _, property := range []string{"", "-", "--", "-1bad", "1bad", "bad name", "bad/name", "bad:name", "bad\\\name"} {
 		if validCSSPropertyName(property) {
 			t.Errorf("validCSSPropertyName(%q) = true, want false", property)
 		}
@@ -3609,7 +3609,7 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 			":not()",
 			":not(.valid,)",
 			":is(:not(.a, .b), :where(.c, .d))",
-			"[data-label=\"a,b\"] :is(.escaped\\\\,name, [data-value='x,y'])",
+			"[data-label=\"a,b\"] :is(.escaped\\\,name, [data-value='x,y'])",
 			`:is(.escaped\\29 name, [data-value="a)b"]), :where(.escaped\\28 name, [data-value="c(d"])`,
 			`:is([data-label="a\\\"b,]"], [data-value='x\\'y,(z)']), :where([data-note="m\\29 n"])`,
 			`:is([data\5d name="x,y"], [data\5b name='a]b']), :where([data-hex="\000029,\000028"])`,
@@ -4087,7 +4087,7 @@ func TestCSSAttributeSelectorEscapedNamesPreserveParserDelimiters(t *testing.T) 
 	}
 	for _, name := range []string{"data=key", "data~", "data|", "data^", "data$", "data*", "data name", "data\"key", "data'key", "data]key"} {
 		target.Attr = append(target.Attr, xhtml.Attribute{Key: name, Val: "present"})
-		selector := "[" + strings.ReplaceAll(strings.ReplaceAll(name, "\\", "\\\\"), " ", "\\ ") + "]"
+		selector := "[" + strings.ReplaceAll(strings.ReplaceAll(name, "\\", "\\\"), " ", "\\ ") + "]"
 		// Escape punctuation that has meaning to the attribute-selector scanner.
 		selector = "[" + strings.NewReplacer("=", "\\=", "~", "\\~", "|", "\\|", "^", "\\^", "$", "\\$", "*", "\\*", " ", "\\ ", "\"", "\\\"", "'", "\\'", "]", "\\]").Replace(name) + "]"
 		got := findCSSMatch(doc.root, selector)
@@ -15181,9 +15181,9 @@ func TestCSSSelectorListKeepsEscapedAndNestedCommasWithinTheirComponents(t *test
 func TestCSSSelectorEscapedStructuralDelimitersStayWithinIdentifiers(t *testing.T) {
 	for _, escaped := range []string{",", "(", ")", "[", "]", "{", "}", ">", "+", "~"} {
 		t.Run(escaped, func(t *testing.T) {
-			source := "#before" + "\\\\" + escaped + "after, #tail"
+			source := "#before" + "\\\" + escaped + "after, #tail"
 			got := splitCSS(source, ',')
-			if len(got) != 2 || got[0] != "#before"+"\\\\"+escaped+"after" || got[1] != "#tail" {
+			if len(got) != 2 || got[0] != "#before"+"\\\"+escaped+"after" || got[1] != "#tail" {
 				t.Fatalf("splitCSS(%q) = %#v, want escaped identifier and #tail", source, got)
 			}
 		})
@@ -15210,9 +15210,9 @@ func TestCSSSelectorTokenizerRejectsCrossedNestedDelimiters(t *testing.T) {
 // combinator characters remain in an identifier while a real combinator
 // still separates adjacent compounds.
 func TestCSSSelectorTokenizerPreservesEscapedCombinators(t *testing.T) {
-	source := "#foo\\\\>bar > .child"
+	source := "#foo\\\>bar > .child"
 	got, ok := tokenizeCSSSelector(source)
-	want := []string{"#foo\\\\>bar", ">", ".child"}
+	want := []string{"#foo\\\>bar", ">", ".child"}
 	if !ok || !reflect.DeepEqual(got, want) {
 		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", source, got, ok, want)
 	}
