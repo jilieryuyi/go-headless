@@ -4698,3 +4698,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Fix dependency discovery, function detection, and substitution to resume after bad strings.
 - [ ] Focused/full tests and vet not independently run; test-head `08d0b8f50d0937ab1378f74764bfb0b3fb63c598`: CSS has relative-selector fuzz queued [50429909346](https://github.com/jilieryuyi/go-headless/actions/runs/50429909346); Go queued [50429909369](https://github.com/jilieryuyi/go-headless/actions/runs/50429909369). CI does not block Stage 478.
 - Detailed record: [477-stage-2-css-bad-string-newline-recovery.md](development/477-stage-2-css-bad-string-newline-recovery.md).
+
+### Stage 478 — Preserve computed custom-property values across inheritance boundaries
+**Status: PLANNED**
+
+- [ ] Test bad-string recovery followed by var() resolution inside custom properties.
+- [ ] Verify ancestor computed values are inherited unchanged despite descendant dependency overrides.
+- [ ] Cover grandchild inheritance and local custom-property override in root `css_test.go`.
+- [ ] Fix implementation only if end-to-end tests demonstrate incorrect behavior.
+- [ ] Record exact test-head CI; CI does not block Stage 479.
+- Detailed record: [478-stage-2-css-custom-property-computed-inheritance.md](development/478-stage-2-css-custom-property-computed-inheritance.md).
