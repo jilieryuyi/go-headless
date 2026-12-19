@@ -4310,13 +4310,21 @@ func findCSSVarFunctionOpen(source string, start int) (int, bool) {
 	if start < 0 || start >= len(source) || isCSSNameByteBefore(source, start) {
 		return -1, false
 	}
+	var identifier strings.Builder
 	end := start
 	for end < len(source) {
+		if next, comment := skipCSSComment(source, end); comment {
+			// CSS comments are removed before tokenization, so a comment
+			// embedded in an identifier does not split that identifier.
+			end = next
+			continue
+		}
 		if source[end] == '\\' {
 			next := consumeCSSEscape(source, end)
 			if next <= end+1 {
 				return -1, false
 			}
+			identifier.WriteString(source[end:next])
 			end = next
 			continue
 		}
@@ -4327,23 +4335,13 @@ func findCSSVarFunctionOpen(source string, start int) (int, bool) {
 		if !isCSSNameChar(r) {
 			break
 		}
+		identifier.WriteString(source[end : end+size])
 		end += size
 	}
-	if end == start {
+	if identifier.Len() == 0 || end >= len(source) || source[end] != '(' {
 		return -1, false
 	}
-	identifierEnd := end
-	for end < len(source) {
-		next, comment := skipCSSComment(source, end)
-		if !comment {
-			break
-		}
-		end = next
-	}
-	if end >= len(source) || source[end] != '(' {
-		return -1, false
-	}
-	decoded, ok := decodeCSSIdentifier(source[start:identifierEnd])
+	decoded, ok := decodeCSSIdentifier(identifier.String())
 	if !ok || asciiLower(decoded) != "var" {
 		return -1, false
 	}
