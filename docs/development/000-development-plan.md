@@ -6993,14 +6993,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Test interleaved `bdi` and descendant `dir=auto` boundaries in both nesting orders (`css_test.go`, test commit `f6eebaf82a873138dbae5088fa537b95e66a4b8f`).
 - [x] Verify inner text changes stay local while direct text outside each boundary controls the containing direction.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
-- [ ] Go Test/Vet [50494491051](https://github.com/jilieryuyi/go-headless/actions/runs/50494491051) passed; CSS fuzz [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073) running.
+- [ ] Go Test/Vet [50494491051](https://github.com/jilieryuyi/go-headless/actions/runs/50494491051) passed; CSS fuzz [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073) passed.
 - Detailed record: [744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md](744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md).
 
 
 ## Incremental development plan — Stage 745
 
-- [ ] Test live transitions of descendant `dir` values between valid boundary states and invalid values for both `bdi` and `dir=auto` ancestors.
-- [ ] Verify descendant strong text is excluded while a valid direction boundary exists and becomes eligible when that boundary is removed or invalidated.
+- [x] Test live transitions of descendant `dir` values between valid boundary states and invalid values for both `bdi` and `dir=auto` ancestors (`css_test.go`, test commit `7668dd9ef5cbe2f917bc250cb65f3235ea7833e2`).
+- [x] Verify descendant strong text is excluded while a valid direction boundary exists and becomes eligible when that boundary is removed or invalidated.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
-- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- [ ] Exact-test-commit Go Test/Vet [50494811075](https://github.com/jilieryuyi/go-headless/actions/runs/50494811075) and CSS fuzz [50494811087](https://github.com/jilieryuyi/go-headless/actions/runs/50494811087) running/queued.
 - Detailed record: [745-stage-2-css-dir-live-descendant-boundary-transitions.md](745-stage-2-css-dir-live-descendant-boundary-transitions.md).
