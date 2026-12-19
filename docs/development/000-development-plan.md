@@ -3367,3 +3367,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Add root `css_test.go` integration coverage for inline shorthand vs stylesheet longhand, importance crossovers, declaration order, and namespace-qualified functional selectors.
 - [ ] Fix only defects demonstrated by regression tests; record exact-head Go CI and CSS fuzz status separately from local test/vet evidence.
 - Detailed record: [404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md](404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md).
+
+
+### Stage 404 — CSS shorthand/longhand cascade and namespace-functional integration
+
+- [x] Audit shorthand expansion, importance retention, and per-longhand cascade candidate ordering.
+- [x] Add `TestCSSShorthandLonghandCascadeAcrossInlineAndStylesheetDeclarations` and `TestCSSNamespaceFunctionalSelectorsParticipateInIntegratedCascade` in root `css_test.go` (test commit `131fa9a`).
+- [x] Review the expanded-longhand candidate path; no implementation defect was identified by inspection, so `css.go` remains unchanged pending executable test evidence.
+- [ ] Verify exact-head Go CI and CSS fuzz; local Go tests/vet have not been run. CI does not block Stage 405.
+- Detailed record: [404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md](404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md).
