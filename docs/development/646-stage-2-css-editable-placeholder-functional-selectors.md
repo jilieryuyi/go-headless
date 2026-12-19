@@ -1,6 +1,6 @@
 # Stage 646 — Editable and placeholder states through functional selectors
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: COMPLETE**
 
 ## Goal
 
@@ -12,7 +12,7 @@ Add end-to-end regression coverage for `:read-only`, `:read-write`, and `:placeh
 - [x] Cover editable empty input, readonly input, disabled input, filled input, and empty/filled textarea fixtures.
 - [x] Exercise `:is()`, `:where()`, `:not()`, and `:has()`.
 - [x] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
-- [ ] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
+- [x] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
 
 ## File placement
 
@@ -29,6 +29,13 @@ Add end-to-end regression coverage for `:read-only`, `:read-write`, and `:placeh
 ## Validation
 
 Exact-head Go and CSS fuzz CI pending.
+
+
+## Final validation
+
+- [x] `CGO_ENABLED=0 go test ./...` passed on Ubuntu, macOS, and Windows (Go run `50461727862`).
+- [x] `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Go run `50461727862`).
+- [x] All five bounded CSS fuzz steps passed (fuzz run `50461727860`).
 
 
 ## Final validation
