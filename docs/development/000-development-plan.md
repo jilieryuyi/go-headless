@@ -5605,3 +5605,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Renamed new regression test to `TestCSSStructuralPseudoClassesIgnoreInterleavedNonElementSiblings` after CI found a duplicate name already present at line 4366.
 - [x] Identified the earlier Go and CSS fuzz failures as compile-time duplicate test declaration, not selector behavior.
 - [ ] Exact-head Go/vet/CSS Fuzz reruns pending; proceed with Stage 637 regardless of CI delays.
+
+
+## Incremental development plan — Stage 637
+
+- [x] Added `TestCSSNamespaceStructuralOfTypePseudoClasses` in root `css_test.go`.
+- [x] Covered HTML, SVG, and MathML siblings sharing a local name but requiring namespace-isolated of-type indexes.
+- [x] Asserted first/last/only-of-type matching, specificity, serialization round-trip, and computed styles.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; failures or queue delays do not block Stage 638.
+- Detailed record: [637-stage-2-css-namespace-structural-of-type.md](637-stage-2-css-namespace-structural-of-type.md).
