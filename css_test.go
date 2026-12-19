@@ -20882,3 +20882,79 @@ func TestCSSNamespaceNthLastChildFunctionalFilterRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSNamespaceNthOfTypeSiblingIndex verifies nth-of-type sibling counting
+// uses the expanded element type (namespace plus local name).
+func TestCSSNamespaceNthOfTypeSiblingIndex(t *testing.T) {
+	const namespaces = `@namespace svg "urn:svg"; @namespace math "urn:math";`
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	firstSVGRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	svgCircle := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg"}
+	lastSVGRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	for _, child := range []*xhtml.Node{firstSVGRect, mathRect, svgCircle, lastSVGRect} {
+		parent.AppendChild(child)
+	}
+
+	cases := []struct {
+		name     string
+		selector string
+		target   *xhtml.Node
+		wantSpec cssSpecificity
+	}{
+		{
+			name:     "forward namespace-aware type index",
+			selector: `svg|rect:nth-of-type(2)`,
+			target:   lastSVGRect,
+			wantSpec: cssSpecificity{classes: 1, types: 1},
+		},
+		{
+			name:     "reverse namespace-aware type index",
+			selector: `svg|rect:nth-last-of-type(1)`,
+			target:   lastSVGRect,
+			wantSpec: cssSpecificity{classes: 1, types: 1},
+		},
+		{
+			name:     "has nested reverse namespace-aware type index",
+			selector: `svg|g:has(> svg|rect:nth-last-of-type(1))`,
+			target:   parent,
+			wantSpec: cssSpecificity{classes: 1, types: 2},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := namespaces + tc.selector + ` { color: midnightblue; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", source)
+			}
+			selector := original[0].selectors[0]
+			if !selector.matches(tc.target) {
+				t.Fatalf("selector %q did not match its expected target", tc.selector)
+			}
+			if selector.matches(firstSVGRect) {
+				t.Errorf("selector %q unexpectedly matched the first SVG rect", tc.selector)
+			}
+			if got := selectorSpecificity(selector); got != tc.wantSpec {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: midnightblue; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(tc.target) {
+				t.Errorf("round-trip selector %q did not match its expected target", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpec {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+			if got := computeNodeStyle(tc.target, roundTrip)["color"]; got != "midnightblue" {
+				t.Errorf("round-trip computed color = %q, want midnightblue", got)
+			}
+		})
+	}
+}
