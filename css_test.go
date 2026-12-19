@@ -11837,3 +11837,50 @@ func TestCSSVarBackedShorthandCascadeSpecificityAndStylesheetOrder(t *testing.T)
 		}
 	}
 }
+
+
+func TestCSSVarBackedShorthandInvalidAtComputedValueRetainsCascadePosition(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#unresolved-later {
+				margin-left: 9px;
+				margin: var(--missing);
+			}
+			#invalid-fallback-later {
+				padding-left: 8px;
+				padding: var(--missing, 1px 2px 3px 4px 5px);
+			}
+			#important-invalid {
+				margin-left: 7px;
+				margin: var(--missing) !important;
+			}
+			#later-important-longhand {
+				margin: var(--missing) !important;
+				margin-left: 12px !important;
+			}
+		</style></head><body>
+			<p id="unresolved-later"></p>
+			<p id="invalid-fallback-later"></p>
+			<p id="important-invalid"></p>
+			<p id="later-important-longhand"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, property, want string
+	}{
+		{id: "unresolved-later", property: "margin-left", want: "0"},
+		{id: "invalid-fallback-later", property: "padding-left", want: "0"},
+		{id: "important-invalid", property: "margin-left", want: "0"},
+		{id: "later-important-longhand", property: "margin-left", want: "12px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, tc.property, got, ok, tc.want)
+		}
+	}
+}
