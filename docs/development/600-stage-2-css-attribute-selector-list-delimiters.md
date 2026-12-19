@@ -34,3 +34,9 @@ ROUND-TRIP REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI VALI
 - Subsequent test-source cleanup commits include `5e643a6bf9dc53f05faba3c278d246a061554652`; current branch source no longer contains the stray braces.
 - Current branch Go run [50453244603](https://github.com/jilieryuyi/go-headless/actions/runs/50453244603): queued. The CSS Fuzz run on the Stage 601 test commit [50453196243](https://github.com/jilieryuyi/go-headless/actions/runs/50453196243): in progress.
 - Local Go tests and `go vet` could not be run because the container could not resolve `github.com`. The failed historical CI run does not block Stage 601.
+
+
+## CI snapshot
+- Go [50453196226](https://github.com/jilieryuyi/go-headless/actions/runs/50453196226): queued.
+- CSS relative-selector Fuzz [50453196243](https://github.com/jilieryuyi/go-headless/actions/runs/50453196243): in progress.
+- Exact-head validation remains pending; CI delay does not block Stage 601.
