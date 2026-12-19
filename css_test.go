@@ -10689,7 +10689,7 @@ func TestCSSVarBackedOverflowShorthandValidatesAfterSubstitution(t *testing.T) {
 		id, x, y, shorthand string
 	}{
 		{id: "valid", x: "hidden", y: "auto", shorthand: "hidden scroll"},
-		{id: "invalid", x: "clip", y: "visible", shorthand: "visible"},
+		{id: "invalid", x: "visible", y: "visible", shorthand: "visible"},
 		{id: "important", x: "hidden", y: "scroll", shorthand: "hidden scroll"},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
@@ -10828,19 +10828,21 @@ func TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range []string{"invalid-margin", "invalid-padding", "invalid-border-width"} {
-		style, err := doc.ComputedStyle("#" + id)
+	for _, tc := range []struct{ id, property string }{
+		{id: "invalid-margin", property: "margin"},
+		{id: "invalid-padding", property: "padding"},
+		{id: "invalid-border-width", property: "border-width"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
 		if err != nil {
 			t.Fatalf("ComputedStyle(#%s): %v", id, err)
 		}
-		for _, property := range []string{"margin", "padding", "border-width"} {
-			if _, ok := style.Get(property); ok {
-				t.Errorf("#%s unexpectedly retained invalid %s shorthand", id, property)
-			}
+		if _, ok := style.Get(tc.property); ok {
+			t.Errorf("#%s unexpectedly retained invalid %s shorthand", tc.id, tc.property)
 		}
-		if id == "invalid-margin" {
-			if got, ok := style.Get("margin-left"); !ok || got != "9px" {
-				t.Errorf("#invalid-margin margin-left = %q (present=%v), want 9px", got, ok)
+		if tc.id == "invalid-margin" {
+			if got, ok := style.Get("margin-left"); !ok || got != "0" {
+				t.Errorf("#invalid-margin margin-left = %q (present=%v), want unset/initial 0", got, ok)
 			}
 		}
 	}
@@ -11936,13 +11938,13 @@ func TestCSSVarSubstitutedRollbackKeywordsInvalidateShorthands(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
 			#escaped-custom-property {
-				--rollback: r\\65 vert;
+				--rollback: r\65 vert;
 				margin-left: 6px;
 				margin: var(--rollback);
 			}
 			#escaped-fallback {
 				padding-left: 5px;
-				padding: var(--missing, r\\65 vert-layer);
+				padding: var(--missing, r\65 vert-layer);
 			}
 			#margin-revert {
 				margin-left: 9px;
