@@ -12,8 +12,10 @@ Verify attribute selector serialization preserves namespace URI identity when so
 ## Progress
 - [x] Reviewed nested namespace binding serialization and escaped local names.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate multiple-alias round-trip cases.
-- [ ] Fix serialization only if a demonstrated defect exists.
+- [x] Added `TestCSSNamespaceAliasFunctionalRoundTripCascade` in root `css_test.go`.
+- [x] Covered two namespace prefixes bound to the same URI inside `:is()`, nested `:where()`, `:not()`, `:has()`, and `:nth-child(... of ...)`.
+- [x] Verified matching, specificity, and computed-style cascade before and after serialization.
+- [x] No namespace alias serialization defect demonstrated; no production change required.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 598.
 
 ## Acceptance
@@ -22,4 +24,4 @@ Verify attribute selector serialization preserves namespace URI identity when so
 - Matching, specificity, and computed-style results remain stable.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+ROUND-TRIP REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI VALIDATION PENDING.
