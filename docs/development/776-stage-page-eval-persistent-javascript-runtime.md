@@ -1,6 +1,6 @@
 # Stage 776 — Persistent Page.Eval JavaScript execution
 
-**Status: PLANNED**
+**Status: implementation in progress — Stage 776.1 complete; exact-head CI pending**
 
 ## Goal
 
@@ -47,11 +47,11 @@ The returned value is the Go-exported result of Goja's last expression. This kee
 ## Incremental implementation sequence
 
 ### 776.1 — Runtime ownership and lifecycle
-- [ ] Refactor navigation script execution to construct and return a candidate runtime plus its bridge.
-- [ ] Store the active runtime/bridge on Page only when navigation commits successfully.
-- [ ] Ensure navigation with no executable scripts still installs an initialized runtime and DOM bridge.
-- [ ] Preserve existing OnLoad ordering and script semantics.
-- [ ] Add tests for navigation realm replacement and failed-navigation consistency.
+- [x] Refactor navigation script execution to construct and return a candidate runtime plus its bridge.
+- [x] Store the active runtime/bridge on Page only when navigation commits successfully.
+- [x] Ensure navigation with no executable scripts still installs an initialized runtime and DOM bridge.
+- [x] Preserve existing OnLoad ordering and script semantics.
+- [x] Add tests for navigation realm replacement and failed-navigation consistency.
 
 ### 776.2 — Public Eval API
 - [ ] Implement Eval with context validation, active-runtime validation, serialized execution, interruption and resource limits.
@@ -88,3 +88,13 @@ The returned value is the Go-exported result of Goja's last expression. This kee
 - Existing `runPageJavaScript` already has context interruption and the page-script runner has source-size, total-size, execution-time, and call-stack bounds.
 - Existing `jsDOMBridge` is document-bound and caches JavaScript wrappers; its lifecycle must match the retained runtime.
 - Existing `Page.Navigate` publishes `Document` and invokes OnLoad after supported classic scripts; the refactor must preserve this ordering.
+
+### Stage 776.1 progress record
+
+- Added Page-owned `jsRuntime` and `jsBridge` fields.
+- Refactored `executeDocumentScripts` to return a candidate runtime/bridge and to initialize a realm even when the document has no executable classic scripts.
+- `Navigate` publishes the candidate runtime and bridge together with the new Document only after script execution succeeds; failed script execution retains the previous committed Document/runtime/bridge.
+- Rebound the document mutation callback after the navigation-time coalescing window so future mutations on the active document can be delivered to OnChange (required for the Eval integration stage).
+- Added `TestPageJavaScriptRuntimeLifecycle` in root `page_test.go` for runtime reset, script-free initialization, bridge/document pairing, and failed-navigation preservation.
+- Commits: `7883d34fdac16d3530a56755e5f77c3aaf8f9ba5`, `75da5a7634a81e93c2688b050c7264b0ff5fb444`, `1250f69602dd810472e52d2977943b90f625f3c8`, `1c7868e151f8fd2280794f37f1e1d0985369806d`.
+- Latest exact-head Actions run: [50553567599](https://github.com/jilieryuyi/go-headless/actions/runs/50553567599) — queued; no local Go execution was available through the repository connector.
