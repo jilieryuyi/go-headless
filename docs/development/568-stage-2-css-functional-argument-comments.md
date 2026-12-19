@@ -12,8 +12,9 @@ Verify comments are consistently removed before parsing CSS functional pseudo-cl
 ## Progress
 - [x] Inspected comment removal in nth-argument normalization and language-range parsing.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate functional-argument comment cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSFunctionalPseudoCommentBoundaries` in root `css_test.go` for nth-child, nth-last-child, and lang functional arguments.
+- [x] Covered commas, parentheses, and fake nested `:has()` text inside comments; all selectors are asserted to parse and match.
+- [x] No production change indicated; existing nth and language-range normalization strips comments before argument parsing.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 569.
 
 ## Acceptance
@@ -22,4 +23,10 @@ Verify comments are consistently removed before parsing CSS functional pseudo-cl
 - Resulting selectors parse and match with expected specificity.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50449521472](https://github.com/jilieryuyi/go-headless/actions/runs/50449521472): queued.
+- CSS relative-selector Fuzz [50449521475](https://github.com/jilieryuyi/go-headless/actions/runs/50449521475): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 569.
