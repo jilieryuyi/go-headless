@@ -6052,3 +6052,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 657 final validation
 - [x] Language precedence/inheritance tests and Go test/vet passed on all three platforms; no production change required (run `50464464109`).
 - [x] All five bounded CSS fuzz steps passed (run `50464464122`).
+
+
+## Incremental development plan — Stage 658
+- [x] Record document-root `:scope` support boundaries before implementation.
+- [x] Add tests for root-only matching, descendant exclusion, `:scope > body`, descendant combinator, functional selectors, `:has()`, specificity, serialization, and computed-style cascade in root `css_test.go`.
+- [x] Implement parser normalization and document-root matching in `css.go`.
+- [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
+- Detailed plan: [658-stage-2-css-scope-document-root.md](658-stage-2-css-scope-document-root.md).
