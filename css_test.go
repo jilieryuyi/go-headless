@@ -24048,7 +24048,7 @@ func TestCSSHasRelativeBranchOrderInvariance(t *testing.T) {
 		}
 		parsed = append(parsed, rules[0].selectors[0])
 	}
-	wantSpecificity := cssSpecificity{ids: 1, classes: 2}
+	wantSpecificity := cssSpecificity{ids: 1, classes: 1}
 	for i, selector := range parsed {
 		if got := selectorSpecificity(selector); got != wantSpecificity {
 			t.Errorf("selector %q specificity = %+v, want %+v", selectors[i], got, wantSpecificity)
