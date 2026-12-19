@@ -6481,3 +6481,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Found x/text accepts underscore-separated locale identifiers; added a strict ASCII hyphenated-subtag validator before canonicalization (commit `54d2e32d4d546a7e9471e19151db29cac323c68f`).
 - [x] Final Go test/vet run `50475743610` passed on Ubuntu, macOS, and Windows.
 - [ ] Final CSS fuzz run `50475743607` remains in progress.
+
+
+## Incremental development plan — Stage 710
+- [ ] Audit BCP 47 grandfathered/redundant tags, private-use sequences, variants, extensions, and wildcard range canonicalization boundaries.
+- [ ] Verify canonicalization idempotence and RFC 4647 extension-singleton behavior.
+- [ ] Preserve wildcard positions and valid unregistered subtags; change production code only for reproduced defects.
+- [ ] Keep all CSS language-selector regressions in root `css_test.go`.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently; CI failures do not block continued work.
+- Detailed record: [710-stage-2-css-lang-bcp47-boundary-audit.md](710-stage-2-css-lang-bcp47-boundary-audit.md).
