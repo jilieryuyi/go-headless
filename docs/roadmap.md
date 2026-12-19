@@ -2579,7 +2579,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 266 — Multiple-value email constraint validation
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Validate comma-separated email addresses when `multiple` is present.
 - [x] Trim surrounding ASCII whitespace and reject empty or malformed list members.
@@ -3997,6 +3997,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: PLANNED**
 
 - [x] Audit the dependency scanner/resolver contract and identify fallback-only dependency edges as the next integration boundary.
-- [ ] Add graph and computed-style regressions in root `css_test.go` for nested fallback-only cycles, acyclic controls, and outer use-site recovery.
-- [ ] Fix only demonstrated defects; record focused tests, Go CI, and CSS fuzz independently. CI does not block Stage 408.
+- [x] Add `TestCSSCustomPropertyCycleGraphIncludesFallbackOnlyEdges` and `TestCSSFallbackOnlyCustomPropertyCycleAllowsOuterUseSiteRecovery` in root `css_test.go` (`ad48c34`).
+- [x] No resolver/graph implementation defect was demonstrated; `css.go` remains unchanged.
+- [ ] Go CI [50420297264](https://github.com/jilieryuyi/go-headless/actions/runs/50420297264) and CSS fuzz [50420297131](https://github.com/jilieryuyi/go-headless/actions/runs/50420297131) are queued; local tests/vet have not been run. CI does not block Stage 408.
 - Detailed record: [407-stage-2-css-var-fallback-dependency-cycle-integration.md](development/407-stage-2-css-var-fallback-dependency-cycle-integration.md).
