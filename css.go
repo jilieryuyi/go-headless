@@ -685,6 +685,12 @@ func isCSSWhitespace(ch byte) bool {
  // validCSSDeclarationValue checks structural token boundaries only; it does
  // not validate property-specific grammars or compute CSS values.
 func validCSSDeclarationValue(source string) bool {
+	return validCSSDeclarationValueForProperty(source, false)
+}
+
+// Custom properties retain bad-string tokens as component-value data. The
+// newline ends the string token but remains in the declaration value.
+func validCSSDeclarationValueForProperty(source string, customProperty bool) bool {
 	var quote byte
 	var components []byte
 	for i := 0; i < len(source); i++ {
@@ -702,7 +708,10 @@ func validCSSDeclarationValue(source string) bool {
 		}
 		if quote != 0 {
 			if ch == quote { quote = 0
-			} else if ch == '\n' || ch == '\r' || ch == '\f' { return false }
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
+				if !customProperty { return false }
+				quote = 0
+			}
 			continue
 		}
 		if ch == '"' || ch == '\'' { quote = ch; continue }
@@ -716,7 +725,7 @@ func validCSSDeclarationValue(source string) bool {
 			components = components[:len(components)-1]
 		}
 	}
-	return quote == 0 && len(components) == 0
+	return (quote == 0 || customProperty) && len(components) == 0
 }
 
 
@@ -757,7 +766,7 @@ func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDecl
 			value, important = trimCSSWhitespace(value[:index]), true
 		}
 		if value != "" && !isUnsupportedCSSWideKeyword(value) &&
-			validCSSDeclarationValue(value) && validCSSPropertyValue(property, value) {
+			validCSSDeclarationValueForProperty(value, strings.HasPrefix(property, "--")) && validCSSPropertyValue(property, value) {
 			decl := cssDeclaration{value: value, important: important, order: declarationOrder}
 			// A shorthand containing var() cannot be split until its custom
 			// property references have been substituted. The replacement may
