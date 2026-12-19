@@ -33,7 +33,7 @@ The selector matcher supports :lang() and several structural/relational pseudo-c
 - [x] Added `TestCSSDirPseudoClassResolvesInheritedAndAutoDirection` to root `css_test.go` (commits `1e77d16f85d784669972a2aa212a290902f55bb5`, `18e1b5cb17ce7e5d946667e24a677aa14a6b97c9`, and `6be555291a6c6e9db48b81d9a62389e7c82081b5`).
 - [x] Added coverage for explicit inheritance, first-strong dir=auto, HTML/foreign attribute-name casing, functional/relational/filtered structural composition, invalid arguments, specificity, serialization, and cascade.
 - [x] Go Test/Vet run `50487687983` passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz run `50487688012` is in progress.
+- [x] CSS fuzz run `50487688012` passed all five bounded fuzz steps.
 
 
 ## CI and follow-up
