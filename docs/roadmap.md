@@ -8767,3 +8767,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go Test/Vet [50488645826](https://github.com/jilieryuyi/go-headless/actions/runs/50488645826) passed on Ubuntu/macOS/Windows.
 - [ ] CSS fuzz [50488645796](https://github.com/jilieryuyi/go-headless/actions/runs/50488645796) remains in progress.
 - Detailed record: [723-stage-2-css-dir-invalid-attribute-fallback.md](development/723-stage-2-css-dir-invalid-attribute-fallback.md).
+
+
+### Stage 724 — CSS :dir() first-strong tree order and bidi controls
+- [x] Cover competing LTR/RTL strong characters and ensure the first strong character wins.
+- [x] Cover neutral-only text nodes, descendant tree order, and bidi formatting/isolation controls.
+- [x] Keep all regressions in root `css_test.go`; no production change was required.
+- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- Detailed record: [724-stage-2-css-dir-first-strong-tree-order.md](development/724-stage-2-css-dir-first-strong-tree-order.md).
