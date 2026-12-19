@@ -8847,4 +8847,4 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [733-stage-2-css-dir-lang-direction-independence.md](development/733-stage-2-css-dir-lang-direction-independence.md).
 
 
-- [~] Stage 737 — added default-`auto` `bdi` regressions for empty/neutral fallback to LTR and first-strong ordering under RTL ancestors; exact-head Go Test/Vet and CSS fuzz queued. Record: [737-stage-2-css-dir-bdi-auto-fallback.md](development/737-stage-2-css-dir-bdi-auto-fallback.md).
+- [~] Stage 737 — added default-`auto` `bdi` regressions for empty/neutral fallback to LTR and first-strong ordering under RTL ancestors; exact-head Go Test/Vet and CSS fuzz running. Record: [737-stage-2-css-dir-bdi-auto-fallback.md](development/737-stage-2-css-dir-bdi-auto-fallback.md).
