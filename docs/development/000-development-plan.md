@@ -6083,3 +6083,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 659 CI checkpoint
 - [x] Go test/vet passed on Ubuntu and macOS (run `50465128848`).
 - [ ] Windows Go test and bounded CSS fuzz remain in progress.
+
+
+### Stage 659 Go test/vet result
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows (run `50465128848`).
+- [ ] Bounded CSS fuzz run `50465128876` remains in progress.
