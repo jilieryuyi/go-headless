@@ -4855,3 +4855,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact-head Go [50433135282](https://github.com/jilieryuyi/go-headless/actions/runs/50433135282) and CSS fuzz [50433135193](https://github.com/jilieryuyi/go-headless/actions/runs/50433135193) queued; CI does not block Stage 492.
 - Detailed record: [491-stage-2-css-connected-cycle-recovery-inheritance.md](development/491-stage-2-css-connected-cycle-recovery-inheritance.md).
+
+
+### Stage 492 — Verify custom-property cycle detection is independent of graph construction order
+**Status: PLANNED**
+
+- [ ] Construct a graph with a cyclic component, acyclic prefix/tail, and disconnected self-loop.
+- [ ] Enumerate property insertion permutations and dependency-reference order variations.
+- [ ] Compare cycle membership against an independent reachability oracle.
+- [ ] Keep tests beside `css.go` in root `css_test.go`; change production code only for a demonstrated mismatch.
+- [ ] Focused/full tests, vet, and exact-head Go/CSS Fuzz CI remain separately tracked; CI does not block Stage 493.
+- Detailed record: [492-stage-2-css-cycle-graph-order-invariance.md](development/492-stage-2-css-cycle-graph-order-invariance.md).
