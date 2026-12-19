@@ -19,8 +19,8 @@ Close the namespace-context coverage gap left by Stage 509 by exercising namespa
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
 
-- [ ] Add colocated :has() namespace regression coverage.
-- [ ] Run focused/full tests and vet where available.
-- [ ] Record exact-head Go and CSS Fuzz outcomes.
+- [x] Add colocated :has() namespace regression coverage in root `css_test.go`; cover direct relative matching, nested `:is()`, xlink-qualified `href`, and unnamespaced `[href]` under a default element namespace.
+- [ ] Run focused/full tests and vet; connected GitHub access does not provide local Go execution.
+- [ ] Record exact-head Go and CSS Fuzz outcomes for the Stage 510 test commit.
