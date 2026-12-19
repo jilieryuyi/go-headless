@@ -6186,3 +6186,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production defect demonstrated; no `css.go` change made.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
 - Detailed record: [699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md](699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md).
+
+
+## Incremental development plan — Stage 700
+- [ ] Cover unforgiving nested `:not()` selector lists in mixed adjacent/general-sibling `:has()` relative branches.
+- [ ] Verify each valid exclusion alternative participates in matching and invalid/empty `:not()` alternatives reject the containing selector.
+- [ ] Verify maximum argument specificity propagates through `:not()` and `:has()`, including cascade precedence.
+- [ ] Verify selector serialization round-trip/idempotence.
+- [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md](700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md).
