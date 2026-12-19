@@ -24620,3 +24620,71 @@ func TestCSSHasSpecificityRespectsNestedWhere(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
+
+
+// TestCSSHasNestedForgivingIsSpecificityIsIndependentOfBranchOrder verifies
+// invalid high-specificity alternatives discarded by nested :is() never leak
+// into :has() specificity, regardless of their position among valid branches.
+func TestCSSHasNestedForgivingIsSpecificityIsIndependentOfBranchOrder(t *testing.T) {
+	parent := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "baseline active"}},
+	}
+	child := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "item"}},
+	}
+	parent.AppendChild(child)
+
+	cases := []struct {
+		name string
+		args string
+	}{
+		{
+			name: "invalid branch first",
+			args: `:not(#discarded, ), .item, #valid-but-absent`,
+		},
+		{
+			name: "invalid branch middle",
+			args: `.item, :not(#discarded, ), #valid-but-absent`,
+		},
+		{
+			name: "invalid branch last",
+			args: `.item, #valid-but-absent, :not(#discarded, )`,
+		},
+	}
+	want := cssSpecificity{ids: 1, types: 2}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := `div:has(> span:is(` + tc.args + `))`
+			rules := parseCSS(source+ ` { color: blue; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not preserve its valid nested :is() alternatives", source)
+			}
+			selector := rules[0].selectors[0]
+			if !selector.matches(parent) {
+				t.Errorf("selector %q did not match through the surviving .item alternative", source)
+			}
+			if got := selectorSpecificity(selector); got != want {
+				t.Errorf("specificity = %+v, want %+v; discarded #discarded must not affect :has() maximum", got, want)
+			}
+
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+ ` { color: blue; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(parent) {
+				t.Errorf("round-trip selector %q lost the surviving .item match", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(parent, roundTrip)["color"]; got != "blue" {
+				t.Errorf("computed color = %q, want blue", got)
+			}
+		})
+	}
+}
