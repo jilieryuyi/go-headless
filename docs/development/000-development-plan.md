@@ -5865,3 +5865,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Stage 646: three-platform Go test/vet matrix and all five bounded CSS fuzz steps passed.
 - [x] Stage 647: corrected singleton expectation; corrected-head Go test/vet matrix and all five bounded CSS fuzz steps passed.
 - [x] Stage 648: three-platform Go test/vet matrix and all five bounded CSS fuzz steps passed.
+
+
+### Stage 649 implementation update
+
+- [x] Added mixed eligible/ineligible sibling fixtures for filtered forward/reverse An+B matching.
+- [x] Covered outer `:is()`, `:where()`, `:not()`, and relative `:has()` with exact match sets, specificity, serialization, and computed-style assertions.
+- [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
