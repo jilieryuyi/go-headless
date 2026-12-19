@@ -7365,3 +7365,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] API contract [4bfe04e](https://github.com/jilieryuyi/go-headless/commit/4bfe04eaac446c4ca872578e6718b980f4cb5313); tests [086014e](https://github.com/jilieryuyi/go-headless/commit/086014e11a130300875dc929e191bfc2659a28e7).
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
 - Detailed plan: [783-stage-page-lifecycle-event-order.md](development/783-stage-page-lifecycle-event-order.md).
+
+
+## Stage 784 — Cancel superseded in-flight navigations
+
+**Status: implementation and colocated regression test committed; exact-head CI pending**
+
+- [x] Store a cancellation handle for the active navigation; a newer valid navigation cancels the prior candidate and installs a derived context.
+- [x] Use the derived context for HTTP request and document script execution; retain navSeq checks as the final stale-work/commit guard.
+- [x] Clear the cancellation handle only when the exiting navigation is still the current generation.
+- [x] Add root page_test.go regression coverage proving superseded HTTP work is canceled and the newer page commits.
+- [x] Implementation [ba7a974](https://github.com/jilieryuyi/go-headless/commit/ba7a974b33dee7183158934b8dfa0edb26f9d228); test [afea059](https://github.com/jilieryuyi/go-headless/commit/afea059713a8a130467efafa85de573c04c8d814).
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
+- Detailed plan: [784-stage-cancel-superseded-navigation.md](development/784-stage-cancel-superseded-navigation.md).
