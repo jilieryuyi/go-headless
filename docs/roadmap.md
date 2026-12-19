@@ -7075,3 +7075,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Stage 640 remaining bounded fuzz jobs still running.
 - [x] Stage 641 Go tests/vet passed on Ubuntu and macOS; Windows test/vet steps passed.
 - [ ] Stage 641 fuzz still running.
+
+## Planned CSS selector progress — Stage 642
+
+- [ ] Cover required/optional and enabled/disabled form-state pseudos through functional selectors.
+- [ ] Verify match sets, specificity, serialization, and computed-style cascade.
+- [Stage 642 — Form-state pseudo-classes through functional selectors](development/642-stage-2-css-form-state-functional-selectors.md)
