@@ -3,7 +3,7 @@
 
 # go-headless
 
-A native Go headless browser engine focused first on static HTML/CSS parsing, style calculation, layout, and rendering — built with no dependency on Chrome, Chromium, WebKit, Node.js, or CGO.
+A native Go headless browser engine for HTML/CSS parsing, an initial JavaScript runtime, style calculation, and layout — built with no dependency on Chrome, Chromium, WebKit, Node.js, or CGO.
 
 > **Status:** Early development. The experimental implementation includes HTTP navigation, HTML5 parsing, an initial DOM bridge, classic JavaScript execution, a CSS cascade subset, and early block-flow layout. Pixel painting, screenshots, and full browser automation are not implemented yet.
 
@@ -27,12 +27,13 @@ The engine is organized as a layered, page-owned pipeline:
 ```text
 Browser (shared HTTP client + defaults)
   └─ Page (navigation state, callbacks, response metadata)
-       └─ Network: request -> bounded body buffer -> response hook
-            └─ HTML5 parser -> Document / DOM tree
-                 ├─ DOM inspection and mutation notifications
-                 ├─ CSS: tokenize -> parse -> selector match -> cascade
-                 └─ Style computation -> block-flow layout
-                                ├─ JavaScript runtime -> supported classic scripts + DOM bridge
+       ├─ Network: request -> bounded body buffer -> response hook
+       │    └─ HTTP(S) navigation / classic external scripts
+       └─ HTML5 parser -> Document / DOM tree
+            ├─ DOM inspection and mutation notifications
+            ├─ JavaScript runtime -> supported classic scripts + DOM bridge
+            ├─ CSS: tokenize -> parse -> selector match -> cascade
+            └─ Style computation -> block-flow layout
                  └─ [planned] display list -> paint/raster -> JPEG or PNG
 ```
 
