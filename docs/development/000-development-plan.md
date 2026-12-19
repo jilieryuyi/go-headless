@@ -5777,3 +5777,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Stage 643 Go tests/vet passed on all platforms; four of five bounded fuzz steps passed, namespace at-rule fuzz still running.
 - [x] Stage 644 Go tests/vet passed on Ubuntu, macOS, and Windows.
 - [ ] Stage 644 CSS fuzz still running.
+
+## Incremental development plan — Stage 645
+
+- [ ] Cover `:checked`, `:default`, and `:indeterminate` through `:is()`, `:where()`, `:not()`, and `:has()`.
+- [ ] Include positive/negative checkbox, radio, option, and progress fixtures; assert matching, specificity, round-trip, and cascade.
+- [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 646.
+- Detailed plan: [645-stage-2-css-checked-default-indeterminate-functional-selectors.md](645-stage-2-css-checked-default-indeterminate-functional-selectors.md).
