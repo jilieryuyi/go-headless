@@ -29382,3 +29382,104 @@ func TestCSSDirPseudoClassAutoLiveExcludedSubtreeMutation(t *testing.T) {
 		require(":dir(ltr)", "excluded-live-parent", true)
 	}
 }
+
+
+func TestCSSDirAutoLiveInputValueAndTypeMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="input-mutation-scope">
+			<input id="input-mutation-target" type="url" dir="auto" value="123 !!!">
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := findCSSMatch(doc.root, "#input-mutation-target")
+	if input == nil {
+		t.Fatal("input directionality mutation fixture not found")
+	}
+
+	setAttr := func(node *xhtml.Node, key, value string) {
+		for i := range node.Attr {
+			if node.Attr[i].Namespace == "" && asciiLower(node.Attr[i].Key) == asciiLower(key) {
+				node.Attr[i].Val = value
+				return
+			}
+		}
+		node.Attr = append(node.Attr, xhtml.Attribute{Key: key, Val: value})
+	}
+	removeAttr := func(node *xhtml.Node, key string) {
+		for i := 0; i < len(node.Attr); i++ {
+			if node.Attr[i].Namespace == "" && asciiLower(node.Attr[i].Key) == asciiLower(key) {
+				node.Attr = append(node.Attr[:i], node.Attr[i+1:]...)
+				return
+			}
+		}
+	}
+	require := func(selector string, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(input); got != want {
+			t.Errorf("%s matches input = %v, want %v", selector, got, want)
+		}
+	}
+	requireScope := func(selector string, want bool) {
+		t.Helper()
+		scope := findCSSMatch(doc.root, "#input-mutation-scope")
+		if scope == nil {
+			t.Fatal("input mutation scope fixture not found")
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(scope); got != want {
+			t.Errorf("%s matches scope = %v, want %v", selector, got, want)
+		}
+	}
+
+	require(":dir(ltr)", true)
+	require(":dir(rtl)", false)
+	require("input:is(:dir(ltr))", true)
+	require("input:not(:dir(rtl))", true)
+	requireScope("section:has(> input#input-mutation-target:dir(rtl))", false)
+
+	setAttr(input, "value", "שלום")
+	require(":dir(rtl)", true)
+	require(":dir(ltr)", false)
+	require("input:is(:dir(rtl))", true)
+	require("input:not(:dir(ltr))", true)
+	requireScope("section:has(> input#input-mutation-target:dir(rtl))", true)
+
+	setAttr(input, "value", "English")
+	require(":dir(ltr)", true)
+	require(":dir(rtl)", false)
+	requireScope("section:has(> input#input-mutation-target:dir(ltr))", true)
+
+	setAttr(input, "value", "שלום")
+	setAttr(input, "type", "checkbox")
+	require(":dir(ltr)", true)
+	require(":dir(rtl)", false)
+	requireScope("section:has(> input#input-mutation-target:dir(rtl))", false)
+
+	setAttr(input, "type", "text")
+	require(":dir(rtl)", true)
+	require(":dir(ltr)", false)
+
+	setAttr(input, "dir", "ltr")
+	require(":dir(ltr)", true)
+	require(":dir(rtl)", false)
+	setAttr(input, "dir", "rtl")
+	require(":dir(rtl)", true)
+	require(":dir(ltr)", false)
+
+	setAttr(input, "dir", "auto")
+	require(":dir(rtl)", true)
+	removeAttr(input, "dir")
+	require(":dir(rtl)", true)
+	setAttr(input, "value", "English")
+	require(":dir(ltr)", true)
+	require(":dir(rtl)", false)
+}
