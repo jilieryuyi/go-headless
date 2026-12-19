@@ -30273,7 +30273,7 @@ func TestCSSDirAutoLiveSpecialElementScanExclusions(t *testing.T) {
 	// Restore bdi and confirm script/style/textarea content is ignored
 	// regardless of where these elements occur in the child order.
 	restoredBDI := &xhtml.Node{Type: xhtml.ElementNode, Data: "bdi"}
-	restoredBDI.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	restoredBDI.AppendChild(bdiText)
 	auto.InsertBefore(restoredBDI, ltr)
 	require(":dir(ltr)", auto, true)
 	auto.InsertBefore(script, ltr)
