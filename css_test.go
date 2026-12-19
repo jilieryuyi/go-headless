@@ -12225,9 +12225,9 @@ func TestCSSVarSubstitutedWideKeywordsDoNotGainAuthoredSemantics(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
 			#parent { color: red; }
-			#substituted-inherit { --keyword: inherit; color: var(--keyword); }
-			#substituted-initial { --keyword: initial; color: var(--keyword); }
-			#substituted-unset { --keyword: unset; color: var(--keyword); }
+			#substituted-inherit { --keyword: var(--missing, inherit); color: var(--keyword); }
+			#substituted-initial { --keyword: var(--missing, initial); color: var(--keyword); }
+			#substituted-unset { --keyword: var(--missing, unset); color: var(--keyword); }
 		</style></head><body>
 			<div id="parent">
 				<p id="substituted-inherit"></p>
@@ -12252,9 +12252,9 @@ func TestCSSVarSubstitutedWideKeywordsDoNotGainAuthoredSemantics(t *testing.T) {
 func TestCSSVarSubstitutedWideKeywordShorthandRespectsCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
-			#normal { --keyword: initial; margin-left: 17px; margin: var(--keyword); }
-			#important { --keyword: inherit; margin-left: 19px !important; margin: var(--keyword) !important; }
-			#later-longhand { --keyword: unset; margin: var(--keyword) !important; margin-left: 23px !important; }
+			#normal { --keyword: var(--missing, initial); margin-left: 17px; margin: var(--keyword); }
+			#important { --keyword: var(--missing, inherit); margin-left: 19px !important; margin: var(--keyword) !important; }
+			#later-longhand { --keyword: var(--missing, unset); margin: var(--keyword) !important; margin-left: 23px !important; }
 		</style></head><body>
 			<p id="normal"></p><p id="important"></p><p id="later-longhand"></p>
 		</body></html>`))
