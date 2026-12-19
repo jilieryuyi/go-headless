@@ -1,16 +1,16 @@
 # Stage 766 — CSS `:dir(auto)` supplementary-plane first-strong characters
 
-**Status: PLAN ARCHIVED — implementation in progress**
+**Status: IMPLEMENTED — verification pending**
 
 ## Context
 Stage 765 covers neutral Unicode prefixes and BMP RTL/LTR characters. This increment verifies that first-strong direction detection correctly handles strong characters outside the Basic Multilingual Plane, including supplementary-plane RTL and LTR scripts, and remains correct across live text mutations.
 
 ## Acceptance criteria
-- [ ] Verify neutral prefixes followed by a supplementary-plane RTL letter produce RTL.
-- [ ] Verify a supplementary-plane LTR letter before a later supplementary-plane RTL letter produces LTR.
-- [ ] Verify a supplementary-plane RTL letter before a later supplementary-plane LTR letter produces RTL.
-- [ ] Mutate one text node between neutral-only, supplementary RTL-first, and supplementary LTR-first content; verify live direction changes.
-- [ ] Verify `:dir()`, `:is()`, `:not()`, and ancestor `:has()` after each mutation.
+- [x] Verify neutral prefixes followed by a supplementary-plane RTL letter produce RTL.
+- [x] Verify a supplementary-plane LTR letter before a later supplementary-plane RTL letter produces LTR.
+- [x] Verify a supplementary-plane RTL letter before a later supplementary-plane LTR letter produces RTL.
+- [x] Mutate one text node between neutral-only, supplementary RTL-first, and supplementary LTR-first content; verify live direction changes.
+- [x] Verify `:dir()`, `:is()`, `:not()`, and ancestor `:has()` after each mutation.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
 - [ ] Track Go Test/Vet and CSS fuzz independently; CI failure/delay must not stop later stages.
 
@@ -22,5 +22,5 @@ Stage 765 covers neutral Unicode prefixes and BMP RTL/LTR characters. This incre
 
 ## Progress
 - [x] Plan archived before implementation.
-- [ ] Add and run supplementary-plane first-strong regression.
+- [x] Add supplementary-plane first-strong regression in test commit `66a071acbc80711d815e060413cef31bb3b1d321`.
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
