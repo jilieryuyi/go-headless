@@ -8155,3 +8155,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify the distinction between forgiving inner selector lists and the unforgiving outer `:has()` relative list.
 - [ ] Keep CSS tests in root `css_test.go`; change production code only for a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+
+
+### Stage 697 verification update
+- [x] Exact-head Go test/vet passed on Ubuntu, macOS, and Windows in run [50470243161](https://github.com/jilieryuyi/go-headless/actions/runs/50470243161) for test commit `cef801d097361010bcce88a3b9e70a13266ebcd8`.
+- [ ] Bounded CSS relative-selector fuzz run [50470243182](https://github.com/jilieryuyi/go-headless/actions/runs/50470243182) remains in progress.
+
+### Stage 698 implementation checkpoint
+- [x] Audited comment removal in `splitCSS`, `tokenizeCSSSelector`, `findCSSFunctionEnd`, and `parseCSSRelativeSelectorList`.
+- [x] Added `TestCSSHasRelativeListCommentBoundaries` in root `css_test.go`, comparing comment-heavy and comment-free mixed relative lists across adjacent/general sibling matching, specificity, and serialization.
+- [x] No production defect demonstrated by source inspection; no `css.go` change made.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
+- Detailed record: [698-stage-2-css-has-relative-list-comment-boundaries.md](development/698-stage-2-css-has-relative-list-comment-boundaries.md).
