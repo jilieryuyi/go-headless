@@ -12,11 +12,11 @@ Lock down how comments-only and whitespace-plus-comment branches are treated in 
 
 ## Progress
 - [x] Inspected `parseSelectorList` and `parseCSSUnforgivingSelectorList` branch handling.
-- [ ] Add comment-only branch regression matrix.
-- [ ] Fix any demonstrated behavior defect, if present.
+- [x] Added forgiving-list coverage for leading, middle, consecutive, and trailing comment-only branches.
+- [x] Added unforgiving-list rejection coverage for comment-only branches at multiple positions.
+- [x] Confirmed the existing parser behavior matches the forgiving/unforgiving contract; no production change was needed.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit CI; continue regardless of CI queue/failure.
-- [ ] Archive results and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
