@@ -22,7 +22,7 @@ Validate CSS namespace semantics at the edges: default namespaces for type/unive
 - [x] Add attribute namespace matrix under a default element namespace, including unprefixed, explicit empty, wildcard, and prefixed attributes.
 - [x] Add duplicate prefix/default namespace rebinding and late-declaration boundary regressions.
 - [x] Existing namespace declaration snapshots and matching behavior satisfy the new regressions; no implementation change was required.
-- [ ] Record exact-head Go CI, CSS fuzz, focused/full tests, and vet. CSS fuzz run [50418660918](https://github.com/jilieryuyi/go-headless/actions/runs/50418660918) is queued; CI does not block Stage 401.
+- [ ] Record exact-head Go CI, CSS fuzz, focused/full tests, and vet. CSS fuzz run [50418660918](https://github.com/jilieryuyi/go-headless/actions/runs/50418660918) is in progress; CI does not block Stage 401.
 
 ## Status
 
