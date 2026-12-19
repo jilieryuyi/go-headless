@@ -6835,3 +6835,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered nested `:has()`, specificity, selector round-trip, and computed-style application.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - [Stage 624 — CSS default and wildcard namespace of-type selectors](development/624-stage-2-css-default-and-wildcard-namespace-of-type.md)
+
+### Stage 623 — Wildcard and empty namespace nth-child filters
+**Status: PLANNED**
+
+- [x] Identified wildcard and explicit no-namespace filters as remaining namespace modes for nth-child integration coverage.
+- [ ] Add colocated tests for *|attr and |attr inside :is() and :has().
+- [ ] Verify matching, parse/serialize/parse, specificity, and computed style.
+- Detailed record: 623-stage-2-css-nth-child-wildcard-namespace-filters.md.
