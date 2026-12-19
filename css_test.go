@@ -26965,3 +26965,69 @@ func TestCSSLangCanonicalizationPreservesUnknownValidAndRejectsMalformedTags(t *
 		}
 	}
 }
+
+
+func TestCSSLangBCP47CanonicalizationIsStableAcrossTagForms(t *testing.T) {
+	tags := []string{
+		"i-klingon",
+		"en-GB-oed",
+		"zh-cmn-Hans-CN",
+		"en-US-u-ca-gregory",
+		"de-CH-1901",
+		"x-private",
+	}
+	for _, value := range tags {
+		t.Run(value, func(t *testing.T) {
+			first, ok := canonicalizeCSSLanguageValue(value)
+			if !ok {
+				t.Fatalf("canonicalizeCSSLanguageValue(%q) rejected a well-formed BCP 47 tag", value)
+			}
+			second, ok := canonicalizeCSSLanguageValue(first)
+			if !ok {
+				t.Fatalf("canonicalizeCSSLanguageValue(%q) rejected its own canonical output %q", value, first)
+			}
+			if second != first {
+				t.Errorf("canonicalization is not idempotent: first %q, second %q", first, second)
+			}
+		})
+	}
+}
+
+func TestCSSLangWildcardRangeCanonicalizationIsStable(t *testing.T) {
+	ranges := []string{
+		"iw-*",
+		"*-BU",
+		"en-*-US",
+		"zh-*-CN",
+	}
+	for _, value := range ranges {
+		t.Run(value, func(t *testing.T) {
+			first, ok := canonicalizeCSSLanguageRange(value)
+			if !ok {
+				t.Fatalf("canonicalizeCSSLanguageRange(%q) rejected a valid wildcard range", value)
+			}
+			second, ok := canonicalizeCSSLanguageRange(first)
+			if !ok {
+				t.Fatalf("canonicalizeCSSLanguageRange(%q) rejected its own canonical output %q", value, first)
+			}
+			if second != first {
+				t.Errorf("range canonicalization is not idempotent: first %q, second %q", first, second)
+			}
+			if strings.Count(first, "*") != strings.Count(value, "*") {
+				t.Errorf("wildcard positions were not preserved: %q became %q", value, first)
+			}
+		})
+	}
+}
+
+func TestCSSLangExtendedFilteringRespectsCanonicalExtensionBoundaries(t *testing.T) {
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{
+		{Key: "lang", Val: "en-a-foo-US"},
+	}}
+	if matchesCSSLanguage(node, []string{"en-US"}) {
+		t.Fatal(":lang(en-US) skipped an extension singleton")
+	}
+	if !matchesCSSLanguage(node, []string{`en-*-US`}) {
+		t.Fatal(`:lang("en-*-US") did not match when the wildcard consumed the extension singleton`)
+	}
+}
