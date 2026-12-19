@@ -14503,4 +14503,23 @@ func TestCSSStyleElementExtractionKeepsBadStringCustomProperty(t *testing.T) {
 	if got, ok := rules[1].declarations["--tone"]; !ok || got.value != "red" {
 		t.Errorf("extracted child --tone = (%q, %v), want red", got.value, ok)
 	}
+	parent := findCSSMatch(doc.root, "#bad-string-parent")
+	child := findCSSMatch(doc.root, "#bad-string-child")
+	if parent == nil || len(rules[0].selectors) == 0 || !rules[0].selectors[0].matches(parent) {
+		t.Fatal("parent stylesheet selector did not match its element")
+	}
+	if child == nil || len(rules[1].selectors) == 0 || !rules[1].selectors[0].matches(child) {
+		t.Fatal("child stylesheet selector did not match its element")
+	}
+	parentValues := computeNodeStyle(parent, rules)
+	if got, ok := parentValues["--tone"]; !ok || got != "teal" {
+		t.Errorf("computed parent --tone = (%q, %v), want teal", got, ok)
+	}
+	if got, ok := parentValues["--label"]; !ok || got != "\"broken\nteal" {
+		t.Errorf("computed parent --label = (%q, %v), want bad-string value resolved against teal", got, ok)
+	}
+	childValues := computeNodeStyle(child, rules)
+	if got, ok := childValues["--tone"]; !ok || got != "red" {
+		t.Errorf("computed child --tone = (%q, %v), want red", got, ok)
+	}
 }
