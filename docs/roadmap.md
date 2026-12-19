@@ -6212,11 +6212,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 584 remains validation-pending; continue Stage 585 regardless of CI delays.
 
 ### Stage 585 — Attribute specificity cascade ordering
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed specificity comparison and cascade order handling.
-- [x] Planned ID/attribute/type precedence and equal-specificity source-order tests.
-- [ ] Add colocated cascade regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSAttributeSpecificityCascadeOrdering` in root `css_test.go` for ID/attribute/type precedence, equal-specificity source order, and importance.
+- [x] Asserted ID beats normal attribute, attribute beats type, later equal-specificity attribute wins, and important declarations outrank normal declarations.
+- [x] No production change indicated; existing cascade ordering covers the cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 586 regardless of CI queue/failure.
 - Detailed record: [585-stage-2-css-attribute-specificity-cascade.md](development/585-stage-2-css-attribute-specificity-cascade.md).
+
+
+### CI update — Stage 585
+- Go [50450872588](https://github.com/jilieryuyi/go-headless/actions/runs/50450872588): queued.
+- CSS relative-selector Fuzz [50450872589](https://github.com/jilieryuyi/go-headless/actions/runs/50450872589): queued.
+- Stage 585 remains validation-pending; continue Stage 586 regardless of CI delays.
+
+### Stage 586 — Functional attribute specificity cascade
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed functional pseudo specificity and cascade comparison ordering.
+- [x] Planned `:is()`, `:not()`, `:where()`, and `:has()` cascade competition cases.
+- [ ] Add colocated cascade tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 587 regardless of CI queue/failure.
+- Detailed record: [586-stage-2-css-functional-attribute-cascade.md](development/586-stage-2-css-functional-attribute-cascade.md).
