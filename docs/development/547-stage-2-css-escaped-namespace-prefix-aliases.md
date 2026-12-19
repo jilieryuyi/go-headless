@@ -11,9 +11,9 @@ Verify escaped namespace prefix spellings are decoded before namespace binding l
 
 ## Progress
 - [x] Reviewed existing escaped identifier and namespace redeclaration coverage.
-- [ ] Add escaped declaration/selector alias regressions.
-- [ ] Verify mixed escaped/plain redeclaration updates one decoded prefix binding.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added an escaped hexadecimal namespace declaration and both plain/escaped selector prefix spellings.
+- [x] Added a plain-spelling redeclaration after the escaped declaration and verified the escaped selector observes the updated URI.
+- [x] No production-code defect demonstrated; escaped and plain identifiers share the decoded prefix key.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 548 regardless of CI queue/failure.
 
@@ -23,4 +23,4 @@ Verify escaped namespace prefix spellings are decoded before namespace binding l
 - Distinct decoded identifiers remain distinct.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
