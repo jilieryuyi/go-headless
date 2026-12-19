@@ -12283,3 +12283,64 @@ func TestCSSVarSubstitutedWideKeywordShorthandRespectsCascade(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCyclesThroughFallbackDependencies(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#cycle-parent {
+				--self: 31px;
+				--mutual-a: 41px;
+				--mutual-b: 42px;
+				--stable: 50px;
+			}
+			#cycle-child {
+				--self: var(--missing-self, var(--self));
+				--mutual-a: var(--missing-a, var(--mutual-b));
+				--mutual-b: var(--missing-b, var(--mutual-a));
+				--stable: var(--missing-stable, 51px);
+			}
+			#unseeded-cycle {
+				--loop: var(--missing-loop, var(--loop));
+				color: var(--loop, purple);
+				--unrelated: var(--missing-unrelated, orange);
+			}
+		</style></head><body>
+			<div id="cycle-parent">
+				<p id="cycle-child"></p>
+			</div>
+			<p id="unseeded-cycle"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	inherited, err := doc.ComputedStyle("#cycle-child")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--self": "31px",
+		"--mutual-a": "41px",
+		"--mutual-b": "42px",
+		"--stable": "51px",
+	} {
+		if got, ok := inherited.Get(property); !ok || got != want {
+			t.Errorf("cycle-child %s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+
+	unseeded, err := doc.ComputedStyle("#unseeded-cycle")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := unseeded.Get("--loop"); ok {
+		t.Errorf("unseeded cyclic --loop = %q (present=%v), want invalid custom property", got, ok)
+	}
+	if got, ok := unseeded.Get("color"); !ok || got != "purple" {
+		t.Errorf("unseeded cycle color = %q (present=%v), want consumer fallback purple", got, ok)
+	}
+	if got, ok := unseeded.Get("--unrelated"); !ok || got != "orange" {
+		t.Errorf("unrelated custom property = %q (present=%v), want orange", got, ok)
+	}
+}
