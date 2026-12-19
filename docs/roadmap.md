@@ -5335,7 +5335,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add stylesheet-to-computed-style regression cases.
 - [ ] Fix any demonstrated production defect, if present.
 - [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 534.
+- [x] Go run 4580: Ubuntu and Windows test/vet steps passed; macOS remained queued.
+- [x] CSS Fuzz run 758 had completed relative-selector fuzzing; comment-removal fuzzing was running at last check.
+- [ ] Complete macOS and remaining CSS Fuzz phases.
 - [ ] Clean stale duplicate PLANNED entries for completed Stages 530–532 in this roadmap.
 - Detailed record: [533-stage-2-css-functional-comment-stylesheet-cascade.md](development/533-stage-2-css-functional-comment-stylesheet-cascade.md).
 
@@ -5360,5 +5362,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add comment-aware specificity equivalence and cascade regression tests.
 - [ ] Fix any demonstrated production defect, if present.
 - [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 535.
+- Detailed record: [534-stage-2-css-comment-selector-specificity-cascade.md](development/534-stage-2-css-comment-selector-specificity-cascade.md).
+
+
+### Stage 534 — Comment-aware selector specificity and cascade precedence
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added specificity equivalence tests for compound comments and nested `:is()`, `:where()`, `:not()`, and `:has()` arguments.
+- [x] Added stylesheet cascade coverage for equal-specificity source-order behavior.
+- [x] Verified comment-bearing `:has()` retains its higher specificity and wins the cascade.
+- [x] No production-code defect demonstrated; production code remains unchanged.
+- [ ] Run focused/full Go tests and vet; exact-commit workflow lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 535.
 - Detailed record: [534-stage-2-css-comment-selector-specificity-cascade.md](development/534-stage-2-css-comment-selector-specificity-cascade.md).
