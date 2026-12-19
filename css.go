@@ -2524,6 +2524,11 @@ func cssResolvedDirection(node *xhtml.Node) string {
 			}
 			break
 		}
+		// A bdi element with a missing or invalid dir value has automatic
+		// directionality instead of inheriting its parent's direction.
+		if current.Namespace == "" && asciiLower(current.Data) == "bdi" {
+			return cssFirstStrongDirection(current)
+		}
 	}
 	return "ltr"
 }
@@ -2543,8 +2548,8 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 		}
 		return "ltr"
 	}
-	var visit func(*xhtml.Node) string
-	visit = func(current *xhtml.Node) string {
+	var visit func(*xhtml.Node, bool) string
+	visit = func(current *xhtml.Node, root bool) string {
 		if current == nil {
 			return ""
 		}
@@ -2552,19 +2557,39 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 			return cssFirstStrongInText(current.Data)
 		}
 		if current.Type == xhtml.ElementNode {
-			switch asciiLower(current.Data) {
-			case "script", "style":
+			tag := asciiLower(current.Data)
+			if tag == "script" || tag == "style" || tag == "textarea" {
 				return ""
+			}
+			if !root {
+				// Nested directionality scopes do not contribute text to the
+				// first-strong scan of an ancestor dir=auto element. A bdi
+				// element is an automatic directionality scope even without
+				// an explicit dir attribute.
+				if tag == "bdi" {
+					return ""
+				}
+				for _, attr := range current.Attr {
+					isDir := current.Namespace == "" && asciiLower(attr.Key) == "dir" ||
+						current.Namespace != "" && attr.Key == "dir"
+					if !isDir {
+						continue
+					}
+					switch asciiLower(attr.Val) {
+					case "ltr", "rtl", "auto":
+						return ""
+					}
+				}
 			}
 		}
 		for child := current.FirstChild; child != nil; child = child.NextSibling {
-			if direction := visit(child); direction != "" {
+			if direction := visit(child, false); direction != "" {
 				return direction
 			}
 		}
 		return ""
 	}
-	if direction := visit(node); direction != "" {
+	if direction := visit(node, true); direction != "" {
 		return direction
 	}
 	return "ltr"
