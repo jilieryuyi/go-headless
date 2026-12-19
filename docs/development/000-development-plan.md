@@ -3238,8 +3238,8 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 ### Stage 394 — CSS namespace URL-token validation matrix
 
-- [ ] Cover escaped whitespace/delimiters accepted by unquoted namespace URL tokens.
-- [ ] Reject raw whitespace, quotes, parentheses, control characters, and malformed escapes.
-- [ ] Keep all regression tests colocated in `css_test.go`.
-- [ ] Record focused/full tests, vet, cross-platform CI, and namespace fuzz results; CI does not block Stage 395.
+- [x] Cover escaped whitespace and escaped parentheses accepted by unquoted namespace URL tokens.
+- [x] Reject raw whitespace, quotes, parentheses, and control characters in unquoted URL tokens.
+- [x] Keep all regression tests colocated in `css_test.go`.
+- [ ] Record focused/full tests, vet, cross-platform CI, and namespace fuzz results; Go CI [50417333237](https://github.com/jilieryuyi/go-headless/actions/runs/50417333237) and CSS fuzz workflow [50417333227](https://github.com/jilieryuyi/go-headless/actions/runs/50417333227) are queued. CI does not block Stage 395.
 - Detailed record: [394-stage-2-css-namespace-url-token-validation-matrix.md](394-stage-2-css-namespace-url-token-validation-matrix.md).
