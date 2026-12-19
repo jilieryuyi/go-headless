@@ -8910,3 +8910,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 751 — added live `:dir(auto)` scan-boundary subtree insertion, valid/invalid `dir` transitions, and removal coverage with inherited descendant and `:has()` assertions in root `css_test.go`; Go Test/Vet queued [50496609537](https://github.com/jilieryuyi/go-headless/actions/runs/50496609537), CSS fuzz running [50496609496](https://github.com/jilieryuyi/go-headless/actions/runs/50496609496). Record: [751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md](development/751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md).
+
+
+- [~] Stage 752 — added table-driven live insertion/removal coverage for excluded `bdi`, `script`, `style`, and `textarea` subtrees in root `css_test.go`; exact-head CI pending. Record: [752-stage-2-css-dir-auto-excluded-subtree-mutation.md](development/752-stage-2-css-dir-auto-excluded-subtree-mutation.md).
