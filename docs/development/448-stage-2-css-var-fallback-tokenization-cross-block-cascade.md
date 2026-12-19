@@ -16,11 +16,12 @@ Strengthen regression coverage for fallback tokenization, comment boundaries, em
 ## Progress
 
 - [x] Audit existing empty fallback, comment tokenization, and border shorthand coverage to avoid duplicating existing cases.
-- [ ] Add a focused cross-style-block shorthand cascade regression matrix.
-- [ ] Add focused comment/empty-fallback shorthand integration coverage.
-- [ ] Fix any demonstrated implementation defect.
-- [ ] Record local test/vet evidence when available and exact-head CI separately.
+- [x] Add `TestCSSVarBackedShorthandFallbackCommentsAndEmptyPayloads` in root `css_test.go`, covering nested fallback comments, token separation, comment-only empty fallback, and empty nested fallback.
+- [x] Add `TestCSSVarBackedShorthandCascadeAcrossStyleBlocks`, covering later style-block shorthand order, `!important`, later longhand overrides, and invalid later shorthand recovery.
+- [x] Review existing resolver and cascade implementation; the added cases map to existing comment-aware substitution and candidate ordering, so no implementation change was justified without test execution evidence.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head CI: no workflow run for test commit `92db7e00a592e8221fc20141ffc83fa28bc8ae8e` returned yet. Recent Go workflows for earlier documentation commits remain queued; CI does not block Stage 449.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
