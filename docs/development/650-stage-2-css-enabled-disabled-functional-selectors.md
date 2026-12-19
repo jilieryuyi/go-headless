@@ -29,3 +29,10 @@ Extend functional-selector coverage for `:enabled` and `:disabled` across HTML f
 ## Validation
 
 Exact-head Go and CSS fuzz CI pending.
+
+
+## CI correction
+
+- Initial test commit `1208d28dca790eda8fc21a52c553705f0ff333ca` failed on all three platforms because `input:not(:disabled)` correctly matches a same-local-name SVG element: SVG is not an HTML form control, so `:disabled` is false.
+- Corrected the expected set to include `#svg-input` in `56bf430d4544f571089602616ad5b4228c946f2e`.
+- No production change; corrected-head CI pending.
