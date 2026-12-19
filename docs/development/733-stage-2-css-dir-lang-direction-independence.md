@@ -29,7 +29,7 @@ Reference: [WHATWG HTML — The dir attribute](https://html.spec.whatwg.org/mult
 
 - [x] Audited HTML language and directionality as separate attributes/algorithms.
 - [x] Archived Stage 733 plan before implementation.
-- [ ] Add colocated `:lang()` / `:dir()` independence regressions.
+- [x] Add colocated `:lang()` / `:dir()` independence regressions in root `css_test.go` (commit `2ba1bfecd125ff2b7185bac56e281395bd25baba`).
 - [ ] Record exact-head CI and fuzz outcomes.
 
 CI failures or delays do not block unrelated development increments.
