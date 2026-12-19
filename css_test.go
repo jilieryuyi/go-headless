@@ -9916,6 +9916,9 @@ func TestCSSVarBackedShorthandPreservesCascadeMetadata(t *testing.T) {
 			#earlier { --spacing: 3px 4px; margin: var(--spacing); }
 			#important { --spacing: 5px 6px; margin: var(--spacing) !important; }
 			#important { margin-left: 11px; }
+			#same-rule-before { --spacing: 9px 10px; margin: var(--spacing); margin-left: 12px; }
+			#same-rule-after { --spacing: 13px 14px; margin-left: 15px; margin: var(--spacing); }
+			#same-rule-important { --spacing: 16px 17px; margin: var(--spacing) !important; margin-left: 18px !important; }
 			#inline { --spacing: 7px 8px; margin: var(--spacing); }
 		</style></head><body>
 			<p id="later"></p><p id="earlier"></p><p id="important"></p>
@@ -9930,6 +9933,9 @@ func TestCSSVarBackedShorthandPreservesCascadeMetadata(t *testing.T) {
 		{"later", "9px"},
 		{"earlier", "4px"},
 		{"important", "6px"},
+		{"same-rule-before", "12px"},
+		{"same-rule-after", "14px"},
+		{"same-rule-important", "18px"},
 		{"inline", "8px"},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
