@@ -14118,3 +14118,89 @@ func TestCSSFourNodeCycleGraphMatchesOracleWithDuplicateAndMissingEdges(t *testi
 		}
 	}
 }
+
+
+func TestCSSConnectedCycleComponentsRecoverAndPropagateThroughInheritance(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#connected-cycle-root {
+				--a: amber;
+				--b: blue;
+				--c: coral;
+				--d: darkgreen;
+				--base: orange;
+			}
+			#connected-cycle-middle {
+				--a: var(--b) var(--c);
+				--b: var(--a);
+				--c: var(--d);
+				--d: var(--c);
+				--from-a: var(--a, lime);
+				--from-c: var(--c, teal);
+				--chain: var(--from-a);
+				--source: var(--base);
+			}
+			#connected-cycle-override {
+				--from-a: purple;
+				color: var(--chain, black);
+				background-color: var(--from-c);
+				border-color: var(--from-a);
+			}
+			#connected-cycle-leaf {
+				color: var(--chain);
+				background-color: var(--from-c);
+				border-color: var(--source);
+			}
+		</style></head><body>
+			<div id="connected-cycle-root">
+				<section id="connected-cycle-middle">
+					<p id="connected-cycle-leaf"></p>
+					<p id="connected-cycle-override"></p>
+				</section>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		id string
+		want map[string]string
+	}{
+		{
+			id: "connected-cycle-middle",
+			want: map[string]string{
+				"--a": "amber", "--b": "blue", "--c": "coral", "--d": "darkgreen",
+				"--from-a": "lime", "--from-c": "teal", "--chain": "lime", "--source": "orange",
+			},
+		},
+		{
+			id: "connected-cycle-leaf",
+			want: map[string]string{
+				"--a": "amber", "--b": "blue", "--c": "coral", "--d": "darkgreen",
+				"--from-a": "lime", "--from-c": "teal", "--chain": "lime", "--source": "orange",
+				"color": "lime", "background-color": "teal", "border-top-color": "orange",
+			},
+		},
+		{
+			id: "connected-cycle-override",
+			want: map[string]string{
+				"--a": "amber", "--b": "blue", "--c": "coral", "--d": "darkgreen",
+				"--from-a": "purple", "--from-c": "teal", "--chain": "lime", "--source": "orange",
+				"color": "lime", "background-color": "teal", "border-top-color": "purple",
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", tc.id, err)
+		}
+		for property, want := range tc.want {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("%s %s = %q (present=%v), want %q", tc.id, property, got, ok, want)
+			}
+		}
+	}
+}
