@@ -5588,3 +5588,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] `go vet` passed on all three platforms for the same commit.
 - [ ] CSS relative-selector fuzz workflow remained in progress at last check.
 - Detailed record: [635-stage-2-css-nth-filter-has-specificity.md](635-stage-2-css-nth-filter-has-specificity.md).
+
+
+## Incremental development plan — Stage 636
+
+- [x] Added `TestCSSStructuralPseudoClassesIgnoreNonElementSiblings` in root `css_test.go`.
+- [x] Covered first/last/only child and first/last-of-type with interleaved text/comments and mixed elements.
+- [x] Covered nested structural pseudos through `:has()`, `:is()`, and `:where()`.
+- [x] Asserted specificity, serialization round-trip, and computed-style application.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; failures or queue delays do not block Stage 637.
+- Detailed record: [636-stage-2-css-structural-pseudos-mixed-siblings.md](636-stage-2-css-structural-pseudos-mixed-siblings.md).
