@@ -7002,5 +7002,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Test live transitions of descendant `dir` values between valid boundary states and invalid values for both `bdi` and `dir=auto` ancestors (`css_test.go`, test commit `7668dd9ef5cbe2f917bc250cb65f3235ea7833e2`).
 - [x] Verify descendant strong text is excluded while a valid direction boundary exists and becomes eligible when that boundary is removed or invalidated.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
-- [ ] Go Test/Vet [50494811075](https://github.com/jilieryuyi/go-headless/actions/runs/50494811075) passed; CSS fuzz [50494811087](https://github.com/jilieryuyi/go-headless/actions/runs/50494811087) running.
+- [ ] Go Test/Vet [50494811075](https://github.com/jilieryuyi/go-headless/actions/runs/50494811075) and CSS fuzz [50494811087](https://github.com/jilieryuyi/go-headless/actions/runs/50494811087) passed.
 - Detailed record: [745-stage-2-css-dir-live-descendant-boundary-transitions.md](745-stage-2-css-dir-live-descendant-boundary-transitions.md).
+
+
+## Incremental development plan — Stage 746
+
+- [ ] Test live nested `dir` attribute transitions together with inherited `:dir()` matching.
+- [ ] Verify `:is()`, `:not()`, `:has()`, and filtered `:nth-child(... of ...)` selectors refresh after each transition.
+- [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
+- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- Detailed record: [746-stage-2-css-dir-attribute-mutation-composed-selectors.md](746-stage-2-css-dir-attribute-mutation-composed-selectors.md).
