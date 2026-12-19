@@ -3691,10 +3691,12 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 487
 
 ### Stage 487 — Stress custom-property cycle graph traversal on long chains
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Add a 2,048-node graph with an acyclic prefix feeding a known cycle.
-- [ ] Assert exact cycle membership, prefix exclusion, and disconnected-component isolation.
-- [ ] Cover duplicate and missing dependency references.
-- [ ] Keep the regression in root `css_test.go`; CI does not block Stage 488.
+- [x] Added a 2,048-node graph with a 128-node acyclic prefix feeding a 1,920-node cycle.
+- [x] Asserted exact cycle membership, prefix exclusion, and isolated missing-reference component behavior.
+- [x] Covered duplicate and missing dependency references; no production change was required.
+- [x] Kept the regression in root `css_test.go` beside `css.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go [50432367980](https://github.com/jilieryuyi/go-headless/actions/runs/50432367980) and CSS fuzz [50432368000](https://github.com/jilieryuyi/go-headless/actions/runs/50432368000) queued; CI does not block Stage 488.
 - Detailed record: [487-stage-2-css-cycle-graph-long-chain-stress.md](development/487-stage-2-css-cycle-graph-long-chain-stress.md).
