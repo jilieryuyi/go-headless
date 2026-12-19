@@ -786,3 +786,61 @@ func TestPageEvalExportsStructuredValuesBeforeRuntimeReuse(t *testing.T) {
 	if !ok { t.Fatalf("array result type = %T, want []interface{}", snapshot["items"]) }
 	if len(items) != 2 { t.Fatalf("exported array length = %d, want 2", len(items)) }
 }
+
+
+func TestPageConcurrentNavigationOnlyLatestIntentCommits(t *testing.T) {
+	slowStarted := make(chan struct{})
+	releaseSlow := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/slow":
+			close(slowStarted)
+			<-releaseSlow
+			_, _ = w.Write([]byte(`<html><head><title>slow</title></head><body><script>document.body.setAttribute("data-candidate", "slow")</script></body></html>`))
+		case "/fast":
+			_, _ = w.Write([]byte(`<html><head><title>fast</title></head><body><script>document.body.setAttribute("data-candidate", "fast")</script></body></html>`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	loadCalls := 0
+	changeCalls := 0
+	page.OnLoad(func(*Page) { loadCalls++ })
+	page.OnChange(func(*Document) { changeCalls++ })
+
+	slowResult := make(chan error, 1)
+	go func() { slowResult <- page.Navigate(context.Background(), server.URL+"/slow") }()
+	<-slowStarted
+
+	if err := page.Navigate(context.Background(), server.URL+"/fast"); err != nil {
+		t.Fatalf("Navigate(fast): %v", err)
+	}
+	close(releaseSlow)
+	if err := <-slowResult; err == nil || !strings.Contains(err.Error(), "superseded") {
+		t.Fatalf("Navigate(slow) error = %v, want superseded navigation", err)
+	}
+
+	if got := page.URL(); got != server.URL+"/fast" {
+		t.Fatalf("committed URL = %q, want fast URL", got)
+	}
+	if got, err := page.Title(); err != nil || got != "fast" {
+		t.Fatalf("committed title = %q, err = %v; want fast", got, err)
+	}
+	if loadCalls != 1 {
+		t.Fatalf("OnLoad calls = %d, want only the winning navigation", loadCalls)
+	}
+	if changeCalls != 1 {
+		t.Fatalf("OnChange calls = %d, want only the winning navigation's DOM mutation", changeCalls)
+	}
+	if got, ok := page.Document().QuerySelector("body").GetAttribute("data-candidate"); !ok || got != "fast" {
+		t.Fatalf("committed candidate attribute = %q, %v; want fast", got, ok)
+	}
+}
