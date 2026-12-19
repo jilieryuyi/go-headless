@@ -6174,3 +6174,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root `css_test.go`; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md](699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md).
+
+
+### Stage 698 verification
+- [x] Exact-head Go test/vet passed on Ubuntu, macOS, and Windows in run `50470339827`.
+- [ ] Bounded CSS relative-selector fuzz run `50470339834` remains in progress.
+
+### Stage 699 — implementation checkpoint
+- [x] Added mixed adjacent/general-sibling `:has()` coverage with valid and invalid nested `:where()` alternatives in root `css_test.go` (test commit `a36bda6763b5cd4dabb42c1e8487b83493b3e0d6`).
+- [x] Covered positive/negative matching, zero specificity, cascade precedence, and serialization round-trip/idempotence.
+- [x] No production defect demonstrated; no `css.go` change made.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
+- Detailed record: [699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md](699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md).
