@@ -11403,12 +11403,12 @@ func TestCSSVarBorderShorthandWideKeywordComponentsAreCaseInsensitive(t *testing
 func TestCSSVarBorderShorthandWhitespaceAndFallbackRegressionMatrix(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
-			#whitespace { --border: solid\t2px
+			#whitespace { --border: solid	2px
 red; border: var(--border); }
-			#fallback-whitespace { --border: var(--missing, dashed\t0.5px
+			#fallback-whitespace { --border: var(--missing, dashed	0.5px
 blue); border: var(--border); }
-			#fallback-multiple-widths { --border: var(--missing, thin\t2px solid red); border: var(--border); }
-			#fallback-wide-keyword { --border: var(--missing, inherit\t2px solid red); border: var(--border); }
+			#fallback-multiple-widths { --border: var(--missing, thin	2px solid red); border: var(--border); }
+			#fallback-wide-keyword { --border: var(--missing, inherit	2px solid red); border: var(--border); }
 		</style></head><body>
 			<p id="whitespace"></p><p id="fallback-whitespace"></p>
 			<p id="fallback-multiple-widths"></p><p id="fallback-wide-keyword"></p>
