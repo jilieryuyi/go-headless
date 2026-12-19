@@ -7029,7 +7029,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Archive the stage plan before code changes.
 - [x] Add live `dir=auto` child-tree mutation coverage in root `css_test.go` (commit `7b3099ad0a3c4bea47252fe269f1e1a959c139eb`): neutral fallback, appended RTL text, earlier inserted LTR text, removal and inherited descendant updates.
 - [x] Exact-head Go Test/Vet [50496203924](https://github.com/jilieryuyi/go-headless/actions/runs/50496203924) passed.
-- [ ] CSS fuzz [50496203957](https://github.com/jilieryuyi/go-headless/actions/runs/50496203957) remains in progress.
+- [x] CSS fuzz [50496203957](https://github.com/jilieryuyi/go-headless/actions/runs/50496203957) passed.
 - [ ] Track CSS fuzz independently; CI delay/failure does not block subsequent development.
 - Detailed record: [748-stage-2-css-dir-auto-live-child-tree-mutation.md](748-stage-2-css-dir-auto-live-child-tree-mutation.md).
 
@@ -7038,7 +7038,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive the nested-element mutation plan before implementation.
 - [x] Add root `css_test.go` coverage for appending an RTL element subtree, inserting an earlier LTR subtree, removing it, and removing the RTL subtree; verify the ancestor and existing inherited descendant update at each step (test commit `6ebce210f9c939026c0326306ea84bbd098f08ab`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes.
+- [x] Go Test/Vet [50496307857](https://github.com/jilieryuyi/go-headless/actions/runs/50496307857) passed.
+- [ ] CSS fuzz [50496307853](https://github.com/jilieryuyi/go-headless/actions/runs/50496307853) remains in progress.
 - Detailed record: [749-stage-2-css-dir-auto-nested-element-mutation.md](749-stage-2-css-dir-auto-nested-element-mutation.md).
 
 
@@ -7046,7 +7047,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive plan before implementation.
 - [x] Add composed-selector coverage for live `:dir(auto)` child-tree append/removal in root `css_test.go` (test commit `308babea67ce728902c5a76300d50c2457dff1ca`): `:is()`, `:not()`, inherited descendant matching, ancestor `:has()`, and filtered `:nth-child(... of ...)`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50496463437](https://github.com/jilieryuyi/go-headless/actions/runs/50496463437) and CSS fuzz [50496463392](https://github.com/jilieryuyi/go-headless/actions/runs/50496463392) remain in progress.
 - Detailed record: [750-stage-2-css-dir-auto-child-tree-composed-selectors.md](750-stage-2-css-dir-auto-child-tree-composed-selectors.md).
 
 
