@@ -4047,7 +4047,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 543
 
 - [x] Plan escaped namespace URI payload and quoted-comment preservation coverage.
-- [ ] Add colocated regression cases in root `css_test.go`.
-- [ ] Fix production behavior only if demonstrated by tests.
+- [x] Added colocated regression cases in root `css_test.go` for escaped slash, escaped closing parenthesis, and quoted comment-like URI content.
+- [x] No production-code change was made; the new cases target token-boundary preservation.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 544.
 - Detailed record: [543-stage-2-css-namespace-uri-escape-comments.md](543-stage-2-css-namespace-uri-escape-comments.md).
