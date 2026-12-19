@@ -5686,3 +5686,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 553 source correction
 - [x] Corrected escaped raw-string delimiters in the new test before CI validation.
 - [ ] Verify exact-head Go and CSS Fuzz results.
+
+
+### Stage 554 — Functional pseudo-classes in mixed `:has()` sibling chains
+**Status: PLANNED**
+
+- [x] Reviewed functional pseudo-class matching and namespace propagation in relative selector compounds.
+- [ ] Verify nested `:is()` / `:where()` positive cases in mixed `+` / `~` chains.
+- [ ] Verify `:not()` / nested functional negative cases and namespace controls.
+- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 555 regardless of CI queue/failure.
+- Detailed record: [554-stage-2-css-has-functional-sibling-chains.md](development/554-stage-2-css-has-functional-sibling-chains.md).

@@ -16716,3 +16716,79 @@ func TestCSSHasMixedSiblingCombinatorChains(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses verifies nested
+// functional compounds retain their meaning across mixed sibling combinators.
+func TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	element := func(name, namespace, class string) *xhtml.Node {
+		node := &xhtml.Node{Type: xhtml.ElementNode, Data: name, Namespace: namespace}
+		if class != "" {
+			node.Attr = []xhtml.Attribute{{Key: "class", Val: class}}
+		}
+		return node
+	}
+
+	anchorIsWhere := element("section", "urn:svg", "")
+	bridgeIsWhere := element("div", "", "bridge")
+	gapIsWhere := element("span", "", "")
+	targetIsWhere := element("rect", "urn:svg", "")
+
+	anchorNotIs := element("section", "urn:svg", "")
+	excludedBridge := element("div", "", "excluded")
+	targetAfterExcluded := element("rect", "urn:svg", "")
+
+	anchorNotPositive := element("section", "urn:svg", "")
+	ordinaryBridge := element("div", "", "bridge")
+	targetAfterOrdinary := element("rect", "urn:svg", "")
+
+	anchorWrongNamespace := element("section", "urn:svg", "")
+	bridgeWrongNamespace := element("div", "", "bridge")
+	htmlTarget := element("rect", "", "")
+
+	children := []*xhtml.Node{
+		anchorIsWhere, bridgeIsWhere, gapIsWhere, targetIsWhere,
+		anchorNotIs, excludedBridge, targetAfterExcluded,
+		anchorNotPositive, ordinaryBridge, targetAfterOrdinary,
+		anchorWrongNamespace, bridgeWrongNamespace, htmlTarget,
+	}
+	parent.FirstChild = children[0]
+	for index, child := range children {
+		child.Parent = parent
+		if index > 0 {
+			child.PrevSibling = children[index-1]
+			children[index-1].NextSibling = child
+		}
+	}
+
+	rules := parseCSS(`@namespace svg "urn:svg";
+		section:has(+ :is(.bridge, .alternate) ~ :where(svg|rect)) { color: red; }
+		section:has(~ :not(.excluded) + :is(svg|rect)) { color: blue; }
+		section:has(~ :not(:is(.excluded, .hidden)) + :where(svg|rect)) { color: green; }
+		section:has(+ :is(.bridge, .alternate) ~ :where(svg|rect), ~ :not(.excluded) + svg|rect) { color: purple; }`, 0)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+
+	cases := []struct {
+		rule int
+		node *xhtml.Node
+		want bool
+	}{
+		{0, anchorIsWhere, true}, {1, anchorIsWhere, false},
+		{2, anchorIsWhere, false}, {3, anchorIsWhere, true},
+		{0, anchorNotIs, false}, {1, anchorNotIs, false},
+		{2, anchorNotIs, false}, {3, anchorNotIs, false},
+		{0, anchorNotPositive, true}, {1, anchorNotPositive, true},
+		{2, anchorNotPositive, true}, {3, anchorNotPositive, true},
+		{0, anchorWrongNamespace, false}, {1, anchorWrongNamespace, false},
+		{2, anchorWrongNamespace, false}, {3, anchorWrongNamespace, false},
+	}
+	for _, tc := range cases {
+		if got := rules[tc.rule].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("rule %d selector %q on anchor = %v, want %v",
+				tc.rule, rules[tc.rule].selectors[0].parts, got, tc.want)
+		}
+	}
+}
