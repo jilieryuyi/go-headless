@@ -30,3 +30,10 @@ Add integration regression coverage for checkedness, default form-control state,
 ## Validation
 
 Exact-head Go and CSS fuzz CI pending.
+
+
+## Final validation
+
+- [x] `CGO_ENABLED=0 go test ./...` passed on Ubuntu, macOS, and Windows (Go run `50461624966`).
+- [x] `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Go run `50461624966`).
+- [x] All five bounded CSS fuzz steps passed (fuzz run `50461625025`).
