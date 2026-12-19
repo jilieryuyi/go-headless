@@ -3698,3 +3698,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated escaped-keyword regressions in css_test.go (`103f8d3`).
 - [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `103f8d33d661c8d03fa9438f490e17de61be71bf`; CI does not block Stage 384.
 - Detailed record: [383-stage-2-css-at-rule-escape-decoding.md](development/383-stage-2-css-at-rule-escape-decoding.md).
+
+
+### Stage 384 — Validate unquoted CSS namespace URL tokens
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify raw forbidden URL-token characters currently accepted in namespace URLs.
+- [ ] Validate unquoted URL token syntax while retaining escaped characters.
+- [ ] Add colocated positive/negative URL-token regressions in css_test.go.
+- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 385.
+- Detailed record: [384-stage-2-css-namespace-url-token-validation.md](development/384-stage-2-css-namespace-url-token-validation.md).
