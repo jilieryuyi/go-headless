@@ -19614,12 +19614,12 @@ func TestCSSAttributeNamePunctuationRoundTrip(t *testing.T) {
 	selectors := []string{
 		`[-\\31 data="hyphen-digit"]`,
 		`[\\2d ="hyphen-only"]`,
-		`[\31 data="one"]`,
-			`[data\5b part\5d ="bracket"]`,
-				`[data\28 part\29 ="paren"]`,
-					`[data\2e name="dot"]`,
-						`[data\23 id="hash"]`,
-							`[xml\:lang="fr"]`,
+		`[\\31 data="one"]`,
+		`[data\\5b part\\5d ="bracket"]`,
+		`[data\\28 part\\29 ="paren"]`,
+		`[data\\2e name="dot"]`,
+		`[data\\23 id="hash"]`,
+		`[xml\\:lang="fr"]`,
 	}
 	for _, source := range selectors {
 		parsed := parseSelectorList(source)
