@@ -4171,3 +4171,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Validate substituted shorthand values before expansion and reject mixed CSS-wide keyword components (`a772207`).
 - [ ] Go CI [50422404944](https://github.com/jilieryuyi/go-headless/actions/runs/50422404944) and CSS fuzz [50422404960](https://github.com/jilieryuyi/go-headless/actions/runs/50422404960) queued; local tests/vet not run. CI does not block Stage 425.
 - Detailed record: [424-stage-2-css-var-shorthand-wide-token-invalidation.md](development/424-stage-2-css-var-shorthand-wide-token-invalidation.md).
+
+
+### Stage 425 — CSS variable-backed box-model shorthand cascade metadata
+**Status: PLANNED**
+
+- [x] Stages 423–424 added substituted shorthand validation before expansion.
+- [ ] Add root `css_test.go` coverage for source order and importance across variable-backed box-model shorthands and longhands.
+- [ ] Fix only demonstrated cascade regressions; track Go CI and CSS fuzz independently. CI does not block Stage 426.
+- Detailed record: [425-stage-2-css-var-box-model-shorthand-cascade.md](development/425-stage-2-css-var-box-model-shorthand-cascade.md).
