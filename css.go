@@ -360,8 +360,13 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 	} else {
 		isDefault = true
 	}
-	if len(rest) >= 4 && asciiLower(rest[:4]) == "url(" && strings.HasSuffix(rest, ")") {
-		value := trimCSSWhitespace(rest[4:len(rest)-1])
+	functionEnd, isFunctionName := consumeCSSNamespacePrefixToken(rest)
+	functionName := ""
+	if isFunctionName {
+		functionName, isFunctionName = decodeCSSIdentifier(rest[:functionEnd])
+	}
+	if isFunctionName && asciiLower(functionName) == "url" && functionEnd < len(rest) && rest[functionEnd] == '(' && strings.HasSuffix(rest, ")") {
+		value := trimCSSWhitespace(rest[functionEnd+1:len(rest)-1])
 		if len(value) >= 2 && (value[0] == 34 || value[0] == 39) && value[len(value)-1] == value[0] {
 			uri, ok = decodeCSSNamespaceQuotedURI(value[1:len(value)-1], value[0])
 		} else {
