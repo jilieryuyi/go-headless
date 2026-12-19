@@ -7206,3 +7206,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Expand README architecture design and align docs/architecture.md.
 - [ ] Run focused tests, CGO-disabled full tests and vet; record exact-head CI independently of further development.
 - Detailed record: [769-stage-page-lifecycle-dom-change-network-hooks.md](769-stage-page-lifecycle-dom-change-network-hooks.md).
+
+### Stage 769 — Page lifecycle, DOM change and network hooks
+
+- [x] Add Page.OnLoad after successful HTML parse/document installation; explicitly document that JavaScript execution is not yet implemented.
+- [x] Add Page.OnChange and notifications from public Element attribute, text, innerHTML and tree mutation methods; tests are colocated in document_test.go and page_test.go.
+- [x] Add Page.OnRequest(request, response) for navigation responses. Each callback receives an independent response snapshot; its body is reset after callback dispatch so it remains readable, while parsing uses the original bounded buffer.
+- [x] Add README architecture overview and navigation/event pipeline to docs/architecture.md.
+- [ ] Verify exact implementation head with CGO_ENABLED=0 go test ./... and go vet ./... on Linux, macOS and Windows; CI run 50501323488 was queued at last check.
+- Detailed record: [769-stage-page-lifecycle-dom-change-network-hooks.md](769-stage-page-lifecycle-dom-change-network-hooks.md).
