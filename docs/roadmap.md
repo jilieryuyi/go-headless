@@ -3707,3 +3707,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated positive/negative URL-token regressions in css_test.go (`b08299c`).
 - [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `b08299cbb84831b04774f796c202e7e41d0d9dbe`; CI does not block Stage 385.
 - Detailed record: [384-stage-2-css-namespace-url-token-validation.md](development/384-stage-2-css-namespace-url-token-validation.md).
+
+
+### Stage 385 — Tokenize escaped CSS namespace prefixes
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify premature splitting of namespace prefixes at whitespace terminating hexadecimal escapes.
+- [ ] Scan complete escaped CSS identifier tokens and decode their prefix values.
+- [ ] Add colocated escaped-prefix parsing and selector regressions in css_test.go.
+- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 386.
+- Detailed record: [385-stage-2-css-namespace-prefix-tokenization.md](development/385-stage-2-css-namespace-prefix-tokenization.md).
