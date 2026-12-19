@@ -19943,3 +19943,43 @@ func TestCSSAttributeEscapedDelimiterRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSAttributeControlCharacterRoundTrip verifies escaped control code
+// points decode and serialize safely while raw forbidden controls are rejected.
+func TestCSSAttributeControlCharacterRoundTrip(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "data\tstate", Val: "tab\tvalue"},
+			{Key: "data\fstate", Val: "form\ffeed"},
+			{Key: "data\x1fstate", Val: "unit\x1fseparator"},
+		},
+	}
+	valid := []string{
+				`[data\9 state="tab\9 value"]`,
+					`[data\c state="form\c feed"]`,
+						`[data\1f state="unit\1f separator"]`,
+	}
+	for _, source := range valid {
+		parsed := parseSelectorList(source)
+		if len(parsed) != 1 || !parsed[0].matches(node) {
+			t.Fatalf("escaped control selector %q did not parse and match", source)
+		}
+		serialized := serializeCSSSelectorList(parsed)
+		reparsed := parseSelectorList(serialized)
+		if len(reparsed) != 1 || !reparsed[0].matches(node) {
+			t.Errorf("round-trip selector %q did not match", serialized)
+		}
+	}
+	for _, source := range []string{
+				`[data-value="raw
+newline"]`,
+					`[data-value="raw	 tab"]`,
+	} {
+		if parsed := parseSelectorList(source); len(parsed) != 0 {
+			t.Errorf("raw control selector %q returned %d selectors, want 0", source, len(parsed))
+		}
+	}
+}
