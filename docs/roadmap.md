@@ -7797,17 +7797,41 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ## Stage 679 — :where() zero-specificity across :has() sibling relations
-- [ ] Cover :has(+ ...) and :has(~ ...) where the relative selector compound contains nested :where() alternatives, including a valid unmatched ID selector.
-- [ ] Verify :where() suppresses specificity of every nested alternative while the outer :has() accumulates only the remaining compound/combinator selector specificity.
-- [ ] Verify adjacent and subsequent sibling matching independently, including negative sibling candidates.
-- [ ] Assert computed-style cascade precedence against an ID/class selector and serialization round-trip.
-- [ ] Keep all regression cases in root css_test.go with existing :has() tests.
+- [x] Added :has(+ ...) and :has(~ ...) regressions where the relative selector compound contains nested :where() alternatives, including a valid unmatched ID selector.
+- [x] Verified :where() suppresses specificity of every nested alternative while outer :has() accumulates only the remaining compound/combinator selector specificity.
+- [x] Verified adjacent and subsequent sibling matching independently, including negative sibling candidates.
+- [x] Added computed-style cascade precedence against an ID selector and serialization round-trip.
+- [x] Kept all regression cases in root css_test.go with existing :has() tests.
 - [ ] Record exact-head Go and fuzz results separately; CI failure/queue does not stop subsequent development.
 
 
 ## Stage 680 — Nested :is(:where()) specificity in :has() relative chains
 - [ ] Cover a sibling-to-descendant :has() relative chain whose intermediate compound uses :is(:where(...), .fallback), with valid unmatched ID/class alternatives nested under :where().
-- [ ] Verify matching follows the surviving fallback branch and rejects a negative intermediate compound.
-- [ ] Verify specificity takes the maximum valid :is() branch while the nested :where() branch contributes zero, then accumulates terminal compound specificity.
-- [ ] Assert cascade precedence and selector serialization round-trip.
+- [x] Verified matching follows the surviving fallback branch and rejects a negative intermediate compound.
+- [x] Verified specificity takes the maximum valid :is() branch while the nested :where() branch contributes zero, then accumulates terminal compound specificity.
+- [x] Added cascade precedence and selector serialization round-trip.
 - [ ] Keep tests in root css_test.go; record exact-head Go/fuzz CI separately and continue despite CI delays/failures.
+
+
+### Stage 678 CI result
+- [x] Exact-head Go run 50468270910 on c26eefb1e4d00e8b7bccd5333b8859bea82c6b0a passed test and vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head CSS fuzz run 50468270833: relative-selector and CSS comment-removal fuzz passed; custom-property cycle graph fuzz was running at last inspection, later stages pending.
+
+### Stage 679 implementation checkpoint
+- [x] Added :has(+ ...) and :has(~ ...) cases with nested :where(.item, #valid-but-absent).
+- [x] Verified :where() suppresses nested ID/class specificity, positive/negative sibling matching, cascade precedence, and serialization round-trip.
+- [x] Tests are in root css_test.go; commit e658330c871afaef03fa3b9a0e17a6e0f0832676.
+- [ ] Exact-head Go/fuzz outcomes pending; continue without waiting.
+
+### Stage 680 implementation checkpoint
+- [x] Added sibling-to-descendant :has() chain coverage with :is(:where(...), .fallback) and terminal em.target.
+- [x] Verified surviving fallback matching, negative intermediate compound, specificity maximum, cascade, and serialization round-trip.
+- [x] Tests are in root css_test.go; commit d154bbcbe6e47f11e2a363a68f803fb3573e6e88.
+- [ ] Exact-head Go/fuzz outcomes pending; continue without waiting.
+
+
+## Stage 681 — Nested :not() and :where() interaction inside :has()
+- [ ] Cover :has() relative selectors whose compound uses :not(:where(...)) with nested ID/class alternatives and a separate surviving positive selector.
+- [ ] Verify :not() contributes its argument specificity while nested :where() contributes zero, including when the :where() alternatives match or do not match.
+- [ ] Assert positive/negative relative matching, computed-style cascade, and serialization round-trip.
+- [ ] Keep tests in root css_test.go; track exact-head Go/fuzz independently.
