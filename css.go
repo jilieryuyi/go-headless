@@ -1239,7 +1239,7 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
 		}
 		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
 			end := strings.Index(source[i+2:], "*/")
-			if end < 0 { return nil, false }
+			if end < 0 { break }
 			i += end + 3
 			continue
 		}
