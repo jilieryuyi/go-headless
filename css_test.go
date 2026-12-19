@@ -24923,3 +24923,79 @@ func TestCSSHasWhereSpecificityAcrossSiblingRelations(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSHasNestedIsWhereSpecificityAcrossRelativeChain verifies a nested
+// zero-specificity :where() branch does not distort :is() maximum specificity
+// across a sibling-to-descendant :has() relative selector chain.
+func TestCSSHasNestedIsWhereSpecificityAcrossRelativeChain(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	anchor := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "anchor"}},
+	}
+	root.AppendChild(anchor)
+	sibling := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "fallback"}},
+	}
+	root.AppendChild(sibling)
+	sibling.AppendChild(&xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "em",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
+	})
+
+	const source = "div:has(+ span:is(:where(#ignored, .ignored), .fallback) > em.target)"
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 || !parsed[0].matches(anchor) {
+		t.Fatalf("selector %q did not match through the surviving .fallback chain", source)
+	}
+	want := cssSpecificity{classes: 2, types: 3}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; nested :where() must contribute zero to :is() maximum", got, want)
+	}
+
+	negativeRoot := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	negativeAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	negativeRoot.AppendChild(negativeAnchor)
+	negativeSibling := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "other"}},
+	}
+	negativeRoot.AppendChild(negativeSibling)
+	negativeSibling.AppendChild(&xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "em",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
+	})
+	if parsed[0].matches(negativeAnchor) {
+		t.Errorf("selector %q unexpectedly matched a chain without the surviving .fallback branch", source)
+	}
+
+	rules := parseCSS(
+		"#anchor { color: red; }\n"+source+" { color: blue; }",
+		0,
+	)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS(%q) returned %d rules, want two", source, len(rules))
+	}
+	if got := computeNodeStyle(anchor, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red; nested :where() must not leak ID specificity", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(anchor) {
+		t.Fatalf("round-trip selector %q did not preserve relative-chain matching", serialized)
+	}
+	if roundTrip[0].matches(negativeAnchor) {
+		t.Errorf("round-trip selector %q unexpectedly matched the negative chain", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+}
