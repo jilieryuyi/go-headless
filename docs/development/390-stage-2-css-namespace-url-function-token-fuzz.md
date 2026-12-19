@@ -17,9 +17,11 @@ Exercise the namespace at-rule parser against valid, escaped, malformed, and loo
 - [x] Audit current namespace URL function tokenization and Stage 389 regression coverage.
 - [x] Add `FuzzCSSNamespaceAtRuleDeterminism` with repeated-result checks in `css_test.go` (commit `267d3c9`).
 - [x] Add representative valid and invalid seeds (`0de20c7`).
-- [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` for latest main HEAD `0de20c728e36ed64490af420a9383e2811ee6597`.
-- [ ] Record exact-head cross-platform CI and update the plan and roadmap.
+- [x] Inspect Stage 389 exact-head CI failure: run `50416180702` failed Go tests on Ubuntu and Windows; failures exposed URL functions being consumed as namespace prefixes and trailing semicolons not being stripped for direct parser calls.
+- [x] Correct namespace URI-vs-prefix dispatch and semicolon handling (`a83136b`).
+- [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` for correction head `a83136b65c33cf3e12a652bf93d06f5903ecb4f4`.
+- [ ] Record exact-head cross-platform CI and update the plan and roadmap; Go run `50416411408` and CSS fuzz run `50416411411` are queued.
 
 ## Status
 
-FUZZ TARGET AND SEEDS COMMITTED (`267d3c91a40ab51dab5f7c1c7799490dfc23d467`); test and CI verification pending. Stage 389 exact-head CI remains independently tracked.
+FUZZ TARGET AND SEEDS COMMITTED; parser correction committed (`a83136b65c33cf3e12a652bf93d06f5903ecb4f4`). Exact-head Go CI and CSS fuzz are queued; validation pending.
