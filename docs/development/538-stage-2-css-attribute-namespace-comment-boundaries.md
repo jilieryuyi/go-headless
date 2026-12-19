@@ -12,11 +12,13 @@ Verify CSS comments adjacent to namespace separators in attribute selectors pres
 
 ## Progress
 - [x] Inspected existing qualified, wildcard, empty, and escaped-pipe attribute namespace tests.
-- [ ] Add comment-aware namespace-qualified attribute selector regression cases.
-- [ ] Fix any demonstrated production defect, if present.
+- [x] Added direct matching cases for comments before and after namespace separators.
+- [x] Covered named, wildcard, and explicit empty namespace selectors.
+- [x] Covered escaped literal pipes in unqualified attribute names.
+- [x] Added computed-style cascade assertions for the matching namespaced attribute rules.
+- [x] Kept all regression coverage in root `css_test.go`; no production defect has been demonstrated yet.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 539.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
