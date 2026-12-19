@@ -85,6 +85,22 @@ page.OnRequest(func(req *http.Request, resp *http.Response) {
 
 The initial JavaScript runtime uses a Go 1.23-compatible pure-Go Goja revision. Its limited DOM bridge supports document lookup/query, element creation, child insertion/removal, attributes, text and HTML-fragment operations. Scripts run sequentially after the full HTML document has been parsed; this is not a parser-time HTML execution model, and `async`/`defer` timing is not emulated. Module scripts and browser event-loop APIs remain unsupported. A script error returns a navigation error and leaves the previously committed page document intact.
 
+## Evaluating JavaScript on a page
+
+After a successful navigation, `Page.Eval(ctx, source)` evaluates code in that page's persistent JavaScript realm. It shares globals and the same `window` / `document` bridge used by supported classic scripts; separate Eval calls preserve global state. The method returns the last expression converted to a Go value (Goja's `Export` representation); JavaScript `null` and `undefined` both return `nil`.
+
+```go
+value, err := page.Eval(ctx, `globalThis.answer = 40 + 2; answer`)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(value) // 42
+```
+
+A successful subsequent navigation installs a fresh JavaScript realm for the new document. Eval before a successful navigation returns an error. Each evaluation is bounded by the script source-size and execution-time limits and can be interrupted through its context. Runtime calls are serialized per Page. Eval-triggered DOM changes are delivered through `Page.OnChange` after evaluation returns.
+
+**Security and limitations:** Eval executes trusted caller-supplied code with access to the page's DOM bridge; it is not a sandbox for untrusted JavaScript. The runtime remains an incomplete browser subset: timers, event-loop scheduling, modules, async tasks, fetch/XHR and full browser APIs are not provided.
+
 ## Current capabilities
 
 - Create a browser instance and isolated page objects.
