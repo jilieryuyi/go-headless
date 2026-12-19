@@ -1098,7 +1098,7 @@ func TestElementQuerySelectorInvalidReceiver(t *testing.T) {
 
 
 func TestElementMutationsNotifyOwningDocument(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader("<html><body><div id='target'><span>old</span></div></body></html>"))
+	doc, err := parseDocument(strings.NewReader("<html><body><div id='target'><span id='old'>old</span></div><p id='new'>new</p></body></html>"))
 	if err != nil { t.Fatal(err) }
 	changes := 0
 	doc.onChange = func() { changes++ }
@@ -1115,4 +1115,8 @@ func TestElementMutationsNotifyOwningDocument(t *testing.T) {
 	if got := target.TextContent(); got != "updated" {
 		t.Fatalf("TextContent() = %q, want updated", got)
 	}
+	if err := target.AppendChild(doc.GetElementByID("new")); err != nil { t.Fatal(err) }
+	if changes != 4 { t.Fatalf("tree insertion notifications = %d, want 4", changes) }
+	if err := doc.GetElementByID("old").Remove(); err != nil { t.Fatal(err) }
+	if changes != 5 { t.Fatalf("tree removal notifications = %d, want 5", changes) }
 }
