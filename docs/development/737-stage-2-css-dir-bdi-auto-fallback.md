@@ -1,6 +1,6 @@
 # Stage 737 — CSS `:dir()` default-`auto` behavior for `bdi`
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head CI queued**
 
 ## Context
 
@@ -8,9 +8,9 @@ HTML `bdi` elements default to automatic directionality even when the `dir` attr
 
 ## Scope and acceptance criteria
 
-- [ ] Add selector integration fixtures for empty and neutral-only `bdi` elements nested under an RTL ancestor.
-- [ ] Verify both match `:dir(ltr)` and do not match `:dir(rtl)`.
-- [ ] Add mixed-script and neutral-prefix cases to lock down first-strong behavior for the default-`auto` `bdi` state.
+- [x] Add selector integration fixtures for empty and neutral-only `bdi` elements nested under an RTL ancestor.
+- [x] Verify both match `:dir(ltr)` and do not match `:dir(rtl)`.
+- [x] Add mixed-script and neutral-prefix cases to lock down first-strong behavior for the default-`auto` `bdi` state.
 - [ ] Keep all regressions in root `css_test.go`; change production code only if a real mismatch is reproduced.
 - [ ] Track Go Test/Vet and CSS fuzz independently; do not block later work on CI delays or failures.
 
@@ -23,5 +23,11 @@ HTML `bdi` elements default to automatic directionality even when the `dir` attr
 ## Progress
 
 - [x] Plan archived before implementation.
-- [ ] Add default-`auto` `bdi` fallback and ordering cases.
+- [x] Add default-`auto` `bdi` fallback and ordering cases in root `css_test.go` (test commit `dde09013da91a767c9547f1a3f856aa0a600f084`).
 - [ ] Record exact-head CI outcomes.
+
+
+## CI
+
+- [ ] Go Test/Vet [50491978586](https://github.com/jilieryuyi/go-headless/actions/runs/50491978586) queued.
+- [ ] CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) queued.
