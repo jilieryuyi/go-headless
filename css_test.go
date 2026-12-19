@@ -14634,3 +14634,21 @@ func TestCSSWhitespaceSplitKeepsEscapedIdentifiersAndEndsNumericDimensions(t *te
 		})
 	}
 }
+
+
+func TestCSSVarBackedDeclarationsDeferPropertyGrammarValidation(t *testing.T) {
+	declarations := parseCSSDeclarations(`overflow: var(--axes); overflow-x: var(--axis); margin: var(--box); padding: var(--box); border-width: var(--widths);`)
+	for _, property := range []string{"overflow", "overflow-x", "margin", "padding", "border-width"} {
+		if declaration, ok := declarations[property]; !ok || !containsCSSVarFunction(declaration.value) {
+			t.Errorf("%s declaration = %#v (present=%v), want retained var()-backed declaration", property, declaration, ok)
+		}
+	}
+
+	invalid := parseCSSDeclarations("overflow: visible sideways; margin: 1px 2px 3px 4px 5px;")
+	if _, ok := invalid["overflow"]; ok {
+		t.Error("invalid non-var overflow declaration must still be rejected during parsing")
+	}
+	if _, ok := invalid["margin"]; ok {
+		t.Error("invalid non-var margin declaration must still be rejected during parsing")
+	}
+}
