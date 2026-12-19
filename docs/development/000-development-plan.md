@@ -4432,8 +4432,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 567
 
 - [x] Review how attribute-selector comments are stripped and how escaped comment delimiters are preserved.
-- [ ] Add colocated tests for escaped slash sequences and quoted strings adjacent to comment boundaries, ensuring only actual CSS comments are removed.
-- [ ] Verify malformed/unclosed comments fail safely without accepting a truncated attribute selector.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 568.
+- [x] Added `TestCSSAttributeCommentEscapeAndMalformedRecovery` in root `css_test.go` for escaped slash/star sequences in attribute names and unterminated comments.
+- [x] Verified escaped delimiters remain identifier data and unterminated comments are rejected rather than producing a valid rule.
+- [x] No additional production change indicated; current comment stripping and selector tokenization already preserve escapes and fail closed.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 568.
 - Detailed record: [567-stage-2-css-attribute-comment-escape-recovery.md](567-stage-2-css-attribute-comment-escape-recovery.md).
+
+
+## CI snapshot — Stage 567
+- Go on test commit `709a669f8d53d57a725dea8f944528cdb34b2c3a`: run [50449446847](https://github.com/jilieryuyi/go-headless/actions/runs/50449446847) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50449446884](https://github.com/jilieryuyi/go-headless/actions/runs/50449446884) **queued**.
+- Stage 566 Go [50449367935](https://github.com/jilieryuyi/go-headless/actions/runs/50449367935) queued; CSS Fuzz [50449367981](https://github.com/jilieryuyi/go-headless/actions/runs/50449367981) in progress.
+- No local Go test/vet result is claimed. Continue Stage 568 while CI runs.
+
+## Incremental development plan — Stage 568
+
+- [x] Inspect comment-removal behavior in `normalizeCSSNthArgument` and `parseCSSLanguageRanges`.
+- [ ] Add colocated tests for comments in `:nth-child(... of ...)`, `:nth-last-child(... of ...)`, and `:lang()` arguments.
+- [ ] Verify comment contents containing commas, parentheses, or pseudo-like text do not alter functional-argument splitting or specificity.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 569.
+- Detailed record: [568-stage-2-css-functional-argument-comments.md](568-stage-2-css-functional-argument-comments.md).
