@@ -15480,3 +15480,37 @@ func TestCSSNotRejectsCommentOnlyMembers(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSHasRelativeSelectorCommentsPreserveLeadingCombinators verifies
+// comments do not consume or synthesize leading relative-selector combinators.
+func TestCSSHasRelativeSelectorCommentsPreserveLeadingCombinators(t *testing.T) {
+	for _, tc := range []struct {
+		name, source, want string
+	}{
+		{name: "child sibling and descendant branches", source: ":has(/* before */ > /* after */ .child, /* before */ + /* after */ .next, /* before */ ~ /* after */ .later, /* descendant */ .deep)", want: ":has(> .child, + .next, ~ .later, .deep)"},
+		{name: "nested forgiving is", source: ":has(> :is(.active, /* empty */, .fallback))", want: ":has(> :is(.active, .fallback))"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := normalizeCSSCompound(tc.source)
+			if !ok || got != tc.want {
+				t.Fatalf("normalizeCSSCompound(%q) = %q, %v; want %q, true", tc.source, got, ok, tc.want)
+			}
+		})
+	}
+}
+
+// TestCSSHasRejectsCommentOnlyRelativeBranches verifies :has() rejects
+// comment-only members instead of silently treating the list as forgiving.
+func TestCSSHasRejectsCommentOnlyRelativeBranches(t *testing.T) {
+	for _, source := range []string{
+		":has(/* leading */, > .child)",
+		":has(> .child, /* middle */, + .next)",
+		":has(> .child, /**/)",
+		":has(/* only comment */)",
+	} {
+		if got, ok := normalizeCSSCompound(source); ok {
+			t.Errorf("normalizeCSSCompound(%q) = %q, true; want rejection", source, got)
+		}
+	}
+}
