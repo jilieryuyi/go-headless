@@ -22,7 +22,7 @@ Verify that CSS comment removal preserves token adjacency semantics before borde
 - [x] Add `TestCSSVarBorderShorthandCommentRemovalPreservesTokenBoundaries` in root `css_test.go` for comment-joined tokens, comment-adjacent whitespace, and both cases through variable fallback.
 - [x] Source audit confirms comment removal does not synthesize whitespace and the existing tokenizer preserves the expected boundaries; no `css.go` change was justified by this matrix.
 - [ ] Focused/full tests and vet: not independently run in this environment.
-- [ ] Go CI [50424334846](https://github.com/jilieryuyi/go-headless/actions/runs/50424334846) is queued and CSS fuzz [50424334795](https://github.com/jilieryuyi/go-headless/actions/runs/50424334795) is in progress for test commit `e35b15752369738a51cca49adbd061649f7761a9`. A follow-up cleanup commit `1037ae7` has no run visible yet; check exact-head runs again later.
+- [ ] Exact test-head Go CI [50424388438](https://github.com/jilieryuyi/go-headless/actions/runs/50424388438) and CSS fuzz [50424388460](https://github.com/jilieryuyi/go-headless/actions/runs/50424388460) are both queued for `1037ae712d7370f4f424adfe8e36cbae18e6717a`. The earlier test commit's Go CI [50424334846](https://github.com/jilieryuyi/go-headless/actions/runs/50424334846) remains queued and CSS fuzz [50424334795](https://github.com/jilieryuyi/go-headless/actions/runs/50424334795) remains in progress. CI does not block Stage 439.
 
 ## Status
 
