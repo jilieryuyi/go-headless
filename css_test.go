@@ -27639,6 +27639,7 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<input id="auto-input-empty" type="text" dir="auto" value="123 !!!">
 			<textarea id="auto-textarea" dir="auto">123 שלום</textarea>
 			<textarea id="auto-textarea-ltr" dir="auto">123 hello</textarea>
+			<div id="auto-textarea-nested-exclusion" dir="auto"><textarea>שלום</textarea>English</div>
 			<div id="auto-nested-dir" dir="auto"><span dir="rtl">שלום</span>English</div>
 			<div id="auto-nested-auto" dir="auto"><span dir="auto">שלום</span>English</div>
 			<div id="auto-nested-invalid" dir="auto"><span dir="invalid">שלום</span>English</div>
@@ -27726,6 +27727,7 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(ltr)", "auto-input-empty", true},
 		{":dir(rtl)", "auto-textarea", true},
 		{":dir(ltr)", "auto-textarea-ltr", true},
+		{":dir(ltr)", "auto-textarea-nested-exclusion", true},
 		{":dir(ltr)", "auto-nested-dir", true},
 		{":dir(ltr)", "auto-nested-auto", true},
 		{":dir(rtl)", "auto-nested-invalid", true},
