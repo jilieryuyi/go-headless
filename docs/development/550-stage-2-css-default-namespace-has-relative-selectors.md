@@ -11,9 +11,9 @@ Verify stylesheet default element namespace context reaches relative selector ca
 
 ## Progress
 - [x] Inspected `matchesCSSHas` and `matchesCSSRelativeSelector`; relative candidates use namespace-aware compound matching.
-- [ ] Add direct-child and descendant namespace propagation regressions.
-- [ ] Add nested functional and attribute-only control cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added direct-child and descendant relative selector cases using interleaved HTML and SVG descendants.
+- [x] Added nested `:is()` and attribute-only relative selector control cases.
+- [x] No production-code defect demonstrated; existing namespace-aware relative matching is retained.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 551 regardless of CI queue/failure.
 
@@ -23,4 +23,7 @@ Verify stylesheet default element namespace context reaches relative selector ca
 - Attribute-only relative selectors remain namespace agnostic.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
+
+## Source correction
+The appended Go test initially contained an escaped raw-string delimiter from the write payload. It was corrected in a follow-up commit before CI validation.
