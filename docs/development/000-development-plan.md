@@ -6960,3 +6960,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Go run [50492519014](https://github.com/jilieryuyi/go-headless/actions/runs/50492519014) exposed an incorrect filtered `:nth-child(of ...)` test expectation, not a production defect.
 - [x] Corrected the expectation in test commit `8f5155fcb2ae04468d04ee0a661da147287f772c`.
 - [x] Corrected-head Go Test/Vet [50492738661](https://github.com/jilieryuyi/go-headless/actions/runs/50492738661) passed; CSS fuzz [50492738612](https://github.com/jilieryuyi/go-headless/actions/runs/50492738612) running.
+
+
+## Incremental development plan — Stage 741
+
+- [ ] Add explicit `dir=auto`, `dir=ltr`, and `dir=rtl` cases for `bdi`, including ASCII case folding and conflicting content.
+- [ ] Keep tests in root `css_test.go`; production changes require a reproduced mismatch.
+- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- Detailed record: [741-stage-2-css-dir-bdi-explicit-direction-states.md](741-stage-2-css-dir-bdi-explicit-direction-states.md).
