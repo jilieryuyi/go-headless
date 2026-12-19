@@ -6702,3 +6702,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted matching, serialization round-trip, specificity, and computed style.
 - [ ] Exact-head Go [50455901197](https://github.com/jilieryuyi/go-headless/actions/runs/50455901197) queued; CSS Fuzz [50455901245](https://github.com/jilieryuyi/go-headless/actions/runs/50455901245) in progress.
 - Detailed record: [611-stage-2-css-escaped-identifiers-functional-roundtrip.md](development/611-stage-2-css-escaped-identifiers-functional-roundtrip.md).
+
+## Recent CSS selector progress — Stage 612
+
+- [x] Added regression coverage for NUL and out-of-range CSS hexadecimal escapes normalizing to U+FFFD inside `:has()` and nested `:is()`.
+- [x] Verified the test asserts matching, round-trip serialization, specificity, and computed-style cascade.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation remain pending; CI does not block further development.
+- [Stage 612 — CSS functional replacement-character round-trip](development/612-stage-2-css-functional-replacement-character-roundtrip.md)
