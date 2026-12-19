@@ -5187,8 +5187,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added crossed/mismatched nested-delimiter rejection tests.
 - [x] Added escaped-versus-real combinator tokenization coverage.
 - [x] Kept all regression tests in root `css_test.go`; no production defect was demonstrated.
-- [ ] Run focused/full Go tests and vet where available.
-- [ ] Trigger and inspect exact-commit CI; failures or queued jobs do not stop subsequent stages.
+- [x] Recorded CI compile failures and corrected the malformed escaped-comma fuzz seed plus the redundant malformed selector-fixture statement.
+- [ ] Re-run focused/full Go tests and vet on corrected HEAD; validation remains pending.
+- [ ] Inspect exact-commit CI; failures or queued jobs do not stop subsequent stages.
 - Detailed record: [521-stage-2-css-escaped-structural-delimiters.md](development/521-stage-2-css-escaped-structural-delimiters.md).
 
 
@@ -5211,6 +5212,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added six-digit escape and CRLF optional-terminator regression tests.
 - [x] Verified the following actual combinator remains structural.
 - [x] No production-code defect was demonstrated; production code was left unchanged.
-- [ ] Run focused/full Go tests and vet where available.
+- [x] Recorded CI compile failures and corrected two malformed Go test-fixture statements on `main`.
+- [ ] Re-run focused/full Go tests and vet on corrected HEAD; validation remains pending.
 - [ ] Inspect exact-commit CI without blocking further stages.
 - Detailed record: [523-stage-2-css-escape-crlf-boundaries.md](development/523-stage-2-css-escape-crlf-boundaries.md).
