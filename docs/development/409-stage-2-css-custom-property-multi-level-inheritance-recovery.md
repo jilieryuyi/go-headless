@@ -15,10 +15,10 @@ Exercise computed custom-property inheritance through multiple DOM levels when i
 
 - [x] Confirmed Stage 407 and Stage 408 records both say `IMPLEMENTED; VALIDATION PENDING`; corrected stale `PLANNED` labels in `docs/roadmap.md`.
 - [x] Reviewed `computeNodeStyleCached`, `applyCSSWideValue`, and existing custom-property tests; the targeted multi-level + multiple-stylesheet combination is not explicitly covered.
-- [ ] Add regression tests to root `css_test.go`.
-- [ ] Fix any demonstrated defect and run focused tests where execution is available.
-- [ ] Record exact-head Go CI and CSS fuzz status; CI failure or delay does not block Stage 410.
+- [x] Add `TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels` in root `css_test.go` (`61c758e`) covering invalid intermediate overrides, explicit `inherit`/`unset`, `initial` plus use-site fallback, and later stylesheet source order.
+- [x] Existing inheritance/cascade implementation matches the targeted cases by code inspection; no `css.go` change was justified.
+- [ ] Go CI [50420561435](https://github.com/jilieryuyi/go-headless/actions/runs/50420561435) and CSS fuzz [50420561476](https://github.com/jilieryuyi/go-headless/actions/runs/50420561476) are queued for `61c758e`. Local Go tests/vet have not been run in this environment. CI does not block Stage 410.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
