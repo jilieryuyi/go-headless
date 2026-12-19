@@ -18,7 +18,7 @@ Verify variable substitution correctly finds function boundaries and splits fall
 - [x] Add `TestCSSVarSubstitutionInsideNestedFunctionsPreservesCommas` in root `css_test.go`, covering nested functions, nested `var()` calls, and comma-containing bracket/brace payloads.
 - [x] No implementation change justified by static audit; existing typed-stack handling matches the new regression cases.
 - [ ] Focused/full tests and `go vet` not independently run through the available GitHub connector.
-- [x] Test commit `c202c3c9ca89e6a0c81dec2f8b294350b7fe13d2` checked; workflow runs: none returned.
+- [x] Test commit `c202c3c9ca89e6a0c81dec2f8b294350b7fe13d2` checked; [Go 50427064363](https://github.com/jilieryuyi/go-headless/actions/runs/50427064363) queued and [CSS fuzz 50427064322](https://github.com/jilieryuyi/go-headless/actions/runs/50427064322) in progress.
 
 ## Status
 
