@@ -6785,3 +6785,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep CSS tests in root css_test.go; production changes require a reproduced defect.
 - [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
 - Detailed record: [725-stage-2-css-dir-argument-normalization.md](725-stage-2-css-dir-argument-normalization.md).
+
+
+### Stage 724 validation closure
+- [x] Go Test/Vet [50489079467](https://github.com/jilieryuyi/go-headless/actions/runs/50489079467) passed on Ubuntu/macOS/Windows.
+- [x] CSS fuzz [50489079461](https://github.com/jilieryuyi/go-headless/actions/runs/50489079461) completed successfully.
+
+## Incremental development plan — Stage 726
+
+- [x] Restrict `bdi`, `script`, `style`, and nested `textarea` scan exclusions to HTML-namespace descendants.
+- [x] Preserve root-vs-descendant semantics so a root element's own auto-directionality scan is not suppressed by its local name.
+- [x] Cover foreign SVG lookalikes and nested HTML special elements in root `css_test.go`.
+- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Detailed record: [726-stage-2-css-dir-html-subtree-exclusions.md](726-stage-2-css-dir-html-subtree-exclusions.md).
