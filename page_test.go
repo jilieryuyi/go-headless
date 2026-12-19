@@ -1414,3 +1414,112 @@ func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t 
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
 }
+
+
+// Stage 790: Eval is not transactional; DOM effects preceding a runtime error
+// remain committed and are still reported to OnChange.
+func TestPageEvalMutationBeforeErrorPersistsAndNotifies(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><head><title>before</title></head><body><div id="target"></div></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	_, evalErr := page.Eval(context.Background(), `document.getElementById("target").setAttribute("data-before-error", "kept"); throw new Error("after mutation")`)
+	if evalErr == nil || !strings.Contains(evalErr.Error(), "after mutation") {
+		t.Fatalf("Eval error = %v, want JavaScript exception after mutation", evalErr)
+	}
+	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-before-error"); !ok || got != "kept" {
+		t.Fatalf("DOM mutation after failed Eval = %q, %v; want kept, true", got, ok)
+	}
+	if changes != 1 {
+		t.Fatalf("OnChange calls after failed Eval = %d, want 1", changes)
+	}
+}
+
+// Cancellation interrupts the runtime but does not roll back DOM mutations
+// that the script completed before entering its non-terminating section.
+func TestPageEvalMutationBeforeCancellationPersistsAndNotifies(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><head><title>before</title></head><body><div id="target"></div></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	ctx, cancel := context.WithCancel(context.Background())
+	result := make(chan error, 1)
+	go func() {
+		_, evalErr := page.Eval(ctx, `document.getElementById("target").setAttribute("data-before-cancel", "kept"); while (true) {}`)
+		result <- evalErr
+	}()
+	// The synchronous DOM mutation occurs before the infinite loop. Cancellation
+	// is intentionally external so the test exercises Goja's interrupt watcher.
+	time.Sleep(50 * time.Millisecond)
+	cancel()
+	select {
+	case evalErr := <-result:
+		if !errors.Is(evalErr, context.Canceled) {
+			t.Fatalf("Eval error = %v, want context.Canceled", evalErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("context cancellation did not interrupt Eval")
+	}
+	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-before-cancel"); !ok || got != "kept" {
+		t.Fatalf("DOM mutation after canceled Eval = %q, %v; want kept, true", got, ok)
+	}
+	if changes != 1 {
+		t.Fatalf("OnChange calls after canceled Eval = %d, want 1", changes)
+	}
+}
+
+// OnChange is post-execution notification: a callback may replace the page,
+// but that must not retroactively change the already completed Eval result.
+func TestPageEvalResultSurvivesReentrantOnChangeNavigation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/replacement" {
+			_, _ = w.Write([]byte(`<html><head><title>replacement</title></head><body></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><head><title>before</title></head><body><div id="target"></div></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatal(err) }
+
+	replaced := false
+	var replacementErr error
+	page.OnChange(func(*Document) {
+		if replaced { return }
+		replaced = true
+		replacementErr = page.Navigate(context.Background(), server.URL+"/replacement")
+	})
+	value, evalErr := page.Eval(context.Background(), `document.getElementById("target").setAttribute("data-eval", "done"); 42`)
+	if evalErr != nil {
+		t.Fatalf("Eval returned an error after its OnChange callback navigated: %v", evalErr)
+	}
+	if fmt.Sprint(value) != "42" {
+		t.Fatalf("Eval result = %v, want 42", value)
+	}
+	if replacementErr != nil { t.Fatalf("reentrant replacement navigation: %v", replacementErr) }
+	if title, err := page.Title(); err != nil || title != "replacement" {
+		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
+	}
+}
