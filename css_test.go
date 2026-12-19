@@ -19200,13 +19200,14 @@ func TestCSSAttributeNamespaceRoundTripMatrix(t *testing.T) {
 		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
 	}
 	properties := []string{"color", "background-color", "border-color", "outline-color", "text-decoration-color"}
+	expectedValues := []string{"red", "blue", "green", "purple", "orange"}
 	before := computeNodeStyle(node, rules)
 	for i, rule := range rules {
 		if !rule.selectors[0].matches(node) {
 			t.Errorf("original selector %q did not match", rule.selectors[0].parts)
 		}
 		serialized := serializeCSSSelectorList(rule.selectors)
-		roundTrip := parseCSS(namespacePrelude+serialized+` { `+properties[i]+`: roundtrip; }`, 0)
+		roundTrip := parseCSS(namespacePrelude+serialized+` { `+properties[i]+`: `+expectedValues[i]+`; }`, 0)
 		if len(roundTrip) != 1 {
 			t.Fatalf("round-trip selector %q returned %d rules, want 1", serialized, len(roundTrip))
 		}
@@ -19216,8 +19217,8 @@ func TestCSSAttributeNamespaceRoundTripMatrix(t *testing.T) {
 		if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(rule.selectors[0]); got != want {
 			t.Errorf("round-trip specificity for %q = %+v, want %+v", serialized, got, want)
 		}
-		if got := computeNodeStyle(node, roundTrip)[properties[i]]; got != "roundtrip" {
-			t.Errorf("round-trip cascade property %s = %q, want roundtrip", properties[i], got)
+		if got := computeNodeStyle(node, roundTrip)[properties[i]]; got != before[properties[i]] {
+			t.Errorf("round-trip cascade property %s = %q, want %q", properties[i], got, before[properties[i]])
 		}
 	}
 	for _, property := range properties {
