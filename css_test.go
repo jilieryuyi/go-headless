@@ -14788,3 +14788,35 @@ func TestCSSNamespaceAttributeContextPropagatesThroughHasRelativeSelectors(t *te
 }
 
 
+
+
+// TestCSSNamespaceContextPropagatesThroughHasSiblingRelativeSelectors verifies
+// namespace-qualified adjacent/general sibling selectors and nested :is()
+// selector lists inside :has().
+func TestCSSNamespaceContextPropagatesThroughHasSiblingRelativeSelectors(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "svg", Namespace: "urn:svg"}
+	subject := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	mathSibling := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	svgSibling := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg"}
+	wrongNamespaceSibling := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	parent.AppendChild(subject)
+	parent.AppendChild(mathSibling)
+	parent.AppendChild(svgSibling)
+	parent.AppendChild(wrongNamespaceSibling)
+
+	rules := parseCSS(`@namespace svg "urn:svg";
+		@namespace math "urn:math";
+		svg|g:has(+ math|rect) { color: red; }
+		svg|g:has(~ svg|circle) { background-color: blue; }
+		svg|g:has(~ :is(math|rect, svg|circle)) { outline-color: green; }
+		svg|g:has(+ svg|rect) { border-color: purple; }`, 0)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+	for index, want := range []bool{true, true, true, false} {
+		if got := rules[index].selectors[0].matches(subject); got != want {
+			t.Errorf("selector %q matches subject = %v, want %v",
+				rules[index].selectors[0].parts, got, want)
+		}
+	}
+}
