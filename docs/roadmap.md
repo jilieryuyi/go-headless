@@ -4997,8 +4997,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Preserve eager validation for declarations without `var()`.
 - [x] Add a colocated parser regression in root `css_test.go`.
 - [x] Defer grammar validation until substitution, then apply CSS unset behavior to longhands controlled by invalid shorthand candidates while preserving cascade metadata.
-- [x] Correct colocated regressions to assert unset behavior and avoid checking unrelated synthetic shorthand defaults.
-- [ ] Exact-head Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) and CSS Fuzz [50438230156](https://github.com/jilieryuyi/go-headless/actions/runs/50438230156) pending.
+- [x] Allow authored single CSS-wide keywords and reject mixed CSS-wide components.
+- [x] Model initial background-color as transparent and repair colocated shorthand fixtures.
+- [ ] Latest Go [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461) and CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412) pending.
 - Detailed record: [504-stage-2-css-var-property-grammar-after-substitution.md](development/504-stage-2-css-var-property-grammar-after-substitution.md).
 
 
@@ -5008,7 +5009,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Fix namespace prefix scanning when a hexadecimal escape consumes its whitespace terminator before a quoted namespace URI.
 - [x] Correct doubled-backslash raw-string fixtures for escaped URL function names and whitespace-separated lookalikes.
 - [x] Keep namespace parser tests in root `css_test.go`.
-- [ ] Verify exact-head Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) and CSS Fuzz [50438230156](https://github.com/jilieryuyi/go-headless/actions/runs/50438230156); CI failures do not block Stage 506.
+- [x] Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) no longer reports escaped namespace prefix/URL function token failures; unrelated namespace integration and selector failures remain.
+- [ ] Verify latest Go [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461) and CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412); CI failures do not block Stage 506.
 - Detailed record: [505-stage-2-css-namespace-escaped-token-boundaries.md](development/505-stage-2-css-namespace-escaped-token-boundaries.md).
 
 
