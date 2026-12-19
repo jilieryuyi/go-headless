@@ -12,6 +12,7 @@ import (
 // Document is the parsed HTML document for a Page.
 type Document struct {
 	root *xhtml.Node
+	onChange func()
 }
 
 func newDocument() *Document {
@@ -59,7 +60,7 @@ func (d *Document) GetElementByID(id string) *Element {
 	if node == nil {
 		return nil
 	}
-	return &Element{node: node}
+	return &Element{node: node, document: d}
 }
 
 // QuerySelector returns the first match for the supported selector subset:
@@ -90,7 +91,7 @@ func (d *Document) QuerySelectorAll(selector string) []*Element {
 	var result []*Element
 	walk(d.root, func(n *xhtml.Node) {
 		if n.Type == xhtml.ElementNode && predicate(n) {
-			result = append(result, &Element{node: n})
+			result = append(result, &Element{node: n, document: d})
 		}
 	})
 	return result
@@ -102,7 +103,7 @@ func (d *Document) GetElementsByTagName(tagName string) []*Element {
 	if d == nil || d.root == nil || tagName == "" {
 		return nil
 	}
-	return collectElements(d.root, true, func(node *xhtml.Node) bool {
+	return collectElements(d.root, true, d, func(node *xhtml.Node) bool {
 		return tagName == "*" || strings.EqualFold(node.Data, tagName)
 	})
 }
@@ -117,7 +118,7 @@ func (d *Document) GetElementsByClassName(classNames string) []*Element {
 	if len(tokens) == 0 {
 		return nil
 	}
-	return collectElements(d.root, true, func(node *xhtml.Node) bool {
+	return collectElements(d.root, true, d, func(node *xhtml.Node) bool {
 		return elementHasClassTokens(node, tokens)
 	})
 }
@@ -145,7 +146,7 @@ func (e *Element) QuerySelectorAll(selector string) []*Element {
 	if !ok {
 		return nil
 	}
-	return collectElements(e.node, false, predicate)
+	return collectElements(e.node, false, e.document, predicate)
 }
 
 // HTML serializes the document tree.
@@ -163,6 +164,7 @@ func (d *Document) HTML() (string, error) {
 // Element is a lightweight handle to an HTML element.
 type Element struct {
 	node *xhtml.Node
+	document *Document
 }
 
 // DOMTokenList is a live, ordered-set view of an element's class attribute.
@@ -530,7 +532,7 @@ func (e *Element) GetElementsByTagName(tagName string) []*Element {
 	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode || tagName == "" {
 		return nil
 	}
-	return collectElements(e.node, false, func(node *xhtml.Node) bool {
+	return collectElements(e.node, false, e.document, func(node *xhtml.Node) bool {
 		return tagName == "*" || strings.EqualFold(node.Data, tagName)
 	})
 }
@@ -545,7 +547,7 @@ func (e *Element) GetElementsByClassName(classNames string) []*Element {
 	if len(tokens) == 0 {
 		return nil
 	}
-	return collectElements(e.node, false, func(node *xhtml.Node) bool {
+	return collectElements(e.node, false, e.document, func(node *xhtml.Node) bool {
 		return elementHasClassTokens(node, tokens)
 	})
 }
@@ -559,7 +561,7 @@ func (e *Element) ParentElement() *Element {
 	if parent == nil || parent.Type != xhtml.ElementNode {
 		return nil
 	}
-	return &Element{node: parent}
+	return &Element{node: parent, document: e.document}
 }
 
 // Children returns the element children in document order, skipping text and
@@ -571,7 +573,7 @@ func (e *Element) Children() []*Element {
 	var children []*Element
 	for child := e.node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type == xhtml.ElementNode {
-			children = append(children, &Element{node: child})
+			children = append(children, &Element{node: child, document: e.document})
 		}
 	}
 	return children
@@ -584,7 +586,7 @@ func (e *Element) FirstElementChild() *Element {
 	}
 	for child := e.node.FirstChild; child != nil; child = child.NextSibling {
 		if child.Type == xhtml.ElementNode {
-			return &Element{node: child}
+			return &Element{node: child, document: e.document}
 		}
 	}
 	return nil
@@ -597,7 +599,7 @@ func (e *Element) LastElementChild() *Element {
 	}
 	for child := e.node.LastChild; child != nil; child = child.PrevSibling {
 		if child.Type == xhtml.ElementNode {
-			return &Element{node: child}
+			return &Element{node: child, document: e.document}
 		}
 	}
 	return nil
@@ -610,7 +612,7 @@ func (e *Element) NextElementSibling() *Element {
 	}
 	for sibling := e.node.NextSibling; sibling != nil; sibling = sibling.NextSibling {
 		if sibling.Type == xhtml.ElementNode {
-			return &Element{node: sibling}
+			return &Element{node: sibling, document: e.document}
 		}
 	}
 	return nil
@@ -623,7 +625,7 @@ func (e *Element) PreviousElementSibling() *Element {
 	}
 	for sibling := e.node.PrevSibling; sibling != nil; sibling = sibling.PrevSibling {
 		if sibling.Type == xhtml.ElementNode {
-			return &Element{node: sibling}
+			return &Element{node: sibling, document: e.document}
 		}
 	}
 	return nil
@@ -636,6 +638,7 @@ func (e *Element) AppendChild(child *Element) error {
 	}
 	detachElementNode(child.node)
 	e.node.AppendChild(child.node)
+	e.notifyChange()
 	return nil
 }
 
@@ -650,6 +653,7 @@ func (e *Element) PrependChild(child *Element) error {
 	} else {
 		e.node.InsertBefore(child.node, e.node.FirstChild)
 	}
+	e.notifyChange()
 	return nil
 }
 
@@ -673,6 +677,7 @@ func (e *Element) ReplaceChild(newChild, oldChild *Element) error {
 	detachElementNode(newChild.node)
 	e.node.InsertBefore(newChild.node, oldChild.node)
 	e.node.RemoveChild(oldChild.node)
+	e.notifyChange()
 	return nil
 }
 
@@ -684,6 +689,7 @@ func (e *Element) Remove() error {
 	}
 	if e.node.Parent != nil {
 		e.node.Parent.RemoveChild(e.node)
+		e.notifyChange()
 	}
 	return nil
 }
@@ -731,7 +737,7 @@ func (e *Element) Closest(selector string) *Element {
 	}
 	for node := e.node; node != nil; node = node.Parent {
 		if node.Type == xhtml.ElementNode && predicate(node) {
-			return &Element{node: node}
+			return &Element{node: node, document: e.document}
 		}
 	}
 	return nil
@@ -765,6 +771,7 @@ func (e *Element) SetTextContent(value string) error {
 	if value != "" {
 		e.node.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: value})
 	}
+	e.notifyChange()
 	return nil
 }
 
@@ -798,6 +805,7 @@ func (e *Element) SetInnerHTML(markup string) error {
 	for _, child := range fragment {
 		e.node.AppendChild(child)
 	}
+	e.notifyChange()
 	return nil
 }
 
@@ -903,11 +911,12 @@ func (e *Element) SetAttribute(name, value string) error {
 	for i := range e.node.Attr {
 		if e.node.Attr[i].Namespace == "" && strings.EqualFold(e.node.Attr[i].Key, name) {
 			e.node.Attr[i].Key = name
-			e.node.Attr[i].Val = value
+			if e.node.Attr[i].Val != value { e.node.Attr[i].Val = value; e.notifyChange() }
 			return nil
 		}
 	}
 	e.node.Attr = append(e.node.Attr, xhtml.Attribute{Key: name, Val: value})
+	e.notifyChange()
 	return nil
 }
 
@@ -918,6 +927,7 @@ func (e *Element) RemoveAttribute(name string) {
 		return
 	}
 	name = strings.ToLower(name)
+	originalLength := len(e.node.Attr)
 	attrs := e.node.Attr[:0]
 	for _, attr := range e.node.Attr {
 		if attr.Namespace != "" || !strings.EqualFold(attr.Key, name) {
@@ -928,6 +938,15 @@ func (e *Element) RemoveAttribute(name string) {
 		e.node.Attr[i] = xhtml.Attribute{}
 	}
 	e.node.Attr = attrs
+	if len(attrs) != originalLength { e.notifyChange() }
+}
+
+func (d *Document) notifyChange() {
+	if d != nil && d.onChange != nil { d.onChange() }
+}
+
+func (e *Element) notifyChange() {
+	if e != nil && e.document != nil { e.document.notifyChange() }
 }
 
 func validHTMLAttributeName(name string) bool {
@@ -1310,14 +1329,14 @@ func findFirst(root *xhtml.Node, predicate func(*xhtml.Node) bool) *xhtml.Node {
 	return found
 }
 
-func collectElements(root *xhtml.Node, includeRoot bool, predicate func(*xhtml.Node) bool) []*Element {
+func collectElements(root *xhtml.Node, includeRoot bool, document *Document, predicate func(*xhtml.Node) bool) []*Element {
 	var result []*Element
 	walk(root, func(node *xhtml.Node) {
 		if (!includeRoot && node == root) || node.Type != xhtml.ElementNode {
 			return
 		}
 		if predicate(node) {
-			result = append(result, &Element{node: node})
+			result = append(result, &Element{node: node, document: document})
 		}
 	})
 	return result
