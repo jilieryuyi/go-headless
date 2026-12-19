@@ -10828,17 +10828,19 @@ func TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range []string{"invalid-margin", "invalid-padding", "invalid-border-width"} {
-		style, err := doc.ComputedStyle("#" + id)
+	for _, tc := range []struct{ id, property string }{
+		{id: "invalid-margin", property: "margin"},
+		{id: "invalid-padding", property: "padding"},
+		{id: "invalid-border-width", property: "border-width"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
 		if err != nil {
-			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
 		}
-		for _, property := range []string{"margin", "padding", "border-width"} {
-			if _, ok := style.Get(property); ok {
-				t.Errorf("#%s unexpectedly retained invalid %s shorthand", id, property)
-			}
+		if _, ok := style.Get(tc.property); ok {
+			t.Errorf("#%s unexpectedly retained invalid %s shorthand", tc.id, tc.property)
 		}
-		if id == "invalid-margin" {
+		if tc.id == "invalid-margin" {
 			if got, ok := style.Get("margin-left"); !ok || got != "0" {
 				t.Errorf("#invalid-margin margin-left = %q (present=%v), want initial 0 after invalid shorthand", got, ok)
 			}
