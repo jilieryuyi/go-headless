@@ -8895,7 +8895,7 @@ func TestCSSNamespaceURLFunctionAcceptsEscapedFunctionNames(t *testing.T) {
 	for _, statement := range []string{
 		`@namespace url("urn:literal");`,
 			`@namespace u\\72l("urn:escaped-hex-middle");`,
-			`@namespace \\75rl("urn:escaped-hex-leading");`,
+			`@namespace \75rl("urn:escaped-hex-leading");`,
 			`@namespace U\\72L("urn:escaped-mixed-case");`,
 			`@namespace p u\\72l("urn:prefixed-escaped");`,
 	} {
@@ -8924,7 +8924,7 @@ func FuzzCSSNamespaceAtRuleDeterminism(f *testing.F) {
 	for _, seed := range []string{
 			`@namespace url("urn:literal");`,
 				`@namespace u\\72l("urn:escaped-hex");`,
-				`@namespace \\75rl("urn:escaped-leading");`,
+				`@namespace \75rl("urn:escaped-leading");`,
 				`@namespace U\\72L(urn:unquoted);`,
 				`@namespace p u\\72l("urn:prefixed");`,
 				`@namespace urlx("urn:lookalike");`,
