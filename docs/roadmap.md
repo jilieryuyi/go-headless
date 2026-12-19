@@ -7384,3 +7384,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 657 Go test/vet result
 - [x] Language precedence/inheritance regression tests and Go test/vet passed on all three platforms; no production code change required.
 - [ ] Bounded CSS fuzz remains in progress.
+
+
+### Stage 656 final validation
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows.
+- [x] All five bounded CSS fuzz steps passed.
+
+### Stage 657 final validation
+- [x] Language precedence/inheritance tests and Go test/vet passed on all three platforms; no production change required.
+- [x] All five bounded CSS fuzz steps passed.
