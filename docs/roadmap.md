@@ -7861,8 +7861,33 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ## Stage 683 — Nested relational :has() specificity and matching
-- [ ] Cover nested :has() relational selectors where an outer child-relative :has() contains an inner child-relative :has().
-- [ ] Verify matching traverses both relational anchors and rejects a tree where the inner descendant condition is absent.
-- [ ] Verify specificity recursively accumulates the maximum inner and outer :has() argument specificity exactly once.
-- [ ] Assert cascade precedence and serialization round-trip preserve nested relational behavior.
-- [ ] Keep tests in root css_test.go; track exact-head Go and fuzz CI independently.
+- [x] Confirmed nested :has() is intentionally forbidden by the CSS selector grammar and replaced the invalid positive-match proposal with a rejection regression.
+- [x] Verified parseSelectorList rejects nested :has() and parseCSS discards the invalid rule.
+- [x] Avoided assigning specificity to a selector that is invalid by grammar.
+- [x] Asserted invalid nested relational selectors do not enter the stylesheet rule set.
+- [x] Kept rejection test in root css_test.go; track exact-head Go and fuzz CI independently.
+
+
+### Stage 681 CI diagnosis and correction
+- [x] Initial Go run 50468483888 failed on all three platforms because the positive fixture appended the candidate span to the document root instead of the :has() anchor; this was a test-fixture topology error, not a selector implementation defect.
+- [x] Corrected the fixture to append the candidate span to the anchor; correction commit 418c9a2cded110b8ce4662567dacb65658390dc2.
+- [ ] Exact-head rerun for the corrected fixture pending.
+
+### Stage 682 implementation checkpoint
+- [x] Added adjacent and subsequent sibling cases using span:not(:where(#blocked, .blocked)).item.
+- [x] Verified positive sibling match, negative class/ID matches, specificity isolation, cascade, and serialization.
+- [x] Tests remain in root css_test.go; implementation commit 2a86700ab32e901ec78bdff3b35270f3147e9301.
+- [ ] Exact-head Go/fuzz outcomes pending; earlier Go run included the Stage 681 fixture error.
+
+### Stage 683 grammar correction
+- [x] CSS forbids nesting :has() inside :has(); replaced the proposed invalid positive-match test with explicit rejection coverage.
+- [x] Added parseSelectorList and parseCSS rejection assertions in root css_test.go.
+- [x] Test commit 0cef626032ebed76739928196e346eac1c1b25af.
+- [ ] Exact-head Go/fuzz outcomes pending.
+
+
+## Stage 684 — :has() invalid nested relational branch recovery boundaries
+- [ ] Cover a selector list with one outer selector containing forbidden nested :has() and one independent valid selector branch.
+- [ ] Verify forgiving top-level selector-list parsing discards only the invalid branch where applicable, while :has()'s own relative selector list remains unforgiving.
+- [ ] Verify valid sibling/child :has() branches still match and invalid nested relational branches do not leak into serialization or computed style.
+- [ ] Keep tests in root css_test.go and track exact-head Go/fuzz independently.
