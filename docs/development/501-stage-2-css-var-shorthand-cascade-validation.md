@@ -16,7 +16,8 @@ Investigate the recurring Go CI failures in variable-backed shorthand expansion.
 
 - [x] Stage 500 corrected the bad-string test fixture and queued fresh exact-head validation.
 - [x] Go [50435268341](https://github.com/jilieryuyi/go-headless/actions/runs/50435268341) showed repeated failures in variable-backed shorthand component validation, cascade priority, and border-width expansion on Ubuntu/Windows, separate from the bad-string fixture issue.
-- [ ] Identify the smallest reproducible shorthand cascade defect.
+- [x] Narrowed the active failure family to shorthand expansion order: Go run [50435593806](https://github.com/jilieryuyi/go-headless/actions/runs/50435593806) reports variable-backed `margin`/`border-width` declarations losing against earlier longhands, including `TestCSSVarBoxModelShorthandPreservesCascadeMetadata` and `TestCSSVarBorderShorthandPreservesWidthCascadeMetadata`.
+- [ ] Add temporary diagnostic assertions for parsed declaration order and computed candidate metadata to isolate whether the loss occurs during parsing, substitution, or `applyCandidate`.
 - [ ] Implement and test the narrow correction.
 - [ ] Record exact-head CI outcomes.
 
