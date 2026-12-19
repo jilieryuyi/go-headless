@@ -2537,7 +2537,20 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 	if node == nil {
 		return "ltr"
 	}
-	if asciiLower(node.Data) == "input" {
+	if node.Namespace == "" && asciiLower(node.Data) == "input" {
+		inputType := "text"
+		for _, attr := range node.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+				inputType = asciiLower(strings.TrimSpace(attr.Val))
+				break
+			}
+		}
+		switch inputType {
+		case "", "text", "search", "tel", "url", "email":
+			// These input states derive automatic directionality from value.
+		default:
+			return "ltr"
+		}
 		for _, attr := range node.Attr {
 			if attr.Namespace == "" && asciiLower(attr.Key) == "value" {
 				if direction := cssFirstStrongInText(attr.Val); direction != "" {
@@ -2558,7 +2571,7 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 		}
 		if current.Type == xhtml.ElementNode {
 			tag := asciiLower(current.Data)
-			if tag == "script" || tag == "style" || tag == "textarea" {
+			if tag == "script" || tag == "style" || tag == "textarea" && !root {
 				return ""
 			}
 			if !root {
