@@ -1225,9 +1225,10 @@ func findCSSFunctionEnd(source string, open int) int {
 			if ch == quote {
 				quote = 0
 			} else if ch == '\n' || ch == '\r' || ch == '\f' {
-				// An unescaped newline ends a CSS bad-string token. Do not
-				// let a later quote hide the function's closing delimiter.
-				return -1
+				// An unescaped newline ends a CSS bad-string token. Resume
+				// scanning after the token so later delimiters can close the
+				// surrounding function and later fallback tokens stay visible.
+				quote = 0
 			}
 			continue
 		}
@@ -4435,7 +4436,10 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 			if ch == quote {
 				quote = 0
 			} else if ch == '\n' || ch == '\r' || ch == '\f' {
-				return trimCSSWhitespace(argument), "", false
+				// CSS bad-string tokens end before an unescaped newline.
+				// Continue at the next component value so a later top-level
+				// comma can still delimit the var() fallback.
+				quote = 0
 			}
 			continue
 		}
