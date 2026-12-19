@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	xhtml "golang.org/x/net/html"
+	"golang.org/x/text/language"
 )
 
 // ComputedStyle contains the supported, cascaded CSS property values for an element.
@@ -2457,7 +2458,13 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 		if !tagged {
 			continue
 		}
-		if matchesCSSLanguageRange(language, languageRange) {
+		canonicalLanguage, languageOK := canonicalizeCSSLanguageValue(language)
+		canonicalRange := languageRange
+		rangeOK := true
+		if !strings.Contains(languageRange, "*") {
+			canonicalRange, rangeOK = canonicalizeCSSLanguageValue(languageRange)
+		}
+		if languageOK && rangeOK && matchesCSSLanguageRange(canonicalLanguage, canonicalRange) {
 			return true
 		}
 	}
@@ -2467,6 +2474,22 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 // matchesCSSLanguageRange implements RFC 4647 extended filtering. A range
 // subtag may skip intervening non-singleton language-tag subtags; a singleton
 // extension subtag cannot be skipped.
+
+// canonicalizeCSSLanguageValue applies BCP 47 canonicalization. x/text reports
+// syntactically valid but unregistered subtags as ValueError; those values are
+// retained in lowercase so future or private registered subtags still undergo
+// RFC 4647 filtering rather than being silently discarded.
+func canonicalizeCSSLanguageValue(value string) (string, bool) {
+	tag, err := language.BCP47.Parse(value)
+	if err != nil {
+		if _, ok := err.(language.ValueError); ok {
+			return asciiLower(value), true
+		}
+		return "", false
+	}
+	return asciiLower(tag.String()), true
+}
+
 func matchesCSSLanguageRange(language, languageRange string) bool {
 	if languageRange == "*" {
 		return language != ""
