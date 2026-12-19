@@ -27630,6 +27630,12 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<p id="auto-ltr" dir="auto">123 hello</p>
 			<p id="auto-empty" dir="auto">123 !!!</p>
 			<p id="rtl-last" dir="rtl">آخر</p>
+			<div id="auto-nested-dir" dir="auto"><span dir="rtl">שלום</span>English</div>
+			<div id="auto-nested-auto" dir="auto"><span dir="auto">שלום</span>English</div>
+			<div id="auto-nested-invalid" dir="auto"><span dir="invalid">שלום</span>English</div>
+			<div id="auto-nested-bdi" dir="auto"><bdi>שלום</bdi>English</div>
+			<bdi id="bdi-auto">שלום</bdi>
+			<bdi id="bdi-invalid" dir="invalid">שלום</bdi>
 			<svg id="foreign">
 				<text id="foreign-mixed-dir" Dir="ltr"></text>
 				<text id="foreign-exact-dir" dir="ltr"></text>
@@ -27679,6 +27685,12 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(ltr)", "auto-ltr", true},
 		{":dir(ltr)", "auto-empty", true},
 		{":dir(rtl)", "rtl-last", true},
+		{":dir(ltr)", "auto-nested-dir", true},
+		{":dir(ltr)", "auto-nested-auto", true},
+		{":dir(rtl)", "auto-nested-invalid", true},
+		{":dir(ltr)", "auto-nested-bdi", true},
+		{":dir(rtl)", "bdi-auto", true},
+		{":dir(rtl)", "bdi-invalid", true},
 		{":dir(rtl)", "foreign-mixed-dir", true},
 		{":dir(ltr)", "foreign-mixed-dir", false},
 		{":dir(ltr)", "foreign-exact-dir", true},
