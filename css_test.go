@@ -15181,9 +15181,9 @@ func TestCSSSelectorListKeepsEscapedAndNestedCommasWithinTheirComponents(t *test
 func TestCSSSelectorEscapedStructuralDelimitersStayWithinIdentifiers(t *testing.T) {
 	for _, escaped := range []string{",", "(", ")", "[", "]", "{", "}", ">", "+", "~"} {
 		t.Run(escaped, func(t *testing.T) {
-			source := "#before" + "\\\" + escaped + "after, #tail"
+			source := "#before" + "\\" + escaped + "after, #tail"
 			got := splitCSS(source, ',')
-			if len(got) != 2 || got[0] != "#before"+"\\\"+escaped+"after" || got[1] != "#tail" {
+			if len(got) != 2 || got[0] != "#before"+"\\"+escaped+"after" || got[1] != "#tail" {
 				t.Fatalf("splitCSS(%q) = %#v, want escaped identifier and #tail", source, got)
 			}
 		})
@@ -15210,9 +15210,9 @@ func TestCSSSelectorTokenizerRejectsCrossedNestedDelimiters(t *testing.T) {
 // combinator characters remain in an identifier while a real combinator
 // still separates adjacent compounds.
 func TestCSSSelectorTokenizerPreservesEscapedCombinators(t *testing.T) {
-	source := "#foo\\\>bar > .child"
+	source := "#foo\\>bar > .child"
 	got, ok := tokenizeCSSSelector(source)
-	want := []string{"#foo\\\>bar", ">", ".child"}
+	want := []string{"#foo\\>bar", ">", ".child"}
 	if !ok || !reflect.DeepEqual(got, want) {
 		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", source, got, ok, want)
 	}
