@@ -6234,3 +6234,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] The initial Go run `50470656511` caught a test expectation error: the outer `#subject` contributes an additional ID alongside the ID selected by `:not()`.
 - [x] Corrected the expected specificity in `css_test.go` (follow-up commit `7313c61456f58ba07d6201769e5077b4c947ec1c`); no production defect was indicated.
 - [ ] Corrected-head Go run `50470883988` and CSS fuzz run `50470883971` queued.
+
+
+## Incremental development plan — Stage 702
+- [ ] Lock down document-root `:scope` behavior when used directly and nested in `:is()`, `:where()`, and `:not()`.
+- [ ] Verify `:has()` relative branches do not incorrectly re-root `:scope` at each candidate descendant.
+- [ ] Cover positive/negative matching, specificity, cascade, and serialization round-trip/idempotence.
+- [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [702-stage-2-css-scope-functional-and-has-boundaries.md](702-stage-2-css-scope-functional-and-has-boundaries.md).
