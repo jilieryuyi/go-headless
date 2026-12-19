@@ -27,3 +27,9 @@ IMPLEMENTED; VALIDATION PENDING.
 
 ## Source correction
 The appended Go test initially contained an escaped raw-string delimiter from the write payload. It was corrected in a follow-up commit before CI validation.
+
+
+## Latest exact-head CI
+- Go run [4775](https://github.com/jilieryuyi/go-headless/actions/runs/50446746999): Ubuntu and Windows were running; macOS was queued at last check.
+- CSS Fuzz run [795](https://github.com/jilieryuyi/go-headless/actions/runs/50446747010) was running at last check.
+- Continue subsequent stages regardless of queue or failure.
