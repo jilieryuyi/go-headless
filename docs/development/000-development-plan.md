@@ -3231,6 +3231,6 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect Stage 391 fuzz failure [50416606528](https://github.com/jilieryuyi/go-headless/actions/runs/50416606528), which exposed undefined variables in the first scan after the initial correction.
 - [x] Restore short declarations for the first token scan and use assignments only for the second scan.
-- [ ] Run focused namespace tests, full tests, vet, and exact-head Linux/macOS/Windows CI.
-- [ ] Verify the corrected CSS namespace fuzz workflow; CI failures or queued jobs do not block Stage 394.
+- [ ] Run focused namespace tests, full tests, vet, and exact-head Linux/macOS/Windows CI. Go matrix run [50416967337](https://github.com/jilieryuyi/go-headless/actions/runs/50416967337) is queued.
+- [ ] Verify the corrected CSS namespace fuzz workflow; run [50416967310](https://github.com/jilieryuyi/go-headless/actions/runs/50416967310) is in progress. CI failures or queued jobs do not block Stage 394.
 - Detailed record: [393-stage-2-css-namespace-token-scan-scope-fix.md](393-stage-2-css-namespace-token-scan-scope-fix.md).

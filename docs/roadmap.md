@@ -3786,7 +3786,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Restore the initial token scan's short declarations.
 - [x] Reuse those variables in the second scan.
-- [ ] Verify exact-head tests, vet, and cross-platform CI.
-- [ ] Verify namespace fuzz execution in the corrected fuzz workflow.
+- [ ] Verify exact-head tests, vet, and cross-platform CI; run [50416967337](https://github.com/jilieryuyi/go-headless/actions/runs/50416967337) is queued.
+- [ ] Verify namespace fuzz execution in the corrected fuzz workflow; run [50416967310](https://github.com/jilieryuyi/go-headless/actions/runs/50416967310) is in progress.
 - CI does not block Stage 394.
 - Detailed record: [393-stage-2-css-namespace-token-scan-scope-fix.md](development/393-stage-2-css-namespace-token-scan-scope-fix.md).
