@@ -19,7 +19,7 @@ Lock down case-sensitive custom-property lookup during `var()` substitution, inc
 - [x] Add `TestCSSCustomPropertyNamesAreCaseSensitive` in root `css_test.go`, covering `--Tone` vs `--tone`, consumer lookups, mismatched-case fallback, and escaped-name decoding. Corrected the escaped-name fixture to use a single CSS escape backslash in commit `df604bab0108ee1d2879d68a50420d7491909ffe`.
 - [x] No implementation change indicated by audit; exact-key lookup already preserves case.
 - [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
-- [x] Test commit `ea5310fb84ab100417bbcb62460d5a27ba6a43d2` checked; workflow runs: Go queued [50427313991](https://github.com/jilieryuyi/go-headless/actions/runs/50427313991).
+- [x] Corrected test-head `df604bab0108ee1d2879d68a50420d7491909ffe` checked; Go [50427411530](https://github.com/jilieryuyi/go-headless/actions/runs/50427411530) queued; CSS fuzz [50427411533](https://github.com/jilieryuyi/go-headless/actions/runs/50427411533) in progress.
 
 ## Status
 
