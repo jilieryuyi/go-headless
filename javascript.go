@@ -25,7 +25,7 @@ type pageScript struct {
 	code string
 }
 
-func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL) (*goja.Runtime, *jsDOMBridge, error) {
+func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64) (*goja.Runtime, *jsDOMBridge, error) {
 	if p == nil || doc == nil || doc.root == nil {
 		return nil, nil, nil
 	}
@@ -80,7 +80,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				return nil, nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err)
 			}
 			resolved := baseURL.ResolveReference(reference)
-			source, sourceURL, err = p.fetchScript(execCtx, resolved)
+			source, sourceURL, err = p.fetchScript(execCtx, resolved, navigationSeq)
 			if err != nil {
 				return nil, nil, fmt.Errorf("goheadless: load script %q: %w", resolved.Redacted(), err)
 			}
@@ -103,7 +103,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	return runtime, bridge, nil
 }
 
-func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL) (string, string, error) {
+func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL, navigationSeq uint64) (string, string, error) {
 	if scriptURL == nil || (scriptURL.Scheme != "http" && scriptURL.Scheme != "https") || scriptURL.Host == "" {
 		return "", "", fmt.Errorf("unsupported script URL")
 	}
@@ -127,7 +127,7 @@ func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL) (string, str
 	if len(body) > maxScriptBytes {
 		return "", "", fmt.Errorf("script response exceeds %d bytes", maxScriptBytes)
 	}
-	p.notifyRequest(request, response, body)
+	p.notifyRequest(request, response, body, navigationSeq)
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
 		return "", "", fmt.Errorf("unexpected HTTP status %s", response.Status)
 	}
