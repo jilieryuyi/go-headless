@@ -12770,3 +12770,50 @@ func TestCSSCustomPropertyCyclesAreScopedToInheritanceBoundary(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCycleMembersAndDependentFallbacks(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#cycle-members-parent {
+				--a: amber;
+				--b: cyan;
+				--dependent: gray;
+				--dependent-no-fallback: white;
+				--source: green;
+				--independent: black;
+			}
+			#cycle-members-child {
+				--a: var(--b);
+				--b: var(--a);
+				--dependent: var(--a, lime);
+				--dependent-no-fallback: var(--a);
+				--independent: var(--source);
+				color: var(--dependent);
+			}
+		</style></head><body>
+			<div id="cycle-members-parent">
+				<p id="cycle-members-child"></p>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	style, err := doc.ComputedStyle("#cycle-members-child")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--a": "amber",
+		"--b": "cyan",
+		"--dependent": "lime",
+		"--dependent-no-fallback": "white",
+		"--independent": "green",
+		"color": "lime",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
