@@ -28238,3 +28238,25 @@ func TestCSSDirAutoFirstStrongTraversalDeepDOM(t *testing.T) {
 		t.Errorf("nested dir boundary direction = %q, want ltr", got)
 	}
 }
+
+
+// TestCSSDirAutoFirstStrongTraversalWideDOM verifies preorder across a wide
+// sibling list; the first strong character must win after neutral siblings.
+func TestCSSDirAutoFirstStrongTraversalWideDOM(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	for i := 0; i < 30000; i++ {
+		child := &xhtml.Node{Type: xhtml.ElementNode, Data: "span"}
+		child.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "123 !!!"})
+		root.AppendChild(child)
+	}
+	firstStrong := &xhtml.Node{Type: xhtml.ElementNode, Data: "span"}
+	firstStrong.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	root.AppendChild(firstStrong)
+	laterStrong := &xhtml.Node{Type: xhtml.ElementNode, Data: "span"}
+	laterStrong.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "English"})
+	root.AppendChild(laterStrong)
+
+	if got := cssFirstStrongDirection(root); got != "rtl" {
+		t.Errorf("wide first-strong direction = %q, want rtl", got)
+	}
+}
