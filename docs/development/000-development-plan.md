@@ -7040,3 +7040,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for appending an RTL element subtree, inserting an earlier LTR subtree, removing it, and removing the RTL subtree; verify the ancestor and existing inherited descendant update at each step (test commit `6ebce210f9c939026c0326306ea84bbd098f08ab`).
 - [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes.
 - Detailed record: [749-stage-2-css-dir-auto-nested-element-mutation.md](749-stage-2-css-dir-auto-nested-element-mutation.md).
+
+
+## Incremental development plan — Stage 750
+
+- [x] Archive plan before implementation.
+- [x] Add composed-selector coverage for live `:dir(auto)` child-tree append/removal in root `css_test.go` (test commit `308babea67ce728902c5a76300d50c2457dff1ca`): `:is()`, `:not()`, inherited descendant matching, ancestor `:has()`, and filtered `:nth-child(... of ...)`.
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [750-stage-2-css-dir-auto-child-tree-composed-selectors.md](750-stage-2-css-dir-auto-child-tree-composed-selectors.md).
