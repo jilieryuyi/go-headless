@@ -14610,3 +14610,27 @@ func TestParseCSSDeclarationsPreservesEmptyCustomProperties(t *testing.T) {
 		t.Fatal("empty ordinary property declaration must be discarded")
 	}
 }
+
+
+func TestCSSWhitespaceSplitKeepsEscapedIdentifiersAndEndsNumericDimensions(t *testing.T) {
+	for _, tc := range []struct {
+		name, value string
+		want []string
+	}{
+		{name: "escaped identifier continuation", value: `t\68 in solid red`, want: []string{`t\68 in`, "solid", "red"}},
+		{name: "escaped dimension terminator", value: `2p\78 solid red`, want: []string{`2p\78`, "solid", "red"}},
+		{name: "escaped dimension fallback", value: `3p\000078 black`, want: []string{`3p\000078`, "black"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := splitCSSWhitespace(tc.value)
+			if len(got) != len(tc.want) {
+				t.Fatalf("splitCSSWhitespace(%q) = %#v, want %#v", tc.value, got, tc.want)
+			}
+			for i := range tc.want {
+				if got[i] != tc.want[i] {
+					t.Errorf("token %d = %q, want %q", i, got[i], tc.want[i])
+				}
+			}
+		})
+	}
+}
