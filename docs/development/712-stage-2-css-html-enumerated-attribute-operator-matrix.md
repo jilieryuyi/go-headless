@@ -29,6 +29,6 @@ The CSS attribute matcher applies ASCII-insensitive value comparison by default 
 
 - [x] Inspected current matcher and existing exact-value HTML enumerated-attribute coverage.
 - [x] Archived Stage 712 plan before implementation.
-- [ ] Add operator matrix and negative controls.
-- [ ] Review results; make minimal production correction only if required.
-- [ ] Record exact-head Go test/vet and fuzz results.
+- [x] Added `TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues` to root `css_test.go` (commit `a1c28b62947bb695a5a432262a0cb04b71b45edb`).
+- [x] Reviewed existing matcher semantics; test-only coverage was appropriate, with no production change required.
+- [ ] Record exact-head Go test/vet and fuzz results (CI dispatch not yet visible at checkpoint).
