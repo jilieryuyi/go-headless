@@ -15,10 +15,10 @@ Exercise the custom-property dependency graph with hundreds of distinct strongly
 ## Progress
 
 - [x] Reviewed existing long-chain and exhaustive small-graph tests to avoid duplicating their coverage.
-- [ ] Add the connected-component chain stress test to root `css_test.go`.
+- [x] Added `TestCSSCustomPropertyCycleGraphFindsLongChainOfConnectedComponents` to root `css_test.go`; covers 256 two-node cycles and acyclic prefix/suffix nodes (514 properties total).
 - [ ] Run focused/full Go tests and vet when execution is available.
 - [ ] Record exact-head Go and CSS Fuzz CI status.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
