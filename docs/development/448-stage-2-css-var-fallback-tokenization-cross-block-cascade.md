@@ -20,7 +20,7 @@ Strengthen regression coverage for fallback tokenization, comment boundaries, em
 - [x] Add `TestCSSVarBackedShorthandCascadeAcrossStyleBlocks`, covering later style-block shorthand order, `!important`, later longhand overrides, and invalid later shorthand recovery.
 - [x] Review existing resolver and cascade implementation; the added cases map to existing comment-aware substitution and candidate ordering, so no implementation change was justified without test execution evidence.
 - [ ] Focused/full tests and vet: not independently run in this environment.
-- [ ] Exact test-head CI: no workflow run for test commit `92db7e00a592e8221fc20141ffc83fa28bc8ae8e` returned yet. Recent Go workflows for earlier documentation commits remain queued; CI does not block Stage 449.
+- [ ] Exact test-head CI: [Go 50426365015](https://github.com/jilieryuyi/go-headless/actions/runs/50426365015) queued; [CSS fuzz 50426365067](https://github.com/jilieryuyi/go-headless/actions/runs/50426365067) in progress. CI does not block Stage 449.
 
 ## Status
 
