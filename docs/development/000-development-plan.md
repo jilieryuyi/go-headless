@@ -3258,6 +3258,6 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect namespace-aware type and attribute selector matching.
 - [x] Review Stage 395 integration coverage.
-- [ ] Add colocated regressions for `*|name`, `|name`, `[*|attr]`, `[|attr]`, explicit prefix attributes, and undeclared prefixes.
+- [x] Add colocated regressions for `*|name`, `|name`, `[*|attr]`, `[|attr]`, explicit prefix attributes, and undeclared prefixes in root `css_test.go` (`43dddc9`).
 - [ ] Run focused/full tests and vet; record exact-head cross-platform CI and fuzz results. Stage 395 Go run [50417666900](https://github.com/jilieryuyi/go-headless/actions/runs/50417666900) is queued and CSS fuzz run [50417666884](https://github.com/jilieryuyi/go-headless/actions/runs/50417666884) was in progress at Stage 396 start. CI does not block Stage 397.
 - Detailed record: [396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md](396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md).
