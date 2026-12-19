@@ -5643,3 +5643,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] `go vet` passed on all three platforms for the same commit.
 - [ ] CSS relative-selector fuzz remained in progress at the last check.
 - Detailed record: [638-stage-2-css-structural-functional-cascade.md](638-stage-2-css-structural-functional-cascade.md).
+
+
+## Incremental development plan — Stage 639
+
+- [x] Added `TestCSSRootPseudoFunctionalSelectorsAndCascade` in root `css_test.go`.
+- [x] Covered document-root matching through `:root`, `:root:first-child`, `:is()`, `:where()`, and `:not()`.
+- [x] Asserted match sets, specificity, and serialization round-trip.
+- [x] Verified computed-style cascade for zero-specificity `:where()` and maximum-branch `:is()` / `:not()`.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; failures or queue delays do not block Stage 640.
+- Detailed record: [639-stage-2-css-root-functional-selectors.md](639-stage-2-css-root-functional-selectors.md).
