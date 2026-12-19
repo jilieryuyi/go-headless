@@ -8812,9 +8812,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 729 — traversal stores one next-child frame per ancestor (O(depth)); 30,000-sibling ordering regression in root `css_test.go`; Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) and CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) passed. Record: [729-stage-2-css-dir-depth-bounded-traversal.md](development/729-stage-2-css-dir-depth-bounded-traversal.md).
 
 
-- [ ] Stage 730 — expand CSS `:dir(auto)` first-strong Unicode conformance coverage (Arabic AL, Hebrew R, supplementary-plane L, mixed order, neutral prefixes). Record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](development/730-stage-2-css-dir-unicode-first-strong-coverage.md).
-
-
 ### Stage 730 — CSS :dir(auto) supplementary-plane bidi
 - [x] Cover supplementary-plane RTL Adlam and LTR Deseret strong characters.
 - [x] Verify a combining mark (NSM) is skipped before the first strong character.
@@ -8825,9 +8822,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [x] Stage 735 — Unicode `:dir(auto)` first-strong tests added for Arabic AL, Hebrew R, supplementary-plane Adlam R and Deseret L, mixed-script ordering, neutral prefixes, and empty/neutral-only values; exact-test-commit Go Test/Vet and CSS fuzz passed [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459). Record: [735-stage-2-css-dir-unicode-first-strong-coverage.md](development/735-stage-2-css-dir-unicode-first-strong-coverage.md).
-
-
-- [ ] Stage 731 — complete CSS `:dir(auto)` input type-state conformance matrix for value-derived and LTR-only states; verify case folding and invalid-type fallback. Record: [731-stage-2-css-dir-input-state-conformance.md](development/731-stage-2-css-dir-input-state-conformance.md).
 
 
 ### Stage 734 — CSS :dir() independent of computed CSS direction
