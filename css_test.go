@@ -24559,3 +24559,64 @@ func TestCSSIsSpecificityRespectsNestedWhereRecovery(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
+
+
+// TestCSSHasSpecificityRespectsNestedWhere verifies :has() uses the
+// specificity of its relative selector argument, while a nested :where()
+// suppresses specificity from both matching and unmatched alternatives.
+func TestCSSHasSpecificityRespectsNestedWhere(t *testing.T) {
+	parent := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "parent"}},
+	}
+	child := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "child"}},
+	}
+	parent.AppendChild(child)
+
+	const selector = `div:has(:where(.child, #unmatched))`
+	parsed := parseSelectorList(selector)
+	if len(parsed) != 1 || !parsed[0].matches(parent) {
+		t.Fatalf("selector %q did not match parent through .child", selector)
+	}
+	want := cssSpecificity{types: 1}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; nested :where() arguments must contribute zero", got, want)
+	}
+
+	negative := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	negative.AppendChild(&xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "other"}},
+	})
+	if parsed[0].matches(negative) {
+		t.Errorf("selector %q unexpectedly matched a parent without a .child descendant", selector)
+	}
+
+	rules := parseCSS(`
+		#parent { color: red; }
+		`+selector+` { color: blue; }
+	`, 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want two", len(rules))
+	}
+	if got := computeNodeStyle(parent, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red; unmatched #unmatched inside :where() must not raise :has() specificity", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(parent) {
+		t.Fatalf("round-trip selector %q did not preserve relative matching", serialized)
+	}
+	if roundTrip[0].matches(negative) {
+		t.Errorf("round-trip selector %q unexpectedly matched the negative parent", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+}
