@@ -7290,3 +7290,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Go tests/vet passed on all three platforms.
 - [ ] CSS fuzz workflow in progress; first two fuzz steps passed.
+
+
+## Stage 652 — CSS read-only/read-write control boundaries
+- [x] Add regression coverage for input and textarea editability, readonly/disabled states, and disabled fieldset inheritance.
+- [x] Cover non-readonly-applicable input types and inherited `contenteditable` boundaries.
+- [x] Assert functional matching, specificity, serialization, and cascade; keep tests in root `css_test.go`.
+- [ ] Exact-head cross-platform Go test/vet CI and bounded CSS fuzz verification pending.
