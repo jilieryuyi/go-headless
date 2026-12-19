@@ -6444,3 +6444,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 600 regardless of CI queue/failure.
 - Detailed record: [599-stage-2-css-attribute-value-string-roundtrip.md](development/599-stage-2-css-attribute-value-string-roundtrip.md).
+
+
+### Stage 599 — Attribute value string round-trips
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSAttributeValueStringRoundTrip` in root `css_test.go` for escaped quotes, backslashes, hex newline escapes, NUL/replacement behavior, and non-ASCII text.
+- [x] Asserted original and serialized/reparsed selectors preserve matching and specificity.
+- [x] No new string serialization defect demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- Detailed record: [599-stage-2-css-attribute-value-string-roundtrip.md](development/599-stage-2-css-attribute-value-string-roundtrip.md).
+
+### CI update — Stage 599
+- Go [50452845697](https://github.com/jilieryuyi/go-headless/actions/runs/50452845697): queued.
+- CSS relative-selector Fuzz [50452845709](https://github.com/jilieryuyi/go-headless/actions/runs/50452845709): queued.
+
+### Stage 600 — Attribute selector-list delimiters
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed selector-list escaping and comma-bearing attribute names/values.
+- [x] Planned escaped comma and nested selector-list delimiter round-trip cases.
+- [ ] Add colocated regression tests; change production code only if a serialization defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 601 regardless of CI queue/failure.
+- Detailed record: [600-stage-2-css-attribute-selector-list-delimiters.md](development/600-stage-2-css-attribute-selector-list-delimiters.md).
