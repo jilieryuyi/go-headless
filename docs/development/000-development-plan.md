@@ -6479,4 +6479,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 709 strict BCP 47 syntax follow-up
 - [x] Added regressions for malformed tags and well-formed but unregistered variants.
 - [x] Found x/text accepts underscore-separated locale identifiers; added a strict ASCII hyphenated-subtag validator before canonicalization (commit `54d2e32d4d546a7e9471e19151db29cac323c68f`).
-- [ ] Final Go test/vet run `50475743610` and CSS fuzz run `50475743607` in progress.
+- [x] Final Go test/vet run `50475743610` passed on Ubuntu, macOS, and Windows.
+- [ ] Final CSS fuzz run `50475743607` remains in progress.
