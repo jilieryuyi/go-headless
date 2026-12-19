@@ -14341,3 +14341,26 @@ func TestCSSCustomPropertyCycleGraphFindsLongChainOfConnectedComponents(t *testi
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCycleGraphIncludesCrossEdgeReachableMembers(t *testing.T) {
+	custom := map[string]string{
+		"--prefix": "var(--cross-a)",
+		"--cross-a": "var(--cross-b) var(--cross-c)",
+		"--cross-b": "var(--cross-a)",
+		"--cross-c": "var(--cross-b)",
+	}
+	// Re-evaluate to exercise different map iteration roots. The A→B edge
+	// closes one cycle before A→C reaches B; C is still in the same SCC.
+	for attempt := 0; attempt < 128; attempt++ {
+		cycles := findCSSCustomPropertyCycles(custom)
+		for _, name := range []string{"--cross-a", "--cross-b", "--cross-c"} {
+			if !cycles[name] {
+				t.Errorf("attempt %d: strongly connected member %s was not classified as cyclic", attempt, name)
+			}
+		}
+		if cycles["--prefix"] {
+			t.Errorf("attempt %d: incoming acyclic predecessor was classified as cyclic", attempt)
+		}
+	}
+}
