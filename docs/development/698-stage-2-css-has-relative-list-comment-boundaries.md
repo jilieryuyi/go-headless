@@ -1,6 +1,6 @@
 # Stage 698 — Mixed :has() branch comment and whitespace boundaries
 
-**Status: PLANNED**
+**Status: IN PROGRESS**
 
 ## Context
 
@@ -24,7 +24,7 @@ Stage 697 covers forgiving nested `:is()` alternatives inside mixed adjacent/gen
 ## Progress
 
 - [x] Stage scope recorded before implementation.
-- [ ] Regression tests committed.
-- [ ] Production fix (only if required by a demonstrated defect).
+- [x] Added `TestCSSHasRelativeListCommentBoundaries` to root `css_test.go` (test commit `6b2deaaf05179ef51d0a2423f3ada321f23059f3`).
+- [x] Source audit found comments are skipped by `splitCSS` / `tokenizeCSSSelector` and function scanning; no production change made before verification.
 - [ ] Exact-head Go test/vet and CSS fuzz results recorded.
 - [ ] Stage accepted.
