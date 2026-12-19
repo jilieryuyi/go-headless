@@ -6819,7 +6819,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify neutral-only URL values fall back to LTR and type matching is ASCII case-insensitive.
 - [x] Verify missing/invalid `dir` on URL inputs inherits normally, distinguishing the Telephone-state exception.
 - [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
-- [x] Exact-head Go Test/Vet [50489959397](https://github.com/jilieryuyi/go-headless/actions/runs/50489959397) passed; [ ] CSS fuzz [50489959458](https://github.com/jilieryuyi/go-headless/actions/runs/50489959458) remains in progress.
+- [x] Exact-head Go Test/Vet [50489997650](https://github.com/jilieryuyi/go-headless/actions/runs/50489997650) and CSS fuzz [50489997682](https://github.com/jilieryuyi/go-headless/actions/runs/50489997682) passed.
 - Detailed record: [727-stage-2-css-dir-url-input-state-regressions.md](727-stage-2-css-dir-url-input-state-regressions.md).
 
 
@@ -6828,14 +6828,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Replace recursive `:dir(auto)` first-strong subtree scanning with iterative depth-first traversal in `css.go` (commit `927ebbc1ba86994a162c5e7cb3224aca6da27555`).
 - [x] Preserve document order, root-vs-descendant exclusions, valid nested `dir` boundaries, and foreign namespace behavior.
 - [x] Add a 12,000-level nested DOM regression and keep tests in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
-- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows and bounded CSS fuzz independently; runs not yet visible.
+- [x] Exact-head Go Test/Vet [50490078859](https://github.com/jilieryuyi/go-headless/actions/runs/50490078859) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz [50490078946](https://github.com/jilieryuyi/go-headless/actions/runs/50490078946) remains in progress.
 - Detailed record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](728-stage-2-css-dir-iterative-first-strong-traversal.md).
 
 
 ## Incremental development plan — Stage 729
 
 - [x] Replace the pending-node stack in CSS `:dir(auto)` first-strong scanning with parent frames retaining the next unvisited child (`css.go`, commit `8ebb9ed8f6cf1352b7224d903ba68e5409339aa3`).
-- [ ] Bound auxiliary traversal state by DOM depth (O(depth)), preserving preorder and every HTML/foreign namespace boundary.
+- [x] Bound auxiliary traversal state by DOM depth (O(depth)), preserving preorder and every HTML/foreign namespace boundary.
 - [x] Add a 30,000-sibling ordering regression in root `css_test.go` (commit `d6b42eb1b35b0aeee8a01f4b23017c8b78ee21b1`); retain the 12,000-depth regression.
 - [ ] Exact-head Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) queued; CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) in progress.
 - Detailed record: [729-stage-2-css-dir-depth-bounded-traversal.md](729-stage-2-css-dir-depth-bounded-traversal.md).
