@@ -6843,3 +6843,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add colocated tests for *|attr and |attr inside :is() and :has().
 - [ ] Verify matching, parse/serialize/parse, specificity, and computed style.
 - Detailed record: 623-stage-2-css-nth-child-wildcard-namespace-filters.md.
+
+## Recent CSS selector progress — Stage 625
+
+- [x] Added explicit no-namespace `|rect` of-type indexing coverage with no-namespace, SVG, and MathML siblings.
+- [x] Covered forward/reverse indexing and nested `:has()` matching.
+- [x] Asserted specificity, parse/serialize/parse stability, and computed style.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
+- [Stage 625 — CSS explicit no-namespace of-type sibling indexing](development/625-stage-2-css-no-namespace-of-type-sibling-indexing.md)
