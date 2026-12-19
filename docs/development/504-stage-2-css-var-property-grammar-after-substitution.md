@@ -20,10 +20,10 @@ Declarations containing a valid `var()` function must survive parsing based on s
 - [x] Updated `parseCSSDeclarationsWithoutCommentRemoval` to retain structurally valid var()-backed declarations and defer property-specific grammar checks.
 - [x] Kept eager validation unchanged for declarations without `var()`.
 - [x] Added `TestCSSVarBackedDeclarationsDeferPropertyGrammarValidation` in root `css_test.go`.
-- [x] Invalid substituted shorthand declarations no longer synthesize longhand candidates; this preserves independent longhands and avoids exposing synthetic margin/padding shorthand defaults.
-- [x] Updated invalid shorthand regressions to assert CSS unset behavior: invalid substituted shorthand longhands take initial/unset values, and synthetic shorthand defaults are checked only for the shorthand under test.
+- [x] Invalid substituted shorthand declarations now apply unset values to their controlled longhands with the original cascade metadata; synthetic shorthand convenience keys are removed where applicable.
+- [x] Updated invalid shorthand regressions to assert CSS unset behavior and check only the relevant shorthand key.
 - [x] Corrected escaped `revert` fallback fixtures to use a single CSS backslash.
-- [ ] Verify the corrected Stage 504 tests in the latest exact-head Go run; earlier run [50437721054](https://github.com/jilieryuyi/go-headless/actions/runs/50437721054) predates these fixture corrections.
+- [ ] Exact-head Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) and CSS Fuzz [50438230156](https://github.com/jilieryuyi/go-headless/actions/runs/50438230156) pending.
 - [ ] Record CSS Fuzz [50437478389](https://github.com/jilieryuyi/go-headless/actions/runs/50437478389) result.
 
 ## Status
