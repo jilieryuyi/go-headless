@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -169,18 +170,25 @@ type jsDOMBridge struct {
 	runtime  *goja.Runtime
 	document *Document
 	elements map[*xhtml.Node]*goja.Object
+	nodes    map[*goja.Object]*Element
 }
 
 func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
 	return &jsDOMBridge{
 		runtime: runtime, document: document,
 		elements: make(map[*xhtml.Node]*goja.Object),
+		nodes: make(map[*goja.Object]*Element),
 	}
 }
 
 func (b *jsDOMBridge) install() error {
 	rt := b.runtime
 	document := rt.NewObject()
+	if err := document.Set("createElement", func(call goja.FunctionCall) goja.Value {
+		element, err := b.document.CreateElement(call.Argument(0).String())
+		if err != nil { panic(rt.NewGoError(err)) }
+		return b.elementValue(element)
+	}); err != nil { return err }
 	if err := document.Set("getElementById", func(call goja.FunctionCall) goja.Value {
 		return b.elementValue(b.document.GetElementByID(call.Argument(0).String()))
 	}); err != nil { return err }
@@ -241,6 +249,22 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	rt := b.runtime
 	object := rt.NewObject()
 	b.elements[element.node] = object
+	b.nodes[object] = element
+
+	if err := object.Set("appendChild", func(call goja.FunctionCall) goja.Value {
+		child := b.elementFromValue(call.Argument(0))
+		if err := element.AppendChild(child); err != nil { panic(rt.NewGoError(err)) }
+		return call.Argument(0)
+	}); err != nil { panic(err) }
+	if err := object.Set("removeChild", func(call goja.FunctionCall) goja.Value {
+		child := b.elementFromValue(call.Argument(0))
+		if err := element.RemoveChild(child); err != nil { panic(rt.NewGoError(err)) }
+		return call.Argument(0)
+	}); err != nil { panic(err) }
+	if err := object.Set("remove", func(goja.FunctionCall) goja.Value {
+		if err := element.Remove(); err != nil { panic(rt.NewGoError(err)) }
+		return goja.Undefined()
+	}); err != nil { panic(err) }
 
 	if err := object.Set("getAttribute", func(call goja.FunctionCall) goja.Value {
 		value, ok := element.GetAttribute(call.Argument(0).String())
@@ -291,8 +315,27 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	defineAccessor("className", func() string { value, _ := element.GetAttribute("class"); return value }, func(value string) error {
 		return element.SetAttribute("class", value)
 	})
+	if err := object.Set("children", rt.NewArray()); err != nil { panic(err) }
+	childrenGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+		children := element.Children()
+		values := make([]interface{}, 0, len(children))
+		for _, child := range children { values = append(values, b.elementValue(child)) }
+		return rt.NewArray(values...)
+	})
+	if err := object.DefineAccessorProperty("children", childrenGetter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
 	tagName := strings.ToUpper(element.node.Data)
 	_ = object.Set("tagName", tagName)
 	_ = object.Set("nodeName", tagName)
 	return object
+}
+
+func (b *jsDOMBridge) elementFromValue(value goja.Value) *Element {
+	if value == nil || goja.IsNull(value) || goja.IsUndefined(value) {
+		return nil
+	}
+	object := value.ToObject(b.runtime)
+	if element := b.nodes[object]; element != nil {
+		return element
+	}
+	return nil
 }
