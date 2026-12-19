@@ -3933,3 +3933,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Test inline shorthand vs stylesheet longhand, important crossovers, declaration order, and namespace-qualified functional selector cascade in root `css_test.go`.
 - [ ] Fix demonstrated defects and record validation; CI does not block Stage 405.
 - Detailed record: [404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md](development/404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md).
+
+
+### Stage 404 — CSS shorthand/longhand cascade and namespace-functional integration
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Audit shorthand expansion and cascade ordering for expanded longhands.
+- [x] Add two integration tests in root `css_test.go` (`131fa9a`) for inline shorthand/stylesheet longhand importance and namespace-qualified `:is()`, `:where()`, and `:not()` cascade.
+- [x] No implementation defect identified by code inspection; no `css.go` change made.
+- [ ] Exact-head Go CI and CSS fuzz validation pending; local Go test/vet have not been run. CI does not block Stage 405.
+- Detailed record: [404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md](development/404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md).
