@@ -7192,3 +7192,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exercise first/last/only-of-type structural states through functional selectors and relative matching.
 - [ ] Verify matching, specificity, serialization, and computed-style cascade.
 - [Stage 648 — Structural type pseudos through functional selectors](development/648-stage-2-css-structural-type-functional-selectors.md)
+
+### Stage 648 implementation update
+
+- [x] Added functional-selector coverage for first/last/only-of-type across mixed and singleton sibling sets.
+- [x] Asserted matching, specificity, serialization, and computed-style cascade.
+- [ ] Exact-head Go/vet/CSS fuzz validation pending.
