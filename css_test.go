@@ -11488,3 +11488,54 @@ func TestCSSVarBorderShorthandCommentRemovalPreservesTokenBoundaries(t *testing.
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandRecognizesEscapedWidthTokens(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#direct-keyword { border: t\68 in solid red; }
+			#direct-dimension { border: 2p\78 solid blue; }
+			#variable-keyword { --width: t\68 in; border: var(--width) solid green; }
+			#fallback-dimension { border: var(--missing, 3p\78) solid black; }
+			#escaped-whitespace { border: th\ in solid red; }
+			#multiple-widths { border: t\68 in 2px solid red; }
+		</style></head><body>
+			<p id="direct-keyword"></p><p id="direct-dimension"></p>
+			<p id="variable-keyword"></p><p id="fallback-dimension"></p>
+			<p id="escaped-whitespace"></p><p id="multiple-widths"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id, want string
+	}{
+		{id: "direct-keyword", want: `t\68 in`},
+		{id: "direct-dimension", want: `2p\78`},
+		{id: "variable-keyword", want: `t\68 in`},
+		{id: "fallback-dimension", want: `3p\78`},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); !ok || got != tc.want {
+				t.Errorf("#%s %s = %q (present=%v), want original escaped token %q", tc.id, property, got, ok, tc.want)
+			}
+		}
+	}
+
+	for _, id := range []string{"escaped-whitespace", "multiple-widths"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); ok {
+				t.Errorf("#%s unexpectedly expanded %s = %q", id, property, got)
+			}
+		}
+	}
+}
