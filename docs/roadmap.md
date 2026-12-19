@@ -6800,3 +6800,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted four-cycle canonical stability, matching, specificity, and computed style.
 - [ ] Exact-head Go tests/vet validation pending; CSS Fuzz succeeded on the original test commit.
 - [Stage 621 — CSS namespaced comment selector serialization idempotence](development/621-stage-2-css-namespaced-comment-selector-idempotence.md)
+
+### Stage 619 CI follow-up
+- [x] Fixed a test-only unused loop index reported by CSS Fuzz compile step.
+- [ ] Corrected-head Go [50456901658](https://github.com/jilieryuyi/go-headless/actions/runs/50456901658) and CSS Fuzz [50456901644](https://github.com/jilieryuyi/go-headless/actions/runs/50456901644) queued.
