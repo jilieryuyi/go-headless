@@ -15,11 +15,11 @@ Ensure a variable-backed shorthand that becomes invalid at computed-value time s
 ## Progress
 
 - [x] Audit current variable-backed shorthand resolution and identify that failed substitution currently skips expansion entirely.
-- [x] Add `TestCSSVarBackedShorthandInvalidAtComputedValueRetainsCascadePosition` in root `css_test.go`; cover unresolved shorthand, invalid fallback, important invalid shorthand, and a later important longhand.
-- [x] Reproduced the cascade gap: failed substitution previously skipped shorthand expansion, allowing an earlier longhand candidate to survive.
-- [x] Update `css.go`: when a variable-backed supported shorthand is invalid at computed-value time, expand `unset` to its supported longhands and apply the original importance, specificity, and source-order metadata.
+- [x] Add `TestCSSVarBackedShorthandInvalidAtComputedValueRetainsCascadePosition` and `TestCSSVarBackedBorderInvalidAtComputedValueDoesNotRevealEarlierWidth` in root `css_test.go`.
+- [x] Cover unresolved shorthand, invalid fallback, important invalid shorthand, later important longhand, and modeled border-width shorthand behavior.
+- [x] Fix `css.go`: invalid variable-backed supported shorthands now apply `unset` to modeled longhands with original importance, specificity, and source-order metadata; border shorthand explicitly resets the modeled width longhands.
 - [ ] Focused/full tests and vet: not independently run in this environment.
-- [ ] Exact implementation-head CI: [Go 50425545089](https://github.com/jilieryuyi/go-headless/actions/runs/50425545089) queued; [CSS has relative-selector fuzz 50425545172](https://github.com/jilieryuyi/go-headless/actions/runs/50425545172) queued. CI does not block Stage 446.
+- [ ] Exact latest test-head CI: [Go 50425654706](https://github.com/jilieryuyi/go-headless/actions/runs/50425654706) queued; [CSS has relative-selector fuzz 50425654827](https://github.com/jilieryuyi/go-headless/actions/runs/50425654827) in_progress. CI does not block Stage 446.
 
 ## Status
 
