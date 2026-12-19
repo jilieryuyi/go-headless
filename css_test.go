@@ -17113,3 +17113,48 @@ func TestCSSHasNestedHasForgivingRecovery(t *testing.T) {
 		t.Errorf("selector %q did not match through its surviving .fallback relative branch", rules[0].selectors[0].parts)
 	}
 }
+
+
+// TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers verifies
+// text resembling a nested :has() token is ignored inside CSS strings/escapes.
+func TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		child    *xhtml.Node
+	}{
+		{
+			name:     "quoted attribute value",
+			selector: `section:has(> [data-state=":has(.x)"])`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Key: "data-state", Val: ":has(.x)"}},
+			},
+		},
+		{
+			name:     "escaped identifier",
+			selector: `section:has(> .\:has\(x\))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Key: "class", Val: ":has(x)"}},
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+			tc.child.Parent = anchor
+			anchor.FirstChild = tc.child
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules, want 1", tc.selector, len(rules))
+			}
+			if got := rules[0].selectors[0].matches(anchor); !got {
+				t.Errorf("selector %q did not match its intended relative child", tc.selector)
+			}
+		})
+	}
+}
