@@ -5081,3 +5081,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet where available.
 - [x] Triggered exact-head Go [50439703298](https://github.com/jilieryuyi/go-headless/actions/runs/50439703298) and CSS Fuzz [50439703288](https://github.com/jilieryuyi/go-headless/actions/runs/50439703288); Go Ubuntu passed; Windows in progress; macOS queued; CSS Fuzz in progress at last check. Final outcomes pending; CI failures do not block Stage 512.
 - Detailed record: [511-stage-2-css-namespace-has-sibling-context.md](development/511-stage-2-css-namespace-has-sibling-context.md).
+
+
+### Stage 512 — Verify namespace propagation through nested functional selectors in :has()
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added namespace-aware :has() matching tests for nested :is(), :where(), and :not().
+- [x] Covered specificity and computed-style cascade, including :where() zero specificity.
+- [x] Kept tests beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [x] Triggered exact-head Go [50439868850](https://github.com/jilieryuyi/go-headless/actions/runs/50439868850) and CSS Fuzz [50439868777](https://github.com/jilieryuyi/go-headless/actions/runs/50439868777); both queued at last check. Final outcomes pending; CI failures do not block Stage 513.
+- Detailed record: [512-stage-2-css-namespace-has-functional-cascade.md](development/512-stage-2-css-namespace-has-functional-cascade.md).
