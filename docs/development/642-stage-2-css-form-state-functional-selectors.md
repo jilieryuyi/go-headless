@@ -45,3 +45,9 @@ Exact-head Go and CSS fuzz CI pending.
 - [x] Go tests and `go vet` passed on Ubuntu and macOS for cumulative corrected test commit `e60e810a49368a72ac79e58afadc64cb1d4e8a2f`.
 - [x] Windows Go tests and `go vet` steps passed for the same commit; job cleanup was completing at the last check.
 - [ ] CSS fuzz workflow for the corrected cumulative head remained in progress.
+
+
+## Final validation checkpoint
+
+- [x] Go tests and `go vet` passed on Ubuntu, macOS, and Windows on the corrected cumulative head (run `50461144084`, commit `e60e810a`).
+- [x] All five bounded CSS fuzz steps passed for Stage 642 run `50460942625`.
