@@ -29,5 +29,6 @@ The selector engine implements `:scope` as the document element. Existing CSS te
 - [x] Added `TestCSSScopeDocumentRootAcrossFunctionalAndHasSelectors` to root `css_test.go` (test commit `b87a5d3087136f9e01411b50a50a8e8e8707d682`).
 - [x] Source audit confirmed `:scope` checks the document-element parent boundary and nested functional selectors preserve that matcher; no production change made before verification.
 - [x] Initial Go run `50471238254` exposed two incorrect test expectations: `:has()` takes the maximum argument specificity without adding its own pseudo-class weight. Corrected both expectations in follow-up commit `382b7003210e8161768e85e8502a252dceae8e00`.
-- [ ] Corrected-head Go run `50471352316` has Ubuntu and Windows passing, with macOS still in progress; CSS fuzz run `50471352309` is in progress.
+- [x] Corrected-head Go run `50471352316` passed on Ubuntu, macOS, and Windows.
+- [ ] CSS relative-selector fuzz run `50471352309` remains in progress.
 - [ ] Stage accepted.
