@@ -3962,3 +3962,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Expand variable-backed shorthand after substitution, preserving candidate importance/specificity/rule/declaration order (`3066040`).
 - [ ] Go CI [50419845862](https://github.com/jilieryuyi/go-headless/actions/runs/50419845862) is queued for `3066040`; CSS fuzz [50419814489](https://github.com/jilieryuyi/go-headless/actions/runs/50419814489) is in progress on `71963c3`. Local Go tests/vet have not been run. CI does not block Stage 406.
 - Detailed record: [405-stage-2-css-var-backed-shorthand-computed-value-expansion.md](development/405-stage-2-css-var-backed-shorthand-computed-value-expansion.md).
+
+
+### Stage 405 — CSS variable-backed shorthand computed-value expansion
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Identify and correct eager shorthand expansion before `var()` substitution.
+- [x] Add three regression tests in root `css_test.go` (`d897073`, `1f16c19`) for 1–4 component substitution, fallback/invalid values, cascade metadata, same-rule declaration order, escaped function names, and CSS-wide keyword handling.
+- [x] Expand variable-backed shorthand after substitution, preserving candidate importance/specificity/rule/declaration order (`3066040`, `71963c3`, `9860dc4`).
+- [ ] Go CI [50419937553](https://github.com/jilieryuyi/go-headless/actions/runs/50419937553) and CSS fuzz [50419937612](https://github.com/jilieryuyi/go-headless/actions/runs/50419937612) are queued for final test commit `1f16c19`. Local Go tests/vet have not been run. CI does not block Stage 406.
+- Detailed record: [405-stage-2-css-var-backed-shorthand-computed-value-expansion.md](development/405-stage-2-css-var-backed-shorthand-computed-value-expansion.md).
