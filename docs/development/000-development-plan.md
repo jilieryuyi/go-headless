@@ -3129,7 +3129,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 382 — Decode CSS escapes in unquoted namespace URLs
 
 - [x] Audit namespace URL payload handling and identify missing unquoted escape decoding.
-- [ ] Decode CSS escapes in unquoted URL payloads.
-- [ ] Add colocated escaped-URI and malformed-escape regressions in `css_test.go`.
-- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 383.
+- [x] Decode CSS escapes in unquoted URL payloads (`1e2a4e1`).
+- [x] Add colocated escaped-URI and malformed-escape regressions in `css_test.go` (`88fbfcc`, expectation cleanup `05914a8`).
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `05914a8488a80a73989a5ab86f213cacb2229ca5`; CI does not block Stage 383.
 - Detailed record: [382-stage-2-css-namespace-url-escape-decoding.md](382-stage-2-css-namespace-url-escape-decoding.md).
