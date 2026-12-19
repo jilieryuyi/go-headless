@@ -7239,3 +7239,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exercise enabled/disabled form-control states through functional selectors and relative matching.
 - [ ] Verify disabled fieldset first-legend and optgroup rules, specificity, serialization, and cascade.
 - [Stage 650 — Enabled and disabled controls through functional selectors](development/650-stage-2-css-enabled-disabled-functional-selectors.md)
+
+
+### Stage 650 implementation update
+
+- [x] Added functional-selector coverage for enabled/disabled controls and HTML disabledness inheritance exceptions.
+- [x] Asserted matching, specificity, serialization, and computed-style cascade.
+- [ ] Exact-head Go/vet/CSS fuzz validation pending.
