@@ -23592,3 +23592,83 @@ func TestCSSLangAttributePrecedenceAndNearestInheritance(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSScopeDocumentRoot verifies :scope against the document element and
+// checks its integration with combinators, functional selectors, and cascade.
+func TestCSSScopeDocumentRoot(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html id="document-root"><head><style>
+		:scope { color: red; }
+		:scope > body { outline-color: green; }
+		:is(:scope) { text-decoration: underline; }
+		:where(:scope) { font-weight: bold; }
+		:scope:has(> body) { border-top-color: blue; }
+	</style></head><body id="document-body">
+		<main id="descendant"><p id="nested"></p></main>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	root := findCSSMatch(doc.root, "#document-root")
+	body := findCSSMatch(doc.root, "#document-body")
+	descendant := findCSSMatch(doc.root, "#descendant")
+	if root == nil || body == nil || descendant == nil {
+		t.Fatal("document scope fixture is incomplete")
+	}
+	for _, tc := range []struct {
+		selector string
+		node *xhtml.Node
+		want bool
+		specificity cssSpecificity
+	}{
+		{selector: `:scope`, node: root, want: true, specificity: cssSpecificity{classes: 1}},
+		{selector: `:scope`, node: body, want: false, specificity: cssSpecificity{classes: 1}},
+		{selector: `:scope`, node: descendant, want: false, specificity: cssSpecificity{classes: 1}},
+		{selector: `:scope > body`, node: body, want: true, specificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `:scope body`, node: body, want: true, specificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `:is(:scope)`, node: root, want: true, specificity: cssSpecificity{classes: 1}},
+		{selector: `:where(:scope)`, node: root, want: true, specificity: cssSpecificity{}},
+		{selector: `:not(:scope)`, node: body, want: true, specificity: cssSpecificity{classes: 1}},
+		{selector: `:scope:has(> body)`, node: root, want: true, specificity: cssSpecificity{classes: 2, types: 1}},
+	} {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		selector := rules[0].selectors[0]
+		if got := selector.matches(tc.node); got != tc.want {
+			t.Errorf("%q matches node <%s> = %v, want %v", tc.selector, tc.node.Data, got, tc.want)
+		}
+		if got := selectorSpecificity(selector); got != tc.specificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.specificity)
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+			t.Fatalf("round-trip selector %q did not parse", serialized)
+		}
+		if got := roundTrip[0].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("round-trip %q matches node <%s> = %v, want %v", serialized, tc.node.Data, got, tc.want)
+		}
+		if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.specificity {
+			t.Errorf("round-trip %q specificity = %+v, want %+v", serialized, got, tc.specificity)
+		}
+	}
+
+	detached := &xhtml.Node{Type: xhtml.ElementNode, Data: "html"}
+	if got := matchesCSSCompound(detached, ":scope"); got {
+		t.Error("detached element unexpectedly matched document :scope")
+	}
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#document-root", "color", "red"},
+		{"#document-root", "text-decoration", "underline"},
+		{"#document-root", "font-weight", "bold"},
+		{"#document-root", "border-top-color", "blue"},
+		{"#document-body", "outline-color", "green"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
