@@ -13137,3 +13137,41 @@ func TestCSSCycleRecoveredCustomPropertiesPropagateToDescendants(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCommentSeparatedVarFunctionTokens(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#comment-var-parent {
+				--tone: teal;
+				--accent: orange;
+				--source: green;
+			}
+			#comment-var-child {
+				--tone: var/**/(--accent);
+				--accent: var /* between name and open */ ( --tone );
+				--resolved: var/**/(--missing, var /* nested */ ( --source ));
+				color: var /* consumer */ ( --resolved);
+			}
+		</style></head><body>
+			<div id="comment-var-parent"><p id="comment-var-child"></p></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#comment-var-child")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--tone": "teal",
+		"--accent": "orange",
+		"--source": "green",
+		"--resolved": "green",
+		"color": "green",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
