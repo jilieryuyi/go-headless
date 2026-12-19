@@ -19093,3 +19093,43 @@ func TestCSSWhereInvalidAttributeBranchRecovery(t *testing.T) {
 		t.Errorf("following valid rule selector = %q, want #after", rules[1].selectors[0].parts[0])
 	}
 }
+
+
+func TestCSSAttributeCommentOperatorAndQuotedValueBoundaries(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "data-state", Val: "ready"},
+			{Key: "data-token", Val: "alpha beta"},
+			{Key: "data-note", Val: "left/*x*/right"},
+		},
+	}
+	for _, selector := range []string{
+		`[data-state !/**/= ready]`,
+		`[data-state ~/**/ ready]`,
+		`[data-state=/**/]`,
+		`[data-state="ready"/**/bogus]`,
+		`[data-state="unterminated/**/ i]`,
+	} {
+		t.Run("invalid_"+selector, func(t *testing.T) {
+			if selectors := parseSelectorList(selector); len(selectors) != 0 {
+				t.Errorf("parseSelectorList(%q) returned %d selectors, want 0", selector, len(selectors))
+			}
+			if matchesCSSCompound(node, selector) {
+				t.Errorf("matchesCSSCompound matched malformed selector %q", selector)
+			}
+		})
+	}
+	for _, selector := range []string{
+		`[data-token~/**/=alpha]`,
+		`[data-note="left/*x*/right"]`,
+	} {
+		t.Run("valid_"+selector, func(t *testing.T) {
+			selectors := parseSelectorList(selector)
+			if len(selectors) != 1 || !selectors[0].matches(node) {
+				t.Errorf("valid comment-bearing selector %q did not match", selector)
+			}
+		})
+	}
+}
