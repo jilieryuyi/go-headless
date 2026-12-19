@@ -6304,3 +6304,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Preserved HTML-namespace ASCII case-insensitive type identity and distinct namespace behavior in the test fixture.
 - [ ] Go test/vet run `50471752918`: Ubuntu passed; macOS and Windows still running.
 - [ ] CSS fuzz run `50471752894` in progress.
+
+
+### Stage 703 CI update
+- [x] Go test/vet run `50471752918` passed on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS relative-selector fuzz run `50471752894` remains in progress.
