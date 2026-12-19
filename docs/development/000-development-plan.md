@@ -3882,7 +3882,8 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Distinguish xlink-qualified [xlink|href] from unnamespaced [href] while a default element namespace is active.
 - [x] Keep the regression beside css.go in root css_test.go.
 - [ ] Run focused/full Go tests and vet; local execution is not available through the connected GitHub interface.
-- [x] Trigger exact-head Go [50439576363](https://github.com/jilieryuyi/go-headless/actions/runs/50439576363) and CSS Fuzz [50439576322](https://github.com/jilieryuyi/go-headless/actions/runs/50439576322) for test commit `bb0165720ea1a2aed1b5b2ee262462c95e0db5f8`; Go Ubuntu/Windows in progress, macOS queued; Fuzz in progress at last check. Final outcomes pending; CI failures do not block Stage 511.
+- [x] Exact-head Go [50439671662](https://github.com/jilieryuyi/go-headless/actions/runs/50439671662): Ubuntu/Windows passed; macOS queued.
+- [ ] CSS Fuzz [50439671656](https://github.com/jilieryuyi/go-headless/actions/runs/50439671656) remains in progress; CI failures do not block Stage 511.
 - Detailed record: [510-stage-2-css-namespace-has-relative-context.md](510-stage-2-css-namespace-has-relative-context.md).
 
 
