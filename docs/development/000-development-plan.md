@@ -6805,7 +6805,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ### Stage 726 validation update
 - [x] Go Test/Vet [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) remains in progress.
+- [x] CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) passed all five bounded fuzz steps.
 
 
 ### Stage 725 exact-head validation
