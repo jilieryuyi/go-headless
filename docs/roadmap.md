@@ -3952,3 +3952,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Test variable-backed shorthand expansion, invalid/fallback values, and cascade interaction in root `css_test.go`.
 - [ ] Implement post-substitution expansion while retaining cascade metadata; CI does not block Stage 406.
 - Detailed record: [405-stage-2-css-var-backed-shorthand-computed-value-expansion.md](development/405-stage-2-css-var-backed-shorthand-computed-value-expansion.md).
+
+
+### Stage 405 — CSS variable-backed shorthand computed-value expansion
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Identify and correct eager shorthand expansion before `var()` substitution.
+- [x] Add three regression tests in root `css_test.go` (`d897073`) for 1–4 component substitution, fallback/invalid values, cascade metadata, declaration order, and CSS-wide keyword handling.
+- [x] Expand variable-backed shorthand after substitution, preserving candidate importance/specificity/rule/declaration order (`3066040`).
+- [ ] Go CI [50419845862](https://github.com/jilieryuyi/go-headless/actions/runs/50419845862) is queued for `3066040`; CSS fuzz [50419814489](https://github.com/jilieryuyi/go-headless/actions/runs/50419814489) is in progress on `71963c3`. Local Go tests/vet have not been run. CI does not block Stage 406.
+- Detailed record: [405-stage-2-css-var-backed-shorthand-computed-value-expansion.md](development/405-stage-2-css-var-backed-shorthand-computed-value-expansion.md).
