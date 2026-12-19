@@ -3301,3 +3301,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Cover duplicate prefix/default namespace rebinding and declarations after qualified rules; existing implementation satisfies the regression cases.
 - [ ] Record exact-head Go CI, CSS fuzz, focused/full tests, and vet. Stage 400 CSS fuzz run [50418660918](https://github.com/jilieryuyi/go-headless/actions/runs/50418660918) is queued. CI does not block Stage 401.
 - Detailed record: [400-stage-2-css-namespace-defaults-attributes-and-declaration-boundaries.md](400-stage-2-css-namespace-defaults-attributes-and-declaration-boundaries.md).
+
+
+### Stage 401 — CSS namespace prelude and at-rule boundaries
+
+- [x] Audit `parseCSS` handling of `@import`, `@namespace`, and block at-rules.
+- [ ] Add import-ordering, at-rule block boundary, and per-rule namespace snapshot regressions in root `css_test.go`.
+- [ ] Fix parser defects revealed by tests; document that import resource fetching is outside this parser-level stage.
+- [ ] Record exact-head Go CI, CSS fuzz, full tests, and vet. CI does not block Stage 402.
+- Detailed record: [401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md](401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md).
