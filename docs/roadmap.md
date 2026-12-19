@@ -6715,3 +6715,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added invalid UTF-8 regression coverage for forgiving `:is()` and unforgiving `:has()` / `:not()` selector lists.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; proceed independently of CI.
 - [Stage 613 — CSS functional invalid UTF-8 selector lists](development/613-stage-2-css-functional-invalid-utf8-selector-lists.md)
+
+## Recent CSS selector progress — Stage 614
+
+- [x] Added invalid UTF-8 forgiving-list coverage for `:where()`, including zero specificity and cascade precedence.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
+- [Stage 614 — CSS :where() invalid UTF-8 forgiving recovery](development/614-stage-2-css-where-invalid-utf8-forgiving-recovery.md)
