@@ -8901,3 +8901,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 748 — added live `:dir(auto)` child-tree mutation regression coverage in root `css_test.go` (neutral fallback, appended RTL text, earlier LTR insertion, removal, inherited descendant updates); exact-head Go Test/Vet and CSS fuzz not yet reported. Record: [748-stage-2-css-dir-auto-live-child-tree-mutation.md](development/748-stage-2-css-dir-auto-live-child-tree-mutation.md).
+
+
+- [~] Stage 749 — added nested element-subtree insertion, first-strong tree-order, and removal coverage for `:dir(auto)` in root `css_test.go`; exact-head Go Test/Vet and CSS fuzz pending. Record: [749-stage-2-css-dir-auto-nested-element-mutation.md](development/749-stage-2-css-dir-auto-nested-element-mutation.md).
