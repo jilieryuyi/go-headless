@@ -2106,7 +2106,7 @@ func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespa
   } else if defaultNamespace != nil && !cssElementNamespaceMatches(node.Namespace, *defaultNamespace) {
    return false
   }
-  if localName != "*" && !equalCSSASCIIInsensitive(node.Data, decodeCSSSelectorName(localName)) { return false }
+  if localName != "*" && !sameCSSLocalName(node.Namespace, node.Data, decodeCSSSelectorName(localName)) { return false }
  }
  for i < len(selector) {
   switch selector[i] {
@@ -2277,16 +2277,18 @@ func validCSSNthFormula(formula string) bool {
  return true
 }
 
-// sameCSSOfTypeIdentity follows HTML's ASCII-insensitive tag-name rules
-// while preserving case-sensitive local names in foreign namespaces.
+// sameCSSLocalName follows HTML's ASCII-insensitive tag-name rules while
+// preserving case-sensitive local names in foreign namespaces.
+func sameCSSLocalName(namespace, a, b string) bool {
+	if namespace == "" {
+		return equalCSSASCIIInsensitive(a, b)
+	}
+	return a == b
+}
+
 func sameCSSOfTypeIdentity(a, b *xhtml.Node) bool {
-	if a == nil || b == nil || a.Namespace != b.Namespace {
-		return false
-	}
-	if a.Namespace == "" {
-		return equalCSSASCIIInsensitive(a.Data, b.Data)
-	}
-	return a.Data == b.Data
+	return a != nil && b != nil && a.Namespace == b.Namespace &&
+		sameCSSLocalName(a.Namespace, a.Data, b.Data)
 }
 
 func matchesCSSNthPseudo(node *xhtml.Node, name, formula string, namespaces map[string]string, defaultNamespace *string) bool {
