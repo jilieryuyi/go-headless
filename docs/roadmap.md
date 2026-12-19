@@ -5624,7 +5624,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Inspected `matchesCSSHas` and relative selector matching; candidates carry namespace context.
 - [x] Verified direct-child and descendant type selectors honor the default namespace.
 - [x] Verified nested `:is()` and attribute-only relative selector behavior.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] No production-code change was needed.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 551 regardless of CI queue/failure.
 - Detailed record: [550-stage-2-css-default-namespace-has-relative-selectors.md](development/550-stage-2-css-default-namespace-has-relative-selectors.md).
@@ -5654,12 +5654,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 552 — Namespace-aware `:has()` sibling relative selectors
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected `:has()` sibling-region traversal and relative combinator matching.
-- [ ] Verify explicit namespace prefixes with adjacent and general sibling combinators.
-- [ ] Verify nested functional and default namespace sibling selectors.
+- [x] Verified explicit namespace prefixes with adjacent and general sibling combinators.
+- [x] Verified nested functional and default namespace sibling selectors.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 553 regardless of CI queue/failure.
 - Detailed record: [552-stage-2-css-namespace-has-sibling-combinators.md](development/552-stage-2-css-namespace-has-sibling-combinators.md).
+
+
+### Stage 552 source correction
+- [x] Corrected the escaped raw-string delimiter in the appended Go test before CI validation.
+- [ ] Verify exact-head Go and CSS Fuzz results.
