@@ -4811,10 +4811,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 488 — Exhaustively verify small custom-property dependency graphs
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Exercise all 512 directed graphs over three custom properties.
-- [ ] Verify exact cycle membership against an independent reachability oracle.
-- [ ] Keep tests beside CSS implementation in root `css_test.go`.
-- [ ] Record validation and exact-head CI independently; CI does not block Stage 489.
+- [x] Exercise all 512 directed graphs over three custom properties.
+- [x] Verify exact cycle membership against an independent reachability oracle, including self-loops and disconnected graph structures.
+- [x] Keep tests beside CSS implementation in root `css_test.go`; no production mismatch found.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go [50432565348](https://github.com/jilieryuyi/go-headless/actions/runs/50432565348) and CSS fuzz [50432565671](https://github.com/jilieryuyi/go-headless/actions/runs/50432565671) queued; CI does not block Stage 489.
 - Detailed record: [488-stage-2-css-custom-property-cycle-graph-exhaustive.md](development/488-stage-2-css-custom-property-cycle-graph-exhaustive.md).
