@@ -4141,3 +4141,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 420's computed-value validation guard also covers expanded axis candidates; no further implementation change needed.
 - [ ] Go CI [50422023594](https://github.com/jilieryuyi/go-headless/actions/runs/50422023594) and CSS fuzz [50422023573](https://github.com/jilieryuyi/go-headless/actions/runs/50422023573) queued; local tests/vet not run. CI does not block Stage 422.
 - Detailed record: [421-stage-2-css-var-overflow-longhand-validation.md](development/421-stage-2-css-var-overflow-longhand-validation.md).
+
+
+### Stage 422 — CSS overflow var() fallback computed-value boundaries
+**Status: PLANNED**
+
+- [x] Stage 420 fixed substituted overflow shorthand validation; Stage 421 covered overflow axis longhands.
+- [ ] Add root `css_test.go` regressions for valid, invalid, and nested overflow fallbacks.
+- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 423.
+- Detailed record: [422-stage-2-css-overflow-var-fallback-validation.md](development/422-stage-2-css-overflow-var-fallback-validation.md).
