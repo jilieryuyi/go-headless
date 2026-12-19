@@ -20,7 +20,8 @@ Exercise the custom-property cycle graph and computed-value recovery together ac
 - [x] Assertions cover custom-property values and ordinary computed-style consumers at each inheritance boundary.
 - [x] Code review found no implementation mismatch requiring a production change; the existing per-element cycle graph and inherited-value recovery are now covered together.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact implementation/test head CI results pending.
+- [ ] Go [50432248721](https://github.com/jilieryuyi/go-headless/actions/runs/50432248721) queued on exact implementation/test head `08d79e69d961a266667d7768533c985f2f772ff6`.
+- [ ] CSS fuzz [50432248666](https://github.com/jilieryuyi/go-headless/actions/runs/50432248666) in progress on that exact head.
 
 ## Status
 
