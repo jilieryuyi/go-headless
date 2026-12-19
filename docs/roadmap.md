@@ -7535,3 +7535,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted maximum-argument specificity remains invariant across permutations.
 - [x] Kept regression coverage in root `css_test.go`.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+
+### Stage 662 corrected-head validation
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows (workflow run 50466369371, all three matrix jobs successful).
+- [ ] Bounded CSS fuzz workflow 50466369394 remains in progress.
+
+### Stage 663 CI checkpoint
+- [ ] Go workflow run 50466414576 queued/running for branch-order regression commit.
+- [ ] CSS fuzz workflow run 50466414552 queued/running for branch-order regression commit.
