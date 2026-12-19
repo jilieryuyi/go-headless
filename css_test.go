@@ -19367,3 +19367,78 @@ func TestCSSAttributeStringValueRoundTripEscapes(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSFunctionalAttributeSelectorRoundTrip verifies nested functional
+// selectors preserve attribute matching, specificity, and cascade after serialization.
+func TestCSSFunctionalAttributeSelectorRoundTrip(t *testing.T) {
+	const namespaces = `@namespace svg "urn:svg"; @namespace xlink "urn:xlink";`
+	cases := []struct {
+		name     string
+		selector string
+		child    *xhtml.Node
+	}{
+		{
+			name: "is with namespaced attribute",
+			selector: `section:has(> svg|use:is([xlink/**/|href="#shape"] /* , #fake */, #target))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+				Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#shape"}},
+			},
+		},
+		{
+			name: "not with namespaced attribute",
+			selector: `section:has(> svg|use:not([xlink|href="#missing"], .disabled))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+				Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#shape"}},
+			},
+		},
+		{
+			name: "where zeroes namespaced attribute",
+			selector: `section:has(> svg|use:where([xlink|href="#shape"], #target))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+				Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#shape"}},
+			},
+		},
+		{
+			name: "nth child of namespaced attribute",
+			selector: `section:has(> li:nth-child(1 of [xlink|href="#shape"]))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode, Data: "li",
+				Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#shape"}},
+			},
+		},
+		{
+			name: "has relative namespaced attribute",
+			selector: `section:has(> svg|use[xlink|href="#shape"])`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+				Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#shape"}},
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+			tc.child.Parent = parent
+			parent.FirstChild = tc.child
+			rules := parseCSS(namespaces+tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || !rules[0].selectors[0].matches(parent) {
+				t.Fatalf("original selector %q did not parse and match", tc.selector)
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(parent) {
+				t.Fatalf("round-trip selector %q did not parse and match", serialized)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(rules[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got, want := computeNodeStyle(parent, roundTrip)["color"], computeNodeStyle(parent, rules)["color"]; got != want {
+				t.Errorf("round-trip computed color = %q, want %q", got, want)
+			}
+		})
+	}
+}
