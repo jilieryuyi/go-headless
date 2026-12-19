@@ -4051,3 +4051,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Fix actual comment-token recognition gap with `skipCSSComment` across resolver/scanner/function opener (`f002be3`).
 - [ ] Go CI [50420921742](https://github.com/jilieryuyi/go-headless/actions/runs/50420921742) and CSS fuzz [50420921743](https://github.com/jilieryuyi/go-headless/actions/runs/50420921743) queued; local tests/vet not run. CI does not block Stage 413.
 - Detailed record: [412-stage-2-css-comments-var-token-boundaries.md](development/412-stage-2-css-comments-var-token-boundaries.md).
+
+
+### Stage 413 — CSS custom-property escaped-name dependency graph consistency
+**Status: PLANNED**
+
+- [x] Stage 412 established comment-aware var tokenization, including comments containing commas and closing delimiters.
+- [ ] Add root `css_test.go` coverage for escaped-name references in dependency graphs, cycle invalidation, and nested fallback recovery.
+- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 414.
+- Detailed record: [413-stage-2-css-escaped-custom-property-dependency-graph.md](development/413-stage-2-css-escaped-custom-property-dependency-graph.md).
