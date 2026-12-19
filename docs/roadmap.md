@@ -3734,3 +3734,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated direct-string and url() regressions in css_test.go (`6e4e305`).
 - [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `6e4e305a959c51db546204d1b6a73a35e62e1aa0`; CI does not block Stage 388.
 - Detailed record: [387-stage-2-css-namespace-quoted-delimiter-validation.md](development/387-stage-2-css-namespace-quoted-delimiter-validation.md).
+
+
+### Stage 388 — Validate leading hyphens in namespace prefixes
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify acceptance of lone hyphen and hyphen-digit namespace prefixes.
+- [ ] Enforce CSS identifier start rules for leading hyphens.
+- [ ] Add colocated valid/invalid prefix regressions in css_test.go.
+- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 389.
+- Detailed record: [388-stage-2-css-namespace-prefix-start-validation.md](development/388-stage-2-css-namespace-prefix-start-validation.md).
