@@ -19636,3 +19636,67 @@ func TestCSSAttributeNamePunctuationRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSAttributeValueStringRoundTrip verifies quoted CSS attribute values
+// preserve quotes, backslashes, line escapes, replacement characters, and Unicode.
+func TestCSSAttributeValueStringRoundTrip(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		value    string
+	}{
+		{
+			name:     "escaped quotes",
+			selector: `[data-value="say \"hi\""]`,
+			value:    `say "hi"`,
+		},
+		{
+			name:     "escaped backslash",
+			selector: `[data-value="path\\file"]`,
+			value:    `path\file`,
+		},
+		{
+			name:     "hex newline escape",
+			selector: `[data-value="line\a next"]`,
+			value:    "line\nnext",
+		},
+		{
+			name:     "nul escape replacement",
+			selector: `[data-value="\0 "]`,
+			value:    "�",
+		},
+		{
+			name:     "explicit replacement character",
+			selector: `[data-value="\fffd "]`,
+			value:    "�",
+		},
+		{
+			name:     "non ascii string",
+			selector: `[data-value="café 雪"]`,
+			value:    "café 雪",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Key: "data-value", Val: tc.value}},
+			}
+			parsed := parseSelectorList(tc.selector)
+			if len(parsed) != 1 || !parsed[0].matches(node) {
+				t.Fatalf("original selector %q did not parse and match", tc.selector)
+			}
+			serialized := serializeCSSSelectorList(parsed)
+			reparsed := parseSelectorList(serialized)
+			if len(reparsed) != 1 || !reparsed[0].matches(node) {
+				t.Errorf("round-trip selector %q did not match", serialized)
+			}
+			if got, want := selectorSpecificity(reparsed[0]), selectorSpecificity(parsed[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+		})
+	}
+}
