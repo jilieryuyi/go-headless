@@ -38,3 +38,10 @@ Exact-head Go and CSS fuzz CI pending.
 - Initial test commit `7acb1093917799ba04857f864678c3bff3ab6611` failed Go tests on all platforms because disabled controls also match `:optional`; the `:where(:optional)` outline rule correctly applied to the disabled fixture.
 - Corrected the disabled fixture expectation in `b7676ff3825ed355ada2879c5ee9d08bd9232545`.
 - This is a test expectation correction, not a production selector defect. Corrected-head CI is pending.
+
+
+## Corrected-head validation
+
+- [x] Go tests and `go vet` passed on Ubuntu and macOS for cumulative corrected test commit `e60e810a49368a72ac79e58afadc64cb1d4e8a2f`.
+- [x] Windows Go tests and `go vet` steps passed for the same commit; job cleanup was completing at the last check.
+- [ ] CSS fuzz workflow for the corrected cumulative head remained in progress.
