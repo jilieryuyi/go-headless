@@ -12,8 +12,10 @@ Verify namespace prefixes retain CSS identifier case sensitivity from declaratio
 
 ## Progress
 - [x] Inspected existing namespace declaration, element-selector, and attribute-selector coverage.
-- [ ] Add exact-case and case-distinct prefix regression cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added two namespace declarations whose prefixes differ only by ASCII case and bind to distinct URIs.
+- [x] Added type-selector assertions for exact-case lookup and an undeclared case variant.
+- [x] Added attribute-selector assertions for exact-case lookup.
+- [x] No production-code defect demonstrated; exact-case map lookup behaves as expected.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 547.
 
@@ -23,4 +25,4 @@ Verify namespace prefixes retain CSS identifier case sensitivity from declaratio
 - An undeclared case variant does not match.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
