@@ -16,10 +16,11 @@ Verify the end-to-end interaction between CSS namespace declarations, stylesheet
 
 - [x] Inspect `parseCSS` namespace prelude handling and per-rule namespace binding snapshots.
 - [x] Inspect existing namespace parser and selector matching regression coverage.
-- [ ] Add focused end-to-end namespace declaration/order/matching regressions in `css_test.go`.
+- [x] Add focused end-to-end namespace declaration/order/matching regressions in `css_test.go`: last prefix declaration wins; default and explicit prefix selectors match their namespace URIs; declarations after a qualified rule do not alter later rule bindings.
 - [ ] Run focused namespace tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` when an execution environment is available.
-- [ ] Record exact-head Linux/macOS/Windows CI and CSS fuzz status. Stage 394 Go run [50417333237](https://github.com/jilieryuyi/go-headless/actions/runs/50417333237) was queued at the start of Stage 395; CI does not block Stage 396.
+- [ ] Run focused namespace tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...`; no local execution evidence is available in this workflow.
+- [ ] Record exact-head Linux/macOS/Windows CI and CSS fuzz status. Stage 395 Go run [50417666900](https://github.com/jilieryuyi/go-headless/actions/runs/50417666900) and CSS fuzz run [50417666884](https://github.com/jilieryuyi/go-headless/actions/runs/50417666884) are queued. Stage 394 Go run [50417333237](https://github.com/jilieryuyi/go-headless/actions/runs/50417333237) remains queued and fuzz run [50417333227](https://github.com/jilieryuyi/go-headless/actions/runs/50417333227) remains in progress. CI does not block Stage 396.
 
 ## Status
 
-PLAN RECORDED; IMPLEMENTATION PENDING.
+IMPLEMENTED; VALIDATION PENDING.
