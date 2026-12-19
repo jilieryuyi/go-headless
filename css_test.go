@@ -11364,3 +11364,37 @@ func TestCSSVarBorderShorthandRejectsMixedCSSWideKeywords(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandWideKeywordComponentsAreCaseInsensitive(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#inherit { --value: INHERIT 2px solid red; border: var(--value); }
+			#initial { --value: dashed InItIaL blue; border: var(--value); }
+			#unset { --value: green 3px UnSeT; border: var(--value); }
+			#revert { --value: ReVeRt solid 4px; border: var(--value); }
+			#revert-layer { --value: 5px ReVeRt-LaYeR dotted; border: var(--value); }
+			#nested { --inner: 6px uNsEt; --outer: solid var(--inner); border: var(--outer); }
+			#valid { --value: THICK solid red; border: var(--value); }
+		</style></head><body>
+			<p id="inherit"></p><p id="initial"></p><p id="unset"></p>
+			<p id="revert"></p><p id="revert-layer"></p><p id="nested"></p><p id="valid"></p>
+		</body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, id := range []string{"inherit", "initial", "unset", "revert", "revert-layer", "nested"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", id, err) }
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if _, ok := style.Get(property); ok {
+				t.Errorf("#%s unexpectedly expanded CSS-wide keyword into %s", id, property)
+			}
+		}
+	}
+	style, err := doc.ComputedStyle("#valid")
+	if err != nil { t.Fatal(err) }
+	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+		if got, ok := style.Get(property); !ok || got != "THICK" {
+			t.Errorf("#valid %s = %q (present=%v), want THICK", property, got, ok)
+		}
+	}
+}
