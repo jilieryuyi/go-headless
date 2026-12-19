@@ -4418,12 +4418,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [449-stage-2-css-custom-property-reset-and-shorthand-keywords.md](development/449-stage-2-css-custom-property-reset-and-shorthand-keywords.md).
 
 ### Stage 450 — CSS custom-property cycles through fallback dependencies
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit dependency graph extraction and inherited-value recovery for references nested inside `var()` fallback arguments.
-- [ ] Cover a self-cycle reachable only through nested fallback arguments and a mutual cycle whose edges occur in fallbacks.
-- [ ] Verify cycle invalidation is limited to participating custom properties, inherited values are restored, and unrelated properties remain usable.
-- [ ] Verify ordinary declarations can use their own fallback when a referenced custom property is invalidated by a cycle.
+- [x] Audit dependency graph extraction and inherited-value recovery for references nested inside `var()` fallback arguments; current implementation traverses fallback references and restores inherited values for invalid cycle members.
+- [x] Add `TestCSSCustomPropertyCyclesThroughFallbackDependencies` covering nested-fallback self-cycle and mutual cycle, inherited recovery, and unseeded consumer fallback.
+- [x] Verify cycle invalidation is limited to participating custom properties, inherited values are restored, and unrelated custom properties remain usable.
+- [x] Verify an ordinary declaration can use its own fallback when a referenced custom property is invalidated by a cycle.
 - [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
-- [ ] Focused/full tests and vet; record exact test-head CI. CI does not block Stage 451.
+- [ ] Focused/full tests and vet not independently run; exact test-head `49977ac63ac56a5da9ad306f297af17d1030852e` currently has no push-triggered workflow runs reported. CI does not block Stage 451.
 - Detailed record: [450-stage-2-css-custom-property-fallback-dependency-cycles.md](development/450-stage-2-css-custom-property-fallback-dependency-cycles.md).
