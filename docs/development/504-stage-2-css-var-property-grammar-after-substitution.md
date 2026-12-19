@@ -23,7 +23,10 @@ Declarations containing a valid `var()` function must survive parsing based on s
 - [x] Invalid substituted shorthand declarations now apply unset values to their controlled longhands with the original cascade metadata; synthetic shorthand convenience keys are removed where applicable.
 - [x] Updated invalid shorthand regressions to assert CSS unset behavior and check only the relevant shorthand key.
 - [x] Corrected escaped `revert` fallback fixtures to use a single CSS backslash.
-- [ ] Exact-head Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) and CSS Fuzz [50438230156](https://github.com/jilieryuyi/go-headless/actions/runs/50438230156) pending.
+- [x] Allowed authored single CSS-wide keywords through shorthand grammar validation and rejected mixed wide-keyword components.
+- [x] Added the modeled initial transparent `background-color` value for invalid empty substitutions.
+- [x] Repaired missing elements in shorthand integration fixtures and aligned invalid border shorthand expectations.
+- [ ] Exact-head Go [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461) and CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412) pending.
 - [ ] Record CSS Fuzz [50437478389](https://github.com/jilieryuyi/go-headless/actions/runs/50437478389) result.
 
 ## Status
