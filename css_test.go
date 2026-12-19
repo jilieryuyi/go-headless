@@ -16867,8 +16867,8 @@ func TestCSSHasForgivingRelativeSelectorList(t *testing.T) {
 	parent.FirstChild = anchor
 	anchor.Parent = parent
 
-	rules := parseCSS("section:has(> .valid, > :unsupported) { color: red; }\\n"+
-		"section:has(> :unsupported, > .valid) { color: blue; }\\n"+
+	rules := parseCSS("section:has(> .valid, > :unsupported) { color: red; }\n"+
+		"section:has(> :unsupported, > .valid) { color: blue; }\n"+
 		"section:has(> :unsupported, > > .broken) { color: green; }", 0)
 	if len(rules) != 2 {
 		t.Fatalf("parseCSS returned %d rules, want 2 (all-invalid :has() must be discarded)", len(rules))

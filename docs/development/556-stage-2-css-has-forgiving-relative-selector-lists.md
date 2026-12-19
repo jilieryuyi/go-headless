@@ -23,3 +23,7 @@ Implement the forgiving-relative-selector-list behavior required for `:has()`: d
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
+
+## Source correction
+
+- [x] Corrected the Go test's CSS source separators to use actual Go newline escapes before relying on CI results.

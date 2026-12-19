@@ -4248,3 +4248,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Correct parser behavior to discard invalid branches independently.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 557.
 - Detailed record: [556-stage-2-css-has-forgiving-relative-selector-lists.md](556-stage-2-css-has-forgiving-relative-selector-lists.md).
+
+
+## Stage 556 source correction
+- [x] Corrected the Go test CSS source separators before CI validation.

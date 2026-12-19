@@ -5729,3 +5729,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 557 regardless of CI queue/failure.
 - Detailed record: [556-stage-2-css-has-forgiving-relative-selector-lists.md](development/556-stage-2-css-has-forgiving-relative-selector-lists.md).
+
+
+### Stage 556 test source correction
+- [x] Corrected the Go test CSS source separators before CI validation.
