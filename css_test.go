@@ -27984,3 +27984,78 @@ func TestCSSDirInvalidAndUnspecifiedAttributesPreserveDirectionInheritance(t *te
 		}
 	}
 }
+
+
+// TestCSSDirArgumentNormalizationCoversEscapesCommentsAndForgivingLists
+// verifies :dir() identifier normalization, invalid syntax rejection, and
+// valid alternatives surviving a forgiving :is() selector list.
+func TestCSSDirArgumentNormalizationCoversEscapesCommentsAndForgivingLists(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="rtl-parent" dir="rtl">
+			<p id="rtl-node"></p>
+			<p id="ltr-node" dir="ltr"></p>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector string
+		id       string
+		want     bool
+		valid    bool
+	}{
+		{":dir(RTL)", "rtl-node", true, true},
+		{`:dir(\72 tl)`, "rtl-node", true, true},
+		{`:dir( /* direction */ RTL )`, "rtl-node", true, true},
+		{`:dir(LTR/* trailing comment */)`, "ltr-node", true, true},
+		{":dir(auto)", "rtl-node", false, false},
+		{":dir()", "rtl-node", false, false},
+		{`:dir("rtl")`, "rtl-node", false, false},
+		{":dir(rtl ltr)", "rtl-node", false, false},
+		{":dir(rtl, ltr)", "rtl-node", false, false},
+		{":is(:dir(rtl), :dir(auto))", "rtl-node", true, true},
+		{":is(:dir(rtl), :dir(auto))", "ltr-node", false, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector+"#"+tc.id, func(t *testing.T) {
+			node := findCSSMatch(doc.root, "#"+tc.id)
+			if node == nil {
+				t.Fatalf("fixture #%s not found", tc.id)
+			}
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if !tc.valid {
+				if len(rules) != 0 {
+					t.Errorf("invalid selector %q unexpectedly produced %d rules", tc.selector, len(rules))
+				}
+				return
+			}
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			if got := rules[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("%q match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		selector string
+		want     string
+	}{
+		{`:dir(\72 tl)`, ":dir(rtl)"},
+		{`:dir( /* comment */ RTL )`, ":dir(rtl)"},
+	} {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		if got := serializeCSSSelectorList(rules[0].selectors); got != tc.want {
+			t.Errorf("serializeCSSSelectorList(%q) = %q, want %q", tc.selector, got, tc.want)
+		}
+		if got := selectorSpecificity(rules[0].selectors[0]); got != (cssSpecificity{classes: 1}) {
+			t.Errorf("%q specificity = %+v, want classes:1", tc.selector, got)
+		}
+	}
+}
