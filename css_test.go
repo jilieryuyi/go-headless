@@ -28059,3 +28059,84 @@ func TestCSSDirArgumentNormalizationCoversEscapesCommentsAndForgivingLists(t *te
 		}
 	}
 }
+
+
+func TestCSSDirPseudoClassArgumentNormalization(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<p id="ltr" dir="ltr"></p>
+		<p id="rtl" dir="rtl"></p>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	valid := []struct {
+		selector, wantSerialized, target string
+	}{
+		{":dir(LTR)", ":dir(ltr)", "#ltr"},
+		{":dir(RTL)", ":dir(rtl)", "#rtl"},
+		{":dir(\\72 tl)", ":dir(rtl)", "#rtl"},
+		{":dir(r/**/tl)", ":dir(rtl)", "#rtl"},
+		{":dir( /* leading */ RTL /* trailing */ )", ":dir(rtl)", "#rtl"},
+	}
+	for _, tc := range valid {
+		t.Run(tc.selector, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			if got := serializeCSSSelectorList(rules[0].selectors); got != tc.wantSerialized {
+				t.Errorf("normalized selector = %q, want %q", got, tc.wantSerialized)
+			}
+			node := findCSSMatch(doc.root, tc.target)
+			if node == nil || !rules[0].selectors[0].matches(node) {
+				t.Errorf("%q did not match %s", tc.selector, tc.target)
+			}
+		})
+	}
+
+	invalid := []string{
+		":dir()",
+		`:dir("rtl")`,
+		":dir(unknown)",
+		":dir(rtl ltr)",
+		":dir(rtl/**/ltr)",
+	}
+	for _, selector := range invalid {
+		t.Run("invalid "+selector, func(t *testing.T) {
+			if rules := parseCSS(selector+` { color: red; }`, 0); len(rules) != 0 {
+				t.Errorf("invalid selector %q produced %d rules", selector, len(rules))
+			}
+		})
+	}
+
+	forgiving := parseCSS(`#rtl:is(:dir(unknown), :dir(RTL)) { background-color: blue; }`, 0)
+	if len(forgiving) != 1 || len(forgiving[0].selectors) != 1 {
+		t.Fatal("forgiving :is() did not retain its valid :dir() alternative")
+	}
+	wantSpecificity := cssSpecificity{ids: 1, classes: 1, types: 0}
+	if got := selectorSpecificity(forgiving[0].selectors[0]); got != wantSpecificity {
+		t.Errorf("forgiving :is() specificity = %+v, want %+v", got, wantSpecificity)
+	}
+	rtl := findCSSMatch(doc.root, "#rtl")
+	if rtl == nil || !forgiving[0].selectors[0].matches(rtl) {
+		t.Error("forgiving :is() selector did not match the RTL fixture")
+	}
+
+	for _, selector := range []string{
+		`#rtl:not(:dir(unknown))`,
+		`#rtl:has(:dir(unknown))`,
+	} {
+		if rules := parseCSS(selector+` { color: red; }`, 0); len(rules) != 0 {
+			t.Errorf("unforgiving selector %q produced %d rules", selector, len(rules))
+		}
+	}
+
+	style, err := doc.ComputedStyle("#rtl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("background-color"); got != "blue" {
+		t.Errorf("forgiving :is() cascade background-color = %q, want blue", got)
+	}
+}
