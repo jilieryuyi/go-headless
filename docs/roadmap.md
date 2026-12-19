@@ -8881,3 +8881,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 741 — added a focused `bdi` `:dir()` matrix for explicit `auto`, `ltr`, and `rtl` states, case-insensitive keywords, and content conflicts; Go Test/Vet passed and CSS fuzz running [50493163764](https://github.com/jilieryuyi/go-headless/actions/runs/50493163764) [50493163593](https://github.com/jilieryuyi/go-headless/actions/runs/50493163593). Record: [741-stage-2-css-dir-bdi-explicit-direction-states.md](development/741-stage-2-css-dir-bdi-explicit-direction-states.md).
+
+
+- [ ] Stage 742 — add live-mutation coverage proving nested `bdi` directionality is isolated from its ancestor while each element responds to its own text changes. Record: [742-stage-2-css-dir-nested-bdi-mutation-isolation.md](development/742-stage-2-css-dir-nested-bdi-mutation-isolation.md).
