@@ -30,5 +30,5 @@ Stage 705 made HTML `lang` precedence over `xml:lang` deterministic. A follow-up
 - [x] Added `TestCSSXMLLangLocalNameIsCaseSensitive` in root `css_test.go` (test commit `4b841b63e8998c1d5895cf7f298523715e72a163`).
 - [x] Reproduced case-folding of namespaced XML `Lang`; changed the `xml` namespace local-name comparison to exact `lang`, retaining HTML no-namespace fallback behavior (fix commit `d42bc6e5e38f8fc80e45b4e954eda42069e58a35`).
 - [x] Go test/vet run `50472797219` passed on Ubuntu, macOS, and Windows.
-- [ ] CSS relative-selector fuzz run `50472797197` remains in progress.
-- [ ] Stage accepted.
+- [x] CSS relative-selector fuzz run `50472797197` passed.
+- [x] Stage accepted and archived.
