@@ -7180,3 +7180,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added structural child functional-selector coverage for first, middle, last, and singleton sibling sets.
 - [x] Asserted matching, specificity, serialization, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS fuzz validation pending.
+
+
+### Stage 647 CI correction
+
+- [x] Corrected singleton matching expectation for the union of `:first-child` and `:last-child`.
+- [ ] Corrected-head validation pending.
