@@ -20,7 +20,8 @@ Declarations containing a valid `var()` function must survive parsing based on s
 - [x] Updated `parseCSSDeclarationsWithoutCommentRemoval` to retain structurally valid var()-backed declarations and defer property-specific grammar checks.
 - [x] Kept eager validation unchanged for declarations without `var()`.
 - [x] Added `TestCSSVarBackedDeclarationsDeferPropertyGrammarValidation` in root `css_test.go`.
-- [ ] Verify existing computed-style overflow and box-model substitution tests in Go CI [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202).
+- [x] Invalid substituted shorthand declarations no longer synthesize longhand candidates; this preserves independent longhands and avoids exposing synthetic margin/padding shorthand defaults.
+- [ ] Verify existing computed-style overflow and box-model substitution tests in Go CI [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202) and the follow-up code run.
 - [ ] Record CSS Fuzz [50437478389](https://github.com/jilieryuyi/go-headless/actions/runs/50437478389) result.
 
 ## Status
