@@ -1,6 +1,6 @@
 # Stage 713 — CSS :lang() composition with relational and filtered structural selectors
 
-**Status: IN PROGRESS — plan archived before implementation**
+**Status: IMPLEMENTED — exact-head validation pending**
 
 ## Context
 
