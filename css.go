@@ -334,11 +334,6 @@ func consumeCSSNamespacePrefixToken(source string) (int, bool) {
 		if r <= unicode.MaxASCII && isCSSWhitespace(byte(r)) {
 			break
 		}
-		// A quoted namespace URI is a distinct CSS token even when a comment
-		// immediately precedes it and no literal whitespace remains.
-		if r == '"' || r == '\'' {
-			break
-		}
 		if first {
 			if !isCSSNameStart(r) && r != '-' {
 				return 0, false
