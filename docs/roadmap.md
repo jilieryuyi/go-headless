@@ -8112,3 +8112,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified later-sibling matching, blocked class/ID rejection, specificity suppression, cascade precedence, and serialization round-trip/idempotence.
 - [x] Kept regression in root css_test.go; test commit b71df260dc86dc2b250f1a1fe5d24008c6398038.
 - [ ] Exact-head Go/fuzz outcomes pending.
+
+
+## Stage 696 — :is() fallback branch matching after relational :where(:not(:has())) fails
+- [ ] Cover the :is() fallback class branch when the preceding :where(:not(:has())) relational branch fails because a blocked descendant exists.
+- [ ] Verify fallback matching is independent of the relational branch's match result while :is() specificity still uses the maximum valid branch specificity.
+- [ ] Assert positive/negative subject matching, cascade precedence, and serialization round-trip/idempotence.
+- [ ] Keep regression in root css_test.go; track exact-head Go/fuzz independently.
