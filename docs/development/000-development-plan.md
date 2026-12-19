@@ -7108,3 +7108,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for live text-node insertion, removal, replacement, empty nodes, neutral runs, and first-strong precedence changes; verify composed selectors (test commit `a0cb74b2e08bad53582e2fee18870d4b9c054c58`).
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
 - Detailed record: [761-stage-2-css-dir-auto-live-text-node-structure-mutation.md](761-stage-2-css-dir-auto-live-text-node-structure-mutation.md).
+
+
+## Incremental development plan — Stage 762
+
+- [x] Archive comment/non-element directionality boundary plan before implementation.
+- [x] Add root `css_test.go` coverage for comments interleaved with text candidates, comment relocation, candidate reorder, and valid/invalid nested direction boundaries (test commit `8cfaab265e44660bf8297b6a8513aa04f7b65e0a`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [762-stage-2-css-dir-auto-live-comment-non-element-boundaries.md](762-stage-2-css-dir-auto-live-comment-non-element-boundaries.md).
