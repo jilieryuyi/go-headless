@@ -11,7 +11,7 @@ Reference: https://www.w3.org/TR/selectors-4/#lang-pseudo
 ## Scope and acceptance criteria
 
 - [ ] Canonicalize BCP 47 language tags before matching, including extlang and deprecated-tag preferred values.
-- [ ] Canonicalize fixed subtags in language ranges while preserving wildcard positions and RFC 4647 extended-filtering behavior.
+- [ ] Canonicalize fixed subtags in language ranges while preserving wildcard positions and RFC 4647 extended-filtering behavior. For wildcard ranges, only primary-language, script, and region subtags with unambiguous roles are canonicalized; ambiguous variant/extlang subtags are preserved rather than guessed.
 - [ ] Preserve script/region/variant/extension distinctions unless BCP 47 canonicalization requires a transformation.
 - [ ] Ensure syntactically malformed tags never match; determine and test behavior for valid but unregistered subtags.
 - [ ] Preserve empty-range, universal wildcard, namespace-sensitive attribute lookup, precedence, and inheritance behavior from earlier stages.
