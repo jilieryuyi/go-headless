@@ -9,7 +9,7 @@
 - [x] Verify cleanup from the older navigation cannot clear the newer navigation's cancellation handle.
 - [x] Review `Runtime.Interrupt` / `ClearInterrupt` ordering; `watcherDone` is joined before `ClearInterrupt`, with an explicit invariant comment.
 - [x] Add `TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle` in root `page_test.go`.
-- [ ] Update Stage 786 checklist, roadmap, and master development plan.
+- [x] Update Stage 786 checklist, roadmap, and master development plan (Stage 786 close-out commit 0d75302; Stage 787 roadmap/master commits c0f111a and fed288f).
 - [ ] Check exact-head Actions; local Go tests/race/vet are unavailable through the current connector path.
 
 ## Concurrency invariants
