@@ -22485,3 +22485,58 @@ func TestCSSFormStatePseudosInHasAndNthFilters(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if got, _ := disabledStyle.Get("outline-color"); got != "green" { t.Errorf("#disabled outline-color = %q, want green", got) }
 }
+
+
+func TestCSSValidityAndRangeFunctionalSelectorsAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		input:is(:valid, :in-range) { color: red; }
+		input:where(:out-of-range) { outline-color: green; }
+		input:not(:invalid) { background-color: lavender; }
+	</style></head><body>
+		<input id="in-range" type="number" min="1" max="10" value="5">
+		<input id="out-range" type="number" min="1" max="10" value="11">
+		<input id="empty-required" type="number" required="">
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector, wantID string; wantSpecificity cssSpecificity }{
+		{selector: `#in-range:is(:valid, :in-range)`, wantID: "in-range", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `#out-range:is(:invalid, :out-of-range)`, wantID: "out-range", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `#empty-required:where(:invalid)`, wantID: "empty-required", wantSpecificity: cssSpecificity{ids: 1}},
+		{selector: `#out-range:not(:in-range)`, wantID: "out-range", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+	}
+	for _, tc := range cases {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		selector := rules[0].selectors[0]
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity) }
+		for _, id := range []string{"in-range", "out-range", "empty-required"} {
+			node := findCSSMatch(doc.root, "#"+id)
+			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			want := id == tc.wantID
+			if got := selector.matches(node); got != want { t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want) }
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || selectorSpecificity(roundTrip[0].selectors[0]) != tc.wantSpecificity {
+			t.Errorf("round-trip %q changed parse or specificity", serialized)
+			continue
+		}
+		for _, id := range []string{"in-range", "out-range", "empty-required"} {
+			node := findCSSMatch(doc.root, "#"+id)
+			if got := roundTrip[0].selectors[0].matches(node); got != (id == tc.wantID) { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, id == tc.wantID) }
+		}
+	}
+
+	for _, tc := range []struct { id string; want map[string]string }{
+		{id: "in-range", want: map[string]string{"color": "red", "background-color": "lavender"}},
+		{id: "out-range", want: map[string]string{"outline-color": "green"}},
+		{id: "empty-required", want: map[string]string{}},
+	} {
+		style, err := doc.ComputedStyle("#"+tc.id)
+		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		for property, want := range tc.want {
+			if got, _ := style.Get(property); got != want { t.Errorf("#%s %s = %q, want %q", tc.id, property, got, want) }
+		}
+	}
+}
