@@ -8367,3 +8367,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Preserve HTML no-namespace language attribute behavior and ancestor fallback.
 - [ ] Cover direct/functional `:lang()`, specificity, cascade, and serialization.
 - Detailed record: [706-stage-2-css-xml-lang-name-case.md](development/706-stage-2-css-xml-lang-name-case.md).
+
+
+### Stage 705 verification update
+- [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50472616782](https://github.com/jilieryuyi/go-headless/actions/runs/50472616782)).
+- [ ] Fixed-head CSS relative-selector fuzz run [50472616751](https://github.com/jilieryuyi/go-headless/actions/runs/50472616751) remains in progress.
+
+### Stage 706 implementation checkpoint
+- [x] Added XML `xml:lang` local-name case-sensitivity regressions in root `css_test.go` (test commit `4b841b63e8998c1d5895cf7f298523715e72a163`).
+- [x] Fixed namespaced XML `xml:Lang` being treated as `xml:lang`, while preserving HTML no-namespace fallback (fix commit `d42bc6e5e38f8fc80e45b4e954eda42069e58a35`).
+- [ ] Go run [50472797219](https://github.com/jilieryuyi/go-headless/actions/runs/50472797219) and CSS fuzz run [50472797197](https://github.com/jilieryuyi/go-headless/actions/runs/50472797197) queued.
