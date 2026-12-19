@@ -16496,11 +16496,11 @@ func TestCSSNamespaceDefaultPropagationThroughHasRelativeSelectors(t *testing.T)
 	htmlOnlyChild := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "data-kind", Val: "control"}}}
 	appendChildren(htmlOnlyAnchor, htmlOnlyChild)
 
-	rules := parseCSS(\`@namespace "urn:svg";
+	rules := parseCSS(`@namespace "urn:svg";
 		section:has(> rect) { color: red; }
 		section:has(> :is(rect)) { color: blue; }
 		section:has(> .wrapper rect) { color: green; }
-		section:has(> [data-kind]) { color: purple; }\`, 0)
+		section:has(> [data-kind]) { color: purple; }`, 0)
 	if len(rules) != 4 {
 		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
 	}
