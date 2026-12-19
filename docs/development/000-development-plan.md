@@ -6930,7 +6930,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [738-stage-2-css-dir-bdi-descendant-boundaries.md](738-stage-2-css-dir-bdi-descendant-boundaries.md).
 
 
-## Incremental development plan — Stage 738
+## Incremental development plan — Stage 739
 
 - [x] Verify text-node mutations under `dir=auto` update `:dir()` from LTR to RTL and back.
 - [x] Verify adding/removing a valid nested `dir` boundary changes the ancestor auto-direction scan.
