@@ -6243,3 +6243,20 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [702-stage-2-css-scope-functional-and-has-boundaries.md](702-stage-2-css-scope-functional-and-has-boundaries.md).
+
+
+### Stage 700 final verification
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows in run `50470883988`.
+- [x] Bounded CSS relative-selector fuzz passed in run `50470883971`.
+- [x] Stage 700 accepted and archived.
+
+### Stage 701 verification update
+- [x] Bounded CSS relative-selector fuzz passed in run `50470783722`.
+- [ ] Go run `50470783770` tested the pre-correction commit `9c790f8023e2ea2af5fa58593e82f2a276c00580` and failed only on Stage 700's stale specificity expectation (`ids:1` vs `ids:2`).
+- [x] Corrected that expectation in commit `7313c61456f58ba07d6201769e5077b4c947ec1c`; current-head Go validation is queued as run `50471238254`.
+
+### Stage 702 — implementation checkpoint
+- [x] Added `TestCSSScopeDocumentRootAcrossFunctionalAndHasSelectors` in root `css_test.go` (test commit `b87a5d3087136f9e01411b50a50a8e8e8707d682`).
+- [x] Covered document-element-only `:scope`, nested `:is()` / `:where()` / `:not()`, relative `:has()` branches, specificity, cascade, and serialization.
+- [x] Source audit found no demonstrated production defect; no `css.go` change made.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz queued as runs `50471238254` and `50471238222`.
