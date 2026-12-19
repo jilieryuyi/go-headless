@@ -468,10 +468,6 @@ func findCSSBlockEnd(source string, open int) int {
 	stack := []byte{'{'}
 	var quote byte
 	for i := open + 1; i < len(source); i++ {
-		if next, comment := skipCSSComment(source, i); comment {
-			i = next - 1
-			continue
-		}
 		ch := source[i]
 		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
@@ -488,6 +484,13 @@ func findCSSBlockEnd(source string, open int) int {
 				// An unescaped newline terminates an invalid CSS string.
 				quote = 0
 			}
+			continue
+		}
+		// Comments are recognized only outside strings. Checking for a
+		// comment before honoring quote state can consume comment-looking
+		// text inside a custom-property string and truncate the whole rule.
+		if next, comment := skipCSSComment(source, i); comment {
+			i = next - 1
 			continue
 		}
 		if ch == '"' || ch == '\'' {
