@@ -8269,3 +8269,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 702 corrected the `:has()` maximum-specificity expectations in commit `382b7003210e8161768e85e8502a252dceae8e00`.
 - [ ] Stage 702 Go run [50471352316](https://github.com/jilieryuyi/go-headless/actions/runs/50471352316): Ubuntu and Windows passed; macOS pending.
 - [ ] Stage 702 CSS fuzz run [50471352309](https://github.com/jilieryuyi/go-headless/actions/runs/50471352309) in progress.
+
+
+### Stage 701 final verification
+- [x] Corrected-head Go test CI passed on Ubuntu, macOS, and Windows in run [50471352316](https://github.com/jilieryuyi/go-headless/actions/runs/50471352316).
+- [x] Bounded CSS relative-selector fuzz passed in run [50470783722](https://github.com/jilieryuyi/go-headless/actions/runs/50470783722).
+- [x] Stage 701 accepted and archived.
+
+### Stage 702 verification update
+- [x] Corrected-head Go test CI passed on Ubuntu, macOS, and Windows in run [50471352316](https://github.com/jilieryuyi/go-headless/actions/runs/50471352316).
+- [ ] Bounded CSS relative-selector fuzz run [50471352309](https://github.com/jilieryuyi/go-headless/actions/runs/50471352309) remains in progress.
