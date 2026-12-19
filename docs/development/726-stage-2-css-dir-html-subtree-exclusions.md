@@ -1,6 +1,6 @@
 # Stage 726 — CSS :dir() HTML-only subtree exclusions and root handling
 
-**Status: PLAN ARCHIVED — implementation in progress**
+**Status: IMPLEMENTED — cross-platform Go Test/Vet in progress; CSS fuzz running**
 
 ## Context
 
@@ -31,8 +31,13 @@ Reference: [WHATWG HTML — contained text auto directionality](https://html.spe
 
 - [x] Audited current WHATWG descendant-scope exclusion algorithm.
 - [x] Archived Stage 726 plan before implementation.
-- [ ] Correct HTML-only and root-aware exclusion handling.
-- [ ] Add colocated regression tests.
+- [x] Correct HTML-only and root-aware exclusion handling in `css.go` (commit `0d0c91219f180e7bf991838d44c96e89eac4b397`).
+- [x] Add colocated regression tests in root `css_test.go` (commit `23d8891220e7ca9a09c43b975b8c0dfa514cdf31`).
 - [ ] Record exact-head CI and fuzz results.
 
 CI failures or delays do not block unrelated development increments.
+
+
+## Validation checkpoint
+- [ ] Go Test/Vet [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750): Ubuntu and macOS passed; Windows is still running.
+- [ ] CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) is still running.
