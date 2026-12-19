@@ -6773,7 +6773,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify descendant tree order and bidi formatting/isolation controls before strong characters.
 - [x] Keep regressions in root `css_test.go`; no production defect was reproduced.
 - [x] Go Test/Vet run 50489079467 passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz run 50489079461 remains in progress.
+- [x] CSS fuzz run 50489079461 passed all five bounded fuzz steps.
 - Detailed record: [724-stage-2-css-dir-first-strong-tree-order.md](724-stage-2-css-dir-first-strong-tree-order.md).
 
 
@@ -6783,7 +6783,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Reject empty, quoted, unknown, and multiple-token arguments without affecting valid sibling selectors in forgiving :is() contexts.
 - [ ] Verify canonical serialization, specificity, and cascade through :is(), :not(), and :has().
 - [ ] Keep CSS tests in root css_test.go; production changes require a reproduced defect.
-- [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
+- [x] Added argument normalization tests in root css_test.go (commit ee78ba8e118d1dac98c68bc4e8c9a4c713e9e770); parser behavior passed without production changes.
+- [x] Go Test/Vet run 50489470918 passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz run 50489470936 remains in progress.
 - Detailed record: [725-stage-2-css-dir-argument-normalization.md](725-stage-2-css-dir-argument-normalization.md).
 
 
