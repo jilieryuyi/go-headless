@@ -3725,3 +3725,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated quoted URI regressions in css_test.go (`7b01a98`).
 - [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `7b01a9839e80e305e416b31563b980346169f517`; CI does not block Stage 387.
 - Detailed record: [386-stage-2-css-namespace-quoted-string-validation.md](development/386-stage-2-css-namespace-quoted-string-validation.md).
+
+
+### Stage 387 — Validate quoted namespace URI delimiters
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify acceptance of unescaped matching quote delimiters in namespace URI strings.
+- [ ] Reject raw matching quotes while preserving escaped quotes.
+- [ ] Add colocated direct-string and url() regressions in css_test.go.
+- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 388.
+- Detailed record: [387-stage-2-css-namespace-quoted-delimiter-validation.md](development/387-stage-2-css-namespace-quoted-delimiter-validation.md).
