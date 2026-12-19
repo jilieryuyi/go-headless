@@ -5616,3 +5616,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 549 source correction
 - [x] Corrected the escaped raw-string delimiter in the newly added test before CI validation.
 - [ ] Verify exact-head Go and CSS Fuzz results.
+
+
+### Stage 550 — Default namespace propagation through `:has()` relative selectors
+**Status: PLANNED**
+
+- [x] Inspected `matchesCSSHas` and relative selector matching; candidates carry namespace context.
+- [ ] Verify direct-child and descendant type selectors honor the default namespace.
+- [ ] Verify nested `:is()` and attribute-only relative selector behavior.
+- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 551 regardless of CI queue/failure.
+- Detailed record: [550-stage-2-css-default-namespace-has-relative-selectors.md](development/550-stage-2-css-default-namespace-has-relative-selectors.md).
