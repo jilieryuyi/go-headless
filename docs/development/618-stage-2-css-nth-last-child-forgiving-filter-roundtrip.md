@@ -18,3 +18,9 @@
 
 ## Handoff
 Continue Stage 619 while CI runs. Do not mark final validation complete until exact-head checks finish.
+
+## CI snapshot
+- Test commit: `e4a7dc192d0c0f60e353ece811212bb398505c6d`.
+- Go [50456561650](https://github.com/jilieryuyi/go-headless/actions/runs/50456561650): queued.
+- CSS relative-selector Fuzz [50456561663](https://github.com/jilieryuyi/go-headless/actions/runs/50456561663): in progress.
+- Local Go tests and `go vet` unavailable because the container could not resolve `github.com`. CI queue delays do not block Stage 619.
