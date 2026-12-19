@@ -1,6 +1,6 @@
 # Stage 739 — CSS :dir() live mutation with functional and relational selectors
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -40,4 +40,4 @@ CI failures or delays do not block unrelated development increments.
 ## CI failure and correction
 - [x] Initial Go run [50492519014](https://github.com/jilieryuyi/go-headless/actions/runs/50492519014) caught an incorrect test expectation: when only the second child is RTL, it is the first element in the filtered `p:dir(rtl)` list and therefore correctly matches `:nth-child(1 of p:dir(rtl))`.
 - [x] Corrected the test expectation (commit `8f5155fcb2ae04468d04ee0a661da147287f772c`); no production defect was found.
-- [ ] Corrected-head Go Test/Vet [50492738661](https://github.com/jilieryuyi/go-headless/actions/runs/50492738661) and CSS fuzz [50492738612](https://github.com/jilieryuyi/go-headless/actions/runs/50492738612) are queued.
+- [x] Corrected-head Go Test/Vet [50492738661](https://github.com/jilieryuyi/go-headless/actions/runs/50492738661) and CSS fuzz [50492738612](https://github.com/jilieryuyi/go-headless/actions/runs/50492738612) passed.
