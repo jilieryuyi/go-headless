@@ -4681,11 +4681,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [475-stage-2-css-crossed-delimiter-var-arguments.md](development/475-stage-2-css-crossed-delimiter-var-arguments.md).
 
 ### Stage 476 — Align CSS escape consumption across var() token scanners
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit escape consumption and quote-state handling across dependency discovery and runtime substitution.
-- [ ] Test escaped quotes, hexadecimal escapes, and escaped var() identifiers adjacent to strings/comments.
-- [ ] Verify runtime substitution and dependency-graph parity; keep tests in root `css_test.go`.
-- [ ] Fix implementation only if a focused regression demonstrates scanner divergence.
-- [ ] Record exact test-head CI; CI does not block Stage 477.
+- [x] Audit escape consumption and quote-state handling across dependency discovery and runtime substitution.
+- [x] Test escaped quotes, hexadecimal escapes, and escaped var() identifiers adjacent to strings/comments.
+- [x] Verify runtime substitution and dependency-graph parity; keep tests in root `css_test.go`.
+- [x] No scanner divergence found; no implementation change required.
+- [ ] Focused/full tests and vet not independently run; test-head `4ef5dcd9997e362f8b7e2622901b68a907f93e12`: Go queued [50429706860](https://github.com/jilieryuyi/go-headless/actions/runs/50429706860); CSS has relative-selector fuzz queued [50429706902](https://github.com/jilieryuyi/go-headless/actions/runs/50429706902). CI does not block Stage 477.
 - Detailed record: [476-stage-2-css-escape-token-scanner-parity.md](development/476-stage-2-css-escape-token-scanner-parity.md).
