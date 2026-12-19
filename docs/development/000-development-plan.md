@@ -6847,3 +6847,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root `css_test.go`; production changes require a reproduced classification defect.
 - [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently; CI failures/delays do not block later work.
 - Detailed record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](730-stage-2-css-dir-unicode-first-strong-coverage.md).
+
+
+## Incremental development plan — Stage 730
+
+- [x] Verify supplementary-plane RTL Adlam U+1E900 wins over later LTR text.
+- [x] Verify supplementary-plane LTR Deseret U+10400 wins over later RTL text.
+- [x] Verify combining acute accent U+0301 (NSM) does not count as a strong direction.
+- [x] Keep all regressions in root `css_test.go`; no production change unless a failure is reproduced.
+- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Test commit: `a80c10b8c37de9ca0eebe1f45a9627a66389e23c`.
+- Detailed record: [730-stage-2-css-dir-supplementary-bidi.md](730-stage-2-css-dir-supplementary-bidi.md).
