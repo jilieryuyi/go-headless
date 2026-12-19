@@ -6696,3 +6696,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Production correction: `c141ba903633e99ec0f6c879d39298559b819d5c`.
 - [x] Colocated regression coverage: `ae0ecc6836a5686a3ec83c80e42094b902378761`, `3f2f8f0799dc6de9c6ea967610ab39938f36982f`, `732d2129e39f25d068df550794cddda423cb9de2`.
 - [ ] Exact-head Go Test/Vet and bounded CSS fuzz pending.
+
+
+## Incremental development plan — Stage 721
+- [ ] Verify :dir() default LTR direction when no dir attribute exists.
+- [ ] Verify empty and whitespace-padded invalid dir values do not create a directionality boundary and inherit from the nearest valid ancestor.
+- [ ] Verify HTML dir attribute names and values are ASCII case-insensitive while foreign-content attribute names remain case-sensitive.
+- [ ] Exercise direct, functional, relational, and filtered structural selectors plus cascade.
+- [ ] Keep tests in root css_test.go; production changes require a reproduced defect.
+- [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Detailed record: [721-stage-2-css-dir-invalid-attribute-fallback.md](721-stage-2-css-dir-invalid-attribute-fallback.md).
