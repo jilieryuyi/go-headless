@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"context"
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -19,6 +20,9 @@ type Page struct {
 	current      *url.URL
 	status       int
 	headers      http.Header
+	onLoad       []func(*Page)
+	onChange     []func(*Document)
+	onRequest    []func(*http.Request, *http.Response)
 }
 
 // RenderConfig returns this page's rendering configuration by value.
@@ -72,11 +76,22 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: response body exceeds %d bytes", maxDocumentBytes)
 	}
 
+	requestSnapshot := req.Clone(ctx)
+	responseSnapshot := new(http.Response)
+	*responseSnapshot = *resp
+	responseSnapshot.Header = resp.Header.Clone()
+	responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
+	for _, callback := range append([]func(*http.Request, *http.Response){}, p.onRequest...) {
+		callback(requestSnapshot, responseSnapshot)
+		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
+	}
+
 	doc, err := parseDocument(strings.NewReader(string(body)))
 	if err != nil {
 		return fmt.Errorf("goheadless: parse HTML document: %w", err)
 	}
 
+	doc.onChange = func() { p.notifyChange(doc) }
 	p.document = doc
 	p.current = resp.Request.URL
 	if p.current == nil {
@@ -84,6 +99,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	p.status = resp.StatusCode
 	p.headers = resp.Header.Clone()
+	for _, callback := range append([]func(*Page){}, p.onLoad...) { callback(p) }
 	return nil
 }
 
@@ -141,4 +157,29 @@ func (p *Page) Layout() ([]*LayoutBox, error) {
 		return nil, errors.New("goheadless: page has no document")
 	}
 	return p.document.Layout(p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
+}
+
+// OnLoad registers a callback invoked after a successful navigation has parsed
+// and installed its Document. This currently follows an empty script phase:
+// go-headless does not yet execute JavaScript.
+func (p *Page) OnLoad(callback func(*Page)) {
+	if p != nil && callback != nil { p.onLoad = append(p.onLoad, callback) }
+}
+
+// OnChange registers a callback invoked after a mutation through the public DOM
+// APIs changes this page's current document.
+func (p *Page) OnChange(callback func(*Document)) {
+	if p != nil && callback != nil { p.onChange = append(p.onChange, callback) }
+}
+
+// OnRequest registers a callback invoked after a navigation response is received
+// and buffered. Each callback receives a readable response-body snapshot; its
+// reads or Close calls do not affect navigation parsing.
+func (p *Page) OnRequest(callback func(*http.Request, *http.Response)) {
+	if p != nil && callback != nil { p.onRequest = append(p.onRequest, callback) }
+}
+
+func (p *Page) notifyChange(document *Document) {
+	if p == nil { return }
+	for _, callback := range append([]func(*Document){}, p.onChange...) { callback(document) }
 }
