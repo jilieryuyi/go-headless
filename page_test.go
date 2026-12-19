@@ -193,3 +193,134 @@ func TestPageOnChangeObservesDOMMutations(t *testing.T) {
 		t.Fatalf("OnChange calls = %d, want 2", changes)
 	}
 }
+
+
+func TestPageExecutesInlineScriptsBeforeOnLoad(t *testing.T) {
+	markup := `<!doctype html><html><head><title>Scripted</title></head><body>
+<div id="target">before</div>
+<script>
+  var target = document.getElementById("target");
+  target.textContent = "after";
+  target.setAttribute("data-executed", "true");
+  window.scriptValue = 6 * 7;
+</script>
+</body></html>`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte(markup))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	changeCalls := 0
+	page.OnChange(func(document *Document) {
+		changeCalls++
+		if page.Document() != document {
+			t.Error("script DOM changes were dispatched before the new document was committed")
+		}
+	})
+	loadCalls := 0
+	page.OnLoad(func(loaded *Page) {
+		loadCalls++
+		target := loaded.Document().GetElementByID("target")
+		if got := target.TextContent(); got != "after" {
+			t.Errorf("OnLoad observed textContent %q, want after", got)
+		}
+		if got, ok := target.GetAttribute("data-executed"); !ok || got != "true" {
+			t.Errorf("OnLoad observed data-executed = %q, %v; want true", got, ok)
+		}
+	})
+
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if loadCalls != 1 { t.Fatalf("OnLoad calls = %d, want 1", loadCalls) }
+	if changeCalls != 2 { t.Fatalf("OnChange calls = %d, want 2 script mutations", changeCalls) }
+}
+
+func TestPageLoadsExternalScriptsThroughOnRequest(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte(`<html><body><p id="target">before</p><script src="/app.js"></script></body></html>`))
+	})
+	mux.HandleFunc("/app.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript")
+		_, _ = w.Write([]byte(`document.getElementById("target").textContent = "external";`))
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var requestPaths []string
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		requestPaths = append(requestPaths, request.URL.Path)
+		body, err := io.ReadAll(response.Body)
+		if err != nil { t.Errorf("read request hook body: %v", err) }
+		if len(body) == 0 { t.Errorf("OnRequest received an empty body for %s", request.URL.Path) }
+	})
+	loaded := false
+	page.OnLoad(func(loadedPage *Page) {
+		loaded = true
+		if got := loadedPage.Document().GetElementByID("target").TextContent(); got != "external" {
+			t.Errorf("OnLoad textContent = %q, want external", got)
+		}
+	})
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if !loaded { t.Fatal("OnLoad was not called") }
+	if len(requestPaths) != 2 || requestPaths[0] != "/" || requestPaths[1] != "/app.js" {
+		t.Fatalf("OnRequest paths = %v, want [/ /app.js]", requestPaths)
+	}
+}
+
+func TestPageScriptErrorPreservesPreviousDocument(t *testing.T) {
+	requestNumber := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestNumber++
+		if requestNumber == 1 {
+			_, _ = w.Write([]byte(`<html><head><title>previous</title></head><body></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><head><title>broken</title></head><body><script>function ( {</script></body></html>`))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	loadCalls := 0
+	page.OnLoad(func(*Page) { loadCalls++ })
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err == nil {
+		t.Fatal("Navigate succeeded for invalid JavaScript")
+	}
+	if got := page.Document().Title(); got != "previous" {
+		t.Fatalf("document title after script error = %q, want previous", got)
+	}
+	if loadCalls != 1 { t.Fatalf("OnLoad calls = %d, want 1", loadCalls) }
+}
+
+func TestPageRejectsUnsupportedModuleScripts(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><script type="module">export const value = 1;</script></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err == nil || !strings.Contains(err.Error(), "module scripts are not supported") {
+		t.Fatalf("Navigate error = %v, want unsupported module error", err)
+	}
+}
