@@ -6526,3 +6526,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Source audit found no demonstrated production defect; no `css.go` change made.
 - [ ] Go test/vet run [50484615950](https://github.com/jilieryuyi/go-headless/actions/runs/50484615950): macOS, Windows, and Ubuntu jobs are still running/starting.
 - [ ] Bounded CSS fuzz run [50484615933](https://github.com/jilieryuyi/go-headless/actions/runs/50484615933) is queued.
+
+
+## Incremental development plan — Stage 712
+- [ ] Extend HTML enumerated attribute case-insensitivity coverage to all six CSS attribute operators.
+- [ ] Verify explicit `i`/`s`, ordinary HTML attributes, and SVG/foreign-content isolation.
+- [ ] Keep regressions in root `css_test.go`; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [712-stage-2-css-html-enumerated-attribute-operator-matrix.md](712-stage-2-css-html-enumerated-attribute-operator-matrix.md).
