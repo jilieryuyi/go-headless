@@ -3169,3 +3169,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated positive and negative regressions in `css_test.go` (`7b01a98`).
 - [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `7b01a9839e80e305e416b31563b980346169f517`; CI does not block Stage 387.
 - Detailed record: [386-stage-2-css-namespace-quoted-string-validation.md](386-stage-2-css-namespace-quoted-string-validation.md).
+
+
+### Stage 387 — Validate quoted namespace URI delimiters
+
+- [x] Audit quoted namespace URI delimiter handling and identify acceptance of unescaped matching quotes.
+- [ ] Reject raw matching delimiters while preserving escaped quote characters.
+- [ ] Add colocated positive and negative regressions in `css_test.go`.
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 388.
+- Detailed record: [387-stage-2-css-namespace-quoted-delimiter-validation.md](387-stage-2-css-namespace-quoted-delimiter-validation.md).
