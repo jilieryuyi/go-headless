@@ -5422,3 +5422,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify filtered sibling indices, branch matching, specificity, and computed-style cascade remain stable after canonical serialization.
 - [ ] Correct production behavior only if a reproducible comment/namespace token-boundary defect exists; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 624.
 - Detailed record: [623-stage-2-css-nth-filter-namespace-comment-roundtrip.md](623-stage-2-css-nth-filter-namespace-comment-roundtrip.md).
+
+## Incremental development plan — Stage 623
+
+- [x] Added `TestCSSNamespaceNthOfTypeSiblingIndex` in root `css_test.go`.
+- [x] Covered forward/reverse of-type indexing across mixed namespaces with duplicate local names.
+- [x] Covered nested `:has()`, specificity, selector round-trip, and computed-style application.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failure or queue delay does not block Stage 624.
+- Detailed record: [623-stage-2-css-namespace-nth-of-type-sibling-indexing.md](623-stage-2-css-namespace-nth-of-type-sibling-indexing.md).
