@@ -6148,11 +6148,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 580 remains validation-pending; continue Stage 581 regardless of CI delays.
 
 ### Stage 581 — Attribute operator round-trip
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed serialization/normalization for attribute operators and flags.
-- [x] Planned round-trip coverage for `~=`, `|=`, `^=`, `$=`, and `*=` with `i`/`s` flags.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSAttributeOperatorRoundTrip` in root `css_test.go` for `~=`, `|=`, `^=`, `$=`, and `*=` with `i`/`s` flags and an empty substring case.
+- [x] Asserted matching outcomes and specificity remain stable after canonical serialization/reparsing.
+- [x] No production change indicated; existing canonical serialization preserves these semantics.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 582 regardless of CI queue/failure.
 - Detailed record: [581-stage-2-css-attribute-operator-roundtrip.md](development/581-stage-2-css-attribute-operator-roundtrip.md).
+
+
+### CI update — Stage 581
+- Go [50450504660](https://github.com/jilieryuyi/go-headless/actions/runs/50450504660): queued.
+- CSS relative-selector Fuzz [50450504732](https://github.com/jilieryuyi/go-headless/actions/runs/50450504732): queued.
+- Stage 581 remains validation-pending; continue Stage 582 regardless of CI delays.
+
+### Stage 582 — Attribute selector specificity matrix
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed specificity handling for attributes and namespace-qualified attributes.
+- [x] Planned operator and namespace matrix coverage.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 583 regardless of CI queue/failure.
+- Detailed record: [582-stage-2-css-attribute-specificity-matrix.md](development/582-stage-2-css-attribute-specificity-matrix.md).
