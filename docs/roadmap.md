@@ -7732,3 +7732,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added nested :has(:where(...)) coverage to root css_test.go; verifies :where() prevents an unmatched ID alternative from increasing :has() specificity.
 - [x] Test implementation committed as 18b0149daccbfb428d144fc9d897532c9c7bd14f.
 - [ ] Exact-head Go test/vet and CSS fuzz results pending; record separately and continue development without waiting.
+
+
+## Stage 676 — Forgiving :is() recovery inside unforgiving :has()
+- [ ] Cover a valid :has() relative selector whose nested :is() discards an invalid :not() alternative while retaining a matching branch.
+- [ ] Verify nested :is() specificity is calculated from surviving valid alternatives, including a valid unmatched ID branch.
+- [ ] Cover a separate :has() argument with an invalid direct relative-list branch and assert the unforgiving outer :has() selector is rejected rather than partially retained.
+- [ ] Assert matching, computed-style cascade, and serialization round-trip for the recovered valid selector.
+- [ ] Keep all cases in root css_test.go with the existing :has() and functional-selector tests.
+- [ ] Track exact-head Go and fuzz workflows independently; CI delays/failures do not block the next stage.
