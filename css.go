@@ -2408,15 +2408,24 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 	var language string
 	found := false
 	for current := node; current != nil && !found; current = current.Parent {
+		var htmlLanguage, xmlLanguage string
+		hasHTMLLanguage, hasXMLLanguage := false, false
 		for _, attr := range current.Attr {
 			if attr.Namespace == "" && asciiLower(attr.Key) == "lang" {
-				language, found = attr.Val, true
-				break
+				htmlLanguage, hasHTMLLanguage = attr.Val, true
+				continue
 			}
 			if attr.Namespace == "xml" && asciiLower(attr.Key) == "lang" ||
 				attr.Namespace == "" && asciiLower(attr.Key) == "xml:lang" {
-				language, found = attr.Val, true
+				xmlLanguage, hasXMLLanguage = attr.Val, true
 			}
+		}
+		// HTML lang takes precedence over xml:lang on the same element,
+		// including when its value is empty (which stops inheritance).
+		if hasHTMLLanguage {
+			language, found = htmlLanguage, true
+		} else if hasXMLLanguage {
+			language, found = xmlLanguage, true
 		}
 	}
 	if !found {
