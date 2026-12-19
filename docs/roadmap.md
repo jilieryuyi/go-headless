@@ -4044,9 +4044,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 412 — CSS comments and var() token-stream boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit resolver and scanner coverage; add focused tests for comment token boundaries and nested fallback references.
-- [ ] Add root `css_test.go` resolver, dependency-scanner, and computed-style regressions.
-- [ ] Fix only demonstrated defects; record Go CI and CSS fuzz independently. CI does not block Stage 413.
+- [x] Add comment-boundary resolver and dependency-scanner tests in root `css_test.go` (`d0da4f4`).
+- [x] Fix actual comment-token recognition gap with `skipCSSComment` across resolver/scanner/function opener (`f002be3`).
+- [ ] Go CI [50420921742](https://github.com/jilieryuyi/go-headless/actions/runs/50420921742) and CSS fuzz [50420921743](https://github.com/jilieryuyi/go-headless/actions/runs/50420921743) queued; local tests/vet not run. CI does not block Stage 413.
 - Detailed record: [412-stage-2-css-comments-var-token-boundaries.md](development/412-stage-2-css-comments-var-token-boundaries.md).
