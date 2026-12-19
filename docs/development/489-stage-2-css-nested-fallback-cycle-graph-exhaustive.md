@@ -21,7 +21,7 @@ Extend the exhaustive cycle-graph oracle to dependency references nested inside 
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [x] Initial CSS fuzz [50432656922](https://github.com/jilieryuyi/go-headless/actions/runs/50432656922) exposed a Go syntax error in the test's ordinary string literal (`v\\61/**/r` was not escaped for Go).
 - [x] Corrected the Go string literal in follow-up commit `a0087236ae48812d272815339b8b30e0edb9cafa`; CSS source text now contains the intended CSS escape.
-- [ ] Revalidation on corrected exact head: Go [50432835232](https://github.com/jilieryuyi/go-headless/actions/runs/50432835232) queued; CSS fuzz [50432835330](https://github.com/jilieryuyi/go-headless/actions/runs/50432835330) queued.
+- [ ] Revalidation on corrected exact head: Go [50432835232](https://github.com/jilieryuyi/go-headless/actions/runs/50432835232) queued; CSS fuzz [50432835330](https://github.com/jilieryuyi/go-headless/actions/runs/50432835330) in progress.
 
 ## Status
 
