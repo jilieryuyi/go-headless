@@ -8804,3 +8804,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 728 — iterative CSS `:dir(auto)` first-strong traversal implemented in `css.go`, with a 12,000-level regression in `css_test.go`; exact-head CI pending. Record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](development/728-stage-2-css-dir-iterative-first-strong-traversal.md).
+
+
+- [ ] Stage 729 — bound CSS `:dir(auto)` first-strong traversal auxiliary memory by DOM depth instead of sibling width; add wide-tree ordering regression. Record: [729-stage-2-css-dir-depth-bounded-traversal.md](development/729-stage-2-css-dir-depth-bounded-traversal.md).
