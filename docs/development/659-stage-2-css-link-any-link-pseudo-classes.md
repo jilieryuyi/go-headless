@@ -21,3 +21,9 @@
 - [x] Implement parser and matcher support in `css.go`.
 - [x] Update master plan and roadmap.
 - [ ] Verify CI and archive results.
+
+
+## CI checkpoint
+- [x] Go test/vet passed on Ubuntu and macOS in run `50465128848`.
+- [ ] Windows Go test is still running.
+- [ ] Bounded CSS fuzz run `50465128876` is in progress.
