@@ -7330,3 +7330,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Implementation [7702ed5](https://github.com/jilieryuyi/go-headless/commit/7702ed58d78179c3461f6857de14f17fd894c3b9); tests [8c222f7](https://github.com/jilieryuyi/go-headless/commit/8c222f77c1553f21807e512a6e00f32b644da0a8).
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; continue independently of CI.
 - Detailed plan: [780-stage-onload-stale-dispatch-reentrancy.md](development/780-stage-onload-stale-dispatch-reentrancy.md).
+
+
+## Stage 781 — Stop stale OnChange callback batches after reentrant navigation
+
+**Status: implementation and colocated regression test committed; exact-head CI pending**
+
+- [x] Recheck active Document identity before every OnChange callback; stop the callback batch if an earlier callback replaces the page.
+- [x] Add root page_test.go regression coverage for an OnChange callback that synchronously navigates.
+- [x] Implementation [32e6abd](https://github.com/jilieryuyi/go-headless/commit/32e6abdc6b7a1b751b39fa59723fd06018b005a5); test [bc747e5](https://github.com/jilieryuyi/go-headless/commit/bc747e5862df9f1d85d6837fc0638658e2dafb1b).
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
+- Detailed plan: [781-stage-onchange-stale-batch-reentrancy.md](development/781-stage-onchange-stale-batch-reentrancy.md).
