@@ -3607,3 +3607,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact test-head `bf8cdd0868daa40afce6d9b22c73334d84d01743`: Go [50430684218](https://github.com/jilieryuyi/go-headless/actions/runs/50430684218) queued; CSS fuzz [50430684194](https://github.com/jilieryuyi/go-headless/actions/runs/50430684194). CI does not block Stage 481.
 - Detailed record: [480-stage-2-css-var-fallback-bad-string-newline-recovery.md](development/480-stage-2-css-var-fallback-bad-string-newline-recovery.md).
+
+
+## Incremental development plan — Stage 481
+
+### Stage 481 — Resume shorthand component tokenization after CSS bad strings
+**Status: PLANNED**
+
+- [ ] Test `splitCSSWhitespace` recovery for LF, CR, and form-feed terminating bad strings.
+- [ ] Verify later top-level components separate while nested function contents remain grouped.
+- [ ] Preserve escaped-newline and ordinary quoted-string handling; keep tests in root `css_test.go` beside `css.go`.
+- [ ] Record focused/full tests, vet, and exact-head CI independently; CI does not block Stage 482.
+- Detailed record: [481-stage-2-css-shorthand-tokenization-bad-string-recovery.md](development/481-stage-2-css-shorthand-tokenization-bad-string-recovery.md).
