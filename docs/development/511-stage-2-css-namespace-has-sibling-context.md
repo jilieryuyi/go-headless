@@ -20,8 +20,8 @@ Extend the Stage 510 namespace regression coverage from child-relative selectors
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
 
-- [ ] Add colocated namespace-aware sibling-relative :has() tests.
+- [x] Add colocated namespace-aware sibling-relative :has() tests in root `css_test.go`, covering adjacent/general siblings, nested `:is()`, and wrong-namespace negatives.
 - [ ] Run focused/full tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz outcomes.
