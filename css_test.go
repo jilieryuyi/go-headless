@@ -10958,7 +10958,7 @@ func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
 		node := findCSSMatch(doc.root, selector)
 		for _, rule := range diagnosticRules {
 			if len(rule.selectors) > 0 && rule.selectors[0].matches(node) {
-				t.Logf("%s rule order=%d declarations margin=%+v margin-left=%+v border-width=%+v border-left-width=%+v",
+				t.Errorf("DIAGNOSTIC %s rule order=%d declarations margin=%+v margin-left=%+v border-width=%+v border-left-width=%+v",
 					selector, rule.order, rule.declarations["margin"], rule.declarations["margin-left"],
 					rule.declarations["border-width"], rule.declarations["border-left-width"])
 			}
