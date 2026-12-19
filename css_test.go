@@ -22801,3 +22801,85 @@ func TestCSSStructuralTypeFunctionalSelectorsAndCascade(t *testing.T) {
 		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
 	}
 }
+
+
+// TestCSSNthOfFilteredPositionsInsideFunctionalSelectors verifies forward and
+// reverse filtered An+B indices when the nth pseudos are nested in functional
+// selectors, including a relative :has() query.
+func TestCSSNthOfFilteredPositionsInsideFunctionalSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		li:is(:nth-child(2 of .eligible), :nth-last-child(1 of .featured)) { color: crimson; }
+		li:where(li:nth-child(odd of .eligible)) { outline-color: teal; }
+		li:not(:nth-last-child(1 of .eligible)) { background-color: lavender; }
+		ul:has(> li:nth-child(2 of :is(.eligible, .featured))) { border-top-style: solid; }
+	</style></head><body><ul id="items">
+		<li id="eligible-first" class="eligible"></li>
+		<li id="skip" class="skip"></li>
+		<li id="eligible-second" class="eligible"></li>
+		<li id="featured-last" class="featured"></li>
+		<li id="eligible-last" class="eligible"></li>
+	</ul></body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector string; wantIDs map[string]bool; wantSpecificity cssSpecificity }{
+		{
+			selector: `li:is(:nth-child(2 of .eligible), :nth-last-child(1 of .featured))`,
+			wantIDs: map[string]bool{"eligible-second": true, "featured-last": true},
+			wantSpecificity: cssSpecificity{classes: 2, types: 1},
+		},
+		{
+			selector: `li:where(li:nth-child(odd of .eligible))`,
+			wantIDs: map[string]bool{"eligible-first": true, "eligible-last": true},
+			wantSpecificity: cssSpecificity{types: 1},
+		},
+		{
+			selector: `li:not(:nth-last-child(1 of .eligible))`,
+			wantIDs: map[string]bool{"eligible-first": true, "skip": true, "eligible-second": true, "featured-last": true},
+			wantSpecificity: cssSpecificity{classes: 2, types: 1},
+		},
+		{
+			selector: `ul:has(> li:nth-child(2 of :is(.eligible, .featured)))`,
+			wantIDs: map[string]bool{"items": true},
+			wantSpecificity: cssSpecificity{classes: 2, types: 2},
+		},
+	}
+	ids := []string{"items", "eligible-first", "skip", "eligible-second", "featured-last", "eligible-last"}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: crimson; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+			selector := rules[0].selectors[0]
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if node == nil { t.Fatalf("missing fixture #%s", id) }
+				want := tc.wantIDs[id]
+				if got := selector.matches(node); got != want { t.Errorf("matched #%s = %v, want %v", id, got, want) }
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: crimson; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 { t.Fatalf("round-trip selector %q did not parse", serialized) }
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity { t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if got := roundTrip[0].selectors[0].matches(node); got != tc.wantIDs[id] { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, tc.wantIDs[id]) }
+			}
+		})
+	}
+
+	for _, tc := range []struct { selector, property, want string }{
+		{selector: "#eligible-second", property: "color", want: "crimson"},
+		{selector: "#featured-last", property: "color", want: "crimson"},
+		{selector: "#eligible-first", property: "outline-color", want: "teal"},
+		{selector: "#eligible-last", property: "outline-color", want: "teal"},
+		{selector: "#skip", property: "background-color", want: "lavender"},
+		{selector: "#items", property: "border-top-style", want: "solid"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+	}
+	lastEligible, err := doc.ComputedStyle("#eligible-last")
+	if err != nil { t.Fatal(err) }
+	if got, _ := lastEligible.Get("background-color"); got == "lavender" { t.Errorf("last eligible sibling unexpectedly matched :not(:nth-last-child(1 of .eligible))") }
+}
