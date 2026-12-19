@@ -5069,3 +5069,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full tests and vet; local Go execution is unavailable through the connected GitHub interface.
 - [x] Triggered exact-head Go [50439576363](https://github.com/jilieryuyi/go-headless/actions/runs/50439576363) and CSS Fuzz [50439576322](https://github.com/jilieryuyi/go-headless/actions/runs/50439576322); Go Ubuntu/Windows in progress, macOS queued, Fuzz in progress at last check. Final outcomes pending; CI failures do not block Stage 511.
 - Detailed record: [510-stage-2-css-namespace-has-relative-context.md](development/510-stage-2-css-namespace-has-relative-context.md).
+
+
+### Stage 511 — Verify namespace context in :has() sibling-relative selectors
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added adjacent-sibling and general-sibling namespace-aware :has() regression coverage.
+- [x] Covered nested :is() selector lists and wrong-namespace negative matching.
+- [x] Kept tests beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go and CSS Fuzz outcomes; CI failures do not block Stage 512.
+- Detailed record: [511-stage-2-css-namespace-has-sibling-context.md](development/511-stage-2-css-namespace-has-sibling-context.md).
