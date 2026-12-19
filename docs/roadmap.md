@@ -7714,3 +7714,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Test implementation committed as 87ff43465f729a87531a8baa08065a68ea07fb19.
 - [x] Regression remains in root css_test.go; no production code changes were needed for this targeted coverage.
 - [ ] Exact-head Go test/vet and CSS fuzz results pending; record only results tied to the post-implementation head. Continue development without waiting for CI.
+
+
+## Stage 675 — :has() specificity with nested :where()
+- [ ] Add a relative-selector regression for div:has(:where(.child, #unmatched)) with a matching child and a valid unmatched ID alternative.
+- [ ] Verify :has() inherits the argument specificity, while :where() keeps its entire nested selector list at zero specificity.
+- [ ] Assert positive/negative relative matching, cascade precedence against an ID selector, and serialization round-trip.
+- [ ] Keep the test in root css_test.go alongside the existing CSS functional-selector tests.
+- [ ] Record exact-head Go and fuzz CI independently; do not wait for CI failures or queues before further work.
