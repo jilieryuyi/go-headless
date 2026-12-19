@@ -13,8 +13,9 @@ Verify comment-bearing attribute namespace selectors retain namespace bindings a
 ## Progress
 - [x] Reviewed existing namespace propagation through functional selectors and relative selectors.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate nested namespace comment cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Verified existing `TestCSSFunctionalNamespaceCommentBoundariesPreserveNestedBindings` covers namespace attributes in `:is()`, `:where()`, `:not()`, nth-child `of`, and `:has()` contexts.
+- [x] Added `TestCSSFunctionalNamespaceCommentSpecificity` in root `css_test.go` to assert expected specificity through these nested forms.
+- [x] No production change indicated; existing namespace binding propagation and comment normalization are correct for these cases.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 574.
 
 ## Acceptance
@@ -23,4 +24,10 @@ Verify comment-bearing attribute namespace selectors retain namespace bindings a
 - Comment placement does not alter matching or specificity.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50449893709](https://github.com/jilieryuyi/go-headless/actions/runs/50449893709): queued.
+- CSS relative-selector Fuzz [50449893703](https://github.com/jilieryuyi/go-headless/actions/runs/50449893703): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 574.
