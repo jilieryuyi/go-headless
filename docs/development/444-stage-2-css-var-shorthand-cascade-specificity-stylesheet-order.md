@@ -16,11 +16,12 @@ Verify that longhands expanded from variable-backed shorthands retain the origin
 ## Progress
 
 - [x] Audit `cssCandidate`, `applyCandidate`, and variable-backed shorthand expansion metadata propagation.
-- [ ] Add integrated cascade regression tests.
-- [ ] Fix any demonstrated defect.
-- [ ] Record local test/vet evidence when available.
-- [ ] Record exact-head Go CI and CSS fuzz results independently.
+- [x] Add `TestCSSVarBackedShorthandCascadeSpecificityAndStylesheetOrder` in root `css_test.go`.
+- [x] Cover stronger longhand and stronger shorthand specificity, equal-specificity ordering across separate style blocks in both directions, and important shorthand/longhand conflicts.
+- [x] Audit confirms expanded candidates carry `important`, `specificity`, `order`, and `declarationOrder`; no implementation defect demonstrated, so no `css.go` change.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head CI: [Go 50425416035](https://github.com/jilieryuyi/go-headless/actions/runs/50425416035) queued. CI does not block Stage 445.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
