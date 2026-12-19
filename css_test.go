@@ -10030,3 +10030,67 @@ func TestCSSVarBackedShorthandCycleRecoveryAndInheritance(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCycleGraphIncludesFallbackOnlyEdges(t *testing.T) {
+	custom := map[string]string{
+		"--fallback-a": "var(--missing, var(--fallback-b))",
+		"--fallback-b": "var(--fallback-a)",
+		"--block-a":    "var(--missing, [var(--block-b)])",
+		"--block-b":    "var(--block-a)",
+		"--acyclic":    "var(--missing, var(--leaf))",
+		"--leaf":       "teal",
+		"--plain":      "white",
+	}
+
+	cycles := findCSSCustomPropertyCycles(custom)
+	want := []string{"--fallback-a", "--fallback-b", "--block-a", "--block-b"}
+	if len(cycles) != len(want) {
+		t.Fatalf("cycle graph marked %d properties, want %d: %#v", len(cycles), len(want), cycles)
+	}
+	for _, name := range want {
+		if !cycles[name] {
+			t.Errorf("cycle graph omitted fallback-only cycle member %s: %#v", name, cycles)
+		}
+	}
+	for _, name := range []string{"--missing", "--acyclic", "--leaf", "--plain"} {
+		if cycles[name] {
+			t.Errorf("cycle graph incorrectly marked non-cycle property %s: %#v", name, cycles)
+		}
+	}
+}
+
+func TestCSSFallbackOnlyCustomPropertyCycleAllowsOuterUseSiteRecovery(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#target {
+				--cycle-a: var(--missing, var(--cycle-b));
+				--cycle-b: var(--cycle-a);
+				--safe: var(--missing, var(--fallback, 31px 32px));
+				margin: var(--cycle-a, 21px 22px);
+				padding: var(--safe);
+			}
+		</style></head><body><p id="target"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"margin-top": "21px",
+		"margin-right": "22px",
+		"margin-bottom": "21px",
+		"margin-left": "22px",
+		"padding-top": "31px",
+		"padding-right": "32px",
+		"padding-bottom": "31px",
+		"padding-left": "32px",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present %v), want %q", property, got, ok, want)
+		}
+	}
+}
