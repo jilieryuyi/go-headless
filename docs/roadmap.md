@@ -7400,3 +7400,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover combinators, functional selectors, relative `:has()`, specificity, round-trip serialization, and cascade.
 - [x] Keep regression coverage in root `css_test.go`.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+
+### Stage 658 CI checkpoint
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz workflow remains in progress.
