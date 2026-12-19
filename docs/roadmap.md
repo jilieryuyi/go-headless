@@ -4488,3 +4488,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was justified by the audit.
 - [ ] Focused/full tests and vet not independently run; test-head `9b5af033c8940265b93fc43706cd6a91f42cb3e1`: CSS has relative-selector fuzz queued [50427494451](https://github.com/jilieryuyi/go-headless/actions/runs/50427494451); Go queued [50427494419](https://github.com/jilieryuyi/go-headless/actions/runs/50427494419). CI does not block Stage 457.
 - Detailed record: [456-stage-2-css-custom-property-inheritance-and-invalid-at-computed-value-time.md](development/456-stage-2-css-custom-property-inheritance-and-invalid-at-computed-value-time.md).
+
+### Stage 457 — Invalid var() consumers preserve inherited and initial values
+**Status: PLANNED**
+
+- [ ] Audit ordinary-property invalid-at-computed-value handling.
+- [ ] Test invalid var() consumers on inherited and non-inherited properties.
+- [ ] Test valid fallbacks and ensure lower-priority declarations do not reappear.
+- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 458.
+- Detailed record: [457-stage-2-css-invalid-var-consumer-unset-behavior.md](development/457-stage-2-css-invalid-var-consumer-unset-behavior.md).
