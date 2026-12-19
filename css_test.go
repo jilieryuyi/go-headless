@@ -23898,3 +23898,70 @@ func TestCSSScopeHasMixedRelativeBranches(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSHasMixedDescendantAndGeneralSiblingScopeBranches verifies that
+// :has() evaluates descendant and general-sibling :scope branches in their
+// respective candidate regions, including later siblings beyond the first.
+func TestCSSHasMixedDescendantAndGeneralSiblingScopeBranches(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+		#both:has(:scope .deep, :scope ~ .later) { color: red; }
+		#descendant-only:has(:scope .deep, :scope ~ .later) { outline-color: green; }
+		#general-only:has(:scope .deep, :scope ~ .later) { border-top-color: blue; }
+	</style></head><body>
+		<div id="both"><section><i class="deep"></i></section></div><aside></aside><p class="later"></p>
+		<div id="descendant-only"><section><i class="deep"></i></section></div>
+		<div id="general-only"></div><aside></aside><aside></aside><p class="later"></p>
+		<div id="neither"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	rules := parseCSS(`:has(:scope .deep, :scope ~ .later) { color: red; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatal("mixed descendant/general-sibling selector did not parse")
+	}
+	selector := rules[0].selectors[0]
+	for _, tc := range []struct {
+		id string
+		want bool
+	}{
+		{id: "both", want: true},
+		{id: "descendant-only", want: true},
+		{id: "general-only", want: true},
+		{id: "neither", want: false},
+	} {
+		node := findCSSMatch(doc.root, "#"+tc.id)
+		if node == nil {
+			t.Fatalf("missing fixture #%s", tc.id)
+		}
+		if got := selector.matches(node); got != tc.want {
+			t.Errorf("mixed selector matches #%s = %v, want %v", tc.id, got, tc.want)
+		}
+	}
+
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+	if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+		t.Fatalf("round-trip selector %q did not parse", serialized)
+	}
+	for _, id := range []string{"both", "descendant-only", "general-only"} {
+		if !roundTrip[0].selectors[0].matches(findCSSMatch(doc.root, "#"+id)) {
+			t.Errorf("round-trip selector %q did not match #%s", serialized, id)
+		}
+	}
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#both", "color", "red"},
+		{"#descendant-only", "outline-color", "green"},
+		{"#general-only", "border-top-color", "blue"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
