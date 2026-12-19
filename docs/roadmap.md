@@ -4429,12 +4429,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [450-stage-2-css-custom-property-fallback-dependency-cycles.md](development/450-stage-2-css-custom-property-fallback-dependency-cycles.md).
 
 ### Stage 451 — CSS var() escaped identifiers and token-boundary safety
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit escaped function identifiers, escaped custom-property names, and identifier-boundary handling.
 - [x] Test escaped `var()` and escaped custom-property references resolving correctly.
 - [x] Test lookalike identifiers and quoted `var(...)` text remain literal and do not create dependencies.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [x] Keep tests in root `css_test.go`; no implementation change was needed.
 - [ ] Focused/full tests and vet not independently run; test-head `604a084cba740279f18ddf7e2d4cfd28ad4a21bf`: [Go 50426985646](https://github.com/jilieryuyi/go-headless/actions/runs/50426985646) queued; [CSS fuzz 50426985722](https://github.com/jilieryuyi/go-headless/actions/runs/50426985722) queued. CI does not block Stage 452.
 - Detailed record: [451-stage-2-css-var-escaped-identifiers-and-token-boundaries.md](development/451-stage-2-css-var-escaped-identifiers-and-token-boundaries.md).
 
@@ -4444,6 +4444,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Audit nested function boundary detection and fallback argument splitting.
 - [x] Add `TestCSSVarSubstitutionInsideNestedFunctionsPreservesCommas` for nested functions, nested `var()` calls, and comma-containing bracket/brace payloads.
 - [x] Ensure commas inside nested blocks do not split the outer `var()` arguments.
-- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
-- [ ] Focused/full tests and vet not independently run; exact test-head `c202c3c9ca89e6a0c81dec2f8b294350b7fe13d2` CI lookup initially returned no runs. CI does not block Stage 453.
+- [x] Keep tests in root `css_test.go`; no implementation change was needed.
+- [ ] Focused/full tests and vet not independently run; exact test-head `c202c3c9ca89e6a0c81dec2f8b294350b7fe13d2`: [Go 50427064363](https://github.com/jilieryuyi/go-headless/actions/runs/50427064363) queued; [CSS fuzz 50427064322](https://github.com/jilieryuyi/go-headless/actions/runs/50427064322) in progress. CI does not block Stage 453.
 - Detailed record: [452-stage-2-css-var-substitution-nested-functions.md](development/452-stage-2-css-var-substitution-nested-functions.md).
