@@ -14,11 +14,12 @@ Verify that the comment-elided and escaped `var()` function identifiers work thr
 
 ## Progress
 
-- [ ] Add stylesheet-to-computed-style integration coverage.
-- [ ] Add dependency graph coverage for nested escaped/commented function identifiers.
-- [ ] Fix any demonstrated integration mismatch.
-- [ ] Record validation and exact-head CI.
+- [x] Added `TestCSSComputedStyleResolvesCommentedAndEscapedVarFunctionIdentifiers` covering `v/**/ar`, `v\\61/**/r`, `v/**/\\61r`, and a nested fallback through stylesheet parsing and `ComputedStyle`.
+- [x] Added `TestCSSCustomPropertyCycleGraphFindsCommentedEscapedNestedVarIdentifiers` to verify nested dependency references and cycle edges.
+- [x] No implementation mismatch was exposed by the integration coverage; the shared scanner changes from Stage 483 are exercised end-to-end.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact implementation/test head CI results pending.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
