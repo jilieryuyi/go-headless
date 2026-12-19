@@ -6151,7 +6151,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Audit nested forgiving `:is()` / `:where()` alternatives with leading relative combinators and comment/whitespace boundaries.
 - [ ] Add only missing regression cases; preserve the unforgiving outer `:has()` relative-list contract.
 - [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
-- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- [x] Track exact-head Go test/vet and bounded CSS fuzz independently; Go Test/Vet run 50486397140 passed on all three platforms, fuzz 50486397145 still in progress.
 
 
 ### Stage 697 verification
@@ -6571,3 +6571,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep CSS tests in root css_test.go; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [715-stage-2-css-lang-multi-range-relational-filtering.md](715-stage-2-css-lang-multi-range-relational-filtering.md).
+
+
+## Incremental development plan — Stage 715 progress
+- [x] Added multi-range :lang() relational and nth-child/nth-last-child regression coverage to root `css_test.go` (commit `a1ff93420d932dbc4eabf4c7109055c10af15291`).
+- [x] Covered extended wildcard matching, alternate range, empty/unrelated language exclusion, :is()/:not(), specificity, serialization, and cascade.
+- [ ] Exact-head Go Test/Vet and CSS fuzz queued as runs 50486558028 and 50486558006.
