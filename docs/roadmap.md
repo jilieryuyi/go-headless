@@ -6944,3 +6944,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified forward/reverse filtered indices, specificity, selector round-trip, and computed-style application.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 634 — Sibling-relative :has() inside nth filters](development/634-stage-2-css-nth-filter-sibling-relative-has.md)
+
+
+### Stage 623 CI follow-up — namespace attribute selector fixture
+
+- [x] Corrected wildcard and empty-namespace test fixtures to use attribute selector brackets.
+- [x] Identified CI failure as test syntax/expectation mismatch, not a production matching defect.
+- [ ] Exact-head Go/vet validation pending.
