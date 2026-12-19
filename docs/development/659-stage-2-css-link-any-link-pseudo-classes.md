@@ -32,3 +32,8 @@
 ## Go test/vet result
 - [x] Go test/vet passed on Ubuntu, macOS, and Windows (run `50465128848`).
 - [ ] Bounded CSS fuzz run `50465128876` remains in progress.
+
+
+## Final validation
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows (run `50465128848`).
+- [x] All five bounded CSS fuzz steps passed (run `50465128876`).
