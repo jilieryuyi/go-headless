@@ -4983,7 +4983,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 503 — Preserve escaped tokens in CSS border shorthand classification
-**Status: PLANNED**
+**Status: IN PROGRESS**
 
 - [ ] Reproduce direct and variable-substituted escaped width keywords/dimensions.
 - [ ] Verify hexadecimal escape terminators, escaped whitespace, and malformed-token rejection.
