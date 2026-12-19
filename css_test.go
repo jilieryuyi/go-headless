@@ -16245,3 +16245,35 @@ func TestCSSNamespacePreludeOrderingWithComments(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSNamespaceDeclarationRecoveryAndRepeatedBindings verifies malformed
+// namespace declarations are ignored and later valid prefix bindings win.
+func TestCSSNamespaceDeclarationRecoveryAndRepeatedBindings(t *testing.T) {
+	t.Run("invalid declaration does not bind prefix", func(t *testing.T) {
+		node := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:bad"}
+		rules := parseCSS("@namespace svg \"urn:bad\" extra; svg|rect { color: red; }", 0)
+		if len(rules) != 1 {
+			t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+		}
+		if got := rules[0].selectors[0].matches(node); got {
+			t.Error("selector matched using a namespace from an invalid declaration")
+		}
+	})
+
+	t.Run("last valid declaration replaces earlier prefix binding", func(t *testing.T) {
+		oldNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:old"}
+		newNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:new"}
+		stylesheet := "@namespace svg \"urn:old\"; @namespace svg/**/ \"urn:new\"; svg|rect { color: blue; }"
+		rules := parseCSS(stylesheet, 0)
+		if len(rules) != 1 {
+			t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+		}
+		if got := rules[0].selectors[0].matches(oldNode); got {
+			t.Error("selector matched the superseded namespace URI")
+		}
+		if got := rules[0].selectors[0].matches(newNode); !got {
+			t.Error("selector did not match the final namespace URI")
+		}
+	})
+}
