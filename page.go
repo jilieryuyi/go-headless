@@ -160,8 +160,8 @@ func (p *Page) Layout() ([]*LayoutBox, error) {
 }
 
 // OnLoad registers a callback invoked after a successful navigation has parsed
-// and installed its Document. This currently follows an empty script phase:
-// go-headless does not yet execute JavaScript.
+// its HTML, executed supported classic scripts, and installed its Document.
+// Module scripts and browser event-loop scheduling are not supported yet.
 func (p *Page) OnLoad(callback func(*Page)) {
 	if p != nil && callback != nil { p.onLoad = append(p.onLoad, callback) }
 }
