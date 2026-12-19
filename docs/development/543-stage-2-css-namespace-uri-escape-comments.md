@@ -1,0 +1,27 @@
+# Stage 543 — Escaped namespace URI payloads and quoted-comment preservation
+
+## Goal
+Exercise CSS escape decoding in namespace URI payloads when comment-like bytes and URL-token delimiters are adjacent, ensuring quoted and unquoted URI paths remain distinct.
+
+## Scope
+- Cover escaped punctuation in unquoted `url()` namespace payloads adjacent to comments.
+- Cover comment-like bytes inside quoted namespace URI strings containing escapes; they must remain literal string data.
+- Cover escaped closing-parenthesis characters inside URL payloads without ending the `url()` function early.
+- Verify subsequent namespace-qualified selector matching and ensure malformed cases do not panic.
+- Keep tests in root `css_test.go`; change production code only for a demonstrated regression.
+
+## Progress
+- [x] Inspected existing namespace URL escape and quoted URI comment coverage.
+- [ ] Add combined escape/comment URI payload cases.
+- [ ] Fix a production defect only if the new regression proves one.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 544.
+
+## Acceptance
+- Valid URI payloads decode to their expected namespace URI.
+- Comment markers inside quoted strings remain literal.
+- Escaped URL delimiters remain payload characters and do not terminate the function.
+- Invalid input remains bounded and panic-free.
+
+## Status
+PLANNED.
