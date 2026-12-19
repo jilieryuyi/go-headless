@@ -20,3 +20,11 @@ Lock down the element-only sibling semantics of `:first-child`, `:last-child`, `
 
 ## Validation policy
 CI failures and queue delays are recorded but do not block continued development.
+
+
+## CI follow-up — duplicate test name correction
+
+- Initial CI on `522b69bf64b5f97c6d056459238ac905f8d79fb0` failed at compile time because the new test name duplicated the existing `TestCSSStructuralPseudoClassesIgnoreNonElementSiblings` at line 4366.
+- Renamed the new coverage to `TestCSSStructuralPseudoClassesIgnoreInterleavedNonElementSiblings`.
+- Correction commit: `e092eaf06ab18a56a814df38c2f17b062defc5c3`.
+- The CSS fuzz workflow failure on the earlier commit had the same compile-time cause; exact-head reruns are pending.
