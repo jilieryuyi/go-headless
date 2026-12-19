@@ -15967,3 +15967,69 @@ func TestCSSAttributeNamespaceCommentBoundariesPreserveQualifiedNames(t *testing
 		t.Errorf("empty-namespace selector outline-color = %q, want purple", got)
 	}
 }
+
+
+// TestCSSFunctionalNamespaceCommentBoundariesPreserveNestedBindings verifies
+// comment-bearing qualified attributes retain namespace context in nested
+// functional pseudo-classes and relative selector matching.
+func TestCSSFunctionalNamespaceCommentBoundariesPreserveNestedBindings(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	xlinkUse := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#linked"}},
+	}
+	plainUse := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "", Key: "href", Val: "#plain"}},
+	}
+	parent.AppendChild(xlinkUse)
+	parent.AppendChild(plainUse)
+
+	rules := parseCSS("@namespace svg \"urn:svg\"; @namespace xlink \"urn:xlink\";"+
+		"svg|use:is([xlink/**/|href]) { color: red; }"+
+		"svg|use:where([xlink|/**/href]) { background-color: blue; }"+
+		"svg|use:not([xlink/**/|href]) { border-color: green; }"+
+		"svg|use:nth-child(1 of :is([xlink/**/|href])) { outline-color: purple; }"+
+		"svg|g:has(> svg|use:is([xlink|/**/href])) { text-decoration: underline; }"+
+		"svg|g:has(> svg|use:not([xlink/**/|href])) { font-weight: bold; }", 0)
+	if len(rules) != 6 {
+		t.Fatalf("parseCSS returned %d rules, want 6", len(rules))
+	}
+
+	for index, tc := range []struct {
+		node *xhtml.Node
+		want bool
+	}{
+		{xlinkUse, true}, {xlinkUse, true}, {xlinkUse, false},
+		{xlinkUse, true}, {parent, true}, {parent, true},
+	} {
+		if got := rules[index].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("rule %d selector %q on <%s> = %v, want %v",
+				index, rules[index].selectors[0].parts, tc.node.Data, got, tc.want)
+		}
+	}
+	if got := rules[2].selectors[0].matches(plainUse); !got {
+		t.Errorf(":not() with a comment-bearing namespace selector did not match the unqualified attribute")
+	}
+
+	xlinkStyle := computeNodeStyle(xlinkUse, rules)
+	plainStyle := computeNodeStyle(plainUse, rules)
+	parentStyle := computeNodeStyle(parent, rules)
+	for property, want := range map[string]string{
+		"color": "red", "background-color": "blue", "outline-color": "purple",
+	} {
+		if got := xlinkStyle[property]; got != want {
+			t.Errorf("xlink use %s = %q, want %q", property, got, want)
+		}
+	}
+	if got := plainStyle["border-color"]; got != "green" {
+		t.Errorf("plain use border-color = %q, want green", got)
+	}
+	for property, want := range map[string]string{
+		"text-decoration": "underline", "font-weight": "bold",
+	} {
+		if got := parentStyle[property]; got != want {
+			t.Errorf("parent %s = %q, want %q", property, got, want)
+		}
+	}
+}
