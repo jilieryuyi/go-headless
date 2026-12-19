@@ -4101,3 +4101,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No implementation change required; substituted keyword handling already invalidates at computed-value time.
 - [ ] Go CI [50421588195](https://github.com/jilieryuyi/go-headless/actions/runs/50421588195) and CSS fuzz [50421588160](https://github.com/jilieryuyi/go-headless/actions/runs/50421588160) queued; local tests/vet not run. CI does not block Stage 418.
 - Detailed record: [417-stage-2-css-var-produced-css-wide-keywords.md](development/417-stage-2-css-var-produced-css-wide-keywords.md).
+
+
+### Stage 418 — CSS var()-backed shorthand importance propagation
+**Status: PLANNED**
+
+- [x] Stage 416 covered shorthand substitution validity/source order; Stage 417 covered substituted CSS-wide keyword behavior.
+- [ ] Add root `css_test.go` regressions for important and normal variable-backed shorthand versus longhands.
+- [ ] Fix only proven priority defects; track Go CI and CSS fuzz independently. CI does not block Stage 419.
+- Detailed record: [418-stage-2-css-var-shorthand-important-propagation.md](development/418-stage-2-css-var-shorthand-important-propagation.md).
