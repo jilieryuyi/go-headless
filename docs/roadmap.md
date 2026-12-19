@@ -4863,9 +4863,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Constructed two cyclic components joined by a one-way dependency edge and an acyclic prefix.
 - [x] Enumerated all 120 property insertion permutations and both orders of the multi-edge dependency list.
 - [x] Compared exact cycle membership against an independent reachability oracle.
-- [x] Kept the regression test beside `css.go` in root `css_test.go`; no production mismatch was demonstrated.
-- [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact implementation/test-head Go [50433302455](https://github.com/jilieryuyi/go-headless/actions/runs/50433302455) and CSS Fuzz [50433302458](https://github.com/jilieryuyi/go-headless/actions/runs/50433302458) are queued; combined status has no completed checks yet. CI does not block Stage 493.
+- [x] Go CI exposed an SCC classification defect in the previous active-path back-edge algorithm; replaced it with iterative Kosaraju decomposition in `css.go`.
+- [x] Kept the order-invariance regression beside `css.go` in root `css_test.go`.
+- [ ] Post-fix focused/full tests and vet pending; pre-fix Go [50433302455](https://github.com/jilieryuyi/go-headless/actions/runs/50433302455) failed on Ubuntu/Windows in the exhaustive four-node graph oracle (plus an existing computed-style expectation).
+- [ ] Post-fix exact-head Go/CSS Fuzz CI pending; CI does not block Stage 493.
 - Detailed record: [492-stage-2-css-cycle-graph-order-invariance.md](development/492-stage-2-css-cycle-graph-order-invariance.md).
 
 
