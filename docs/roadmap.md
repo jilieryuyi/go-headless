@@ -4639,3 +4639,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep tests in root `css_test.go`.
 - [ ] Focused/full tests and vet not independently run; test-head `f3ccf5da802da6fd0de41ab065805c22a964012b`: Go queued [50429067172](https://github.com/jilieryuyi/go-headless/actions/runs/50429067172); CSS has relative-selector fuzz queued [50429067196](https://github.com/jilieryuyi/go-headless/actions/runs/50429067196). CI does not block Stage 472.
 - Detailed record: [471-stage-2-css-function-boundaries-ignore-comment-delimiters.md](development/471-stage-2-css-function-boundaries-ignore-comment-delimiters.md).
+
+### Stage 472 — Unterminated comments invalidate var() without leaking delimiters
+**Status: PLANNED**
+
+- [ ] Audit unterminated-comment handling in function scanning, dependency extraction, and substitution.
+- [ ] Test that an unterminated comment prevents later delimiter-looking bytes from closing var().
+- [ ] Test computed-value invalidation, inherited-value restoration, dependent fallback, and unrelated valid references.
+- [ ] Keep tests in root `css_test.go`; change implementation only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 473.
+- Detailed record: [472-stage-2-css-unterminated-comments-in-var-functions.md](development/472-stage-2-css-unterminated-comments-in-var-functions.md).
