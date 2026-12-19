@@ -12,9 +12,11 @@ Exercise comma and combinator delimiters that occur inside escaped identifiers, 
 - Modify production code only if a focused regression demonstrates incorrect behavior.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
 
-- [ ] Add escaped identifier comma boundary tests.
-- [ ] Add nested forgiving/unforgiving selector-list boundary tests.
-- [ ] Add combined escaped quote/comma attribute cases.
-- [ ] Record CI status for the exact test commit.
+- [x] Added escaped identifier comma boundary coverage (`#foo\\,bar`).
+- [x] Added nested `:is()` and `:not()` selector-list comma boundary cases.
+- [x] Added an escaped-quote attribute value containing a comma inside nested `:is()`.
+- [x] Asserted both `splitCSS` branch boundaries and top-level selector count.
+- [x] No production-code change was justified by the current tests.
+- [ ] Record CI jobs for exact test commit `3bd288d4ed5ebad52c009b7005c08ad8eec1c780`; workflow run lookup did not yet return a run.
