@@ -5674,3 +5674,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Corrected expected computed defaults exposed by first Go run `50460562000` (`black` text and `transparent` background).
 - [ ] Re-run Go tests/vet and CSS relative-selector fuzz for corrected test commit `9953dc9da04d61a22624ef17d2eb6ae9cedf4978`.
+
+
+#### Stage 640 corrected-head validation progress
+
+- [x] Ubuntu Go tests and vet passed for corrected test commit `9953dc9d`.
+- [x] macOS Go tests and vet passed for corrected test commit `9953dc9d`.
+- [x] Windows Go tests passed for corrected test commit `9953dc9d`.
+- [ ] Windows vet and CSS relative-selector fuzz completion pending.
