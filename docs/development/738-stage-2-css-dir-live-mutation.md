@@ -8,12 +8,14 @@ The directionality matcher resolves the current HTML tree and input value when a
 
 ## Scope and acceptance criteria
 
-- [ ] Verify changing text under `dir=auto` from LTR to RTL and back updates `:dir()` matches.
-- [ ] Verify inserting a valid nested `dir` scope changes which descendant text contributes to an ancestor auto-direction scan.
-- [ ] Verify changing an `input dir=auto` value from LTR to RTL updates `:dir()` matches.
-- [ ] Verify changing an explicit `dir` attribute updates the element and inherited descendant matches.
+- [x] Verify changing text under `dir=auto` from LTR to RTL and back updates `:dir()` matches.
+- [x] Verify inserting a valid nested `dir` scope changes which descendant text contributes to an ancestor auto-direction scan.
+- [x] Verify changing an `input dir=auto` value from LTR to RTL updates `:dir()` matches.
+- [x] Verify changing an explicit `dir` attribute updates the element and inherited descendant matches.
 - [ ] Keep all regressions in root `css_test.go`; production changes only if stale behavior is reproduced.
-- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, Windows and bounded CSS fuzz independently.
+- [x] Correct the initial filtered `:nth-child(1 of p:dir(rtl))` expectation: the sole RTL sibling must match at index 1 (test correction commit `8f5155fcb2ae04468d04ee0a661da147287f772c`).
+- [x] Go Test/Vet [50492738661](https://github.com/jilieryuyi/go-headless/actions/runs/50492738661) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz [50492738612](https://github.com/jilieryuyi/go-headless/actions/runs/50492738612) running.
 
 ## Implementation plan
 
@@ -36,4 +38,4 @@ CI failures or delays do not block unrelated development increments.
 
 ## Validation checkpoint
 - [x] Go Test/Vet [50492254697](https://github.com/jilieryuyi/go-headless/actions/runs/50492254697) passed on all three platforms.
-- [ ] CSS fuzz [50492254576](https://github.com/jilieryuyi/go-headless/actions/runs/50492254576) remains in progress.
+- [x] CSS fuzz [50492254576](https://github.com/jilieryuyi/go-headless/actions/runs/50492254576) completed successfully.
