@@ -12,8 +12,9 @@ Verify all CSS attribute matching operators behave consistently with Unicode val
 ## Progress
 - [x] Reviewed attribute matching operators and empty-value handling.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate operator/Unicode cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSAttributeOperatorsWithUnicodeValues` in root `css_test.go` for `~=`, `|=`, `^=`, `$=`, and `*=`.
+- [x] Covered Unicode values, ASCII-only `i` folding, `s` exact matching, and empty substring/prefix/suffix cases.
+- [x] No production change indicated; existing operator matching satisfies the expected semantics.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 578.
 
 ## Acceptance
@@ -22,4 +23,10 @@ Verify all CSS attribute matching operators behave consistently with Unicode val
 - Empty edge cases remain consistent with the supported selector grammar.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50450193887](https://github.com/jilieryuyi/go-headless/actions/runs/50450193887): queued.
+- CSS relative-selector Fuzz [50450193745](https://github.com/jilieryuyi/go-headless/actions/runs/50450193745): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 578.
