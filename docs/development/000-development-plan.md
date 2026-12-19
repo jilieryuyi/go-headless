@@ -5500,3 +5500,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added valid neighboring An+B, comment-removal, and selector-filter cases.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 629.
 - Detailed record: [628-stage-2-css-reject-malformed-nth-anb-formulas.md](628-stage-2-css-reject-malformed-nth-anb-formulas.md).
+
+
+## Incremental development plan — Stage 629
+
+- [x] Added colocated tests for nth-of-type filter-clause rejection and nth-child filter grammar boundaries.
+- [x] Covered nested functions, quoted `of` text, comment removal, and malformed token boundaries.
+- [x] Asserted valid selector round-trip and computed-style application.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 630.
+- Detailed record: [629-stage-2-css-nth-of-type-filter-clause-grammar.md](629-stage-2-css-nth-of-type-filter-clause-grammar.md).
