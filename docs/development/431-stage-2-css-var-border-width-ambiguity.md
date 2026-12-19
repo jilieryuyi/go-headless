@@ -15,9 +15,10 @@ Verify that border shorthand expansion remains conservative when substituted val
 ## Progress
 
 - [x] Stages 426–430 cover unique width extraction, named widths, zero, case handling, and style/color order.
-- [ ] Add multiple-candidate ambiguity regressions.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBorderShorthandRejectsMultipleWidthCandidates` in root `css_test.go` (`65fea05`), covering named+length, zero+named, duplicate named, and zero+length ambiguity.
+- [x] Confirm the existing `expandCSSDeclaration` returns only the original shorthand when more than one width component is found; no implementation change was required. A single `thick` token still expands to all four width longhands.
+- [ ] Go CI for the test commit is pending/awaiting Actions listing. Local Go tests/vet have not been run. CI does not block Stage 432.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
