@@ -29828,3 +29828,97 @@ func TestCSSDirAutoLiveFirstStrongCandidateTextMutation(t *testing.T) {
 	require("div:not(:dir(rtl))", auto, true)
 	require("section:has(> div#first-strong-mutation-auto:dir(ltr))", scope, true)
 }
+
+
+func TestCSSDirAutoNestedBoundaryCrossDepthFirstStrongOrder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="cross-depth-scope">
+			<div id="cross-depth-auto" dir="auto">
+				<div id="cross-depth-wrapper">
+					<span id="cross-depth-neutral">123 !!!</span>
+					<div id="cross-depth-nested" dir="auto">
+						<span id="cross-depth-rtl">שלום</span>
+					</div>
+				</div>
+				<span id="cross-depth-ltr">English</span>
+			</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#cross-depth-auto")
+	wrapper := findCSSMatch(doc.root, "#cross-depth-wrapper")
+	nested := findCSSMatch(doc.root, "#cross-depth-nested")
+	scope := findCSSMatch(doc.root, "#cross-depth-scope")
+	ltr := findCSSMatch(doc.root, "#cross-depth-ltr")
+	if auto == nil || wrapper == nil || nested == nil || scope == nil || ltr == nil {
+		t.Fatal("cross-depth directionality fixtures not found")
+	}
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+	setDir := func(node *xhtml.Node, value string) {
+		t.Helper()
+		for i := range node.Attr {
+			if node.Attr[i].Namespace == "" && asciiLower(node.Attr[i].Key) == "dir" {
+				node.Attr[i].Val = value
+				return
+			}
+		}
+		node.Attr = append(node.Attr, xhtml.Attribute{Key: "dir", Val: value})
+	}
+	removeDir := func(node *xhtml.Node) {
+		t.Helper()
+		for i := 0; i < len(node.Attr); i++ {
+			if node.Attr[i].Namespace == "" && asciiLower(node.Attr[i].Key) == "dir" {
+				node.Attr = append(node.Attr[:i], node.Attr[i+1:]...)
+				return
+			}
+		}
+	}
+
+	// A nested dir=auto host resolves its own text but is skipped by the
+	// outer host's first-strong scan.
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", nested, true)
+	require("div:is(:dir(ltr))", auto, true)
+	require("div:not(:dir(rtl))", auto, true)
+	require("section:has(> div#cross-depth-auto:dir(ltr))", scope, true)
+
+	// An invalid nested dir no longer establishes a scan boundary.
+	setDir(nested, "invalid")
+	require(":dir(rtl)", auto, true)
+	require("section:has(> div#cross-depth-auto:dir(rtl))", scope, true)
+
+	// A valid boundary on an intermediate wrapper excludes every deeper
+	// descendant, so the later LTR sibling becomes the first candidate.
+	setDir(wrapper, "ltr")
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", nested, true)
+	require("section:has(> div#cross-depth-auto:dir(ltr))", scope, true)
+
+	removeDir(wrapper)
+	require(":dir(rtl)", auto, true)
+
+	// Reparent the complete wrapper after the LTR candidate: preorder now
+	// encounters LTR before the deeper RTL text.
+	auto.AppendChild(wrapper)
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", nested, true)
+
+	// Restore the wrapper to the front and verify cross-depth precedence
+	// changes back to the RTL descendant.
+	auto.InsertBefore(wrapper, ltr)
+	require(":dir(rtl)", auto, true)
+	require("div:is(:dir(rtl))", auto, true)
+	require("div:not(:dir(ltr))", auto, true)
+	require("section:has(> div#cross-depth-auto:dir(rtl))", scope, true)
+}
