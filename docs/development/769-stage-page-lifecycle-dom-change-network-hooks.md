@@ -40,4 +40,9 @@ The current Page navigation path performs an HTTP GET, buffers and parses HTML5,
 
 - [x] Baseline HEAD verified: 10fd9c070e4c84bb1b40331357428322b9af927a.
 - [x] Existing test placement confirmed: page_test.go, document_test.go.
-- [x] Implementation and colocated regression tests committed.\n- [ ] Exact-head Go Test/Vet and cross-platform Actions verification pending.
+- [x] Implemented Page.OnLoad, Page.OnChange and Page.OnRequest.
+- [x] Added tests for load ordering, multiple callbacks, response-body consumption/closure and continued readability, and attribute/text/tree mutation notifications.
+- [x] Added README architecture and lifecycle hook documentation plus docs/architecture.md event pipeline.
+- [ ] Exact implementation test head a63e8953c1324276eda796a3061138405752ae0b: Actions run [50501502954](https://github.com/jilieryuyi/go-headless/actions/runs/50501502954) queued.
+- [ ] Latest documentation head ecf5a65d8c030cacbb57ff0b7fe9dc32b1aec4ad: Actions run [50501535446](https://github.com/jilieryuyi/go-headless/actions/runs/50501535446) queued.
+- [ ] Full Go Test/Vet results pending; no local run was possible in this execution environment.
