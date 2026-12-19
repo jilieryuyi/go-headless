@@ -6128,3 +6128,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 660 corrected-head validation
 - [x] Go test/vet passed on all three platforms after the adjacent-sibling region fix (run `50465913074`).
 - [ ] Bounded CSS fuzz run `50465913086` remains in progress.
+
+
+## Incremental development plan — Stage 697
+
+- [ ] Add regression coverage for a `:has()` relative-selector list mixing adjacent-sibling and general-sibling branches whose compounds contain forgiving nested `:is()` alternatives.
+- [ ] Confirm invalid alternatives are discarded within each `:is()` while the outer `:has()` relative-selector list remains unforgiving.
+- [ ] Cover positive and negative matching, maximum specificity, cascade precedence, and selector serialization round-trip/idempotence.
+- [ ] Keep all CSS regressions in root `css_test.go`; change `css.go` only if the regression demonstrates a production defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently; CI delays/failures do not block the next increment.
+- Detailed record: [697-stage-2-css-forgiving-is-alternatives-in-mixed-has-relative-lists.md](697-stage-2-css-forgiving-is-alternatives-in-mixed-has-relative-lists.md).
