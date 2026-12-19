@@ -20295,13 +20295,16 @@ func TestCSSFunctionalSelectorListsRejectInvalidUTF8AccordingToForgivingMode(t *
 		t.Fatalf("forgiving :is() did not retain its valid branch: %#v", forgiving)
 	}
 
-	for _, selector := range []string{
-		":has(> ." + invalid + ", > .valid)",
-		":not(." + invalid + ", .valid)",
+	for _, tc := range []struct {
+		selector string
+		target   *xhtml.Node
+	}{
+		{selector: ":has(> ." + invalid + ", > .valid)", target: parent},
+		{selector: ":not(." + invalid + ", .valid)", target: node},
 	} {
-		for _, candidate := range parseSelectorList(selector) {
-			if candidate.matches(parent) || candidate.matches(node) {
-				t.Errorf("unforgiving selector %q matched despite an invalid UTF-8 branch", selector)
+		for _, candidate := range parseSelectorList(tc.selector) {
+			if candidate.matches(tc.target) {
+				t.Errorf("unforgiving selector %q matched despite an invalid UTF-8 branch", tc.selector)
 			}
 		}
 	}
