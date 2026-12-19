@@ -7116,3 +7116,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for mutating the first strong text candidate between RTL, LTR, and neutral text so the next eligible sibling becomes decisive; verify `:dir()`, `:is()`, `:not()`, and ancestor `:has()` (test commit `29dd764a397496d59c1d4a8c1dab93f161166b1e`).
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
 - Detailed record: [758-stage-2-css-dir-auto-live-first-strong-text-mutation.md](758-stage-2-css-dir-auto-live-first-strong-text-mutation.md).
+
+
+## Incremental development plan — Stage 759
+
+- [x] Archive nested directionality boundary / cross-depth preorder plan before implementation.
+- [x] Add root `css_test.go` coverage for nested `dir=auto` boundaries, invalid boundary participation, intermediate valid boundary exclusion, and cross-depth subtree reparenting; verify composed selectors (test commit `2495312f2c5afb096a129a53f362638df0385da6`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [759-stage-2-css-dir-auto-nested-boundary-cross-depth-order.md](759-stage-2-css-dir-auto-nested-boundary-cross-depth-order.md).
