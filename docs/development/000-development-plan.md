@@ -5182,12 +5182,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 608
 
-- [x] Retrieved Ubuntu and Windows failure logs and confirmed CSS Fuzz succeeded.
-- [x] Grouped failures into `:has()` relative-selector recovery, CSS comment/token boundaries, and attribute selector namespace/escape handling.
-- [ ] Compare failures with current implementation and isolate the earliest shared regression.
-- [ ] Reproduce one narrow failure in colocated `css_test.go` coverage before changing production code.
-- [ ] Fix the smallest demonstrated defect and add regression coverage.
-- [ ] Re-run focused/full tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 609.
+- [x] Retrieved Ubuntu/Windows failure logs and confirmed the Stage 604 CSS Fuzz run succeeded.
+- [x] Grouped failures into `:has()` relative-selector fixtures, CSS comment/token boundaries, namespace matching, escaped attribute tokens, and invalid UTF-8 values.
+- [x] Compared failures with current implementation: malformed UTF-8 quoted values were accepted during normalization, and multiple `:has()` fixtures had inconsistent DOM child links.
+- [x] Reproduced malformed UTF-8 acceptance and added `TestCSSAttributeSelectorRejectsInvalidUTF8DuringNormalization`.
+- [x] Fixed `normalizeCSSAttributeSelector` to validate quoted values with `decodeCSSString` and unquoted values with `decodeCSSIdentifier` before normalization.
+- [x] Repaired incomplete :has() fixtures with `AppendChild`; corrected doubled CSS escape fixtures, a namespace URI mismatch, an invalid `|=` expected value, and computed-style default-value assertions.
+- [ ] Re-run focused/full tests, vet, and exact-head Go/CSS Fuzz CI; exact-head CI is queued and local Go execution is unavailable. CI failure or queue delay does not block Stage 609.
 - Detailed record: [608-stage-2-css-selector-ci-regression-triage.md](608-stage-2-css-selector-ci-regression-triage.md).
 
 
