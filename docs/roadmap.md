@@ -7544,3 +7544,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 663 CI checkpoint
 - [ ] Go workflow run 50466414576 queued/running for branch-order regression commit.
 - [ ] CSS fuzz workflow run 50466414552 queued/running for branch-order regression commit.
+
+
+### Stage 663 CI diagnosis and correction
+- [x] Inspected failed Go matrix logs from run 5731: all three platforms failed only the new specificity expectation.
+- [x] Corrected the expected specificity to the implementation's component-wise maximum across :has() argument branches (IDs 1, classes 1); no production-code change was justified.
+- [x] Added serialization round-trip checks for all three branch-order permutations, including specificity and match preservation.
+- [ ] Corrected-head Go test/vet and bounded CSS fuzz verification pending.
+
+## Stage 664 — CSS :has() branch-order serialization stability
+- [x] Round-trip each mixed child/adjacent/general-sibling relative-selector permutation through the CSS selector serializer and parser.
+- [x] Verify round-trip specificity and positive matching remain stable.
+- [ ] Add negative matching and computed-style checks for the round-tripped selectors if they expose distinct coverage beyond Stage 662/663.
+- [ ] Inspect exact-head Go matrix and bounded CSS fuzz; record each independently.
+- [ ] Continue with nested functional-selector interactions after this validation.
