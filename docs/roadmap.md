@@ -5878,11 +5878,26 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 565 — `:has()` comment token boundaries
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed nested-`:has()` scanning, selector tokenization, and attribute-selector comment handling.
-- [x] Planned comment-content and attribute-token adjacency regression cases.
-- [ ] Add colocated tests; modify production code only if a defect is demonstrated.
+- [x] Added `TestCSSHasDetectionIgnoresCommentContents` in root `css_test.go`, covering pseudo-like comment text in relative arguments and comments adjacent to attribute-selector tokens.
+- [x] Fixed a demonstrated defect: `normalizeCSSAttributeSelector` now removes CSS comments before parsing, preserving quoted strings and escapes through `removeCSSComments`.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI.
 - [ ] Continue Stage 566 regardless of CI queue/failure.
 - Detailed record: [565-stage-2-css-has-comment-token-boundaries.md](development/565-stage-2-css-has-comment-token-boundaries.md).
+
+
+### CI update — Stage 565
+- Go [50449309436](https://github.com/jilieryuyi/go-headless/actions/runs/50449309436): queued.
+- CSS relative-selector Fuzz [50449309482](https://github.com/jilieryuyi/go-headless/actions/runs/50449309482): queued.
+- Stage 565 remains validation-pending; continue Stage 566 regardless of CI delays.
+
+### Stage 566 — Attribute-selector comment tokenization
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed comment stripping and confirmed quoted strings/escapes are preserved.
+- [x] Planned tests for comments around matcher/operator/value/flag boundaries and literal comment-like text in quoted values.
+- [ ] Add colocated regression cases; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 567 regardless of CI queue/failure.
+- Detailed record: [566-stage-2-css-attribute-comment-tokenization.md](development/566-stage-2-css-attribute-comment-tokenization.md).
