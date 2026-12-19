@@ -1523,3 +1523,58 @@ func TestPageEvalResultSurvivesReentrantOnChangeNavigation(t *testing.T) {
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
 }
+
+
+// Stage 791: once an Eval OnChange callback replaces the active document,
+// suppress every remaining callback and queued notification for the old one.
+func TestPageEvalSuppressesQueuedChangesAfterReentrantNavigation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/replacement" {
+			_, _ = w.Write([]byte(`<html><head><title>replacement</title></head><body></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><head><title>initial</title></head><body><div id="target"></div></body></html>`))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatal(err) }
+
+	oldDocument := page.Document()
+	firstObserverCalls, secondObserverCalls := 0, 0
+	var replacementErr error
+	page.OnChange(func(document *Document) {
+		if document != oldDocument { return }
+		firstObserverCalls++
+		if firstObserverCalls == 1 {
+			replacementErr = page.Navigate(context.Background(), server.URL+"/replacement")
+		}
+	})
+	page.OnChange(func(document *Document) {
+		if document == oldDocument { secondObserverCalls++ }
+	})
+
+	value, evalErr := page.Eval(context.Background(), `
+		const target = document.getElementById("target");
+		target.setAttribute("data-first", "done");
+		target.setAttribute("data-second", "done");
+		17;
+	`)
+	if evalErr != nil { t.Fatalf("Eval: %v", evalErr) }
+	if fmt.Sprint(value) != "17" { t.Fatalf("Eval result = %v, want 17", value) }
+	if replacementErr != nil { t.Fatalf("reentrant replacement navigation: %v", replacementErr) }
+	if firstObserverCalls != 1 {
+		t.Fatalf("first observer calls for old document = %d, want 1", firstObserverCalls)
+	}
+	if secondObserverCalls != 0 {
+		t.Fatalf("second observer calls for old document = %d, want 0 after replacement", secondObserverCalls)
+	}
+	if page.Document() == oldDocument { t.Fatal("replacement document was not committed") }
+	if title, err := page.Title(); err != nil || title != "replacement" {
+		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
+	}
+}
