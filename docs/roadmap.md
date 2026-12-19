@@ -4284,9 +4284,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 436 — CSS variable-backed border shorthand CSS-wide keyword casing
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stage 435 rejects mixed CSS-wide keyword components before border width expansion.
-- [ ] Add root `css_test.go` coverage for mixed-case keywords and nested fallback substitution.
-- [ ] Fix only demonstrated casing gaps; track Go CI and CSS fuzz independently. CI does not block Stage 437.
+- [x] Add `TestCSSVarBorderShorthandWideKeywordComponentsAreCaseInsensitive` in root `css_test.go` (`c2b79f4`) for mixed-case keywords, nested substitution, and valid width casing.
+- [x] Existing ASCII case-folding satisfies these cases; no implementation change required.
+- [ ] CI pending for test commit; local tests/vet not run. CI does not block Stage 437.
 - Detailed record: [436-stage-2-css-var-border-wide-keyword-casing.md](development/436-stage-2-css-var-border-wide-keyword-casing.md).
