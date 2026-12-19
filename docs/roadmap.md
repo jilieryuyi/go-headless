@@ -3994,7 +3994,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 407 — CSS custom-property fallback dependency-cycle integration
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit the dependency scanner/resolver contract and identify fallback-only dependency edges as the next integration boundary.
 - [x] Add `TestCSSCustomPropertyCycleGraphIncludesFallbackOnlyEdges` and `TestCSSFallbackOnlyCustomPropertyCycleAllowsOuterUseSiteRecovery` in root `css_test.go` (`ad48c34`).
@@ -4004,10 +4004,19 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 408 — CSS custom-property cascade and invalid-value inheritance
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit existing invalid-local-value inheritance coverage and identify missing coverage for a winning invalid candidate suppressing lower-priority local declarations.
 - [x] Add `TestCSSInvalidWinningCustomPropertyUsesInheritedValue` in root `css_test.go` (`e317181`, fixture correction `59e6338`) covering specificity, source order, `!important`, explicit inheritance, and descendant use.
 - [x] No cascade or invalid-value inheritance defect was demonstrated; `css.go` remains unchanged.
 - [ ] Exact-head Go CI and CSS fuzz pending; local tests/vet have not been run. CI does not block Stage 409.
 - Detailed record: [408-stage-2-css-invalid-custom-property-cascade-inheritance.md](development/408-stage-2-css-invalid-custom-property-cascade-inheritance.md).
+
+
+### Stage 409 — CSS custom-property multi-level inheritance recovery
+**Status: PLANNED**
+
+- [x] Audit existing coverage: direct inherited invalid-value recovery and CSS-wide keywords are tested, but multi-level recovery across intermediate invalid overrides and multiple stylesheet blocks needs an explicit combined regression.
+- [ ] Add root `css_test.go` tests for invalid local overrides across multiple ancestor levels, `inherit`/`unset`/ `initial` boundaries, and later stylesheet declarations.
+- [ ] Fix only demonstrated defects; record local test/vet and exact-head Go CI/CSS fuzz independently. CI does not block Stage 410.
+- Detailed record: [409-stage-2-css-custom-property-multi-level-inheritance-recovery.md](development/409-stage-2-css-custom-property-multi-level-inheritance-recovery.md).
