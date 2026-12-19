@@ -17,8 +17,10 @@ Strengthen selector-tokenizer coverage where real CSS comments touch escaped sla
 - [x] Added nested `:is()` coverage with escaped commas and comment-like quoted attribute content.
 - [x] No production-code defect was demonstrated; production code was left unchanged.
 - [x] Initial Go and CSS Fuzz runs on test commit `7018b9f` both exposed the same Go string-literal quoting error in the nested quoted-string fixture (`css_test.go:15310`).
-- [x] Corrected the fixture quoting on `main` in commit `61e8972`; the corrected commit triggered Go run 4508 and CSS Fuzz run 741.
-- [ ] Verify Go/Fuzz outcomes for corrected code; validation remains pending.
+- [x] Corrected the fixture quoting on `main` in commit `61e8972`.
+- [x] Go run 4508 then exposed a mistaken expectation: `splitCSS` preserves comment bytes while `tokenizeCSSSelector` removes them. Corrected the test to assert each layer's actual contract in commits `40bfbe3` and `1bfeda2`.
+- [x] Latest combined Go run 4519 has passed Ubuntu so far; Windows is running and macOS is queued. CSS Fuzz run 745 is running.
+- [ ] Complete Windows/macOS and Fuzz validation.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
