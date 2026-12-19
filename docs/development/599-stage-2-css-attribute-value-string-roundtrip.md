@@ -23,4 +23,10 @@ Verify CSS attribute value serialization safely quotes and escapes arbitrary val
 - Matching and specificity remain stable across round trips.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50452845697](https://github.com/jilieryuyi/go-headless/actions/runs/50452845697): queued.
+- CSS relative-selector Fuzz [50452845709](https://github.com/jilieryuyi/go-headless/actions/runs/50452845709): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 600.
