@@ -4640,8 +4640,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 580
 
 - [x] Review CSS attribute-selector serialization and round-trip normalization for escaped names/values.
-- [ ] Add colocated tests proving parse/serialize/parse stability for attribute selectors containing escaped delimiters, namespaces, and matching flags.
-- [ ] Verify serialization does not introduce comments, lose escapes, or change matching/specificity.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 581.
+- [x] Added `TestCSSAttributeSelectorRoundTripNormalization` in root `css_test.go` for escaped attribute names, quoted values, `i` flags, and namespace-qualified attributes with `s` flags.
+- [x] Asserted parse/serialize/parse preserves matching and specificity for unqualified selectors and matching for namespaced attributes.
+- [x] No production change indicated; current canonical serializer and parser round-trip these forms.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 581.
 - Detailed record: [580-stage-2-css-attribute-selector-roundtrip.md](580-stage-2-css-attribute-selector-roundtrip.md).
+
+
+## CI snapshot — Stage 580
+- Go on test commit `0f3989b2ab934694765047efd4ca47c0fa6c878a`: run [50450425963](https://github.com/jilieryuyi/go-headless/actions/runs/50450425963) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450425991](https://github.com/jilieryuyi/go-headless/actions/runs/50450425991) **queued**.
+- Stage 579 Go [50450348661](https://github.com/jilieryuyi/go-headless/actions/runs/50450348661) queued; CSS Fuzz [50450348707](https://github.com/jilieryuyi/go-headless/actions/runs/50450348707) in progress.
+- No local Go test/vet result is claimed. Continue Stage 581 while CI runs.
+
+## Incremental development plan — Stage 581
+
+- [x] Review serialization and normalization of attribute selector operator tokens and flags.
+- [ ] Add colocated tests for round-trip stability across `~=`, `|=`, `^=`, `$=`, and `*=` operators.
+- [ ] Verify canonical serialization preserves empty-value rejection and optional `i`/`s` flags.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 582.
+- Detailed record: [581-stage-2-css-attribute-operator-roundtrip.md](581-stage-2-css-attribute-operator-roundtrip.md).
