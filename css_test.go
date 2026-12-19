@@ -28580,3 +28580,62 @@ func TestCSSDirPseudoClassReevaluatesAfterDOMMutation(t *testing.T) {
 	setAttr(parent, "dir", "ltr")
 	requireDirection(child, "inherit-child", "ltr")
 }
+
+
+func TestCSSDirPseudoClassLiveMutationUpdatesComposedSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="live-parent">
+			<p id="live-first" dir="auto">English</p>
+			<p id="live-second" dir="auto">שלום</p>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	matches := func(selector, id string) bool {
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		return rules[0].selectors[0].matches(node)
+	}
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		if got := matches(selector, id); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+	first := findCSSMatch(doc.root, "#live-first")
+	second := findCSSMatch(doc.root, "#live-second")
+	if first == nil || second == nil {
+		t.Fatal("live directionality fixtures not found")
+	}
+
+	require("p:is(:dir(ltr))", "live-first", true)
+	require("p:not(:dir(rtl))", "live-first", true)
+	require("section:has(> p#live-first:dir(rtl))", "live-parent", false)
+	require("p:nth-child(1 of p:dir(rtl))", "live-first", false)
+	require("p:nth-child(1 of p:dir(rtl))", "live-second", false)
+
+	first.FirstChild.Data = "שלום"
+	require("p:is(:dir(rtl))", "live-first", true)
+	require("p:not(:dir(rtl))", "live-first", false)
+	require("section:has(> p#live-first:dir(rtl))", "live-parent", true)
+	require("p:nth-child(1 of p:dir(rtl))", "live-first", true)
+	require("p:nth-child(2 of p:dir(rtl))", "live-second", true)
+
+	second.FirstChild.Data = "English"
+	require("p:is(:dir(ltr))", "live-second", true)
+	require("p:nth-child(1 of p:dir(rtl))", "live-first", true)
+	require("p:nth-child(2 of p:dir(rtl))", "live-second", false)
+
+	first.FirstChild.Data = "English"
+	require("section:has(> p#live-first:dir(rtl))", "live-parent", false)
+	require("p:is(:dir(ltr))", "live-first", true)
+	require("p:not(:dir(rtl))", "live-first", true)
+}
