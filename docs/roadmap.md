@@ -5241,3 +5241,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet for the Stage 524 test commit.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures or queue delays do not stop the next stage.
 - Detailed record: [524-stage-2-css-comment-escape-adjacency.md](development/524-stage-2-css-comment-escape-adjacency.md).
+
+
+### Stage 525 — Escaped line continuations in selector tokenization
+**Status: PLANNED**
+
+- [x] Reviewed existing relative-selector and declaration-string continuation coverage.
+- [ ] Add direct generic tokenizer and selector-list regression tests for LF/CRLF.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit CI; do not let failures or queued jobs block Stage 526.
+- Detailed record: [525-stage-2-css-selector-string-continuations.md](development/525-stage-2-css-selector-string-continuations.md).
