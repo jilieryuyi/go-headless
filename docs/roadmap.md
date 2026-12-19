@@ -5350,8 +5350,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified quoted comment-like `:lang()` selector is rejected by stylesheet parsing.
 - [x] No additional production defect demonstrated; no production code changed in this stage.
 - [x] Go run 4580: Ubuntu and Windows test/vet steps passed; macOS remained queued at last check.
-- [x] CSS Fuzz run 758 was running its relative-selector fuzz phase at last check.
-- [ ] Complete macOS and remaining CSS Fuzz phases; failures/queue delays do not block Stage 534.
+- [x] CSS Fuzz run 758 passed.
+- [ ] Complete macOS validation; failures/queue delays do not block Stage 534.
 - Detailed record: [533-stage-2-css-functional-comment-stylesheet-cascade.md](development/533-stage-2-css-functional-comment-stylesheet-cascade.md).
 
 
@@ -5410,5 +5410,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add functional pseudo name boundary regression cases.
 - [ ] Fix any demonstrated production defect, if present.
 - [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 537.
+- Detailed record: [536-stage-2-css-functional-pseudo-comment-name-boundaries.md](development/536-stage-2-css-functional-pseudo-comment-name-boundaries.md).
+
+
+### Stage 536 — CSS comments at functional pseudo-class name boundaries
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added parser/runtime cases for comments between `:` and the pseudo name, between the pseudo name and `(`, and inside the pseudo name.
+- [x] Covered case-insensitive `:IS()` and `:HAS()` functional names.
+- [x] Added stylesheet cascade coverage for `:lang()`, `:nth-child()`, `:is()`, and `:has()` comment boundaries.
+- [x] No production-code defect demonstrated by source-level inspection; production code remains unchanged pending CI.
+- [ ] Run focused/full Go tests and vet; exact-commit workflow lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 537.
 - Detailed record: [536-stage-2-css-functional-pseudo-comment-name-boundaries.md](development/536-stage-2-css-functional-pseudo-comment-name-boundaries.md).
