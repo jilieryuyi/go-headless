@@ -7264,3 +7264,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Corrected-head Go tests/vet passed on all three platforms.
 - [ ] Bounded CSS fuzz validation pending.
+
+
+## Planned CSS selector progress — Stage 651
+
+- [ ] Exercise inherited contenteditable states and readonly boundaries through functional selectors and relative matching.
+- [ ] Verify match sets, specificity, serialization, and computed-style cascade.
+- [Stage 651 — Contenteditable inheritance through functional selectors](development/651-stage-2-css-contenteditable-functional-selectors.md)
