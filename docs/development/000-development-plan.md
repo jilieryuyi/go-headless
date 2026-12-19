@@ -3732,10 +3732,12 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 490
 
 ### Stage 490 — Exhaustively verify four-node graphs with duplicate and missing edges
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Enumerate all 65,536 directed graphs over four custom properties.
-- [ ] Duplicate every present edge and add missing references to validate deduplication and target filtering.
-- [ ] Compare exact cycle membership for every node against an independent reachability oracle.
-- [ ] Keep regression coverage in root `css_test.go`; CI does not block Stage 491.
+- [x] Enumerated all 65,536 directed graphs over four custom properties.
+- [x] Duplicated every present edge and added missing references to validate deduplication and target filtering.
+- [x] Compared exact cycle membership for every node against an independent reachability oracle; no production mismatch found.
+- [x] Kept regression coverage in root `css_test.go` beside `css.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go [50432904126](https://github.com/jilieryuyi/go-headless/actions/runs/50432904126) and CSS fuzz [50432904169](https://github.com/jilieryuyi/go-headless/actions/runs/50432904169) queued; CI does not block Stage 491.
 - Detailed record: [490-stage-2-css-four-node-cycle-graph-exhaustive.md](development/490-stage-2-css-four-node-cycle-graph-exhaustive.md).
