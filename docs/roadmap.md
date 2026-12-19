@@ -4447,3 +4447,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was needed.
 - [ ] Focused/full tests and vet not independently run; exact test-head `c202c3c9ca89e6a0c81dec2f8b294350b7fe13d2`: [Go 50427064363](https://github.com/jilieryuyi/go-headless/actions/runs/50427064363) queued; [CSS fuzz 50427064322](https://github.com/jilieryuyi/go-headless/actions/runs/50427064322) in progress. CI does not block Stage 453.
 - Detailed record: [452-stage-2-css-var-substitution-nested-functions.md](development/452-stage-2-css-var-substitution-nested-functions.md).
+
+### Stage 453 — CSS var() comments and empty fallback token handling
+**Status: PLANNED**
+
+- [ ] Audit comment skipping in function names, custom-property name tokens, and fallback argument splitting.
+- [ ] Test comments between `var` and `(`, and inside custom-property name tokens.
+- [ ] Test valid empty fallback `var(--missing,)` and quoted comment-like text.
+- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 454.
+- Detailed record: [453-stage-2-css-var-comments-and-empty-fallback.md](development/453-stage-2-css-var-comments-and-empty-fallback.md).
