@@ -25,4 +25,4 @@ Stage 758 verifies text mutation among direct sibling candidates, and Stage 759 
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add deep-descendant text mutation regression in test commit `7ef61cf7e0e44c0740d5696c2b89fb4c7e467cf7`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50498599954](https://github.com/jilieryuyi/go-headless/actions/runs/50498599954) queued; CSS fuzz [50498599941](https://github.com/jilieryuyi/go-headless/actions/runs/50498599941) queued.
