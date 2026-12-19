@@ -15095,3 +15095,37 @@ func TestCSSSelectorTokenizerPreservesCommentLikeStringAndEscapeContent(t *testi
 		}
 	}
 }
+
+
+// TestCSSSelectorListPreservesEscapedStringCommasAndCommentBoundaries verifies
+// that selector-list splitting respects escaped quotes and real comment
+// boundaries, then recovers valid branches according to list strictness.
+func TestCSSSelectorListPreservesEscapedStringCommasAndCommentBoundaries(t *testing.T) {
+	source := `#one, [data-note="a\",b"], .three`
+	branches := splitCSS(source, ',')
+	if len(branches) != 3 {
+		t.Fatalf("splitCSS(%q) returned %d branches, want 3: %#v", source, len(branches), branches)
+	}
+	if branches[1] != `[data-note="a\",b"]` {
+		t.Errorf("quoted branch = %q, want escaped-quote comma preserved", branches[1])
+	}
+
+	selectors := parseSelectorList(`#one/**/,/* separator comment */#two`)
+	if len(selectors) != 2 {
+		t.Fatalf("parseSelectorList with comments returned %d selectors, want 2", len(selectors))
+	}
+	if got := serializeCSSSelectorList(selectors); got != "#one, #two" {
+		t.Errorf("serialized comment-separated list = %q, want %q", got, "#one, #two")
+	}
+
+	forgiving := parseSelectorList(`#broken], #valid, :is(.unfinished`)
+	if len(forgiving) != 1 || serializeCSSSelectorList(forgiving) != "#valid" {
+		t.Errorf("forgiving selector-list recovery = %q (%d selectors), want only #valid", serializeCSSSelectorList(forgiving), len(forgiving))
+	}
+	if _, ok := parseCSSUnforgivingSelectorList(`#valid,`); ok {
+		t.Error("unforgiving selector-list parser accepted a trailing empty branch")
+	}
+	if _, ok := parseCSSUnforgivingSelectorList(`#broken], #valid`); ok {
+		t.Error("unforgiving selector-list parser accepted a malformed branch")
+	}
+}
