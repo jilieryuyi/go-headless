@@ -13626,7 +13626,7 @@ func TestCSSVarFallbackScannersResumeAfterBadStringNewlines(t *testing.T) {
 			}
 
 			got, ok := resolveCSSVariables(input, map[string]string{"--tone": "blue"}, nil)
-			want := `"broken` + newline.value + "blue)"
+			want := `"broken` + newline.value + "blue"
 			if !ok || got != want {
 				t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
 			}
