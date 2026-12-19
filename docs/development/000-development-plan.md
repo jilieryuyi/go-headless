@@ -3634,3 +3634,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact implementation/test head `ef9ff169fb370a1cf45bc9fb6ced7628aecad336`: Go [50431298043](https://github.com/jilieryuyi/go-headless/actions/runs/50431298043) queued; CSS fuzz [50431297880](https://github.com/jilieryuyi/go-headless/actions/runs/50431297880). CI does not block Stage 483.
 - Detailed record: [482-stage-2-css-var-fallback-quoted-comment-markers.md](development/482-stage-2-css-var-fallback-quoted-comment-markers.md).
+
+
+## Incremental development plan — Stage 483
+
+### Stage 483 — Recognize var() identifiers across embedded CSS comments
+**Status: PLANNED**
+
+- [ ] Verify CSS comment removal permits a comment embedded in the `var` function identifier (`v/**/ar`, `va/**/r`).
+- [ ] Add tests for recognition, `containsCSSVarFunction`, dependency references, and runtime substitution.
+- [ ] Correct the shared scanner while preserving escaped identifiers and comments before `(`.
+- [ ] Record focused/full tests, vet, and exact-head CI independently; CI does not block Stage 484.
+- Detailed record: [483-stage-2-css-var-identifier-comment-elision.md](development/483-stage-2-css-var-identifier-comment-elision.md).
