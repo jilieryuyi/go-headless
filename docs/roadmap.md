@@ -7781,4 +7781,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify matching traverses the complete relative chain and rejects a chain whose intermediate sibling only satisfies the discarded alternative.
 - [ ] Verify specificity accumulates from the anchor-external intermediate and terminal compounds without counting the discarded ID.
 - [ ] Assert cascade precedence and serialization round-trip preserve both matching and specificity.
-- [ ] Keep tests in root css_test.go and record exact-head Go/fuzz outcomes independently.
+- [x] Kept tests in root css_test.go and record exact-head Go/fuzz outcomes independently.
+
+
+### Stage 677 CI result
+- [x] Exact-head Go run 50468197629 on 699a1641ada98fadfa08eb7479a6a6b9b817ad12 passed test and vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head CSS fuzz run 50468197699 remained in progress at last inspection; record its final result independently.
+
+### Stage 678 implementation checkpoint
+- [x] Added sibling-to-descendant relative-chain coverage with nested forgiving :is() in the intermediate compound.
+- [x] Verified full-chain matching, rejection of a negative intermediate sibling, specificity accumulation, cascade precedence, and serialization round-trip.
+- [x] Kept test in root css_test.go beside existing :has() regressions.
+- [x] Test implementation committed as c26eefb1e4d00e8b7bccd5333b8859bea82c6b0a.
+- [ ] Exact-head Go test/vet and CSS fuzz results pending; continue development without waiting for CI.
