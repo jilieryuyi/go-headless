@@ -50,10 +50,10 @@ CI failures or delays do not block unrelated development increments.
 
 - [x] Initial Go run [50488505463](https://github.com/jilieryuyi/go-headless/actions/runs/50488505463) exposed that the first allowlist rewrite accidentally made invalid input types LTR instead of applying the Text-state fallback. The failing cases were `auto-input-invalid-type` and `auto-input-invalid-spaced-type`.
 - [x] Corrected the switch to explicitly exclude only non-auto states and let invalid/missing values use Text behavior: commit `d6fbc8f33b155a7cfb9be2426a8fb8c7b84cd618`.
-- [ ] Exact-head Go Test/Vet for the correction and bounded CSS fuzz remain pending.
+- [x] Corrected-head Go Test/Vet run [50488613755](https://github.com/jilieryuyi/go-headless/actions/runs/50488613755) passed on Ubuntu, macOS, and Windows.
 
 
 ## Latest validation runs
 
 - [ ] Corrected implementation Go Test/Vet run [50488613755](https://github.com/jilieryuyi/go-headless/actions/runs/50488613755) is in progress.
-- [ ] CSS fuzz run [50488613788](https://github.com/jilieryuyi/go-headless/actions/runs/50488613788) is in progress.
+- [ ] CSS fuzz run [50488613788](https://github.com/jilieryuyi/go-headless/actions/runs/50488613788) remains in progress.
