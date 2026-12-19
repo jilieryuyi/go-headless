@@ -25,4 +25,4 @@ Existing coverage tests contenteditable inheritance and functional selectors, bu
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add contenteditable subtree mutation regression in test commit `54886c6df4457207df55e720b7962a9fef24489f`.
-- [ ] Go Test/Vet [50497417739](https://github.com/jilieryuyi/go-headless/actions/runs/50497417739) queued; CSS fuzz [50497417701](https://github.com/jilieryuyi/go-headless/actions/runs/50497417701) running.
+- [ ] Go Test/Vet [50497417739](https://github.com/jilieryuyi/go-headless/actions/runs/50497417739) queued; [x] CSS fuzz [50497417701](https://github.com/jilieryuyi/go-headless/actions/runs/50497417701) passed.
