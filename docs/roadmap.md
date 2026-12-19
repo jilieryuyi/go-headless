@@ -8782,7 +8782,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover case-insensitive/escaped identifiers, comments/whitespace, and invalid argument rejection.
 - [x] Verify forgiving :is() behavior, canonical serialization, specificity, and cascade in root css_test.go.
 - [x] Go Test/Vet [50489470918](https://github.com/jilieryuyi/go-headless/actions/runs/50489470918) passed on all three platforms.
-- [ ] CSS fuzz [50489470936](https://github.com/jilieryuyi/go-headless/actions/runs/50489470936) remains in progress.
+- [x] CSS fuzz [50489470936](https://github.com/jilieryuyi/go-headless/actions/runs/50489470936) passed all five bounded steps.
 - Detailed record: [725-stage-2-css-dir-argument-normalization.md](development/725-stage-2-css-dir-argument-normalization.md).
 
 
