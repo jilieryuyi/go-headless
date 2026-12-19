@@ -5544,7 +5544,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Inspected namespace binding updates and invalid-declaration handling.
 - [x] Verified a malformed declaration with trailing tokens does not create a prefix binding.
 - [x] Verified repeated valid declarations resolve to the final URI.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] No production-code change was needed.
 - [x] Exact-head Go run 4698 was queued at last check.
 - [x] Exact-head CSS Fuzz run 782 was queued at last check.
 - [ ] Complete cross-platform and Fuzz validation; continue Stage 546 regardless of CI queue/failure.
@@ -5564,11 +5564,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 547 — Escaped namespace prefix aliases and decoded binding identity
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Reviewed existing escaped identifier and namespace redeclaration coverage.
-- [ ] Verify escaped declarations and plain/escaped selector prefixes resolve to one decoded prefix.
-- [ ] Verify mixed escaped/plain redeclarations update the same binding.
+- [x] Verified escaped declarations and plain/escaped selector prefixes resolve to one decoded prefix.
+- [x] Verified a plain-spelling redeclaration updates the binding referenced by an escaped selector.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 548 regardless of CI queue/failure.
