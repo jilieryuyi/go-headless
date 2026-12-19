@@ -1,6 +1,6 @@
 # Stage 742 — CSS `:dir()` nested `bdi` mutation isolation
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head CI queued**
 
 ## Context
 
@@ -26,3 +26,8 @@ The static directionality matrix verifies that a nested HTML `bdi` is excluded f
 - [x] Plan archived before implementation.
 - [ ] Add nested-`bdi` live-mutation regression.
 - [ ] Record exact-head CI outcomes.
+
+
+## CI
+
+- [ ] Exact-test-commit Go Test/Vet and CSS fuzz [50493709793](https://github.com/jilieryuyi/go-headless/actions/runs/50493709793) queued.
