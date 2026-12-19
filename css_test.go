@@ -19011,3 +19011,57 @@ func TestCSSHTMLEnumeratedAttributeValueCaseMatching(t *testing.T) {
 		t.Errorf("SVG stroke = %q, want blue from explicit i flag", got)
 	}
 }
+
+
+// TestCSSAttributeSelectorSyntaxValidation verifies malformed attribute
+// selectors fail closed while valid values, escapes, and flags remain accepted.
+func TestCSSAttributeSelectorSyntaxValidation(t *testing.T) {
+	invalid := []string{
+		`[data-state=]`,
+			`[data-state~=]`,
+			`[data-state^]`,
+			`[data-state="ready" x]`,
+			`[data-state="ready" ii]`,
+			`[data-state="ready" i s]`,
+			`[data-state="ready" i junk]`,
+			`[data-state="unterminated]`,
+			`[data-state="trailing\\]`,
+			`[data\]`,
+	}
+	for _, source := range invalid {
+		if got := parseSelectorList(source); len(got) != 0 {
+			t.Errorf("invalid selector %q returned %d parsed selectors", source, len(got))
+		}
+	}
+
+	valid := []string{
+			`[data-state="ready"]`,
+				`[data-state=ready]`,
+				`[data-state="ready" I]`,
+				`[data\2d state=ready]`,
+				`[xml\:lang="en"]`,
+	}
+	for _, source := range valid {
+		if got := parseSelectorList(source); len(got) != 1 {
+			t.Errorf("valid selector %q returned %d parsed selectors, want 1", source, len(got))
+		}
+	}
+
+	t.Run("forgiving is keeps valid sibling", func(t *testing.T) {
+		anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+		child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "target"}}}
+		child.Parent = anchor
+		anchor.FirstChild = child
+		rules := parseCSS(`section:has(> :is(.target, [data-state="ready" x])) { color: red; }`, 0)
+		if len(rules) != 1 || !rules[0].selectors[0].matches(anchor) {
+			t.Error(":is() did not retain its valid sibling branch")
+		}
+	})
+
+	t.Run("unforgiving not rejects invalid sibling", func(t *testing.T) {
+		rules := parseCSS(`section:has(> :not(.target, [data-state="ready" x])) { color: red; }`, 0)
+		if len(rules) != 0 {
+			t.Errorf(":not() with malformed attribute argument produced %d rules, want 0", len(rules))
+		}
+	})
+}
