@@ -5368,3 +5368,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Change production code only if a reproducible defect is demonstrated.
 - [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 619.
 - Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
+
+## Stage 618 implementation progress
+- [x] Added TestCSSNthLastChildNestedForgivingFilterRoundTrip in root css_test.go.
+- [x] Covered invalid UTF-8 inside nested forgiving :is() filter and verified last-to-first sibling counting.
+- [x] Asserted parse/serialize/parse matching, specificity, and computed style.
+- [x] No production change was required.
+- [ ] Exact-head Go run 50456561650 queued; CSS Fuzz 50456561663 in progress.
+- Detailed record: 618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md.
