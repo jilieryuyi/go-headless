@@ -37,7 +37,7 @@ Page / Document
        └─ Document change notification -> Page.OnChange(Document)
 ```
 
-The request hook receives an independent response snapshot with a readable body for both navigation and external classic-script requests. The navigation/script loader retains its own buffered copy so hook consumption or closure cannot deprive the parser/runtime of bytes. The initial JS bridge supports document lookup/query and element attribute, text and HTML-fragment operations; script-originated mutations use the same public Element methods and are delivered after the candidate document is committed. Module scripts, parser-time execution, async/defer scheduling, timers, workers, fetch/XHR and a full event loop are not implemented. DOM change events cover mutations performed through public package APIs; they do not observe arbitrary out-of-band changes to parser internals.
+The request hook receives an independent response snapshot with a readable body for both navigation and external classic-script requests. The navigation/script loader retains its own buffered copy so hook consumption or closure cannot deprive the parser/runtime of bytes. The initial JS bridge supports document lookup/query, element creation, same-document child insertion/removal, and element attribute, text and HTML-fragment operations; script-originated mutations use the same public Element methods and are delivered after the candidate document is committed. Module scripts, parser-time execution, async/defer scheduling, timers, workers, fetch/XHR and a full event loop are not implemented. DOM change events cover mutations performed through public package APIs; they do not observe arbitrary out-of-band changes to parser internals.
 
 ## Static rendering pipeline
 
