@@ -126,7 +126,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if resp.Request != nil && resp.Request.URL != nil {
 		finalURL = resp.Request.URL
 	}
-	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL)
+	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq)
 	if err != nil {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return err
