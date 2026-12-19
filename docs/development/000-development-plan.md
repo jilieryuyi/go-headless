@@ -4042,3 +4042,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Exact-head Go test/vet and CSS Fuzz validation for Stages 541–542 remains pending; CI queue/failure does not block Stage 543.
 - [ ] Continue Stage 543 with adjacent escape/comment cases in namespace URI token decoding and malformed-token recovery, changing production code only when a regression demonstrates a defect.
 - All CSS regressions remain colocated in root `css_test.go`; detailed records remain under `docs/development/`.
+
+
+## Incremental development plan — Stage 543
+
+- [x] Plan escaped namespace URI payload and quoted-comment preservation coverage.
+- [ ] Add colocated regression cases in root `css_test.go`.
+- [ ] Fix production behavior only if demonstrated by tests.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 544.
+- Detailed record: [543-stage-2-css-namespace-uri-escape-comments.md](543-stage-2-css-namespace-uri-escape-comments.md).
