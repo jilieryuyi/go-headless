@@ -6266,3 +6266,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Initial Go run `50471238254` caught two incorrect expected specificity values in the new `:has()` cases; `:has()` adopts the maximum argument specificity and does not add its own pseudo-class weight.
 - [x] Corrected the assertions in follow-up commit `382b7003210e8161768e85e8502a252dceae8e00`.
 - [ ] Corrected-head Go test/vet and CSS fuzz results pending workflow discovery.
+
+
+### Corrected-head CI update — Stages 701–702
+- [x] Stage 701's corrected-head Go run `50471352316` passed on Ubuntu and Windows; macOS was still running at last check. Its bounded CSS fuzz passed in run `50470783722`.
+- [x] Stage 702's incorrect `:has()` specificity expectations were corrected in commit `382b7003210e8161768e85e8502a252dceae8e00`.
+- [ ] Stage 702 corrected-head Go run `50471352316`: Ubuntu and Windows passed; macOS pending.
+- [ ] Stage 702 CSS fuzz run `50471352309` in progress.
