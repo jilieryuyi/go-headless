@@ -24,4 +24,10 @@ Verify attribute selector serialization preserves nested functional pseudo-class
 - Specificity and computed-style cascade results do not change across round trips.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50452345722](https://github.com/jilieryuyi/go-headless/actions/runs/50452345722): queued.
+- CSS relative-selector Fuzz [50452345828](https://github.com/jilieryuyi/go-headless/actions/runs/50452345828): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 597.
