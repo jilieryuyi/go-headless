@@ -10795,3 +10795,66 @@ func TestCSSVarOverflowFallbacksValidateAfterNestedSubstitution(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#invalid-margin {
+				--too-many: 1px 2px 3px 4px 5px;
+				margin-left: 9px;
+				margin: var(--too-many);
+			}
+			#invalid-padding {
+				--too-many: 1px 2px 3px 4px 5px;
+				padding: var(--too-many);
+			}
+			#invalid-border-width {
+				--too-many: 1px 2px 3px 4px 5px;
+				border-width: var(--too-many);
+			}
+			#valid {
+				--four: 1px 2px 3px 4px;
+				margin: var(--four);
+				padding: var(--four);
+				border-width: var(--four);
+			}
+		</style></head><body>
+			<p id="invalid-margin"></p>
+			<p id="invalid-padding"></p>
+			<p id="invalid-border-width"></p>
+			<p id="valid"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"invalid-margin", "invalid-padding", "invalid-border-width"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
+		for _, property := range []string{"margin", "padding", "border-width"} {
+			if _, ok := style.Get(property); ok {
+				t.Errorf("#%s unexpectedly retained invalid %s shorthand", id, property)
+			}
+		}
+		if id == "invalid-margin" {
+			if got, ok := style.Get("margin-left"); !ok || got != "9px" {
+				t.Errorf("#invalid-margin margin-left = %q (present=%v), want 9px", got, ok)
+			}
+		}
+	}
+	style, err := doc.ComputedStyle("#valid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"margin-top": "1px", "margin-right": "2px", "margin-bottom": "3px", "margin-left": "4px",
+		"padding-top": "1px", "padding-right": "2px", "padding-bottom": "3px", "padding-left": "4px",
+		"border-top-width": "1px", "border-right-width": "2px", "border-bottom-width": "3px", "border-left-width": "4px",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("valid %s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
