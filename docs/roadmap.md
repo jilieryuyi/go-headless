@@ -3829,3 +3829,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated namespace propagation coverage for `:where()`, `:is()`, `:has()`, and `:nth-child(... of ...)`.
 - [ ] Verify exact-head Go CI, CSS fuzz, focused/full tests, and vet. CI does not block Stage 398.
 - Detailed record: [397-stage-2-css-namespace-functional-selector-binding-integration.md](development/397-stage-2-css-namespace-functional-selector-binding-integration.md).
+
+
+### Stage 398 — CSS namespace combinators and specificity cascade
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Cover namespace-qualified descendant, child, adjacent-sibling, and general-sibling combinators.
+- [x] Cover specificity across namespace-qualified type/universal selectors and functional pseudo-classes.
+- [x] Cover computed-style cascade precedence for namespace-qualified rules.
+- [ ] Record focused/full tests, vet, and exact-head CI/fuzz. Stage 397 Go run [50418062850](https://github.com/jilieryuyi/go-headless/actions/runs/50418062850) remains queued and fuzz run [50418062839](https://github.com/jilieryuyi/go-headless/actions/runs/50418062839) remains in progress; CI does not block Stage 399.
+- Detailed record: [398-stage-2-css-namespace-combinators-and-specificity-cascade.md](development/398-stage-2-css-namespace-combinators-and-specificity-cascade.md).
