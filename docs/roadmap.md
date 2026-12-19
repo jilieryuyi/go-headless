@@ -7625,3 +7625,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify an invalid :not() nested under :has() invalidates the whole relevant selector, while a forgiving :is() sibling path remains independently valid only when grammar allows it.
 - [ ] Assert parser output, matching, specificity omission, and serialization behavior.
 - [ ] Record corrected-head CI outcomes and continue independently of fuzz queue status.
+
+
+### Stage 668 nested unforgiving boundary test
+- [x] Added an invalid :has() relative-list nested inside outer unforgiving :not(); the entire invalid rule must be discarded.
+- [x] In the same stylesheet, verified a separate forgiving :is() containing a valid :has() branch remains active and a following valid rule survives parser recovery.
+- [x] Asserted matching and parser recovery boundaries in root css_test.go.
+- [ ] Verify latest Go test/vet and CSS fuzz results on the corrected head.
