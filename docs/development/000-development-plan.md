@@ -6627,3 +6627,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Corrected the fixture to filter paragraph siblings with `p:dir(rtl)` (commit `6be555291a6c6e9db48b81d9a62389e7c82081b5`).
 - [x] Implemented Stage 718 nested directionality-scope handling in `css.go` (commit `724ca2766311b1b5641be9b4de811e361bc1c01b`) and colocated regression cases in `css_test.go` (commit `d05c9668940e646813f205db2aceb34a2f1c422f`).
 - [ ] Exact-head Go Test/Vet and CSS fuzz after Stage 718 remain pending; do not treat the earlier failed run as validation.
+
+
+## Incremental development plan — Stage 719
+
+- [x] Verify valid foreign-content `dir` attributes establish a nested directionality boundary for ancestor `dir=auto`.
+- [x] Verify foreign-content attribute-name case sensitivity (`dir` versus `Dir`).
+- [x] Verify descendants inherit resolved direction from an automatic `bdi` ancestor.
+- [x] Keep CSS regressions in root `css_test.go`; no production changes absent a reproduced defect.
+- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows, and bounded CSS fuzz independently.
+- Detailed record: [719-stage-2-css-dir-foreign-scope-inheritance.md](719-stage-2-css-dir-foreign-scope-inheritance.md).
