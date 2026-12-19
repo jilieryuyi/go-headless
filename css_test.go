@@ -10141,6 +10141,7 @@ func TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels
 		<html><head>
 			<style>
 				#root { --tone: teal; --spacing: 7px 8px; --accent: orange; }
+				#middle, #inherit-node, #unset-node, .sheet-order { color: var(--tone); }
 				.sheet-order { --tone: navy; }
 				#initial-node { --tone: initial; }
 				#inherit-node { --tone: inherit; }
