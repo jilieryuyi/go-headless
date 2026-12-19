@@ -23,11 +23,11 @@ Parse escaped namespace prefixes as complete CSS identifier tokens, including he
 ## Progress
 
 - [x] Audit namespace prefix scanning and identify premature termination at escape-terminator whitespace.
-- [ ] Consume complete escaped CSS identifier tokens for namespace prefixes.
-- [ ] Add colocated escaped-prefix parsing and selector matching regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing.
+- [x] Consume complete escaped CSS identifier tokens for namespace prefixes (`91518c6`).
+- [x] Add colocated escaped-prefix parsing and selector matching regressions in `css_test.go` (`a16742f`).
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `a16742fef1bcd3f37ed2190b2c8cdbc4ac8bbca9`.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-PLANNED; audit complete. Stage 384 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head validation pending. Stage 384 validation remains independently tracked.
