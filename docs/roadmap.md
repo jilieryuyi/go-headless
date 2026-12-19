@@ -8304,3 +8304,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 703 CI update
 - [x] Go test/vet passed on Ubuntu, macOS, and Windows (run [50471752918](https://github.com/jilieryuyi/go-headless/actions/runs/50471752918)).
 - [ ] Bounded CSS relative-selector fuzz run [50471752894](https://github.com/jilieryuyi/go-headless/actions/runs/50471752894) remains in progress.
+
+
+## Stage 704 — Namespace-sensitive type selectors
+- [ ] Verify foreign namespace type selectors distinguish local names by case.
+- [ ] Preserve HTML ASCII-insensitive matching and namespace wildcard behavior.
+- [ ] Cover escaped local names, functional wrappers, `:has()`, specificity, cascade, and serialization.
+- Detailed record: [704-stage-2-css-namespace-sensitive-type-selectors.md](development/704-stage-2-css-namespace-sensitive-type-selectors.md).
