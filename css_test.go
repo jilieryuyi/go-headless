@@ -16862,10 +16862,8 @@ func TestCSSHasForgivingRelativeSelectorList(t *testing.T) {
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
 	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}}
-	child.Parent = anchor
-	anchor.FirstChild = child
-	parent.FirstChild = anchor
-	anchor.Parent = parent
+	anchor.AppendChild(child)
+	parent.AppendChild(anchor)
 
 	rules := parseCSS("section:has(> .valid, > :unsupported) { color: red; }\n"+
 		"section:has(> :unsupported, > .valid) { color: blue; }\n"+
@@ -16890,8 +16888,7 @@ func TestCSSHasForgivingRelativeSelectorList(t *testing.T) {
 func TestCSSHasNestedForgivingAndUnforgivingLists(t *testing.T) {
 	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}}
-	child.Parent = anchor
-	anchor.FirstChild = child
+	anchor.AppendChild(child)
 
 	rules := parseCSS("section:has(> :is(.valid, :unsupported)) { color: red; }\n"+
 		"section:has(> :not(.valid, :unsupported), > .valid) { color: blue; }\n"+
