@@ -12590,3 +12590,46 @@ func TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation(t *testing.T
 	}
 }
 
+
+
+func TestCSSInvalidVarConsumerUsesUnsetBehavior(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#consumer-parent { color: blue; margin-left: 31px; }
+			#invalid-inherited { color: var(--missing); }
+			#invalid-noninherited { margin-left: var(--missing); }
+			#valid-fallback { color: var(--missing, green); margin-left: var(--missing, 7px); }
+			.fallback-color { color: red; }
+			#cascade-invalid { color: var(--missing); }
+		</style></head><body>
+			<div id="consumer-parent">
+				<p id="invalid-inherited"></p>
+				<p id="invalid-noninherited"></p>
+				<p id="valid-fallback"></p>
+				<p id="cascade-invalid" class="fallback-color"></p>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id string
+		property string
+		want string
+	}{
+		{id: "invalid-inherited", property: "color", want: "blue"},
+		{id: "invalid-noninherited", property: "margin-left", want: "0"},
+		{id: "valid-fallback", property: "color", want: "green"},
+		{id: "valid-fallback", property: "margin-left", want: "7px"},
+		{id: "cascade-invalid", property: "color", want: "blue"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, tc.property, got, ok, tc.want)
+		}
+	}
+}
