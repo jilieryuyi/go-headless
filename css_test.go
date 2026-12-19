@@ -17920,7 +17920,7 @@ func TestCSSAttributeSelectorSpecificityMatrix(t *testing.T) {
 			`[*|href]`,
 			`[|href]`,
 	}
-	for _, source := range selectors {
+	for index, source := range selectors {
 		parsed := parseSelectorList(source)
 		if len(parsed) != 1 {
 			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", source, len(parsed))
@@ -17930,6 +17930,12 @@ func TestCSSAttributeSelectorSpecificityMatrix(t *testing.T) {
 			t.Errorf("specificity for %q = %+v, want %+v", source, got, want)
 		}
 		serialized := serializeCSSSelectorList(parsed)
+		if index == 0 && serialized != `[-\\31 data="hyphen-digit"]` {
+			t.Errorf("hyphen-digit attribute serialized as %q, want an escaped digit after the leading hyphen", serialized)
+		}
+		if index == 1 && serialized != `[\\2d ="hyphen-only"]` {
+			t.Errorf("lone hyphen attribute serialized as %q, want an escaped hyphen", serialized)
+		}
 		reparsed := parseSelectorList(serialized)
 		if len(reparsed) != 1 {
 			t.Fatalf("round-trip parseSelectorList(%q) returned %d selectors, want 1", serialized, len(reparsed))
