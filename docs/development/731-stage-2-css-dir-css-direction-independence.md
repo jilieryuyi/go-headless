@@ -10,9 +10,9 @@ Reference: [Selectors Level 4 — The directionality pseudo-class: :dir()](https
 
 ## Scope and acceptance criteria
 
-- [ ] Verify CSS `direction: rtl` alone does not make a default-LTR HTML element match `:dir(rtl)`.
-- [ ] Verify HTML `dir=rtl` continues to match `:dir(rtl)` when CSS sets `direction: ltr`.
-- [ ] Verify computed CSS `direction` values are still applied normally; only `:dir()` matching remains independent.
+- [x] Verify CSS `direction: rtl` alone does not make a default-LTR HTML element match `:dir(rtl)`.
+- [x] Verify HTML `dir=rtl` continues to match `:dir(rtl)` when CSS sets `direction: ltr`.
+- [x] Verify computed CSS `direction` values are still applied normally; only `:dir()` matching remains independent.
 - [ ] Keep regressions in root `css_test.go`; production changes only if a failure reproduces.
 - [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, Windows and bounded CSS fuzz independently.
 
@@ -28,7 +28,7 @@ Reference: [Selectors Level 4 — The directionality pseudo-class: :dir()](https
 
 - [x] Audited the Selectors Level 4 definition of `:dir()`.
 - [x] Archived Stage 731 plan before implementation.
-- [ ] Add colocated CSS-vs-markup directionality regression cases.
+- [x] Add colocated CSS-vs-markup directionality regression cases in root `css_test.go` (commit `8b54de3385b0e66cdb07bacfbc7169d413a535b4`).
 - [ ] Record exact-head CI and fuzz outcomes.
 
 CI failures or delays do not block unrelated development increments.
