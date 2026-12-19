@@ -13370,3 +13370,46 @@ func TestCSSVarFallbackPreservesEscapedClosingDelimiters(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarScannerAndArgumentSplitterAgreeOnCrossedDelimiters(t *testing.T) {
+	input := `var(--missing, fn([a), b], var(--nested, lime)))`
+	open := strings.IndexByte(input, '(')
+	end := findCSSFunctionEnd(input, open)
+	if end != len(input)-1 {
+		t.Fatalf("findCSSFunctionEnd() = %d, want outer close at %d", end, len(input)-1)
+	}
+	name, fallback, hasFallback := splitCSSVarArguments(input[open+1 : end])
+	wantFallback := `fn([a), b], var(--nested, lime))`
+	if name != "--missing" || !hasFallback || fallback != wantFallback {
+		t.Fatalf("splitCSSVarArguments() = (%q, %q, %v), want (--missing, %q, true)", name, fallback, hasFallback, wantFallback)
+	}
+	refs := cssCustomPropertyReferences(input)
+	if len(refs) != 2 || refs[0] != "--missing" || refs[1] != "--nested" {
+		t.Errorf("cssCustomPropertyReferences() = %#v, want [--missing --nested]", refs)
+	}
+}
+
+func TestCSSVarFallbackWithCrossedDelimitersResolvesNestedReference(t *testing.T) {
+	custom := map[string]string{
+		"--nested": "teal",
+	}
+	input := `var(--missing, fn([a), b], var(--nested, lime)))`
+	got, ok := resolveCSSVariables(input, custom, nil)
+	want := `fn([a), b], teal)`
+	if !ok || got != want {
+		t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
+	}
+}
+
+func TestCSSCustomPropertyCycleGraphFindsNestedReferenceAcrossCrossedDelimiters(t *testing.T) {
+	custom := map[string]string{
+		"--a": `var(--missing, fn([a), b], var(--b, teal)))`,
+		"--b": "var(--a)",
+	}
+	for name := range custom {
+		if _, ok := resolveCSSCustomProperty(name, custom, make(map[string]bool)); ok {
+			t.Errorf("resolveCSSCustomProperty(%q) unexpectedly succeeded despite dependency cycle", name)
+		}
+	}
+}
