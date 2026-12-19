@@ -21,13 +21,13 @@ Browser
   └─ Page.Navigate(ctx, URL)
        ├─ build *http.Request
        ├─ HTTP client / redirect handling
-       ├─ OnRequest(request, response snapshot)
        ├─ bounded response buffering
+       ├─ OnRequest(request, response snapshot)
        ├─ HTML5 parse -> candidate Document
        ├─ create one Goja runtime for this navigation
        ├─ install limited document / Element DOM bridge
        ├─ execute supported classic inline/external scripts in document order
-       │    └─ external script GET -> OnRequest(request, response snapshot)
+       │    └─ external script GET -> bounded buffer -> OnRequest(request, response snapshot)
        ├─ commit Document + URL/status/headers (only after scripts succeed)
        ├─ dispatch queued JS-originated DOM changes -> OnChange(Document)
        └─ OnLoad(Page)
