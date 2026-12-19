@@ -5190,3 +5190,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Trigger and inspect exact-commit CI; failures or queued jobs do not stop subsequent stages.
 - Detailed record: [521-stage-2-css-escaped-structural-delimiters.md](development/521-stage-2-css-escaped-structural-delimiters.md).
+
+
+### Stage 522 — Hexadecimal CSS escapes and optional-terminator boundaries
+**Status: PLANNED**
+
+- [x] Reviewed recent simple-escape coverage from Stage 521.
+- [ ] Add hexadecimal escape boundary regression cases.
+- [ ] Fix any demonstrated escape-consumption defect, if present.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Inspect exact-commit CI; queued/failed jobs do not block continued development.
+- Detailed record: [522-stage-2-css-hex-escape-boundaries.md](development/522-stage-2-css-hex-escape-boundaries.md).
