@@ -12,11 +12,12 @@ Verify LF and CRLF string continuations remain inside quoted attribute-selector 
 
 ## Progress
 - [x] Reviewed existing relative-selector and declaration-string continuation coverage.
-- [ ] Add direct generic tokenizer and selector-list regression tests for LF/CRLF.
-- [ ] Fix any demonstrated production defect, if present.
+- [x] Added LF and CRLF coverage for both single- and double-quoted attribute values.
+- [x] Verified commas, brackets, and parentheses after continuations remain quoted data through list splitting and tokenization.
+- [x] Added rejection cases for unescaped LF and CRLF inside quoted selectors.
+- [x] No production-code defect was demonstrated; production code was left unchanged.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit CI; do not let failures or queued jobs block Stage 526.
-- [ ] Archive outcomes and update the roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
