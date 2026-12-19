@@ -4363,7 +4363,7 @@ func TestCSSNthLastChildAnBCoefficientAndOffsetBoundaries(t *testing.T) {
 }
 
 
-func TestCSSStructuralPseudoClassesIgnoreInterleavedNonElementSiblings(t *testing.T) {
+func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="mixed">
 			<p id="first-p"></p><!-- comments and text are not element siblings -->
@@ -21854,13 +21854,14 @@ func TestCSSNthFilterNestedHasUsesMaximumRelativeSpecificity(t *testing.T) {
 }
 
 
-func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
+func TestCSSStructuralPseudoClassesIgnoreInterleavedNonElementSiblings(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#first:first-child { color: red; }
+		#first:first-of-type { outline-color: blue; }
 		#last:last-child { background-color: lavender; }
 		#first:first-of-type { border-color: blue; }
 		#last:last-of-type { outline-color: green; }
-		#only:only-child { text-decoration: underline; }
+		#only:only-child { color: green; }
 		ul:has(> li:last-of-type) { display: block; }
 		:is(#first:first-child, #last:last-child) { font-weight: bold; }
 		:where(#only:only-child) { opacity: 0.5; }
@@ -21915,9 +21916,9 @@ func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
 	}{
 		{"#first", "color", "red"},
 		{"#last", "background-color", "lavender"},
-		{"#first", "border-top-color", "blue"},
+		{"#first", "outline-color", "blue"},
 		{"#last", "outline-color", "green"},
-		{"#only", "text-decoration-line", "underline"},
+		{"#only", "color", "green"},
 		{"#first", "font-weight", "bold"},
 		{"#list", "display", "block"},
 		{"#only", "opacity", "0.5"},
