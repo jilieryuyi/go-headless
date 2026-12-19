@@ -4387,10 +4387,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [446-stage-2-css-var-substitution-wide-keyword-rollback.md](development/446-stage-2-css-var-substitution-wide-keyword-rollback.md).
 
 ### Stage 447 — CSS custom-property inherited fallback and shorthand recovery
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test invalid local custom properties falling back to inherited computed values, including nested fallback and cycle cases.
-- [ ] Verify shorthand expansion and longhand cascade ordering after inherited recovery.
-- [ ] Tests remain in root `css_test.go`; implementation changes require a demonstrated defect.
-- [ ] CI does not block Stage 448.
+- [x] Add `TestCSSVarBackedShorthandRestoresInheritedCustomPropertyAfterLocalInvalidation` in root `css_test.go`.
+- [x] Cover parent-side nested fallback and multi-hop custom-property values; child-side missing-reference and dependency-cycle invalidation; shorthand expansion plus longhand override.
+- [x] Audit confirms the current implementation restores inherited computed custom-property values after invalid local declarations and resolves dependent shorthands from the restored map; no implementation change was justified by this regression set.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head CI: [Go 50426143258](https://github.com/jilieryuyi/go-headless/actions/runs/50426143258) queued; [CSS has relative-selector fuzz 50426143387](https://github.com/jilieryuyi/go-headless/actions/runs/50426143387) queued. CI does not block Stage 448.
 - Detailed record: [447-stage-2-css-inherited-custom-property-shorthand-recovery.md](development/447-stage-2-css-inherited-custom-property-shorthand-recovery.md).
