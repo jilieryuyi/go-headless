@@ -17,10 +17,10 @@ Strengthen cascade behavior where shorthand expansion creates longhand candidate
 
 - [x] Audit declaration parsing/expansion: shorthand and expanded longhands retain importance; `setCSSDeclaration` protects an earlier important declaration from a later normal declaration.
 - [x] Audit computed-style candidate ordering: important precedes specificity; inline specificity participates per expanded property.
-- [ ] Add focused integration tests for inline shorthand vs stylesheet longhand, important crossovers, source order, and namespace-functional cascade.
-- [ ] Fix any defect exposed by the tests and add a narrow regression.
-- [ ] Record exact-head Go CI and CSS fuzz status. Local Go test/vet evidence must be reported separately; CI does not block Stage 405.
+- [x] Added `TestCSSShorthandLonghandCascadeAcrossInlineAndStylesheetDeclarations` and `TestCSSNamespaceFunctionalSelectorsParticipateInIntegratedCascade` in root `css_test.go` (test commit `131fa9a`).
+- [x] Audited the expanded-longhand candidate path; no implementation defect was identified by inspection, so `css.go` remains unchanged pending executable test evidence.
+- [ ] Record exact-head Go CI and CSS fuzz status. Local Go test/vet have not been run in this environment. CI does not block Stage 405.
 
 ## Status
 
-IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
