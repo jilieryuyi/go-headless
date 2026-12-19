@@ -10464,3 +10464,47 @@ func TestCSSVarCommentRemovalPreservesStringsAndEscapedCommentMarkers(t *testing
 		t.Errorf("removeCSSComments(%q) = %q, want escaped comment markers preserved", escaped, got)
 	}
 }
+
+
+func TestCSSVarBackedShorthandExpansionRespectsValidityAndCascadeOrder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#invalid {
+				--bad: 1px 2px 3px 4px 5px;
+				margin: var(--bad);
+				margin-left: 9px;
+			}
+			#valid-later {
+				--good: 1px 2px;
+				margin-left: 9px;
+				margin: var(--good);
+			}
+			#valid-earlier {
+				--good: 1px 2px;
+				margin: var(--good);
+				margin-left: 9px;
+			}
+		</style></head><body>
+			<p id="invalid"></p>
+			<p id="valid-later"></p>
+			<p id="valid-earlier"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, left string
+	}{
+		{id: "invalid", left: "9px"},
+		{id: "valid-later", left: "2px"},
+		{id: "valid-earlier", left: "9px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get("margin-left"); !ok || got != tc.left {
+			t.Errorf("#%s margin-left = %q (present %v), want %q", tc.id, got, ok, tc.left)
+		}
+	}
+}
