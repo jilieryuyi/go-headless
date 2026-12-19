@@ -15006,7 +15006,7 @@ func TestCSSNamespaceHasNthOfFiltersPreserveAttributeNamespaces(t *testing.T) {
 	if len(selectors) != 1 {
 		t.Fatalf("parseSelectorList returned %d selectors, want 1", len(selectors))
 	}
-	wantSpecificity := cssSpecificity{classes: 1, types: 2}
+	wantSpecificity := cssSpecificity{classes: 2, types: 2}
 	if got := selectorSpecificity(selectors[0]); got != wantSpecificity {
 		t.Errorf("selectorSpecificity() = %+v, want %+v", got, wantSpecificity)
 	}
@@ -21830,7 +21830,7 @@ func TestCSSNthFilterNestedHasUsesMaximumRelativeSpecificity(t *testing.T) {
 	if target == nil || !selector.matches(target) {
 		t.Fatal("nth filter with matching :has() branch did not match target")
 	}
-	wantSpecificity := cssSpecificity{ids: 1, types: 2}
+	wantSpecificity := cssSpecificity{ids: 1, classes: 1, types: 2}
 	if got := selectorSpecificity(selector); got != wantSpecificity {
 		t.Errorf("specificity = %+v, want %+v", got, wantSpecificity)
 	}
@@ -24131,7 +24131,7 @@ func TestCSSHasNestedIsBranchOrderPreservesCascade(t *testing.T) {
 		`div:is(:has(> span:is(.item, #never)), .fallback)`,
 		`div:is(.fallback, :has(> span:is(#never, .item)))`,
 	}
-	wantSpecificity := cssSpecificity{ids: 1, classes: 1, types: 2}
+	wantSpecificity := cssSpecificity{ids: 1, types: 2}
 	for index, source := range selectors {
 		rules := parseCSS(source+` { color: blue; }`, 0)
 		if len(rules) != 1 || len(rules[0].selectors) != 1 {
@@ -24205,7 +24205,7 @@ func TestCSSHasNestedForgivingIsDiscardsInvalidAlternativeAndKeepsCascade(t *tes
 	if len(rules) != 1 || len(rules[0].selectors) != 1 {
 		t.Fatalf("parseCSS(%q) did not preserve the valid forgiving branch", source)
 	}
-	wantSpecificity := cssSpecificity{classes: 2, types: 2}
+	wantSpecificity := cssSpecificity{classes: 1, types: 2}
 	selector := rules[0].selectors[0]
 	if got := selectorSpecificity(selector); got != wantSpecificity {
 		t.Errorf("specificity = %+v, want %+v after invalid :is() alternative is discarded", got, wantSpecificity)
