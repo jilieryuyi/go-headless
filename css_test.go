@@ -24108,3 +24108,78 @@ func TestCSSHasRelativeBranchOrderInvariance(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSHasNestedIsBranchOrderPreservesCascade verifies that reordering the
+// forgiving :is() alternatives nested inside :has() preserves matching,
+// specificity, serialization, and cascade behavior.
+func TestCSSHasNestedIsBranchOrderPreservesCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+		.target.active { color: red; }
+		div:is(:has(> span:is(.item, #never)), .fallback) { color: blue; }
+		div:is(.fallback, :has(> span:is(#never, .item))) { background-color: lavender; }
+	</style></head><body>
+		<div id="first" class="target active"><span class="item"></span></div>
+		<div id="second" class="target active"><span class="item"></span></div>
+		<div id="neither" class="target active"><span class="other"></span></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	selectors := []string{
+		`div:is(:has(> span:is(.item, #never)), .fallback)`,
+		`div:is(.fallback, :has(> span:is(#never, .item)))`,
+	}
+	wantSpecificity := cssSpecificity{ids: 1, classes: 1, types: 2}
+	for index, source := range selectors {
+		rules := parseCSS(source+` { color: blue; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", source)
+		}
+		selector := rules[0].selectors[0]
+		if got := selectorSpecificity(selector); got != wantSpecificity {
+			t.Errorf("selector %d specificity = %+v, want %+v", index, got, wantSpecificity)
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: blue; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+			t.Fatalf("round-trip selector %q did not parse", serialized)
+		}
+		if got := selectorSpecificity(roundTrip[0].selectors[0]); got != wantSpecificity {
+			t.Errorf("round-trip selector %d specificity = %+v, want %+v", index, got, wantSpecificity)
+		}
+		for _, id := range []string{"first", "second"} {
+			node := findCSSMatch(doc.root, "#"+id)
+			if node == nil || !roundTrip[0].selectors[0].matches(node) {
+				t.Errorf("round-trip selector %d did not match #%s", index, id)
+			}
+		}
+		if node := findCSSMatch(doc.root, "#neither"); node != nil && roundTrip[0].selectors[0].matches(node) {
+			t.Errorf("round-trip selector %d unexpectedly matched #neither", index)
+		}
+	}
+
+	for _, id := range []string{"first", "second"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
+		if got, _ := style.Get("color"); got != "blue" {
+			t.Errorf("#%s color = %q, want blue from nested :has() selector", id, got)
+		}
+		if got, _ := style.Get("background-color"); got != "lavender" {
+			t.Errorf("#%s background-color = %q, want lavender from reversed nested branches", id, got)
+		}
+	}
+	negativeStyle, err := doc.ComputedStyle("#neither")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := negativeStyle.Get("color"); ok && got == "blue" {
+		t.Errorf("#neither unexpectedly received nested :has() color %q", got)
+	}
+	if got, ok := negativeStyle.Get("background-color"); ok && got == "lavender" {
+		t.Errorf("#neither unexpectedly received nested :has() background %q", got)
+	}
+}
