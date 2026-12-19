@@ -96,7 +96,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 
 	resp, err := p.client.Do(req)
 	if err != nil {
-		if navigationCtx.Err() != nil { return fmt.Errorf("goheadless: navigation to %s canceled: %w", parsed.Redacted(), navigationCtx.Err()) }
+		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return fmt.Errorf("goheadless: navigate to %s: %w", parsed.Redacted(), err)
 	}
 	defer resp.Body.Close()
@@ -104,7 +104,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	const maxDocumentBytes = 16 << 20
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxDocumentBytes+1))
 	if err != nil {
-		if navigationCtx.Err() != nil { return fmt.Errorf("goheadless: navigation to %s canceled: %w", parsed.Redacted(), navigationCtx.Err()) }
+		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return fmt.Errorf("goheadless: read response body: %w", err)
 	}
 	if len(body) > maxDocumentBytes {
@@ -126,7 +126,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL)
 	if err != nil {
-		if navigationCtx.Err() != nil { return fmt.Errorf("goheadless: navigation to %s canceled: %w", parsed.Redacted(), navigationCtx.Err()) }
+		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return err
 	}
 	p.navMu.Lock()
@@ -136,7 +136,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	if err := navigationCtx.Err(); err != nil {
 		p.navMu.Unlock()
-		return fmt.Errorf("goheadless: navigation to %s canceled: %w", parsed.Redacted(), err)
+		return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 	}
 	p.jsMu.Lock()
 	p.document = doc
@@ -153,6 +153,19 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	p.notifyLoad(doc)
 	return nil
+}
+
+// navigationCancellationError distinguishes caller cancellation from a newer
+// navigation superseding this candidate. The generation check remains authoritative
+// even when the underlying context has also been canceled.
+func (p *Page) navigationCancellationError(sequence uint64, displayURL string, cause error) error {
+	p.navMu.Lock()
+	superseded := sequence != p.navSeq
+	p.navMu.Unlock()
+	if superseded {
+		return errors.New("goheadless: navigation superseded by a newer navigation")
+	}
+	return fmt.Errorf("goheadless: navigation to %s canceled: %w", displayURL, cause)
 }
 
 // Eval executes JavaScript in the active page's persistent JavaScript realm.
