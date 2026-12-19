@@ -25158,66 +25158,14 @@ func TestCSSHasNotWhereSpecificityAcrossSiblingRelations(t *testing.T) {
 }
 
 
-// TestCSSNestedHasRelationalSpecificity verifies nested relational :has()
-// selectors preserve both matching anchors and recursively accumulated
-// specificity across the outer and inner relative selector arguments.
-func TestCSSNestedHasRelationalSpecificity(t *testing.T) {
-	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
-	anchor := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "div",
-		Attr: []xhtml.Attribute{{Key: "id", Val: "anchor"}},
-	}
-	root.AppendChild(anchor)
-	section := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-	anchor.AppendChild(section)
-	section.AppendChild(&xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "span",
-		Attr: []xhtml.Attribute{{Key: "class", Val: "item"}},
-	})
-
+// TestCSSHasRejectsNestedHasPseudo verifies the CSS restriction that :has()
+// cannot be nested inside another :has() argument.
+func TestCSSHasRejectsNestedHasPseudo(t *testing.T) {
 	const source = "div:has(> section:has(> span.item))"
-	parsed := parseSelectorList(source)
-	if len(parsed) != 1 || !parsed[0].matches(anchor) {
-		t.Fatalf("selector %q did not match through both relational anchors", source)
+	if parsed := parseSelectorList(source); len(parsed) != 0 {
+		t.Errorf("parseSelectorList(%q) returned %d selectors, want nested :has() rejected", source, len(parsed))
 	}
-	want := cssSpecificity{classes: 1, types: 3}
-	if got := selectorSpecificity(parsed[0]); got != want {
-		t.Errorf("specificity = %+v, want %+v; nested :has() argument specificity must accumulate once", got, want)
-	}
-
-	negativeRoot := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
-	negativeAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
-	negativeRoot.AppendChild(negativeAnchor)
-	negativeSection := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-	negativeAnchor.AppendChild(negativeSection)
-	negativeSection.AppendChild(&xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "span",
-		Attr: []xhtml.Attribute{{Key: "class", Val: "other"}},
-	})
-	if parsed[0].matches(negativeAnchor) {
-		t.Errorf("selector %q unexpectedly matched without the inner .item descendant", source)
-	}
-
-	rules := parseCSS("#anchor { color: red; }\n"+source+" { color: blue; }", 0)
-	if len(rules) != 2 {
-		t.Fatalf("parseCSS(%q) returned %d rules, want two", source, len(rules))
-	}
-	if got := computeNodeStyle(anchor, rules)["color"]; got != "red" {
-		t.Errorf("computed color = %q, want red; nested :has() specificity must not be double-counted", got)
-	}
-
-	serialized := serializeCSSSelectorList(parsed)
-	roundTrip := parseSelectorList(serialized)
-	if len(roundTrip) != 1 || !roundTrip[0].matches(anchor) {
-		t.Fatalf("round-trip selector %q did not preserve nested relational matching", serialized)
-	}
-	if roundTrip[0].matches(negativeAnchor) {
-		t.Errorf("round-trip selector %q unexpectedly matched the negative tree", serialized)
-	}
-	if got := selectorSpecificity(roundTrip[0]); got != want {
-		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	if rules := parseCSS(source+" { color: blue; }", 0); len(rules) != 0 {
+		t.Errorf("parseCSS(%q) returned %d rules, want nested :has() rule discarded", source, len(rules))
 	}
 }
