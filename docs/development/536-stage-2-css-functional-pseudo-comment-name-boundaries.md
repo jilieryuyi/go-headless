@@ -18,8 +18,8 @@ Verify CSS comment removal at functional pseudo-class name and opening-parenthes
 - [x] Added stylesheet cascade coverage for `:lang()`, `:nth-child()`, `:is()`, and `:has()` comment boundaries.
 - [x] No production-code defect demonstrated by the current source-level inspection; production code remains unchanged pending CI.
 - [x] Exact-commit Go run [4598](https://github.com/jilieryuyi/go-headless/actions/runs/50443780500): Ubuntu and Windows test/vet steps passed; macOS remained queued at last check.
-- [x] Exact-commit CSS Fuzz run [761](https://github.com/jilieryuyi/go-headless/actions/runs/50443780459) was in progress at last check.
-- [ ] Complete macOS and CSS Fuzz validation; failures/queue delays do not block Stage 537.
+- [x] Exact-commit CSS Fuzz run [761](https://github.com/jilieryuyi/go-headless/actions/runs/50443780459) passed.
+- [ ] Complete macOS validation; failures/queue delays do not block Stage 537.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
