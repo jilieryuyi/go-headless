@@ -7958,3 +7958,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify specificity follows the surviving :is() maximum through :not(), without invalid nested relational specificity leakage.
 - [ ] Assert positive/negative matching, cascade precedence, and serialization round-trip.
 - [ ] Keep regression in root css_test.go; track exact-head Go/fuzz independently.
+
+
+### Stage 688 implementation checkpoint
+- [x] Added :not(:is(...)) regression where inner forgiving :is() discards a forbidden nested :has() branch and retains .blocked.
+- [x] Verified negation, positive/negative matching, surviving-branch specificity, cascade precedence, and serialization filtering/round-trip.
+- [x] Kept test in root css_test.go; test commit 6e669157658750d5f8581fc046d7d8e581a1404e.
+- [ ] Exact-head Go/fuzz outcomes pending.
+
+### Stage 686 CI result
+- [x] Exact-head Go run 50468858642 on 7ccd0cdfc67ae8890d514f477c9cd42fc9439ee7 passed test and vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head CSS fuzz run 50468858548 remained in progress at last inspection.
+
+### Stage 687 CI result
+- [x] Exact-head Go run 50468873457 on dd8fa91511a8330c6bedaf453c86f382d513381f passed test and vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head CSS fuzz run 50468893820 remained in progress at last inspection.
