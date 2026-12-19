@@ -5524,11 +5524,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 544 — Namespace prelude ordering across comment-bearing at-rules
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected `parseCSS` prelude state transitions for charset, import, namespace, and block at-rules.
-- [ ] Verify comment-separated `@import` followed by `@namespace` remains valid.
-- [ ] Verify a non-ignored block at-rule closes the namespace prelude despite comments in its header.
+- [x] Verified a comment-separated `@import` followed by `@namespace` remains valid.
+- [x] Verified a comment-bearing block at-rule closes the namespace prelude.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 545 regardless of CI queue/failure.
