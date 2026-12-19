@@ -127,6 +127,10 @@ func TestPageLifecycleAndRequestHooks(t *testing.T) {
 			t.Errorf("OnLoad document title = %q, want Loaded", title)
 		}
 	})
+	page.OnLoad(func(loaded *Page) {
+		loadCalls++
+		if loaded.Document() == nil { t.Error("second OnLoad callback ran before document installation") }
+	})
 	page.OnRequest(func(request *http.Request, response *http.Response) {
 		requestCalls++
 		if request.Method != http.MethodGet || request.URL.String() != server.URL {
@@ -141,12 +145,18 @@ func TestPageLifecycleAndRequestHooks(t *testing.T) {
 		_ = response.Body.Close()
 		capturedResponse = response
 	})
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		requestCalls++
+		body, err := io.ReadAll(response.Body)
+		if err != nil { t.Errorf("read second request hook body: %v", err) }
+		if string(body) != markup { t.Errorf("second hook body = %q, want original markup", body) }
+	})
 
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatal(err)
 	}
-	if loadCalls != 1 || requestCalls != 1 {
-		t.Fatalf("OnLoad calls = %d, OnRequest calls = %d, want 1 each", loadCalls, requestCalls)
+	if loadCalls != 2 || requestCalls != 2 {
+		t.Fatalf("OnLoad calls = %d, OnRequest calls = %d, want 2 each", loadCalls, requestCalls)
 	}
 	// The hook may consume and close its reader. The retained response snapshot
 	// is reset after callback dispatch and remains independently readable.
