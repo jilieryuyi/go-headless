@@ -8949,3 +8949,39 @@ func FuzzCSSNamespaceAtRuleDeterminism(f *testing.F) {
 		}
 	})
 }
+
+
+func FuzzCSSNamespaceAtRuleDeterministic(f *testing.F) {
+	for _, seed := range []string{
+		`@namespace url(urn:svg)`,
+		`@namespace URL(urn:svg)`,
+		`@namespace u\72l(urn:svg)`,
+		`@namespace U\72L(urn:svg)`,
+		`@namespace u\72 l(urn:svg)`,
+		`@namespace u\rl(urn:svg)`,
+		`@namespace u\72x(urn:svg)`,
+		`@namespace u\72l (urn:svg)`,
+		`@namespace u\(urn:svg)`,
+		`@namespace url("urn:quoted")`,
+		`@namespace url(urn:unquoted)`,
+		`@namespace url(urn:escaped\20 value)`,
+		`@namespace url(urn:bad value)`,
+		`@namespace url(urn:bad"value)`,
+		`@namespace url("urn:unterminated)`,
+		`@namespace url(urn:unmatched))`,
+		`@namespace svg "urn:svg"`,
+		`@namespace s\76 g "urn:svg"`,
+		`@namespace -1 "urn:invalid"`,
+		`@namespace \\ "urn:bad"`,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, statement string) {
+		prefix1, uri1, default1, ok1 := parseCSSNamespaceAtRule(statement)
+		prefix2, uri2, default2, ok2 := parseCSSNamespaceAtRule(statement)
+		if prefix1 != prefix2 || uri1 != uri2 || default1 != default2 || ok1 != ok2 {
+			t.Fatalf("namespace parser is nondeterministic for %q: (%q, %q, %v, %v) != (%q, %q, %v, %v)",
+				statement, prefix1, uri1, default1, ok1, prefix2, uri2, default2, ok2)
+		}
+	})
+}
