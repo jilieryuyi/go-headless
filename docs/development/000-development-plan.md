@@ -7098,3 +7098,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for moving RTL text between nested and outer editable hosts, valid/invalid dir scan boundaries, and composed selector updates (test commit `a6732356dcf7e4b9fcb3c8babceff1f3d1e314f9`).
 - [ ] Go Test/Vet [50497545829](https://github.com/jilieryuyi/go-headless/actions/runs/50497545829) queued; CSS fuzz [50497545862](https://github.com/jilieryuyi/go-headless/actions/runs/50497545862) queued.
 - Detailed record: [756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md](756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md).
+
+
+## Incremental development plan — Stage 757
+
+- [x] Archive sibling reorder / first-strong precedence plan before implementation.
+- [x] Add root `css_test.go` coverage for reordering existing RTL/LTR children, neutral sibling insertion, valid/invalid nested dir scan boundaries, and composed selector updates (test commit `d8c3d76eb1b1011b939ac9d70013c0a430e59b35`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md](757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md).
