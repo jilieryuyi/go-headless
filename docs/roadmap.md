@@ -4559,3 +4559,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was required.
 - [ ] Focused/full tests and vet not independently run; test-head `cba2c52983ecfdb286733204a82b7a9bcaa192a0`: Go queued [50428095837](https://github.com/jilieryuyi/go-headless/actions/runs/50428095837); CSS has relative-selector fuzz in_progress [50428095832](https://github.com/jilieryuyi/go-headless/actions/runs/50428095832). CI does not block Stage 464.
 - Detailed record: [463-stage-2-css-escaped-identifiers-in-cycle-detection.md](development/463-stage-2-css-escaped-identifiers-in-cycle-detection.md).
+
+### Stage 464 — Multiple CSS custom-property cycle components
+**Status: PLANNED**
+
+- [ ] Audit DFS state and path bookkeeping across multiple dependency-graph components.
+- [ ] Test multiple independent cycles and a one-way dependency between cycle components.
+- [ ] Test fallback consumers and a disconnected acyclic property.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 465.
+- Detailed record: [464-stage-2-css-multiple-custom-property-cycle-components.md](development/464-stage-2-css-multiple-custom-property-cycle-components.md).
