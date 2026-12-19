@@ -4996,8 +4996,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Defer property-specific grammar validation when a structurally valid declaration contains a real `var()` function.
 - [x] Preserve eager validation for declarations without `var()`.
 - [x] Add a colocated parser regression in root `css_test.go`.
-- [x] Discard invalid substituted shorthand declarations without synthesizing longhand candidates, preserving independently authored longhands.
-- [ ] Exact-head Go [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202) and follow-up Go/CSS Fuzz results pending.
+- [x] Defer grammar validation until substitution, then apply CSS unset behavior to longhands controlled by invalid shorthand candidates while preserving cascade metadata.
+- [x] Correct colocated regressions to assert unset behavior and avoid checking unrelated synthetic shorthand defaults.
+- [ ] Exact-head Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) and CSS Fuzz [50438230156](https://github.com/jilieryuyi/go-headless/actions/runs/50438230156) pending.
 - Detailed record: [504-stage-2-css-var-property-grammar-after-substitution.md](development/504-stage-2-css-var-property-grammar-after-substitution.md).
 
 
@@ -5007,7 +5008,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Fix namespace prefix scanning when a hexadecimal escape consumes its whitespace terminator before a quoted namespace URI.
 - [x] Correct doubled-backslash raw-string fixtures for escaped URL function names and whitespace-separated lookalikes.
 - [x] Keep namespace parser tests in root `css_test.go`.
-- [ ] Verify exact-head Go/CSS Fuzz results for the latest fixture correction; CI failures do not block Stage 506.
+- [ ] Verify exact-head Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) and CSS Fuzz [50438230156](https://github.com/jilieryuyi/go-headless/actions/runs/50438230156); CI failures do not block Stage 506.
 - Detailed record: [505-stage-2-css-namespace-escaped-token-boundaries.md](development/505-stage-2-css-namespace-escaped-token-boundaries.md).
 
 
