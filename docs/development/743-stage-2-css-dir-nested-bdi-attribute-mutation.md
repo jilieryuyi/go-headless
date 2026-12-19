@@ -1,6 +1,6 @@
 # Stage 743 — CSS `:dir()` nested `bdi` attribute mutation isolation
 
-**Status: IMPLEMENTED — exact-head CI queued**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz running**
 
 ## Context
 
@@ -30,5 +30,5 @@ Stage 742 covers text-node mutations across nested `bdi` boundaries. This stage 
 
 ## CI
 
-- [ ] Go Test/Vet [50493966546](https://github.com/jilieryuyi/go-headless/actions/runs/50493966546) queued.
-- [ ] CSS fuzz [50493966566](https://github.com/jilieryuyi/go-headless/actions/runs/50493966566) queued.
+- [x] Go Test/Vet [50493966546](https://github.com/jilieryuyi/go-headless/actions/runs/50493966546) passed.
+- [ ] CSS fuzz [50493966566](https://github.com/jilieryuyi/go-headless/actions/runs/50493966566) running.
