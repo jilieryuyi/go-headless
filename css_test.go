@@ -13633,3 +13633,48 @@ func TestCSSVarFallbackScannersResumeAfterBadStringNewlines(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSSplitWhitespaceResumesAfterBadStringNewlines(t *testing.T) {
+	for _, newline := range []struct {
+		name  string
+		value string
+	}{
+		{name: "LF", value: "\n"},
+		{name: "CR", value: "\r"},
+		{name: "form feed", value: "\f"},
+	} {
+		t.Run(newline.name, func(t *testing.T) {
+			source := `"broken` + newline.value + `calc(1px + 2px) 3px`
+			want := []string{`"broken`, "calc(1px + 2px)", "3px"}
+			if got := splitCSSWhitespace(source); !reflect.DeepEqual(got, want) {
+				t.Errorf("splitCSSWhitespace() = %#v, want %#v", got, want)
+			}
+
+			expanded := expandCSSDeclaration("margin", source)
+			if got, wantValue := expanded["margin-right"], "calc(1px + 2px)"; got != wantValue {
+				t.Errorf("expanded margin-right = %q, want %q (expanded=%#v)", got, wantValue, expanded)
+			}
+			if got, wantValue := expanded["margin-bottom"], `"broken`; got != wantValue {
+				t.Errorf("expanded margin-bottom = %q, want %q (expanded=%#v)", got, wantValue, expanded)
+			}
+		})
+	}
+
+	t.Run("escaped newline remains in string", func(t *testing.T) {
+		source := "\" + "\n"
+		source = `"kept` + source + `together" 2px`
+		want := []string{`"kept\n` + `together"`, "2px"}
+		if got := splitCSSWhitespace(source); !reflect.DeepEqual(got, want) {
+			t.Errorf("splitCSSWhitespace() = %#v, want %#v", got, want)
+		}
+	})
+
+	t.Run("ordinary quoted whitespace remains grouped", func(t *testing.T) {
+		source := `"two words" 3px`
+		want := []string{`"two words"`, "3px"}
+		if got := splitCSSWhitespace(source); !reflect.DeepEqual(got, want) {
+			t.Errorf("splitCSSWhitespace() = %#v, want %#v", got, want)
+		}
+	})
+}
