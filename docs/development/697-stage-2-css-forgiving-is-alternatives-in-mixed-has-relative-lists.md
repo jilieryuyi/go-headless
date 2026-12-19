@@ -1,6 +1,6 @@
 # Stage 697 — Forgiving :is() alternatives in mixed :has() relative-selector lists
 
-**Status: PLANNED**
+**Status: IN PROGRESS**
 
 ## Context
 
@@ -27,7 +27,7 @@ Stages 694–696 cover nested functional selectors in sibling-relative `:has()` 
 ## Progress
 
 - [x] Stage scope recorded before implementation.
-- [ ] Regression tests committed.
-- [ ] Production fix (only if required by a demonstrated defect).
-- [ ] Exact-head Go test/vet and CSS fuzz results recorded.
+- [x] Added `TestCSSHasMixedSiblingListUsesForgivingIsAlternatives` to root `css_test.go` (test commit `cef801d097361010bcce88a3b9e70a13266ebcd8`).
+- [x] Initial implementation audit found the existing forgiving `:is()` parser and unforgiving `:has()` relative-list parser already express the intended split; no production change made before verification.
+- [ ] Exact-head Go test/vet and CSS fuzz results recorded; no workflow run was returned at first inspection.
 - [ ] Stage accepted.
