@@ -3271,3 +3271,13 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Verify exact-head Go CI and CSS fuzz; prior Stage 396 fuzz run [50417880416](https://github.com/jilieryuyi/go-headless/actions/runs/50417880416) failed at compile time. CI does not block Stage 398.
 - [ ] Record focused/full tests and vet when execution evidence is available.
 - Detailed record: [397-stage-2-css-namespace-functional-selector-binding-integration.md](397-stage-2-css-namespace-functional-selector-binding-integration.md).
+
+
+### Stage 398 — CSS namespace combinators and specificity cascade
+
+- [x] Audit namespace-aware compound matching across combinators and selector specificity calculation.
+- [x] Add colocated tests for namespace-qualified descendant, child, adjacent-sibling, and general-sibling matching (`a1d1d87`).
+- [x] Cover specificity for namespace type/universal selectors and `:not()`, `:is()`, `:where()`, `:has()`, and `:nth-child(... of ...)`.
+- [x] Verify computed-style cascade prefers a more-specific namespace-qualified rule over a later less-specific rule.
+- [ ] Record focused/full tests, vet, and exact-head CI/fuzz. Stage 397 Go run [50418062850](https://github.com/jilieryuyi/go-headless/actions/runs/50418062850) remains queued and fuzz run [50418062839](https://github.com/jilieryuyi/go-headless/actions/runs/50418062839) remains in progress on `21ee32f`; CI does not block Stage 399.
+- Detailed record: [398-stage-2-css-namespace-combinators-and-specificity-cascade.md](398-stage-2-css-namespace-combinators-and-specificity-cascade.md).
