@@ -26895,3 +26895,28 @@ func TestCSSLangEmptyRangeSurvivesFunctionalNormalization(t *testing.T) {
 		t.Errorf("round-trip selector %q did not preserve empty-range matching", serialized)
 	}
 }
+
+
+func TestCSSLangCanonicalizesBCP47TagsAndRanges(t *testing.T) {
+	cases := []struct {
+		name string
+		tag string
+		rangeValue string
+		want bool
+	}{
+		{"deprecated language alias", "iw", "he", true},
+		{"canonical language range alias", "he", "iw", true},
+		{"extlang tag conversion", "zh-cmn", "cmn", true},
+		{"suppress script canonicalization", "en-Latn", "en", true},
+		{"deprecated region in wildcard range", "my-MM", "*-BU", true},
+		{"unrelated canonical language", "fr", "he", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: tc.tag}}}
+			if got := matchesCSSLanguage(node, []string{tc.rangeValue}); got != tc.want {
+				t.Errorf("matchesCSSLanguage(lang=%q, range=%q) = %v, want %v", tc.tag, tc.rangeValue, got, tc.want)
+			}
+		})
+	}
+}
