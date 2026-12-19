@@ -1,0 +1,28 @@
+# Stage 746 — CSS `:dir()` attribute mutation and composed selector freshness
+
+**Status: PLANNED**
+
+## Context
+
+Stage 745 verifies that changing descendant `dir` values updates the first-strong scan boundaries. Existing composed-selector coverage exercises text mutations, but does not combine live `dir` attribute transitions with inherited directionality and selector composition. This stage closes that gap.
+
+## Scope and acceptance criteria
+
+- [ ] Change a nested descendant's `dir` between valid, invalid, and missing states and verify its parent's automatic direction and the descendant's inherited direction.
+- [ ] Verify `:is()` and `:not()` immediately reflect each state transition.
+- [ ] Verify `:has()` and filtered `:nth-child(... of ...)` immediately reflect each state transition.
+- [ ] Include a second sibling so filtered positional matching is sensitive to the current `:dir()` result.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only if a test reproduces a mismatch.
+- [ ] Track Go Test/Vet and CSS fuzz independently; CI failures/delays do not stop subsequent work.
+
+## Implementation plan
+
+1. Archive this plan before modifying tests.
+2. Add a focused attribute-mutation regression next to existing composed-selector mutation tests.
+3. Run exact-test-commit Go Test/Vet and CSS fuzz; update this record, master plan, and roadmap.
+
+## Progress
+
+- [x] Plan archived before implementation.
+- [ ] Add composed-selector attribute-mutation regression.
+- [ ] Record exact-head CI outcomes.
