@@ -16,10 +16,10 @@ Exercise namespace binding around stylesheet prelude statements and block at-rul
 ## Progress
 
 - [x] Audit `parseCSS` handling of `@import`, `@namespace`, and block at-rules.
-- [ ] Add at-rule ordering and namespace snapshot regression tests.
-- [ ] Fix any parser defect exposed by the tests.
-- [ ] Record exact-head Go CI, CSS fuzz, full tests, and vet; CI does not block Stage 402.
+- [x] Add import ordering, block at-rule boundary, and namespace snapshot regressions in root `css_test.go` (`ed0520b`).
+- [x] Existing parser prelude handling and per-rule binding copies satisfy these regression expectations; no implementation change was required.
+- [ ] Record exact-head Go CI [50418880083](https://github.com/jilieryuyi/go-headless/actions/runs/50418880083), CSS fuzz [50418880132](https://github.com/jilieryuyi/go-headless/actions/runs/50418880132), full tests, and vet. Both workflows are queued; CI does not block Stage 402.
 
 ## Status
 
-IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
