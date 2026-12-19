@@ -29,3 +29,10 @@ Extend CSS structural pseudo-class regression coverage through `:is()`, `:where(
 ## Validation
 
 Exact-head Go and CSS fuzz CI pending.
+
+
+## CI correction
+
+- Initial test commit `2d00fdbc3ea3d22d7a8defa5f5d106ef81f29e12` failed on all three Go platforms because a singleton element is simultaneously `:first-child` and `:last-child`.
+- Corrected the expected match set to include `#only` in `li:is(:first-child, :last-child)` in `af051b67ddf02364e6a33862c07fa6f559a2f043`.
+- The failure was in the test expectation; no production selector change was indicated. Corrected-head CI pending.
