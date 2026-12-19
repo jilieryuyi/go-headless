@@ -15,12 +15,12 @@ Ensure custom-property dependency extraction ignores var()-looking text inside q
 
 ## Progress
 
-- [ ] Audit quote/comment handling in dependency extraction.
-- [ ] Add quoted-string, comment, and real-reference regression cases in root `css_test.go`.
-- [ ] Fix implementation only if a focused regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `cssCustomPropertyReferences`: comments are skipped with `skipCSSComment`, and quoted strings are consumed as opaque spans before `findCSSVarFunctionOpen` is called.
+- [x] Add `TestCSSCustomPropertyCycleGraphIgnoresStringsAndComments` in root `css_test.go`, covering literal var()-looking string content, commented-out references, and genuine acyclic references.
+- [x] No implementation change indicated by source audit; dependency extraction already excludes comments and quoted strings.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `e75e852b440cc699cee80a65d6253bcd59df3108` checked; workflow runs: Go queued [50428359590](https://github.com/jilieryuyi/go-headless/actions/runs/50428359590).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
