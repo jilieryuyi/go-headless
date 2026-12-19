@@ -1151,3 +1151,53 @@ func TestJavaScriptDOMBridgeReflectsElementPropertiesAndMethods(t *testing.T) {
 		t.Fatalf("class = %q, %v; want active", got, ok)
 	}
 }
+
+func TestDocumentCreateElementAndRemoveChild(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body id="root"></body></html>`))
+	if err != nil { t.Fatal(err) }
+	other, err := parseDocument(strings.NewReader(`<html><body></body></html>`))
+	if err != nil { t.Fatal(err) }
+	changes := 0
+	doc.onChange = func() { changes++ }
+
+	created, err := doc.CreateElement("My-Custom")
+	if err != nil { t.Fatal(err) }
+	if created.node.Data != "my-custom" { t.Fatalf("created tag = %q, want lowercase", created.node.Data) }
+	if err := doc.GetElementByID("root").AppendChild(created); err != nil { t.Fatal(err) }
+	if changes != 1 { t.Fatalf("append notifications = %d, want 1", changes) }
+	if err := doc.GetElementByID("root").RemoveChild(created); err != nil { t.Fatal(err) }
+	if changes != 2 { t.Fatalf("remove notifications = %d, want 2", changes) }
+
+	if _, err := doc.CreateElement("bad tag"); err == nil {
+		t.Fatal("CreateElement accepted a tag name containing whitespace")
+	}
+	crossDocument, err := other.CreateElement("span")
+	if err != nil { t.Fatal(err) }
+	if err := doc.GetElementByID("root").AppendChild(crossDocument); err == nil {
+		t.Fatal("AppendChild accepted an element owned by another document")
+	}
+	if err := doc.GetElementByID("root").RemoveChild(crossDocument); err == nil {
+		t.Fatal("RemoveChild accepted a child not attached to the parent")
+	}
+}
+
+func TestJavaScriptDOMBridgeCreatesAndRemovesElements(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><main id="root"></main></body></html>`))
+	if err != nil { t.Fatal(err) }
+	changes := 0
+	doc.onChange = func() { changes++ }
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, doc)
+	if err := bridge.install(); err != nil { t.Fatal(err) }
+	if _, err := runtime.RunString(`
+		var root = document.getElementById("root");
+		var child = document.createElement("span");
+		child.id = "created";
+		child.textContent = "hello";
+		root.appendChild(child);
+		if (root.children.length !== 1) throw new Error("expected one child");
+		root.removeChild(child);
+	`); err != nil { t.Fatal(err) }
+	if doc.GetElementByID("created") != nil { t.Fatal("removed element is still in the document") }
+	if changes != 4 { t.Fatalf("DOM tree bridge notifications = %d, want 4", changes) }
+}
