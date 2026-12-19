@@ -17203,3 +17203,41 @@ func TestCSSHasDetectionIgnoresCommentContents(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSAttributeSelectorCommentBoundaries verifies comments are removed
+// around attribute tokens without changing comment-like quoted string data.
+func TestCSSAttributeSelectorCommentBoundaries(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		attrs    []xhtml.Attribute
+	}{
+		{
+			name:     "comments around matcher value and flag",
+			selector: `section:has(> [data-state /* before matcher */ = /* before value */ "READY" /* before flag */ i])`,
+			attrs:    []xhtml.Attribute{{Key: "data-state", Val: "ready"}},
+		},
+		{
+			name:     "comment-like text inside quoted value is preserved",
+			selector: `section:has(> [data-note="literal /* :has(.x) */ value"])`,
+			attrs:    []xhtml.Attribute{{Key: "data-note", Val: "literal /* :has(.x) */ value"}},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+			child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: tc.attrs}
+			child.Parent = anchor
+			anchor.FirstChild = child
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
+			}
+			if got := rules[0].selectors[0].matches(anchor); !got {
+				t.Errorf("selector %q did not match its intended attribute value", tc.selector)
+			}
+		})
+	}
+}
