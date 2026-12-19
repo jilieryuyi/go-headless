@@ -313,7 +313,7 @@ func consumeCSSNamespacePrefixToken(source string) (int, bool) {
 	return end, true
 }
 
-func decodeCSSNamespaceQuotedURI(source string) (string, bool) {
+func decodeCSSNamespaceQuotedURI(source string, quote byte) (string, bool) {
 	for i := 0; i < len(source); {
 		if source[i] == '\\' {
 			next := consumeCSSEscape(source, i)
@@ -323,7 +323,7 @@ func decodeCSSNamespaceQuotedURI(source string) (string, bool) {
 			i = next
 			continue
 		}
-		if source[i] == '\n' || source[i] == '\r' || source[i] == '\f' {
+		if source[i] == '\n' || source[i] == '\r' || source[i] == '\f' || source[i] == quote {
 			return "", false
 		}
 		_, size := utf8.DecodeRuneInString(source[i:])
@@ -352,7 +352,7 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 	if len(rest) >= 4 && asciiLower(rest[:4]) == "url(" && strings.HasSuffix(rest, ")") {
 		value := trimCSSWhitespace(rest[4:len(rest)-1])
 		if len(value) >= 2 && (value[0] == 34 || value[0] == 39) && value[len(value)-1] == value[0] {
-			uri, ok = decodeCSSNamespaceQuotedURI(value[1:len(value)-1])
+			uri, ok = decodeCSSNamespaceQuotedURI(value[1:len(value)-1], value[0])
 		} else {
 			if value == "" {
 				return "", "", false, false
@@ -362,7 +362,7 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 		return prefix, uri, isDefault, ok
 	}
 	if len(rest) < 2 || (rest[0] != 34 && rest[0] != 39) || rest[len(rest)-1] != rest[0] { return "", "", false, false }
-	uri, ok = decodeCSSNamespaceQuotedURI(rest[1:len(rest)-1])
+	uri, ok = decodeCSSNamespaceQuotedURI(rest[1:len(rest)-1], rest[0])
 	return prefix, uri, isDefault, ok
 }
 
