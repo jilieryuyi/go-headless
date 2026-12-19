@@ -6968,3 +6968,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Keep tests in root `css_test.go`; no production mismatch was reproduced.
 - [ ] Go Test/Vet [50493163764](https://github.com/jilieryuyi/go-headless/actions/runs/50493163764) passed; CSS fuzz [50493163593](https://github.com/jilieryuyi/go-headless/actions/runs/50493163593) running.
 - Detailed record: [741-stage-2-css-dir-bdi-explicit-direction-states.md](741-stage-2-css-dir-bdi-explicit-direction-states.md).
+
+
+## Incremental development plan — Stage 742
+
+- [ ] Add live nested-`bdi` mutation tests for independent outer/inner `:dir()` state.
+- [ ] Verify outer text changes, inner text changes, and neutral-only nested fallback do not leak across the `bdi` boundary.
+- [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
+- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- Detailed record: [742-stage-2-css-dir-nested-bdi-mutation-isolation.md](742-stage-2-css-dir-nested-bdi-mutation-isolation.md).
