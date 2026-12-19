@@ -19844,3 +19844,59 @@ func TestCSSAttributeCommaNameRoundTripInFunctionalLists(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSAttributeUnicodeNameRoundTrip(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "café", Val: "accent"},
+			{Key: "名", Val: "han"},
+			{Key: "datá", Val: "combining"},
+			{Key: "emoji😀", Val: "astral"},
+			{Key: "dataÉ", Val: "upper"},
+			{Key: "dataé", Val: "lower"},
+		},
+	}
+	cases := []struct {
+		name     string
+		selector string
+	}{
+		{name: "literal non-ascii", selector: `[café="accent"]`},
+		{name: "escaped latin code point", selector: `[caf\00e9="accent"]`},
+		{name: "escaped CJK code point", selector: `[\540d="han"]`},
+		{name: "combining mark", selector: `[data\301="combining"]`},
+		{name: "astral code point", selector: `[emoji\1F600 ="astral"]`},
+		{name: "uppercase non-ascii remains distinct", selector: `[dataÉ="upper"]`},
+		{name: "lowercase non-ascii remains distinct", selector: `[dataé="lower"]`},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := tc.selector + ` { color: red; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			if !original[0].selectors[0].matches(node) {
+				t.Fatalf("original Unicode selector %q did not match", tc.selector)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(serialized + ` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(node) {
+				t.Errorf("round-trip selector %q did not match", serialized)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(node, roundTrip)["color"]; got != "red" {
+				t.Errorf("round-trip computed color = %q, want red", got)
+			}
+		})
+	}
+}
