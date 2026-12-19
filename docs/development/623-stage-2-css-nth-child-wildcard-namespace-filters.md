@@ -14,3 +14,10 @@
 - Test commit: 5664a985da9d6bf66add3e2f7d30c679dcb36dfd.
 - Exact-head Go/CSS Fuzz runs pending inspection.
 - CI failures or queue delays do not block Stage 624.
+
+## CI follow-up — test selector correction
+
+- CI exposed that the original test used `:is(*|href)` and `:is(|href)`, which are type selectors, not namespaced attribute selectors.
+- Corrected the fixtures to `:is([*|href])` and `:is([|href])` so they actually test wildcard/empty-namespace attributes.
+- Correction commit: `52b3842b1a58f7f0b56df3103ded3171b196b249`.
+- The previous Go CI failure was a test-fixture syntax issue; exact-head rerun is pending.
