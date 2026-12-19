@@ -24762,3 +24762,81 @@ func TestCSSHasNestedForgivingIsRecoveryAcrossSiblingRelations(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSHasNestedForgivingIsRecoveryAcrossRelativeChain verifies nested
+// forgiving recovery in an intermediate sibling compound does not corrupt
+// matching or specificity across a multi-compound :has() relative selector.
+func TestCSSHasNestedForgivingIsRecoveryAcrossRelativeChain(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	anchor := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "id", Val: "anchor"},
+			{Key: "class", Val: "active featured"},
+		},
+	}
+	root.AppendChild(anchor)
+	sibling := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "item"}},
+	}
+	anchor.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "i"})
+	root.AppendChild(sibling)
+	target := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "em",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "target"}},
+	}
+	sibling.AppendChild(target)
+
+	const source = "div:has(+ span:is(:not(#discarded, ), .item) > em#target)"
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 || !parsed[0].matches(anchor) {
+		t.Fatalf("selector %q did not match through the sibling-to-descendant chain", source)
+	}
+	want := cssSpecificity{ids: 1, classes: 1, types: 3}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; discarded #discarded must not be counted", got, want)
+	}
+
+	negativeRoot := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	negativeAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	negativeRoot.AppendChild(negativeAnchor)
+	negativeSibling := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "broken"}},
+	}
+	negativeRoot.AppendChild(negativeSibling)
+	negativeSibling.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "em", Attr: []xhtml.Attribute{{Key: "id", Val: "target"}}})
+	if parsed[0].matches(negativeAnchor) {
+		t.Errorf("selector %q matched a chain whose intermediate sibling only satisfies the discarded branch", source)
+	}
+
+	rules := parseCSS(
+		"#anchor.active.featured { color: red; }\n" +
+			source + " { color: blue; }",
+		0,
+	)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS(%q) returned %d rules, want two", source, len(rules))
+	}
+	if got := computeNodeStyle(anchor, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red; invalid #discarded must not raise relative-chain specificity", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(anchor) {
+		t.Fatalf("round-trip selector %q did not preserve relative-chain matching", serialized)
+	}
+	if roundTrip[0].matches(negativeAnchor) {
+		t.Errorf("round-trip selector %q unexpectedly matched the negative chain", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+}
