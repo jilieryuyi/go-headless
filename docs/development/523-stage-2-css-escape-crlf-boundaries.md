@@ -15,7 +15,8 @@ Verify the CSS escape scanner honors the six-hex-digit limit and consumes CRLF a
 - [x] Added a six-digit escape test proving a seventh hexadecimal character remains outside the escape.
 - [x] Added CRLF optional-terminator coverage and verified a following real combinator remains structural.
 - [x] No production-code defect was demonstrated; production code was left unchanged.
-- [ ] Run focused/full Go tests and vet where available.
+- [x] CI exposed an invalid Go escape in an existing fuzz seed and a malformed redundant selector-fixture statement; both were corrected on `main` (commits `e075daf` and `4c15ff5`).
+- [ ] Re-run focused/full Go tests and vet on the corrected HEAD; validation remains pending.
 - [ ] Inspect exact-commit CI without blocking further stages.
 
 ## Status
