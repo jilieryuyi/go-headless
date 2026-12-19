@@ -3916,6 +3916,7 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 		resolved, ok := resolveCSSVariables(candidate.value, customProperties, nil)
 		if !ok || asciiLower(resolved) == "inherit" ||
 			asciiLower(resolved) == "initial" || asciiLower(resolved) == "unset" ||
+			asciiLower(resolved) == "revert" || asciiLower(resolved) == "revert-layer" ||
 			!validCSSPropertyValue(property, resolved) {
 			// A shorthand that becomes invalid at computed-value time still
 			// wins the cascade. Its affected longhands take their unset values;
