@@ -5872,3 +5872,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added mixed eligible/ineligible sibling fixtures for filtered forward/reverse An+B matching.
 - [x] Covered outer `:is()`, `:where()`, `:not()`, and relative `:has()` with exact match sets, specificity, serialization, and computed-style assertions.
 - [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
+
+
+## Incremental development plan — Stage 650
+
+- [ ] Cover `:enabled` and `:disabled` through `:is()`, `:where()`, `:not()`, and relative `:has()`.
+- [ ] Verify disabled fieldset/first-legend and optgroup behavior, plus options under a disabled select.
+- [ ] Assert match sets, specificity, serialization round-trip, and computed-style cascade; validate CI without blocking Stage 651.
+- Detailed plan: [650-stage-2-css-enabled-disabled-functional-selectors.md](650-stage-2-css-enabled-disabled-functional-selectors.md).
