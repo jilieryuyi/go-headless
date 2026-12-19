@@ -5238,8 +5238,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered comments adjacent to six-digit escapes and optional hex-escape terminators.
 - [x] Added nested functional selector coverage with escaped commas and quoted comment-like text.
 - [x] No production-code defect was demonstrated; production code was left unchanged.
-- [x] Initial Go/Fuzz runs found an invalid Go string-literal quote in the nested fixture; corrected in commit `61e8972`.
-- [ ] Verify corrected Go run 4508 and CSS Fuzz run 741; validation remains pending.
+- [x] Corrected invalid Go string-literal quoting in commit `61e8972`.
+- [x] Corrected the mistaken `splitCSS` expectation: it preserves comments; tokenizer removes them (`40bfbe3`, `1bfeda2`).
+- [x] Latest Go run 4519: Ubuntu passed; Windows running and macOS queued. CSS Fuzz run 745 running.
+- [ ] Complete Windows/macOS and Fuzz validation.
 - Detailed record: [524-stage-2-css-comment-escape-adjacency.md](development/524-stage-2-css-comment-escape-adjacency.md).
 
 
@@ -5249,8 +5251,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Reviewed existing relative-selector and declaration-string continuation coverage.
 - [ ] Add direct generic tokenizer and selector-list regression tests for LF/CRLF.
 - [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit CI; do not let failures or queued jobs block Stage 526.
+- [x] Initial Go run 4511 failed on the preceding Stage 524 assertion before reaching these tests.
+- [x] Latest combined Go run 4519 includes these tests; Ubuntu passed, Windows running, macOS queued; CSS Fuzz run 745 running.
+- [ ] Complete cross-platform and Fuzz validation.
 - Detailed record: [525-stage-2-css-selector-string-continuations.md](development/525-stage-2-css-selector-string-continuations.md).
 
 
