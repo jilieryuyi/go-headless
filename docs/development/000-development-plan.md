@@ -5093,8 +5093,23 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 601
 
 - [x] Review selector serialization of escaped commas and commas inside nested functional arguments.
-- [ ] Add colocated tests for escaped closing brackets, parentheses, and quotes in attribute names/values.
-- [ ] Verify delimiters remain literal when escaped and malformed escape endings remain rejected.
-- [ ] Correct serialization only if a demonstrated delimiter regression exists.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 602.
+- [x] Added `TestCSSAttributeEscapedDelimiterRoundTrip` in root `css_test.go` for escaped `]`, `)`, and `"` in attribute names, escaped delimiters/backslashes in quoted values, and malformed trailing escapes.
+- [x] Asserted original and serialized/reparsed selectors preserve matching; malformed trailing escapes fail closed.
+- [x] No new delimiter serialization defect demonstrated; existing identifier/string escaping preserves these cases.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued/in progress and does not block Stage 602.
 - Detailed record: [601-stage-2-css-attribute-escaped-delimiter-roundtrip.md](601-stage-2-css-attribute-escaped-delimiter-roundtrip.md).
+
+
+## CI snapshot — Stage 601
+- Go on escaped-delimiter test commit `1cdd3cbb73798fbd96498d8c9828490a040a0355`: run [50453383799](https://github.com/jilieryuyi/go-headless/actions/runs/50453383799) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50453383619](https://github.com/jilieryuyi/go-headless/actions/runs/50453383619) **in progress**.
+- No local Go tests/vet run in this environment. Continue Stage 602 while CI runs.
+
+## Incremental development plan — Stage 602
+
+- [x] Review selector serialization and parsing of escaped attribute names that decode to CSS control characters.
+- [ ] Add colocated tests for escaped tab/form-feed/control code points in attribute names and values.
+- [ ] Verify forbidden raw control characters remain rejected and escaped values round-trip to the intended decoded code points.
+- [ ] Correct serialization only if a demonstrated control-character regression exists.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 603.
+- Detailed record: [602-stage-2-css-attribute-control-character-roundtrip.md](602-stage-2-css-attribute-control-character-roundtrip.md).
