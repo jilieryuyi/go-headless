@@ -25,4 +25,4 @@ Recent stages exercise dynamic tree structure and first-strong precedence. This 
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add special-element exclusion regression in test commit `b398e1f95f5d88d7e55aa936e30d5f2a4347e4cf`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50499413025](https://github.com/jilieryuyi/go-headless/actions/runs/50499413025) queued; CSS fuzz [50499413016](https://github.com/jilieryuyi/go-headless/actions/runs/50499413016) queued.
