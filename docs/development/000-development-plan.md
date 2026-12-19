@@ -3120,7 +3120,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 381 — Case-insensitive CSS namespace URL function
 
 - [x] Audit namespace URI URL-function detection and identify case-sensitive token handling.
-- [ ] Recognize `url(` using ASCII case-insensitive comparison.
-- [ ] Add colocated uppercase, mixed-case, quoted/unquoted, and malformed URL regressions in `css_test.go`.
-- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 382.
+- [x] Recognize `url(` using ASCII case-insensitive comparison (`c785a10`).
+- [x] Add colocated uppercase, mixed-case, quoted/unquoted, and malformed URL regressions in `css_test.go` (`206c3dd`).
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for head `206c3dd72f314eea929d05f1012baf2c1fd1d20f`; CI does not block Stage 382.
 - Detailed record: [381-stage-2-css-namespace-url-function-case.md](381-stage-2-css-namespace-url-function-case.md).
