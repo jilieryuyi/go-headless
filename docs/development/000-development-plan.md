@@ -3746,9 +3746,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 491
 
 ### Stage 491 — Verify recovery propagation across connected cycle components and inheritance
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Cover two distinct cyclic components joined by a one-way dependency edge.
-- [ ] Verify fallback recovery, dependent propagation, inherited values, and a descendant-local override.
-- [ ] Keep tests beside `css.go` in root `css_test.go`; CI does not block Stage 492.
+- [x] Covered two distinct cyclic components joined by a one-way dependency edge.
+- [x] Verified fallback recovery, dependent propagation, inherited values, and a descendant-local override.
+- [x] Kept the test beside `css.go` in root `css_test.go`; no production mismatch was found.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go [50433135282](https://github.com/jilieryuyi/go-headless/actions/runs/50433135282) and CSS fuzz [50433135193](https://github.com/jilieryuyi/go-headless/actions/runs/50433135193) queued; CI does not block Stage 492.
 - Detailed record: [491-stage-2-css-connected-cycle-recovery-inheritance.md](development/491-stage-2-css-connected-cycle-recovery-inheritance.md).
