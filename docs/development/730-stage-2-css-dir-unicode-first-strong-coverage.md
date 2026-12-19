@@ -15,7 +15,7 @@ Stages 727–729 expanded URL input handling and made first-strong subtree scann
 - [x] Verify empty and neutral-only strings return no strong direction.
 - [x] Keep tests colocated in root `css_test.go`; no production change was necessary.
 - [x] Exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) passed.
-- [ ] CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) is in progress.
+- [x] CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) passed.
 - [ ] Later main-head Go run [50490749951](https://github.com/jilieryuyi/go-headless/actions/runs/50490749951) is queued.
 
 ## Implementation plan
@@ -29,4 +29,4 @@ Stages 727–729 expanded URL input handling and made first-strong subtree scann
 
 - [x] Stage plan archived before implementation.
 - [x] Add Unicode bidi-class and first-strong ordering test cases in `css_test.go`.
-- [ ] Record exact-head CI outcomes when runs complete.
+- [x] Exact-test-commit Go Test/Vet and CSS fuzz both passed.
