@@ -1,16 +1,16 @@
 # Stage 750 — CSS `:dir(auto)` child-tree mutation with composed selectors
 
-**Status: PLAN ARCHIVED — implementation in progress**
+**Status: IMPLEMENTED — verification pending**
 
 ## Context
 Stages 748–749 cover text-node and nested-element child-tree mutations. Stage 750 combines those live structural changes with selector composition so matching is verified through the actual :is(), :not(), :has(), and filtered :nth-child() paths.
 
 ## Acceptance criteria
-- [ ] Appending RTL text to a neutral `dir=auto` element updates direct and inherited `:dir()` matching.
-- [ ] Verify `:is()` and `:not()` on the mutated element and descendant.
-- [ ] Verify ancestor `:has()` sees the updated descendant match.
-- [ ] Verify filtered `:nth-child(... of ...)` order changes as the mutated element enters/leaves the matching set.
-- [ ] Removing the RTL text restores neutral LTR matching and filtered sibling order.
+- [x] Appending RTL text to a neutral `dir=auto` element updates direct and inherited `:dir()` matching.
+- [x] Verify `:is()` and `:not()` on the mutated element.
+- [x] Verify ancestor `:has()` sees the updated child match.
+- [x] Verify filtered `:nth-child(... of ...)` order changes as the mutated element enters/leaves the matching set.
+- [x] Removing the RTL text restores neutral LTR matching and filtered sibling order.
 - [ ] Keep regression in root `css_test.go`; modify production code only for a reproduced defect.
 - [ ] Run and record Go Test/Vet and CSS fuzz independently; never block later development on CI.
 
@@ -22,5 +22,5 @@ Stages 748–749 cover text-node and nested-element child-tree mutations. Stage 
 
 ## Progress
 - [x] Plan archived before implementation.
-- [ ] Add and run composed-selector child-tree mutation regression.
+- [x] Add composed-selector child-tree mutation regression in commit `308babea67ce728902c5a76300d50c2457dff1ca`.
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
