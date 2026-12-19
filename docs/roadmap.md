@@ -8790,5 +8790,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Restrict HTML special-element exclusions to HTML-namespace descendants.
 - [x] Preserve root-vs-descendant behavior when resolving an element's own `dir=auto`.
 - [x] Add colocated tests for SVG lookalikes and nested HTML special elements in root `css_test.go`.
-- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- [x] Go Test/Vet [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750) passed on all three platforms.
+- [x] CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) passed all five bounded steps.
 - Detailed record: [726-stage-2-css-dir-html-subtree-exclusions.md](development/726-stage-2-css-dir-html-subtree-exclusions.md).
