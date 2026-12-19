@@ -26,7 +26,12 @@ Stage 738 verifies that direct `:dir()` matching reflects mutations to text, inp
 ## Progress
 
 - [x] Archived Stage 739 plan before implementation.
-- [ ] Add colocated composed-selector mutation regressions.
+- [x] Add colocated composed-selector mutation regressions in root `css_test.go` (commit `4d2d0b9f32bbb63139d552112341d249711ff112`).
 - [ ] Record exact-head CI and fuzz outcomes.
 
 CI failures or delays do not block unrelated development increments.
+
+
+## Validation checkpoint
+- [ ] Go Test/Vet [50492519014](https://github.com/jilieryuyi/go-headless/actions/runs/50492519014) is queued.
+- [ ] CSS fuzz [50492519050](https://github.com/jilieryuyi/go-headless/actions/runs/50492519050) is queued.
