@@ -5067,5 +5067,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered nested :is(), xlink-qualified [xlink|href], and unnamespaced [href] with a default element namespace.
 - [x] Kept the test beside css.go in root css_test.go.
 - [ ] Run focused/full tests and vet; local Go execution is unavailable through the connected GitHub interface.
-- [ ] Record exact-head Go and CSS Fuzz outcomes; CI failures do not block Stage 511.
+- [x] Triggered exact-head Go [50439576363](https://github.com/jilieryuyi/go-headless/actions/runs/50439576363) and CSS Fuzz [50439576322](https://github.com/jilieryuyi/go-headless/actions/runs/50439576322); Go Ubuntu/Windows in progress, macOS queued, Fuzz in progress at last check. Final outcomes pending; CI failures do not block Stage 511.
 - Detailed record: [510-stage-2-css-namespace-has-relative-context.md](development/510-stage-2-css-namespace-has-relative-context.md).
