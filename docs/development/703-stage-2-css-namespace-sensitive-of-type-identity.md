@@ -30,5 +30,5 @@ The CSS matcher has namespace-aware sibling filtering for `:nth-of-type()` and r
 - [x] Added `TestCSSOfTypeStructuralPseudoUsesNamespaceSensitiveLocalNameIdentity` in root `css_test.go` (test commit `3e07aaca899b91ec9e5aedce46cb58081e3b1db9`).
 - [x] Reproduced the foreign-namespace case-folding defect in both nth-of-type sibling indexing and first/last/only-of-type indexing; introduced `sameCSSOfTypeIdentity` and routed both paths through it (fix commit `5ad4d72d89d114f30210a37b267a8c5dfc6647d4`).
 - [x] Go test/vet run `50471752918` passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz run `50471752894` remains in progress.
-- [ ] Stage accepted.
+- [x] CSS fuzz run `50471752894` passed.
+- [x] Stage accepted and archived.
