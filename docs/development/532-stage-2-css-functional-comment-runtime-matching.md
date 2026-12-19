@@ -16,9 +16,9 @@ Verify comment removal and quoted-string preservation survive the full styleshee
 - [x] Added DOM matching coverage for unquoted comment-joined `:lang(en/**/-US)`.
 - [x] Verified quoted comment-like text in `:lang("en/**/-US")` does not match.
 - [x] No additional production defect demonstrated by the end-to-end runtime cases.
-- [x] Exact-commit Go run [4569](https://github.com/jilieryuyi/go-headless/actions/runs/50443006842) was queued at last check.
-- [x] Exact-commit CSS Fuzz run [757](https://github.com/jilieryuyi/go-headless/actions/runs/50443006810) was in progress at last check.
-- [ ] Complete cross-platform and Fuzz validation; run vet where available.
+- [x] Go run [4569](https://github.com/jilieryuyi/go-headless/actions/runs/50443006842): Ubuntu and Windows test and vet steps passed; macOS remained queued.
+- [x] CSS Fuzz run [757](https://github.com/jilieryuyi/go-headless/actions/runs/50443006810): relative-selector fuzz phase passed; comment-removal fuzz phase was running, with later fuzz phases pending.
+- [ ] Complete macOS and remaining Fuzz phases.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
