@@ -98,3 +98,87 @@ func TestNavigateAcceptsNon2xxAndParsesBody(t *testing.T) {
 		t.Fatalf("title = %q, want Missing", title)
 	}
 }
+
+
+func TestPageLifecycleAndRequestHooks(t *testing.T) {
+	const markup = "<!doctype html><html><head><title>Loaded</title></head><body><div id='target'>ready</div></body></html>"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte(markup))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	loadCalls := 0
+	requestCalls := 0
+	var capturedResponse *http.Response
+	page.OnLoad(func(loaded *Page) {
+		loadCalls++
+		if loaded != page || loaded.Document() == nil {
+			t.Error("OnLoad ran before the parsed document was installed")
+		}
+		if title := loaded.Document().Title(); title != "Loaded" {
+			t.Errorf("OnLoad document title = %q, want Loaded", title)
+		}
+	})
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		requestCalls++
+		if request.Method != http.MethodGet || request.URL.String() != server.URL {
+			t.Errorf("OnRequest request = %s %s", request.Method, request.URL)
+		}
+		if response.StatusCode != http.StatusOK {
+			t.Errorf("OnRequest status = %d, want 200", response.StatusCode)
+		}
+		body, err := io.ReadAll(response.Body)
+		if err != nil { t.Errorf("read hook response body: %v", err) }
+		if string(body) != markup { t.Errorf("hook body = %q, want original markup", body) }
+		_ = response.Body.Close()
+		capturedResponse = response
+	})
+
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	if loadCalls != 1 || requestCalls != 1 {
+		t.Fatalf("OnLoad calls = %d, OnRequest calls = %d, want 1 each", loadCalls, requestCalls)
+	}
+	// The hook may consume and close its reader. The retained response snapshot
+	// is reset after callback dispatch and remains independently readable.
+	body, err := io.ReadAll(capturedResponse.Body)
+	if err != nil { t.Fatal(err) }
+	if string(body) != markup {
+		t.Fatalf("response body after hook = %q, want original markup", body)
+	}
+}
+
+func TestPageOnChangeObservesDOMMutations(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<html><body><div id='target'>before</div></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(document *Document) {
+		changes++
+		if document != page.Document() {
+			t.Error("OnChange received a document other than the current page document")
+		}
+	})
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	element := page.Document().GetElementByID("target")
+	if err := element.SetAttribute("data-state", "ready"); err != nil { t.Fatal(err) }
+	if err := element.SetTextContent("after"); err != nil { t.Fatal(err) }
+	if changes != 2 {
+		t.Fatalf("OnChange calls = %d, want 2", changes)
+	}
+}
