@@ -3625,10 +3625,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 482
 
 ### Stage 482 — Preserve comment markers inside quoted var() fallback strings
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Confirm `splitCSSVarArguments` does not treat `/* ... */` inside a quoted fallback string as a comment.
-- [ ] Add direct scanner and end-to-end custom-property regression tests, including quoted commas and closing delimiters.
-- [ ] Correct quote/comment handling while preserving escapes; keep tests beside `css.go` in root `css_test.go`.
-- [ ] Record focused/full tests, vet, and exact-head CI independently; CI does not block Stage 483.
+- [x] Confirmed and fixed comment-marker handling inside quoted fallback strings in `splitCSSVarArguments`.
+- [x] Added scanner and end-to-end tests for unterminated/balanced comment markers and quoted delimiters in root `css_test.go`.
+- [x] Preserve real comment skipping outside strings and existing escape handling.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact implementation/test head `ef9ff169fb370a1cf45bc9fb6ced7628aecad336`: Go [50431298043](https://github.com/jilieryuyi/go-headless/actions/runs/50431298043) queued; CSS fuzz [50431297880](https://github.com/jilieryuyi/go-headless/actions/runs/50431297880). CI does not block Stage 483.
 - Detailed record: [482-stage-2-css-var-fallback-quoted-comment-markers.md](development/482-stage-2-css-var-fallback-quoted-comment-markers.md).
