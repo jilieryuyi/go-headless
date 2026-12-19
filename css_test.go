@@ -17947,3 +17947,67 @@ func TestCSSAttributeSelectorSpecificityMatrix(t *testing.T) {
 		t.Errorf("namespaced compound specificity = %+v, want %+v", got, want)
 	}
 }
+
+
+// TestCSSNestedAttributeSelectorSpecificity verifies attribute-selector
+// specificity is preserved or zeroed correctly by functional pseudo-classes.
+func TestCSSNestedAttributeSelectorSpecificity(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		want     cssSpecificity
+	}{
+		{
+			name:     "is uses maximum argument specificity",
+			selector: `:is([data-state="ready"], #target)`,
+			want:     cssSpecificity{ids: 1},
+		},
+		{
+			name:     "not preserves attribute specificity",
+			selector: `:not([data-state="ready"])`,
+			want:     cssSpecificity{classes: 1},
+		},
+		{
+			name:     "where zeroes nested attribute specificity",
+			selector: `:where([data-state="ready"])`,
+			want:     cssSpecificity{},
+		},
+		{
+			name:     "nth-child adds pseudo and attribute specificity",
+			selector: `:nth-child(2n of [data-state="ready"])`,
+			want:     cssSpecificity{classes: 2},
+		},
+		{
+			name:     "nth-last-child adds pseudo and attribute specificity",
+			selector: `:nth-last-child(odd of [data-state="ready"])`,
+			want:     cssSpecificity{classes: 2},
+		},
+		{
+			name:     "has preserves relative attribute specificity",
+			selector: `:has(> [data-state="ready"])`,
+			want:     cssSpecificity{classes: 1},
+		},
+		{
+			name:     "has preserves namespaced attribute specificity",
+			selector: `section:has(> [xlink|href])`,
+			want:     cssSpecificity{classes: 1, types: 1},
+		},
+		{
+			name:     "nested is inside has uses maximum attribute branch",
+			selector: `section:has(> :is([data-state="ready"], [xlink|href]))`,
+			want:     cssSpecificity{classes: 1, types: 1},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules; want one valid selector", tc.selector, len(rules))
+			}
+			if got := selectorSpecificity(rules[0].selectors[0]); got != tc.want {
+				t.Errorf("specificity for %q = %+v, want %+v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
