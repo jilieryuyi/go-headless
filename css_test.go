@@ -20015,7 +20015,7 @@ func TestCSSAttributeInvalidUTF8Handling(t *testing.T) {
 		Data: "div",
 		Attr: []xhtml.Attribute{{Key: "data-value", Val: "\uFFFD"}},
 	}
-	selector := `[data-value="\\fffd "]`
+	selector := `[data-value="\fffd "]`
 	parsed := parseSelectorList(selector)
 	if len(parsed) != 1 || !parsed[0].matches(node) {
 		t.Fatalf("valid replacement-rune selector %q did not match", selector)
