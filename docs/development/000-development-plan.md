@@ -5980,3 +5980,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 654 validation checkpoint
 - [x] Go test/vet steps passed on Ubuntu, macOS, and Windows (run `50463937633`; final job cleanup was still completing).
 - [ ] Bounded CSS fuzz workflow `50463937622` remains in progress.
+
+
+## Incremental development plan — Stage 655
+- [x] Record indeterminate radio-group ownership boundaries before implementation.
+- [x] Cover same-name radios with different form owners, explicit external form association, checked and unchecked groups, unnamed/empty-name radios, and progress value-attribute presence.
+- [x] Cover SVG namespace lookalikes, direct/functional selectors, specificity, serialization, and computed-style cascade in root `css_test.go`.
+- [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
+- Detailed plan: [655-stage-2-css-indeterminate-radio-group-ownership.md](655-stage-2-css-indeterminate-radio-group-ownership.md).
