@@ -7035,3 +7035,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for test commit `e1ae118d`.
 - [ ] CSS relative-selector fuzz remained in progress at the last check.
+
+## Recent CSS selector progress — Stage 640
+
+- [x] Added colocated :empty regression coverage for empty and comment-only elements.
+- [x] Covered whitespace text, ordinary text, and element children as non-empty boundaries.
+- [x] Covered direct matching plus nested :is(), :where(), and :not(), serialization, specificity, and computed-style application.
+- [ ] Exact-head Go tests/vet/CSS relative-selector fuzz validation pending.
+- [Stage 640 — CSS :empty through functional selectors](development/640-stage-2-css-empty-functional-selectors.md)
