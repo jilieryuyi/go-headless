@@ -26271,3 +26271,57 @@ func TestCSSHasMixedSiblingListUsesUnforgivingNotAlternatives(t *testing.T) {
 		t.Errorf("invalid :not() list yielded %d selectors, want the containing :has() selector rejected", len(invalidNot))
 	}
 }
+
+
+// TestCSSNthChildOfFilterPreservesNestedForgivingBoundariesInHas verifies
+// that :nth-child(of ...) keeps its outer list unforgiving while nested
+// :is() alternatives remain forgiving and nested :not() lists remain strict.
+func TestCSSNthChildOfFilterPreservesNestedForgivingBoundariesInHas(t *testing.T) {
+	const source = "ul#list:has(> li:nth-child(1 of :is(.eligible, >), :not(.blocked)))"
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 {
+		t.Fatalf("parseSelectorList(%q) returned %d selectors, want one", source, len(parsed))
+	}
+
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	list := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul", Attr: []xhtml.Attribute{{Key: "id", Val: "list"}}}
+	root.AppendChild(list)
+	list.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "li", Attr: []xhtml.Attribute{{Key: "class", Val: "eligible"}}})
+	list.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "li", Attr: []xhtml.Attribute{{Key: "class", Val: "blocked"}}})
+	if !parsed[0].matches(list) {
+		t.Errorf("selector %q did not match first eligible filtered child", source)
+	}
+
+	want := cssSpecificity{ids: 1, classes: 2, types: 2}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v", got, want)
+	}
+	rules := parseCSS("#list { color: red; }\n"+source+" { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want two", len(rules))
+	}
+	if got := computeNodeStyle(list, rules)["color"]; got != "blue" {
+		t.Errorf("computed color = %q, want blue; nth-child filter specificity must propagate through :has()", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(list) {
+		t.Fatalf("round-trip selector %q did not preserve matching", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+	if again := serializeCSSSelectorList(roundTrip); again != serialized {
+		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
+	}
+
+	invalidNestedNot := parseSelectorList("ul:has(> li:nth-child(1 of :is(.eligible, >), :not(.blocked, )))")
+	if len(invalidNestedNot) != 0 {
+		t.Errorf("invalid nested :not() list yielded %d selectors, want enclosing :has() rejected", len(invalidNestedNot))
+	}
+	invalidOuterFilter := parseSelectorList("ul:has(> li:nth-child(1 of :is(.eligible, >), ))")
+	if len(invalidOuterFilter) != 0 {
+		t.Errorf("empty outer nth-child filter branch yielded %d selectors, want enclosing :has() rejected", len(invalidOuterFilter))
+	}
+}
