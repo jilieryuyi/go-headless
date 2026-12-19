@@ -21807,3 +21807,48 @@ func TestCSSNthOfFilterSupportsSiblingRelativeHas(t *testing.T) {
 		t.Errorf("#third background-color = %q, want lavender", got)
 	}
 }
+
+
+func TestCSSNthFilterNestedHasUsesMaximumRelativeSpecificity(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.target.active { color: red; }
+		li:nth-child(1 of li:has(> .present, > #never)) { color: blue; }
+	</style></head><body><ul>
+		<li id="target" class="target active"><span class="present"></span></li>
+	</ul></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	selectorText := "li:nth-child(1 of li:has(> .present, > #never))"
+	rules := parseCSS(selectorText+` { color: blue; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatalf("parseCSS(%q) did not return one selector", selectorText)
+	}
+	selector := rules[0].selectors[0]
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil || !selector.matches(target) {
+		t.Fatal("nth filter with matching :has() branch did not match target")
+	}
+	wantSpecificity := cssSpecificity{ids: 1, classes: 1, types: 2}
+	if got := selectorSpecificity(selector); got != wantSpecificity {
+		t.Errorf("specificity = %+v, want %+v", got, wantSpecificity)
+	}
+
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: blue; }`, 0)
+	if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(target) {
+		t.Fatalf("round-trip selector %q did not match target", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0].selectors[0]); got != wantSpecificity {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, wantSpecificity)
+	}
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("nested :has() maximum-branch specificity produced color %q, want blue", got)
+	}
+}
