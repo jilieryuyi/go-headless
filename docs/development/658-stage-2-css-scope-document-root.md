@@ -26,3 +26,8 @@
 ## CI checkpoint
 - [x] Go test/vet passed on Ubuntu, macOS, and Windows (run `50464948247`).
 - [ ] Bounded CSS fuzz workflow `50464948256` remains in progress.
+
+
+## Fuzz checkpoint
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows (run `50464948247`).
+- [ ] Bounded CSS fuzz run `50464948256` remains in progress; the first three fuzz stages passed, declaration-scanner fuzz was running at last poll.
