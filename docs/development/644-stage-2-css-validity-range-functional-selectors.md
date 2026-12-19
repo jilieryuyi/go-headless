@@ -1,6 +1,6 @@
 # Stage 644 — CSS validity and range pseudos through functional selectors
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 ## Goal
 
@@ -8,11 +8,11 @@ Cover HTML constraint-validation and numeric range pseudo-classes inside `:is()`
 
 ## Plan
 
-- [ ] Add `TestCSSValidityAndRangeFunctionalSelectorsAndCascade` to root `css_test.go`.
-- [ ] Cover valid in-range, invalid out-of-range, and required-empty numeric controls.
-- [ ] Assert match sets for `:valid`, `:invalid`, `:in-range`, and `:out-of-range` nested in functional pseudos.
-- [ ] Assert specificity and selector serialization round-trip.
-- [ ] Assert computed-style cascade for the matching functional selectors.
+- [x] Add `TestCSSValidityAndRangeFunctionalSelectorsAndCascade` to root `css_test.go`.
+- [x] Cover valid in-range, invalid out-of-range, and required-empty numeric controls.
+- [x] Assert match sets for `:valid`, `:invalid`, `:in-range`, and `:out-of-range` nested in functional pseudos.
+- [x] Assert specificity and selector serialization round-trip.
+- [x] Assert computed-style cascade for the matching functional selectors.
 - [ ] Run exact-head Go tests/vet and CSS fuzz CI; record failures without blocking the next increment.
 
 ## File placement
@@ -22,6 +22,11 @@ Cover HTML constraint-validation and numeric range pseudo-classes inside `:is()`
 - `docs/development/000-development-plan.md` — cumulative plan.
 - `docs/roadmap.md` — roadmap.
 
+## Implementation commit
+
+- Test commit: `577f5383964f075827ad07d58d2363658bfaa251`.
+- No production change; this stage exercises existing form constraint-validation and range matching through functional selector wrappers.
+
 ## Validation
 
-Pending implementation and exact-head CI.
+Exact-head Go and CSS fuzz CI pending.
