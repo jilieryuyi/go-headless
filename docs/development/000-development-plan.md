@@ -3686,3 +3686,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact implementation/test head CI results pending; CI does not block Stage 487.
 - Detailed record: [486-stage-2-css-fallback-cycle-inheritance-overrides.md](development/486-stage-2-css-fallback-cycle-inheritance-overrides.md).
+
+
+## Incremental development plan — Stage 487
+
+### Stage 487 — Stress custom-property cycle graph traversal on long chains
+**Status: PLANNED**
+
+- [ ] Add a 2,048-node graph with an acyclic prefix feeding a known cycle.
+- [ ] Assert exact cycle membership, prefix exclusion, and disconnected-component isolation.
+- [ ] Cover duplicate and missing dependency references.
+- [ ] Keep the regression in root `css_test.go`; CI does not block Stage 488.
+- Detailed record: [487-stage-2-css-cycle-graph-long-chain-stress.md](development/487-stage-2-css-cycle-graph-long-chain-stress.md).
