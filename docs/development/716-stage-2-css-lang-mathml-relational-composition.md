@@ -28,6 +28,6 @@ Stage 714 verified :lang() inheritance and namespace-aware attribute-name behavi
 
 - [x] Audited existing namespace-aware :lang() matching and Stage 714 SVG composition coverage.
 - [x] Archived Stage 716 plan before implementation.
-- [ ] Add MathML language composition regressions to root css_test.go.
-- [ ] Review matcher behavior and correct only a reproduced defect.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes.
+- [x] Added `TestCSSLangMathMLComposesThroughHasAndNthFilters` to root `css_test.go` (commit `894f8f57431574184ce0b8545068e784612569b3`).
+- [x] Audited MathML foreign-content language matching; no production defect has been demonstrated yet.
+- [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes; latest test commit validation pending.
