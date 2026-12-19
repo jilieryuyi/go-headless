@@ -5138,12 +5138,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [516-stage-2-css-has-parser-boundaries.md](development/516-stage-2-css-has-parser-boundaries.md).
 
 
-### Stage 517 — Reject unterminated comments in relative selector tokenization
+### Stage 517 — Preserve EOF comment semantics in selector tokenization
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Added malformed-comment regression tests and valid comment boundary cases.
-- [x] Fixed selector tokenization to reject unterminated comments.
-- [x] Kept CSS tests in root css_test.go beside css.go.
+- [x] Added tests proving trailing comments consume to EOF while preserving valid selector prefixes.
+- [x] Preserved rejection of unclosed functional blocks and valid comment placements.
+- [x] Reverted the incorrect tokenizer rejection change.
 - [ ] Run focused/full Go tests and vet where available.
-- [x] Corrected an unused test binding found by initial CI; follow-up commit `dfb3976ea915245932aac5be4e00dcb3e01f7f51` awaits fresh Go and CSS Fuzz results; CI delays or failures do not block Stage 518.
+- [ ] Record exact-head Go and CSS Fuzz results; CI delays or failures do not block Stage 518.
 - Detailed record: [517-stage-2-css-comment-tokenizer-boundaries.md](development/517-stage-2-css-comment-tokenizer-boundaries.md).
