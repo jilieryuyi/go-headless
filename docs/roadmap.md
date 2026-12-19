@@ -8890,7 +8890,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 
-- [~] Stage 744 — added interleaved `bdi` and `dir=auto` mutation coverage in both nesting orders; Go Test/Vet passed and CSS fuzz running [50494491051](https://github.com/jilieryuyi/go-headless/actions/runs/50494491051) [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073). Record: [744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md](development/744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md).
+- [~] Stage 744 — added interleaved `bdi` and `dir=auto` mutation coverage in both nesting orders; Go Test/Vet passed; CSS fuzz [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073) passed. [50494491051](https://github.com/jilieryuyi/go-headless/actions/runs/50494491051) [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073). Record: [744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md](development/744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md).
 
 
-- [ ] Stage 745 — test live descendant `dir` boundary transitions between valid (`auto`/`ltr`/`rtl`) and invalid values for both `bdi` and `dir=auto` ancestors. Record: [745-stage-2-css-dir-live-descendant-boundary-transitions.md](development/745-stage-2-css-dir-live-descendant-boundary-transitions.md).
+- [~] Stage 745 — added live descendant `dir` boundary transition coverage for both `bdi` and `dir=auto` ancestors; exact-head Go Test/Vet and CSS fuzz running/queued [50494811075](https://github.com/jilieryuyi/go-headless/actions/runs/50494811075) [50494811087](https://github.com/jilieryuyi/go-headless/actions/runs/50494811087). Record: [745-stage-2-css-dir-live-descendant-boundary-transitions.md](development/745-stage-2-css-dir-live-descendant-boundary-transitions.md).
