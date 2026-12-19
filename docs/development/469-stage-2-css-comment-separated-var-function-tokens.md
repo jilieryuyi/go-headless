@@ -15,12 +15,12 @@ Verify that comments between the `var` identifier and its opening parenthesis ar
 
 ## Progress
 
-- [ ] Audit comment handling between function identifiers and opening parentheses.
-- [ ] Add comment-separated cycle, acyclic reference, and nested-fallback regression cases in root `css_test.go`.
-- [ ] Fix implementation only if a focused regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `findCSSVarFunctionOpen`: it consumes comments after the complete identifier before checking for `(`; both `cssCustomPropertyReferences` and runtime substitution use this scanner.
+- [x] Add `TestCSSCommentSeparatedVarFunctionTokens` in root `css_test.go`, covering a two-node cycle, an acyclic nested fallback reference, and an ordinary-property consumer with comments between function identifiers and opening parentheses.
+- [x] No implementation change indicated by source audit; graph extraction and runtime substitution share the comment-aware function-token scanner.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `5b6373e4e74e2550fd15e4034316682c02b64f03` checked; workflow runs: no push workflow runs returned yet.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
