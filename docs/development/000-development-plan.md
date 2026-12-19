@@ -5682,3 +5682,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] macOS Go tests and vet passed for corrected test commit `9953dc9d`.
 - [x] Windows Go tests passed for corrected test commit `9953dc9d`.
 - [ ] Windows vet and CSS relative-selector fuzz completion pending.
+
+### Stage 641 — CSS :lang() through functional selectors
+
+- [x] Add colocated coverage for inherited `lang`, explicit empty `lang`, regional ranges, and `xml:lang`.
+- [x] Cover `:lang()` within `:is()`, `:where()`, and `:not()` with matching, specificity, serialization, and cascade assertions.
+- [ ] Exact-head Go tests/vet and CSS relative-selector fuzz validation pending.
+- Detailed record: [641-stage-2-css-lang-functional-selectors.md](641-stage-2-css-lang-functional-selectors.md).
