@@ -23980,6 +23980,7 @@ func TestCSSHasAdjacentAndGeneralSiblingScopeBranches(t *testing.T) {
 		<div id="adjacent-only"></div><aside class="adjacent"></aside><p></p>
 		<div id="general-only"></div><aside></aside><p class="later"></p>
 		<div id="neither"></div><aside></aside><p></p>
+		<div id="later-adjacent-only"></div><aside></aside><aside class="adjacent"></aside>
 	</body></html>`))
 	if err != nil {
 		t.Fatal(err)
@@ -23996,6 +23997,7 @@ func TestCSSHasAdjacentAndGeneralSiblingScopeBranches(t *testing.T) {
 		{id: "adjacent-only", want: true},
 		{id: "general-only", want: true},
 		{id: "neither", want: false},
+		{id: "later-adjacent-only", want: false},
 	} {
 		node := findCSSMatch(doc.root, "#"+tc.id)
 		if node == nil {
