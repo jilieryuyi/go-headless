@@ -7067,3 +7067,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Ubuntu Go tests and vet passed for corrected commit `72f848ef`.
 - [ ] macOS/Windows and CSS relative-selector fuzz still running.
+
+
+### Latest Stage 640–641 CI checkpoint
+
+- [x] Stage 640 Go tests/vet passed on all three operating systems; relative-selector and CSS comment-removal fuzz passed.
+- [ ] Stage 640 remaining bounded fuzz jobs still running.
+- [x] Stage 641 Go tests/vet passed on Ubuntu and macOS; Windows test/vet steps passed.
+- [ ] Stage 641 fuzz still running.
