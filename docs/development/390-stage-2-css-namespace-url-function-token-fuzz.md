@@ -15,11 +15,11 @@ Exercise the namespace at-rule parser against valid, escaped, malformed, and loo
 ## Progress
 
 - [x] Audit current namespace URL function tokenization and Stage 389 regression coverage.
-- [ ] Add a namespace-at-rule fuzz target with deterministic result checks in `css_test.go`.
+- [x] Add `FuzzCSSNamespaceAtRuleDeterminism` with repeated-result checks in `css_test.go` (commit `267d3c9`).
 - [ ] Add representative valid and invalid seeds.
 - [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Record exact-head cross-platform CI and update the plan and roadmap.
 
 ## Status
 
-PLANNED; implementation not started. Stage 389 exact-head CI remains independently tracked.
+FUZZ TARGET AND SEEDS COMMITTED (`267d3c91a40ab51dab5f7c1c7799490dfc23d467`); test and CI verification pending. Stage 389 exact-head CI remains independently tracked.
