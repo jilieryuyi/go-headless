@@ -4457,3 +4457,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated by the audit.
 - [ ] Focused/full tests and vet not independently run; test-head `3094444e28c355f24e9c879286f572884cc30b83`: [Go 50427189606](https://github.com/jilieryuyi/go-headless/actions/runs/50427189606) queued; [CSS fuzz 50427189657](https://github.com/jilieryuyi/go-headless/actions/runs/50427189657) queued. CI does not block Stage 454.
 - Detailed record: [453-stage-2-css-var-comments-and-empty-fallback.md](development/453-stage-2-css-var-comments-and-empty-fallback.md).
+
+### Stage 454 — CSS var() fallback comma and whitespace grammar
+**Status: PLANNED**
+
+- [ ] Audit first top-level comma splitting and fallback whitespace handling.
+- [ ] Test multi-comma fallback payloads and preservation of nested function commas.
+- [ ] Test leading/trailing fallback whitespace and malformed custom-property names.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 455.
+- Detailed record: [454-stage-2-css-var-fallback-comma-and-whitespace-grammar.md](development/454-stage-2-css-var-fallback-comma-and-whitespace-grammar.md).
