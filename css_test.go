@@ -21742,3 +21742,69 @@ func TestCSSNamespaceNestedHasInsideNthOfFilter(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNthOfFilterSupportsSiblingRelativeHas(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		li:nth-child(2 of li:has(+ li.special)) { color: darkslateblue; }
+		li:nth-last-child(1 of li:has(~ li.special)) { background-color: lavender; }
+	</style></head><body><ul>
+		<li id="first"></li>
+		<li id="second" class="special"></li>
+		<li id="third"></li>
+		<li id="fourth" class="special"></li>
+		<li id="fifth"></li>
+	</ul></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector string
+		wantID   string
+		wantSpec cssSpecificity
+	}{
+		{
+			selector: "li:nth-child(2 of li:has(+ li.special))",
+			wantID:   "third",
+			wantSpec: cssSpecificity{classes: 2, types: 3},
+		},
+		{
+			selector: "li:nth-last-child(1 of li:has(~ li.special))",
+			wantID:   "third",
+			wantSpec: cssSpecificity{classes: 2, types: 3},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.wantID+tc.selector[len("li:nth-"):len("li:nth-")+5], func(t *testing.T) {
+			got := findCSSMatch(doc.root, tc.selector)
+			if got == nil || attribute(got, "id") != tc.wantID {
+				t.Fatalf("%s matched %v, want id=%s", tc.selector, got, tc.wantID)
+			}
+			rules := parseCSS(tc.selector+` { color: darkslateblue; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			if gotSpec := selectorSpecificity(rules[0].selectors[0]); gotSpec != tc.wantSpec {
+				t.Errorf("specificity = %+v, want %+v", gotSpec, tc.wantSpec)
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: darkslateblue; }`, 0)
+			if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(got) {
+				t.Errorf("round-trip selector %q did not match id=%s", serialized, tc.wantID)
+			}
+		})
+	}
+
+	for selector, expected := range map[string][2]string{
+		"#third": {"color", "darkslateblue"},
+	} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
+		if got, _ := style.Get(expected[0]); got != expected[1] {
+			t.Errorf("%s %s = %q, want %q", selector, expected[0], got, expected[1])
+		}
+	}
+}
