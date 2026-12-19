@@ -23,11 +23,11 @@ Decode CSS escapes in unquoted `url(...)` namespace URI values instead of retain
 ## Progress
 
 - [x] Audit namespace URL payload handling and identify missing unquoted escape decoding.
-- [ ] Decode CSS escapes in unquoted namespace URL payloads.
-- [ ] Add colocated escaped-URI and malformed-escape regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing.
+- [x] Decode CSS escapes in unquoted namespace URL payloads (`1e2a4e1`).
+- [x] Add colocated escaped-URI and malformed-escape regressions in `css_test.go` (`88fbfcc`, expectation cleanup `05914a8`).
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `05914a8488a80a73989a5ab86f213cacb2229ca5`.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-PLANNED; audit complete. Stage 381 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head validation pending. Stage 381 validation remains independently tracked.
