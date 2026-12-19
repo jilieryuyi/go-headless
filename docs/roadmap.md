@@ -5789,3 +5789,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Continue Stage 560 regardless of CI queue/failure.
 - Detailed record: [559-stage-2-css-has-nested-specificity.md](development/559-stage-2-css-has-nested-specificity.md).
 
+
+ 
+### Stage 560 — `:has()` specificity through functional wrappers
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Inspected specificity propagation through `:is()`, `:not()`, `:where()`, and `:nth-child(... of ...)`.
+- [x] Planned nested `:has()` wrapper regression cases.
+- [ ] Add colocated tests in root `css_test.go`; fix production behavior only when a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 561 regardless of CI queue/failure.
+- Detailed record: [560-stage-2-css-has-specificity-functional-wrappers.md](development/560-stage-2-css-has-specificity-functional-wrappers.md).
+
