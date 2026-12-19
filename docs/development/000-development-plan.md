@@ -3618,7 +3618,8 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Resume top-level whitespace tokenization after bad-string termination in `css.go`.
 - [x] Preserve escaped-newline and ordinary quoted-string behavior; tests remain in root `css_test.go` beside `css.go`.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact test-head `340f5121c455d3ee03255deb7dad28e5a32fd5a7`: Go [50430991495](https://github.com/jilieryuyi/go-headless/actions/runs/50430991495) queued; CSS fuzz [50430991536](https://github.com/jilieryuyi/go-headless/actions/runs/50430991536). CI does not block Stage 482.
+- [x] CSS fuzz [50430991536](https://github.com/jilieryuyi/go-headless/actions/runs/50430991536) passed on exact test head `340f5121c455d3ee03255deb7dad28e5a32fd5a7`.
+- [ ] Go [50430991495](https://github.com/jilieryuyi/go-headless/actions/runs/50430991495) remains queued. CI does not block Stage 482.
 - Detailed record: [481-stage-2-css-shorthand-tokenization-bad-string-recovery.md](development/481-stage-2-css-shorthand-tokenization-bad-string-recovery.md).
 
 
