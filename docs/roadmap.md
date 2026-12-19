@@ -4949,5 +4949,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Identify the first stage that drops the custom-property or following declarations.
 - [ ] Fix the narrow pipeline defect while preserving ordinary-property recovery.
 - [ ] Keep tests beside `css.go` in root `css_test.go`.
-- [ ] Latest exact-head Go [50434810987](https://github.com/jilieryuyi/go-headless/actions/runs/50434810987) and CSS Fuzz [50434811011](https://github.com/jilieryuyi/go-headless/actions/runs/50434811011) are queued/running; CI does not block Stage 501.
+- [ ] Latest expanded-fixture Go [50434891325](https://github.com/jilieryuyi/go-headless/actions/runs/50434891325) and CSS Fuzz [50434891299](https://github.com/jilieryuyi/go-headless/actions/runs/50434891299) are queued/running; CI does not block Stage 501.
 - Detailed record: [500-stage-2-css-bad-string-stylesheet-pipeline.md](development/500-stage-2-css-bad-string-stylesheet-pipeline.md).
