@@ -23672,3 +23672,86 @@ func TestCSSScopeDocumentRoot(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSLinkAndAnyLinkStaticApplicability verifies HTML hyperlink detection
+// from href presence without relying on unavailable browsing-history state.
+func TestCSSLinkAndAnyLinkStaticApplicability(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head>
+		<link id="stylesheet-link" href="/site.css">
+		<style>
+			#anchor:link { color: red; }
+			#empty-href:any-link { outline-color: green; }
+			#area:link { border-top-color: blue; }
+			:is(:link) { text-decoration: underline; }
+			:where(:any-link) { font-weight: bold; }
+			#plain:not(:any-link) { background-color: lavender; }
+		</style>
+	</head><body>
+		<a id="anchor" href="/next">anchor</a>
+		<a id="empty-href" href="">empty href</a>
+		<a id="plain">no href</a>
+		<area id="area" href="/map">
+		<div id="href-non-link" href="/not-a-link"></div>
+		<svg xmlns="http://www.w3.org/2000/svg">
+			<a id="svg-link" href="/vector"></a>
+		</svg>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct {
+		selector string
+		id string
+		want bool
+		specificity cssSpecificity
+	}{
+		{selector: `:link`, id: "anchor", want: true, specificity: cssSpecificity{classes: 1}},
+		{selector: `:any-link`, id: "anchor", want: true, specificity: cssSpecificity{classes: 1}},
+		{selector: `:link`, id: "empty-href", want: true, specificity: cssSpecificity{classes: 1}},
+		{selector: `:any-link`, id: "stylesheet-link", want: true, specificity: cssSpecificity{classes: 1}},
+		{selector: `:link`, id: "area", want: true, specificity: cssSpecificity{classes: 1}},
+		{selector: `:link`, id: "plain", want: false, specificity: cssSpecificity{classes: 1}},
+		{selector: `:any-link`, id: "href-non-link", want: false, specificity: cssSpecificity{classes: 1}},
+		{selector: `:any-link`, id: "svg-link", want: false, specificity: cssSpecificity{classes: 1}},
+		{selector: `:is(:link)`, id: "anchor", want: true, specificity: cssSpecificity{classes: 1}},
+		{selector: `:where(:any-link)`, id: "anchor", want: true, specificity: cssSpecificity{}},
+		{selector: `:not(:any-link)`, id: "plain", want: true, specificity: cssSpecificity{classes: 1}},
+	}
+	for _, tc := range cases {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		node := findCSSMatch(doc.root, "#"+tc.id)
+		if node == nil { t.Fatalf("missing fixture #%s", tc.id) }
+		selector := rules[0].selectors[0]
+		if got := selector.matches(node); got != tc.want {
+			t.Errorf("%q matches #%s = %v, want %v", tc.selector, tc.id, got, tc.want)
+		}
+		if got := selectorSpecificity(selector); got != tc.specificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.specificity)
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 ||
+			roundTrip[0].selectors[0].matches(node) != tc.want ||
+			selectorSpecificity(roundTrip[0].selectors[0]) != tc.specificity {
+			t.Errorf("round-trip %q did not preserve match and specificity", serialized)
+		}
+	}
+
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#anchor", "color", "red"},
+		{"#anchor", "text-decoration", "underline"},
+		{"#anchor", "font-weight", "bold"},
+		{"#empty-href", "outline-color", "green"},
+		{"#area", "border-top-color", "blue"},
+		{"#plain", "background-color", "lavender"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
