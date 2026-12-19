@@ -1,6 +1,6 @@
 # Stage 647 — Structural child pseudos through functional selectors
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 ## Goal
 
@@ -8,10 +8,10 @@ Extend CSS structural pseudo-class regression coverage through `:is()`, `:where(
 
 ## Plan
 
-- [ ] Add `TestCSSStructuralChildFunctionalSelectorsAndCascade` to root `css_test.go`.
-- [ ] Cover first, middle, last, and only-child elements in separate parent sibling sets.
-- [ ] Exercise `:first-child`, `:last-child`, and `:only-child` inside `:is()`, `:where()`, `:not()`, and relative `:has()`.
-- [ ] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
+- [x] Add `TestCSSStructuralChildFunctionalSelectorsAndCascade` to root `css_test.go`.
+- [x] Cover first, middle, last, and only-child elements in separate parent sibling sets.
+- [x] Exercise `:first-child`, `:last-child`, and `:only-child` inside `:is()`, `:where()`, `:not()`, and relative `:has()`.
+- [x] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
 
 ## File placement
@@ -21,6 +21,11 @@ Extend CSS structural pseudo-class regression coverage through `:is()`, `:where(
 - `docs/development/000-development-plan.md` — cumulative plan.
 - `docs/roadmap.md` — roadmap.
 
+## Implementation commit
+
+- Test commit: `2d00fdbc3ea3d22d7a8defa5f5d106ef81f29e12`.
+- No production change; this stage exercises existing structural pseudo-class matching through functional and relative selectors.
+
 ## Validation
 
-Pending implementation and exact-head CI.
+Exact-head Go and CSS fuzz CI pending.
