@@ -12045,3 +12045,123 @@ func TestCSSVarBackedShorthandRestoresInheritedCustomPropertyAfterLocalInvalidat
 		}
 	}
 }
+
+
+func TestCSSVarBackedShorthandFallbackCommentsAndEmptyPayloads(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#nested-comment-fallback {
+				--spacing: var(--missing, /* outer */ var(--also-missing, /* inner */ 6px/**/ 7px));
+				margin: var(--spacing);
+			}
+			#empty-comment-fallback {
+				margin: var(--missing, /* intentionally empty */);
+				margin-left: 13px;
+				padding: var(--also-missing, /* empty nested */ var(--still-missing,));
+			}
+		</style></head><body>
+			<p id="nested-comment-fallback"></p>
+			<p id="empty-comment-fallback"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id string
+		want map[string]string
+	}{
+		{id: "nested-comment-fallback", want: map[string]string{
+			"margin-top": "6px", "margin-right": "7px",
+			"margin-bottom": "6px", "margin-left": "7px",
+		}},
+		{id: "empty-comment-fallback", want: map[string]string{
+			"margin-top": "0", "margin-right": "0",
+			"margin-bottom": "0", "margin-left": "13px",
+			"padding-top": "0", "padding-right": "0",
+			"padding-bottom": "0", "padding-left": "0",
+		}},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for property, want := range tc.want {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, want)
+			}
+		}
+	}
+}
+
+func TestCSSVarBackedShorthandCascadeAcrossStyleBlocks(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head>
+		<style>
+			#later-shorthand {
+				--spacing: 2px 3px;
+				margin: var(--spacing);
+				margin-left: 8px;
+			}
+			#important-shorthand {
+				--spacing: 4px 5px;
+				margin-left: 11px;
+				margin: var(--spacing) !important;
+			}
+			#invalid-later {
+				--spacing: 6px 7px;
+				padding: var(--spacing);
+				padding-left: 12px;
+			}
+		</style>
+		<style>
+			#later-shorthand {
+				--spacing: 4px 5px;
+				margin: var(--spacing);
+				margin-right: 9px;
+			}
+			#important-shorthand {
+				--spacing: 8px 9px;
+				margin-left: 15px;
+			}
+			#invalid-later {
+				--spacing: var(--missing,);
+				padding: var(--spacing);
+				padding-right: 14px;
+			}
+		</style>
+		</head><body>
+			<p id="later-shorthand"></p>
+			<p id="important-shorthand"></p>
+			<p id="invalid-later"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id string
+		want map[string]string
+	}{
+		{id: "later-shorthand", want: map[string]string{
+			"margin-top": "4px", "margin-right": "9px",
+			"margin-bottom": "4px", "margin-left": "5px",
+		}},
+		{id: "important-shorthand", want: map[string]string{
+			"margin-top": "4px", "margin-right": "5px",
+			"margin-bottom": "4px", "margin-left": "5px",
+		}},
+		{id: "invalid-later", want: map[string]string{
+			"padding-top": "0", "padding-right": "14px",
+			"padding-bottom": "0", "padding-left": "0",
+		}},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for property, want := range tc.want {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, want)
+			}
+		}
+	}
+}
