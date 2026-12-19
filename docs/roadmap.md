@@ -6584,3 +6584,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add colocated positive/negative coverage for ASCII and non-ASCII values, `i`/`s` flags, and namespaced attribute-name case sensitivity.
 - [ ] Verify matching and style cascade after parse/serialize/parse; inspect exact-head Go/CSS Fuzz CI.
 - Detailed record: [606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md](development/606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md).
+
+
+### Stage 606 — Namespaced attribute ASCII case-sensitivity
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSNamespacedAttributeASCIICaseSensitivity` in root `css_test.go`.
+- [x] Covered ASCII-only `i` flag folding, non-ASCII case preservation, explicit `s`, and exact namespaced attribute-name matching.
+- [x] Asserted matching, specificity, and computed style after parse/serialize/parse; no production defect demonstrated.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation for test commit `27209cb78d15998c6bd866eb41c3ed108fa823e1` remain pending; CI does not block Stage 607.
+- Detailed record: [606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md](development/606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md).
