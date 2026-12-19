@@ -134,20 +134,20 @@ func parseCSS(source string, baseOrder int) []cssRule {
 			statement := trimCSSWhitespace(source[:semicolon])
 			source = source[semicolon+1:]
 			switch {
-			case strings.HasPrefix(statement, "@charset"):
+			case cssAtRuleName(statement) == "charset":
 				// @charset is only valid before every other statement.
 				if !charsetPrelude {
 					importPrelude = false
 					namespacePrelude = false
 				}
 				charsetPrelude = false
-			case strings.HasPrefix(statement, "@import"):
+			case cssAtRuleName(statement) == "import":
 				// Imports may precede namespace declarations, but not follow them.
 				charsetPrelude = false
 				if !importPrelude {
 					namespacePrelude = false
 				}
-			case strings.HasPrefix(statement, "@namespace"):
+			case cssAtRuleName(statement) == "namespace":
 				charsetPrelude = false
 				importPrelude = false
 				if namespacePrelude {
@@ -229,9 +229,21 @@ func findCSSStatementEnd(source string) int {
 	return -1
 }
 
+func cssAtRuleName(statement string) string {
+	if len(statement) < 2 || statement[0] != '@' { return "" }
+	end := 1
+	for end < len(statement) {
+		r, size := utf8.DecodeRuneInString(statement[end:])
+		if !isCSSNameChar(r) && r != '-' { break }
+		end += size
+	}
+	if end == 1 { return "" }
+	return asciiLower(statement[1:end])
+}
+
 func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, ok bool) {
-	if !strings.HasPrefix(statement, "@namespace") { return "", "", false, false }
-	rest := trimCSSWhitespace(strings.TrimPrefix(statement, "@namespace"))
+	if cssAtRuleName(statement) != "namespace" { return "", "", false, false }
+	rest := trimCSSWhitespace(statement[len("@namespace"):])
 	if rest == "" { return "", "", false, false }
 	if rest[0] != 34 && rest[0] != 39 {
 		end := 0
