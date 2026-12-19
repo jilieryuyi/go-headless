@@ -1,6 +1,6 @@
 # Stage 727 — CSS :dir(auto) URL input-state regression coverage
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
