@@ -3754,3 +3754,23 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact-head Go [50433135282](https://github.com/jilieryuyi/go-headless/actions/runs/50433135282) and CSS fuzz [50433135193](https://github.com/jilieryuyi/go-headless/actions/runs/50433135193) queued; CI does not block Stage 492.
 - Detailed record: [491-stage-2-css-connected-cycle-recovery-inheritance.md](development/491-stage-2-css-connected-cycle-recovery-inheritance.md).
+
+
+
+## Incremental development plan — Stages 492–501
+
+- Stages 492–500: continue the CSS custom-property dependency, fallback-token, bad-string recovery, and stylesheet integration work. Detailed stage records are stored alongside this plan under `docs/development/`; see `docs/roadmap.md` for the recorded implementation and CI outcomes.
+- Stage 501: restore variable-backed shorthand cascade ordering. The implementation commit `3fd970677bc7903b07df019f1436a60cb180345c` seeds authored candidates before expanding variable-backed shorthands; regression coverage is in root `css_test.go`. Exact-head validation is pending.
+
+## Incremental development plan — Stage 502
+
+### Stage 502 — Recover CSS var() fallback scanning around bad strings and comment-like text
+**Status: PLANNED**
+
+- [ ] Inspect the exact-head Go CI result for Stage 501 and separate failures fixed by the candidate-seeding change from remaining independent regressions.
+- [ ] Reproduce the remaining malformed-string/comment-boundary cases in custom-property fallback scanning, especially quoted comment-looking text and recovery after CSS bad-string newlines.
+- [ ] Keep scanner and computed-style regressions in root `css_test.go`, beside `css.go`.
+- [ ] Make the smallest scanner correction that preserves escapes, nested blocks, comments, and fallback comma boundaries.
+- [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` where execution is available; record limitations honestly.
+- [ ] Record exact-head Go and CSS Fuzz CI results. CI failures or queued jobs do not block Stage 503.
+- Detailed record: [502-stage-2-css-var-fallback-bad-string-comment-recovery.md](502-stage-2-css-var-fallback-bad-string-comment-recovery.md).
