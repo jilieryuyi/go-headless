@@ -7213,3 +7213,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Corrected-head Go tests/vet passed on all three platforms.
 - [x] All five bounded CSS fuzz steps passed.
+
+
+## Planned CSS selector progress — Stage 649
+
+- [ ] Exercise filtered forward/reverse An+B sibling indexing nested in functional selectors and relative `:has()`.
+- [ ] Verify match sets, specificity, serialization, and computed-style cascade.
+- [Stage 649 — Filtered An+B pseudos inside functional selectors](development/649-stage-2-css-filtered-nth-functional-selectors.md)
+
+### Historical validation reconciliation — Stages 645–648
+
+- [x] Stage 645–648 Go tests/vet passed on Ubuntu, macOS, and Windows.
+- [x] Stage 645–648 bounded CSS fuzz suites all passed (Stage 647 after correcting singleton expectation).
