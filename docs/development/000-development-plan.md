@@ -6006,3 +6006,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Assert specificity, serialization round-trip, malformed filter rejection, and computed-style cascade in root `css_test.go`.
 - [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
 - Detailed plan: [656-stage-2-css-filtered-nth-child-selectors.md](656-stage-2-css-filtered-nth-child-selectors.md).
+
+
+## Incremental development plan — Stage 657
+- [x] Record language precedence and nearest-inheritance boundaries before implementation.
+- [x] Add regression tests for both attribute orders, nearer XML language declarations, XML-only inheritance, and explicit empty HTML lang.
+- [x] Assert matching, specificity, serialization round-trip, and computed-style cascade in root `css_test.go`.
+- [ ] Run tests to determine whether production behavior needs correction.
+- [ ] Verify exact-head Go/vet matrix and bounded CSS fuzz workflow.
+- Detailed plan: [657-stage-2-css-lang-precedence-inheritance.md](657-stage-2-css-lang-precedence-inheritance.md).
