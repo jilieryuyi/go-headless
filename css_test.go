@@ -24325,3 +24325,50 @@ func TestCSSMultiLayerForgivingSelectorRecoveryPreservesSpecificity(t *testing.T
 		t.Errorf("computed color = %q, want blue", got)
 	}
 }
+
+
+// TestCSSForgivingRecoveryExcludesDiscardedHighSpecificityBranches verifies
+// invalid nested alternatives do not inflate the maximum specificity of an
+// outer forgiving :is(), including after serialization and cascade sorting.
+func TestCSSForgivingRecoveryExcludesDiscardedHighSpecificityBranches(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.valid.active { color: red; }
+		div:is(:not(#never, ), .valid) { color: blue; }
+	</style></head><body>
+		<div id="target" class="valid active"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const source = `div:is(:not(#never, ), .valid)`
+	rules := parseCSS(source+` { color: blue; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatalf("parseCSS(%q) did not retain exactly the valid forgiving branch", source)
+	}
+	wantSpecificity := cssSpecificity{classes: 1, types: 1}
+	if got := selectorSpecificity(rules[0].selectors[0]); got != wantSpecificity {
+		t.Errorf("specificity = %+v, want %+v; discarded #never branch must not contribute", got, wantSpecificity)
+	}
+
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: blue; }`, 0)
+	if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+		t.Fatalf("round-trip selector %q did not parse", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0].selectors[0]); got != wantSpecificity {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, wantSpecificity)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil || !roundTrip[0].selectors[0].matches(target) {
+		t.Fatal("round-trip selector did not match target through surviving .valid alternative")
+	}
+
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "red" {
+		t.Errorf("color = %q, want red; discarded #never specificity must not override .valid.active", got)
+	}
+}
