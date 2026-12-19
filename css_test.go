@@ -30500,3 +30500,65 @@ func TestCSSDirAutoLiveCaseInsensitiveDirectionKeywords(t *testing.T) {
 	assertOuter("ltr")
 	require(":dir(ltr)", boundary, true)
 }
+
+
+func TestCSSDirAutoBidiMarksAndIsolateControls(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="bidi-controls-scope">
+			<div id="bidi-controls-auto" dir="auto"><span id="bidi-controls-text">‎שלום</span></div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#bidi-controls-auto")
+	textNode := findCSSMatch(doc.root, "#bidi-controls-text")
+	scope := findCSSMatch(doc.root, "#bidi-controls-scope")
+	if auto == nil || textNode == nil || scope == nil ||
+		textNode.FirstChild == nil || textNode.FirstChild.Type != xhtml.TextNode {
+		t.Fatal("bidi control directionality fixtures not found")
+	}
+	content := textNode.FirstChild
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+	assertDirection := func(want string) {
+		t.Helper()
+		require(":dir("+want+")", auto, true)
+		other := "rtl"
+		if want == "rtl" {
+			other = "ltr"
+		}
+		require(":dir("+other+")", auto, false)
+		require("div:is(:dir("+want+"))", auto, true)
+		require("div:not(:dir("+other+"))", auto, true)
+		require("section:has(> div#bidi-controls-auto:dir("+want+"))", scope, true)
+	}
+
+	// LRM is bidi class L and therefore the first strong character.
+	assertDirection("ltr")
+	content.Data = "‏English"
+	// RLM is bidi class R and therefore wins over later Latin text.
+	assertDirection("rtl")
+
+	// Isolate initiators and PDI are not strong characters; the first
+	// strong character after them determines automatic direction.
+	content.Data = "⁦⁧⁨⁩שלום"
+	assertDirection("rtl")
+
+	content.Data = "⁦⁧⁨⁩English שלום"
+	assertDirection("ltr")
+
+	content.Data = "‏⁦English⁩"
+	assertDirection("rtl")
+
+	content.Data = "‎⁧שלום⁩"
+	assertDirection("ltr")
+}
