@@ -5538,11 +5538,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 545 — Invalid and repeated namespace declaration recovery
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected namespace binding updates and invalid-declaration handling.
-- [ ] Verify malformed declarations do not create partial prefix bindings.
-- [ ] Verify repeated valid declarations resolve deterministically to the final URI.
+- [x] Verified a malformed declaration with trailing tokens does not create a prefix binding.
+- [x] Verified repeated valid declarations resolve to the final URI.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 546 regardless of CI queue/failure.
