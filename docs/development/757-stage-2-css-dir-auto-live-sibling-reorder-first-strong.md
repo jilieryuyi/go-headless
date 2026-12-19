@@ -25,4 +25,4 @@ Stages 748–756 cover text/subtree insertion, removal, boundary changes, and re
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add sibling reorder / first-strong precedence regression in test commit `d8c3d76eb1b1011b939ac9d70013c0a430e59b35`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50497948783](https://github.com/jilieryuyi/go-headless/actions/runs/50497948783) queued; CSS fuzz [50497948704](https://github.com/jilieryuyi/go-headless/actions/runs/50497948704) queued.
