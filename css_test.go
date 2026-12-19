@@ -14887,3 +14887,38 @@ func TestCSSNamespaceHasNestedFunctionalSelectorsAndCascade(t *testing.T) {
 		t.Errorf(":has(:where()) source-order cascade background-color = %q, want green", got)
 	}
 }
+
+
+// TestCSSNamespaceNthChildOfFiltersPreserveNestedFunctionalContext verifies
+// namespace-aware sibling filtering through nested functional selector lists
+// in forward and reverse structural pseudo-classes.
+func TestCSSNamespaceNthChildOfFiltersPreserveNestedFunctionalContext(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	wrongNamespaceRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	mathCircle := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:math"}
+	target := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg"}
+	parent.AppendChild(mathRect)
+	parent.AppendChild(wrongNamespaceRect)
+	parent.AppendChild(mathCircle)
+	parent.AppendChild(target)
+
+	namespaces := map[string]string{"svg": "urn:svg", "math": "urn:math"}
+	for _, tc := range []struct {
+		selector string
+		node     *xhtml.Node
+		want     bool
+	}{
+		{":nth-child(2 of :is(math|rect, svg|circle))", target, true},
+		{":nth-last-child(1 of :where(math|rect, svg|circle))", target, true},
+		{":nth-child(3 of :not(svg|rect))", target, true},
+		{":nth-child(2 of :is(:not(svg|rect), math|rect))", target, false},
+		{":nth-child(2 of math|rect)", wrongNamespaceRect, false},
+		{":nth-last-child(1 of math|circle)", target, false},
+	} {
+		if got := matchesCSSCompoundWithNamespaces(tc.node, tc.selector, namespaces, nil); got != tc.want {
+			t.Errorf("matchesCSSCompoundWithNamespaces(%q) on namespace %q = %v, want %v",
+				tc.selector, tc.node.Namespace, got, tc.want)
+		}
+	}
+}
