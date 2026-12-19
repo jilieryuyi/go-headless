@@ -498,6 +498,10 @@ func findCSSBlockEnd(source string, open int) int {
 			quote = ch
 			continue
 		}
+		if next, comment := skipCSSComment(argument, i); comment {
+			i = next - 1
+			continue
+		}
 		switch ch {
 		case '(', '[', '{':
 			stack = append(stack, ch)
