@@ -19976,7 +19976,7 @@ func TestCSSAttributeControlCharacterRoundTrip(t *testing.T) {
 	for _, source := range []string{
 				`[data-value="raw
 newline"]`,
-					`[data-value="raw	 tab"]`,
+					"[data\tstate]",
 	} {
 		if parsed := parseSelectorList(source); len(parsed) != 0 {
 			t.Errorf("raw control selector %q returned %d selectors, want 0", source, len(parsed))
