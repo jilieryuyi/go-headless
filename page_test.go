@@ -1307,3 +1307,110 @@ func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t 
 		t.Fatalf("committed title = %q, err = %v; want stable", title, err)
 	}
 }
+
+
+func TestPageOnRequestCallbackNavigationStopsStaleDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<html><head><title>"+strings.TrimPrefix(r.URL.Path, "/")+"</title></head><body></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	reentered := false
+	secondCallbackPaths := make([]string, 0, 2)
+	var nestedErr error
+	page.OnRequest(func(req *http.Request, _ *http.Response) {
+		if req.URL.Path == "/old" && !reentered {
+			reentered = true
+			nestedErr = page.Navigate(context.Background(), server.URL+"/replacement")
+		}
+	})
+	page.OnRequest(func(req *http.Request, _ *http.Response) {
+		secondCallbackPaths = append(secondCallbackPaths, req.URL.Path)
+	})
+	oldResult := make(chan error, 1)
+	go func() { oldResult <- page.Navigate(context.Background(), server.URL+"/old") }()
+	if err := <-oldResult; err == nil {
+		t.Fatal("replaced navigation unexpectedly succeeded")
+	}
+	if nestedErr != nil { t.Fatalf("callback replacement navigation failed: %v", nestedErr) }
+	if len(secondCallbackPaths) != 1 || secondCallbackPaths[0] != "/replacement" {
+		t.Fatalf("second OnRequest callback paths = %v, want only /replacement", secondCallbackPaths)
+	}
+	if title, err := page.Title(); err != nil || title != "replacement" {
+		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
+	}
+}
+
+func TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/old" {
+			_, _ = w.Write([]byte("<html><head><title>old</title></head><body><script>document.title='changed'</script></body></html>"))
+			return
+		}
+		_, _ = w.Write([]byte("<html><head><title>replacement</title></head><body></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	reentered := false
+	var nestedErr error
+	loadCalls := 0
+	page.OnChange(func(*Document) {
+		if !reentered {
+			reentered = true
+			nestedErr = page.Navigate(context.Background(), server.URL+"/replacement")
+		}
+	})
+	page.OnLoad(func(*Page) { loadCalls++ })
+	if err := page.Navigate(context.Background(), server.URL+"/old"); err != nil {
+		t.Fatalf("outer navigation failed: %v", err)
+	}
+	if nestedErr != nil { t.Fatalf("OnChange replacement navigation failed: %v", nestedErr) }
+	if loadCalls != 1 { t.Fatalf("OnLoad calls = %d, want only replacement document", loadCalls) }
+	if title, err := page.Title(); err != nil || title != "replacement" {
+		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
+	}
+}
+
+func TestPageOnLoadCallbackNavigationStopsStaleCallbackBatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<html><head><title>"+strings.TrimPrefix(r.URL.Path, "/")+"</title></head><body></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	reentered := false
+	firstCalls, secondCalls := 0, 0
+	var nestedErr error
+	page.OnLoad(func(*Page) {
+		firstCalls++
+		if !reentered {
+			reentered = true
+			nestedErr = page.Navigate(context.Background(), server.URL+"/replacement")
+		}
+	})
+	page.OnLoad(func(*Page) { secondCalls++ })
+	if err := page.Navigate(context.Background(), server.URL+"/old"); err != nil {
+		t.Fatalf("outer navigation failed: %v", err)
+	}
+	if nestedErr != nil { t.Fatalf("OnLoad replacement navigation failed: %v", nestedErr) }
+	if firstCalls != 2 || secondCalls != 1 {
+		t.Fatalf("OnLoad callback counts = first:%d second:%d, want first:2 second:1", firstCalls, secondCalls)
+	}
+	if title, err := page.Title(); err != nil || title != "replacement" {
+		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
+	}
+}
