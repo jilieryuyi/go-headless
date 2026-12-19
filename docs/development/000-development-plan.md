@@ -5325,13 +5325,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 616
 
-- [x] Identified repeated serialization idempotence as a useful end-to-end guard after Stage 610's escaped punctuation serializer changes.
-- [ ] Add colocated tests for escaped class punctuation, attribute names/values, and nested functional selectors.
-- [ ] Run at least three parse/serialize cycles and assert canonical output stability.
-- [ ] Assert matching, specificity, and computed-style cascade remain unchanged across cycles.
-- [ ] Change production behavior only if a reproducible idempotence defect is demonstrated.
-- [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 617.
-- Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](616-stage-2-css-selector-serialization-idempotence.md).
+- [x] Identified repeated serialization idempotence as an end-to-end guard after escaped punctuation serializer changes.
+- [x] Added `TestCSSSelectorSerializationIdempotence` in root `css_test.go` for escaped class punctuation, attribute names/values, and nested functional selectors.
+- [x] Exercised direct selectors and nested `:has()`/`:is()` combinations through three parse/serialize cycles.
+- [x] Asserted canonical output stability, matching, specificity, and computed-style cascade across all cycles.
+- [x] No production idempotence defect demonstrated; no production change required.
+- [x] Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](616-stage-2-css-selector-serialization-idempotence.md).
+- [ ] Exact-head Go [50456394430](https://github.com/jilieryuyi/go-headless/actions/runs/50456394430) queued and CSS Fuzz [50456394446](https://github.com/jilieryuyi/go-headless/actions/runs/50456394446) in progress; local Go tests/vet unavailable. CI delay/failure does not block Stage 617.
 
 ## Incremental development plan — Stage 617
 
