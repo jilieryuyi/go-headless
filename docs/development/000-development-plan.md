@@ -3594,3 +3594,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact test-head `7626ac5bcaade4a88b3ee2f1fbb9635e033276da`: Go [50430499238](https://github.com/jilieryuyi/go-headless/actions/runs/50430499238) queued; CSS fuzz [50430499188](https://github.com/jilieryuyi/go-headless/actions/runs/50430499188) queued. CI does not block Stage 480.
 - Detailed record: [479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md](development/479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md).
+
+
+## Incremental development plan — Stage 480
+
+### Stage 480 — Resume var() fallback scanning after bad-string newlines
+**Status: PLANNED**
+
+- [ ] Test LF/CR/form-feed bad-string termination inside var() fallback payloads.
+- [ ] Verify function-end scanning, top-level fallback comma splitting, nested custom-property dependency discovery, and runtime substitution agree.
+- [ ] Preserve escaped-newline behavior and keep tests in root `css_test.go` beside `css.go`.
+- [ ] Record focused/full tests, vet, and exact-head CI independently; CI does not block Stage 481.
+- Detailed record: [480-stage-2-css-var-fallback-bad-string-newline-recovery.md](development/480-stage-2-css-var-fallback-bad-string-newline-recovery.md).
