@@ -4846,10 +4846,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 491 — Verify recovery propagation across connected cycle components and inheritance
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Exercise two distinct cyclic components connected by a one-way dependency edge.
-- [ ] Verify fallback recovery and dependent value propagation through descendants.
-- [ ] Verify inherited baselines, local overrides, and unrelated properties remain isolated.
-- [ ] Keep tests beside `css.go` in root `css_test.go`; CI does not block Stage 492.
+- [x] Exercised two distinct cyclic components connected by a one-way dependency edge.
+- [x] Verified fallback recovery and dependent value propagation through descendants.
+- [x] Verified inherited baselines, local overrides, and unrelated properties remain isolated.
+- [x] Kept the test beside `css.go` in root `css_test.go`; no production mismatch was found.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go [50433135282](https://github.com/jilieryuyi/go-headless/actions/runs/50433135282) and CSS fuzz [50433135193](https://github.com/jilieryuyi/go-headless/actions/runs/50433135193) queued; CI does not block Stage 492.
 - Detailed record: [491-stage-2-css-connected-cycle-recovery-inheritance.md](development/491-stage-2-css-connected-cycle-recovery-inheritance.md).
