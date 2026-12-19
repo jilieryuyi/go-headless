@@ -2433,7 +2433,7 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 			language, found = xmlLanguage, true
 		}
 	}
-	language = asciiLower(strings.TrimSpace(language))
+	language = asciiLower(language)
 	tagged := found && language != ""
 	for _, languageRange := range ranges {
 		if languageRange == "" {
