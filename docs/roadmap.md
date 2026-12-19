@@ -8491,3 +8491,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Fixed-head CSS relative-selector fuzz run [50475743607](https://github.com/jilieryuyi/go-headless/actions/runs/50475743607) passed.
 - [x] Documentation-head Go test/vet run [50475925816](https://github.com/jilieryuyi/go-headless/actions/runs/50475925816) passed.
 - [x] Stage 709 accepted and archived.
+
+
+### Stage 710 CI update
+- [x] Exact-head Go test/vet run [50484258902](https://github.com/jilieryuyi/go-headless/actions/runs/50484258902) passed on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz run [50484258883](https://github.com/jilieryuyi/go-headless/actions/runs/50484258883) remains in progress.
