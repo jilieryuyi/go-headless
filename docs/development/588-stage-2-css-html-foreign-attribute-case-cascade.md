@@ -27,3 +27,9 @@ Verify attribute-name case matching differs correctly between HTML elements and 
 
 ## Status
 REGRESSION TEST COMMITTED; CI/LOCAL TEST VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50451187480](https://github.com/jilieryuyi/go-headless/actions/runs/50451187480): queued.
+- CSS relative-selector Fuzz [50451187472](https://github.com/jilieryuyi/go-headless/actions/runs/50451187472): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 589.
