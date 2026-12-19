@@ -4377,10 +4377,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [445-stage-2-css-var-shorthand-invalid-computed-value-cascade-recovery.md](development/445-stage-2-css-var-shorthand-invalid-computed-value-cascade-recovery.md).
 
 ### Stage 446 — CSS variable substitution and CSS-wide rollback keywords
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test `revert` / `revert-layer` produced by custom properties and fallbacks.
-- [ ] Verify invalid substituted keywords apply unset semantics to supported shorthand longhands, preserving cascade metadata.
-- [ ] Cover margin, padding, border-width, and overflow where supported; tests remain in root `css_test.go`.
-- [ ] CI does not block Stage 447.
+- [x] Add `TestCSSVarSubstitutedRollbackKeywordsInvalidateShorthands` in root `css_test.go`.
+- [x] Cover fallback-produced `revert` / `revert-layer` for margin, padding, border-width, and overflow, including escaped identifiers supplied by a custom property and fallback.
+- [x] Fix `css.go`: use the CSS identifier decoder when detecting a substituted CSS-wide keyword, then apply the existing invalid-at-computed-value unset expansion while retaining cascade metadata.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact current-head Go CI and CSS fuzz: [CSS has relative-selector fuzz 50425936616](https://github.com/jilieryuyi/go-headless/actions/runs/50425936616) queued; [Go 50425936790](https://github.com/jilieryuyi/go-headless/actions/runs/50425936790) queued. CI does not block Stage 447.
 - Detailed record: [446-stage-2-css-var-substitution-wide-keyword-rollback.md](development/446-stage-2-css-var-substitution-wide-keyword-rollback.md).
