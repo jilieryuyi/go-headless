@@ -7174,3 +7174,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exercise first/last/only-child structural states through functional selectors and relative matching.
 - [ ] Verify match sets, specificity, serialization, and computed-style cascade.
 - [Stage 647 — Structural child pseudos through functional selectors](development/647-stage-2-css-structural-child-functional-selectors.md)
+
+### Stage 647 implementation update
+
+- [x] Added structural child functional-selector coverage for first, middle, last, and singleton sibling sets.
+- [x] Asserted matching, specificity, serialization, and computed-style cascade.
+- [ ] Exact-head Go/vet/CSS fuzz validation pending.
