@@ -12,8 +12,9 @@ Lock down the selector grammar rule that `:has()` cannot be nested inside anothe
 ## Progress
 - [x] Inspected `normalizeCSSCompound` and `containsCSSHasPseudo`; nested `:has()` is explicitly rejected.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate recovery tests.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasNestedHasForgivingRecovery` in root `css_test.go`.
+- [x] Verified nested `:has()` branches are rejected while a valid sibling relative branch survives; all-nested branches are rejected.
+- [x] No production-code change made; existing `containsCSSHasPseudo` behavior is covered. CI validation remains pending.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 564.
 
 ## Acceptance
@@ -22,4 +23,10 @@ Lock down the selector grammar rule that `:has()` cannot be nested inside anothe
 - All-invalid outer `:has()` selectors are rejected.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50449010964](https://github.com/jilieryuyi/go-headless/actions/runs/50449010964): queued.
+- CSS relative-selector Fuzz [50449010842](https://github.com/jilieryuyi/go-headless/actions/runs/50449010842): queued.
+- CI delays do not block Stage 564.
