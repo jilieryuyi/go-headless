@@ -324,6 +324,29 @@ func consumeCSSNamespacePrefixToken(source string) (int, bool) {
 	return end, true
 }
 
+func consumeCSSNameToken(source string) (int, bool) {
+	end := 0
+	for end < len(source) {
+		if source[end] == '\\' {
+			next := consumeCSSEscape(source, end)
+			if next <= end+1 || next > len(source) {
+				return 0, false
+			}
+			end = next
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(source[end:])
+		if r == utf8.RuneError && size == 1 {
+			return 0, false
+		}
+		if !isCSSNameChar(r) {
+			break
+		}
+		end += size
+	}
+	return end, end > 0
+}
+
 func decodeCSSNamespaceQuotedURI(source string, quote byte) (string, bool) {
 	for i := 0; i < len(source); {
 		if source[i] == '\\' {
@@ -360,7 +383,7 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 	} else {
 		isDefault = true
 	}
-	functionEnd, isFunctionName := consumeCSSNamespacePrefixToken(rest)
+	functionEnd, isFunctionName := consumeCSSNameToken(rest)
 	functionName := ""
 	if isFunctionName {
 		functionName, isFunctionName = decodeCSSIdentifier(rest[:functionEnd])
