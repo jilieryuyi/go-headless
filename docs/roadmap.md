@@ -3813,10 +3813,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 396 — CSS namespace wildcard and attribute selector matching
-**Status: PLANNED; AUDIT COMPLETE**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit namespace-aware type and attribute matching.
 - [x] Review current end-to-end namespace regressions.
 - [x] Add colocated wildcard, empty-namespace, explicit-prefix, and undeclared-prefix type/attribute matching tests (`43dddc9`).
-- [ ] Record tests, vet, exact-head CI, and fuzz results; CI does not block Stage 397.
+- [ ] Record tests and vet plus exact-head CI/fuzz results. Go run [50417880418](https://github.com/jilieryuyi/go-headless/actions/runs/50417880418) is queued; CSS fuzz run [50417880416](https://github.com/jilieryuyi/go-headless/actions/runs/50417880416) is in progress for code/test commit `43dddc9`. CI does not block Stage 397.
 - Detailed record: [396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md](development/396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md).
