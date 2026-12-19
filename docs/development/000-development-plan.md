@@ -4395,3 +4395,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Latest test commit `15ca940b7e7a17c35d0b2608bb25a8c4c3c2850e` has not yet appeared in the Actions run list at refresh time.
 - Most recent prior Go runs remain queued, including [50449081550](https://github.com/jilieryuyi/go-headless/actions/runs/50449081550); Stage 563 CSS Fuzz [50449010842](https://github.com/jilieryuyi/go-headless/actions/runs/50449010842) remains in progress.
 - Do not claim exact-head CI or local Go test/vet success until reported. Continue Stage 565 regardless.
+
+
+## Incremental development plan — Stage 565
+
+- [x] Review the `:has()` nested-pseudo scanner alongside CSS comment tokenization and attribute-selector normalization.
+- [ ] Add colocated regression coverage proving comment contents that resemble `:has()` are ignored in relative-selector arguments, including comments adjacent to attribute-selector tokens.
+- [ ] Verify the valid relative selector still parses and matches the intended element after comment removal.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 566.
+- Detailed record: [565-stage-2-css-has-comment-token-boundaries.md](565-stage-2-css-has-comment-token-boundaries.md).
