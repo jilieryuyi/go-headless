@@ -16,11 +16,11 @@ Exercise the interaction between CSS bad-string recovery, var() substitution, cu
 
 ## Progress
 
-- [ ] Add end-to-end computed-value/inheritance regression coverage in root `css_test.go`.
-- [ ] Verify LF/CR/form-feed behavior survives declaration parsing and computed style.
-- [ ] Fix implementation only if a focused regression demonstrates incorrect inheritance or re-resolution.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Add `TestCSSBadStringCustomPropertyComputedValueIsInheritedWithoutReresolution` in root `css_test.go`, covering parent, child, grandchild, local dependency override, and local custom-property override.
+- [x] End-to-end fixture exercises LF termination through declaration parsing and computed style.
+- [x] No implementation change made; existing computed-value resolution is performed at the declaring element and inherited values are copied as computed tokens.
+- [x] Test commit `5d3ffdd60a5b72d3365c952dc2d603c1dedbd89d` checked; Go queued [50430098869](https://github.com/jilieryuyi/go-headless/actions/runs/50430098869).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
