@@ -23,4 +23,4 @@ Stages 748–750 verify dynamic content and composed-selector updates. This incr
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add boundary insertion/removal regression in test commit `06ede5c07728f33e6506d782c584ca9cd251df01`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50496609537](https://github.com/jilieryuyi/go-headless/actions/runs/50496609537) queued; CSS fuzz [50496609496](https://github.com/jilieryuyi/go-headless/actions/runs/50496609496) in progress.
