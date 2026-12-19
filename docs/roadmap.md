@@ -3748,7 +3748,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 389 — Tokenize escaped namespace URL function names
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify literal-only URL function recognition.
-- [ ] Recognize escaped CSS identifiers decoding to url().
-- [ ] Add colocated escaped URL function regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 390.
+- [x] Recognize escaped CSS identifiers decoding to url() (`70333f2`, scanner correction `81120c1`).
+- [x] Add colocated escaped URL function regressions in css_test.go (`63d653f`).
+- [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD; CI does not block Stage 390.
 - Detailed record: [389-stage-2-css-namespace-url-function-tokenization.md](development/389-stage-2-css-namespace-url-function-tokenization.md).
