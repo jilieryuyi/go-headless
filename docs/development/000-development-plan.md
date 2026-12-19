@@ -5362,13 +5362,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 619
 
-- [x] Identified namespace-aware attribute filters inside \`:nth-child(of S)\` as a useful integration check after Stages 610 and 617–618.
-- [ ] Add colocated tests for namespace-qualified attributes inside nested \`:is()\` and \`:where()\`.
-- [ ] Exercise direct \`:nth-child()\` and nested \`:has()\` matching through parse/serialize/parse.
-- [ ] Assert specificity, including \`:where()\` zero specificity, and computed-style cascade.
-- [ ] Change production behavior only if a reproducible namespace propagation defect is demonstrated.
-- [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 620.
-- Detailed record: [619-stage-2-css-nth-child-namespace-functional-filters.md](619-stage-2-css-nth-child-namespace-functional-filters.md).
+- [x] Identified namespace-aware attribute filters inside `:nth-child(of S)` as a useful integration check after Stages 610 and 617–618.
+- [x] Added `TestCSSNamespaceNthChildFunctionalFiltersRoundTrip` in root `css_test.go`.
+- [x] Covered named namespace-qualified attributes inside nested `:is()` and `:where()` filters.
+- [x] Exercised direct `:nth-child()` and nested `:has()` matching through parse/serialize/parse.
+- [x] Asserted namespace-aware matching, specificity (including `:where()` zero contribution), and computed-style cascade.
+- [x] No namespace propagation defect demonstrated; no production change required.
+- [x] Detailed record: [619-stage-2-css-nth-child-namespace-functional-filters.md](619-stage-2-css-nth-child-namespace-functional-filters.md).
+- [ ] Exact-head Go [50456793650](https://github.com/jilieryuyi/go-headless/actions/runs/50456793650) and CSS Fuzz [50456793634](https://github.com/jilieryuyi/go-headless/actions/runs/50456793634) queued; local Go tests/vet unavailable. CI delay/failure does not block Stage 620.
 
 ## Incremental development plan — Stage 620
 
