@@ -8,13 +8,13 @@
 
 ## Scope and acceptance criteria
 
-- [ ] Replace recursive first-strong DOM traversal with an explicit iterative depth-first traversal.
-- [ ] Preserve preorder/document order and stop at the first strong bidi character.
-- [ ] Preserve root-vs-descendant handling for HTML `bdi`, `script`, `style`, `textarea`, and valid descendant `dir` boundaries.
-- [ ] Preserve foreign-namespace lookalikes as traversable content.
-- [ ] Add a deeply nested DOM regression (at least 12,000 nested elements) and ordering/boundary assertions in root `css_test.go`.
+- [x] Replace recursive first-strong DOM traversal with an explicit iterative depth-first traversal in `css.go` (commit `927ebbc1ba86994a162c5e7cb3224aca6da27555`).
+- [x] Preserve preorder/document order and stop at the first strong bidi character.
+- [x] Preserve root-vs-descendant handling for HTML `bdi`, `script`, `style`, `textarea`, and valid descendant `dir` boundaries.
+- [x] Preserve foreign-namespace lookalikes as traversable content.
+- [x] Add a 12,000-level nested DOM regression plus ordering and boundary assertions in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
 - [ ] Keep production and tests in `css.go` and `css_test.go`; no separate CSS test package.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes; CI delays/failures do not block later increments.
+- [ ] Exact-head Go Test/Vet and CSS fuzz runs are not yet visible for test commit `3327ab232b529f56e02ea461b16a0a865978f3bd`; validation remains pending and does not block continued development.
 
 ## Implementation plan
 
