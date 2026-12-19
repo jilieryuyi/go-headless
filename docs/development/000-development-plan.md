@@ -4480,8 +4480,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 570
 
 - [x] Review selector specificity calculation for comment-stripped functional selector arguments.
-- [ ] Add colocated tests verifying comments do not change specificity in `:is()`, `:where()`, and `:not()` when nested selector branches have different specificity.
-- [ ] Verify `:where()` still contributes zero and `:is()`/`:not()` still use the maximum surviving argument specificity after comments are removed.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 571.
+- [x] Added `TestCSSFunctionalSelectorSpecificityWithComments` in root `css_test.go` for `:is()`, `:not()`, and `:where()` with comment-contained fake branches.
+- [x] Asserted `:is()` and `:not()` retain maximum argument specificity, while `:where()` remains zero-specificity; all selectors also match their intended DOM child.
+- [x] No production change indicated; existing specificity calculation uses normalized selector arguments and ignores comments during tokenization.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 571.
 - Detailed record: [570-stage-2-css-functional-specificity-comments.md](570-stage-2-css-functional-specificity-comments.md).
+
+
+## CI snapshot — Stage 570
+- Go on test commit `c7bed00ffc4da1f9c5daaabfd1fd298f2b6f3e8e`: run [50449661315](https://github.com/jilieryuyi/go-headless/actions/runs/50449661315) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50449661450](https://github.com/jilieryuyi/go-headless/actions/runs/50449661450) **queued**.
+- Stage 569 Go [50449589796](https://github.com/jilieryuyi/go-headless/actions/runs/50449589796) queued; CSS Fuzz [50449589827](https://github.com/jilieryuyi/go-headless/actions/runs/50449589827) in progress.
+- No local Go test/vet result is claimed. Continue Stage 571 while CI runs.
+
+## Incremental development plan — Stage 571
+
+- [x] Review how forgiving `:has()` branch recovery interacts with comments containing commas and unmatched delimiters.
+- [ ] Add colocated tests proving comments containing commas, parentheses, and invalid pseudo-like fragments do not invalidate neighboring valid relative-selector branches.
+- [ ] Verify an unterminated comment invalidates the affected selector safely and does not leak a partially parsed branch.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 572.
+- Detailed record: [571-stage-2-css-has-comment-forgiving-recovery.md](571-stage-2-css-has-comment-forgiving-recovery.md).
