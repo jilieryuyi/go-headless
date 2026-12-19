@@ -25,4 +25,4 @@ Stages 757–758 cover sibling reorder and candidate text mutation at one level.
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add nested boundary / cross-depth order regression in test commit `2495312f2c5afb096a129a53f362638df0385da6`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50498459369](https://github.com/jilieryuyi/go-headless/actions/runs/50498459369) queued; CSS fuzz [50498459393](https://github.com/jilieryuyi/go-headless/actions/runs/50498459393) queued.
