@@ -83,7 +83,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: parse HTML document: %w", err)
 	}
 
-	doc.onChange = func() { p.notifyChange(doc) }
+	pendingChanges := 0
+	doc.onChange = func() { pendingChanges++ }
 	finalURL := parsed
 	if resp.Request != nil && resp.Request.URL != nil {
 		finalURL = resp.Request.URL
@@ -95,6 +96,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.current = finalURL
 	p.status = resp.StatusCode
 	p.headers = resp.Header.Clone()
+	for range pendingChanges {
+		p.notifyChange(doc)
+	}
 	for _, callback := range append([]func(*Page){}, p.onLoad...) { callback(p) }
 	return nil
 }
