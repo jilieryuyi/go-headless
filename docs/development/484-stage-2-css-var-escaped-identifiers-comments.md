@@ -20,7 +20,7 @@ Ensure CSS hexadecimal escapes and comments are processed in the correct order w
 - [x] Added rejection coverage for an escaped newline in a function identifier.
 - [x] Existing shared scanner preserves the raw CSS escape spelling while eliding comments, then decodes the assembled identifier; no implementation change was needed after the cross-path tests.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact-head Go and CSS fuzz CI results pending.
+- [ ] Exact implementation/test head `cfb752e553c3a09171dd30197a59c75db34aa12b`: Go [50431825961](https://github.com/jilieryuyi/go-headless/actions/runs/50431825961) queued; CSS fuzz [50431825971](https://github.com/jilieryuyi/go-headless/actions/runs/50431825971) in progress.
 
 ## Status
 
