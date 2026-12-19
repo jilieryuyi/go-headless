@@ -8850,7 +8850,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 737 — added default-`auto` `bdi` regressions for empty/neutral fallback to LTR and first-strong ordering under RTL ancestors; Go Test/Vet and CSS fuzz passed [50491978586](https://github.com/jilieryuyi/go-headless/actions/runs/50491978586) [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574). Record: [737-stage-2-css-dir-bdi-auto-fallback.md](development/737-stage-2-css-dir-bdi-auto-fallback.md).
 
 
-- [~] Stage 738 — added root-`bdi` `:dir(auto)` coverage for special HTML descendant exclusions, nested `bdi`, valid `dir` boundaries, and invalid `dir` eligibility; exact-head Go Test/Vet and CSS fuzz queued [50492346435](https://github.com/jilieryuyi/go-headless/actions/runs/50492346435) [50492346479](https://github.com/jilieryuyi/go-headless/actions/runs/50492346479). Record: [738-stage-2-css-dir-bdi-descendant-boundaries.md](development/738-stage-2-css-dir-bdi-descendant-boundaries.md).
+- [~] Stage 739 — added root-`bdi` `:dir(auto)` coverage for special HTML descendant exclusions, nested `bdi`, valid `dir` boundaries, and invalid `dir` eligibility; exact-head Go Test/Vet and CSS fuzz queued [50492346435](https://github.com/jilieryuyi/go-headless/actions/runs/50492346435) [50492346479](https://github.com/jilieryuyi/go-headless/actions/runs/50492346479). Record: [739-stage-2-css-dir-bdi-descendant-boundaries.md](development/739-stage-2-css-dir-bdi-descendant-boundaries.md).
 
 
 ### Stage 738 — CSS :dir() live DOM mutation re-evaluation
