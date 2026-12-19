@@ -17,10 +17,12 @@ Declarations containing a valid `var()` function must survive parsing based on s
 
 - [x] Reviewed Go run [50437292697](https://github.com/jilieryuyi/go-headless/actions/runs/50437292697); remaining failures include variable-backed overflow shorthand/longhands and box-model component-count validation.
 - [x] Identified the likely shared cause: `parseCSSDeclarationsWithoutCommentRemoval` calls `validCSSPropertyValue` before substitution even when the value contains `var()`, causing valid placeholder forms such as `overflow: var(--axes)` to be rejected too early.
-- [ ] Implement the narrow validation deferral.
-- [ ] Add a colocated parser regression and verify existing computed-style tests.
-- [ ] Record exact-head Go/CSS Fuzz outcomes.
+- [x] Updated `parseCSSDeclarationsWithoutCommentRemoval` to retain structurally valid var()-backed declarations and defer property-specific grammar checks.
+- [x] Kept eager validation unchanged for declarations without `var()`.
+- [x] Added `TestCSSVarBackedDeclarationsDeferPropertyGrammarValidation` in root `css_test.go`.
+- [ ] Verify existing computed-style overflow and box-model substitution tests in Go CI [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202).
+- [ ] Record CSS Fuzz [50437478389](https://github.com/jilieryuyi/go-headless/actions/runs/50437478389) result.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; CI VALIDATION PENDING.
