@@ -4469,11 +4469,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [454-stage-2-css-var-fallback-comma-and-whitespace-grammar.md](development/454-stage-2-css-var-fallback-comma-and-whitespace-grammar.md).
 
 ### Stage 455 — CSS custom-property name case sensitivity
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit declaration storage, inheritance, and var() lookup for accidental case folding.
-- [ ] Test `--Tone` and `--tone` as distinct custom properties.
-- [ ] Test case-mismatched lookup fallback and escaped-name case preservation.
-- [ ] Keep tests in root `css_test.go`; modify implementation only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 456.
+- [x] Audit declaration storage, inheritance, and var() lookup; exact map-key lookup preserves case.
+- [x] Add `TestCSSCustomPropertyNamesAreCaseSensitive` for `--Tone` and `--tone` as distinct custom properties.
+- [x] Test case-mismatched lookup fallback and escaped-name case preservation.
+- [x] Keep tests in root `css_test.go`; no implementation change was required.
+- [ ] Focused/full tests and vet not independently run; test-head `ea5310fb84ab100417bbcb62460d5a27ba6a43d2`: [Go 50427313991](https://github.com/jilieryuyi/go-headless/actions/runs/50427313991) queued. CI does not block Stage 456.
 - Detailed record: [455-stage-2-css-custom-property-case-sensitivity.md](development/455-stage-2-css-custom-property-case-sensitivity.md).
