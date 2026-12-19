@@ -7156,3 +7156,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added functional-selector regression coverage for checked, default, and indeterminate states, including relative `:has()` matching.
 - [x] Asserted match sets, specificity, serialization, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS fuzz validation pending.
+
+## Planned CSS selector progress — Stage 646
+
+- [ ] Exercise readonly/readwrite/placeholder-shown through functional selectors and `:has()`.
+- [ ] Verify matching, specificity, serialization, and computed-style cascade.
+- [Stage 646 — Editable and placeholder states through functional selectors](development/646-stage-2-css-editable-placeholder-functional-selectors.md)
