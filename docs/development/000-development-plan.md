@@ -3572,10 +3572,12 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 449
 
 ### Stage 449 — CSS custom-property reset semantics and shorthand keyword substitution
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Cover multilevel custom-property `initial`, `inherit`, and `unset` semantics.
-- [ ] Verify CSS-wide keyword text produced by `var()` does not acquire authored-keyword semantics.
-- [ ] Verify invalid var()-backed shorthand longhand reset behavior with importance and cascade.
-- [ ] Keep tests in root `css_test.go`; CI does not block Stage 450.
+- [x] Add `TestCSSCustomPropertyWideKeywordsAcrossInheritanceLevels` for custom-property `initial`, `inherit`, and `unset` over multiple ancestor levels, including fallback consumption after initial reset.
+- [x] Add `TestCSSVarSubstitutedWideKeywordsDoNotGainAuthoredSemantics`; keyword tokens are produced through a missing-reference fallback so the test exercises literal substituted component data rather than authored custom-property-wide declarations.
+- [x] Add `TestCSSVarSubstitutedWideKeywordShorthandRespectsCascade` for invalid shorthand unset behavior, important-vs-normal declarations, and later important longhand override.
+- [x] Audit of `computeNodeStyleCached`, `applyCSSWideValue`, and shorthand candidate expansion found behavior consistent with these cases; no implementation change was justified by static review alone.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head CI for `e2ddc21cea0832bcfe1b73a9377b690b58123ab2`: [Go 50426628722](https://github.com/jilieryuyi/go-headless/actions/runs/50426628722) queued; [CSS fuzz 50426628698](https://github.com/jilieryuyi/go-headless/actions/runs/50426628698) queued. CI does not block Stage 450.
 - Detailed record: [449-stage-2-css-custom-property-reset-and-shorthand-keywords.md](development/449-stage-2-css-custom-property-reset-and-shorthand-keywords.md).
