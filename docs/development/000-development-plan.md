@@ -7171,3 +7171,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for supplementary RTL Adlam and LTR Deseret scalars, neutral prefixes, precedence in both orders, and live text mutation with composed selectors (test commit `66a071acbc80711d815e060413cef31bb3b1d321`).
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
 - Detailed record: [766-stage-2-css-dir-auto-supplementary-plane-first-strong.md](766-stage-2-css-dir-auto-supplementary-plane-first-strong.md).
+
+
+## Incremental development plan — Stage 767
+
+- [x] Archive live case-insensitive direction keyword plan before implementation.
+- [x] Add root `css_test.go` coverage for uppercase/mixed-case `LTR`, `AUTO`, and `RTL`, invalid and removed values, outer scan boundaries, and composed selectors (test commit `2af78745f428d85d1c63b3456da92bd98ab713a3`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [767-stage-2-css-dir-auto-live-case-insensitive-dir-keywords.md](767-stage-2-css-dir-auto-live-case-insensitive-dir-keywords.md).
