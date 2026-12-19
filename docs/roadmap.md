@@ -4711,11 +4711,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 479 — Preserve computed custom-property inheritance after CR and form-feed bad strings
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Extend Stage 478's end-to-end regression to CR and form-feed bad-string terminators.
-- [ ] Verify parent-side `var(--tone)` resolution, child/grandchild inherited computed values, and child-local override resolution.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet where available; CI remains non-blocking for development.
-- [ ] Record exact-head Go and CSS fuzz results; CI does not block Stage 480.
+- [x] Add `TestCSSBadStringCustomPropertyComputedValueInheritanceAcrossCRAndFormFeed` in root `css_test.go`.
+- [x] Verify parent-side `var(--tone)` resolution, child/grandchild inherited computed values, and child-local override resolution for CR and form-feed.
+- [x] Keep tests in root `css_test.go`; no `css.go` change was justified without failing execution evidence.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go and CSS fuzz results pending for test commit `1e908bb924949985bc34571e5df9759301c318ac`; CI does not block Stage 480.
 - Detailed record: [479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md](development/479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md).
