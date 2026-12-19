@@ -5168,3 +5168,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet where available.
 - [x] Triggered Go [50441071052](https://github.com/jilieryuyi/go-headless/actions/runs/50441071052) and CSS Fuzz [50441071028](https://github.com/jilieryuyi/go-headless/actions/runs/50441071028); both queued at last check.
 - Detailed record: [519-stage-2-css-selector-list-string-recovery.md](development/519-stage-2-css-selector-list-string-recovery.md).
+
+
+### Stage 520 — Escaped delimiters in nested selector-list parsing
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added escaped identifier and nested functional selector comma-boundary tests.
+- [x] Covered escaped quotes and commas inside nested attribute selectors.
+- [ ] Verify exact-commit CI jobs; workflow lookup did not yet return runs.
+- Detailed record: [520-stage-2-css-escaped-nested-selector-delimiters.md](development/520-stage-2-css-escaped-nested-selector-delimiters.md).
