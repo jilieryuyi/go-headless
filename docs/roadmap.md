@@ -7144,3 +7144,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 643 Go/vet passed on all platforms; four bounded fuzz steps passed, one remained running.
 - [x] Stage 644 Go/vet passed on all three platforms.
 - [ ] Stage 644 CSS fuzz remains in progress.
+
+## Planned CSS selector progress — Stage 645
+
+- [ ] Exercise checked/default/indeterminate pseudo-classes through functional selectors and relative matching.
+- [ ] Verify match sets, specificity, serialization, and computed-style cascade.
+- [Stage 645 — Checked, default, and indeterminate state functional selectors](development/645-stage-2-css-checked-default-indeterminate-functional-selectors.md)
