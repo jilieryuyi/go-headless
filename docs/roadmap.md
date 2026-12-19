@@ -4224,9 +4224,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 430 — CSS variable-backed border shorthand style and color token isolation
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 428–429 cover named widths, supported pixel lengths, unitless zero, and case-insensitive matching.
-- [ ] Add root `css_test.go` tests for token order and style/color isolation in variable-backed `border` shorthand.
-- [ ] Fix only demonstrated token-classification gaps; track Go CI and CSS fuzz independently. CI does not block Stage 431.
+- [x] Add `TestCSSVarBorderShorthandWidthExtractionIgnoresStyleAndColorOrder` in root `css_test.go` (`2cd9766`) for width-first/last, hex-color ordering, and style/color-only values.
+- [x] Existing classification extracts the unique width regardless of token order and ignores style/color tokens; no implementation change required.
+- [ ] CI pending for test commit; latest CSS fuzz [50422990908](https://github.com/jilieryuyi/go-headless/actions/runs/50422990908) was in progress. Local tests/vet not run. CI does not block Stage 431.
 - Detailed record: [430-stage-2-css-var-border-style-color-isolation.md](development/430-stage-2-css-var-border-style-color-isolation.md).
