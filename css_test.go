@@ -25444,7 +25444,11 @@ func TestCSSNotIsForgivingNestedHasRecovery(t *testing.T) {
 	}
 
 	blockedRoot := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
-	blockedAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	blockedAnchor := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "blocked"}},
+	}
 	blockedRoot.AppendChild(blockedAnchor)
 	blockedAnchor.AppendChild(&xhtml.Node{
 		Type: xhtml.ElementNode,
