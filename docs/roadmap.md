@@ -7438,3 +7438,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify empty and neighboring anchors cannot borrow another element's descendants.
 - [x] Preserve specificity, serialization round-trip, and computed-style cascade.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+
+### Stage 659 final validation
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows.
+- [x] All five bounded CSS fuzz steps passed.
