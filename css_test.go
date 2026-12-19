@@ -24021,3 +24021,56 @@ func TestCSSHasAdjacentAndGeneralSiblingScopeBranches(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSHasRelativeBranchOrderInvariance verifies reordering mixed relative
+// branches does not change matching or maximum-argument specificity.
+func TestCSSHasRelativeBranchOrderInvariance(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+		<div id="child"><span class="child"></span></div>
+		<div id="adjacent"></div><aside id="next"></aside>
+		<div id="general"></div><aside></aside><p class="later"></p>
+		<div id="neither"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	selectors := []string{
+		`:has(:scope > .child, :scope + #next, :scope ~ .later)`,
+		`:has(:scope ~ .later, :scope + #next, :scope > .child)`,
+		`:has(:scope + #next, :scope > .child, :scope ~ .later)`,
+	}
+	parsed := make([]cssSelector, 0, len(selectors))
+	for _, source := range selectors {
+		rules := parseCSS(source+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", source)
+		}
+		parsed = append(parsed, rules[0].selectors[0])
+	}
+	wantSpecificity := cssSpecificity{ids: 1, classes: 1}
+	for i, selector := range parsed {
+		if got := selectorSpecificity(selector); got != wantSpecificity {
+			t.Errorf("selector %q specificity = %+v, want %+v", selectors[i], got, wantSpecificity)
+		}
+	}
+	for _, tc := range []struct {
+		id string
+		want bool
+	}{
+		{id: "child", want: true},
+		{id: "adjacent", want: true},
+		{id: "general", want: true},
+		{id: "neither", want: false},
+	} {
+		node := findCSSMatch(doc.root, "#"+tc.id)
+		if node == nil {
+			t.Fatalf("missing fixture #%s", tc.id)
+		}
+		for i, selector := range parsed {
+			if got := selector.matches(node); got != tc.want {
+				t.Errorf("selector order %d (%q) matches #%s = %v, want %v", i, selectors[i], tc.id, got, tc.want)
+			}
+		}
+	}
+}
