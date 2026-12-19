@@ -6425,3 +6425,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Fixed-head Go test/vet run `50473296422` passed on Ubuntu, macOS, and Windows.
 - [x] Earlier test-only run `50473280903` failed on the new regression cases as expected because that commit intentionally preceded the production fix; the subsequent fixed-head run passed on all platforms.
 - [ ] Fixed-head CSS fuzz validation pending; the earlier fuzz run `50473280923` started on the test-only commit.
+
+
+### Stage 707 expanded validation
+- [x] Added `:where(:lang())` foreign-namespace inheritance, zero-specificity, cascade, and round-trip coverage (commit `dff5b7af72e79c969da835fac425a27ec4c1f510`).
+- [x] Latest expanded-test run `50473483742`: Ubuntu and macOS passed; Windows in progress.
+- [ ] CSS fuzz run `50473483752` in progress on a head that includes the production fix.
