@@ -6960,3 +6960,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted matching, specificity round-trip, and computed style.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 635 — Maximum :has() specificity inside nth filters](development/635-stage-2-css-nth-filter-has-specificity.md)
+
+
+## Validation checkpoint — cumulative commit 52b3842
+
+- [x] Go tests passed on Ubuntu, Windows, and macOS.
+- [x] Go vet passed on Ubuntu, Windows, and macOS.
+- [x] Includes CSS regression additions through Stage 634 and the corrected Stage 623 namespace-attribute fixtures.
+- [ ] CSS relative-selector fuzz was still in progress at the last check; Stage 635 remains pending validation.
