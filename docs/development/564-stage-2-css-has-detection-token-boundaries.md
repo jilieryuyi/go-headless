@@ -12,8 +12,9 @@ Ensure nested-`:has()` detection recognizes actual pseudo-class tokens rather th
 ## Progress
 - [x] Reviewed `containsCSSHasPseudo` handling of escapes, comments, and attribute-value strings.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate token-boundary regression cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers` in root `css_test.go`.
+- [x] Covered a quoted attribute value containing `:has(` and an escaped class identifier resembling a pseudo-class; both are expected to remain valid and match.
+- [x] No production-code change indicated by source inspection; CI validation remains pending.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 565.
 
 ## Acceptance
@@ -22,4 +23,9 @@ Ensure nested-`:has()` detection recognizes actual pseudo-class tokens rather th
 - Both selectors still match their intended elements.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Latest test commit `15ca940b7e7a17c35d0b2608bb25a8c4c3c2850e` had no Actions run visible at refresh time.
+- Prior Go runs are queued; Stage 563 CSS Fuzz [50449010842](https://github.com/jilieryuyi/go-headless/actions/runs/50449010842) remains in progress.
