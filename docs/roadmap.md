@@ -4943,11 +4943,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 500 — Trace bad-string custom properties through stylesheet parsing
-**Status: IN PROGRESS; PUBLIC-API VALIDATION PENDING**
+**Status: FIX IDENTIFIED; FIXTURE CORRECTED; VALIDATION PENDING**
 
 - [x] Added stylesheet-rule and HTML style-element extraction regressions, including parent/child/grandchild inheritance and sibling override scenarios in root `css_test.go`.
 - [x] Added `Document.ComputedStyle` API assertions to compare public API behavior with lower-level `computeNodeStyle` results.
-- [x] Go [50434891325](https://github.com/jilieryuyi/go-headless/actions/runs/50434891325) failed Ubuntu/Windows on multiple variable-backed shorthand and malformed-token tests and the original bad-string inheritance test; the lower-level Stage 500 integration regression did not appear in the failure list.
+- [x] Diagnosed the original bad-string inheritance fixture: it used a literal `\\n` (backslash plus `n`) rather than an actual LF (`\n`), so the CSS string never terminated and the stylesheet correctly produced zero rules. Corrected the fixture; the separate Stage 500 lower-level and public-API integration checks pass in the earlier run.
+- [x] Go [50434891325](https://github.com/jilieryuyi/go-headless/actions/runs/50434891325) also failed Ubuntu/Windows on existing variable-backed shorthand and malformed-token tests.
 - [x] CSS Fuzz [50434891299](https://github.com/jilieryuyi/go-headless/actions/runs/50434891299) passed relative-selector, comment-removal, and custom-property cycle-graph fuzz stages; declaration-scanner fuzz was still running when checked.
 - [x] Initial public-API validation [50435169411](https://github.com/jilieryuyi/go-headless/actions/runs/50435169411) failed at compilation because an over-broad test-only replacement changed unrelated loop variables; no tests ran, and CSS Fuzz [50435169364](https://github.com/jilieryuyi/go-headless/actions/runs/50435169364) was skipped. Restored the affected loops.
 - [ ] Revalidate corrected exact-head Go [50435268341](https://github.com/jilieryuyi/go-headless/actions/runs/50435268341) and CSS Fuzz [50435268297](https://github.com/jilieryuyi/go-headless/actions/runs/50435268297); CI does not block Stage 501.
