@@ -4220,7 +4220,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 555
 
 - [x] Plan branch-order invariance coverage for `:has()` selector lists spanning descendant and sibling candidate regions.
-- [ ] Add colocated `css_test.go` tests for branch-order reversal and namespace-negative controls.
-- [ ] Fix production behavior only if tests demonstrate a defect.
+- [x] Added `TestCSSHasMixedRegionSelectorListOrder` to root `css_test.go` for branch-order reversal and namespace-negative controls.
+- [x] No production-code change was required.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 556.
 - Detailed record: [555-stage-2-css-has-mixed-region-selector-lists.md](555-stage-2-css-has-mixed-region-selector-lists.md).
+
+
+## Stage 555 implementation progress
+
+- [x] Added both selector-list branch orders spanning descendant and following-sibling candidate regions.
+- [x] Added negative controls for absent child branches and wrong-namespace sibling descendants.
+- [ ] Record exact-head Go, vet, and CSS Fuzz outcomes; failures/queue delays do not block Stage 556.

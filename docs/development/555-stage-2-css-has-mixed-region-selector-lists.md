@@ -11,9 +11,9 @@ Verify selector-list branches in `:has()` are evaluated consistently when they t
 
 ## Progress
 - [x] Inspected `matchesCSSHas` region classification and confirmed descendant and sibling candidate regions are traversed separately.
-- [ ] Add branch-order invariance tests spanning direct-child and following-sibling descendant regions.
-- [ ] Add negative namespace and absent-branch controls.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasMixedRegionSelectorListOrder` to compare direct-child and following-sibling descendant branches in both orders.
+- [x] Added negative controls for a missing child branch and a sibling subtree containing only a wrong-namespace target.
+- [x] No production-code defect demonstrated; existing region traversal is retained.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 556 regardless of CI queue/failure.
 
@@ -23,4 +23,4 @@ Verify selector-list branches in `:has()` are evaluated consistently when they t
 - Wrong-namespace sibling descendants do not satisfy namespace-qualified branches.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.

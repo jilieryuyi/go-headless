@@ -5677,7 +5677,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified `+` then `~` and `~` then `+` chains with namespace-qualified targets.
 - [x] Verified nested `:is()` and selector lists mixing leading `+` and `~` branches.
 - [x] Added negative cases for wrong sibling order and namespace mismatches, plus a non-adjacent target control.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] No production-code change was needed.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 554 regardless of CI queue/failure.
 - Detailed record: [553-stage-2-css-has-mixed-sibling-combinators.md](development/553-stage-2-css-has-mixed-sibling-combinators.md).
@@ -5701,11 +5701,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 555 — Mixed-region `:has()` selector-list evaluation order
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected `:has()` region classification and separate descendant/sibling candidate traversal.
-- [ ] Verify branch-order invariance for direct-child and following-sibling descendant branches.
-- [ ] Verify wrong-namespace sibling descendants and absent branches remain negative.
+- [x] Verified branch-order invariance for direct-child and following-sibling descendant branches.
+- [x] Added negative controls for wrong-namespace sibling descendants and absent child branches.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 556 regardless of CI queue/failure.
