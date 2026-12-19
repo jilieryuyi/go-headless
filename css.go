@@ -439,6 +439,10 @@ func findCSSBlockStart(source string) int {
 			quote = ch
 			continue
 		}
+		if next, comment := skipCSSComment(argument, i); comment {
+			i = next - 1
+			continue
+		}
 		switch ch {
 		case '(', '[':
 			stack = append(stack, ch)
@@ -4419,10 +4423,6 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 	stack := make([]byte, 0, 4)
 	quote := byte(0)
 	for i := 0; i < len(argument); i++ {
-		if next, comment := skipCSSComment(argument, i); comment {
-			i = next - 1
-			continue
-		}
 		ch := argument[i]
 		if ch == '\\' {
 			next := consumeCSSEscape(argument, i)
