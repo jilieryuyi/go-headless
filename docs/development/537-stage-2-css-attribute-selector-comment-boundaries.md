@@ -21,7 +21,9 @@ Verify comment removal around attribute-selector operators, quoted values, and c
 - [x] Corrected a stale rule-count assertion found by Go run 4614.
 - [x] Stage 537-specific assertions were corrected; later run 4628 failures came from a neighboring namespace fixture that was accidentally edited while adjusting Stage 538 coverage.
 - [x] Restored the pre-existing unqualified `href` fixture in commit `b6b74bb`.
-- [ ] Validate current exact HEAD; latest workflow runs were not yet visible. Continue Stage 538/539 regardless of queue or failure.
+- [x] Exact-head Go run [4635](https://github.com/jilieryuyi/go-headless/actions/runs/50444909881): Ubuntu and Windows passed; macOS remained queued.
+- [x] Exact-head CSS Fuzz run [770](https://github.com/jilieryuyi/go-headless/actions/runs/50444909800) was still running at last check.
+- [ ] Complete macOS and CSS Fuzz validation; continue Stage 540 regardless of queue or failure.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
