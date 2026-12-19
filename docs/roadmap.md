@@ -8415,13 +8415,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 707 CI update
 - [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50473296422](https://github.com/jilieryuyi/go-headless/actions/runs/50473296422)).
 - [x] Test-only run [50473280903](https://github.com/jilieryuyi/go-headless/actions/runs/50473280903) exposed the intended regressions before the fix; the subsequent fixed-head run passed all platforms.
-- [ ] Fixed-head CSS fuzz validation pending; test-only fuzz run [50473280923](https://github.com/jilieryuyi/go-headless/actions/runs/50473280923) started before the production fix.
+- [x] Fixed-head CSS fuzz passed (run [50473483752](https://github.com/jilieryuyi/go-headless/actions/runs/50473483752)); earlier test-only fuzz run [50473280923](https://github.com/jilieryuyi/go-headless/actions/runs/50473280923) predates the fix.
 
 
 ### Stage 707 expanded validation
 - [x] Added `:where(:lang())` foreign-namespace inheritance, zero-specificity, cascade, and round-trip coverage (commit `dff5b7af72e79c969da835fac425a27ec4c1f510`).
-- [x] Latest expanded-test run [50473483742](https://github.com/jilieryuyi/go-headless/actions/runs/50473483742): Ubuntu/macOS passed; Windows in progress.
-- [ ] CSS fuzz run [50473483752](https://github.com/jilieryuyi/go-headless/actions/runs/50473483752) in progress on a head including the production fix.
+- [x] Latest expanded-test run [50473483742](https://github.com/jilieryuyi/go-headless/actions/runs/50473483742): Ubuntu, macOS, and Windows passed.
+- [x] CSS fuzz run [50473483752](https://github.com/jilieryuyi/go-headless/actions/runs/50473483752) passed on a head including the production fix.
 
 
 ## Stage 707 accepted
@@ -8432,7 +8432,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ## Stage 708 — CSS :lang() extended language-range filtering
 - [x] Added tests for RFC 4647 extended filtering, wildcard subtags, empty ranges, singleton boundaries, and whitespace preservation.
 - [x] Implemented extended filtering and fixed selector normalization to preserve quoted wildcard/empty ranges.
-- [ ] Fixed-head Go test/vet and CSS fuzz CI pending; initial CI exposed an empty-range normalization regression that has since been fixed.
+- [x] Fixed-head Go test/vet run [50474062994](https://github.com/jilieryuyi/go-headless/actions/runs/50474062994) and CSS fuzz run [50474062968](https://github.com/jilieryuyi/go-headless/actions/runs/50474062968) passed after fixing empty-range normalization.
 - Detailed record: [708-stage-2-css-lang-extended-filtering.md](development/708-stage-2-css-lang-extended-filtering.md).
 
 
@@ -8456,7 +8456,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ## Stage 709 implementation checkpoint
 - [x] Added BCP 47 alias/extlang/suppress-script/wildcard-region regressions in root `css_test.go`.
 - [x] Implemented BCP 47 canonicalization using existing x/text v0.23 and preserved wildcard positions.
-- [ ] Fixed-head Go test/vet [50474460442](https://github.com/jilieryuyi/go-headless/actions/runs/50474460442) and CSS fuzz [50474460432](https://github.com/jilieryuyi/go-headless/actions/runs/50474460432) in progress.
+- [x] Subsequent fixed-head CI on commit `acad9ac6` passed Go on all three platforms and CSS fuzz in run [50475172290](https://github.com/jilieryuyi/go-headless/actions/runs/50475172290).
 - Detailed record: [709-stage-2-css-lang-bcp47-canonicalization.md](development/709-stage-2-css-lang-bcp47-canonicalization.md).
 
 
