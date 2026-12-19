@@ -31,5 +31,5 @@ The HTML Standard defines a specific set of input type states whose automatic di
 
 ## CI
 
-- [ ] Go Test/Vet [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) queued.
-- [ ] CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) queued.
+- [ ] Go Test/Vet [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) running.
+- [ ] CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) running.
