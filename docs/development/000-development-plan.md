@@ -4400,8 +4400,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 565
 
 - [x] Review the `:has()` nested-pseudo scanner alongside CSS comment tokenization and attribute-selector normalization.
-- [ ] Add colocated regression coverage proving comment contents that resemble `:has()` are ignored in relative-selector arguments, including comments adjacent to attribute-selector tokens.
-- [ ] Verify the valid relative selector still parses and matches the intended element after comment removal.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 566.
+- [x] Added `TestCSSHasDetectionIgnoresCommentContents` in root `css_test.go`, covering comments with fake nested `:has()` tokens in relative arguments and adjacent to attribute-selector names/operators.
+- [x] The attribute-selector case exposed a real defect: `normalizeCSSAttributeSelector` passed comments directly to `parseCSSAttributeSelector`, rejecting otherwise valid selectors.
+- [x] Fixed `normalizeCSSAttributeSelector` to remove CSS comments before parsing while preserving quoted strings and escapes via `removeCSSComments`.
+- [x] Archived detailed results and updated roadmap; exact-head Go/CSS Fuzz CI is queued and does not block Stage 566.
 - Detailed record: [565-stage-2-css-has-comment-token-boundaries.md](565-stage-2-css-has-comment-token-boundaries.md).
+
+
+## CI snapshot — Stage 565
+- Go on implementation commit `386f56f9c9b51e9ec15a8cc9af751b7b76ce47aa`: run [50449309436](https://github.com/jilieryuyi/go-headless/actions/runs/50449309436) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50449309482](https://github.com/jilieryuyi/go-headless/actions/runs/50449309482) **queued**.
+- Test-only commit `07ca3f2a2a5063100a4cb31224e9f676fe12bf45`: Go [50449273493](https://github.com/jilieryuyi/go-headless/actions/runs/50449273493) queued; CSS Fuzz [50449273516](https://github.com/jilieryuyi/go-headless/actions/runs/50449273516) in progress.
+- No local Go test/vet result is claimed. Continue Stage 566 while CI runs.
+
+## Incremental development plan — Stage 566
+
+- [x] Review comment stripping in `normalizeCSSAttributeSelector` and confirm `removeCSSComments` preserves quoted strings and CSS escapes.
+- [ ] Add colocated tests for comments around attribute matcher/operator/value/flag boundaries.
+- [ ] Verify comment-like text inside quoted attribute values is preserved literally and still matches case-sensitive/case-insensitive selector semantics.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 567.
+- Detailed record: [566-stage-2-css-attribute-comment-tokenization.md](566-stage-2-css-attribute-comment-tokenization.md).
