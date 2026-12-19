@@ -3671,3 +3671,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated uppercase and keyword-boundary regressions in css_test.go (`007f553`).
 - [ ] Verify tests, vet, and CSS fuzzing; initial runs [50414665514](https://github.com/jilieryuyi/go-headless/actions/runs/50414665514) and [50414665673](https://github.com/jilieryuyi/go-headless/actions/runs/50414665673) are for the implementation commit; test-commit validation is pending; CI does not block Stage 381.
 - Detailed record: [380-stage-2-css-at-rule-keyword-tokenization.md](development/380-stage-2-css-at-rule-keyword-tokenization.md).
+
+
+### Stage 381 — Case-insensitive CSS namespace URL function
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify case-sensitive `url(` detection in namespace URI declarations.
+- [ ] Make URL function token matching ASCII case-insensitive.
+- [ ] Add colocated URL-case and malformed-form regressions in css_test.go.
+- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 382.
+- Detailed record: [381-stage-2-css-namespace-url-function-case.md](development/381-stage-2-css-namespace-url-function-case.md).
