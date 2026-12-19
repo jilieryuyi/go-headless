@@ -20199,6 +20199,11 @@ func TestCSSFunctionalEscapedIdentifierRoundTrip(t *testing.T) {
 		Attr: []xhtml.Attribute{{Key: "class", Val: className}},
 	}
 	node.AppendChild(child)
+	node.AppendChild(&xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "other"}},
+	})
 
 	selectors := []string{
 		`section:has(> ` + escapedClass + `)`,
