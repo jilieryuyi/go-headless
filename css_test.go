@@ -15217,3 +15217,47 @@ func TestCSSSelectorTokenizerPreservesEscapedCombinators(t *testing.T) {
 		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", source, got, ok, want)
 	}
 }
+
+// TestCSSSelectorHexEscapesKeepStructuralCharactersInIdentifiers verifies
+// hexadecimal escapes for structural punctuation do not split selector lists.
+func TestCSSSelectorHexEscapesKeepStructuralCharactersInIdentifiers(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		source string
+		first  string
+	}{
+		{name: "comma", source: "#foo\\2c bar, #tail", first: "#foo\\2c bar"},
+		{name: "greater-than", source: "#foo\\3e bar, #tail", first: "#foo\\3e bar"},
+		{name: "opening-parenthesis", source: "#foo\\28 bar, #tail", first: "#foo\\28 bar"},
+		{name: "closing-bracket", source: "#foo\\5d bar, #tail", first: "#foo\\5d bar"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := splitCSS(tc.source, ',')
+			if len(got) != 2 || got[0] != tc.first || got[1] != "#tail" {
+				t.Fatalf("splitCSS(%q) = %#v, want [%q #tail]", tc.source, got, tc.first)
+			}
+		})
+	}
+}
+
+// TestCSSSelectorHexEscapeTerminatorIsNotDescendantWhitespace verifies the
+// optional whitespace consumed by a hexadecimal escape stays with that escape.
+func TestCSSSelectorHexEscapeTerminatorIsNotDescendantWhitespace(t *testing.T) {
+	source := "#foo\\3e bar > .child"
+	got, ok := tokenizeCSSSelector(source)
+	want := []string{"#foo\\3e bar", ">", ".child"}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", source, got, ok, want)
+	}
+}
+
+// TestCSSNestedSelectorHexEscapesDoNotSplitOuterList verifies an escaped comma
+// inside a nested functional selector does not create an outer selector branch.
+func TestCSSNestedSelectorHexEscapesDoNotSplitOuterList(t *testing.T) {
+	source := ":is(#foo\\2c bar, .fallback), #tail"
+	got := splitCSS(source, ',')
+	want := []string{":is(#foo\\2c bar, .fallback)", "#tail"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("splitCSS(%q) = %#v, want %#v", source, got, want)
+	}
+}
