@@ -37,3 +37,10 @@ Exact-head Go and CSS fuzz CI pending.
 - Initial Stage 643 test commit `327e39513116b89b5baf44a814746f346dd30973` exposed an incorrect specificity expectation: `:nth-child()` contributes its own pseudo-class specificity in addition to the maximum specificity of its `of` filter.
 - Updated both nth-filter expectations to two class components plus one type component in `e60e810a49368a72ac79e58afadc64cb1d4e8a2f`.
 - No production behavior change was required; exact-head rerun pending.
+
+
+## Corrected-head validation
+
+- [x] Corrected commit `e60e810a49368a72ac79e58afadc64cb1d4e8a2f`: Go tests and `go vet` passed on Ubuntu and macOS.
+- [x] Windows Go tests and `go vet` steps passed for the same commit; job cleanup was completing at the last check.
+- [ ] CSS relative-selector fuzz workflow remained in progress.
