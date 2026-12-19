@@ -1,0 +1,34 @@
+# Stage 718 — CSS :dir() automatic-directionality scope boundaries
+
+**Status: IMPLEMENTED — exact-head verification pending**
+
+## Context
+
+Stage 717 added bounded `:dir(ltr|rtl)` matching and first-strong handling for `dir=auto`. A source audit found two HTML directionality boundaries that the first implementation did not model: nested directionality scopes must not contribute text to an ancestor's first-strong scan, and `bdi` has automatic directionality when its `dir` attribute is missing or invalid.
+
+The HTML Standard defines directionality for `dir=auto` and `bdi`; see [WHATWG HTML — The dir attribute](https://html.spec.whatwg.org/multipage/dom.html#the-dir-attribute).
+
+## Scope and acceptance criteria
+
+- [x] Exclude descendant `bdi` elements from an ancestor's `dir=auto` first-strong scan.
+- [x] Exclude descendants with a valid `dir=ltr`, `dir=rtl`, or `dir=auto` state from that scan.
+- [x] Do not treat invalid nested `dir` values as directionality boundaries.
+- [x] Treat missing or invalid `dir` on an HTML `bdi` element as automatic directionality.
+- [x] Keep script, style, and textarea descendants out of the ancestor scan.
+- [x] Keep CSS regression tests beside the CSS module in root `css_test.go`.
+- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- [ ] Verify the bounded CSS relative-selector Fuzz workflow independently.
+
+## Implementation
+
+- Updated `cssFirstStrongDirection` to distinguish the element being resolved from nested descendants and skip nested directionality scopes.
+- Updated `cssResolvedDirection` so an HTML `bdi` with no valid `dir` state resolves from its own first strong text rather than inheriting.
+- Added colocated cases for nested explicit/auto/invalid direction, nested `bdi`, and `bdi` with missing/invalid `dir`.
+- No test files were moved; all CSS tests remain in root `css_test.go`.
+
+## Progress
+
+- [x] Plan archived before implementation.
+- [x] Production change committed: `724ca2766311b1b5641be9b4de811e361bc1c01b`.
+- [x] Regression tests committed: `d05c9668940e646813f205db2aceb34a2f1c422f`.
+- [ ] Exact-head Go Test/Vet and CSS fuzz outcomes pending; CI is validation evidence and does not block the next increment.
