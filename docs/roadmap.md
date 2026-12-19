@@ -6999,3 +6999,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted matching, specificity, serialization round-trip, and computed styles.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 637 — Namespace-aware structural of-type selectors](development/637-stage-2-css-namespace-structural-of-type.md)
+
+
+## Validation checkpoint — Stages 636–637
+
+- [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for cumulative commit `fd2487d9`.
+- [ ] CSS relative-selector fuzz remained in progress at the last check.
