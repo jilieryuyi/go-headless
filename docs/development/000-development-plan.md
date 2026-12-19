@@ -6490,3 +6490,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep all CSS language-selector regressions in root `css_test.go`.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently; CI failures do not block continued work.
 - Detailed record: [710-stage-2-css-lang-bcp47-boundary-audit.md](710-stage-2-css-lang-bcp47-boundary-audit.md).
+
+
+### Stage 710 implementation checkpoint
+- [x] Source-audited BCP 47 canonicalization and RFC 4647 extension-singleton matching boundaries.
+- [x] Added grandfathered/extlang/variant/extension/private-use canonicalization idempotence tests, wildcard-range idempotence/position tests, and extension-singleton matching regressions in root `css_test.go` (commit `17c9621d78f5e78885495e66a8bf68f8ca11db6e`).
+- [ ] Exact-head Go test/vet run `50484258902` queued; bounded CSS fuzz run `50484258883` queued.
+- [ ] Production fix, if any, depends on reproduced test failure and source audit.
