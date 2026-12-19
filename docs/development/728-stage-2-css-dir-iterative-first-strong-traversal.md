@@ -1,6 +1,6 @@
 # Stage 728 — Iterative CSS `:dir(auto)` first-strong subtree traversal
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head Go Test/Vet pending**
 
 ## Context
 
@@ -28,5 +28,10 @@
 ## Progress
 
 - [x] Stage plan archived before implementation.
-- [ ] Implement iterative traversal and colocated regression tests.
+- [x] Implement iterative traversal in `css.go` (commit `927ebbc1ba86994a162c5e7cb3224aca6da27555`) and add a 12,000-level regression in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
 - [ ] Verify exact-head CI and update acceptance status.
+
+
+## Validation checkpoint
+- [ ] Go Test/Vet for deep-tree test commit [50490078859](https://github.com/jilieryuyi/go-headless/actions/runs/50490078859): Ubuntu passed; macOS and Windows are still running.
+- [ ] CSS fuzz [50490078946](https://github.com/jilieryuyi/go-headless/actions/runs/50490078946) remains in progress.
