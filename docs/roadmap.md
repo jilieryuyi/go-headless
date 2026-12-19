@@ -4661,11 +4661,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [473-stage-2-css-function-scanner-quoted-comment-markers.md](development/473-stage-2-css-function-scanner-quoted-comment-markers.md).
 
 ### Stage 474 — Escaped closing delimiters in var() fallback scanning
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit escaped delimiter handling in function-boundary scanning and substitution.
-- [ ] Test escaped ')' and hexadecimal escaped ')' in var() fallback payloads.
-- [ ] Verify escaped fallback payloads survive substitution without premature function closure.
-- [ ] Keep tests in root `css_test.go`; change implementation only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 475.
+- [x] Audit escaped delimiter handling in function-boundary scanning and substitution.
+- [x] Add `TestCSSFunctionEndSkipsEscapedClosingDelimiters` for escaped ')' and hexadecimal escaped ')' in var() fallback payloads.
+- [x] Add `TestCSSVarFallbackPreservesEscapedClosingDelimiters` to verify escaped fallback payloads survive substitution.
+- [x] Keep tests in root `css_test.go`; no implementation change was required.
+- [ ] Focused/full tests and vet not independently run; test-head `54b60881fdb8f2daef061db1f14a472035e45fb4`: CSS has relative-selector fuzz queued [50429334658](https://github.com/jilieryuyi/go-headless/actions/runs/50429334658); Go queued [50429334771](https://github.com/jilieryuyi/go-headless/actions/runs/50429334771). CI does not block Stage 475.
 - Detailed record: [474-stage-2-css-escaped-delimiters-in-var-fallbacks.md](development/474-stage-2-css-escaped-delimiters-in-var-fallbacks.md).
