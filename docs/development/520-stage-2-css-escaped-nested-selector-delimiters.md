@@ -19,4 +19,6 @@ IMPLEMENTED; VALIDATION PENDING.
 - [x] Added an escaped-quote attribute value containing a comma inside nested `:is()`.
 - [x] Asserted both `splitCSS` branch boundaries and top-level selector count.
 - [x] No production-code change was justified by the current tests.
-- [ ] Record CI jobs for exact test commit `3bd288d4ed5ebad52c009b7005c08ad8eec1c780`; workflow run lookup did not yet return a run.
+- [x] Exact test commit `3bd288d4ed5ebad52c009b7005c08ad8eec1c780`: Go run [50441193709](https://github.com/jilieryuyi/go-headless/actions/runs/50441193709) — Ubuntu and Windows passed; macOS remained queued at last check.
+- [x] CSS Fuzz run [50441193553](https://github.com/jilieryuyi/go-headless/actions/runs/50441193553) passed.
+- [ ] macOS result and full test/vet evidence remain pending.
