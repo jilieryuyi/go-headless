@@ -12,11 +12,12 @@ Ensure CSS comments are removed before parsing `:lang()` language ranges while c
 
 ## Progress
 - [x] Inspected `parseCSSLanguageRanges`; it currently decodes raw branches without removing comments.
-- [ ] Add language-range comment-boundary regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added tests for comments joining unquoted language identifiers and comments around comma-separated ranges.
+- [x] Added rejection tests for comment-only range members.
+- [x] Verified quoted comment-like bytes remain literal and invalid rather than being stripped into a valid range.
+- [x] Fixed the demonstrated defect by removing comments before language-range parsing with the quote/escape-aware shared helper.
+- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 532.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
