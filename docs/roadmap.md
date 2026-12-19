@@ -6676,3 +6676,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Extended escaped selector marker serialization and corrected custom-namespace attribute-name case sensitivity.
 - [ ] Go run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu passed, Windows running, macOS queued; CSS Fuzz [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447) running. Final cleanup head remains to be validated.
 - Detailed record: [610-stage-2-css-namespace-prefix-identity.md](development/610-stage-2-css-namespace-prefix-identity.md).
+
+
+### Stage 611 — Escaped identifiers in functional selector round-trips
+**Status: PLANNED**
+
+- [x] Identified the need for explicit coverage of Stage 610's selector punctuation marker serialization.
+- [ ] Add colocated tests for escaped punctuation inside class identifiers nested in \`:has()\` and functional selectors.
+- [ ] Verify parse/serialize/parse matching, specificity, and computed style.
+- Detailed record: [611-stage-2-css-escaped-identifiers-functional-roundtrip.md](development/611-stage-2-css-escaped-identifiers-functional-roundtrip.md).
