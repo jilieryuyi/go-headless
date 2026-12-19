@@ -6728,3 +6728,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted surviving-branch matching, specificity behavior, stylesheet parsing, and computed style.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; continue development independently of CI.
 - [Stage 615 — CSS nested forgiving functional selector recovery](development/615-stage-2-css-nested-forgiving-functional-selector-recovery.md)
+
+## Recent CSS selector progress — Stage 616
+
+- [x] Added nested forgiving-selector coverage inside `:nth-child(... of ...)`.
+- [x] Verified nested `:is()` recovery, sibling filtering, specificity, and unforgiving top-level `of` list behavior.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; continue development independently of CI.
+- [Stage 616 — CSS :nth-child() nested forgiving filter semantics](development/616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md)
