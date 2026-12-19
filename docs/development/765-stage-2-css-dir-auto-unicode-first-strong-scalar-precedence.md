@@ -24,4 +24,4 @@ Dynamic subtree and boundary behavior is covered through Stage 764. This increme
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add Unicode first-strong regression in test commit `ba5a60d56d08e2735a4d4280f541cafa4ec47714`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50499534102](https://github.com/jilieryuyi/go-headless/actions/runs/50499534102) queued; CSS fuzz [50499534090](https://github.com/jilieryuyi/go-headless/actions/runs/50499534090) queued.
