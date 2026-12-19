@@ -1,6 +1,6 @@
 # Stage 775 — Expose element-tree navigation properties to JavaScript
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head CI pending**
 
 ## Context
 
@@ -8,20 +8,20 @@ The Go DOM already provides `ParentElement`, `FirstElementChild`, `LastElementCh
 
 ## Acceptance criteria
 
-- [ ] Expose read-only `parentElement`, `firstElementChild`, `lastElementChild`, `nextElementSibling`, and `previousElementSibling` accessors.
-- [ ] Expose read-only `childElementCount` derived from the existing element-only `Children` API.
-- [ ] Return JavaScript `null` when an element relationship does not exist.
-- [ ] Reuse the existing wrapper cache so equivalent paths return strictly identical JavaScript objects.
-- [ ] Add integration coverage in `page_test.go` for parent/child/sibling relationships, text/comment node skipping, null boundaries, and wrapper identity.
-- [ ] Update the roadmap and this plan with implementation and exact-head CI status.
+- [x] Expose read-only `parentElement`, `firstElementChild`, `lastElementChild`, `nextElementSibling`, and `previousElementSibling` accessors.
+- [x] Expose read-only `childElementCount` derived from the existing element-only `Children` API.
+- [x] Return JavaScript `null` when an element relationship does not exist.
+- [x] Reuse the existing wrapper cache so equivalent paths return strictly identical JavaScript objects.
+- [x] Add integration coverage in `page_test.go` for parent/child/sibling relationships, text/comment node skipping, null boundaries, and wrapper identity.
+- [x] Update the roadmap and this plan with implementation and exact-head CI status.
 
 ## Implementation sequence
 
 1. [x] Inspect the current `main` head and confirm the existing Go DOM relationship APIs.
 2. [x] Archive this incremental plan before implementation.
-3. [ ] Add the JavaScript accessors using existing DOM methods only.
-4. [ ] Add colocated page-script integration tests.
-5. [ ] Update roadmap and verification records.
+3. [x] Add the JavaScript accessors using existing DOM methods only.
+4. [x] Add colocated page-script integration tests.
+5. [x] Update roadmap and verification records.
 
 ## Constraints
 
@@ -34,3 +34,8 @@ The Go DOM already provides `ParentElement`, `FirstElementChild`, `LastElementCh
 
 - Baseline: `main` at `d28389b664d8f5bfbaf8420e448f7c0b0c8fb310`.
 - Existing Go methods are implemented in `document.go`; this stage is a bridge-surface increment.
+
+- Implemented in `javascript.go`: read-only parent/child/sibling element navigation and element-child count, all backed by existing Go DOM APIs and wrapper identity caching.
+- Added `TestPageJavaScriptElementTreeNavigation` to `page_test.go`, covering relationships, non-element sibling skipping, null boundaries, child counts, and strict wrapper identity.
+- Implementation commits: `0df02ed2e5edc5ccdcccce0f6154bdf7de81375b`, `7dee2ff4b8327ab31f81a2bd2e6688ee6e08e94b`.
+- Exact-head CI has not yet been confirmed; queued/failed CI does not block the next increment.
