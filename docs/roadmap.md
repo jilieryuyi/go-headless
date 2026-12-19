@@ -4291,3 +4291,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Existing ASCII case-folding satisfies these cases; no implementation change required.
 - [ ] CI pending for test commit; local tests/vet not run. CI does not block Stage 437.
 - Detailed record: [436-stage-2-css-var-border-wide-keyword-casing.md](development/436-stage-2-css-var-border-wide-keyword-casing.md).
+
+
+### Stage 437 — CSS variable-backed border shorthand keyword boundary regression matrix
+**Status: PLANNED**
+
+- [x] Stages 426–436 cover width tokens, ambiguity, fallbacks, cascade, and CSS-wide keywords.
+- [ ] Review root `css_test.go` and add only missing non-duplicative table-driven border token cases.
+- [ ] Fix only demonstrated regressions; track Go CI and CSS fuzz independently. CI does not block Stage 438.
+- Detailed record: [437-stage-2-css-var-border-token-regression-matrix.md](development/437-stage-2-css-var-border-token-regression-matrix.md).
