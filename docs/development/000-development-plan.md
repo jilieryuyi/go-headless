@@ -5254,3 +5254,17 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Change production behavior only if a reproducible defect is demonstrated.
 - [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 612.
 - Detailed record: [611-stage-2-css-escaped-identifiers-functional-roundtrip.md](611-stage-2-css-escaped-identifiers-functional-roundtrip.md).
+
+
+## Stage 608–610 validation update
+- [x] Latest Stage 610 Go run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu and Windows passed.
+- [ ] macOS remained queued and CSS Fuzz [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447) remained in progress at inspection.
+- [x] Resolved the remaining namespace token/alias, escaped selector marker serialization, escaped attribute delimiter, and escaped class identifier failures seen in the earlier matrix.
+
+## Stage 611 implementation progress
+- [x] Added \`TestCSSFunctionalEscapedIdentifierRoundTrip\` in root \`css_test.go\`.
+- [x] Covered colon, parentheses, hash, brackets, dot, comma, combinators, slash, and asterisk escapes inside one class identifier.
+- [x] Exercised direct \`:has()\`, nested \`:is()\`, and nested \`:not()\`; asserted matching, parse/serialize/parse, specificity, and computed style.
+- [x] No new production change required; Stage 610 serializer behavior is now directly covered.
+- [ ] Exact-head Go run [50455901197](https://github.com/jilieryuyi/go-headless/actions/runs/50455901197) was queued; CSS Fuzz [50455901245](https://github.com/jilieryuyi/go-headless/actions/runs/50455901245) was in progress.
+- Detailed record: [611-stage-2-css-escaped-identifiers-functional-roundtrip.md](611-stage-2-css-escaped-identifiers-functional-roundtrip.md).
