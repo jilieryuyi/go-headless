@@ -5920,3 +5920,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added editable-root and descendant fixtures for inherited/invalid values, explicit false boundaries, and plaintext-only.
 - [x] Covered `:is()`, `:where()`, `:not()`, and `:has()` with matching, specificity, serialization, and cascade assertions.
 - [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
+
+
+#### Stage 650 final validation
+
+- [x] Corrected-head Go tests/vet passed on Ubuntu, macOS, and Windows.
+- [x] All five bounded CSS fuzz steps passed.
