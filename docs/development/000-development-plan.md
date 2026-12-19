@@ -5797,3 +5797,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Assert match sets, specificity, serialization round-trip, and computed-style cascade across editable/readonly/disabled/filled controls.
 - [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 647.
 - Detailed plan: [646-stage-2-css-editable-placeholder-functional-selectors.md](646-stage-2-css-editable-placeholder-functional-selectors.md).
+
+### Stage 646 implementation update
+
+- [x] Added colocated coverage for editable, readonly, disabled, filled, and placeholder-empty controls.
+- [x] Covered `:is()`, `:where()`, `:not()`, and `:has()` with matching, specificity, serialization, and cascade assertions.
+- [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
