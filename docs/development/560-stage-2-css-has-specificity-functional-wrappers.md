@@ -12,8 +12,8 @@ Verify specificity from nested `:has()` pseudo-classes propagates correctly thro
 ## Progress
 - [x] Inspected `cssCompoundSpecificity` handling of `:is()`, `:not()`, `:where()`, and `:nth-child(... of ...)`.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate colocated wrapper-composition cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasSpecificityThroughFunctionalWrappers` in root `css_test.go` for `:is()`, `:not()`, `:where()`, and `:nth-child(... of ...)`.
+- [x] No production-code change indicated by source inspection; exact-head CI validation is pending.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 561.
 
 ## Acceptance
@@ -22,4 +22,10 @@ Verify specificity from nested `:has()` pseudo-classes propagates correctly thro
 - `:nth-child(... of ...)` combines its class-level contribution with the maximum `of` selector specificity.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go run [50448743486](https://github.com/jilieryuyi/go-headless/actions/runs/50448743486): queued.
+- CSS relative-selector Fuzz run [50448743485](https://github.com/jilieryuyi/go-headless/actions/runs/50448743485): queued.
+- CI queue/failure does not block Stage 561.
