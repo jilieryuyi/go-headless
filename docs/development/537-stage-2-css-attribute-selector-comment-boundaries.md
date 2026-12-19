@@ -17,10 +17,10 @@ Verify comment removal around attribute-selector operators, quoted values, and c
 - [x] Confirmed comment-delimited `i`/`s` modifiers remain valid tokens without requiring surrounding whitespace, consistent with the Selectors Level 4 grammar.
 - [x] Added stylesheet cascade coverage for case-insensitive, case-sensitive, and unquoted attribute values.
 - [x] Verified comment-like text inside a quoted attribute value remains literal.
-- [x] Corrected an invalid negative expectation after checking the Selectors Level 4 attribute-selector grammar; no production defect was demonstrated.
-- [x] Corrected an invalid negative expectation after checking the Selectors Level 4 grammar; no production defect was demonstrated.
-- [x] Corrected test commit Go run [4614](https://github.com/jilieryuyi/go-headless/actions/runs/50444332363) was queued at last check; the earlier run 4610 failed only on the invalid negative expectation.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 538.
+- [x] Corrected the initial invalid negative expectation after checking Selectors Level 4; no production defect was demonstrated.
+- [x] Corrected a stale rule-count assertion found by Go run 4614.
+- [x] The exact-head validation run [4628](https://github.com/jilieryuyi/go-headless/actions/runs/50444718066) includes the corrected Stage 537 tests; Ubuntu and Windows were running and macOS queued at last check.
+- [ ] Complete exact-head Go and CSS Fuzz validation; failures/queue delays do not block Stage 538.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
