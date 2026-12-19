@@ -21,7 +21,7 @@ Validate namespace-qualified selectors across all supported combinator relations
 - [x] Add specificity assertions for namespace-qualified type/universal selectors and functional pseudo-classes.
 - [x] Add computed-style cascade regression proving class specificity wins over a later namespace-qualified type selector.
 - [ ] Verify exact-head Go CI, focused namespace tests, full tests, and vet. Stage 397 Go run [50418062850](https://github.com/jilieryuyi/go-headless/actions/runs/50418062850) remains queued and CSS fuzz run [50418062839](https://github.com/jilieryuyi/go-headless/actions/runs/50418062839) remains in progress on commit `21ee32f`; these do not block Stage 399.
-- [ ] Record exact-head CI/fuzz evidence for this stage after the run is created.
+- [ ] Stage 398 code/test commit `a1d1d87810a3c9b6d77c91fef5a4b4740b6ce1f1`: Go run [50418218535](https://github.com/jilieryuyi/go-headless/actions/runs/50418218535) is queued; CSS fuzz run [50418218668](https://github.com/jilieryuyi/go-headless/actions/runs/50418218668) is in progress.
 
 ## Status
 
