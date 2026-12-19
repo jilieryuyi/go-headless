@@ -15572,6 +15572,9 @@ func TestCSSLangLanguageRangesPreserveQuotedCommentText(t *testing.T) {
 	if got, ok := normalizeCSSCompound(source); ok {
 		t.Errorf("normalizeCSSCompound(%q) = %q, true; want invalid literal language range", source, got)
 	}
+	if selectors := parseSelectorList(source); len(selectors) != 0 {
+		t.Errorf("parseSelectorList(%q) = %#v; want quoted comment-like text preserved and rejected", source, selectors)
+	}
 	for _, source := range []string{
 		":lang(en, /**/, fr)",
 		":lang(/* leading */, en)",
