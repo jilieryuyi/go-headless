@@ -4740,3 +4740,18 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production change indicated; regression coverage committed as `06c0f5232b361627638c73f5456029605416718a` and `77997185ac49c081d3925f5be3cf24f7d6ce3613`.
 - [x] Detailed record: [585-stage-2-css-attribute-specificity-cascade.md](585-stage-2-css-attribute-specificity-cascade.md).
 - [ ] Inspect exact-head Go/CSS Fuzz CI when runs are available; run local focused/full Go tests and vet when an execution environment is available. CI queue/failure does not block Stage 586.
+
+
+## CI snapshot — Stage 585
+- Go: [50450848885](https://github.com/jilieryuyi/go-headless/actions/runs/50450848885) **queued** on test commit `77997185ac49c081d3925f5be3cf24f7d6ce3613`.
+- CSS relative-selector Fuzz: [50450848840](https://github.com/jilieryuyi/go-headless/actions/runs/50450848840) **queued** on the same commit.
+- No local Go test/vet result is claimed. Continue Stage 586 while CI runs.
+
+## Incremental development plan — Stage 586
+
+- [ ] Audit CSS attribute selector matching and cascade behavior for escaped attribute names and namespace-qualified attributes.
+- [ ] Add colocated tests for escaped local names, named/wildcard/empty namespace forms, and interactions with HTML/SVG attributes where supported.
+- [ ] Verify matching and specificity remain consistent through computed-style evaluation.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update the roadmap, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 587.
+- Detailed record: [586-stage-2-css-attribute-namespace-cascade.md](586-stage-2-css-attribute-namespace-cascade.md).
