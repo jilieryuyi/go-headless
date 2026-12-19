@@ -1,6 +1,6 @@
 # Stage 731 — CSS `:dir(auto)` input-state conformance matrix
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -14,7 +14,7 @@ The HTML Standard defines a specific set of input type states whose automatic di
 - [x] Verify empty and neutral-only values resolve to the implementation's LTR fallback.
 - [x] No production mismatch was found; production code remains unchanged.
 - [x] Go Test/Vet [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) remains in progress.
+- [x] CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) completed successfully.
 
 ## Implementation plan
 
