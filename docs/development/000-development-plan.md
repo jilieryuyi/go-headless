@@ -7441,3 +7441,18 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Existing Stage 788 tests assert these outcomes; comments now make the contract explicit.
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending.
 - Detailed plan: [789-stage-navigation-commit-and-callback-result-semantics.md](development/789-stage-navigation-commit-and-callback-result-semantics.md).
+
+
+## Stage 790 — Page.Eval side effects and failure notification semantics
+
+**Status: regression tests committed; exact-head Actions/local Go verification pending**
+
+- [x] Define Eval's result boundary: OnChange is a post-execution observer and cannot retroactively rewrite the Eval result.
+- [x] Verify DOM mutation before a JavaScript exception remains visible and triggers OnChange: `TestPageEvalMutationBeforeErrorPersistsAndNotifies`.
+- [x] Verify DOM mutation before context cancellation remains visible, OnChange fires, and Eval returns an error matching `context.Canceled`: `TestPageEvalMutationBeforeCancellationPersistsAndNotifies`.
+- [x] Verify a reentrant OnChange callback can synchronously navigate without deadlock or changing the completed Eval result: `TestPageEvalResultSurvivesReentrantOnChangeNavigation`.
+- [x] Keep all tests in root `page_test.go`, beside `page.go`.
+- [x] Regression tests: [c304960](https://github.com/jilieryuyi/go-headless/commit/c304960060ae5826b85439bdcf7c7faa8d87120c).
+- [x] Plan/progress archive: [893ec4d](https://github.com/jilieryuyi/go-headless/commit/893ec4d684573550542e51992c3543b4fadfdae8).
+- [ ] Exact-head Actions, focused Eval tests, race tests, full tests and vet remain pending. Local Go execution is unavailable through the current connector path; no local pass is claimed. CI queue/failure must not block further work.
+- Detailed plan: [790-stage-page-eval-side-effect-semantics.md](development/790-stage-page-eval-side-effect-semantics.md).
