@@ -1,6 +1,6 @@
 # Stage 631 — CSS nth argument normalization idempotence
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; GO TESTS/VET PASSED; CSS FUZZ PENDING**
 
 ## Goal
 Ensure canonical normalization of valid CSS nth arguments is idempotent, including comments, selector-list serialization, nested functions, and complex selector filters.
@@ -20,3 +20,9 @@ Ensure canonical normalization of valid CSS nth arguments is idempotent, includi
 
 ## Validation policy
 CI failures and queue delays are recorded but do not block continued development.
+
+
+## Validation update
+
+- Go test and `go vet` passed on Ubuntu, Windows, and macOS in cumulative commit `52b3842b1a58f7f0b56df3103ded3171b196b249`; this commit includes this stage's tests and subsequent CSS test additions through Stage 634.
+- CSS relative-selector fuzz workflow for that commit was still running at the last status check; no pass is claimed yet.
