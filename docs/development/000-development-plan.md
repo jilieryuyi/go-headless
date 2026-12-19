@@ -7341,3 +7341,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Implementation [32e6abd](https://github.com/jilieryuyi/go-headless/commit/32e6abdc6b7a1b751b39fa59723fd06018b005a5); test [bc747e5](https://github.com/jilieryuyi/go-headless/commit/bc747e5862df9f1d85d6837fc0638658e2dafb1b).
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
 - Detailed plan: [781-stage-onchange-stale-batch-reentrancy.md](development/781-stage-onchange-stale-batch-reentrancy.md).
+
+
+## Stage 782 — Suppress stale OnRequest callback batches
+
+**Status: implementation and colocated regression test committed; exact-head CI pending**
+
+- [x] Pass the navigation generation into OnRequest dispatch and suppress stale request notifications before dispatch and before each callback.
+- [x] Preserve callback reentrancy by checking navSeq under navMu but invoking callbacks without navMu/jsMu held.
+- [x] Add root page_test.go coverage where the first OnRequest callback starts a replacement navigation and later observers do not receive the superseded request event.
+- [x] Implementation [3d6b9f6](https://github.com/jilieryuyi/go-headless/commit/3d6b9f604319f7497c73a77dcc7b440d52891f97); test [8dc05a8](https://github.com/jilieryuyi/go-headless/commit/8dc05a80905335ec9e92af4d8b7141336d92f239).
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
+- Detailed plan: [782-stage-onrequest-stale-batch-reentrancy.md](development/782-stage-onrequest-stale-batch-reentrancy.md).
