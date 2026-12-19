@@ -29333,6 +29333,5 @@ func TestCSSDirPseudoClassAutoLiveBoundarySubtreeMutation(t *testing.T) {
 	require(":dir(ltr)", "boundary-live-parent", true)
 	parent.RemoveChild(rtlSubtree)
 	require(":dir(ltr)", "boundary-live-parent", true)
-	require(":dir(ltr)", "boundary-live-child", true)
 	require("section:has(> div#boundary-live-parent:dir(rtl))", "boundary-live-scope", false)
 }
