@@ -8679,3 +8679,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep regression coverage in root `css_test.go`.
 - [ ] Verify exact-head Go test/vet on Ubuntu, macOS, and Windows, plus bounded CSS fuzz.
 - Detailed record: [719-stage-2-css-dir-foreign-scope-inheritance.md](development/719-stage-2-css-dir-foreign-scope-inheritance.md).
+
+
+### Stage 718 validation update
+
+- [x] Go Test/Vet [50487749199](https://github.com/jilieryuyi/go-headless/actions/runs/50487749199) passed on Ubuntu, macOS, and Windows for the Stage 718 implementation and colocated tests.
+- [ ] CSS relative-selector fuzz [50487749178](https://github.com/jilieryuyi/go-headless/actions/runs/50487749178) remains in progress.
