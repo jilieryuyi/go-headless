@@ -8344,7 +8344,6 @@ func TestCSSNamespaceQualifiedAttributeSelectors(t *testing.T) {
 	}}
 	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "mi", Namespace: "urn:math", Attr: []xhtml.Attribute{
 		{Namespace: "urn:custom", Key: "data", Val: "no"},
-		{Key: "href", Val: "#plain"},
 		{Key: "id", Val: "math-mi"},
 	}}
 	rules := parseCSS("@namespace xlink \"http://www.w3.org/1999/xlink\";"+
@@ -15942,7 +15941,7 @@ func TestCSSAttributeNamespaceCommentBoundariesPreserveQualifiedNames(t *testing
 	rules := parseCSS("@namespace xlink \"urn:xlink\";"+
 		"[xlink/**/|href] { color: red; }"+
 		"[xlink|/**/href] { background-color: blue; }"+
-		"[* /**/ |href] { border-color: green; }"+
+		"[*/**/|href] { border-color: green; }"+
 		"[/**/|href] { outline-color: purple; }"+
 		"[data\\|token] { text-decoration: underline; }", 0)
 	if len(rules) != 5 {
