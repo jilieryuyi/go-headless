@@ -7252,3 +7252,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Corrected the expected match set for SVG elements: `:not(:disabled)` includes SVG because the HTML disabled pseudo-class does not apply to it.
 - [ ] Corrected-head validation pending.
+
+
+### Stage 649 final validation
+
+- [x] Go tests/vet passed on all three platforms.
+- [x] All five bounded CSS fuzz steps passed.
