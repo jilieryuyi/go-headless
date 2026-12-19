@@ -15,12 +15,12 @@ Verify that when a middle element's local custom-property declarations form a de
 
 ## Progress
 
-- [ ] Audit computed-style cache and inherited custom-property snapshot ordering.
-- [ ] Add three-level cycle-recovery inheritance and descendant-local-override regression test in root `css_test.go`.
-- [ ] Fix implementation only if a focused regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `computeNodeStyleCached`: it computes/caches the parent first, copies inherited properties into the child, snapshots inherited custom properties before local candidates, restores cycle-invalid local properties from that snapshot, and caches the child's final computed values.
+- [x] Add `TestCSSCycleRecoveredCustomPropertiesPropagateToDescendants` in root `css_test.go`, covering two independent cycle pairs at the middle level, grandchild inheritance and shorthand consumption, and a sibling descendant's local override.
+- [x] No implementation change indicated by the source audit; the snapshot/restore order preserves the correct parent computed values.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `69d2ac3bb01b251edd9df893fe05e817c1b33e08` checked; workflow runs: CSS has relative-selector fuzz queued [50428634988](https://github.com/jilieryuyi/go-headless/actions/runs/50428634988); Go queued [50428635008](https://github.com/jilieryuyi/go-headless/actions/runs/50428635008).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
