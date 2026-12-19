@@ -139,26 +139,38 @@ func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL) (string, str
 }
 
 func runPageJavaScript(ctx context.Context, runtime *goja.Runtime, source string) error {
-	if err := ctx.Err(); err != nil {
-		return err
+	_, err := runPageJavaScriptValue(ctx, runtime, source)
+	return err
+}
+
+func runPageJavaScriptValue(ctx context.Context, runtime *goja.Runtime, source string) (goja.Value, error) {
+	if ctx == nil {
+		return nil, fmt.Errorf("JavaScript context must not be nil")
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
+	defer cancel()
+
 	finished := make(chan struct{})
 	watcherDone := make(chan struct{})
 	go func() {
 		defer close(watcherDone)
 		select {
-		case <-ctx.Done():
-			runtime.Interrupt(ctx.Err())
+		case <-execCtx.Done():
+			runtime.Interrupt(execCtx.Err())
 		case <-finished:
 		}
 	}()
-	_, err := runtime.RunString(source)
+	value, err := runtime.RunString(source)
 	close(finished)
 	<-watcherDone
-	if ctx.Err() != nil {
-		return ctx.Err()
+	if err == nil && execCtx.Err() != nil {
+		err = execCtx.Err()
 	}
-	return err
+	runtime.ClearInterrupt()
+	return value, err
 }
 
 type jsDOMBridge struct {
