@@ -25,3 +25,10 @@ Verify a `:where()` selector nested in an `:nth-last-child(An+B of S)` filter co
 
 ## Handoff
 Continue with the next independent CSS selector edge case while exact-head CI runs.
+
+
+## CI snapshot
+- Test commit: `9e70f603bba91bb565035759b20d072b2f938531`.
+- Go [50456718824](https://github.com/jilieryuyi/go-headless/actions/runs/50456718824): queued.
+- CSS relative-selector Fuzz [50456718814](https://github.com/jilieryuyi/go-headless/actions/runs/50456718814): in progress at last refresh.
+- Local Go tests and `go vet` unavailable because the container could not resolve `github.com`. CI queue delays do not block Stage 621.
