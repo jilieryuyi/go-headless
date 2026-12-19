@@ -10316,3 +10316,39 @@ func TestCSSVarEmptySubstitutionDoesNotExpandShorthandsOrOverrideLonghands(t *te
 		}
 	}
 }
+
+
+func TestCSSVarCommentsDoNotBreakFunctionTokensOrDependencyScanning(t *testing.T) {
+	custom := map[string]string{"--theme": "teal"}
+	cases := []struct {
+		name, input, want string
+	}{
+		{name: "comment between function name and opener", input: "var/**/(--theme)", want: "teal"},
+		{name: "comment after function", input: "var(--theme)/* trailing comment */", want: "teal"},
+		{name: "comment before function", input: "/* leading comment */var(--theme)", want: "teal"},
+		{name: "nested fallback comment", input: "var(--missing, /* fallback note */ var(--theme))", want: "teal"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := resolveCSSVariables(tc.input, custom, nil)
+			if !ok || got != tc.want {
+				t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", tc.input, got, ok, tc.want)
+			}
+			refs := cssCustomPropertyReferences(tc.input)
+			if len(refs) == 0 || refs[len(refs)-1] != "--theme" {
+				t.Errorf("cssCustomPropertyReferences(%q) = %#v, want final --theme reference", tc.input, refs)
+			}
+		})
+	}
+}
+
+func TestCSSVarCommentsInsideQuotedStringsRemainLiteral(t *testing.T) {
+	input := `"/* var(--ignored) */"`
+	got, ok := resolveCSSVariables(input, map[string]string{}, nil)
+	if !ok || got != input {
+		t.Errorf("resolveCSSVariables(%q) = (%q, %v), want unchanged quoted text", input, got, ok)
+	}
+	if refs := cssCustomPropertyReferences(input); len(refs) != 0 {
+		t.Errorf("cssCustomPropertyReferences(%q) = %#v, want no references", input, refs)
+	}
+}
