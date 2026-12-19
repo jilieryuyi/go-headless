@@ -14,7 +14,7 @@ Preserve a small, readable regression for the exact graph shape that exposed the
 ## Progress
 
 - [x] Confirmed the defect with the exhaustive four-node reachability oracle and replaced the detector with iterative Kosaraju SCC decomposition in Stage 492.
-- [ ] Add the minimal cross-edge regression.
+- [x] Added `TestCSSCustomPropertyCycleGraphIncludesCrossEdgeReachableMembers` to root `css_test.go`; repeats the minimal graph to exercise varying map traversal roots.
 - [ ] Record exact-head test/vet and fuzz status.
 
 ## Status
