@@ -16,12 +16,12 @@ Verify that ordinary declarations invalidated at computed-value time retain the 
 
 ## Progress
 
-- [ ] Audit ordinary-property invalid-at-computed-value behavior.
-- [ ] Add inherited/non-inherited, valid-fallback, and cascade regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `computeNodeStyleCached`: unresolved ordinary declarations are skipped, leaving inherited values or modeled initial values intact.
+- [x] Add `TestCSSInvalidVarConsumerUsesUnsetBehavior` in root `css_test.go`, covering inherited `color`, non-inherited `margin-left`, valid fallbacks, and a higher-specificity invalid declaration overriding a lower-specificity valid declaration.
+- [x] No implementation change indicated by the audit; current behavior matches the tested unset semantics.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `1b9af23687c473d8d7145f3a8f4fdbe6816c8ba8` checked; workflow runs: Go queued [50427570805](https://github.com/jilieryuyi/go-headless/actions/runs/50427570805); CSS has relative-selector fuzz queued [50427570844](https://github.com/jilieryuyi/go-headless/actions/runs/50427570844).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
