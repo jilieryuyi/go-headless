@@ -6518,3 +6518,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep CSS regressions in root `css_test.go`; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently; CI failures do not block continued development.
 - Detailed record: [711-stage-2-css-namespaced-attribute-operator-edges.md](711-stage-2-css-namespaced-attribute-operator-edges.md).
+
+
+### Stage 711 implementation checkpoint
+- [x] Added `TestCSSNamespacedAttributeOperatorEmptyValueEdges` to root `css_test.go` (commit `1226c6de12f86bc5b9c9261e0aec766890df8a36`).
+- [x] Covered empty expected values for all six operators, dash-match empty/hyphen boundaries, `i`/`s` flags, and named/wildcard/empty namespace selection.
+- [x] Source audit found no demonstrated production defect; no `css.go` change made.
+- [ ] Go test/vet run [50484615950](https://github.com/jilieryuyi/go-headless/actions/runs/50484615950): macOS, Windows, and Ubuntu jobs are still running/starting.
+- [ ] Bounded CSS fuzz run [50484615933](https://github.com/jilieryuyi/go-headless/actions/runs/50484615933) is queued.
