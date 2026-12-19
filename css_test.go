@@ -9866,3 +9866,100 @@ func TestCSSNamespaceFunctionalSelectorsParticipateInIntegratedCascade(t *testin
 		}
 	}
 }
+
+
+func TestCSSVarBackedMarginShorthandExpandsAfterSubstitution(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#one { --spacing: 1px; margin: var(--spacing); }
+			#two { --spacing: 1px 2px; margin: var(--spacing); }
+			#three { --spacing: 1px 2px 3px; margin: var(--spacing); }
+			#four { --spacing: 1px 2px 3px 4px; margin: var(--spacing); }
+			#fallback { margin: var(--missing, 5px 6px); }
+			#invalid { margin: var(--missing); }
+		</style></head><body>
+			<p id="one"></p><p id="two"></p><p id="three"></p><p id="four"></p>
+			<p id="fallback"></p><p id="invalid"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id string
+		want [4]string
+	}{
+		{"one", [4]string{"1px", "1px", "1px", "1px"}},
+		{"two", [4]string{"1px", "2px", "1px", "2px"}},
+		{"three", [4]string{"1px", "2px", "3px", "2px"}},
+		{"four", [4]string{"1px", "2px", "3px", "4px"}},
+		{"fallback", [4]string{"5px", "6px", "5px", "6px"}},
+		{"invalid", [4]string{"0", "0", "0", "0"}},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, property := range []string{"margin-top", "margin-right", "margin-bottom", "margin-left"} {
+			if got, ok := style.Get(property); !ok || got != tc.want[i] {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want[i])
+			}
+		}
+	}
+}
+
+func TestCSSVarBackedShorthandPreservesCascadeMetadata(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#later { --spacing: 1px 2px; margin: var(--spacing); }
+			#later { margin-left: 9px; }
+			#earlier { margin-left: 9px; }
+			#earlier { --spacing: 3px 4px; margin: var(--spacing); }
+			#important { --spacing: 5px 6px; margin: var(--spacing) !important; }
+			#important { margin-left: 11px; }
+			#inline { --spacing: 7px 8px; margin: var(--spacing); }
+		</style></head><body>
+			<p id="later"></p><p id="earlier"></p><p id="important"></p>
+			<p id="inline" style="margin: var(--spacing)"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, wantLeft string
+	}{
+		{"later", "9px"},
+		{"earlier", "4px"},
+		{"important", "6px"},
+		{"inline", "8px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := style.Get("margin-left"); !ok || got != tc.wantLeft {
+			t.Errorf("#%s margin-left = %q (present=%v), want %q", tc.id, got, ok, tc.wantLeft)
+		}
+	}
+}
+
+func TestCSSVarSubstitutionDoesNotReinterpretWideKeywordInsideShorthand(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#parent { margin: 12px; --wide: inherit; }
+			#child { margin: var(--wide); }
+		</style></head><body>
+			<div id="parent"><p id="child"></p></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#child")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, property := range []string{"margin-top", "margin-right", "margin-bottom", "margin-left"} {
+		if got, ok := style.Get(property); !ok || got != "0" {
+			t.Errorf("#child %s = %q (present=%v), want initial 0 (substituted inherit must not be reinterpreted)", property, got, ok)
+		}
+	}
+}
