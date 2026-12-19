@@ -6363,3 +6363,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added attribute-order independent :lang() precedence regressions in root `css_test.go` (test commit `1b95ea3b2b90e61392172a267498efaf5bd2f507`).
 - [x] Fixed HTML `lang` precedence over `xml:lang` regardless of attribute order, including explicit empty `lang` (fix commit `9499a716b6bc18a6902898aab1f2484309640c96`).
 - [ ] Go run `50472616782` and CSS fuzz run `50472616751` for the fixed head in progress.
+
+
+### Stage 705 Go CI update
+- [x] Fixed-head Go test/vet run `50472616782` passed on Ubuntu, macOS, and Windows.
+- [ ] Fixed-head CSS relative-selector fuzz run `50472616751` remains in progress.
+
+## Incremental development plan — Stage 706
+- [ ] Make namespaced XML `xml:lang` local-name matching case-sensitive.
+- [ ] Preserve HTML no-namespace language attribute behavior and nearest-ancestor fallback.
+- [ ] Cover direct/functional `:lang()`, specificity, cascade, and serialization.
+- [ ] Keep tests in root `css_test.go`; only fix reproduced defects.
+- Detailed record: [706-stage-2-css-xml-lang-name-case.md](706-stage-2-css-xml-lang-name-case.md).
