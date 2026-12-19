@@ -4918,3 +4918,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Kept regressions in root `css_test.go` and documented the token/shorthand semantics.
 - [ ] Exact-head Go and CSS Fuzz CI pending; CI does not block Stage 498.
 - Detailed record: [497-stage-2-css-bad-string-test-expectations.md](development/497-stage-2-css-bad-string-test-expectations.md).
+
+
+### Stage 498 — Preserve CSS bad-string tokens in custom-property declarations
+**Status: PLANNED**
+
+- [ ] Recover from LF/CR/form-feed bad-string tokens without splitting custom-property declarations.
+- [ ] Preserve the newline and subsequent component values in custom-property computed values.
+- [ ] Keep parser regressions beside `css.go` in root `css_test.go`.
+- [ ] Verify ordinary-property bad-string recovery remains unchanged.
+- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 499.
+- Detailed record: [498-stage-2-css-custom-property-bad-string-recovery.md](development/498-stage-2-css-custom-property-bad-string-recovery.md).
