@@ -277,18 +277,52 @@ func decodeCSSURLToken(source string) (string, bool) {
 	return decodeCSSIdentifier(source)
 }
 
+func consumeCSSNamespacePrefixToken(source string) (int, bool) {
+	end := 0
+	first := true
+	for end < len(source) {
+		if source[end] == '\\' {
+			next := consumeCSSEscape(source, end)
+			if next <= end+1 || next > len(source) {
+				return 0, false
+			}
+			end = next
+			first = false
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(source[end:])
+		if r == utf8.RuneError && size == 1 {
+			return 0, false
+		}
+		if r <= unicode.MaxASCII && isCSSWhitespace(byte(r)) {
+			break
+		}
+		if first {
+			if !isCSSNameStart(r) && r != '-' {
+				return 0, false
+			}
+		} else if !isCSSNameChar(r) {
+			return 0, false
+		}
+		end += size
+		first = false
+	}
+	if end == 0 || !validCSSSelectorName(source[:end]) {
+		return 0, false
+	}
+	return end, true
+}
+
 func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, ok bool) {
 	name, keywordEnd := cssAtRuleNameToken(statement)
 	if name != "namespace" { return "", "", false, false }
 	rest := trimCSSWhitespace(statement[keywordEnd:])
 	if rest == "" { return "", "", false, false }
 	if rest[0] != 34 && rest[0] != 39 {
-		end := 0
-		for end < len(rest) && !isCSSWhitespace(rest[end]) { end++ }
-		prefix = rest[:end]
-		decoded, valid := decodeCSSIdentifier(prefix)
-		if !valid || !validCSSSelectorName(prefix) { return "", "", false, false }
-		prefix = decoded
+		end, valid := consumeCSSNamespacePrefixToken(rest)
+		if !valid { return "", "", false, false }
+		prefix, valid = decodeCSSIdentifier(rest[:end])
+		if !valid { return "", "", false, false }
 		rest = trimCSSWhitespace(rest[end:])
 	} else {
 		isDefault = true
