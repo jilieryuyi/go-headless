@@ -14364,3 +14364,35 @@ func TestCSSCustomPropertyCycleGraphIncludesCrossEdgeReachableMembers(t *testing
 		}
 	}
 }
+
+
+func TestTrimCSSWhitespaceAndBoundaryComments(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		input string
+		want string
+	}{
+		{name: "leading and trailing comments", input: " /* leading */ red /* trailing */ ", want: "red"},
+		{name: "multiple boundary comments", input: "/* one *//* two */ red /* three *//* four */", want: "red"},
+		{name: "interior comments preserved", input: "red /* interior */ blue", want: "red /* interior */ blue"},
+		{name: "nested function comment preserved", input: "fn(/* interior */ red, blue)", want: "fn(/* interior */ red, blue)"},
+		{name: "quoted comment markers preserved", input: `"/* not a comment */"`, want: `"/* not a comment */"`},
+		{name: "comment marker inside trailing string", input: `red "/* not trailing */"`, want: `red "/* not trailing */"`},
+		{name: "empty after boundary comments", input: " /* one */ \t/* two */ ", want: ""},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if got := trimCSSWhitespaceAndBoundaryComments(test.input); got != test.want {
+				t.Errorf("trimCSSWhitespaceAndBoundaryComments(%q) = %q, want %q", test.input, got, test.want)
+			}
+		})
+	}
+}
+
+func TestSplitCSSVarArgumentsPreservesInteriorFallbackComments(t *testing.T) {
+	input := `--missing, fn(/* ) ] } , " */ [a, b], {x: (y, z)}) /* trailing */`
+	name, fallback, ok := splitCSSVarArguments(input)
+	want := `fn(/* ) ] } , " */ [a, b], {x: (y, z)})`
+	if !ok || name != "--missing" || fallback != want {
+		t.Fatalf("splitCSSVarArguments() = (%q, %q, %v), want (--missing, %q, true)", name, fallback, ok, want)
+	}
+}
