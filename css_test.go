@@ -23821,3 +23821,80 @@ func TestCSSScopeHasAnchorContext(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSScopeHasMixedRelativeBranches verifies that a selector list containing
+// both anchor-relative sibling and child branches searches each candidate
+// region without allowing one anchor to borrow another anchor's descendants.
+func TestCSSScopeHasMixedRelativeBranches(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+		#mixed:has(:scope + .sibling, :scope > .child) { color: red; }
+		#child-only:has(:scope + .sibling, :scope > .child) { outline-color: green; }
+		#sibling-only:has(:scope + .sibling, :scope > .child) { border-top-color: blue; }
+	</style></head><body>
+		<div id="mixed"><span class="child"></span></div><aside class="sibling"></aside>
+		<div id="child-only"><span class="child"></span></div>
+		<div id="sibling-only"></div><aside class="sibling"></aside>
+		<div id="neither"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	selectorText := `#mixed:has(:scope + .sibling, :scope > .child)`
+	rules := parseCSS(selectorText+` { color: red; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatalf("parseCSS(%q) did not return one selector", selectorText)
+	}
+	selector := rules[0].selectors[0]
+	wantSpecificity := cssSpecificity{ids: 1, classes: 2}
+	if got := selectorSpecificity(selector); got != wantSpecificity {
+		t.Errorf("specificity = %+v, want %+v", got, wantSpecificity)
+	}
+
+	for _, tc := range []struct {
+		id   string
+		want bool
+	}{
+		{id: "mixed", want: true},
+		{id: "child-only", want: true},
+		{id: "sibling-only", want: true},
+		{id: "neither", want: false},
+	} {
+		node := findCSSMatch(doc.root, "#"+tc.id)
+		if node == nil {
+			t.Fatalf("missing fixture #%s", tc.id)
+		}
+		if got := selector.matches(node); got != tc.want {
+			t.Errorf("%q matches #%s = %v, want %v", selectorText, tc.id, got, tc.want)
+		}
+	}
+
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+	if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+		t.Fatalf("round-trip selector %q did not parse", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0].selectors[0]); got != wantSpecificity {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, wantSpecificity)
+	}
+	for _, id := range []string{"mixed", "child-only", "sibling-only"} {
+		node := findCSSMatch(doc.root, "#"+id)
+		if !roundTrip[0].selectors[0].matches(node) {
+			t.Errorf("round-trip selector %q did not match #%s", serialized, id)
+		}
+	}
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#mixed", "color", "red"},
+		{"#child-only", "outline-color", "green"},
+		{"#sibling-only", "border-top-color", "blue"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
