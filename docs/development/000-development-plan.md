@@ -4922,3 +4922,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Test commit: `a79ed89ff573bedce7f51fb91837864bf88e85fe`.
 - [x] Detailed record: [592-stage-2-css-html-enumerated-attribute-values.md](592-stage-2-css-html-enumerated-attribute-values.md).
 - [ ] Inspect exact-head Go/CSS Fuzz CI and record local focused/full Go tests plus vet when available. CI failures/queue delays do not block Stage 593.
+
+## Incremental development plan — Stage 593
+
+- [ ] Audit malformed CSS attribute selector syntax and flag parsing, including duplicate/unknown flags, missing values, invalid operators, unterminated strings, and invalid escapes.
+- [ ] Add colocated tests proving invalid selectors fail closed without matching elements or affecting neighboring valid selector-list branches according to forgiving/unforgiving context.
+- [ ] Verify valid quoted/unquoted values, escaped identifiers, and case-insensitive flag spellings remain accepted.
+- [ ] Correct parser behavior only when a demonstrated conformance regression exists.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 594.
+- Detailed record: [593-stage-2-css-attribute-selector-invalid-syntax.md](593-stage-2-css-attribute-selector-invalid-syntax.md).
