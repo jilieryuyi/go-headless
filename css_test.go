@@ -22698,7 +22698,7 @@ func TestCSSStructuralChildFunctionalSelectorsAndCascade(t *testing.T) {
 	}
 	ids := []string{"first", "middle", "last", "only", "multiple", "single"}
 	wantBySelector := map[string]map[string]bool{
-		`li:is(:first-child, :last-child)`: {"first": true, "last": true},
+		`li:is(:first-child, :last-child)`: {"first": true, "last": true, "only": true},
 		`li:where(:only-child)`: {"only": true},
 		`li:not(:first-child)`: {"middle": true, "last": true},
 		`ul:has(> li:last-child)`: {"multiple": true, "single": true},
