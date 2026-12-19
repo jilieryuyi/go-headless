@@ -16413,3 +16413,54 @@ func TestCSSNamespacePrefixCaseSensitivityInFunctionalSelectors(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSNamespaceDefaultPropagationThroughNestedNthChildFilters verifies
+// default element namespaces reach nested selectors in nth-child "of" clauses.
+func TestCSSNamespaceDefaultPropagationThroughNestedNthChildFilters(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	htmlRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "data-kind", Val: "item"}}}
+	svgFirst := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "data-kind", Val: "item"}}}
+	htmlCircle := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle"}
+	svgLast := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "data-kind", Val: "item"}}}
+
+	children := []*xhtml.Node{htmlRect, svgFirst, htmlCircle, svgLast}
+	parent.FirstChild = children[0]
+	for index, child := range children {
+		child.Parent = parent
+		if index > 0 {
+			child.PrevSibling = children[index-1]
+			children[index-1].NextSibling = child
+		}
+	}
+
+	rules := parseCSS(\`@namespace "urn:svg";
+		:nth-child(2 of :is(rect)) { color: red; }
+		:nth-last-child(1 of :where(rect)) { color: blue; }
+		:nth-child(3 of [data-kind]) { color: green; }\`, 0)
+	if len(rules) != 3 {
+		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
+	}
+
+	cases := []struct {
+		rule int
+		node *xhtml.Node
+		want bool
+	}{
+		{0, svgFirst, false},
+		{0, svgLast, true},
+		{0, htmlRect, false},
+		{1, svgFirst, false},
+		{1, svgLast, true},
+		{1, htmlRect, false},
+		// Attribute-only filters count matching attributes across namespaces.
+		{2, svgFirst, false},
+		{2, svgLast, true},
+	}
+	for _, tc := range cases {
+		if got := rules[tc.rule].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("rule %d selector %q on <%s> namespace %q = %v, want %v",
+				tc.rule, rules[tc.rule].selectors[0].parts, tc.node.Data, tc.node.Namespace, got, tc.want)
+		}
+	}
+}
