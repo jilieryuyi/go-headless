@@ -10,16 +10,20 @@ Verify attribute-name case matching differs correctly between HTML elements and 
 - Keep tests in root `css_test.go`; production changes require a demonstrated defect.
 
 ## Progress
-- [x] Reviewed existing HTML versus foreign-content attribute case handling.
-- [x] Archived this plan before implementation.
-- [ ] Add and validate cross-namespace case cascade cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
-- [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 589.
+- [x] Reviewed existing HTML versus foreign-content attribute case handling in `matchesCSSAttributeSelectorWithNamespaces`.
+- [x] Added `TestCSSHTMLAndForeignAttributeCaseCascade` to root `css_test.go`.
+- [x] Covered mixed-case HTML attribute storage and selectors, verifying HTML ASCII-case-insensitive matching.
+- [x] Covered SVG `viewBox` versus `viewbox` and MathML `mathvariant` versus `MATHVARIANT`, verifying foreign-content case-sensitive matching.
+- [x] Asserted computed-style winners and an ID-over-attribute specificity result.
+- [x] No production defect demonstrated; existing implementation already branches on the element namespace correctly.
+- [x] Test commit: `f1131607e1ef6158317c7a411895a79be942b16c`.
+- [ ] Record exact-head Go/CSS Fuzz CI completion and local focused/full Go tests plus vet when an execution environment is available. CI failures/queue delays do not block Stage 589.
 
 ## Acceptance
-- HTML attribute names match case-insensitively where appropriate.
+- HTML attribute names match ASCII-case-insensitively where appropriate.
 - SVG/MathML attribute names remain case-sensitive.
-- Cascade winners reflect the correctly matched selectors.
+- Cascade winners reflect only correctly matched selectors.
+- Existing specificity and source-order behavior remain intact.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+REGRESSION TEST COMMITTED; CI/LOCAL TEST VALIDATION PENDING.
