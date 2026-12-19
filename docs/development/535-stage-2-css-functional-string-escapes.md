@@ -12,11 +12,13 @@ Verify quoted CSS strings inside functional pseudo-class arguments correctly dec
 
 ## Progress
 - [x] Inspected tokenizeCSSSelector, decodeCSSString, parseCSSLanguageRanges, and existing attribute-string continuation tests.
-- [ ] Add functional-string escape and continuation regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 536.
-- [ ] Archive outcomes and update roadmap.
+- [x] Added LF and CRLF line-continuation cases inside quoted `:lang()` arguments.
+- [x] Added hexadecimal escape coverage for a language-range hyphen.
+- [x] Exercised direct selector matching and stylesheet computed-style application.
+- [x] No production-code defect demonstrated; `decodeCSSString` and tokenizer behavior passed the new cases on Ubuntu.
+- [x] Exact-commit Go run [4592](https://github.com/jilieryuyi/go-headless/actions/runs/50443604708): Ubuntu passed; Windows was running and macOS queued at last check.
+- [x] Exact-commit CSS Fuzz run [760](https://github.com/jilieryuyi/go-headless/actions/runs/50443604767) was queued at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 536.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
