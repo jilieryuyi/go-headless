@@ -3712,7 +3712,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 385 — Tokenize escaped CSS namespace prefixes
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify premature splitting of namespace prefixes at whitespace terminating hexadecimal escapes.
-- [ ] Scan complete escaped CSS identifier tokens and decode their prefix values.
-- [ ] Add colocated escaped-prefix parsing and selector regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 386.
+- [x] Scan complete escaped CSS identifier tokens and decode their prefix values (`91518c6`).
+- [x] Add colocated escaped-prefix parsing and selector regressions in css_test.go (`a16742f`).
+- [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `a16742fef1bcd3f37ed2190b2c8cdbc4ac8bbca9`; CI does not block Stage 386.
 - Detailed record: [385-stage-2-css-namespace-prefix-tokenization.md](development/385-stage-2-css-namespace-prefix-tokenization.md).
