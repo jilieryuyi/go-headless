@@ -6828,8 +6828,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Replace recursive `:dir(auto)` first-strong subtree scanning with iterative depth-first traversal in `css.go` (commit `927ebbc1ba86994a162c5e7cb3224aca6da27555`).
 - [x] Preserve document order, root-vs-descendant exclusions, valid nested `dir` boundaries, and foreign namespace behavior.
 - [x] Add a 12,000-level nested DOM regression and keep tests in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
-- [x] Exact-head Go Test/Vet [50490078859](https://github.com/jilieryuyi/go-headless/actions/runs/50490078859) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50490078946](https://github.com/jilieryuyi/go-headless/actions/runs/50490078946) remains in progress.
+- [x] Exact-head Go Test/Vet [50490078859](https://github.com/jilieryuyi/go-headless/actions/runs/50490078859) and CSS fuzz [50490078946](https://github.com/jilieryuyi/go-headless/actions/runs/50490078946) passed.
 - Detailed record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](728-stage-2-css-dir-iterative-first-strong-traversal.md).
 
 
