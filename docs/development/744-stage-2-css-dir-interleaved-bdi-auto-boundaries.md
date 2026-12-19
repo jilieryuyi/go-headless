@@ -1,6 +1,6 @@
 # Stage 744 — CSS `:dir(auto)` interleaved `bdi` and auto-container boundaries
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head CI running**
 
 ## Context
 
@@ -8,11 +8,11 @@ Stages 742–743 cover nested `bdi` text and attribute mutations. The directiona
 
 ## Scope and acceptance criteria
 
-- [ ] Verify an outer `bdi` skips a nested `dir=auto` container while that container resolves its own direction.
-- [ ] Verify changing text inside the nested auto container does not change the outer `bdi` direction.
-- [ ] Verify a `dir=auto` container skips a nested `bdi` while that `bdi` resolves its own direction.
-- [ ] Verify changing text inside the nested `bdi` does not change the outer auto container direction.
-- [ ] Verify direct text outside each nested boundary still controls the containing element's direction.
+- [x] Verify an outer `bdi` skips a nested `dir=auto` container while that container resolves its own direction.
+- [x] Verify changing text inside the nested auto container does not change the outer `bdi` direction.
+- [x] Verify a `dir=auto` container skips a nested `bdi` while that `bdi` resolves its own direction.
+- [x] Verify changing text inside the nested `bdi` does not change the outer auto container direction.
+- [x] Verify direct text outside each nested boundary still controls the containing element's direction.
 - [ ] Keep tests in root `css_test.go`; change `css.go` only if a test reproduces a mismatch.
 - [ ] Track Go Test/Vet and CSS fuzz independently; CI failures/delays do not stop subsequent work.
 
@@ -25,5 +25,11 @@ Stages 742–743 cover nested `bdi` text and attribute mutations. The directiona
 ## Progress
 
 - [x] Plan archived before implementation.
-- [ ] Add interleaved-boundary mutation regression.
+- [x] Add interleaved-boundary mutation regression in root `css_test.go` (test commit `f6eebaf82a873138dbae5088fa537b95e66a4b8f`).
 - [ ] Record exact-head CI outcomes.
+
+
+## CI
+
+- [ ] Go Test/Vet [50494491051](https://github.com/jilieryuyi/go-headless/actions/runs/50494491051) running.
+- [ ] CSS fuzz [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073) running.
