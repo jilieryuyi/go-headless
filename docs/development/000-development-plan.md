@@ -4851,8 +4851,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 589
 
 - [x] Review attribute selector cascade behavior for SVG/MathML namespace-qualified attributes and wildcard namespace matching.
-- [ ] Add colocated tests for wildcard and empty namespace attribute selectors competing in the cascade.
-- [ ] Verify namespace matching and specificity remain correct when attributes exist in multiple namespaces.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 590.
+- [x] Added `TestCSSWildcardAndEmptyAttributeNamespaceCascade` in root `css_test.go` for wildcard, empty, named, and unprefixed attribute namespace selectors when multiple `href` attributes exist.
+- [x] Asserted wildcard matches namespaced-only nodes, empty/unprefixed selectors do not, all namespace forms contribute one class-level specificity component, and cascade winners follow matching/source order.
+- [x] No production change indicated; existing namespace matching and specificity satisfy these cases.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 590.
 - Detailed record: [589-stage-2-css-wildcard-attribute-namespace-cascade.md](589-stage-2-css-wildcard-attribute-namespace-cascade.md).
+
+
+## CI snapshot — Stage 589
+- Go on test commit `f8991bc65bf172a4247a8f7e44c9ad71e105d7bc`: run [50451284596](https://github.com/jilieryuyi/go-headless/actions/runs/50451284596) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50451284664](https://github.com/jilieryuyi/go-headless/actions/runs/50451284664) **queued**.
+- Prior Stage 589 test commit `bb2c2eb6c38b131d96857771b34f460aed2d9e34`: Go [50451269213](https://github.com/jilieryuyi/go-headless/actions/runs/50451269213) queued; CSS Fuzz [50451269216](https://github.com/jilieryuyi/go-headless/actions/runs/50451269216) queued.
+- No local Go test/vet result is claimed. Continue Stage 590 while CI runs.
+
+## Incremental development plan — Stage 590
+
+- [x] Review attribute selector matching behavior for namespaced attributes with identical local names and different values.
+- [ ] Add colocated tests for exact, token, prefix, suffix, and substring operators across named/wildcard/empty namespace selectors.
+- [ ] Verify operators inspect only attributes in the selected namespace and do not cross-match identical local names in another namespace.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 591.
+- Detailed record: [590-stage-2-css-namespaced-attribute-operators.md](590-stage-2-css-namespaced-attribute-operators.md).
