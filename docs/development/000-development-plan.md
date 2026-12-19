@@ -4113,7 +4113,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 548
 
 - [x] Plan exact-case namespace prefix coverage inside functional pseudo-classes.
-- [ ] Add colocated tests in root `css_test.go`.
-- [ ] Fix production behavior only if tests demonstrate a defect.
+- [x] Added `TestCSSNamespacePrefixCaseSensitivityInFunctionalSelectors` in root `css_test.go`.
+- [x] No production-code change was required.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 549.
 - Detailed record: [548-stage-2-css-functional-namespace-prefix-case.md](548-stage-2-css-functional-namespace-prefix-case.md).
+
+
+## Stage 548 source correction
+
+- [x] Corrected the escaped raw-string delimiter in the appended test.
+- [ ] Validate exact-head Go and CSS Fuzz runs; continue Stage 549 regardless of CI queue/failure.
