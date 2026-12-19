@@ -20958,3 +20958,73 @@ func TestCSSNamespaceNthOfTypeSiblingIndex(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNthFilterNamespaceCommentRoundTrip(t *testing.T) {
+	const namespaces = `@namespace xlink "urn:xlink";`
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
+	first := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#first"}},
+	}
+	middle := &xhtml.Node{Type: xhtml.ElementNode, Data: "li"}
+	last := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#last/*literal*/"}},
+	}
+	parent.AppendChild(first)
+	parent.AppendChild(middle)
+	parent.AppendChild(last)
+
+	cases := []struct {
+		name     string
+		selector string
+		target   *xhtml.Node
+	}{
+		{
+			name: "nth-child is filter with separator comment",
+			selector: `li:nth-child(2 of :is([xlink/**/|href="#first"], [xlink/**/|href="#last/*literal*/"]))`,
+			target: last,
+		},
+		{
+			name: "nth-last-child where filter with separator comment",
+			selector: `li:nth-last-child(1 of :where([xlink/**/|href="#last/*literal*/"]))`,
+			target: last,
+		},
+		{
+			name: "has nested nth-last-child where filter",
+			selector: `ul:has(> li:nth-last-child(1 of :where([xlink/**/|href="#last/*literal*/"])))`,
+			target: parent,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := namespaces + tc.selector + ` { color: midnightblue; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			if !original[0].selectors[0].matches(tc.target) {
+				t.Fatalf("original selector %q did not match", tc.selector)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: midnightblue; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(tc.target) {
+				t.Errorf("round-trip selector %q did not match", serialized)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(tc.target, roundTrip)["color"]; got != "midnightblue" {
+				t.Errorf("round-trip computed color = %q, want midnightblue", got)
+			}
+		})
+	}
+}
