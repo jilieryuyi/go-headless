@@ -11283,3 +11283,52 @@ func TestCSSVarBorderAmbiguousShorthandPreservesWidthCascade(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandFallbackExpansionBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#unresolved {
+				border-left-width: 7px;
+				border: var(--missing);
+			}
+			#valid-fallback {
+				border: var(--missing, solid 3px red);
+			}
+			#ambiguous-fallback {
+				border: var(--missing, thin 2px solid blue);
+			}
+			#nested-valid-fallback {
+				border: var(--outer, var(--inner, dashed thick green));
+			}
+		</style></head><body>
+			<p id="unresolved"></p><p id="valid-fallback"></p>
+			<p id="ambiguous-fallback"></p><p id="nested-valid-fallback"></p>
+		</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	style, err := doc.ComputedStyle("#unresolved")
+	if err != nil { t.Fatal(err) }
+	if got, ok := style.Get("border-left-width"); !ok || got != "7px" {
+		t.Errorf("unresolved border changed independent border-left-width to %q (present=%v), want 7px", got, ok)
+	}
+	for _, tc := range []struct{ id, want string }{
+		{id: "valid-fallback", want: "3px"},
+		{id: "nested-valid-fallback", want: "thick"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); !ok || got != tc.want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
+			}
+		}
+	}
+	style, err = doc.ComputedStyle("#ambiguous-fallback")
+	if err != nil { t.Fatal(err) }
+	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+		if _, ok := style.Get(property); ok {
+			t.Errorf("#ambiguous-fallback unexpectedly expanded %s", property)
+		}
+	}
+}
