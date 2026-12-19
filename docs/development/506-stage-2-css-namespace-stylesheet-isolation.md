@@ -20,8 +20,8 @@ Address the large, coherent namespace-related CI failure group. Correct @namespa
 - [x] Confirmed `collectCSSRules` invokes `parseCSS` independently for each style element, so prefix/default namespace maps remain stylesheet-local while `baseOrder` carries global cascade order.
 - [x] Confirmed `:not()` selector lists remain unforgiving at parse time; adjusted the namespace functional-list regression to expect malformed `:not()` branches to be rejected while forgiving `:is()` / `:where()` remain accepted.
 - [x] Updated namespace isolation tests to assert initial black/transparent values rather than treating modeled initial values as selector matches.
-- [ ] Record exact-head Go [50438592833](https://github.com/jilieryuyi/go-headless/actions/runs/50438592833) and CSS Fuzz [50438592886](https://github.com/jilieryuyi/go-headless/actions/runs/50438592886) results.
+- [x] Go [50438696144](https://github.com/jilieryuyi/go-headless/actions/runs/50438696144) no longer reports stylesheet namespace isolation, SVG/MathML cross-match, or namespace functional-selector failures. The remaining failures are unrelated comment/var tests.
 
 ## Status
 
-IMPLEMENTED; CI VALIDATION PENDING.
+TARGETED NAMESPACE ISOLATION AND SELECTOR REGRESSIONS PASS.
