@@ -1453,7 +1453,7 @@ func normalizeCSSCompound(source string) (string, bool) {
    if !validName || !validCSSSelectorName(rawName) { return "", false }
    name := asciiLower(decodedName)
    switch name {
-   case "root", "scope", "empty", "checked", "default", "required", "optional", "valid", "invalid", "in-range", "out-of-range", "enabled", "disabled", "indeterminate", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+   case "root", "scope", "link", "any-link", "empty", "checked", "default", "required", "optional", "valid", "invalid", "in-range", "out-of-range", "enabled", "disabled", "indeterminate", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
     result.WriteByte(':'); result.WriteString(name)
    case "lang":
     if i >= len(source) || source[i] != '(' { return "", false }
@@ -3290,6 +3290,13 @@ func isCSSContentEditable(node *xhtml.Node) bool {
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  if node == nil || node.Type != xhtml.ElementNode { return false }
  if name == "scope" { return node.Parent != nil && node.Parent.Type == xhtml.DocumentNode }
+ if name == "link" || name == "any-link" {
+  if node.Namespace != "" || !hasCSSAttribute(node, "href") { return false }
+  switch asciiLower(node.Data) {
+  case "a", "area", "link": return true
+  default: return false
+  }
+ }
  // These HTML state pseudo-classes do not apply to SVG / MathML lookalikes.
  if (name == "checked" || name == "default" || name == "indeterminate") && node.Namespace != "" {
   return false
