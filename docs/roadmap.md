@@ -8931,3 +8931,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 758 — added live first-strong candidate text mutation coverage (RTL/LTR/neutral fallback) and composed selector assertions in root `css_test.go`; Go Test/Vet [50498178847](https://github.com/jilieryuyi/go-headless/actions/runs/50498178847) queued; CSS fuzz [50498178846](https://github.com/jilieryuyi/go-headless/actions/runs/50498178846) queued. Record: [758-stage-2-css-dir-auto-live-first-strong-text-mutation.md](development/758-stage-2-css-dir-auto-live-first-strong-text-mutation.md).
+
+
+- [~] Stage 759 — added nested `dir=auto` scan-boundary and cross-depth preorder coverage, including invalid/valid intermediate boundaries and wrapper reparenting, with composed selector assertions in root `css_test.go`; exact-head CI pending. Record: [759-stage-2-css-dir-auto-nested-boundary-cross-depth-order.md](development/759-stage-2-css-dir-auto-nested-boundary-cross-depth-order.md).
