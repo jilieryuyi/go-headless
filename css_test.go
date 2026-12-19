@@ -16684,11 +16684,11 @@ func TestCSSHasMixedSiblingCombinatorChains(t *testing.T) {
 		}
 	}
 
-	rules := parseCSS(\`@namespace svg "urn:svg";
+	rules := parseCSS(`@namespace svg "urn:svg";
 		section:has(+ .bridge ~ svg|rect) { color: red; }
 		section:has(~ .bridge + svg|rect) { color: blue; }
 		section:has(+ .bridge ~ :is(svg|rect)) { color: green; }
-		section:has(+ .bridge ~ svg|rect, ~ .bridge + svg|rect) { color: purple; }\`, 0)
+		section:has(+ .bridge ~ svg|rect, ~ .bridge + svg|rect) { color: purple; }`, 0)
 	if len(rules) != 4 {
 		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
 	}

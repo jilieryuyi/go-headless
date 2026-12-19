@@ -12,9 +12,9 @@ Verify `:has()` relative selectors correctly backtrack across mixed adjacent (`+
 
 ## Progress
 - [x] Inspected `matchesCSSHas` region selection and `matchesCSSRelativeSelector` backtracking behavior for mixed combinators.
-- [ ] Add mixed `+`/`~` chain regressions with explicit namespace targets.
-- [ ] Add nested functional and mixed-leading-branch selector-list cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasMixedSiblingCombinatorChains` with `+` then `~` and `~` then `+` chains.
+- [x] Added nested `:is()` coverage and a selector list mixing leading `+` and `~` branches.
+- [x] No production-code defect demonstrated; existing relative-selector backtracking is retained.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 554 regardless of CI queue/failure.
 
@@ -24,4 +24,7 @@ Verify `:has()` relative selectors correctly backtrack across mixed adjacent (`+
 - Namespace prefix matching remains exact through backtracking.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
+
+## Source correction
+The appended Go test initially contained escaped raw-string delimiters. Both delimiters were corrected before CI validation.
