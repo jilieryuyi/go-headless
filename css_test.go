@@ -14740,3 +14740,48 @@ func TestCSSVarBackedDeclarationsDeferPropertyGrammarValidation(t *testing.T) {
 		t.Error("invalid non-var margin declaration must still be rejected during parsing")
 	}
 }
+
+
+// TestCSSNamespaceAttributeContextPropagatesThroughHasRelativeSelectors verifies
+// namespace bindings inside :has() relative selectors, including nested :is(),
+// without applying the default element namespace to unprefixed attributes.
+func TestCSSNamespaceAttributeContextPropagatesThroughHasRelativeSelectors(t *testing.T) {
+	xlinkParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	xlinkChild := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#linked"}},
+	}
+	xlinkParent.AppendChild(xlinkChild)
+
+	plainParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	plainChild := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "", Key: "href", Val: "#plain"}},
+	}
+	plainParent.AppendChild(plainChild)
+
+	rules := parseCSS(`@namespace svg "urn:svg";
+		@namespace xlink "urn:xlink";
+		@namespace "urn:svg";
+		svg|g:has(> svg|use[xlink|href]) { color: red; }
+		svg|g:has(> svg|use:is([xlink|href])) { background-color: blue; }
+		svg|g:has(> use[href]) { outline-color: green; }`, 0)
+	if len(rules) != 3 {
+		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
+	}
+
+	for index, tc := range []struct {
+		node *xhtml.Node
+		want [3]bool
+	}{
+		{xlinkParent, [3]bool{true, true, false}},
+		{plainParent, [3]bool{false, false, true}},
+	} {
+		for ruleIndex, want := range tc.want {
+			if got := rules[ruleIndex].selectors[0].matches(tc.node); got != want {
+				t.Errorf("parent %d rule %d selector %q = %v, want %v",
+					index, ruleIndex, rules[ruleIndex].selectors[0].parts, got, want)
+			}
+		}
+	}
+}
