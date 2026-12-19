@@ -6645,3 +6645,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add colocated tests in `css_test.go` across top-level and nested functional selectors.
 - [ ] Correct any reproduced comment/token boundary issue and verify parse/serialize/parse behavior.
 - Detailed record: [609-stage-2-css-selector-comment-token-boundaries.md](development/609-stage-2-css-selector-comment-token-boundaries.md).
+
+
+### Stage 608 — CI triage follow-up
+- [x] Fixed malformed UTF-8 attribute-value validation during normalization and added colocated tests.
+- [x] Repaired eight incomplete single-child `:has()` DOM fixtures using `AppendChild`; two earlier fixtures were corrected in commit `f927718`.
+- [ ] Exact-head Go/CSS Fuzz runs [50454822879](https://github.com/jilieryuyi/go-headless/actions/runs/50454822879) and [50454822878](https://github.com/jilieryuyi/go-headless/actions/runs/50454822878) are queued.
+
+### Stage 609 — CSS selector comment token boundaries
+**Status: TEST COVERAGE ADDED; VALIDATION PENDING**
+
+- [x] Added colocated coverage for namespace separators, attribute operators, quoted comment-like text, and nested `:is()`.
+- [ ] Exact-head Go run [50454757628](https://github.com/jilieryuyi/go-headless/actions/runs/50454757628) and CSS Fuzz run [50454757631](https://github.com/jilieryuyi/go-headless/actions/runs/50454757631) are queued.
+- [ ] Diagnose and fix only reproduced production tokenization defects.
+- Detailed record: [609-stage-2-css-selector-comment-token-boundaries.md](development/609-stage-2-css-selector-comment-token-boundaries.md).
