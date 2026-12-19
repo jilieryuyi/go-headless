@@ -7600,3 +7600,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted discarded-branch specificity, serialization round-trip, positive and negative matching, and computed-style fallback behavior.
 - [x] Kept the new regression test in root css_test.go.
 - [ ] Validate exact-head Go test/vet and CSS fuzz; continue regardless of CI queue or failure.
+
+
+### Stage 665 CI diagnosis
+- [x] Go workflow run 5739 failed on all platforms only because the new nested functional-selector specificity expectation counted an extra pseudo-class; implementation returned IDs 1, classes 0, types 2.
+- [x] Corrected the test expectation to the observed maximum-argument composition; no production-code defect established.
+- [ ] Re-run corrected-head Go test/vet and bounded CSS fuzz; proceed with Stage 666 while queued.
