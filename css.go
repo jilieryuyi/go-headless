@@ -4612,6 +4612,30 @@ func trimCSSWhitespace(value string) string {
 	return strings.Trim(value, " \t\n\r\f")
 }
 
+
+ // hasCSSNumberPrefix reports whether source begins with a CSS number token.
+ // It intentionally permits a following unit name or escape to be parsed by
+ // the caller; exponent notation is included for dimension token boundaries.
+func hasCSSNumberPrefix(source string) bool {
+	i := 0
+	if i < len(source) && (source[i] == '+' || source[i] == '-') { i++ }
+	digits := 0
+	for i < len(source) && source[i] >= '0' && source[i] <= '9' { i++; digits++ }
+	if i < len(source) && source[i] == '.' {
+		i++
+		for i < len(source) && source[i] >= '0' && source[i] <= '9' { i++; digits++ }
+	}
+	if digits == 0 { return false }
+	if i < len(source) && (source[i] == 'e' || source[i] == 'E') {
+		exponent := i + 1
+		if exponent < len(source) && (source[exponent] == '+' || source[exponent] == '-') { exponent++ }
+		startDigits := exponent
+		for exponent < len(source) && source[exponent] >= '0' && source[exponent] <= '9' { exponent++ }
+		if exponent > startDigits { i = exponent }
+	}
+	return true
+}
+
 func splitCSSWhitespace(source string) []string {
 	var parts []string
 	start := -1
@@ -4637,8 +4661,17 @@ func splitCSSWhitespace(source string) []string {
 			quote = 0
 		}
 		if ch == '\\' {
-			if start < 0 { start = i }
-			i = consumeCSSEscape(source, i) - 1
+			next := consumeCSSEscape(source, i)
+			if start >= 0 && next > i+1 && isCSSWhitespace(source[next-1]) && hasCSSNumberPrefix(source[start:i]) {
+				// A hex escape's optional whitespace terminator ends a numeric
+				// dimension token. Do not attach the following border component
+				// (for example, "solid") to the dimension.
+				parts = append(parts, source[start:next-1])
+				start = -1
+			} else if start < 0 {
+				start = i
+			}
+			i = next - 1
 			continue
 		}
 		if ch == '"' || ch == '\'' {
