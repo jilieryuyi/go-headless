@@ -20106,14 +20106,14 @@ func TestCSSNamespacedUnicodeAttributeValueRoundTrip(t *testing.T) {
 		selector string
 	}{
 		{name: "literal Latin", value: "café", selector: `[u|data-label="café"]`},
-		{name: "escaped Latin", value: "café", selector: `[u|data-label="caf\\00e9"]`},
+		{name: "escaped Latin", value: "café", selector: `[u|data-label="caf\00e9"]`},
 		{name: "literal CJK", value: "東京", selector: `[u|data-label="東京"]`},
-		{name: "escaped CJK", value: "東京", selector: `[u|data-label="\\6771\\4eac "]`},
+		{name: "escaped CJK", value: "東京", selector: `[u|data-label="\6771\4eac "]`},
 		{name: "literal combining mark", value: "e\u0301", selector: `[u|data-label="é"]`},
-		{name: "escaped combining mark", value: "e\u0301", selector: `[u|data-label="e\\0301 "]`},
+		{name: "escaped combining mark", value: "e\u0301", selector: `[u|data-label="e\0301 "]`},
 		{name: "literal astral code point", value: "🚀", selector: `[u|data-label="🚀"]`},
-		{name: "escaped astral code point", value: "🚀", selector: `[u|data-label="\\1f680 "]`},
-		{name: "replacement rune", value: "�", selector: `[u|data-label="\\fffd "]`},
+		{name: "escaped astral code point", value: "🚀", selector: `[u|data-label="\1f680 "]`},
+		{name: "replacement rune", value: "�", selector: `[u|data-label="\fffd "]`},
 		{name: "nested functional selector", value: "東京🚀", selector: `:is([u|data-label="東京🚀"], [u|data-label="missing"])`},
 	}
 
@@ -20196,7 +20196,7 @@ func TestCSSNamespacedAttributeASCIICaseSensitivity(t *testing.T) {
 			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
 				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 			}
-			if got := computeNodeStyle(node, roundTrip)["color"]; got != map[bool]string{true: "teal", false: ""}[tc.want] {
+			if got := computeNodeStyle(node, roundTrip)["color"]; got != map[bool]string{true: "teal", false: "black"}[tc.want] {
 				t.Errorf("round-trip computed color = %q, want match=%t", got, tc.want)
 			}
 		})
@@ -20213,9 +20213,9 @@ func TestCSSNamespacedEscapedAttributeSelectorModifiers(t *testing.T) {
 		want     bool
 	}{
 		{name: "uppercase literal i modifier", value: "alpha", selector: `[u|data-label="ALPHA" I]`, want: true},
-		{name: "escaped i modifier in quoted selector", value: "alpha", selector: `[u|data-label="ALPHA" \\69 ]`, want: true},
-		{name: "escaped s modifier in quoted selector", value: "alpha", selector: `[u|data-label="ALPHA" \\73 ]`, want: false},
-		{name: "escaped i modifier in unquoted selector", value: "alpha", selector: `[u|data-label=ALPHA \\69 ]`, want: true},
+		{name: "escaped i modifier in quoted selector", value: "alpha", selector: `[u|data-label="ALPHA" \69 ]`, want: true},
+		{name: "escaped s modifier in quoted selector", value: "alpha", selector: `[u|data-label="ALPHA" \73 ]`, want: false},
+		{name: "escaped i modifier in unquoted selector", value: "alpha", selector: `[u|data-label=ALPHA \69 ]`, want: true},
 	}
 
 	for _, tc := range cases {
