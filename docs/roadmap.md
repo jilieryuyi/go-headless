@@ -6396,3 +6396,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 598 regardless of CI queue/failure.
 - Detailed record: [597-stage-2-css-namespace-alias-roundtrip.md](development/597-stage-2-css-namespace-alias-roundtrip.md).
+
+
+### Stage 597 — Namespace alias round-trips
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSAttributeNamespaceAliasRoundTrip` in root `css_test.go` for multiple prefixes bound to one URI inside `:is()`, `:not()`, nth-child `of`, and escaped local-name selectors.
+- [x] Asserted parse/serialize/parse preserves namespace matching, specificity, and computed color.
+- [x] No new alias serialization defect demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- Detailed record: [597-stage-2-css-namespace-alias-roundtrip.md](development/597-stage-2-css-namespace-alias-roundtrip.md).
+
+### CI update — Stage 597
+- Go [50452523546](https://github.com/jilieryuyi/go-headless/actions/runs/50452523546): queued.
+- CSS relative-selector Fuzz [50452523600](https://github.com/jilieryuyi/go-headless/actions/runs/50452523600): queued.
+
+### Stage 598 — Attribute name punctuation round-trips
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed identifier encoding for decoded punctuation and non-identifier initial characters.
+- [x] Planned numeric-start and punctuation-bearing attribute-name round-trip cases.
+- [ ] Add colocated regression tests; change production code only if a round-trip defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 599 regardless of CI queue/failure.
+- Detailed record: [598-stage-2-css-attribute-name-punctuation-roundtrip.md](development/598-stage-2-css-attribute-name-punctuation-roundtrip.md).
