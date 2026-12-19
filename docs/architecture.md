@@ -23,7 +23,6 @@ Browser
        ├─ HTTP client / redirect handling
        ├─ OnRequest(request, response snapshot)
        ├─ bounded response buffering
-       ├─ bounded response buffering
        ├─ HTML5 parse -> candidate Document
        ├─ create one Goja runtime for this navigation
        ├─ install limited document / Element DOM bridge
