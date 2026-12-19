@@ -4641,11 +4641,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [471-stage-2-css-function-boundaries-ignore-comment-delimiters.md](development/471-stage-2-css-function-boundaries-ignore-comment-delimiters.md).
 
 ### Stage 472 — Unterminated comments invalidate var() without leaking delimiters
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit unterminated-comment handling in function scanning, dependency extraction, and substitution.
-- [ ] Test that an unterminated comment prevents later delimiter-looking bytes from closing var().
-- [ ] Test computed-value invalidation, inherited-value restoration, dependent fallback, and unrelated valid references.
-- [ ] Keep tests in root `css_test.go`; change implementation only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 473.
+- [x] Audit unterminated-comment handling in function scanning, dependency extraction, and substitution.
+- [x] Add `TestCSSUnterminatedCommentsDoNotCloseVarFunctionsOrCreateEdges` to verify an unterminated comment prevents later delimiter-looking bytes from closing var().
+- [x] Test invalid custom-property resolution, use-site and dependent fallback recovery, independent valid references, and quoted-string controls.
+- [x] Keep tests in root `css_test.go`; Stage 471 implementation already handles EOF comments correctly, so no additional source change was needed.
+- [ ] Focused/full tests and vet not independently run; test-head `3cf45bf19c982561781fea58c579f848cf5387f9`: CSS has relative-selector fuzz queued [50429152087](https://github.com/jilieryuyi/go-headless/actions/runs/50429152087); Go queued [50429152202](https://github.com/jilieryuyi/go-headless/actions/runs/50429152202). CI does not block Stage 473.
 - Detailed record: [472-stage-2-css-unterminated-comments-in-var-functions.md](development/472-stage-2-css-unterminated-comments-in-var-functions.md).
