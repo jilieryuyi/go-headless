@@ -6499,3 +6499,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 602 regardless of CI queue/failure.
 - Detailed record: [601-stage-2-css-attribute-escaped-delimiter-roundtrip.md](development/601-stage-2-css-attribute-escaped-delimiter-roundtrip.md).
+
+
+### Stage 601 — Attribute escaped delimiter round-trips
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSAttributeEscapedDelimiterRoundTrip` in root `css_test.go` for escaped closing brackets, parentheses, quotes, and backslashes in attribute names/values.
+- [x] Asserted original and canonical serialized/reparsed selectors preserve matching; malformed trailing escapes fail closed.
+- [x] No new delimiter serialization defect demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- Detailed record: [601-stage-2-css-attribute-escaped-delimiter-roundtrip.md](development/601-stage-2-css-attribute-escaped-delimiter-roundtrip.md).
+
+### CI update — Stage 601
+- Go [50453383799](https://github.com/jilieryuyi/go-headless/actions/runs/50453383799): queued.
+- CSS relative-selector Fuzz [50453383619](https://github.com/jilieryuyi/go-headless/actions/runs/50453383619): in progress.
+
+### Stage 602 — Attribute control-character round-trips
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed CSS escape parsing for control code points in attribute names and values.
+- [x] Planned escaped tab/form-feed/control code point coverage and raw-control rejection.
+- [ ] Add colocated regression tests; change production code only if a control-character defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 603 regardless of CI queue/failure.
+- Detailed record: [602-stage-2-css-attribute-control-character-roundtrip.md](development/602-stage-2-css-attribute-control-character-roundtrip.md).
