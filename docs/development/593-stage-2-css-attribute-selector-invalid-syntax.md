@@ -12,11 +12,13 @@ Audit malformed CSS attribute selector syntax and ensure invalid selectors fail 
 - Keep tests in root `css_test.go`; production changes require a demonstrated conformance regression.
 
 ## Progress
-- [x] Plan archived in `docs/development/000-development-plan.md` before implementation.
-- [ ] Add colocated malformed/valid syntax matrix tests.
-- [ ] Verify fail-closed behavior and selector-list branch handling.
-- [ ] Correct parser behavior only when a demonstrated regression exists.
-- [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results; failures or queue delays do not block Stage 594.
+- [x] Reviewed existing malformed-input coverage in `TestCSSAttributeSelectorCaseFlagsAndMalformedInputs`.
+- [x] Reviewed recovery coverage in `TestCSSInvalidAttributeSelectorRecovery` and `TestCSSHasInvalidAttributeBranchRecovery`.
+- [x] Added `TestCSSWhereInvalidAttributeBranchRecovery` to verify a valid `:where()` branch survives a malformed attribute branch while an invalid-only branch is discarded.
+- [x] Existing tests cover missing values, invalid operators, duplicate/unknown flags, unterminated strings, malformed brackets, escaped delimiters, and forgiving/unforgiving pseudo-class recovery.
+- [x] No production parser defect demonstrated; no parser production changes required.
+- [x] New test commit: `bd8229e40a0eb7251ef820567bb7636269b4d72b`.
+- [ ] Record exact-head Go/CSS Fuzz CI completion and local focused/full Go tests plus vet when an execution environment is available. CI failures/queue delays do not block Stage 594.
 
 ## Acceptance
 - Invalid attribute selector syntax never matches.
@@ -25,4 +27,4 @@ Audit malformed CSS attribute selector syntax and ensure invalid selectors fail 
 - Parser changes preserve existing valid selector behavior.
 
 ## Status
-PLANNED.
+REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI/LOCAL TEST VALIDATION PENDING.
