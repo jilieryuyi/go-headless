@@ -3989,76 +3989,97 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 // a dependency cycle. References in fallback arguments still form dependency
 // edges, as required by CSS custom-property cycle detection.
 func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
-	if len(custom) == 0 { return nil }
+	if len(custom) == 0 {
+		return nil
+	}
 
-	var references map[string][]string
+	// Build both directions of the dependency graph. Missing references do
+	// not contribute edges, and repeated references do not change SCCs.
+	references := make(map[string][]string, len(custom))
+	reverse := make(map[string][]string, len(custom))
 	for name, value := range custom {
 		parsed := cssCustomPropertyReferences(value)
-		// A dependency graph is a set of edges: repeated var() references to
-		// one property do not change reachability or cycle membership. Drop
-		// missing targets here as they cannot contribute graph edges.
-		var dependencies []string
-		var seen map[string]struct{}
+		seen := make(map[string]struct{}, len(parsed))
 		for _, dependency := range parsed {
-			if _, exists := custom[dependency]; !exists { continue }
-			if len(parsed) > 1 {
-				if seen == nil { seen = make(map[string]struct{}, len(parsed)) }
-				if _, duplicate := seen[dependency]; duplicate { continue }
-				seen[dependency] = struct{}{}
+			if _, exists := custom[dependency]; !exists {
+				continue
 			}
-			dependencies = append(dependencies, dependency)
-		}
-		if len(dependencies) > 0 {
-			if references == nil { references = make(map[string][]string, len(custom)) }
-			references[name] = dependencies
+			if _, duplicate := seen[dependency]; duplicate {
+				continue
+			}
+			seen[dependency] = struct{}{}
+			references[name] = append(references[name], dependency)
+			reverse[dependency] = append(reverse[dependency], name)
 		}
 	}
-	// Most computed styles have no custom-property references at all. Avoid
-	// allocating traversal state for an empty dependency graph.
-	if len(references) == 0 { return nil }
 
+	// Kosaraju's algorithm uses iterative DFS in both passes. Unlike marking
+	// only the active path on a back edge, SCC decomposition also finds cycle
+	// members that reach an already-completed vertex through a cross edge.
 	type frame struct {
 		name string
 		next int
 	}
-	state := make(map[string]uint8, len(references))
-	position := make(map[string]int, len(references))
-	path := make([]string, 0, len(references))
-	frames := make([]frame, 0, len(references))
-	cycles := make(map[string]bool)
+	visited := make(map[string]bool, len(custom))
+	order := make([]string, 0, len(custom))
+	frames := make([]frame, 0, len(custom))
 
-	// Use an explicit DFS stack so a long, valid dependency chain cannot
-	// exhaust the goroutine stack.
-	for root := range references {
-		if state[root] != 0 { continue }
-		state[root] = 1
-		position[root] = len(path)
-		path = append(path, root)
+	for root := range custom {
+		if visited[root] {
+			continue
+		}
+		visited[root] = true
 		frames = append(frames, frame{name: root})
-
 		for len(frames) > 0 {
 			top := &frames[len(frames)-1]
 			dependencies := references[top.name]
-			if top.next >= len(dependencies) {
-				state[top.name] = 2
-				delete(position, top.name)
-				path = path[:len(path)-1]
-				frames = frames[:len(frames)-1]
+			if top.next < len(dependencies) {
+				dependency := dependencies[top.next]
+				top.next++
+				if !visited[dependency] {
+					visited[dependency] = true
+					frames = append(frames, frame{name: dependency})
+				}
 				continue
 			}
+			order = append(order, top.name)
+			frames = frames[:len(frames)-1]
+		}
+	}
 
-			dependency := dependencies[top.next]
-			top.next++
-			switch state[dependency] {
-			case 0:
-				state[dependency] = 1
-				position[dependency] = len(path)
-				path = append(path, dependency)
-				frames = append(frames, frame{name: dependency})
-			case 1:
-				for _, member := range path[position[dependency]:] {
-					cycles[member] = true
+	clear(visited)
+	cycles := make(map[string]bool)
+	stack := make([]string, 0, len(custom))
+	for i := len(order) - 1; i >= 0; i-- {
+		root := order[i]
+		if visited[root] {
+			continue
+		}
+		visited[root] = true
+		stack = append(stack[:0], root)
+		component := make([]string, 0, 1)
+		for len(stack) > 0 {
+			name := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			component = append(component, name)
+			for _, predecessor := range reverse[name] {
+				if !visited[predecessor] {
+					visited[predecessor] = true
+					stack = append(stack, predecessor)
 				}
+			}
+		}
+
+		if len(component) > 1 {
+			for _, name := range component {
+				cycles[name] = true
+			}
+			continue
+		}
+		for _, dependency := range references[root] {
+			if dependency == root {
+				cycles[root] = true
+				break
 			}
 		}
 	}
