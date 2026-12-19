@@ -4659,3 +4659,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep tests in root `css_test.go`.
 - [ ] Focused/full tests and vet not independently run; test-head `067d4c4118bec0b54c0e697194a191a0f8f26b60`: Go queued [50429261165](https://github.com/jilieryuyi/go-headless/actions/runs/50429261165); CSS has relative-selector fuzz queued [50429261154](https://github.com/jilieryuyi/go-headless/actions/runs/50429261154). CI does not block Stage 474.
 - Detailed record: [473-stage-2-css-function-scanner-quoted-comment-markers.md](development/473-stage-2-css-function-scanner-quoted-comment-markers.md).
+
+### Stage 474 — Escaped closing delimiters in var() fallback scanning
+**Status: PLANNED**
+
+- [ ] Audit escaped delimiter handling in function-boundary scanning and substitution.
+- [ ] Test escaped ')' and hexadecimal escaped ')' in var() fallback payloads.
+- [ ] Verify escaped fallback payloads survive substitution without premature function closure.
+- [ ] Keep tests in root `css_test.go`; change implementation only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 475.
+- Detailed record: [474-stage-2-css-escaped-delimiters-in-var-fallbacks.md](development/474-stage-2-css-escaped-delimiters-in-var-fallbacks.md).
