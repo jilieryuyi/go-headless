@@ -9455,3 +9455,94 @@ func TestCSSNamespaceRedeclarationsAndLateDeclarationBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespaceImportPreludeOrdering(t *testing.T) {
+	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	svg := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+
+	valid := parseCSS(`@charset "UTF-8";
+		@import url("base.css") screen;
+		@import "theme.css";
+		@namespace m "urn:math";
+		m|rect { color: red; }`, 0)
+	if len(valid) != 1 {
+		t.Fatalf("valid prelude returned %d rules, want 1", len(valid))
+	}
+	if got := valid[0].selectors[0].matches(math); !got {
+		t.Error("namespace after valid imports did not match imported-prelude rule")
+	}
+	if got := valid[0].selectors[0].matches(svg); got {
+		t.Error("namespace after valid imports matched unrelated namespace")
+	}
+
+	late := parseCSS(`@namespace m "urn:math";
+		@import url("late.css");
+		@namespace s "urn:svg";
+		m|rect { color: red; }
+		s|rect { color: blue; }`, 0)
+	if len(late) != 2 {
+		t.Fatalf("late import stylesheet returned %d rules, want 2", len(late))
+	}
+	if got := late[0].selectors[0].matches(math); !got {
+		t.Error("late import discarded a namespace binding declared before it")
+	}
+	if len(late[0].namespaces) != 1 {
+		t.Errorf("first late-import rule captured namespaces %#v, want only m", late[0].namespaces)
+	}
+	if len(late[1].namespaces) != 1 {
+		t.Errorf("second late-import rule captured namespaces %#v, want only m", late[1].namespaces)
+	}
+	if got := late[1].selectors[0].matches(svg); got {
+		t.Error("namespace declared after late import became active")
+	}
+}
+
+func TestCSSNamespaceBlockAtRulesCloseNamespacePrelude(t *testing.T) {
+	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	for _, atRule := range []string{"@media screen", "@supports (display: grid)", "@layer components"} {
+		t.Run(atRule, func(t *testing.T) {
+			source := atRule + ` {
+				m|rect { color: red; }
+			}
+			@namespace m "urn:math";
+			m|rect { color: blue; }`
+			rules := parseCSS(source, 0)
+			if len(rules) != 1 {
+				t.Fatalf("parseCSS returned %d top-level rules, want 1", len(rules))
+			}
+			if len(rules[0].namespaces) != 0 {
+				t.Errorf("namespace declared after %s became active: %#v", atRule, rules[0].namespaces)
+			}
+			if got := rules[0].selectors[0].matches(math); got {
+				t.Errorf("selector after %s unexpectedly matched namespace-qualified element", atRule)
+			}
+		})
+	}
+}
+
+func TestCSSNamespaceBindingsAreSnapshottedPerRule(t *testing.T) {
+	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	svg := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	rules := parseCSS(`@namespace p "urn:math";
+		p|rect { color: red; }
+		@namespace p "urn:svg";
+		p|rect { color: blue; }`, 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
+	}
+	for index, rule := range rules {
+		if len(rule.namespaces) != 1 || rule.namespaces["p"] != "urn:math" {
+			t.Errorf("rule %d namespace snapshot = %#v, want p=urn:math", index, rule.namespaces)
+		}
+	}
+	if got := rules[0].selectors[0].matches(math); !got {
+		t.Error("first rule did not retain its namespace snapshot")
+	}
+	if got := rules[1].selectors[0].matches(math); !got {
+		t.Error("second rule did not retain the namespace snapshot active before the late declaration")
+	}
+	if got := rules[1].selectors[0].matches(svg); got {
+		t.Error("late namespace declaration retroactively changed an existing stylesheet binding")
+	}
+}
