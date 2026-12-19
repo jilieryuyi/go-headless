@@ -5742,3 +5742,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Corrected nth-filter specificity expectations to include the `:nth-child()` pseudo-class plus its `of` filter specificity.
 - [ ] Exact-head Go/vet and CSS fuzz validation pending for `e60e810a`.
+
+
+#### Stages 642–643 corrected-head validation progress
+
+- [x] Go tests and vet passed on Ubuntu and macOS for corrected cumulative test commit `e60e810a`.
+- [x] Windows Go tests and vet steps passed for the same commit; job cleanup was completing at last check.
+- [ ] CSS fuzz for the corrected cumulative head still running.
