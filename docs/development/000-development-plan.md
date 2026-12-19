@@ -3778,11 +3778,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 503
 
 ### Stage 503 — Preserve escaped tokens in CSS border shorthand classification
-**Status: PLANNED**
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
 
 - [x] Reproduced the escaped-dimension failure: generic whitespace splitting consumed the hex-escape terminator but incorrectly kept the following border style in the same component token.
 - [x] Identified a test expectation bug: escaped `inherit` must be classified as CSS-wide, not as a border-width component.
-- [ ] Correct numeric dimension token boundaries without changing identifier escapes such as `t\\68 in`.
-- [ ] Keep all tests in root `css_test.go`, beside `css.go`.
-- [ ] Record focused/full tests, vet, and exact-head Go/CSS Fuzz CI. CI failures do not block Stage 504.
+- [x] Correct numeric dimension token boundaries after hexadecimal escape terminators while preserving escaped identifier continuation.
+- [x] Added `TestCSSWhitespaceSplitKeepsEscapedIdentifiersAndEndsNumericDimensions` to root `css_test.go`.
+- [ ] Exact-head Go [50437292697](https://github.com/jilieryuyi/go-headless/actions/runs/50437292697) and CSS Fuzz [50437292757](https://github.com/jilieryuyi/go-headless/actions/runs/50437292757) are running; CI failures do not block Stage 504.
 - Detailed record: [503-stage-2-css-border-shorthand-escaped-token-classification.md](503-stage-2-css-border-shorthand-escaped-token-classification.md).
