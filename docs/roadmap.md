@@ -4611,11 +4611,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [468-stage-2-css-cycle-recovery-through-descendants.md](development/468-stage-2-css-cycle-recovery-through-descendants.md).
 
 ### Stage 469 — Comment-separated CSS var() function tokens
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit comment handling between var function identifiers and opening parentheses.
-- [ ] Test cycle detection when comments appear between var and its opening parenthesis.
-- [ ] Test acyclic substitution and nested fallback behavior with comment-separated function tokens.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 470.
+- [x] Audit comment handling between var function identifiers and opening parentheses.
+- [x] Add `TestCSSCommentSeparatedVarFunctionTokens` for cycle detection when comments appear between var and its opening parenthesis.
+- [x] Test acyclic nested fallback substitution and an ordinary-property consumer with comment-separated function tokens.
+- [x] Keep tests in root `css_test.go`; no implementation change was indicated.
+- [ ] Focused/full tests and vet not independently run; test-head `5b6373e4e74e2550fd15e4034316682c02b64f03`: push workflow lookup returned no runs yet. CI does not block Stage 470.
 - Detailed record: [469-stage-2-css-comment-separated-var-function-tokens.md](development/469-stage-2-css-comment-separated-var-function-tokens.md).
