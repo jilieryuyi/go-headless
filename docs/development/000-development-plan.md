@@ -5913,3 +5913,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify invalid-value inheritance, explicit false boundaries, plaintext-only editing, specificity, serialization, and cascade.
 - [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 652.
 - Detailed plan: [651-stage-2-css-contenteditable-functional-selectors.md](651-stage-2-css-contenteditable-functional-selectors.md).
+
+
+### Stage 651 implementation update
+
+- [x] Added editable-root and descendant fixtures for inherited/invalid values, explicit false boundaries, and plaintext-only.
+- [x] Covered `:is()`, `:where()`, `:not()`, and `:has()` with matching, specificity, serialization, and cascade assertions.
+- [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
