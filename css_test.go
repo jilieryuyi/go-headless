@@ -17901,3 +17901,49 @@ func TestCSSAttributeOperatorRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSAttributeSelectorSpecificityMatrix verifies all attribute operators,
+// flags, and namespace prefixes contribute one class-level component only.
+func TestCSSAttributeSelectorSpecificityMatrix(t *testing.T) {
+	selectors := []string{
+		`[data-state]`,
+			`[data-state="ready"]`,
+			`[data-state~="ready"]`,
+			`[data-state|="en"]`,
+			`[data-state^="pre"]`,
+			`[data-state$="post"]`,
+			`[data-state*="mid"]`,
+			`[data-state="ready" i]`,
+			`[data-state="ready" s]`,
+			`[xlink|href]`,
+			`[*|href]`,
+			`[|href]`,
+	}
+	for _, source := range selectors {
+		parsed := parseSelectorList(source)
+		if len(parsed) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", source, len(parsed))
+		}
+		want := cssSpecificity{classes: 1}
+		if got := selectorSpecificity(parsed[0]); got != want {
+			t.Errorf("specificity for %q = %+v, want %+v", source, got, want)
+		}
+		serialized := serializeCSSSelectorList(parsed)
+		reparsed := parseSelectorList(serialized)
+		if len(reparsed) != 1 {
+			t.Fatalf("round-trip parseSelectorList(%q) returned %d selectors, want 1", serialized, len(reparsed))
+		}
+		if got := selectorSpecificity(reparsed[0]); got != want {
+			t.Errorf("round-trip specificity for %q = %+v, want %+v", serialized, got, want)
+		}
+	}
+
+	compound := parseSelectorList(`svg|use[xlink|href]`)
+	if len(compound) != 1 {
+		t.Fatalf("parseSelectorList for namespaced compound returned %d selectors, want 1", len(compound))
+	}
+	if got, want := selectorSpecificity(compound[0]), (cssSpecificity{classes: 1, types: 1}); got != want {
+		t.Errorf("namespaced compound specificity = %+v, want %+v", got, want)
+	}
+}
