@@ -17,8 +17,9 @@ Validate that comment-aware functional selectors work through the actual stylesh
 - [x] Verified a quoted comment-like `:lang()` selector is rejected by the stylesheet pipeline.
 - [x] No additional production defect demonstrated; no production code changed in this stage.
 - [x] Removed stale duplicate PLANNED entries for completed Stages 530–532 from the roadmap.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; no runs were visible immediately after the test commit.
-- [ ] Run focused/full Go tests and vet; CI failures/queue delays do not block Stage 534.
+- [x] Exact-commit Go run [4580](https://github.com/jilieryuyi/go-headless/actions/runs/50443368425): Ubuntu and Windows test/vet steps passed; macOS remained queued at last check.
+- [x] Exact-commit CSS Fuzz run [758](https://github.com/jilieryuyi/go-headless/actions/runs/50443368449) was running its relative-selector fuzz phase at last check.
+- [ ] Complete macOS and remaining CSS Fuzz phases; CI failures/queue delays do not block Stage 534.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
