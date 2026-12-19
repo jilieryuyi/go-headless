@@ -7200,10 +7200,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Audit current Page/Browser/Document navigation and mutation APIs; confirm current HEAD 10fd9c070e4c84bb1b40331357428322b9af927a.
 - [x] Archive lifecycle, DOM-change and network-request hook plan before implementation.
-- [ ] Add Page.OnLoad after HTML parsing and the currently unsupported/no-op script phase.
-- [ ] Add Page.OnChange for public DOM mutations with tests beside document.go in document_test.go.
-- [ ] Add OnRequest request/response hook with a replayable response body; test beside navigation in page_test.go.
-- [ ] Expand README architecture design and align docs/architecture.md.
+- [x] Add Page.OnLoad after HTML parsing; JavaScript execution integration is explicitly tracked in Stage 770.
+- [x] Add Page.OnChange for public DOM mutations with tests beside document.go in document_test.go.
+- [x] Add OnRequest request/response hook with a replayable response body; test beside navigation in page_test.go.
+- [x] Expand README architecture design and align docs/architecture.md.
 - [ ] Run focused tests, CGO-disabled full tests and vet; record exact-head CI independently of further development.
 - Detailed record: [769-stage-page-lifecycle-dom-change-network-hooks.md](769-stage-page-lifecycle-dom-change-network-hooks.md).
 
@@ -7215,3 +7215,4 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add README architecture overview and navigation/event pipeline to docs/architecture.md.
 - [ ] Verify exact implementation test head a63e8953c1324276eda796a3061138405752ae0b with CGO_ENABLED=0 go test ./... and go vet ./... on Linux, macOS and Windows; Actions run [50501502954](https://github.com/jilieryuyi/go-headless/actions/runs/50501502954) queued. Latest documentation head ecf5a65d8c030cacbb57ff0b7fe9dc32b1aec4ad has Actions run [50501535446](https://github.com/jilieryuyi/go-headless/actions/runs/50501535446) queued.
 - Detailed record: [769-stage-page-lifecycle-dom-change-network-hooks.md](769-stage-page-lifecycle-dom-change-network-hooks.md).
+\n## Incremental development plan — Stage 770\n\n- [x] Audit Go 1.23 compatibility and confirm no JavaScript runtime currently exists.\n- [x] Archive the JavaScript runtime integration plan before implementation.\n- [ ] Add a pure-Go runtime, execute supported classic scripts before OnLoad, and provide a bounded DOM bridge.\n- [ ] Add external classic script loading through the OnRequest hook, cancellation and execution limits.\n- [ ] Add colocated tests and document unsupported browser/runtime features.\n- [ ] Run CGO-disabled tests/vet and record CI without blocking subsequent work.\n- Detailed record: [770-stage-javascript-runtime-navigation-script-execution.md](770-stage-javascript-runtime-navigation-script-execution.md).\n
