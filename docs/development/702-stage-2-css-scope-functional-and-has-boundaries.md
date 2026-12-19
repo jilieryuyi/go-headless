@@ -1,6 +1,6 @@
 # Stage 702 — Document-root :scope semantics through functional selectors
 
-**Status: PLANNED**
+**Status: IN PROGRESS**
 
 ## Context
 
@@ -26,7 +26,7 @@ The selector engine implements `:scope` as the document element. Existing CSS te
 ## Progress
 
 - [x] Stage scope recorded before implementation.
-- [ ] Regression tests committed.
-- [ ] Production fix (only if required by a demonstrated defect).
+- [x] Added `TestCSSScopeDocumentRootAcrossFunctionalAndHasSelectors` to root `css_test.go` (test commit `b87a5d3087136f9e01411b50a50a8e8e8707d682`).
+- [x] Source audit confirmed `:scope` checks the document-element parent boundary and nested functional selectors preserve that matcher; no production change made before verification.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz results recorded.
 - [ ] Stage accepted.
