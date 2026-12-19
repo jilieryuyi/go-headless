@@ -4901,10 +4901,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 496 — Preserve internal comments while trimming var() fallback boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Trim only leading/trailing CSS comments and whitespace in `var()` fallback arguments.
-- [ ] Preserve interior comments, nested delimiters, and quoted comment markers during argument splitting.
-- [ ] Keep regression tests beside `css.go` in root `css_test.go`.
-- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 497.
+- [x] Added boundary-only comment/whitespace trimming for fallback arguments.
+- [x] Preserved interior comments, nested delimiters, and quoted comment markers during argument splitting.
+- [x] Added helper and parser regressions beside `css.go` in root `css_test.go`.
+- [ ] Exact-head Go tests/vet and CSS Fuzz CI pending; CI does not block Stage 497.
 - Detailed record: [496-stage-2-css-var-fallback-interior-comments.md](development/496-stage-2-css-var-fallback-interior-comments.md).
