@@ -3917,6 +3917,19 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 		if !ok || asciiLower(resolved) == "inherit" ||
 			asciiLower(resolved) == "initial" || asciiLower(resolved) == "unset" ||
 			!validCSSPropertyValue(property, resolved) {
+			// A shorthand that becomes invalid at computed-value time still
+			// wins the cascade. Its affected longhands take their unset values;
+			// do not let lower-priority longhand declarations reappear.
+			for expanded, expandedValue := range expandCSSDeclaration(property, "unset") {
+				if expanded == property {
+					continue
+				}
+				applyCandidate(computedCandidates, expanded, cssCandidate{
+					value: expandedValue, important: candidate.important,
+					specificity: candidate.specificity, order: candidate.order,
+					declarationOrder: candidate.declarationOrder,
+				})
+			}
 			continue
 		}
 		for expanded, expandedValue := range expandCSSDeclaration(property, resolved) {
