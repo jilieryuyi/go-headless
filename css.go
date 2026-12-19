@@ -3764,6 +3764,15 @@ func serializeCSSRelativeSelectorList(selectors []cssSelector) string {
 	return strings.Join(branches, ", ")
 }
 
+func cssRelativeLeadingCombinator(selector cssSelector) byte {
+	if len(selector.parts) > 1 && len(selector.combinators) > 1 &&
+		strings.Contains(selector.parts[1], ":scope") {
+		return selector.combinators[1]
+	}
+	if len(selector.combinators) == 0 { return 0 }
+	return selector.combinators[0]
+}
+
 func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 	if anchor == nil || anchor.Type != xhtml.ElementNode { return false }
 
@@ -3808,7 +3817,7 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 				break
 			}
 		}
-		switch selector.combinators[0] {
+		switch cssRelativeLeadingCombinator(selector) {
 		case '+', '~':
 			hasSiblingSelectors = true
 		default:
@@ -3821,7 +3830,7 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 			if len(selector.parts) < 2 || len(selector.combinators) == 0 {
 				continue
 			}
-			leadingCombinator := selector.combinators[0]
+			leadingCombinator := cssRelativeLeadingCombinator(selector)
 			if siblingRegion {
 				if leadingCombinator != '+' && leadingCombinator != '~' {
 					continue
