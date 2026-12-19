@@ -21,4 +21,4 @@ Correct the Stage 495 over-broad comment removal. The fallback parser must trim 
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION FAILED/IN PROGRESS.
