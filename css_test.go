@@ -13521,6 +13521,13 @@ func TestCSSBadStringCustomPropertyComputedValueIsInheritedWithoutReresolution(t
 	if got, ok := debugValues["--label"]; !ok || got != "\"broken\nteal" {
 		t.Errorf("direct parent --label = (%q, %v), want computed bad-string value", got, ok)
 	}
+	for _, selector := range []string{"#bad-string-child", "#bad-string-grandchild", "#bad-string-override"} {
+		node := findCSSMatch(doc.root, selector)
+		if node == nil {
+			t.Fatalf("direct setup: selector %s did not match", selector)
+		}
+		_ = computeNodeStyle(node, debugRules)
+	}
 	wantInherited := "\"broken\nteal"
 	for _, id := range []string{"bad-string-parent", "bad-string-child", "bad-string-grandchild"} {
 		style, err := doc.ComputedStyle("#" + id)
