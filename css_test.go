@@ -24054,6 +24054,21 @@ func TestCSSHasRelativeBranchOrderInvariance(t *testing.T) {
 			t.Errorf("selector %q specificity = %+v, want %+v", selectors[i], got, wantSpecificity)
 		}
 	}
+	for i, selector := range parsed {
+		serialized := serializeCSSSelectorList([]cssSelector{selector})
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+			t.Fatalf("round-trip selector %q did not parse", serialized)
+		}
+		if got := selectorSpecificity(roundTrip[0].selectors[0]); got != wantSpecificity {
+			t.Errorf("round-trip selector order %d specificity = %+v, want %+v", i, got, wantSpecificity)
+		}
+		for _, id := range []string{"child", "adjacent", "general"} {
+			if !roundTrip[0].selectors[0].matches(findCSSMatch(doc.root, "#"+id)) {
+				t.Errorf("round-trip selector order %d did not match #%s", i, id)
+			}
+		}
+	}
 	for _, tc := range []struct {
 		id string
 		want bool
