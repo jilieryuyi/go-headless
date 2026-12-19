@@ -18275,3 +18275,23 @@ func TestCSSAttributeSpecificityCascadeAndSourceOrder(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSAttributeSpecificityDoesNotOverrideImportance(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#target { text-decoration-color: blue; }
+		[data-state="READY" i] { text-decoration-color: red !important; }
+	</style></head><body>
+		<div id="target" data-state="ready">content</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("text-decoration-color"); got != "red" {
+		t.Errorf("important attribute declaration must beat a normal ID declaration; got %q, want red", got)
+	}
+}
