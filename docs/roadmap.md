@@ -6911,3 +6911,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted round-trip, specificity, and computed-style behavior.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 630 — Filtered nth indexing with non-element siblings](development/630-stage-2-css-nth-filter-non-element-sibling-indexing.md)
+
+
+## Recent CSS selector progress — Stage 631
+
+- [x] Added nth argument normalization idempotence regression tests and a focused fuzz target.
+- [x] Covered canonical formulas, comments, nested filters, quoted delimiters, and complex selector lists.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [Stage 631 — CSS nth argument normalization idempotence](development/631-stage-2-css-nth-argument-normalization-idempotence.md)
