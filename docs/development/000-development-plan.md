@@ -7155,3 +7155,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for live `bdi` mutation/removal, `script`/`style`/`textarea` exclusion under reorder, ordinary valid/invalid direction boundaries, and composed selectors (test commit `b398e1f95f5d88d7e55aa936e30d5f2a4347e4cf`).
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
 - Detailed record: [764-stage-2-css-dir-auto-live-special-element-exclusions.md](764-stage-2-css-dir-auto-live-special-element-exclusions.md).
+
+
+## Incremental development plan — Stage 765
+
+- [x] Archive Unicode first-strong scalar precedence plan before implementation.
+- [x] Add root `css_test.go` coverage for neutral Unicode prefixes (ASCII/Arabic-Indic digits, punctuation, emoji, combining marks), RTL/LTR first-strong order, and live text mutation; verify composed selectors (test commit `ba5a60d56d08e2735a4d4280f541cafa4ec47714`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [765-stage-2-css-dir-auto-unicode-first-strong-scalar-precedence.md](765-stage-2-css-dir-auto-unicode-first-strong-scalar-precedence.md).
