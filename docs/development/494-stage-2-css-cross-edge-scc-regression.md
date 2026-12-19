@@ -15,7 +15,7 @@ Preserve a small, readable regression for the exact graph shape that exposed the
 
 - [x] Confirmed the defect with the exhaustive four-node reachability oracle and replaced the detector with iterative Kosaraju SCC decomposition in Stage 492.
 - [x] Added `TestCSSCustomPropertyCycleGraphIncludesCrossEdgeReachableMembers` to root `css_test.go`; repeats the minimal graph to exercise varying map traversal roots.
-- [x] Recorded exact-head Go [50433573000](https://github.com/jilieryuyi/go-headless/actions/runs/50433573000) and CSS Fuzz [50433573005](https://github.com/jilieryuyi/go-headless/actions/runs/50433573005); both are running, with test/vet results pending.
+- [x] Recorded exact-head Go [50433573000](https://github.com/jilieryuyi/go-headless/actions/runs/50433573000) and CSS Fuzz [50433573005](https://github.com/jilieryuyi/go-headless/actions/runs/50433573005); Latest exact-head Go [50433666719](https://github.com/jilieryuyi/go-headless/actions/runs/50433666719) and CSS Fuzz [50433666683](https://github.com/jilieryuyi/go-headless/actions/runs/50433666683) are queued/running; final test/vet and fuzz conclusions are pending.
 
 ## Status
 
