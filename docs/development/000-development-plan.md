@@ -4108,3 +4108,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Diagnosed the CSS Fuzz failure as Go source syntax, not a discovered parser defect: raw-string delimiters had literal leading backslashes.
 - [x] Corrected the raw-string delimiters in the Stage 546/547 test additions.
 - [ ] Recheck exact-head Go and CSS Fuzz results after the correction; CI queue/failure does not block Stage 548.
+
+
+## Incremental development plan — Stage 548
+
+- [x] Plan exact-case namespace prefix coverage inside functional pseudo-classes.
+- [ ] Add colocated tests in root `css_test.go`.
+- [ ] Fix production behavior only if tests demonstrate a defect.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 549.
+- Detailed record: [548-stage-2-css-functional-namespace-prefix-case.md](548-stage-2-css-functional-namespace-prefix-case.md).
