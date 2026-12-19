@@ -11976,3 +11976,72 @@ func TestCSSVarSubstitutedRollbackKeywordsInvalidateShorthands(t *testing.T) {
 		t.Errorf("substituted revert exposed border-left-width %q instead of unset behavior", got)
 	}
 }
+
+
+func TestCSSVarBackedShorthandRestoresInheritedCustomPropertyAfterLocalInvalidation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#fallback-parent {
+				--base-spacing: 4px 5px;
+				--spacing: var(--missing-spacing, var(--base-spacing));
+			}
+			#fallback-child {
+				--spacing: var(--missing-local-spacing);
+				margin: var(--spacing);
+				margin-left: 12px;
+			}
+			#cycle-parent {
+				--spacing: 8px 9px;
+			}
+			#cycle-child {
+				--spacing: var(--cycle-a);
+				--cycle-a: var(--cycle-b);
+				--cycle-b: var(--cycle-a);
+				padding: var(--spacing);
+				padding-right: 16px;
+			}
+			#multi-hop-parent {
+				--base: 18px 19px;
+				--middle: var(--base);
+				--spacing: var(--middle);
+			}
+			#multi-hop-child {
+				--spacing: var(--missing, var(--also-missing));
+				margin: var(--spacing);
+			}
+		</style></head><body>
+			<div id="fallback-parent"><p id="fallback-child"></p></div>
+			<div id="cycle-parent"><p id="cycle-child"></p></div>
+			<div id="multi-hop-parent"><p id="multi-hop-child"></p></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id string
+		properties map[string]string
+	}{
+		{id: "fallback-child", properties: map[string]string{
+			"margin-top": "4px", "margin-right": "5px",
+			"margin-bottom": "4px", "margin-left": "12px",
+		}},
+		{id: "cycle-child", properties: map[string]string{
+			"padding-top": "8px", "padding-right": "16px",
+			"padding-bottom": "8px", "padding-left": "9px",
+		}},
+		{id: "multi-hop-child", properties: map[string]string{
+			"margin-top": "18px", "margin-right": "19px",
+			"margin-bottom": "18px", "margin-left": "19px",
+		}},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for property, want := range tc.properties {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("#%s %s = %q (present=%v), want inherited recovery value %q", tc.id, property, got, ok, want)
+			}
+		}
+	}
+}
