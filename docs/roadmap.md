@@ -4741,3 +4741,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact test-head `340f5121c455d3ee03255deb7dad28e5a32fd5a7`: Go [50430991495](https://github.com/jilieryuyi/go-headless/actions/runs/50430991495) queued; CSS fuzz [50430991536](https://github.com/jilieryuyi/go-headless/actions/runs/50430991536). CI does not block Stage 482.
 - Detailed record: [481-stage-2-css-shorthand-tokenization-bad-string-recovery.md](development/481-stage-2-css-shorthand-tokenization-bad-string-recovery.md).
+
+
+### Stage 482 — Preserve comment markers inside quoted var() fallback strings
+**Status: PLANNED**
+
+- [ ] Add scanner and end-to-end regression coverage for comment-looking text inside quoted fallback strings.
+- [ ] Preserve quoted commas/closing delimiters and ordinary real-comment handling.
+- [ ] Keep tests in root `css_test.go`; record validation and CI independently.
+- [ ] CI does not block Stage 483.
+- Detailed record: [482-stage-2-css-var-fallback-quoted-comment-markers.md](development/482-stage-2-css-var-fallback-quoted-comment-markers.md).
