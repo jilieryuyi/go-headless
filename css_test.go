@@ -27671,6 +27671,16 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<input id="auto-input-empty" type="text" dir="auto" value="123 !!!">
 			<textarea id="auto-textarea" dir="auto">123 שלום</textarea>
 			<textarea id="auto-textarea-ltr" dir="auto">123 hello</textarea>
+			<pre id="auto-pre-neutral-then-rtl" dir="auto">123 !!!
+שלום
+English</pre>
+			<pre id="auto-pre-ltr-before-rtl" dir="auto">English
+שלום</pre>
+			<pre id="auto-pre-rtl-before-ltr" dir="auto">שלום
+English</pre>
+			<pre id="auto-pre-neutral-only" dir="auto">123 !!!
+- / 
+</pre>
 			<div id="auto-textarea-nested-exclusion" dir="auto"><textarea>שלום</textarea>English</div>
 			<div id="auto-nested-dir" dir="auto"><span dir="rtl">שלום</span>English</div>
 			<div id="auto-nested-auto" dir="auto"><span dir="auto">שלום</span>English</div>
@@ -27795,6 +27805,13 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(ltr)", "auto-input-empty", true},
 		{":dir(rtl)", "auto-textarea", true},
 		{":dir(ltr)", "auto-textarea-ltr", true},
+		{":dir(rtl)", "auto-pre-neutral-then-rtl", true},
+		{":dir(ltr)", "auto-pre-neutral-then-rtl", false},
+		{":dir(ltr)", "auto-pre-ltr-before-rtl", true},
+		{":dir(rtl)", "auto-pre-ltr-before-rtl", false},
+		{":dir(rtl)", "auto-pre-rtl-before-ltr", true},
+		{":dir(ltr)", "auto-pre-rtl-before-ltr", false},
+		{":dir(ltr)", "auto-pre-neutral-only", true},
 		{":dir(ltr)", "auto-textarea-nested-exclusion", true},
 		{":dir(ltr)", "auto-nested-dir", true},
 		{":dir(ltr)", "auto-nested-auto", true},
