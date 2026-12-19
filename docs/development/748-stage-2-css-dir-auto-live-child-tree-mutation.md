@@ -1,6 +1,6 @@
 # Stage 748 — CSS `:dir(auto)` live child-tree mutation
 
-**Status: IMPLEMENTED — verification pending**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz in progress**
 
 ## Context
 Stages 738–747 cover live text and `dir` attribute changes. This increment closes the adjacent structural-mutation gap: changing the child tree must immediately affect the first-strong scan and inherited descendant matching.
@@ -11,7 +11,8 @@ Stages 738–747 cover live text and `dir` attribute changes. This increment clo
 - [x] Insert an earlier LTR strong text node and verify first-strong tree order changes both matches to LTR.
 - [x] Remove that node and verify RTL is restored.
 - [x] Keep regressions in root `css_test.go`; no production change was needed.
-- [ ] Track Go Test/Vet and CSS fuzz independently; CI failure or delay does not stop the next increment.
+- [x] Go Test/Vet [50496203924](https://github.com/jilieryuyi/go-headless/actions/runs/50496203924) passed on Ubuntu/macOS/Windows.
+- [ ] CSS fuzz [50496203957](https://github.com/jilieryuyi/go-headless/actions/runs/50496203957) remains in progress.
 
 ## Implementation plan
 1. Archive this plan before changing code.
@@ -22,5 +23,6 @@ Stages 738–747 cover live text and `dir` attribute changes. This increment clo
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add structural mutation regression in commit `7b3099ad0a3c4bea47252fe269f1e1a959c139eb`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz; no run is currently reported for the test commit.
+- [x] Exact-head Go Test/Vet [50496203924](https://github.com/jilieryuyi/go-headless/actions/runs/50496203924) passed.
+- [ ] CSS fuzz [50496203957](https://github.com/jilieryuyi/go-headless/actions/runs/50496203957) remains in progress.
 
