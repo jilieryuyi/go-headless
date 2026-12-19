@@ -4367,9 +4367,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [444-stage-2-css-var-shorthand-cascade-specificity-stylesheet-order.md](development/444-stage-2-css-var-shorthand-cascade-specificity-stylesheet-order.md).
 
 ### Stage 445 — CSS variable-backed shorthand invalid-at-computed-value cascade recovery
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test invalid later shorthand vs earlier valid longhand, including fallback and `!important`.
-- [ ] Ensure affected longhands receive unset semantics without allowing lower-priority declarations to reappear.
-- [ ] Preserve cascade metadata and keep tests in root `css_test.go`; CI does not block Stage 446.
+- [x] Add `TestCSSVarBackedShorthandInvalidAtComputedValueRetainsCascadePosition` in root `css_test.go`; cover unresolved shorthand, invalid fallback, important invalid shorthand, and a later important longhand.
+- [x] Reproduced the cascade gap: failed substitution previously skipped shorthand expansion, allowing an earlier longhand candidate to survive.
+- [x] Update `css.go`: when a variable-backed supported shorthand is invalid at computed-value time, expand `unset` to its supported longhands and apply the original importance, specificity, and source-order metadata.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact implementation-head CI: [Go 50425545089](https://github.com/jilieryuyi/go-headless/actions/runs/50425545089) queued; [CSS has relative-selector fuzz 50425545172](https://github.com/jilieryuyi/go-headless/actions/runs/50425545172) queued. CI does not block Stage 446.
 - Detailed record: [445-stage-2-css-var-shorthand-invalid-computed-value-cascade-recovery.md](development/445-stage-2-css-var-shorthand-invalid-computed-value-cascade-recovery.md).
