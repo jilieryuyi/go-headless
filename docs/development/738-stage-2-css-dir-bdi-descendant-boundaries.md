@@ -1,6 +1,6 @@
 # Stage 738 — CSS `:dir(auto)` root `bdi` descendant-boundary matrix
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head CI queued**
 
 ## Context
 
@@ -8,10 +8,10 @@ The HTML Standard gives `bdi` default automatic directionality. While the existi
 
 ## Scope and acceptance criteria
 
-- [ ] Add a root `bdi` fixture with earlier Latin text inside descendant `script`, `style`, `textarea`, and nested `bdi` elements, followed by Hebrew text; expect RTL.
-- [ ] Add valid `dir=ltr`, `dir=rtl`, and `dir=auto` descendant boundaries before Hebrew; their text must not determine the root direction.
-- [ ] Verify an invalid descendant `dir` value is not a boundary and its Hebrew text remains eligible.
-- [ ] Keep all tests in root `css_test.go`; change `css.go` only if a test reproduces a mismatch.
+- [x] Add a root `bdi` fixture with earlier Latin text inside descendant `script`, `style`, `textarea`, and nested `bdi` elements, followed by Hebrew text; expect RTL.
+- [x] Add valid `dir=ltr`, `dir=rtl`, and `dir=auto` descendant boundaries before Hebrew; their text must not determine the root direction.
+- [x] Verify an invalid descendant `dir` value is not a boundary and its Hebrew text remains eligible.
+- [x] Keep all tests in root `css_test.go`; no production mismatch was reproduced, so `css.go` remains unchanged.
 - [ ] Track Go Test/Vet and CSS fuzz independently; CI delays/failures do not stop subsequent work.
 
 ## Implementation plan
@@ -23,5 +23,11 @@ The HTML Standard gives `bdi` default automatic directionality. While the existi
 ## Progress
 
 - [x] Plan archived before implementation.
-- [ ] Add root-`bdi` descendant-boundary matrix.
+- [x] Add root-`bdi` descendant-boundary matrix in `css_test.go` (test commit `9fa6f1603f5b09163770caba25274d4517a365a4`).
 - [ ] Record exact-head CI outcomes.
+
+
+## CI
+
+- [ ] Go Test/Vet [50492346435](https://github.com/jilieryuyi/go-headless/actions/runs/50492346435) queued.
+- [ ] CSS fuzz [50492346479](https://github.com/jilieryuyi/go-headless/actions/runs/50492346479) queued.
