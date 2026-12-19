@@ -16050,10 +16050,10 @@ func TestCSSNamespaceAtRuleCommentBoundariesPreservePreludeTokens(t *testing.T) 
 			want: true,
 		},
 		{
-			name: "comment does not synthesize prefix URI whitespace",
+			name: "quoted URI token remains distinct without whitespace after prefix",
 			stylesheet: "@namespace xlink/**/\"urn:xlink\"; [xlink|href] { color: red; }",
 			namespace: "urn:xlink",
-			want: false,
+			want: true,
 		},
 		{
 			name: "comment between prefix and url function",
