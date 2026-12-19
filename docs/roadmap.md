@@ -7333,3 +7333,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover unchecked groups, unnamed/empty-name controls, and checked radios in distinct form owners.
 - [x] Cover progress value presence, SVG namespace lookalikes, functional selectors, specificity, serialization, and cascade.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+
+### Stage 653 final validation
+- [x] Go test/vet passed on all three platforms.
+- [x] All five bounded CSS fuzz steps passed.
