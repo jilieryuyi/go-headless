@@ -8825,3 +8825,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 730 — Unicode `:dir(auto)` first-strong tests added for Arabic AL, Hebrew R, supplementary-plane Adlam R and Deseret L, mixed-script ordering, neutral prefixes, and empty/neutral-only values; Go Test/Vet passed, CSS fuzz running. Record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](development/730-stage-2-css-dir-unicode-first-strong-coverage.md).
+
+
+- [ ] Stage 731 — complete CSS `:dir(auto)` input type-state conformance matrix for value-derived and LTR-only states; verify case folding and invalid-type fallback. Record: [731-stage-2-css-dir-input-state-conformance.md](development/731-stage-2-css-dir-input-state-conformance.md).
