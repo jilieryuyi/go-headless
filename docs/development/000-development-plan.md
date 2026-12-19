@@ -3829,3 +3829,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Correct namespace isolation assertions to account for modeled initial `color: black` and `background-color: transparent` values.
 - [ ] Verify exact-head Go [50438592833](https://github.com/jilieryuyi/go-headless/actions/runs/50438592833) and CSS Fuzz [50438592886](https://github.com/jilieryuyi/go-headless/actions/runs/50438592886); CI does not block Stage 507.
 - Detailed record: [506-stage-2-css-namespace-stylesheet-isolation.md](506-stage-2-css-namespace-stylesheet-isolation.md).
+
+
+## Incremental development plan — Stage 507
+
+### Stage 507 — Preserve single-pass CSS comment removal across stylesheet parsing
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
+
+- [x] Scan raw stylesheet structure before removing comments from each extracted statement/header/body.
+- [x] Add no-comment-rescan declaration split/colon helpers for already-stripped stylesheet bodies.
+- [ ] Verify comment-removal regressions and stylesheet scanner fuzz CI.
+- [ ] Record exact-head Go and CSS Fuzz results; CI failures do not block Stage 508.
+- Detailed record: [507-stage-2-css-comment-removal-single-pass.md](507-stage-2-css-comment-removal-single-pass.md).
