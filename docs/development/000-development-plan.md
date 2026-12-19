@@ -3969,3 +3969,17 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz outcomes for test commit `0b59fb44fa74d0a14eeaadd4cffa309445d0074c`.
 - Detailed record: [516-stage-2-css-has-parser-boundaries.md](516-stage-2-css-has-parser-boundaries.md).
+
+
+## Incremental development plan — Stage 517
+
+### Stage 517 — Reject unterminated comments in relative selector tokenization
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Add malformed-comment tests for direct, relative, and nested selector tokenization.
+- [x] Preserve valid comments at leading, trailing, inter-combinator, and adjacent-compound positions.
+- [x] Fix tokenizer to reject an unterminated comment instead of accepting a valid prefix.
+- [x] Keep tests beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head CI results for implementation commit `f7666c72aa83f24f570f406d95b5804e31be8223`.
+- Detailed record: [517-stage-2-css-comment-tokenizer-boundaries.md](517-stage-2-css-comment-tokenizer-boundaries.md).
