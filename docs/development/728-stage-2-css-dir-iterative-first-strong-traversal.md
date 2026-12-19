@@ -1,6 +1,6 @@
 # Stage 728 — Iterative CSS `:dir(auto)` first-strong subtree traversal
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
