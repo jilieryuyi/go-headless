@@ -15,9 +15,11 @@ Verify that CSS-wide keyword strings produced by variable substitution remain or
 ## Progress
 
 - [x] Stage 416 added computed-style tests for variable-backed shorthand validity and cascade order.
-- [ ] Add computed-style regressions for substituted CSS-wide keyword strings.
-- [ ] Fix only demonstrated defects; record Go CI and CSS fuzz independently. CI does not block Stage 418.
+- [x] Existing `TestCSSWideKeywordsFromVarSubstitutionAreNotReinterpreted` already covers fallback-produced `inherit`, `initial`, and `unset` in inherited longhands and custom properties.
+- [x] Add `TestCSSVarConcatenatedWideKeywordDoesNotGainKeywordSemantics` in root `css_test.go` (`811ee6d`) to construct `inherit` from two custom properties and verify it does not inherit a non-inherited margin longhand through either direct longhand or shorthand declaration.
+- [x] Current computed-value handling already rejects substituted CSS-wide keyword strings; no implementation change was justified.
+- [ ] Go CI [50421588195](https://github.com/jilieryuyi/go-headless/actions/runs/50421588195) and CSS fuzz [50421588160](https://github.com/jilieryuyi/go-headless/actions/runs/50421588160) are queued for test commit `811ee6d`. Local Go tests/vet have not been run. CI does not block Stage 418.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
