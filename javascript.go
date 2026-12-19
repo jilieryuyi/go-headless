@@ -315,7 +315,6 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	defineAccessor("className", func() string { value, _ := element.GetAttribute("class"); return value }, func(value string) error {
 		return element.SetAttribute("class", value)
 	})
-	if err := object.Set("children", rt.NewArray()); err != nil { panic(err) }
 	childrenGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
 		children := element.Children()
 		values := make([]interface{}, 0, len(children))
