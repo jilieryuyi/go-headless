@@ -2590,7 +2590,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 267 — URL input type static validity
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Validate absolute URL syntax instead of checking only for `://`.
 - [x] Reject missing schemes, missing hosts for network schemes, whitespace, and malformed escapes.
@@ -4007,6 +4007,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: PLANNED**
 
 - [x] Audit existing invalid-local-value inheritance coverage and identify missing coverage for a winning invalid candidate suppressing lower-priority local declarations.
-- [ ] Add root `css_test.go` integration tests for cascade winner selection, invalid-at-computed-value inheritance, and descendant consumption.
-- [ ] Fix only demonstrated defects; record local tests, Go CI, and CSS fuzz independently. CI does not block Stage 409.
+- [x] Add `TestCSSInvalidWinningCustomPropertyUsesInheritedValue` in root `css_test.go` (`e317181`, fixture correction `59e6338`) covering specificity, source order, `!important`, explicit inheritance, and descendant use.
+- [x] No cascade or invalid-value inheritance defect was demonstrated; `css.go` remains unchanged.
+- [ ] Exact-head Go CI and CSS fuzz pending; local tests/vet have not been run. CI does not block Stage 409.
 - Detailed record: [408-stage-2-css-invalid-custom-property-cascade-inheritance.md](development/408-stage-2-css-invalid-custom-property-cascade-inheritance.md).
