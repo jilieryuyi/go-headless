@@ -5166,10 +5166,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 607
 
-- [x] Audited quoted and unquoted attribute-selector suffix parsing; both currently lowercase the raw modifier token without CSS escape decoding.
-- [x] Identified escaped `i`/`s` modifiers as the next bounded parser-compatibility case.
-- [ ] Add colocated uppercase and hexadecimal-escaped modifier regressions for namespaced attribute selectors.
-- [ ] Decode modifier identifiers with the existing CSS identifier decoder if the regression confirms the gap.
-- [ ] Assert matching, specificity, and computed style after parse/serialize/parse.
-- [ ] Run focused/full tests, vet, and inspect exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 608.
+- [x] Audited both quoted and unquoted attribute-selector suffix parsing paths; both previously compared raw modifier spellings.
+- [x] Added `TestCSSNamespacedEscapedAttributeSelectorModifiers` in root `css_test.go` for uppercase literal `I`, escaped `i`/`s`, and quoted/unquoted values.
+- [x] Fixed both parser paths to decode modifier identifiers with `decodeCSSIdentifier` before ASCII case normalization and validation (`b1915e8`).
+- [x] Asserted matching, specificity, and computed style through parse/serialize/parse.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for fix commit `b1915e8f7e206339759407b305c1eb166cf59762`. The commit-specific workflow query returned no runs at inspection; CI does not block Stage 608.
 - Detailed record: [607-stage-2-css-escaped-attribute-selector-modifiers.md](607-stage-2-css-escaped-attribute-selector-modifiers.md).
