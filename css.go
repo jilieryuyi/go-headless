@@ -229,21 +229,36 @@ func findCSSStatementEnd(source string) int {
 	return -1
 }
 
-func cssAtRuleName(statement string) string {
-	if len(statement) < 2 || statement[0] != '@' { return "" }
-	end := 1
+func cssAtRuleNameToken(statement string) (name string, end int) {
+	if len(statement) < 2 || statement[0] != '@' { return "", 0 }
+	end = 1
 	for end < len(statement) {
+		if statement[end] == '\\' {
+			next := consumeCSSEscape(statement, end)
+			if next <= end+1 { return "", 0 }
+			end = next
+			continue
+		}
 		r, size := utf8.DecodeRuneInString(statement[end:])
+		if r == utf8.RuneError && size == 1 { return "", 0 }
 		if !isCSSNameChar(r) && r != '-' { break }
 		end += size
 	}
-	if end == 1 { return "" }
-	return asciiLower(statement[1:end])
+	if end == 1 { return "", 0 }
+	decoded, ok := decodeCSSIdentifier(statement[1:end])
+	if !ok { return "", 0 }
+	return asciiLower(decoded), end
+}
+
+func cssAtRuleName(statement string) string {
+	name, _ := cssAtRuleNameToken(statement)
+	return name
 }
 
 func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, ok bool) {
-	if cssAtRuleName(statement) != "namespace" { return "", "", false, false }
-	rest := trimCSSWhitespace(statement[len("@namespace"):])
+	name, keywordEnd := cssAtRuleNameToken(statement)
+	if name != "namespace" { return "", "", false, false }
+	rest := trimCSSWhitespace(statement[keywordEnd:])
 	if rest == "" { return "", "", false, false }
 	if rest[0] != 34 && rest[0] != 39 {
 		end := 0
