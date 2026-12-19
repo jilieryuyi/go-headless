@@ -8344,6 +8344,7 @@ func TestCSSNamespaceQualifiedAttributeSelectors(t *testing.T) {
 	}}
 	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "mi", Namespace: "urn:math", Attr: []xhtml.Attribute{
 		{Namespace: "urn:custom", Key: "data", Val: "no"},
+		{Key: "href", Val: "#plain"},
 		{Key: "id", Val: "math-mi"},
 	}}
 	rules := parseCSS("@namespace xlink \"http://www.w3.org/1999/xlink\";"+
