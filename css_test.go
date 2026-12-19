@@ -10262,3 +10262,57 @@ func TestCSSVarEmptyFallbackAndPresentEmptyCustomProperty(t *testing.T) {
 		t.Errorf("background-color = %q (present %v), want modeled initial transparent after empty substitution", got, ok)
 	}
 }
+
+
+func TestCSSVarEmptySubstitutionDoesNotExpandShorthandsOrOverrideLonghands(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#present-empty {
+				--empty: ;
+				margin: var(--empty, 5px 6px);
+				margin-left: 9px;
+				padding: var(--missing,);
+			}
+			#missing-empty-fallback {
+				margin: var(--missing,);
+				padding: var(--also-missing,);
+				padding-right: 11px;
+			}
+		</style></head><body>
+			<p id="present-empty"></p>
+			<p id="missing-empty-fallback"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id string
+		marginLeft string
+		paddingRight string
+	}{
+		{id: "present-empty", marginLeft: "9px", paddingRight: "0"},
+		{id: "missing-empty-fallback", marginLeft: "0", paddingRight: "11px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for _, property := range []string{"margin-top", "margin-right", "margin-bottom"} {
+			if got, ok := style.Get(property); !ok || got != "0" {
+				t.Errorf("#%s %s = %q (present %v), want initial 0", tc.id, property, got, ok)
+			}
+		}
+		if got, ok := style.Get("margin-left"); !ok || got != tc.marginLeft {
+			t.Errorf("#%s margin-left = %q (present %v), want %q", tc.id, got, ok, tc.marginLeft)
+		}
+		for _, property := range []string{"padding-top", "padding-bottom", "padding-left"} {
+			if got, ok := style.Get(property); !ok || got != "0" {
+				t.Errorf("#%s %s = %q (present %v), want initial 0", tc.id, property, got, ok)
+			}
+		}
+		if got, ok := style.Get("padding-right"); !ok || got != tc.paddingRight {
+			t.Errorf("#%s padding-right = %q (present %v), want %q", tc.id, got, ok, tc.paddingRight)
+		}
+	}
+}
