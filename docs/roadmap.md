@@ -8224,3 +8224,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No production defect demonstrated by source inspection; no `css.go` change made.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
 - Detailed record: [701-stage-2-css-nth-child-filter-forgiving-boundaries.md](development/701-stage-2-css-nth-child-filter-forgiving-boundaries.md).
+
+
+### Stage 700 CI correction
+- [x] Initial Go run [50470656511](https://github.com/jilieryuyi/go-headless/actions/runs/50470656511) caught a test expectation error, not a production defect: the outer `#subject` adds a second ID to the specificity.
+- [x] Corrected the assertion in follow-up commit `7313c61456f58ba07d6201769e5077b4c947ec1c`.
+- [ ] Corrected-head Go run [50470883988](https://github.com/jilieryuyi/go-headless/actions/runs/50470883988) and CSS fuzz run [50470883971](https://github.com/jilieryuyi/go-headless/actions/runs/50470883971) queued.
