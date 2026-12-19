@@ -5717,3 +5717,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added colocated required/optional and enabled/disabled functional-selector tests.
 - [x] Covered `:is()`, `:where()`, `:not()`, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Exact-head Go/vet and CSS fuzz validation pending.
+
+## Incremental development plan — Stage 643
+
+- [ ] Cover required/disabled pseudo-classes inside `:has()` relative selectors and `:nth-child(... of ...)` filters.
+- [ ] Include nested `:is()` filters, match sets, specificity, round-trip, and cascade assertions.
+- [ ] Validate exact-head Go/vet and CSS fuzz; CI failures do not block Stage 644.
+- Detailed plan: [643-stage-2-css-form-state-relative-and-nth-filters.md](643-stage-2-css-form-state-relative-and-nth-filters.md).
