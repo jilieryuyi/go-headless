@@ -5940,11 +5940,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 567 remains validation-pending; continue Stage 568 regardless of CI delays.
 
 ### Stage 568 — Functional pseudo argument comments
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Inspected comment removal in nth-argument normalization and language-range parsing.
-- [x] Planned tests for nth-child, nth-last-child, and lang functional arguments.
-- [ ] Add colocated tests; change production code only if a regression is demonstrated.
+- [x] Added `TestCSSFunctionalPseudoCommentBoundaries` in root `css_test.go` for comments in nth-child, nth-last-child, and lang arguments.
+- [x] Covered comment text containing commas, parentheses, and fake nested `:has()` tokens; asserted successful parsing and matching.
+- [x] No production change indicated; existing nth and lang argument normalization already removes comments before parsing.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 569 regardless of CI queue/failure.
 - Detailed record: [568-stage-2-css-functional-argument-comments.md](development/568-stage-2-css-functional-argument-comments.md).
+
+
+### CI update — Stage 568
+- Go [50449521472](https://github.com/jilieryuyi/go-headless/actions/runs/50449521472): queued.
+- CSS relative-selector Fuzz [50449521475](https://github.com/jilieryuyi/go-headless/actions/runs/50449521475): queued.
+- Stage 568 remains validation-pending; continue Stage 569 regardless of CI delays.
+
+### Stage 569 — Functional selector-list comments
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed selector-list parsing and comment handling in `:is()`, `:where()`, and `:not()`.
+- [x] Planned tests for comments around commas and nested functional pseudo arguments.
+- [ ] Add colocated regression cases; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 570 regardless of CI queue/failure.
+- Detailed record: [569-stage-2-css-functional-selector-list-comments.md](development/569-stage-2-css-functional-selector-list-comments.md).
