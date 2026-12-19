@@ -4034,9 +4034,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 411 — CSS empty var() substitution in shorthand consumers
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stage 410 established empty fallback and present-empty custom-property semantics for resolver and longhand computed values.
-- [ ] Add shorthand integration coverage for empty substitution, fallback suppression, and longhand cascade preservation.
-- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 412.
+- [x] Add `TestCSSVarEmptySubstitutionDoesNotExpandShorthandsOrOverrideLonghands` in root `css_test.go` (`a46c5d9`) for empty substitution in margin/padding and longhand cascade preservation.
+- [x] No implementation defect demonstrated; `css.go` unchanged.
+- [ ] Go CI [50420750857](https://github.com/jilieryuyi/go-headless/actions/runs/50420750857) and CSS fuzz [50420750907](https://github.com/jilieryuyi/go-headless/actions/runs/50420750907) queued; local Go tests/vet not run. CI does not block Stage 412.
 - Detailed record: [411-stage-2-css-empty-var-shorthand-consumers.md](development/411-stage-2-css-empty-var-shorthand-consumers.md).
