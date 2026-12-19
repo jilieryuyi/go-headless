@@ -6859,3 +6859,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted matching, specificity, serialization round-trip, and computed style.
 - [ ] Exact-head Go/CSS Fuzz validation pending.
 - Detailed record: 623-stage-2-css-nth-child-wildcard-namespace-filters.md.
+
+### Stage 623 — Namespace comments in nth filters
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added colocated CSS regression tests for namespace separator comments and quoted comment-like text in nth-child filters.
+- [x] Verified direct and nested matching, specificity, selector serialization, and computed style.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- Detailed record: [623-stage-2-css-nth-filter-namespace-comment-roundtrip.md](development/623-stage-2-css-nth-filter-namespace-comment-roundtrip.md).
