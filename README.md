@@ -5,7 +5,7 @@
 
 A native Go headless browser engine focused first on static HTML/CSS parsing, style calculation, layout, and rendering — built with no dependency on Chrome, Chromium, WebKit, Node.js, or CGO.
 
-> **Status:** Early development. The current implementation is experimental and includes HTTP navigation, HTML5 parsing, basic DOM inspection, an initial CSS cascade subset, and an early block-flow layout pass. Pixel painting, screenshots, JavaScript, and browser automation are not implemented yet.
+> **Status:** Early development. The experimental implementation includes HTTP navigation, HTML5 parsing, an initial DOM bridge, classic JavaScript execution, a CSS cascade subset, and early block-flow layout. Pixel painting, screenshots, and full browser automation are not implemented yet.
 
 ## Rendering defaults
 
@@ -32,12 +32,13 @@ Browser (shared HTTP client + defaults)
                  ├─ DOM inspection and mutation notifications
                  ├─ CSS: tokenize -> parse -> selector match -> cascade
                  └─ Style computation -> block-flow layout
-                      └─ [planned] display list -> paint/raster -> JPEG or PNG
+                                ├─ JavaScript runtime -> supported classic scripts + DOM bridge
+                 └─ [planned] display list -> paint/raster -> JPEG or PNG
 ```
 
-The public API is exposed through Browser, Page, Document, and Element. Browser configuration and the HTTP client are shared; each Page owns its current document, navigation metadata, and lifecycle state. DOM nodes and computed document state are page-local. The network layer currently loads the top-level navigation; subresource loading is a future extension. CSS parsing/cascade and layout are bounded subsets. Display-list construction, pixel painting, image encoding, and JavaScript execution are not implemented.
+The public API is exposed through Browser, Page, Document, and Element. Browser configuration and the HTTP client are shared; each Page owns its current document, navigation metadata, and lifecycle state. DOM nodes and computed document state are page-local. The network layer loads top-level navigation and classic external JavaScript; broader subresource loading remains future work. CSS parsing/cascade and layout are bounded subsets. Display-list construction, pixel painting, image encoding, and full browser automation are not implemented.
 
-Lifecycle hooks observe implemented boundaries: load completion currently means the response has been parsed and installed as the Page's Document. Since there is no JavaScript runtime, this does not mean page scripts have executed. The future script-runtime integration must place the final load callback after script execution and any defined load-blocking work.
+Lifecycle hooks observe implemented boundaries: `OnLoad` means HTML parsing and supported classic script execution have completed and the resulting Document has been committed. The runtime is deliberately incomplete: it does not model parser-time script execution, modules, or async/defer scheduling.
 
 
 ## Design goals
