@@ -7366,3 +7366,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 656 CI correction
 - [x] Corrected test-only specificity expectation; no production change.
 - [ ] Corrected-head CI pending.
+
+
+### Stage 656 corrected-head validation
+- [x] Ubuntu and Windows Go test/vet passed.
+- [ ] macOS Go test/vet and bounded CSS fuzz still running.
+
+### Stage 657 language precedence validation
+- [x] Language regression tests passed on Ubuntu and Windows; no production code change required.
+- [ ] macOS Go test/vet and bounded CSS fuzz still running.
