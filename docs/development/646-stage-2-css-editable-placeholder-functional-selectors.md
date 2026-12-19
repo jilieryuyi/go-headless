@@ -1,6 +1,6 @@
 # Stage 646 — Editable and placeholder states through functional selectors
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 ## Goal
 
@@ -8,10 +8,10 @@ Add end-to-end regression coverage for `:read-only`, `:read-write`, and `:placeh
 
 ## Plan
 
-- [ ] Add `TestCSSEditableAndPlaceholderFunctionalSelectorsAndCascade` to root `css_test.go`.
-- [ ] Cover editable empty input, readonly input, disabled input, filled input, and empty/filled textarea fixtures.
-- [ ] Exercise `:is()`, `:where()`, `:not()`, and `:has()`.
-- [ ] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
+- [x] Add `TestCSSEditableAndPlaceholderFunctionalSelectorsAndCascade` to root `css_test.go`.
+- [x] Cover editable empty input, readonly input, disabled input, filled input, and empty/filled textarea fixtures.
+- [x] Exercise `:is()`, `:where()`, `:not()`, and `:has()`.
+- [x] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
 
 ## File placement
@@ -21,6 +21,11 @@ Add end-to-end regression coverage for `:read-only`, `:read-write`, and `:placeh
 - `docs/development/000-development-plan.md` — cumulative plan.
 - `docs/roadmap.md` — roadmap.
 
+## Implementation commit
+
+- Test commit: `c2cc906705aa46518f6292e15acfce5f7aa13299`.
+- No production change; this stage exercises existing editable and placeholder matching through functional and relative selectors.
+
 ## Validation
 
-Pending implementation and exact-head CI.
+Exact-head Go and CSS fuzz CI pending.
