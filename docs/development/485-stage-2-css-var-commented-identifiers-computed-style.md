@@ -18,7 +18,8 @@ Verify that the comment-elided and escaped `var()` function identifiers work thr
 - [x] Added `TestCSSCustomPropertyCycleGraphFindsCommentedEscapedNestedVarIdentifiers` to verify nested dependency references and cycle edges.
 - [x] No implementation mismatch was exposed by the integration coverage; the shared scanner changes from Stage 483 are exercised end-to-end.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact implementation/test head `66c28050d72e0ff586ebbcb51267bea8408f73a6`: Go [50431959255](https://github.com/jilieryuyi/go-headless/actions/runs/50431959255) queued; CSS fuzz [50431959317](https://github.com/jilieryuyi/go-headless/actions/runs/50431959317) in progress.
+- [ ] Go [50431959255](https://github.com/jilieryuyi/go-headless/actions/runs/50431959255) remains queued on exact implementation/test head `66c28050d72e0ff586ebbcb51267bea8408f73a6`.
+- [x] CSS fuzz [50431959317](https://github.com/jilieryuyi/go-headless/actions/runs/50431959317) passed on that exact head.
 
 ## Status
 
