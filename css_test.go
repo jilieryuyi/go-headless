@@ -14592,7 +14592,7 @@ func TestCSSBlockEndPreservesCommentMarkersInsideStrings(t *testing.T) {
 	source := `p { --fallback: fn("/* unterminated )", 2); color: red; } span { color: blue; }`
 	open := strings.IndexByte(source, '{')
 	got := findCSSBlockEnd(source, open)
-	want := strings.Index(source, ` } span`)
+	want := strings.Index(source, `} span`)
 	if got != want {
 		t.Fatalf("findCSSBlockEnd() = %d, want outer block close at %d", got, want)
 	}
