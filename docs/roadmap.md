@@ -4929,3 +4929,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify ordinary-property bad-string recovery remains unchanged.
 - [ ] Exact-head Go [50434262042](https://github.com/jilieryuyi/go-headless/actions/runs/50434262042) and CSS Fuzz [50434262062](https://github.com/jilieryuyi/go-headless/actions/runs/50434262062) queued; CI does not block Stage 499.
 - Detailed record: [498-stage-2-css-custom-property-bad-string-recovery.md](development/498-stage-2-css-custom-property-bad-string-recovery.md).
+
+
+### Stage 499 — Align comment-separated var() tests with CSS function-token boundaries
+**Status: PLANNED**
+
+- [ ] Use comment-adjacent `var/**/(...)` syntax in positive function-token tests.
+- [ ] Assert whitespace-separated `var /* comment */ (...)` is not recognized as a var() function.
+- [ ] Verify dependency scanning follows the same token boundary rules.
+- [ ] Keep tests beside `css.go` in root `css_test.go`.
+- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 500.
+- Detailed record: [499-stage-2-css-var-function-token-comment-boundaries.md](development/499-stage-2-css-var-function-token-comment-boundaries.md).
