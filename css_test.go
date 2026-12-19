@@ -8980,3 +8980,42 @@ func TestCSSNamespaceAtRuleURLFunctionTokenBoundaries(t *testing.T) {
 	}
 }
 
+
+
+func TestCSSNamespaceURLTokenEscapedCharacters(t *testing.T) {
+	tests := []struct {
+		statement string
+		wantURI   string
+	}{
+		{statement: `@namespace url(urn:svg\\20 icon);`, wantURI: "urn:svg icon"},
+		{statement: `@namespace url(urn:svg\\28 shape);`, wantURI: "urn:svg(shape"},
+		{statement: `@namespace url(urn:svg\\29);`, wantURI: "urn:svg)"},
+	}
+
+	for _, tc := range tests {
+		_, uri, isDefault, ok := parseCSSNamespaceAtRule(tc.statement)
+		if !ok || !isDefault || uri != tc.wantURI {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %v, %v), want (%q, true, true)",
+				tc.statement, uri, isDefault, ok, tc.wantURI)
+		}
+	}
+}
+
+func TestCSSNamespaceURLTokenRejectsRawForbiddenCharacters(t *testing.T) {
+	statements := []string{
+		`@namespace url(urn:svg icon);`,
+		`@namespace url(urn:svg\ticon);`,
+		"@namespace url(urn:svg\nicon);",
+		`@namespace url(urn:svg"icon);`,
+		`@namespace url(urn:svg'icon);`,
+		`@namespace url(urn:svg(icon);`,
+		`@namespace url(urn:svg)icon);`,
+		"@namespace url(urn:svg\x01icon);",
+	}
+
+	for _, statement := range statements {
+		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
+		}
+	}
+}
