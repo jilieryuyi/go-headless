@@ -18,7 +18,8 @@ Verify comments in @namespace at-rule preludes preserve at-keyword, namespace-pr
 - [x] Preserved the actual whitespace boundary before `url()` where the prefix and function name would otherwise merge into one identifier.
 - [x] Corrected the initial invalid expectation: the quoted URI requires actual whitespace after the prefix; a comment alone does not supply it.
 - [x] Exact-head Go run [4647](https://github.com/jilieryuyi/go-headless/actions/runs/50445148893) failed only on that initial test expectation on Ubuntu; Windows failed on the same assertion, and macOS remained queued.
-- [ ] Validate corrected cases on the latest exact commit; workflow lookup is pending.
+- [x] Corrected test commit `f941364` adds actual whitespace after the namespace prefix and a negative case proving comments do not synthesize it.
+- [ ] Validate corrected cases on the latest exact commit; no Go workflow was visible immediately after the correction.
 - [ ] Inspect CSS Fuzz CI; failures/queue delays do not block Stage 541.
 
 ## Status
