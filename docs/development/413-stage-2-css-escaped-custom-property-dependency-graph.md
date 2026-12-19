@@ -14,9 +14,11 @@ Ensure escaped custom-property names resolve identically in declaration parsing,
 ## Progress
 
 - [x] Stage 412 now handles comments around `var()`, comments between function name and opener, and comments containing delimiter-like punctuation.
-- [ ] Add escaped-name dependency graph and computed-style integration tests.
-- [ ] Fix only demonstrated defects; record exact-head Go CI and CSS fuzz independently. CI does not block Stage 414.
+- [x] Add `TestCSSCustomPropertyCycleGraphDecodesEscapedReferenceNames` in root `css_test.go` (`81ee2c7`, assertion refinement `cfa7417`) covering escaped cycle edges, non-cycle dependents, independent properties, and acyclic escaped fallback references.
+- [x] Add `TestCSSComputedStyleResolvesEscapedCustomPropertyCycleNames` in root `css_test.go` (`81ee2c7`) for escaped declarations/references, cycle invalidation, and outer use-site fallback recovery.
+- [x] Graph and resolver both decode escaped identifiers to the same canonical custom-property names; no `css.go` change was justified.
+- [ ] Go CI [50421084146](https://github.com/jilieryuyi/go-headless/actions/runs/50421084146) and CSS fuzz [50421084206](https://github.com/jilieryuyi/go-headless/actions/runs/50421084206) are queued for final test commit `cfa7417`. Local Go tests/vet have not been run. CI does not block Stage 414.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
