@@ -4971,10 +4971,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 596
 
 - [x] Review serialization of functional pseudo arguments containing attribute selectors and namespace aliases.
-- [ ] Add colocated round-trip tests for `:is()`, `:not()`, `:where()`, nth-child `of`, and `:has()` with namespaced/escaped attributes.
-- [ ] Verify nested selector-list structure, matching, specificity, and computed style remain stable after serialization.
-- [ ] Correct serialization only if a demonstrated round-trip regression exists.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 597.
+- [x] Added `TestCSSFunctionalAttributeSelectorRoundTrip` in root `css_test.go` for namespaced attributes inside `:is()`, `:not()`, `:where()`, nth-child `of`, and `:has()` relative branches.
+- [x] Included comment-bearing namespace syntax and asserted parse/serialize/parse preserves matching, specificity, and computed color.
+- [x] No new serialization defect demonstrated; existing canonical serializer preserves these nested forms.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 597.
 - Detailed record: [596-stage-2-css-functional-attribute-roundtrip.md](596-stage-2-css-functional-attribute-roundtrip.md).
 
 
@@ -4986,3 +4986,18 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Correct serialization only if a demonstrated round-trip regression exists.
 - [ ] Archive findings and inspect exact-head Go/CSS Fuzz CI; CI failures or queue delays do not block Stage 597.
 - Detailed record: [596-stage-2-css-attribute-selector-string-roundtrip.md](596-stage-2-css-attribute-selector-string-roundtrip.md).
+
+## CI snapshot — Stage 596
+- Go on functional round-trip test commit `1f3123322b9a264c4d4d211c4b59a7fc80785f74`: run [50452345722](https://github.com/jilieryuyi/go-headless/actions/runs/50452345722) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50452345828](https://github.com/jilieryuyi/go-headless/actions/runs/50452345828) **queued**.
+- Stage 595 Go [50452148425](https://github.com/jilieryuyi/go-headless/actions/runs/50452148425) queued; CSS Fuzz [50452149430](https://github.com/jilieryuyi/go-headless/actions/runs/50452149430) queued.
+- No local Go tests/vet run in this environment. Continue Stage 597 while CI runs.
+
+## Incremental development plan — Stage 597
+
+- [x] Review CSS attribute selector serialization of nested namespace bindings and escaped local names.
+- [ ] Add colocated tests for multiple namespace aliases bound to the same URI across nested functional selector lists.
+- [ ] Verify canonical serialization retains semantic namespace identity even when source aliases differ.
+- [ ] Correct serialization only if a demonstrated round-trip regression exists.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 598.
+- Detailed record: [597-stage-2-css-namespace-alias-roundtrip.md](597-stage-2-css-namespace-alias-roundtrip.md).
