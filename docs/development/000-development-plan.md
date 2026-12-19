@@ -3586,11 +3586,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 479
 
 ### Stage 479 — Preserve computed custom-property inheritance after CR and form-feed bad strings
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Add end-to-end CR/form-feed cases to the Stage 478 computed custom-property inheritance fixture.
-- [ ] Verify parent-side resolution, child/grandchild inheritance without re-resolution, and child-local override resolution.
-- [ ] Keep CSS tests in root `css_test.go`, beside `css.go`.
-- [ ] Run focused/full tests and vet where available; do not treat CI status as a development gate.
-- [ ] Record exact-head Go and CSS fuzz CI status; CI does not block Stage 480.
+- [x] Add `TestCSSBadStringCustomPropertyComputedValueInheritanceAcrossCRAndFormFeed` in root `css_test.go`.
+- [x] Verify parent-side resolution, child/grandchild inheritance without re-resolution, and child-local override resolution for CR and form-feed.
+- [x] Keep CSS tests in root `css_test.go`, beside `css.go`; no implementation change was justified without failing execution evidence.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go and CSS fuzz CI pending for test commit `1e908bb924949985bc34571e5df9759301c318ac`; CI does not block Stage 480.
 - Detailed record: [479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md](development/479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md).
