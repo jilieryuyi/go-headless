@@ -6843,14 +6843,6 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 730
 
-- [ ] Add table-driven `cssFirstStrongInText` tests for Latin L, Hebrew R, Arabic AL, supplementary-plane strong characters, mixed-script order, neutral prefixes, empty and neutral-only strings.
-- [ ] Keep tests in root `css_test.go`; production changes require a reproduced classification defect.
-- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently; CI failures/delays do not block later work.
-- Detailed record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](730-stage-2-css-dir-unicode-first-strong-coverage.md).
-
-
-## Incremental development plan — Stage 730
-
 - [x] Verify supplementary-plane RTL Adlam U+1E900 wins over later LTR text.
 - [x] Verify supplementary-plane LTR Deseret U+10400 wins over later RTL text.
 - [x] Verify combining acute accent U+0301 (NSM) does not count as a strong direction.
@@ -6869,14 +6861,6 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [735-stage-2-css-dir-unicode-first-strong-coverage.md](735-stage-2-css-dir-unicode-first-strong-coverage.md).
 
 
-## Incremental development plan — Stage 731
-
-- [ ] Add a table-driven `cssFirstStrongDirection` input-state matrix covering all value-derived states and representative non-value-derived states.
-- [ ] Verify case-insensitive type matching and invalid-type fallback; keep tests in root `css_test.go`.
-- [ ] Run exact-head Go Test/Vet and CSS fuzz independently; CI does not gate continued development.
-- Detailed record: [731-stage-2-css-dir-input-state-conformance.md](731-stage-2-css-dir-input-state-conformance.md).
-
-
 ## Incremental development plan — Stage 734
 
 - [x] Verify CSS `direction: rtl` alone does not change a default-LTR element's `:dir()` match.
@@ -6893,7 +6877,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Add `cssFirstStrongDirection` matrix for all value-derived input states (Hidden, Text, Search, Telephone, URL, Email, Password, Submit, Reset, Button) and non-value-derived states (checkbox, radio, file, image, number, range, color, date, month, week, time, datetime-local).
 - [x] Verify ASCII case-insensitive type matching, missing type default, invalid type fallback, neutral-only and empty values. Tests remain in root `css_test.go`; no production changes required (test commit `c8a33c9d0c917dbb28687816f028a42dff441151`).
-- [x] Exact-test-commit Go Test/Vet [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) passed; [ ] CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) in progress.
+- [x] Exact-test-commit Go Test/Vet [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) and CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) passed.
 - Detailed record: [731-stage-2-css-dir-input-state-conformance.md](731-stage-2-css-dir-input-state-conformance.md).
 
 
