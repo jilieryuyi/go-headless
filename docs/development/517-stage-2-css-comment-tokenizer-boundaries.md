@@ -1,14 +1,15 @@
-# Stage 517 — Reject unterminated comments in relative selector tokenization
+# Stage 517 — Preserve EOF comment semantics in selector tokenization
 
 ## Goal
 
-Ensure CSS selector tokenization rejects an unterminated comment instead of silently accepting the selector prefix that precedes it.
+Ensure selector tokenization follows CSS comment consumption semantics: a comment that reaches EOF consumes the remainder of the input without invalidating an otherwise complete selector prefix. Unclosed functional blocks must still be rejected.
 
 ## Scope and decisions
 
-- Add focused regression tests for relative selectors and nested functional selectors with unterminated comments.
+- Add focused regression tests for EOF comments in direct and relative selectors.
 - Preserve valid comments at selector boundaries and inside compound selectors.
-- Fix tokenizer/parser behavior only where the regression test demonstrates acceptance of malformed input.
+- Distinguish an EOF-terminated comment from an unclosed selector function/block.
+- Do not change the established CSS comment behavior without a demonstrated specification defect.
 - Keep all CSS tests in root css_test.go beside css.go.
 - CI failures or delays do not block Stage 518.
 
@@ -21,10 +22,8 @@ Ensure CSS selector tokenization rejects an unterminated comment instead of sile
 
 IMPLEMENTED; VALIDATION PENDING.
 
-- [x] Add unterminated-comment rejection tests for direct and nested selector tokenization.
-- [x] Verify leading, inter-combinator, trailing, and adjacent compound comments remain accepted.
-- [x] Confirmed the tokenizer silently accepted an unterminated comment after a valid prefix; changed that branch to return a parse failure.
-- [x] Keep all CSS tests in root css_test.go beside css.go.
-- [ ] Run focused/full Go tests and vet where available.
-- [x] First CI attempt for implementation commit `f7666c72aa83f24f570f406d95b5804e31be8223` exposed a test-only compile error: an unused local in the valid-comment loop (`css_test.go`). Fixed the binding in `dfb3976ea915245932aac5be4e00dcb3e01f7f51`.
-- [ ] Record exact-head Go and CSS Fuzz outcomes for the corrected test commit `dfb3976ea915245932aac5be4e00dcb3e01f7f51`.
+- [x] Add EOF comment tests for simple and relative selectors.
+- [x] Verify valid leading, inter-combinator, trailing, and adjacent-compound comments.
+- [x] Verify unclosed functional blocks remain rejected.
+- [x] Reverted the incorrect tokenizer rejection change; retained EOF comment consumption semantics.
+- [ ] Record exact-head Go and CSS Fuzz outcomes for corrected test commit `7eef377f8b2361c6096a8821acdd2dbf51f65549`.
