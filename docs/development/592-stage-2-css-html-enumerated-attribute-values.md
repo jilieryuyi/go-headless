@@ -28,3 +28,10 @@ Verify HTML attribute selector value matching for enumerated attributes whose va
 
 ## Status
 REGRESSION TESTS AND PRODUCTION FIXES COMMITTED; CI/LOCAL TEST VALIDATION PENDING.
+
+
+## CI snapshot
+- Production head with the Stage 592 implementation and the Stage 590 wildcard scan fix: `a5bb398d114cc364fe6988239ee956140e0d3062`.
+- Go [50451636623](https://github.com/jilieryuyi/go-headless/actions/runs/50451636623): queued.
+- CSS relative-selector Fuzz [50451636639](https://github.com/jilieryuyi/go-headless/actions/runs/50451636639): in progress.
+- Local Go test/vet not run in this environment; CI queue/failure does not block continued work.
