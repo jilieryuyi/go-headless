@@ -4530,10 +4530,17 @@ func splitCSSWhitespace(source string) []string {
 		if quote != 0 {
 			if ch == '\\' {
 				i = consumeCSSEscape(source, i) - 1
+				continue
 			} else if ch == quote {
 				quote = 0
+				continue
+			} else if ch != '\\n' && ch != '\\r' && ch != '\\f' {
+				continue
 			}
-			continue
+			// An unescaped newline terminates a CSS bad-string token.
+			// Do not consume it here: the outer whitespace handling below
+			// must reprocess it as a component-value separator.
+			quote = 0
 		}
 		if ch == '\\' {
 			if start < 0 { start = i }
