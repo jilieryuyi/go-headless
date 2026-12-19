@@ -5024,3 +5024,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep tests beside css.go in root css_test.go.
 - [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 507.
 - Detailed record: [506-stage-2-css-namespace-stylesheet-isolation.md](development/506-stage-2-css-namespace-stylesheet-isolation.md).
+
+
+### Stage 507 — Preserve single-pass CSS comment removal across stylesheet parsing
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
+
+- [x] Scan raw stylesheet structure before removing comments from extracted statements, headers, and declaration bodies.
+- [x] Add no-comment-rescan declaration split/colon helpers for already-stripped stylesheet bodies.
+- [ ] Verify the single-pass comment regressions and stylesheet scanner fuzz CI.
+- [ ] Record exact-head Go/CSS Fuzz results; CI failures do not block Stage 508.
+- Detailed record: [507-stage-2-css-comment-removal-single-pass.md](development/507-stage-2-css-comment-removal-single-pass.md).
