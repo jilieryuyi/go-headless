@@ -32,5 +32,6 @@ The CSS attribute matcher applies ASCII-insensitive value comparison by default 
 - [x] Added `TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues` to root `css_test.go` (commit `a1c28b62947bb695a5a432262a0cb04b71b45edb`).
 - [x] Reviewed existing matcher semantics; test-only coverage was appropriate, with no production change required.
 - [x] Initial CI run `50484842633` exposed only a fixture assertion problem: `opacity` is present in computed default styles, so its presence did not prove selector matching.
-- [x] Replaced `opacity`/`visibility` with `word-spacing`/`letter-spacing`; follow-up CI showed computed styles still include initial `word-spacing`, so the negative assertion now checks that the value is not the selector's distinctive `1px` declaration (commit `46c928cfb1945137cc9b5cab92d409751c6da3f`).
-- [ ] Fresh exact-head Go test/vet and CSS fuzz runs for `46c928cfb1945137cc9b5cab92d409751c6da3f` are awaiting workflow dispatch.
+- [x] Replaced `opacity`/`visibility` with `word-spacing`/`letter-spacing`; computed styles include initial values, so the negative assertion checks that `word-spacing` is not the selector's distinctive `1px` declaration (commit `46c928cfb1945137cc9b5cab92d409751c6da3f`).
+- [x] Clarified this computed-style default behavior in the adjacent test comment (commit `4f63e57cb7ac249bfa36d20d546ed46931562d47`).
+- [ ] Go test/vet for the corrected assertion is not yet visible for the latest test head `4f63e57cb7ac249bfa36d20d546ed46931562d47`; previous run `50484961093` tested the earlier assertion and failed. Fuzz run `50484961126` is progressing; relative-selector, comment-removal, and custom-property-cycle fuzz steps passed, declaration-scanner fuzz is running.
