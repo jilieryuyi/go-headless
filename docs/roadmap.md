@@ -7831,7 +7831,30 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ## Stage 681 — Nested :not() and :where() interaction inside :has()
-- [ ] Cover :has() relative selectors whose compound uses :not(:where(...)) with nested ID/class alternatives and a separate surviving positive selector.
-- [ ] Verify :not() contributes its argument specificity while nested :where() contributes zero, including when the :where() alternatives match or do not match.
-- [ ] Assert positive/negative relative matching, computed-style cascade, and serialization round-trip.
-- [ ] Keep tests in root css_test.go; track exact-head Go/fuzz independently.
+- [x] Added :has() relative selector coverage using :not(:where(#ignored, .blocked)).
+- [x] Verified :not() uses its argument specificity while nested :where() contributes zero, including matching ID/class alternatives.
+- [x] Added positive/negative relative matching, computed-style cascade, and serialization round-trip.
+- [x] Kept tests in root css_test.go; track exact-head Go/fuzz independently.
+
+
+### Stage 679 CI result
+- [x] Exact-head Go run 50468402951 on e658330c871afaef03fa3b9a0e17a6e0f0832676 passed test and vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head CSS fuzz run 50468402947 remained in bounded relative-selector fuzzing at last inspection.
+
+### Stage 680 CI result
+- [x] Exact-head Go run 50468416980 on d154bbcbe6e47f11e2a363a68f803fb3573e6e88 passed test and vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head CSS fuzz run 50468435097 was still running at last inspection.
+
+### Stage 681 implementation checkpoint
+- [x] Added :has(> span:not(:where(#ignored, .blocked)).item) regression.
+- [x] Verified nested :where() zero specificity under :not(), positive and negative matching for class and ID alternatives, cascade precedence, and serialization round-trip.
+- [x] Kept test in root css_test.go; implementation commit 5beff609a7af62aa5fd5c695a069df882082a39f.
+- [ ] Exact-head Go/fuzz outcomes pending; continue without waiting for CI.
+
+
+## Stage 682 — Nested :where() in :not() across sibling-relative :has()
+- [ ] Cover :has(+ ...) and :has(~ ...) with sibling compounds containing :not(:where(...)) and independent positive class constraints.
+- [ ] Verify both sibling combinators reject matching :where() alternatives while allowing unaffected siblings.
+- [ ] Verify nested :where() remains zero-specificity and :not() contributes zero from its argument; only outer type/class constraints contribute.
+- [ ] Assert positive/negative matching, cascade precedence, and serialization round-trip for both combinators.
+- [ ] Keep tests in root css_test.go; record exact-head Go/fuzz independently.
