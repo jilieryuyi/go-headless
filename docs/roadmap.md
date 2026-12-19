@@ -4882,10 +4882,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 494 — Pin a minimal cross-edge strongly connected component regression
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Add the minimal A→B/C, B→A, C→B graph that exposed the prior active-path DFS omission.
-- [ ] Assert A, B, and C are cyclic while an incoming acyclic predecessor is excluded.
-- [ ] Keep the regression beside `css.go` in root `css_test.go`.
-- [ ] Record exact-head test/vet and CSS Fuzz CI; CI does not block Stage 495.
+- [x] Added the minimal A→B/C, B→A, C→B graph and repeated evaluation across map traversal roots.
+- [x] Asserted all three SCC members are cyclic while the incoming acyclic predecessor is excluded.
+- [x] Kept the regression beside `css.go` in root `css_test.go`.
+- [ ] Exact-head Go tests/vet and CSS Fuzz CI pending; CI does not block Stage 495.
 - Detailed record: [494-stage-2-css-cross-edge-scc-regression.md](development/494-stage-2-css-cross-edge-scc-regression.md).
