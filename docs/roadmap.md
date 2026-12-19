@@ -5397,7 +5397,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added hexadecimal escape coverage for a language-range hyphen.
 - [x] Exercised direct selector matching and stylesheet computed-style application.
 - [x] No production-code defect demonstrated; tokenizer and string decoder passed new cases on Ubuntu.
-- [x] Go run 4592: Ubuntu passed; Windows was running and macOS queued at last check.
+- [x] Go run 4592: Ubuntu and Windows passed; macOS remained queued at last check.
 - [x] CSS Fuzz run 760 was queued at last check.
 - [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 536.
 - Detailed record: [535-stage-2-css-functional-string-escapes.md](development/535-stage-2-css-functional-string-escapes.md).
@@ -5421,6 +5421,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered case-insensitive `:IS()` and `:HAS()` functional names.
 - [x] Added stylesheet cascade coverage for `:lang()`, `:nth-child()`, `:is()`, and `:has()` comment boundaries.
 - [x] No production-code defect demonstrated by source-level inspection; production code remains unchanged pending CI.
-- [ ] Run focused/full Go tests and vet; exact-commit workflow lookup is pending.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 537.
+- [x] Go run 4598: Ubuntu and Windows test/vet steps passed; macOS remained queued.
+- [x] CSS Fuzz run 761 was in progress at last check.
+- [ ] Complete macOS and CSS Fuzz validation; failures/queue delays do not block Stage 537.
 - Detailed record: [536-stage-2-css-functional-pseudo-comment-name-boundaries.md](development/536-stage-2-css-functional-pseudo-comment-name-boundaries.md).
