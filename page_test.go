@@ -844,3 +844,70 @@ func TestPageConcurrentNavigationOnlyLatestIntentCommits(t *testing.T) {
 		t.Fatalf("committed candidate attribute = %q, %v; want fast", got, ok)
 	}
 }
+
+
+func TestPageSuppressesOnChangeFromReplacedDocument(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/first" {
+			_, _ = w.Write([]byte(`<html><body><div id="target">first</div></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><body><div id="target">second</div></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	oldDocument := page.Document()
+	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil { t.Fatal(err) }
+	if err := oldDocument.GetElementByID("target").SetAttribute("data-stale", "yes"); err != nil { t.Fatal(err) }
+	if changes != 0 { t.Fatalf("stale document OnChange calls = %d, want 0", changes) }
+	if page.Document() == oldDocument { t.Fatal("expected replacement document") }
+}
+
+func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Page-Path", r.URL.Path)
+		_, _ = w.Write([]byte("<html><head><title>"+r.URL.Path+"</title></head><body><p>content</p></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/0"); err != nil { t.Fatal(err) }
+
+	var group sync.WaitGroup
+	errCh := make(chan error, 1)
+	group.Add(2)
+	go func() {
+		defer group.Done()
+		for i := 1; i <= 40; i++ {
+			if err := page.Navigate(context.Background(), server.URL+fmt.Sprintf("/%d", i)); err != nil { errCh <- err; return }
+		}
+	}()
+	go func() {
+		defer group.Done()
+		for i := 0; i < 500; i++ {
+			_ = page.Document()
+			_, _ = page.Title()
+			_ = page.URL()
+			_ = page.StatusCode()
+			_ = page.ResponseHeaders()
+			_, _ = page.HTML()
+			_, _ = page.Layout()
+		}
+	}()
+	group.Wait()
+	close(errCh)
+	for err := range errCh { t.Fatal(err) }
+	if page.Document() == nil || page.URL() == "" || page.StatusCode() != http.StatusOK {
+		t.Fatal("page accessors returned incomplete final committed state")
+	}
+}
