@@ -4041,3 +4041,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No implementation defect demonstrated; `css.go` unchanged.
 - [ ] Go CI [50420750857](https://github.com/jilieryuyi/go-headless/actions/runs/50420750857) and CSS fuzz [50420750907](https://github.com/jilieryuyi/go-headless/actions/runs/50420750907) queued; local Go tests/vet not run. CI does not block Stage 412.
 - Detailed record: [411-stage-2-css-empty-var-shorthand-consumers.md](development/411-stage-2-css-empty-var-shorthand-consumers.md).
+
+
+### Stage 412 — CSS comments and var() token-stream boundaries
+**Status: PLANNED**
+
+- [x] Audit resolver and scanner coverage; add focused tests for comment token boundaries and nested fallback references.
+- [ ] Add root `css_test.go` resolver, dependency-scanner, and computed-style regressions.
+- [ ] Fix only demonstrated defects; record Go CI and CSS fuzz independently. CI does not block Stage 413.
+- Detailed record: [412-stage-2-css-comments-var-token-boundaries.md](development/412-stage-2-css-comments-var-token-boundaries.md).
