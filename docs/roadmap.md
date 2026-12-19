@@ -4064,9 +4064,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 414 — CSS comments inside var() argument names
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stage 412 established comment-aware function tokenization and delimiter scanning; Stage 413 established escaped-name graph/resolver consistency.
-- [ ] Add root `css_test.go` regressions for comments around custom-property names and scanner/resolver agreement.
-- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 415.
+- [x] Add `TestCSSVarCommentsInsideArgumentNamesAreIgnored` in root `css_test.go` (`668a5c5`) covering comment-trimmed names and escaped identifiers.
+- [x] Fix real name-token issue with `removeCSSComments` (`b13a3ca`).
+- [ ] Go CI [50421177511](https://github.com/jilieryuyi/go-headless/actions/runs/50421177511) and CSS fuzz [50421177481](https://github.com/jilieryuyi/go-headless/actions/runs/50421177481) queued; local tests/vet not run. CI does not block Stage 415.
 - Detailed record: [414-stage-2-css-comments-var-argument-names.md](development/414-stage-2-css-comments-var-argument-names.md).
