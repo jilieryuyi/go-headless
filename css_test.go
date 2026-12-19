@@ -14597,3 +14597,16 @@ func TestCSSBlockEndPreservesCommentMarkersInsideStrings(t *testing.T) {
 		t.Fatalf("findCSSBlockEnd() = %d, want outer block close at %d", got, want)
 	}
 }
+
+
+func TestParseCSSDeclarationsPreservesEmptyCustomProperties(t *testing.T) {
+	got := ParseInlineStyle("--empty: ; --spaces: \\t ; color: ;")
+	for _, property := range []string{"--empty", "--spaces"} {
+		if value, ok := got[property]; !ok || value != "" {
+			t.Errorf("%s = %q (present=%v), want a present empty custom-property value", property, value, ok)
+		}
+	}
+	if _, ok := got["color"]; ok {
+		t.Fatal("empty ordinary property declaration must be discarded")
+	}
+}
