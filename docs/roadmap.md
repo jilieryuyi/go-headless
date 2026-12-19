@@ -4601,11 +4601,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [467-stage-2-css-cycles-inside-nested-functions.md](development/467-stage-2-css-cycles-inside-nested-functions.md).
 
 ### Stage 468 — Propagate cycle-recovered custom properties through descendants
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit parent computed-style cache, inherited custom-property snapshots, and cycle invalidation ordering.
-- [ ] Test a three-level tree where a middle-level cycle restores inherited custom-property values for grandchildren.
-- [ ] Test descendant-local overrides without mutating ancestors or sibling computed styles.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 469.
+- [x] Audit parent computed-style cache, inherited custom-property snapshots, and cycle invalidation ordering.
+- [x] Add `TestCSSCycleRecoveredCustomPropertiesPropagateToDescendants` for a three-level tree where a middle-level cycle restores inherited custom-property values for grandchildren.
+- [x] Test descendant-local overrides without mutating the middle element or sibling computed styles.
+- [x] Keep tests in root `css_test.go`; no implementation change was indicated by the audit.
+- [ ] Focused/full tests and vet not independently run; test-head `69d2ac3bb01b251edd9df893fe05e817c1b33e08`: CSS has relative-selector fuzz queued [50428634988](https://github.com/jilieryuyi/go-headless/actions/runs/50428634988); Go queued [50428635008](https://github.com/jilieryuyi/go-headless/actions/runs/50428635008). CI does not block Stage 469.
 - Detailed record: [468-stage-2-css-cycle-recovery-through-descendants.md](development/468-stage-2-css-cycle-recovery-through-descendants.md).
