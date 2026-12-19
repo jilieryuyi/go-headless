@@ -7293,3 +7293,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add structured object/array snapshot regression coverage in root page_test.go.
 - [x] Archive detailed scope and progress in docs/development/777-stage-eval-result-export-synchronization.md; implementation commit b94c60b8d46a426370674cf84c21c1e4ae3814d6, test commit 95b71b3e77ea9491288cb131c964fa0200969f6e.
 - [ ] Exact-head CI and local focused/full test plus vet verification remain pending. The implementation commit has a queued Actions run; continue development independently of CI.
+
+
+## Stage 778 — Page concurrent navigation commit ordering
+
+**Status: implementation and colocated regression test committed; exact-head CI pending**
+
+- [x] Assign navigation generations; a candidate can commit only while its generation is still the newest navigation intent.
+- [x] Commit Document, Goja runtime, DOM bridge, final URL, HTTP status, and response headers under the page commit locks.
+- [x] Add deterministic slow-first/fast-second regression coverage in root page_test.go; verify stale navigation cannot overwrite the winner or emit OnLoad/OnChange.
+- [x] Implementation commit [5840f9a](https://github.com/jilieryuyi/go-headless/commit/5840f9a3fd335564a2efb78e9c4c04513bb5fd3a); test commit [3ea4f25](https://github.com/jilieryuyi/go-headless/commit/3ea4f252b1ca51569c1de74fb37b66a29633bde4).
+- [ ] Verify exact-head CI and local focused/full tests plus vet; queued/failed CI does not block subsequent development.
+- Detailed plan: [778-stage-page-concurrent-navigation-ordering.md](development/778-stage-page-concurrent-navigation-ordering.md).
