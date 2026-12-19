@@ -2541,7 +2541,7 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 		inputType := "text"
 		for _, attr := range node.Attr {
 			if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
-				inputType = asciiLower(strings.TrimSpace(attr.Val))
+				inputType = asciiLower(attr.Val)
 				break
 			}
 		}
