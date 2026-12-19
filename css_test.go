@@ -20176,3 +20176,55 @@ func TestCSSNamespacedUnicodeAttributeValueRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNamespacedAttributeASCIICaseSensitivity(t *testing.T) {
+	const namespaces = `@namespace u "urn:unicode";`
+	cases := []struct {
+		name     string
+		key      string
+		value    string
+		selector string
+		want     bool
+	}{
+		{name: "ASCII value folds with i flag", key: "data-label", value: "alpha", selector: `[u|data-label="ALPHA" i]`, want: true},
+		{name: "ASCII value remains sensitive with s flag", key: "data-label", value: "alpha", selector: `[u|data-label="ALPHA" s]`, want: false},
+		{name: "non-ASCII uppercase does not fold with i flag", key: "data-label", value: "café", selector: `[u|data-label="CAFÉ" i]`, want: false},
+		{name: "ASCII portion folds while non-ASCII matches exactly", key: "data-label", value: "café", selector: `[u|data-label="CAFé" i]`, want: true},
+		{name: "default value matching remains sensitive", key: "data-label", value: "café", selector: `[u|data-label="CAFÉ"]`, want: false},
+		{name: "namespaced attribute name remains sensitive", key: "data-label", value: "alpha", selector: `[u|DATA-LABEL="alpha" i]`, want: false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Namespace: "urn:unicode", Key: tc.key, Val: tc.value}},
+			}
+			source := namespaces + tc.selector + ` { color: teal; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			if got := original[0].selectors[0].matches(node); got != tc.want {
+				t.Fatalf("original selector match = %t, want %t", got, tc.want)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: teal; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := roundTrip[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("round-trip selector %q match = %t, want %t", serialized, got, tc.want)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(node, roundTrip)["color"]; got != map[bool]string{true: "teal", false: ""}[tc.want] {
+				t.Errorf("round-trip computed color = %q, want match=%t", got, tc.want)
+			}
+		})
+	}
+}
