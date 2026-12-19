@@ -8682,3 +8682,42 @@ func TestCSSNamespaceAtRuleRejectsMalformedUnquotedURLEscapes(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSAtRuleKeywordsDecodeEscapedIdentifiers(t *testing.T) {
+	for _, tc := range []struct {
+		statement string
+		wantName  string
+	}{
+		{`@\6e amespace svg "urn:hex"`, "namespace"},
+		{`@n\61 mespace svg "urn:simple"`, "namespace"},
+		{`@\69mport url("theme.css")`, "import"},
+		{`@\63 harset "utf-8"`, "charset"},
+	} {
+		if got := cssAtRuleName(tc.statement); got != tc.wantName {
+			t.Errorf("cssAtRuleName(%q) = %q, want %q", tc.statement, got, tc.wantName)
+		}
+	}
+}
+
+func TestCSSNamespaceAtRuleUsesDecodedKeywordBoundary(t *testing.T) {
+	for _, statement := range []string{
+		`@\6e amespace svg "urn:hex";`,
+		`@n\61 mespace svg "urn:simple";`,
+	} {
+		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
+		if !ok || prefix != "svg" || uri == "" || isDefault {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %q, %v, %v), want decoded namespace declaration", statement, prefix, uri, isDefault, ok)
+		}
+	}
+	rules := parseCSS(`@\6e amespace svg "urn:escaped"; svg|rect { color: red; }`, 0)
+	if len(rules) != 1 || rules[0].namespaces["svg"] != "urn:escaped" {
+		t.Fatalf("escaped @namespace did not bind stylesheet prefix: %#v", rules)
+	}
+}
+
+func TestCSSAtRuleNameRejectsMalformedTrailingEscape(t *testing.T) {
+	if got := cssAtRuleName("@namespace\\"); got != "" {
+		t.Fatalf("cssAtRuleName with trailing escape = %q, want empty", got)
+	}
+}
