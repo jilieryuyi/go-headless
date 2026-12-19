@@ -17,8 +17,8 @@ Verify comment removal around attribute-selector operators, quoted values, and c
 - [x] Added negative coverage proving comments do not synthesize the whitespace required before a case flag.
 - [x] Added stylesheet cascade coverage for case-insensitive, case-sensitive, and unquoted attribute values.
 - [x] Verified comment-like text inside a quoted attribute value remains literal.
-- [ ] Run focused/full Go tests and vet; no exact-commit workflow run was visible immediately after the test commit.
-- [ ] Fix any production defect demonstrated by tests.
+- [x] Corrected an invalid negative expectation after checking the Selectors Level 4 attribute-selector grammar; no production defect was demonstrated.
+- [ ] Run focused/full Go tests and vet on the corrected test commit.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 538.
 
 ## Status
