@@ -8919,3 +8919,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 754 — added live textarea text-node mutation coverage for its own `:dir(auto)`, composed selectors, ancestor `:has()`, and exclusion from the ancestor directionality scan in root `css_test.go`; Go Test/Vet [50497167864](https://github.com/jilieryuyi/go-headless/actions/runs/50497167864) queued; CSS fuzz [50497167903](https://github.com/jilieryuyi/go-headless/actions/runs/50497167903) running. Record: [754-stage-2-css-dir-auto-live-textarea-value-mutation.md](development/754-stage-2-css-dir-auto-live-textarea-value-mutation.md).
+
+
+- [~] Stage 755 — added live `contenteditable` `:dir(auto)` text/subtree mutation coverage, valid/invalid nested dir boundaries, subtree reparenting, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md](development/755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md).
