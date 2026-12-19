@@ -1479,6 +1479,17 @@ func normalizeCSSCompound(source string) (string, bool) {
      }
      result.WriteByte(')')
     i = end + 1
+   case "dir":
+    if i >= len(source) || source[i] != '(' { return "", false }
+    end := findCSSFunctionEnd(source, i)
+    if end < 0 { return "", false }
+    argument, valid := decodeCSSIdentifier(trimCSSWhitespace(source[i+1:end]))
+    argument = asciiLower(argument)
+    if !valid || argument != "ltr" && argument != "rtl" { return "", false }
+    result.WriteString(":dir(")
+    result.WriteString(argument)
+    result.WriteByte(')')
+    i = end + 1
    case "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type":
     if i >= len(source) || source[i] != '(' { return "", false }
     end := findCSSFunctionEnd(source, i)
