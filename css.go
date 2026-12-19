@@ -2507,8 +2507,7 @@ func cssResolvedDirection(node *xhtml.Node) string {
 			if attr.Namespace != "" {
 				continue
 			}
-			isDir := current.Namespace == "" && asciiLower(attr.Key) == "dir" ||
-				current.Namespace != "" && attr.Key == "dir"
+			isDir := current.Namespace == "" && asciiLower(attr.Key) == "dir"
 			if !isDir {
 				continue
 			}
@@ -2596,8 +2595,7 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 					return ""
 				}
 				for _, attr := range current.Attr {
-					isDir := current.Namespace == "" && asciiLower(attr.Key) == "dir" ||
-						current.Namespace != "" && attr.Key == "dir"
+					isDir := current.Namespace == "" && asciiLower(attr.Key) == "dir"
 					if !isDir {
 						continue
 					}
