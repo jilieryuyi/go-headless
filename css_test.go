@@ -15318,3 +15318,42 @@ func TestCSSSelectorCommentEscapeAdjacencyInsideFunctions(t *testing.T) {
 		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want intact functional selector", got[0], tokens, ok)
 	}
 }
+
+
+// TestCSSSelectorTokenizerPreservesEscapedLineContinuations verifies LF and
+// CRLF continuations do not expose punctuation inside quoted attribute values.
+func TestCSSSelectorTokenizerPreservesEscapedLineContinuations(t *testing.T) {
+	for _, newline := range []string{"\n", "\r\n"} {
+		for _, quote := range []string{"double", "single"} {
+			t.Run(quote+"_newline_"+fmt.Sprint(len(newline)), func(t *testing.T) {
+				var source string
+				if quote == "double" {
+					source = "[data-note=\"left\\" + newline + "right,)]\"], #tail"
+				} else {
+					source = "[data-note='left\\" + newline + "right,)]'], #tail"
+				}
+				branches := splitCSS(source, ',')
+				if len(branches) != 2 || branches[1] != "#tail" {
+					t.Fatalf("splitCSS(%q) = %#v, want quoted first branch and #tail", source, branches)
+				}
+				tokens, ok := tokenizeCSSSelector(branches[0])
+				if !ok || !reflect.DeepEqual(tokens, []string{branches[0]}) {
+					t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want intact quoted selector", branches[0], tokens, ok)
+				}
+			})
+		}
+	}
+}
+
+// TestCSSSelectorTokenizerRejectsUnescapedStringNewlines verifies bad strings
+// cannot be accepted as complete attribute selectors.
+func TestCSSSelectorTokenizerRejectsUnescapedStringNewlines(t *testing.T) {
+	for _, source := range []string{
+		"[data-note=\"left\nright\"]",
+		"[data-note='left\r\nright']",
+	} {
+		if tokens, ok := tokenizeCSSSelector(source); ok {
+			t.Errorf("tokenizeCSSSelector(%q) = %#v, want unescaped newline rejection", source, tokens)
+		}
+	}
+}
