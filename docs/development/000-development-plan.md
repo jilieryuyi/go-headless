@@ -3811,3 +3811,17 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Keep namespace parser tests colocated in root `css_test.go`.
 - [ ] Verify exact-head Go/CSS Fuzz results for the latest fixture correction; CI failures do not block Stage 506.
 - Detailed record: [505-stage-2-css-namespace-escaped-token-boundaries.md](505-stage-2-css-namespace-escaped-token-boundaries.md).
+
+
+## Incremental development plan — Stage 506
+
+### Stage 506 — Isolate CSS namespace parsing and stylesheet environments
+**Status: PLANNED**
+
+- [ ] Audit `@namespace` parsing, escaped URL function names, and embedded stylesheet collection.
+- [ ] Validate namespace prefixes and URL-function token boundaries after Stage 505.
+- [ ] Ensure namespace bindings are scoped to each stylesheet while cascade source order remains global.
+- [ ] Cover malformed/empty stylesheet isolation and SVG/MathML namespace matching.
+- [ ] Keep tests beside `css.go` in root `css_test.go`.
+- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 507.
+- Detailed record: [506-stage-2-css-namespace-stylesheet-isolation.md](506-stage-2-css-namespace-stylesheet-isolation.md).
