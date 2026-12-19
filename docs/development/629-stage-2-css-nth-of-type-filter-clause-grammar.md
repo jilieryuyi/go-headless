@@ -1,6 +1,6 @@
 # Stage 629 — CSS nth-of-type filter-clause grammar boundaries
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; GO TESTS/VET PASSED; CSS FUZZ PENDING**
 
 ## Goal
 Lock down the grammar boundary that permits the optional `of <selector-list>` clause only for `:nth-child()` and `:nth-last-child()`, while ensuring token boundaries and nested/quoted occurrences of the word `of` are handled correctly.
@@ -21,3 +21,9 @@ Lock down the grammar boundary that permits the optional `of <selector-list>` cl
 
 ## Validation policy
 CI failures and queue delays are recorded but do not block continued development.
+
+
+## Validation update
+
+- Go test and `go vet` passed on Ubuntu, Windows, and macOS in cumulative commit `52b3842b1a58f7f0b56df3103ded3171b196b249`; this commit includes this stage's tests and subsequent CSS test additions through Stage 634.
+- CSS relative-selector fuzz workflow for that commit was still running at the last status check; no pass is claimed yet.
