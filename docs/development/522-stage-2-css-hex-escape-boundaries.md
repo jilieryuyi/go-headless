@@ -12,11 +12,12 @@ Verify CSS hexadecimal escapes that decode to selector punctuation remain atomic
 
 ## Progress
 - [x] Reviewed recent simple-escape coverage from Stage 521.
-- [ ] Add hexadecimal escape boundary regression cases.
-- [ ] Fix any demonstrated escape-consumption defect, if present.
+- [x] Added hexadecimal escape coverage for comma, greater-than, parentheses, and brackets.
+- [x] Added optional-terminator coverage proving escape whitespace is not treated as a descendant combinator.
+- [x] Added nested `:is()` coverage proving escaped commas remain inside the outer selector branch.
+- [x] No production-code defect was demonstrated; production code was left unchanged.
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Inspect exact-commit CI; queued/failed jobs do not block continued development.
-- [ ] Archive outcome and update `docs/roadmap.md`.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
