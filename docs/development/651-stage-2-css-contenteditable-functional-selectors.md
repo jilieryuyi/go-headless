@@ -29,3 +29,10 @@ Cover `:read-write` and `:read-only` behavior for inherited `contenteditable` st
 ## Validation
 
 Exact-head Go and CSS fuzz CI pending.
+
+
+## Validation progress
+
+- [x] `CGO_ENABLED=0 go test ./...` passed on Ubuntu, macOS, and Windows (Go run `50463159616`).
+- [x] `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Go run `50463159616`).
+- [ ] Bounded CSS fuzz workflow `50463159627` remained in progress at last check; first two fuzz steps passed.
