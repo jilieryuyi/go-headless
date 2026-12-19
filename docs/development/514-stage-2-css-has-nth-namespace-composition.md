@@ -21,8 +21,11 @@ Exercise relational matching where :has() relative selectors contain :nth-child(
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
 
-- [ ] Add :has() plus namespace-aware nth-child(of ...) regression tests.
-- [ ] Verify matching, specificity, and cascade behavior.
-- [ ] Record exact-head CI outcomes.
+- [x] Add :has() plus namespace-aware nth-child(of ...) regression tests in root css_test.go.
+- [x] Cover nested :is(), :where(), and :not() filters, forward/reverse positions, and wrong-namespace negatives.
+- [x] Verify selector specificity for nested :is() and :where() filters.
+- [ ] Verify computed-style cascade in a follow-up integration assertion if a reliable DOM fixture is warranted.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go and CSS Fuzz outcomes for corrected test commit `c17a9b31c5ecc21f925492ff07d98fe0d4089546`.
