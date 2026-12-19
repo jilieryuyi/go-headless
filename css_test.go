@@ -4363,7 +4363,7 @@ func TestCSSNthLastChildAnBCoefficientAndOffsetBoundaries(t *testing.T) {
 }
 
 
-func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
+func TestCSSStructuralPseudoClassesIgnoreInterleavedNonElementSiblings(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<div id="mixed">
 			<p id="first-p"></p><!-- comments and text are not element siblings -->
