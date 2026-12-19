@@ -16,8 +16,10 @@ Fix the remaining computed custom-property inheritance failures for values conta
 
 - [x] Confirmed CI failures in `TestCSSBadStringCustomPropertyComputedValueIsInheritedWithoutReresolution` and `TestCSSBadStringCustomPropertyComputedValueInheritanceAcrossCRAndFormFeed`.
 - [x] Identified the cause: `splitCSS` currently treats every quoted newline as a declaration recovery boundary, while `validCSSDeclarationValue` rejects any newline inside a quote. Both behaviors discard valid custom-property token streams.
-- [ ] Implement custom-property-specific bad-string recovery.
-- [ ] Add focused tests and record exact-head CI.
+- [x] Updated `splitCSS` to retain bad-string newlines inside custom-property declarations while preserving ordinary-property recovery.
+- [x] Added custom-property-aware structural validation so LF/CR/form-feed terminate the bad-string token without discarding the remaining component values.
+- [x] Added colocated tests for LF, CR, and form-feed custom-property values followed by ordinary and custom declarations, plus ordinary-property recovery.
+- [x] Queued exact-head Go [50434262042](https://github.com/jilieryuyi/go-headless/actions/runs/50434262042) and CSS Fuzz [50434262062](https://github.com/jilieryuyi/go-headless/actions/runs/50434262062); results pending.
 
 ## Status
 
