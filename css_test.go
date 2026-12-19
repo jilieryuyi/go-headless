@@ -28295,3 +28295,55 @@ func TestCSSFirstStrongInTextUnicodeClasses(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSDirPseudoClassIgnoresComputedCSSDirection(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#css-only-rtl { direction: rtl; }
+		#markup-rtl-css-ltr { direction: ltr; }
+	</style></head><body>
+		<p id="css-only-rtl">English</p>
+		<p id="markup-rtl-css-ltr" dir="rtl">שלום</p>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector, id string
+		want         bool
+	}{
+		{":dir(ltr)", "css-only-rtl", true},
+		{":dir(rtl)", "css-only-rtl", false},
+		{":dir(rtl)", "markup-rtl-css-ltr", true},
+		{":dir(ltr)", "markup-rtl-css-ltr", false},
+	}
+	for _, tc := range cases {
+		node := findCSSMatch(doc.root, "#"+tc.id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", tc.id)
+		}
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != tc.want {
+			t.Errorf("%s matches %s = %v, want %v", tc.selector, tc.id, got, tc.want)
+		}
+	}
+
+	cssOnlyStyle, err := doc.ComputedStyle("#css-only-rtl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := cssOnlyStyle.Get("direction"); got != "rtl" {
+		t.Errorf("CSS-only direction = %q, want rtl", got)
+	}
+	markupStyle, err := doc.ComputedStyle("#markup-rtl-css-ltr")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := markupStyle.Get("direction"); got != "ltr" {
+		t.Errorf("markup RTL CSS direction = %q, want ltr", got)
+	}
+}
