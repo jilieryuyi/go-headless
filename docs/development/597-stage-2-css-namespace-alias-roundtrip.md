@@ -25,3 +25,10 @@ Verify attribute selector serialization preserves namespace URI identity when so
 
 ## Status
 ROUND-TRIP REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI VALIDATION PENDING.
+
+
+## CI snapshot
+- Stage 597 test commit: `f6499d97e5ebe04ce4e9378aa92c3e17dfac3fac`.
+- Go [50452490255](https://github.com/jilieryuyi/go-headless/actions/runs/50452490255): queued.
+- CSS relative-selector Fuzz [50452490244](https://github.com/jilieryuyi/go-headless/actions/runs/50452490244): in progress.
+- Local Go tests and `go vet` were not run in this environment. CI queue delays do not block Stage 598.
