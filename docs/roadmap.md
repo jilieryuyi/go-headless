@@ -5315,3 +5315,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 531.
 - Detailed record: [530-stage-2-css-nth-of-comment-boundaries.md](development/530-stage-2-css-nth-of-comment-boundaries.md).
+
+
+### Stage 531 — CSS comments in `:lang()` language ranges
+**Status: PLANNED**
+
+- [x] Inspected `parseCSSLanguageRanges`; it currently decodes raw branches without removing comments.
+- [ ] Add language-range comment-boundary regression cases.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 532.
+- Detailed record: [531-stage-2-css-lang-comment-boundaries.md](development/531-stage-2-css-lang-comment-boundaries.md).
