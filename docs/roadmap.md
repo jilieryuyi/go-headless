@@ -5030,7 +5030,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IMPLEMENTED; CI VALIDATION PENDING**
 
 - [x] Scan raw stylesheet structure before removing comments from extracted statements, headers, and declaration bodies.
-- [x] Add no-comment-rescan declaration split/colon helpers for already-stripped stylesheet bodies.
+- [x] Preserve a newly joined unterminated opener as component-value data through declaration boundary scanning, yielding the one-pass `/*;` value without a second comment removal.
 - [ ] Verify the single-pass comment regressions and stylesheet scanner fuzz CI.
 - [ ] Record exact-head Go/CSS Fuzz results; CI failures do not block Stage 508.
 - Detailed record: [507-stage-2-css-comment-removal-single-pass.md](development/507-stage-2-css-comment-removal-single-pass.md).
