@@ -4121,3 +4121,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No implementation change: current custom-property resolution feeds deferred shorthand expansion correctly by source inspection.
 - [ ] Go CI [50421797231](https://github.com/jilieryuyi/go-headless/actions/runs/50421797231) and CSS fuzz [50421797215](https://github.com/jilieryuyi/go-headless/actions/runs/50421797215) queued; local tests/vet not run. CI does not block Stage 420.
 - Detailed record: [419-stage-2-css-inherited-var-shorthand-chains.md](development/419-stage-2-css-inherited-var-shorthand-chains.md).
+
+
+### Stage 420 — CSS var()-backed overflow shorthand axis cascade
+**Status: PLANNED**
+
+- [x] Stage 419 covered inherited and multi-hop custom-property chains feeding box-model shorthands.
+- [ ] Add root `css_test.go` regressions for variable-backed `overflow` shorthand against axis-specific declarations.
+- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 421.
+- Detailed record: [420-stage-2-css-var-overflow-axis-cascade.md](development/420-stage-2-css-var-overflow-axis-cascade.md).
