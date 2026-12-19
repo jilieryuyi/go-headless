@@ -18,9 +18,11 @@ Resolve the remaining namespace at-rule parser failures caused by hexadecimal es
 - [x] Reviewed Go CI [50437605068](https://github.com/jilieryuyi/go-headless/actions/runs/50437605068): namespace prefix and escaped URL-function tests remain among unrelated failures after Stage 504 parser changes.
 - [x] Identified `@namespace -\\31 "urn:escaped-digit"` as a real scanner boundary defect: the escape consumes the separator whitespace, then the scanner incorrectly treats the following quote as part of the prefix.
 - [x] Identified doubled backslashes in several raw-string fixtures for escaped URL function names; these represent escaped backslash characters, not the intended CSS hex escape.
-- [ ] Implement the scanner correction and fix the test fixtures.
-- [ ] Record exact-head Go/CSS Fuzz results.
+- [x] Updated `consumeCSSNamespacePrefixToken` to stop after a consumed hex-escape terminator when the next character cannot continue the identifier; `@namespace -\\31 "urn:escaped-digit"` now passes in Ubuntu CI.
+- [x] Corrected escaped URL function raw-string fixtures to use one CSS backslash, including the leading-escape case.
+- [x] Added a whitespace-separated parenthesis negative case so `url (` is not misread as a function token.
+- [ ] Verify exact-head Go/CSS Fuzz results for latest fixture correction.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; CI VALIDATION PENDING.
