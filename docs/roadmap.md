@@ -7973,3 +7973,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 687 CI result
 - [x] Exact-head Go run 50468873457 on dd8fa91511a8330c6bedaf453c86f382d513381f passed test and vet on Ubuntu, macOS, and Windows.
 - [ ] Exact-head CSS fuzz run 50468893820 remained in progress at last inspection.
+
+
+## Stage 689 — :is() specificity with relational negation branches
+- [ ] Cover :is() alternatives combining :not(:has(> ...)) and a simple class fallback.
+- [ ] Verify the relational-negation branch matches when no blocked descendant exists, and fails when one exists.
+- [ ] Verify :is() takes the maximum specificity across its valid alternatives, including :not() adopting :has() argument specificity.
+- [ ] Assert negative matching, computed-style cascade, and serialization round-trip.
+- [ ] Keep regression in root css_test.go and track exact-head Go/fuzz independently.
