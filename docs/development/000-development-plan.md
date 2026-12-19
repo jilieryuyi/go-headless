@@ -6680,3 +6680,19 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Intermediate follow-up test commit `27c0b7654b524139abf52549357234acd4beef33` passed Go Test/Vet on all three platforms (run [50488193726](https://github.com/jilieryuyi/go-headless/actions/runs/50488193726)).
 - [ ] Latest implementation/test head `96b3df5dc2e7117d9fdc96f6c81439258a3da958` Go Test/Vet run [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) is in progress.
 - [ ] CSS fuzz run [50488260340](https://github.com/jilieryuyi/go-headless/actions/runs/50488260340) is in progress.
+
+
+## Incremental development plan — Stage 721
+
+- [x] Audit Stage 720 input directionality behavior against the current WHATWG HTML directionality algorithm.
+- [x] Use the normative auto-directionality input-state set: hidden/text/search/tel/url/email/password/submit/reset/button.
+- [x] Keep checkbox/radio/file/image/number/range/color/date/time states out of value-based auto directionality.
+- [x] Apply the Telephone-state LTR exception when `dir` is missing or invalid, without overriding explicit valid `dir` states.
+- [x] Add colocated regression cases in root `css_test.go`.
+- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, Windows and bounded CSS fuzz independently.
+- Detailed record: [721-stage-2-css-dir-input-state-conformance.md](721-stage-2-css-dir-input-state-conformance.md).
+
+### Stage 721 implementation commits
+- [x] Production correction: `c141ba903633e99ec0f6c879d39298559b819d5c`.
+- [x] Colocated regression coverage: `ae0ecc6836a5686a3ec83c80e42094b902378761`, `3f2f8f0799dc6de9c6ea967610ab39938f36982f`, `732d2129e39f25d068df550794cddda423cb9de2`.
+- [ ] Exact-head Go Test/Vet and bounded CSS fuzz pending.
