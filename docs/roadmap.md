@@ -8845,3 +8845,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify `:lang()` and `:dir()` compose independently in selector matching and cascade.
 - [x] Go Test/Vet [50491450507](https://github.com/jilieryuyi/go-headless/actions/runs/50491450507) and CSS fuzz [50491450544](https://github.com/jilieryuyi/go-headless/actions/runs/50491450544) passed.
 - Detailed record: [733-stage-2-css-dir-lang-direction-independence.md](development/733-stage-2-css-dir-lang-direction-independence.md).
+
+
+- [ ] Stage 737 — cover default-`auto` `bdi` directionality fallback for empty/neutral content and first-strong ordering under RTL ancestors. Record: [737-stage-2-css-dir-bdi-auto-fallback.md](development/737-stage-2-css-dir-bdi-auto-fallback.md).
