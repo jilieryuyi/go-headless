@@ -34,3 +34,8 @@
 - [x] Added adjacent-sibling coverage `:has(:scope + .sibling)`; run `50465790011` then exposed that `:has()` region classification still treated the synthetic descendant combinator as the effective leading combinator.
 - [x] Updated region classification to use the combinator after the explicit leading `:scope` compound (commit `0838710`).
 - [ ] Exact-head Go/vet run `50465913074` and CSS fuzz run `50465913086` are in progress.
+
+
+## Corrected-head validation checkpoint
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows after child, descendant, and adjacent-sibling scope-anchor fixes (run `50465913074`).
+- [ ] Bounded CSS fuzz run `50465913086` remains in progress.
