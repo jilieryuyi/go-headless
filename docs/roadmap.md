@@ -5158,3 +5158,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet where available.
 - [x] Triggered Go [50440927941](https://github.com/jilieryuyi/go-headless/actions/runs/50440927941) and CSS Fuzz [50440928026](https://github.com/jilieryuyi/go-headless/actions/runs/50440928026); queued at last check.
 - Detailed record: [518-stage-2-css-comment-string-boundaries.md](development/518-stage-2-css-comment-string-boundaries.md).
+
+
+### Stage 519 — Selector-list separators, escaped strings, and recovery
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added escaped-quote comma-boundary and comment/separator tests.
+- [x] Covered forgiving versus unforgiving selector-list recovery.
+- [ ] Run focused/full Go tests and vet where available.
+- [x] Triggered Go [50441071052](https://github.com/jilieryuyi/go-headless/actions/runs/50441071052) and CSS Fuzz [50441071028](https://github.com/jilieryuyi/go-headless/actions/runs/50441071028); both queued at last check.
+- Detailed record: [519-stage-2-css-selector-list-string-recovery.md](development/519-stage-2-css-selector-list-string-recovery.md).
