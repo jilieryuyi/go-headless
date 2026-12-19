@@ -18295,3 +18295,39 @@ func TestCSSAttributeSpecificityDoesNotOverrideImportance(t *testing.T) {
 		t.Errorf("important attribute declaration must beat a normal ID declaration; got %q, want red", got)
 	}
 }
+
+
+// TestCSSAttributeSpecificityCascadeOrdering verifies ID > attribute > type,
+// equal-specificity source order, and importance precedence independently.
+func TestCSSAttributeSpecificityCascadeOrdering(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#target { color: red; }
+		[data-state="active"] { color: blue; }
+		div { background-color: red; }
+		[data-state="active"] { background-color: blue; }
+		[data-state="active"] { border-color: red; }
+		[data-state="ACTIVE" i] { border-color: blue; }
+		#target { outline-color: red; }
+		[data-state="active"] { outline-color: blue !important; }
+		#target { font-weight: bold !important; }
+		[data-state="active"] { font-weight: normal !important; }
+	</style></head><body><div id="target" data-state="active"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"color": "red",
+		"background-color": "blue",
+		"border-color": "blue",
+		"outline-color": "blue",
+		"font-weight": "bold",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present %v), want %q", property, got, ok, want)
+		}
+	}
+}
