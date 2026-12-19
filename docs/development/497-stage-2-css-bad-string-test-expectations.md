@@ -16,7 +16,7 @@ Make the CSS bad-string whitespace tests agree with the actual token and shortha
 
 - [x] Confirmed exact CI failures in `TestCSSSplitWhitespaceResumesAfterBadStringNewlines`: the direct token split assertion passes; two downstream expected values contradict the implementation and CSS component/shorthand behavior.
 - [x] Corrected the three-value margin bottom expectation to `3px` and retained the valid closing quote in the escaped-newline string token; added explanatory comments.
-- [ ] Record exact-head CI.
+- [x] Exact-head Go [50434011493](https://github.com/jilieryuyi/go-headless/actions/runs/50434011493) is running (Ubuntu/Windows running, macOS queued); CSS Fuzz [50434011557](https://github.com/jilieryuyi/go-headless/actions/runs/50434011557) is queued.
 
 ## Status
 
