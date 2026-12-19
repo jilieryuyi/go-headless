@@ -5332,3 +5332,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Change production behavior only if a reproducible idempotence defect is demonstrated.
 - [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 617.
 - Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](616-stage-2-css-selector-serialization-idempotence.md).
+
+## Incremental development plan — Stage 617
+
+- [x] Added `TestCSSNthChildNestedForgivingFilterRoundTrip` in root `css_test.go`.
+- [x] Verified invalid UTF-8 branch recovery inside nested `:is()` within an `:nth-child(... of ...)` filter.
+- [x] Asserted filtered sibling matching before and after serialization/reparse.
+- [x] Asserted specificity stability and computed-style application.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `a8c61aeead5839fdbd8b03da09ed61239986c72b`. CI failure or queue delay does not block Stage 618.
+- Detailed record: [617-stage-2-css-nth-child-forgiving-filter-roundtrip.md](617-stage-2-css-nth-child-forgiving-filter-roundtrip.md).
