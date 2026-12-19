@@ -5777,3 +5777,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - CSS relative-selector Fuzz on `e45cc158cfb1d07188caf05e82d260847bfdcc17` completed successfully: [50447941590](https://github.com/jilieryuyi/go-headless/actions/runs/50447941590).
 - Go CI for that commit remains queued: [50447941598](https://github.com/jilieryuyi/go-headless/actions/runs/50447941598).
 - Stage 558 CSS Fuzz remains in progress: [50448100421](https://github.com/jilieryuyi/go-headless/actions/runs/50448100421); Go remains queued: [50448100397](https://github.com/jilieryuyi/go-headless/actions/runs/50448100397).
+
+ 
+### Stage 559 — Nested `:has()` specificity composition
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Inspected Stage 558 specificity behavior and the relative-selector specificity helper.
+- [x] Planned coverage for relative branch maxima, nested functional arguments, and nested `:has()`.
+- [ ] Add colocated tests in root `css_test.go`; fix production behavior only when a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 560 regardless of CI queue/failure.
+- Detailed record: [559-stage-2-css-has-nested-specificity.md](development/559-stage-2-css-has-nested-specificity.md).
+
