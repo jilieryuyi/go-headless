@@ -20710,7 +20710,7 @@ func TestCSSNthChildNamespaceAwareFunctionalFiltersRoundTrip(t *testing.T) {
 		serialized[index] = serializeCSSSelectorList(rule.selectors)
 	}
 	roundTripSource := namespaces
-	for index, selector := range serialized {
+	for _, selector := range serialized {
 		roundTripSource += selector + ` { color: purple; }`
 	}
 	roundTrip := parseCSS(roundTripSource, 0)
