@@ -6334,3 +6334,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Post-fix run `50472107256` confirmed the case-sensitive type matching tests passed; it exposed two specificity expectations that needed to reflect existing CSS rules.
 - [x] Restored Stage 703's `:nth-of-type()` pseudo-class contribution and removed the nonexistent extra `:has()` pseudo-class contribution in commit `307c43e648a9d543fbf00034dcce07bafd5c28c7`.
 - [ ] Corrected-head Go test/vet and CSS fuzz results pending.
+
+
+### Stage 704 corrected-head CI checkpoint
+- [x] Go run `50472216184`: Ubuntu and Windows passed; macOS was still running at last check.
+- [ ] CSS fuzz run `50472216122` in progress.
