@@ -15,10 +15,10 @@ Verify that CSS comments surrounding and separating `var()` tokens do not create
 ## Progress
 
 - [x] Audited the resolver, function-boundary scanner, fallback splitter, and existing escaped-identifier tests; escaped function names and nested functions already have direct coverage, but CSS comment token boundaries do not have a focused resolver/dependency integration test.
-- [x] Add `TestCSSVarCommentsDoNotBreakFunctionTokensOrDependencyScanning` and `TestCSSVarCommentsInsideQuotedStringsRemainLiteral` in root `css_test.go` (`d0da4f4`).
-- [x] The new tests exposed a real gap: comments adjacent to `var()` were not skipped and comments between the function name and `(` prevented recognition.
-- [x] Add `skipCSSComment` and apply comment skipping consistently in the resolver, dependency scanner, `containsCSSVarFunction`, and function-token opener (`f002be3`).
-- [ ] Go CI [50420921742](https://github.com/jilieryuyi/go-headless/actions/runs/50420921742) and CSS fuzz [50420921743](https://github.com/jilieryuyi/go-headless/actions/runs/50420921743) are queued for final implementation commit `f002be3`. Local Go tests/vet have not been run in this environment. CI does not block Stage 413.
+- [x] Add `TestCSSVarCommentsDoNotBreakFunctionTokensOrDependencyScanning` and `TestCSSVarCommentsInsideQuotedStringsRemainLiteral` in root `css_test.go` (`d0da4f4`), including commas and closing delimiters inside comments (`03edd5f`).
+- [x] Tests exposed a real gap: comments adjacent to `var()` were not skipped, comments between function name and `(` prevented recognition, and delimiter-like punctuation inside comments could corrupt function/fallback boundaries.
+- [x] Add `skipCSSComment` and apply comment skipping in the resolver, dependency scanner, `containsCSSVarFunction`, function-token opener, function-end scanner, and fallback argument splitter (`f002be3`, `89f6ce9`).
+- [ ] Go CI [50420992729](https://github.com/jilieryuyi/go-headless/actions/runs/50420992729) and CSS fuzz [50420992756](https://github.com/jilieryuyi/go-headless/actions/runs/50420992756) are queued for final implementation commit `89f6ce9`. Local Go tests/vet have not been run in this environment. CI does not block Stage 413.
 
 ## Status
 
