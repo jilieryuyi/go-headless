@@ -6993,5 +6993,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Test interleaved `bdi` and descendant `dir=auto` boundaries in both nesting orders (`css_test.go`, test commit `f6eebaf82a873138dbae5088fa537b95e66a4b8f`).
 - [x] Verify inner text changes stay local while direct text outside each boundary controls the containing direction.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
-- [ ] Exact-test-commit Go Test/Vet [50494491051](https://github.com/jilieryuyi/go-headless/actions/runs/50494491051) and CSS fuzz [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073) running.
+- [ ] Go Test/Vet [50494491051](https://github.com/jilieryuyi/go-headless/actions/runs/50494491051) passed; CSS fuzz [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073) running.
 - Detailed record: [744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md](744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md).
