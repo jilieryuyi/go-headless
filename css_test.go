@@ -17158,3 +17158,48 @@ func TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers(t *testing.
 		})
 	}
 }
+
+
+// TestCSSHasDetectionIgnoresCommentContents verifies pseudo-like text inside
+// CSS comments cannot be mistaken for nested :has() tokens.
+func TestCSSHasDetectionIgnoresCommentContents(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		child    *xhtml.Node
+	}{
+		{
+			name:     "comment adjacent to attribute name and operator",
+			selector: `section:has(> [data-state/* :has(.ignored), ) */="ready"])`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Key: "data-state", Val: "ready"}},
+			},
+		},
+		{
+			name:     "comment after relative compound",
+			selector: `section:has(> .target /* :has(.ignored), > .other) */)`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+			tc.child.Parent = anchor
+			anchor.FirstChild = tc.child
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
+			}
+			if got := rules[0].selectors[0].matches(anchor); !got {
+				t.Errorf("selector %q did not match its intended relative child", tc.selector)
+			}
+		})
+	}
+}
