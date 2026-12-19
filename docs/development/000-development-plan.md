@@ -3790,11 +3790,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 504
 
 ### Stage 504 — Defer property grammar validation for var()-backed declarations
-**Status: PLANNED**
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
 
-- [ ] Change declaration parsing to perform structural validation on var()-containing values but defer property-specific grammar validation until after substitution.
-- [ ] Preserve normal eager validation for declarations without var().
-- [ ] Cover overflow shorthand/longhands and box-model shorthand component counts after substitution.
-- [ ] Keep all CSS regressions in root `css_test.go`, beside `css.go`.
-- [ ] Record focused/full test, vet, and exact-head Go/CSS Fuzz outcomes. CI failures do not block Stage 505.
+- [x] Defer property-specific grammar validation when a structurally valid declaration contains a real `var()` function.
+- [x] Preserve eager property-specific validation for declarations without `var()`.
+- [x] Add `TestCSSVarBackedDeclarationsDeferPropertyGrammarValidation` in root `css_test.go`.
+- [ ] Verify existing computed-style overflow and box-model substitution regressions in exact-head Go CI [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202).
+- [ ] Record exact-head CSS Fuzz [50437478389](https://github.com/jilieryuyi/go-headless/actions/runs/50437478389). CI failures do not block Stage 505.
 - Detailed record: [504-stage-2-css-var-property-grammar-after-substitution.md](504-stage-2-css-var-property-grammar-after-substitution.md).
