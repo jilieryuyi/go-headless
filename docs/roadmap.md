@@ -4671,11 +4671,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [474-stage-2-css-escaped-delimiters-in-var-fallbacks.md](development/474-stage-2-css-escaped-delimiters-in-var-fallbacks.md).
 
 ### Stage 475 — Keep crossed delimiters from exposing nested var() commas
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit typed delimiter-stack parity between function-end scanning and var() argument splitting.
-- [ ] Test crossed delimiters and nested commas in direct scanner and argument splitting.
-- [ ] Test fallback substitution and dependency-graph/runtime parity with crossed delimiters.
-- [ ] Keep tests in root `css_test.go`; change implementation only for a demonstrated mismatch.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 476.
+- [x] Audit typed delimiter-stack parity between function-end scanning and var() argument splitting.
+- [x] Add direct scanner and argument-splitter coverage for crossed delimiters and nested commas.
+- [x] Add fallback substitution and dependency-graph/runtime parity coverage with crossed delimiters.
+- [x] Keep tests in root `css_test.go`; no implementation mismatch was found.
+- [ ] Focused/full tests and vet not independently run; test-head `e8c59e31b574e85125604c3f999c49d8ad048eb7`: Go queued [50429509319](https://github.com/jilieryuyi/go-headless/actions/runs/50429509319); CSS has relative-selector fuzz queued [50429509356](https://github.com/jilieryuyi/go-headless/actions/runs/50429509356). CI does not block Stage 476.
 - Detailed record: [475-stage-2-css-crossed-delimiter-var-arguments.md](development/475-stage-2-css-crossed-delimiter-var-arguments.md).
