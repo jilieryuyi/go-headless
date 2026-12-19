@@ -21,3 +21,9 @@
 - [x] Implement contextual scope matching in relative selectors.
 - [x] Update master plan and roadmap.
 - [ ] Verify CI and archive results.
+
+
+## CI failure and correction log
+- [x] Initial Go run `50465479995` failed on all three platforms: the descendant-relative selector `:has(:scope .deep)` could not match its anchor because the matcher stopped at the synthetic anchor boundary before evaluating the explicit `:scope` compound.
+- [x] Updated `matchesCSSRelativeSelector` to evaluate the explicit `:scope` compound against the `:has()` anchor at that boundary (commit `da77806`).
+- [ ] Corrected-head Go test/vet and bounded CSS fuzz validation pending.
