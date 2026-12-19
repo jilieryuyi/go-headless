@@ -26,3 +26,9 @@ CI failures and queue delays are recorded but do not block continued development
 - The first CI run showed that an unprefixed type selector with no default namespace declaration intentionally matches elements across namespaces; structural `of-type` indexing is still maintained independently per namespace.
 - Updated the test's expected match sets: unprefixed `rect:first-of-type` and `rect:last-of-type` match the first/last rect in each namespace, while prefixed selectors remain isolated to their declared namespace.
 - Test refinement commit: `fd2487d907f3539fabb66b713535e1de59bf1559`.
+
+
+## Validation update
+
+- Go tests and `go vet` passed on Ubuntu, Windows, and macOS for cumulative test commit `fd2487d907f3539fabb66b713535e1de59bf1559` (workflow run `50459426196`).
+- CSS relative-selector fuzz workflow for this commit remained in progress at the last check.
