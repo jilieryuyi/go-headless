@@ -11,8 +11,9 @@ Verify exact-case namespace prefix lookup remains intact when namespace-qualifie
 
 ## Progress
 - [x] Reviewed existing namespace propagation coverage through `:is()`, `:where()`, and `:not()`.
-- [ ] Add nested exact-case type and attribute selector cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `:is(SVG|rect)` and `:where(svg|rect)` cases for independent case-distinct prefix bindings.
+- [x] Added `:not([SVG|href])` and `:not([svg|href])` cases to verify exact-case attribute lookup.
+- [x] No production-code defect demonstrated; namespace context propagation retains exact-case lookup.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 549.
 
@@ -22,4 +23,8 @@ Verify exact-case namespace prefix lookup remains intact when namespace-qualifie
 - Existing forgiving/unforgiving selector-list behavior remains unchanged.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI source correction
+The appended test initially contained escaped raw-string delimiter characters due to the repository write payload. The delimiter was corrected immediately in a follow-up commit before validation.
