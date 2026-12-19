@@ -33,3 +33,9 @@ REGRESSION TESTS COMMITTED; EXACT-HEAD CI QUEUED; LOCAL TEST/VET NOT RUN.
 ## CI snapshot
 - Go [50451070969](https://github.com/jilieryuyi/go-headless/actions/runs/50451070969): queued.
 - CSS relative-selector Fuzz [50451071021](https://github.com/jilieryuyi/go-headless/actions/runs/50451071021): queued.
+
+
+## CI snapshot
+- Go [50451103707](https://github.com/jilieryuyi/go-headless/actions/runs/50451103707): queued.
+- CSS relative-selector Fuzz [50451103667](https://github.com/jilieryuyi/go-headless/actions/runs/50451103667): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 588.
