@@ -5351,3 +5351,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] CSS Fuzz run 758 was running its relative-selector fuzz phase at last check.
 - [ ] Complete macOS and remaining CSS Fuzz phases; failures/queue delays do not block Stage 534.
 - Detailed record: [533-stage-2-css-functional-comment-stylesheet-cascade.md](development/533-stage-2-css-functional-comment-stylesheet-cascade.md).
+
+
+### Stage 534 — Comment-aware selector specificity and cascade precedence
+**Status: PLANNED**
+
+- [x] Inspected `selectorSpecificity`, `maxCSSSelectorListSpecificity`, and existing functional-selector cascade tests.
+- [ ] Add comment-aware specificity equivalence and cascade regression tests.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 535.
+- Detailed record: [534-stage-2-css-comment-selector-specificity-cascade.md](development/534-stage-2-css-comment-selector-specificity-cascade.md).
