@@ -26,3 +26,11 @@
 - [x] Initial cross-platform Go run `50464317260` failed only because the test expected three type selectors in `#four:nth-child(3 of ul > li.eligible)`; the selector has an ID but no outer type selector, so the correct specificity is IDs=1, classes=2, types=2.
 - [x] Corrected the test expectation in `css_test.go` (commit `45de9df`); no production change was warranted.
 - [ ] Corrected-head Go/vet run `50464464109` and bounded CSS fuzz run `50464464122` are in progress.
+
+
+## Corrected-head validation checkpoint
+- [x] Ubuntu Go test/vet passed.
+- [x] Windows Go test/vet passed.
+- [ ] macOS Go test still in progress.
+- [ ] Bounded CSS fuzz run `50464464122` still in progress.
+- Validation run: `50464464109`.
