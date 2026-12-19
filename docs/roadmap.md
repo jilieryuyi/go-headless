@@ -8958,3 +8958,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 767 — added live case-insensitive `dir` keyword mutation coverage (`LTR`, `AUTO`, `RTL`, invalid, removed, mixed-case), ancestor scan boundaries, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [767-stage-2-css-dir-auto-live-case-insensitive-dir-keywords.md](development/767-stage-2-css-dir-auto-live-case-insensitive-dir-keywords.md).
+
+
+- [~] Stage 768 — added bidi mark/isolate-control first-strong coverage for LRM/RLM and LRI/RLI/FSI/PDI, live text mutations, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [768-stage-2-css-dir-auto-bidi-marks-isolate-controls.md](development/768-stage-2-css-dir-auto-bidi-marks-isolate-controls.md).
