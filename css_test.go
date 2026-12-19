@@ -21167,3 +21167,74 @@ func TestCSSNoNamespaceNthOfTypeSiblingIndex(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNthChildWildcardAndEmptyNamespaceFiltersRoundTrip(t *testing.T) {
+	list := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
+	named := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#named"}},
+	}
+	unnamespaced := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Key: "href", Val: "#plain"}},
+	}
+	otherNamespace := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Namespace: "urn:other", Key: "href", Val: "#other"}},
+	}
+	list.AppendChild(named)
+	list.AppendChild(unnamespaced)
+	list.AppendChild(otherNamespace)
+
+	source := `
+		li:nth-child(1 of :is(*|href)) { color: red; }
+		li:nth-child(1 of :is(|href)) { background-color: blue; }
+		ul:has(> li:nth-child(1 of :is(*|href))) { border-color: green; }`
+	rules := parseCSS(source, 0)
+	if len(rules) != 3 {
+		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
+	}
+	if !rules[0].selectors[0].matches(named) || rules[0].selectors[0].matches(unnamespaced) {
+		t.Error("wildcard namespace filter did not select the first namespaced attribute sibling")
+	}
+	if !rules[1].selectors[0].matches(unnamespaced) || rules[1].selectors[0].matches(named) {
+		t.Error("empty namespace filter did not select the first unnamespaced attribute sibling")
+	}
+	if !rules[2].selectors[0].matches(list) {
+		t.Error(":has() did not preserve wildcard namespace matching in nth-child filter")
+	}
+
+	wantSpecificities := []cssSpecificity{
+		{classes: 2, types: 1},
+		{classes: 2, types: 1},
+		{classes: 2, types: 2},
+	}
+	for index, rule := range rules {
+		if got := selectorSpecificity(rule.selectors[0]); got != wantSpecificities[index] {
+			t.Errorf("rule %d specificity = %+v, want %+v", index, got, wantSpecificities[index])
+		}
+	}
+
+	roundTripSource := ""
+	for _, rule := range rules {
+		roundTripSource += serializeCSSSelectorList(rule.selectors) + ` { color: purple; }`
+	}
+	roundTrip := parseCSS(roundTripSource, 0)
+	if len(roundTrip) != 3 {
+		t.Fatalf("round-trip parseCSS returned %d rules, want 3", len(roundTrip))
+	}
+	if !roundTrip[0].selectors[0].matches(named) || roundTrip[0].selectors[0].matches(unnamespaced) ||
+		!roundTrip[1].selectors[0].matches(unnamespaced) || roundTrip[1].selectors[0].matches(named) ||
+		!roundTrip[2].selectors[0].matches(list) {
+		t.Error("wildcard/empty namespace nth-child matching changed after parse/serialize/parse")
+	}
+	for _, target := range []*xhtml.Node{named, unnamespaced, list} {
+		if got := computeNodeStyle(target, roundTrip)["color"]; got != "purple" {
+			t.Errorf("round-trip computed color = %q, want purple", got)
+		}
+	}
+}
