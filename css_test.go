@@ -13462,3 +13462,39 @@ func TestCSSVarHexEscapesDoNotExposeStringContentsAsDependencies(t *testing.T) {
 		t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
 	}
 }
+
+
+func TestCSSVarScannersResumeAfterBadStringNewlines(t *testing.T) {
+	for _, newline := range []string{"\n", "\r", "\f"} {
+		value := "\"broken" + newline + "var(--visible)"
+		refs := cssCustomPropertyReferences(value)
+		if len(refs) != 1 || refs[0] != "--visible" {
+			t.Errorf("newline %q: cssCustomPropertyReferences() = %#v, want [--visible]", newline, refs)
+		}
+		if !containsCSSVarFunction(value) {
+			t.Errorf("newline %q: containsCSSVarFunction() = false, want true", newline)
+		}
+		got, ok := resolveCSSVariables(value, map[string]string{"--visible": "blue"}, nil)
+		want := "\"broken" + newline + "blue"
+		if !ok || got != want {
+			t.Errorf("newline %q: resolveCSSVariables() = (%q, %v), want (%q, true)", newline, got, ok, want)
+		}
+	}
+}
+
+func TestCSSVarScannersKeepEscapedNewlineInsideString(t *testing.T) {
+	value := "\"continued\\\nvar(--hidden)\" var(--visible)"
+	refs := cssCustomPropertyReferences(value)
+	if len(refs) != 1 || refs[0] != "--visible" {
+		t.Fatalf("cssCustomPropertyReferences() = %#v, want [--visible]", refs)
+	}
+	if !containsCSSVarFunction(value) {
+		t.Fatal("containsCSSVarFunction() = false, want true for trailing var()")
+	}
+	custom := map[string]string{"--hidden": "red", "--visible": "green"}
+	got, ok := resolveCSSVariables(value, custom, nil)
+	want := "\"continued\\\nvar(--hidden)\" green"
+	if !ok || got != want {
+		t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
+	}
+}
