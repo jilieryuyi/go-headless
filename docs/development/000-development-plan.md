@@ -5323,15 +5323,6 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md](616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md).
 
 
-## Incremental development plan — Stage 618
-
-- [x] Reconciled the already-landed `TestCSSSelectorSerializationIdempotence` with its correct stage number; no duplicate test was added.
-- [x] Covered escaped class punctuation, attribute names/values, and nested functional selectors through three parse/serialize cycles.
-- [x] Asserted canonical output stability, matching, specificity, and computed-style cascade across cycles.
-- [x] No production idempotence defect demonstrated; no production change required.
-- [x] Detailed record: [618-stage-2-css-selector-serialization-idempotence.md](618-stage-2-css-selector-serialization-idempotence.md).
-- [ ] Exact-head Go tests/vet and CSS Fuzz pending; CI delay/failure does not block Stage 619.
-
 ## Incremental development plan — Stage 619
 
 - [x] Added `TestCSSNamespacedCommentSelectorSerializationIdempotence` in root `css_test.go`.
@@ -5361,18 +5352,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 618
 
-- [x] Identified the symmetric `:nth-last-child()` case after Stage 617 covered `:nth-child()` nested forgiving-filter round-trips.
-- [x] Added `TestCSSNthLastChildNestedForgivingFilterRoundTrip` in root `css_test.go` with a byte-constructed invalid UTF-8 branch inside nested `:is()`.
-- [x] Verified sibling counting from the end selects only the last matching filtered sibling before and after parse/serialize/parse.
-- [x] Asserted specificity stability and computed-style cascade.
-- [x] No production defect demonstrated; no production change required.
-- [x] Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
-- [ ] Exact-head Go [50456561650](https://github.com/jilieryuyi/go-headless/actions/runs/50456561650) queued and CSS Fuzz [50456561663](https://github.com/jilieryuyi/go-headless/actions/runs/50456561663) in progress; local Go tests/vet unavailable. CI delay/failure does not block Stage 619.
-
-## Stage 618 implementation progress
-- [x] Added TestCSSNthLastChildNestedForgivingFilterRoundTrip in root css_test.go.
-- [x] Covered invalid UTF-8 inside nested forgiving :is() filter and verified last-to-first sibling counting.
-- [x] Asserted parse/serialize/parse matching, specificity, and computed style.
+- [x] Added `TestCSSNthLastChildNestedForgivingFilterRoundTrip` in root `css_test.go`.
+- [x] Verified nested `:is()` forgiving recovery inside `:nth-last-child(... of ...)` with invalid UTF-8 input.
+- [x] Asserted reverse sibling counting, matching after serialization/reparse, specificity, and computed style.
 - [x] No production change was required.
-- [ ] Exact-head Go run 50456561650 queued; CSS Fuzz 50456561663 in progress.
-- Detailed record: 618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failure or queue delay does not block Stage 620.
+- Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
