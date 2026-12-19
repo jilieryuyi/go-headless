@@ -5341,3 +5341,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted specificity stability and computed-style application.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `a8c61aeead5839fdbd8b03da09ed61239986c72b`. CI failure or queue delay does not block Stage 618.
 - Detailed record: [617-stage-2-css-nth-child-forgiving-filter-roundtrip.md](617-stage-2-css-nth-child-forgiving-filter-roundtrip.md).
+
+
+## Stage 616 implementation progress
+- [x] Added \`TestCSSSelectorSerializationIdempotence\` in root \`css_test.go\`.
+- [x] Covered escaped class punctuation, escaped attribute names/values, and nested \`:has()\` / \`:is()\`.
+- [x] Asserted canonical serialization stability over three parse/serialize cycles, matching, specificity, and computed style.
+- [x] No production change was required.
+- [ ] Exact-head Go run [50456394430](https://github.com/jilieryuyi/go-headless/actions/runs/50456394430) and CSS Fuzz [50456394446](https://github.com/jilieryuyi/go-headless/actions/runs/50456394446) were queued at inspection.
+- Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](616-stage-2-css-selector-serialization-idempotence.md).
