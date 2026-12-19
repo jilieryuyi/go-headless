@@ -1,6 +1,6 @@
 # Stage 750 — CSS `:dir(auto)` child-tree mutation with composed selectors
 
-**Status: IMPLEMENTED — CI in progress**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz in progress**
 
 ## Context
 Stages 748–749 cover text-node and nested-element child-tree mutations. Stage 750 combines those live structural changes with selector composition so matching is verified through the actual :is(), :not(), :has(), and filtered :nth-child() paths.
@@ -23,5 +23,5 @@ Stages 748–749 cover text-node and nested-element child-tree mutations. Stage 
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add composed-selector child-tree mutation regression in commit `308babea67ce728902c5a76300d50c2457dff1ca`.
-- [ ] Go Test/Vet [50496463437](https://github.com/jilieryuyi/go-headless/actions/runs/50496463437) in progress.
+- [x] Go Test/Vet [50496463437](https://github.com/jilieryuyi/go-headless/actions/runs/50496463437) passed on Ubuntu/macOS/Windows.
 - [ ] CSS fuzz [50496463392](https://github.com/jilieryuyi/go-headless/actions/runs/50496463392) in progress.
