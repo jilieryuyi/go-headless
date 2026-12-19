@@ -43,6 +43,10 @@ func (p *Page) RenderConfig() RenderConfig {
 
 // Navigate requests a URL and replaces the page's document with the parsed HTML response.
 // Non-2xx HTTP responses are still parsed and exposed; callers can inspect StatusCode.
+// For a navigation that commits successfully, OnRequest runs after the response is
+// received, script-generated DOM changes are notified after commit, and OnLoad runs
+// after those OnChange notifications. A request may emit OnRequest and later fail or
+// be superseded; failed/superseded candidates do not emit OnChange or OnLoad.
 func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if p == nil || p.client == nil {
 		return errors.New("goheadless: page is not initialized")
