@@ -15,12 +15,12 @@ Ensure CSS escape decoding is applied consistently while extracting dependency e
 
 ## Progress
 
-- [ ] Audit escape decoding across dependency extraction and cycle detection.
-- [ ] Add escaped-name, escaped-function, and non-cyclic escaped-reference tests in root `css_test.go`.
-- [ ] Fix implementation only if a focused regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `findCSSVarFunctionOpen` (decodes escaped function identifiers), `decodeCSSCustomPropertyName`, and `cssCustomPropertyReferences` (records decoded names for graph edges).
+- [x] Add `TestCSSCustomPropertyCyclesRecognizeEscapedIdentifiers` in root `css_test.go`, covering a cycle through `--t\\6f ne`, an escaped `v\\61r()` function cycle, and a non-cyclic escaped function/reference control.
+- [x] No implementation change indicated by the audit; existing escape-aware extraction handles these forms.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `cba2c52983ecfdb286733204a82b7a9bcaa192a0` checked; workflow runs: Go queued [50428095837](https://github.com/jilieryuyi/go-headless/actions/runs/50428095837); CSS has relative-selector fuzz in_progress [50428095832](https://github.com/jilieryuyi/go-headless/actions/runs/50428095832).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
