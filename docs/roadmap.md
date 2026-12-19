@@ -6244,11 +6244,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 586 remains validation-pending; continue Stage 587 regardless of CI delays.
 
 ### Stage 587 — Namespaced attribute cascade
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed namespaced/escaped attribute selector specificity and matching.
-- [x] Planned cascade competition cases for namespaced and escaped attributes.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSNamespacedAttributeCascade` in root `css_test.go` for namespaced `viewBox`, escaped `view\42 ox`, and case-mismatched `viewbox` selectors competing with type/ID declarations.
+- [x] Asserted attribute beats type, ID beats attribute, escaped local name matches, and foreign-content case mismatch does not.
+- [x] No production change indicated; existing namespace-aware matching and specificity cover these cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 588 regardless of CI queue/failure.
 - Detailed record: [587-stage-2-css-namespaced-attribute-cascade.md](development/587-stage-2-css-namespaced-attribute-cascade.md).
+
+
+### CI update — Stage 587
+- Go [50451103707](https://github.com/jilieryuyi/go-headless/actions/runs/50451103707): queued.
+- CSS relative-selector Fuzz [50451103667](https://github.com/jilieryuyi/go-headless/actions/runs/50451103667): queued.
+- Stage 587 remains validation-pending; continue Stage 588 regardless of CI delays.
+
+### Stage 588 — HTML/foreign attribute case cascade
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed existing HTML versus foreign-content attribute case handling.
+- [x] Planned cascade winner tests for HTML, SVG, and MathML case-variant attribute names.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 589 regardless of CI queue/failure.
+- Detailed record: [588-stage-2-css-html-foreign-attribute-case-cascade.md](development/588-stage-2-css-html-foreign-attribute-case-cascade.md).
