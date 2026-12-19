@@ -5881,7 +5881,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Added `TestCSSHasDetectionIgnoresCommentContents` in root `css_test.go`, covering pseudo-like comment text in relative arguments and comments adjacent to attribute-selector tokens.
-- [x] Fixed a demonstrated defect: `normalizeCSSAttributeSelector` now removes CSS comments before parsing, preserving quoted strings and escapes through `removeCSSComments`.
+- [x] Fixed the demonstrated defect: `normalizeCSSAttributeSelector` removes CSS comments before parsing while `removeCSSComments` preserves quoted strings and escapes.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI.
 - [ ] Continue Stage 566 regardless of CI queue/failure.
 - Detailed record: [565-stage-2-css-has-comment-token-boundaries.md](development/565-stage-2-css-has-comment-token-boundaries.md).
@@ -5901,3 +5901,34 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 567 regardless of CI queue/failure.
 - Detailed record: [566-stage-2-css-attribute-comment-tokenization.md](development/566-stage-2-css-attribute-comment-tokenization.md).
+
+
+### CI update — Stage 565
+- Go [50449309436](https://github.com/jilieryuyi/go-headless/actions/runs/50449309436): queued.
+- CSS relative-selector Fuzz [50449309482](https://github.com/jilieryuyi/go-headless/actions/runs/50449309482): in progress.
+- Stage 565 remains validation-pending.
+
+### Stage 566 — Attribute-selector comment tokenization
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSAttributeSelectorCommentBoundaries` in root `css_test.go` for comments around matcher/value/flag tokens and literal comment-like text inside quoted values.
+- [x] Covered ASCII-insensitive `i` matching and preservation of quoted `/* ... */` text.
+- [x] No additional production change indicated; Stage 565 comment-removal integration supports these cases.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI.
+- [ ] Continue Stage 567 regardless of CI queue/failure.
+- Detailed record: [566-stage-2-css-attribute-comment-tokenization.md](development/566-stage-2-css-attribute-comment-tokenization.md).
+
+### CI update — Stage 566
+- Go [50449367935](https://github.com/jilieryuyi/go-headless/actions/runs/50449367935): queued.
+- CSS relative-selector Fuzz [50449367981](https://github.com/jilieryuyi/go-headless/actions/runs/50449367981): queued.
+- Stage 566 remains validation-pending.
+
+### Stage 567 — Attribute comment escape and malformed-comment recovery
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed escaped comment delimiters and quoted-string preservation in comment stripping.
+- [x] Planned escaped slash, quoted boundary, and unterminated-comment recovery tests.
+- [ ] Add colocated tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 568 regardless of CI queue/failure.
+- Detailed record: [567-stage-2-css-attribute-comment-escape-recovery.md](development/567-stage-2-css-attribute-comment-escape-recovery.md).
