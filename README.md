@@ -83,7 +83,7 @@ page.OnRequest(func(req *http.Request, resp *http.Response) {
 })
 ```
 
-The initial JavaScript runtime uses a Go 1.23-compatible pure-Go Goja revision. It supports classic inline/external scripts and a limited DOM bridge. Scripts run sequentially after the full HTML document has been parsed; this is not a parser-time HTML execution model, and `async`/`defer` timing is not emulated. Module scripts and browser event-loop APIs remain unsupported. A script error returns a navigation error and leaves the previously committed page document intact.
+The initial JavaScript runtime uses a Go 1.23-compatible pure-Go Goja revision. Its limited DOM bridge supports document lookup/query, element creation, child insertion/removal, attributes, text and HTML-fragment operations. Scripts run sequentially after the full HTML document has been parsed; this is not a parser-time HTML execution model, and `async`/`defer` timing is not emulated. Module scripts and browser event-loop APIs remain unsupported. A script error returns a navigation error and leaves the previously committed page document intact.
 
 ## Current capabilities
 
@@ -91,7 +91,7 @@ The initial JavaScript runtime uses a Go 1.23-compatible pure-Go Goja revision. 
 - Navigate to HTTP and HTTPS URLs using Go's `net/http`.
 - Parse response bodies with an HTML5 parser.
 - Execute classic inline and external JavaScript with an embedded pure-Go ECMAScript runtime before firing `Page.OnLoad`.
-- Expose an initial `document` / element DOM bridge for lookup, selectors, attributes, text and HTML-fragment mutations.
+- Expose an initial `document` / element DOM bridge for lookup, selectors, element creation, tree insertion/removal, attributes, text and HTML-fragment mutations.
 - Read the document title and serialized HTML.
 - Query elements by simple tag, ID, or class selectors.
 - Compute an initial subset of CSS styles from embedded `<style>` blocks and inline `style` attributes, including basic specificity, source order, `!important`, and inheritance.
