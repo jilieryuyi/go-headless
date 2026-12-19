@@ -24183,3 +24183,61 @@ func TestCSSHasNestedIsBranchOrderPreservesCascade(t *testing.T) {
 		t.Errorf("#neither unexpectedly received nested :has() background %q", got)
 	}
 }
+
+
+// TestCSSHasNestedForgivingIsDiscardsInvalidAlternativeAndKeepsCascade verifies
+// an invalid nested unforgiving alternative is discarded by :is() without
+// invalidating the enclosing :has() branch or changing its surviving specificity.
+func TestCSSHasNestedForgivingIsDiscardsInvalidAlternativeAndKeepsCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.target.active { color: red; }
+		div:has(> span:is(.item, :not(.broken,))) { color: blue; }
+	</style></head><body>
+		<div id="valid" class="target active"><span class="item"></span></div>
+		<div id="invalid-only" class="target active"><span class="broken"></span></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const source = `div:has(> span:is(.item, :not(.broken,)))`
+	rules := parseCSS(source+` { color: blue; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatalf("parseCSS(%q) did not preserve the valid forgiving branch", source)
+	}
+	wantSpecificity := cssSpecificity{classes: 2, types: 2}
+	selector := rules[0].selectors[0]
+	if got := selectorSpecificity(selector); got != wantSpecificity {
+		t.Errorf("specificity = %+v, want %+v after invalid :is() alternative is discarded", got, wantSpecificity)
+	}
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: blue; }`, 0)
+	if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+		t.Fatalf("round-trip selector %q did not parse", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0].selectors[0]); got != wantSpecificity {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, wantSpecificity)
+	}
+	valid := findCSSMatch(doc.root, "#valid")
+	invalidOnly := findCSSMatch(doc.root, "#invalid-only")
+	if valid == nil || !roundTrip[0].selectors[0].matches(valid) {
+		t.Error("round-trip selector did not match valid .item alternative")
+	}
+	if invalidOnly == nil || roundTrip[0].selectors[0].matches(invalidOnly) {
+		t.Error("round-trip selector matched an anchor with only the discarded alternative")
+	}
+	style, err := doc.ComputedStyle("#valid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("#valid color = %q, want blue", got)
+	}
+	negativeStyle, err := doc.ComputedStyle("#invalid-only")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := negativeStyle.Get("color"); got != "red" {
+		t.Errorf("#invalid-only color = %q, want baseline red", got)
+	}
+}
