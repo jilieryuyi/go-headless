@@ -6443,3 +6443,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Implemented RFC 4647 extended filtering, wildcard subtags, empty-range matching, and non-trimming of non-empty language tags (commits `fdd8b852dd942fd72880abaa88a3eb03add896ce`, `00f4fc1b035ef003569db524389068677ef2ba38`, `7051de910a86803203391bacc67d82de6c2c04dd`).
 - [ ] Fixed-head Go test/vet and CSS fuzz CI pending after an initial CI failure exposed loss of quoted empty ranges during selector normalization; normalization has since been fixed.
 - Detailed record: [708-stage-2-css-lang-extended-filtering.md](708-stage-2-css-lang-extended-filtering.md).
+
+
+### Stage 708 CI checkpoint
+- [x] Fixed-head Go test/vet run `50474062994` passed on Ubuntu, macOS, and Windows.
+- [ ] Fixed-head CSS fuzz run `50474062968` remains in progress.
