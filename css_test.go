@@ -15929,3 +15929,43 @@ func TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade(t *testing.T) {
 		t.Errorf("comment-separated attribute flag outline-color = %q, want purple", got)
 	}
 }
+
+
+// TestCSSAttributeNamespaceCommentBoundariesPreserveQualifiedNames verifies
+// comments adjacent to namespace separators do not alter attribute-name parsing.
+func TestCSSAttributeNamespaceCommentBoundariesPreserveQualifiedNames(t *testing.T) {
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Attr: []xhtml.Attribute{
+		{Namespace: "urn:xlink", Key: "href", Val: "#linked"},
+		{Key: "href", Val: "#plain"},
+		{Key: "data|token", Val: "literal"},
+	}}
+	rules := parseCSS("@namespace xlink \"urn:xlink\";"+
+		"[xlink/**/|href] { color: red; }"+
+		"[xlink|/**/href] { background-color: blue; }"+
+		"[* /**/ |href] { border-color: green; }"+
+		"[/**/|href] { outline-color: purple; }"+
+		"[data\\|token] { text-decoration: underline; }", 0)
+	if len(rules) != 5 {
+		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
+	}
+
+	for index, want := range []bool{true, true, true, false, true} {
+		if got := rules[index].selectors[0].matches(node); got != want {
+			t.Errorf("selector %q matched = %v, want %v", rules[index].selectors[0].parts, got, want)
+		}
+	}
+	style := computeNodeStyle(node, rules)
+	for property, want := range map[string]string{
+		"color": "red",
+		"background-color": "blue",
+		"border-color": "green",
+		"text-decoration": "underline",
+	} {
+		if got := style[property]; got != want {
+			t.Errorf("computed %s = %q, want %q", property, got, want)
+		}
+	}
+	if got := style["outline-color"]; got == "purple" {
+		t.Errorf("empty-namespace selector unexpectedly matched a namespaced-only target")
+	}
+}
