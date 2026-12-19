@@ -4976,25 +4976,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Fix stylesheet block scanning so quoted comment-like text is not consumed as a comment.
 - [x] Add colocated parser and scanner regressions in root `css_test.go`.
 - [ ] Focused/full tests and vet evidence pending; no local Go execution evidence is available.
-- [ ] Exact-head Go/CSS Fuzz validation pending; earlier Stage 502 run failed on Ubuntu/Windows and exposed unrelated remaining regressions.
+- [ ] Exact-head Go/CSS Fuzz validation pending; earlier Go CI failed on Ubuntu/Windows and CSS Fuzz passed.
 - CI failures do not block Stage 503.
 - Detailed record: [502-stage-2-css-empty-custom-property-values.md](development/502-stage-2-css-empty-custom-property-values.md).
-- Supplemental scanner notes: [502-stage-2-css-var-fallback-bad-string-comment-recovery.md](development/502-stage-2-css-var-fallback-bad-string-comment-recovery.md).
-
 
 ### Stage 503 — Preserve escaped tokens in CSS border shorthand classification
-**Status: TEST FIXTURE CORRECTIONS APPLIED; VALIDATION PENDING**
+**Status: TARGETED REGRESSIONS PASS; FULL CI HAS UNRELATED FAILURES**
 
-- [x] Identified that escaped dimensions such as `2p\\78 solid` require a second whitespace separator: the first space terminates the hex escape and is not a token separator.
-- [x] Corrected the `isCSSBorderWidthComponent` expectation for escaped `inherit`: it is a CSS-wide keyword, not a width component.
-- [x] Kept regressions in root `css_test.go`; no production decoder change was needed for these token-boundary cases.
-- [ ] Exact-head Go [50437209899](https://github.com/jilieryuyi/go-headless/actions/runs/50437209899) and CSS Fuzz [50437209931](https://github.com/jilieryuyi/go-headless/actions/runs/50437209931) pending.
+- [x] Correct numeric dimension token boundaries after hexadecimal escape terminators while preserving escaped identifier continuation.
+- [x] Add colocated regression coverage in root `css_test.go`.
+- [x] Go [50437292697](https://github.com/jilieryuyi/go-headless/actions/runs/50437292697): border-width escape failures no longer appear in Ubuntu failure output; unrelated namespace, comment, inheritance, and var()-shorthand failures remain.
+- [ ] Windows/macOS Go jobs and CSS Fuzz [50437292757](https://github.com/jilieryuyi/go-headless/actions/runs/50437292757) final outcomes pending.
 - CI failures do not block Stage 504.
 - Detailed record: [503-stage-2-css-border-shorthand-escaped-token-classification.md](development/503-stage-2-css-border-shorthand-escaped-token-classification.md).
 
-- [ ] Reproduce direct and variable-substituted escaped width keywords/dimensions.
-- [ ] Verify hexadecimal escape terminators, escaped whitespace, and malformed-token rejection.
-- [ ] Keep all tests in root `css_test.go`.
-- [ ] Record focused/full tests, vet, and exact-head Go/CSS Fuzz CI.
-- CI failures do not block Stage 504.
-- Detailed record: [503-stage-2-css-border-shorthand-escaped-token-classification.md](development/503-stage-2-css-border-shorthand-escaped-token-classification.md).
+### Stage 504 — Defer property grammar validation for var()-backed declarations
+**Status: PLANNED**
+
+- [ ] Structurally validate var()-containing declaration values, but defer property-specific grammar validation until after substitution.
+- [ ] Keep eager grammar validation for declarations without var().
+- [ ] Cover overflow shorthand/longhands and box-model shorthand component counts after substitution.
+- [ ] Keep CSS tests in root `css_test.go`.
+- [ ] Record focused/full tests, vet, and exact-head Go/CSS Fuzz results.
+- CI failures do not block Stage 505.
+- Detailed record: [504-stage-2-css-var-property-grammar-after-substitution.md](development/504-stage-2-css-var-property-grammar-after-substitution.md).
