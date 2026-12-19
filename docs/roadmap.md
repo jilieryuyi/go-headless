@@ -9039,3 +9039,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover scope, ordering, empty results, and wrapper identity in `page_test.go`.
 - [ ] Exact-head CI and local Go test/vet verification remain pending; continue development while queued or failing.
 - Plan and progress: [Stage 774](development/774-stage-javascript-dom-collection-lookups.md).
+
+- [Stage 775 JavaScript element-tree navigation](development/775-stage-javascript-element-tree-navigation.md) — implemented read-only `parentElement`, `firstElementChild`, `lastElementChild`, `nextElementSibling`, `previousElementSibling`, and `childElementCount`; integration coverage is in `page_test.go`. Exact-head CI verification pending.
