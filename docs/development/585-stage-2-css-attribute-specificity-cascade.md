@@ -12,10 +12,13 @@ Verify cascade ordering behaves correctly when competing declarations differ by 
 
 ## Progress
 - [x] Reviewed specificity comparison and cascade ordering logic.
-- [x] Archived this plan before implementation.
-- [ ] Add and validate cascade precedence cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
-- [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 586.
+- [x] Added `TestCSSAttributeSpecificityCascadeAndSourceOrder` in root `css_test.go`.
+- [x] Covered ID > class+attribute, attribute > type, and equal attribute specificity resolved by later source order.
+- [x] Covered case-insensitive attribute matching flags without changing specificity or tie-breaking.
+- [x] Added `TestCSSAttributeSpecificityDoesNotOverrideImportance`; an important attribute declaration correctly takes precedence over a normal ID declaration.
+- [x] No production change indicated by the regression cases.
+- [x] Test commits: `06c0f5232b361627638c73f5456029605416718a` and `77997185ac49c081d3925f5be3cf24f7d6ce3613`.
+- [ ] Inspect exact-head Go/CSS Fuzz CI when runs are available; run local focused/full Go tests and vet when an execution environment is available. CI failures/queue delays do not block Stage 586.
 
 ## Acceptance
 - ID > attribute > type specificity ordering is honored.
@@ -23,4 +26,4 @@ Verify cascade ordering behaves correctly when competing declarations differ by 
 - `!important` precedence remains independent of selector specificity.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+TESTS COMMITTED; EXACT-HEAD CI PENDING; LOCAL TEST/VET NOT RUN.
