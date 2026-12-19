@@ -5219,3 +5219,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Replaced these incomplete links with `AppendChild` in root `css_test.go` (commit `042c6ca5287509e724b73ca2db7d73c36dcd2a64`). Earlier fixture repair: `f927718f528ac832e6e343809faa544368aa0156`.
 - [ ] Exact-head Go run [50454822879](https://github.com/jilieryuyi/go-headless/actions/runs/50454822879) and CSS Fuzz run [50454822878](https://github.com/jilieryuyi/go-headless/actions/runs/50454822878) are queued; validation remains pending.
 - [ ] Re-evaluate remaining `:has()` failures and separate invalid fixtures from production regressions after CI completes.
+
+
+## Stage 608 follow-up — unforgiving :has() and sibling traversal
+
+- [x] Corrected `parseCSSRelativeSelectorList` so empty/comment-only, malformed, or invalid relative branches invalidate the entire `:has()` selector; nested `:has()` remains rejected (`5e6666b6ac241ad03c67f470330df7a4575b0cc3`).
+- [x] Corrected mixed relative chains such as `+ .bridge ~ svg|rect`: general-sibling traversal is now enabled when `~` occurs anywhere in the chain (`14b164bd7026d42269c8056adbf2539d9773db9b`).
+- [x] Repaired incomplete DOM fixtures using `AppendChild`, and isolated independent sibling scenarios to avoid cross-scenario matching.
+- [x] Corrected CSS raw-string escape fixtures in Stages 605/607 and adjusted expected computed defaults/specificity.
+- [ ] Latest exact-head Go run [50455409145](https://github.com/jilieryuyi/go-headless/actions/runs/50455409145): Ubuntu and Windows in progress; macOS queued. CSS Fuzz run [50455409140](https://github.com/jilieryuyi/go-headless/actions/runs/50455409140): queued at inspection.
+- [ ] Remaining CI triage: namespace at-rule comments, escaped prefix alias identity, escaped class identifiers, and escaped attribute delimiters. CI failure or queue delay does not block Stage 610.
