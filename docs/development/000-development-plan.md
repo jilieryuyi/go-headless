@@ -3385,3 +3385,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Defer expansion of variable-backed shorthand until computed-value substitution succeeds; preserve candidate importance/specificity/source order.
 - [ ] Record exact-head Go CI and CSS fuzz status separately from local test/vet evidence; CI does not block Stage 406.
 - Detailed record: [405-stage-2-css-var-backed-shorthand-computed-value-expansion.md](405-stage-2-css-var-backed-shorthand-computed-value-expansion.md).
+
+
+### Stage 405 — CSS variable-backed shorthand computed-value expansion
+
+- [x] Audit eager shorthand expansion before `var()` substitution; identify lost component boundaries for `margin: var(--spacing)`.
+- [x] Add three root `css_test.go` regressions (`d897073`) covering one-to-four component substitution, fallback/invalid values, shorthand/longhand importance and rule order, same-rule declaration order, and substituted CSS-wide keyword behavior.
+- [x] Defer variable-backed shorthand expansion until after substitution; expanded longhands retain importance, specificity, rule order, and declaration order (`3066040`).
+- [ ] Verify Go CI [50419845862](https://github.com/jilieryuyi/go-headless/actions/runs/50419845862), queued for `3066040`; CSS fuzz [50419814489](https://github.com/jilieryuyi/go-headless/actions/runs/50419814489) is in progress on `71963c3`. Local Go tests/vet have not been run; CI does not block Stage 406.
+- Detailed record: [405-stage-2-css-var-backed-shorthand-computed-value-expansion.md](405-stage-2-css-var-backed-shorthand-computed-value-expansion.md).
