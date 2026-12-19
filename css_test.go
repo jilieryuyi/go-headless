@@ -10919,3 +10919,54 @@ func TestCSSVarBoxModelShorthandRejectsMixedCSSWideKeywordsBeforeExpansion(t *te
 		}
 	}
 }
+
+
+func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#margin-later {
+				--four: 1px 2px 3px 4px;
+				margin-left: 9px;
+				margin: var(--four);
+			}
+			#padding-longhand {
+				--four: 1px 2px 3px 4px;
+				padding: var(--four);
+				padding-right: 12px;
+			}
+			#border-important {
+				--four: 1px 2px 3px 4px;
+				border-width: var(--four) !important;
+				border-left-width: 9px;
+			}
+			#margin-longhand-important {
+				--four: 1px 2px 3px 4px;
+				margin: var(--four);
+				margin-left: 9px !important;
+			}
+		</style></head><body>
+			<p id="margin-later"></p>
+			<p id="padding-longhand"></p>
+			<p id="border-important"></p>
+			<p id="margin-longhand-important"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, property, want string
+	}{
+		{id: "margin-later", property: "margin-left", want: "4px"},
+		{id: "padding-longhand", property: "padding-right", want: "12px"},
+		{id: "border-important", property: "border-left-width", want: "4px"},
+		{id: "margin-longhand-important", property: "margin-left", want: "9px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, tc.property, got, ok, tc.want)
+		}
+	}
+}
