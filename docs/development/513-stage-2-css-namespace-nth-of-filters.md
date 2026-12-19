@@ -21,8 +21,12 @@ Strengthen namespace handling in :nth-child() and :nth-last-child() selector-lis
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
 
-- [ ] Add namespace-aware nth-child/of selector-list regression tests.
+- [x] Add colocated namespace-aware nth-child/of selector-list regression tests.
+- [x] Cover forward/reverse positions with nested :is(), :where(), and :not() filters.
+- [x] Include same-local-name siblings in different namespaces and wrong-namespace exclusion cases.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go and CSS Fuzz outcomes for test commit `321c0864336b39b489f6acb4ae3a75e43a9d12aa`.
 - [ ] Run focused/full tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz outcomes.
