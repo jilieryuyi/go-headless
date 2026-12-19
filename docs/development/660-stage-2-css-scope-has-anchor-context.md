@@ -17,7 +17,7 @@
 
 ## Progress
 - [x] Record plan before implementation.
-- [ ] Add focused regression tests in root `css_test.go`.
-- [ ] Implement contextual scope matching in relative selectors.
-- [ ] Update master plan and roadmap.
+- [x] Add focused regression tests in root `css_test.go`.
+- [x] Implement contextual scope matching in relative selectors.
+- [x] Update master plan and roadmap.
 - [ ] Verify CI and archive results.
