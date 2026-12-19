@@ -6036,11 +6036,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 573 remains validation-pending; continue Stage 574 regardless of CI delays.
 
 ### Stage 574 — Attribute namespace name normalization
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed namespace-qualified attribute matching and existing case-sensitivity coverage.
-- [x] Planned mixed-case and escaped local-name cases with comment boundaries.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSAttributeNamespaceNameNormalizationWithComments` in root `css_test.go` for namespaced `viewBox`, case-mismatched `viewbox`, escaped `view\42 ox`, and escaped HTML `data\2d state`.
+- [x] Asserted foreign-content namespace attribute names remain case-sensitive and escaped names normalize correctly.
+- [x] No production change indicated; existing namespace-aware matching and CSS escape decoding cover these cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 575 regardless of CI queue/failure.
 - Detailed record: [574-stage-2-css-attribute-namespace-name-normalization.md](development/574-stage-2-css-attribute-namespace-name-normalization.md).
+
+
+### CI update — Stage 574
+- Go [50449969072](https://github.com/jilieryuyi/go-headless/actions/runs/50449969072): queued.
+- CSS relative-selector Fuzz [50449969223](https://github.com/jilieryuyi/go-headless/actions/runs/50449969223): queued.
+- Stage 574 remains validation-pending; continue Stage 575 regardless of CI delays.
+
+### Stage 575 — Attribute value escapes and comments
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed attribute value parsing, CSS string decoding, and `i` / `s` flags.
+- [x] Planned escaped delimiter and comment-like value cases under both matching flags.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 576 regardless of CI queue/failure.
+- Detailed record: [575-stage-2-css-attribute-value-escape-comments.md](development/575-stage-2-css-attribute-value-escape-comments.md).
