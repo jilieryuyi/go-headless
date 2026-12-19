@@ -3841,3 +3841,17 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Verify comment-removal regressions and stylesheet scanner fuzz CI.
 - [ ] Record exact-head Go and CSS Fuzz results; CI failures do not block Stage 508.
 - Detailed record: [507-stage-2-css-comment-removal-single-pass.md](507-stage-2-css-comment-removal-single-pass.md).
+
+
+## Incremental development plan — Stage 508
+
+### Stage 508 — Preserve malformed custom-property component values until computed-value time
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
+
+- [x] Diagnosed exact-head Go failure in TestCSSMalformedVarTokensDoNotCreateDependencyCycles: an unclosed var() function was discarded during declaration validation, exposing the inherited parent custom property instead of invalidating the child value.
+- [x] Preserve custom-property component values with unclosed simple blocks; continue rejecting mismatched closing delimiters and malformed ordinary-property values.
+- [x] Keep computed-value invalidation and use-site fallback handling in the existing variable resolver.
+- [x] Reuse TestCSSMalformedVarTokensDoNotCreateDependencyCycles in root css_test.go beside css.go.
+- [ ] Verify exact-head Go tests on all platforms, CSS Fuzz, and vet where available.
+- [ ] Continue Stage 509 for escaped var() identifiers and any remaining comment-scanner regressions; CI failures do not block progress.
+- Detailed record: [508-stage-2-css-malformed-custom-property-component-values.md](508-stage-2-css-malformed-custom-property-component-values.md).

@@ -23,3 +23,5 @@ Prevent CSS comments that are removed once from being reinterpreted as new comme
 ## Status
 
 IMPLEMENTED; CI VALIDATION PENDING.
+
+- [x] Follow-up commit [8cbf640](https://github.com/jilieryuyi/go-headless/commit/8cbf64020ed0eae6c9eb52b81241d3a1a6afc483) adjusted declaration scanning after comment removal to preserve synthesized comment-opener boundaries; exact-head Go run [50438923251](https://github.com/jilieryuyi/go-headless/actions/runs/50438923251) is running/queued for platform validation.
