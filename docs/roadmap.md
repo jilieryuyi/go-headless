@@ -4719,3 +4719,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact test-head `7626ac5bcaade4a88b3ee2f1fbb9635e033276da`: Go [50430499238](https://github.com/jilieryuyi/go-headless/actions/runs/50430499238) queued; CSS fuzz [50430499188](https://github.com/jilieryuyi/go-headless/actions/runs/50430499188) queued. CI does not block Stage 480.
 - Detailed record: [479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md](development/479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md).
+
+
+### Stage 480 — Resume var() fallback scanning after bad-string newlines
+**Status: PLANNED**
+
+- [ ] Add LF/CR/form-feed bad-string newline cases inside var() fallback payloads.
+- [ ] Align function-end scanning, fallback argument splitting, dependency discovery, and runtime substitution.
+- [ ] Preserve escaped-newline behavior; keep tests in root `css_test.go`.
+- [ ] Record tests, vet, and exact-head CI; CI does not block Stage 481.
+- Detailed record: [480-stage-2-css-var-fallback-bad-string-newline-recovery.md](development/480-stage-2-css-var-fallback-bad-string-newline-recovery.md).
