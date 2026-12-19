@@ -8496,3 +8496,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 710 CI update
 - [x] Exact-head Go test/vet run [50484258902](https://github.com/jilieryuyi/go-headless/actions/runs/50484258902) passed on Ubuntu, macOS, and Windows.
 - [ ] Bounded CSS fuzz run [50484258883](https://github.com/jilieryuyi/go-headless/actions/runs/50484258883) remains in progress.
+
+
+### Stage 711 — namespaced attribute operator edge semantics
+- [ ] Add empty expected-value coverage for `=`, `~=`, `|=`, `^=`, `$=`, and `*=`.
+- [ ] Verify dash-match empty-value boundaries, case modifiers, and named/wildcard/empty namespace selection.
+- [ ] Keep regressions in root `css_test.go`; production fixes require a reproduced defect.
+- [ ] Verify exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [711-stage-2-css-namespaced-attribute-operator-edges.md](development/711-stage-2-css-namespaced-attribute-operator-edges.md).
