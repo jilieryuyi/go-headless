@@ -8983,5 +8983,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add a Go 1.23-compatible pure-Go Goja runtime and navigation-owned adapter.
 - [x] Execute supported classic inline/external scripts before OnLoad; external requests use OnRequest.
 - [x] Add a bounded DOM bridge with JS-originated changes flowing through public DOM APIs.
-- [x] Add colocated tests and document unsupported browser semantics. [ ] Verify exact-head CGO-disabled builds.
+- [x] Add colocated tests and document unsupported browser semantics. [ ] Verify exact-head CGO-disabled builds; Actions run [50502413039](https://github.com/jilieryuyi/go-headless/actions/runs/50502413039) is queued.
 - Detailed plan: [770-stage-javascript-runtime-navigation-script-execution.md](development/770-stage-javascript-runtime-navigation-script-execution.md).
