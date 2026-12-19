@@ -3581,3 +3581,16 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head CI for `e2ddc21cea0832bcfe1b73a9377b690b58123ab2`: [Go 50426628722](https://github.com/jilieryuyi/go-headless/actions/runs/50426628722) queued; [CSS fuzz 50426628698](https://github.com/jilieryuyi/go-headless/actions/runs/50426628698) queued. CI does not block Stage 450.
 - Detailed record: [449-stage-2-css-custom-property-reset-and-shorthand-keywords.md](development/449-stage-2-css-custom-property-reset-and-shorthand-keywords.md).
+
+
+## Incremental development plan — Stage 479
+
+### Stage 479 — Preserve computed custom-property inheritance after CR and form-feed bad strings
+**Status: PLANNED**
+
+- [ ] Add end-to-end CR/form-feed cases to the Stage 478 computed custom-property inheritance fixture.
+- [ ] Verify parent-side resolution, child/grandchild inheritance without re-resolution, and child-local override resolution.
+- [ ] Keep CSS tests in root `css_test.go`, beside `css.go`.
+- [ ] Run focused/full tests and vet where available; do not treat CI status as a development gate.
+- [ ] Record exact-head Go and CSS fuzz CI status; CI does not block Stage 480.
+- Detailed record: [479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md](development/479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md).
