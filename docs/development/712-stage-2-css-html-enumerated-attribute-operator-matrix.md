@@ -1,6 +1,6 @@
 # Stage 712 — HTML enumerated attribute operator case matching
 
-**Status: IN PROGRESS — plan archived before implementation**
+**Status: IMPLEMENTED — corrected CI validation pending**
 
 ## Context
 
@@ -31,4 +31,6 @@ The CSS attribute matcher applies ASCII-insensitive value comparison by default 
 - [x] Archived Stage 712 plan before implementation.
 - [x] Added `TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues` to root `css_test.go` (commit `a1c28b62947bb695a5a432262a0cb04b71b45edb`).
 - [x] Reviewed existing matcher semantics; test-only coverage was appropriate, with no production change required.
-- [ ] Record exact-head Go test/vet and fuzz results (CI dispatch not yet visible at checkpoint).
+- [x] Initial CI run `50484842633` exposed only a fixture assertion problem: `opacity` is present in computed default styles, so its presence did not prove selector matching.
+- [x] Replaced `opacity`/`visibility` assertions with non-default `word-spacing`/`letter-spacing` declarations (commit `ba760f2909532ce494c49ec753ec6564ff5fd403`).
+- [ ] Corrected-head Go test/vet run `50484961093` and CSS fuzz run `50484961126` are queued.
