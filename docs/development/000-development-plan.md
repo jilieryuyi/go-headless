@@ -7048,3 +7048,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add composed-selector coverage for live `:dir(auto)` child-tree append/removal in root `css_test.go` (test commit `308babea67ce728902c5a76300d50c2457dff1ca`): `:is()`, `:not()`, inherited descendant matching, ancestor `:has()`, and filtered `:nth-child(... of ...)`.
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
 - Detailed record: [750-stage-2-css-dir-auto-child-tree-composed-selectors.md](750-stage-2-css-dir-auto-child-tree-composed-selectors.md).
+
+
+## Incremental development plan — Stage 751
+
+- [x] Archive boundary-subtree plan before implementation.
+- [x] Add root `css_test.go` regression for dynamically inserting a Hebrew subtree, toggling a valid `dir=ltr` scan boundary, changing it to invalid (which must not block scanning), restoring the boundary, and removing the subtree; verify inherited descendant and ancestor `:has()` matching (test commit `06ede5c07728f33e6506d782c584ca9cd251df01`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md](751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md).
