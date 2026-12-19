@@ -6784,3 +6784,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add colocated coverage for namespaced attributes inside :is()/:where() filters and :has().
 - [ ] Verify parse/serialize/parse matching, specificity, and computed-style cascade.
 - Detailed record: [619-stage-2-css-nth-child-namespace-functional-filters.md](development/619-stage-2-css-nth-child-namespace-functional-filters.md).
+
+## Recent CSS selector progress — Stage 620
+
+- [x] Added `:nth-last-child()` coverage with nested `:where()` filters and mixed matching/non-matching siblings.
+- [x] Asserted reverse filtered indexing, zero `:where()` specificity, round-trip matching, and computed style.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
+- [Stage 620 — CSS :nth-last-child() :where() filter specificity](development/620-stage-2-css-nth-last-child-where-filter-specificity.md)
