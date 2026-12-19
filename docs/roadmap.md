@@ -8197,3 +8197,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep tests in root `css_test.go`; change production code only for a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md](development/700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md).
+
+
+## Stage 701 — :nth-child(of ...) filter-list forgiving boundaries
+- [ ] Verify the outer filter list remains unforgiving while nested `:is()` / `:where()` remain forgiving and nested `:not()` remains unforgiving.
+- [ ] Cover valid matching and malformed nested `:not()` rejection within `:has()`.
+- [ ] Verify specificity and selector serialization round-trip/idempotence.
+- [ ] Keep tests in root `css_test.go`; change production code only for a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [701-stage-2-css-nth-child-filter-forgiving-boundaries.md](development/701-stage-2-css-nth-child-filter-forgiving-boundaries.md).
