@@ -6776,3 +6776,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified last-to-first sibling matching, parse/serialize/parse stability, specificity, and computed style.
 - [ ] Exact-head Go 50456561650 queued; CSS Fuzz 50456561663 in progress.
 - Detailed record: 618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md.
+
+### Stage 619 — Namespace-aware nth-child functional filters
+**Status: PLANNED**
+
+- [x] Identified namespace propagation inside nested nth-child filters as the next integration boundary.
+- [ ] Add colocated coverage for namespaced attributes inside :is()/:where() filters and :has().
+- [ ] Verify parse/serialize/parse matching, specificity, and computed-style cascade.
+- Detailed record: [619-stage-2-css-nth-child-namespace-functional-filters.md](development/619-stage-2-css-nth-child-namespace-functional-filters.md).
