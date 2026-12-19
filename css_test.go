@@ -22540,3 +22540,71 @@ func TestCSSValidityAndRangeFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCheckedDefaultIndeterminateFunctionalSelectorsAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		input:is(:checked, :default) { color: red; }
+		option:where(:default) { outline-color: green; }
+		input:not(:checked) { background-color: lavender; }
+		progress:is(:indeterminate) { border-top-color: blue; }
+		form:has(> input:is(:checked, :default)) { border-top-style: solid; }
+	</style></head><body>
+		<form id="checked-form">
+			<input id="checked-box" type="checkbox" checked="">
+			<input id="unchecked-box" type="checkbox">
+			<input id="checked-radio" type="radio" name="chosen" checked="">
+			<input id="other-radio" type="radio" name="chosen">
+			<input id="empty-radio-a" type="radio" name="empty-group">
+			<input id="empty-radio-b" type="radio" name="empty-group">
+		</form>
+		<select><option id="default-option" selected="">A</option><option id="other-option">B</option></select>
+		<progress id="indeterminate-progress"></progress>
+		<progress id="determinate-progress" value="0"></progress>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector, wantID string; wantSpecificity cssSpecificity }{
+		{selector: `#checked-box:is(:checked, :default)`, wantID: "checked-box", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `#default-option:where(:default)`, wantID: "default-option", wantSpecificity: cssSpecificity{ids: 1}},
+		{selector: `#empty-radio-a:not(:checked):indeterminate`, wantID: "empty-radio-a", wantSpecificity: cssSpecificity{ids: 1, classes: 2}},
+		{selector: `#indeterminate-progress:is(:indeterminate)`, wantID: "indeterminate-progress", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `form:has(> input:is(:checked, :default))`, wantID: "checked-form", wantSpecificity: cssSpecificity{classes: 1, types: 2}},
+	}
+	for _, tc := range cases {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		selector := rules[0].selectors[0]
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity) }
+		for _, id := range []string{"checked-box", "unchecked-box", "checked-radio", "other-radio", "empty-radio-a", "empty-radio-b", "default-option", "other-option", "indeterminate-progress", "determinate-progress", "checked-form"} {
+			node := findCSSMatch(doc.root, "#"+id)
+			if id == "checked-form" { node = findCSSMatch(doc.root, "form#checked-form") }
+			if node == nil { t.Fatalf("missing fixture %s", id) }
+			want := id == tc.wantID
+			if got := selector.matches(node); got != want { t.Errorf("%q matched %s = %v, want %v", tc.selector, id, got, want) }
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 || selectorSpecificity(roundTrip[0].selectors[0]) != tc.wantSpecificity {
+			t.Errorf("round-trip %q changed parse or specificity", serialized)
+			continue
+		}
+		for _, id := range []string{"checked-box", "unchecked-box", "checked-radio", "other-radio", "empty-radio-a", "empty-radio-b", "default-option", "other-option", "indeterminate-progress", "determinate-progress", "checked-form"} {
+			node := findCSSMatch(doc.root, "#"+id)
+			if id == "checked-form" { node = findCSSMatch(doc.root, "form#checked-form") }
+			if got := roundTrip[0].selectors[0].matches(node); got != (id == tc.wantID) { t.Errorf("round-trip %q matched %s = %v, want %v", serialized, id, got, id == tc.wantID) }
+		}
+	}
+
+	for _, tc := range []struct { selector, property, want string }{
+		{selector: "#checked-box", property: "color", want: "red"},
+		{selector: "#unchecked-box", property: "background-color", want: "lavender"},
+		{selector: "#default-option", property: "outline-color", want: "green"},
+		{selector: "#indeterminate-progress", property: "border-top-color", want: "blue"},
+		{selector: "#checked-form", property: "border-top-style", want: "solid"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+	}
+}
