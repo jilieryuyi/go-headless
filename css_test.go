@@ -20811,3 +20811,74 @@ func TestCSSNamespaceNthChildFunctionalFiltersRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+// TestCSSNamespaceNthLastChildFunctionalFilterRoundTrip verifies namespace
+// bindings survive nested forgiving filters in reverse sibling indexing and
+// when the same selector is evaluated through :has().
+func TestCSSNamespaceNthLastChildFunctionalFilterRoundTrip(t *testing.T) {
+	const namespaces = `@namespace svg "urn:svg"; @namespace xlink "urn:xlink";`
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	first := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "rect",
+		Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#first"}},
+	}
+	middle := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg"}
+	last := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "rect",
+		Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#last"}},
+	}
+	parent.AppendChild(first)
+	parent.AppendChild(middle)
+	parent.AppendChild(last)
+
+	cases := []struct {
+		name     string
+		selector string
+		target   *xhtml.Node
+		wantSpec cssSpecificity
+	}{
+		{
+			name: "where namespace filter",
+			selector: `svg|rect:nth-last-child(1 of :where([xlink|href]))`,
+			target: last,
+			wantSpec: cssSpecificity{classes: 1, types: 1},
+		},
+		{
+			name: "has nested is namespace filter",
+			selector: `svg|g:has(> svg|rect:nth-last-child(1 of :is([xlink|href])))`,
+			target: parent,
+			wantSpec: cssSpecificity{classes: 2, types: 2},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := namespaces + tc.selector + ` { color: darkslateblue; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", source)
+			}
+			if !original[0].selectors[0].matches(tc.target) {
+				t.Fatalf("original selector %q did not match", tc.selector)
+			}
+			if got := selectorSpecificity(original[0].selectors[0]); got != tc.wantSpec {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: darkslateblue; }`, 0)
+			if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(tc.target) {
+				t.Fatalf("round-trip selector %q did not match", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpec {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+			if got := computeNodeStyle(tc.target, roundTrip)["color"]; got != "darkslateblue" {
+				t.Errorf("computed color = %q, want darkslateblue", got)
+			}
+		})
+	}
+}
