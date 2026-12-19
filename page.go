@@ -271,7 +271,14 @@ func (p *Page) notifyChange(document *Document) {
 	}
 	callbacks := append([]func(*Document){}, p.onChange...)
 	p.jsMu.Unlock()
-	for _, callback := range callbacks { callback(document) }
+	for _, callback := range callbacks {
+		// An earlier callback may synchronously replace the active document.
+		p.jsMu.Lock()
+		active := p.document == document
+		p.jsMu.Unlock()
+		if !active { return }
+		callback(document)
+	}
 }
 
 func (p *Page) notifyLoad(document *Document) {
