@@ -15058,7 +15058,7 @@ func TestCSSSelectorTokenizerRejectsUnterminatedComments(t *testing.T) {
 		`.child/* trailing */`,
 		`.parent/* adjacent */.child`,
 	} {
-		if tokens, ok := tokenizeCSSSelector(selector); !ok {
+		if _, ok := tokenizeCSSSelector(selector); !ok {
 			t.Errorf("tokenizeCSSSelector(%q) = nil, false; want valid comment handling", selector)
 		}
 	}
