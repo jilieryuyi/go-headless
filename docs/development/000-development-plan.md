@@ -3138,7 +3138,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 383 — Decode CSS escapes in at-rule keywords
 
 - [x] Audit at-rule token scanning and identify missing escape decoding and fixed-length namespace slicing.
-- [ ] Decode CSS escapes in at-rule keyword tokens and retain the token end offset.
-- [ ] Add colocated escaped-keyword and malformed-token regressions in `css_test.go`.
-- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 384.
+- [x] Decode CSS escapes in at-rule keyword tokens and retain the token end offset (`cd0ffed`).
+- [x] Add colocated escaped-keyword and malformed-token regressions in `css_test.go` (`103f8d3`).
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `103f8d33d661c8d03fa9438f490e17de61be71bf`; CI does not block Stage 384.
 - Detailed record: [383-stage-2-css-at-rule-escape-decoding.md](383-stage-2-css-at-rule-escape-decoding.md).
