@@ -26198,3 +26198,76 @@ func TestCSSHasMixedSiblingListUsesForgivingWhereAlternatives(t *testing.T) {
 		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
 	}
 }
+
+
+// TestCSSHasMixedSiblingListUsesUnforgivingNotAlternatives verifies that
+// valid :not() selector-list alternatives all exclude candidates, while an
+// invalid alternative rejects the containing :has() selector.
+func TestCSSHasMixedSiblingListUsesUnforgivingNotAlternatives(t *testing.T) {
+	const source = "div#subject:has(+ span:not(.blocked, #excluded), ~ span:not(.blocked, #excluded))"
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 {
+		t.Fatalf("parseSelectorList(%q) returned %d selectors, want one", source, len(parsed))
+	}
+
+	makeAnchor := func(adjacentClass, laterID string, addGap bool) *xhtml.Node {
+		root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+		anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "id", Val: "subject"}}}
+		root.AppendChild(anchor)
+		if addGap {
+			root.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "em"})
+		}
+		if adjacentClass != "" {
+			root.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "span", Attr: []xhtml.Attribute{{Key: "class", Val: adjacentClass}}})
+		}
+		if laterID != "" {
+			root.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "span", Attr: []xhtml.Attribute{{Key: "id", Val: laterID}}})
+		}
+		return anchor
+	}
+	fixtures := []struct {
+		name string
+		node *xhtml.Node
+		want bool
+	}{
+		{name: "allowed adjacent sibling", node: makeAnchor("allowed", "", false), want: true},
+		{name: "allowed general sibling", node: makeAnchor("", "allowed", true), want: true},
+		{name: "blocked adjacent sibling", node: makeAnchor("blocked", "", false), want: false},
+		{name: "excluded general sibling", node: makeAnchor("", "excluded", true), want: false},
+		{name: "no eligible sibling", node: makeAnchor("", "", true), want: false},
+	}
+	for _, fixture := range fixtures {
+		if got := parsed[0].matches(fixture.node); got != fixture.want {
+			t.Errorf("%s match = %v, want %v", fixture.name, got, fixture.want)
+		}
+	}
+
+	want := cssSpecificity{ids: 1, types: 2}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; :not() must adopt its maximum argument specificity through :has()", got, want)
+	}
+	rules := parseCSS("#subject { color: red; }\n"+source+" { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want two", len(rules))
+	}
+	if got := computeNodeStyle(fixtures[0].node, rules)["color"]; got != "blue" {
+		t.Errorf("computed color = %q, want blue; :has(:not()) must retain the argument's maximum specificity", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(fixtures[0].node) || !roundTrip[0].matches(fixtures[1].node) {
+		t.Fatalf("round-trip selector %q did not preserve both valid sibling branches", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+	if again := serializeCSSSelectorList(roundTrip); again != serialized {
+		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
+	}
+
+	invalidNot := parseSelectorList("div:has(+ span:not(.blocked, ), ~ span:not(.blocked, #excluded))")
+	if len(invalidNot) != 0 {
+		t.Errorf("invalid :not() list yielded %d selectors, want the containing :has() selector rejected", len(invalidNot))
+	}
+}
