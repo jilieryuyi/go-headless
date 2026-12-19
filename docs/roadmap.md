@@ -7246,3 +7246,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added functional-selector coverage for enabled/disabled controls and HTML disabledness inheritance exceptions.
 - [x] Asserted matching, specificity, serialization, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS fuzz validation pending.
+
+
+### Stage 650 CI correction
+
+- [x] Corrected the expected match set for SVG elements: `:not(:disabled)` includes SVG because the HTML disabled pseudo-class does not apply to it.
+- [ ] Corrected-head validation pending.
