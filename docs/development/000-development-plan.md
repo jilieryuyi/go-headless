@@ -6525,7 +6525,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Covered empty expected values for all six operators, dash-match empty/hyphen boundaries, `i`/`s` flags, and named/wildcard/empty namespace selection.
 - [x] Source audit found no demonstrated production defect; no `css.go` change made.
 - [ ] Go test/vet run [50484615950](https://github.com/jilieryuyi/go-headless/actions/runs/50484615950) passed on Ubuntu, macOS, and Windows.
-- [ ] Bounded CSS fuzz run [50484615933](https://github.com/jilieryuyi/go-headless/actions/runs/50484615933) is still in progress; relative-selector fuzz passed and comment-removal fuzz is running.
+- [ ] Bounded CSS fuzz run [50484615933](https://github.com/jilieryuyi/go-headless/actions/runs/50484615933) passed all five bounded fuzz steps.
 
 
 ## Incremental development plan — Stage 712
