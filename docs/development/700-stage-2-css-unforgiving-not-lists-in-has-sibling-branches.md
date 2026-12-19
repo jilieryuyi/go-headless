@@ -14,7 +14,8 @@ Stages 697–699 cover forgiving nested `:is()` and `:where()` lists within mixe
 - [x] Verify `:not()` adopts the maximum argument specificity through `:has()`.
 - [x] Verify cascade precedence and serialization round-trip/idempotence.
 - [ ] Keep regressions in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows in run `50470883988`.
+- [x] Bounded CSS relative-selector fuzz passed in run `50470883971`.
 
 ## Implementation plan
 
@@ -30,5 +31,5 @@ Stages 697–699 cover forgiving nested `:is()` and `:where()` lists within mixe
 - [x] Added `TestCSSHasMixedSiblingListUsesUnforgivingNotAlternatives` to root `css_test.go` (test commit `c9f326c5872a3e6a37757151b2f2966ca01fae58`).
 - [x] Source audit confirmed `:not()` uses `parseCSSUnforgivingSelectorList`, matching rejects excluded candidates, and specificity is propagated through `:has()`; no production change made before verification.
 - [x] Initial Go run `50470656511` exposed an incorrect expected specificity in the new test (the outer `#subject` adds a second ID); corrected the expectation in follow-up commit `7313c61456f58ba07d6201769e5077b4c947ec1c`.
-- [ ] Corrected-head Go run `50470883988` and CSS fuzz run `50470883971` are queued.
-- [ ] Stage accepted.
+- [x] Corrected-head Go run `50470883988` passed on all three platforms; CSS fuzz run `50470883971` passed.
+- [x] Stage accepted.
