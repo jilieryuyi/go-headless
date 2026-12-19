@@ -1,6 +1,6 @@
 # Stage 791 — Page.Eval stale notification batch suppression
 
-**Status: plan archived; implementation not started**
+**Status: regression test committed; exact-head verification pending**
 
 ## Context
 
@@ -46,3 +46,6 @@ Eval buffers one notification per mutation and dispatches that count after execu
 - Base HEAD: 4740f8c874435b9d593e523beb87be6590adec26.
 - Existing exact-head Stage 790 Actions run: 50556572423 (queued when checked on 2026-12-20).
 - Local Go tests/race/vet have not been run through the available connector path.
+
+- Regression test commit: [5ffec39](https://github.com/jilieryuyi/go-headless/commit/5ffec393c3f3aedae81ecd9eb1275b1d53938678).
+- Test execution is pending; no local pass is claimed.
