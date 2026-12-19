@@ -4927,7 +4927,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Preserve the newline and subsequent component values in custom-property computed values.
 - [x] Added parser regressions beside `css.go` in root `css_test.go`.
 - [x] Verify ordinary-property bad-string recovery remains unchanged.
-- [x] Go [50434262042](https://github.com/jilieryuyi/go-headless/actions/runs/50434262042) failed existing end-to-end bad-string inheritance tests; new direct declaration-scanner regressions did not appear among failures. CSS Fuzz [50434262062](https://github.com/jilieryuyi/go-headless/actions/runs/50434262062) remains in progress. Stage 498 requires further integration-path work; CI does not block Stage 499.
+- [x] Go [50434262042](https://github.com/jilieryuyi/go-headless/actions/runs/50434262042) failed existing end-to-end bad-string inheritance tests; new direct declaration-scanner regressions passed. CSS Fuzz [50434262062](https://github.com/jilieryuyi/go-headless/actions/runs/50434262062) was still running when checked. Stage 498 requires further integration-path work; CI does not block Stage 499.
 - Detailed record: [498-stage-2-css-custom-property-bad-string-recovery.md](development/498-stage-2-css-custom-property-bad-string-recovery.md).
 
 
