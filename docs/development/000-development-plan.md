@@ -6899,9 +6899,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 732
 
-- [ ] Add `pre dir=auto` integration fixtures covering newline-delimited paragraphs, neutral prefixes, mixed L/R ordering, and neutral-only fallback.
-- [ ] Keep tests in root `css_test.go`; change production code only for a reproduced mismatch.
-- [ ] Track exact-head Go Test/Vet and CSS fuzz independently; CI does not block further work.
+- [x] Add `pre dir=auto` integration fixtures covering newline-delimited paragraphs, neutral prefixes, mixed L/R ordering, and neutral-only fallback (`css_test.go`, test commit `76837c08a7f43dca845ec3076afa2eb7df155335`).
+- [x] Keep tests in root `css_test.go`; no production mismatch was found, so `css.go` remains unchanged.
+- [ ] Stage 732 exact-test-commit Go Test/Vet [50491473946](https://github.com/jilieryuyi/go-headless/actions/runs/50491473946) queued and CSS fuzz [50491473936](https://github.com/jilieryuyi/go-headless/actions/runs/50491473936) running; continue development without waiting.
 - Detailed record: [732-stage-2-css-dir-auto-pre-newline-coverage.md](732-stage-2-css-dir-auto-pre-newline-coverage.md).
 
 
