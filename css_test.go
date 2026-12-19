@@ -3609,7 +3609,7 @@ func FuzzCSSHasRelativeSelectorNoPanic(f *testing.F) {
 			":not()",
 			":not(.valid,)",
 			":is(:not(.a, .b), :where(.c, .d))",
-			"[data-label=\"a,b\"] :is(.escaped\\\,name, [data-value='x,y'])",
+			"[data-label=\"a,b\"] :is(.escaped\\,name, [data-value='x,y'])",
 			`:is(.escaped\\29 name, [data-value="a)b"]), :where(.escaped\\28 name, [data-value="c(d"])`,
 			`:is([data-label="a\\\"b,]"], [data-value='x\\'y,(z)']), :where([data-note="m\\29 n"])`,
 			`:is([data\5d name="x,y"], [data\5b name='a]b']), :where([data-hex="\000029,\000028"])`,
