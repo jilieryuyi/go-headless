@@ -13918,3 +13918,35 @@ func TestCSSFallbackOnlyCyclesRecoverAcrossInheritanceAndOverrides(t *testing.T)
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCycleGraphHandlesLongPrefixAndLargeCycle(t *testing.T) {
+	const (
+		nodeCount = 2048
+		cycleStart = 128
+	)
+	custom := make(map[string]string, nodeCount+1)
+	for i := 0; i < nodeCount-1; i++ {
+		custom[fmt.Sprintf("--node-%04d", i)] = fmt.Sprintf("var(--node-%04d)", i+1)
+	}
+	// Close a large cycle after a long acyclic prefix. Duplicate and missing
+	// references must not change the set of cycle members.
+	custom[fmt.Sprintf("--node-%04d", nodeCount-1)] = fmt.Sprintf(
+		"var(--node-%04d) var(--node-%04d) var(--missing)",
+		cycleStart, cycleStart,
+	)
+	custom["--isolated"] = "var(--not-present)"
+
+	cycles := findCSSCustomPropertyCycles(custom)
+	for i := 0; i < nodeCount; i++ {
+		name := fmt.Sprintf("--node-%04d", i)
+		_, got := cycles[name]
+		want := i >= cycleStart
+		if got != want {
+			t.Errorf("cycle membership for %s = %v, want %v", name, got, want)
+		}
+	}
+	if cycles["--isolated"] {
+		t.Fatal("isolated missing-reference component was marked cyclic")
+	}
+}
