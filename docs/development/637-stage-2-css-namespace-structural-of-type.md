@@ -19,3 +19,10 @@ Verify the non-nth structural `of-type` pseudo-classes count siblings by both lo
 
 ## Validation policy
 CI failures and queue delays are recorded but do not block continued development.
+
+
+## Test expectation refinement
+
+- The first CI run showed that an unprefixed type selector with no default namespace declaration intentionally matches elements across namespaces; structural `of-type` indexing is still maintained independently per namespace.
+- Updated the test's expected match sets: unprefixed `rect:first-of-type` and `rect:last-of-type` match the first/last rect in each namespace, while prefixed selectors remain isolated to their declared namespace.
+- Test refinement commit: `fd2487d907f3539fabb66b713535e1de59bf1559`.
