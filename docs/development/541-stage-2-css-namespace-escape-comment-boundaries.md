@@ -16,9 +16,9 @@ Verify comments adjacent to CSS escapes in @namespace prefixes and unquoted URL 
 - [x] Corrected the negative fixture to use two whitespace bytes: one terminates the hexadecimal escape and the second separates the following identifier.
 - [x] Added URL-token cases for hexadecimal space and parenthesis escapes adjacent to comments.
 - [x] Corrected the initial test expectation: whitespace consumed as a hexadecimal escape terminator does not end the namespace identifier.
-- [x] Exact-head Go run [4662](https://github.com/jilieryuyi/go-headless/actions/runs/50445492187) was queued/running at last check (Ubuntu/macOS queued; Windows running).
-- [x] Exact-head CSS Fuzz run [775](https://github.com/jilieryuyi/go-headless/actions/runs/50445492213) was in progress at last check.
-- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 542.
+- [x] Exact-head Go run [4675](https://github.com/jilieryuyi/go-headless/actions/runs/50445621236) failed only on the earlier double-whitespace fixture expectation on Ubuntu and Windows; macOS remained queued.
+- [ ] Validate corrected single-terminator fixture on the latest commit; workflow lookup is pending.
+- [ ] Complete CSS Fuzz validation; failures/queue delays do not block Stage 542.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
