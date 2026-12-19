@@ -29,8 +29,8 @@ HTML `bdi` elements default to automatic directionality even when the `dir` attr
 
 ## CI
 
-- [ ] Go Test/Vet [50491978586](https://github.com/jilieryuyi/go-headless/actions/runs/50491978586) queued.
-- [ ] CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) queued.
+- [ ] Go Test/Vet [50491978586](https://github.com/jilieryuyi/go-headless/actions/runs/50491978586) running.
+- [ ] CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) running.
 
 
 ## Validation checkpoint
