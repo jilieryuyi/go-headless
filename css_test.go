@@ -24372,3 +24372,59 @@ func TestCSSForgivingRecoveryExcludesDiscardedHighSpecificityBranches(t *testing
 		t.Errorf("color = %q, want red; discarded #never specificity must not override .valid.active", got)
 	}
 }
+
+
+// TestCSSForgivingRecoverySpecificityIsIndependentOfInvalidBranchOrder verifies
+// a discarded high-specificity branch cannot affect :is() regardless of its
+// position relative to surviving alternatives.
+func TestCSSForgivingRecoverySpecificityIsIndependentOfInvalidBranchOrder(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+	cases := []struct {
+		name     string
+		selector string
+	}{
+		{
+			name:     "invalid branch first",
+			selector: ":is(:not(#phantom, ), .valid)",
+		},
+		{
+			name:     "invalid branch last",
+			selector: ":is(.valid, :not(#phantom, ))",
+		},
+		{
+			name:     "invalid branch between valid alternatives",
+			selector: ":is(.fallback, :not(#phantom, ), .valid)",
+		},
+	}
+	want := cssSpecificity{classes: 1}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 || !selectors[0].matches(node) {
+				t.Fatalf("parseSelectorList(%q) did not preserve a matching alternative: %#v", tc.selector, selectors)
+			}
+			if got := selectorSpecificity(selectors[0]); got != want {
+				t.Errorf("specificity = %+v, want %+v", got, want)
+			}
+			rules := parseCSS(tc.selector+` { color: purple; }`, 0)
+			if len(rules) != 1 || !rules[0].selectors[0].matches(node) {
+				t.Fatalf("parseCSS(%q) did not preserve matching alternative", tc.selector)
+			}
+			if got := computeNodeStyle(node, rules)["color"]; got != "purple" {
+				t.Errorf("computed color = %q, want purple", got)
+			}
+			serialized := serializeCSSSelectorList(selectors)
+			roundTrip := parseSelectorList(serialized)
+			if len(roundTrip) != 1 || !roundTrip[0].matches(node) {
+				t.Fatalf("round-trip selector %q did not preserve matching", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+		})
+	}
+}
