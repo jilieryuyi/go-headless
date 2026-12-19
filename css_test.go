@@ -21552,10 +21552,11 @@ func TestCSSNthOfFiltersIgnoreNonElementSiblings(t *testing.T) {
 	if got := findCSSMatch(doc.root, "#ignored:nth-child(2 of .eligible)"); got != nil {
 		t.Errorf("ineligible element unexpectedly matched filtered index: id=%s", attribute(got, "id"))
 	}
-	for selector, property, want := range map[string][2]string{
-		"#forward-target":   {"color", "darkslateblue"},
-		"#last-eligible":    {"background-color", "lavender"},
+	for selector, expected := range map[string][2]string{
+		"#forward-target": {"color", "darkslateblue"},
+		"#last-eligible":  {"background-color", "lavender"},
 	} {
+		property, want := expected[0], expected[1]
 		style, err := doc.ComputedStyle(selector)
 		if err != nil {
 			t.Errorf("ComputedStyle(%q): %v", selector, err)
