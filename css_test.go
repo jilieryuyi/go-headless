@@ -16632,3 +16632,87 @@ func TestCSSNamespaceAwareHasSiblingCombinators(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSHasMixedSiblingCombinatorChains verifies :has() backtracking across
+// adjacent and general sibling combinators, including mixed leading branches.
+func TestCSSHasMixedSiblingCombinatorChains(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	newElement := func(name, namespace, class string) *xhtml.Node {
+		node := &xhtml.Node{Type: xhtml.ElementNode, Data: name, Namespace: namespace}
+		if class != "" {
+			node.Attr = []xhtml.Attribute{{Key: "class", Val: class}}
+		}
+		return node
+	}
+	anchorPlusGeneral := newElement("section", "urn:svg", "")
+	bridgePlusGeneral := newElement("div", "", "bridge")
+	gapPlusGeneral := newElement("span", "", "")
+	targetPlusGeneral := newElement("rect", "urn:svg", "")
+
+	anchorGeneralPlus := newElement("section", "urn:svg", "")
+	bridgeGeneralPlus := newElement("div", "", "bridge")
+	targetGeneralPlus := newElement("rect", "urn:svg", "")
+
+	anchorWrongOrder := newElement("section", "urn:svg", "")
+	targetBeforeBridge := newElement("rect", "urn:svg", "")
+	bridgeAfterTarget := newElement("div", "", "bridge")
+
+	anchorWrongNamespace := newElement("section", "urn:svg", "")
+	bridgeWrongNamespace := newElement("div", "", "bridge")
+	gapWrongNamespace := newElement("span", "", "")
+	htmlTarget := newElement("rect", "", "")
+
+	anchorNonAdjacent := newElement("section", "urn:svg", "")
+	bridgeNonAdjacent := newElement("div", "", "bridge")
+	gapNonAdjacent := newElement("span", "", "")
+	targetNonAdjacent := newElement("rect", "urn:svg", "")
+
+	children := []*xhtml.Node{
+		anchorPlusGeneral, bridgePlusGeneral, gapPlusGeneral, targetPlusGeneral,
+		anchorGeneralPlus, bridgeGeneralPlus, targetGeneralPlus,
+		anchorWrongOrder, targetBeforeBridge, bridgeAfterTarget,
+		anchorWrongNamespace, bridgeWrongNamespace, gapWrongNamespace, htmlTarget,
+		anchorNonAdjacent, bridgeNonAdjacent, gapNonAdjacent, targetNonAdjacent,
+	}
+	parent.FirstChild = children[0]
+	for index, child := range children {
+		child.Parent = parent
+		if index > 0 {
+			child.PrevSibling = children[index-1]
+			children[index-1].NextSibling = child
+		}
+	}
+
+	rules := parseCSS(\`@namespace svg "urn:svg";
+		section:has(+ .bridge ~ svg|rect) { color: red; }
+		section:has(~ .bridge + svg|rect) { color: blue; }
+		section:has(+ .bridge ~ :is(svg|rect)) { color: green; }
+		section:has(+ .bridge ~ svg|rect, ~ .bridge + svg|rect) { color: purple; }\`, 0)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+
+	cases := []struct {
+		rule int
+		node *xhtml.Node
+		want bool
+	}{
+		{0, anchorPlusGeneral, true}, {1, anchorPlusGeneral, false},
+		{2, anchorPlusGeneral, true}, {3, anchorPlusGeneral, true},
+		{0, anchorGeneralPlus, true}, {1, anchorGeneralPlus, true},
+		{2, anchorGeneralPlus, true}, {3, anchorGeneralPlus, true},
+		{0, anchorWrongOrder, false}, {1, anchorWrongOrder, false},
+		{2, anchorWrongOrder, false}, {3, anchorWrongOrder, false},
+		{0, anchorWrongNamespace, false}, {1, anchorWrongNamespace, false},
+		{2, anchorWrongNamespace, false}, {3, anchorWrongNamespace, false},
+		{0, anchorNonAdjacent, true}, {1, anchorNonAdjacent, false},
+		{2, anchorNonAdjacent, true}, {3, anchorNonAdjacent, true},
+	}
+	for _, tc := range cases {
+		if got := rules[tc.rule].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("rule %d selector %q on anchor = %v, want %v",
+				tc.rule, rules[tc.rule].selectors[0].parts, got, tc.want)
+		}
+	}
+}

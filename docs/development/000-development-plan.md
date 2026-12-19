@@ -4184,3 +4184,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Corrected the escaped raw-string delimiter in the appended Go test before CI validation.
 - [ ] Record exact-head Go, vet, and CSS Fuzz outcomes; failures/queue delays do not block Stage 553.
+
+
+## Incremental development plan — Stage 553
+
+- [x] Plan mixed adjacent/general sibling combinator coverage inside `:has()`.
+- [ ] Add colocated `css_test.go` cases for `+ ~`, `~ +`, nested `:is()`, and mixed-leading selector-list branches.
+- [ ] Fix production behavior only if tests demonstrate a defect.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 554.
+- Detailed record: [553-stage-2-css-has-mixed-sibling-combinators.md](553-stage-2-css-has-mixed-sibling-combinators.md).

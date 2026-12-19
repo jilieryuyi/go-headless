@@ -5668,3 +5668,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 552 source correction
 - [x] Corrected the escaped raw-string delimiter in the appended Go test before CI validation.
 - [ ] Verify exact-head Go and CSS Fuzz results.
+
+
+### Stage 553 — Mixed sibling combinator chains in `:has()`
+**Status: PLANNED**
+
+- [x] Inspected `:has()` region selection and relative-selector backtracking for mixed combinators.
+- [ ] Verify `+` then `~` and `~` then `+` chains with namespace-qualified targets.
+- [ ] Verify nested `:is()` and selector lists mixing leading `+` and `~` branches.
+- [ ] Verify wrong sibling order, non-adjacent targets, and namespace mismatches remain negative.
+- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 554 regardless of CI queue/failure.
+- Detailed record: [553-stage-2-css-has-mixed-sibling-combinators.md](development/553-stage-2-css-has-mixed-sibling-combinators.md).
