@@ -9328,3 +9328,130 @@ func TestCSSNamespaceFunctionalSelectorListErrorHandling(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespaceDefaultExplicitEmptyAndWildcardElementSelectors(t *testing.T) {
+	svg := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	plain := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
+	svgGroup := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+
+	rules := parseCSS(`@namespace "urn:svg"; @namespace m "urn:math";
+		rect { color: red; }
+		* { color: red; }
+		*|rect { color: red; }
+		|rect { color: red; }
+		m|rect { color: red; }
+		|* { color: red; }
+		svg|* { color: red; }`, 0)
+	if len(rules) != 7 {
+		t.Fatalf("parseCSS returned %d rules, want 7", len(rules))
+	}
+	cases := []struct {
+		rule int
+		node *xhtml.Node
+		want bool
+	}{
+		{0, svg, true}, {0, math, false}, {0, plain, false},
+		{1, svg, true}, {1, math, false}, {1, plain, false},
+		{2, svg, true}, {2, math, true}, {2, plain, true},
+		{3, svg, false}, {3, math, false}, {3, plain, true},
+		{4, svg, false}, {4, math, true}, {4, plain, false},
+		{5, plain, true}, {5, svg, false}, {5, svgGroup, false},
+		{6, svg, true}, {6, svgGroup, true}, {6, math, false},
+	}
+	for _, test := range cases {
+		if got := rules[test.rule].selectors[0].matches(test.node); got != test.want {
+			t.Errorf("rule %d selector %q on <%s> namespace %q = %v, want %v",
+				test.rule, rules[test.rule].selectors[0].parts, test.node.Data, test.node.Namespace, got, test.want)
+		}
+	}
+}
+
+func TestCSSNamespaceAttributeSelectorsIgnoreDefaultElementNamespace(t *testing.T) {
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{
+		{Key: "plain", Val: "yes"},
+		{Namespace: "http://www.w3.org/1999/xlink", Key: "href", Val: "icon.svg"},
+		{Namespace: "urn:math", Key: "label", Val: "math"},
+		{Namespace: "urn:other", Key: "code", Val: "other"},
+	}}
+	namespaces := map[string]string{
+		"xlink": "http://www.w3.org/1999/xlink",
+		"m": "urn:math",
+	}
+	defaultNamespace := "urn:svg"
+	cases := []struct {
+		selector string
+		want bool
+	}{
+		{"[plain]", true},
+		{"[*|plain]", true},
+		{"[|plain]", true},
+		{"[m|plain]", false},
+		{"[href]", false},
+		{"[*|href]", true},
+		{"[|href]", false},
+		{"[xlink|href]", true},
+		{"[m|href]", false},
+		{"[label]", false},
+		{"[*|label]", true},
+		{"[m|label]", true},
+		{"[|label]", false},
+		{"[*|code]", true},
+		{"[m|code]", false},
+	}
+	for _, test := range cases {
+		selectors := parseSelectorList(test.selector)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", test.selector, len(selectors))
+		}
+		selectors[0].namespaces = namespaces
+		selectors[0].defaultNamespace = &defaultNamespace
+		if got := selectors[0].matches(node); got != test.want {
+			t.Errorf("selector %q matches = %v, want %v", test.selector, got, test.want)
+		}
+	}
+}
+
+func TestCSSNamespaceRedeclarationsAndLateDeclarationBoundaries(t *testing.T) {
+	svg := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	math := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	old := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:old"}
+
+	redeclared := parseCSS(`@namespace p "urn:old";
+		@namespace p "urn:math";
+		@namespace "urn:old";
+		@namespace "urn:svg";
+		p|rect { color: red; }
+		rect { color: blue; }`, 0)
+	if len(redeclared) != 2 {
+		t.Fatalf("redeclared stylesheet returned %d rules, want 2", len(redeclared))
+	}
+	if got := redeclared[0].selectors[0].matches(math); !got {
+		t.Errorf("redeclared prefix selector did not match latest namespace")
+	}
+	if got := redeclared[0].selectors[0].matches(old); got {
+		t.Errorf("redeclared prefix selector unexpectedly matched old namespace")
+	}
+	if got := redeclared[1].selectors[0].matches(svg); !got {
+		t.Errorf("default namespace selector did not match latest default namespace")
+	}
+	if got := redeclared[1].selectors[0].matches(old); got {
+		t.Errorf("default namespace selector unexpectedly matched prior default namespace")
+	}
+
+	late := parseCSS(`p|rect { color: red; }
+		@namespace p "urn:math";
+		p|rect { color: blue; }`, 0)
+	if len(late) != 2 {
+		t.Fatalf("late-declaration stylesheet returned %d rules, want 2", len(late))
+	}
+	for index, rule := range late {
+		if got := rule.selectors[0].matches(math); got {
+			t.Errorf("rule %d unexpectedly accepted namespace declaration after first style rule", index)
+		}
+		if len(rule.namespaces) != 0 {
+			t.Errorf("rule %d captured late namespace bindings: %#v", index, rule.namespaces)
+		}
+	}
+}
