@@ -5561,3 +5561,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 547 regardless of CI queue/failure.
 - Detailed record: [546-stage-2-css-namespace-prefix-case-sensitivity.md](development/546-stage-2-css-namespace-prefix-case-sensitivity.md).
+
+
+### Stage 547 — Escaped namespace prefix aliases and decoded binding identity
+**Status: PLANNED**
+
+- [x] Reviewed existing escaped identifier and namespace redeclaration coverage.
+- [ ] Verify escaped declarations and plain/escaped selector prefixes resolve to one decoded prefix.
+- [ ] Verify mixed escaped/plain redeclarations update the same binding.
+- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 548 regardless of CI queue/failure.
+- Detailed record: [547-stage-2-css-escaped-namespace-prefix-aliases.md](development/547-stage-2-css-escaped-namespace-prefix-aliases.md).
