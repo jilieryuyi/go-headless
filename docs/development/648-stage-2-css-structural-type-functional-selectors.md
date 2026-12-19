@@ -1,6 +1,6 @@
 # Stage 648 — Structural type pseudos through functional selectors
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: COMPLETE**
 
 ## Goal
 
@@ -12,7 +12,7 @@ Add regression coverage for `:first-of-type`, `:last-of-type`, and `:only-of-typ
 - [x] Cover mixed `p`/`span` siblings and singleton same-type sibling sets.
 - [x] Exercise type-position pseudos through `:is()`, `:where()`, `:not()`, and `:has()`.
 - [x] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
-- [ ] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
+- [x] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
 
 ## File placement
 
@@ -35,3 +35,10 @@ Exact-head Go and CSS fuzz CI pending.
 
 - [x] `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Go run `50462061074`).
 - [ ] Bounded CSS fuzz workflow `50462061091` remained in progress at last check.
+
+
+## Final validation
+
+- [x] `CGO_ENABLED=0 go test ./...` passed on Ubuntu, macOS, and Windows (Go run `50462061074`).
+- [x] `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Go run `50462061074`).
+- [x] All five bounded CSS fuzz steps passed (fuzz run `50462061091`).
