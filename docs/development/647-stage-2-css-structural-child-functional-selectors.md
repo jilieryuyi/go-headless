@@ -43,3 +43,8 @@ Exact-head Go and CSS fuzz CI pending.
 - [x] Corrected commit `af051b67ddf02364e6a33862c07fa6f559a2f043` passed `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Go run `50461952921`).
 - [x] Relative-selector and CSS comment-removal fuzz steps passed (fuzz run `50461952917`).
 - [ ] Remaining bounded CSS fuzz steps were still running at last check.
+
+
+## Final fuzz validation
+
+- [x] All five bounded CSS fuzz steps completed successfully in run `50461952917`.
