@@ -2546,10 +2546,14 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 			}
 		}
 		switch inputType {
-		case "", "text", "search", "tel", "url", "email":
-			// These input states derive automatic directionality from value.
-		default:
+		case "hidden", "password", "checkbox", "radio", "file", "submit",
+			"image", "reset", "button", "number", "range", "color", "date",
+			"month", "week", "time", "datetime-local":
+			// These input states do not derive automatic directionality from value.
 			return "ltr"
+		default:
+			// Text, search, telephone, URL, and email states (including the
+			// invalid-value default to the text state) use the value.
 		}
 		for _, attr := range node.Attr {
 			if attr.Namespace == "" && asciiLower(attr.Key) == "value" {
