@@ -17,10 +17,12 @@
 - [x] Plan and acceptance criteria recorded before implementation.
 - [x] Add regression tests in `css_test.go`.
 - [x] Update master plan and roadmap.
-- [ ] Verify exact-head CI and bounded CSS fuzz; record results.
+- [x] Exact-head Go test/vet passed on Ubuntu, macOS, and Windows (run `50463822337`).
+- [ ] Bounded CSS fuzz workflow still running (run `50463793096`).
 
 
 ## CI failure and correction log
 - First Ubuntu run `50463719293` exposed a fixture expectation error: the direct `input:placeholder-shown` selector correctly matched the additional eligible `#scoped-empty` fixture, but that ID was omitted from the expected set.
 - [x] Corrected the expected match set in `css_test.go` (commit `22aa50c`); no production behavior change was needed.
-- [ ] Re-run exact-head Go test/vet and bounded CSS fuzz after the correction.
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows (run `50463822337`).
+- [ ] Bounded CSS fuzz workflow still running (run `50463793096`).
