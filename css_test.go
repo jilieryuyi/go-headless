@@ -10565,7 +10565,7 @@ func TestCSSVarBackedShorthandPreservesImportantPriority(t *testing.T) {
 			}
 		</style></head><body>
 			<p id="normal-shorthand"></p>
-			<p id="important-shorthand"></p>
+			<p id="important-shorthand" class="important-shorthand"></p>
 			<p id="important-tie"></p>
 		</body></html>`))
 	if err != nil {
@@ -11796,7 +11796,8 @@ func TestCSSVarBackedShorthandCascadeSpecificityAndStylesheetOrder(t *testing.T)
 				--box: 7px 8px;
 				margin: var(--box);
 			}
-			.important-longhand { margin-left: 17px !important; }
+			#important-longhand.important-longhand { margin-left: 17px !important; }
+			.important-shorthand { margin-left: 18px; }
 			#important-shorthand {
 				--box: 9px 10px;
 				margin: var(--box) !important;
