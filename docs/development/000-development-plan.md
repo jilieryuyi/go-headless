@@ -3411,3 +3411,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Add root `css_test.go` integration coverage for cyclic shorthand use-site fallback, invalid internal fallback, inherited variables, and unrelated valid variables.
 - [ ] Fix only defects exposed by regressions; retain deferred shorthand candidate metadata and record validation. CI does not block Stage 407.
 - Detailed record: [406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md](406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md).
+
+
+### Stage 406 — CSS custom-property cycle recovery in shorthand consumers
+
+- [x] Audit cycle graph and fallback semantics: fallback references are dependency edges; outer use-site fallback can recover while a fallback inside a cyclic custom-property definition cannot.
+- [x] Add `TestCSSVarBackedShorthandCycleRecoveryAndInheritance` in root `css_test.go` (`19762d5`) for cyclic use-site fallback, invalid internal fallback, inherited variable resolution, and unrelated valid custom properties.
+- [x] No implementation defect identified in the integration path; no `css.go` change required.
+- [ ] Go CI [50420067428](https://github.com/jilieryuyi/go-headless/actions/runs/50420067428) and CSS fuzz [50420067316](https://github.com/jilieryuyi/go-headless/actions/runs/50420067316) are queued. Stage 405 Go CI [50419937553](https://github.com/jilieryuyi/go-headless/actions/runs/50419937553) is queued and fuzz [50419937612](https://github.com/jilieryuyi/go-headless/actions/runs/50419937612) is in progress. Local Go tests/vet have not been run; CI does not block Stage 407.
+- Detailed record: [406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md](406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md).
