@@ -27629,6 +27629,12 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<p id="auto-rtl" dir="auto">123 שלום</p>
 			<p id="auto-ltr" dir="auto">123 hello</p>
 			<p id="auto-empty" dir="auto">123 !!!</p>
+			<p id="auto-ltr-before-rtl" dir="auto">English שלום</p>
+			<p id="auto-rtl-before-ltr" dir="auto">שלום English</p>
+			<div id="auto-neutral-then-rtl" dir="auto"><span>123 !!!</span><span>שלום</span></div>
+			<div id="auto-ltr-first-descendant" dir="auto"><span>English</span><span>שלום</span></div>
+			<p id="auto-control-before-rtl" dir="auto">&#x2067;שלום English</p>
+			<p id="auto-control-before-ltr" dir="auto">&#x202A;English שלום</p>
 			<p id="rtl-last" dir="rtl">آخر</p>
 			<input id="auto-input-text" type="text" dir="auto" value="שלום">
 			<input id="auto-input-search" type="search" dir="auto" value="שלום">
@@ -27728,6 +27734,14 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(ltr)", "auto-rtl", false},
 		{":dir(ltr)", "auto-ltr", true},
 		{":dir(ltr)", "auto-empty", true},
+		{":dir(ltr)", "auto-ltr-before-rtl", true},
+		{":dir(rtl)", "auto-ltr-before-rtl", false},
+		{":dir(rtl)", "auto-rtl-before-ltr", true},
+		{":dir(ltr)", "auto-rtl-before-ltr", false},
+		{":dir(rtl)", "auto-neutral-then-rtl", true},
+		{":dir(ltr)", "auto-ltr-first-descendant", true},
+		{":dir(rtl)", "auto-control-before-rtl", true},
+		{":dir(ltr)", "auto-control-before-ltr", true},
 		{":dir(rtl)", "rtl-last", true},
 		{":dir(rtl)", "auto-input-text", true},
 		{":dir(rtl)", "auto-input-search", true},
