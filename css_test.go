@@ -26356,8 +26356,8 @@ func TestCSSScopeDocumentRootAcrossFunctionalAndHasSelectors(t *testing.T) {
 		{selector: "html:is(:scope)", html: true, wantSpec: cssSpecificity{classes: 1, types: 1}},
 		{selector: "html:where(:scope)", html: true, wantSpec: cssSpecificity{types: 1}},
 		{selector: "html:not(:scope)", wantSpec: cssSpecificity{classes: 1, types: 1}},
-		{selector: "html:has(> body)", html: true, wantSpec: cssSpecificity{classes: 1, types: 2}},
-		{selector: "html:has(> :scope)", wantSpec: cssSpecificity{classes: 2, types: 1}},
+		{selector: "html:has(> body)", html: true, wantSpec: cssSpecificity{types: 2}},
+		{selector: "html:has(> :scope)", wantSpec: cssSpecificity{classes: 1, types: 1}},
 	}
 	nodes := map[string]*xhtml.Node{"html": html, "body": body, "main": main}
 	for _, tc := range cases {
