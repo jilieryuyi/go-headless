@@ -22,7 +22,7 @@ Correct the variable declarations and reuse in the two namespace URL-function to
 - [x] Restore first-scan declarations and second-scan assignments.
 - [ ] Run focused namespace tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows; Go matrix run [50416967337](https://github.com/jilieryuyi/go-headless/actions/runs/50416967337) is queued.
-- [ ] Verify namespace fuzz execution; run [50416967310](https://github.com/jilieryuyi/go-headless/actions/runs/50416967310) is in progress.
+- [x] Verify namespace fuzz execution; run [50416967310](https://github.com/jilieryuyi/go-headless/actions/runs/50416967310) completed successfully.
 
 ## Status
 
