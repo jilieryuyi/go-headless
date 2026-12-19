@@ -4589,3 +4589,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was needed.
 - [ ] Focused/full tests and vet not independently run; test-head `e75e852b440cc699cee80a65d6253bcd59df3108`: Go queued [50428359590](https://github.com/jilieryuyi/go-headless/actions/runs/50428359590). CI does not block Stage 467.
 - Detailed record: [466-stage-2-css-ignore-strings-and-comments-in-cycle-graphs.md](development/466-stage-2-css-ignore-strings-and-comments-in-cycle-graphs.md).
+
+### Stage 467 — Cycles discovered inside nested CSS functions
+**Status: PLANNED**
+
+- [ ] Audit dependency extraction of var() calls nested inside ordinary CSS functions.
+- [ ] Test a cycle spanning nested function wrappers and inherited-value recovery.
+- [ ] Test acyclic nested references and nested fallback traversal.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 468.
+- Detailed record: [467-stage-2-css-cycles-inside-nested-functions.md](development/467-stage-2-css-cycles-inside-nested-functions.md).
