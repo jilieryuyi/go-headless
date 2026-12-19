@@ -15,11 +15,13 @@ Lock down the boundary between authored CSS-wide keywords and values produced by
 ## Progress
 
 - [x] Audit current custom-property inheritance snapshots, CSS-wide keyword application, and var()-backed shorthand expansion.
-- [ ] Add multilevel custom-property reset/inheritance regression coverage.
-- [ ] Add substituted CSS-wide keyword and shorthand cascade regression coverage.
-- [ ] Fix demonstrated implementation defects, if any.
-- [ ] Record validation evidence and exact-test-head CI state.
+- [x] Add `TestCSSCustomPropertyWideKeywordsAcrossInheritanceLevels` for custom-property `initial`, `inherit`, and `unset` over multiple ancestor levels, including fallback consumption after initial reset.
+- [x] Add `TestCSSVarSubstitutedWideKeywordsDoNotGainAuthoredSemantics`; keyword tokens are produced through a missing-reference fallback so the test exercises literal substituted component data rather than authored custom-property-wide declarations.
+- [x] Add `TestCSSVarSubstitutedWideKeywordShorthandRespectsCascade` for invalid shorthand unset behavior, important-vs-normal declarations, and later important longhand override.
+- [x] Audit of `computeNodeStyleCached`, `applyCSSWideValue`, and shorthand candidate expansion found behavior consistent with these cases; no implementation change was justified by static review alone.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head CI for `e2ddc21cea0832bcfe1b73a9377b690b58123ab2`: [Go 50426628722](https://github.com/jilieryuyi/go-headless/actions/runs/50426628722) queued; [CSS fuzz 50426628698](https://github.com/jilieryuyi/go-headless/actions/runs/50426628698) queued. CI does not block Stage 450.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
