@@ -5294,15 +5294,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [529-stage-2-css-has-relative-comment-branches.md](development/529-stage-2-css-has-relative-comment-branches.md).
 
 
-### Stage 530 — CSS comments around the An+B `of` clause
-**Status: PLANNED**
-
-- [x] Inspected `splitCSSNthOfArgument` and `normalizeCSSNthArgument`; the scanner currently sees raw comments.
-- [ ] Add An+B / `of` comment-boundary regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 531.
-- Detailed record: [530-stage-2-css-nth-of-comment-boundaries.md](development/530-stage-2-css-nth-of-comment-boundaries.md).
 
 
 ### Stage 530 — CSS comments around the An+B `of` clause
@@ -5318,15 +5309,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [530-stage-2-css-nth-of-comment-boundaries.md](development/530-stage-2-css-nth-of-comment-boundaries.md).
 
 
-### Stage 531 — CSS comments in `:lang()` language ranges
-**Status: PLANNED**
-
-- [x] Inspected `parseCSSLanguageRanges`; it currently decodes raw branches without removing comments.
-- [ ] Add language-range comment-boundary regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 532.
-- Detailed record: [531-stage-2-css-lang-comment-boundaries.md](development/531-stage-2-css-lang-comment-boundaries.md).
 
 
 ### Stage 531 — CSS comments in `:lang()` language ranges
@@ -5344,15 +5326,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [531-stage-2-css-lang-comment-boundaries.md](development/531-stage-2-css-lang-comment-boundaries.md).
 
 
-### Stage 532 — Runtime matching for comment-aware functional selectors
-**Status: PLANNED**
-
-- [x] Reviewed existing runtime matching coverage for `:nth-child(... of ...)` and `:lang()`.
-- [ ] Add end-to-end DOM matching tests for comment-aware functional selectors.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 533.
-- Detailed record: [532-stage-2-css-functional-comment-runtime-matching.md](development/532-stage-2-css-functional-comment-runtime-matching.md).
 
 
 ### Stage 533 — Stylesheet cascade integration for comment-aware functional selectors
@@ -5364,4 +5337,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 534.
 - [ ] Clean stale duplicate PLANNED entries for completed Stages 530–532 in this roadmap.
+- Detailed record: [533-stage-2-css-functional-comment-stylesheet-cascade.md](development/533-stage-2-css-functional-comment-stylesheet-cascade.md).
+
+
+### Stage 533 — Stylesheet cascade integration for comment-aware functional selectors
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added style-element integration coverage for comment-aware `:nth-child()`, `:lang()`, and `:has()` selectors.
+- [x] Verified declarations reach intended nodes through `collectCSSRules` and `computeNodeStyle`.
+- [x] Verified quoted comment-like `:lang()` selector is rejected by stylesheet parsing.
+- [x] No additional production defect demonstrated; no production code changed in this stage.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; no runs were visible immediately after the test commit.
+- [ ] Run focused/full Go tests and vet; CI failures/queue delays do not block Stage 534.
 - Detailed record: [533-stage-2-css-functional-comment-stylesheet-cascade.md](development/533-stage-2-css-functional-comment-stylesheet-cascade.md).
