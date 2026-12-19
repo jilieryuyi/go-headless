@@ -18,6 +18,6 @@
 
 ## Progress
 - [x] Record plan before implementation.
-- [ ] Add focused tests to root `css_test.go`.
-- [ ] Update master plan and roadmap.
+- [x] Add focused tests to root `css_test.go`.
+- [x] Update master plan and roadmap.
 - [ ] Verify CI and archive results.
