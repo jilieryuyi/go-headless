@@ -11,9 +11,10 @@ Verify explicit namespace prefix resolution remains exact and stable inside `:ha
 
 ## Progress
 - [x] Reviewed namespace propagation into `:has()` candidates and compound matching.
-- [ ] Add explicit prefix type and attribute selector cases.
-- [ ] Add undeclared/case-mismatched prefix negative cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added prefixed type selectors for direct-child and descendant relative selectors.
+- [x] Added a prefixed attribute selector inside nested `:is()`.
+- [x] Added undeclared type-prefix, case-mismatched type-prefix, and case-mismatched attribute-prefix negative cases.
+- [x] No production-code defect demonstrated; existing exact-case namespace map lookup is retained.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 552 regardless of CI queue/failure.
 
@@ -23,4 +24,7 @@ Verify explicit namespace prefix resolution remains exact and stable inside `:ha
 - Unresolved prefixes never match by accidental fallback.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
+
+## Source correction
+The appended Go test initially contained an escaped raw-string delimiter from the write payload. It was corrected in a follow-up commit before CI validation.
