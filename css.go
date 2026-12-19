@@ -4247,7 +4247,7 @@ func containsCSSVarFunction(value string) bool {
 					if next <= i { i++; } else { i = next }
 					continue
 				}
-				if value[i] == '\n' || value[i] == '\n' || value[i] == '\n' { break }
+				if value[i] == '\n' || value[i] == '\r' || value[i] == '\f' { break }
 				if value[i] == quote {
 					i++
 					break
