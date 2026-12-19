@@ -5328,18 +5328,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 
-### Stage 533 — Stylesheet cascade integration for comment-aware functional selectors
-**Status: PLANNED**
-
-- [x] Inspected `parseCSS`, `collectCSSRules`, `computeNodeStyleCached`, and existing functional-selector integration tests.
-- [ ] Add stylesheet-to-computed-style regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [x] Go run 4580: Ubuntu and Windows test/vet steps passed; macOS remained queued.
-- [x] CSS Fuzz run 758 had completed relative-selector fuzzing; comment-removal fuzzing was running at last check.
-- [ ] Complete macOS and remaining CSS Fuzz phases.
-- [ ] Clean stale duplicate PLANNED entries for completed Stages 530–532 in this roadmap.
-- Detailed record: [533-stage-2-css-functional-comment-stylesheet-cascade.md](development/533-stage-2-css-functional-comment-stylesheet-cascade.md).
 
 
 ### Stage 533 — Stylesheet cascade integration for comment-aware functional selectors
@@ -5355,15 +5343,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [533-stage-2-css-functional-comment-stylesheet-cascade.md](development/533-stage-2-css-functional-comment-stylesheet-cascade.md).
 
 
-### Stage 534 — Comment-aware selector specificity and cascade precedence
-**Status: PLANNED**
-
-- [x] Inspected `selectorSpecificity`, `maxCSSSelectorListSpecificity`, and existing functional-selector cascade tests.
-- [ ] Add comment-aware specificity equivalence and cascade regression tests.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 535.
-- Detailed record: [534-stage-2-css-comment-selector-specificity-cascade.md](development/534-stage-2-css-comment-selector-specificity-cascade.md).
 
 
 ### Stage 534 — Comment-aware selector specificity and cascade precedence
@@ -5379,15 +5358,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [534-stage-2-css-comment-selector-specificity-cascade.md](development/534-stage-2-css-comment-selector-specificity-cascade.md).
 
 
-### Stage 535 — CSS string escapes and line continuations in functional selectors
-**Status: PLANNED**
-
-- [x] Inspected `tokenizeCSSSelector`, `decodeCSSString`, `parseCSSLanguageRanges`, and existing attribute-string continuation tests.
-- [ ] Add functional-string escape and continuation regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 536.
-- Detailed record: [535-stage-2-css-functional-string-escapes.md](development/535-stage-2-css-functional-string-escapes.md).
 
 
 ### Stage 535 — CSS string escapes and line continuations in functional selectors
@@ -5403,15 +5373,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [535-stage-2-css-functional-string-escapes.md](development/535-stage-2-css-functional-string-escapes.md).
 
 
-### Stage 536 — CSS comments at functional pseudo-class name boundaries
-**Status: PLANNED**
-
-- [x] Inspected pseudo-class name normalization and existing ASCII case-insensitivity/comment-adjacency tests.
-- [ ] Add functional pseudo name boundary regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 537.
-- Detailed record: [536-stage-2-css-functional-pseudo-comment-name-boundaries.md](development/536-stage-2-css-functional-pseudo-comment-name-boundaries.md).
 
 
 ### Stage 536 — CSS comments at functional pseudo-class name boundaries
@@ -5422,6 +5383,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added stylesheet cascade coverage for `:lang()`, `:nth-child()`, `:is()`, and `:has()` comment boundaries.
 - [x] No production-code defect demonstrated by source-level inspection; production code remains unchanged pending CI.
 - [x] Go run 4598: Ubuntu and Windows test/vet steps passed; macOS remained queued.
-- [x] CSS Fuzz run 761 was in progress at last check.
-- [ ] Complete macOS and CSS Fuzz validation; failures/queue delays do not block Stage 537.
+- [x] CSS Fuzz run 761 passed.
+- [ ] Complete macOS validation; failures/queue delays do not block Stage 537.
 - Detailed record: [536-stage-2-css-functional-pseudo-comment-name-boundaries.md](development/536-stage-2-css-functional-pseudo-comment-name-boundaries.md).
+
+
+### Stage 537 — Comment boundaries in CSS attribute selector flags and values
+**Status: PLANNED**
+
+- [x] Inspected existing attribute operator, escaped-string, case-flag, and malformed-selector tests.
+- [ ] Add comment-aware attribute selector regression cases.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 538.
+- Detailed record: [537-stage-2-css-attribute-selector-comment-boundaries.md](development/537-stage-2-css-attribute-selector-comment-boundaries.md).
