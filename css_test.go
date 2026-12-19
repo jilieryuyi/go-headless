@@ -13533,3 +13533,60 @@ func TestCSSBadStringCustomPropertyComputedValueIsInheritedWithoutReresolution(t
 		t.Errorf("#bad-string-override --label = %q (present=%v), want orange", got, ok)
 	}
 }
+
+
+func TestCSSBadStringCustomPropertyComputedValueInheritanceAcrossCRAndFormFeed(t *testing.T) {
+	for _, newline := range []struct {
+		name  string
+		value string
+	}{
+		{name: "CR", value: "\r"},
+		{name: "form feed", value: "\f"},
+	} {
+		t.Run(newline.name, func(t *testing.T) {
+			style := `<style>` +
+				`#bad-string-parent { --tone: teal; --label: "` + "broken" + newline.value + `var(--tone); }` +
+				`#bad-string-child { --tone: red; --local-label: var(--tone); }` +
+				`#bad-string-grandchild { --tone: purple; }` +
+				`#bad-string-override { --tone: orange; --label: var(--tone); }` +
+				`</style>`
+			html := `<!doctype html><html><head>` + style + `</head><body>` +
+				`<div id="bad-string-parent"><section id="bad-string-child"><p id="bad-string-grandchild"></p></section><p id="bad-string-override"></p></div>` +
+				`</body></html>`
+			doc, err := parseDocument(strings.NewReader(html))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			wantInherited := `"broken` + newline.value + `teal`
+			for _, id := range []string{"bad-string-parent", "bad-string-child", "bad-string-grandchild"} {
+				computed, err := doc.ComputedStyle("#" + id)
+				if err != nil {
+					t.Fatalf("ComputedStyle(#%s): %v", id, err)
+				}
+				if got, ok := computed.Get("--label"); !ok || got != wantInherited {
+					t.Errorf("#%s --label = %q (present=%v), want inherited computed value %q", id, got, ok, wantInherited)
+				}
+			}
+
+			child, err := doc.ComputedStyle("#bad-string-child")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, ok := child.Get("--tone"); !ok || got != "red" {
+				t.Errorf("child --tone = %q (present=%v), want red", got, ok)
+			}
+			if got, ok := child.Get("--local-label"); !ok || got != "red" {
+				t.Errorf("child --local-label = %q (present=%v), want red", got, ok)
+			}
+
+			override, err := doc.ComputedStyle("#bad-string-override")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, ok := override.Get("--label"); !ok || got != "orange" {
+				t.Errorf("local --label = %q (present=%v), want orange", got, ok)
+			}
+		})
+	}
+}
