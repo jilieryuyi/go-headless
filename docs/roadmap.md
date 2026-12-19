@@ -6885,3 +6885,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted matching, canonical serialization, specificity, and computed-style cascade.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - [Stage 627 — CSS nth An+B sign and whitespace normalization](development/627-stage-2-css-nth-anb-sign-whitespace-normalization.md)
+
+
+## Recent CSS selector progress — Stage 628
+
+- [x] Added direct parser regression tests for malformed An+B formulas and incomplete nth-filter clauses.
+- [x] Added valid neighboring formulas and comment normalization cases to guard against over-rejection.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [Stage 628 — Reject malformed CSS An+B formulas](development/628-stage-2-css-reject-malformed-nth-anb-formulas.md)
