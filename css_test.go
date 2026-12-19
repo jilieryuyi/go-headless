@@ -20122,3 +20122,57 @@ func TestCSSNamespacedUnicodeAttributeRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNamespacedUnicodeAttributeValueRoundTrip(t *testing.T) {
+	const namespaces = `@namespace u "urn:unicode";`
+	cases := []struct {
+		name     string
+		value    string
+		selector string
+	}{
+		{name: "literal Latin", value: "café", selector: `[u|data-label="café"]`},
+		{name: "escaped Latin", value: "café", selector: `[u|data-label="caf\\00e9"]`},
+		{name: "literal CJK", value: "東京", selector: `[u|data-label="東京"]`},
+		{name: "escaped CJK", value: "東京", selector: `[u|data-label="\\6771\\4eac "]`},
+		{name: "literal combining mark", value: "e\u0301", selector: `[u|data-label="é"]`},
+		{name: "escaped combining mark", value: "e\u0301", selector: `[u|data-label="e\\0301 "]`},
+		{name: "literal astral code point", value: "🚀", selector: `[u|data-label="🚀"]`},
+		{name: "escaped astral code point", value: "🚀", selector: `[u|data-label="\\1f680 "]`},
+		{name: "replacement rune", value: "�", selector: `[u|data-label="\\fffd "]`},
+		{name: "nested functional selector", value: "東京🚀", selector: `:is([u|data-label="東京🚀"], [u|data-label="missing"])`},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Namespace: "urn:unicode", Key: "data-label", Val: tc.value}},
+			}
+			source := namespaces + tc.selector + ` { color: purple; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			if !original[0].selectors[0].matches(node) {
+				t.Fatalf("original namespaced Unicode value selector %q did not match %q", tc.selector, tc.value)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: purple; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(node) {
+				t.Errorf("round-trip selector %q did not match %q", serialized, tc.value)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(node, roundTrip)["color"]; got != "purple" {
+				t.Errorf("round-trip computed color = %q, want purple", got)
+			}
+		})
+	}
+}
