@@ -5374,8 +5374,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified comment-bearing `:has()` retains its higher specificity and wins the cascade.
 - [x] No production-code defect demonstrated; production code remains unchanged.
 - [x] Go run 4587: Ubuntu and Windows passed; macOS remained queued.
-- [x] CSS Fuzz run 759 was in progress at last check.
-- [ ] Complete macOS and CSS Fuzz validation.
+- [x] CSS Fuzz run 759 passed.
+- [ ] Complete macOS validation.
 - Detailed record: [534-stage-2-css-comment-selector-specificity-cascade.md](development/534-stage-2-css-comment-selector-specificity-cascade.md).
 
 
@@ -5398,8 +5398,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Exercised direct selector matching and stylesheet computed-style application.
 - [x] No production-code defect demonstrated; tokenizer and string decoder passed new cases on Ubuntu.
 - [x] Go run 4592: Ubuntu and Windows passed; macOS remained queued at last check.
-- [x] CSS Fuzz run 760 was queued at last check.
-- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 536.
+- [x] CSS Fuzz run 760 passed.
+- [ ] Complete macOS validation; failures/queue delays do not block Stage 536.
 - Detailed record: [535-stage-2-css-functional-string-escapes.md](development/535-stage-2-css-functional-string-escapes.md).
 
 
