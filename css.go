@@ -1579,18 +1579,23 @@ func splitCSSAttributeNamespace(name string) (prefix, localName string, qualifie
 // continuation and contributes no character to the resulting value.
 func encodeCSSAttributeName(name string) string {
 	var result strings.Builder
+	first := true
 	for _, r := range name {
-		// Attribute names are decoded before being serialized back into the
-		// selector grammar. Re-escape every character that the attribute
-		// scanner could otherwise reinterpret as a delimiter or token boundary.
-		switch r {
-		case ']', '=', '~', '|', '^', '$', '*', '"', '\'', '\\', ' ', '\t', '\n', '\r', '\f':
+		// Attribute names are decoded before serialization. Keep only code
+		// points that are valid at this identifier position; escaping every
+		// other rune also protects colons, brackets, and selector punctuation.
+		valid := isCSSNameChar(r)
+		if first {
+			valid = isCSSNameStart(r) || r == '-'
+		}
+		if !valid {
 			result.WriteByte('\\')
 			result.WriteString(strconv.FormatInt(int64(r), 16))
 			result.WriteByte(' ')
-		default:
+		} else {
 			result.WriteRune(r)
 		}
+		first = false
 	}
 	return result.String()
 }
