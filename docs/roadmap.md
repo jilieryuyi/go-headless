@@ -4427,3 +4427,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
 - [ ] Focused/full tests and vet not independently run; exact test-head `49977ac63ac56a5da9ad306f297af17d1030852e`: [Go 50426817590](https://github.com/jilieryuyi/go-headless/actions/runs/50426817590) queued; [CSS fuzz 50426817651](https://github.com/jilieryuyi/go-headless/actions/runs/50426817651) in progress. CI does not block Stage 451.
 - Detailed record: [450-stage-2-css-custom-property-fallback-dependency-cycles.md](development/450-stage-2-css-custom-property-fallback-dependency-cycles.md).
+
+### Stage 451 — CSS var() escaped identifiers and token-boundary safety
+**Status: PLANNED**
+
+- [ ] Audit escaped function identifiers, escaped custom-property names, and identifier-boundary handling.
+- [ ] Test escaped `var()` and escaped custom-property references resolving correctly.
+- [ ] Test lookalike identifiers and quoted `var(...)` text remain literal and do not create dependencies.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 452.
+- Detailed record: [451-stage-2-css-var-escaped-identifiers-and-token-boundaries.md](development/451-stage-2-css-var-escaped-identifiers-and-token-boundaries.md).
