@@ -18,9 +18,11 @@ Investigate the recurring Go CI failures in variable-backed shorthand expansion.
 - [x] Go [50435268341](https://github.com/jilieryuyi/go-headless/actions/runs/50435268341) showed repeated failures in variable-backed shorthand component validation, cascade priority, and border-width expansion on Ubuntu/Windows, separate from the bad-string fixture issue.
 - [x] Narrowed the active failure family to shorthand expansion order: Go run [50435593806](https://github.com/jilieryuyi/go-headless/actions/runs/50435593806) reports variable-backed `margin`/`border-width` declarations losing against earlier longhands, including `TestCSSVarBoxModelShorthandPreservesCascadeMetadata` and `TestCSSVarBorderShorthandPreservesWidthCascadeMetadata`.
 - [ ] Add temporary diagnostic assertions for parsed declaration order and computed candidate metadata to isolate whether the loss occurs during parsing, substitution, or `applyCandidate`.
-- [ ] Implement and test the narrow correction.
+- [x] Root cause: the shorthand-expansion loop seeded `computedCandidates` and expanded shorthands in the same map iteration. When a shorthand was visited before an explicit longhand, the later unconditional copy of that longhand overwrote the cascade-winning expanded candidate; the opposite map order happened to work.
+- [x] Split the operation into two passes: copy all authored candidates first, then expand variable-backed shorthands using `applyCandidate` so importance, specificity, stylesheet order, and declaration order are compared consistently.
+- [x] Added a 128-iteration repeated-computation regression for margin and important border-width shorthand cascade stability in root `css_test.go`.
 - [ ] Record exact-head CI outcomes.
 
 ## Status
 
-IN PROGRESS; DIAGNOSTICS SHOW MARGIN SHORTHAND RESOLVES CORRECTLY IN THE LATEST RUN, BORDER-WIDTH CASCADE STILL NEEDS ISOLATION.
+IMPLEMENTED; EXACT-HEAD VALIDATION PENDING.
