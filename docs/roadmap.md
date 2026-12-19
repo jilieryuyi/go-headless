@@ -3743,3 +3743,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated valid/invalid prefix regressions in css_test.go (`dcf61c6`).
 - [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `dcf61c6f420083f695aabc60f38e2cbafb873ff3`; CI does not block Stage 389.
 - Detailed record: [388-stage-2-css-namespace-prefix-start-validation.md](development/388-stage-2-css-namespace-prefix-start-validation.md).
+
+
+### Stage 389 — Tokenize escaped namespace URL function names
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify literal-only URL function recognition.
+- [ ] Recognize escaped CSS identifiers decoding to url().
+- [ ] Add colocated escaped URL function regressions in css_test.go.
+- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 390.
+- Detailed record: [389-stage-2-css-namespace-url-function-tokenization.md](development/389-stage-2-css-namespace-url-function-tokenization.md).
