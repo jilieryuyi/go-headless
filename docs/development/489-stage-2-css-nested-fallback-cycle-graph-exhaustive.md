@@ -19,7 +19,9 @@ Extend the exhaustive cycle-graph oracle to dependency references nested inside 
 - [x] Encoded each edge as a missing outer reference with a nested fallback target; alternated `v/**/ar` and escaped/comment-elided `v\\61/**/r` identifiers.
 - [x] Compared exact cycle membership for every node against an independent breadth-first reachability oracle; no mismatch was exposed, so production code remains unchanged.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact implementation/test head `ec8382bfb84f8a6e8799ed7dd564d6d6064bab62`: Go [50432656944](https://github.com/jilieryuyi/go-headless/actions/runs/50432656944) queued; CSS fuzz [50432656922](https://github.com/jilieryuyi/go-headless/actions/runs/50432656922) queued.
+- [x] Initial CSS fuzz [50432656922](https://github.com/jilieryuyi/go-headless/actions/runs/50432656922) exposed a Go syntax error in the test's ordinary string literal (`v\\61/**/r` was not escaped for Go).
+- [x] Corrected the Go string literal in follow-up commit `a0087236ae48812d272815339b8b30e0edb9cafa`; CSS source text now contains the intended CSS escape.
+- [ ] Revalidation on corrected exact head: Go [50432835232](https://github.com/jilieryuyi/go-headless/actions/runs/50432835232) queued; CSS fuzz [50432835330](https://github.com/jilieryuyi/go-headless/actions/runs/50432835330) queued.
 
 ## Status
 
