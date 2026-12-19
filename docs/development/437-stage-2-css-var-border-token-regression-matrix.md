@@ -17,8 +17,8 @@ Consolidate edge-case coverage for border shorthand token classification so widt
 - [x] Stages 426–436 cover border width tokens, ambiguity, fallback, cascade, and CSS-wide keywords.
 - [x] Add `TestCSSVarBorderShorthandWhitespaceAndFallbackRegressionMatrix` in root `css_test.go` for tab/newline token boundaries, nested fallback width extraction, multiple-width rejection, and CSS-wide keyword rejection.
 - [x] Source audit confirms `splitCSSWhitespace` and `isCSSBorderWidthComponent` preserve the intended supported-subset behavior; no implementation change was warranted by this regression matrix.
-- [ ] Record focused/full tests and vet when execution evidence is available.
-- [ ] Record exact-head Go CI and CSS fuzz results independently.
+- [ ] Focused/full tests and vet: not independently run in this environment; no local execution claim.
+- [ ] Exact-head Go CI run [50424126906](https://github.com/jilieryuyi/go-headless/actions/runs/50424126906) and CSS fuzz run [50424127001](https://github.com/jilieryuyi/go-headless/actions/runs/50424127001) are queued for test commit `2a157e1550cc22a2977fa9a80f1a9048948a4792`.
 
 ## Status
 
