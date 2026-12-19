@@ -1,6 +1,6 @@
 # Stage 608 — Triage CSS selector CI regressions
 
-**Status: IN PROGRESS; MULTIPLE FIXES COMMITTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; UBUNTU/WINDOWS PASSED; MACOS/FUZZ PENDING**
 
 ## Trigger
 Stage 604 Go workflow [50454054212](https://github.com/jilieryuyi/go-headless/actions/runs/50454054212) failed on Ubuntu and Windows during `Test without CGO`; macOS remained queued at inspection. The CSS relative-selector Fuzz workflow [50454054255](https://github.com/jilieryuyi/go-headless/actions/runs/50454054255) completed successfully.
@@ -24,8 +24,9 @@ These failures are observed on the Stage 604 test-only commit, before Stages 605
 - [x] Corrected `:has()` relative selector-list parsing to reject any invalid or comment-only branch; nested `:has()` remains rejected. This follows unforgiving relative-selector-list semantics (commit `5e6666b`).
 - [x] Fixed mixed `+ ... ~ ...` traversal classification to detect general-sibling combinators anywhere in a relative chain (commit `14b164b`); isolated mixed-sibling test fixtures to prevent unrelated scenarios sharing later siblings.
 - [x] Corrected test-only escape literals and computed-style defaults in the Stage 605–607 tests; corrected the specificity expectation for `section:nth-last-child(odd of :has(> #target))` and removed the forbidden nested-`:has()` specificity case.
-- [ ] Latest exact-head Go run [50455409145](https://github.com/jilieryuyi/go-headless/actions/runs/50455409145) is running on Ubuntu/Windows with macOS queued; CSS Fuzz run [50455409140](https://github.com/jilieryuyi/go-headless/actions/runs/50455409140) was queued at inspection. Do not mark validation complete until all relevant checks finish.
-- [ ] Remaining namespace at-rule comments, escaped namespace alias identity, escaped class identifiers, and escaped attribute delimiter cases remain under investigation; continue without blocking Stage 610.
+- [x] Exact-head Go run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu and Windows passed; macOS remained queued at last inspection. CSS Fuzz run [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447) remained in progress.
+- [x] Resolved namespace URI token boundaries, escaped/plain namespace prefix alias identity, escaped punctuation serialization, and the previously failing escaped attribute delimiter and escaped class identifier paths. Stage 611 adds a direct end-to-end regression for the complete punctuation marker set.
+- [ ] Final exact-head Go/CSS Fuzz and macOS validation remain pending; continue Stage 612 without blocking on queue delays.
 
 ## Constraints
 - Continue directly on `main`.
