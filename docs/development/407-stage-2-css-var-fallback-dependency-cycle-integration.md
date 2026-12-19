@@ -17,10 +17,11 @@ Verify that custom-property dependency edges are collected from nested fallback 
 
 - [x] Confirmed the current `main` baseline at `e7b001723a9db614aedce0c978cbcf361ffc1b29`; Stage 406 is implemented with validation pending.
 - [x] Inspected the resolver and existing tests: fallback references are intended dependency edges, but the new stage will exercise graph membership and computed-style integration specifically for fallback-only paths.
-- [ ] Add root `css_test.go` regressions for fallback-only cycles, nested fallback references, acyclic controls, and document-level recovery.
-- [ ] Fix any demonstrated implementation defect and run focused Go tests where execution is available.
-- [ ] Record exact-head Go CI and CSS fuzz outcomes separately; CI failure or delay does not block Stage 408.
+- [x] Add `TestCSSCustomPropertyCycleGraphIncludesFallbackOnlyEdges` in root `css_test.go` for nested fallback-only cycles, cycles inside simple blocks, acyclic fallback controls, and unrelated properties (`ad48c34`).
+- [x] Add `TestCSSFallbackOnlyCustomPropertyCycleAllowsOuterUseSiteRecovery` in root `css_test.go` for computed-style recovery through an outer fallback and nested acyclic fallback substitution (`ad48c34`).
+- [x] Existing dependency scanner, graph, and resolver paths align under these regression scenarios; no `css.go` change was justified by inspection.
+- [ ] Go CI [50420297264](https://github.com/jilieryuyi/go-headless/actions/runs/50420297264) and CSS fuzz [50420297131](https://github.com/jilieryuyi/go-headless/actions/runs/50420297131) are queued for `ad48c34`. Local Go tests/vet have not been run in this environment. CI does not block Stage 408.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
