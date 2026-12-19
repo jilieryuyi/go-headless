@@ -26,3 +26,7 @@ Verify namespace prefixes retain CSS identifier case sensitivity from declaratio
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI correction
+The first exact-head CSS Fuzz run (50446009971) exposed a Go source syntax error in the newly appended raw-string fixtures: escaped backtick delimiters had been written literally. The delimiters were corrected in `css_test.go` and a new commit was pushed. Revalidation is pending on the corrected head.
