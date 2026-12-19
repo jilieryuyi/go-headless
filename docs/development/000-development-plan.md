@@ -5880,3 +5880,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify disabled fieldset/first-legend and optgroup behavior, plus options under a disabled select.
 - [ ] Assert match sets, specificity, serialization round-trip, and computed-style cascade; validate CI without blocking Stage 651.
 - Detailed plan: [650-stage-2-css-enabled-disabled-functional-selectors.md](650-stage-2-css-enabled-disabled-functional-selectors.md).
+
+
+### Stage 650 implementation update
+
+- [x] Added enabled/disabled coverage for first-legend exemptions, disabled fieldset descendants, optgroups, and options under disabled selects.
+- [x] Covered `:is()`, `:where()`, `:not()`, and `:has()` with match-set, specificity, serialization, and cascade assertions.
+- [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
