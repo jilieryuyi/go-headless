@@ -17559,3 +17559,54 @@ func TestCSSAttributeNamespaceNameNormalizationWithComments(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSAttributeValueEscapesAndMatchingFlags verifies CSS string escapes
+// decode correctly while comment-like text remains literal under i and s.
+func TestCSSAttributeValueEscapesAndMatchingFlags(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		value    string
+		want     bool
+	}{
+		{
+			name:     "ascii insensitive escaped plus",
+			selector: `section:has(> [data-value="literal /* .x */ A\2b B" i])`,
+			value:    "literal /* .x */ a+b",
+			want:     true,
+		},
+		{
+			name:     "case sensitive exact escaped plus",
+			selector: `section:has(> [data-value="literal /* .x */ A\2b B" s])`,
+			value:    "literal /* .x */ A+B",
+			want:     true,
+		},
+		{
+			name:     "case sensitive rejects different case",
+			selector: `section:has(> [data-value="literal /* .x */ A\2b B" s])`,
+			value:    "literal /* .x */ a+b",
+			want:     false,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+			child := &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Key: "data-value", Val: tc.value}},
+			}
+			child.Parent = anchor
+			anchor.FirstChild = child
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
+			}
+			if got := rules[0].selectors[0].matches(anchor); got != tc.want {
+				t.Errorf("selector %q match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
