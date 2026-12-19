@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/dop251/goja"
 )
 
 // Page represents one top-level browsing context.
@@ -17,6 +19,8 @@ type Page struct {
 	userAgent    string
 	renderConfig RenderConfig
 	document     *Document
+	jsRuntime    *goja.Runtime
+	jsBridge     *jsDOMBridge
 	current      *url.URL
 	status       int
 	headers      http.Header
@@ -89,10 +93,13 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if resp.Request != nil && resp.Request.URL != nil {
 		finalURL = resp.Request.URL
 	}
-	if err := p.executeDocumentScripts(ctx, doc, finalURL); err != nil {
+	runtime, bridge, err := p.executeDocumentScripts(ctx, doc, finalURL)
+	if err != nil {
 		return err
 	}
 	p.document = doc
+	p.jsRuntime = runtime
+	p.jsBridge = bridge
 	p.current = finalURL
 	p.status = resp.StatusCode
 	p.headers = resp.Header.Clone()
