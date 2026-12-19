@@ -19592,3 +19592,43 @@ func TestCSSAttributeNamespaceAliasRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSAttributeNamePunctuationRoundTrip verifies canonical encoding
+// escapes digits and punctuation that are invalid in CSS identifier positions.
+func TestCSSAttributeNamePunctuationRoundTrip(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "1data", Val: "one"},
+			{Key: "data[part]", Val: "bracket"},
+			{Key: "data(part)", Val: "paren"},
+			{Key: "data.name", Val: "dot"},
+			{Key: "data#id", Val: "hash"},
+			{Key: "xml:lang", Val: "fr"},
+		},
+	}
+	selectors := []string{
+		`[\31 data="one"]`,
+			`[data\5b part\5d ="bracket"]`,
+				`[data\28 part\29 ="paren"]`,
+					`[data\2e name="dot"]`,
+						`[data\23 id="hash"]`,
+							`[xml\:lang="fr"]`,
+	}
+	for _, source := range selectors {
+		parsed := parseSelectorList(source)
+		if len(parsed) != 1 || !parsed[0].matches(node) {
+			t.Fatalf("original selector %q did not parse and match", source)
+		}
+		serialized := serializeCSSSelectorList(parsed)
+		reparsed := parseSelectorList(serialized)
+		if len(reparsed) != 1 || !reparsed[0].matches(node) {
+			t.Errorf("round-trip selector %q did not match", serialized)
+		}
+		if got, want := selectorSpecificity(reparsed[0]), (cssSpecificity{classes: 1}); got != want {
+			t.Errorf("round-trip specificity for %q = %+v, want %+v", serialized, got, want)
+		}
+	}
+}
