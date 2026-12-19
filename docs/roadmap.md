@@ -4477,3 +4477,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was required.
 - [ ] Focused/full tests and vet not independently run; test-head `df604bab0108ee1d2879d68a50420d7491909ffe` (escaped-name fixture corrected): CSS has relative-selector fuzz queued [50427411533](https://github.com/jilieryuyi/go-headless/actions/runs/50427411533); Go queued [50427411530](https://github.com/jilieryuyi/go-headless/actions/runs/50427411530). CI does not block Stage 456.
 - Detailed record: [455-stage-2-css-custom-property-case-sensitivity.md](development/455-stage-2-css-custom-property-case-sensitivity.md).
+
+### Stage 456 — CSS custom-property inheritance after computed-value invalidation
+**Status: PLANNED**
+
+- [ ] Audit inherited custom-property snapshot/restore during computed-value invalidation.
+- [ ] Test invalid local declarations restoring the parent's computed custom-property value through multiple descendants.
+- [ ] Test valid fallback overrides and explicit `inherit`, `unset`, and `initial`.
+- [ ] Test descendants of a parent whose custom property is itself invalid.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 457.
+- Detailed record: [456-stage-2-css-custom-property-inheritance-and-invalid-at-computed-value-time.md](development/456-stage-2-css-custom-property-inheritance-and-invalid-at-computed-value-time.md).
