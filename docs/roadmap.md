@@ -4609,3 +4609,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated by the audit.
 - [ ] Focused/full tests and vet not independently run; test-head `69d2ac3bb01b251edd9df893fe05e817c1b33e08`: CSS has relative-selector fuzz queued [50428634988](https://github.com/jilieryuyi/go-headless/actions/runs/50428634988); Go queued [50428635008](https://github.com/jilieryuyi/go-headless/actions/runs/50428635008). CI does not block Stage 469.
 - Detailed record: [468-stage-2-css-cycle-recovery-through-descendants.md](development/468-stage-2-css-cycle-recovery-through-descendants.md).
+
+### Stage 469 — Comment-separated CSS var() function tokens
+**Status: PLANNED**
+
+- [ ] Audit comment handling between var function identifiers and opening parentheses.
+- [ ] Test cycle detection when comments appear between var and its opening parenthesis.
+- [ ] Test acyclic substitution and nested fallback behavior with comment-separated function tokens.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 470.
+- Detailed record: [469-stage-2-css-comment-separated-var-function-tokens.md](development/469-stage-2-css-comment-separated-var-function-tokens.md).
