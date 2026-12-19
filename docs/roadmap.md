@@ -6594,3 +6594,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted matching, specificity, and computed style after parse/serialize/parse; no production defect demonstrated.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation for test commit `27209cb78d15998c6bd866eb41c3ed108fa823e1` remain pending; CI does not block Stage 607.
 - Detailed record: [606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md](development/606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md).
+
+
+### Stage 607 — Escaped CSS attribute-selector modifiers
+**Status: PLANNED**
+
+- [x] Audited modifier suffix parsing and identified that raw `i`/`s` tokens are not CSS-escape-decoded.
+- [ ] Add uppercase and escaped modifier coverage in `css_test.go`; correct parser behavior if confirmed.
+- [ ] Verify namespaced attribute matching and computed style after parse/serialize/parse.
+- Detailed record: [607-stage-2-css-escaped-attribute-selector-modifiers.md](development/607-stage-2-css-escaped-attribute-selector-modifiers.md).
