@@ -6867,3 +6867,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified direct and nested matching, specificity, selector serialization, and computed style.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - Detailed record: [623-stage-2-css-nth-filter-namespace-comment-roundtrip.md](development/623-stage-2-css-nth-filter-namespace-comment-roundtrip.md).
+
+
+## Recent CSS selector progress — Stage 626
+
+- [x] Added overflow-boundary regression coverage for CSS An+B formulas using the minimum signed machine integer offset.
+- [x] Covered positive/negative coefficients and forward/reverse structural indexing.
+- [x] Asserted matching, specificity, selector round-trip, and computed-style behavior.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
+- [Stage 626 — CSS nth An+B integer boundaries](development/626-stage-2-css-nth-anb-integer-boundaries.md)
