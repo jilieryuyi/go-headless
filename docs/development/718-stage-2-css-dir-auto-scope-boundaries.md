@@ -17,7 +17,7 @@ The HTML Standard defines directionality for `dir=auto` and `bdi`; see [WHATWG H
 - [x] Keep script, style, and textarea descendants out of the ancestor scan.
 - [x] Keep CSS regression tests beside the CSS module in root `css_test.go`.
 - [x] Verify exact-head Go test/vet on Ubuntu, macOS, and Windows (run [50487749199](https://github.com/jilieryuyi/go-headless/actions/runs/50487749199)).
-- [ ] Verify the bounded CSS relative-selector Fuzz workflow independently (run [50487749178](https://github.com/jilieryuyi/go-headless/actions/runs/50487749178), still in progress).
+- [x] Verify the bounded CSS relative-selector Fuzz workflow independently (run [50487749178](https://github.com/jilieryuyi/go-headless/actions/runs/50487749178), all five fuzz steps passed).
 
 ## Implementation
 
@@ -32,4 +32,4 @@ The HTML Standard defines directionality for `dir=auto` and `bdi`; see [WHATWG H
 - [x] Production change committed: `724ca2766311b1b5641be9b4de811e361bc1c01b`.
 - [x] Regression tests committed: `d05c9668940e646813f205db2aceb34a2f1c422f`.
 - [x] Exact-head Go Test/Vet passed on all three platforms in run [50487749199](https://github.com/jilieryuyi/go-headless/actions/runs/50487749199).
-- [ ] CSS fuzz run [50487749178](https://github.com/jilieryuyi/go-headless/actions/runs/50487749178) remains in progress; continue development independently.
+- [x] CSS fuzz run [50487749178](https://github.com/jilieryuyi/go-headless/actions/runs/50487749178) passed all five fuzz steps; development continued independently.
