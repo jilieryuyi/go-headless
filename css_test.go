@@ -8890,3 +8890,32 @@ func TestCSSNamespaceAtRuleRejectsEscapedURLFunctionLookalikes(t *testing.T) {
 		}
 	}
 }
+
+func TestCSSNamespaceURLFunctionAcceptsEscapedFunctionNames(t *testing.T) {
+	for _, statement := range []string{
+		`@namespace url("urn:literal");`,
+			`@namespace u\\72l("urn:escaped-hex-middle");`,
+			`@namespace \\75rl("urn:escaped-hex-leading");`,
+			`@namespace U\\72L("urn:escaped-mixed-case");`,
+			`@namespace p u\\72l("urn:prefixed-escaped");`,
+	} {
+		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
+		if !ok || uri == "" {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %q, %v, %v), want valid URL function", statement, prefix, uri, isDefault, ok)
+		}
+	}
+}
+
+func TestCSSNamespaceURLFunctionRejectsEscapedLookalikes(t *testing.T) {
+	for _, statement := range []string{
+			`@namespace urlx("urn:lookalike");`,
+				`@namespace u\\72lx("urn:lookalike");`,
+				`@namespace xurl("urn:lookalike");`,
+				`@namespace u\\72l "urn:not-a-function";`,
+				`@namespace u\\72l("urn:missing-close";`,
+	} {
+		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
+		}
+	}
+}
