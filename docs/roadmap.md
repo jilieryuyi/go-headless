@@ -4700,11 +4700,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [477-stage-2-css-bad-string-newline-recovery.md](development/477-stage-2-css-bad-string-newline-recovery.md).
 
 ### Stage 478 — Preserve computed custom-property values across inheritance boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test bad-string recovery followed by var() resolution inside custom properties.
-- [ ] Verify ancestor computed values are inherited unchanged despite descendant dependency overrides.
-- [ ] Cover grandchild inheritance and local custom-property override in root `css_test.go`.
-- [ ] Fix implementation only if end-to-end tests demonstrate incorrect behavior.
-- [ ] Record exact test-head CI; CI does not block Stage 479.
+- [x] Test bad-string recovery followed by var() resolution inside custom properties.
+- [x] Verify ancestor computed values are inherited unchanged despite descendant dependency overrides.
+- [x] Cover grandchild inheritance, local dependency override, and local custom-property override in root `css_test.go`.
+- [x] No implementation mismatch found; no implementation change required.
+- [ ] Focused/full tests and vet not independently run; test-head `5d3ffdd60a5b72d3365c952dc2d603c1dedbd89d`: Go queued [50430098869](https://github.com/jilieryuyi/go-headless/actions/runs/50430098869). CI does not block Stage 479.
 - Detailed record: [478-stage-2-css-custom-property-computed-inheritance.md](development/478-stage-2-css-custom-property-computed-inheritance.md).
