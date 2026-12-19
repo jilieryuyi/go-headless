@@ -3790,7 +3790,7 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 504
 
 ### Stage 504 — Defer property grammar validation for var()-backed declarations
-**Status: IMPLEMENTED; CI VALIDATION PENDING**
+**Status: TARGETED REGRESSIONS PASS; FULL CI HAS OTHER FAILURES**
 
 - [x] Defer property-specific grammar validation when a structurally valid declaration contains a real `var()` function.
 - [x] Preserve eager property-specific validation for declarations without `var()`.
@@ -3807,7 +3807,7 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 505
 
 ### Stage 505 — CSS namespace escaped-prefix and URL-function token boundaries
-**Status: IMPLEMENTED; CI VALIDATION PENDING**
+**Status: TARGETED NAMESPACE REGRESSIONS PASS; FULL CI HAS OTHER FAILURES**
 
 - [x] Fix namespace prefix scanning after a hex escape consumes its whitespace terminator before a quoted namespace URI.
 - [x] Correct doubled-backslash raw-string fixtures for escaped URL function names and whitespace-separated lookalikes.
@@ -3834,7 +3834,7 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 507
 
 ### Stage 507 — Preserve single-pass CSS comment removal across stylesheet parsing
-**Status: IMPLEMENTED; CI VALIDATION PENDING**
+**Status: COMMENT REGRESSIONS PASS; FULL CI HAS VAR TEST FAILURES**
 
 - [x] Scan raw stylesheet structure before removing comments from each extracted statement/header/body.
 - [x] Keep declaration boundary scanning aware of an unterminated joined opener so the resulting custom-property token stream is preserved as `/*;` without stripping it a second time.
@@ -3855,3 +3855,16 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Verify exact-head Go tests on all platforms, CSS Fuzz, and vet where available.
 - [ ] Continue Stage 509 for escaped var() identifiers and any remaining comment-scanner regressions; CI failures do not block progress.
 - Detailed record: [508-stage-2-css-malformed-custom-property-component-values.md](508-stage-2-css-malformed-custom-property-component-values.md).
+
+
+## Incremental development plan — Stage 508
+
+### Stage 508 — Verify escaped var() identifiers and malformed-token dependency recovery
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
+
+- [x] Confirm escaped `var()` function names and escaped custom-property names resolve correctly when the referenced property is inherited from a common ancestor.
+- [x] Correct sibling-scope test setup so a custom property is defined on the shared parent rather than only on a sibling.
+- [x] Correct malformed declaration expectation: a parse-invalid child custom-property declaration is discarded, so the inherited parent value remains available to dependent declarations.
+- [ ] Verify exact-head Go [50439040202](https://github.com/jilieryuyi/go-headless/actions/runs/50439040202) and CSS Fuzz [50439040187](https://github.com/jilieryuyi/go-headless/actions/runs/50439040187).
+- CI failures do not block Stage 509.
+- Detailed record: [508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md](508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md).
