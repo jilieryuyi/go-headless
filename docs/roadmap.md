@@ -8888,3 +8888,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [~] Stage 743 — added nested `bdi` `dir` attribute mutation coverage; Go Test/Vet passed and CSS fuzz running [50493966546](https://github.com/jilieryuyi/go-headless/actions/runs/50493966546) [50493966566](https://github.com/jilieryuyi/go-headless/actions/runs/50493966566). Record: [743-stage-2-css-dir-nested-bdi-attribute-mutation.md](development/743-stage-2-css-dir-nested-bdi-attribute-mutation.md).
 
+
+
+- [ ] Stage 744 — test interleaved `bdi` and `dir=auto` containers in both nesting orders, including live text changes that must remain isolated across boundaries. Record: [744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md](development/744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md).
