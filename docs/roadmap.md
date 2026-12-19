@@ -6052,11 +6052,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 574 remains validation-pending; continue Stage 575 regardless of CI delays.
 
 ### Stage 575 — Attribute value escapes and comments
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed attribute value parsing, CSS string decoding, and `i` / `s` flags.
-- [x] Planned escaped delimiter and comment-like value cases under both matching flags.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSAttributeValueEscapesAndMatchingFlags` in root `css_test.go` for escaped plus signs and literal comment-like text under `i` and `s` flags.
+- [x] Asserted ASCII-insensitive success, exact case-sensitive success, and mismatched case-sensitive failure.
+- [x] No production change indicated; existing string escape decoding and attribute matching flags cover these cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 576 regardless of CI queue/failure.
 - Detailed record: [575-stage-2-css-attribute-value-escape-comments.md](development/575-stage-2-css-attribute-value-escape-comments.md).
+
+
+### CI update — Stage 575
+- Go [50450038550](https://github.com/jilieryuyi/go-headless/actions/runs/50450038550): queued.
+- CSS relative-selector Fuzz [50450038542](https://github.com/jilieryuyi/go-headless/actions/runs/50450038542): queued.
+- Stage 575 remains validation-pending; continue Stage 576 regardless of CI delays.
+
+### Stage 576 — Attribute Unicode case matching
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed attribute matching for non-ASCII values and ASCII-only case folding.
+- [x] Planned `i`, `s`, and default matching cases with non-ASCII values and escaped Unicode strings.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 577 regardless of CI queue/failure.
+- Detailed record: [576-stage-2-css-attribute-unicode-case-matching.md](development/576-stage-2-css-attribute-unicode-case-matching.md).
