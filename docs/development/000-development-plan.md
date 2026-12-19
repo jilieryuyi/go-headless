@@ -7235,3 +7235,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests colocated and update architecture documentation.
 - [ ] Run CGO-disabled tests/vet and record CI independently of further development.
 - Detailed record: [771-stage-javascript-dom-node-construction.md](771-stage-javascript-dom-node-construction.md).
+
+### Stage 771 — JavaScript DOM node construction
+
+- [x] Archive DOM construction plan before implementation.
+- [x] Add Document.CreateElement, same-document-safe Element.AppendChild/RemoveChild, and JS create/append/remove bridge methods.
+- [x] Add colocated document_test.go and page_test.go coverage for JS-created nodes and OnLoad ordering.
+- [ ] Update exact-head CI verification after documentation changes.
+- Detailed record: [771-stage-javascript-dom-node-construction.md](771-stage-javascript-dom-node-construction.md).
