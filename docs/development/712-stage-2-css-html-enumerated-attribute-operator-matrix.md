@@ -32,5 +32,5 @@ The CSS attribute matcher applies ASCII-insensitive value comparison by default 
 - [x] Added `TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues` to root `css_test.go` (commit `a1c28b62947bb695a5a432262a0cb04b71b45edb`).
 - [x] Reviewed existing matcher semantics; test-only coverage was appropriate, with no production change required.
 - [x] Initial CI run `50484842633` exposed only a fixture assertion problem: `opacity` is present in computed default styles, so its presence did not prove selector matching.
-- [x] Replaced `opacity`/`visibility` assertions with non-default `word-spacing`/`letter-spacing` declarations (commit `ba760f2909532ce494c49ec753ec6564ff5fd403`).
-- [ ] Corrected-head Go test/vet run `50484961093` and CSS fuzz run `50484961126` are queued.
+- [x] Replaced `opacity`/`visibility` with `word-spacing`/`letter-spacing`; follow-up CI showed computed styles still include initial `word-spacing`, so the negative assertion now checks that the value is not the selector's distinctive `1px` declaration (commit `46c928cfb1945137cc9b5cab92d409751c6da3f`).
+- [ ] Fresh exact-head Go test/vet and CSS fuzz runs for `46c928cfb1945137cc9b5cab92d409751c6da3f` are awaiting workflow dispatch.
