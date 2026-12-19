@@ -13850,3 +13850,71 @@ func TestCSSCustomPropertyCycleGraphFindsCommentedEscapedNestedVarIdentifiers(t 
 		}
 	}
 }
+
+
+func TestCSSFallbackOnlyCyclesRecoverAcrossInheritanceAndOverrides(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#fallback-cycle-root {
+				--tone: teal;
+				--accent: orange;
+				--source: green;
+			}
+			#fallback-cycle-middle {
+				--tone: var(--missing, var(--accent));
+				--accent: v\61/**/r(--tone);
+			}
+			#fallback-cycle-override {
+				--tone: purple;
+				--accent: var(--tone);
+				color: var(--accent);
+			}
+			#fallback-cycle-leaf { color: var(--tone); background-color: var(--accent); }
+			#fallback-cycle-sibling { color: var(--tone); background-color: var(--accent); }
+		</style></head><body>
+			<div id="fallback-cycle-root">
+				<section id="fallback-cycle-middle">
+					<p id="fallback-cycle-leaf"></p>
+					<p id="fallback-cycle-override"></p>
+				</section>
+				<p id="fallback-cycle-sibling"></p>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		id string
+		properties map[string]string
+	}{
+		{id: "fallback-cycle-root", properties: map[string]string{
+			"--tone": "teal", "--accent": "orange",
+		}},
+		{id: "fallback-cycle-middle", properties: map[string]string{
+			"--tone": "teal", "--accent": "orange",
+		}},
+		{id: "fallback-cycle-leaf", properties: map[string]string{
+			"--tone": "teal", "--accent": "orange",
+			"color": "teal", "background-color": "orange",
+		}},
+		{id: "fallback-cycle-override", properties: map[string]string{
+			"--tone": "purple", "--accent": "purple", "color": "purple",
+		}},
+		{id: "fallback-cycle-sibling", properties: map[string]string{
+			"--tone": "teal", "--accent": "orange",
+			"color": "teal", "background-color": "orange",
+		}},
+	}
+	for _, tc := range tests {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for property, want := range tc.properties {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, want)
+			}
+		}
+	}
+}
