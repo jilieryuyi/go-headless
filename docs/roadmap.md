@@ -6420,3 +6420,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 599 regardless of CI queue/failure.
 - Detailed record: [598-stage-2-css-attribute-name-punctuation-roundtrip.md](development/598-stage-2-css-attribute-name-punctuation-roundtrip.md).
+
+
+### Stage 598 — Attribute name punctuation round-trips
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSAttributeNamePunctuationRoundTrip` in root `css_test.go` for digit-leading names and names containing brackets, parentheses, dots, hashes, and colons.
+- [x] Asserted original and canonical serialized/reparsed selectors match the same attributes and retain one class-level specificity component.
+- [x] No new encoder defect demonstrated; Stage 591's identifier-position escaping handles these forms.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- Detailed record: [598-stage-2-css-attribute-name-punctuation-roundtrip.md](development/598-stage-2-css-attribute-name-punctuation-roundtrip.md).
+
+### CI update — Stage 598
+- Go [50452643613](https://github.com/jilieryuyi/go-headless/actions/runs/50452643613): queued.
+- CSS relative-selector Fuzz [50452643589](https://github.com/jilieryuyi/go-headless/actions/runs/50452643589): queued.
+
+### Stage 599 — Attribute value string round-trips
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed canonical serialization for CSS string quoting and escape preservation.
+- [x] Planned quote, backslash, newline, replacement-character, and non-ASCII cases.
+- [ ] Add colocated regression tests; change production code only if a round-trip defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 600 regardless of CI queue/failure.
+- Detailed record: [599-stage-2-css-attribute-value-string-roundtrip.md](development/599-stage-2-css-attribute-value-string-roundtrip.md).
