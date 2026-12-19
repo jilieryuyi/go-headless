@@ -1,6 +1,6 @@
 # Stage 707 — Namespace-aware :lang() attribute-name matching
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — CI verification in progress**
 
 ## Context
 
