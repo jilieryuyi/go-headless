@@ -1,6 +1,6 @@
 # Stage 722 — CSS :dir() foreign-namespace direction inheritance
 
-**Status: PLAN ARCHIVED — implementation in progress**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -17,7 +17,7 @@ Reference: [WHATWG HTML — The dir attribute, foreign namespace rule and direct
 - [x] Ignore literal `dir` and differently cased `Dir` attributes on SVG/MathML/other foreign elements for `:dir()`.
 - [x] Ensure foreign-content text still contributes to an ancestor HTML `dir=auto` scan.
 - [x] Correct Stage 719 tests that previously encoded foreign attributes as directionality boundaries.
-- [ ] Keep all CSS regression tests colocated in root `css_test.go`.
+- [x] Keep all CSS regression tests colocated in root `css_test.go`.
 - [x] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows (run [50488734403](https://github.com/jilieryuyi/go-headless/actions/runs/50488734403)).
 - [x] Bounded CSS fuzz [50488734427](https://github.com/jilieryuyi/go-headless/actions/runs/50488734427) completed successfully.
 
@@ -35,11 +35,11 @@ Reference: [WHATWG HTML — The dir attribute, foreign namespace rule and direct
 - [x] Archived this plan before implementation.
 - [x] Correct production direction resolution and first-strong scope handling in `css.go` (commit `2edf97d380e701d76a8c0eb706afd3e2ac10dd78`).
 - [x] Correct colocated regression tests in `css_test.go` (commit `2019956085364dfb84b954757b2091ca5ae1abcd`).
-- [ ] Record exact-head CI and fuzz results.
+- [x] Record exact-head CI and fuzz results.
 
 CI failures or delays do not block unrelated development increments.
 
 
 ## Validation
 - [x] Exact-head Go Test/Vet passed on Ubuntu, macOS, and Windows in run [50488734403](https://github.com/jilieryuyi/go-headless/actions/runs/50488734403).
-- [ ] Bounded CSS fuzz run [50488734427](https://github.com/jilieryuyi/go-headless/actions/runs/50488734427) remains in progress.
+- [x] Bounded CSS fuzz [50488734427](https://github.com/jilieryuyi/go-headless/actions/runs/50488734427) completed successfully.
