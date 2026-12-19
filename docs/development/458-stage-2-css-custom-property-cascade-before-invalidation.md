@@ -15,12 +15,12 @@ Verify that the cascade selects the winning custom-property declaration before v
 
 ## Progress
 
-- [ ] Audit custom-property candidate cascade and computed-value invalidation order.
-- [ ] Add specificity, importance, and valid-winner regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `computeNodeStyleCached` and `applyCandidate`: custom-property candidates are cascaded first; only the winning declaration is then substituted and invalidated.
+- [x] Add `TestCSSCustomPropertyCascadePrecedesComputedValueInvalidation` in root `css_test.go`, covering higher specificity, `!important`, inherited recovery, and a valid winning declaration.
+- [x] No implementation change indicated by the audit; existing candidate selection precedes custom-property substitution.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `4df04253abb452c92b80e8439f7367926a3e8b25` checked; workflow runs: no workflow runs returned yet.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
