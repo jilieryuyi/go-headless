@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 
 	"github.com/dop251/goja"
 )
@@ -20,6 +21,7 @@ type Page struct {
 	renderConfig RenderConfig
 	document     *Document
 	jsRuntime    *goja.Runtime
+	jsMu         sync.Mutex
 	jsBridge     *jsDOMBridge
 	current      *url.URL
 	status       int
@@ -97,9 +99,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if err != nil {
 		return err
 	}
+	p.jsMu.Lock()
 	p.document = doc
 	p.jsRuntime = runtime
 	p.jsBridge = bridge
+	p.jsMu.Unlock()
 	p.current = finalURL
 	p.status = resp.StatusCode
 	p.headers = resp.Header.Clone()
@@ -112,6 +116,45 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 }
 
 // Document returns the page's current document.
+// Eval executes JavaScript in the active page's persistent JavaScript realm.
+// The returned value is converted to a Go value. Eval runs trusted code only;
+// it is not a security sandbox for untrusted JavaScript.
+func (p *Page) Eval(ctx context.Context, source string) (any, error) {
+	if p == nil || p.client == nil {
+		return nil, errors.New("goheadless: page is not initialized")
+	}
+	if ctx == nil {
+		return nil, errors.New("goheadless: context must not be nil")
+	}
+	if len(source) > maxScriptBytes {
+		return nil, errors.New("goheadless: JavaScript source exceeds the configured size limit")
+	}
+
+	p.jsMu.Lock()
+	if p.document == nil || p.jsRuntime == nil || p.jsBridge == nil {
+		p.jsMu.Unlock()
+		return nil, errors.New("goheadless: page has no active JavaScript context")
+	}
+	doc, runtime := p.document, p.jsRuntime
+	pendingChanges := 0
+	previousHook := doc.onChange
+	doc.onChange = func() { pendingChanges++ }
+	value, err := runPageJavaScriptValue(ctx, runtime, source)
+	doc.onChange = previousHook
+	p.jsMu.Unlock()
+
+	for range pendingChanges {
+		p.notifyChange(doc)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: evaluate JavaScript: %w", err)
+	}
+	if value == nil {
+		return nil, nil
+	}
+	return value.Export(), nil
+}
+
 func (p *Page) Document() *Document {
 	if p == nil {
 		return nil
