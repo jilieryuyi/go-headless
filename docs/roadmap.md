@@ -8949,3 +8949,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 764 — added live special-element scan exclusion coverage for `bdi`, `script`, `style`, and `textarea`, including mutations, reorder, ordinary dir boundaries, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [764-stage-2-css-dir-auto-live-special-element-exclusions.md](development/764-stage-2-css-dir-auto-live-special-element-exclusions.md).
+
+
+- [~] Stage 765 — added Unicode first-strong precedence coverage for digits, punctuation, emoji, combining marks, RTL/LTR ordering, and live text mutation with composed selectors in root `css_test.go`; exact-head CI pending. Record: [765-stage-2-css-dir-auto-unicode-first-strong-scalar-precedence.md](development/765-stage-2-css-dir-auto-unicode-first-strong-scalar-precedence.md).
