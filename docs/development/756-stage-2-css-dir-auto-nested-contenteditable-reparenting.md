@@ -25,4 +25,4 @@ Stage 755 covers mutations inside one editable host and moving a direction-beari
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add nested editing host reparenting regression in test commit `a6732356dcf7e4b9fcb3c8babceff1f3d1e314f9`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50497545829](https://github.com/jilieryuyi/go-headless/actions/runs/50497545829) queued; CSS fuzz [50497545862](https://github.com/jilieryuyi/go-headless/actions/runs/50497545862) queued.
