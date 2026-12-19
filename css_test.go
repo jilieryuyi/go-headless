@@ -14024,7 +14024,7 @@ func TestCSSNestedFallbackCycleGraphMatchesExhaustiveReachabilityOracle(t *testi
 				adjacency[from] = append(adjacency[from], to)
 				function := "v/**/ar"
 				if bit%2 == 1 {
-					function = "v\61/**/r"
+					function = "v\\61/**/r"
 				}
 				references = append(references, fmt.Sprintf("var(--missing-%d, %s(%s))", bit, function, names[to]))
 			}
