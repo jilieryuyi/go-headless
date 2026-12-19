@@ -21,7 +21,8 @@ Resolve the remaining namespace at-rule parser failures caused by hexadecimal es
 - [x] Updated `consumeCSSNamespacePrefixToken` to stop after a consumed hex-escape terminator when the next character cannot continue the identifier.
 - [x] Corrected escaped URL function raw-string fixtures to use one CSS backslash, including the leading-escape case.
 - [x] Added whitespace-separated parenthesis negative cases so `url (` is not misread as a function token.
-- [ ] Verify exact-head Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) and CSS Fuzz [50438230156](https://github.com/jilieryuyi/go-headless/actions/runs/50438230156).
+- [x] Go [50438230094](https://github.com/jilieryuyi/go-headless/actions/runs/50438230094) no longer reports the escaped prefix/URL-function token tests; the remaining failures are namespace selector integration and stylesheet isolation.
+- [ ] Verify latest Go [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461) and CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412).
 
 ## Status
 
