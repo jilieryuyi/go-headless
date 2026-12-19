@@ -7680,3 +7680,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified cascade precedence, positive matching through the class branch, and serialization round-trip.
 - [x] Kept selector tests together in root css_test.go.
 - [ ] Verify exact-head Go test/vet; continue fuzz workflows independently.
+
+
+### Stage 671 CI result
+- [x] Go workflow run 5758 passed test and vet on Ubuntu, macOS, and Windows for forgiving branch-order invariance.
+- [x] CSS fuzz workflow run 1031 completed successfully across relative-selector, comment-removal, custom-property cycle graph, declaration-scanner, and namespace at-rule stages.
+- [ ] Stage 672 exact-head Go run 5760 and CSS fuzz run 1033 are in progress; results will be tracked separately.
