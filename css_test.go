@@ -19972,11 +19972,24 @@ func TestCSSAttributeControlCharacterRoundTrip(t *testing.T) {
 		if len(reparsed) != 1 || !reparsed[0].matches(node) {
 			t.Errorf("round-trip selector %q did not match", serialized)
 		}
+		if got, want := selectorSpecificity(reparsed[0]), selectorSpecificity(parsed[0]); got != want {
+			t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+		}
+		rules := parseCSS(source+` { color: red; }`, 0)
+		roundTripRules := parseCSS(serialized+` { color: red; }`, 0)
+		if len(rules) != 1 || len(roundTripRules) != 1 {
+			t.Fatalf("control-character cascade rules did not parse")
+		}
+		if got := computeNodeStyle(node, roundTripRules)["color"]; got != "red" {
+			t.Errorf("round-trip computed color = %q, want red", got)
+		}
 	}
 	for _, source := range []string{
 				`[data-value="raw
 newline"]`,
 					"[data\tstate]",
+		"[data-value=\"raw\rreturn\"]",
+		"[data-value=\"raw\fformfeed\"]",
 	} {
 		if parsed := parseSelectorList(source); len(parsed) != 0 {
 			t.Errorf("raw control selector %q returned %d selectors, want 0", source, len(parsed))
