@@ -10363,10 +10363,13 @@ func TestCSSCustomPropertyCycleGraphDecodesEscapedReferenceNames(t *testing.T) {
 		"--independent": "orange",
 	}
 	cycles := findCSSCustomPropertyCycles(custom)
-	for _, name := range []string{"--theme", "--brand", "--accent"} {
+	for _, name := range []string{"--theme", "--brand"} {
 		if !cycles[name] {
 			t.Errorf("escaped dependency cycle omitted %s: %#v", name, cycles)
 		}
+	}
+	if cycles["--accent"] {
+		t.Errorf("acyclic dependent property incorrectly marked as a cycle member: %#v", cycles)
 	}
 	if cycles["--independent"] {
 		t.Errorf("independent custom property incorrectly marked cyclic: %#v", cycles)
