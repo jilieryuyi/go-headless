@@ -4051,3 +4051,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production-code change was made; the new cases target token-boundary preservation.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 544.
 - Detailed record: [543-stage-2-css-namespace-uri-escape-comments.md](543-stage-2-css-namespace-uri-escape-comments.md).
+
+
+## Standards correction — Stage 540
+
+- [x] Corrected the namespace prefix/quoted-string boundary expectation: the prefix IDENT and quoted STRING are separate CSS tokens even when adjacent, so whitespace is optional at that token boundary.
+- [x] Retained the negative case where an `@namespace` at-keyword and following prefix merge into a single identifier when no token boundary exists.
+- [ ] Verify exact-head Go tests and vet; CI failures or queue delays do not block Stage 544.
