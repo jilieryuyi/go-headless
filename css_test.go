@@ -9971,3 +9971,62 @@ func TestCSSVarSubstitutionDoesNotReinterpretWideKeywordInsideShorthand(t *testi
 		}
 	}
 }
+
+
+func TestCSSVarBackedShorthandCycleRecoveryAndInheritance(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#outer-fallback {
+				--cycle-a: var(--cycle-b);
+				--cycle-b: var(--cycle-a);
+				margin: var(--cycle-a, 21px 22px);
+			}
+			#inner-fallback {
+				--cycle-a: var(--cycle-b, 31px 32px);
+				--cycle-b: var(--cycle-a);
+				margin: var(--cycle-a);
+			}
+			#parent {
+				--inherited-spacing: var(--missing-spacing, 41px 42px);
+				--independent-spacing: 51px 52px;
+				--unrelated-a: var(--unrelated-b);
+				--unrelated-b: var(--unrelated-a);
+			}
+			#child { margin: var(--inherited-spacing); padding: var(--independent-spacing); }
+		</style></head><body>
+			<p id="outer-fallback"></p>
+			<p id="inner-fallback"></p>
+			<div id="parent"><p id="child"></p></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id string
+		want [4]string
+	}{
+		{"outer-fallback", [4]string{"21px", "22px", "21px", "22px"}},
+		{"inner-fallback", [4]string{"0", "0", "0", "0"}},
+		{"child", [4]string{"41px", "42px", "41px", "42px"}},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, property := range []string{"margin-top", "margin-right", "margin-bottom", "margin-left"} {
+			if got, ok := style.Get(property); !ok || got != tc.want[i] {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want[i])
+			}
+		}
+	}
+	child, err := doc.ComputedStyle("#child")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, property := range []string{"padding-top", "padding-right", "padding-bottom", "padding-left"} {
+		want := []string{"51px", "52px", "51px", "52px"}[i]
+		if got, ok := child.Get(property); !ok || got != want {
+			t.Errorf("#child %s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
