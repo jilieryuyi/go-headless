@@ -8835,7 +8835,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify markup `dir=rtl` still matches `:dir(rtl)` under CSS `direction:ltr`.
 - [x] Verify computed CSS direction values continue to apply.
 - [x] Go Test/Vet [50490983842](https://github.com/jilieryuyi/go-headless/actions/runs/50490983842) passed on all three platforms.
-- [ ] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) remains in progress.
+- [x] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) completed successfully.
 - Detailed record: [732-stage-2-css-dir-css-direction-independence.md](development/732-stage-2-css-dir-css-direction-independence.md).
 
 
