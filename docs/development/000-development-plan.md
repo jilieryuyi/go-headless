@@ -5130,3 +5130,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production defect demonstrated; no parser change required.
 - [x] Detailed record: [603-stage-2-css-attribute-invalid-utf8.md](603-stage-2-css-attribute-invalid-utf8.md).
 - [ ] Inspect exact-head Go/CSS Fuzz CI and run local focused/full Go tests plus vet when network/runtime access is available. CI failures or queue delays do not block Stage 604.
+
+
+## Incremental development plan — Stage 604
+
+- [ ] Audit Unicode attribute local-name matching when selectors use named, wildcard, and empty namespace prefixes.
+- [ ] Add colocated parse/serialize/parse tests for literal and hexadecimal-escaped Unicode local names in namespace-qualified attribute selectors.
+- [ ] Verify namespace URI identity, no-namespace matching, selector specificity, and computed-style cascade remain stable after serialization.
+- [ ] Include nested functional selector coverage where multiple namespace forms appear in the same selector list.
+- [ ] Correct production behavior only if a demonstrated namespace/Unicode regression exists; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 605.
+- Detailed record: [604-stage-2-css-namespaced-unicode-attribute-roundtrip.md](604-stage-2-css-namespaced-unicode-attribute-roundtrip.md).
