@@ -6593,7 +6593,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added MathML language composition regressions to root `css_test.go` (commit `894f8f57431574184ce0b8545068e784612569b3`).
 - [x] Covered HTML ancestor inheritance, exact-case MathML lang, XML-namespaced xml:lang, empty reset, :has(), filtered nth-child/nth-last-child, specificity, serialization, and cascade.
 - [x] Go Test/Vet run 50486925013 passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz run 50486925042 remains in progress.
+- [ ] CSS fuzz run 50486925042 failed during job setup; failed job retry has been queued.
 
 
 ## Incremental development plan — Stage 717
@@ -6608,7 +6608,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 717 progress
 - [x] Implemented :dir(ltr|rtl), inherited explicit direction, and first-strong dir=auto resolution in css.go (commits `5616b326ce66c3cc62ac2bc2cd5e8a84c35b13e8`, `c88281fd17a21afaa9cee355eba378ad83a929d2`, `5d81b2379c51cf587b0ec150bade14e588eeee5c`).
 - [x] Added colocated tests for HTML/foreign attribute-name casing, auto direction, :is/:not/:has/nth filters, specificity, serialization, and cascade (commit `1e77d16f85d784669972a2aa212a290902f55bb5`).
-- [ ] Exact-head Go Test/Vet and CSS fuzz runs 50487247100 / 50487247124 pending.
+- [x] Go Test/Vet run 50487687983 passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz run 50487688012 in progress.
 
 
 ## Incremental development plan — Stage 718
