@@ -16,8 +16,9 @@ Ensure comments are removed at the CSS token level before splitting `:nth-child(
 - [x] Verified comment-like text inside quoted attribute values remains literal.
 - [x] Verified `2n/**/of` is not incorrectly treated as a whitespace-delimited `of` keyword.
 - [x] Fixed the demonstrated defect by removing CSS comments before splitting the An+B argument; the shared helper preserves quoted strings and escaped delimiters.
-- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 531.
+- [x] Exact test/fix commit triggered Go run [4548](https://github.com/jilieryuyi/go-headless/actions/runs/50442584350): Ubuntu and Windows passed; macOS was queued at last check.
+- [x] CSS Fuzz run [750](https://github.com/jilieryuyi/go-headless/actions/runs/50442584365) was in progress at last check.
+- [ ] Complete macOS and Fuzz validation; run vet where available.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
