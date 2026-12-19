@@ -4416,3 +4416,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head CI for `e2ddc21cea0832bcfe1b73a9377b690b58123ab2`: [Go 50426628722](https://github.com/jilieryuyi/go-headless/actions/runs/50426628722) queued; [CSS fuzz 50426628698](https://github.com/jilieryuyi/go-headless/actions/runs/50426628698) queued. CI does not block Stage 450.
 - Detailed record: [449-stage-2-css-custom-property-reset-and-shorthand-keywords.md](development/449-stage-2-css-custom-property-reset-and-shorthand-keywords.md).
+
+### Stage 450 — CSS custom-property cycles through fallback dependencies
+**Status: PLANNED**
+
+- [ ] Audit dependency graph extraction and inherited-value recovery for references nested inside `var()` fallback arguments.
+- [ ] Cover a self-cycle reachable only through nested fallback arguments and a mutual cycle whose edges occur in fallbacks.
+- [ ] Verify cycle invalidation is limited to participating custom properties, inherited values are restored, and unrelated properties remain usable.
+- [ ] Verify ordinary declarations can use their own fallback when a referenced custom property is invalidated by a cycle.
+- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
+- [ ] Focused/full tests and vet; record exact test-head CI. CI does not block Stage 451.
+- Detailed record: [450-stage-2-css-custom-property-fallback-dependency-cycles.md](development/450-stage-2-css-custom-property-fallback-dependency-cycles.md).
