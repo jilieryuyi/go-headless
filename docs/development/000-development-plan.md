@@ -5278,3 +5278,18 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production change was needed; current decoder behavior is consistent with the tested replacement semantics.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `7ea3ebd81324a93ad8d14074280c2c50f59df873`. CI failure or queue delay does not block Stage 613.
 - Detailed record: [612-stage-2-css-functional-replacement-character-roundtrip.md](612-stage-2-css-functional-replacement-character-roundtrip.md).
+
+## Incremental development plan — Stage 613
+
+- [x] Added a byte-constructed invalid UTF-8 identifier fixture in root `css_test.go`.
+- [x] Verified forgiving `:is()` discards an invalid branch while retaining a valid matching branch.
+- [x] Verified invalid UTF-8 branches do not produce matches through unforgiving `:has()` and `:not()` lists.
+- [x] Kept the CSS tests colocated; no production change was justified by the regression scope.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `f1ba7dd98377f8f69545908adc8ad16aabf2380e`. CI failure or queue delay does not block Stage 614.
+- Detailed record: [613-stage-2-css-functional-invalid-utf8-selector-lists.md](613-stage-2-css-functional-invalid-utf8-selector-lists.md).
+
+## CI follow-up — Stages 611–612
+
+- Stage 611 exact-head Go run [50455901197](https://github.com/jilieryuyi/go-headless/actions/runs/50455901197) was queued at the prior inspection; CSS Fuzz run [50455901245](https://github.com/jilieryuyi/go-headless/actions/runs/50455901245) was in progress.
+- Stage 612 exact test commit `7ea3ebd81324a93ad8d14074280c2c50f59df873`: Go run [50456020721](https://github.com/jilieryuyi/go-headless/actions/runs/50456020721) queued and CSS Fuzz run [50456020762](https://github.com/jilieryuyi/go-headless/actions/runs/50456020762) in progress at inspection.
+- Validation remains pending until exact-head results are available; continued development is not gated on these runs.
