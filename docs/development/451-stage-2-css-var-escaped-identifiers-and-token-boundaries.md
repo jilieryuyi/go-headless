@@ -15,12 +15,16 @@ Extend CSS variable substitution regression coverage for escaped spellings of th
 
 ## Progress
 
-- [ ] Audit escape decoding and function-token boundaries.
-- [ ] Add focused positive and negative regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `findCSSVarFunctionOpen`, `decodeCSSCustomPropertyName`, and `resolveCSSVariablesWithCycle`: function names are decoded case-insensitively, custom-property names are decoded before lookup, and identifier-boundary checks reject `notvar(` as a `var()` token.
+- [x] Add `TestCSSVarEscapedIdentifiersAndTokenBoundaries` in root `css_test.go`: escaped function spelling `v\\61r`, escaped custom-property spelling `--t\\6f ne`, lookalike `notvar(...)`, and quoted `var(...)` text.
+- [x] No implementation change justified by static audit; regression test targets existing decoding and token-boundary behavior.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; CI is the available validation path.
+- [x] Test commit `604a084cba740279f18ddf7e2d4cfd28ad4a21bf` checked; workflow runs: Go queued [50426985646](https://github.com/jilieryuyi/go-headless/actions/runs/50426985646); CSS has relative-selector fuzz queued [50426985722](https://github.com/jilieryuyi/go-headless/actions/runs/50426985722).
 
 ## Status
 
 PLANNED.
+
+## Status
+
+IMPLEMENTED; VALIDATION PENDING.
