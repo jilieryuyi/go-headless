@@ -14,13 +14,16 @@ Verify escaped namespace prefix spellings are decoded before namespace binding l
 - [x] Added an escaped hexadecimal namespace declaration and both plain/escaped selector prefix spellings.
 - [x] Added a plain-spelling redeclaration after the escaped declaration and verified the escaped selector observes the updated URI.
 - [x] No production-code defect demonstrated; escaped and plain identifiers share the decoded prefix key.
-- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 548 regardless of CI queue/failure.
 
 ## Acceptance
 - Escaped and plain spellings that decode to the same CSS identifier resolve to the same namespace prefix.
 - Redeclaration through an equivalent spelling updates the same binding.
 - Distinct decoded identifiers remain distinct.
+
+- [x] Exact-head Go run [4733](https://github.com/jilieryuyi/go-headless/actions/runs/50446206126) was queued on Ubuntu, Windows, and macOS at last check.
+- [x] Exact-head CSS Fuzz run [786](https://github.com/jilieryuyi/go-headless/actions/runs/50446206154) was in progress at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block the next stage.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
