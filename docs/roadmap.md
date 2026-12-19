@@ -5043,14 +5043,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Correct the sibling-scope fixture by defining the referenced custom property on the shared ancestor.
 - [x] Correct malformed child custom-property expectation: parse-invalid declarations are discarded and parent values remain inherited.
 - [x] Reverted the temporary unclosed-block acceptance experiment after CI showed it changed the intended recovery result from inherited teal to fallback lime.
-- [x] Ubuntu Go [50439259612](https://github.com/jilieryuyi/go-headless/actions/runs/50439259612) passed full tests and vet with CGO disabled.
-- [ ] Windows Go is running, macOS is queued, and CSS Fuzz [50439259609](https://github.com/jilieryuyi/go-headless/actions/runs/50439259609) is in progress.
+- [x] Ubuntu/Windows Go [50439259612](https://github.com/jilieryuyi/go-headless/actions/runs/50439259612) passed full tests; Ubuntu also passed vet with CGO disabled.
+- [ ] macOS remains queued and CSS Fuzz [50439259609](https://github.com/jilieryuyi/go-headless/actions/runs/50439259609) is in progress.
 - CI failures do not block Stage 509.
 - Detailed record: [508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md](development/508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md).
 
 
 ### Stage 509 — Propagate namespace context through nested attribute selectors
-**Status: IMPLEMENTED; CI VALIDATION PENDING**
+**Status: TARGETED TESTS PASS; CROSS-PLATFORM CI PENDING**
 
 - [x] Added regression coverage for namespace-qualified attribute selectors nested in :is(), :where(), :not(), and :nth-child(... of ...).
 - [x] Asserted that the default namespace constrains unprefixed element type selectors but not unprefixed attribute selectors.
