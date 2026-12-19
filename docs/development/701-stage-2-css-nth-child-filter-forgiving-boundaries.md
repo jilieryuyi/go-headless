@@ -13,7 +13,7 @@ The `:nth-child(An+B of selector-list)` filter is an unforgiving selector list, 
 - [ ] Verify matching and specificity for a valid mixed filter list.
 - [ ] Verify serialization round-trip/idempotence for the valid selector.
 - [ ] Keep regressions in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Exact-head Go test/vet must pass on the corrected current head; bounded CSS fuzz has passed.
+- [ ] Await macOS completion of corrected-head Go run `50471352316`; bounded CSS fuzz passed in run `50470783722`.
 
 ## Implementation plan
 
