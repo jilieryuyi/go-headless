@@ -1,6 +1,6 @@
 # Stage 726 — CSS :dir() HTML-only subtree exclusions and root handling
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -12,13 +12,13 @@ Reference: [WHATWG HTML — contained text auto directionality](https://html.spe
 
 ## Scope and acceptance criteria
 
-- [ ] Apply `bdi`, `script`, `style`, and nested `textarea` exclusions only to HTML-namespace descendant elements.
-- [ ] Do not exclude foreign-namespace elements merely because their local name is `bdi`, `script`, `style`, or `textarea`.
-- [ ] Preserve the root-vs-descendant distinction: root content is scanned when resolving that root's own `dir=auto`; nested HTML special elements remain excluded.
-- [ ] Add colocated tests for foreign-content lookalikes and root-vs-descendant behavior.
-- [ ] Keep all CSS tests in root `css_test.go`.
+- [x] Apply `bdi`, `script`, `style`, and nested `textarea` exclusions only to HTML-namespace descendant elements.
+- [x] Do not exclude foreign-namespace elements merely because their local name is `bdi`, `script`, `style`, or `textarea`.
+- [x] Preserve the root-vs-descendant distinction: root content is scanned when resolving that root's own `dir=auto`; nested HTML special elements remain excluded.
+- [x] Add colocated tests for foreign-content lookalikes and root-vs-descendant behavior.
+- [x] Keep all CSS tests in root `css_test.go`.
 - [x] Go Test/Vet passed on Ubuntu, macOS, and Windows (run [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750)).
-- [ ] Bounded CSS fuzz run [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) remains in progress.
+- [x] Bounded CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) completed successfully.
 
 ## Implementation plan
 
