@@ -5162,3 +5162,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No defect demonstrated; no production code change was needed.
 - [x] Detailed record: [606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md](606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md).
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `27209cb78d15998c6bd866eb41c3ed108fa823e1`. The commit-specific workflow query returned no runs and combined status had no completed checks at inspection; CI does not block Stage 607.
+
+
+## Incremental development plan — Stage 607
+
+- [x] Audited quoted and unquoted attribute-selector suffix parsing; both currently lowercase the raw modifier token without CSS escape decoding.
+- [x] Identified escaped `i`/`s` modifiers as the next bounded parser-compatibility case.
+- [ ] Add colocated uppercase and hexadecimal-escaped modifier regressions for namespaced attribute selectors.
+- [ ] Decode modifier identifiers with the existing CSS identifier decoder if the regression confirms the gap.
+- [ ] Assert matching, specificity, and computed style after parse/serialize/parse.
+- [ ] Run focused/full tests, vet, and inspect exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 608.
+- Detailed record: [607-stage-2-css-escaped-attribute-selector-modifiers.md](607-stage-2-css-escaped-attribute-selector-modifiers.md).
