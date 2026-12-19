@@ -12,12 +12,12 @@ Verify CSS comment removal preserves namespace-qualified attribute selector toke
 
 ## Progress
 - [x] Plan archived before implementation.
-- [ ] Add colocated nth-filter namespace/comment round-trip tests.
-- [ ] Verify comments around `|` do not alter namespace binding.
-- [ ] Verify quoted comment-like text remains literal.
-- [ ] Verify sibling indices, matching, specificity, and cascade after serialization.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 624.
+- [x] Added `TestCSSNthFilterNamespaceCommentRoundTrip` in root `css_test.go`.
+- [x] Verified comments around `|` preserve namespace-qualified attribute matching.
+- [x] Verified quoted comment-like text remains literal.
+- [x] Verified sibling indices, matching, specificity, and cascade after serialization.
+- [x] No production defect was demonstrated; this stage adds regression coverage.
+- [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI; failures or queue delays do not block later stages.
 
 ## Acceptance
 - Comments are removed only where CSS tokenization requires.
@@ -26,4 +26,6 @@ Verify CSS comment removal preserves namespace-qualified attribute selector toke
 - Sibling filtering, specificity, and computed-style winners remain stable.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
+
+Test coverage commit: `f75300b73a171c28fa2b88bea0cbb831971ddcf6`.
