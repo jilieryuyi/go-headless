@@ -96,6 +96,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 
 	resp, err := p.client.Do(req)
 	if err != nil {
+		if navigationCtx.Err() != nil { return fmt.Errorf("goheadless: navigation to %s canceled: %w", parsed.Redacted(), navigationCtx.Err()) }
 		return fmt.Errorf("goheadless: navigate to %s: %w", parsed.Redacted(), err)
 	}
 	defer resp.Body.Close()
@@ -103,6 +104,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	const maxDocumentBytes = 16 << 20
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxDocumentBytes+1))
 	if err != nil {
+		if navigationCtx.Err() != nil { return fmt.Errorf("goheadless: navigation to %s canceled: %w", parsed.Redacted(), navigationCtx.Err()) }
 		return fmt.Errorf("goheadless: read response body: %w", err)
 	}
 	if len(body) > maxDocumentBytes {
@@ -124,12 +126,17 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL)
 	if err != nil {
+		if navigationCtx.Err() != nil { return fmt.Errorf("goheadless: navigation to %s canceled: %w", parsed.Redacted(), navigationCtx.Err()) }
 		return err
 	}
 	p.navMu.Lock()
 	if navigationSeq != p.navSeq {
 		p.navMu.Unlock()
 		return errors.New("goheadless: navigation superseded by a newer navigation")
+	}
+	if err := navigationCtx.Err(); err != nil {
+		p.navMu.Unlock()
+		return fmt.Errorf("goheadless: navigation to %s canceled: %w", parsed.Redacted(), err)
 	}
 	p.jsMu.Lock()
 	p.document = doc
