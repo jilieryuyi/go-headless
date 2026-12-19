@@ -20276,3 +20276,47 @@ func TestCSSAttributeSelectorRejectsInvalidUTF8DuringNormalization(t *testing.T)
 		}
 	}
 }
+
+
+func TestCSSAttributeSelectorCommentTokenBoundaries(t *testing.T) {
+	const namespace = `@namespace xlink "http://www.w3.org/1999/xlink";`
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Attr: []xhtml.Attribute{
+			{Namespace: "http://www.w3.org/1999/xlink", Key: "href", Val: "#shape"},
+			{Key: "data-value", Val: "literal /* .x */ A+B"},
+		},
+	}
+	cases := []struct {
+		name     string
+		selector string
+	}{
+		{name: "comment before namespace separator", selector: `[xlink/**/|href="#shape"]`},
+		{name: "comment after namespace separator", selector: `[xlink|/**/href="#shape"]`},
+		{name: "comment before attribute operator", selector: `[xlink|href/**/="#shape"]`},
+		{name: "comment-like text inside quoted value", selector: `[data-value="literal /* .x */ A\2b B"]`},
+		{name: "comment boundaries in is list", selector: `:is([xlink/**/|href="#shape"], .fallback)`},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := namespace + tc.selector + ` { color: olive; }`
+			rules := parseCSS(source, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			if !rules[0].selectors[0].matches(node) {
+				t.Fatalf("selector %q did not match", tc.selector)
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(namespace+serialized+` { color: olive; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 || !roundTrip[0].selectors[0].matches(node) {
+				t.Errorf("round-trip selector %q did not match", serialized)
+			}
+			if got := computeNodeStyle(node, roundTrip)["color"]; got != "olive" {
+				t.Errorf("computed color = %q, want olive", got)
+			}
+		})
+	}
+}
