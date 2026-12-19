@@ -2478,6 +2478,7 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 // wildcard ranges, it canonicalizes fixed subtags by their BCP 47 shape while
 // leaving wildcard positions intact.
 func canonicalizeCSSLanguageRange(value string) (string, bool) {
+	value = asciiLower(value)
 	if !strings.Contains(value, "*") {
 		return canonicalizeCSSLanguageValue(value)
 	}
