@@ -11910,3 +11910,56 @@ func TestCSSVarBackedBorderInvalidAtComputedValueDoesNotRevealEarlierWidth(t *te
 		t.Errorf("invalid variable-backed border shorthand revealed earlier border-left-width %q", got)
 	}
 }
+
+
+func TestCSSVarSubstitutedRollbackKeywordsInvalidateShorthands(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#margin-revert {
+				margin-left: 9px;
+				margin: var(--missing, revert);
+			}
+			#padding-revert-layer {
+				padding-left: 8px;
+				padding: var(--missing, revert-layer);
+			}
+			#border-width-revert {
+				border-left-width: 7px;
+				border-width: var(--missing, revert);
+			}
+			#overflow-revert-layer {
+				overflow-x: hidden;
+				overflow: var(--missing, revert-layer);
+			}
+		</style></head><body>
+			<p id="margin-revert"></p>
+			<p id="padding-revert-layer"></p>
+			<p id="border-width-revert"></p>
+			<p id="overflow-revert-layer"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, property, want string
+	}{
+		{id: "margin-revert", property: "margin-left", want: "0"},
+		{id: "padding-revert-layer", property: "padding-left", want: "0"},
+		{id: "overflow-revert-layer", property: "overflow-x", want: "visible"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, tc.property, got, ok, tc.want)
+		}
+	}
+	style, err := doc.ComputedStyle("#border-width-revert")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := style.Get("border-left-width"); ok {
+		t.Errorf("substituted revert exposed border-left-width %q instead of unset behavior", got)
+	}
+}
