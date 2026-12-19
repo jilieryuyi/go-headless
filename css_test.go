@@ -27086,3 +27086,95 @@ func TestCSSNamespacedAttributeOperatorEmptyValueEdges(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues
+// verifies the HTML default value matching behavior across every attribute
+// selector operator without leaking it to ordinary or foreign attributes.
+func TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues(t *testing.T) {
+	htmlNode := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "dir", Val: "RTL"},
+			{Key: "contenteditable", Val: "TRUE READY"},
+			{Key: "draggable", Val: "FALSE-READY"},
+			{Key: "spellcheck", Val: "TRUE-ish"},
+			{Key: "translate", Val: "YES"},
+			{Key: "autocapitalize", Val: "SENTENCES"},
+			{Key: "data-state", Val: "MiXeD"},
+		},
+	}
+	svgNode := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "g",
+		Namespace: "svg",
+		Attr: []xhtml.Attribute{
+			{Key: "dir", Val: "RTL"},
+			{Key: "data-state", Val: "MiXeD"},
+		},
+	}
+	rules := parseCSS(
+		`[dir="rtl"] { color: red; }`+
+			`[contenteditable~="true"] { background-color: red; }`+
+			`[draggable|="false"] { border-color: red; }`+
+			`[spellcheck^="true"] { outline-color: red; }`+
+			`[translate$="yes"] { text-decoration-color: red; }`+
+			`[autocapitalize*="tence"] { column-rule-color: red; }`+
+			`[dir="rtl" s] { color: blue; }`+
+			`[data-state="mixed"] { font-style: italic; }`+
+			`[data-state="mixed" i] { font-weight: bold; }`+
+			`[dir="rtl"] { fill: red; }`+
+			`[dir="rtl" i] { stroke: blue; }`+
+			`[data-state="mixed"] { opacity: 0.5; }`+
+			`[data-state="mixed" i] { visibility: visible; }`,
+		0,
+	)
+	if len(rules) != 13 {
+		t.Fatalf("parseCSS returned %d rules, want 13", len(rules))
+	}
+	for i := 0; i < 6; i++ {
+		if !rules[i].selectors[0].matches(htmlNode) {
+			t.Errorf("HTML enumerated-attribute selector %q did not match", rules[i].selectors[0].parts)
+		}
+	}
+	if rules[6].selectors[0].matches(htmlNode) {
+		t.Error("explicit s flag did not disable HTML enumerated-value case folding")
+	}
+	if rules[7].selectors[0].matches(htmlNode) || !rules[8].selectors[0].matches(htmlNode) {
+		t.Error("ordinary HTML attribute value matching did not require an explicit i flag")
+	}
+	if rules[9].selectors[0].matches(svgNode) || !rules[10].selectors[0].matches(svgNode) {
+		t.Error("HTML enumerated-value matching leaked into SVG attributes or explicit i stopped working")
+	}
+	if rules[11].selectors[0].matches(svgNode) || !rules[12].selectors[0].matches(svgNode) {
+		t.Error("ordinary foreign-content attribute matching did not remain case-sensitive by default")
+	}
+	htmlStyle := computeNodeStyle(htmlNode, rules)
+	for property, want := range map[string]string{
+		"color": "red",
+		"background-color": "red",
+		"border-color": "red",
+		"outline-color": "red",
+		"text-decoration-color": "red",
+		"column-rule-color": "red",
+		"font-weight": "bold",
+	} {
+		if got := htmlStyle[property]; got != want {
+			t.Errorf("HTML %s = %q, want %q", property, got, want)
+		}
+	}
+	svgStyle := computeNodeStyle(svgNode, rules)
+	if _, ok := svgStyle["fill"]; ok {
+		t.Error("SVG enumerated-looking value unexpectedly matched without an i flag")
+	}
+	if got := svgStyle["stroke"]; got != "blue" {
+		t.Errorf("SVG stroke = %q, want blue", got)
+	}
+	if _, ok := svgStyle["opacity"]; ok {
+		t.Error("SVG ordinary attribute unexpectedly matched case-insensitively")
+	}
+	if got := svgStyle["visibility"]; got != "visible" {
+		t.Errorf("SVG visibility = %q, want visible", got)
+	}
+}
