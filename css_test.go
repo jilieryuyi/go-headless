@@ -11915,6 +11915,15 @@ func TestCSSVarBackedBorderInvalidAtComputedValueDoesNotRevealEarlierWidth(t *te
 func TestCSSVarSubstitutedRollbackKeywordsInvalidateShorthands(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
+			#escaped-custom-property {
+				--rollback: r\\65 vert;
+				margin-left: 6px;
+				margin: var(--rollback);
+			}
+			#escaped-fallback {
+				padding-left: 5px;
+				padding: var(--missing, r\\65 vert-layer);
+			}
 			#margin-revert {
 				margin-left: 9px;
 				margin: var(--missing, revert);
@@ -11932,6 +11941,8 @@ func TestCSSVarSubstitutedRollbackKeywordsInvalidateShorthands(t *testing.T) {
 				overflow: var(--missing, revert-layer);
 			}
 		</style></head><body>
+			<p id="escaped-custom-property"></p>
+			<p id="escaped-fallback"></p>
 			<p id="margin-revert"></p>
 			<p id="padding-revert-layer"></p>
 			<p id="border-width-revert"></p>
@@ -11943,6 +11954,8 @@ func TestCSSVarSubstitutedRollbackKeywordsInvalidateShorthands(t *testing.T) {
 	for _, tc := range []struct {
 		id, property, want string
 	}{
+		{id: "escaped-custom-property", property: "margin-left", want: "0"},
+		{id: "escaped-fallback", property: "padding-left", want: "0"},
 		{id: "margin-revert", property: "margin-left", want: "0"},
 		{id: "padding-revert-layer", property: "padding-left", want: "0"},
 		{id: "overflow-revert-layer", property: "overflow-x", want: "visible"},
