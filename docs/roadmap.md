@@ -5593,3 +5593,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### CI source correction — Stage 548
 - [x] Corrected an escaped raw-string delimiter in the newly added test before validation.
 - [ ] Verify exact-head Go and CSS Fuzz results on the corrected source.
+
+
+### Stage 549 — Default namespace propagation through nested nth-child filters
+**Status: PLANNED**
+
+- [x] Inspected `matchesCSSNthPseudo` and confirmed namespace context is copied into `of` selector candidates.
+- [ ] Verify nested `:is()` / `:where()` filters count only elements in the default namespace.
+- [ ] Verify reverse counting with `:nth-last-child()` and an attribute-only filter control.
+- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 550 regardless of CI queue/failure.
+- Detailed record: [549-stage-2-css-default-namespace-nth-child-filters.md](development/549-stage-2-css-default-namespace-nth-child-filters.md).
