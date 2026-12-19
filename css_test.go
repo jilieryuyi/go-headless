@@ -27830,3 +27830,126 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSDirInvalidAndUnspecifiedAttributesPreserveDirectionInheritance
+// verifies default LTR, invalid-value inheritance, and namespace-aware
+// attribute-name matching for HTML and foreign-content elements.
+func TestCSSDirInvalidAndUnspecifiedAttributesPreserveDirectionInheritance(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#empty-dir:dir(rtl) { color: red; }
+		#whitespace-dir:dir(rtl) { background-color: blue; }
+		#foreign-mixed-dir:dir(rtl) { fill: green; }
+		#foreign-uppercase-value:dir(rtl) { stroke: purple; }
+		#html-uppercase-dir:dir(rtl) { outline-color: orange; }
+		#default-ltr:dir(ltr) { border-top-color: teal; }
+	</style></head><body>
+		<section id="rtl-parent" dir="RTL">
+			<p id="inherited-dir"></p>
+			<p id="empty-dir" dir=""></p>
+			<p id="whitespace-dir" dir=" rtl "></p>
+			<p id="invalid-dir" dir="sideways"></p>
+			<svg id="foreign">
+				<text id="foreign-mixed-dir" Dir="ltr"></text>
+				<text id="foreign-uppercase-value" dir="RTL"></text>
+			</svg>
+		</section>
+		<p id="html-uppercase-dir" DIR="RTL"></p>
+		<p id="default-ltr"></p>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, fixture := range []struct {
+		id, key string
+	}{
+		{"empty-dir", "dir"},
+		{"whitespace-dir", "dir"},
+		{"invalid-dir", "dir"},
+		{"html-uppercase-dir", "dir"},
+	} {
+		node := findCSSMatch(doc.root, "#"+fixture.id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", fixture.id)
+		}
+		if fixture.id == "html-uppercase-dir" {
+			for index := range node.Attr {
+				if node.Attr[index].Namespace == "" && node.Attr[index].Key == fixture.key {
+					node.Attr[index].Key = "DIR"
+					break
+				}
+			}
+		}
+	}
+
+	foreignMixed := findCSSMatch(doc.root, "#foreign-mixed-dir")
+	if foreignMixed == nil {
+		t.Fatal("fixture #foreign-mixed-dir not found")
+	}
+	for index := range foreignMixed.Attr {
+		if foreignMixed.Attr[index].Namespace == "" && foreignMixed.Attr[index].Key == "dir" {
+			foreignMixed.Attr[index].Key = "Dir"
+			break
+		}
+	}
+
+	cases := []struct {
+		selector string
+		id       string
+		want     bool
+	}{
+		{":dir(rtl)", "rtl-parent", true},
+		{":dir(rtl)", "inherited-dir", true},
+		{":dir(rtl)", "empty-dir", true},
+		{":dir(rtl)", "whitespace-dir", true},
+		{":dir(rtl)", "invalid-dir", true},
+		{":dir(ltr)", "empty-dir", false},
+		{":dir(ltr)", "whitespace-dir", false},
+		{":dir(ltr)", "invalid-dir", false},
+		{":dir(rtl)", "foreign-mixed-dir", true},
+		{":dir(ltr)", "foreign-mixed-dir", false},
+		{":dir(rtl)", "foreign-uppercase-value", true},
+		{":dir(rtl)", "html-uppercase-dir", true},
+		{":dir(ltr)", "default-ltr", true},
+		{":dir(rtl)", "default-ltr", false},
+		{"p:is(:dir(rtl))", "empty-dir", true},
+		{"p:not(:dir(rtl))", "default-ltr", true},
+		{"section:has(> p:nth-child(2 of p:dir(rtl)))", "rtl-parent", true},
+		{"p:nth-child(2 of p:dir(rtl))", "empty-dir", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector+"#"+tc.id, func(t *testing.T) {
+			node := findCSSMatch(doc.root, "#"+tc.id)
+			if node == nil {
+				t.Fatalf("fixture #%s not found", tc.id)
+			}
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			if got := rules[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("%q match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		selector, property, want string
+	}{
+		{"#empty-dir", "color", "red"},
+		{"#whitespace-dir", "background-color", "blue"},
+		{"#foreign-mixed-dir", "fill", "green"},
+		{"#foreign-uppercase-value", "stroke", "purple"},
+		{"#html-uppercase-dir", "outline-color", "orange"},
+		{"#default-ltr", "border-top-color", "teal"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
