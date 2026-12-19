@@ -3807,6 +3807,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Audit namespace prelude handling and per-rule binding snapshots.
 - [x] Review existing namespace parsing and selector matching regressions.
-- [ ] Add colocated integration coverage for duplicate prefix declarations, default and prefixed selector matching, and late namespace declarations.
-- [ ] Record tests, vet, exact-head CI, and fuzz results; CI does not block Stage 396.
+- [x] Add colocated integration coverage for last-declaration-wins prefix bindings, default and prefixed selector matching, and late namespace declarations (`879e359`).
+- [ ] Record tests, vet, exact-head CI, and fuzz results. Stage 395 Go run [50417666900](https://github.com/jilieryuyi/go-headless/actions/runs/50417666900) and CSS fuzz run [50417666884](https://github.com/jilieryuyi/go-headless/actions/runs/50417666884) are queued; CI does not block Stage 396.
 - Detailed record: [395-stage-2-css-namespace-declaration-order-and-selector-binding-integration.md](development/395-stage-2-css-namespace-declaration-order-and-selector-binding-integration.md).
