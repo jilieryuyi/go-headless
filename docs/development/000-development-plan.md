@@ -6919,3 +6919,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Go Test/Vet [50491978586](https://github.com/jilieryuyi/go-headless/actions/runs/50491978586) passed on Ubuntu, macOS, and Windows.
 - [ ] CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) remains in progress.
 - Detailed record: [737-stage-2-css-dir-bdi-auto-fallback.md](737-stage-2-css-dir-bdi-auto-fallback.md).
+
+
+## Incremental development plan — Stage 738
+
+- [ ] Add root-`bdi` tests proving descendant `script`, `style`, `textarea`, nested `bdi`, and valid `dir` boundaries do not contribute first-strong text.
+- [ ] Verify invalid descendant `dir` remains eligible for first-strong scanning.
+- [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
+- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- Detailed record: [738-stage-2-css-dir-bdi-descendant-boundaries.md](738-stage-2-css-dir-bdi-descendant-boundaries.md).
