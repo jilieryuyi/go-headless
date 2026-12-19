@@ -755,8 +755,14 @@ func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDecl
 		if value != "" && !isUnsupportedCSSWideKeyword(value) &&
 			validCSSDeclarationValue(value) && validCSSPropertyValue(property, value) {
 			decl := cssDeclaration{value: value, important: important}
-			for expanded, expandedValue := range expandCSSDeclaration(property, value) {
-				setCSSDeclaration(result, expanded, cssDeclaration{value: expandedValue, important: important})
+			// A shorthand containing var() cannot be split until its custom
+			// property references have been substituted. The replacement may
+			// contain multiple top-level components that determine the shorthand
+			// longhands.
+			if !containsCSSVarFunction(value) {
+				for expanded, expandedValue := range expandCSSDeclaration(property, value) {
+					setCSSDeclaration(result, expanded, cssDeclaration{value: expandedValue, important: important})
+				}
 			}
 			setCSSDeclaration(result, property, decl)
 		}
@@ -3881,7 +3887,30 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	for property, value := range values {
 		if strings.HasPrefix(property, "--") { customProperties[property] = value }
 	}
+	// Expand variable-backed shorthands only after substitution. Apply each
+	// resulting longhand as a candidate carrying the shorthand's original
+	// importance, specificity, and source order so it competes normally with
+	// independently authored longhand declarations.
+	computedCandidates := make(map[string]cssCandidate, len(candidates))
 	for property, candidate := range candidates {
+		computedCandidates[property] = candidate
+		if strings.HasPrefix(property, "--") || !containsCSSVarFunction(candidate.value) {
+			continue
+		}
+		resolved, ok := resolveCSSVariables(candidate.value, customProperties, nil)
+		if !ok || asciiLower(resolved) == "inherit" ||
+			asciiLower(resolved) == "initial" || asciiLower(resolved) == "unset" {
+			continue
+		}
+		for expanded, expandedValue := range expandCSSDeclaration(property, resolved) {
+			if expanded == property { continue }
+			applyCandidate(computedCandidates, expanded, cssCandidate{
+				value: expandedValue, important: candidate.important,
+				specificity: candidate.specificity, order: candidate.order,
+			})
+		}
+	}
+	for property, candidate := range computedCandidates {
 		if strings.HasPrefix(property, "--") { continue }
 		value := candidate.value
 		// CSS-wide keywords are recognized on the authored declaration, before
@@ -4121,6 +4150,39 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 		i = end + 1
 	}
 	return out.String(), true
+}
+
+// containsCSSVarFunction reports whether a value contains an actual var()
+// function token, ignoring quoted strings and escaped identifiers.
+func containsCSSVarFunction(value string) bool {
+	for i := 0; i < len(value); {
+		ch := value[i]
+		if ch == '"' || ch == '\'' {
+			quote := ch
+			i++
+			for i < len(value) {
+				if value[i] == '\\' {
+					i = consumeCSSEscape(value, i)
+					continue
+				}
+				if value[i] == quote {
+					i++
+					break
+				}
+				i++
+			}
+			continue
+		}
+		if ch == '\\' {
+			i = consumeCSSEscape(value, i)
+			continue
+		}
+		if _, ok := findCSSVarFunctionOpen(value, i); ok {
+			return true
+		}
+		i++
+	}
+	return false
 }
 
 // isValidCSSCustomPropertyName validates the supported, unescaped subset of
