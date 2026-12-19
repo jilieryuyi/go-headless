@@ -7415,3 +7415,17 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Commits: [20d3769](https://github.com/jilieryuyi/go-headless/commit/20d3769ba3f09f93107c36bd8019d0ee97a75636), [c6eadb6](https://github.com/jilieryuyi/go-headless/commit/c6eadb6e10fa0e3319e583ebf7272342fa6a9ada), [34459d1](https://github.com/jilieryuyi/go-headless/commit/34459d1fb1ed4187dd5210018f7df5f024e0d47a).
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
 - Detailed plan: [787-stage-navigation-runtime-interruption-races.md](development/787-stage-navigation-runtime-interruption-races.md).
+
+
+## Stage 788 — Lifecycle callback reentrancy and stale event suppression
+
+**Status: three colocated reentrancy regression tests committed; exact-head CI pending**
+
+- [x] `TestPageOnRequestCallbackNavigationStopsStaleDispatch`: synchronous replacement navigation suppresses remaining stale OnRequest callbacks and prevents old candidate commit.
+- [x] `TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad`: callback-triggered replacement suppresses OnLoad for the replaced document.
+- [x] `TestPageOnLoadCallbackNavigationStopsStaleCallbackBatch`: replacement from the first OnLoad callback stops the remaining callbacks for the old document.
+- [x] Confirm callback dispatch runs outside navMu/jsMu and revalidates generation/document identity between callbacks.
+- [x] Tests are in root `page_test.go`, beside `page.go`.
+- [x] Test commit: [d48ebec](https://github.com/jilieryuyi/go-headless/commit/d48ebecf88cd5d9f1cddbbc29a2e362ddc9b389c).
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
+- Detailed plan: [788-stage-lifecycle-callback-reentrancy.md](development/788-stage-lifecycle-callback-reentrancy.md).
