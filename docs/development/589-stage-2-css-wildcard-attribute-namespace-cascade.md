@@ -30,3 +30,9 @@ Verify wildcard (`*|`) and empty (`|`) namespace attribute selectors preserve ma
 
 ## Status
 REGRESSION TESTS COMMITTED; EXACT-HEAD CI QUEUED; LOCAL TEST/VET NOT RUN.
+
+
+## CI snapshot
+- Go [50451284596](https://github.com/jilieryuyi/go-headless/actions/runs/50451284596): queued.
+- CSS relative-selector Fuzz [50451284664](https://github.com/jilieryuyi/go-headless/actions/runs/50451284664): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 590.
