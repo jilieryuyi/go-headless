@@ -779,8 +779,8 @@ func parseCSSDeclarations(source string) map[string]cssDeclaration {
 // (for example, a slash before a comment and a star after it).
 func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDeclaration {
 	result := make(map[string]cssDeclaration)
-	for declarationOrder, item := range splitCSSWithoutCommentRemoval(source, ';') {
-		colon := findCSSDeclarationColonWithoutCommentRemoval(item)
+	for declarationOrder, item := range splitCSS(source, ';') {
+		colon := findCSSDeclarationColon(item)
 		if colon < 1 { continue }
 		rawProperty := trimCSSWhitespace(item[:colon])
 		property, decoded := decodeCSSIdentifier(rawProperty)
@@ -927,10 +927,6 @@ func findCSSDeclarationColon(source string) int {
 	return findCSSDeclarationColonInternal(source, true)
 }
 
-func findCSSDeclarationColonWithoutCommentRemoval(source string) int {
-	return findCSSDeclarationColonInternal(source, false)
-}
-
 func findCSSDeclarationColonInternal(source string, skipComments bool) int {
 	var quote byte
 	stack := make([]byte, 0, 4)
@@ -981,10 +977,6 @@ func isCSSCustomPropertyDeclarationPrefix(prefix string) bool {
 
 func splitCSS(source string, delimiter byte) []string {
 	return splitCSSInternal(source, delimiter, true)
-}
-
-func splitCSSWithoutCommentRemoval(source string, delimiter byte) []string {
-	return splitCSSInternal(source, delimiter, false)
 }
 
 func splitCSSInternal(source string, delimiter byte, skipComments bool) []string {
