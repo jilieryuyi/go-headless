@@ -3327,3 +3327,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Add document-level tests for prefix/default namespace isolation, cross-stylesheet cascade order, and empty/malformed stylesheet recovery in root `css_test.go`.
 - [ ] Fix integration defects if found; record exact-head CI and local validation status. CI does not block Stage 403.
 - Detailed record: [402-stage-2-css-namespace-isolation-across-stylesheets.md](402-stage-2-css-namespace-isolation-across-stylesheets.md).
+
+
+### Stage 402 — CSS namespace isolation across embedded stylesheets
+
+- [x] Audit `collectCSSRules`: each `<style>` element gets an independent `parseCSS` call while the accumulated rule count preserves source order.
+- [x] Add four document-level regressions in root `css_test.go` (`c876be5`): prefix namespace isolation, default namespace isolation, cascade order across style elements, and empty/malformed stylesheet recovery.
+- [x] No integration defect was identified; no implementation change was necessary.
+- [ ] Verify Go CI, CSS fuzz, full tests, and vet. Push-run lookup for `c876be5` returned no runs yet; latest branch runs are listed in the Roadmap. CI does not block Stage 403.
+- Detailed record: [402-stage-2-css-namespace-isolation-across-stylesheets.md](402-stage-2-css-namespace-isolation-across-stylesheets.md).
