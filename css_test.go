@@ -16604,12 +16604,12 @@ func TestCSSNamespaceAwareHasSiblingCombinators(t *testing.T) {
 		}
 	}
 
-	rules := parseCSS(\`@namespace "urn:svg";
+	rules := parseCSS(`@namespace "urn:svg";
 		@namespace svg "urn:svg";
 		section:has(+ svg|rect) { color: red; }
 		section:has(~ svg|rect) { color: blue; }
 		section:has(+ :is(svg|rect)) { color: green; }
-		section:has(+ rect) { color: purple; }\`, 0)
+		section:has(+ rect) { color: purple; }`, 0)
 	if len(rules) != 4 {
 		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
 	}
