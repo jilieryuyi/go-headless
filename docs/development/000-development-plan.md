@@ -4867,8 +4867,23 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 590
 
 - [x] Review attribute selector matching behavior for namespaced attributes with identical local names and different values.
-- [ ] Add colocated tests for exact, token, prefix, suffix, and substring operators across named/wildcard/empty namespace selectors.
-- [ ] Verify operators inspect only attributes in the selected namespace and do not cross-match identical local names in another namespace.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 591.
-- Detailed record: [590-stage-2-css-namespaced-attribute-operators.md](590-stage-2-css-namespaced-attribute-operators.md).
+- [x] Added `TestCSSNamespacedAttributeValueOperators` in root `css_test.go` covering exact, token, language-prefix, prefix, suffix, and substring operators against named namespace attributes.
+- [x] Covered wildcard and empty namespace matching and verified same-local-name attributes in other namespaces do not cross-match.
+- [x] Added computed-style assertions for all positive operator/namespace combinations; no production defect demonstrated.
+- [x] Test commit: `ad9b47552b501836bba1af7b64e26039469a68d4`.
+- [x] Detailed record: [590-stage-2-css-namespaced-attribute-operators.md](590-stage-2-css-namespaced-attribute-operators.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI and record local focused/full Go tests plus vet when an execution environment is available. CI failures/queue delays do not block Stage 591.
+
+
+## CI snapshot — Stage 590
+- Test commit: `ad9b47552b501836bba1af7b64e26039469a68d4`; commit-scoped workflow lookup returned no runs at the first check.
+- Local Go test/vet not run in this environment. Continue Stage 591 while CI runs.
+
+## Incremental development plan — Stage 591
+
+- [ ] Audit attribute value matching flags `i` and `s` in combination with namespace-qualified selectors and all six attribute operators.
+- [ ] Add colocated tests for mixed-case values across HTML, SVG, and MathML nodes.
+- [ ] Verify `i` performs ASCII-insensitive value matching, `s` preserves sensitive matching, and neither flag changes namespace filtering or specificity.
+- [ ] Add representative computed-style cascade assertions and negative cross-namespace cases.
+- [ ] Correct production behavior only if a regression demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 592.
+- Detailed record: [591-stage-2-css-attribute-flags-namespaces.md](591-stage-2-css-attribute-flags-namespaces.md).
