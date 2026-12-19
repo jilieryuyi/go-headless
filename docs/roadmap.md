@@ -5313,7 +5313,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified comment removal does not synthesize the whitespace required by the `of` keyword.
 - [x] Fixed the demonstrated defect by removing comments before splitting the An+B argument, preserving strings and escapes.
 - [x] Go run 4548: Ubuntu and Windows passed; macOS was queued at last check.
-- [x] CSS Fuzz run 750 was in progress at last check.
+- [x] CSS Fuzz run 750 passed.
 - [ ] Complete macOS and Fuzz validation; run vet where available.
 - Detailed record: [530-stage-2-css-nth-of-comment-boundaries.md](development/530-stage-2-css-nth-of-comment-boundaries.md).
 
@@ -5337,8 +5337,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added end-to-end `parseSelectorList` coverage for unquoted comment removal and quoted-string preservation.
 - [x] Fixed tokenizer quote tracking inside functional pseudo-class arguments, not only attribute selectors.
 - [x] Made language-range parsing remove comments with the quote/escape-aware shared helper.
-- [x] Final Stage 531 Go run 4568 was queued; CSS Fuzz run 756 was in progress.
-- [ ] Complete cross-platform and Fuzz validation; run vet where available.
+- [x] Go run 4568: Ubuntu and Windows passed; macOS remained queued at last check.
+- [x] CSS Fuzz run 756 was in progress at last check.
+- [ ] Complete macOS and Fuzz validation; run vet where available.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 532.
 - Detailed record: [531-stage-2-css-lang-comment-boundaries.md](development/531-stage-2-css-lang-comment-boundaries.md).
 
