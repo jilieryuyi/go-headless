@@ -12,7 +12,7 @@ HTML `bdi` elements default to automatic directionality even when the `dir` attr
 - [x] Verify both match `:dir(ltr)` and do not match `:dir(rtl)`.
 - [x] Add mixed-script and neutral-prefix cases to lock down first-strong behavior for the default-`auto` `bdi` state.
 - [x] Keep all regressions in root `css_test.go`; no production mismatch was reproduced.
-- [ ] Track Go Test/Vet and CSS fuzz independently; do not block later work on CI delays or failures.
+- [x] Track Go Test/Vet and CSS fuzz independently; do not block later work on CI delays or failures.
 
 ## Implementation plan
 
@@ -30,8 +30,8 @@ HTML `bdi` elements default to automatic directionality even when the `dir` attr
 
 ## CI
 
-- [ ] Go Test/Vet [50491978586](https://github.com/jilieryuyi/go-headless/actions/runs/50491978586) running.
-- [ ] CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) running.
+- [x] Go Test/Vet [50491978586](https://github.com/jilieryuyi/go-headless/actions/runs/50491978586) passed.
+- [x] CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) passed.
 
 
 ## Validation checkpoint
