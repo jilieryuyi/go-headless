@@ -3870,3 +3870,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add import ordering, block at-rule boundary, and namespace snapshot tests in root `css_test.go`.
 - [ ] Fix any defects; record validation. CI does not block Stage 402.
 - Detailed record: [401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md](development/401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md).
+
+
+### Stage 401 — CSS namespace prelude and at-rule boundaries
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Audit `@import`, `@namespace`, and block at-rule prelude handling.
+- [x] Add import ordering, block at-rule boundary, and namespace snapshot tests in root `css_test.go` (`ed0520b`).
+- [x] Existing parser behavior satisfies the regression expectations; imported stylesheet resource fetching is outside this parser-level stage.
+- [ ] Verify Go CI [50418880083](https://github.com/jilieryuyi/go-headless/actions/runs/50418880083) and CSS fuzz [50418880132](https://github.com/jilieryuyi/go-headless/actions/runs/50418880132), both queued; full tests and vet remain pending. CI does not block Stage 402.
+- Detailed record: [401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md](development/401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md).
