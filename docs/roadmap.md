@@ -5277,17 +5277,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added `:is()`/`:where()` comment-only member normalization and nested forgiving-list tests.
 - [x] Added `:not()` valid comment-separator and invalid empty-member tests.
 - [x] No production-code defect demonstrated; production code remains unchanged.
-- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; CI failure/queue delays do not block Stage 529.
+- [x] Exact-commit Go run 4534 was queued at last check; CSS Fuzz run 747 was in progress.
+- [ ] Complete Go cross-platform and CSS Fuzz validation; run vet where available.
 - Detailed record: [528-stage-2-css-functional-pseudo-comment-branches.md](development/528-stage-2-css-functional-pseudo-comment-branches.md).
 
 
 ### Stage 529 — Comments and empty branches in `:has()` relative selector lists
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Inspected `parseCSSRelativeSelectorList` and the `:has()` normalization call site.
-- [ ] Add relative-selector comment boundary and empty-branch tests.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added comment-boundary cases around leading `>`, `+`, `~`, and descendant branches.
+- [x] Added nested forgiving `:is()` coverage inside `:has()`.
+- [x] Added rejection cases for leading, middle, trailing, and sole comment-only branches.
+- [x] No production-code defect demonstrated; production code remains unchanged.
+- [ ] Run focused/full Go tests and vet; exact-commit workflow lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 530.
 - Detailed record: [529-stage-2-css-has-relative-comment-branches.md](development/529-stage-2-css-has-relative-comment-branches.md).
