@@ -7558,3 +7558,19 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add negative matching and computed-style checks for the round-tripped selectors if they expose distinct coverage beyond Stage 662/663.
 - [ ] Inspect exact-head Go matrix and bounded CSS fuzz; record each independently.
 - [ ] Continue with nested functional-selector interactions after this validation.
+
+
+### Stage 664 validation and negative-path extension
+- [x] Exact-head Go workflow run 5735 passed test and vet on Ubuntu, macOS, and Windows for the Stage 664 serialization-round-trip baseline.
+- [x] Extended branch-order round-trip coverage with negative #neither matching assertions.
+- [x] Added computed-style cascade checks proving a positive :has() anchor receives the declaration and a negative anchor does not.
+- [x] Kept all CSS regression cases in root css_test.go.
+- [ ] Re-run exact-head Go test/vet and bounded CSS fuzz for the negative-path extension.
+- [ ] Bounded CSS fuzz run 1022 remains in progress; continue development independently.
+
+## Stage 665 — Nested functional selector cascade boundaries
+- [x] Audited existing nested :has() coverage in :is(), :where(), :not(), nth-child filters, and namespace-aware selectors; avoid duplicating existing cases.
+- [ ] Identify a distinct interaction gap involving nested functional pseudo-class branch ordering and cascade.
+- [ ] Add positive and negative matching cases plus specificity and serialization assertions in root css_test.go.
+- [ ] Verify computed-style behavior for the new interaction.
+- [ ] Record exact-head Go and fuzz results independently; CI delays/failures do not block the next implementation step.
