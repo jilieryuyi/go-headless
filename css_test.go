@@ -16141,3 +16141,39 @@ func TestCSSNamespaceEscapesAdjacentToCommentsPreserveTokenization(t *testing.T)
 		})
 	}
 }
+
+
+// TestCSSNamespaceAtRuleEscapesAdjacentToCommentsPreserveTokens verifies
+// comments do not split escaped at-rule or URL-function identifiers.
+func TestCSSNamespaceAtRuleEscapesAdjacentToCommentsPreserveTokens(t *testing.T) {
+	for _, tc := range []struct {
+		name, stylesheet, namespace string
+	}{
+		{
+			name: "comment after escaped namespace keyword terminator",
+			stylesheet: "@namesp\\61 /**/ce svg \"urn:svg\"; svg|rect { color: red; }",
+			namespace: "urn:svg",
+		},
+		{
+			name: "comment between url function name and opening parenthesis",
+			stylesheet: "@namespace svg url/**/(urn:svg); svg|rect { color: blue; }",
+			namespace: "urn:svg",
+		},
+		{
+			name: "comment after escaped url function identifier",
+			stylesheet: "@namespace svg u\\72/**/l(urn:svg); svg|rect { color: green; }",
+			namespace: "urn:svg",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: tc.namespace}
+			rules := parseCSS(tc.stylesheet, 0)
+			if len(rules) != 1 {
+				t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+			}
+			if got := rules[0].selectors[0].matches(node); !got {
+				t.Errorf("namespace-qualified selector did not match namespace %q", tc.namespace)
+			}
+		})
+	}
+}
