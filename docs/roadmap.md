@@ -5972,11 +5972,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 569 remains validation-pending; continue Stage 570 regardless of CI delays.
 
 ### Stage 570 — Functional selector specificity with comments
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed specificity calculation for comment-stripped functional selector arguments.
-- [x] Planned different-specificity branch cases for `:is()`, `:not()`, and zeroing behavior for `:where()`.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSFunctionalSelectorSpecificityWithComments` in root `css_test.go` for `:is()`, `:not()`, and `:where()` with comment-contained fake branches.
+- [x] Asserted max-argument specificity for `:is()` / `:not()`, zero specificity for `:where()`, and successful matching.
+- [x] No production change indicated; existing normalized specificity handling covers the cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 571 regardless of CI queue/failure.
 - Detailed record: [570-stage-2-css-functional-specificity-comments.md](development/570-stage-2-css-functional-specificity-comments.md).
+
+
+### CI update — Stage 570
+- Go [50449661315](https://github.com/jilieryuyi/go-headless/actions/runs/50449661315): queued.
+- CSS relative-selector Fuzz [50449661450](https://github.com/jilieryuyi/go-headless/actions/runs/50449661450): queued.
+- Stage 570 remains validation-pending; continue Stage 571 regardless of CI delays.
+
+### Stage 571 — `:has()` comment forgiving recovery
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed forgiving relative-selector recovery and comment handling for commas/delimiters.
+- [x] Planned valid-sibling recovery and unterminated-comment rejection cases.
+- [ ] Add colocated tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 572 regardless of CI queue/failure.
+- Detailed record: [571-stage-2-css-has-comment-forgiving-recovery.md](development/571-stage-2-css-has-comment-forgiving-recovery.md).
