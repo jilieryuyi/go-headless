@@ -23,8 +23,4 @@ Extend CSS variable substitution regression coverage for escaped spellings of th
 
 ## Status
 
-PLANNED.
-
-## Status
-
 IMPLEMENTED; VALIDATION PENDING.
