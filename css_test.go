@@ -13595,3 +13595,41 @@ func TestCSSBadStringCustomPropertyComputedValueInheritanceAcrossCRAndFormFeed(t
 		})
 	}
 }
+
+
+func TestCSSVarFallbackScannersResumeAfterBadStringNewlines(t *testing.T) {
+	for _, newline := range []struct {
+		name  string
+		value string
+	}{
+		{name: "LF", value: "\n"},
+		{name: "CR", value: "\r"},
+		{name: "form feed", value: "\f"},
+	} {
+		t.Run(newline.name, func(t *testing.T) {
+			input := `var(--missing, "broken` + newline.value + `var(--tone))`
+			open := strings.IndexByte(input, '(')
+			end := findCSSFunctionEnd(input, open)
+			if end != len(input)-1 {
+				t.Fatalf("findCSSFunctionEnd() = %d, want outer close at %d", end, len(input)-1)
+			}
+
+			name, fallback, hasFallback := splitCSSVarArguments(input[open+1 : end])
+			wantFallback := `"broken` + newline.value + `var(--tone)`
+			if name != "--missing" || !hasFallback || fallback != wantFallback {
+				t.Fatalf("splitCSSVarArguments() = (%q, %q, %v), want (--missing, %q, true)", name, fallback, hasFallback, wantFallback)
+			}
+
+			refs := cssCustomPropertyReferences(input)
+			if len(refs) != 2 || refs[0] != "--missing" || refs[1] != "--tone" {
+				t.Errorf("cssCustomPropertyReferences() = %#v, want [--missing --tone]", refs)
+			}
+
+			got, ok := resolveCSSVariables(input, map[string]string{"--tone": "blue"}, nil)
+			want := `"broken` + newline.value + "blue)"
+			if !ok || got != want {
+				t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
+			}
+		})
+	}
+}
