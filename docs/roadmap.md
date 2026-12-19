@@ -8839,4 +8839,4 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [732-stage-2-css-dir-css-direction-independence.md](development/732-stage-2-css-dir-css-direction-independence.md).
 
 
-- [~] Stage 731 — complete `:dir(auto)` input type-state matrix added to root `css_test.go`, including all value-derived and non-value-derived input states, case folding, and invalid-type fallback; no production change needed. Go Test/Vet and CSS fuzz running. Record: [731-stage-2-css-dir-input-state-conformance.md](development/731-stage-2-css-dir-input-state-conformance.md).
+- [~] Stage 731 — complete `:dir(auto)` input type-state matrix added to root `css_test.go`, including all value-derived and non-value-derived input states, case folding, and invalid-type fallback; no production change needed. Go Test/Vet passed; CSS fuzz running [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363). Record: [731-stage-2-css-dir-input-state-conformance.md](development/731-stage-2-css-dir-input-state-conformance.md).
