@@ -22349,7 +22349,7 @@ func TestCSSLangFunctionalSelectorsAndCascade(t *testing.T) {
 	for _, tc := range []struct { id, color, outline, background string }{
 		{id: "inherited", color: "red", outline: "green", background: "lavender"},
 		{id: "empty", color: "black", outline: "", background: "lavender"},
-		{id: "french", color: "black", outline: "", background: ""},
+		{id: "french", color: "black", outline: "", background: "transparent"},
 		{id: "xml", color: "black", outline: "", background: "lavender"},
 	} {
 		style, err := doc.ComputedStyle("#"+tc.id)
