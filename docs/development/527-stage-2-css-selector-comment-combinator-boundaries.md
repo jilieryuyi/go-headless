@@ -18,8 +18,9 @@ Verify CSS comments are removed without synthesizing whitespace, while real whit
 - [x] Covered real whitespace around comments and combinators, plus escaped `>` adjacent to a real `+` combinator.
 - [x] Added parser/serializer integration checks for compound, descendant, and explicit combinator relationships.
 - [x] No production-code defect demonstrated by inspection; production code remains unchanged.
-- [ ] Run focused/full Go tests and vet; exact-commit CI lookup has not returned runs yet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 528.
+- [x] Exact-commit Go run [4529](https://github.com/jilieryuyi/go-headless/actions/runs/50442254409): Ubuntu and Windows passed; macOS remained queued at last check.
+- [x] Exact-commit CSS Fuzz run [746](https://github.com/jilieryuyi/go-headless/actions/runs/50442254470) was in progress at last check.
+- [ ] Complete macOS and CSS Fuzz validation.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
