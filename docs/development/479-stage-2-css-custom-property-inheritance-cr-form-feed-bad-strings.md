@@ -16,11 +16,13 @@ Extend Stage 478's end-to-end computed-value inheritance regression beyond LF. C
 
 ## Progress
 
-- [ ] Audit Stage 477 scanner coverage and Stage 478 inheritance coverage to isolate the missing end-to-end newline variants.
-- [ ] Add the CR/form-feed computed-inheritance regression in root `css_test.go`.
-- [ ] Run focused test, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` when an execution environment is available; record CI as separate evidence.
-- [ ] Record exact-head Linux/macOS/Windows CI and CSS fuzz results.
+- [x] Audit Stage 477 scanner coverage and Stage 478 inheritance coverage; Stage 478's end-to-end computed-inheritance fixture exercised LF, while the new stage isolates CR and form-feed through the same real parsing/computed-style path.
+- [x] Add `TestCSSBadStringCustomPropertyComputedValueInheritanceAcrossCRAndFormFeed` in root `css_test.go`.
+- [x] Cover parent-side resolution, child and grandchild inheritance without re-resolution, child-local dependency resolution, and a local custom-property override for both newline kinds.
+- [x] No `css.go` change made; this increment adds regression coverage and does not claim an implementation defect without execution evidence.
+- [ ] Focused test, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` not independently run in this environment.
+- [ ] Exact-head CI: test commit `1e908bb924949985bc34571e5df9759301c318ac`; record Go and CSS fuzz results when available. CI does not block Stage 480.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
