@@ -5651,3 +5651,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 551 source correction
 - [x] Corrected the escaped raw-string delimiter in the appended Go test before CI validation.
 - [ ] Verify exact-head Go and CSS Fuzz results.
+
+
+### Stage 552 — Namespace-aware `:has()` sibling relative selectors
+**Status: PLANNED**
+
+- [x] Inspected `:has()` sibling-region traversal and relative combinator matching.
+- [ ] Verify explicit namespace prefixes with adjacent and general sibling combinators.
+- [ ] Verify nested functional and default namespace sibling selectors.
+- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 553 regardless of CI queue/failure.
+- Detailed record: [552-stage-2-css-namespace-has-sibling-combinators.md](development/552-stage-2-css-namespace-has-sibling-combinators.md).
