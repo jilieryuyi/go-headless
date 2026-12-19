@@ -14296,3 +14296,48 @@ func TestCSSCustomPropertyCycleGraphOrderInvariantAcrossInsertionAndEdgeOrders(t
 		t.Fatalf("visited %d insertion permutations, want 120", permutations)
 	}
 }
+
+
+func TestCSSCustomPropertyCycleGraphFindsLongChainOfConnectedComponents(t *testing.T) {
+	const componentCount = 256
+	custom := make(map[string]string, componentCount*2+2)
+	custom["--component-prefix"] = "var(--component-000-a)"
+	custom["--component-suffix"] = "blue"
+
+	for i := 0; i < componentCount; i++ {
+		a := fmt.Sprintf("--component-%03d-a", i)
+		b := fmt.Sprintf("--component-%03d-b", i)
+		custom[a] = "var(" + b + ")"
+
+		// Each pair forms its own two-node cycle. The second node also
+		// points one-way to the next component, forming a long SCC chain.
+		value := "var(" + a + ")"
+		if i+1 < componentCount {
+			next := fmt.Sprintf("--component-%03d-a", i+1)
+			value += " var(" + next + ")"
+		} else {
+			value += " var(--component-suffix)"
+		}
+		custom[b] = value
+	}
+
+	cycles := findCSSCustomPropertyCycles(custom)
+	if len(cycles) != componentCount*2 {
+		t.Fatalf("findCSSCustomPropertyCycles() found %d cyclic properties, want %d; prefix=%v suffix=%v",
+			len(cycles), componentCount*2, cycles["--component-prefix"], cycles["--component-suffix"])
+	}
+	if cycles["--component-prefix"] {
+		t.Fatal("acyclic prefix was classified as cyclic")
+	}
+	if cycles["--component-suffix"] {
+		t.Fatal("acyclic suffix was classified as cyclic")
+	}
+	for i := 0; i < componentCount; i++ {
+		for _, suffix := range []string{"a", "b"} {
+			name := fmt.Sprintf("--component-%03d-%s", i, suffix)
+			if !cycles[name] {
+				t.Errorf("cyclic component member %s was not classified as cyclic", name)
+			}
+		}
+	}
+}
