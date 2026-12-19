@@ -5841,3 +5841,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Go [50448934525](https://github.com/jilieryuyi/go-headless/actions/runs/50448934525): queued.
 - CSS relative-selector Fuzz [50448934533](https://github.com/jilieryuyi/go-headless/actions/runs/50448934533): queued.
 - Stage 562 remains validation-pending; CI delays do not block Stage 563.
+
+
+### Stage 563 — Nested `:has()` prohibition and forgiving recovery
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Inspected `normalizeCSSCompound` and `containsCSSHasPseudo`; nested `:has()` is explicitly rejected.
+- [x] Planned recovery coverage for invalid nested branches and valid sibling branches.
+- [ ] Add colocated regression tests; modify production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI.
+- [ ] Continue Stage 564 regardless of CI queue/failure.
+- Detailed record: [563-stage-2-css-has-nesting-prohibition-recovery.md](development/563-stage-2-css-has-nesting-prohibition-recovery.md).
