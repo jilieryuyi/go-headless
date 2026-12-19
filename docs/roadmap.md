@@ -5340,3 +5340,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; exact-commit CI lookup for final test commit is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 532.
 - Detailed record: [531-stage-2-css-lang-comment-boundaries.md](development/531-stage-2-css-lang-comment-boundaries.md).
+
+
+### Stage 532 — Runtime matching for comment-aware functional selectors
+**Status: PLANNED**
+
+- [x] Reviewed existing runtime matching coverage for `:nth-child(... of ...)` and `:lang()`.
+- [ ] Add end-to-end DOM matching tests for comment-aware functional selectors.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 533.
+- Detailed record: [532-stage-2-css-functional-comment-runtime-matching.md](development/532-stage-2-css-functional-comment-runtime-matching.md).
