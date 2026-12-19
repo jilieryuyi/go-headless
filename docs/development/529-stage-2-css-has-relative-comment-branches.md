@@ -12,11 +12,12 @@ Verify comment removal preserves leading relative combinators in `:has()` and co
 
 ## Progress
 - [x] Inspected `parseCSSRelativeSelectorList` and the `:has()` normalization call site.
-- [ ] Add relative-selector comment boundary and empty-branch tests.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added valid relative-selector cases with comments around leading `>`, `+`, and `~` combinators and descendant branches.
+- [x] Added nested forgiving `:is()` coverage inside `:has()`.
+- [x] Added rejection cases for leading, middle, trailing, and sole comment-only branches.
+- [x] No production-code defect demonstrated; production code remains unchanged.
+- [ ] Run focused/full Go tests and vet; exact-commit workflow lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 530.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
