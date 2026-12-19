@@ -1,6 +1,6 @@
 # Stage 726 — CSS :dir() HTML-only subtree exclusions and root handling
 
-**Status: IMPLEMENTED — cross-platform Go Test/Vet in progress; CSS fuzz running**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
 
 ## Context
 
@@ -17,7 +17,8 @@ Reference: [WHATWG HTML — contained text auto directionality](https://html.spe
 - [ ] Preserve the root-vs-descendant distinction: root content is scanned when resolving that root's own `dir=auto`; nested HTML special elements remain excluded.
 - [ ] Add colocated tests for foreign-content lookalikes and root-vs-descendant behavior.
 - [ ] Keep all CSS tests in root `css_test.go`.
-- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, Windows and bounded CSS fuzz independently.
+- [x] Go Test/Vet passed on Ubuntu, macOS, and Windows (run [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750)).
+- [ ] Bounded CSS fuzz run [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) remains in progress.
 
 ## Implementation plan
 
@@ -39,5 +40,5 @@ CI failures or delays do not block unrelated development increments.
 
 
 ## Validation checkpoint
-- [ ] Go Test/Vet [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750): Ubuntu and macOS passed; Windows is still running.
+- [x] Go Test/Vet [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750) passed on Ubuntu, macOS, and Windows.
 - [ ] CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) is still running.
