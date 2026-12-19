@@ -8631,3 +8631,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Cover :is/:not/:has/nth-child composition, specificity, serialization, and cascade.
 - [ ] Keep tests in root css_test.go and track Go Test/Vet + CSS fuzz independently.
 - Detailed record: [717-stage-2-css-dir-pseudo-class.md](development/717-stage-2-css-dir-pseudo-class.md).
+
+
+### Stage 715 validation complete
+- [x] Go Test/Vet [50486701127](https://github.com/jilieryuyi/go-headless/actions/runs/50486701127) passed on all three platforms.
+- [x] CSS fuzz [50486701096](https://github.com/jilieryuyi/go-headless/actions/runs/50486701096) passed all five bounded steps.
+
+### Stage 716 validation checkpoint
+- [x] Go Test/Vet [50486925013](https://github.com/jilieryuyi/go-headless/actions/runs/50486925013) passed on all three platforms.
+- [ ] CSS fuzz [50486925042](https://github.com/jilieryuyi/go-headless/actions/runs/50486925042) remains in progress.
+
+### Stage 717 implementation checkpoint
+- [x] Added CSS :dir(ltr|rtl) matching with inherited direction and first-strong dir=auto resolution in css.go.
+- [x] Added tests in root css_test.go for namespace-aware dir attributes, functional/relational/structural composition, invalid arguments, specificity, serialization, and cascade.
+- [ ] Go Test/Vet [50487247100](https://github.com/jilieryuyi/go-headless/actions/runs/50487247100) and CSS fuzz [50487247124](https://github.com/jilieryuyi/go-headless/actions/runs/50487247124) pending.
