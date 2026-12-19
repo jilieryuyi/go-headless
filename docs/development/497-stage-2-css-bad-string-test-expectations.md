@@ -20,4 +20,4 @@ Make the CSS bad-string whitespace tests agree with the actual token and shortha
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; TARGETED TESTS PASS IN CI, FULL SUITE STILL FAILS.
