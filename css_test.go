@@ -13662,7 +13662,7 @@ func TestCSSSplitWhitespaceResumesAfterBadStringNewlines(t *testing.T) {
 	}
 
 	t.Run("escaped newline remains in string", func(t *testing.T) {
-		source := "\" + "\n"
+		source := string([]byte{'\\', '\\n'})
 		source = `"kept` + source + `together" 2px`
 		want := []string{`"kept\n` + `together"`, "2px"}
 		if got := splitCSSWhitespace(source); !reflect.DeepEqual(got, want) {
