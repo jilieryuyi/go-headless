@@ -15842,3 +15842,90 @@ func TestCSSFunctionalPseudoCommentNameBoundaries(t *testing.T) {
 		t.Errorf(":/**/HAS() outline-color = %q, want purple", got)
 	}
 }
+
+
+// TestCSSAttributeSelectorCommentBoundariesPreserveFlagsAndValues verifies
+// comments are removed around attribute-selector tokens without creating
+// whitespace or altering comment-like bytes inside quoted values.
+func TestCSSAttributeSelectorCommentBoundariesPreserveFlagsAndValues(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body>"+
+		"<div id=\"target\" data-case=\"MiXeD\" data-word=\"alpha\" data-note=\"left/*x*/right\"></div>"+
+		"</body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("attribute-selector fixture was not found")
+	}
+
+	for _, tc := range []struct {
+		selector string
+		want     bool
+	}{
+		{"[data/**/-case=\"MiXeD\"]", true},
+		{"[data-case/**/=\"MiXeD\"]", true},
+		{"[data-case/**/ =/**/ \"MiXeD\" ]", true},
+		{"[data-case=\"mixed\"/**/ i]", true},
+		{"[data-case=\"MiXeD\"/**/ s]", true},
+		{"[data-word=al/**/pha]", true},
+		{"[data-note=\"left/*x*/right\"]", true},
+		{"[data-case=\"mixed\"/**/i]", false},
+		{"[data-case=\"mixed\" i/**/]", true},
+	} {
+		t.Run(tc.selector, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				if tc.want {
+					t.Fatalf("parseSelectorList(%q) returned %d selectors, want one", tc.selector, len(selectors))
+				}
+				return
+			}
+			got := findCSSMatch(doc.root, tc.selector)
+			if (got != nil) != tc.want {
+				t.Errorf("findCSSMatch(%q) matched = %v, want %v", tc.selector, got != nil, tc.want)
+			}
+		})
+	}
+}
+
+// TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade verifies
+// comment-bearing attribute selectors apply declarations only to matching nodes.
+func TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		"[data/**/-case=\"mixed\"/**/ i] { color: red; }"+
+		"[data-case=\"MiXeD\"/**/ s] { background-color: blue; }"+
+		"[data-word=al/**/pha] { border-color: green; }"+
+		"[data-case=\"mixed\"/**/i] { outline-color: purple; }"+
+		"</style></head><body>"+
+		"<div id=\"target\" data-case=\"MiXeD\" data-word=\"alpha\"></div>"+
+		"<div id=\"other\" data-case=\"other\" data-word=\"beta\"></div>"+
+		"</body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := collectCSSRules(doc.root)
+	if len(rules) != 3 {
+		t.Fatalf("collectCSSRules() returned %d rules, want 3 valid rules", len(rules))
+	}
+	target := findCSSMatch(doc.root, "#target")
+	other := findCSSMatch(doc.root, "#other")
+	if target == nil || other == nil {
+		t.Fatal("attribute selector cascade fixture elements were not found")
+	}
+	targetStyle := computeNodeStyle(target, rules)
+	otherStyle := computeNodeStyle(other, rules)
+	for property, want := range map[string]string{
+		"color": "red", "background-color": "blue", "border-color": "green",
+	} {
+		if got := targetStyle[property]; got != want {
+			t.Errorf("target %s = %q, want %q", property, got, want)
+		}
+		if got := otherStyle[property]; got == want {
+			t.Errorf("other unexpectedly received %s=%q", property, want)
+		}
+	}
+	if got := targetStyle["outline-color"]; got == "purple" {
+		t.Errorf("comment removal synthesized the whitespace needed by an attribute flag")
+	}
+}
