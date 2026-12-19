@@ -8784,3 +8784,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify forgiving :is() branch behavior, canonical serialization, specificity, and cascade.
 - [ ] Keep CSS tests in root css_test.go; track Go Test/Vet and CSS fuzz independently.
 - Detailed record: [725-stage-2-css-dir-argument-normalization.md](development/725-stage-2-css-dir-argument-normalization.md).
+
+
+### Stage 726 — CSS :dir() HTML-only subtree exclusions and root handling
+- [x] Restrict HTML special-element exclusions to HTML-namespace descendants.
+- [x] Preserve root-vs-descendant behavior when resolving an element's own `dir=auto`.
+- [x] Add colocated tests for SVG lookalikes and nested HTML special elements in root `css_test.go`.
+- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- Detailed record: [726-stage-2-css-dir-html-subtree-exclusions.md](development/726-stage-2-css-dir-html-subtree-exclusions.md).
