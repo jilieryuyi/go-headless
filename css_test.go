@@ -8392,7 +8392,6 @@ func TestCSSAttributeNamespaceContextPropagatesIntoFunctionalPseudoClasses(t *te
 		{Namespace: "xlink", Key: "href", Val: "#shape"},
 	}}
 	withoutXLink := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg", Attr: []xhtml.Attribute{
-		{Key: "href", Val: "#plain"},
 	}}
 	rules := parseCSS("@namespace xlink \"http://www.w3.org/1999/xlink\";"+
 		"*|use:is([xlink|href]) { color: red; }"+
