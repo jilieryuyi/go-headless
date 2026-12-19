@@ -8824,7 +8824,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [730-stage-2-css-dir-supplementary-bidi.md](development/730-stage-2-css-dir-supplementary-bidi.md).
 
 
-- [~] Stage 730 — Unicode `:dir(auto)` first-strong tests added for Arabic AL, Hebrew R, supplementary-plane Adlam R and Deseret L, mixed-script ordering, neutral prefixes, and empty/neutral-only values; Go Test/Vet passed, CSS fuzz running. Record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](development/730-stage-2-css-dir-unicode-first-strong-coverage.md).
+- [x] Stage 730 — Unicode `:dir(auto)` first-strong tests added for Arabic AL, Hebrew R, supplementary-plane Adlam R and Deseret L, mixed-script ordering, neutral prefixes, and empty/neutral-only values; exact-test-commit Go Test/Vet and CSS fuzz passed [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459). Record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](development/730-stage-2-css-dir-unicode-first-strong-coverage.md).
 
 
 - [ ] Stage 731 — complete CSS `:dir(auto)` input type-state conformance matrix for value-derived and LTR-only states; verify case folding and invalid-type fallback. Record: [731-stage-2-css-dir-input-state-conformance.md](development/731-stage-2-css-dir-input-state-conformance.md).
@@ -8838,4 +8838,4 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [731-stage-2-css-dir-css-direction-independence.md](development/731-stage-2-css-dir-css-direction-independence.md).
 
 
-- [~] Stage 731 — complete `:dir(auto)` input type-state matrix added to root `css_test.go`, including all value-derived and non-value-derived input states, case folding, and invalid-type fallback; no production change needed. Go Test/Vet and CSS fuzz queued. Record: [731-stage-2-css-dir-input-state-conformance.md](development/731-stage-2-css-dir-input-state-conformance.md).
+- [~] Stage 731 — complete `:dir(auto)` input type-state matrix added to root `css_test.go`, including all value-derived and non-value-derived input states, case folding, and invalid-type fallback; no production change needed. Go Test/Vet and CSS fuzz running. Record: [731-stage-2-css-dir-input-state-conformance.md](development/731-stage-2-css-dir-input-state-conformance.md).
