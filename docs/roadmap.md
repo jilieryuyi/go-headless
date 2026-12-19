@@ -5193,11 +5193,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 522 — Hexadecimal CSS escapes and optional-terminator boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Reviewed recent simple-escape coverage from Stage 521.
-- [ ] Add hexadecimal escape boundary regression cases.
-- [ ] Fix any demonstrated escape-consumption defect, if present.
+- [x] Added hexadecimal escapes for comma, greater-than, parentheses, and brackets.
+- [x] Covered optional whitespace terminators and nested `:is()` outer-list boundaries.
+- [x] No production-code defect was demonstrated; production code was left unchanged.
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Inspect exact-commit CI; queued/failed jobs do not block continued development.
 - Detailed record: [522-stage-2-css-hex-escape-boundaries.md](development/522-stage-2-css-hex-escape-boundaries.md).
