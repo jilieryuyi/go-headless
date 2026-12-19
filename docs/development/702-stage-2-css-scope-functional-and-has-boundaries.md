@@ -11,7 +11,7 @@ The selector engine implements `:scope` as the document element. Existing CSS te
 - [ ] Verify only the document element matches `:scope` in document-root matching.
 - [ ] Verify `:is(:scope)`, `:where(:scope)`, and `:not(:scope)` preserve the same scope identity.
 - [ ] Verify `:has()` descendant/child branches do not incorrectly treat each candidate descendant as a new scope root.
-- [ ] Verify specificity, cascade behavior, and selector serialization round-trip/idempotence.
+- [x] Added assertions for specificity, cascade behavior, and selector serialization round-trip/idempotence.
 - [ ] Keep CSS regressions in root `css_test.go`; change `css.go` only for a demonstrated defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 
@@ -28,5 +28,5 @@ The selector engine implements `:scope` as the document element. Existing CSS te
 - [x] Stage scope recorded before implementation.
 - [x] Added `TestCSSScopeDocumentRootAcrossFunctionalAndHasSelectors` to root `css_test.go` (test commit `b87a5d3087136f9e01411b50a50a8e8e8707d682`).
 - [x] Source audit confirmed `:scope` checks the document-element parent boundary and nested functional selectors preserve that matcher; no production change made before verification.
-- [ ] Exact-head Go test/vet and bounded CSS fuzz results recorded.
+- [ ] Initial Go run `50471238254` exposed two incorrect test expectations: `:has()` takes the maximum argument specificity without adding its own pseudo-class weight. Corrected both expectations in follow-up commit `382b7003210e8161768e85e8502a252dceae8e00`; corrected-head Go and CSS fuzz runs are not yet visible.
 - [ ] Stage accepted.
