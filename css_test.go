@@ -14829,3 +14829,61 @@ func TestCSSNamespaceContextPropagatesThroughHasSiblingRelativeSelectors(t *test
 		}
 	}
 }
+
+
+// TestCSSNamespaceHasNestedFunctionalSelectorsAndCascade verifies namespace
+// bindings through nested :is(), :where(), and :not() arguments to :has(),
+// including the specificity and cascade rules of those functional selectors.
+func TestCSSNamespaceHasNestedFunctionalSelectorsAndCascade(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	chosen := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "chosen"}}}
+	parent.AppendChild(mathRect)
+	parent.AppendChild(chosen)
+
+	rules := parseCSS(`@namespace svg "urn:svg";
+		@namespace math "urn:math";
+		svg|g:has(> :is(math|rect, svg|circle)) { color: blue; }
+		svg|g:has(> :where(math|rect, #chosen)) { background-color: green; }
+		svg|g:has(> :not(svg|circle)) { outline-color: purple; }`, 0)
+	if len(rules) != 3 {
+		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
+	}
+	for index, want := range []bool{true, true, true} {
+		if got := rules[index].selectors[0].matches(parent); got != want {
+			t.Errorf("selector %q matches parent = %v, want %v",
+				rules[index].selectors[0].parts, got, want)
+		}
+	}
+
+	for _, tc := range []struct {
+		selector string
+		want     cssSpecificity
+	}{
+		{"svg|g:has(> :is(math|rect, #chosen))", cssSpecificity{ids: 1, types: 1}},
+		{"svg|g:has(> :where(math|rect, #chosen))", cssSpecificity{types: 1}},
+		{"svg|g:has(> :not(math|rect, #chosen))", cssSpecificity{ids: 1, types: 1}},
+	} {
+		selectors := parseSelectorList(tc.selector)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+		}
+		if got := selectorSpecificity(selectors[0]); got != tc.want {
+			t.Errorf("selectorSpecificity(%q) = %+v, want %+v", tc.selector, got, tc.want)
+		}
+	}
+
+	cascadeRules := parseCSS(`@namespace svg "urn:svg";
+		@namespace math "urn:math";
+		svg|g { color: red; background-color: red; }
+		svg|g:has(> :is(math|rect, #chosen)) { color: blue; }
+		svg|g:has(> :where(math|rect, #chosen)) { background-color: green; }`, 0)
+	style := computeNodeStyle(parent, cascadeRules)
+	if got := style["color"]; got != "blue" {
+		t.Errorf(":has(:is()) cascade color = %q, want blue", got)
+	}
+	if got := style["background-color"]; got != "green" {
+		t.Errorf(":has(:where()) source-order cascade background-color = %q, want green", got)
+	}
+}
