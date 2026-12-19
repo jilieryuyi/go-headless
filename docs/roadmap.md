@@ -5388,25 +5388,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [536-stage-2-css-functional-pseudo-comment-name-boundaries.md](development/536-stage-2-css-functional-pseudo-comment-name-boundaries.md).
 
 
-### Stage 537 — Comment boundaries in CSS attribute selector flags and values
-**Status: PLANNED**
-
-- [x] Inspected existing attribute operator, escaped-string, case-flag, and malformed-selector tests.
-- [ ] Add comment-aware attribute selector regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 538.
-- Detailed record: [537-stage-2-css-attribute-selector-comment-boundaries.md](development/537-stage-2-css-attribute-selector-comment-boundaries.md).
 
 
 ### Stage 537 — Comment boundaries in CSS attribute selector flags and values
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Added direct matching cases for comments around attribute names, operators, values, and `i`/`s` flags.
-- [x] Added negative coverage proving comments do not synthesize whitespace required before a case flag.
+- [x] Confirmed comment-delimited `i`/`s` modifiers remain valid selector tokens without requiring surrounding whitespace, consistent with Selectors Level 4 grammar.
 - [x] Added stylesheet cascade coverage for case-insensitive, case-sensitive, and unquoted attribute values.
 - [x] Verified comment-like text inside quoted attribute values remains literal.
-- [ ] Run focused/full Go tests and vet; no exact-commit workflow run was visible immediately after the test commit.
-- [ ] Fix any production defect demonstrated by tests.
+- [x] Corrected an invalid negative expectation after checking the Selectors Level 4 grammar; no production defect was demonstrated.
+- [ ] Validate corrected tests on the exact commit; initial run 4610 exposed only the incorrect negative expectation.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 538.
 - Detailed record: [537-stage-2-css-attribute-selector-comment-boundaries.md](development/537-stage-2-css-attribute-selector-comment-boundaries.md).
