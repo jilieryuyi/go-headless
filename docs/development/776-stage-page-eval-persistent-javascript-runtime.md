@@ -97,7 +97,7 @@ The returned value is the Go-exported result of Goja's last expression. This kee
 - Rebound the document mutation callback after the navigation-time coalescing window so future mutations on the active document can be delivered to OnChange (required for the Eval integration stage).
 - Added `TestPageJavaScriptRuntimeLifecycle` in root `page_test.go` for runtime reset, script-free initialization, bridge/document pairing, and failed-navigation preservation.
 - Commits: `7883d34fdac16d3530a56755e5f77c3aaf8f9ba5`, `75da5a7634a81e93c2688b050c7264b0ff5fb444`, `1250f69602dd810472e52d2977943b90f625f3c8`, `1c7868e151f8fd2280794f37f1e1d0985369806d`.
-- Latest exact-head Actions run: [50553567599](https://github.com/jilieryuyi/go-headless/actions/runs/50553567599) — queued; no local Go execution was available through the repository connector.
+- Latest implementation-code-head Actions run: [50554935080](https://github.com/jilieryuyi/go-headless/actions/runs/50554935080) for code HEAD `2a67ab36cf9f47eff6d75387924c81209e8a0edf` — queued. Latest documentation-head Actions run: [50554959472](https://github.com/jilieryuyi/go-headless/actions/runs/50554959472) for `d89e225cfeff90d3da2611e5136950cd32f5baf6` — queued. No local Go execution was available through the repository connector.
 
 ## Implementation progress record
 
