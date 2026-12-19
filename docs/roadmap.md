@@ -6004,11 +6004,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 571 remains validation-pending; continue Stage 572 regardless of CI delays.
 
 ### Stage 572 — Attribute namespace selector comments
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed attribute namespace parsing and prior comment normalization coverage.
-- [x] Planned namespace separator, escaped prefix, and wildcard/empty namespace tests.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSAttributeNamespaceCommentBoundaries` in root `css_test.go` for named, escaped, wildcard, and empty attribute namespaces with adjacent comments.
+- [x] Verified named/escaped prefixes, wildcard matching, and empty-namespace matching retain their semantics.
+- [x] No production change indicated; existing comment removal and namespace parsing cover the tested cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 573 regardless of CI queue/failure.
 - Detailed record: [572-stage-2-css-attribute-namespace-comments.md](development/572-stage-2-css-attribute-namespace-comments.md).
+
+
+### CI update — Stage 572
+- Go [50449806606](https://github.com/jilieryuyi/go-headless/actions/runs/50449806606): queued.
+- CSS relative-selector Fuzz [50449806612](https://github.com/jilieryuyi/go-headless/actions/runs/50449806612): in progress.
+- Stage 572 remains validation-pending; continue Stage 573 regardless of CI delays.
+
+### Stage 573 — Functional namespace selector comments
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed namespace composition inside functional selector arguments and relative selectors.
+- [x] Planned nested `:is()`, `:where()`, `:not()`, nth-child `of`, and `:has()` namespace comment cases.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 574 regardless of CI queue/failure.
+- Detailed record: [573-stage-2-css-functional-namespace-comments.md](development/573-stage-2-css-functional-namespace-comments.md).
