@@ -26936,3 +26936,18 @@ func TestCSSLangCanonicalizationPreservesExtendedFilteringSubtags(t *testing.T) 
 		t.Errorf("canonicalizeCSSLanguageRange(*-BU) = %q, %v; want *-mm, true", wildcardRegion, wildcardRegionOK)
 	}
 }
+
+
+func TestCSSLangCanonicalizationKeepsNonSuppressScript(t *testing.T) {
+	tag, ok := canonicalizeCSSLanguageValue("en-Cyrl-US")
+	if !ok || tag != "en-cyrl-us" {
+		t.Errorf("canonicalizeCSSLanguageValue(en-Cyrl-US) = %q, %v; want en-cyrl-us, true", tag, ok)
+	}
+	rangeValue, rangeOK := canonicalizeCSSLanguageRange("en-*-US")
+	if !rangeOK || rangeValue != "en-*-us" {
+		t.Errorf("canonicalizeCSSLanguageRange(en-*-US) = %q, %v; want en-*-us, true", rangeValue, rangeOK)
+	}
+	if !matchesCSSLanguageRange(tag, rangeValue) {
+		t.Errorf("extended filtering of %q by %q failed", tag, rangeValue)
+	}
+}
