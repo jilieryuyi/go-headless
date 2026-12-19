@@ -1,6 +1,6 @@
 # Stage 738 — CSS :dir() live DOM mutation re-evaluation
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -29,7 +29,7 @@ The directionality matcher resolves the current HTML tree and input value when a
 - [x] Archived Stage 738 plan before implementation.
 - [x] Add colocated live-mutation regression tests in root `css_test.go` (commit `75d6bd9e4a484774745a106bb364041dde8f9ee0`).
 - [x] Go Test/Vet [50492254697](https://github.com/jilieryuyi/go-headless/actions/runs/50492254697) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50492254576](https://github.com/jilieryuyi/go-headless/actions/runs/50492254576) remains in progress.
+- [x] CSS fuzz [50492254576](https://github.com/jilieryuyi/go-headless/actions/runs/50492254576) completed successfully.
 
 CI failures or delays do not block unrelated development increments.
 
