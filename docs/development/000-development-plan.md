@@ -4914,9 +4914,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 592
 
-- [ ] Audit HTML-specific attribute selector semantics for enumerated attributes whose values are ASCII case-insensitive by HTML definition, distinct from the selector `i` flag.
-- [ ] Add colocated tests for representative enumerated attributes and ordinary case-sensitive values on HTML nodes, plus foreign-content controls.
-- [ ] Verify explicit `s` forces case-sensitive value comparison where supported and `i` remains ASCII-insensitive.
-- [ ] Check computed-style cascade results and ensure matching flags do not affect specificity.
-- [ ] Correct production behavior only if a regression demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 593.
-- Detailed record: [592-stage-2-css-html-enumerated-attribute-values.md](592-stage-2-css-html-enumerated-attribute-values.md).
+- [x] Audited HTML-specific attribute selector value matching for enumerated values independently of `i`/`s` flags.
+- [x] Added `TestCSSHTMLEnumeratedAttributeValueCaseMatching` in root `css_test.go` for `dir`, `contenteditable`, `draggable`, `spellcheck`, and `translate`.
+- [x] Covered explicit `i`/`s`, ordinary case-sensitive values, and SVG controls with computed-style assertions.
+- [x] Fixed implicit ASCII-insensitive matching for supported HTML enumerated attributes unless `s` is specified; production commit `9e6bd7a0f5d027465fa4e147ebf1823623bce399`.
+- [x] Test commit: `a79ed89ff573bedce7f51fb91837864bf88e85fe`.
+- [x] Detailed record: [592-stage-2-css-html-enumerated-attribute-values.md](592-stage-2-css-html-enumerated-attribute-values.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI and record local focused/full Go tests plus vet when available. CI failures/queue delays do not block Stage 593.
