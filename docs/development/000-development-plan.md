@@ -7135,7 +7135,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive text-node structural mutation plan before implementation.
 - [x] Add root `css_test.go` coverage for live text-node insertion, removal, replacement, empty nodes, neutral runs, and first-strong precedence changes; verify composed selectors (test commit `a0cb74b2e08bad53582e2fee18870d4b9c054c58`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50498868397](https://github.com/jilieryuyi/go-headless/actions/runs/50498868397) queued; CSS fuzz [50498868407](https://github.com/jilieryuyi/go-headless/actions/runs/50498868407) queued.
 - Detailed record: [761-stage-2-css-dir-auto-live-text-node-structure-mutation.md](761-stage-2-css-dir-auto-live-text-node-structure-mutation.md).
 
 
@@ -7145,5 +7145,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive element replacement / subtree continuity plan before implementation.
 - [x] Add root `css_test.go` coverage for replacing neutral/strong candidate elements, removing stale candidates, moving a candidate under a valid/invalid direction boundary, and composed selector updates (test commit `78e55fe52000d644a7c1bb21513605c574a135d8`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50499161352](https://github.com/jilieryuyi/go-headless/actions/runs/50499161352) queued; CSS fuzz [50499161232](https://github.com/jilieryuyi/go-headless/actions/runs/50499161232) queued.
 - Detailed record: [763-stage-2-css-dir-auto-live-element-replacement-continuity.md](763-stage-2-css-dir-auto-live-element-replacement-continuity.md).
