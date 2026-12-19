@@ -17,11 +17,11 @@ Verify that cycle detection invalidates only custom properties that participate 
 ## Progress
 
 - [ ] Audit cycle-member classification and resolution of downstream dependents.
-- [ ] Add cycle-member, fallback-dependent, no-fallback-dependent, and disconnected-component tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Add `TestCSSCustomPropertyCycleMembersAndDependentFallbacks` in root `css_test.go`, covering a cyclic pair, a dependent with fallback, a dependent without fallback, inherited-value recovery, and an independent acyclic declaration.
+- [x] No implementation change indicated by audit; existing cycle membership extraction distinguishes cycle members from downstream dependents.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `925c680ab632f35d393ca3b97e2c8b27201713d0` checked; workflow runs: CSS has relative-selector fuzz queued [50427935846](https://github.com/jilieryuyi/go-headless/actions/runs/50427935846); Go queued [50427935764](https://github.com/jilieryuyi/go-headless/actions/runs/50427935764).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
