@@ -16094,3 +16094,50 @@ func TestCSSNamespaceAtRuleCommentBoundariesPreservePreludeTokens(t *testing.T) 
 		})
 	}
 }
+
+
+// TestCSSNamespaceEscapesAdjacentToCommentsPreserveTokenization verifies
+// comments do not become CSS escape terminators in namespace prefixes or URLs.
+func TestCSSNamespaceEscapesAdjacentToCommentsPreserveTokenization(t *testing.T) {
+	for _, tc := range []struct {
+		name, stylesheet, namespace string
+		want                        bool
+	}{
+		{
+			name: "comment removed inside escaped prefix token",
+			stylesheet: "@namespace s\\76/**/g \"urn:svg\"; s\\76/**/g|rect { color: red; }",
+			namespace: "urn:svg",
+			want: true,
+		},
+		{
+			name: "actual escape terminator whitespace remains meaningful",
+			stylesheet: "@namespace s\\76 /**/g \"urn:svg\"; svg|rect { color: red; }",
+			namespace: "urn:svg",
+			want: false,
+		},
+		{
+			name: "comment after hexadecimal URL escape",
+			stylesheet: "@namespace svg url(urn:svg\\20/**/v1); svg|rect { color: blue; }",
+			namespace: "urn:svg v1",
+			want: true,
+		},
+		{
+			name: "comment after escaped URL parenthesis",
+			stylesheet: "@namespace svg url(urn:svg\\28/**/v1\\29); svg|rect { color: green; }",
+			namespace: "urn:svg(v1)",
+			want: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: tc.namespace}
+			rules := parseCSS(tc.stylesheet, 0)
+			if len(rules) != 1 {
+				t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+			}
+			if got := rules[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("escaped namespace selector match = %v, want %v (namespace %q)",
+					got, tc.want, tc.namespace)
+			}
+		})
+	}
+}
