@@ -6537,9 +6537,17 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 
 ## Incremental development plan — Stage 713
-- [ ] Test :lang() composition through :has() descendants and :nth-child(... of :lang(...)) sibling filtering.
+- [x] Test :lang() composition through :has() descendants and :nth-child(... of :lang(...)) sibling filtering (tests in root `css_test.go`; implementation commit `e89e66a7271f68fc36a21f6686a424a8648a5a8f`).
 - [x] Cover inherited, overridden, and explicitly empty language declarations.
 - [x] Add serialization, specificity, and cascade integration assertions; CI validation pending.
 - [ ] Keep CSS tests in root css_test.go; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [713-stage-2-css-lang-relational-and-filtered-structural-composition.md](713-stage-2-css-lang-relational-and-filtered-structural-composition.md).
+
+
+## Incremental development plan — Stage 714
+- [ ] Combine :lang() inheritance and attribute precedence with HTML/SVG namespace boundaries inside :has() and filtered nth-child selectors.
+- [ ] Cover exact-case SVG lang, XML-namespaced xml:lang, and explicit empty language resets.
+- [ ] Verify cascade and selector serialization; keep tests in root css_test.go.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [714-stage-2-css-lang-foreign-content-relational-composition.md](714-stage-2-css-lang-foreign-content-relational-composition.md).
