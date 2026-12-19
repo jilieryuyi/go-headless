@@ -16,9 +16,10 @@ Verify that fallback arguments substituted into `overflow`, `overflow-x`, and `o
 
 - [x] Stage 420 fixed post-substitution validation for overflow shorthand.
 - [x] Stage 421 added overflow axis-longhand validation coverage.
-- [ ] Add fallback-specific computed-value regressions.
-- [ ] Record Go CI and CSS fuzz independently. CI does not block Stage 423.
+- [x] Add `TestCSSVarOverflowFallbacksValidateAfterNestedSubstitution` in root `css_test.go` (`69b6d82`), covering valid two-axis fallback, nested fallback, invalid three-component fallback for both axes, and an invalid important winner.
+- [x] Stage 420's post-substitution `validCSSPropertyValue` guard handles these fallback results; source audit found no further implementation gap, so no additional code change was needed.
+- [ ] Go CI [50422092664](https://github.com/jilieryuyi/go-headless/actions/runs/50422092664) and CSS fuzz [50422092648](https://github.com/jilieryuyi/go-headless/actions/runs/50422092648) are queued for test commit `69b6d82`. Local Go tests/vet have not been run. CI does not block Stage 423.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
