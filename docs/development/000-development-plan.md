@@ -5998,3 +5998,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 655 validation checkpoint
 - [x] Go test/vet steps passed on Ubuntu, macOS, and Windows (run `50464133566`; final Windows cleanup pending at last poll).
 - [ ] Bounded CSS fuzz run `50464133547` remains in progress.
+
+
+## Incremental development plan — Stage 656
+- [x] Record filtered `:nth-child(An+B of S)` and `:nth-last-child(An+B of S)` coverage plan.
+- [x] Cover selector-list union, complex filter selectors, filtered forward/reverse indexing, and exclusion of nonmatching siblings.
+- [x] Assert specificity, serialization round-trip, malformed filter rejection, and computed-style cascade in root `css_test.go`.
+- [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
+- Detailed plan: [656-stage-2-css-filtered-nth-child-selectors.md](656-stage-2-css-filtered-nth-child-selectors.md).
