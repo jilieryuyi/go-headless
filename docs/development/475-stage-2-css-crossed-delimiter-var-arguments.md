@@ -15,12 +15,12 @@ Verify that function-boundary scanning and var() argument splitting apply the sa
 
 ## Progress
 
-- [ ] Audit typed delimiter-stack parity between function-end scanning and var() argument splitting.
-- [ ] Add direct scanner, argument splitter, substitution, and dependency-graph parity tests in root `css_test.go`.
+- [x] Audit `findCSSFunctionEnd` and `splitCSSVarArguments`: both use typed simple-block stacks and ignore mismatched closing tokens rather than popping a different opening block.
+- [x] Add `TestCSSVarScannerAndArgumentSplitterAgreeOnCrossedDelimiters`, `TestCSSVarFallbackWithCrossedDelimitersResolvesNestedReference`, and `TestCSSCustomPropertyCycleGraphFindsNestedReferenceAcrossCrossedDelimiters` in root `css_test.go`.
 - [ ] Fix implementation only if a focused regression demonstrates a mismatch.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `e8c59e31b574e85125604c3f999c49d8ad048eb7` checked; workflow runs: Go queued [50429509319](https://github.com/jilieryuyi/go-headless/actions/runs/50429509319); CSS has relative-selector fuzz queued [50429509356](https://github.com/jilieryuyi/go-headless/actions/runs/50429509356).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
