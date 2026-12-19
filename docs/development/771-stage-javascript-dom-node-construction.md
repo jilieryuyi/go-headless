@@ -1,6 +1,6 @@
 # Stage 771 — JavaScript DOM node construction and tree operations
 
-**Status: PLANNED — implementation not started**
+**Status: IMPLEMENTED — exact-head CI verification pending**
 
 ## Context
 
@@ -8,23 +8,23 @@ Stage 770 added a page-owned Goja runtime, classic inline/external script execut
 
 ## Acceptance criteria
 
-- [ ] Add Document.CreateElement with HTML tag-name normalization and validation.
-- [ ] Add Element.RemoveChild and enforce that tree operations only attach nodes owned by the same Document.
-- [ ] Expose document.createElement, element.appendChild, element.removeChild, and element.remove to JavaScript.
-- [ ] Preserve wrapper identity for each DOM element within a runtime.
-- [ ] JS tree mutations must use existing public DOM methods and emit Page.OnChange notifications.
-- [ ] Add colocated tests in document_test.go for creation, validation, same-document ownership, append/remove and notifications.
-- [ ] Add colocated tests in page_test.go proving inline scripts can create and attach elements before OnLoad.
-- [ ] Document the supported DOM construction subset and remaining unsupported Node/TextNode APIs.
+- [x] Add Document.CreateElement with HTML tag-name normalization and validation.
+- [x] Add Element.RemoveChild and enforce that tree operations only attach nodes owned by the same Document.
+- [x] Expose document.createElement, element.appendChild, element.removeChild, and element.remove to JavaScript.
+- [x] Preserve wrapper identity for each DOM element within a runtime.
+- [x] JS tree mutations use existing public DOM methods and emit Page.OnChange notifications.
+- [x] Add colocated tests in document_test.go for creation, validation, same-document ownership, append/remove and notifications.
+- [x] Add colocated tests in page_test.go proving inline scripts can create and attach elements before OnLoad.
+- [x] Document the supported DOM construction subset and remaining unsupported Node/TextNode APIs.
 - [ ] Run focused tests, CGO_ENABLED=0 go test ./..., and go vet ./...; record exact-head CI without blocking the next increment.
 
 ## Implementation sequence
 
 1. [x] Inspect current Element insertion validation, DOM ownership, and JavaScript bridge.
 2. [x] Archive this plan and update master plan / roadmap before implementation.
-3. [ ] Implement Document.CreateElement and Element.RemoveChild with strict same-document checks.
-4. [ ] Expose create/append/remove operations in the JS DOM bridge.
-5. [ ] Add colocated Document and Page tests for DOM construction and OnLoad ordering.
+3. [x] Implement Document.CreateElement and Element.RemoveChild with strict same-document checks.
+4. [x] Expose create/append/remove operations in the JS DOM bridge.
+5. [x] Add colocated Document and Page tests for DOM construction and OnLoad ordering.
 6. [ ] Update README and architecture documentation.
 7. [ ] Verify Go 1.23 / CGO-disabled tests and vet; CI failures or queue delays do not block further work.
 
