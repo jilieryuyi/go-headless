@@ -8996,3 +8996,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for JS-created nodes, DOM changes and OnLoad ordering.
 - [x] Update docs. [ ] Verify CGO-disabled builds; latest code head `ad1fe21ce8d887942981ff296dfb938f5a865a7c` Actions run [50502829161](https://github.com/jilieryuyi/go-headless/actions/runs/50502829161) queued.
 - Detailed plan: [771-stage-javascript-dom-node-construction.md](development/771-stage-javascript-dom-node-construction.md).
+
+
+## Stage 772 — Request hook redirect pairing
+
+**Status: planned**
+
+- [x] Identify mismatch between the original navigation request and `Response.Request` after redirects.
+- [x] Archive the bounded correction plan.
+- [ ] Ensure `OnRequest(request, response)` receives the request that produced the returned response.
+- [ ] Add redirect regression coverage in root `page_test.go` and preserve readable response-body snapshots.
+- [ ] Record exact-head tests/vet/CI; CI does not gate further increments.
+- Detailed plan: [772-stage-request-hook-redirect-pairing.md](development/772-stage-request-hook-redirect-pairing.md).

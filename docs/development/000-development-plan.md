@@ -7251,3 +7251,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add colocated tests for JS-created nodes, DOM changes and OnLoad ordering.
 - [ ] Verify exact-head CGO-disabled tests and vet; latest code head `ad1fe21ce8d887942981ff296dfb938f5a865a7c` Actions run [50502829161](https://github.com/jilieryuyi/go-headless/actions/runs/50502829161) queued.
 - Detailed record: [771-stage-javascript-dom-node-construction.md](771-stage-javascript-dom-node-construction.md).
+
+
+## Incremental development plan — Stage 772
+
+- [x] Inspect request-hook dispatch and identify redirected request/response mismatch.
+- [x] Archive Stage 772 plan before implementation.
+- [ ] Pass the response-producing request to OnRequest, falling back to the original request when unavailable.
+- [ ] Add colocated redirect regression coverage and clarify redirect-hop scope.
+- [ ] Run focused tests, CGO-disabled full tests/vet, and record exact-head CI without blocking later work.
+- Detailed record: [772-stage-request-hook-redirect-pairing.md](772-stage-request-hook-redirect-pairing.md).
