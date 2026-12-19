@@ -4708,3 +4708,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No implementation mismatch found; no implementation change required.
 - [ ] Focused/full tests and vet not independently run; test-head `5d3ffdd60a5b72d3365c952dc2d603c1dedbd89d`: Go queued [50430098869](https://github.com/jilieryuyi/go-headless/actions/runs/50430098869). CI does not block Stage 479.
 - Detailed record: [478-stage-2-css-custom-property-computed-inheritance.md](development/478-stage-2-css-custom-property-computed-inheritance.md).
+
+
+### Stage 479 — Preserve computed custom-property inheritance after CR and form-feed bad strings
+**Status: PLANNED**
+
+- [ ] Extend Stage 478's end-to-end regression to CR and form-feed bad-string terminators.
+- [ ] Verify parent-side `var(--tone)` resolution, child/grandchild inherited computed values, and child-local override resolution.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only if a regression demonstrates a defect.
+- [ ] Run focused/full tests and vet where available; CI remains non-blocking for development.
+- [ ] Record exact-head Go and CSS fuzz results; CI does not block Stage 480.
+- Detailed record: [479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md](development/479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md).
