@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -674,4 +675,39 @@ func TestPageEvalRealmResetsAfterSuccessfulNavigation(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil { t.Fatal(err) }
 	value, err = page.Eval(context.Background(), "typeof onlyOnFirstPage")
 	if err != nil || value != "undefined" { t.Fatalf("new realm typeof old global = %v, err = %v; want undefined", value, err) }
+}
+
+
+func TestPageEvalSerializesConcurrentCalls(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><script>globalThis.concurrentCounter = 0;</script></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	const calls = 64
+	var group sync.WaitGroup
+	errCh := make(chan error, calls)
+	for i := 0; i < calls; i++ {
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			if _, err := page.Eval(context.Background(), "concurrentCounter++"); err != nil {
+				errCh <- err
+			}
+		}()
+	}
+	group.Wait()
+	close(errCh)
+	for err := range errCh { t.Errorf("concurrent Eval: %v", err) }
+	value, err := page.Eval(context.Background(), "concurrentCounter")
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != fmt.Sprint(calls) {
+		t.Fatalf("concurrent counter = %v, want %d", value, calls)
+	}
 }
