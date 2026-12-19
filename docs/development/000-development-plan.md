@@ -4608,8 +4608,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 578
 
 - [x] Review attribute selector parser recovery for malformed matcher/value combinations.
-- [ ] Add colocated tests for malformed operators, missing values, invalid flags, and trailing garbage after quoted values.
-- [ ] Verify invalid selectors are rejected without affecting valid sibling selectors in a selector list or later CSS rules.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 579.
+- [x] Added `TestCSSInvalidAttributeSelectorRecovery` in root `css_test.go` for missing values, malformed operators, invalid flags, and trailing garbage.
+- [x] Verified invalid top-level rules are dropped while valid sibling selectors/later rules survive; `:is()` discards an invalid branch while `:not()` rejects an invalid list.
+- [x] No production change indicated; existing attribute parsing and forgiving/unforgiving selector-list semantics cover these cases.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 579.
 - Detailed record: [578-stage-2-css-attribute-invalid-selector-recovery.md](578-stage-2-css-attribute-invalid-selector-recovery.md).
+
+
+## CI snapshot — Stage 578
+- Go on test commit `f78e8162c0edae7a68d1515742a099a6d957570e`: run [50450282723](https://github.com/jilieryuyi/go-headless/actions/runs/50450282723) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450282731](https://github.com/jilieryuyi/go-headless/actions/runs/50450282731) **queued**.
+- Stage 577 Go [50450193887](https://github.com/jilieryuyi/go-headless/actions/runs/50450193887) queued; CSS Fuzz [50450193745](https://github.com/jilieryuyi/go-headless/actions/runs/50450193745) in progress.
+- No local Go test/vet result is claimed. Continue Stage 579 while CI runs.
+
+## Incremental development plan — Stage 579
+
+- [x] Review how malformed attribute selectors are handled inside `:has()` forgiving relative-selector lists.
+- [ ] Add colocated tests proving invalid attribute branches are discarded while valid relative siblings survive.
+- [ ] Verify all-invalid relative lists reject the containing `:has()` and do not affect following CSS rules.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 580.
+- Detailed record: [579-stage-2-css-has-invalid-attribute-branch-recovery.md](579-stage-2-css-has-invalid-attribute-branch-recovery.md).
