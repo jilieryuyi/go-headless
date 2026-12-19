@@ -22,4 +22,4 @@ Address the remaining CI failures around escaped CSS identifiers used as border 
 
 ## Status
 
-IN PROGRESS.
+IMPLEMENTED; CI VALIDATION PENDING.
