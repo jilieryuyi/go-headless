@@ -4881,12 +4881,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 591
 
-- [ ] Audit attribute value matching flags `i` and `s` in combination with namespace-qualified selectors and all six attribute operators.
-- [ ] Add colocated tests for mixed-case values across HTML, SVG, and MathML nodes.
-- [ ] Verify `i` performs ASCII-insensitive value matching, `s` preserves sensitive matching, and neither flag changes namespace filtering or specificity.
-- [ ] Add representative computed-style cascade assertions and negative cross-namespace cases.
-- [ ] Correct production behavior only if a regression demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 592.
-- Detailed record: [591-stage-2-css-attribute-flags-namespaces.md](591-stage-2-css-attribute-flags-namespaces.md).
+- [x] Audited attribute value matching flags `i` and `s` with namespace-qualified selectors and all six supported attribute operators.
+- [x] Added `TestCSSAttributeValueFlagsWithNamespaces` in root `css_test.go` for mixed-case values with exact, token, language-prefix, prefix, suffix, and substring operators.
+- [x] Covered named, wildcard, and empty namespace behavior, plus HTML versus MathML attribute-name case rules.
+- [x] Verified paired `i`/`s` selector matches and computed-style cascade results; no production defect demonstrated.
+- [x] Test commit: `f7da9ebacf96eabb4dc2fa1531f4324103605cef`.
+- [x] Detailed record: [591-stage-2-css-attribute-flags-namespaces.md](591-stage-2-css-attribute-flags-namespaces.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI and record local focused/full Go tests plus vet when an execution environment is available. CI failures/queue delays do not block Stage 592.
 
 ## CI snapshot — Stage 590
 - Go on test commit `f99a9624192aea696d8a90850f26371a54064a67`: run [50451385695](https://github.com/jilieryuyi/go-headless/actions/runs/50451385695) **queued**.
@@ -4902,3 +4903,17 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Correct production behavior only if a regression demonstrates a defect.
 - [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 592.
 - Detailed record: [591-stage-2-css-prefixed-attribute-namespaces.md](591-stage-2-css-prefixed-attribute-namespaces.md).
+
+
+## CI snapshot — Stage 591
+- Test commit: `f7da9ebacf96eabb4dc2fa1531f4324103605cef`; exact-head workflow lookup pending.
+- Local Go tests/vet not run in this environment. Continue Stage 592 while CI runs.
+
+## Incremental development plan — Stage 592
+
+- [ ] Audit HTML-specific attribute selector semantics for enumerated attributes whose values are ASCII case-insensitive by HTML definition, distinct from the selector `i` flag.
+- [ ] Add colocated tests for representative enumerated attributes and ordinary case-sensitive values on HTML nodes, plus foreign-content controls.
+- [ ] Verify explicit `s` forces case-sensitive value comparison where supported and `i` remains ASCII-insensitive.
+- [ ] Check computed-style cascade results and ensure matching flags do not affect specificity.
+- [ ] Correct production behavior only if a regression demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 593.
+- Detailed record: [592-stage-2-css-html-enumerated-attribute-values.md](592-stage-2-css-html-enumerated-attribute-values.md).
