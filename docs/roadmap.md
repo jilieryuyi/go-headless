@@ -6936,3 +6936,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted namespace isolation, specificity, selector round-trip, and computed style.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 633 — Namespace context in nested :has() nth filters](development/633-stage-2-css-namespace-nested-has-nth-filter.md)
+
+
+## Recent CSS selector progress — Stage 634
+
+- [x] Added nested `:has()` coverage using adjacent and general sibling relative selectors inside nth filter lists.
+- [x] Verified forward/reverse filtered indices, specificity, selector round-trip, and computed-style application.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [Stage 634 — Sibling-relative :has() inside nth filters](development/634-stage-2-css-nth-filter-sibling-relative-has.md)
