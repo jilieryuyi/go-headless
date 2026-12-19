@@ -4999,3 +4999,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Discard invalid substituted shorthand declarations without synthesizing longhand candidates, preserving independently authored longhands.
 - [ ] Exact-head Go [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202) and follow-up Go/CSS Fuzz results pending.
 - Detailed record: [504-stage-2-css-var-property-grammar-after-substitution.md](development/504-stage-2-css-var-property-grammar-after-substitution.md).
+
+
+### Stage 505 — CSS namespace escaped-prefix and URL-function token boundaries
+**Status: PLANNED**
+
+- [ ] Fix namespace prefix scanning when a hexadecimal escape consumes its whitespace terminator before a namespace URI string.
+- [ ] Correct doubled-backslash raw-string fixtures where a single CSS escape is intended.
+- [ ] Preserve escaped URL function names and reject whitespace-separated function lookalikes.
+- [ ] Keep namespace parser tests in root `css_test.go`.
+- [ ] Record exact-head Go and CSS Fuzz results; CI failures do not block Stage 506.
+- Detailed record: [505-stage-2-css-namespace-escaped-token-boundaries.md](development/505-stage-2-css-namespace-escaped-token-boundaries.md).
