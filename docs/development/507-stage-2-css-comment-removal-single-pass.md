@@ -19,7 +19,8 @@ Prevent CSS comments that are removed once from being reinterpreted as new comme
 - [x] Added raw-comment skipping to block-start and at-rule statement scanners.
 - [x] Kept declaration boundary scanning comment-aware so a newly joined unterminated opener remains opaque through the declaration terminator and preserves the expected `/*;` custom-property token stream.
 - [x] Go [50438923251](https://github.com/jilieryuyi/go-headless/actions/runs/50438923251) no longer reports either single-pass comment-removal regression on Ubuntu/Windows.
-- [ ] Record CSS Fuzz [50438923167](https://github.com/jilieryuyi/go-headless/actions/runs/50438923167) result.
+- [x] The two single-pass comment-removal regressions are absent from the latest Ubuntu failure list; full Ubuntu Go now passes in [50439259612](https://github.com/jilieryuyi/go-headless/actions/runs/50439259612).
+- [ ] Record CSS Fuzz [50439259609](https://github.com/jilieryuyi/go-headless/actions/runs/50439259609) result.
 
 ## Status
 
