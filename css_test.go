@@ -15313,10 +15313,10 @@ func TestCSSSelectorCommentEscapeAdjacencyInsideFunctions(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("splitCSS(%q) = %#v, want %#v", source, got, want)
 	}
+	tokens, ok := tokenizeCSSSelector(got[0])
 	wantTokens := []string{":is(.foo\\2c bar, [data-note=\"a\\*/**/b\"], .fallback)"}
 	if !ok || !reflect.DeepEqual(tokens, wantTokens) {
 		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", got[0], tokens, ok, wantTokens)
-		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want intact functional selector", got[0], tokens, ok)
 	}
 }
 
