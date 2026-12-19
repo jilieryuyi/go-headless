@@ -25223,3 +25223,63 @@ func TestCSSHasNestedHasRecoveryBoundaries(t *testing.T) {
 		t.Errorf("computed color = %q, want blue from surviving valid :has() branch", got)
 	}
 }
+
+
+// TestCSSNotHasRelationalSpecificity verifies :not() can negate a relational
+// :has() selector and adopts the specificity of its relative selector.
+func TestCSSNotHasRelationalSpecificity(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	anchor := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "anchor"}},
+	}
+	root.AppendChild(anchor)
+	anchor.AppendChild(&xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "allowed"}},
+	})
+
+	const source = "div:not(:has(> span.blocked))"
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 || !parsed[0].matches(anchor) {
+		t.Fatalf("selector %q did not match an element without a blocked descendant", source)
+	}
+	want := cssSpecificity{classes: 1, types: 2}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; :not() must adopt :has() argument specificity", got, want)
+	}
+
+	blockedRoot := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	blockedAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	blockedRoot.AppendChild(blockedAnchor)
+	blockedAnchor.AppendChild(&xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "blocked"}},
+	})
+	if parsed[0].matches(blockedAnchor) {
+		t.Errorf("selector %q unexpectedly matched an element with a blocked descendant", source)
+	}
+
+	rules := parseCSS("#anchor { color: red; }\n"+source+" { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS(%q) returned %d rules, want two", source, len(rules))
+	}
+	if got := computeNodeStyle(anchor, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red; :not(:has()) specificity must remain below the ID selector", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(anchor) {
+		t.Fatalf("round-trip selector %q did not preserve relational negation", serialized)
+	}
+	if roundTrip[0].matches(blockedAnchor) {
+		t.Errorf("round-trip selector %q unexpectedly matched the blocked element", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+}
