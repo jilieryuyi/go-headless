@@ -4475,5 +4475,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add `TestCSSCustomPropertyNamesAreCaseSensitive` for `--Tone` and `--tone` as distinct custom properties.
 - [x] Test case-mismatched lookup fallback and escaped-name case preservation.
 - [x] Keep tests in root `css_test.go`; no implementation change was required.
-- [ ] Focused/full tests and vet not independently run; test-head `ea5310fb84ab100417bbcb62460d5a27ba6a43d2`: [Go 50427313991](https://github.com/jilieryuyi/go-headless/actions/runs/50427313991) queued. CI does not block Stage 456.
+- [ ] Focused/full tests and vet not independently run; test-head `df604bab0108ee1d2879d68a50420d7491909ffe` (escaped-name fixture corrected): CSS has relative-selector fuzz queued [50427411533](https://github.com/jilieryuyi/go-headless/actions/runs/50427411533); Go queued [50427411530](https://github.com/jilieryuyi/go-headless/actions/runs/50427411530). CI does not block Stage 456.
 - Detailed record: [455-stage-2-css-custom-property-case-sensitivity.md](development/455-stage-2-css-custom-property-case-sensitivity.md).
