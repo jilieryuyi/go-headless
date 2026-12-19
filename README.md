@@ -27,7 +27,7 @@ The engine is organized as a layered, page-owned pipeline:
 ```text
 Browser (shared HTTP client + defaults)
   └─ Page (navigation state, callbacks, response metadata)
-       └─ Network: request -> response hook -> bounded body buffer
+       └─ Network: request -> bounded body buffer -> response hook
             └─ HTML5 parser -> Document / DOM tree
                  ├─ DOM inspection and mutation notifications
                  ├─ CSS: tokenize -> parse -> selector match -> cascade
@@ -55,7 +55,7 @@ Pages expose three navigation/document events:
 
 - `Page.OnLoad(func(*Page))` runs after a successful navigation has parsed the HTML, executed all supported classic scripts in document order, and installed the new Document.
 - `Page.OnChange(func(*Document))` runs after a public DOM mutation changes the document (attribute, text, HTML-fragment, or element-tree operations).
-- `Page.OnRequest(func(*http.Request, *http.Response))` observes navigation and external classic-script requests and their responses. Each callback gets a readable response-body snapshot; consuming or closing it does not consume the parser's independent body buffer.
+- `Page.OnRequest(func(*http.Request, *http.Response))` observes navigation and external classic-script requests and their responses. Each callback gets a readable response-body snapshot; consuming or closing it does not consume the navigation parser's or script runtime's independent buffer.
 
 Example:
 
