@@ -6884,7 +6884,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify computed CSS `direction` declarations still apply normally.
 - [x] Keep regression tests in root `css_test.go`; no production change unless a failure is reproduced.
 - [x] Go Test/Vet [50490983842](https://github.com/jilieryuyi/go-headless/actions/runs/50490983842) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) remains in progress.
+- [x] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) completed successfully.
 - Test commit: `8b54de3385b0e66cdb07bacfbc7169d413a535b4`.
 - Detailed record: [732-stage-2-css-dir-css-direction-independence.md](732-stage-2-css-dir-css-direction-independence.md).
 
