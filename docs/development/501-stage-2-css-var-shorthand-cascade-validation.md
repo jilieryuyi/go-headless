@@ -23,4 +23,4 @@ Investigate the recurring Go CI failures in variable-backed shorthand expansion.
 
 ## Status
 
-PLANNED.
+IN PROGRESS; DIAGNOSTICS SHOW MARGIN SHORTHAND RESOLVES CORRECTLY IN THE LATEST RUN, BORDER-WIDTH CASCADE STILL NEEDS ISOLATION.
