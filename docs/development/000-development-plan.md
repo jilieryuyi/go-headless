@@ -7011,7 +7011,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Test live nested `dir` attribute transitions together with inherited `:dir()` matching (`css_test.go`, test commit `4dcf985eab7b0957a9f8d2c0114529d0af5a2621`).
 - [x] Verify `:is()`, `:not()`, `:has()`, and filtered `:nth-child(... of ...)` selectors refresh after each transition.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
-- [ ] Go Test/Vet [50495378121](https://github.com/jilieryuyi/go-headless/actions/runs/50495378121) passed; CSS fuzz [50495378139](https://github.com/jilieryuyi/go-headless/actions/runs/50495378139) running.
+- [ ] Go Test/Vet and CSS fuzz [50495378121](https://github.com/jilieryuyi/go-headless/actions/runs/50495378121) [50495378139](https://github.com/jilieryuyi/go-headless/actions/runs/50495378139) passed.
 - Detailed record: [746-stage-2-css-dir-attribute-mutation-composed-selectors.md](746-stage-2-css-dir-attribute-mutation-composed-selectors.md).
 
 
@@ -7020,5 +7020,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Test live ancestor `dir` transitions (`auto`, `ltr`, `rtl`, invalid, missing) and inherited direction on descendants (`css_test.go`, test commit `ecbf7cf5e2ba64f16f28a077a8bbd9bfadbde7a6`).
 - [x] Verify descendant `:is()`/`:not()` and ancestor `:has()` selectors refresh after ancestor attribute and text changes.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
-- [ ] Exact-test-commit Go Test/Vet [50495594137](https://github.com/jilieryuyi/go-headless/actions/runs/50495594137) and CSS fuzz [50495594214](https://github.com/jilieryuyi/go-headless/actions/runs/50495594214) running.
+- [ ] Go Test/Vet [50495594137](https://github.com/jilieryuyi/go-headless/actions/runs/50495594137) passed; CSS fuzz [50495594214](https://github.com/jilieryuyi/go-headless/actions/runs/50495594214) running.
 - Detailed record: [747-stage-2-css-dir-ancestor-attribute-inheritance.md](747-stage-2-css-dir-ancestor-attribute-inheritance.md).
