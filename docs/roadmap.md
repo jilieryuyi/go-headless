@@ -6613,3 +6613,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted matching, specificity, and computed style after parse/serialize/parse.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation for fix commit `b1915e8f7e206339759407b305c1eb166cf59762` remain pending; CI does not block Stage 608.
 - Detailed record: [607-stage-2-css-escaped-attribute-selector-modifiers.md](development/607-stage-2-css-escaped-attribute-selector-modifiers.md).
+
+
+## CI follow-up — Stage 604
+- Go run [50454054212](https://github.com/jilieryuyi/go-headless/actions/runs/50454054212): Ubuntu and Windows failed during tests; macOS remained queued.
+- CSS relative-selector Fuzz run [50454054255](https://github.com/jilieryuyi/go-headless/actions/runs/50454054255): passed.
+- Failures span `:has()`, CSS comment boundaries, namespace-qualified attribute selectors, and escaped attribute values. Exact root cause remains under investigation; later stages are not yet validated by exact-head CI.
+
+### Stage 608 — CSS selector CI regression triage
+**Status: PLANNED**
+
+- [x] Retrieved failed-job logs and grouped failure clusters.
+- [ ] Isolate and fix the earliest shared selector/comment/attribute parsing regression with colocated tests.
+- [ ] Re-run exact-head tests, vet, and CI without blocking subsequent stages.
+- Detailed record: [608-stage-2-css-selector-ci-regression-triage.md](development/608-stage-2-css-selector-ci-regression-triage.md).
