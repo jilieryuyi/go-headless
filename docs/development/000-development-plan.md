@@ -4448,8 +4448,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 568
 
 - [x] Inspect comment-removal behavior in `normalizeCSSNthArgument` and `parseCSSLanguageRanges`.
-- [ ] Add colocated tests for comments in `:nth-child(... of ...)`, `:nth-last-child(... of ...)`, and `:lang()` arguments.
-- [ ] Verify comment contents containing commas, parentheses, or pseudo-like text do not alter functional-argument splitting or specificity.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 569.
+- [x] Added `TestCSSFunctionalPseudoCommentBoundaries` in root `css_test.go`, covering comments in `:nth-child(... of ...)`, `:nth-last-child(... of ...)`, and `:lang()` arguments.
+- [x] Included comment contents containing commas, parentheses, and fake nested `:has()` text; each resulting selector is asserted to parse and match.
+- [x] No production change indicated; `normalizeCSSNthArgument` and `parseCSSLanguageRanges` already remove comments before interpreting arguments.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 569.
 - Detailed record: [568-stage-2-css-functional-argument-comments.md](568-stage-2-css-functional-argument-comments.md).
+
+
+## CI snapshot — Stage 568
+- Go on test commit `9a612443022c2efcaf4660c39b056640c0d8c1f8`: run [50449521472](https://github.com/jilieryuyi/go-headless/actions/runs/50449521472) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50449521475](https://github.com/jilieryuyi/go-headless/actions/runs/50449521475) **queued**.
+- Stage 567 Go [50449446847](https://github.com/jilieryuyi/go-headless/actions/runs/50449446847) queued; CSS Fuzz [50449446884](https://github.com/jilieryuyi/go-headless/actions/runs/50449446884) in progress.
+- No local Go test/vet result is claimed. Continue Stage 569 while CI runs.
+
+## Incremental development plan — Stage 569
+
+- [x] Review selector-list parsing and comment elision for `:is()`, `:where()`, and `:not()`.
+- [ ] Add colocated regression tests for comments around selector-list commas and nested functional pseudo arguments.
+- [ ] Verify comments containing commas, parentheses, and fake pseudo names do not create or remove selector-list branches or change specificity.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 570.
+- Detailed record: [569-stage-2-css-functional-selector-list-comments.md](569-stage-2-css-functional-selector-list-comments.md).
