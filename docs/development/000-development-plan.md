@@ -3515,3 +3515,14 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head CI: [Go 50425416035](https://github.com/jilieryuyi/go-headless/actions/runs/50425416035) queued. CI does not block Stage 445.
 - Detailed record: [444-stage-2-css-var-shorthand-cascade-specificity-stylesheet-order.md](development/444-stage-2-css-var-shorthand-cascade-specificity-stylesheet-order.md).
+
+
+## Incremental development plan — Stage 445
+
+### Stage 445 — CSS variable-backed shorthand invalid-at-computed-value cascade recovery
+**Status: PLANNED**
+
+- [ ] Test invalid later shorthand vs earlier valid longhand, including fallback and `!important`.
+- [ ] Ensure affected longhands receive unset semantics without allowing lower-priority declarations to reappear.
+- [ ] Preserve cascade metadata and keep tests in root `css_test.go`; CI does not block Stage 446.
+- Detailed record: [445-stage-2-css-var-shorthand-invalid-computed-value-cascade-recovery.md](development/445-stage-2-css-var-shorthand-invalid-computed-value-cascade-recovery.md).
