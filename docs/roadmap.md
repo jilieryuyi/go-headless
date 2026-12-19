@@ -3889,3 +3889,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Test prefix/default namespace isolation and document-level cascade across separate style elements, including empty and malformed stylesheet recovery.
 - [ ] Record validation; CI does not block Stage 403.
 - Detailed record: [402-stage-2-css-namespace-isolation-across-stylesheets.md](development/402-stage-2-css-namespace-isolation-across-stylesheets.md).
+
+
+### Stage 402 — CSS namespace isolation across embedded stylesheets
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Audit independent per-style-element parsing and cumulative rule order in `collectCSSRules`.
+- [x] Add four document-level regression tests in root `css_test.go` (`c876be5`) for prefix/default namespace isolation, cross-stylesheet cascade order, and malformed/empty stylesheet recovery.
+- [x] No integration defect was exposed; no implementation change was necessary.
+- [ ] Verify Go CI, CSS fuzz, full tests, and vet. Push-run lookup for `c876be5` returned no runs yet; CI does not block Stage 403.
+- Detailed record: [402-stage-2-css-namespace-isolation-across-stylesheets.md](development/402-stage-2-css-namespace-isolation-across-stylesheets.md).
