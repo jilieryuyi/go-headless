@@ -11332,3 +11332,35 @@ func TestCSSVarBorderShorthandFallbackExpansionBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandRejectsMixedCSSWideKeywords(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#inherit { --value: inherit 2px solid red; border: var(--value); }
+			#initial { --value: dashed initial blue; border: var(--value); }
+			#unset { --value: green 3px unset; border: var(--value); }
+			#nested { --inner: 4px unset; --outer: solid var(--inner); border: var(--outer); }
+			#valid { --value: solid 5px red; border: var(--value); }
+		</style></head><body>
+			<p id="inherit"></p><p id="initial"></p><p id="unset"></p>
+			<p id="nested"></p><p id="valid"></p>
+		</body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, id := range []string{"inherit", "initial", "unset", "nested"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", id, err) }
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if _, ok := style.Get(property); ok {
+				t.Errorf("#%s unexpectedly expanded mixed CSS-wide keyword into %s", id, property)
+			}
+		}
+	}
+	style, err := doc.ComputedStyle("#valid")
+	if err != nil { t.Fatal(err) }
+	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+		if got, ok := style.Get(property); !ok || got != "5px" {
+			t.Errorf("#valid %s = %q (present=%v), want 5px", property, got, ok)
+		}
+	}
+}
