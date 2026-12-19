@@ -6565,3 +6565,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add colocated parse/serialize/parse matching, specificity, and computed-style regression coverage.
 - [ ] Inspect exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 606.
 - Detailed record: [605-stage-2-css-namespaced-unicode-attribute-values.md](development/605-stage-2-css-namespaced-unicode-attribute-values.md).
+
+
+### Stage 605 — Namespaced Unicode attribute value round-trips
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSNamespacedUnicodeAttributeValueRoundTrip` in root `css_test.go`.
+- [x] Covered literal and hexadecimal-escaped Latin, CJK, combining-mark, astral, and replacement-rune values on namespace-qualified attributes, including nested `:is()`.
+- [x] Asserted parse/serialize/parse matching, specificity, and computed-style cascade; no production defect demonstrated.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation for test commit `15dfeb9ba20feb55a29e9a9da1606044f76ad571` remain pending; CI does not block Stage 606.
+- Detailed record: [605-stage-2-css-namespaced-unicode-attribute-values.md](development/605-stage-2-css-namespaced-unicode-attribute-values.md).
