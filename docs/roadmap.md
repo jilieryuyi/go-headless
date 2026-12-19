@@ -8913,3 +8913,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 752 — added table-driven live insertion/removal coverage for excluded `bdi`, `script`, `style`, and `textarea` subtrees in root `css_test.go`; Go Test/Vet [50496792196](https://github.com/jilieryuyi/go-headless/actions/runs/50496792196) and CSS fuzz [50496792192](https://github.com/jilieryuyi/go-headless/actions/runs/50496792192) queued. Record: [752-stage-2-css-dir-auto-excluded-subtree-mutation.md](development/752-stage-2-css-dir-auto-excluded-subtree-mutation.md).
+
+
+- [~] Stage 753 — added live input `value`/`type` mutation coverage for `:dir(auto)`, `:is()`, `:not()`, ancestor `:has()`, explicit direction overrides and restoration in root `css_test.go`; exact-head CI pending. Record: [753-stage-2-css-dir-auto-live-input-value-type-mutation.md](development/753-stage-2-css-dir-auto-live-input-value-type-mutation.md).
