@@ -11398,3 +11398,47 @@ func TestCSSVarBorderShorthandWideKeywordComponentsAreCaseInsensitive(t *testing
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandWhitespaceAndFallbackRegressionMatrix(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#whitespace { --border: solid\t2px
+red; border: var(--border); }
+			#fallback-whitespace { --border: var(--missing, dashed\t0.5px
+blue); border: var(--border); }
+			#fallback-multiple-widths { --border: var(--missing, thin\t2px solid red); border: var(--border); }
+			#fallback-wide-keyword { --border: var(--missing, inherit\t2px solid red); border: var(--border); }
+		</style></head><body>
+			<p id="whitespace"></p><p id="fallback-whitespace"></p>
+			<p id="fallback-multiple-widths"></p><p id="fallback-wide-keyword"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id, want string
+		valid    bool
+	}{
+		{id: "whitespace", want: "2px", valid: true},
+		{id: "fallback-whitespace", want: "0.5px", valid: true},
+		{id: "fallback-multiple-widths"},
+		{id: "fallback-wide-keyword"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			got, ok := style.Get(property)
+			if tc.valid {
+				if !ok || got != tc.want {
+					t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
+				}
+			} else if ok {
+				t.Errorf("#%s unexpectedly expanded invalid fallback into %s = %q", tc.id, property, got)
+			}
+		}
+	}
+}
