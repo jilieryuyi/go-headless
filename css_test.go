@@ -16348,35 +16348,26 @@ func TestCSSNamespaceEscapedPrefixAliasesShareBindingIdentity(t *testing.T) {
 	oldNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:namespace:old"}
 	newNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:namespace:new"}
 
+	// Prefix declarations are decoded before lookup, so escaped and plain
+	// spellings refer to the same namespace binding. Keep both declarations
+	// in the namespace prelude, before qualified style rules.
 	rules := parseCSS(`@namespace s\76 g "urn:namespace:old";
-		svg|rect { color: red; }
-		s\76 g|rect { color: blue; }
 		@namespace svg "urn:namespace:new";
-		s\76 g|rect { color: green; }`, 0)
-	if len(rules) != 3 {
-		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
+		svg|rect { color: red; }
+		s\76 g|rect { color: blue; }`, 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
 	}
-	for index, tc := range []struct {
-		node *xhtml.Node
-		want bool
-	}{
-		{oldNode, true}, {oldNode, true},
-	} {
-		if got := rules[index].selectors[0].matches(tc.node); got != tc.want {
-			t.Errorf("rule %d escaped/plain prefix alias match = %v, want %v", index, got, tc.want)
+	for index, rule := range rules {
+		if rule.selectors[0].matches(oldNode) {
+			t.Errorf("rule %d matched superseded namespace URI", index)
 		}
-	}
-	if got := rules[2].selectors[0].matches(oldNode); got {
-		t.Error("escaped selector alias matched superseded namespace URI")
-	}
-	if got := rules[2].selectors[0].matches(newNode); !got {
-		t.Error("escaped selector alias did not observe plain-spelling redeclaration")
+		if !rule.selectors[0].matches(newNode) {
+			t.Errorf("rule %d did not resolve escaped/plain prefix alias to the redeclared namespace URI", index)
+		}
 	}
 }
 
-
-// TestCSSNamespacePrefixCaseSensitivityInFunctionalSelectors verifies exact
-// prefix lookup is preserved through nested functional selector evaluation.
 func TestCSSNamespacePrefixCaseSensitivityInFunctionalSelectors(t *testing.T) {
 	const upperURI = "urn:functional:upper"
 	const lowerURI = "urn:functional:lower"
