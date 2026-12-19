@@ -6196,11 +6196,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 583 remains validation-pending; continue Stage 584 regardless of CI delays.
 
 ### Stage 584 — Compound attribute specificity
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed specificity addition across IDs, classes, type selectors, and attributes.
-- [x] Planned namespaced/escaped attribute compound cases.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSCompoundAttributeSpecificity` in root `css_test.go` for type/ID/class/attribute combinations, escaped names, namespace-qualified attributes, and matching flags.
+- [x] Asserted one class-level contribution per attribute selector and no extra namespace/flag contribution.
+- [x] No production change indicated; existing specificity addition handles the compound matrix.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 585 regardless of CI queue/failure.
 - Detailed record: [584-stage-2-css-compound-attribute-specificity.md](development/584-stage-2-css-compound-attribute-specificity.md).
+
+
+### CI update — Stage 584
+- Go [50450753810](https://github.com/jilieryuyi/go-headless/actions/runs/50450753810): queued.
+- CSS relative-selector Fuzz [50450753880](https://github.com/jilieryuyi/go-headless/actions/runs/50450753880): queued.
+- Stage 584 remains validation-pending; continue Stage 585 regardless of CI delays.
+
+### Stage 585 — Attribute specificity cascade ordering
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed specificity comparison and cascade order handling.
+- [x] Planned ID/attribute/type precedence and equal-specificity source-order tests.
+- [ ] Add colocated cascade regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 586 regardless of CI queue/failure.
+- Detailed record: [585-stage-2-css-attribute-specificity-cascade.md](development/585-stage-2-css-attribute-specificity-cascade.md).
