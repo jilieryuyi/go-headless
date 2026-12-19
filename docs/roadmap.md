@@ -8076,3 +8076,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 692 CI status
 - [ ] Go run 50469508863 and CSS fuzz run 50469508740 were still in progress at last inspection.
+
+
+## Stage 694 — sibling :has() with nested :not(:where(:is()))
+- [ ] Cover an adjacent-sibling :has() argument whose sibling compound uses :not(:where(:is(.blocked, #blocked))).
+- [ ] Verify sibling matching and subject-level negation for both blocked class and blocked ID alternatives.
+- [ ] Verify :where() suppresses the nested :is() maximum as it propagates through :not() and :has().
+- [ ] Assert computed-style cascade, serialization round-trip/idempotence, and exact-head Go/fuzz tracking.
+- [ ] Keep regression in root css_test.go.
