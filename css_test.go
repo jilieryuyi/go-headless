@@ -13066,3 +13066,74 @@ func TestCSSCustomPropertyCyclesInsideNestedFunctions(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCycleRecoveredCustomPropertiesPropagateToDescendants(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#cycle-recovery-root {
+				--tone: teal;
+				--accent: orange;
+				--spacing: 3px 4px;
+				--gap: 7px 8px;
+			}
+			#cycle-recovery-middle {
+				--tone: var(--accent);
+				--accent: var(--tone);
+				--spacing: var(--gap);
+				--gap: var(--spacing);
+			}
+			#cycle-recovery-leaf {
+				color: var(--tone);
+				margin: var(--spacing);
+			}
+			#cycle-recovery-override {
+				--tone: purple;
+				--spacing: 9px 10px;
+				color: var(--tone);
+				margin: var(--spacing);
+			}
+		</style></head><body>
+			<div id="cycle-recovery-root">
+				<section id="cycle-recovery-middle">
+					<p id="cycle-recovery-leaf"></p>
+					<p id="cycle-recovery-override"></p>
+				</section>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id string
+		properties map[string]string
+	}{
+		{id: "cycle-recovery-middle", properties: map[string]string{
+			"--tone": "teal", "--accent": "orange",
+			"--spacing": "3px 4px", "--gap": "7px 8px",
+		}},
+		{id: "cycle-recovery-leaf", properties: map[string]string{
+			"--tone": "teal", "--accent": "orange",
+			"--spacing": "3px 4px", "--gap": "7px 8px",
+			"color": "teal", "margin-top": "3px", "margin-right": "4px",
+			"margin-bottom": "3px", "margin-left": "4px",
+		}},
+		{id: "cycle-recovery-override", properties: map[string]string{
+			"--tone": "purple", "--accent": "orange",
+			"--spacing": "9px 10px", "--gap": "7px 8px",
+			"color": "purple", "margin-top": "9px", "margin-right": "10px",
+			"margin-bottom": "9px", "margin-left": "10px",
+		}},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for property, want := range tc.properties {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, want)
+			}
+		}
+	}
+}
