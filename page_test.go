@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -568,16 +569,14 @@ func TestPageEvalUsesPersistentNavigationRuntime(t *testing.T) {
 
 	value, err := page.Eval(context.Background(), "fromPageScript + 2")
 	if err != nil { t.Fatal(err) }
-	if got, ok := value.(int64); ok && got != 42 { t.Fatalf("Eval result = %v, want 42", value) }
-	if got, ok := value.(float64); ok && got != 42 { t.Fatalf("Eval result = %v, want 42", value) }
-	if value == nil { t.Fatal("Eval returned nil for a numeric expression") }
+	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval result = %v (%T), want 42", value, value) }
 
 	value, err = page.Eval(context.Background(), "globalThis.evalCounter = 7; evalCounter")
 	if err != nil { t.Fatal(err) }
-	if value == nil { t.Fatal("Eval did not return the last expression value") }
+	if got := fmt.Sprint(value); got != "7" { t.Fatalf("Eval result = %v, want 7", value) }
 	value, err = page.Eval(context.Background(), "++evalCounter")
 	if err != nil { t.Fatal(err) }
-	if value == nil { t.Fatal("persistent global was not available to the next Eval") }
+	if got := fmt.Sprint(value); got != "8" { t.Fatalf("persistent global result = %v, want 8", value) }
 
 	value, err = page.Eval(context.Background(), "({answer: 42, values: [true, 'ok']})")
 	if err != nil { t.Fatal(err) }
@@ -622,5 +621,32 @@ func TestPageEvalDOMMutationAndRecovery(t *testing.T) {
 	}
 	value, err := page.Eval(context.Background(), "6 * 7")
 	if err != nil { t.Fatalf("Eval after runtime exception: %v", err) }
-	if value == nil { t.Fatal("Eval after runtime exception returned nil") }
+	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval after runtime exception = %v, want 42", value) }
+}
+
+
+func TestPageEvalContextCancellationAndRuntimeRecovery(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	started := time.Now()
+	if _, err := page.Eval(ctx, "while (true) {}"); err == nil {
+		t.Fatal("Eval succeeded after its context was cancelled")
+	}
+	if elapsed := time.Since(started); elapsed > 2*time.Second {
+		t.Fatalf("Eval cancellation took %s, want under 2s", elapsed)
+	}
+	value, err := page.Eval(context.Background(), "40 + 2")
+	if err != nil { t.Fatalf("Eval after cancellation: %v", err) }
+	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval after cancellation = %v, want 42", value) }
 }
