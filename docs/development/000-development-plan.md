@@ -6995,3 +6995,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
 - [ ] Go Test/Vet [50494491051](https://github.com/jilieryuyi/go-headless/actions/runs/50494491051) passed; CSS fuzz [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073) running.
 - Detailed record: [744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md](744-stage-2-css-dir-interleaved-bdi-auto-boundaries.md).
+
+
+## Incremental development plan — Stage 745
+
+- [ ] Test live transitions of descendant `dir` values between valid boundary states and invalid values for both `bdi` and `dir=auto` ancestors.
+- [ ] Verify descendant strong text is excluded while a valid direction boundary exists and becomes eligible when that boundary is removed or invalidated.
+- [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
+- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- Detailed record: [745-stage-2-css-dir-live-descendant-boundary-transitions.md](745-stage-2-css-dir-live-descendant-boundary-transitions.md).
