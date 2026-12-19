@@ -4347,10 +4347,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [442-stage-2-css-border-hex-escape-token-boundaries.md](development/442-stage-2-css-border-hex-escape-token-boundaries.md).
 
 ### Stage 443 — CSS variable-backed border escaped style/color components
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Cover escaped border-style and named-color identifiers before/after width tokens.
-- [ ] Verify style/color-only escaped components do not synthesize border-width longhands.
-- [ ] Exercise direct, custom-property, and nested fallback substitution; preserve original width token.
-- [ ] Keep tests in root `css_test.go`; fix only demonstrated gaps. CI does not block Stage 444.
+- [x] Add `TestCSSVarBorderShorthandEscapedStyleAndColorComponents` in root `css_test.go`.
+- [x] Cover escaped style/color tokens before and after widths, custom-property substitution, nested fallback, and style/color-only values without a width.
+- [x] No `css.go` change was justified: escaped identifiers are decoded for width classification, and the classifier accepts only supported width keywords/dimensions.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head Go CI and CSS fuzz: [Go 50425252342](https://github.com/jilieryuyi/go-headless/actions/runs/50425252342) queued; [CSS has relative-selector fuzz 50425252292](https://github.com/jilieryuyi/go-headless/actions/runs/50425252292) queued for test commit `7da0e7f2aebe9afc0444f10eecf1072153941d93`. CI does not block Stage 444.
 - Detailed record: [443-stage-2-css-var-border-escaped-style-color-components.md](development/443-stage-2-css-var-border-escaped-style-color-components.md).
