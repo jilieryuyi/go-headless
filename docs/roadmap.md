@@ -5771,3 +5771,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 557 CSS Fuzz `50447941590` is in progress; Go `50447941598` queued.
 - Stage 558 CSS Fuzz `50448100421` is in progress; Go `50448100397` queued.
 - No Go validation is claimed as complete.
+
+
+### CI refresh — Stage 557
+- CSS relative-selector Fuzz on `e45cc158cfb1d07188caf05e82d260847bfdcc17` completed successfully: [50447941590](https://github.com/jilieryuyi/go-headless/actions/runs/50447941590).
+- Go CI for that commit remains queued: [50447941598](https://github.com/jilieryuyi/go-headless/actions/runs/50447941598).
+- Stage 558 CSS Fuzz remains in progress: [50448100421](https://github.com/jilieryuyi/go-headless/actions/runs/50448100421); Go remains queued: [50448100397](https://github.com/jilieryuyi/go-headless/actions/runs/50448100397).

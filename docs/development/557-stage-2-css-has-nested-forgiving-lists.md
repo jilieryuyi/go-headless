@@ -15,7 +15,7 @@ Verify nested selector-list error handling composes correctly inside forgiving `
 - [x] Added `TestCSSHasNestedForgivingAndUnforgivingLists` for nested `:is()` and invalid `:not()` branches.
 - [x] Included an empty comma branch and comment-separated invalid branch alongside a valid branch.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
-- [ ] CSS relative-selector Fuzz is still in progress on test commit `e45cc158cfb1d07188caf05e82d260847bfdcc17` ([50447941590](https://github.com/jilieryuyi/go-headless/actions/runs/50447941590)).
+- [ ] CSS relative-selector Fuzz passed on test commit `e45cc158cfb1d07188caf05e82d260847bfdcc17` ([50447941590](https://github.com/jilieryuyi/go-headless/actions/runs/50447941590)).
 - [ ] Go CI is queued ([50447941598](https://github.com/jilieryuyi/go-headless/actions/runs/50447941598)); stage validation pending.
 - [ ] Continue Stage 558 regardless of CI queue/failure.
 

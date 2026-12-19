@@ -4285,3 +4285,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Stage 557 CSS Fuzz `50447941590`: in progress; Go `50447941598`: queued.
 - Stage 558 CSS Fuzz `50448100421`: in progress; Go `50448100397`: queued.
 - Continue implementation while queued checks execute; do not mark Go validation complete prematurely.
+
+
+## CI refresh — Stage 557–558
+
+- Stage 557 CSS Fuzz `50447941590`: success; Go `50447941598`: queued.
+- Stage 558 CSS Fuzz `50448100421`: in progress; Go `50448100397`: queued.
