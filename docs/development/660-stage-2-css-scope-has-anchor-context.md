@@ -3,7 +3,7 @@
 ## Plan
 - Correct the contextual meaning of `:scope` when it appears in a relative selector evaluated by `:has()`.
 - In a `:has()` argument, the anchor element is the scope element; it is not always the document element.
-- Cover direct relative selectors such as `:has(:scope > .child)` and `:has(:scope .descendant)`, while ensuring sibling and non-anchor candidates do not become the scope.
+- Cover child, descendant, and adjacent-sibling relative selectors such as `:has(:scope > .child)`, `:has(:scope .descendant)`, and `:has(:scope + .sibling)`, while ensuring sibling and non-anchor candidates do not become the scope.
 - Preserve document-root `:scope` behavior outside `:has()`.
 - Verify specificity, serialization round-trip, and computed-style cascade; keep tests in root `css_test.go`.
 - Avoid broad query-context or `@scope` changes in this stage.
