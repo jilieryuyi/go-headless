@@ -756,7 +756,7 @@ func validCSSDeclarationValueForProperty(source string, customProperty bool) boo
 	// Custom properties retain malformed simple blocks as component values.
 	// Their var() substitution is invalidated at computed-value time, where an
 	// enclosing use-site fallback can recover; ordinary declarations stay strict.
-	return customProperty || quote == 0 && len(components) == 0
+	return (quote == 0 || customProperty) && len(components) == 0
 }
 
 

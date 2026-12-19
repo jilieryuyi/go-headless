@@ -3845,26 +3845,13 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 
 ## Incremental development plan — Stage 508
 
-### Stage 508 — Preserve malformed custom-property component values until computed-value time
-**Status: IMPLEMENTED; CI VALIDATION PENDING**
-
-- [x] Diagnosed exact-head Go failure in TestCSSMalformedVarTokensDoNotCreateDependencyCycles: an unclosed var() function was discarded during declaration validation, exposing the inherited parent custom property instead of invalidating the child value.
-- [x] Preserve custom-property component values with unclosed simple blocks; continue rejecting mismatched closing delimiters and malformed ordinary-property values.
-- [x] Keep computed-value invalidation and use-site fallback handling in the existing variable resolver.
-- [x] Reuse TestCSSMalformedVarTokensDoNotCreateDependencyCycles in root css_test.go beside css.go.
-- [ ] Verify exact-head Go tests on all platforms, CSS Fuzz, and vet where available.
-- [ ] Continue Stage 509 for escaped var() identifiers and any remaining comment-scanner regressions; CI failures do not block progress.
-- Detailed record: [508-stage-2-css-malformed-custom-property-component-values.md](508-stage-2-css-malformed-custom-property-component-values.md).
-
-
-## Incremental development plan — Stage 508
-
 ### Stage 508 — Verify escaped var() identifiers and malformed-token dependency recovery
 **Status: IMPLEMENTED; CI VALIDATION PENDING**
 
 - [x] Confirm escaped `var()` function names and escaped custom-property names resolve correctly when the referenced property is inherited from a common ancestor.
 - [x] Correct sibling-scope test setup so a custom property is defined on the shared parent rather than only on a sibling.
 - [x] Correct malformed declaration expectation: a parse-invalid child custom-property declaration is discarded, so the inherited parent value remains available to dependent declarations.
+- [x] Rejected and reverted an experiment that retained unclosed custom-property blocks: it incorrectly made the malformed child var() recover through fallback lime rather than discard the declaration and inherit parent teal.
 - [ ] Verify exact-head Go [50439040202](https://github.com/jilieryuyi/go-headless/actions/runs/50439040202) and CSS Fuzz [50439040187](https://github.com/jilieryuyi/go-headless/actions/runs/50439040187).
 - CI failures do not block Stage 509.
 - Detailed record: [508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md](508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md).

@@ -5036,22 +5036,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [507-stage-2-css-comment-removal-single-pass.md](development/507-stage-2-css-comment-removal-single-pass.md).
 
 
-### Stage 508 — Preserve malformed custom-property component values until computed-value time
-**Status: IMPLEMENTED; CI VALIDATION PENDING**
-
-- [x] Permit unclosed component blocks in custom-property values so malformed var() tokens survive parsing and become invalid at computed-value time.
-- [x] Preserve strict structural validation for ordinary property values and reject mismatched closing delimiters.
-- [x] Reuse colocated custom-property fallback/dependency regression coverage in root css_test.go.
-- [ ] Exact-head Go/Fuzz/vet validation pending; Stage 509 is not blocked by CI failures.
-- Detailed record: [508-stage-2-css-malformed-custom-property-component-values.md](development/508-stage-2-css-malformed-custom-property-component-values.md).
-
-
 ### Stage 508 — Verify escaped var() identifiers and malformed-token dependency recovery
 **Status: IMPLEMENTED; CI VALIDATION PENDING**
 
 - [x] Verify escaped `var()` function names and escaped custom-property names with inherited scope.
 - [x] Correct the sibling-scope fixture by defining the referenced custom property on the shared ancestor.
 - [x] Correct malformed child custom-property expectation: parse-invalid declarations are discarded and parent values remain inherited.
+- [x] Reverted the temporary unclosed-block acceptance experiment after CI showed it changed the intended recovery result from inherited teal to fallback lime.
 - [ ] Exact-head Go [50439040202](https://github.com/jilieryuyi/go-headless/actions/runs/50439040202) and CSS Fuzz [50439040187](https://github.com/jilieryuyi/go-headless/actions/runs/50439040187) pending.
 - CI failures do not block Stage 509.
 - Detailed record: [508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md](development/508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md).
