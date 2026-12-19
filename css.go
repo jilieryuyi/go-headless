@@ -3505,7 +3505,7 @@ func matchesCSSAttributeSelectorWithNamespaces(node *xhtml.Node, selector string
 		}
 		if !namespaceMatches { continue }
 		nameMatches := attr.Key == decodedName
-		if node.Namespace == "" {
+		if node.Namespace == "" && attr.Namespace == "" {
 			nameMatches = asciiLower(attr.Key) == asciiLower(decodedName)
 		}
 		if !nameMatches { continue }
