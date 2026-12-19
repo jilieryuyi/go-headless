@@ -8745,3 +8745,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Correct Stage 719 regression expectations in root `css_test.go`.
 - [ ] Exact-head Go Test/Vet and CSS fuzz pending.
 - Detailed record: [722-stage-2-css-dir-foreign-namespace-inheritance.md](development/722-stage-2-css-dir-foreign-namespace-inheritance.md).
+
+
+### Stage 721 validation update
+- [x] Corrected-head Go Test/Vet [50488613755](https://github.com/jilieryuyi/go-headless/actions/runs/50488613755) passed on Ubuntu/macOS/Windows.
+- [ ] CSS fuzz [50488613788](https://github.com/jilieryuyi/go-headless/actions/runs/50488613788) remains in progress.
