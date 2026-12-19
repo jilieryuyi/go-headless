@@ -982,3 +982,39 @@ func TestPageOnLoadNavigationStopsStaleCallbackBatch(t *testing.T) {
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
 }
+
+
+func TestPageOnChangeNavigationStopsStaleCallbackBatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/first" {
+			_, _ = w.Write([]byte(`<html><body><script>document.body.setAttribute("data-ready", "yes")</script></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><head><title>replacement</title></head><body></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var once sync.Once
+	page.OnChange(func(*Document) {
+		once.Do(func() {
+			if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+				t.Errorf("reentrant replacement navigation: %v", err)
+			}
+		})
+	})
+	secondCallbackCalls := 0
+	page.OnChange(func(*Document) { secondCallbackCalls++ })
+
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if secondCallbackCalls != 0 {
+		t.Fatalf("second OnChange callback calls = %d, want 0 for stale document batch", secondCallbackCalls)
+	}
+	if title, err := page.Title(); err != nil || title != "replacement" {
+		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
+	}
+}
