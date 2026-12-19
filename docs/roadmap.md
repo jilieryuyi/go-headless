@@ -4201,3 +4201,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Extracted width candidates preserve shorthand cascade metadata; no additional implementation change required.
 - [ ] Go CI [50422677458](https://github.com/jilieryuyi/go-headless/actions/runs/50422677458) and CSS fuzz [50422677394](https://github.com/jilieryuyi/go-headless/actions/runs/50422677394) queued; local tests/vet not run. CI does not block Stage 428.
 - Detailed record: [427-stage-2-css-var-border-shorthand-cascade.md](development/427-stage-2-css-var-border-shorthand-cascade.md).
+
+
+### Stage 428 — CSS variable-backed border shorthand token validation
+**Status: PLANNED**
+
+- [x] Stages 426–427 covered unique width extraction and cascade metadata.
+- [ ] Add root `css_test.go` regressions for supported and invalid width-like tokens in variable-backed `border` shorthand.
+- [ ] Fix only demonstrated token-validation gaps; track Go CI and CSS fuzz independently. CI does not block Stage 429.
+- Detailed record: [428-stage-2-css-var-border-token-validation.md](development/428-stage-2-css-var-border-token-validation.md).
