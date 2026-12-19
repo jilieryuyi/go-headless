@@ -21,8 +21,8 @@ Verify that CSS comment removal preserves token adjacency semantics before borde
 - [x] Audit `expandCSSDeclaration`: border width extraction operates on the post-substitution token list.
 - [x] Add `TestCSSVarBorderShorthandCommentRemovalPreservesTokenBoundaries` in root `css_test.go` for comment-joined tokens, comment-adjacent whitespace, and both cases through variable fallback.
 - [x] Source audit confirms comment removal does not synthesize whitespace and the existing tokenizer preserves the expected boundaries; no `css.go` change was justified by this matrix.
-- [ ] Record focused/full tests and vet when execution evidence is available.
-- [ ] Record exact-head Go CI and CSS fuzz results independently.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Go CI [50424334846](https://github.com/jilieryuyi/go-headless/actions/runs/50424334846) is queued and CSS fuzz [50424334795](https://github.com/jilieryuyi/go-headless/actions/runs/50424334795) is in progress for test commit `e35b15752369738a51cca49adbd061649f7761a9`. A follow-up cleanup commit `1037ae7` has no run visible yet; check exact-head runs again later.
 
 ## Status
 
