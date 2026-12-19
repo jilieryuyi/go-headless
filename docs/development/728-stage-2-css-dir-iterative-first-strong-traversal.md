@@ -14,7 +14,8 @@
 - [x] Preserve foreign-namespace lookalikes as traversable content.
 - [x] Add a 12,000-level nested DOM regression plus ordering and boundary assertions in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
 - [ ] Keep production and tests in `css.go` and `css_test.go`; no separate CSS test package.
-- [ ] Exact-head Go Test/Vet and CSS fuzz runs are not yet visible for test commit `3327ab232b529f56e02ea461b16a0a865978f3bd`; validation remains pending and does not block continued development.
+- [ ] Exact-head Go Test/Vet [50490078859](https://github.com/jilieryuyi/go-headless/actions/runs/50490078859) is queued.
+- [ ] CSS fuzz [50490078946](https://github.com/jilieryuyi/go-headless/actions/runs/50490078946) is in progress; validation remains pending and does not block continued development.
 
 ## Implementation plan
 
