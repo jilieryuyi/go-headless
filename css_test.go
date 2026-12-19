@@ -12449,3 +12449,36 @@ func TestCSSVarCommentsAndEmptyFallback(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarFallbackUsesFirstTopLevelComma(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#fallback {
+				--present: ready;
+				--multiple-commas: var(--missing, first, second, third);
+				--nested-commas: var(--missing, outer(inner(1, 2), 3), tail);
+				--present-ignores-fallback: var(--present, ignored, fallback);
+				--invalid-name: var(--not a custom property, fallback);
+			}
+		</style></head><body><p id="fallback"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#fallback")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--multiple-commas": "first, second, third",
+		"--nested-commas": "outer(inner(1, 2), 3), tail",
+		"--present-ignores-fallback": "ready",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+	if got, ok := style.Get("--invalid-name"); ok {
+		t.Errorf("invalid var() name produced %q (present=%v), want invalid custom property", got, ok)
+	}
+}
