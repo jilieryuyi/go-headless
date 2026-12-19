@@ -16464,3 +16464,58 @@ func TestCSSNamespaceDefaultPropagationThroughNestedNthChildFilters(t *testing.T
 		}
 	}
 }
+
+
+// TestCSSNamespaceDefaultPropagationThroughHasRelativeSelectors verifies
+// default element namespaces are retained while :has() evaluates relative lists.
+func TestCSSNamespaceDefaultPropagationThroughHasRelativeSelectors(t *testing.T) {
+	appendChildren := func(parent *xhtml.Node, children ...*xhtml.Node) {
+		if len(children) == 0 {
+			return
+		}
+		parent.FirstChild = children[0]
+		for index, child := range children {
+			child.Parent = parent
+			if index > 0 {
+				child.PrevSibling = children[index-1]
+				children[index-1].NextSibling = child
+			}
+		}
+	}
+
+	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
+	htmlChild := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "data-kind", Val: "html"}}}
+	svgChild := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	wrapper := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "wrapper"}}}
+	htmlDescendant := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
+	svgDescendant := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	appendChildren(wrapper, htmlDescendant, svgDescendant)
+	appendChildren(anchor, htmlChild, svgChild, wrapper)
+
+	htmlOnlyAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
+	htmlOnlyChild := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "data-kind", Val: "control"}}}
+	appendChildren(htmlOnlyAnchor, htmlOnlyChild)
+
+	rules := parseCSS(\`@namespace "urn:svg";
+		section:has(> rect) { color: red; }
+		section:has(> :is(rect)) { color: blue; }
+		section:has(> .wrapper rect) { color: green; }
+		section:has(> [data-kind]) { color: purple; }\`, 0)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+
+	for rule := 0; rule < 3; rule++ {
+		if got := rules[rule].selectors[0].matches(anchor); !got {
+			t.Errorf("rule %d selector %q did not match SVG anchor with SVG relative descendant",
+				rule, rules[rule].selectors[0].parts)
+		}
+		if got := rules[rule].selectors[0].matches(htmlOnlyAnchor); got {
+			t.Errorf("rule %d selector %q matched anchor containing only HTML descendants",
+				rule, rules[rule].selectors[0].parts)
+		}
+	}
+	if got := rules[3].selectors[0].matches(htmlOnlyAnchor); !got {
+		t.Error("attribute-only :has() filter incorrectly inherited the default element namespace")
+	}
+}
