@@ -12993,3 +12993,37 @@ func TestCSSCustomPropertyCyclesIncludeUnusedNestedFallbackReferences(t *testing
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCycleGraphIgnoresStringsAndComments(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#literal-graph {
+				--quoted: "literal var(--quoted-cycle)";
+				--quoted-cycle: var(--quoted);
+				--commented: green /* var(--comment-cycle) */;
+				--comment-cycle: var(--commented);
+				--source: orange;
+				--real-reference: var(--source);
+			}
+		</style></head><body><div id="literal-graph"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#literal-graph")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--quoted": `"literal var(--quoted-cycle)"`,
+		"--quoted-cycle": `"literal var(--quoted-cycle)"`,
+		"--commented": "green",
+		"--comment-cycle": "green",
+		"--source": "orange",
+		"--real-reference": "orange",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
