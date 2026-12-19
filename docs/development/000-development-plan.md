@@ -6839,3 +6839,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add a 30,000-sibling ordering regression in root `css_test.go` (commit `d6b42eb1b35b0aeee8a01f4b23017c8b78ee21b1`); retain the 12,000-depth regression.
 - [x] Exact-head Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) passed; [ ] CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) in progress.
 - Detailed record: [729-stage-2-css-dir-depth-bounded-traversal.md](729-stage-2-css-dir-depth-bounded-traversal.md).
+
+
+## Incremental development plan — Stage 730
+
+- [ ] Add table-driven `cssFirstStrongInText` tests for Latin L, Hebrew R, Arabic AL, supplementary-plane strong characters, mixed-script order, neutral prefixes, empty and neutral-only strings.
+- [ ] Keep tests in root `css_test.go`; production changes require a reproduced classification defect.
+- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently; CI failures/delays do not block later work.
+- Detailed record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](730-stage-2-css-dir-unicode-first-strong-coverage.md).
