@@ -4231,3 +4231,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added both selector-list branch orders spanning descendant and following-sibling candidate regions.
 - [x] Added negative controls for absent child branches and wrong-namespace sibling descendants.
 - [ ] Record exact-head Go, vet, and CSS Fuzz outcomes; failures/queue delays do not block Stage 556.
+
+
+## CI snapshot — Stages 553–555
+
+- Stage 553 CSS Fuzz `50447130520`: success; Go `50447130578`: queued.
+- Stage 554 CSS Fuzz `50447267037`: in progress; Go `50447266957`: queued.
+- Stage 555 CSS Fuzz `50447398736`: in progress; Go `50447398759`: queued; latest docs-head Go `50447448761`: queued.
+- Keep validation states explicit and continue Stage 556 while CI runs.

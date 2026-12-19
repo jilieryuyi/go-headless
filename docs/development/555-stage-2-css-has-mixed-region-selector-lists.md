@@ -24,3 +24,10 @@ Verify selector-list branches in `:has()` are evaluated consistently when they t
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
+
+## CI snapshot
+
+- CSS relative-selector Fuzz run [50447398736](https://github.com/jilieryuyi/go-headless/actions/runs/50447398736), on test commit `7bb442dfecda2e8b8da991c2f56ce031bb0dc4bc`: **in progress**.
+- Go run [50447398759](https://github.com/jilieryuyi/go-headless/actions/runs/50447398759), same test commit: **queued**.
+- Latest documentation commit `352d9f3c816ed25f450f2a2d59777192673954b2` has Go run [50447448761](https://github.com/jilieryuyi/go-headless/actions/runs/50447448761): **queued**.
+- Stage validation remains pending.

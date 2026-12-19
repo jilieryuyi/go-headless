@@ -5710,3 +5710,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 556 regardless of CI queue/failure.
 - Detailed record: [555-stage-2-css-has-mixed-region-selector-lists.md](development/555-stage-2-css-has-mixed-region-selector-lists.md).
+
+
+### CI snapshot — Stages 553–555
+- Stage 553 CSS Fuzz: [50447130520](https://github.com/jilieryuyi/go-headless/actions/runs/50447130520) **success**; Go [50447130578](https://github.com/jilieryuyi/go-headless/actions/runs/50447130578) **queued**.
+- Stage 554 CSS Fuzz: [50447267037](https://github.com/jilieryuyi/go-headless/actions/runs/50447267037) **in progress**; Go [50447266957](https://github.com/jilieryuyi/go-headless/actions/runs/50447266957) **queued**.
+- Stage 555 CSS Fuzz: [50447398736](https://github.com/jilieryuyi/go-headless/actions/runs/50447398736) **in progress**; Go [50447398759](https://github.com/jilieryuyi/go-headless/actions/runs/50447398759) **queued**. Latest docs-head Go [50447448761](https://github.com/jilieryuyi/go-headless/actions/runs/50447448761) **queued**.
+- All stages remain validation-pending until their Go checks complete; CI queue/failures do not block subsequent stages.

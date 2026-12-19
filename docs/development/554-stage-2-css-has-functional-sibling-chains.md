@@ -25,3 +25,9 @@ Verify nested functional pseudo-classes preserve selector semantics and namespac
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
+
+## CI snapshot
+
+- CSS relative-selector Fuzz run [50447267037](https://github.com/jilieryuyi/go-headless/actions/runs/50447267037), on test commit `57fea13d2206059bc91a38720d3bcc6a35d17b0b`: **in progress**.
+- Go run [50447266957](https://github.com/jilieryuyi/go-headless/actions/runs/50447266957), same test commit: **queued**.
+- Stage validation remains pending.

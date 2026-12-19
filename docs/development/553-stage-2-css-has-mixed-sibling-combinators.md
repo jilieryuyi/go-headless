@@ -28,3 +28,9 @@ IMPLEMENTED; VALIDATION PENDING.
 
 ## Source correction
 The appended Go test initially contained escaped raw-string delimiters. Both delimiters were corrected before CI validation.
+
+## CI snapshot
+
+- CSS relative-selector Fuzz run [50447130520](https://github.com/jilieryuyi/go-headless/actions/runs/50447130520), on test commit `53d1ade84911235a4d74a03e59dfa78585decceb`: **success**.
+- Go run [50447130578](https://github.com/jilieryuyi/go-headless/actions/runs/50447130578), same test commit: **queued**.
+- Stage validation remains pending until Go CI completes.
