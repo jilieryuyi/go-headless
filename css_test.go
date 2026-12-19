@@ -21238,3 +21238,82 @@ func TestCSSNthChildWildcardAndEmptyNamespaceFiltersRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSNthAnBIntegerBoundaries exercises overflow-safe An+B arithmetic at
+// the minimum signed int offset for forward and reverse structural indices.
+func TestCSSNthAnBIntegerBoundaries(t *testing.T) {
+	minInt := -int(^uint(0)>>1) - 1
+	minOffset := fmt.Sprint(minInt)
+
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
+	first := &xhtml.Node{Type: xhtml.ElementNode, Data: "li"}
+	last := &xhtml.Node{Type: xhtml.ElementNode, Data: "li"}
+	parent.AppendChild(first)
+	parent.AppendChild(last)
+
+	cases := []struct {
+		name       string
+		selector   string
+		target     *xhtml.Node
+		wantMatch  bool
+		wantColor  string
+	}{
+		{
+			name:      "minimum offset forward index",
+			selector:  "li:nth-child(1n" + minOffset + ")",
+			target:    first,
+			wantMatch: true,
+			wantColor: "darkgreen",
+		},
+		{
+			name:      "minimum offset reverse index",
+			selector:  "li:nth-last-child(1n" + minOffset + ")",
+			target:    last,
+			wantMatch: true,
+			wantColor: "darkgreen",
+		},
+		{
+			name:      "negative coefficient minimum offset no match",
+			selector:  "li:nth-child(-1n" + minOffset + ")",
+			target:    first,
+			wantMatch: false,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := tc.selector + ` { color: darkgreen; }`
+			rules := parseCSS(source, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			selector := rules[0].selectors[0]
+			if got := selector.matches(tc.target); got != tc.wantMatch {
+				t.Fatalf("selector %q match = %v, want %v", tc.selector, got, tc.wantMatch)
+			}
+			if got, want := selectorSpecificity(selector), (cssSpecificity{classes: 1, types: 1}); got != want {
+				t.Errorf("specificity = %+v, want %+v", got, want)
+			}
+
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: darkgreen; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := roundTrip[0].selectors[0].matches(tc.target); got != tc.wantMatch {
+				t.Errorf("round-trip match = %v, want %v", got, tc.wantMatch)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != (cssSpecificity{classes: 1, types: 1}) {
+				t.Errorf("round-trip specificity = %+v, want {classes:1 types:1}", got)
+			}
+			gotColor := computeNodeStyle(tc.target, roundTrip)["color"]
+			if tc.wantColor != "" && gotColor != tc.wantColor {
+				t.Errorf("computed color = %q, want %q", gotColor, tc.wantColor)
+			}
+			if !tc.wantMatch && gotColor == "darkgreen" {
+				t.Errorf("non-matching selector unexpectedly applied computed color")
+			}
+		})
+	}
+}
