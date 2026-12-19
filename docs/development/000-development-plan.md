@@ -5829,3 +5829,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify mixed-type and singleton match sets, specificity, serialization, and computed-style cascade.
 - [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 649.
 - Detailed plan: [648-stage-2-css-structural-type-functional-selectors.md](648-stage-2-css-structural-type-functional-selectors.md).
+
+### Stage 648 implementation update
+
+- [x] Added mixed-type and singleton sibling fixtures for first/last/only-of-type behavior.
+- [x] Covered `:is()`, `:where()`, `:not()`, `:has()`, specificity, serialization, and computed-style cascade.
+- [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
