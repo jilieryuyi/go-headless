@@ -5695,3 +5695,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Ubuntu Go tests and vet passed for corrected commit `72f848ef`.
 - [ ] macOS/Windows Go tests/vet and CSS relative-selector fuzz pending.
+
+
+#### Latest Stage 640–641 CI checkpoint
+
+- [x] Stage 640 corrected-head Go tests and vet passed on Ubuntu, macOS, and Windows.
+- [x] Stage 640 relative-selector and CSS comment-removal fuzz jobs passed.
+- [ ] Stage 640 remaining bounded fuzz jobs still running at last check.
+- [x] Stage 641 Go tests and vet passed on Ubuntu and macOS; Windows test/vet steps passed.
+- [ ] Stage 641 fuzz still running.
