@@ -17488,3 +17488,33 @@ func TestCSSAttributeNamespaceCommentBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSFunctionalNamespaceCommentSpecificity verifies comment-bearing
+// namespace selectors retain specificity through nested functional pseudos.
+func TestCSSFunctionalNamespaceCommentSpecificity(t *testing.T) {
+	rules := parseCSS(
+		`@namespace svg "urn:svg"; @namespace xlink "urn:xlink";`+
+			`svg|use:is([xlink/**/|href]) { color: red; }`+
+			`svg|use:where([xlink|/**/href]) { color: blue; }`+
+			`svg|use:not([xlink/**/|href]) { color: green; }`+
+			`svg|use:nth-child(1 of :is([xlink/**/|href])) { color: black; }`+
+			`svg|g:has(> svg|use:is([xlink|/**/href])) { color: purple; }`,
+		0,
+	)
+	if len(rules) != 5 {
+		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
+	}
+	want := []cssSpecificity{
+		{classes: 1, types: 1},
+		{types: 1},
+		{classes: 1, types: 1},
+		{classes: 2, types: 1},
+		{classes: 1, types: 2},
+	}
+	for i, rule := range rules {
+		if got := selectorSpecificity(rule.selectors[0]); got != want[i] {
+			t.Errorf("specificity for %q = %+v, want %+v", rule.selectors[0].parts, got, want[i])
+		}
+	}
+}
