@@ -14922,3 +14922,51 @@ func TestCSSNamespaceNthChildOfFiltersPreserveNestedFunctionalContext(t *testing
 		}
 	}
 }
+
+
+// TestCSSNamespaceHasComposesWithNthOfFilters verifies that namespace context
+// survives :has() relative matching when its candidates use structural
+// pseudo-classes with nested namespace-qualified of-clause selector lists.
+func TestCSSNamespaceHasComposesWithNthOfFilters(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	svgRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	mathCircle := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:math"}
+	svgCircle := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg"}
+	parent.AppendChild(mathRect)
+	parent.AppendChild(svgRect)
+	parent.AppendChild(mathCircle)
+	parent.AppendChild(svgCircle)
+
+	rules := parseCSS(`@namespace svg "urn:svg";
+		@namespace math "urn:math";
+		svg|g:has(> svg|circle:nth-child(2 of :is(math|rect, svg|circle))) { color: red; }
+		svg|g:has(> svg|circle:nth-last-child(1 of :where(math|circle, svg|circle))) { background-color: blue; }
+		svg|g:has(> math|circle:nth-child(2 of :not(svg|rect))) { outline-color: green; }
+		svg|g:has(> svg|rect:nth-child(1 of math|rect)) { border-color: purple; }`, 0)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+	for index, want := range []bool{true, true, true, false} {
+		if got := rules[index].selectors[0].matches(parent); got != want {
+			t.Errorf("selector %q matches parent = %v, want %v",
+				rules[index].selectors[0].parts, got, want)
+		}
+	}
+
+	for _, tc := range []struct {
+		selector string
+		want     cssSpecificity
+	}{
+		{"svg|g:has(> svg|circle:nth-child(2 of :is(math|rect, #chosen)))", cssSpecificity{ids: 1, types: 2}},
+		{"svg|g:has(> svg|circle:nth-child(2 of :where(math|rect, #chosen)))", cssSpecificity{types: 2}},
+	} {
+		selectors := parseSelectorList(tc.selector)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+		}
+		if got := selectorSpecificity(selectors[0]); got != tc.want {
+			t.Errorf("selectorSpecificity(%q) = %+v, want %+v", tc.selector, got, tc.want)
+		}
+	}
+}
