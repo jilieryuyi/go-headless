@@ -5844,3 +5844,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Stage 647 corrected-head Go tests/vet passed on all three platforms; relative-selector and comment-removal fuzz passed; remaining fuzz steps pending.
 - [x] Stage 648 Go tests/vet passed on all three platforms.
 - [ ] Stage 647 and 648 remaining CSS fuzz checks were still running at last check.
+
+
+#### Stage 647 final validation
+
+- [x] Corrected-head Go tests/vet passed on Ubuntu, macOS, and Windows.
+- [x] All five bounded CSS fuzz steps passed.
