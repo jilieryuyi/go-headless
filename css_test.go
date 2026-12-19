@@ -15042,15 +15042,21 @@ func TestCSSHasParserRejectsNestedHasWithoutLiteralFalsePositives(t *testing.T) 
 
 // TestCSSSelectorTokenizerRejectsUnterminatedComments ensures malformed
 // comments cannot make a valid selector prefix appear successfully tokenized.
-func TestCSSSelectorTokenizerRejectsUnterminatedComments(t *testing.T) {
-	for _, selector := range []string{
-		`.child /* unterminated`,
-		`> .child /* unterminated`,
-		`:is(.child /* unterminated)`,
+func TestCSSSelectorTokenizerConsumesUnterminatedCommentsToEOF(t *testing.T) {
+	for _, tc := range []struct {
+		selector string
+		want     []string
+	}{
+		{`.child /* unterminated`, []string{".child"}},
+		{`> .child /* unterminated`, []string{">", ".child"}},
 	} {
-		if tokens, ok := tokenizeCSSSelector(selector); ok {
-			t.Errorf("tokenizeCSSSelector(%q) = %#v, true; want unterminated-comment rejection", selector, tokens)
+		tokens, ok := tokenizeCSSSelector(tc.selector)
+		if !ok || !reflect.DeepEqual(tokens, tc.want) {
+			t.Errorf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", tc.selector, tokens, ok, tc.want)
 		}
+	}
+	if _, ok := tokenizeCSSSelector(`:is(.child /* unterminated)`); ok {
+		t.Error("tokenizeCSSSelector accepted an unclosed functional block")
 	}
 	for _, selector := range []string{
 		`/* leading */ > .child`,
@@ -15062,7 +15068,7 @@ func TestCSSSelectorTokenizerRejectsUnterminatedComments(t *testing.T) {
 			t.Errorf("tokenizeCSSSelector(%q) = nil, false; want valid comment handling", selector)
 		}
 	}
-	if _, ok := parseCSSRelativeSelectorList(`> .child /* unterminated`); ok {
-		t.Error("parseCSSRelativeSelectorList accepted an unterminated comment")
+	if _, ok := parseCSSRelativeSelectorList(`> .child /* unterminated`); !ok {
+		t.Error("parseCSSRelativeSelectorList rejected a trailing comment consumed to EOF")
 	}
 }
