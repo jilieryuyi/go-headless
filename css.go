@@ -297,8 +297,18 @@ func consumeCSSNamespacePrefixToken(source string) (int, bool) {
 			if next <= end+1 || next > len(source) {
 				return 0, false
 			}
+			hasTerminator := next > end+1 && isCSSWhitespace(source[next-1])
 			end = next
 			first = false
+			if hasTerminator && end < len(source) {
+				r, size := utf8.DecodeRuneInString(source[end:])
+				if r == utf8.RuneError && size == 1 {
+					return 0, false
+				}
+				if !isCSSNameChar(r) && source[end] != '\\' {
+					break
+				}
+			}
 			continue
 		}
 		r, size := utf8.DecodeRuneInString(source[end:])
