@@ -8749,12 +8749,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 721 validation update
 - [x] Corrected-head Go Test/Vet [50488613755](https://github.com/jilieryuyi/go-headless/actions/runs/50488613755) passed on Ubuntu/macOS/Windows.
-- [ ] CSS fuzz [50488613788](https://github.com/jilieryuyi/go-headless/actions/runs/50488613788) remains in progress.
+- [x] CSS fuzz [50488613788](https://github.com/jilieryuyi/go-headless/actions/runs/50488613788) completed successfully.
 
 
 ### Stage 722 validation update
 - [x] Go Test/Vet [50488734403](https://github.com/jilieryuyi/go-headless/actions/runs/50488734403) passed on all three platforms.
-- [ ] CSS fuzz [50488734427](https://github.com/jilieryuyi/go-headless/actions/runs/50488734427) remains in progress.
+- [x] CSS fuzz [50488734427](https://github.com/jilieryuyi/go-headless/actions/runs/50488734427) completed successfully.
 
 
 ### Stage 721 validation closure
@@ -8765,7 +8765,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Default LTR, empty/invalid `dir` inheritance, HTML case-insensitivity, and inert foreign attributes covered.
 - [x] Direct, functional, relational, filtered structural selectors and cascade covered in root `css_test.go`.
 - [x] Go Test/Vet [50488645826](https://github.com/jilieryuyi/go-headless/actions/runs/50488645826) passed on Ubuntu/macOS/Windows.
-- [ ] CSS fuzz [50488645796](https://github.com/jilieryuyi/go-headless/actions/runs/50488645796) remains in progress.
+- [x] CSS fuzz [50488645796](https://github.com/jilieryuyi/go-headless/actions/runs/50488645796) completed successfully.
 - Detailed record: [723-stage-2-css-dir-invalid-attribute-fallback.md](development/723-stage-2-css-dir-invalid-attribute-fallback.md).
 
 
