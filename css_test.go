@@ -9676,3 +9676,93 @@ func TestCSSMalformedAndEmptyStylesheetsDoNotContaminateFollowingStylesheets(t *
 		t.Errorf("stylesheet after malformed/empty predecessors color = %q (present=%v), want green", got, ok)
 	}
 }
+
+
+func TestCSSStyleElementsOutsideHeadFollowDocumentOrder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head></head><body>
+			<p id="body-style-target"></p>
+			<style>#body-style-target { color: red; }</style>
+			<div><style>#body-style-target { color: blue; }</style></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#body-style-target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := style.Get("color"); !ok || got != "blue" {
+		t.Errorf("last document-order style element color = %q (present=%v), want blue", got, ok)
+	}
+}
+
+func TestCSSInlineDeclarationsParticipateInImportanceCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#inline-normal { color: red; }
+			#stylesheet-important { color: green !important; }
+			#inline-important { color: red !important; }
+			.target { background-color: red !important; }
+			#specificity-important { background-color: blue !important; }
+		</style></head><body>
+			<p id="inline-normal" style="color: blue"></p>
+			<p id="stylesheet-important" style="color: blue"></p>
+			<p id="inline-important" style="color: blue !important"></p>
+			<p id="specificity-important" class="target" style="background-color: yellow"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, property, want string
+	}{
+		{"inline-normal", "color", "blue"},
+		{"stylesheet-important", "color", "green"},
+		{"inline-important", "color", "blue"},
+		{"specificity-important", "background-color", "blue"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, tc.property, got, ok, tc.want)
+		}
+	}
+}
+
+func TestCSSMixedSVGAndMathMLNamespaceSelectorsDoNotCrossMatch(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			@namespace svg "http://www.w3.org/2000/svg";
+			@namespace math "http://www.w3.org/1998/Math/MathML";
+			svg|rect { color: red; }
+			math|mi { color: blue; }
+			svg|mi { background-color: yellow; }
+			math|rect { background-color: purple; }
+		</style></head><body>
+			<svg><rect id="mixed-svg-rect"></rect></svg>
+			<math><mi id="mixed-math-mi"></mi></math>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, wantColor string
+	}{
+		{"mixed-svg-rect", "red"},
+		{"mixed-math-mi", "blue"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := style.Get("color"); !ok || got != tc.wantColor {
+			t.Errorf("#%s color = %q (present=%v), want %q", tc.id, got, ok, tc.wantColor)
+		}
+		if _, ok := style.Get("background-color"); ok {
+			t.Errorf("#%s matched a selector from the other namespace", tc.id)
+		}
+	}
+}
