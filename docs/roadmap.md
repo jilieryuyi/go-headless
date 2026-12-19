@@ -4385,3 +4385,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact current-head Go CI and CSS fuzz: [CSS has relative-selector fuzz 50425936616](https://github.com/jilieryuyi/go-headless/actions/runs/50425936616) in progress; [Go 50425936790](https://github.com/jilieryuyi/go-headless/actions/runs/50425936790) queued. CI does not block Stage 447.
 - Detailed record: [446-stage-2-css-var-substitution-wide-keyword-rollback.md](development/446-stage-2-css-var-substitution-wide-keyword-rollback.md).
+
+### Stage 447 — CSS custom-property inherited fallback and shorthand recovery
+**Status: PLANNED**
+
+- [ ] Test invalid local custom properties falling back to inherited computed values, including nested fallback and cycle cases.
+- [ ] Verify shorthand expansion and longhand cascade ordering after inherited recovery.
+- [ ] Tests remain in root `css_test.go`; implementation changes require a demonstrated defect.
+- [ ] CI does not block Stage 448.
+- Detailed record: [447-stage-2-css-inherited-custom-property-shorthand-recovery.md](development/447-stage-2-css-inherited-custom-property-shorthand-recovery.md).
