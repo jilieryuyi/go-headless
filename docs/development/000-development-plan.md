@@ -4128,8 +4128,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 549
 
 - [x] Plan default namespace propagation coverage through nested `nth-child` selector filters.
-- [ ] Add colocated regressions in root `css_test.go` using interleaved namespace siblings.
-- [ ] Verify attribute-only `of` filters remain independent of the default element namespace.
-- [ ] Fix production behavior only if tests demonstrate a defect.
+- [x] Added `TestCSSNamespaceDefaultPropagationThroughNestedNthChildFilters` in root `css_test.go` using interleaved HTML and SVG siblings.
+- [x] Verified attribute-only `of` filters remain independent of the default element namespace.
+- [x] No production-code change was required.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 550.
 - Detailed record: [549-stage-2-css-default-namespace-nth-child-filters.md](549-stage-2-css-default-namespace-nth-child-filters.md).
+
+
+## Stage 549 source correction
+
+- [x] Corrected the escaped raw-string delimiter in the appended Go test before CI validation.
+- [ ] Record exact-head Go, vet, and CSS Fuzz outcomes; failures/queue delays do not block Stage 550.
