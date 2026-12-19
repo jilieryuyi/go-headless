@@ -3589,8 +3589,8 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Add `TestCSSBadStringCustomPropertyComputedValueInheritanceAcrossCRAndFormFeed` in root `css_test.go`.
-- [x] Verify parent-side resolution, child/grandchild inheritance without re-resolution, and child-local override resolution for CR and form-feed.
+- [x] Verify parent-side resolution, child/grandchild inheritance without re-resolution, and child-local override resolution for CR and form-feed; account for HTML input preprocessing normalizing CR to LF.
 - [x] Keep CSS tests in root `css_test.go`, beside `css.go`; no implementation change was justified without failing execution evidence.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact-head Go and CSS fuzz CI pending for test commit `1e908bb924949985bc34571e5df9759301c318ac`; CI does not block Stage 480.
+- [ ] Exact test-head `7626ac5bcaade4a88b3ee2f1fbb9635e033276da`: Go [50430499238](https://github.com/jilieryuyi/go-headless/actions/runs/50430499238) queued; CSS fuzz [50430499188](https://github.com/jilieryuyi/go-headless/actions/runs/50430499188) queued. CI does not block Stage 480.
 - Detailed record: [479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md](development/479-stage-2-css-custom-property-inheritance-cr-form-feed-bad-strings.md).
