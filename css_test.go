@@ -14543,4 +14543,24 @@ func TestCSSStyleElementExtractionKeepsBadStringCustomProperty(t *testing.T) {
 	if got, ok := overrideValues["--label"]; !ok || got != "orange" {
 		t.Errorf("computed override --label = (%q, %v), want orange", got, ok)
 	}
+	// Exercise the public API separately: it rebuilds the stylesheet rule set
+	// and computes each requested selector with a fresh ancestor cache.
+	for id, property, want := range []struct {
+		id, property, want string
+	}{
+		{"bad-string-parent", "--label", "\"broken\nteal"},
+		{"bad-string-child", "--label", "\"broken\nteal"},
+		{"bad-string-child", "--tone", "red"},
+		{"bad-string-child", "--local-label", "red"},
+		{"bad-string-grandchild", "--label", "\"broken\nteal"},
+		{"bad-string-override", "--label", "orange"},
+	} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("ComputedStyle(#%s).Get(%s) = (%q, %v), want %q", id, property, got, ok, want)
+		}
+	}
 }
