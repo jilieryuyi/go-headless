@@ -18201,3 +18201,39 @@ func TestCSSCompoundAttributeSelectorSpecificity(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSCompoundAttributeSpecificity verifies attribute specificity adds
+// exactly once alongside IDs, classes, and type selectors.
+func TestCSSCompoundAttributeSpecificity(t *testing.T) {
+	cases := []struct {
+		selector string
+		want     cssSpecificity
+	}{
+		{
+			selector: `article#main.feature[data-state="ready"]`,
+			want:     cssSpecificity{ids: 1, classes: 2, types: 1},
+		},
+		{
+			selector: `div#main.card[data\2d state="ready" i]`,
+			want:     cssSpecificity{ids: 1, classes: 2, types: 1},
+		},
+		{
+			selector: `svg|use#target.active[xlink|href]`,
+			want:     cssSpecificity{ids: 1, classes: 2, types: 1},
+		},
+		{
+			selector: `[data-state="ready" i]`,
+			want:     cssSpecificity{classes: 1},
+		},
+	}
+	for _, tc := range cases {
+		selectors := parseSelectorList(tc.selector)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+		}
+		if got := selectorSpecificity(selectors[0]); got != tc.want {
+			t.Errorf("specificity for %q = %+v, want %+v", tc.selector, got, tc.want)
+		}
+	}
+}
