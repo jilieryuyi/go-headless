@@ -4865,5 +4865,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Compared exact cycle membership against an independent reachability oracle.
 - [x] Kept the regression test beside `css.go` in root `css_test.go`; no production mismatch was demonstrated.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact-head Go/CSS Fuzz CI status pending; CI does not block Stage 493.
+- [ ] Exact implementation/test-head Go [50433302455](https://github.com/jilieryuyi/go-headless/actions/runs/50433302455) and CSS Fuzz [50433302458](https://github.com/jilieryuyi/go-headless/actions/runs/50433302458) are queued; combined status has no completed checks yet. CI does not block Stage 493.
 - Detailed record: [492-stage-2-css-cycle-graph-order-invariance.md](development/492-stage-2-css-cycle-graph-order-invariance.md).
