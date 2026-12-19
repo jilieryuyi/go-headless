@@ -26325,3 +26325,81 @@ func TestCSSNthChildOfFilterPreservesNestedForgivingBoundariesInHas(t *testing.T
 		t.Errorf("empty outer nth-child filter branch yielded %d selectors, want enclosing :has() rejected", len(invalidOuterFilter))
 	}
 }
+
+
+// TestCSSScopeDocumentRootAcrossFunctionalAndHasSelectors verifies that
+// :scope remains anchored to the document element through functional
+// selectors and is not re-rooted to descendants examined by :has().
+func TestCSSScopeDocumentRootAcrossFunctionalAndHasSelectors(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head></head><body id=\"body\"><main id=\"main\"></main></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := findCSSMatch(doc.root, "html")
+	body := findCSSMatch(doc.root, "#body")
+	main := findCSSMatch(doc.root, "#main")
+	if html == nil || body == nil || main == nil {
+		t.Fatal("document fixture is missing html, body, or main")
+	}
+
+	cases := []struct {
+		selector string
+		html     bool
+		body     bool
+		main     bool
+		wantSpec cssSpecificity
+	}{
+		{selector: ":scope", html: true, wantSpec: cssSpecificity{classes: 1}},
+		{selector: ":is(:scope)", html: true, wantSpec: cssSpecificity{classes: 1}},
+		{selector: ":where(:scope)", html: true},
+		{selector: ":not(:scope)", body: true, main: true, wantSpec: cssSpecificity{classes: 1}},
+		{selector: "html:is(:scope)", html: true, wantSpec: cssSpecificity{classes: 1, types: 1}},
+		{selector: "html:where(:scope)", html: true, wantSpec: cssSpecificity{types: 1}},
+		{selector: "html:not(:scope)", wantSpec: cssSpecificity{classes: 1, types: 1}},
+		{selector: "html:has(> body)", html: true, wantSpec: cssSpecificity{classes: 1, types: 2}},
+		{selector: "html:has(> :scope)", wantSpec: cssSpecificity{classes: 2, types: 1}},
+	}
+	nodes := map[string]*xhtml.Node{"html": html, "body": body, "main": main}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			parsed := parseSelectorList(tc.selector)
+			if len(parsed) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want one", tc.selector, len(parsed))
+			}
+			for name, node := range nodes {
+				want := tc.html && name == "html" || tc.body && name == "body" || tc.main && name == "main"
+				if got := parsed[0].matches(node); got != want {
+					t.Errorf("%s match = %v, want %v", name, got, want)
+				}
+			}
+			if got := selectorSpecificity(parsed[0]); got != tc.wantSpec {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+			serialized := serializeCSSSelectorList(parsed)
+			roundTrip := parseSelectorList(serialized)
+			if len(roundTrip) != 1 {
+				t.Fatalf("round-trip selector %q returned %d selectors, want one", serialized, len(roundTrip))
+			}
+			if again := serializeCSSSelectorList(roundTrip); again != serialized {
+				t.Errorf("serialization is not idempotent: first %q, second %q", serialized, again)
+			}
+			if got := selectorSpecificity(roundTrip[0]); got != tc.wantSpec {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+			for name, node := range nodes {
+				want := tc.html && name == "html" || tc.body && name == "body" || tc.main && name == "main"
+				if got := roundTrip[0].matches(node); got != want {
+					t.Errorf("round-trip %s match = %v, want %v", name, got, want)
+				}
+			}
+		})
+	}
+
+	rules := parseCSS("html { color: red; }\n:scope { color: blue; }\nbody { background-color: white; }\n:not(:scope) { background-color: lavender; }", 0)
+	if got := computeNodeStyle(html, rules)["color"]; got != "blue" {
+		t.Errorf("document-element color = %q, want blue from :scope", got)
+	}
+	if got := computeNodeStyle(body, rules)["background-color"]; got != "lavender" {
+		t.Errorf("body background-color = %q, want lavender from :not(:scope)", got)
+	}
+}
