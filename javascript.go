@@ -165,6 +165,9 @@ func runPageJavaScriptValue(ctx context.Context, runtime *goja.Runtime, source s
 	}()
 	value, err := runtime.RunString(source)
 	close(finished)
+	// Join the interrupt watcher before clearing the interrupt or allowing the
+	// Runtime to be reused. This prevents a late watcher Interrupt from poisoning
+	// the next script execution on the same Runtime.
 	<-watcherDone
 	if err == nil && execCtx.Err() != nil {
 		err = execCtx.Err()
