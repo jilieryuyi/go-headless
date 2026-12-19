@@ -1,6 +1,6 @@
 # Stage 717 — CSS :dir() pseudo-class
 
-**Status: IMPLEMENTED — exact-head verification pending; follow-up Stage 718 hardens HTML directionality boundaries**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed after Stage 718 follow-up**
 
 ## Context
 
@@ -40,4 +40,4 @@ The selector matcher supports :lang() and several structural/relational pseudo-c
 
 - [x] Diagnosed Go run [50487553346](https://github.com/jilieryuyi/go-headless/actions/runs/50487553346): the test treated `:dir(rtl)` as if it matched only paragraph siblings, while the later SVG sibling also inherited RTL direction.
 - [x] Corrected the filtered structural-selector fixtures to use `p:dir(rtl)` (commit `6be555291a6c6e9db48b81d9a62389e7c82081b5`); this was a test expectation correction, not a production matcher defect.
-- [ ] Re-run exact-head Go Test/Vet and CSS fuzz after follow-up Stage 718 commits; prior failed run does not count as validation.
+- [x] Follow-up validation passed: Go Test/Vet run `50487687983` and CSS fuzz run `50487688012` both succeeded after Stage 718 implementation and Stage 717 selector-fixture correction.
