@@ -4599,3 +4599,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated.
 - [ ] Focused/full tests and vet not independently run; test-head `8126989e39213e41b66cb28c944d5aea9658e4b8`: Go queued [50428424105](https://github.com/jilieryuyi/go-headless/actions/runs/50428424105); CSS Fuzz in_progress [50428423998](https://github.com/jilieryuyi/go-headless/actions/runs/50428423998). CI does not block Stage 468.
 - Detailed record: [467-stage-2-css-cycles-inside-nested-functions.md](development/467-stage-2-css-cycles-inside-nested-functions.md).
+
+### Stage 468 — Propagate cycle-recovered custom properties through descendants
+**Status: PLANNED**
+
+- [ ] Audit parent computed-style cache, inherited custom-property snapshots, and cycle invalidation ordering.
+- [ ] Test a three-level tree where a middle-level cycle restores inherited custom-property values for grandchildren.
+- [ ] Test descendant-local overrides without mutating ancestors or sibling computed styles.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 469.
+- Detailed record: [468-stage-2-css-cycle-recovery-through-descendants.md](development/468-stage-2-css-cycle-recovery-through-descendants.md).
