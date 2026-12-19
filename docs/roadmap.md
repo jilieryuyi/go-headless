@@ -9240,3 +9240,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Existing Stage 788 tests assert these outcomes; comments now make the contract explicit.
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending.
 - Detailed plan: [789-stage-navigation-commit-and-callback-result-semantics.md](development/789-stage-navigation-commit-and-callback-result-semantics.md).
+
+## Stage 791 — Page.Eval stale notification batch suppression
+
+**Status: regression test committed; exact-head verification pending**
+
+- [x] Cover multiple Eval mutations queued before callback dispatch.
+- [x] Verify reentrant navigation from the first OnChange observer suppresses later observers and stale queued notifications.
+- [x] Keep regression coverage in root `page_test.go` beside `page.go`.
+- [ ] Exact-head Actions, focused/race/full tests and vet remain pending; continue development independently of CI.
+- Detailed plan: [791-stage-page-eval-stale-notification-batch.md](development/791-stage-page-eval-stale-notification-batch.md).
