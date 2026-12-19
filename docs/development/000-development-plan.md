@@ -3765,12 +3765,12 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 502
 
 ### Stage 502 — Recover CSS var() fallback scanning around bad strings and comment-like text
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Inspect the exact-head Go CI result for Stage 501 and separate failures fixed by the candidate-seeding change from remaining independent regressions.
-- [ ] Reproduce the remaining malformed-string/comment-boundary cases in custom-property fallback scanning, especially quoted comment-looking text and recovery after CSS bad-string newlines.
-- [ ] Keep scanner and computed-style regressions in root `css_test.go`, beside `css.go`.
-- [ ] Make the smallest scanner correction that preserves escapes, nested blocks, comments, and fallback comma boundaries.
+- [x] Inspected Stage 501 exact-head Go run [50436584075](https://github.com/jilieryuyi/go-headless/actions/runs/50436584075): Ubuntu and Windows failed; macOS remained queued. Failures include separate namespace/selector and custom-property/shorthand regressions; they do not block Stage 502.
+- [x] Reproduced the comment-like string boundary defect in `findCSSBlockEnd`: comment skipping ran before quote-state handling and could consume `/*` inside a CSS string.
+- [x] Reordered scanner handling so quoted strings and escapes are processed before comments.
+- [x] Added `TestCSSBlockEndPreservesCommentMarkersInsideStrings` in root `css_test.go` beside `css.go`.
 - [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` where execution is available; record limitations honestly.
 - [ ] Record exact-head Go and CSS Fuzz CI results. CI failures or queued jobs do not block Stage 503.
 - Detailed record: [502-stage-2-css-var-fallback-bad-string-comment-recovery.md](502-stage-2-css-var-fallback-bad-string-comment-recovery.md).
