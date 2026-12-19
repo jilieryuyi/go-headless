@@ -5147,3 +5147,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz results; CI delays or failures do not block Stage 518.
 - Detailed record: [517-stage-2-css-comment-tokenizer-boundaries.md](development/517-stage-2-css-comment-tokenizer-boundaries.md).
+
+
+### Stage 518 — Comment markers inside selector strings and nested blocks
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added tokenizer tests for comment-like text inside quoted attribute values and escaped identifiers.
+- [x] Covered nested functional blocks and adjacent comments.
+- [x] Confirmed no production-code change is currently necessary.
+- [ ] Run focused/full Go tests and vet where available.
+- [x] Triggered Go [50440927941](https://github.com/jilieryuyi/go-headless/actions/runs/50440927941) and CSS Fuzz [50440928026](https://github.com/jilieryuyi/go-headless/actions/runs/50440928026); queued at last check.
+- Detailed record: [518-stage-2-css-comment-string-boundaries.md](development/518-stage-2-css-comment-string-boundaries.md).
