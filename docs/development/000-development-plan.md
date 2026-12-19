@@ -6283,3 +6283,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 702 verification update
 - [x] Corrected-head Go test CI passed on Ubuntu, macOS, and Windows in run `50471352316`.
 - [ ] Bounded CSS relative-selector fuzz run `50471352309` remains in progress.
+
+
+## Incremental development plan — Stage 703
+- [ ] Fix and verify case-sensitive local-name identity for of-type sibling indexing in non-HTML namespaces.
+- [ ] Preserve HTML namespace ASCII case-insensitive behavior and namespace isolation.
+- [ ] Cover nth-of-type, nth-last-of-type, first/last/only-of-type, nested `:has()`, specificity, cascade, and serialization.
+- [ ] Keep CSS tests in root `css_test.go`; independently track Go CI and CSS Fuzz.
+- Detailed record: [703-stage-2-css-namespace-sensitive-of-type-identity.md](703-stage-2-css-namespace-sensitive-of-type-identity.md).
