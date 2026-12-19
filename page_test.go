@@ -754,3 +754,35 @@ func TestPageEvalFailedNavigationKeepsCommittedRealm(t *testing.T) {
 		t.Fatalf("Eval after failed navigation = %v, want 123", value)
 	}
 }
+
+
+func TestPageEvalExportsStructuredValuesBeforeRuntimeReuse(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body></body></html>`))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `globalThis.snapshotTarget = { nested: { value: 1 }, items: [1, 2] }; snapshotTarget`)
+	if err != nil { t.Fatal(err) }
+	snapshot, ok := value.(map[string]interface{})
+	if !ok { t.Fatalf("Eval result type = %T, want map[string]interface{}", value) }
+
+	if _, err := page.Eval(context.Background(), `snapshotTarget.nested.value = 9; snapshotTarget.items.push(3)`); err != nil {
+		t.Fatal(err)
+	}
+	nested, ok := snapshot["nested"].(map[string]interface{})
+	if !ok { t.Fatalf("nested result type = %T, want map[string]interface{}", snapshot["nested"]) }
+	if got := fmt.Sprint(nested["value"]); got != "1" {
+		t.Fatalf("exported nested value changed after runtime reuse: got %s, want 1", got)
+	}
+	items, ok := snapshot["items"].([]interface{})
+	if !ok { t.Fatalf("array result type = %T, want []interface{}", snapshot["items"]) }
+	if len(items) != 2 { t.Fatalf("exported array length = %d, want 2", len(items)) }
+}
