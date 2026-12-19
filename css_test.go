@@ -21504,3 +21504,65 @@ func TestCSSNthChildOfClauseNestedFilterComputedStyleRoundTrip(t *testing.T) {
 		t.Errorf("computed background-color = %q, want lavender", got)
 	}
 }
+
+
+// TestCSSNthOfFiltersIgnoreNonElementSiblings verifies filtered forward and
+// reverse indices count only matching element siblings, not text or comments.
+func TestCSSNthOfFiltersIgnoreNonElementSiblings(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		li:nth-child(2 of :is(.eligible, [data-include])) { color: darkslateblue; }
+		li:nth-last-child(1 of :where(.eligible, #never)) { background-color: lavender; }
+	</style></head><body><ul id="items">
+		<li id="first" class="eligible"></li><!-- ignored comment -->text
+		<li id="ignored"></li>more text
+		<li id="forward-target" class="eligible" data-include></li>
+		<li id="last-eligible" class="eligible"></li>
+	</ul></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		selector string
+		wantID   string
+	}{
+		{"li:nth-child(2 of :is(.eligible, [data-include]))", "forward-target"},
+		{"li:nth-last-child(1 of :where(.eligible, #never))", "last-eligible"},
+	} {
+		t.Run(tc.wantID, func(t *testing.T) {
+			got := findCSSMatch(doc.root, tc.selector)
+			if got == nil || attribute(got, "id") != tc.wantID {
+				t.Fatalf("%s matched %v, want id=%s", tc.selector, got, tc.wantID)
+			}
+			parsed := parseCSS(tc.selector+` { color: darkslateblue; }`, 0)
+			if len(parsed) != 1 || len(parsed[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			serialized := serializeCSSSelectorList(parsed[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: darkslateblue; }`, 0)
+			if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(got) {
+				t.Errorf("round-trip selector %q did not match id=%s", serialized, tc.wantID)
+			}
+			if gotSpec, wantSpec := selectorSpecificity(parsed[0].selectors[0]), (cssSpecificity{classes: 2, types: 1}); gotSpec != wantSpec && tc.wantID == "forward-target" {
+				t.Errorf("specificity = %+v, want %+v", gotSpec, wantSpec)
+			}
+		})
+	}
+
+	if got := findCSSMatch(doc.root, "#ignored:nth-child(2 of .eligible)"); got != nil {
+		t.Errorf("ineligible element unexpectedly matched filtered index: id=%s", attribute(got, "id"))
+	}
+	for selector, property, want := range map[string][2]string{
+		"#forward-target":   {"color", "darkslateblue"},
+		"#last-eligible":    {"background-color", "lavender"},
+	} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil {
+			t.Errorf("ComputedStyle(%q): %v", selector, err)
+			continue
+		}
+		if got, _ := style.Get(property); got != want {
+			t.Errorf("%s %s = %q, want %q", selector, property, got, want)
+		}
+	}
+}
