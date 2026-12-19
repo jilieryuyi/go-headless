@@ -6609,3 +6609,20 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Implemented :dir(ltr|rtl), inherited explicit direction, and first-strong dir=auto resolution in css.go (commits `5616b326ce66c3cc62ac2bc2cd5e8a84c35b13e8`, `c88281fd17a21afaa9cee355eba378ad83a929d2`, `5d81b2379c51cf587b0ec150bade14e588eeee5c`).
 - [x] Added colocated tests for HTML/foreign attribute-name casing, auto direction, :is/:not/:has/nth filters, specificity, serialization, and cascade (commit `1e77d16f85d784669972a2aa212a290902f55bb5`).
 - [ ] Exact-head Go Test/Vet and CSS fuzz runs 50487247100 / 50487247124 pending.
+
+
+## Incremental development plan — Stage 718
+
+- [x] Audit HTML directionality boundaries used by CSS `:dir()` and `dir=auto`.
+- [x] Exclude nested `bdi` and valid nested `dir` scopes from an ancestor's first-strong scan; keep invalid nested `dir` values transparent.
+- [x] Treat `bdi` with missing/invalid `dir` as automatic directionality.
+- [x] Keep all CSS regressions in root `css_test.go`; no new test directory or split module files.
+- [ ] Verify exact-head CGO-disabled Go test/vet across Ubuntu, macOS, and Windows, plus bounded CSS fuzz independently.
+- Detailed record: [718-stage-2-css-dir-auto-scope-boundaries.md](718-stage-2-css-dir-auto-scope-boundaries.md).
+
+## Incremental development plan — Stage 717/718 CI update
+
+- [x] Diagnosed Stage 717 Go CI failure [50487553346](https://github.com/jilieryuyi/go-headless/actions/runs/50487553346): the original filtered sibling selector included an SVG sibling that correctly inherited RTL.
+- [x] Corrected the fixture to filter paragraph siblings with `p:dir(rtl)` (commit `6be555291a6c6e9db48b81d9a62389e7c82081b5`).
+- [x] Implemented Stage 718 nested directionality-scope handling in `css.go` (commit `724ca2766311b1b5641be9b4de811e361bc1c01b`) and colocated regression cases in `css_test.go` (commit `d05c9668940e646813f205db2aceb34a2f1c422f`).
+- [ ] Exact-head Go Test/Vet and CSS fuzz after Stage 718 remain pending; do not treat the earlier failed run as validation.
