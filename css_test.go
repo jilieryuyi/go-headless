@@ -22205,3 +22205,88 @@ func TestCSSRootPseudoFunctionalSelectorsAndCascade(t *testing.T) {
 		t.Errorf("body outline-color = %q, want green", got)
 	}
 }
+
+
+func TestCSSEmptyPseudoClassFunctionalSelectorsAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		div:empty { color: red; }
+		div:where(:empty) { outline-color: green; }
+		div:not(:empty) { background-color: lavender; }
+		div:is(:empty) { border-top-color: blue; }
+	</style></head><body>
+		<div id="empty"></div>
+		<div id="comment"><!-- ignored by :empty --></div>
+		<div id="whitespace"> </div>
+		<div id="text">content</div>
+		<div id="element"><span></span></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		id       string
+		wantEmpty bool
+	}{
+		{id: "empty", wantEmpty: true},
+		{id: "comment", wantEmpty: true},
+		{id: "whitespace", wantEmpty: false},
+		{id: "text", wantEmpty: false},
+		{id: "element", wantEmpty: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.id, func(t *testing.T) {
+			node := findCSSMatch(doc.root, "#"+tc.id)
+			if node == nil {
+				t.Fatalf("missing fixture node #%s", tc.id)
+			}
+			for _, selectorText := range []string{":empty", ":where(:empty)", ":is(:empty)"} {
+				rules := parseCSS(selectorText+` { color: red; }`, 0)
+				if len(rules) != 1 || len(rules[0].selectors) != 1 {
+					t.Fatalf("parseCSS(%q) did not return one selector", selectorText)
+				}
+				selector := rules[0].selectors[0]
+				if got := selector.matches(node); got != tc.wantEmpty {
+					t.Errorf("%s matched #%s = %v, want %v", selectorText, tc.id, got, tc.wantEmpty)
+				}
+				serialized := serializeCSSSelectorList(rules[0].selectors)
+				roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+				if len(roundTrip) != 1 || selectorSpecificity(roundTrip[0].selectors[0]) != selectorSpecificity(selector) {
+					t.Errorf("round-trip selector %q changed parse or specificity", serialized)
+				}
+				if got := roundTrip[0].selectors[0].matches(node); got != tc.wantEmpty {
+					t.Errorf("round-trip %s matched #%s = %v, want %v", serialized, tc.id, got, tc.wantEmpty)
+				}
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		id              string
+		color           string
+		outline         string
+		background      string
+		borderTopColor  string
+	}{
+		{id: "empty", color: "red", outline: "green", background: "", borderTopColor: "blue"},
+		{id: "comment", color: "red", outline: "green", background: "", borderTopColor: "blue"},
+		{id: "whitespace", color: "", outline: "", background: "lavender", borderTopColor: ""},
+		{id: "text", color: "", outline: "", background: "lavender", borderTopColor: ""},
+		{id: "element", color: "", outline: "", background: "lavender", borderTopColor: ""},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for property, want := range map[string]string{
+			"color": tc.color,
+			"outline-color": tc.outline,
+			"background-color": tc.background,
+			"border-top-color": tc.borderTopColor,
+		} {
+			if got, _ := style.Get(property); got != want {
+				t.Errorf("#%s %s = %q, want %q", tc.id, property, got, want)
+			}
+		}
+	}
+}
