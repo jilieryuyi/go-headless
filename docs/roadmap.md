@@ -4104,9 +4104,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 418 — CSS var()-backed shorthand importance propagation
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stage 416 covered shorthand substitution validity/source order; Stage 417 covered substituted CSS-wide keyword behavior.
-- [ ] Add root `css_test.go` regressions for important and normal variable-backed shorthand versus longhands.
-- [ ] Fix only proven priority defects; track Go CI and CSS fuzz independently. CI does not block Stage 419.
+- [x] Add `TestCSSVarBackedShorthandPreservesImportantPriority` in root `css_test.go` (`4c43d65`) for importance and source-order competition.
+- [x] Candidate expansion preserves declaration priority metadata; no implementation change needed.
+- [ ] Go CI [50421657258](https://github.com/jilieryuyi/go-headless/actions/runs/50421657258) and CSS fuzz [50421657201](https://github.com/jilieryuyi/go-headless/actions/runs/50421657201) queued; local tests/vet not run. CI does not block Stage 419.
 - Detailed record: [418-stage-2-css-var-shorthand-important-propagation.md](development/418-stage-2-css-var-shorthand-important-propagation.md).
