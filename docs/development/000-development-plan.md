@@ -5580,3 +5580,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] This validated the accumulated CSS test changes through Stage 634, including the corrected Stage 623 namespaced-attribute fixtures.
 - [ ] CSS relative-selector fuzz workflow for that commit remained in progress at the last check.
 - [ ] Stage 635 and later changes require their own exact-head validation.
+
+
+## Stage 635 validation update
+
+- [x] Go tests passed on Ubuntu, Windows, and macOS for `0483c7ccf2d974e3375bc052d680fe5b60ceb19b`.
+- [x] `go vet` passed on all three platforms for the same commit.
+- [ ] CSS relative-selector fuzz workflow remained in progress at last check.
+- Detailed record: [635-stage-2-css-nth-filter-has-specificity.md](635-stage-2-css-nth-filter-has-specificity.md).
