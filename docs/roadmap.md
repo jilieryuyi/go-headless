@@ -4251,3 +4251,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Width extraction counts only supported width tokens. Full `border` grammar validation remains out of scope; tests assert token isolation, not rejection of every malformed style/color sequence.
 - [ ] CI pending for test commit; local Go tests/vet not run. CI does not block Stage 433.
 - Detailed record: [432-stage-2-css-var-border-component-validation.md](development/432-stage-2-css-var-border-component-validation.md).
+
+
+### Stage 433 — CSS variable-backed border shorthand cascade fallback boundaries
+**Status: PLANNED**
+
+- [x] Stages 426–432 cover width-token extraction and ambiguity boundaries.
+- [ ] Add root `css_test.go` regressions for cascade behavior around ambiguous substituted border shorthands.
+- [ ] Fix only demonstrated cascade defects; track Go CI and CSS fuzz independently. CI does not block Stage 434.
+- Detailed record: [433-stage-2-css-var-border-ambiguous-cascade.md](development/433-stage-2-css-var-border-ambiguous-cascade.md).
