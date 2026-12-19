@@ -8691,3 +8691,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Go Test/Vet [50487831731](https://github.com/jilieryuyi/go-headless/actions/runs/50487831731) passed on Ubuntu, macOS, and Windows.
 - [ ] CSS relative-selector fuzz [50487831739](https://github.com/jilieryuyi/go-headless/actions/runs/50487831739) remains in progress.
+
+
+### Stage 720 — CSS :dir() form-control auto direction
+- [ ] Verify input dir=auto resolves from value and textarea dir=auto resolves from text content.
+- [ ] Keep nested textarea content out of ancestor dir=auto scans.
+- [ ] Cover first-strong LTR/RTL, neutral-only fallback, inheritance, and cascade.
+- [ ] Keep CSS tests in root css_test.go; track Go Test/Vet and CSS fuzz independently.
+- Detailed record: [720-stage-2-css-dir-form-control-auto-direction.md](development/720-stage-2-css-dir-form-control-auto-direction.md).
