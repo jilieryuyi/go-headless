@@ -8919,3 +8919,33 @@ func TestCSSNamespaceURLFunctionRejectsEscapedLookalikes(t *testing.T) {
 		}
 	}
 }
+
+func FuzzCSSNamespaceAtRuleDeterminism(f *testing.F) {
+	for _, seed := range []string{
+			`@namespace url("urn:literal");`,
+				`@namespace u\\72l("urn:escaped-hex");`,
+				`@namespace \\75rl("urn:escaped-leading");`,
+				`@namespace U\\72L(urn:unquoted);`,
+				`@namespace p u\\72l("urn:prefixed");`,
+				`@namespace urlx("urn:lookalike");`,
+				`@namespace u\\72lx("urn:lookalike");`,
+				`@namespace u\\ "urn:broken-escape";`,
+				`@namespace url("urn:unterminated);`,
+				`@namespace url(urn:raw space);`,
+				`@namespace "urn:direct";`,
+				`@namespace - "urn:invalid-prefix";`,
+				`@namespace url("urn:escaped\\22 quote");`,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, source string) {
+		if len(source) > 1<<16 {
+			t.Skip()
+		}
+		prefix1, uri1, default1, ok1 := parseCSSNamespaceAtRule(source)
+		prefix2, uri2, default2, ok2 := parseCSSNamespaceAtRule(source)
+		if prefix1 != prefix2 || uri1 != uri2 || default1 != default2 || ok1 != ok2 {
+			t.Fatalf("namespace parsing is not deterministic for %q: first=(%q, %q, %v, %v), second=(%q, %q, %v, %v)", source, prefix1, uri1, default1, ok1, prefix2, uri2, default2, ok2)
+		}
+	})
+}
