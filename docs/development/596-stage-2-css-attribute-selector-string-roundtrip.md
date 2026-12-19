@@ -28,3 +28,10 @@ Verify CSS attribute selector string values survive canonical serialization and 
 
 ## Status
 ROUND-TRIP REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI VALIDATION PENDING.
+
+
+## CI snapshot
+- Stage 596 test commit: `baffb1e4cc7b6e4c2c72a0fd04f40a32fd457560`.
+- Go [50452371220](https://github.com/jilieryuyi/go-headless/actions/runs/50452371220): queued.
+- CSS relative-selector Fuzz [50452371122](https://github.com/jilieryuyi/go-headless/actions/runs/50452371122): in progress.
+- Local Go tests and `go vet` were not run in this environment. CI queue delays do not block Stage 597.
