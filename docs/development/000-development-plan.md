@@ -3984,3 +3984,18 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz results for test commit `7eef377f8b2361c6096a8821acdd2dbf51f65549`.
 - Detailed record: [517-stage-2-css-comment-tokenizer-boundaries.md](517-stage-2-css-comment-tokenizer-boundaries.md).
+
+
+## Incremental development plan — Stage 518
+
+### Stage 518 — Comment markers inside selector strings and nested blocks
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Verify comment delimiters remain literal inside quoted attribute values.
+- [x] Verify escaped identifier delimiters are not treated as comments.
+- [x] Verify comments inside nested functional selectors are consumed without changing token boundaries.
+- [x] Verify adjacent comments are removed without inventing whitespace.
+- [x] No production change required by current regression coverage.
+- [ ] Run focused/full Go tests and vet where available.
+- [x] Triggered exact-head Go [50440927941](https://github.com/jilieryuyi/go-headless/actions/runs/50440927941) and CSS Fuzz [50440928026](https://github.com/jilieryuyi/go-headless/actions/runs/50440928026); both queued at last check.
+- Detailed record: [518-stage-2-css-comment-string-boundaries.md](518-stage-2-css-comment-string-boundaries.md).
