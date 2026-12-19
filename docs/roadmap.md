@@ -7150,3 +7150,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exercise checked/default/indeterminate pseudo-classes through functional selectors and relative matching.
 - [ ] Verify match sets, specificity, serialization, and computed-style cascade.
 - [Stage 645 — Checked, default, and indeterminate state functional selectors](development/645-stage-2-css-checked-default-indeterminate-functional-selectors.md)
+
+### Stage 645 implementation update
+
+- [x] Added functional-selector regression coverage for checked, default, and indeterminate states, including relative `:has()` matching.
+- [x] Asserted match sets, specificity, serialization, and computed-style cascade.
+- [ ] Exact-head Go/vet/CSS fuzz validation pending.
