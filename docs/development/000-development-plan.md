@@ -5803,3 +5803,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added colocated coverage for editable, readonly, disabled, filled, and placeholder-empty controls.
 - [x] Covered `:is()`, `:where()`, `:not()`, and `:has()` with matching, specificity, serialization, and cascade assertions.
 - [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
+
+## Incremental development plan — Stage 647
+
+- [ ] Cover `:first-child`, `:last-child`, and `:only-child` through `:is()`, `:where()`, `:not()`, and `:has()`.
+- [ ] Verify first/middle/last/singleton match sets, specificity, serialization round-trip, and cascade.
+- [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 648.
+- Detailed plan: [647-stage-2-css-structural-child-functional-selectors.md](647-stage-2-css-structural-child-functional-selectors.md).
