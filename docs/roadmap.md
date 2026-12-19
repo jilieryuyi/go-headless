@@ -8469,4 +8469,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 709 strict BCP 47 syntax follow-up
 - [x] Added malformed-tag and unregistered-variant regressions.
 - [x] Added strict hyphenated-subtag validation before x/text canonicalization after CI exposed underscore-separated locale acceptance.
-- [ ] Final Go test/vet [50475743610](https://github.com/jilieryuyi/go-headless/actions/runs/50475743610) and CSS fuzz [50475743607](https://github.com/jilieryuyi/go-headless/actions/runs/50475743607) in progress.
+- [x] Final Go test/vet [50475743610](https://github.com/jilieryuyi/go-headless/actions/runs/50475743610) passed on Ubuntu, macOS, and Windows.
+- [ ] Final CSS fuzz [50475743607](https://github.com/jilieryuyi/go-headless/actions/runs/50475743607) remains in progress.
