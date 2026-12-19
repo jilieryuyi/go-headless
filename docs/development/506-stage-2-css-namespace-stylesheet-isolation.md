@@ -16,11 +16,12 @@ Address the large, coherent namespace-related CI failure group. Correct @namespa
 ## Progress
 
 - [x] Stage 504 deferred property-specific grammar validation for structurally valid var() declarations.
-- [x] Go [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202) still reports a concentrated namespace failure group: URL-function escaped names/lookalikes, leading-hyphen prefixes, prefix/default binding isolation, malformed/empty stylesheet contamination, SVG/MathML matching, and namespace-aware cascade ordering.
-- [ ] Add minimal parser and stylesheet-isolation regressions.
-- [ ] Implement the smallest namespace parser/scope correction.
-- [ ] Record exact-head Go/CSS Fuzz results.
+- [x] Stage 505 fixed namespace prefix escape terminators and corrected escaped URL-function fixtures.
+- [x] Confirmed `collectCSSRules` invokes `parseCSS` independently for each style element, so prefix/default namespace maps remain stylesheet-local while `baseOrder` carries global cascade order.
+- [x] Changed `normalizeCSSCompound` to preserve a balanced but invalid `:not()` argument; matching applies the unforgiving selector-list rule and returns false without discarding the outer selector.
+- [x] Updated namespace isolation tests to assert initial black/transparent values rather than treating modeled initial values as selector matches.
+- [ ] Record exact-head Go [50438592833](https://github.com/jilieryuyi/go-headless/actions/runs/50438592833) and CSS Fuzz [50438592886](https://github.com/jilieryuyi/go-headless/actions/runs/50438592886) results.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; CI VALIDATION PENDING.
