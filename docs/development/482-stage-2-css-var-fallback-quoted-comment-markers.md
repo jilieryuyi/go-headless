@@ -17,7 +17,8 @@ Ensure `splitCSSVarArguments` treats comment-looking sequences inside quoted str
 - [x] Added `TestCSSVarArgumentSplitterIgnoresCommentMarkersInsideQuotedFallbackStrings` in root `css_test.go`, covering unterminated and balanced comment markers plus commas/closing delimiters inside strings.
 - [x] Updated `splitCSSVarArguments` to process active quoted-string state before recognizing real comments; actual comments outside strings continue to be skipped.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact implementation/test head `ef9ff169fb370a1cf45bc9fb6ced7628aecad336`: Go [50431298043](https://github.com/jilieryuyi/go-headless/actions/runs/50431298043) queued; CSS fuzz [50431297880](https://github.com/jilieryuyi/go-headless/actions/runs/50431297880) queued.
+- [ ] Go [50431298043](https://github.com/jilieryuyi/go-headless/actions/runs/50431298043) remains queued on exact implementation/test head `ef9ff169fb370a1cf45bc9fb6ced7628aecad336`.
+- [x] CSS fuzz [50431297880](https://github.com/jilieryuyi/go-headless/actions/runs/50431297880) passed on that exact head.
 
 ## Status
 
