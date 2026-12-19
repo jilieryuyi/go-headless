@@ -11173,3 +11173,37 @@ func TestCSSVarBorderShorthandWidthExtractionIgnoresStyleAndColorOrder(t *testin
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandRejectsMultipleWidthCandidates(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#named-and-length { --border: thin 2px solid red; border: var(--border); }
+			#zero-and-named { --border: 0 medium dashed blue; border: var(--border); }
+			#duplicate-named { --border: thin thick solid green; border: var(--border); }
+			#zero-and-length { --border: 0 3px dotted black; border: var(--border); }
+			#single-width { --border: solid thick red; border: var(--border); }
+		</style></head><body>
+			<p id="named-and-length"></p><p id="zero-and-named"></p>
+			<p id="duplicate-named"></p><p id="zero-and-length"></p>
+			<p id="single-width"></p>
+		</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, id := range []string{"named-and-length", "zero-and-named", "duplicate-named", "zero-and-length"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", id, err) }
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if _, ok := style.Get(property); ok {
+				t.Errorf("#%s unexpectedly expanded ambiguous border shorthand into %s", id, property)
+			}
+		}
+	}
+	style, err := doc.ComputedStyle("#single-width")
+	if err != nil { t.Fatal(err) }
+	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+		if got, ok := style.Get(property); !ok || got != "thick" {
+			t.Errorf("#single-width %s = %q (present=%v), want thick", property, got, ok)
+		}
+	}
+}
