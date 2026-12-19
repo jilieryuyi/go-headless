@@ -5484,3 +5484,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 542.
 - Detailed record: [541-stage-2-css-namespace-escape-comment-boundaries.md](development/541-stage-2-css-namespace-escape-comment-boundaries.md).
+
+
+### Stage 541 — Comments adjacent to escaped @namespace prefix and URL tokens
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added escaped-prefix cases where comments are removed inside a single identifier token.
+- [x] Added a negative case showing real escape-terminator whitespace is not replaced by comment removal.
+- [x] Added URL-token cases for hexadecimal space and parenthesis escapes adjacent to comments.
+- [ ] Run focused/full Go tests and vet; exact-head workflow lookup is pending.
+- [ ] Fix any production defect demonstrated by tests.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 542.
+- Detailed record: [541-stage-2-css-namespace-escape-comment-boundaries.md](development/541-stage-2-css-namespace-escape-comment-boundaries.md).
