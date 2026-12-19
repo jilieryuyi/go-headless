@@ -6761,14 +6761,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified reverse sibling counting, parse/serialize/parse matching, specificity, and computed style.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](development/618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
-## Recent CSS selector progress — Stage 619
-
-- [x] Added repeated serialization coverage for namespace-qualified attributes and comment token boundaries inside `:is()`.
-- [x] Covered quoted comment-like text and escaped plus characters in attribute values.
-- [x] Asserted four-cycle canonical stability, matching, specificity, and computed style.
-- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
-- [Stage 619 — CSS namespaced comment selector serialization idempotence](development/619-stage-2-css-namespaced-comment-selector-idempotence.md)
-
 ### Stage 618 — :nth-last-child() nested forgiving-filter round-trip
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
@@ -6778,13 +6770,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: 618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md.
 
 ### Stage 619 — Namespace-aware nth-child functional filters
-**Status: PLANNED**
+**Status: IMPLEMENTED; CI FIX APPLIED; VALIDATION PENDING**
 
-- [x] Identified namespace propagation inside nested nth-child filters as the next integration boundary.
-- [ ] Add colocated coverage for namespaced attributes inside :is()/:where() filters and :has().
-- [ ] Verify parse/serialize/parse matching, specificity, and computed-style cascade.
+- [x] Added namespace-aware nested `:is()` and `:where()` filter coverage for `:nth-child()`.
+- [x] Exercised direct matching and nested `:has()` matching with namespace-qualified attributes.
+- [x] Asserted parse/serialize/parse behavior, specificity, and computed style.
+- [x] Fixed an unused loop-index compile error in follow-up commit `9f001be`.
+- [ ] Exact-head Go tests/vet and CSS Fuzz rerun pending.
 - Detailed record: [619-stage-2-css-nth-child-namespace-functional-filters.md](development/619-stage-2-css-nth-child-namespace-functional-filters.md).
-
 ## Recent CSS selector progress — Stage 620
 
 - [x] Added `:nth-last-child()` coverage with nested `:where()` filters and mixed matching/non-matching siblings.
@@ -6799,3 +6792,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted matching, specificity, :where() zero specificity, parse/serialize/parse, and computed style.
 - [ ] Exact-head Go/CSS Fuzz validation pending.
 - Detailed record: 619-stage-2-css-nth-child-namespace-functional-filters.md.
+
+## Recent CSS selector progress — Stage 621
+
+- [x] Reconciled repeated serialization coverage for namespace-qualified attributes and comment token boundaries inside `:is()`.
+- [x] Covered quoted comment-like text and escaped plus characters in attribute values.
+- [x] Asserted four-cycle canonical stability, matching, specificity, and computed style.
+- [ ] Exact-head Go tests/vet validation pending; CSS Fuzz succeeded on the original test commit.
+- [Stage 621 — CSS namespaced comment selector serialization idempotence](development/621-stage-2-css-namespaced-comment-selector-idempotence.md)
