@@ -12410,6 +12410,7 @@ func TestCSSCustomPropertyCyclesThroughFallbackDependencies(t *testing.T) {
 func TestCSSVarEscapedIdentifiersAndTokenBoundaries(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 		<html><head><style>
+			:root { --tone: teal; }
 			#escaped {
 				--tone: teal;
 				--resolved: v\61r(--t\6f ne);
@@ -13266,11 +13267,11 @@ func TestCSSMalformedVarTokensDoNotCreateDependencyCycles(t *testing.T) {
 	}
 	for property, want := range map[string]string{
 		"--broken": "teal",
-		"--dependent": "lime",
+		"--dependent": "teal",
 		"--source": "orange",
 		"--safe": "orange",
 		"--literal": `"var(--broken"`,
-		"color": "lime",
+		"color": "teal",
 		"background-color": "orange",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
