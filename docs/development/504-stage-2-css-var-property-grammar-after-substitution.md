@@ -21,7 +21,9 @@ Declarations containing a valid `var()` function must survive parsing based on s
 - [x] Kept eager validation unchanged for declarations without `var()`.
 - [x] Added `TestCSSVarBackedDeclarationsDeferPropertyGrammarValidation` in root `css_test.go`.
 - [x] Invalid substituted shorthand declarations no longer synthesize longhand candidates; this preserves independent longhands and avoids exposing synthetic margin/padding shorthand defaults.
-- [ ] Verify existing computed-style overflow and box-model substitution tests in Go CI [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202) and the follow-up code run.
+- [x] Updated invalid shorthand regressions to assert CSS unset behavior: invalid substituted shorthand longhands take initial/unset values, and synthetic shorthand defaults are checked only for the shorthand under test.
+- [x] Corrected escaped `revert` fallback fixtures to use a single CSS backslash.
+- [ ] Verify the corrected Stage 504 tests in the latest exact-head Go run; earlier run [50437721054](https://github.com/jilieryuyi/go-headless/actions/runs/50437721054) predates these fixture corrections.
 - [ ] Record CSS Fuzz [50437478389](https://github.com/jilieryuyi/go-headless/actions/runs/50437478389) result.
 
 ## Status
