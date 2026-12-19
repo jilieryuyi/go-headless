@@ -3757,7 +3757,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 390 — CSS namespace URL function token-boundary fuzz coverage
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Audit current namespace URL function tokenization and Stage 389 regression coverage.
-- [x] Add a namespace-at-rule fuzz target with deterministic result checks in css_test.go (`0de20c7`).
-- [x] Seed literal, escaped, mixed-case, lookalike, malformed-escape, quoted, and unquoted URL forms (`0de20c7`).
+- [x] Add `FuzzCSSNamespaceAtRuleDeterminism` and representative seeds (`267d3c9`); consolidate duplicate target (`99a2b69`).
+- [x] Fix URL-function-vs-prefix dispatch and trailing-semicolon handling (`a83136b`).
 - [ ] Run focused/full tests, vet, and exact-head cross-platform CI; CI does not block Stage 391.
 - Detailed record: [390-stage-2-css-namespace-url-function-token-fuzz.md](development/390-stage-2-css-namespace-url-function-token-fuzz.md).
