@@ -13,11 +13,11 @@ Strengthen selector-tokenizer coverage where real CSS comments touch escaped sla
 
 ## Progress
 - [x] Reviewed existing selector comment, string, escape, and nested-list tests.
-- [ ] Add a compact adjacent-comment/escape regression matrix.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet where available.
+- [x] Added adjacent escaped slash/star, actual comment, six-digit escape, and optional-terminator regression cases.
+- [x] Added nested `:is()` coverage with escaped commas and comment-like quoted attribute content.
+- [x] No production-code defect was demonstrated; production code was left unchanged.
+- [ ] Run focused/full Go tests and vet for the Stage 524 test commit.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures or queue delays do not stop the next stage.
-- [ ] Archive outcomes and update the roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
