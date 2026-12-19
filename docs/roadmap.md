@@ -4569,3 +4569,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated by the audit.
 - [ ] Focused/full tests and vet not independently run; test-head `93e20c0b175c14ea1394bae19f329f4fb9edc9cc`: Go queued [50428235162](https://github.com/jilieryuyi/go-headless/actions/runs/50428235162); CSS has relative-selector fuzz queued [50428235187](https://github.com/jilieryuyi/go-headless/actions/runs/50428235187). CI does not block Stage 465.
 - Detailed record: [464-stage-2-css-multiple-custom-property-cycle-components.md](development/464-stage-2-css-multiple-custom-property-cycle-components.md).
+
+### Stage 465 — CSS dependency cycles hidden in unused fallbacks
+**Status: PLANNED**
+
+- [ ] Audit dependency extraction of nested fallback references independently of runtime fallback selection.
+- [ ] Test a cycle that exists only through a fallback branch whose primary reference is valid.
+- [ ] Test non-cyclic and deeper nested-fallback controls.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 466.
+- Detailed record: [465-stage-2-css-cycles-in-unused-fallback-branches.md](development/465-stage-2-css-cycles-in-unused-fallback-branches.md).
