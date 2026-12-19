@@ -3261,3 +3261,13 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated regressions for `*|name`, `|name`, `[*|attr]`, `[|attr]`, explicit prefix attributes, and undeclared prefixes in root `css_test.go` (`43dddc9`).
 - [ ] Run focused/full tests and vet; record exact-head cross-platform CI and fuzz results. Stage 395 Go run [50417666900](https://github.com/jilieryuyi/go-headless/actions/runs/50417666900) is queued and CSS fuzz run [50417666884](https://github.com/jilieryuyi/go-headless/actions/runs/50417666884) was in progress at Stage 396 start. CI does not block Stage 397.
 - Detailed record: [396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md](396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md).
+
+
+### Stage 397 — CSS namespace bindings in functional and relative selectors
+
+- [x] Inspect namespace propagation through functional selector matching.
+- [x] Diagnose Stage 396 fuzz compile failure: duplicate test declaration in `css_test.go`, not a fuzz-discovered crash.
+- [x] Rename duplicate matrix test and add colocated coverage for `:where()`, `:is()`, `:has()`, and `:nth-child(... of ...)` namespace propagation (`21ee32f`).
+- [ ] Verify exact-head Go CI and CSS fuzz; prior Stage 396 fuzz run [50417880416](https://github.com/jilieryuyi/go-headless/actions/runs/50417880416) failed at compile time. CI does not block Stage 398.
+- [ ] Record focused/full tests and vet when execution evidence is available.
+- Detailed record: [397-stage-2-css-namespace-functional-selector-binding-integration.md](397-stage-2-css-namespace-functional-selector-binding-integration.md).
