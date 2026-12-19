@@ -7225,3 +7225,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add colocated tests and document unsupported browser/runtime features.
 - [ ] Run CGO-disabled tests/vet and record CI without blocking subsequent work; code/documentation head `6cf6c6ebbb400780d019d04f9acf1714080a0fb4` Actions run [50502413039](https://github.com/jilieryuyi/go-headless/actions/runs/50502413039) is queued.
 - Detailed record: [770-stage-javascript-runtime-navigation-script-execution.md](770-stage-javascript-runtime-navigation-script-execution.md).
+
+## Incremental development plan — Stage 771
+
+- [x] Audit the current JS bridge and DOM tree mutation primitives.
+- [x] Archive the incremental DOM construction plan before implementation.
+- [ ] Add Document.CreateElement and same-document-safe Element tree operations.
+- [ ] Expose create/append/remove operations to JavaScript and test OnLoad ordering.
+- [ ] Keep tests colocated and update architecture documentation.
+- [ ] Run CGO-disabled tests/vet and record CI independently of further development.
+- Detailed record: [771-stage-javascript-dom-node-construction.md](771-stage-javascript-dom-node-construction.md).
