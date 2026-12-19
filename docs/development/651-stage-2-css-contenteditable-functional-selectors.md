@@ -1,6 +1,6 @@
 # Stage 651 — Contenteditable inheritance through functional selectors
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 ## Goal
 
@@ -8,10 +8,10 @@ Cover `:read-write` and `:read-only` behavior for inherited `contenteditable` st
 
 ## Plan
 
-- [ ] Add `TestCSSContentEditableInheritanceFunctionalSelectorsAndCascade` to root `css_test.go`.
-- [ ] Cover editable roots, inherited descendants, invalid nested values, explicit false boundaries, plaintext-only, and non-editable controls.
-- [ ] Exercise `:is()`, `:where()`, `:not()`, and relative `:has()` with readonly/readwrite states.
-- [ ] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
+- [x] Add `TestCSSContentEditableInheritanceFunctionalSelectorsAndCascade` to root `css_test.go`.
+- [x] Cover editable roots, inherited descendants, invalid nested values, explicit false boundaries, plaintext-only, and non-editable controls.
+- [x] Exercise `:is()`, `:where()`, `:not()`, and relative `:has()` with readonly/readwrite states.
+- [x] Assert exact match sets, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue.
 
 ## File placement
@@ -21,6 +21,11 @@ Cover `:read-write` and `:read-only` behavior for inherited `contenteditable` st
 - `docs/development/000-development-plan.md` — cumulative plan.
 - `docs/roadmap.md` — roadmap.
 
+## Implementation commit
+
+- Test commit: `e3d17f5bb0829c76a2add646947e56b2df332463`.
+- No production change; this stage exercises existing contenteditable inheritance and read-only/read-write matching through functional and relative selectors.
+
 ## Validation
 
-Pending implementation and exact-head CI.
+Exact-head Go and CSS fuzz CI pending.
