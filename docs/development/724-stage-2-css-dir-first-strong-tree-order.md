@@ -31,8 +31,13 @@ Reference: [WHATWG HTML — text node directionality and contained text auto dir
 
 - [x] Audited current first-strong helper and HTML text-node directionality algorithm.
 - [x] Archived Stage 724 plan before implementation.
-- [ ] Add first-strong ordering and bidi-control regressions.
-- [ ] Correct production behavior only if a test reproduces a defect.
+- [x] Add first-strong ordering, neutral-node traversal, and bidi-control regressions in root `css_test.go` (commit `f4aeb515c8d2ac432943c48b92df19c1088ddfca`).
+- [x] No production change was required; current first-strong traversal already follows the tested tree-order behavior.
 - [ ] Record exact-head Go Test/Vet and CSS fuzz results.
 
 CI failures or delays do not block unrelated development increments.
+
+
+## Validation
+- [ ] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz.
