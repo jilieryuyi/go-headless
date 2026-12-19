@@ -7309,3 +7309,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 653 CI correction
 - [x] Fixed the incomplete expected match set for the additional scoped eligible input fixture; no production code change.
 - [ ] Corrected-head Go test/vet and CSS fuzz verification pending.
+
+
+## Stage 654 — CSS checked/default functional-selector boundaries
+- [x] Cover checked checkbox/radio, selected options, default submit controls, unchecked controls, and SVG namespace lookalikes.
+- [x] Exercise `:is()`, `:where()`, `:not()`, and relative `:has()` with match sets, specificity, serialization, and cascade assertions.
+- [x] Keep regression tests in root `css_test.go`.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
