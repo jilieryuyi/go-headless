@@ -37,3 +37,10 @@ Exact-head Go and CSS fuzz CI pending.
 - [x] Ubuntu `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed in Go run `50461319159`.
 - [ ] macOS and Windows Go test/vet matrix still running at last check.
 - [ ] CSS fuzz workflow still running.
+
+
+## Cross-platform validation checkpoint
+
+- [x] `CGO_ENABLED=0 go test ./...` passed on Ubuntu, macOS, and Windows.
+- [x] `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows for commit `577f5383964f075827ad07d58d2363658bfaa251` (Go run `50461319159`).
+- [ ] CSS fuzz workflow `50461319118` remains in progress.
