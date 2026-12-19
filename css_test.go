@@ -29320,7 +29320,6 @@ func TestCSSDirPseudoClassAutoLiveBoundarySubtreeMutation(t *testing.T) {
 	rtlSubtree.Attr = []xhtml.Attribute{{Key: "dir", Val: "ltr"}}
 	require(":dir(ltr)", "boundary-live-parent", true)
 	require(":dir(ltr)", "boundary-live-child", true)
-	require(":dir(ltr)", "boundary-live-child", true)
 	require("section:has(> div#boundary-live-parent:dir(rtl))", "boundary-live-scope", false)
 
 	// Invalid values do not establish a boundary, so the Hebrew text is
