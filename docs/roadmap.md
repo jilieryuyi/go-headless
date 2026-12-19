@@ -5533,3 +5533,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 545 regardless of CI queue/failure.
 - Detailed record: [544-stage-2-css-namespace-prelude-ordering-comments.md](development/544-stage-2-css-namespace-prelude-ordering-comments.md).
+
+
+### Stage 545 — Invalid and repeated namespace declaration recovery
+**Status: PLANNED**
+
+- [x] Inspected namespace binding updates and invalid-declaration handling.
+- [ ] Verify malformed declarations do not create partial prefix bindings.
+- [ ] Verify repeated valid declarations resolve deterministically to the final URI.
+- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 546 regardless of CI queue/failure.
+- Detailed record: [545-stage-2-css-namespace-declaration-recovery.md](development/545-stage-2-css-namespace-declaration-recovery.md).
