@@ -5210,3 +5210,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Assert matching, round-trip serialization, specificity, and computed style.
 - [ ] Run focused/full tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 610.
 - Detailed record: [609-stage-2-css-selector-comment-token-boundaries.md](609-stage-2-css-selector-comment-token-boundaries.md).
+
+
+## Stage 608 follow-up — :has() DOM fixture integrity
+
+- [x] Found eight additional one-child fixtures that manually assigned `Parent` and `FirstChild` without setting the matching `LastChild`.
+- [x] Replaced these incomplete links with `AppendChild` in root `css_test.go` (commit `042c6ca5287509e724b73ca2db7d73c36dcd2a64`). Earlier fixture repair: `f927718f528ac832e6e343809faa544368aa0156`.
+- [ ] Exact-head Go run [50454822879](https://github.com/jilieryuyi/go-headless/actions/runs/50454822879) and CSS Fuzz run [50454822878](https://github.com/jilieryuyi/go-headless/actions/runs/50454822878) are queued; validation remains pending.
+- [ ] Re-evaluate remaining `:has()` failures and separate invalid fixtures from production regressions after CI completes.
