@@ -27645,6 +27645,8 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<input id="auto-input-invalid-type" type="not-a-real-state" dir="auto" value="שלום">
 			<input id="auto-input-invalid-spaced-type" type=" password " dir="auto" value="שלום">
 			<input id="auto-input-checkbox" type="checkbox" dir="auto" value="שלום">
+			<input id="auto-input-image" type="image" dir="auto" value="שלום">
+			<input id="auto-input-number" type="number" dir="auto" value="שלום">
 			<input id="auto-input-empty" type="text" dir="auto" value="123 !!!">
 			<textarea id="auto-textarea" dir="auto">123 שלום</textarea>
 			<textarea id="auto-textarea-ltr" dir="auto">123 hello</textarea>
@@ -27742,6 +27744,8 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(rtl)", "auto-input-invalid-type", true},
 		{":dir(rtl)", "auto-input-invalid-spaced-type", true},
 		{":dir(ltr)", "auto-input-checkbox", true},
+		{":dir(ltr)", "auto-input-image", true},
+		{":dir(ltr)", "auto-input-number", true},
 		{":dir(ltr)", "auto-input-empty", true},
 		{":dir(rtl)", "auto-textarea", true},
 		{":dir(ltr)", "auto-textarea-ltr", true},
