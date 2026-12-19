@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNavigateAndInspectDocument(t *testing.T) {
@@ -198,11 +199,11 @@ func TestPageOnChangeObservesDOMMutations(t *testing.T) {
 func TestPageExecutesInlineScriptsBeforeOnLoad(t *testing.T) {
 	markup := `<!doctype html><html><head><title>Scripted</title></head><body>
 <div id="target">before</div>
+<script>window.scriptValue = 6 * 7;</script>
 <script>
   var target = document.getElementById("target");
-  target.textContent = "after";
+  target.textContent = String(window.scriptValue);
   target.setAttribute("data-executed", "true");
-  window.scriptValue = 6 * 7;
 </script>
 </body></html>`
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -228,8 +229,8 @@ func TestPageExecutesInlineScriptsBeforeOnLoad(t *testing.T) {
 	page.OnLoad(func(loaded *Page) {
 		loadCalls++
 		target := loaded.Document().GetElementByID("target")
-		if got := target.TextContent(); got != "after" {
-			t.Errorf("OnLoad observed textContent %q, want after", got)
+		if got := target.TextContent(); got != "42" {
+			t.Errorf("OnLoad observed textContent %q, want 42", got)
 		}
 		if got, ok := target.GetAttribute("data-executed"); !ok || got != "true" {
 			t.Errorf("OnLoad observed data-executed = %q, %v; want true", got, ok)
@@ -323,4 +324,27 @@ func TestPageRejectsUnsupportedModuleScripts(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL); err == nil || !strings.Contains(err.Error(), "module scripts are not supported") {
 		t.Fatalf("Navigate error = %v, want unsupported module error", err)
 	}
+}
+
+
+func TestPageJavaScriptExecutionHonorsContextCancellation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><script>while (true) {}</script></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	started := time.Now()
+	err = page.Navigate(ctx, server.URL)
+	if err == nil { t.Fatal("Navigate succeeded after JavaScript context cancellation") }
+	if elapsed := time.Since(started); elapsed > 2*time.Second {
+		t.Fatalf("JavaScript cancellation took %s, want under 2s", elapsed)
+	}
+	if page.Document() != nil { t.Fatal("cancelled navigation unexpectedly committed its document") }
 }
