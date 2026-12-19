@@ -26,4 +26,4 @@ Stages 761–762 cover text-node and comment-node structure. This increment focu
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add element replacement / subtree continuity regression in test commit `78e55fe52000d644a7c1bb21513605c574a135d8`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50499161352](https://github.com/jilieryuyi/go-headless/actions/runs/50499161352) queued; CSS fuzz [50499161232](https://github.com/jilieryuyi/go-headless/actions/runs/50499161232) queued.
