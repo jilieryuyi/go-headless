@@ -3403,3 +3403,11 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Defer variable-backed shorthand expansion until after substitution; expanded longhands retain importance, specificity, rule order, and declaration order (`3066040`, `71963c3`, escaped function-name follow-up `9860dc4`).
 - [ ] Verify Go CI [50419937553](https://github.com/jilieryuyi/go-headless/actions/runs/50419937553) and CSS fuzz [50419937612](https://github.com/jilieryuyi/go-headless/actions/runs/50419937612), both queued for final test commit `1f16c19`. Local Go tests/vet have not been run; CI does not block Stage 406.
 - Detailed record: [405-stage-2-css-var-backed-shorthand-computed-value-expansion.md](405-stage-2-css-var-backed-shorthand-computed-value-expansion.md).
+
+
+### Stage 406 — CSS custom-property cycle recovery in shorthand consumers
+
+- [x] Audit custom-property cycle graph: fallback references remain dependency edges; outer use-site fallback recovery is distinct from fallback inside cyclic definitions.
+- [ ] Add root `css_test.go` integration coverage for cyclic shorthand use-site fallback, invalid internal fallback, inherited variables, and unrelated valid variables.
+- [ ] Fix only defects exposed by regressions; retain deferred shorthand candidate metadata and record validation. CI does not block Stage 407.
+- Detailed record: [406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md](406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md).
