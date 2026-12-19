@@ -29621,3 +29621,70 @@ func TestCSSDirAutoLiveContentEditableSubtreeMutation(t *testing.T) {
 	require(":dir(ltr)", "editable-auto-sibling", true)
 	require("section:has(> div#editable-auto-host:dir(rtl))", "editable-auto-outer", false)
 }
+
+
+func TestCSSDirAutoNestedContentEditableReparenting(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="nested-editable-scope">
+			<div id="outer-editable" contenteditable="true" dir="auto">
+				<div id="inner-editable" contenteditable="true" dir="auto">123 !!!</div>
+				<span id="outer-editable-tail">123 !!!</span>
+			</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer := findCSSMatch(doc.root, "#outer-editable")
+	inner := findCSSMatch(doc.root, "#inner-editable")
+	scope := findCSSMatch(doc.root, "#nested-editable-scope")
+	if outer == nil || inner == nil || scope == nil {
+		t.Fatal("nested contenteditable fixtures not found")
+	}
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+	require(":dir(ltr)", outer, true)
+	require(":dir(ltr)", inner, true)
+
+	rtl := &xhtml.Node{Type: xhtml.TextNode, Data: " שלום"}
+	inner.AppendChild(rtl)
+	require(":dir(rtl)", inner, true)
+	require(":dir(rtl)", outer, true)
+	require("div:is(:dir(rtl))", inner, true)
+	require("div:not(:dir(ltr))", inner, true)
+	require("section:has(> div#outer-editable:dir(rtl))", scope, true)
+
+	inner.RemoveChild(rtl)
+	outer.AppendChild(rtl)
+	require(":dir(ltr)", inner, true)
+	require(":dir(rtl)", outer, true)
+	require("section:has(> div#outer-editable:dir(rtl))", scope, true)
+
+	boundary := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "dir", Val: "ltr"}},
+	}
+	outer.InsertBefore(boundary, rtl)
+	boundary.AppendChild(rtl)
+	require(":dir(ltr)", outer, true)
+	require(":dir(rtl)", inner, false)
+	require("section:has(> div#outer-editable:dir(rtl))", scope, false)
+
+	boundary.Attr[0].Val = "invalid"
+	require(":dir(rtl)", outer, true)
+	require("section:has(> div#outer-editable:dir(rtl))", scope, true)
+
+	outer.RemoveChild(boundary)
+	require(":dir(ltr)", outer, true)
+	require(":dir(ltr)", inner, true)
+	require("section:has(> div#outer-editable:dir(rtl))", scope, false)
+}
