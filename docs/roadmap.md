@@ -7137,3 +7137,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 643 Go/vet matrix passed; bounded fuzz jobs partially complete.
 - [x] Stage 644 Ubuntu Go tests/vet passed.
 - [ ] Stage 643 remaining fuzz and Stage 644 cross-platform/fuzz checks still running.
+
+
+### Latest Stage 643–644 validation
+
+- [x] Stage 643 Go/vet passed on all platforms; four bounded fuzz steps passed, one remained running.
+- [x] Stage 644 Go/vet passed on all three platforms.
+- [ ] Stage 644 CSS fuzz remains in progress.
