@@ -8987,9 +8987,9 @@ func TestCSSNamespaceURLTokenEscapedCharacters(t *testing.T) {
 		statement string
 		wantURI   string
 	}{
-		{statement: `@namespace url(urn:svg\\20 icon);`, wantURI: "urn:svg icon"},
-		{statement: `@namespace url(urn:svg\\28 shape);`, wantURI: "urn:svg(shape"},
-		{statement: `@namespace url(urn:svg\\29);`, wantURI: "urn:svg)"},
+		{statement: `@namespace url(urn:svg\20 icon);`, wantURI: "urn:svg icon"},
+		{statement: `@namespace url(urn:svg\28 shape);`, wantURI: "urn:svg(shape"},
+		{statement: `@namespace url(urn:svg\29);`, wantURI: "urn:svg)"},
 	}
 
 	for _, tc := range tests {
@@ -9004,7 +9004,7 @@ func TestCSSNamespaceURLTokenEscapedCharacters(t *testing.T) {
 func TestCSSNamespaceURLTokenRejectsRawForbiddenCharacters(t *testing.T) {
 	statements := []string{
 		`@namespace url(urn:svg icon);`,
-		`@namespace url(urn:svg\ticon);`,
+		"@namespace url(urn:svg\ticon);",
 		"@namespace url(urn:svg\nicon);",
 		`@namespace url(urn:svg"icon);`,
 		`@namespace url(urn:svg'icon);`,
