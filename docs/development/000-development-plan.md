@@ -6587,3 +6587,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root css_test.go; production changes require a reproduced defect.
 - [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
 - Detailed record: [716-stage-2-css-lang-mathml-relational-composition.md](716-stage-2-css-lang-mathml-relational-composition.md).
+
+
+## Incremental development plan — Stage 716 progress
+- [x] Added MathML language composition regressions to root `css_test.go` (commit `894f8f57431574184ce0b8545068e784612569b3`).
+- [x] Covered HTML ancestor inheritance, exact-case MathML lang, XML-namespaced xml:lang, empty reset, :has(), filtered nth-child/nth-last-child, specificity, serialization, and cascade.
+- [ ] Exact-head Go Test/Vet and bounded CSS fuzz validation pending.
