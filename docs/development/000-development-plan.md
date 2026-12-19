@@ -3420,3 +3420,13 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] No implementation defect identified in the integration path; no `css.go` change required.
 - [ ] Go CI [50420067428](https://github.com/jilieryuyi/go-headless/actions/runs/50420067428) and CSS fuzz [50420067316](https://github.com/jilieryuyi/go-headless/actions/runs/50420067316) are queued. Stage 405 Go CI [50419937553](https://github.com/jilieryuyi/go-headless/actions/runs/50419937553) is queued and fuzz [50419937612](https://github.com/jilieryuyi/go-headless/actions/runs/50419937612) is in progress. Local Go tests/vet have not been run; CI does not block Stage 407.
 - Detailed record: [406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md](406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md).
+
+
+## Incremental progress update — Stage 437
+
+The detailed stage records for Stages 407–436 remain the per-stage source of truth in `docs/development/`; the current roadmap tracks the active sequence. Stage 437 adds a focused table-driven border shorthand regression matrix in root `css_test.go` for tab/newline token boundaries, nested fallback width extraction, multiple-width rejection, and CSS-wide keyword rejection. Source inspection found no implementation defect requiring a `css.go` change.
+
+- [x] Stage 437 regression test added beside the CSS module.
+- [x] Stage 437 record and roadmap updated.
+- [ ] Focused/full tests and vet execution evidence.
+- [ ] Exact-head Go CI and CSS fuzz completion; these remain independent of Stage 438 progress.
