@@ -6674,3 +6674,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Initial Stage 720 Go Test/Vet run [50488093618](https://github.com/jilieryuyi/go-headless/actions/runs/50488093618) passed on Ubuntu, macOS, and Windows.
 - [ ] Follow-up nested-textarea regression commit `27c0b7654b524139abf52549357234acd4beef33` awaits exact-head CI.
 - [ ] CSS fuzz run [50488093620](https://github.com/jilieryuyi/go-headless/actions/runs/50488093620) remains in progress.
+
+
+### Stage 720 latest-head validation
+- [x] Intermediate follow-up test commit `27c0b7654b524139abf52549357234acd4beef33` passed Go Test/Vet on all three platforms (run [50488193726](https://github.com/jilieryuyi/go-headless/actions/runs/50488193726)).
+- [ ] Latest implementation/test head `96b3df5dc2e7117d9fdc96f6c81439258a3da958` Go Test/Vet run [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) is in progress.
+- [ ] CSS fuzz run [50488260340](https://github.com/jilieryuyi/go-headless/actions/runs/50488260340) is in progress.
