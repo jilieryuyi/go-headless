@@ -5311,3 +5311,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verified stylesheet parsing and computed-style application.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `ebf5d07911b95a7479ff382f6c83a0db41063593`. CI failure or queue delay does not block Stage 616.
 - Detailed record: [615-stage-2-css-nested-forgiving-functional-selector-recovery.md](615-stage-2-css-nested-forgiving-functional-selector-recovery.md).
+
+## Incremental development plan — Stage 616
+
+- [x] Added `TestCSSNthChildOfFilterPreservesNestedForgivingSelectorSemantics` in root `css_test.go`.
+- [x] Verified nested `:is()` drops an invalid UTF-8 branch while retaining valid sibling filtering in `:nth-child(... of ...)`.
+- [x] Asserted filtered sibling position and specificity.
+- [x] Verified a malformed top-level branch in the `of` selector list invalidates the entire selector.
+- [x] Exercised stylesheet parsing and computed-style application.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `163e3faae8f806305b15cb70f24309f79ea11c99`. CI failure or queue delay does not block Stage 617.
+- Detailed record: [616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md](616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md).
