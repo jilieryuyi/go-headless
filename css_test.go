@@ -27635,6 +27635,13 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<div id="auto-ltr-first-descendant" dir="auto"><span>English</span><span>שלום</span></div>
 			<p id="auto-control-before-rtl" dir="auto">&#x2067;שלום English</p>
 			<p id="auto-control-before-ltr" dir="auto">&#x202A;English שלום</p>
+			<div id="auto-foreign-bdi" dir="auto"><svg><bdi>שלום</bdi></svg>English</div>
+			<div id="auto-foreign-script" dir="auto"><svg><script>שלום</script></svg>English</div>
+			<div id="auto-foreign-style" dir="auto"><svg><style>שלום</style></svg>English</div>
+			<div id="auto-foreign-textarea" dir="auto"><svg><textarea>שלום</textarea></svg>English</div>
+			<div id="auto-nested-html-specials" dir="auto"><script>שלום</script><style>שלום</style><textarea>שלום</textarea><bdi>שלום</bdi>English</div>
+			<script id="auto-script-root" dir="auto">שלום</script>
+			<style id="auto-style-root" dir="auto">שלום</style>
 			<p id="rtl-last" dir="rtl">آخر</p>
 			<input id="auto-input-text" type="text" dir="auto" value="שלום">
 			<input id="auto-input-search" type="search" dir="auto" value="שלום">
@@ -27742,6 +27749,13 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(ltr)", "auto-ltr-first-descendant", true},
 		{":dir(rtl)", "auto-control-before-rtl", true},
 		{":dir(ltr)", "auto-control-before-ltr", true},
+		{":dir(rtl)", "auto-foreign-bdi", true},
+		{":dir(rtl)", "auto-foreign-script", true},
+		{":dir(rtl)", "auto-foreign-style", true},
+		{":dir(rtl)", "auto-foreign-textarea", true},
+		{":dir(ltr)", "auto-nested-html-specials", true},
+		{":dir(rtl)", "auto-script-root", true},
+		{":dir(rtl)", "auto-style-root", true},
 		{":dir(rtl)", "rtl-last", true},
 		{":dir(rtl)", "auto-input-text", true},
 		{":dir(rtl)", "auto-input-search", true},
