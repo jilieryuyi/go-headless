@@ -8776,3 +8776,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go Test/Vet [50489079467](https://github.com/jilieryuyi/go-headless/actions/runs/50489079467) passed on all three platforms.
 - [ ] CSS fuzz [50489079461](https://github.com/jilieryuyi/go-headless/actions/runs/50489079461) remains in progress.
 - Detailed record: [724-stage-2-css-dir-first-strong-tree-order.md](development/724-stage-2-css-dir-first-strong-tree-order.md).
+
+
+### Stage 725 — CSS :dir() argument normalization
+- [ ] Cover case-insensitive and escaped direction identifiers.
+- [ ] Cover comments/whitespace normalization and invalid argument rejection.
+- [ ] Verify forgiving :is() branch behavior, canonical serialization, specificity, and cascade.
+- [ ] Keep CSS tests in root css_test.go; track Go Test/Vet and CSS fuzz independently.
+- Detailed record: [725-stage-2-css-dir-argument-normalization.md](development/725-stage-2-css-dir-argument-normalization.md).
