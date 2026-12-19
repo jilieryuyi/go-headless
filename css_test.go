@@ -10970,3 +10970,49 @@ func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandExpandsOnlyUnambiguousWidth(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#valid {
+				--border: solid 2px red;
+				border: var(--border);
+			}
+			#no-width {
+				--border: solid red;
+				border: var(--border);
+			}
+			#multiple-widths {
+				--border: 1px 2px solid;
+				border: var(--border);
+			}
+		</style></head><body>
+			<p id="valid"></p>
+			<p id="no-width"></p>
+			<p id="multiple-widths"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#valid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+		if got, ok := style.Get(property); !ok || got != "2px" {
+			t.Errorf("#valid %s = %q (present=%v), want 2px", property, got, ok)
+		}
+	}
+	for _, id := range []string{"no-width", "multiple-widths"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if _, ok := style.Get(property); ok {
+				t.Errorf("#%s unexpectedly expanded %s", id, property)
+			}
+		}
+	}
+}
