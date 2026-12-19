@@ -3685,7 +3685,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 382 — Decode CSS escapes in unquoted namespace URLs
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify that unquoted namespace URL payloads bypass CSS escape decoding.
-- [ ] Decode escapes and reject malformed sequences.
-- [ ] Add colocated escaped-URI regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 383.
+- [x] Decode escapes and reject malformed trailing escapes (`1e2a4e1`).
+- [x] Add colocated escaped-URI regressions in css_test.go (`88fbfcc`, expectation cleanup `05914a8`).
+- [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `05914a8488a80a73989a5ab86f213cacb2229ca5`; CI does not block Stage 383.
 - Detailed record: [382-stage-2-css-namespace-url-escape-decoding.md](development/382-stage-2-css-namespace-url-escape-decoding.md).
