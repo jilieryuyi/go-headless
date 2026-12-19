@@ -15,11 +15,12 @@ Ensure a variable-backed shorthand that becomes invalid at computed-value time s
 ## Progress
 
 - [x] Audit current variable-backed shorthand resolution and identify that failed substitution currently skips expansion entirely.
-- [ ] Add regression tests proving lower-priority longhands incorrectly survive an invalid later shorthand.
-- [ ] Implement the smallest metadata-preserving recovery fix.
-- [ ] Record local test/vet evidence when available.
-- [ ] Record exact-head CI results independently.
+- [x] Add `TestCSSVarBackedShorthandInvalidAtComputedValueRetainsCascadePosition` in root `css_test.go`; cover unresolved shorthand, invalid fallback, important invalid shorthand, and a later important longhand.
+- [x] Reproduced the cascade gap: failed substitution previously skipped shorthand expansion, allowing an earlier longhand candidate to survive.
+- [x] Update `css.go`: when a variable-backed supported shorthand is invalid at computed-value time, expand `unset` to its supported longhands and apply the original importance, specificity, and source-order metadata.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact implementation-head CI: [Go 50425545089](https://github.com/jilieryuyi/go-headless/actions/runs/50425545089) queued; [CSS has relative-selector fuzz 50425545172](https://github.com/jilieryuyi/go-headless/actions/runs/50425545172) queued. CI does not block Stage 446.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
