@@ -16,11 +16,12 @@ Lock down computed-value behavior when local custom-property declarations become
 ## Progress
 
 - [x] Audit existing custom-property resolution, cycle detection, inheritance snapshot, and shorthand expansion paths.
-- [ ] Add focused inherited-invalid-custom-property regression tests.
-- [ ] Fix any demonstrated defect.
-- [ ] Record local test/vet evidence when available.
-- [ ] Record exact-head Go CI and CSS fuzz results independently.
+- [x] Add `TestCSSVarBackedShorthandRestoresInheritedCustomPropertyAfterLocalInvalidation` in root `css_test.go`.
+- [x] Cover parent-side nested fallback and multi-hop custom-property values; child-side missing-reference and dependency-cycle invalidation; shorthand expansion plus longhand override.
+- [x] Audit confirms the current implementation restores inherited computed custom-property values after invalid local declarations and resolves dependent shorthands from the restored map; no implementation change was justified by this regression set.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head CI: [Go 50426143258](https://github.com/jilieryuyi/go-headless/actions/runs/50426143258) queued; [CSS has relative-selector fuzz 50426143387](https://github.com/jilieryuyi/go-headless/actions/runs/50426143387) queued. CI does not block Stage 448.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
