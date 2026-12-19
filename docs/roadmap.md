@@ -7700,3 +7700,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go workflow run 5760 passed test and vet on Ubuntu, macOS, and Windows for valid unmatched :is() specificity coverage.
 - [ ] CSS fuzz run 1033 remains in progress; relative-selector fuzz was observed running, later stages pending at last check.
 - [ ] Stage 673 exact-head Go run 5763 and CSS fuzz run 1034 are queued; record their results independently.
+
+
+## Stage 674 — Nested :where() recovery inside :is()
+- [ ] Add a nested :is(:where(...), ...) regression combining a discarded invalid :not() branch, a valid unmatched ID branch, and a surviving matching class branch.
+- [ ] Verify :where() contributes zero specificity while the outer :is() still uses the maximum specificity of its valid alternatives.
+- [ ] Assert positive/negative matching, computed-style cascade, and selector serialization round-trip.
+- [ ] Keep the regression in root css_test.go beside the existing functional-selector recovery tests.
+- [ ] Record exact-head Go and CSS fuzz CI outcomes independently; CI failure or delay must not block the next stage.
