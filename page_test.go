@@ -548,3 +548,79 @@ func TestPageJavaScriptRuntimeLifecycle(t *testing.T) {
 		t.Fatal("failed navigation replaced part of the active document/runtime state")
 	}
 }
+
+
+func TestPageEvalUsesPersistentNavigationRuntime(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><p id="target">initial</p><script>globalThis.fromPageScript = 40;</script></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	if _, err := page.Eval(context.Background(), "1 + 1"); err == nil || !strings.Contains(err.Error(), "no active JavaScript context") {
+		t.Fatalf("Eval before navigation error = %v, want no active JavaScript context", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), "fromPageScript + 2")
+	if err != nil { t.Fatal(err) }
+	if got, ok := value.(int64); ok && got != 42 { t.Fatalf("Eval result = %v, want 42", value) }
+	if got, ok := value.(float64); ok && got != 42 { t.Fatalf("Eval result = %v, want 42", value) }
+	if value == nil { t.Fatal("Eval returned nil for a numeric expression") }
+
+	value, err = page.Eval(context.Background(), "globalThis.evalCounter = 7; evalCounter")
+	if err != nil { t.Fatal(err) }
+	if value == nil { t.Fatal("Eval did not return the last expression value") }
+	value, err = page.Eval(context.Background(), "++evalCounter")
+	if err != nil { t.Fatal(err) }
+	if value == nil { t.Fatal("persistent global was not available to the next Eval") }
+
+	value, err = page.Eval(context.Background(), "({answer: 42, values: [true, 'ok']})")
+	if err != nil { t.Fatal(err) }
+	object, ok := value.(map[string]interface{})
+	if !ok { t.Fatalf("object result type = %T, want map[string]interface{}", value) }
+	if object["answer"] == nil || object["values"] == nil { t.Fatalf("object result = %#v, missing exported properties", object) }
+
+	if value, err = page.Eval(context.Background(), "null"); err != nil || value != nil {
+		t.Fatalf("Eval(null) = %#v, %v; want nil, nil", value, err)
+	}
+	if value, err = page.Eval(context.Background(), "void 0"); err != nil || value != nil {
+		t.Fatalf("Eval(undefined) = %#v, %v; want nil, nil", value, err)
+	}
+}
+
+func TestPageEvalDOMMutationAndRecovery(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><p id="target">initial</p></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(doc *Document) {
+		changes++
+		if doc != page.Document() { t.Error("Eval OnChange received a non-active document") }
+	})
+	if _, err := page.Eval(context.Background(), "document.getElementById('target').setAttribute('data-eval', 'yes')"); err != nil {
+		t.Fatal(err)
+	}
+	if changes != 1 { t.Fatalf("OnChange calls after one Eval mutation = %d, want 1", changes) }
+	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-eval"); !ok || got != "yes" {
+		t.Fatalf("Eval DOM attribute = %q, %v; want yes, true", got, ok)
+	}
+	if _, err := page.Eval(context.Background(), "throw new Error('expected failure')"); err == nil || !strings.Contains(err.Error(), "expected failure") {
+		t.Fatalf("Eval runtime error = %v, want JavaScript exception", err)
+	}
+	value, err := page.Eval(context.Background(), "6 * 7")
+	if err != nil { t.Fatalf("Eval after runtime exception: %v", err) }
+	if value == nil { t.Fatal("Eval after runtime exception returned nil") }
+}
