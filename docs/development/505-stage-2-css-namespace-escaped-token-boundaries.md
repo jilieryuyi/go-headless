@@ -26,4 +26,4 @@ Resolve the remaining namespace at-rule parser failures caused by hexadecimal es
 
 ## Status
 
-IMPLEMENTED; CI VALIDATION PENDING.
+TARGETED NAMESPACE TOKEN REGRESSIONS PASS.
