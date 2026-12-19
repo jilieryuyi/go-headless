@@ -27636,6 +27636,9 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<div id="auto-nested-bdi" dir="auto"><bdi>שלום</bdi>English</div>
 			<bdi id="bdi-auto">שלום</bdi>
 			<bdi id="bdi-invalid" dir="invalid">שלום</bdi>
+			<bdi id="bdi-auto-parent">שלום<span id="bdi-auto-descendant">English</span></bdi>
+			<div id="auto-foreign-dir" dir="auto"><svg><text dir="rtl">שלום</text></svg>English</div>
+			<div id="auto-foreign-mixed-dir" dir="auto"><svg><text Dir="rtl">שלום</text></svg>English</div>
 			<svg id="foreign">
 				<text id="foreign-mixed-dir" Dir="ltr"></text>
 				<text id="foreign-exact-dir" dir="ltr"></text>
@@ -27669,6 +27672,26 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			break
 		}
 	}
+	foreignDir := findCSSMatch(doc.root, "#auto-foreign-mixed-dir")
+	if foreignDir == nil {
+		t.Fatal("fixture #auto-foreign-mixed-dir not found")
+	}
+	for _, node := range []*xhtml.Node{foreignDir} {
+		var renameForeignDir func(*xhtml.Node)
+		renameForeignDir = func(current *xhtml.Node) {
+			if current.Type == xhtml.ElementNode && current.Namespace != "" {
+				for index := range current.Attr {
+					if current.Attr[index].Namespace == "" && current.Attr[index].Key == "dir" {
+						current.Attr[index].Key = "Dir"
+					}
+				}
+			}
+			for child := current.FirstChild; child != nil; child = child.NextSibling {
+				renameForeignDir(child)
+			}
+		}
+		renameForeignDir(node)
+	}
 
 	cases := []struct {
 		selector string
@@ -27691,6 +27714,9 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(ltr)", "auto-nested-bdi", true},
 		{":dir(rtl)", "bdi-auto", true},
 		{":dir(rtl)", "bdi-invalid", true},
+		{":dir(rtl)", "bdi-auto-descendant", true},
+		{":dir(ltr)", "auto-foreign-dir", true},
+		{":dir(rtl)", "auto-foreign-mixed-dir", true},
 		{":dir(rtl)", "foreign-mixed-dir", true},
 		{":dir(ltr)", "foreign-mixed-dir", false},
 		{":dir(ltr)", "foreign-exact-dir", true},
