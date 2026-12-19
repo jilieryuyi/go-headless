@@ -10706,3 +10706,50 @@ func TestCSSVarBackedOverflowShorthandValidatesAfterSubstitution(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBackedOverflowLonghandsValidateAfterSubstitution(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#invalid-x {
+				--bad: hidden scroll;
+				overflow-x: hidden;
+				overflow-x: var(--bad) !important;
+				overflow-y: auto;
+			}
+			#invalid-y {
+				--bad: hidden scroll;
+				overflow-y: var(--bad);
+				overflow-x: clip;
+			}
+			#valid-x {
+				--good: scroll;
+				overflow-x: var(--good);
+				overflow-y: hidden;
+			}
+		</style></head><body>
+			<p id="invalid-x"></p>
+			<p id="invalid-y"></p>
+			<p id="valid-x"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, x, y string
+	}{
+		{id: "invalid-x", x: "visible", y: "auto"},
+		{id: "invalid-y", x: "clip", y: "visible"},
+		{id: "valid-x", x: "scroll", y: "hidden"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for property, want := range map[string]string{"overflow-x": tc.x, "overflow-y": tc.y} {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, want)
+			}
+		}
+	}
+}
