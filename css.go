@@ -2529,7 +2529,32 @@ func canonicalizeCSSLanguageRange(value string) (string, bool) {
 // syntactically valid but unregistered subtags as ValueError; those values are
 // retained in lowercase so future or private registered subtags still undergo
 // RFC 4647 filtering rather than being silently discarded.
+
+// isCSSLanguageTagSyntax rejects non-BCP-47 separators and malformed subtag
+// boundaries before passing a tag to x/text, whose locale parser is more
+// permissive and also accepts underscore-separated locale identifiers.
+func isCSSLanguageTagSyntax(value string) bool {
+	if value == "" {
+		return false
+	}
+	for _, ch := range value {
+		if !(ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' ||
+			ch >= '0' && ch <= '9' || ch == '-') {
+			return false
+		}
+	}
+	for _, part := range strings.Split(value, "-") {
+		if len(part) == 0 || len(part) > 8 {
+			return false
+		}
+	}
+	return true
+}
+
 func canonicalizeCSSLanguageValue(value string) (string, bool) {
+	if !isCSSLanguageTagSyntax(value) {
+		return "", false
+	}
 	tag, err := language.BCP47.Parse(value)
 	if err != nil {
 		if _, ok := err.(language.ValueError); ok {
