@@ -10213,3 +10213,52 @@ func TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels
 		}
 	}
 }
+
+
+func TestCSSVarEmptyFallbackAndPresentEmptyCustomProperty(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		input string
+		custom map[string]string
+		want string
+	}{
+		{name: "explicit empty fallback", input: "var(--missing,)", custom: map[string]string{}, want: ""},
+		{name: "nested empty fallback", input: "var(--missing, var(--also-missing,))", custom: map[string]string{}, want: ""},
+		{name: "present empty property suppresses fallback", input: "var(--empty, red)", custom: map[string]string{"--empty": ""}, want: ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := resolveCSSVariables(tc.input, tc.custom, nil)
+			if !ok || got != tc.want {
+				t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", tc.input, got, ok, tc.want)
+			}
+		})
+	}
+
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#target {
+				--empty: ;
+				--from-empty-fallback: var(--missing,);
+				color: var(--empty, red);
+				background-color: var(--from-empty-fallback, blue);
+			}
+		</style></head><body><p id="target"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, property := range []string{"--empty", "--from-empty-fallback"} {
+		if got, ok := style.Get(property); !ok || got != "" {
+			t.Errorf("%s = %q (present %v), want present empty custom-property value", property, got, ok)
+		}
+	}
+	if got, ok := style.Get("color"); !ok || got != "black" {
+		t.Errorf("color = %q (present %v), want modeled initial black after empty substitution", got, ok)
+	}
+	if got, ok := style.Get("background-color"); !ok || got != "transparent" {
+		t.Errorf("background-color = %q (present %v), want modeled initial transparent after empty substitution", got, ok)
+	}
+}
