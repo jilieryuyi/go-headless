@@ -4900,14 +4900,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Review attribute selector behavior for `xml:*` and other prefixed attributes in HTML foreign-content nodes.
 - [x] Added `TestCSSPrefixedXMLAttributesAndLiteralColons` to root `css_test.go` for XML namespace URI attributes, the `xml` DOM alias, and alternate prefix aliases.
 - [x] Verified escaped literal-colon names `[xml\\:lang]` and `[|xml\\:space]` remain distinct from namespace-qualified selectors.
-- [x] Added computed-style assertions for both namespace-qualified and literal-colon declarations; no production defect demonstrated.
+- [x] Added computed-style assertions for both namespace-qualified and literal-colon declarations.
+- [x] Regression review exposed a production defect: `encodeCSSAttributeName` failed to re-escape `:` after decoding escaped attribute names. Updated it to escape every code point invalid at its CSS identifier position.
 - [x] Test commit: `f66ed35f9aef78daa69bdd0c2959bf3b0f0cf500`.
 - [x] Detailed record: [591-stage-2-css-prefixed-attribute-namespaces.md](591-stage-2-css-prefixed-attribute-namespaces.md).
 - [ ] Inspect exact-head Go/CSS Fuzz CI and record local focused/full Go tests plus vet when an execution environment is available. CI failures/queue delays do not block Stage 592.
 
 
 ## CI snapshot — Stage 591
-- Test commit: `f7da9ebacf96eabb4dc2fa1531f4324103605cef`; exact-head workflow lookup pending.
+- Test/fix commit: `9814940a12b195e365e9d1100230ffb22826c7fa`.
+- Go [50451564403](https://github.com/jilieryuyi/go-headless/actions/runs/50451564403): queued; CSS relative-selector Fuzz [50451564369](https://github.com/jilieryuyi/go-headless/actions/runs/50451564369): queued.
 - Local Go tests/vet not run in this environment. Continue Stage 592 while CI runs.
 
 ## Incremental development plan — Stage 592
