@@ -4822,10 +4822,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 489 — Exhaustively verify nested fallback dependency edges
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Exercise all 512 three-node graphs with dependency edges nested inside fallback arguments.
-- [ ] Cover comment-elided and escaped function identifiers and ignore missing outer targets.
-- [ ] Compare cycle membership against the reachability oracle; keep tests beside `css.go`.
-- [ ] Record validation and exact-head CI independently; CI does not block Stage 490.
+- [x] Exercise all 512 three-node graphs with dependency edges nested inside fallback arguments.
+- [x] Cover comment-elided and escaped function identifiers and ignore missing outer targets.
+- [x] Compare cycle membership against the reachability oracle; no production mismatch found.
+- [x] Keep tests beside `css.go` in root `css_test.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go [50432656944](https://github.com/jilieryuyi/go-headless/actions/runs/50432656944) and CSS fuzz [50432656922](https://github.com/jilieryuyi/go-headless/actions/runs/50432656922) queued; CI does not block Stage 490.
 - Detailed record: [489-stage-2-css-nested-fallback-cycle-graph-exhaustive.md](development/489-stage-2-css-nested-fallback-cycle-graph-exhaustive.md).
