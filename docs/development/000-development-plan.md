@@ -6966,14 +6966,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Add explicit `dir=auto`, `dir=ltr`, and `dir=rtl` cases for `bdi`, including ASCII case folding and conflicting content (`css_test.go`, test commit `eca876484cb8499ff0e8c168038447170e316e4e`).
 - [x] Keep tests in root `css_test.go`; no production mismatch was reproduced.
-- [ ] Go Test/Vet [50493163764](https://github.com/jilieryuyi/go-headless/actions/runs/50493163764) passed; CSS fuzz [50493163593](https://github.com/jilieryuyi/go-headless/actions/runs/50493163593) running.
+- [ ] Go Test/Vet [50493163764](https://github.com/jilieryuyi/go-headless/actions/runs/50493163764) and CSS fuzz [50493163593](https://github.com/jilieryuyi/go-headless/actions/runs/50493163593) passed.
 - Detailed record: [741-stage-2-css-dir-bdi-explicit-direction-states.md](741-stage-2-css-dir-bdi-explicit-direction-states.md).
 
 
 ## Incremental development plan — Stage 742
 
-- [ ] Add live nested-`bdi` mutation tests for independent outer/inner `:dir()` state.
-- [ ] Verify outer text changes, inner text changes, and neutral-only nested fallback do not leak across the `bdi` boundary.
-- [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
-- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- [x] Add live nested-`bdi` mutation tests for independent outer/inner `:dir()` state (`css_test.go`, test commit `a617357348c25fa6f82af9189187c613ed577e09`).
+- [x] Verify outer text changes, inner text changes, and neutral-only nested fallback do not leak across the `bdi` boundary.
+- [x] Keep tests in root `css_test.go`; no production mismatch has been reproduced.
+- [ ] Exact-test-commit Go Test/Vet and CSS fuzz [50493709793](https://github.com/jilieryuyi/go-headless/actions/runs/50493709793) queued.
 - Detailed record: [742-stage-2-css-dir-nested-bdi-mutation-isolation.md](742-stage-2-css-dir-nested-bdi-mutation-isolation.md).
