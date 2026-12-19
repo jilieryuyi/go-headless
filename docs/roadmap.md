@@ -6475,3 +6475,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Repaired the test function in commit `6b062831f21344470d0b55f62d24518634ce4df6`; no production code defect was implicated.
 - Revalidation Go [50453122532](https://github.com/jilieryuyi/go-headless/actions/runs/50453122532) and CSS Fuzz [50453122506](https://github.com/jilieryuyi/go-headless/actions/runs/50453122506) are queued.
 - CI failure did not block subsequent development.
+
+
+### Stage 600 — Attribute selector-list delimiters
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSAttributeSelectorListDelimiterRoundTrip` in root `css_test.go` for escaped commas in attribute names, quoted values containing commas/parentheses/selector-like text, and top-level/nested selector lists.
+- [x] Asserted branch counts and matching survive parse/serialize/parse.
+- [x] No new delimiter serialization defect demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- Detailed record: [600-stage-2-css-attribute-selector-list-delimiters.md](development/600-stage-2-css-attribute-selector-list-delimiters.md).
+
+### CI update — Stage 600
+- Go [50453196226](https://github.com/jilieryuyi/go-headless/actions/runs/50453196226): queued.
+- CSS relative-selector Fuzz [50453196243](https://github.com/jilieryuyi/go-headless/actions/runs/50453196243): in progress.
+
+### Stage 601 — Attribute escaped delimiter round-trips
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed serialization for escaped commas and nested functional arguments.
+- [x] Planned escaped closing bracket, parenthesis, and quote cases.
+- [ ] Add colocated regression tests; change production code only if a round-trip defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 602 regardless of CI queue/failure.
+- Detailed record: [601-stage-2-css-attribute-escaped-delimiter-roundtrip.md](development/601-stage-2-css-attribute-escaped-delimiter-roundtrip.md).
