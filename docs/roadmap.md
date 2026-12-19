@@ -8985,3 +8985,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add a bounded DOM bridge with JS-originated changes flowing through public DOM APIs.
 - [x] Add colocated tests and document unsupported browser semantics. [ ] Verify exact-head CGO-disabled builds; Actions run [50502413039](https://github.com/jilieryuyi/go-headless/actions/runs/50502413039) is queued.
 - Detailed plan: [770-stage-javascript-runtime-navigation-script-execution.md](development/770-stage-javascript-runtime-navigation-script-execution.md).
+
+ 
+## Stage 771 — JavaScript DOM node construction
+
+**Status: planned**
+
+- [ ] Add Document.CreateElement and safe same-document append/remove operations.
+- [ ] Expose document.createElement and Element tree mutation methods to JavaScript.
+- [ ] Add colocated tests for JS-created nodes, DOM changes and OnLoad ordering.
+- [ ] Update docs and verify CGO-disabled builds.
+- Detailed plan: [771-stage-javascript-dom-node-construction.md](development/771-stage-javascript-dom-node-construction.md).
