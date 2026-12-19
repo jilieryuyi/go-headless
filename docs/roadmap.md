@@ -5698,3 +5698,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 555 regardless of CI queue/failure.
 - Detailed record: [554-stage-2-css-has-functional-sibling-chains.md](development/554-stage-2-css-has-functional-sibling-chains.md).
+
+
+### Stage 555 — Mixed-region `:has()` selector-list evaluation order
+**Status: PLANNED**
+
+- [x] Inspected `:has()` region classification and separate descendant/sibling candidate traversal.
+- [ ] Verify branch-order invariance for direct-child and following-sibling descendant branches.
+- [ ] Verify wrong-namespace sibling descendants and absent branches remain negative.
+- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 556 regardless of CI queue/failure.
+- Detailed record: [555-stage-2-css-has-mixed-region-selector-lists.md](development/555-stage-2-css-has-mixed-region-selector-lists.md).

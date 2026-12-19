@@ -16792,3 +16792,65 @@ func TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSHasMixedRegionSelectorListOrder verifies :has() selector-list
+// branches are independent of whether descendant or sibling regions come first.
+func TestCSSHasMixedRegionSelectorListOrder(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	anchorMatch := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
+	childMatch := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "child"}}}
+	childMatch.Parent = anchorMatch
+	anchorMatch.FirstChild = childMatch
+
+	wrapperMatch := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "wrapper"}}}
+	svgDescendant := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	svgDescendant.Parent = wrapperMatch
+	wrapperMatch.FirstChild = svgDescendant
+
+	anchorNegative := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
+	wrapperNegative := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "wrapper"}}}
+	htmlDescendant := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
+	htmlDescendant.Parent = wrapperNegative
+	wrapperNegative.FirstChild = htmlDescendant
+
+	children := []*xhtml.Node{anchorMatch, wrapperMatch, anchorNegative, wrapperNegative}
+	parent.FirstChild = children[0]
+	for index, child := range children {
+		child.Parent = parent
+		if index > 0 {
+			child.PrevSibling = children[index-1]
+			children[index-1].NextSibling = child
+		}
+	}
+
+	rules := parseCSS(`@namespace svg "urn:svg";
+		section:has(> .child, ~ .wrapper svg|rect) { color: red; }
+		section:has(~ .wrapper svg|rect, > .child) { color: blue; }
+		section:has(~ .wrapper svg|rect, > .missing) { color: green; }
+		section:has(> .missing, ~ .wrapper svg|rect) { color: purple; }`, 0)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+
+	for rule := 0; rule < 2; rule++ {
+		if got := rules[rule].selectors[0].matches(anchorMatch); !got {
+			t.Errorf("rule %d selector %q did not match across mixed candidate regions",
+				rule, rules[rule].selectors[0].parts)
+		}
+		if got := rules[rule].selectors[0].matches(anchorNegative); got {
+			t.Errorf("rule %d selector %q matched a wrong-namespace sibling subtree",
+				rule, rules[rule].selectors[0].parts)
+		}
+	}
+	for rule := 2; rule < 4; rule++ {
+		if got := rules[rule].selectors[0].matches(anchorMatch); !got {
+			t.Errorf("rule %d selector %q did not find its sibling-region branch",
+				rule, rules[rule].selectors[0].parts)
+		}
+		if got := rules[rule].selectors[0].matches(anchorNegative); got {
+			t.Errorf("rule %d selector %q matched a wrong-namespace sibling subtree",
+				rule, rules[rule].selectors[0].parts)
+		}
+	}
+}

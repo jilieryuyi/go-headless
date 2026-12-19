@@ -4215,3 +4215,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added positive nested `:is()` / `:where()` and negative `:not()` / nested functional selector cases.
 - [x] Corrected the `:not()` controls to exclude the interposed gap sibling, preventing false-positive matches in the test fixture.
 - [ ] Record exact-head Go, vet, and CSS Fuzz outcomes; failures/queue delays do not block Stage 555.
+
+
+## Incremental development plan — Stage 555
+
+- [x] Plan branch-order invariance coverage for `:has()` selector lists spanning descendant and sibling candidate regions.
+- [ ] Add colocated `css_test.go` tests for branch-order reversal and namespace-negative controls.
+- [ ] Fix production behavior only if tests demonstrate a defect.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 556.
+- Detailed record: [555-stage-2-css-has-mixed-region-selector-lists.md](555-stage-2-css-has-mixed-region-selector-lists.md).
