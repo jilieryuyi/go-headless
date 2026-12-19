@@ -6941,3 +6941,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] CSS fuzz [50492254576](https://github.com/jilieryuyi/go-headless/actions/runs/50492254576) remains in progress.
 - Test commit: `75d6bd9e4a484774745a106bb364041dde8f9ee0`.
 - Detailed record: [738-stage-2-css-dir-live-mutation.md](738-stage-2-css-dir-live-mutation.md).
+
+
+
+## Incremental development plan — Stage 739
+
+- [x] Verify `:is(:dir())` and `:not(:dir())` update after text mutation.
+- [x] Verify ancestor `:has(> child:dir())` reevaluates after child direction changes.
+- [x] Verify filtered `:nth-child(... of :dir())` selectors use current directionality.
+- [x] Keep regressions in root `css_test.go`; no production change unless a defect is reproduced.
+- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Test commit: `4d2d0b9f32bbb63139d552112341d249711ff112`.
+- Detailed record: [739-stage-2-css-dir-live-functional-mutation.md](739-stage-2-css-dir-live-functional-mutation.md).
