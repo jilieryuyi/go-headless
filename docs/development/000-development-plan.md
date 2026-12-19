@@ -6424,13 +6424,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 707 CI update
 - [x] Fixed-head Go test/vet run `50473296422` passed on Ubuntu, macOS, and Windows.
 - [x] Earlier test-only run `50473280903` failed on the new regression cases as expected because that commit intentionally preceded the production fix; the subsequent fixed-head run passed on all platforms.
-- [ ] Fixed-head CSS fuzz validation pending; the earlier fuzz run `50473280923` started on the test-only commit.
+- [x] Stage 707 fixed-head CSS fuzz passed in run `50473483752`.
 
 
 ### Stage 707 expanded validation
 - [x] Added `:where(:lang())` foreign-namespace inheritance, zero-specificity, cascade, and round-trip coverage (commit `dff5b7af72e79c969da835fac425a27ec4c1f510`).
-- [x] Latest expanded-test run `50473483742`: Ubuntu and macOS passed; Windows in progress.
-- [ ] CSS fuzz run `50473483752` in progress on a head that includes the production fix.
+- [x] Latest expanded-test run `50473483742`: Ubuntu, macOS, and Windows passed.
+- [x] CSS fuzz run `50473483752` passed on a head that includes the production fix.
 
 
 ## Stage 707 accepted
@@ -6441,7 +6441,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Stage 708 implementation checkpoint
 - [x] Added extended-filtering and empty-range regression coverage in root `css_test.go` (commits `2949e8e1449d859b6f78884e021094adf081e959`, `e432507b8db422b18a00d049f50264349433e9f0`, `fbd74b88dcd25e1599e9d22d3add1a1b2deb27a7`).
 - [x] Implemented RFC 4647 extended filtering, wildcard subtags, empty-range matching, and non-trimming of non-empty language tags (commits `fdd8b852dd942fd72880abaa88a3eb03add896ce`, `00f4fc1b035ef003569db524389068677ef2ba38`, `7051de910a86803203391bacc67d82de6c2c04dd`).
-- [ ] Fixed-head Go test/vet and CSS fuzz CI pending after an initial CI failure exposed loss of quoted empty ranges during selector normalization; normalization has since been fixed.
+- [x] Fixed-head Go test/vet run `50474062994` and CSS fuzz run `50474062968` passed; empty/wildcard normalization was fixed after the initial regression.
 - Detailed record: [708-stage-2-css-lang-extended-filtering.md](708-stage-2-css-lang-extended-filtering.md).
 
 
