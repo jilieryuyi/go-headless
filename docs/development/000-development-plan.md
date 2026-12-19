@@ -6431,3 +6431,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added `:where(:lang())` foreign-namespace inheritance, zero-specificity, cascade, and round-trip coverage (commit `dff5b7af72e79c969da835fac425a27ec4c1f510`).
 - [x] Latest expanded-test run `50473483742`: Ubuntu and macOS passed; Windows in progress.
 - [ ] CSS fuzz run `50473483752` in progress on a head that includes the production fix.
+
+
+## Stage 707 accepted
+- [x] Fixed-head Go test/vet run `50473483742` passed on Ubuntu, macOS, and Windows.
+- [x] Fixed-head CSS relative-selector fuzz run `50473483752` passed.
+- [x] Stage 707 accepted and archived.
+
+## Stage 708 implementation checkpoint
+- [x] Added extended-filtering and empty-range regression coverage in root `css_test.go` (commits `2949e8e1449d859b6f78884e021094adf081e959`, `e432507b8db422b18a00d049f50264349433e9f0`, `fbd74b88dcd25e1599e9d22d3add1a1b2deb27a7`).
+- [x] Implemented RFC 4647 extended filtering, wildcard subtags, empty-range matching, and non-trimming of non-empty language tags (commits `fdd8b852dd942fd72880abaa88a3eb03add896ce`, `00f4fc1b035ef003569db524389068677ef2ba38`, `7051de910a86803203391bacc67d82de6c2c04dd`).
+- [ ] Fixed-head Go test/vet and CSS fuzz CI pending after an initial CI failure exposed loss of quoted empty ranges during selector normalization; normalization has since been fixed.
+- Detailed record: [708-stage-2-css-lang-extended-filtering.md](708-stage-2-css-lang-extended-filtering.md).
