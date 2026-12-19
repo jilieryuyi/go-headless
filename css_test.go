@@ -23511,3 +23511,84 @@ func TestCSSFilteredNthChildSelectorLists(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSLangAttributePrecedenceAndNearestInheritance verifies that HTML lang
+// takes precedence over xml:lang on the same element regardless of attribute
+// order, while the nearest ancestor declaration controls inheritance.
+func TestCSSLangAttributePrecedenceAndNearestInheritance(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#html-first:lang(en) { color: red; }
+		#xml-first:lang(en) { outline-color: green; }
+		#nearest-xml:lang(fr) { background-color: lavender; }
+		#xml-only:lang(es) { border-top-color: blue; }
+		:where(:lang(en)) { text-decoration: underline; }
+	</style></head><body>
+		<p id="html-first" lang="en" xml:lang="fr">HTML first</p>
+		<p id="xml-first" xml:lang="fr" lang="en">XML first</p>
+		<section lang="en">
+			<p xml:lang="fr"><span id="nearest-xml">Nearest XML declaration</span></p>
+			<p id="empty-lang" lang="" xml:lang="fr">Empty HTML language</p>
+		</section>
+		<p id="xml-only" xml:lang="es">XML only</p>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct {
+		selector string
+		wantID string
+		wantSpecificity cssSpecificity
+	}{
+		{selector: `#html-first:lang(en)`, wantID: "html-first", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `#xml-first:lang(en)`, wantID: "xml-first", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `#nearest-xml:lang(fr)`, wantID: "nearest-xml", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `#xml-only:lang(es)`, wantID: "xml-only", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+	}
+	for _, tc := range cases {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		selector := rules[0].selectors[0]
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity)
+		}
+		node := findCSSMatch(doc.root, "#"+tc.wantID)
+		if node == nil || !selector.matches(node) {
+			t.Errorf("%q did not match #%s", tc.selector, tc.wantID)
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 ||
+			selectorSpecificity(roundTrip[0].selectors[0]) != tc.wantSpecificity ||
+			!roundTrip[0].selectors[0].matches(node) {
+			t.Errorf("round-trip %q did not preserve match and specificity", serialized)
+		}
+	}
+
+	if got := findCSSMatch(doc.root, `#html-first:lang(fr)`); got != nil {
+		t.Errorf("same-element xml:lang overrode lang on #html-first")
+	}
+	if got := findCSSMatch(doc.root, `#xml-first:lang(fr)`); got != nil {
+		t.Errorf("same-element xml:lang overrode lang on #xml-first")
+	}
+	if got := findCSSMatch(doc.root, `#empty-lang:lang(en)`); got != nil {
+		t.Errorf("explicit empty lang inherited ancestor language")
+	}
+	if got := findCSSMatch(doc.root, `#empty-lang:lang(fr)`); got != nil {
+		t.Errorf("same-element xml:lang overrode explicit empty lang")
+	}
+
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#html-first", "color", "red"},
+		{"#xml-first", "outline-color", "green"},
+		{"#nearest-xml", "background-color", "lavender"},
+		{"#xml-only", "border-top-color", "blue"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
