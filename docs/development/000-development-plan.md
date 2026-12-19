@@ -4898,11 +4898,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 591
 
 - [x] Review attribute selector behavior for `xml:*` and other prefixed attributes in HTML foreign-content nodes.
-- [ ] Add colocated tests for XML namespace aliases and `xml:lang` / `xml:space`-style attributes with namespace-aware matching.
-- [ ] Verify prefixed attribute selectors do not confuse literal colons in unqualified attribute names with namespace separators.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 592.
-- Detailed record: [591-stage-2-css-prefixed-attribute-namespaces.md](591-stage-2-css-prefixed-attribute-namespaces.md).
+- [x] Added `TestCSSPrefixedXMLAttributesAndLiteralColons` to root `css_test.go` for XML namespace URI attributes, the `xml` DOM alias, and alternate prefix aliases.
+- [x] Verified escaped literal-colon names `[xml\\:lang]` and `[|xml\\:space]` remain distinct from namespace-qualified selectors.
+- [x] Added computed-style assertions for both namespace-qualified and literal-colon declarations; no production defect demonstrated.
+- [x] Test commit: `f66ed35f9aef78daa69bdd0c2959bf3b0f0cf500`.
+- [x] Detailed record: [591-stage-2-css-prefixed-attribute-namespaces.md](591-stage-2-css-prefixed-attribute-namespaces.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI and record local focused/full Go tests plus vet when an execution environment is available. CI failures/queue delays do not block Stage 592.
 
 
 ## CI snapshot — Stage 591
