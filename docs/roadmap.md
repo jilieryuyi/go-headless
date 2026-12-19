@@ -5780,11 +5780,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
  
 ### Stage 559 — Nested `:has()` specificity composition
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected Stage 558 specificity behavior and the relative-selector specificity helper.
-- [x] Planned coverage for relative branch maxima, nested functional arguments, and nested `:has()`.
-- [ ] Add colocated tests in root `css_test.go`; fix production behavior only when a regression demonstrates a defect.
+- [x] Added `TestCSSHasNestedSpecificityComposition` in root `css_test.go` for branch maxima, nested `:is()` / `:where()`, `:nth-child(... of ...)`, and nested `:has()`.
+- [x] No production-code change was indicated by source inspection; CI validation is still pending.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 560 regardless of CI queue/failure.
 - Detailed record: [559-stage-2-css-has-nested-specificity.md](development/559-stage-2-css-has-nested-specificity.md).
