@@ -5554,3 +5554,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted forward/reverse filtered matching, specificity, round-trip, and computed-style application.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 635.
 - Detailed record: [634-stage-2-css-nth-filter-sibling-relative-has.md](634-stage-2-css-nth-filter-sibling-relative-has.md).
+
+
+## Stage 623 CI follow-up — namespace attribute fixture correction
+
+- [x] Corrected `:is(*|href)` / `:is(|href)` to actual attribute selectors `:is([*|href])` / `:is([|href])`.
+- [x] Root cause identified from Go CI: test fixture parsed type selectors rather than attribute selectors, causing wrong matching and specificity expectations.
+- [ ] Exact-head Go/vet rerun pending; this does not block Stage 635.
+- Detailed record: [623-stage-2-css-nth-child-wildcard-namespace-filters.md](623-stage-2-css-nth-child-wildcard-namespace-filters.md).
