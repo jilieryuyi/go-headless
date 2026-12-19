@@ -5180,11 +5180,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 521 — Escaped structural delimiters and malformed nested selector recovery
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected Stage 520 implementation and current parser/tokenizer behavior.
-- [ ] Add regression matrix for escaped structural punctuation and malformed nested selectors.
-- [ ] Fix any demonstrated parser defect, if present.
+- [x] Added escaped punctuation coverage for comma, parentheses, brackets, braces, and combinators.
+- [x] Added crossed/mismatched nested-delimiter rejection tests.
+- [x] Added escaped-versus-real combinator tokenization coverage.
+- [x] Kept all regression tests in root `css_test.go`; no production defect was demonstrated.
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Trigger and inspect exact-commit CI; failures or queued jobs do not stop subsequent stages.
 - Detailed record: [521-stage-2-css-escaped-structural-delimiters.md](development/521-stage-2-css-escaped-structural-delimiters.md).
