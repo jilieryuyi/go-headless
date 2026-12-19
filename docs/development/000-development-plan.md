@@ -5958,3 +5958,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Investigated Ubuntu test failure in run `50463719293`: the implementation correctly matched the valid additional `#scoped-empty` fixture; the expected set was incomplete.
 - [x] Corrected the expected set in root `css_test.go` (commit `22aa50c`).
 - [ ] Corrected-head Go test/vet matrix and bounded CSS fuzz validation pending.
+
+
+## Incremental development plan — Stage 654
+- [x] Record checked/default state selector boundaries before implementation.
+- [x] Cover checked checkbox/radio, selected option, default submit, unchecked controls, and SVG lookalikes in root `css_test.go`.
+- [x] Assert `:is()`, `:where()`, `:not()`, relative `:has()`, specificity, serialization round-trip, and computed-style cascade.
+- [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
+- Detailed plan: [654-stage-2-css-checked-default-functional-selector-boundaries.md](654-stage-2-css-checked-default-functional-selector-boundaries.md).
+
+### Stage 654 implementation update
+- [x] Added `TestCSSCheckedDefaultFunctionalSelectorBoundaries` to root `css_test.go`.
+- [ ] Exact-head CI validation pending.
