@@ -10960,9 +10960,13 @@ func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
 		if styleErr == nil {
 			spacing, present := style.Get("--four")
 			resolved, ok := resolveCSSVariables("var(--four)", map[string]string{"--four": spacing}, nil)
-			t.Errorf("DIAGNOSTIC computed %s --four=%q present=%v containsVar=%v resolved=%q ok=%v validMargin=%v",
+			expanded := expandCSSDeclaration("margin", resolved)
+			computedLeft, computedLeftOK := style.Get("margin-left")
+			manual := map[string]cssCandidate{"margin-left": {value: "9px", order: 0, declarationOrder: 1}}
+			applyCandidate(manual, "margin-left", cssCandidate{value: expanded["margin-left"], order: 0, declarationOrder: 2})
+			t.Errorf("DIAGNOSTIC computed %s --four=%q present=%v containsVar=%v resolved=%q ok=%v validMargin=%v expanded=%#v computedLeft=%q/%v manual=%+v",
 				selector, spacing, present, containsCSSVarFunction("var(--four)"), resolved, ok,
-				validCSSPropertyValue("margin", resolved))
+				validCSSPropertyValue("margin", resolved), expanded, computedLeft, computedLeftOK, manual["margin-left"])
 		}
 		for _, rule := range diagnosticRules {
 			if len(rule.selectors) > 0 && rule.selectors[0].matches(node) {
