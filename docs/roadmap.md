@@ -8907,3 +8907,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 750 — added `:dir(auto)` child-tree append/removal coverage through `:is()`, `:not()`, inherited descendant matching, ancestor `:has()`, and filtered `:nth-child(... of ...)` in root `css_test.go`; exact-head CI pending. Record: [750-stage-2-css-dir-auto-child-tree-composed-selectors.md](development/750-stage-2-css-dir-auto-child-tree-composed-selectors.md).
+
+
+- [~] Stage 751 — added live `:dir(auto)` scan-boundary subtree insertion, valid/invalid `dir` transitions, and removal coverage with inherited descendant and `:has()` assertions in root `css_test.go`; exact-head CI pending. Record: [751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md](development/751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md).
