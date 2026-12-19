@@ -11,8 +11,9 @@ Verify comment removal distinguishes real CSS comments from escaped delimiters a
 ## Progress
 - [x] Reviewed `removeCSSComments` escape handling and selector tokenizer behavior for unterminated comments.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate escaped-delimiter and malformed-comment cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSAttributeCommentEscapeAndMalformedRecovery` in root `css_test.go`.
+- [x] Covered escaped slash/star sequences in attribute names and rejection of unterminated comments.
+- [x] No additional production change indicated; current escape handling and tokenizer recovery satisfy the tested cases.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 568.
 
 ## Acceptance
@@ -20,4 +21,10 @@ Verify comment removal distinguishes real CSS comments from escaped delimiters a
 - Unterminated comments do not produce a valid selector.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50449446847](https://github.com/jilieryuyi/go-headless/actions/runs/50449446847): queued.
+- CSS relative-selector Fuzz [50449446884](https://github.com/jilieryuyi/go-headless/actions/runs/50449446884): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 568.
