@@ -6811,3 +6811,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 725 exact-head validation
 - [x] Go Test/Vet [50489704472](https://github.com/jilieryuyi/go-headless/actions/runs/50489704472) passed on Ubuntu, macOS, and Windows for both Stage 725 test increments.
 - [ ] CSS fuzz [50489704550](https://github.com/jilieryuyi/go-headless/actions/runs/50489704550) remains in progress.
+
+
+## Incremental development plan — Stage 727
+
+- [ ] Verify HTML `input type=url dir=auto` resolves from its value's first strong bidi character.
+- [ ] Verify neutral-only URL values fall back to LTR and type matching is ASCII case-insensitive.
+- [ ] Verify missing/invalid `dir` on URL inputs inherits normally, distinguishing the Telephone-state exception.
+- [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
+- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows and bounded CSS fuzz independently.
+- Detailed record: [727-stage-2-css-dir-url-input-state-regressions.md](727-stage-2-css-dir-url-input-state-regressions.md).
