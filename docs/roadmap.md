@@ -5792,12 +5792,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
  
 ### Stage 560 — `:has()` specificity through functional wrappers
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected specificity propagation through `:is()`, `:not()`, `:where()`, and `:nth-child(... of ...)`.
-- [x] Planned nested `:has()` wrapper regression cases.
-- [ ] Add colocated tests in root `css_test.go`; fix production behavior only when a regression demonstrates a defect.
+- [x] Added `TestCSSHasSpecificityThroughFunctionalWrappers` in root `css_test.go` covering all four wrapper forms.
+- [x] No production-code change indicated by source inspection; exact-head CI validation remains pending.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 561 regardless of CI queue/failure.
 - Detailed record: [560-stage-2-css-has-specificity-functional-wrappers.md](development/560-stage-2-css-has-specificity-functional-wrappers.md).
 
+
+
+### CI update — Stage 559–560
+- Stage 559 Go [50448655966](https://github.com/jilieryuyi/go-headless/actions/runs/50448655966): queued; CSS Fuzz [50448655986](https://github.com/jilieryuyi/go-headless/actions/runs/50448655986): in progress.
+- Stage 560 Go [50448743486](https://github.com/jilieryuyi/go-headless/actions/runs/50448743486): queued; CSS Fuzz [50448743485](https://github.com/jilieryuyi/go-headless/actions/runs/50448743485): queued.
+- Stages 559–560 remain validation-pending; CI delays do not block Stage 561.
