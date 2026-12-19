@@ -714,3 +714,35 @@ func TestPageEvalSerializesConcurrentCalls(t *testing.T) {
 		t.Fatalf("concurrent counter = %v, want %d", value, calls)
 	}
 }
+
+
+func TestPageEvalFailedNavigationKeepsCommittedRealm(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/good":
+			_, _ = w.Write([]byte(`<html><body><script>globalThis.stablePageValue = 123;</script></body></html>`))
+		case "/bad":
+			_, _ = w.Write([]byte(`<html><body><script>throw new Error("navigation failed");</script></body></html>`))
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/good"); err != nil { t.Fatal(err) }
+	previousURL := page.URL()
+	previousDocument := page.Document()
+	if err := page.Navigate(context.Background(), server.URL+"/bad"); err == nil {
+		t.Fatal("navigation with a throwing script unexpectedly succeeded")
+	}
+	if page.URL() != previousURL || page.Document() != previousDocument {
+		t.Fatal("failed navigation replaced the previously committed page state")
+	}
+	value, err := page.Eval(context.Background(), "stablePageValue")
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != "123" {
+		t.Fatalf("Eval after failed navigation = %v, want 123", value)
+	}
+}
