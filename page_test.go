@@ -1238,3 +1238,72 @@ func TestPageCallerCancellationInterruptsScriptExecution(t *testing.T) {
 	if title, err := page.Title(); err != nil || title != "stable" { t.Fatalf("committed title = %q, err = %v; want stable", title, err) }
 	if changeCalls != 0 || loadCalls != 0 { t.Fatalf("candidate lifecycle events: OnChange=%d OnLoad=%d", changeCalls, loadCalls) }
 }
+
+
+// TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle
+// covers both runtime interruption and the older navigation's deferred cleanup.
+func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t *testing.T) {
+	scriptRequested := make(chan struct{})
+	secondRequestStarted := make(chan struct{})
+	secondRequestCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/script":
+			_, _ = w.Write([]byte(`<html><head><title>candidate</title></head><body><script>document.title = "mutated-candidate"; while (true) {}</script></body></html>`))
+		case "/second":
+			close(secondRequestStarted)
+			<-r.Context().Done()
+			close(secondRequestCanceled)
+		default:
+			_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body></body></html>`))
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+
+	page.OnRequest(func(req *http.Request, _ *http.Response) {
+		if req.URL.Path == "/script" { close(scriptRequested) }
+	})
+	oldResult := make(chan error, 1)
+	go func() { oldResult <- page.Navigate(context.Background(), server.URL+"/script") }()
+	select {
+	case <-scriptRequested:
+	case <-time.After(2 * time.Second): t.Fatal("script navigation request was not observed")
+	}
+	// The request callback precedes script execution; give the synchronous loop
+	// time to enter Goja before starting the superseding navigation.
+	time.Sleep(50 * time.Millisecond)
+
+	secondCtx, cancelSecond := context.WithCancel(context.Background())
+	secondResult := make(chan error, 1)
+	go func() { secondResult <- page.Navigate(secondCtx, server.URL+"/second") }()
+	select {
+	case <-secondRequestStarted:
+	case <-time.After(2 * time.Second): cancelSecond(); t.Fatal("newer navigation did not reach its handler")
+	}
+	select {
+	case err := <-oldResult:
+		if err == nil { t.Fatal("superseded script navigation succeeded") }
+	case <-time.After(2 * time.Second): cancelSecond(); t.Fatal("newer navigation did not interrupt the old JavaScript execution")
+	}
+
+	// The old navigation has now returned and run its deferred cleanup. Its
+	// cleanup must not clear the newer navigation's active cancellation handle.
+	cancelSecond()
+	select {
+	case <-secondRequestCanceled:
+	case <-time.After(2 * time.Second): t.Fatal("older cleanup cleared the newer navigation cancellation handle")
+	}
+	if err := <-secondResult; !errors.Is(err, context.Canceled) {
+		t.Fatalf("newer navigation error = %v, want context.Canceled", err)
+	}
+	if title, err := page.Title(); err != nil || title != "stable" {
+		t.Fatalf("committed title = %q, err = %v; want stable", title, err)
+	}
+}
