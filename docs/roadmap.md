@@ -8904,3 +8904,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 749 — added nested element-subtree insertion, first-strong tree-order, and removal coverage for `:dir(auto)` in root `css_test.go`; exact-head Go Test/Vet and CSS fuzz pending. Record: [749-stage-2-css-dir-auto-nested-element-mutation.md](development/749-stage-2-css-dir-auto-nested-element-mutation.md).
+
+
+- [~] Stage 750 — added `:dir(auto)` child-tree append/removal coverage through `:is()`, `:not()`, inherited descendant matching, ancestor `:has()`, and filtered `:nth-child(... of ...)` in root `css_test.go`; exact-head CI pending. Record: [750-stage-2-css-dir-auto-child-tree-composed-selectors.md](development/750-stage-2-css-dir-auto-child-tree-composed-selectors.md).
