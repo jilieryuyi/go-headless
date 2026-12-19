@@ -28,4 +28,4 @@ IMPLEMENTED; VALIDATION PENDING.
 - [x] Verify selector specificity for nested :is() and :where() filters.
 - [ ] Verify computed-style cascade in a follow-up integration assertion if a reliable DOM fixture is warranted.
 - [ ] Run focused/full Go tests and vet where available.
-- [ ] Record exact-head Go and CSS Fuzz outcomes for corrected test commit `c17a9b31c5ecc21f925492ff07d98fe0d4089546`.
+- [x] Triggered exact-head Go [50440131132](https://github.com/jilieryuyi/go-headless/actions/runs/50440131132) and CSS Fuzz [50440131124](https://github.com/jilieryuyi/go-headless/actions/runs/50440131124) for corrected test commit `c17a9b31c5ecc21f925492ff07d98fe0d4089546`; Go queued and CSS Fuzz in progress at last check. Final outcomes pending.
