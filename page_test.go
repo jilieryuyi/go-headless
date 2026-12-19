@@ -554,7 +554,11 @@ func TestPageJavaScriptRuntimeLifecycle(t *testing.T) {
 
 func TestPageEvalUsesPersistentNavigationRuntime(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`<html><body><p id="target">initial</p><script>globalThis.fromPageScript = 40;</script></body></html>`))
+		if r.URL.Path == "/runtime.js" {
+			_, _ = w.Write([]byte(`globalThis.fromExternalScript = 39;`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><body><p id="target">initial</p><script>globalThis.fromPageScript = 40;</script><script src="/runtime.js"></script></body></html>`))
 	}))
 	defer server.Close()
 	browser, err := New()
@@ -571,6 +575,10 @@ func TestPageEvalUsesPersistentNavigationRuntime(t *testing.T) {
 	value, err := page.Eval(context.Background(), "fromPageScript + 2")
 	if err != nil { t.Fatal(err) }
 	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval result = %v (%T), want 42", value, value) }
+
+	value, err = page.Eval(context.Background(), "fromExternalScript")
+	if err != nil { t.Fatal(err) }
+	if got := fmt.Sprint(value); got != "39" { t.Fatalf("external script global = %v, want 39", value) }
 
 	value, err = page.Eval(context.Background(), "globalThis.evalCounter = 7; evalCounter")
 	if err != nil { t.Fatal(err) }
