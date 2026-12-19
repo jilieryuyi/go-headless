@@ -13802,3 +13802,51 @@ func TestCSSVarFunctionIdentifierRejectsEscapedNewline(t *testing.T) {
 		t.Fatal("containsCSSVarFunction() accepted an escaped newline in an identifier")
 	}
 }
+
+
+func TestCSSComputedStyleResolvesCommentedAndEscapedVarFunctionIdentifiers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#target {
+				--tone: teal;
+				color: v/**/ar(--tone);
+				background-color: v\\61/**/r(--tone);
+				border-color: v/**/\\61r(--tone);
+				outline-color: var(--missing, v/**/ar(--tone));
+			}
+		</style></head><body><div id="target"></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"color": "teal",
+		"background-color": "teal",
+		"border-color": "teal",
+		"outline-color": "teal",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("ComputedStyle(#target).%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
+
+func TestCSSCustomPropertyCycleGraphFindsCommentedEscapedNestedVarIdentifiers(t *testing.T) {
+	custom := map[string]string{
+		"--first": `var(--missing, v/**/ar(--second))`,
+		"--second": `v\\61/**/r(--first)`,
+	}
+	refs := cssCustomPropertyReferences(custom["--first"])
+	if want := []string{"--missing", "--second"}; !reflect.DeepEqual(refs, want) {
+		t.Fatalf("cssCustomPropertyReferences() = %#v, want %#v", refs, want)
+	}
+	cycles := findCSSCustomPropertyCycles(custom)
+	for _, name := range []string{"--first", "--second"} {
+		if !cycles[name] {
+			t.Errorf("commented/escaped nested dependency cycle omitted %s: %#v", name, cycles)
+		}
+	}
+}
