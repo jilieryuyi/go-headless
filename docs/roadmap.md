@@ -8946,3 +8946,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 763 — added live element replacement/removal coverage, stale candidate fallback, nested direction boundary movement, and composed selector assertions in root `css_test.go`; exact-head CI pending. Record: [763-stage-2-css-dir-auto-live-element-replacement-continuity.md](development/763-stage-2-css-dir-auto-live-element-replacement-continuity.md).
+
+
+- [~] Stage 764 — added live special-element scan exclusion coverage for `bdi`, `script`, `style`, and `textarea`, including mutations, reorder, ordinary dir boundaries, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [764-stage-2-css-dir-auto-live-special-element-exclusions.md](development/764-stage-2-css-dir-auto-live-special-element-exclusions.md).
