@@ -6575,3 +6575,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted parse/serialize/parse matching, specificity, and computed-style cascade; no production defect demonstrated.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation for test commit `15dfeb9ba20feb55a29e9a9da1606044f76ad571` remain pending; CI does not block Stage 606.
 - Detailed record: [605-stage-2-css-namespaced-unicode-attribute-values.md](development/605-stage-2-css-namespaced-unicode-attribute-values.md).
+
+
+### Stage 606 — Namespaced attribute ASCII case-sensitivity
+**Status: PLANNED**
+
+- [x] Audited exact attribute-name matching and ASCII-only `i`-flag value folding.
+- [ ] Add colocated positive/negative coverage for ASCII and non-ASCII values, `i`/`s` flags, and namespaced attribute-name case sensitivity.
+- [ ] Verify matching and style cascade after parse/serialize/parse; inspect exact-head Go/CSS Fuzz CI.
+- Detailed record: [606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md](development/606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md).
