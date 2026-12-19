@@ -8961,3 +8961,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 768 — added bidi mark/isolate-control first-strong coverage for LRM/RLM and LRI/RLI/FSI/PDI, live text mutations, and composed selectors in root `css_test.go`; Go Test/Vet [50500058589](https://github.com/jilieryuyi/go-headless/actions/runs/50500058589) queued; CSS fuzz [50500058536](https://github.com/jilieryuyi/go-headless/actions/runs/50500058536) queued. Record: [768-stage-2-css-dir-auto-bidi-marks-isolate-controls.md](development/768-stage-2-css-dir-auto-bidi-marks-isolate-controls.md).
+
+## Stage 769 — Page lifecycle, DOM change and request hooks
+
+**Status: planned / implementation pending**
+
+- [ ] Add Page.OnLoad after HTML parsing and the currently unsupported/no-op script phase; do not imply JavaScript execution support.
+- [ ] Add Page.OnChange for public Document/Element mutations, with callbacks tested in colocated document_test.go.
+- [ ] Add OnRequest(request, response) for navigation requests. The hook receives a readable response snapshot; navigation parsing remains independent if the hook consumes or closes its body.
+- [ ] Document event timing, body ownership, mutation scope, current JS boundary and architecture in README / docs/architecture.md.
+- [ ] Run focused tests, CGO_ENABLED=0 go test ./..., and CGO_ENABLED=0 go vet ./...; record Actions outcomes without blocking the next increment.
+- Detailed plan: [769-stage-page-lifecycle-dom-change-network-hooks.md](development/769-stage-page-lifecycle-dom-change-network-hooks.md).
