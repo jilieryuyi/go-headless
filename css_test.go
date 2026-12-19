@@ -13326,3 +13326,47 @@ func TestCSSVarFallbackPreservesUnterminatedCommentLookingString(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSFunctionEndSkipsEscapedClosingDelimiters(t *testing.T) {
+	for _, input := range []string{
+		`var(--missing, token\)part)`,
+		`var(--missing, token\29 part)`,
+	} {
+		open := strings.IndexByte(input, '(')
+		got := findCSSFunctionEnd(input, open)
+		want := len(input) - 1
+		if got != want {
+			t.Errorf("findCSSFunctionEnd(%q) = %d, want %d", input, got, want)
+		}
+	}
+}
+
+func TestCSSVarFallbackPreservesEscapedClosingDelimiters(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#escaped-fallback-delimiters {
+				--escaped-paren: var(--missing, token\)part);
+				--escaped-hex: var(--missing, token\29 part);
+				--resolved-paren: var(--escaped-paren);
+				--resolved-hex: var(--escaped-hex);
+			}
+		</style></head><body><p id="escaped-fallback-delimiters"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#escaped-fallback-delimiters")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--escaped-paren": `token\)part`,
+		"--escaped-hex": `token\29 part`,
+		"--resolved-paren": `token\)part`,
+		"--resolved-hex": `token\29 part`,
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
