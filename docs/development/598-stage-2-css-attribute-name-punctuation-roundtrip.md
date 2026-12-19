@@ -12,8 +12,9 @@ Verify canonical attribute-name encoding can serialize every decoded attribute n
 ## Progress
 - [x] Reviewed `encodeCSSAttributeName` handling for punctuation and identifier-start rules.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate punctuation/name-start round-trip cases.
-- [ ] Fix serialization only if a demonstrated regression exists.
+- [x] Added `TestCSSAttributeNamePunctuationRoundTrip` in root `css_test.go` for digit-leading names and names containing brackets, parentheses, dots, hashes, and colons.
+- [x] Asserted matching and one class-level specificity component after canonical serialization/reparsing.
+- [x] No new encoder defect demonstrated; the Stage 591 identifier-position escaping fix handles these cases.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 599.
 
 ## Acceptance
@@ -22,4 +23,10 @@ Verify canonical attribute-name encoding can serialize every decoded attribute n
 - Specificity remains one class-level component for each attribute selector.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50452643613](https://github.com/jilieryuyi/go-headless/actions/runs/50452643613): queued.
+- CSS relative-selector Fuzz [50452643589](https://github.com/jilieryuyi/go-headless/actions/runs/50452643589): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 599.
