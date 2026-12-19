@@ -1,6 +1,6 @@
 # Stage 715 — CSS :lang() multi-range filtering in relational and structural selectors
 
-**Status: IN PROGRESS — plan archived before implementation**
+**Status: IMPLEMENTED — exact-head validation pending**
 
 ## Context
 
@@ -28,6 +28,6 @@ Direct :lang() coverage already exercises BCP 47 canonicalization, wildcard exte
 
 - [x] Audited direct multi-range and extended-filtering tests and prior relational/structural composition coverage.
 - [x] Archived Stage 715 plan before implementation.
-- [ ] Add multi-range relational and filtered structural regression coverage.
-- [ ] Review matcher behavior and correct only a reproduced defect.
-- [ ] Record exact-head Go test/vet and CSS fuzz outcomes.
+- [x] Added `TestCSSLangMultiRangeComposesThroughHasAndNthFilters` to root `css_test.go` (commit `a1ff93420d932dbc4eabf4c7109055c10af15291`).
+- [x] Audited existing range matching and composition paths; no production defect has been demonstrated yet.
+- [ ] Record exact-head Go test/vet and CSS fuzz outcomes; runs `50486558028` and `50486558006` are queued.
