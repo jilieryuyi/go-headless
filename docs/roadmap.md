@@ -7950,3 +7950,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified zero specificity, positive/negative matching, cascade precedence, and serialization filtering/round-trip.
 - [x] Kept test in root css_test.go; commit 838fba63d49e27f1cc86f58851d0aee5755bb710.
 - [ ] Exact-head Go/fuzz outcomes pending.
+
+
+## Stage 688 — :not(:is()) nested forgiving recovery and specificity
+- [ ] Cover :not(:is(...)) where the inner forgiving :is() contains a forbidden nested :has() branch and a surviving valid class branch.
+- [ ] Verify the invalid inner branch is discarded, while :not() correctly negates the surviving valid branch.
+- [ ] Verify specificity follows the surviving :is() maximum through :not(), without invalid nested relational specificity leakage.
+- [ ] Assert positive/negative matching, cascade precedence, and serialization round-trip.
+- [ ] Keep regression in root css_test.go; track exact-head Go/fuzz independently.
