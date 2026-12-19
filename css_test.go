@@ -23755,3 +23755,65 @@ func TestCSSLinkAndAnyLinkStaticApplicability(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSScopeHasAnchorContext verifies that :scope inside a :has() relative
+// selector refers to the :has() anchor rather than the document element.
+func TestCSSScopeHasAnchorContext(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+		#anchor:has(:scope > .child) { color: red; }
+		#anchor:has(:scope .deep) { outline-color: green; }
+		#neighbor:has(:scope > .child) { border-top-color: blue; }
+	</style></head><body>
+		<div id="anchor"><span class="child"></span><section><i class="deep"></i></section></div>
+		<div id="empty-anchor"></div>
+		<div id="neighbor"><span class="child"></span></div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	for _, tc := range []struct {
+		selector string
+		id string
+		want bool
+		specificity cssSpecificity
+	}{
+		{selector: `#anchor:has(:scope > .child)`, id: "anchor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
+		{selector: `#anchor:has(:scope .deep)`, id: "anchor", want: true, specificity: cssSpecificity{ids: 1, classes: 1, types: 0}},
+		{selector: `#empty-anchor:has(:scope > .child)`, id: "empty-anchor", want: false, specificity: cssSpecificity{ids: 1, classes: 2}},
+		{selector: `#empty-anchor:has(:scope .child)`, id: "empty-anchor", want: false, specificity: cssSpecificity{ids: 1, classes: 2}},
+		{selector: `#neighbor:has(:scope > .child)`, id: "neighbor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
+	} {
+		node := findCSSMatch(doc.root, "#"+tc.id)
+		if node == nil { t.Fatalf("missing fixture #%s", tc.id) }
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		selector := rules[0].selectors[0]
+		if got := selector.matches(node); got != tc.want {
+			t.Errorf("%q matches #%s = %v, want %v", tc.selector, tc.id, got, tc.want)
+		}
+		if got := selectorSpecificity(selector); got != tc.specificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.specificity)
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 ||
+			roundTrip[0].selectors[0].matches(node) != tc.want ||
+			selectorSpecificity(roundTrip[0].selectors[0]) != tc.specificity {
+			t.Errorf("round-trip %q did not preserve match and specificity", serialized)
+		}
+	}
+
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#anchor", "color", "red"},
+		{"#anchor", "outline-color", "green"},
+		{"#neighbor", "border-top-color", "blue"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
