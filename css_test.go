@@ -9336,7 +9336,7 @@ func TestCSSNamespaceDefaultExplicitEmptyAndWildcardElementSelectors(t *testing.
 	plain := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
 	svgGroup := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
 
-	rules := parseCSS(`@namespace "urn:svg"; @namespace m "urn:math";
+	rules := parseCSS(`@namespace "urn:svg"; @namespace svg "urn:svg"; @namespace m "urn:math";
 		rect { color: red; }
 		* { color: red; }
 		*|rect { color: red; }
