@@ -4800,10 +4800,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 487 — Stress custom-property cycle graph traversal on long chains
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Stress the iterative dependency graph with a 2,048-node prefix/cycle topology.
-- [ ] Verify exact cycle membership and disconnected graph isolation, including duplicate/missing references.
-- [ ] Keep CSS tests beside implementation in root `css_test.go`.
-- [ ] Record validation and exact-head CI independently; CI does not block Stage 488.
+- [x] Stress the iterative dependency graph with a 2,048-node prefix/cycle topology.
+- [x] Verify exact cycle membership, acyclic prefix exclusion, and isolated missing-reference component behavior, including duplicate/missing references.
+- [x] Keep CSS tests beside implementation in root `css_test.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go [50432367980](https://github.com/jilieryuyi/go-headless/actions/runs/50432367980) and CSS fuzz [50432368000](https://github.com/jilieryuyi/go-headless/actions/runs/50432368000) queued; CI does not block Stage 488.
 - Detailed record: [487-stage-2-css-cycle-graph-long-chain-stress.md](development/487-stage-2-css-cycle-graph-long-chain-stress.md).
