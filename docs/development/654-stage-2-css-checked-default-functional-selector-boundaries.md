@@ -18,3 +18,9 @@
 - [x] Add regression test(s) to root `css_test.go`.
 - [x] Update master plan and roadmap.
 - [ ] Verify exact-head CI and bounded CSS fuzz; record outcomes.
+
+
+## CI checkpoint
+- [x] Go test and vet steps passed on Ubuntu, macOS, and Windows (run `50463937633`; job cleanup was still finishing at the last check).
+- [ ] Bounded CSS fuzz workflow remains in progress (run `50463937622`).
+- [ ] Final workflow conclusions and exact-head follow-up pending.
