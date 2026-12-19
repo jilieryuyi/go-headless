@@ -3764,26 +3764,24 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 
 ## Incremental development plan — Stage 502
 
-### Stage 502 — Recover CSS var() fallback scanning around bad strings and comment-like text
+### Stage 502 — Preserve empty custom properties and CSS string/comment boundaries
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Inspected Stage 501 exact-head Go run [50436584075](https://github.com/jilieryuyi/go-headless/actions/runs/50436584075): Ubuntu and Windows failed; macOS remained queued. Failures include separate namespace/selector and custom-property/shorthand regressions; they do not block Stage 502.
-- [x] Reproduced the comment-like string boundary defect in `findCSSBlockEnd`: comment skipping ran before quote-state handling and could consume `/*` inside a CSS string.
-- [x] Reordered scanner handling so quoted strings and escapes are processed before comments.
-- [x] Added `TestCSSBlockEndPreservesCommentMarkersInsideStrings` in root `css_test.go` beside `css.go`.
-- [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` where execution is available; record limitations honestly.
-- [ ] Record exact-head Go and CSS Fuzz CI results. CI failures or queued jobs do not block Stage 503.
-- Detailed record: [502-stage-2-css-var-fallback-bad-string-comment-recovery.md](502-stage-2-css-var-fallback-bad-string-comment-recovery.md).
-
+- [x] Preserve empty/whitespace-only custom-property declarations while rejecting empty ordinary declarations.
+- [x] Treat empty ordinary-property `var()` substitutions as invalid at computed-value time.
+- [x] Fix stylesheet block scanning so quoted comment-like text is not consumed as a comment.
+- [x] Add colocated parser and scanner regressions in root `css_test.go`.
+- [ ] Run focused tests, full CGO-disabled tests, and vet; no local execution evidence is available.
+- [ ] Record exact-head Go/CSS Fuzz CI. CI failures do not block Stage 503.
+- Detailed record: [502-stage-2-css-empty-custom-property-values.md](502-stage-2-css-empty-custom-property-values.md).
 
 ## Incremental development plan — Stage 503
 
-### Stage 503 — Preserve explicitly empty custom-property values
-**Status: IMPLEMENTED; VALIDATION PENDING**
+### Stage 503 — Preserve escaped tokens in CSS border shorthand classification
+**Status: PLANNED**
 
-- [x] Trace `--name:` / whitespace-only custom-property declarations through declaration splitting, parsing, inheritance, and computed-style resolution.
-- [x] Preserve empty/whitespace-only custom-property declarations while continuing to reject empty ordinary-property declarations.
-- [x] Treat empty ordinary-property `var()` substitutions as invalid at computed-value time.
-- [x] Add a colocated parser regression in root `css_test.go`.
-- [ ] Validate exact-head Go and CSS Fuzz CI; failures do not block Stage 504.
-- Detailed record: [503-stage-2-css-empty-custom-property-values.md](503-stage-2-css-empty-custom-property-values.md).
+- [ ] Reproduce direct and variable-substituted escaped width keywords/dimensions.
+- [ ] Verify hexadecimal escape terminators, escaped whitespace, and malformed-token rejection.
+- [ ] Keep all tests in root `css_test.go`, beside `css.go`.
+- [ ] Record focused/full tests, vet, and exact-head Go/CSS Fuzz CI. CI failures do not block Stage 504.
+- Detailed record: [503-stage-2-css-border-shorthand-escaped-token-classification.md](503-stage-2-css-border-shorthand-escaped-token-classification.md).
