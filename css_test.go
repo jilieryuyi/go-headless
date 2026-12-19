@@ -29922,3 +29922,68 @@ func TestCSSDirAutoNestedBoundaryCrossDepthFirstStrongOrder(t *testing.T) {
 	require("div:not(:dir(ltr))", auto, true)
 	require("section:has(> div#cross-depth-auto:dir(rtl))", scope, true)
 }
+
+
+func TestCSSDirAutoLiveDeepDescendantFirstStrongMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="deep-mutation-scope">
+			<div id="deep-mutation-auto" dir="auto">
+				<div id="deep-mutation-level-one">
+					<div id="deep-mutation-level-two">
+						<span id="deep-mutation-first">123 !!!</span>
+					</div>
+				</div>
+				<span id="deep-mutation-later">English</span>
+			</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#deep-mutation-auto")
+	first := findCSSMatch(doc.root, "#deep-mutation-first")
+	later := findCSSMatch(doc.root, "#deep-mutation-later")
+	scope := findCSSMatch(doc.root, "#deep-mutation-scope")
+	if auto == nil || first == nil || later == nil || scope == nil ||
+		first.FirstChild == nil || first.FirstChild.Type != xhtml.TextNode ||
+		later.FirstChild == nil || later.FirstChild.Type != xhtml.TextNode {
+		t.Fatal("deep descendant directionality mutation fixtures not found")
+	}
+	firstText := first.FirstChild
+	laterText := later.FirstChild
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+
+	require(":dir(ltr)", auto, true)
+	require("div:is(:dir(ltr))", auto, true)
+	require("div:not(:dir(rtl))", auto, true)
+	require("section:has(> div#deep-mutation-auto:dir(ltr))", scope, true)
+
+	firstText.Data = "שלום"
+	require(":dir(rtl)", auto, true)
+	require(":dir(ltr)", auto, false)
+	require("section:has(> div#deep-mutation-auto:dir(rtl))", scope, true)
+
+	firstText.Data = "123 !!!"
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", auto, false)
+
+	firstText.Data = "Deep English"
+	require(":dir(ltr)", auto, true)
+	require("div:is(:dir(ltr))", auto, true)
+	require("div:not(:dir(rtl))", auto, true)
+
+	firstText.Data = "!!!"
+	laterText.Data = "שלום"
+	require(":dir(rtl)", auto, true)
+	require(":dir(ltr)", auto, false)
+	require("section:has(> div#deep-mutation-auto:dir(rtl))", scope, true)
+}
