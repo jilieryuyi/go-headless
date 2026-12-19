@@ -8721,3 +8721,34 @@ func TestCSSAtRuleNameRejectsMalformedTrailingEscape(t *testing.T) {
 		t.Fatalf("cssAtRuleName with trailing escape = %q, want empty", got)
 	}
 }
+
+
+func TestCSSNamespaceAtRuleAcceptsEscapedURLTokenCharacters(t *testing.T) {
+	for _, tc := range []struct {
+		statement string
+		wantURI   string
+	}{
+		{`@namespace svg url(urn:svg\20 v1)`, "urn:svg v1"},
+		{`@namespace svg url(urn:svg\28 v1\29)`, "urn:svg(v1)"},
+		{`@namespace svg url(urn:svg\22 v1)`, "urn:svg\"v1"},
+	} {
+		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(tc.statement)
+		if !ok || prefix != "svg" || uri != tc.wantURI || isDefault {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %q, %v, %v), want (svg, %q, false, true)", tc.statement, prefix, uri, isDefault, ok, tc.wantURI)
+		}
+	}
+}
+
+func TestCSSNamespaceAtRuleRejectsForbiddenRawURLTokenCharacters(t *testing.T) {
+	for _, statement := range []string{
+		`@namespace svg url(urn:svg value)`,
+		`@namespace svg url(urn:svg"value)`,
+		`@namespace svg url(urn:svg'value)`,
+		`@namespace svg url(urn:svg(value))`,
+		`@namespace svg url(urn:svg)value)`,
+	} {
+		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
+		}
+	}
+}
