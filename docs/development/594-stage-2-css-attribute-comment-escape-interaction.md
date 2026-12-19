@@ -1,25 +1,30 @@
 # Stage 594 — Attribute comment/escape interaction
 
 ## Goal
-Verify comment removal and CSS escape parsing compose safely in attribute selectors without repairing malformed tokens or corrupting valid escaped identifiers.
+Verify CSS comment removal around attribute selector tokens does not corrupt quoted strings or escaped identifiers, and malformed operator/flag sequences remain invalid.
 
 ## Scope
-- Comments adjacent to attribute operators and quoted values.
-- Comments adjacent to escaped delimiters and namespace separators.
-- Invalid token sequences must remain invalid after comment removal.
-- Keep tests in root `css_test.go`; production changes require a demonstrated conformance defect.
+- Comments adjacent to attribute names, operators, values, and flags.
+- Comment-like text inside quoted attribute values.
+- Comments between the characters of multi-character operators.
+- Unterminated comments/strings and malformed operator suffixes.
+- Escaped delimiters and namespace separators.
+- Keep tests in root `css_test.go`; production changes require a demonstrated conformance regression.
 
 ## Progress
-- [x] Reviewed comment removal and escape termination in attribute selector parsing.
-- [x] Archived this plan before implementation.
-- [ ] Add and validate comment/escape interaction cases.
-- [ ] Fix parser behavior only if a regression demonstrates a defect.
-- [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 595.
+- [x] Reviewed existing comment-boundary coverage in `TestCSSAttributeSelectorCommentBoundariesPreserveFlagsAndValues`, `TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade`, and namespace comment-boundary tests.
+- [x] Added `TestCSSAttributeCommentOperatorAndQuotedValueBoundaries` in root `css_test.go`.
+- [x] Covered malformed operator spacing, missing values, invalid suffixes, unterminated quoted values, valid comments between operator characters, and literal comment-like quoted text.
+- [x] Existing colocated tests cover escaped comment delimiters, unterminated comments, and namespace-prefix comments.
+- [x] No parser production defect demonstrated; no production change required.
+- [x] Test commit: `7fd6cbe70e36aac6fa3e797d83cadd4cf32cfa3b`.
+- [ ] Record exact-head Go/CSS Fuzz CI completion and local focused/full Go tests plus vet when available. CI failures/queue delays do not block Stage 595.
 
 ## Acceptance
-- Comments are removed only when they are actual CSS comments.
-- Escaped delimiters remain part of the identifier/value.
-- Comment stripping does not convert malformed selectors into valid selectors.
+- Comments are removed only where CSS tokenization requires.
+- Quoted comment-like text remains literal.
+- Valid escaped identifiers and namespace separators remain intact.
+- Malformed attribute selectors fail closed and do not suppress valid sibling selectors.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+REGRESSION TEST COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI/LOCAL TEST VALIDATION PENDING.
