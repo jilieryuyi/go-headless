@@ -29,6 +29,6 @@ Existing tests cover :lang() inheritance on foreign elements and HTML/XML langua
 - [x] Audited existing foreign-content language attribute and inheritance tests.
 - [x] Confirmed Stage 713 composition tests are colocated in root `css_test.go`.
 - [x] Archived Stage 714 plan before implementation.
-- [ ] Add mixed HTML/SVG language composition regression coverage.
-- [ ] Review matcher behavior and correct only a reproduced defect.
-- [ ] Record exact-head Go test/vet and fuzz outcomes.
+- [x] Added `TestCSSLangForeignContentComposesThroughHasAndNthFilters` to root `css_test.go` (latest test commit `63593978f308963ee09facd5333d1603a1f75b2f`).
+- [x] Reviewed namespace-aware language lookup paths; no production defect has yet been demonstrated, so production code remains unchanged.
+- [ ] Record exact-head Go test/vet and fuzz outcomes; no workflow run is visible for the latest test commit.
