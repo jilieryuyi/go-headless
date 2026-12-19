@@ -15,8 +15,9 @@ Exercise CSS escape decoding in namespace URI payloads when comment-like bytes a
 - [x] Added unquoted URL escape cases for slash and escaped closing parenthesis adjacent to comments.
 - [x] Added quoted URI coverage proving comment-like bytes remain literal after escape decoding.
 - [ ] Fix a production defect only if the new regression proves one.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 544.
+- [x] Exact-head Go run [4675](https://github.com/jilieryuyi/go-headless/actions/runs/50445621236) failed only on the Stage 541 escape-terminator fixture; no Stage 543-specific failure was reported.
+- [x] Exact-head CSS Fuzz run [778](https://github.com/jilieryuyi/go-headless/actions/runs/50445621187) was in progress at last check.
+- [ ] Revalidate after the Stage 541 fixture correction; failures or queue delays do not block Stage 544.
 
 ## Acceptance
 - Valid URI payloads decode to their expected namespace URI.
