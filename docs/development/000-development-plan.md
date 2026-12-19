@@ -6654,7 +6654,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 720
 - [x] Resolve dir=auto directionality for textarea text content while keeping nested textarea content out of ancestor first-strong scans.
 - [x] Verify input dir=auto uses its value attribute and first-strong bidi character; restrict this behavior to text/search/tel/url/email input states and invalid/missing type defaults.
-- [x] Cover LTR/RTL, neutral-only fallback, and input type-state boundaries.
+- [x] Cover LTR/RTL, neutral-only fallback, input type-state boundaries, and nested textarea exclusion.
 - [x] Keep tests in root css_test.go; production changes are limited to reproduced defects.
 - [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
 - Detailed record: [720-stage-2-css-dir-form-control-auto-direction.md](720-stage-2-css-dir-form-control-auto-direction.md).
@@ -6663,3 +6663,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Production updates in css.go: commits `56592a824ec4d892a55f05965ad091f77b2239f8`, `69e19eb2e66374298d654c298be1126fb12072e5`.
 - [x] Colocated regression tests in css_test.go: commit `3e7bcc8f7adff4db5253c9f0e7ca3215ca3f696b`.
 - [ ] Exact-head Go Test/Vet and bounded CSS fuzz pending.
+
+
+### Stage 720 validation checkpoint
+- [x] Initial Stage 720 Go Test/Vet run [50488093618](https://github.com/jilieryuyi/go-headless/actions/runs/50488093618) passed on Ubuntu, macOS, and Windows.
+- [ ] Follow-up nested-textarea regression commit `27c0b7654b524139abf52549357234acd4beef33` awaits exact-head CI.
+- [ ] CSS fuzz run [50488093620](https://github.com/jilieryuyi/go-headless/actions/runs/50488093620) remains in progress.
