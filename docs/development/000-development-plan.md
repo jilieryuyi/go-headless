@@ -7039,7 +7039,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Archive the nested-element mutation plan before implementation.
 - [x] Add root `css_test.go` coverage for appending an RTL element subtree, inserting an earlier LTR subtree, removing it, and removing the RTL subtree; verify the ancestor and existing inherited descendant update at each step (test commit `6ebce210f9c939026c0326306ea84bbd098f08ab`).
 - [x] Go Test/Vet [50496307857](https://github.com/jilieryuyi/go-headless/actions/runs/50496307857) passed.
-- [ ] CSS fuzz [50496307853](https://github.com/jilieryuyi/go-headless/actions/runs/50496307853) remains in progress.
+- [x] CSS fuzz [50496307853](https://github.com/jilieryuyi/go-headless/actions/runs/50496307853) passed.
 - Detailed record: [749-stage-2-css-dir-auto-nested-element-mutation.md](749-stage-2-css-dir-auto-nested-element-mutation.md).
 
 
@@ -7047,13 +7047,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive plan before implementation.
 - [x] Add composed-selector coverage for live `:dir(auto)` child-tree append/removal in root `css_test.go` (test commit `308babea67ce728902c5a76300d50c2457dff1ca`): `:is()`, `:not()`, inherited descendant matching, ancestor `:has()`, and filtered `:nth-child(... of ...)`.
-- [ ] Go Test/Vet [50496463437](https://github.com/jilieryuyi/go-headless/actions/runs/50496463437) and CSS fuzz [50496463392](https://github.com/jilieryuyi/go-headless/actions/runs/50496463392) remain in progress.
+- [x] Go Test/Vet [50496463437](https://github.com/jilieryuyi/go-headless/actions/runs/50496463437) passed.
+- [ ] CSS fuzz [50496463392](https://github.com/jilieryuyi/go-headless/actions/runs/50496463392) remains in progress.
 - Detailed record: [750-stage-2-css-dir-auto-child-tree-composed-selectors.md](750-stage-2-css-dir-auto-child-tree-composed-selectors.md).
 
 
 ## Incremental development plan — Stage 751
 
 - [x] Archive boundary-subtree plan before implementation.
-- [x] Add root `css_test.go` regression for dynamically inserting a Hebrew subtree, toggling a valid `dir=ltr` scan boundary, changing it to invalid (which must not block scanning), restoring the boundary, and removing the subtree; verify inherited descendant and ancestor `:has()` matching (test commit `06ede5c07728f33e6506d782c584ca9cd251df01`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [x] Add root `css_test.go` regression for dynamically inserting a Hebrew subtree, toggling a valid `dir=ltr` scan boundary, changing it to invalid (which must not block scanning), restoring the boundary, and removing the subtree; verify inherited descendant and ancestor `:has()` matching. Final detached-node assertion fix: `4be8144887d3c8946f16c5a71900cde5713ff034`.
+- [ ] Go Test/Vet [50496609537](https://github.com/jilieryuyi/go-headless/actions/runs/50496609537) queued; CSS fuzz [50496609496](https://github.com/jilieryuyi/go-headless/actions/runs/50496609496) in progress.
 - Detailed record: [751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md](751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md).
