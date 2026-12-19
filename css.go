@@ -2573,28 +2573,33 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 		}
 		return "ltr"
 	}
-	type directionNode struct {
-		node *xhtml.Node
-		root bool
+	if node.Type == xhtml.TextNode {
+		if direction := cssFirstStrongInText(node.Data); direction != "" {
+			return direction
+		}
 	}
-	// Use an explicit stack so deeply nested, untrusted DOM trees cannot
-	// exhaust the Go call stack. Push children in reverse order to retain
-	// the recursive walk's document-order (preorder) behavior.
-	stack := []directionNode{{node: node, root: true}}
+	type directionFrame struct {
+		nextChild *xhtml.Node
+	}
+	// Keep one frame per ancestor rather than pushing all siblings at once.
+	// This preserves preorder while bounding auxiliary state by DOM depth,
+	// even for elements with very wide child lists.
+	stack := []directionFrame{{nextChild: node.FirstChild}}
 	for len(stack) > 0 {
-		entry := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		current := entry.node
+		frame := &stack[len(stack)-1]
+		current := frame.nextChild
 		if current == nil {
+			stack = stack[:len(stack)-1]
 			continue
 		}
+		frame.nextChild = current.NextSibling
 		if current.Type == xhtml.TextNode {
 			if direction := cssFirstStrongInText(current.Data); direction != "" {
 				return direction
 			}
 			continue
 		}
-		if current.Type == xhtml.ElementNode && current.Namespace == "" && !entry.root {
+		if current.Type == xhtml.ElementNode && current.Namespace == "" {
 			tag := asciiLower(current.Data)
 			// Only HTML descendants create these directionality scan
 			// boundaries. The root itself is not excluded when computing
@@ -2619,9 +2624,7 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 				continue
 			}
 		}
-		for child := current.LastChild; child != nil; child = child.PrevSibling {
-			stack = append(stack, directionNode{node: child})
-		}
+		stack = append(stack, directionFrame{nextChild: current.FirstChild})
 	}
 	return "ltr"
 }
