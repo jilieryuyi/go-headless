@@ -19525,3 +19525,70 @@ func TestCSSNamespaceAliasFunctionalRoundTripCascade(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSAttributeNamespaceAliasRoundTrip verifies different prefixes bound
+// to one URI remain equivalent through nested selector serialization.
+func TestCSSAttributeNamespaceAliasRoundTrip(t *testing.T) {
+	const namespaces = `@namespace svg "urn:svg"; @namespace xlink "urn:xlink"; @namespace alt "urn:xlink";`
+	cases := []struct {
+		name     string
+		selector string
+		child    *xhtml.Node
+	}{
+		{
+			name: "is accepts either namespace alias",
+			selector: `section:has(> svg|use:is([xlink|href="#shape"], [alt|href="#other"]))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+				Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#shape"}},
+			},
+		},
+		{
+			name: "not uses alternate namespace alias",
+			selector: `section:has(> svg|use:not([alt|href="#missing"], .disabled))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+				Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#shape"}},
+			},
+		},
+		{
+			name: "nth child uses alternate namespace alias",
+			selector: `section:has(> li:nth-child(1 of [alt|href="#shape"]))`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode, Data: "li",
+				Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#shape"}},
+			},
+		},
+		{
+			name: "escaped local name keeps alias binding",
+			selector: `section:has(> svg|use[alt|view\42 ox="0 0 10 10"])`,
+			child: &xhtml.Node{
+				Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+				Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "viewBox", Val: "0 0 10 10"}},
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+			tc.child.Parent = parent
+			parent.FirstChild = tc.child
+			rules := parseCSS(namespaces+tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || !rules[0].selectors[0].matches(parent) {
+				t.Fatalf("original selector %q did not match", tc.selector)
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(parent) {
+				t.Fatalf("round-trip selector %q did not match", serialized)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(rules[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got, want := computeNodeStyle(parent, roundTrip)["color"], computeNodeStyle(parent, rules)["color"]; got != want {
+				t.Errorf("round-trip computed color = %q, want %q", got, want)
+			}
+		})
+	}
+}
