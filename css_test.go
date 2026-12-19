@@ -8841,3 +8841,25 @@ func TestCSSNamespaceQuotedURIAcceptsEscapedAndOppositeQuotes(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespaceAtRuleValidatesLeadingHyphenPrefixes(t *testing.T) {
+	for _, statement := range []string{
+		`@namespace - "urn:invalid";`,
+		`@namespace -1 "urn:invalid";`,
+	} {
+		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
+		}
+	}
+	for _, statement := range []string{
+		`@namespace -- "urn:double-hyphen";`,
+		`@namespace -svg "urn:hyphen-name";`,
+		`@namespace -\31 "urn:escaped-digit";`,
+	} {
+		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
+		if !ok || isDefault || uri == "" || prefix == "" {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %q, %v, %v), want valid prefixed namespace", statement, prefix, uri, isDefault, ok)
+		}
+	}
+}
