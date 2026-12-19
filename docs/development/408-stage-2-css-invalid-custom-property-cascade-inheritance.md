@@ -16,9 +16,10 @@ Verify that custom properties use the winning cascaded declaration before comput
 
 - [x] Confirmed Stage 407 test commit `ad48c343e838beb7e8757490fb889823fe0e1a5f` is on `main`; its Go CI and CSS fuzz runs are queued, and development continues independently.
 - [x] Inspected existing inherited-invalid-value coverage; it tests self/mutual cycles and missing references but does not explicitly test a winning invalid declaration suppressing a lower-priority valid local declaration.
-- [ ] Add root `css_test.go` integration coverage for invalid winning candidates across importance/source-order/specificity and inherited consumption.
-- [ ] Fix only demonstrated defects; run focused tests where execution is available and record exact-head CI/fuzz separately. CI does not block Stage 409.
+- [x] Add `TestCSSInvalidWinningCustomPropertyUsesInheritedValue` in root `css_test.go` (`e317181`, fixture precedence correction `59e6338`) covering higher specificity, later source order, `!important`, explicit inheritance, descendant consumption, and unrelated inherited custom properties.
+- [x] Existing cascade candidate selection and invalid-at-computed-value inheritance paths match the expected CSS behavior under code inspection; no `css.go` change was justified.
+- [ ] Verify Go CI and CSS fuzz for the final test commit; local Go tests/vet have not been run in this environment. CI does not block Stage 409.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
