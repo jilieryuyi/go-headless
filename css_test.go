@@ -10417,3 +10417,31 @@ func TestCSSComputedStyleResolvesEscapedCustomPropertyCycleNames(t *testing.T) {
 		t.Errorf("background-color = %q (present %v), want fallback orange after cyclic dependency", got, ok)
 	}
 }
+
+
+func TestCSSVarCommentsInsideArgumentNamesAreIgnored(t *testing.T) {
+	custom := map[string]string{"--theme": "teal"}
+	cases := []struct {
+		name, input, want string
+	}{
+		{name: "leading name comment", input: "var(/* leading */ --theme)", want: "teal"},
+		{name: "trailing name comment", input: "var(--theme /* trailing */, red)", want: "teal"},
+		{name: "comment between escaped name fragments", input: `var(--th/* join */\\65 me)`, want: "teal"},
+		{name: "missing name with comment before comma", input: "var(--missing /* note */, blue)", want: "blue"},
+		{name: "comment at fallback start", input: "var(--missing, /* fallback */ var(--theme))", want: "teal"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := resolveCSSVariables(tc.input, custom, nil)
+			if !ok || got != tc.want {
+				t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", tc.input, got, ok, tc.want)
+			}
+			if tc.name == "comment between escaped name fragments" {
+				refs := cssCustomPropertyReferences(tc.input)
+				if len(refs) != 1 || refs[0] != "--theme" {
+					t.Errorf("cssCustomPropertyReferences(%q) = %#v, want [--theme]", tc.input, refs)
+				}
+			}
+		})
+	}
+}
