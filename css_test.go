@@ -9546,3 +9546,133 @@ func TestCSSNamespaceBindingsAreSnapshottedPerRule(t *testing.T) {
 		t.Error("late namespace declaration retroactively changed an existing stylesheet binding")
 	}
 }
+
+
+func TestCSSNamespacePrefixIsolationAcrossEmbeddedStylesheets(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head>
+			<style>
+				@namespace p "http://www.w3.org/2000/svg";
+				p|rect { color: red; }
+			</style>
+			<style>
+				@namespace p "http://www.w3.org/1998/Math/MathML";
+				p|rect { background-color: blue; }
+				p|mi { color: purple; }
+			</style>
+		</head><body>
+			<svg><rect id="svg-target"></rect></svg>
+			<math><mi id="math-target"></mi></math>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	svgStyle, err := doc.ComputedStyle("#svg-target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := svgStyle.Get("color"); !ok || got != "red" {
+		t.Errorf("SVG stylesheet color = %q (present=%v), want red", got, ok)
+	}
+	if _, ok := svgStyle.Get("background-color"); ok {
+		t.Error("MathML stylesheet namespace leaked into SVG rule matching")
+	}
+
+	mathStyle, err := doc.ComputedStyle("#math-target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := mathStyle.Get("color"); !ok || got != "purple" {
+		t.Errorf("MathML stylesheet color = %q (present=%v), want purple", got, ok)
+	}
+	if _, ok := mathStyle.Get("background-color"); ok {
+		t.Error("SVG stylesheet namespace leaked into MathML rule matching")
+	}
+}
+
+func TestCSSNamespaceDefaultBindingsAreIsolatedAcrossStylesheets(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head>
+			<style>
+				@namespace "http://www.w3.org/2000/svg";
+				rect { color: red; }
+			</style>
+			<style>
+				@namespace "http://www.w3.org/1998/Math/MathML";
+				mi { color: blue; }
+			</style>
+		</head><body>
+			<svg><rect id="svg-default"></rect></svg>
+			<math><mi id="math-default"></mi></math>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id   string
+		want string
+	}{
+		{"svg-default", "red"},
+		{"math-default", "blue"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := style.Get("color"); !ok || got != tc.want {
+			t.Errorf("#%s color = %q (present=%v), want %q", tc.id, got, ok, tc.want)
+		}
+	}
+}
+
+func TestCSSCascadeOrderContinuesAcrossNamespaceIsolatedStylesheets(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head>
+			<style>
+				@namespace svg "http://www.w3.org/2000/svg";
+				svg|rect { color: red; }
+			</style>
+			<style>
+				@namespace svg "http://www.w3.org/2000/svg";
+				svg|rect { color: blue; }
+			</style>
+		</head><body><svg><rect id="cascade-target"></rect></svg></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#cascade-target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := style.Get("color"); !ok || got != "blue" {
+		t.Errorf("later stylesheet color = %q (present=%v), want blue", got, ok)
+	}
+}
+
+func TestCSSMalformedAndEmptyStylesheetsDoNotContaminateFollowingStylesheets(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head>
+			<style></style>
+			<style>/* comment-only stylesheet */</style>
+			<style>
+				@namespace p "urn:unfinished";
+				p|rect { color: red;
+			</style>
+			<style>
+				@namespace p "http://www.w3.org/2000/svg";
+				p|rect { color: green; }
+			</style>
+		</head><body><svg><rect id="recovery-target"></rect></svg></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#recovery-target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := style.Get("color"); !ok || got != "green" {
+		t.Errorf("stylesheet after malformed/empty predecessors color = %q (present=%v), want green", got, ok)
+	}
+}
