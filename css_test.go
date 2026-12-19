@@ -27633,6 +27633,15 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<input id="auto-input-text" type="text" dir="auto" value="שלום">
 			<input id="auto-input-search" type="search" dir="auto" value="שלום">
 			<input id="auto-input-email" type="email" dir="auto" value="שלום">
+			<input id="auto-input-hidden" type="hidden" dir="auto" value="שלום">
+			<input id="auto-input-password" type="password" dir="auto" value="שלום">
+			<input id="auto-input-submit" type="submit" dir="auto" value="שלום">
+			<input id="auto-input-reset" type="reset" dir="auto" value="שלום">
+			<input id="auto-input-button" type="button" dir="auto" value="שלום">
+			<input id="auto-input-tel" type="tel" dir="auto" value="שלום">
+			<input id="auto-input-tel-inherited" type="tel">
+			<input id="auto-input-tel-invalid-dir" type="tel" dir="invalid">
+			<input id="auto-input-tel-explicit-rtl" type="tel" dir="rtl">
 			<input id="auto-input-invalid-type" type="not-a-real-state" dir="auto" value="שלום">
 			<input id="auto-input-invalid-spaced-type" type=" password " dir="auto" value="שלום">
 			<input id="auto-input-password" type="password" dir="auto" value="שלום">
@@ -27722,9 +27731,17 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(rtl)", "auto-input-text", true},
 		{":dir(rtl)", "auto-input-search", true},
 		{":dir(rtl)", "auto-input-email", true},
+		{":dir(rtl)", "auto-input-hidden", true},
+		{":dir(rtl)", "auto-input-password", true},
+		{":dir(rtl)", "auto-input-submit", true},
+		{":dir(rtl)", "auto-input-reset", true},
+		{":dir(rtl)", "auto-input-button", true},
+		{":dir(rtl)", "auto-input-tel", true},
+		{":dir(ltr)", "auto-input-tel-inherited", true},
+		{":dir(ltr)", "auto-input-tel-invalid-dir", true},
+		{":dir(rtl)", "auto-input-tel-explicit-rtl", true},
 		{":dir(rtl)", "auto-input-invalid-type", true},
 		{":dir(rtl)", "auto-input-invalid-spaced-type", true},
-		{":dir(ltr)", "auto-input-password", true},
 		{":dir(ltr)", "auto-input-checkbox", true},
 		{":dir(ltr)", "auto-input-empty", true},
 		{":dir(rtl)", "auto-textarea", true},
