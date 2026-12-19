@@ -1770,7 +1770,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 203 — CSS :has() relative-selector list specificity maximum
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; TARGETED CASCADE REGRESSIONS PASS; FULL CI HAS OTHER FAILURES**
 
 - [x] Audit the helper's per-branch specificity calculation and synthetic-anchor exclusion.
 - [x] Add escaped-identifier multi-branch specificity regressions in root `css_test.go`.
@@ -4962,7 +4962,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Split candidate seeding and shorthand expansion into two passes; all expanded longhands now arbitrate against the complete authored candidate set.
 - [x] Added 128 repeated computed-style iterations for margin shorthand and important border-width cascade stability in root `css_test.go`.
 - [x] Corrected invalid expected values in cross-stylesheet and inheritance fixtures: the important shorthand consumes the later winning custom property (8px 9px), and children inherit `--spacing` from their nearest parent.
-- [ ] Track exact-head Go and CSS Fuzz CI; unrelated CI failures do not block Stage 502.
+- [x] Go [50436770602](https://github.com/jilieryuyi/go-headless/actions/runs/50436770602): the 128-iteration shorthand-cascade regression, border-width metadata test, cross-stylesheet shorthand test, and custom-property inheritance test no longer appear among Ubuntu/Windows failures. Full CI still fails on unrelated namespace, comment-removal, empty-var, overflow, escaped-identifier, and malformed-token tests; a separate `TestCSSVarBackedShorthandPreservesCascadeMetadata` selector-match fixture also fails.
+- [ ] CSS Fuzz [50436770582](https://github.com/jilieryuyi/go-headless/actions/runs/50436770582) is still running; CI does not block Stage 502.
 - Detailed record: [501-stage-2-css-var-shorthand-cascade-validation.md](development/501-stage-2-css-var-shorthand-cascade-validation.md).
 
 
