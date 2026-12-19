@@ -3686,8 +3686,10 @@ func parseCSSRelativeSelectorList(source string) ([]cssSelector, bool) {
 	if len(branches) == 0 { return nil, false }
 	selectors := make([]cssSelector, 0, len(branches))
 	for _, branch := range branches {
-		tokens, ok := tokenizeCSSSelector(trimCSSWhitespace(branch))
-		if !ok || len(tokens) == 0 { continue }
+		branch = trimCSSWhitespaceAndBoundaryComments(branch)
+		if branch == "" { return nil, false }
+		tokens, ok := tokenizeCSSSelector(branch)
+		if !ok || len(tokens) == 0 { return nil, false }
 		selector := cssSelector{}
 		first := tokens[0]
 		if len(first) == 1 && strings.ContainsRune(">+~", rune(first[0])) {
@@ -3716,13 +3718,13 @@ func parseCSSRelativeSelectorList(source string) ([]cssSelector, bool) {
 			pending = 0
 		}
 		if !validBranch || pending != 0 || len(selector.parts) < 2 || len(selector.combinators) != len(selector.parts)-1 {
-			continue
+			return nil, false
 		}
 		selectors = append(selectors, selector)
 	}
-	// :has() takes a forgiving relative-selector list: invalid branches are
-	// discarded, but the whole pseudo-class is invalid when none survive.
-	return selectors, len(selectors) > 0
+	// :has() takes an unforgiving relative-selector list: every branch must
+	// be valid, including branches that contain only whitespace or comments.
+	return selectors, len(selectors) == len(branches) && len(selectors) > 0
 }
 
 func serializeCSSRelativeSelectorList(selectors []cssSelector) string {
