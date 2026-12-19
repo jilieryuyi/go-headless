@@ -6776,3 +6776,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted four-cycle canonical stability, matching, specificity, and computed style.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - [Stage 619 — CSS namespaced comment selector serialization idempotence](development/619-stage-2-css-namespaced-comment-selector-idempotence.md)
+
+### Stage 618 — :nth-last-child() nested forgiving-filter round-trip
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added a colocated invalid-UTF-8 nested :is() filter test for :nth-last-child().
+- [x] Verified last-to-first sibling matching, parse/serialize/parse stability, specificity, and computed style.
+- [ ] Exact-head Go 50456561650 queued; CSS Fuzz 50456561663 in progress.
+- Detailed record: 618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md.
