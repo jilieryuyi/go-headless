@@ -4459,11 +4459,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [453-stage-2-css-var-comments-and-empty-fallback.md](development/453-stage-2-css-var-comments-and-empty-fallback.md).
 
 ### Stage 454 — CSS var() fallback comma and whitespace grammar
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit first top-level comma splitting and fallback whitespace handling.
-- [ ] Test multi-comma fallback payloads and preservation of nested function commas.
-- [ ] Test leading/trailing fallback whitespace and malformed custom-property names.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 455.
+- [x] Audit first top-level comma splitting and fallback whitespace handling.
+- [x] Add `TestCSSVarFallbackUsesFirstTopLevelComma` covering multi-comma fallback payloads, nested function commas, and ignoring fallback when the custom property exists.
+- [x] Test malformed custom-property names are invalid; whitespace-specific behavior deferred pending a spec-backed expectation.
+- [x] Keep tests in root `css_test.go`; no implementation change was required by this regression.
+- [ ] Focused/full tests and vet not independently run; exact test-head `e33f38e05b99cf8d55a360d5e70df264e9c4b343` CI: Go queued [50427254624](https://github.com/jilieryuyi/go-headless/actions/runs/50427254624); CSS has relative-selector fuzz queued [50427254718](https://github.com/jilieryuyi/go-headless/actions/runs/50427254718). CI does not block Stage 455.
 - Detailed record: [454-stage-2-css-var-fallback-comma-and-whitespace-grammar.md](development/454-stage-2-css-var-fallback-comma-and-whitespace-grammar.md).
