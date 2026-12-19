@@ -19,9 +19,11 @@ Ensure CSS selector tokenization rejects an unterminated comment instead of sile
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
 
-- [ ] Add unterminated-comment rejection tests.
-- [ ] Verify valid comments remain accepted.
-- [ ] Fix tokenizer if malformed selector prefixes are currently accepted.
-- [ ] Record exact-head CI outcomes.
+- [x] Add unterminated-comment rejection tests for direct and nested selector tokenization.
+- [x] Verify leading, inter-combinator, trailing, and adjacent compound comments remain accepted.
+- [x] Confirmed the tokenizer silently accepted an unterminated comment after a valid prefix; changed that branch to return a parse failure.
+- [x] Keep all CSS tests in root css_test.go beside css.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go and CSS Fuzz outcomes for implementation commit `f7666c72aa83f24f570f406d95b5804e31be8223`.
