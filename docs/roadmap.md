@@ -8851,3 +8851,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [ ] Stage 738 — add root-`bdi` `:dir(auto)` descendant-boundary coverage for special HTML elements, nested `bdi`, valid `dir` boundaries, and invalid `dir` eligibility. Record: [738-stage-2-css-dir-bdi-descendant-boundaries.md](development/738-stage-2-css-dir-bdi-descendant-boundaries.md).
+
+
+### Stage 738 — CSS :dir() live DOM mutation re-evaluation
+- [x] Verify text changes under `dir=auto` update LTR/RTL matches immediately.
+- [x] Verify nested `dir` boundaries can be changed and are re-evaluated.
+- [x] Verify input `value` mutation updates auto directionality.
+- [x] Verify ancestor `dir` mutation updates inherited descendant matching.
+- [x] Keep tests in root `css_test.go`; no production correction required.
+- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- Detailed record: [738-stage-2-css-dir-live-mutation.md](development/738-stage-2-css-dir-live-mutation.md).
