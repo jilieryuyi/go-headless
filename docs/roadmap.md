@@ -7186,3 +7186,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Corrected singleton matching expectation for the union of `:first-child` and `:last-child`.
 - [ ] Corrected-head validation pending.
+
+## Planned CSS selector progress — Stage 648
+
+- [ ] Exercise first/last/only-of-type structural states through functional selectors and relative matching.
+- [ ] Verify matching, specificity, serialization, and computed-style cascade.
+- [Stage 648 — Structural type pseudos through functional selectors](development/648-stage-2-css-structural-type-functional-selectors.md)
