@@ -7099,3 +7099,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added tests for form-state pseudos nested in `:has()` and `:nth-child(... of ...)`.
 - [x] Covered match sets, specificity, round-trip, and cascade.
 - [ ] Exact-head Go/vet/CSS fuzz validation pending.
+
+
+### Stage 642 CI correction
+
+- [x] Adjusted the disabled-control outline expectation because disabled controls also match `:optional`.
+- [ ] Corrected-head validation pending.
