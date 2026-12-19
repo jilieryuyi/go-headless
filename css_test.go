@@ -11459,19 +11459,14 @@ func TestCSSVarBorderShorthandCommentRemovalPreservesTokenBoundaries(t *testing.
 		t.Fatal(err)
 	}
 
-	for _, tc := range []struct {
-		id, want string
-	}{
-		{id: "joined"},
-		{id: "fallback-joined"},
-	} {
-		style, err := doc.ComputedStyle("#" + tc.id)
+	for _, id := range []string{"joined", "fallback-joined"} {
+		style, err := doc.ComputedStyle("#" + id)
 		if err != nil {
-			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
 		}
 		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
 			if got, ok := style.Get(property); ok {
-				t.Errorf("#%s comment-joined token unexpectedly expanded %s = %q", tc.id, property, got)
+				t.Errorf("#%s comment-joined token unexpectedly expanded %s = %q", id, property, got)
 			}
 		}
 	}
