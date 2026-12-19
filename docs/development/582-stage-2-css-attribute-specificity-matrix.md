@@ -12,9 +12,12 @@ Verify every attribute selector operator and namespace form contributes exactly 
 ## Progress
 - [x] Reviewed specificity handling for attribute selectors and namespace-qualified attributes.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate specificity matrix cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
-- [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 583.
+- [x] Added `TestCSSAttributeSelectorSpecificityMatrix` to root `css_test.go` covering presence, all six operators, `i`/`s` flags, named/wildcard/empty namespace prefixes, and serialization round-trips.
+- [x] Added a namespaced compound-selector assertion proving the type contributes one type-level component while the attribute contributes one class-level component.
+- [x] No production change indicated by the regression matrix; the existing specificity calculation satisfies the covered cases.
+- [x] Test change committed as `8e20e73e72936cfc93c6f8e786730f692eaec22c`.
+- [x] Exact-head CI inspected: Go run [50450584824](https://github.com/jilieryuyi/go-headless/actions/runs/50450584824) and CSS relative-selector Fuzz run [50450584817](https://github.com/jilieryuyi/go-headless/actions/runs/50450584817) are both queued.
+- [ ] Record eventual CI completion and run local focused/full Go tests and vet when an execution environment is available. CI queue/failure does not block Stage 583.
 
 ## Acceptance
 - Every attribute selector contributes one class-level component.
@@ -22,4 +25,4 @@ Verify every attribute selector operator and namespace form contributes exactly 
 - Specificity remains stable after canonical serialization.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTATION COMMITTED; CI QUEUED; LOCAL TEST/VET NOT RUN.
