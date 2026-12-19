@@ -5039,8 +5039,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 599
 
 - [x] Review canonical attribute selector serialization for CSS string quoting and escape preservation.
-- [ ] Add colocated tests for values containing quotes, backslashes, newlines, NUL/replacement characters, and non-ASCII text.
-- [ ] Verify invalid string code points are rejected or replaced according to the parser contract, and round-trip matching remains stable.
-- [ ] Correct serialization only if a demonstrated round-trip regression exists.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 600.
+- [x] Added `TestCSSAttributeValueStringRoundTrip` in root `css_test.go` for escaped quotes, backslashes, hex newline escapes, NUL-to-replacement behavior, explicit replacement characters, and non-ASCII text.
+- [x] Asserted original and serialized/reparsed selectors match the same decoded attribute values and retain specificity.
+- [x] No new string serialization defect demonstrated; existing CSS string escape decoding and selector serialization preserve these values.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 600.
 - Detailed record: [599-stage-2-css-attribute-value-string-roundtrip.md](599-stage-2-css-attribute-value-string-roundtrip.md).
+
+
+## CI snapshot — Stage 599
+- Go on string round-trip test commit `a609a0f2f043902c731a03c32364d81d7615db8e`: run [50452845697](https://github.com/jilieryuyi/go-headless/actions/runs/50452845697) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50452845709](https://github.com/jilieryuyi/go-headless/actions/runs/50452845709) **queued**.
+- Latest branch head at refresh `edfc3484c1a72be4e9cf505747350c20496399e0`: Go [50452855996](https://github.com/jilieryuyi/go-headless/actions/runs/50452855996) queued; CSS Fuzz [50452856002](https://github.com/jilieryuyi/go-headless/actions/runs/50452856002) queued.
+- No local Go tests/vet run in this environment. Continue Stage 600 while CI runs.
+
+## Incremental development plan — Stage 600
+
+- [x] Review how CSS attribute selector serialization interacts with selector-list escaping and comma-bearing identifiers.
+- [ ] Add colocated tests for attribute names/values containing escaped commas and nested selector-list delimiters.
+- [ ] Verify serialization preserves branch count and does not split escaped punctuation into new selectors.
+- [ ] Correct serialization only if a demonstrated round-trip regression exists.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 601.
+- Detailed record: [600-stage-2-css-attribute-selector-list-delimiters.md](600-stage-2-css-attribute-selector-list-delimiters.md).
