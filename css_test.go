@@ -18457,7 +18457,7 @@ func TestCSSNamespacedAttributeCascade(t *testing.T) {
 	if len(rules) != 6 {
 		t.Fatalf("parseCSS returned %d rules, want 6", len(rules))
 	}
-	if !rules[1].selectors[0].matches(node) || rules[3].selectors[0].matches(node) {
+	if !rules[1].selectors[0].matches(node) || rules[5].selectors[0].matches(node) {
 		t.Fatal("namespaced attribute matching or foreign-content case sensitivity is incorrect")
 	}
 	style := computeNodeStyle(node, rules)
