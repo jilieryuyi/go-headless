@@ -17446,3 +17446,45 @@ func TestCSSHasCommentForgivingRecovery(t *testing.T) {
 		}
 	})
 }
+
+
+// TestCSSAttributeNamespaceCommentBoundaries verifies comments adjacent to
+// namespace separators preserve named, escaped, wildcard, and empty namespaces.
+func TestCSSAttributeNamespaceCommentBoundaries(t *testing.T) {
+	svg := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Attr: []xhtml.Attribute{{Namespace: "urn:svg", Key: "href", Val: "#svg"}},
+	}
+	plain := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Attr: []xhtml.Attribute{{Key: "href", Val: "#plain"}},
+	}
+	rules := parseCSS(
+		`@namespace svg "urn:svg";`+
+			`[svg/* comment */|href] { color: red; }`+
+			`[sv\67 /* comment */|href] { color: blue; }`+
+			`[*/* comment */|href] { color: green; }`+
+			`[/* comment */|href] { color: black; }`,
+		0,
+	)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+	for index, tc := range []struct {
+		node *xhtml.Node
+		want bool
+	}{
+		{svg, true}, {plain, false},
+		{svg, true}, {plain, false},
+		{svg, true}, {plain, true},
+		{svg, false}, {plain, true},
+	} {
+		rule := index / 2
+		got := rules[rule].selectors[0].matches(tc.node)
+		if got != tc.want {
+			t.Errorf("rule %d match node namespace %q = %v, want %v", rule, tc.node.Attr[0].Namespace, got, tc.want)
+		}
+	}
+}
