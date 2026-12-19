@@ -18836,3 +18836,34 @@ func TestCSSAttributeValueFlagsWithNamespaces(t *testing.T) {
 		t.Error("empty namespace selector unexpectedly matched a namespaced attribute")
 	}
 }
+
+
+// TestCSSPrefixedAttributeNamespaceDistinguishesLiteralColon verifies XML
+// namespace-qualified attributes remain distinct from unqualified colon names.
+func TestCSSPrefixedAttributeNamespaceDistinguishesLiteralColon(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "p",
+		Attr: []xhtml.Attribute{
+			{Namespace: "xml", Key: "lang", Val: "en-US"},
+			{Key: "xml:lang", Val: "fr"},
+		},
+	}
+	rules := parseCSS(
+		`@namespace xml "http://www.w3.org/XML/1998/namespace";`+
+			`[xml|lang="en-US"] { color: red; }`+
+			`[xml|lang="fr"] { background-color: red; }`+
+			`[xml\:lang="fr"] { border-color: blue; }`+
+			`[xml\:lang="en-US"] { outline-color: blue; }`,
+		0,
+	)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+	want := []bool{true, false, true, false}
+	for i, rule := range rules {
+		if got := rule.selectors[0].matches(node); got != want[i] {
+			t.Errorf("selector %q match = %v, want %v", rule.selectors[0].parts, got, want[i])
+		}
+	}
+}
