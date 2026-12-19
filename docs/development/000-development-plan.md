@@ -3612,10 +3612,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 481
 
 ### Stage 481 — Resume shorthand component tokenization after CSS bad strings
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test `splitCSSWhitespace` recovery for LF, CR, and form-feed terminating bad strings.
-- [ ] Verify later top-level components separate while nested function contents remain grouped.
-- [ ] Preserve escaped-newline and ordinary quoted-string handling; keep tests in root `css_test.go` beside `css.go`.
-- [ ] Record focused/full tests, vet, and exact-head CI independently; CI does not block Stage 482.
+- [x] Add `TestCSSSplitWhitespaceResumesAfterBadStringNewlines` for LF, CR, and form-feed, nested `calc()` grouping, and shorthand expansion.
+- [x] Resume top-level whitespace tokenization after bad-string termination in `css.go`.
+- [x] Preserve escaped-newline and ordinary quoted-string behavior; tests remain in root `css_test.go` beside `css.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact test-head `340f5121c455d3ee03255deb7dad28e5a32fd5a7`: Go [50430991495](https://github.com/jilieryuyi/go-headless/actions/runs/50430991495) queued; CSS fuzz [50430991536](https://github.com/jilieryuyi/go-headless/actions/runs/50430991536). CI does not block Stage 482.
 - Detailed record: [481-stage-2-css-shorthand-tokenization-bad-string-recovery.md](development/481-stage-2-css-shorthand-tokenization-bad-string-recovery.md).
