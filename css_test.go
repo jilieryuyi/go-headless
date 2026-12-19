@@ -15394,3 +15394,53 @@ func TestCSSUnforgivingSelectorListRejectsCommentOnlyEdges(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSSelectorCommentsAdjacentToCombinators verifies comments disappear
+// without creating whitespace, while explicit combinators remain structural.
+func TestCSSSelectorCommentsAdjacentToCombinators(t *testing.T) {
+	for _, tc := range []struct {
+		name, source string
+		want         []string
+	}{
+		{name: "comment joins compound fragments", source: ".a/**/.b", want: []string{".a.b"}},
+		{name: "comment does not create descendant whitespace", source: "#a/**/#b", want: []string{"#a#b"}},
+		{name: "comment adjacent to child combinator", source: "#a/**/>/**/#b", want: []string{"#a", ">", "#b"}},
+		{name: "comment adjacent to adjacent sibling", source: "#a/**/+/**/#b", want: []string{"#a", "+", "#b"}},
+		{name: "comment adjacent to general sibling", source: "#a/**/~/**/#b", want: []string{"#a", "~", "#b"}},
+		{name: "real whitespace remains descendant combinator", source: "#a/**/ #b", want: []string{"#a", "#b"}},
+		{name: "whitespace and comments around combinator", source: "#a /* before */ > /* after */ #b", want: []string{"#a", ">", "#b"}},
+		{name: "escaped combinator adjacent to comment", source: "#a\\>b/**/+/**/#c", want: []string{"#a\\>b", "+", "#c"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := tokenizeCSSSelector(tc.source)
+			if !ok || !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", tc.source, got, ok, tc.want)
+			}
+		})
+	}
+}
+
+// TestCSSSelectorParserPreservesCommentAndCombinatorBoundaries verifies the
+// parser serializes comment removal without changing selector relationships.
+func TestCSSSelectorParserPreservesCommentAndCombinatorBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		source, want string
+	}{
+		{source: ".a/**/.b", want: ".a.b"},
+		{source: "#a/**/>/**/#b", want: "#a > #b"},
+		{source: "#a/**/+/**/#b", want: "#a + #b"},
+		{source: "#a/**/~/**/#b", want: "#a ~ #b"},
+		{source: "#a/**/ #b", want: "#a #b"},
+		{source: "#a /* before */ > /* after */ #b", want: "#a > #b"},
+	} {
+		selectors := parseSelectorList(tc.source)
+		if len(selectors) != 1 {
+			t.Errorf("parseSelectorList(%q) returned %d selectors, want 1", tc.source, len(selectors))
+			continue
+		}
+		if got := serializeCSSSelectorList(selectors); got != tc.want {
+			t.Errorf("serializeCSSSelectorList(%q) = %q, want %q", tc.source, got, tc.want)
+		}
+	}
+}
