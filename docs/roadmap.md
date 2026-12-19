@@ -6981,7 +6981,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added structural pseudo-class coverage with mixed text/comment/element siblings.
 - [x] Covered first/last/only child, first/last-of-type, nested `:has()`, `:is()`, and `:where()`.
 - [x] Asserted specificity, serialization round-trip, and computed styles.
-- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for cumulative commit `fd2487d9`.
+- [ ] CSS relative-selector fuzz pending.
 - [Stage 636 — Structural sibling pseudo-classes with mixed node siblings](development/636-stage-2-css-structural-pseudos-mixed-siblings.md)
 
 
@@ -6997,7 +6998,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added namespace-aware first/last/only-of-type structural pseudo-class coverage.
 - [x] Covered interleaved HTML, SVG, and MathML elements sharing the same local name.
 - [x] Asserted matching, specificity, serialization round-trip, and computed styles.
-- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for cumulative commit `fd2487d9`.
+- [ ] CSS relative-selector fuzz pending.
 - [Stage 637 — Namespace-aware structural of-type selectors](development/637-stage-2-css-namespace-structural-of-type.md)
 
 
