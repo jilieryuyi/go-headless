@@ -29,3 +29,10 @@ Add end-to-end regression coverage for `:read-only`, `:read-write`, and `:placeh
 ## Validation
 
 Exact-head Go and CSS fuzz CI pending.
+
+
+## Final validation
+
+- [x] `CGO_ENABLED=0 go test ./...` passed on Ubuntu, macOS, and Windows (Go run `50461727862`).
+- [x] `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Go run `50461727862`).
+- [x] All five bounded CSS fuzz steps passed (fuzz run `50461727860`).
