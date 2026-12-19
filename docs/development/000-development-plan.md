@@ -6749,3 +6749,18 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 722 validation update
 - [x] Exact-head Go Test/Vet [50488734403](https://github.com/jilieryuyi/go-headless/actions/runs/50488734403) passed on Ubuntu, macOS, and Windows.
 - [ ] CSS fuzz [50488734427](https://github.com/jilieryuyi/go-headless/actions/runs/50488734427) remains in progress.
+
+
+### Stage 721 validation closure
+- [x] Corrected-head Go Test/Vet [50488613755](https://github.com/jilieryuyi/go-headless/actions/runs/50488613755) passed on Ubuntu, macOS, and Windows.
+- [x] CSS fuzz [50488613788](https://github.com/jilieryuyi/go-headless/actions/runs/50488613788) completed successfully.
+
+### Stage 723 — CSS :dir() invalid attribute fallback
+- [x] Verify default LTR when no directionality declaration exists.
+- [x] Verify empty/whitespace-padded invalid `dir` values inherit the nearest valid ancestor without creating a scan boundary.
+- [x] Verify HTML `dir` names and values are ASCII case-insensitive.
+- [x] Verify foreign `dir`/ `Dir` spellings remain inert for HTML directionality (per Stage 722).
+- [x] Cover direct, functional, relational, filtered structural matching and cascade in root `css_test.go`.
+- [x] Go Test/Vet [50488645826](https://github.com/jilieryuyi/go-headless/actions/runs/50488645826) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz [50488645796](https://github.com/jilieryuyi/go-headless/actions/runs/50488645796) remains in progress.
+- Detailed record: [723-stage-2-css-dir-invalid-attribute-fallback.md](723-stage-2-css-dir-invalid-attribute-fallback.md).
