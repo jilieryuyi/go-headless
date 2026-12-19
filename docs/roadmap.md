@@ -8422,3 +8422,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added `:where(:lang())` foreign-namespace inheritance, zero-specificity, cascade, and round-trip coverage (commit `dff5b7af72e79c969da835fac425a27ec4c1f510`).
 - [x] Latest expanded-test run [50473483742](https://github.com/jilieryuyi/go-headless/actions/runs/50473483742): Ubuntu/macOS passed; Windows in progress.
 - [ ] CSS fuzz run [50473483752](https://github.com/jilieryuyi/go-headless/actions/runs/50473483752) in progress on a head including the production fix.
+
+
+## Stage 707 accepted
+- [x] Fixed-head Go test/vet run [50473483742](https://github.com/jilieryuyi/go-headless/actions/runs/50473483742) passed on Ubuntu, macOS, and Windows.
+- [x] Fixed-head CSS relative-selector fuzz run [50473483752](https://github.com/jilieryuyi/go-headless/actions/runs/50473483752) passed.
+- [x] Stage 707 accepted and archived.
+
+## Stage 708 — CSS :lang() extended language-range filtering
+- [x] Added tests for RFC 4647 extended filtering, wildcard subtags, empty ranges, singleton boundaries, and whitespace preservation.
+- [x] Implemented extended filtering and fixed selector normalization to preserve quoted wildcard/empty ranges.
+- [ ] Fixed-head Go test/vet and CSS fuzz CI pending; initial CI exposed an empty-range normalization regression that has since been fixed.
+- Detailed record: [708-stage-2-css-lang-extended-filtering.md](development/708-stage-2-css-lang-extended-filtering.md).
