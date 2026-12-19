@@ -8016,3 +8016,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 685 CI result
 - [x] Exact-head Go run 50468810869 on 8a8fb754a110d2c1cb50f94eaf4f307e0f288d45 passed test and vet on Ubuntu, macOS, and Windows.
 - [x] Exact-head CSS fuzz run 50468810908 completed successfully.
+
+
+### Stage 688 fixture follow-up
+- [x] Confirmed the first correction attempt had changed a different blocked-anchor fixture; the Stage 688 subject div now explicitly carries class .blocked in its own test block.
+- [x] Restored the unrelated Stage 685 descendant-only fixture to avoid unnecessary changes.
+- [x] Final fixture corrections committed as e331eb7458185c227d556388a50cc1debafa0675 and b32a4906f63d7dcd2da25d7be309df4ae7293f67.
+- [ ] Exact-head full-suite result pending.
