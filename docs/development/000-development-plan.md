@@ -3281,3 +3281,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Verify computed-style cascade prefers a more-specific namespace-qualified rule over a later less-specific rule.
 - [ ] Record focused/full tests, vet, and exact-head CI/fuzz. Stage 397 Go run [50418062850](https://github.com/jilieryuyi/go-headless/actions/runs/50418062850) remains queued and fuzz run [50418062839](https://github.com/jilieryuyi/go-headless/actions/runs/50418062839) remains in progress on `21ee32f`. Stage 398 code/test commit `a1d1d87810a3c9b6d77c91fef5a4b4740b6ce1f1`: Go run [50418218535](https://github.com/jilieryuyi/go-headless/actions/runs/50418218535) is queued and CSS fuzz run [50418218668](https://github.com/jilieryuyi/go-headless/actions/runs/50418218668) is in progress. CI does not block Stage 399.
 - Detailed record: [398-stage-2-css-namespace-combinators-and-specificity-cascade.md](398-stage-2-css-namespace-combinators-and-specificity-cascade.md).
+
+
+### Stage 399 — Nested CSS namespace functional selector lists
+
+- [x] Audit namespace propagation through nested functional pseudo-classes and relative selectors.
+- [x] Audit recursive specificity and selector-list parser behavior.
+- [ ] Add nested namespace matching, selector-list branch, and recursive specificity regressions in root `css_test.go`.
+- [ ] Fix defects revealed by tests; record exact-head Go CI, CSS fuzz, full tests, and vet. CI does not block Stage 400.
+- Detailed record: [399-stage-2-css-nested-namespace-functional-selector-lists.md](399-stage-2-css-nested-namespace-functional-selector-lists.md).
