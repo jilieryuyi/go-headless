@@ -8531,3 +8531,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Replaced property-absence assertion with value comparison because computed styles include initial values even when no selector matches.
 - [x] Latest correction commit: `46c928cfb1945137cc9b5cab92d409751c6da3f`.
 - [ ] Fresh exact-head Go test/vet and CSS fuzz runs are awaiting workflow dispatch.
+
+
+### Stage 713 — CSS :lang() relational and filtered structural composition
+- [ ] Cover inherited and explicitly empty language through :has() descendant matching.
+- [ ] Cover :nth-child(... of :lang(...)) sibling filtering.
+- [ ] Verify nested composition, specificity, serialization, and cascade.
+- [ ] Keep regressions in root css_test.go; production fixes require a reproduced defect.
+- [ ] Track Go test/vet and CSS fuzz independently.
+- Detailed record: [713-stage-2-css-lang-relational-and-filtered-structural-composition.md](development/713-stage-2-css-lang-relational-and-filtered-structural-composition.md).
