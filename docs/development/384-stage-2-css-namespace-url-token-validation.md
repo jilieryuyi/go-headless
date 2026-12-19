@@ -24,11 +24,11 @@ Reject malformed unquoted `url(...)` namespace URI payloads instead of accepting
 ## Progress
 
 - [x] Audit unquoted namespace URL parsing and identify missing URL-token validation.
-- [ ] Validate raw URL-token characters while preserving valid escapes.
+- [x] Validate raw URL-token characters while preserving valid escapes (`48ca5b0`, condition correction `420a7d4`).
 - [ ] Add colocated positive escaped and negative malformed URL-token regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing.
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `b08299cbb84831b04774f796c202e7e41d0d9dbe`.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-PLANNED; audit complete. Stage 383 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head validation pending. Stage 383 validation remains independently tracked.
