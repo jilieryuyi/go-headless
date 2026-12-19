@@ -832,10 +832,13 @@ func isUnsupportedCSSWideKeyword(value string) bool {
 }
 
 func validCSSPropertyValue(property, value string) bool {
+	parts := splitCSSWhitespace(value)
+	if property == "margin" || property == "padding" || property == "border-width" {
+		return len(parts) >= 1 && len(parts) <= 4
+	}
 	if property != "overflow" && property != "overflow-x" && property != "overflow-y" {
 		return true
 	}
-	parts := splitCSSWhitespace(value)
 	if len(parts) == 0 {
 		return false
 	}
