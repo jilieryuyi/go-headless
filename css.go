@@ -2415,7 +2415,7 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 				htmlLanguage, hasHTMLLanguage = attr.Val, true
 				continue
 			}
-			if attr.Namespace == "xml" && asciiLower(attr.Key) == "lang" ||
+			if attr.Namespace == "xml" && attr.Key == "lang" ||
 				attr.Namespace == "" && asciiLower(attr.Key) == "xml:lang" {
 				xmlLanguage, hasXMLLanguage = attr.Val, true
 			}
