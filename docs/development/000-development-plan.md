@@ -4688,8 +4688,22 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 583
 
 - [x] Review how attribute selector specificity composes inside functional pseudo-classes and `:has()`.
-- [ ] Add colocated tests for attribute selectors inside `:is()`, `:not()`, `:where()`, nth-child `of`, and `:has()`.
-- [ ] Verify max-argument specificity, zeroing behavior, and class-level contributions remain correct for nested attribute selectors.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 584.
+- [x] Added `TestCSSNestedAttributeSelectorSpecificity` in root `css_test.go` for `:is()`, `:not()`, `:where()`, nth-child/nth-last-child `of` filters, and `:has()`.
+- [x] Covered named namespace-qualified attributes and nested functional composition; no production defect was demonstrated.
+- [x] Archived detailed results. Test commit: `6fc328790390b04cae5a59cf8cbf9e68cbe08dd0`.
+- [x] Exact-head Go [50450661357](https://github.com/jilieryuyi/go-headless/actions/runs/50450661357) and CSS relative-selector Fuzz [50450661267](https://github.com/jilieryuyi/go-headless/actions/runs/50450661267) are queued. No local Go test/vet result is claimed.
 - Detailed record: [583-stage-2-css-nested-attribute-specificity.md](583-stage-2-css-nested-attribute-specificity.md).
+
+## CI snapshot — Stage 583
+- Go: [50450661357](https://github.com/jilieryuyi/go-headless/actions/runs/50450661357) **queued** on test commit `6fc328790390b04cae5a59cf8cbf9e68cbe08dd0`.
+- CSS relative-selector Fuzz: [50450661267](https://github.com/jilieryuyi/go-headless/actions/runs/50450661267) **queued** on the same commit.
+- No local Go test/vet result is claimed. Continue Stage 584 regardless of queue delay or CI failure.
+
+## Incremental development plan — Stage 584
+
+- [ ] Verify nested attribute-selector specificity survives selector-list serialization and parse/serialize/parse round-trips.
+- [ ] Cover `:is()`, `:not()`, `:where()`, nth-child/nth-last-child `of` filters, and `:has()` with attribute selectors.
+- [ ] Assert both specificity tuples and cascade-relevant selector semantics remain stable after round-trip.
+- [ ] Keep tests in root `css_test.go`; fix production behavior only when a regression demonstrates a defect.
+- [ ] Archive results, update the roadmap, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 585.
+- Detailed record: [584-stage-2-css-nested-attribute-specificity-roundtrip.md](584-stage-2-css-nested-attribute-specificity-roundtrip.md).
