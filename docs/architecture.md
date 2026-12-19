@@ -24,13 +24,19 @@ Browser
        ├─ bounded response buffering
        ├─ OnRequest(request, response snapshot)
        ├─ HTML5 parse -> candidate Document
-       ├─ create one Goja runtime for this navigation
+       ├─ create a candidate Goja runtime and document-bound DOM bridge
        ├─ install limited document / Element DOM bridge
        ├─ execute supported classic inline/external scripts in document order
        │    └─ external script GET -> bounded buffer -> OnRequest(request, response snapshot)
-       ├─ commit Document + URL/status/headers (only after scripts succeed)
+       ├─ commit Document + runtime/bridge + URL/status/headers (only after scripts succeed)
        ├─ dispatch queued JS-originated DOM changes -> OnChange(Document)
        └─ OnLoad(Page)
+
+Page.Eval(ctx, source)
+  └─ serialized execution in the active page-owned runtime
+       ├─ shared globals and DOM bridge from navigation scripts
+       ├─ context interruption and execution/source bounds
+       └─ queue Eval-originated DOM changes -> OnChange after Eval unlocks
 
 Page / Document
   └─ public Element mutation methods
@@ -81,3 +87,12 @@ Navigation -> HTML5 parser -> DOM tree
 ## Security
 
 This is experimental software, not a hardened sandbox. Applications processing untrusted URLs must supply a restricted HTTP transport, enforce destination allowlists, and apply network isolation. Future stylesheet/image/font loading must defend against private-network access, redirects, DNS rebinding, and resource exhaustion.
+
+
+## Persistent page JavaScript evaluation
+
+Each successful navigation builds a candidate Goja runtime and DOM bridge, executes supported classic scripts, and then publishes the Document and its matching runtime/bridge as one committed page state. Pages without executable scripts still receive an initialized realm. A script failure leaves the previously committed Document/runtime/bridge intact.
+
+`Page.Eval(ctx, source) (any, error)` runs source in the active realm, so globals created by navigation scripts and earlier Eval calls remain visible. Results use Goja's Go `Export` conversion; both JavaScript `null` and `undefined` convert to nil. Calls are serialized per Page because Goja runtimes are not concurrency-safe. Eval-triggered document mutations are collected during execution and dispatched through OnChange after the runtime lock is released, avoiding callback re-entry deadlocks.
+
+Eval honors the caller context and the same bounded execution duration and source-size ceiling used for classic scripts. It is intended for trusted application code only and is not a security sandbox. The current runtime still lacks modules, timers, event-loop scheduling, async task execution, fetch/XHR and full browser APIs.
