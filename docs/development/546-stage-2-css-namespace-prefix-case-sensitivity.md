@@ -16,13 +16,15 @@ Verify namespace prefixes retain CSS identifier case sensitivity from declaratio
 - [x] Added type-selector assertions for exact-case lookup and an undeclared case variant.
 - [x] Added attribute-selector assertions for exact-case lookup.
 - [x] No production-code defect demonstrated; exact-case map lookup behaves as expected.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 547.
 
 ## Acceptance
 - Prefixes `SVG` and `svg` can bind independently to distinct namespace URIs.
 - Type and attribute selectors match only the namespace associated with their exact-case prefix.
 - An undeclared case variant does not match.
+
+- [x] Exact-head Go run [4733](https://github.com/jilieryuyi/go-headless/actions/runs/50446206126) was queued on Ubuntu, Windows, and macOS at last check.
+- [x] Exact-head CSS Fuzz run [786](https://github.com/jilieryuyi/go-headless/actions/runs/50446206154) was in progress at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block the next stage.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
