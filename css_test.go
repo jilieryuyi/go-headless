@@ -20232,3 +20232,47 @@ func TestCSSFunctionalEscapedIdentifierRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+// TestCSSFunctionalEscapedIdentifierReplacementRoundTrip verifies CSS invalid
+// code points in hexadecimal identifier escapes normalize to U+FFFD and remain
+// matchable after nested functional-selector serialization.
+func TestCSSFunctionalEscapedIdentifierReplacementRoundTrip(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	child := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "bad�"}},
+	}
+	parent.AppendChild(child)
+
+	selectors := []string{
+		`section:has(> .bad\0 )`,
+		`section:has(> :is(.bad\110000, .fallback))`,
+	}
+	for _, sourceSelector := range selectors {
+		t.Run(sourceSelector, func(t *testing.T) {
+			rules := parseCSS(sourceSelector+` { color: purple; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", sourceSelector)
+			}
+			if !rules[0].selectors[0].matches(parent) {
+				t.Fatalf("original selector %q did not match replacement-character identifier", sourceSelector)
+			}
+
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: purple; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(parent) {
+				t.Errorf("round-trip selector %q did not match replacement-character identifier", serialized)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(rules[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(parent, roundTrip)["color"]; got != "purple" {
+				t.Errorf("round-trip computed color = %q, want purple", got)
+			}
+		})
+	}
+}
