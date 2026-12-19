@@ -5333,9 +5333,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Added tests for comments joining unquoted language identifiers and comments around comma-separated ranges.
-- [x] Added rejection tests for comment-only range members.
-- [x] Verified quoted comment-like bytes remain literal and invalid rather than being stripped into a valid range.
-- [x] Fixed the demonstrated defect by removing comments before language-range parsing with the quote/escape-aware shared helper.
-- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
+- [x] Added rejection tests for comment-only range members and quoted comment-like bytes.
+- [x] Added end-to-end `parseSelectorList` coverage for unquoted comment removal and quoted-string preservation.
+- [x] Fixed tokenizer quote tracking inside functional pseudo-class arguments, not only attribute selectors.
+- [x] Made language-range parsing remove comments with the quote/escape-aware shared helper.
+- [ ] Run focused/full Go tests and vet; exact-commit CI lookup for final test commit is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 532.
 - Detailed record: [531-stage-2-css-lang-comment-boundaries.md](development/531-stage-2-css-lang-comment-boundaries.md).
