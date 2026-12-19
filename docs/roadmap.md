@@ -4014,9 +4014,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 409 — CSS custom-property multi-level inheritance recovery
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit existing coverage: direct inherited invalid-value recovery and CSS-wide keywords are tested, but multi-level recovery across intermediate invalid overrides and multiple stylesheet blocks needs an explicit combined regression.
-- [ ] Add root `css_test.go` tests for invalid local overrides across multiple ancestor levels, `inherit`/`unset`/ `initial` boundaries, and later stylesheet declarations.
-- [ ] Fix only demonstrated defects; record local test/vet and exact-head Go CI/CSS fuzz independently. CI does not block Stage 410.
+- [x] Add `TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels` in root `css_test.go` (`61c758e`) for multi-level invalid-value recovery, `inherit`/`unset`/`initial`, and stylesheet source order.
+- [x] No implementation defect demonstrated; `css.go` unchanged.
+- [ ] Go CI [50420561435](https://github.com/jilieryuyi/go-headless/actions/runs/50420561435) and CSS fuzz [50420561476](https://github.com/jilieryuyi/go-headless/actions/runs/50420561476) queued; local Go tests/vet not run. CI does not block Stage 410.
 - Detailed record: [409-stage-2-css-custom-property-multi-level-inheritance-recovery.md](development/409-stage-2-css-custom-property-multi-level-inheritance-recovery.md).
