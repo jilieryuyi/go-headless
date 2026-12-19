@@ -255,6 +255,28 @@ func cssAtRuleName(statement string) string {
 	return name
 }
 
+func decodeCSSURLToken(source string) (string, bool) {
+	for i := 0; i < len(source); {
+		if source[i] == '\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 || next > len(source) {
+				return "", false
+			}
+			i = next
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(source[i:])
+		if r == utf8.RuneError && size == 1 {
+			return "", false
+		}
+		if isCSSWhitespace(r) || r == '"' || r == '\'' || r == '(' || r == ')' || unicode.IsControl(r) {
+			return "", false
+		}
+		i += size
+	}
+	return decodeCSSIdentifier(source)
+}
+
 func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, ok bool) {
 	name, keywordEnd := cssAtRuleNameToken(statement)
 	if name != "namespace" { return "", "", false, false }
@@ -279,7 +301,7 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 			if value == "" {
 				return "", "", false, false
 			}
-			uri, ok = decodeCSSIdentifier(value)
+			uri, ok = decodeCSSURLToken(value)
 		}
 		return prefix, uri, isDefault, ok
 	}
