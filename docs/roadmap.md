@@ -7514,3 +7514,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 661 initial Go run 5721 exposed an ID-qualified test-selector fixture error on Ubuntu, macOS, and Windows; no production-code defect was established.
 - [x] Corrected the selector fixture and added independent descendant/general-sibling and adjacent/general-sibling regression coverage.
 - [ ] Re-check corrected-head Go matrix and CSS fuzz runs; CI queue/failure does not pause Stage 662 work.
+
+
+### Stage 662 adjacent-branch boundary assertion
+- [x] Added a negative case where `.adjacent` exists only on a later sibling while a general-sibling branch forces traversal across the sibling region; the adjacent branch must not match it.
+- [x] Verified this case alongside combined, adjacent-only, general-only, and neither-match cases.
+- [ ] Corrected-head Go test/vet and bounded CSS fuzz verification pending.
+
+## Stage 663 — CSS :has() relative-branch order invariance
+- [ ] Verify reversing mixed relative-selector branches preserves match results.
+- [ ] Verify branch-order permutations preserve maximum-argument specificity.
+- [ ] Cover descendant, adjacent-sibling, and general-sibling region combinations without duplicating fixtures unnecessarily.
+- [ ] Keep all regression tests in root `css_test.go`.
+- [ ] Run exact-head Go test/vet and bounded CSS fuzz; record outcomes separately.
