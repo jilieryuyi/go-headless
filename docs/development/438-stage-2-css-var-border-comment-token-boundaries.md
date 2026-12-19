@@ -19,10 +19,11 @@ Verify that CSS comment removal preserves token adjacency semantics before borde
 - [x] Audit `stripCSSComments`: comments are removed without synthesizing whitespace.
 - [x] Audit `splitCSSWhitespace`: only actual CSS whitespace separates top-level components.
 - [x] Audit `expandCSSDeclaration`: border width extraction operates on the post-substitution token list.
-- [ ] Add direct and fallback comment/token adjacency regression cases in root `css_test.go`.
-- [ ] Fix only demonstrated behavior gaps; record focused/full tests and vet when execution evidence is available.
+- [x] Add `TestCSSVarBorderShorthandCommentRemovalPreservesTokenBoundaries` in root `css_test.go` for comment-joined tokens, comment-adjacent whitespace, and both cases through variable fallback.
+- [x] Source audit confirms comment removal does not synthesize whitespace and the existing tokenizer preserves the expected boundaries; no `css.go` change was justified by this matrix.
+- [ ] Record focused/full tests and vet when execution evidence is available.
 - [ ] Record exact-head Go CI and CSS fuzz results independently.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
