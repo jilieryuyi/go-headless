@@ -5571,3 +5571,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted matching, maximum-branch specificity, serialization round-trip, and cascade precedence.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 636.
 - Detailed record: [635-stage-2-css-nth-filter-has-specificity.md](635-stage-2-css-nth-filter-has-specificity.md).
+
+
+## Cross-platform validation update — 2026-12-19
+
+- [x] Go tests passed on Ubuntu, Windows, and macOS for cumulative commit `52b3842b1a58f7f0b56df3103ded3171b196b249`.
+- [x] `go vet` passed on Ubuntu, Windows, and macOS for the same commit.
+- [x] This validated the accumulated CSS test changes through Stage 634, including the corrected Stage 623 namespaced-attribute fixtures.
+- [ ] CSS relative-selector fuzz workflow for that commit remained in progress at the last check.
+- [ ] Stage 635 and later changes require their own exact-head validation.
