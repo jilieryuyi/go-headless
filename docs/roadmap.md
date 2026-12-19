@@ -7304,3 +7304,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover missing/empty/non-empty values, textarea text content, and SVG namespace exclusion.
 - [x] Assert functional matching, specificity, serialization round-trip, and cascade in root `css_test.go`.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+
+### Stage 653 CI correction
+- [x] Fixed the incomplete expected match set for the additional scoped eligible input fixture; no production code change.
+- [ ] Corrected-head Go test/vet and CSS fuzz verification pending.
