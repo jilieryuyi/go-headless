@@ -4496,8 +4496,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 571
 
 - [x] Review how forgiving `:has()` branch recovery interacts with comments containing commas and unmatched delimiters.
-- [ ] Add colocated tests proving comments containing commas, parentheses, and invalid pseudo-like fragments do not invalidate neighboring valid relative-selector branches.
-- [ ] Verify an unterminated comment invalidates the affected selector safely and does not leak a partially parsed branch.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 572.
+- [x] Added `TestCSSHasCommentForgivingRecovery` in root `css_test.go`, covering comments with commas, unmatched parentheses, and fake pseudo fragments alongside a valid sibling relative branch.
+- [x] Verified the valid `.target` branch still matches and an unterminated comment rejects the containing selector.
+- [x] No production change indicated; existing comment skipping and malformed-function handling already fail safely.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 572.
 - Detailed record: [571-stage-2-css-has-comment-forgiving-recovery.md](571-stage-2-css-has-comment-forgiving-recovery.md).
+
+
+## CI snapshot — Stage 571
+- Go on test commit `844f0de068cb63e0f3f69b3569d1cfa875edb76e`: run [50449734877](https://github.com/jilieryuyi/go-headless/actions/runs/50449734877) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50449734907](https://github.com/jilieryuyi/go-headless/actions/runs/50449734907) **queued**.
+- Stage 570 Go [50449661315](https://github.com/jilieryuyi/go-headless/actions/runs/50449661315) queued; CSS Fuzz [50449661450](https://github.com/jilieryuyi/go-headless/actions/runs/50449661450) in progress.
+- No local Go test/vet result is claimed. Continue Stage 572 while CI runs.
+
+## Incremental development plan — Stage 572
+
+- [x] Review attribute-selector matching and comment-normalization coverage added in Stages 565–567.
+- [ ] Add colocated tests for comments around attribute namespace separators and escaped namespace prefixes.
+- [ ] Verify comment removal does not merge namespace tokens incorrectly or alter wildcard/empty namespace semantics.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 573.
+- Detailed record: [572-stage-2-css-attribute-namespace-comments.md](572-stage-2-css-attribute-namespace-comments.md).
