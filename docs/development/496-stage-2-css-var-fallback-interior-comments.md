@@ -15,8 +15,8 @@ Correct the Stage 495 over-broad comment removal. The fallback parser must trim 
 ## Progress
 
 - [x] CI exposed existing parser contract failures: `TestCSSFunctionEndIgnoresCommentedDelimiters` expects interior fallback comments to survive argument splitting.
-- [ ] Implement boundary-only comment trimming.
-- [ ] Add focused helper and parser regression tests.
+- [x] Added `trimCSSWhitespaceAndBoundaryComments` and applied it only to the fallback segment; custom-property names retain comment elision.
+- [x] Added colocated tests for multiple leading/trailing comments, interior comments, nested function comments, quoted markers, and complete fallback parsing.
 - [ ] Record exact-head Go and CSS Fuzz CI status.
 
 ## Status
