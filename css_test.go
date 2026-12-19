@@ -20228,3 +20228,52 @@ func TestCSSNamespacedAttributeASCIICaseSensitivity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNamespacedEscapedAttributeSelectorModifiers(t *testing.T) {
+	const namespaces = `@namespace u "urn:unicode";`
+	cases := []struct {
+		name     string
+		value    string
+		selector string
+		want     bool
+	}{
+		{name: "uppercase literal i modifier", value: "alpha", selector: `[u|data-label="ALPHA" I]`, want: true},
+		{name: "escaped i modifier in quoted selector", value: "alpha", selector: `[u|data-label="ALPHA" \\69 ]`, want: true},
+		{name: "escaped s modifier in quoted selector", value: "alpha", selector: `[u|data-label="ALPHA" \\73 ]`, want: false},
+		{name: "escaped i modifier in unquoted selector", value: "alpha", selector: `[u|data-label=ALPHA \\69 ]`, want: true},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Namespace: "urn:unicode", Key: "data-label", Val: tc.value}},
+			}
+			source := namespaces + tc.selector + ` { color: navy; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			if got := original[0].selectors[0].matches(node); got != tc.want {
+				t.Fatalf("original selector match = %t, want %t", got, tc.want)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: navy; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := roundTrip[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("round-trip selector %q match = %t, want %t", serialized, got, tc.want)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(node, roundTrip)["color"]; got != map[bool]string{true: "navy", false: ""}[tc.want] {
+				t.Errorf("round-trip computed color = %q, want match=%t", got, tc.want)
+			}
+		})
+	}
+}
