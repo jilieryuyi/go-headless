@@ -33,3 +33,9 @@ The :dir() pseudo-class now matches resolved LTR/RTL directionality and has cove
 - [x] Current parser correctly canonicalizes case/escapes/comments and rejects invalid forms; forgiving `:is()` preserves the valid alternative, so no production change was required.
 - [x] Go Test/Vet run `50489470918` passed on Ubuntu, macOS, and Windows.
 - [ ] CSS fuzz run `50489470936` remains in progress.
+
+
+## Validation
+- [ ] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz.
+- No production changes have been made; implementation changes will be considered only if the new regressions reproduce a defect.
