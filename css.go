@@ -4023,10 +4023,26 @@ func findCSSCustomPropertyCycles(custom map[string]string) map[string]bool {
 // cssCustomPropertyReferences extracts var() references without interpreting
 // quoted or escaped text. It scans inside fallback arguments as well.
 
+// skipCSSComment advances over a CSS comment. An unterminated comment consumes
+// the remainder of the input, matching CSS comment tokenization at EOF.
+func skipCSSComment(source string, start int) (int, bool) {
+	if start < 0 || start+1 >= len(source) || source[start] != '/' || source[start+1] != '*' {
+		return start, false
+	}
+	if end := strings.Index(source[start+2:], "*/"); end >= 0 {
+		return start + 2 + end + 2, true
+	}
+	return len(source), true
+}
+
 func cssCustomPropertyReferences(value string) []string {
 	var references []string
 	for i := 0; i < len(value); {
 		ch := value[i]
+		if next, comment := skipCSSComment(value, i); comment {
+			i = next
+			continue
+		}
 		if ch == '"' || ch == 39 {
 			quote := ch
 			i++
@@ -4100,6 +4116,10 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 	var out strings.Builder
 	for i := 0; i < len(value); {
 		ch := value[i]
+		if next, comment := skipCSSComment(value, i); comment {
+			i = next
+			continue
+		}
 		// var() is not evaluated inside quoted strings or escaped identifiers.
 		if ch == '"' || ch == 39 {
 			quote := ch
@@ -4158,6 +4178,10 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 func containsCSSVarFunction(value string) bool {
 	for i := 0; i < len(value); {
 		ch := value[i]
+		if next, comment := skipCSSComment(value, i); comment {
+			i = next
+			continue
+		}
 		if ch == '"' || ch == '\'' {
 			quote := ch
 			i++
@@ -4246,10 +4270,21 @@ func findCSSVarFunctionOpen(source string, start int) (int, bool) {
 		}
 		end += size
 	}
-	if end == start || end >= len(source) || source[end] != '(' {
+	if end == start {
 		return -1, false
 	}
-	decoded, ok := decodeCSSIdentifier(source[start:end])
+	identifierEnd := end
+	for end < len(source) {
+		next, comment := skipCSSComment(source, end)
+		if !comment {
+			break
+		}
+		end = next
+	}
+	if end >= len(source) || source[end] != '(' {
+		return -1, false
+	}
+	decoded, ok := decodeCSSIdentifier(source[start:identifierEnd])
 	if !ok || asciiLower(decoded) != "var" {
 		return -1, false
 	}
