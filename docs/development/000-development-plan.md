@@ -6065,3 +6065,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 658 CI checkpoint
 - [x] Go test/vet passed on all three platforms (run `50464948247`).
 - [ ] Bounded CSS fuzz run `50464948256` remains in progress.
+
+
+## Incremental development plan — Stage 659
+- [x] Record static hyperlink applicability and unvisited-history limitation.
+- [x] Add tests for anchors, areas, stylesheet links, empty/missing href, non-link elements, and SVG lookalikes.
+- [x] Implement `:link` and `:any-link` parser/matcher support in `css.go`.
+- [x] Assert functional composition, specificity, serialization, and computed-style cascade in root `css_test.go`.
+- [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
+- Detailed plan: [659-stage-2-css-link-any-link-pseudo-classes.md](659-stage-2-css-link-any-link-pseudo-classes.md).
