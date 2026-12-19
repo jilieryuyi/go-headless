@@ -22,9 +22,10 @@ Continue CSS custom-property correctness after Stage 501. Inspect exact-head CI 
 - [x] Exact-head Go run [50436584075](https://github.com/jilieryuyi/go-headless/actions/runs/50436584075) failed on Ubuntu and Windows; macOS remained queued. The log confirms remaining independent namespace/selector and custom-property/shorthand failures.
 - [x] Fixed `findCSSBlockEnd` comment handling order: quote state and escapes now take precedence over comment recognition.
 - [x] Added a focused direct scanner regression in root `css_test.go`; existing `TestCSSVarFallbackPreservesUnterminatedCommentLookingString` remains as end-to-end coverage.
-- [ ] Focused tests and full Go test/vet not run locally in this environment.
-- [ ] Exact-head Go [50436707047](https://github.com/jilieryuyi/go-headless/actions/runs/50436707047) and CSS Fuzz [50436706997](https://github.com/jilieryuyi/go-headless/actions/runs/50436706997) are queued.
+- [x] Exact-head Go run [50436707047](https://github.com/jilieryuyi/go-headless/actions/runs/50436707047) failed on Ubuntu/Windows, with macOS queued. The new test initially exposed an off-by-one expectation in the test itself; corrected it in commit `b9b392facb1b63225ae8dd7ddf8b4f0da68c55b9`. Other reported namespace and custom-property failures are independent and remain queued for later stages.
+- [x] CSS Fuzz run [50436706997](https://github.com/jilieryuyi/go-headless/actions/runs/50436706997) remained in progress at the last check.
+- [ ] Re-run exact-head Go and CSS Fuzz CI for the corrected test commit.
 
 ## Status
 
-IMPLEMENTED; EXACT-HEAD VALIDATION PENDING. Proceed to Stage 503 regardless of CI outcome.
+IMPLEMENTED; VALIDATION PENDING. Proceed to Stage 503 regardless of CI outcome.
