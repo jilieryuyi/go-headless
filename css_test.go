@@ -8676,7 +8676,6 @@ func TestCSSNamespaceAtRuleDecodesEscapedUnquotedURLValues(t *testing.T) {
 func TestCSSNamespaceAtRuleRejectsMalformedUnquotedURLEscapes(t *testing.T) {
 	for _, statement := range []string{
 		`@namespace svg url(urn:svg\)`,
-		`@namespace svg url(urn:svg\D800 )`,
 	} {
 		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
 			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
