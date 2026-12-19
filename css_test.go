@@ -22915,7 +22915,7 @@ func TestCSSEnabledDisabledFunctionalSelectorsAndCascade(t *testing.T) {
 	cases := []struct { selector string; wantIDs map[string]bool; wantSpecificity cssSpecificity }{
 		{selector: `input:is(:enabled, :disabled)`, wantIDs: map[string]bool{"first-legend-input": true, "fieldset-disabled-input": true, "later-legend-input": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
 		{selector: `input:where(:disabled)`, wantIDs: map[string]bool{"fieldset-disabled-input": true, "later-legend-input": true}, wantSpecificity: cssSpecificity{types: 1}},
-		{selector: `input:not(:disabled)`, wantIDs: map[string]bool{"first-legend-input": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `input:not(:disabled)`, wantIDs: map[string]bool{"first-legend-input": true, "svg-input": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
 		{selector: `form:has(> fieldset:disabled)`, wantIDs: map[string]bool{"form": true}, wantSpecificity: cssSpecificity{classes: 1, types: 2}},
 		{selector: `option:is(:enabled, :disabled)`, wantIDs: map[string]bool{"disabled-select-option": true, "disabled-optgroup-option": true, "enabled-option": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
 		{selector: `option:where(:disabled)`, wantIDs: map[string]bool{"disabled-optgroup-option": true}, wantSpecificity: cssSpecificity{types: 1}},
