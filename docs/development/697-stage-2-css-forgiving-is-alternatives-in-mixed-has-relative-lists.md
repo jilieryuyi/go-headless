@@ -1,0 +1,33 @@
+# Stage 697 — Forgiving :is() alternatives in mixed :has() relative-selector lists
+
+**Status: PLANNED**
+
+## Context
+
+Stages 694–696 cover nested functional selectors in sibling-relative `:has()` branches and fallback matching. This increment checks the boundary between two different list grammars: nested `:is()` arguments are forgiving, while the top-level relative-selector list passed to `:has()` is unforgiving.
+
+## Scope and acceptance criteria
+
+- [ ] Add a mixed relative list containing adjacent-sibling (`+`) and general-sibling (`~`) branches.
+- [ ] Put syntactically invalid alternatives beside valid alternatives inside each nested `:is()`; invalid alternatives must be discarded without invalidating the containing branch.
+- [ ] Verify valid alternatives match in both sibling regions, and negative fixtures do not match when no valid alternative matches.
+- [ ] Verify an invalid top-level `:has()` relative-list branch still invalidates the entire functional selector.
+- [ ] Verify `:has()` maximum specificity is calculated from the surviving valid alternatives.
+- [ ] Verify cascade precedence and selector serialization round-trip/idempotence.
+- [ ] Keep tests beside the CSS implementation in root `css_test.go`.
+- [ ] Record exact-head Go test/vet and bounded CSS fuzz outcomes independently.
+
+## Implementation plan
+
+1. Inspect the current `:is()` normalizer, relative-selector-list parser, matcher, specificity calculator, and serializer.
+2. Add focused regression fixtures to root `css_test.go`.
+3. Run the relevant CI workflows; if a failure exposes a code defect, fix it in `css.go` and retain the regression.
+4. Update this record, `docs/development/000-development-plan.md`, and `docs/roadmap.md` with results and the next increment.
+
+## Progress
+
+- [x] Stage scope recorded before implementation.
+- [ ] Regression tests committed.
+- [ ] Production fix (only if required by a demonstrated defect).
+- [ ] Exact-head Go test/vet and CSS fuzz results recorded.
+- [ ] Stage accepted.
