@@ -5689,3 +5689,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Cover `:lang()` within `:is()`, `:where()`, and `:not()` with matching, specificity, serialization, and cascade assertions.
 - [ ] Exact-head Go tests/vet and CSS relative-selector fuzz validation pending.
 - Detailed record: [641-stage-2-css-lang-functional-selectors.md](641-stage-2-css-lang-functional-selectors.md).
+
+
+#### Stage 641 validation progress
+
+- [x] Ubuntu Go tests and vet passed for corrected commit `72f848ef`.
+- [ ] macOS/Windows Go tests/vet and CSS relative-selector fuzz pending.
