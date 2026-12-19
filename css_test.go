@@ -13498,3 +13498,38 @@ func TestCSSVarScannersKeepEscapedNewlineInsideString(t *testing.T) {
 		t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
 	}
 }
+
+
+func TestCSSBadStringCustomPropertyComputedValueIsInheritedWithoutReresolution(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<!doctype html><html><head><style>"+
+		"#bad-string-parent { --tone: teal; --label: \"broken\\nvar(--tone); }"+
+		"#bad-string-child { --tone: red; --local-label: var(--tone); }"+
+		"#bad-string-grandchild { --tone: purple; }"+
+		"#bad-string-override { --tone: orange; --label: var(--tone); }"+
+		"</style></head><body>"+
+		"<div id=\"bad-string-parent\"><section id=\"bad-string-child\"><p id=\"bad-string-grandchild\"></p></section><p id=\"bad-string-override\"></p></div>"+
+		"</body></html>"))
+	if err != nil { t.Fatal(err) }
+
+	wantInherited := "\"broken\nteal"
+	for _, id := range []string{"bad-string-parent", "bad-string-child", "bad-string-grandchild"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", id, err) }
+		if got, ok := style.Get("--label"); !ok || got != wantInherited {
+			t.Errorf("#%s --label = %q (present=%v), want inherited computed value %q", id, got, ok, wantInherited)
+		}
+	}
+	child, err := doc.ComputedStyle("#bad-string-child")
+	if err != nil { t.Fatal(err) }
+	if got, ok := child.Get("--tone"); !ok || got != "red" {
+		t.Errorf("#bad-string-child --tone = %q (present=%v), want red", got, ok)
+	}
+	if got, ok := child.Get("--local-label"); !ok || got != "red" {
+		t.Errorf("#bad-string-child --local-label = %q (present=%v), want red", got, ok)
+	}
+	override, err := doc.ComputedStyle("#bad-string-override")
+	if err != nil { t.Fatal(err) }
+	if got, ok := override.Get("--label"); !ok || got != "orange" {
+		t.Errorf("#bad-string-override --label = %q (present=%v), want orange", got, ok)
+	}
+}
