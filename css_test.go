@@ -28500,3 +28500,77 @@ func TestCSSDirPseudoClassIsIndependentFromLanguageMetadata(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSDirPseudoClassReevaluatesAfterDOMMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<div id="auto-text" dir="auto">English</div>
+		<div id="auto-scope" dir="auto"><span id="scope-child" dir="rtl">שלום</span>English</div>
+		<input id="auto-input" type="text" dir="auto" value="English">
+		<section id="inherit-parent" dir="ltr"><p id="inherit-child"></p></section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	matches := func(node *xhtml.Node, selector string) bool {
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		return rules[0].selectors[0].matches(node)
+	}
+	setAttr := func(node *xhtml.Node, key, value string) {
+		for index := range node.Attr {
+			if node.Attr[index].Namespace == "" && asciiLower(node.Attr[index].Key) == key {
+				node.Attr[index].Val = value
+				return
+			}
+		}
+		node.Attr = append(node.Attr, xhtml.Attribute{Key: key, Val: value})
+	}
+	requireDirection := func(node *xhtml.Node, id, direction string) {
+		t.Helper()
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		if !matches(node, ":dir("+direction+")") {
+			t.Errorf("#%s did not match :dir(%s)", id, direction)
+		}
+		opposite := "ltr"
+		if direction == "ltr" {
+			opposite = "rtl"
+		}
+		if matches(node, ":dir("+opposite+")") {
+			t.Errorf("#%s unexpectedly matched :dir(%s)", id, opposite)
+		}
+	}
+
+	autoText := findCSSMatch(doc.root, "#auto-text")
+	requireDirection(autoText, "auto-text", "ltr")
+	autoText.FirstChild.Data = "שלום"
+	requireDirection(autoText, "auto-text", "rtl")
+	autoText.FirstChild.Data = "English"
+	requireDirection(autoText, "auto-text", "ltr")
+
+	autoScope := findCSSMatch(doc.root, "#auto-scope")
+	scopeChild := findCSSMatch(doc.root, "#scope-child")
+	requireDirection(autoScope, "auto-scope", "ltr")
+	setAttr(scopeChild, "dir", "invalid")
+	requireDirection(autoScope, "auto-scope", "rtl")
+	setAttr(scopeChild, "dir", "rtl")
+	requireDirection(autoScope, "auto-scope", "ltr")
+
+	autoInput := findCSSMatch(doc.root, "#auto-input")
+	requireDirection(autoInput, "auto-input", "ltr")
+	setAttr(autoInput, "value", "שלום")
+	requireDirection(autoInput, "auto-input", "rtl")
+
+	parent := findCSSMatch(doc.root, "#inherit-parent")
+	child := findCSSMatch(doc.root, "#inherit-child")
+	requireDirection(child, "inherit-child", "ltr")
+	setAttr(parent, "dir", "rtl")
+	requireDirection(child, "inherit-child", "rtl")
+	setAttr(parent, "dir", "ltr")
+	requireDirection(child, "inherit-child", "ltr")
+}
