@@ -3178,3 +3178,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated positive and negative regressions in `css_test.go` (`6e4e305`).
 - [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `6e4e305a959c51db546204d1b6a73a35e62e1aa0`; CI does not block Stage 388.
 - Detailed record: [387-stage-2-css-namespace-quoted-delimiter-validation.md](387-stage-2-css-namespace-quoted-delimiter-validation.md).
+
+
+### Stage 388 — Validate leading hyphens in namespace prefixes
+
+- [x] Audit namespace prefix start handling and identify unconditional leading-hyphen acceptance.
+- [ ] Enforce valid CSS identifier starts after a leading hyphen.
+- [ ] Add colocated valid/invalid prefix regressions in `css_test.go`.
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 389.
+- Detailed record: [388-stage-2-css-namespace-prefix-start-validation.md](388-stage-2-css-namespace-prefix-start-validation.md).
