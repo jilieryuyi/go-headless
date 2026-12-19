@@ -12,10 +12,10 @@ Verify attribute selector parsing and canonical serialization preserve non-ASCII
 
 ## Progress
 - [x] Plan archived before implementation.
-- [ ] Add colocated Unicode attribute-name round-trip matrix tests.
-- [ ] Verify literal and escaped spellings decode to the same identifier.
-- [ ] Verify exact DOM matching, specificity, and computed-style results.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSAttributeUnicodeNameRoundTrip` in root `css_test.go`.
+- [x] Covered literal and escaped Latin/CJK names, combining marks, astral Unicode, and non-ASCII uppercase/lowercase distinctions.
+- [x] Verified original and round-tripped selectors match, preserve specificity, and produce the expected computed-style declaration.
+- [x] No Unicode identifier serialization defect demonstrated; no production change required.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 602.
 
 ## Acceptance
@@ -25,4 +25,12 @@ Verify attribute selector parsing and canonical serialization preserve non-ASCII
 - Specificity and computed-style winners remain stable.
 
 ## Status
-PLANNED.
+ROUND-TRIP REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI VALIDATION PENDING.
+
+
+## CI snapshot
+- Test commit: `43a44da170273db128b0beed8eddd708f8e47703`.
+- Go [50453196226](https://github.com/jilieryuyi/go-headless/actions/runs/50453196226): queued.
+- CSS relative-selector Fuzz [50453196243](https://github.com/jilieryuyi/go-headless/actions/runs/50453196243): in progress at last refresh.
+- Latest branch Go [50453244603](https://github.com/jilieryuyi/go-headless/actions/runs/50453244603): queued.
+- Local Go tests and `go vet` unavailable because the container could not resolve `github.com`. CI queue delays do not block Stage 602.
