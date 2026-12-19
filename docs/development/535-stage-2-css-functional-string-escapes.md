@@ -17,8 +17,8 @@ Verify quoted CSS strings inside functional pseudo-class arguments correctly dec
 - [x] Exercised direct selector matching and stylesheet computed-style application.
 - [x] No production-code defect demonstrated; `decodeCSSString` and tokenizer behavior passed the new cases on Ubuntu.
 - [x] Exact-commit Go run [4592](https://github.com/jilieryuyi/go-headless/actions/runs/50443604708): Ubuntu and Windows passed; macOS remained queued at last check.
-- [x] Exact-commit CSS Fuzz run [760](https://github.com/jilieryuyi/go-headless/actions/runs/50443604767) was queued at last check.
-- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 536.
+- [x] Exact-commit CSS Fuzz run [760](https://github.com/jilieryuyi/go-headless/actions/runs/50443604767) passed.
+- [ ] Complete macOS validation; failures/queue delays do not block Stage 536.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
