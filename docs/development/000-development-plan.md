@@ -5887,3 +5887,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added enabled/disabled coverage for first-legend exemptions, disabled fieldset descendants, optgroups, and options under disabled selects.
 - [x] Covered `:is()`, `:where()`, `:not()`, and `:has()` with match-set, specificity, serialization, and cascade assertions.
 - [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
+
+
+#### Stage 650 CI correction
+
+- [x] Corrected `input:not(:disabled)` to include the SVG local-name lookalike, because HTML form-state pseudos do not apply to SVG.
+- [ ] Corrected-head Go/vet and bounded CSS fuzz validation pending.
