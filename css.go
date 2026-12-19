@@ -3784,12 +3784,15 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 		if len(selector.parts) < 2 || len(selector.combinators) == 0 {
 			continue
 		}
+		for _, combinator := range selector.combinators {
+			if combinator == '~' {
+				hasGeneralSibling = true
+				break
+			}
+		}
 		switch selector.combinators[0] {
-		case '+':
+		case '+', '~':
 			hasSiblingSelectors = true
-		case '~':
-			hasSiblingSelectors = true
-			hasGeneralSibling = true
 		default:
 			hasDescendantSelectors = true
 		}
