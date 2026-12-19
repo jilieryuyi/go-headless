@@ -27,7 +27,7 @@ Stage 703 fixed case-sensitive local-name identity in of-type sibling indexing f
 ## Progress
 
 - [x] Stage recorded before implementation.
-- [ ] Regression tests committed.
-- [ ] Production fix committed (if required).
+- [x] Added `TestCSSTypeSelectorsUseNamespaceSensitiveLocalNameMatching` in root `css_test.go` (test commit `b4cf10119b0c31c39cef3c60a3dbf523490b6adf`).
+- [x] Reproduced foreign-namespace case-folding in base type matching; added shared `sameCSSLocalName` semantics and reused it in of-type matching (fix commit `1c237966f37b8e807465323f38c9613fb523ec82`).
 - [ ] Go test/vet and CSS fuzz results recorded.
 - [ ] Stage accepted.
