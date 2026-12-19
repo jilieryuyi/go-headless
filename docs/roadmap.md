@@ -6990,3 +6990,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Renamed the newly added structural pseudo test to avoid collision with an existing test.
 - [x] Root cause of initial Go/Fuzz failures was compile-time duplicate test declaration.
 - [ ] Exact-head validation reruns pending.
+
+
+## Recent CSS selector progress — Stage 637
+
+- [x] Added namespace-aware first/last/only-of-type structural pseudo-class coverage.
+- [x] Covered interleaved HTML, SVG, and MathML elements sharing the same local name.
+- [x] Asserted matching, specificity, serialization round-trip, and computed styles.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [Stage 637 — Namespace-aware structural of-type selectors](development/637-stage-2-css-namespace-structural-of-type.md)
