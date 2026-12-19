@@ -14785,3 +14785,42 @@ func TestCSSNamespaceAttributeContextPropagatesThroughHasRelativeSelectors(t *te
 		}
 	}
 }
+
+
+func TestCSSNamespaceAttributeContextPropagatesThroughHas(t *testing.T) {
+	xlinkParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	xlinkUse := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#linked"}},
+	}
+	plainParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	plainUse := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "", Key: "href", Val: "#plain"}},
+	}
+	xlinkParent.AppendChild(xlinkUse)
+	plainParent.AppendChild(plainUse)
+
+	rules := parseCSS(`@namespace "urn:svg";
+		@namespace xlink "urn:xlink";
+		g:has(> use[xlink|href]) { color: red; }
+		g:has(> use[href]) { background-color: blue; }
+		g:has(> use[xlink|href][href]) { outline-color: green; }`, 0)
+	if len(rules) != 3 {
+		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
+	}
+	for _, tc := range []struct {
+		rule int
+		node *xhtml.Node
+		want bool
+	}{
+		{0, xlinkParent, true}, {0, plainParent, false},
+		{1, xlinkParent, false}, {1, plainParent, true},
+		{2, xlinkParent, false}, {2, plainParent, false},
+	} {
+		if got := rules[tc.rule].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("rule %d on parent child-attribute namespace %q = %v, want %v",
+				tc.rule, tc.node.FirstChild.Attr[0].Namespace, got, tc.want)
+		}
+	}
+}
