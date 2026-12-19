@@ -1,0 +1,25 @@
+# Stage 396 — CSS namespace wildcard and attribute selector matching
+
+## Goal
+
+Close selector matching gaps around wildcard/empty namespace qualifiers, namespaced attributes, and undeclared prefixes.
+
+## Planned changes
+
+- Exercise type selectors `*|name` and `|name` against elements in named and empty namespaces.
+- Exercise attribute selectors `[*|attr]`, `[|attr]`, and `[prefix|attr]` with mixed namespaced and unnamespaced attributes.
+- Verify default element namespaces do not implicitly namespace attribute selectors.
+- Verify undeclared prefixes fail closed for both type and attribute selectors.
+- Keep CSS tests colocated in root `css_test.go`.
+
+## Progress
+
+- [x] Inspect namespace-aware type and attribute matching implementations.
+- [x] Inspect existing Stage 395 end-to-end namespace tests.
+- [ ] Add table-driven wildcard/empty/undeclared namespace selector regressions in `css_test.go`.
+- [ ] Run focused namespace tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...`; no local execution evidence is available in this workflow.
+- [ ] Record exact-head Linux/macOS/Windows CI and CSS fuzz status. Stage 395 Go run [50417666900](https://github.com/jilieryuyi/go-headless/actions/runs/50417666900) is queued; CSS fuzz run [50417666884](https://github.com/jilieryuyi/go-headless/actions/runs/50417666884) was in progress at Stage 396 start. CI does not block Stage 397.
+
+## Status
+
+PLAN RECORDED; IMPLEMENTATION PENDING.
