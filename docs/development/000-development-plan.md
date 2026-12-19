@@ -5952,3 +5952,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 653 implementation update
 - [x] Added `TestCSSPlaceholderShownApplicability` to the colocated CSS test file.
 - [ ] Exact-head CI validation pending.
+
+
+### Stage 653 CI correction log
+- [x] Investigated Ubuntu test failure in run `50463719293`: the implementation correctly matched the valid additional `#scoped-empty` fixture; the expected set was incomplete.
+- [x] Corrected the expected set in root `css_test.go` (commit `22aa50c`).
+- [ ] Corrected-head Go test/vet matrix and bounded CSS fuzz validation pending.
