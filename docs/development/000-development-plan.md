@@ -4314,9 +4314,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 560
 
 - [x] Inspect specificity propagation for `:is()`, `:not()`, `:where()`, and `:nth-child(... of ...)` wrappers.
-- [ ] Add colocated regression cases proving nested `:has()` specificity propagates through each wrapper correctly.
-- [ ] Verify `:where()` still zeroes nested `:has()` specificity and nth-child adds its pseudo-class contribution.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive implementation details, update roadmap, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 561.
+- [x] Added `TestCSSHasSpecificityThroughFunctionalWrappers` in root `css_test.go` for `:is()`, `:not()`, `:where()`, and `:nth-child(... of ...)`.
+- [x] Covered zeroing by `:where()` and the extra pseudo-class contribution from `:nth-child()`.
+- [x] No production-code change made; the current specificity helper already composes nested `:has()` through these wrappers by inspection. CI validation remains pending.
+- [x] Archived implementation details and updated roadmap; exact-head Go/CSS Fuzz CI is queued and does not block Stage 561.
 - Detailed record: [560-stage-2-css-has-specificity-functional-wrappers.md](560-stage-2-css-has-specificity-functional-wrappers.md).
 
+
+
+## CI snapshot — Stage 560
+- Stage 560 Go on test commit `b75bacf69a4bfc7af6a82c0f727a63eaef0c35ee`: run [50448743486](https://github.com/jilieryuyi/go-headless/actions/runs/50448743486) **queued**.
+- Stage 560 CSS relative-selector Fuzz on the same commit: run [50448743485](https://github.com/jilieryuyi/go-headless/actions/runs/50448743485) **queued**.
+- Stage 559 Go run [50448655966](https://github.com/jilieryuyi/go-headless/actions/runs/50448655966) remains **queued**; CSS Fuzz run [50448655986](https://github.com/jilieryuyi/go-headless/actions/runs/50448655986) remains **in progress**.
+- No local Go test/vet result is claimed. Continue development while checks execute.
