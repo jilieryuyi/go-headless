@@ -13665,7 +13665,6 @@ func TestCSSSplitWhitespaceResumesAfterBadStringNewlines(t *testing.T) {
 		source := string([]byte{'\\', '\n'})
 		source = `"kept` + source + `together" 2px`
 		want := []string{source[:len(source)-5], "2px"}
-'}) + `together"`, "2px"}
 		if got := splitCSSWhitespace(source); !reflect.DeepEqual(got, want) {
 			t.Errorf("splitCSSWhitespace() = %#v, want %#v", got, want)
 		}
