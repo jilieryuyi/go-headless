@@ -14204,3 +14204,95 @@ func TestCSSConnectedCycleComponentsRecoverAndPropagateThroughInheritance(t *tes
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCycleGraphOrderInvariantAcrossInsertionAndEdgeOrders(t *testing.T) {
+	// Two strongly connected components are joined by a one-way edge. The
+	// prefix must remain acyclic even though it reaches both components.
+	names := []string{"--prefix", "--cycle-a", "--cycle-b", "--cycle-c", "--cycle-d"}
+	adjacency := map[string][]string{
+		"--prefix":  {"--cycle-a"},
+		"--cycle-a": {"--cycle-b"},
+		"--cycle-b": {"--cycle-a", "--cycle-c"},
+		"--cycle-c": {"--cycle-d"},
+		"--cycle-d": {"--cycle-c"},
+	}
+	want := map[string]bool{
+		"--prefix": false,
+		"--cycle-a": true,
+		"--cycle-b": true,
+		"--cycle-c": true,
+		"--cycle-d": true,
+	}
+
+	// Enumerate all 5! property insertion orders. Also reverse the only
+	// multi-edge dependency list to vary graph construction order.
+	permutations := 0
+	var visit func(int)
+	order := append([]string(nil), names...)
+	visit = func(start int) {
+		if start == len(order) {
+			permutations++
+			for reverseEdges := 0; reverseEdges < 2; reverseEdges++ {
+				custom := make(map[string]string, len(order))
+				for _, name := range order {
+					references := append([]string(nil), adjacency[name]...)
+					if reverseEdges == 1 {
+						for left, right := 0, len(references)-1; left < right; left, right = left+1, right-1 {
+							references[left], references[right] = references[right], references[left]
+						}
+					}
+					var value strings.Builder
+					for _, reference := range references {
+						if value.Len() > 0 {
+							value.WriteByte(' ')
+						}
+						value.WriteString("var(")
+						value.WriteString(reference)
+						value.WriteByte(')')
+					}
+					custom[name] = value.String()
+				}
+
+				got := findCSSCustomPropertyCycles(custom)
+				for _, name := range names {
+					// Independent reachability oracle: a node is cyclic iff
+					// one of its outgoing neighbors can reach it again.
+					cyclic := false
+					queue := append([]string(nil), adjacency[name]...)
+					visited := make(map[string]bool, len(names))
+					for len(queue) > 0 {
+						current := queue[0]
+						queue = queue[1:]
+						if current == name {
+							cyclic = true
+							break
+						}
+						if visited[current] {
+							continue
+						}
+						visited[current] = true
+						queue = append(queue, adjacency[current]...)
+					}
+					if cyclic != want[name] {
+						t.Fatalf("broken test oracle for %s: got %v, want %v", name, cyclic, want[name])
+					}
+					if got[name] != cyclic {
+						t.Errorf("permutation %d reverseEdges=%d: cycle membership for %s = %v, want %v; graph=%v",
+							permutations, reverseEdges, name, got[name], cyclic, custom)
+					}
+				}
+			}
+			return
+		}
+		for i := start; i < len(order); i++ {
+			order[start], order[i] = order[i], order[start]
+			visit(start + 1)
+			order[start], order[i] = order[i], order[start]
+		}
+	}
+	visit(0)
+	if permutations != 120 {
+		t.Fatalf("visited %d insertion permutations, want 120", permutations)
+	}
+}
