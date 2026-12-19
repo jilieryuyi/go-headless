@@ -18331,3 +18331,45 @@ func TestCSSAttributeSpecificityCascadeOrdering(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSFunctionalAttributeSpecificityCascade verifies :is(), :not(),
+// :where(), and :has() attribute specificity participates in cascade ordering.
+func TestCSSFunctionalAttributeSpecificityCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		.target { color: blue; }
+		:is([data-state="active"], #not-present) { color: red; }
+		div { background-color: red; }
+		:where(#target, [data-state="active"]) { background-color: blue; }
+		.target { border-color: red; }
+		:not([data-state="missing"], .disabled) { border-color: blue; }
+		section { outline-color: red; }
+		section:has(> [data-state="active"]) { outline-color: blue; }
+	</style></head><body>
+		<div id="target" class="target" data-state="active"></div>
+		<section id="parent"><span data-state="active"></span></section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"color": "red",
+		"background-color": "red",
+		"border-color": "blue",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("target %s = %q (present %v), want %q", property, got, ok, want)
+		}
+	}
+	parentStyle, err := doc.ComputedStyle("#parent")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := parentStyle.Get("outline-color"); !ok || got != "blue" {
+		t.Errorf("parent outline-color = %q (present %v), want blue", got, ok)
+	}
+}
