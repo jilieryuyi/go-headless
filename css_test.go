@@ -9311,14 +9311,21 @@ func TestCSSNamespaceFunctionalSelectorListErrorHandling(t *testing.T) {
 	namespaces := map[string]string{"svg": "urn:svg"}
 	for _, test := range []struct {
 		selector string
+		valid    bool
 		want     bool
 	}{
-		{":is(svg|rect, >)", true},
-		{":where(>, svg|rect)", true},
-		{":not(svg|circle, >)", false},
-		{":not(svg|rect, >)", false},
+		{":is(svg|rect, >)", true, true},
+		{":where(>, svg|rect)", true, true},
+		{":not(svg|circle, >)", false, false},
+		{":not(svg|rect, >)", false, false},
 	} {
 		selectors := parseSelectorList(test.selector)
+		if !test.valid {
+			if len(selectors) != 0 {
+				t.Errorf("parseSelectorList(%q) returned %d selectors, want invalid unforgiving :not() list", test.selector, len(selectors))
+			}
+			continue
+		}
 		if len(selectors) != 1 {
 			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", test.selector, len(selectors))
 		}
