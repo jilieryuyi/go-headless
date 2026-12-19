@@ -26242,9 +26242,9 @@ func TestCSSHasMixedSiblingListUsesUnforgivingNotAlternatives(t *testing.T) {
 		}
 	}
 
-	want := cssSpecificity{ids: 1, types: 2}
+	want := cssSpecificity{ids: 2, types: 2}
 	if got := selectorSpecificity(parsed[0]); got != want {
-		t.Errorf("specificity = %+v, want %+v; :not() must adopt its maximum argument specificity through :has()", got, want)
+		t.Errorf("specificity = %+v, want %+v; :not() must adopt its maximum argument specificity through :has() in addition to the outer #subject", got, want)
 	}
 	rules := parseCSS("#subject { color: red; }\n"+source+" { color: blue; }", 0)
 	if len(rules) != 2 {
