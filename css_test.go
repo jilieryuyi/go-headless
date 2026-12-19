@@ -17368,3 +17368,53 @@ func TestCSSFunctionalSelectorListCommentBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSFunctionalSelectorSpecificityWithComments verifies comments do not
+// alter functional pseudo-class specificity or their matching semantics.
+func TestCSSFunctionalSelectorSpecificityWithComments(t *testing.T) {
+	cases := []struct {
+		name       string
+		selector   string
+		attrs      []xhtml.Attribute
+		want       cssSpecificity
+	}{
+		{
+			name:     "is keeps maximum argument specificity",
+			selector: `section:has(> :is(.fallback /* , #fake :has(.bad) */, #target))`,
+			attrs:    []xhtml.Attribute{{Key: "id", Val: "target"}},
+			want:     cssSpecificity{ids: 1, types: 1},
+		},
+		{
+			name:     "not keeps maximum argument specificity",
+			selector: `section:has(> :not(.disabled /* , #fake :has(.bad) */, #other))`,
+			attrs:    []xhtml.Attribute{{Key: "class", Val: "target"}},
+			want:     cssSpecificity{ids: 1, types: 1},
+		},
+		{
+			name:     "where remains zero specificity",
+			selector: `section:has(> :where(.fallback /* , #fake :has(.bad) */, .target))`,
+			attrs:    []xhtml.Attribute{{Key: "class", Val: "target"}},
+			want:     cssSpecificity{types: 1},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+			child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: tc.attrs}
+			child.Parent = anchor
+			anchor.FirstChild = child
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
+			}
+			if got := rules[0].selectors[0].matches(anchor); !got {
+				t.Errorf("selector %q did not match its intended relative child", tc.selector)
+			}
+			if got := selectorSpecificity(rules[0].selectors[0]); got != tc.want {
+				t.Errorf("specificity for %q = %+v, want %+v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
