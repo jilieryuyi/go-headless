@@ -19,3 +19,9 @@ Verify a nested `:has()` filter contributes the maximum specificity of its relat
 
 ## Validation policy
 CI failures and queue delays are recorded but do not block continued development.
+
+
+## Validation update
+
+- Go tests and `go vet` passed on Ubuntu, Windows, and macOS for test commit `0483c7ccf2d974e3375bc052d680fe5b60ceb19b` (workflow run `50458488025`).
+- CSS relative-selector fuzz workflow for this commit was still running at the last status check.
