@@ -4879,3 +4879,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact implementation/test-head Go [50433375361](https://github.com/jilieryuyi/go-headless/actions/runs/50433375361) and CSS Fuzz [50433375430](https://github.com/jilieryuyi/go-headless/actions/runs/50433375430) are queued; CI does not block Stage 494.
 - Detailed record: [493-stage-2-css-cycle-connected-components-stress.md](development/493-stage-2-css-cycle-connected-components-stress.md).
+
+
+### Stage 494 — Pin a minimal cross-edge strongly connected component regression
+**Status: PLANNED**
+
+- [ ] Add the minimal A→B/C, B→A, C→B graph that exposed the prior active-path DFS omission.
+- [ ] Assert A, B, and C are cyclic while an incoming acyclic predecessor is excluded.
+- [ ] Keep the regression beside `css.go` in root `css_test.go`.
+- [ ] Record exact-head test/vet and CSS Fuzz CI; CI does not block Stage 495.
+- Detailed record: [494-stage-2-css-cross-edge-scc-regression.md](development/494-stage-2-css-cross-edge-scc-regression.md).
