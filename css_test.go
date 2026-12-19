@@ -21374,3 +21374,49 @@ func TestCSSNthAnBSignWhitespaceNormalization(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNormalizeNthArgumentRejectsMalformedAnB(t *testing.T) {
+	invalid := []string{
+		"",
+		"n+",
+		"n-",
+		"2n+-1",
+		"2n 1",
+		"2 n+1",
+		"n of",
+		"2n+1 of",
+	}
+	for _, source := range invalid {
+		t.Run(fmt.Sprintf("invalid_%q", source), func(t *testing.T) {
+			if got, ok := normalizeCSSNthArgument(source); ok {
+				t.Errorf("normalizeCSSNthArgument(%q) = %q, want rejection", source, got)
+			}
+		})
+	}
+}
+
+func TestCSSNormalizeNthArgumentAcceptsValidAnB(t *testing.T) {
+	cases := []struct {
+		source string
+		want   string
+	}{
+		{source: "odd", want: "odd"},
+		{source: "even", want: "even"},
+		{source: "2n + 1", want: "2n+1"},
+		{source: "n/**/+1", want: "n+1"},
+		{source: "3", want: "3"},
+		{source: "2n of .item", want: "2n of .item"},
+	}
+	for _, tc := range cases {
+		t.Run(fmt.Sprintf("valid_%q", tc.source), func(t *testing.T) {
+			got, ok := normalizeCSSNthArgument(tc.source)
+			if !ok {
+				t.Fatalf("normalizeCSSNthArgument(%q) rejected a valid argument", tc.source)
+			}
+			if got != tc.want {
+				t.Errorf("normalizeCSSNthArgument(%q) = %q, want %q", tc.source, got, tc.want)
+			}
+		})
+	}
+}
