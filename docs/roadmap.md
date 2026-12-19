@@ -3680,3 +3680,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated URL-case and malformed-form regressions in css_test.go (`206c3dd`).
 - [ ] Verify tests, vet, and CSS fuzzing for head `206c3dd72f314eea929d05f1012baf2c1fd1d20f`; CI does not block Stage 382.
 - Detailed record: [381-stage-2-css-namespace-url-function-case.md](development/381-stage-2-css-namespace-url-function-case.md).
+
+
+### Stage 382 — Decode CSS escapes in unquoted namespace URLs
+**Status: PLANNED; AUDIT COMPLETE**
+- [x] Identify that unquoted namespace URL payloads bypass CSS escape decoding.
+- [ ] Decode escapes and reject malformed sequences.
+- [ ] Add colocated escaped-URI regressions in css_test.go.
+- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 383.
+- Detailed record: [382-stage-2-css-namespace-url-escape-decoding.md](development/382-stage-2-css-namespace-url-escape-decoding.md).
