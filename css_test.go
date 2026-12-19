@@ -28877,6 +28877,99 @@ func TestCSSDirPseudoClassNestedBDILiveMutationIsolation(t *testing.T) {
 	require(":dir(ltr)", "inner-bdi", true)
 }
 
+func TestCSSDirPseudoClassAncestorAttributeMutationUpdatesInheritedDescendants(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="ancestor-live-section">
+			<div id="ancestor-live-parent" dir="auto">שלום <span id="ancestor-live-child">English</span></div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	matches := func(selector, id string) bool {
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		return rules[0].selectors[0].matches(node)
+	}
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		if got := matches(selector, id); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+	setDir := func(node *xhtml.Node, value string) {
+		for index := range node.Attr {
+			if node.Attr[index].Namespace == "" && asciiLower(node.Attr[index].Key) == "dir" {
+				node.Attr[index].Val = value
+				return
+			}
+		}
+		node.Attr = append(node.Attr, xhtml.Attribute{Key: "dir", Val: value})
+	}
+	removeDir := func(node *xhtml.Node) {
+		attrs := node.Attr[:0]
+		for _, attr := range node.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "dir" {
+				continue
+			}
+			attrs = append(attrs, attr)
+		}
+		node.Attr = attrs
+	}
+
+	parent := findCSSMatch(doc.root, "#ancestor-live-parent")
+	child := findCSSMatch(doc.root, "#ancestor-live-child")
+	if parent == nil || child == nil || parent.FirstChild == nil {
+		t.Fatal("ancestor directionality mutation fixtures not found")
+	}
+
+	// The descendant has no dir attribute and inherits the parent's
+	// automatically resolved RTL direction.
+	require(":dir(rtl)", "ancestor-live-parent", true)
+	require("span:is(:dir(rtl))", "ancestor-live-child", true)
+	require("span:not(:dir(ltr))", "ancestor-live-child", true)
+	require("section:has(> div#ancestor-live-parent:dir(rtl))", "ancestor-live-section", true)
+
+	setDir(parent, "ltr")
+	require(":dir(ltr)", "ancestor-live-parent", true)
+	require("span:is(:dir(ltr))", "ancestor-live-child", true)
+	require("span:not(:dir(rtl))", "ancestor-live-child", true)
+	require("section:has(> div#ancestor-live-parent:dir(rtl))", "ancestor-live-section", false)
+
+	setDir(parent, "rtl")
+	require(":dir(rtl)", "ancestor-live-parent", true)
+	require("span:is(:dir(rtl))", "ancestor-live-child", true)
+	require("section:has(> div#ancestor-live-parent:dir(rtl))", "ancestor-live-section", true)
+
+	// Invalid and missing dir values inherit from the document's default
+	// LTR direction rather than preserving the old automatic RTL value.
+	setDir(parent, "invalid")
+	require(":dir(ltr)", "ancestor-live-parent", true)
+	require("span:is(:dir(ltr))", "ancestor-live-child", true)
+	require("span:not(:dir(rtl))", "ancestor-live-child", true)
+	require("section:has(> div#ancestor-live-parent:dir(rtl))", "ancestor-live-section", false)
+	removeDir(parent)
+	require(":dir(ltr)", "ancestor-live-parent", true)
+	require("span:is(:dir(ltr))", "ancestor-live-child", true)
+
+	// Restoring auto makes the parent's text authoritative again, and
+	// changing that text propagates to descendants with inherited dir.
+	setDir(parent, "auto")
+	require(":dir(rtl)", "ancestor-live-parent", true)
+	require("span:is(:dir(rtl))", "ancestor-live-child", true)
+	parent.FirstChild.Data = "English "
+	require(":dir(ltr)", "ancestor-live-parent", true)
+	require("span:is(:dir(ltr))", "ancestor-live-child", true)
+	require("section:has(> div#ancestor-live-parent:dir(rtl))", "ancestor-live-section", false)
+}
+
 func TestCSSDirPseudoClassDirAttributeMutationUpdatesComposedSelectors(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<section id="attribute-live-parent">
