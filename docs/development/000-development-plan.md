@@ -5473,3 +5473,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Covered `:nth-child()`, `:nth-last-child()`, nested `:is()` / `:where()`, and `:has()` matching, specificity, serialization, and computed style.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI queue delays do not block future work.
 - Detailed record: [623-stage-2-css-nth-filter-namespace-comment-roundtrip.md](623-stage-2-css-nth-filter-namespace-comment-roundtrip.md).
+
+
+## Incremental development plan — Stage 626
+
+- [x] Added `TestCSSNthAnBIntegerBoundaries` in root `css_test.go`.
+- [x] Covered minimum signed offset overflow with positive/negative coefficients and forward/reverse indexing.
+- [x] Asserted parse, matching, specificity, serialization round-trip, and computed-style behavior.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failures or queue delays do not block Stage 627.
+- Detailed record: [626-stage-2-css-nth-anb-integer-boundaries.md](626-stage-2-css-nth-anb-integer-boundaries.md).
