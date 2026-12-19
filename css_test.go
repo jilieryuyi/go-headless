@@ -27502,3 +27502,112 @@ func TestCSSLangMultiRangeComposesThroughHasAndNthFilters(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSLangMathMLComposesThroughHasAndNthFilters verifies that MathML
+// foreign-content language inheritance and XML language attributes compose
+// correctly through relational and filtered structural selectors.
+func TestCSSLangMathMLComposesThroughHasAndNthFilters(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		math:has(> mrow > mi:nth-child(2 of :lang(en))) { border-top-color: red; }
+		math:has(> mrow > mi:lang(fr)) { border-bottom-color: blue; }
+		mi:nth-child(2 of :lang(en)) { color: green; }
+		mi:nth-last-child(1 of :lang(en)) { outline-color: purple; }
+	</style></head><body>
+		<section id="html-language" lang="en-US">
+			<math id="math">
+				<mrow id="row">
+					<mi id="math-inherited"></mi>
+					<mi id="math-mixed-case" Lang="fr"></mi>
+					<mi id="math-xml-language" xml:lang="fr"></mi>
+					<mi id="math-empty-language" lang=""></mi>
+					<mi id="math-after-empty"></mi>
+				</mrow>
+			</math>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	mixedCase := findCSSMatch(doc.root, "#math-mixed-case")
+	if mixedCase == nil {
+		t.Fatal("fixture #math-mixed-case not found")
+	}
+	for index := range mixedCase.Attr {
+		if mixedCase.Attr[index].Key == "lang" && mixedCase.Attr[index].Namespace == "" {
+			mixedCase.Attr[index].Key = "Lang"
+			break
+		}
+	}
+
+	cases := []struct {
+		selector string
+		id       string
+		want     bool
+	}{
+		{"mi:lang(en)", "math-inherited", true},
+		{"mi:lang(en)", "math-mixed-case", true},
+		{"mi:lang(fr)", "math-mixed-case", false},
+		{"mi:lang(fr)", "math-xml-language", true},
+		{"mi:lang(en)", "math-xml-language", false},
+		{`mi:lang("")`, "math-empty-language", true},
+		{"mi:lang(en)", "math-empty-language", false},
+		{"mi:lang(en)", "math-after-empty", true},
+		{"math:has(> mrow > mi:nth-child(2 of :lang(en)))", "math", true},
+		{"math:has(> mrow > mi:lang(fr))", "math", true},
+		{"mi:nth-child(2 of :lang(en))", "math-mixed-case", true},
+		{"mi:nth-child(3 of :lang(en))", "math-mixed-case", false},
+		{"mi:nth-last-child(1 of :lang(en))", "math-after-empty", true},
+		{"mi:nth-last-child(2 of :lang(en))", "math-after-empty", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector+"#"+tc.id, func(t *testing.T) {
+			node := findCSSMatch(doc.root, "#"+tc.id)
+			if node == nil {
+				t.Fatalf("fixture #%s not found", tc.id)
+			}
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			if got := rules[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("%q match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+
+	selector := "mi:nth-child(2 of :lang(en))"
+	rules := parseCSS(selector+` { color: red; }`, 0)
+	wantSpecificity := cssSpecificity{classes: 2, types: 1}
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatalf("parseCSS(%q) did not return one selector", selector)
+	}
+	if got := selectorSpecificity(rules[0].selectors[0]); got != wantSpecificity {
+		t.Errorf("%q specificity = %+v, want %+v", selector, got, wantSpecificity)
+	}
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+	if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 ||
+		selectorSpecificity(roundTrip[0].selectors[0]) != wantSpecificity ||
+		!roundTrip[0].selectors[0].matches(mixedCase) {
+		t.Errorf("round-trip %q did not preserve match and specificity", serialized)
+	}
+
+	for _, tc := range []struct {
+		selector, property, want string
+	}{
+		{"#math", "border-top-color", "red"},
+		{"#math", "border-bottom-color", "blue"},
+		{"#math-mixed-case", "color", "green"},
+		{"#math-after-empty", "outline-color", "purple"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
