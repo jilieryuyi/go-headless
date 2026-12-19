@@ -5816,3 +5816,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added first/middle/last/singleton structural child fixtures and functional-selector regression coverage.
 - [x] Covered `:is()`, `:where()`, `:not()`, `:has()`, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
+
+
+#### Stage 647 CI correction
+
+- [x] Corrected the first/last-child union to include singleton elements, which satisfy both structural pseudo-classes.
+- [ ] Corrected-head Go/vet and bounded CSS fuzz validation pending for `af051b67`.
