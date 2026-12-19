@@ -50,5 +50,5 @@ Eval buffers one notification per mutation and dispatches that count after execu
 - Regression test commit: [5ffec39](https://github.com/jilieryuyi/go-headless/commit/5ffec393c3f3aedae81ecd9eb1275b1d53938678).
 - Master plan update: [0d2a71b](https://github.com/jilieryuyi/go-headless/commit/0d2a71bb6d8c2f312150d51878eff20ec68c192f).
 - Roadmap update: [f696d10](https://github.com/jilieryuyi/go-headless/commit/f696d102aaaef9e4db626f75678f89c9db88635e).
-- Latest exact documentation head has no associated push workflow run or combined status entries when checked; Stage 790 implementation-head run [50556572423](https://github.com/jilieryuyi/go-headless/actions/runs/50556572423) remains queued. Local tests/race/vet remain unrun.
+- Stage 791 test commit [5ffec39](https://github.com/jilieryuyi/go-headless/commit/5ffec393c3f3aedae81ecd9eb1275b1d53938678) has exact-head Actions run [50556713973](https://github.com/jilieryuyi/go-headless/actions/runs/50556713973) queued (checked 2026-12-20); no conclusion yet. The later documentation-only head has no associated push run. Stage 790 run [50556572423](https://github.com/jilieryuyi/go-headless/actions/runs/50556572423) also remains queued. Local tests/race/vet remain unrun.
 - Test execution is pending; no local pass is claimed.
