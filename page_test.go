@@ -911,3 +911,74 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 		t.Fatal("page accessors returned incomplete final committed state")
 	}
 }
+
+
+func TestPageOnChangeNavigationSuppressesStaleOnLoad(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/first" {
+			_, _ = w.Write([]byte(`<html><body><script>document.body.setAttribute("data-ready", "yes")</script></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><head><title>replacement</title></head><body></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var once sync.Once
+	page.OnChange(func(*Document) {
+		once.Do(func() {
+			if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+				t.Errorf("reentrant replacement navigation: %v", err)
+			}
+		})
+	})
+	var loadedTitles []string
+	page.OnLoad(func(loaded *Page) {
+		title, err := loaded.Title()
+		if err != nil { t.Errorf("OnLoad Title: %v", err); return }
+		loadedTitles = append(loadedTitles, title)
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if len(loadedTitles) != 1 || loadedTitles[0] != "replacement" {
+		t.Fatalf("OnLoad titles = %v, want only [replacement]", loadedTitles)
+	}
+}
+
+func TestPageOnLoadNavigationStopsStaleCallbackBatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/first" {
+			_, _ = w.Write([]byte(`<html><head><title>first</title></head><body></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><head><title>replacement</title></head><body></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var once sync.Once
+	page.OnLoad(func(*Page) {
+		once.Do(func() {
+			if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+				t.Errorf("OnLoad reentrant navigation: %v", err)
+			}
+		})
+	})
+	secondCallbackCalls := 0
+	page.OnLoad(func(*Page) { secondCallbackCalls++ })
+
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if secondCallbackCalls != 1 {
+		t.Fatalf("second OnLoad callback calls = %d, want only replacement document callback", secondCallbackCalls)
+	}
+	if title, err := page.Title(); err != nil || title != "replacement" {
+		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
+	}
+}
