@@ -5482,3 +5482,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted parse, matching, specificity, serialization round-trip, and computed-style behavior.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failures or queue delays do not block Stage 627.
 - Detailed record: [626-stage-2-css-nth-anb-integer-boundaries.md](626-stage-2-css-nth-anb-integer-boundaries.md).
+
+
+## Incremental development plan — Stage 627
+
+- [x] Added `TestCSSNthAnBSignWhitespaceNormalization` in root `css_test.go`.
+- [x] Covered implicit/explicit coefficients, signed offsets, legal whitespace, zero coefficient, and integer-only formulas.
+- [x] Asserted selector matching, canonical serialization, specificity, and computed-style cascade.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failure or queue delay does not block Stage 628.
+- Detailed record: [627-stage-2-css-nth-anb-sign-whitespace-normalization.md](627-stage-2-css-nth-anb-sign-whitespace-normalization.md).
