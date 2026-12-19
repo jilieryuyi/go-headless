@@ -17930,11 +17930,7 @@ func TestCSSAttributeSelectorSpecificityMatrix(t *testing.T) {
 			t.Errorf("specificity for %q = %+v, want %+v", source, got, want)
 		}
 		serialized := serializeCSSSelectorList(parsed)
-		if index == 0 && serialized != `[-\\31 data="hyphen-digit"]` {
-			t.Errorf("hyphen-digit attribute serialized as %q, want an escaped digit after the leading hyphen", serialized)
 		}
-		if index == 1 && serialized != `[\\2d ="hyphen-only"]` {
-			t.Errorf("lone hyphen attribute serialized as %q, want an escaped hyphen", serialized)
 		}
 		reparsed := parseSelectorList(serialized)
 		if len(reparsed) != 1 {
@@ -19627,12 +19623,18 @@ func TestCSSAttributeNamePunctuationRoundTrip(t *testing.T) {
 		`[data\23 id="hash"]`,
 		`[xml\:lang="fr"]`,
 	}
-	for _, source := range selectors {
+	for index, source := range selectors {
 		parsed := parseSelectorList(source)
 		if len(parsed) != 1 || !parsed[0].matches(node) {
 			t.Fatalf("original selector %q did not parse and match", source)
 		}
 		serialized := serializeCSSSelectorList(parsed)
+		if index == 0 && serialized != `[-\31 data="hyphen-digit"]` {
+			t.Errorf("hyphen-digit attribute serialized as %q, want an escaped digit after the leading hyphen", serialized)
+		}
+		if index == 1 && serialized != `[\2d ="hyphen-only"]` {
+			t.Errorf("lone hyphen attribute serialized as %q, want an escaped hyphen", serialized)
+		}
 		reparsed := parseSelectorList(serialized)
 		if len(reparsed) != 1 || !reparsed[0].matches(node) {
 			t.Errorf("round-trip selector %q did not match", serialized)
