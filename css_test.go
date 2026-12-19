@@ -18935,3 +18935,79 @@ func TestCSSPrefixedXMLAttributesAndLiteralColons(t *testing.T) {
 		t.Errorf("literal-colon outline-color = %q, want purple", got)
 	}
 }
+
+
+func TestCSSHTMLEnumeratedAttributeValueCaseMatching(t *testing.T) {
+	htmlNode := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "dir", Val: "rtl"},
+			{Key: "contenteditable", Val: "true"},
+			{Key: "draggable", Val: "false"},
+			{Key: "spellcheck", Val: "true"},
+			{Key: "translate", Val: "yes"},
+			{Key: "data-mode", Val: "mixed"},
+		},
+	}
+	svgNode := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "g",
+		Namespace: "svg",
+		Attr: []xhtml.Attribute{{Key: "dir", Val: "rtl"}},
+	}
+	rules := parseCSS(
+		`[dir="RTL"] { color: red; }`+
+			`[dir="RTL" s] { color: blue; }`+
+			`[dir="RTL" i] { background-color: green; }`+
+			`[contenteditable="TRUE"] { border-color: red; }`+
+			`[draggable="FALSE"] { outline-color: red; }`+
+			`[spellcheck="TRUE"] { text-decoration-color: red; }`+
+			`[translate="YES"] { column-rule-color: red; }`+
+			`[data-mode="MIXED"] { font-style: italic; }`+
+			`[data-mode="MIXED" i] { font-weight: bold; }`+
+			`[dir="RTL"] { fill: red; }`+
+			`[dir="RTL" i] { stroke: blue; }`,
+		0,
+	)
+	if len(rules) != 11 {
+		t.Fatalf("parseCSS returned %d rules, want 11", len(rules))
+	}
+	for _, i := range []int{0, 2, 3, 4, 5, 6, 8} {
+		if !rules[i].selectors[0].matches(htmlNode) {
+			t.Errorf("HTML selector %q did not match", rules[i].selectors[0].parts)
+		}
+	}
+	for _, i := range []int{1, 7} {
+		if rules[i].selectors[0].matches(htmlNode) {
+			t.Errorf("HTML selector %q unexpectedly matched", rules[i].selectors[0].parts)
+		}
+	}
+	if rules[9].selectors[0].matches(svgNode) || !rules[10].selectors[0].matches(svgNode) {
+		t.Error("HTML enumerated-value case rules leaked into SVG attribute matching")
+	}
+	htmlStyle := computeNodeStyle(htmlNode, rules)
+	for property, want := range map[string]string{
+		"color": "red",
+		"background-color": "green",
+		"border-color": "red",
+		"outline-color": "red",
+		"text-decoration-color": "red",
+		"column-rule-color": "red",
+		"font-weight": "bold",
+	} {
+		if got := htmlStyle[property]; got != want {
+			t.Errorf("HTML %s = %q, want %q", property, got, want)
+		}
+	}
+	if _, ok := htmlStyle["font-style"]; ok {
+		t.Error("ordinary data-mode value unexpectedly matched case-insensitively without the i flag")
+	}
+	svgStyle := computeNodeStyle(svgNode, rules)
+	if _, ok := svgStyle["fill"]; ok {
+		t.Error("SVG enumerated-looking dir value matched case-insensitively without a flag")
+	}
+	if got := svgStyle["stroke"]; got != "blue" {
+		t.Errorf("SVG stroke = %q, want blue from explicit i flag", got)
+	}
+}
