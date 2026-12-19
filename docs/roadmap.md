@@ -8575,3 +8575,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Corrected Stage 713's absent computed-style property assertion (51956be480370541d5b17b494e7a4164913eced5).
 - [x] CSS fuzz run 50485911170 passed all five fuzz steps.
 - [ ] Latest Go Test/Vet rerun and CSS fuzz for the corrected head pending.
+
+
+### Stage 715 — CSS :lang() multi-range relational filtering
+- [ ] Test comma-separated :lang() ranges and extended wildcard patterns through :has() and filtered nth-child/nth-last-child.
+- [ ] Cover empty/unrelated language exclusions and :is()/:not() composition.
+- [ ] Verify specificity, serialization, and cascade; keep tests in root css_test.go.
+- [ ] Track exact-head Go test/vet and CSS fuzz independently.
+- Detailed record: [715-stage-2-css-lang-multi-range-relational-filtering.md](development/715-stage-2-css-lang-multi-range-relational-filtering.md).
