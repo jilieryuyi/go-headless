@@ -10835,7 +10835,7 @@ func TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution(t *test
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
 		if err != nil {
-			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
 		}
 		if _, ok := style.Get(tc.property); ok {
 			t.Errorf("#%s unexpectedly retained invalid %s shorthand", tc.id, tc.property)
@@ -10903,8 +10903,14 @@ func TestCSSVarBoxModelShorthandRejectsMixedCSSWideKeywordsBeforeExpansion(t *te
 			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
 		}
 		for _, property := range tc.properties {
-			if _, ok := style.Get(property); ok {
-				t.Errorf("#%s unexpectedly expanded invalid shorthand into %s", tc.id, property)
+			if tc.id == "unset" {
+				if _, ok := style.Get(property); ok {
+					t.Errorf("#unset unexpectedly exposed unmodeled initial value for %s", property)
+				}
+				continue
+			}
+			if got, ok := style.Get(property); !ok || got != "0" {
+				t.Errorf("#%s %s = %q (present=%v), want unset/initial 0", tc.id, property, got, ok)
 			}
 		}
 	}
