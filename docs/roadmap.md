@@ -5275,8 +5275,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Inspected `parseSelectorList` and `parseCSSUnforgivingSelectorList` branch handling.
 - [ ] Add comment-only branch regression matrix.
 - [ ] Fix any demonstrated behavior defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit CI; continue regardless of CI queue/failure.
+- [x] Latest combined Go run 4519: Ubuntu and Windows passed; macOS remains queued. CSS Fuzz run 745 remains in progress.
+- [ ] Complete macOS and Fuzz validation.
 - Detailed record: [526-stage-2-css-comment-only-selector-branches.md](development/526-stage-2-css-comment-only-selector-branches.md).
 
 
