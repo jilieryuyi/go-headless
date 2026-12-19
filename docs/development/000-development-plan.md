@@ -5905,3 +5905,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Corrected-head Go tests/vet passed on Ubuntu, macOS, and Windows.
 - [ ] Bounded CSS fuzz validation pending.
+
+
+## Incremental development plan — Stage 651
+
+- [ ] Cover inherited `contenteditable` behavior through `:read-write` and `:read-only` in functional selectors.
+- [ ] Verify invalid-value inheritance, explicit false boundaries, plaintext-only editing, specificity, serialization, and cascade.
+- [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 652.
+- Detailed plan: [651-stage-2-css-contenteditable-functional-selectors.md](651-stage-2-css-contenteditable-functional-selectors.md).
