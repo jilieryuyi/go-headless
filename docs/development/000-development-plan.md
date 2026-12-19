@@ -6706,3 +6706,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root css_test.go; production changes require a reproduced defect.
 - [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
 - Detailed record: [721-stage-2-css-dir-invalid-attribute-fallback.md](721-stage-2-css-dir-invalid-attribute-fallback.md).
+
+
+### Stage 721 CI checkpoint
+- [x] Diagnosed Go run [50488505463](https://github.com/jilieryuyi/go-headless/actions/runs/50488505463): invalid/missing input type must retain Text-state fallback, not default to LTR.
+- [x] Corrected the non-auto state exclusion list in `css.go` (commit `d6fbc8f33b155a7cfb9be2426a8fb8c7b84cd618`).
+- [ ] Exact-head Go Test/Vet and CSS fuzz for the correction pending.
