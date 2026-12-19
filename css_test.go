@@ -15673,3 +15673,59 @@ func TestCSSFunctionalCommentSelectorsReachStylesheetCascade(t *testing.T) {
 		t.Errorf("quoted comment-like :lang() argument unexpectedly survived stylesheet parsing")
 	}
 }
+
+
+// TestCSSCommentRemovalPreservesFunctionalSelectorSpecificity verifies
+// comment removal does not alter specificity beyond normal token concatenation.
+func TestCSSCommentRemovalPreservesFunctionalSelectorSpecificity(t *testing.T) {
+	for _, tc := range []struct {
+		name, withComments, withoutComments string
+	}{
+		{name: "compound boundary", withComments: "div/**/.card", withoutComments: "div.card"},
+		{name: "is maximum branch", withComments: ":is(.a/**/.b, #chosen)", withoutComments: ":is(.a.b, #chosen)"},
+		{name: "where zero argument specificity", withComments: ":where(#chosen/**/, .a)", withoutComments: ":where(#chosen, .a)"},
+		{name: "not compound argument", withComments: ":not(.a/**/.b)", withoutComments: ":not(.a.b)"},
+		{name: "has relative compounds", withComments: ":has(> .wrap/**/ > #deep)", withoutComments: ":has(> .wrap > #deep)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			with := parseSelectorList(tc.withComments)
+			without := parseSelectorList(tc.withoutComments)
+			if len(with) != 1 || len(without) != 1 {
+				t.Fatalf("parseSelectorList returned %d and %d selectors; want one each", len(with), len(without))
+			}
+			got := selectorSpecificity(with[0])
+			want := selectorSpecificity(without[0])
+			if got.compare(want) != 0 {
+				t.Errorf("specificity(%q) = %+v, specificity(%q) = %+v", tc.withComments, got, tc.withoutComments, want)
+			}
+		})
+	}
+}
+
+// TestCSSCommentAwareFunctionalSpecificityControlsStylesheetCascade verifies
+// comment-bearing functional selectors retain their specificity and source-order behavior.
+func TestCSSCommentAwareFunctionalSpecificityControlsStylesheetCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		".card/**/.featured { background-color: red; }"+
+		".card.featured { background-color: blue; }"+
+		"#card.featured { color: red; }"+
+		".card:has(> .wrap/**/ > #deep) { color: blue; }"+
+		"</style></head><body>"+
+		"<section id=\"card\" class=\"card featured\">"+
+		"<div class=\"wrap\"><b id=\"deep\"></b></div>"+
+		"</section></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	style, err := doc.ComputedStyle("#card")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("background-color"); got != "blue" {
+		t.Errorf("equal-specificity source-order cascade = %q, want blue", got)
+	}
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Errorf("comment-aware :has() specificity cascade = %q, want blue", got)
+	}
+}
