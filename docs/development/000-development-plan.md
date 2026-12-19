@@ -5406,3 +5406,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted exact specificity, parse/serialize/parse matching, and computed-style cascade.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `3bf5329d64bae329be59b2b8fa8a5b23fff7e7a8`. CI failure or queue delay does not block Stage 623.
 - Detailed record: [622-stage-2-css-namespace-nth-last-child-functional-filters.md](622-stage-2-css-namespace-nth-last-child-functional-filters.md).
+
+## CI validation update — Stages 615–619
+- [x] Stage 615 Go run 50456246446: Ubuntu, Windows, macOS passed; CSS Fuzz 50456246527 passed.
+- [x] Stage 616 Go run 50456394430: Ubuntu, Windows, macOS passed; CSS Fuzz 50456394446 passed.
+- [x] Stage 618 Go run 50456561650: Ubuntu and Windows passed; CSS Fuzz 50456561663 passed; macOS was still queued at last inspection.
+- [x] Stage 619 corrected-head Go run 50456901658: Ubuntu and Windows passed; CSS Fuzz 50456901644 remained in progress; macOS queued.
+- [ ] Do not mark Stages 618/619 fully validated until their macOS and remaining Fuzz jobs finish.
