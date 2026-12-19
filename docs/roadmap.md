@@ -4320,3 +4320,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head Go CI [50424609347](https://github.com/jilieryuyi/go-headless/actions/runs/50424609347) and CSS fuzz [50424609402](https://github.com/jilieryuyi/go-headless/actions/runs/50424609402) are queued for test commit `ed56ebf226e6c609b4d6e02f096e430e089075fe`. CI does not block Stage 440.
 - Detailed record: [439-stage-2-css-var-border-escaped-width-token-identifiers.md](development/439-stage-2-css-var-border-escaped-width-token-identifiers.md).
+
+### Stage 440 — CSS variable-backed border shorthand escaped CSS-wide keyword boundaries
+**Status: PLANNED**
+
+- [ ] Cover escaped `inherit`, `initial`, `unset`, `revert`, and `revert-layer` in direct, variable, and fallback values.
+- [ ] Ensure mixed escaped CSS-wide keyword plus width candidates never expand border-width longhands.
+- [ ] Keep tests in root `css_test.go`; fix only demonstrated classification gaps. CI does not block Stage 441.
+- Detailed record: [440-stage-2-css-var-border-escaped-css-wide-keywords.md](development/440-stage-2-css-var-border-escaped-css-wide-keywords.md).
