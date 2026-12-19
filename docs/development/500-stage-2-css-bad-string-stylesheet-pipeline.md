@@ -17,7 +17,7 @@ Diagnose and fix the remaining end-to-end failure where direct declaration parsi
 - [x] Stage 498 direct declaration-scanner tests pass, but exact-head Go [50434262042](https://github.com/jilieryuyi/go-headless/actions/runs/50434262042) still fails the existing end-to-end computed-style tests for bad-string custom-property inheritance.
 - [x] Stage 499 corrected invalid whitespace-separated var() fixtures and added explicit negative token-boundary tests.
 - [x] Added `TestCSSStylesheetParserKeepsBadStringCustomPropertyAndFollowingRules` to inspect the stylesheet-rule parser output independently of HTML document construction.
-- [x] Exact-head Go [50434724370](https://github.com/jilieryuyi/go-headless/actions/runs/50434724370) and CSS Fuzz [50434724382](https://github.com/jilieryuyi/go-headless/actions/runs/50434724382) started for stylesheet and style-element extraction assertions; results pending.
+- [x] Go [50434724370](https://github.com/jilieryuyi/go-headless/actions/runs/50434724370) passed the new stylesheet-rule and style-element extraction assertions, including simplified parent/child computed values, but the broader existing inheritance fixture still failed. Expanded the pipeline fixture to include the grandchild and sibling override cases. Latest Go [50434891325](https://github.com/jilieryuyi/go-headless/actions/runs/50434891325) and CSS Fuzz [50434891299](https://github.com/jilieryuyi/go-headless/actions/runs/50434891299) are running for the expanded case.
 - [ ] Implement the narrow integration fix and verify on CI.
 
 ## Status
