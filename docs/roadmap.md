@@ -5570,7 +5570,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Reviewed existing escaped identifier and namespace redeclaration coverage.
 - [x] Verified escaped declarations and plain/escaped selector prefixes resolve to one decoded prefix.
 - [x] Verified a plain-spelling redeclaration updates the binding referenced by an escaped selector.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] No production-code change was needed.
 - [x] Corrected raw-string delimiter syntax in the appended test fixtures.
 - [x] Exact-head Go run 4733 was queued on all platforms; CSS Fuzz run 786 was in progress.
 - [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 548.
@@ -5602,12 +5602,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 549 — Default namespace propagation through nested nth-child filters
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected `matchesCSSNthPseudo` and confirmed namespace context is copied into `of` selector candidates.
-- [ ] Verify nested `:is()` / `:where()` filters count only elements in the default namespace.
-- [ ] Verify reverse counting with `:nth-last-child()` and an attribute-only filter control.
+- [x] Verified nested `:is()` / `:where()` filters count only elements in the default namespace.
+- [x] Verified reverse counting with `:nth-last-child()` and confirmed attribute-only filters count across namespaces.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 550 regardless of CI queue/failure.
 - Detailed record: [549-stage-2-css-default-namespace-nth-child-filters.md](development/549-stage-2-css-default-namespace-nth-child-filters.md).
+
+
+### Stage 549 source correction
+- [x] Corrected the escaped raw-string delimiter in the newly added test before CI validation.
+- [ ] Verify exact-head Go and CSS Fuzz results.
