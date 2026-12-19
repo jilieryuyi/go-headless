@@ -3932,7 +3932,8 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 		if !ok { continue } // Invalid at computed-value time; retain modeled initial/inherited value.
 		if asciiLower(resolved) == "inherit" ||
 			asciiLower(resolved) == "initial" ||
-			asciiLower(resolved) == "unset" {
+			asciiLower(resolved) == "unset" ||
+			!validCSSPropertyValue(property, resolved) {
 			continue
 		}
 		values[property] = resolved
