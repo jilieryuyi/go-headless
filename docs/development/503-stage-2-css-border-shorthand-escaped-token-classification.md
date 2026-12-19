@@ -15,10 +15,11 @@ Address the remaining CI failures around escaped CSS identifiers used as border 
 ## Progress
 
 - [x] Reviewed Stage 502 CI failures; identified `TestCSSVarBorderShorthandRecognizesEscapedWidthTokens`, `TestCSSVarBorderShorthandHexEscapeTokenBoundaries`, and `TestCSSBorderShorthandClassifiersRejectMalformedEscapedTokens` as a coherent remaining group.
-- [ ] Reproduce and isolate the border shorthand token-classification mismatch.
-- [ ] Implement the smallest shared token-decoding correction and add/adjust colocated tests.
+- [x] Reproduced the dimension mismatch: `splitCSSWhitespace` consumes the whitespace terminator of a hex escape but keeps the next border component attached to the numeric dimension.
+- [x] Identified the escaped `inherit` classifier assertion as incorrect: it is a CSS-wide keyword and must not be a border-width token.
+- [ ] Implement the smallest token-boundary correction and adjust colocated tests.
 - [ ] Record exact-head validation and next-stage handoff.
 
 ## Status
 
-PLANNED.
+IN PROGRESS.
