@@ -26,6 +26,6 @@ IMPLEMENTED; VALIDATION PENDING.
 - [x] Verify namespace-aware positive matching and specificity (including :where() zero specificity).
 - [x] Verify computed-style cascade for :has(:is()) and :has(:where()).
 - [ ] Run focused/full Go tests and vet where available.
-- [ ] Record exact-head Go and CSS Fuzz outcomes for test commit `696153a91be3f6dda8471d2cfda6374cb3784789`.
+- [x] Trigger exact-head Go [50439868850](https://github.com/jilieryuyi/go-headless/actions/runs/50439868850) and CSS Fuzz [50439868777](https://github.com/jilieryuyi/go-headless/actions/runs/50439868777) for test commit `696153a91be3f6dda8471d2cfda6374cb3784789`; both runs were queued at last check. Final outcomes pending.
 - [ ] Run focused/full tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz outcomes.
