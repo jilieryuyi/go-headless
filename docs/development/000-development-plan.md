@@ -6895,3 +6895,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify ASCII case-insensitive type matching, missing type default, invalid type fallback, neutral-only and empty values. Tests remain in root `css_test.go`; no production changes required (test commit `c8a33c9d0c917dbb28687816f028a42dff441151`).
 - [x] Exact-test-commit Go Test/Vet [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) passed; [ ] CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) in progress.
 - Detailed record: [731-stage-2-css-dir-input-state-conformance.md](731-stage-2-css-dir-input-state-conformance.md).
+
+
+## Incremental development plan — Stage 732
+
+- [ ] Add `pre dir=auto` integration fixtures covering newline-delimited paragraphs, neutral prefixes, mixed L/R ordering, and neutral-only fallback.
+- [ ] Keep tests in root `css_test.go`; change production code only for a reproduced mismatch.
+- [ ] Track exact-head Go Test/Vet and CSS fuzz independently; CI does not block further work.
+- Detailed record: [732-stage-2-css-dir-auto-pre-newline-coverage.md](732-stage-2-css-dir-auto-pre-newline-coverage.md).
