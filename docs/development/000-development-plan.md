@@ -3665,10 +3665,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 485
 
 ### Stage 485 — Exercise comment-elided var identifiers through computed styles
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Add full stylesheet/computed-style coverage for embedded-comment and escaped `var()` identifiers.
-- [ ] Verify nested fallback dependency discovery and cycle handling through the same forms.
-- [ ] Keep CSS implementation and tests together in root `css.go` / `css_test.go`.
-- [ ] Record validation and exact-head CI independently; CI does not block Stage 486.
+- [x] Added computed-style integration coverage for embedded-comment and escaped `var()` identifiers, including nested fallback substitution.
+- [x] Added dependency graph coverage for nested commented/escaped references and cycle detection.
+- [x] Tests remain beside implementation in root `css_test.go`; Stage 483 shared scanner is exercised end-to-end.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact implementation/test head CI results pending; CI does not block Stage 486.
 - Detailed record: [485-stage-2-css-var-commented-identifiers-computed-style.md](development/485-stage-2-css-var-commented-identifiers-computed-style.md).
