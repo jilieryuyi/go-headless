@@ -4991,12 +4991,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [503-stage-2-css-border-shorthand-escaped-token-classification.md](development/503-stage-2-css-border-shorthand-escaped-token-classification.md).
 
 ### Stage 504 — Defer property grammar validation for var()-backed declarations
-**Status: PLANNED**
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
 
-- [ ] Structurally validate var()-containing declaration values, but defer property-specific grammar validation until after substitution.
-- [ ] Keep eager grammar validation for declarations without var().
-- [ ] Cover overflow shorthand/longhands and box-model shorthand component counts after substitution.
-- [ ] Keep CSS tests in root `css_test.go`.
-- [ ] Record focused/full tests, vet, and exact-head Go/CSS Fuzz results.
-- CI failures do not block Stage 505.
+- [x] Defer property-specific grammar validation when a structurally valid declaration contains a real `var()` function.
+- [x] Preserve eager validation for declarations without `var()`.
+- [x] Add a colocated parser regression in root `css_test.go`.
+- [ ] Exact-head Go [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202) and CSS Fuzz [50437478389](https://github.com/jilieryuyi/go-headless/actions/runs/50437478389) pending.
 - Detailed record: [504-stage-2-css-var-property-grammar-after-substitution.md](development/504-stage-2-css-var-property-grammar-after-substitution.md).
