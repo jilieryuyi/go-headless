@@ -3981,5 +3981,5 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Fix tokenizer to reject an unterminated comment instead of accepting a valid prefix.
 - [x] Keep tests beside css.go in root css_test.go.
 - [ ] Run focused/full Go tests and vet where available.
-- [ ] Record exact-head CI results for implementation commit `f7666c72aa83f24f570f406d95b5804e31be8223`.
+- [x] Initial CI identified and corrected an unused test binding; follow-up test commit `dfb3976ea915245932aac5be4e00dcb3e01f7f51` awaits fresh CI.
 - Detailed record: [517-stage-2-css-comment-tokenizer-boundaries.md](517-stage-2-css-comment-tokenizer-boundaries.md).
