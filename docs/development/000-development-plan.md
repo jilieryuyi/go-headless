@@ -6112,3 +6112,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Initial Go run `50465479995` exposed a shared relative-selector boundary bug in `:has(:scope .deep)`.
 - [x] Fixed anchor-boundary matching for explicit `:scope` compounds (commit `da77806`); no other CI failures were reported.
 - [ ] Corrected-head Go test/vet and CSS fuzz validation pending.
+
+
+### Stage 660 scope sibling coverage
+- [x] Added adjacent-sibling relative selector coverage for `:has(:scope + .sibling)` to ensure the anchor itself remains the scope when matching a following sibling.
+- [ ] Re-run exact-head Go/vet and CSS fuzz after this additional assertion.
