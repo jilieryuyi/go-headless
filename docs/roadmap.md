@@ -6180,11 +6180,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 582 remains validation-pending; continue Stage 583 regardless of CI delays.
 
 ### Stage 583 — Nested attribute selector specificity
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed attribute specificity composition inside functional pseudos and `:has()`.
-- [x] Planned nested cases for `:is()`, `:not()`, `:where()`, nth-child `of`, and `:has()`.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSNestedAttributeSpecificity` in root `css_test.go` for `:is()`, `:not()`, `:where()`, nth-child, nth-last-child, and `:has()` nested attribute selectors.
+- [x] Asserted max-argument specificity, zeroing, nth filter contributions, and relative-branch specificity propagation.
+- [x] No production change indicated; existing specificity composition covers these cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 584 regardless of CI queue/failure.
 - Detailed record: [583-stage-2-css-nested-attribute-specificity.md](development/583-stage-2-css-nested-attribute-specificity.md).
+
+
+### CI update — Stage 583
+- Go [50450673068](https://github.com/jilieryuyi/go-headless/actions/runs/50450673068): queued.
+- CSS relative-selector Fuzz [50450673083](https://github.com/jilieryuyi/go-headless/actions/runs/50450673083): queued.
+- Stage 583 remains validation-pending; continue Stage 584 regardless of CI delays.
+
+### Stage 584 — Compound attribute specificity
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed specificity addition across IDs, classes, type selectors, and attributes.
+- [x] Planned namespaced/escaped attribute compound cases.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 585 regardless of CI queue/failure.
+- Detailed record: [584-stage-2-css-compound-attribute-specificity.md](development/584-stage-2-css-compound-attribute-specificity.md).
