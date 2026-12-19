@@ -8464,3 +8464,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50475172284](https://github.com/jilieryuyi/go-headless/actions/runs/50475172284)).
 - [ ] Fixed-head CSS fuzz run [50475172290](https://github.com/jilieryuyi/go-headless/actions/runs/50475172290) remains in progress.
 - [x] Updated canonicalization fixtures to valid BCP 47 tags and aligned alpha-3 alias expectations.
+
+
+### Stage 709 strict BCP 47 syntax follow-up
+- [x] Added malformed-tag and unregistered-variant regressions.
+- [x] Added strict hyphenated-subtag validation before x/text canonicalization after CI exposed underscore-separated locale acceptance.
+- [ ] Final Go test/vet [50475743610](https://github.com/jilieryuyi/go-headless/actions/runs/50475743610) and CSS fuzz [50475743607](https://github.com/jilieryuyi/go-headless/actions/runs/50475743607) in progress.
