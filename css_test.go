@@ -28347,3 +28347,67 @@ func TestCSSDirPseudoClassIgnoresComputedCSSDirection(t *testing.T) {
 		t.Errorf("markup RTL CSS direction = %q, want ltr", got)
 	}
 }
+
+
+func TestCSSDirAutoInputTypeStateMatrix(t *testing.T) {
+	valueDerived := []string{
+		"hidden", "text", "search", "tel", "url", "email", "password",
+		"submit", "reset", "button",
+	}
+	for _, inputType := range valueDerived {
+		t.Run(inputType, func(t *testing.T) {
+			node := &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "input",
+				Attr: []xhtml.Attribute{
+					{Key: "type", Val: inputType},
+					{Key: "value", Val: "שלום"},
+				},
+			}
+			if got := cssFirstStrongDirection(node); got != "rtl" {
+				t.Errorf("type=%q direction = %q, want rtl", inputType, got)
+			}
+		})
+	}
+
+	ltrOnly := []string{
+		"checkbox", "radio", "file", "image", "number", "range", "color",
+		"date", "month", "week", "time", "datetime-local",
+	}
+	for _, inputType := range ltrOnly {
+		t.Run(inputType, func(t *testing.T) {
+			node := &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "input",
+				Attr: []xhtml.Attribute{
+					{Key: "type", Val: inputType},
+					{Key: "value", Val: "שלום"},
+				},
+			}
+			if got := cssFirstStrongDirection(node); got != "ltr" {
+				t.Errorf("type=%q direction = %q, want ltr", inputType, got)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		name, inputType, value, want string
+	}{
+		{name: "ASCII case-insensitive state", inputType: "URL", value: "שלום", want: "rtl"},
+		{name: "invalid type falls back to text", inputType: "not-a-state", value: "שלום", want: "rtl"},
+		{name: "missing type defaults to text", value: "שלום", want: "rtl"},
+		{name: "neutral-only value", inputType: "text", value: "123 !!!", want: "ltr"},
+		{name: "empty value", inputType: "text", value: "", want: "ltr"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{Type: xhtml.ElementNode, Data: "input"}
+			if tc.inputType != "" {
+				node.Attr = append(node.Attr, xhtml.Attribute{Key: "type", Val: tc.inputType})
+			}
+			node.Attr = append(node.Attr, xhtml.Attribute{Key: "value", Val: tc.value})
+			if got := cssFirstStrongDirection(node); got != tc.want {
+				t.Errorf("type=%q value=%q direction = %q, want %q", tc.inputType, tc.value, got, tc.want)
+			}
+		})
+	}
+}
