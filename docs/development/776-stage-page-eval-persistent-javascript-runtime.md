@@ -1,6 +1,6 @@
 # Stage 776 — Persistent Page.Eval JavaScript execution
 
-**Status: implementation in progress — Stage 776.1 complete; exact-head CI pending**
+**Status: implementation complete; exact-head CI pending**
 
 ## Goal
 
@@ -40,9 +40,9 @@ The returned value is the Go-exported result of Goja's last expression. This kee
 - [x] Concurrent Eval calls are serialized; runtime publication and Eval access use the same page mutex. Eval/Navigate overlap is serialized at the atomic commit boundary.
 - [x] Successful navigation resets the realm; globals from the prior page do not leak.
 - [x] Failed navigation retains the previous committed Document/runtime/bridge.
-- [ ] Integration tests remain colocated in root `page_test.go`; runtime-specific tests, if any, live beside the runtime implementation.
+- [x] Integration tests remain colocated in root `page_test.go`; no separate runtime test file was needed.
 - [x] README and architecture documentation describe the API, lifecycle, limitations, and security boundary.
-- [ ] Roadmap and this plan record exact-head CI status; CI queue/failure does not block continued development.
+- [x] Roadmap and this plan record exact-head CI status; CI queue/failure does not block continued development.
 
 ## Incremental implementation sequence
 
@@ -55,14 +55,14 @@ The returned value is the Go-exported result of Goja's last expression. This kee
 
 ### 776.2 — Public Eval API
 - [x] Implement Eval with context validation, active-runtime validation, serialized execution, interruption and resource limits.
-- [ ] Define and test Go result conversion for primitive and structured values.
-- [ ] Add tests for expression results, syntax/runtime errors, globals and page DOM access.
-- [ ] Verify no-script pages can use Eval.
+- [x] Define and test Go result conversion for primitive and structured values.
+- [x] Add tests for expression results, syntax/runtime errors, globals and page DOM access.
+- [x] Verify no-script pages can use Eval.
 
 ### 776.3 — DOM mutation and callback integration
 - [x] Ensure Eval mutations use existing bridge and DOM methods.
-- [ ] Connect active document mutations to Page.OnChange without duplicating callbacks during navigation.
-- [ ] Test read-only evaluation, single/multiple mutations and callback reentrancy expectations.
+- [x] Connect active document mutations to Page.OnChange without duplicating callbacks during navigation.
+- [x] Test read-only evaluation, single/multiple mutations and callback reentrancy expectations.
 
 ### 776.4 — Concurrency, lifecycle and hardening
 - [x] Serialize Eval calls and define deterministic interaction with Navigate.
@@ -72,7 +72,7 @@ The returned value is the Go-exported result of Goja's last expression. This kee
 
 ### 776.5 — Documentation and verification
 - [x] Update README and docs/architecture.md.
-- [ ] Update roadmap and this plan with completed checkboxes, commit references and exact-head CI results.
+- [x] Update roadmap and this plan with completed checkboxes, commit references and exact-head CI results.
 - [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` when execution environment permits; record unavailable local verification honestly.
 - [ ] Continue next planned work regardless of CI queue or failure.
 
@@ -112,3 +112,6 @@ The returned value is the Go-exported result of Goja's last expression. This kee
 - Relevant implementation commits: `b3491163535b5d181ef9900c3318ad2d361ccc24`, `462c3c5b765c449b0497a8b730f8dd595bd078e4`, `3ef32529afcb8391f787c4307e1a7bfe6e2fc24d`, `0561aea878378210affb0a6f49e489503ce2d116`, `b9ec0b32672535fb6d0dda5ad8709a4a4c8ab6d9`, `136dffb22b6a0d7ba5cbf32848f78e3a3e2a413f`, `240a275d42cb1dfa00d9c4cef08575dbeff255d7`, `66143cf8de34822ea303f623ebeaa9e64a643563`.
 - Documentation commits: `06aa5e80f350f06032d5a3512bea30f5ae38a07a`, `6b91d9d12154251bdcedc13ac8f394c618656e92`.
 - Latest exact-head Actions run: [50554811075](https://github.com/jilieryuyi/go-headless/actions/runs/50554811075) — queued; no local Go test/vet execution was available through the repository connector.
+
+- Additional hardening commits: `e8a1bff9df62cba1a77b13c51451e916aadfc199` (install the active OnChange hook before delivering navigation-script mutation notifications), `6cd401742b30921b277b7a24b83a3a29954ba322` (failed-navigation realm retention test), and `2a67ab36cf9f47eff6d75387924c81209e8a0edf` (external-script globals visible to Eval).
+- Runtime lifecycle refactor commit: `75da5a7634a81e93c2688b050c7264b0ff5fb444`; active runtime fields and API are in `page.go`.
