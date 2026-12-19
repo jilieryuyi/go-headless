@@ -11016,3 +11016,54 @@ func TestCSSVarBorderShorthandExpandsOnlyUnambiguousWidth(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandPreservesWidthCascadeMetadata(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#shorthand-later {
+				--border: solid 2px red;
+				border-left-width: 9px;
+				border: var(--border);
+			}
+			#longhand-later {
+				--border: solid 2px red;
+				border: var(--border);
+				border-left-width: 9px;
+			}
+			#important-shorthand {
+				--border: solid 2px red;
+				border: var(--border) !important;
+				border-left-width: 9px;
+			}
+			#important-longhand {
+				--border: solid 2px red;
+				border: var(--border);
+				border-left-width: 9px !important;
+			}
+		</style></head><body>
+			<p id="shorthand-later"></p>
+			<p id="longhand-later"></p>
+			<p id="important-shorthand"></p>
+			<p id="important-longhand"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, want string
+	}{
+		{id: "shorthand-later", want: "2px"},
+		{id: "longhand-later", want: "9px"},
+		{id: "important-shorthand", want: "2px"},
+		{id: "important-longhand", want: "9px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get("border-left-width"); !ok || got != tc.want {
+			t.Errorf("#%s border-left-width = %q (present=%v), want %q", tc.id, got, ok, tc.want)
+		}
+	}
+}
