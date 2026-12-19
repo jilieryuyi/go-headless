@@ -6867,3 +6867,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Keep tests in root `css_test.go`; no production change was required.
 - [x] Exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) passed; [ ] CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) remains in progress.
 - Detailed record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](730-stage-2-css-dir-unicode-first-strong-coverage.md).
+
+
+## Incremental development plan — Stage 731
+
+- [ ] Add a table-driven `cssFirstStrongDirection` input-state matrix covering all value-derived states and representative non-value-derived states.
+- [ ] Verify case-insensitive type matching and invalid-type fallback; keep tests in root `css_test.go`.
+- [ ] Run exact-head Go Test/Vet and CSS fuzz independently; CI does not gate continued development.
+- Detailed record: [731-stage-2-css-dir-input-state-conformance.md](731-stage-2-css-dir-input-state-conformance.md).
