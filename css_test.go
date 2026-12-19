@@ -17670,3 +17670,44 @@ func TestCSSAttributeUnicodeCaseMatching(t *testing.T) {
 		})
 	}
 }
+
+ 
+// TestCSSAttributeOperatorsWithUnicodeValues verifies all attribute matching
+// operators preserve Unicode distinctions while applying ASCII-only i folding.
+func TestCSSAttributeOperatorsWithUnicodeValues(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "data-tags", Val: "Älpha beta"},
+			{Key: "data-lang", Val: "Än-US"},
+			{Key: "data-prefix", Val: "Äprefix-value"},
+			{Key: "data-suffix", Val: "value-Äsuffix"},
+			{Key: "data-substring", Val: "before-Ämiddle-after"},
+		},
+	}
+	cases := []struct {
+		selector string
+		want     bool
+	}{
+		{"[data-tags~=\"ÄLPHA\" i]", true},
+		{"[data-tags~=\"älpha\" i]", false},
+		{"[data-lang|=\"ÄN\" i]", true},
+		{"[data-prefix^=\"ÄPRE\" i]", true},
+		{"[data-suffix$=\"ÄSUFFIX\" i]", true},
+		{"[data-substring*=\"ÄMID\" i]", true},
+		{"[data-tags~=\"ÄLPHA\" s]", false},
+		{"[data-substring*=\"\" i]", false},
+		{"[data-prefix^=\"\" i]", false},
+		{"[data-suffix$=\"\" i]", false},
+	}
+	for _, tc := range cases {
+		selectors := parseSelectorList(tc.selector)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+		}
+		if got := selectors[0].matches(node); got != tc.want {
+			t.Errorf("selector %q match = %v, want %v", tc.selector, got, tc.want)
+		}
+	}
+}
