@@ -13715,3 +13715,28 @@ func TestCSSVarArgumentSplitterIgnoresCommentMarkersInsideQuotedFallbackStrings(
 		})
 	}
 }
+
+
+func TestCSSVarFunctionIdentifiersIgnoreEmbeddedComments(t *testing.T) {
+	for _, input := range []string{
+		`v/**/ar(--tone)`,
+		`va/**/r(--tone)`,
+		`va/**/r/**/(--tone)`,
+	} {
+		t.Run(input, func(t *testing.T) {
+			open := strings.IndexByte(input, '(')
+			if got, ok := findCSSVarFunctionOpen(input, 0); !ok || got != open {
+				t.Fatalf("findCSSVarFunctionOpen() = (%d, %v), want (%d, true)", got, ok, open)
+			}
+			if !containsCSSVarFunction(input) {
+				t.Fatal("containsCSSVarFunction() = false, want true")
+			}
+			if got, want := cssCustomPropertyReferences(input), []string{"--tone"}; !reflect.DeepEqual(got, want) {
+				t.Fatalf("cssCustomPropertyReferences() = %#v, want %#v", got, want)
+			}
+			if got, ok := resolveCSSVariables(input, map[string]string{"--tone": "blue"}, nil); !ok || got != "blue" {
+				t.Errorf("resolveCSSVariables() = (%q, %v), want (blue, true)", got, ok)
+			}
+		})
+	}
+}
