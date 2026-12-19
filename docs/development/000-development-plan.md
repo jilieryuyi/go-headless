@@ -3156,7 +3156,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 385 — Tokenize escaped CSS namespace prefixes
 
 - [x] Audit namespace prefix scanning and identify premature termination at escape-terminator whitespace.
-- [ ] Consume complete escaped CSS identifier tokens for namespace prefixes.
-- [ ] Add colocated escaped-prefix parsing and selector matching regressions in `css_test.go`.
-- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 386.
+- [x] Consume complete escaped CSS identifier tokens for namespace prefixes (`91518c6`).
+- [x] Add colocated escaped-prefix parsing and selector matching regressions in `css_test.go` (`a16742f`).
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `a16742fef1bcd3f37ed2190b2c8cdbc4ac8bbca9`; CI does not block Stage 386.
 - Detailed record: [385-stage-2-css-namespace-prefix-tokenization.md](385-stage-2-css-namespace-prefix-tokenization.md).
