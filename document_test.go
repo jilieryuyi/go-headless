@@ -1110,13 +1110,13 @@ func TestElementMutationsNotifyOwningDocument(t *testing.T) {
 	if changes != 1 { t.Fatalf("no-op attribute removal notifications = %d, want 1", changes) }
 	target.RemoveAttribute("title")
 	if changes != 2 { t.Fatalf("attribute removal notifications = %d, want 2", changes) }
+	if err := target.AppendChild(doc.GetElementByID("new")); err != nil { t.Fatal(err) }
+	if changes != 3 { t.Fatalf("tree insertion notifications = %d, want 3", changes) }
+	if err := doc.GetElementByID("old").Remove(); err != nil { t.Fatal(err) }
+	if changes != 4 { t.Fatalf("tree removal notifications = %d, want 4", changes) }
 	if err := target.SetTextContent("updated"); err != nil { t.Fatal(err) }
-	if changes != 3 { t.Fatalf("text mutation notifications = %d, want 3", changes) }
+	if changes != 5 { t.Fatalf("text mutation notifications = %d, want 5", changes) }
 	if got := target.TextContent(); got != "updated" {
 		t.Fatalf("TextContent() = %q, want updated", got)
 	}
-	if err := target.AppendChild(doc.GetElementByID("new")); err != nil { t.Fatal(err) }
-	if changes != 4 { t.Fatalf("tree insertion notifications = %d, want 4", changes) }
-	if err := doc.GetElementByID("old").Remove(); err != nil { t.Fatal(err) }
-	if changes != 5 { t.Fatalf("tree removal notifications = %d, want 5", changes) }
 }
