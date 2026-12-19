@@ -5046,3 +5046,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Go [50439040202](https://github.com/jilieryuyi/go-headless/actions/runs/50439040202) and CSS Fuzz [50439040187](https://github.com/jilieryuyi/go-headless/actions/runs/50439040187) pending.
 - CI failures do not block Stage 509.
 - Detailed record: [508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md](development/508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md).
+
+
+### Stage 509 — Propagate namespace context through nested attribute selectors
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
+
+- [x] Added regression coverage for namespace-qualified attribute selectors nested in :is(), :where(), :not(), and :nth-child(... of ...).
+- [x] Asserted that the default namespace constrains unprefixed element type selectors but not unprefixed attribute selectors.
+- [x] Kept the test beside css.go in root css_test.go.
+- [ ] Exact-head Go/Fuzz validation pending.
+- Detailed record: [509-stage-2-css-namespace-attribute-functional-context.md](development/509-stage-2-css-namespace-attribute-functional-context.md).

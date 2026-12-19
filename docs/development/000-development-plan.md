@@ -3855,3 +3855,16 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Verify exact-head Go [50439040202](https://github.com/jilieryuyi/go-headless/actions/runs/50439040202) and CSS Fuzz [50439040187](https://github.com/jilieryuyi/go-headless/actions/runs/50439040187).
 - CI failures do not block Stage 509.
 - Detailed record: [508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md](508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md).
+
+
+## Incremental development plan — Stage 509
+
+### Stage 509 — Propagate namespace context through nested attribute selectors
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
+
+- [x] Add colocated coverage for namespace-qualified attributes inside :is(), :where(), :not(), and :nth-child(... of ...).
+- [x] Verify default element namespace does not leak into unprefixed attribute selectors.
+- [x] Keep all CSS namespace tests in root css_test.go beside css.go.
+- [ ] Verify exact-head Go tests on Ubuntu/Windows/macOS and CSS Fuzz.
+- [ ] Continue independent CSS parser/resolver work regardless of CI failures.
+- Detailed record: [509-stage-2-css-namespace-attribute-functional-context.md](509-stage-2-css-namespace-attribute-functional-context.md).

@@ -9175,6 +9175,54 @@ func TestCSSNamespaceBindingsPropagateThroughFunctionalSelectors(t *testing.T) {
 }
 
 
+
+// TestCSSNamespaceAttributeContextPropagatesThroughFunctionalSelectors verifies
+// that namespace bindings reach nested attribute selectors, while a default
+// element namespace does not change the namespace of unprefixed attributes.
+func TestCSSNamespaceAttributeContextPropagatesThroughFunctionalSelectors(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	xlinkUse := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#linked"}},
+	}
+	plainUse := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "", Key: "href", Val: "#plain"}},
+	}
+	parent.AppendChild(xlinkUse)
+	parent.AppendChild(plainUse)
+
+	rules := parseCSS(`@namespace svg "urn:svg";
+		@namespace xlink "urn:xlink";
+		@namespace "urn:svg";
+		svg|use:is([xlink|href]) { color: red; }
+		svg|use:where([xlink|href]) { background-color: red; }
+		svg|use:not([xlink|href]) { border-color: blue; }
+		svg|use:nth-child(1 of :is([xlink|href])) { outline-color: green; }
+		use:is([href]) { text-decoration: underline; }`, 0)
+	if len(rules) != 5 {
+		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
+	}
+
+	cases := []struct {
+		rule int
+		node *xhtml.Node
+		want bool
+	}{
+		{0, xlinkUse, true}, {0, plainUse, false},
+		{1, xlinkUse, true}, {1, plainUse, false},
+		{2, xlinkUse, false}, {2, plainUse, true},
+		{3, xlinkUse, true}, {3, plainUse, false},
+		{4, xlinkUse, false}, {4, plainUse, true},
+	}
+	for _, tc := range cases {
+		if got := rules[tc.rule].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("rule %d selector %q on attribute namespace %q = %v, want %v",
+				tc.rule, rules[tc.rule].selectors[0].parts, tc.node.Attr[0].Namespace, got, tc.want)
+		}
+	}
+}
+
 func TestCSSNamespaceCombinatorsMatchAcrossElementRelationships(t *testing.T) {
 	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
 	first := &xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg"}
