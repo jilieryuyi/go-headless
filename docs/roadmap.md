@@ -4619,3 +4619,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated.
 - [ ] Focused/full tests and vet not independently run; test-head `5b6373e4e74e2550fd15e4034316682c02b64f03`: CSS Fuzz in_progress [50428634988](https://github.com/jilieryuyi/go-headless/actions/runs/50428634988); Go queued [50428635008](https://github.com/jilieryuyi/go-headless/actions/runs/50428635008). CI does not block Stage 470.
 - Detailed record: [469-stage-2-css-comment-separated-var-function-tokens.md](development/469-stage-2-css-comment-separated-var-function-tokens.md).
+
+### Stage 470 — Malformed var() tokens and custom-property dependency recovery
+**Status: PLANNED**
+
+- [ ] Audit malformed and unterminated var() handling in dependency extraction and substitution.
+- [ ] Test invalidity propagation from malformed custom-property values and recovery through dependent fallbacks.
+- [ ] Test independent valid references and quoted-string controls.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 471.
+- Detailed record: [470-stage-2-css-malformed-var-tokens-and-dependency-recovery.md](development/470-stage-2-css-malformed-var-tokens-and-dependency-recovery.md).
