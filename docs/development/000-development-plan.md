@@ -6152,3 +6152,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Add only missing regression cases; preserve the unforgiving outer `:has()` relative-list contract.
 - [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+
+
+### Stage 697 verification
+- [x] Exact-head Go test/vet passed on Ubuntu, macOS, and Windows in run `50470243161`.
+- [ ] Bounded CSS relative-selector fuzz run `50470243182` remains in progress.
+
+### Stage 698 — implementation checkpoint
+- [x] Audited comments around `:has()` relative-list branches, combinators, and nested `:is()` alternatives.
+- [x] Added `TestCSSHasRelativeListCommentBoundaries` to root `css_test.go` (test commit `6b2deaaf05179ef51d0a2423f3ada321f23059f3`).
+- [x] Covered matching parity, specificity parity, and normalized serialization parity between comment-heavy and comment-free selectors.
+- [x] No production defect demonstrated by source inspection; no `css.go` change made.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
+- Detailed record: [698-stage-2-css-has-relative-list-comment-boundaries.md](698-stage-2-css-has-relative-list-comment-boundaries.md).
