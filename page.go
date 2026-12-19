@@ -76,18 +76,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: response body exceeds %d bytes", maxDocumentBytes)
 	}
 
-	for _, callback := range append([]func(*http.Request, *http.Response){}, p.onRequest...) {
-		requestSnapshot := req.Clone(ctx)
-		responseSnapshot := new(http.Response)
-		*responseSnapshot = *resp
-		responseSnapshot.Request = requestSnapshot
-		responseSnapshot.Header = resp.Header.Clone()
-		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
-		callback(requestSnapshot, responseSnapshot)
-		// Keep the response pointer readable even if the callback consumed or
-		// closed its body. The parser itself uses the independent body buffer.
-		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
-	}
+	p.notifyRequest(req, resp, body)
 
 	doc, err := parseDocument(strings.NewReader(string(body)))
 	if err != nil {
@@ -95,11 +84,15 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 
 	doc.onChange = func() { p.notifyChange(doc) }
-	p.document = doc
-	p.current = resp.Request.URL
-	if p.current == nil {
-		p.current = parsed
+	finalURL := parsed
+	if resp.Request != nil && resp.Request.URL != nil {
+		finalURL = resp.Request.URL
 	}
+	if err := p.executeDocumentScripts(ctx, doc, finalURL); err != nil {
+		return err
+	}
+	p.document = doc
+	p.current = finalURL
 	p.status = resp.StatusCode
 	p.headers = resp.Header.Clone()
 	for _, callback := range append([]func(*Page){}, p.onLoad...) { callback(p) }
@@ -185,4 +178,20 @@ func (p *Page) OnRequest(callback func(*http.Request, *http.Response)) {
 func (p *Page) notifyChange(document *Document) {
 	if p == nil { return }
 	for _, callback := range append([]func(*Document){}, p.onChange...) { callback(document) }
+}
+
+func (p *Page) notifyRequest(request *http.Request, response *http.Response, body []byte) {
+	if p == nil || request == nil || response == nil { return }
+	for _, callback := range append([]func(*http.Request, *http.Response){}, p.onRequest...) {
+		requestSnapshot := request.Clone(request.Context())
+		responseSnapshot := new(http.Response)
+		*responseSnapshot = *response
+		responseSnapshot.Request = requestSnapshot
+		responseSnapshot.Header = response.Header.Clone()
+		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
+		callback(requestSnapshot, responseSnapshot)
+		// Each observer owns its reader; reset the retained snapshot after the
+		// callback so reading or closing it never affects navigation or scripts.
+		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
+	}
 }
