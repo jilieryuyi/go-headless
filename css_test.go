@@ -12676,3 +12676,43 @@ func TestCSSCustomPropertyCascadePrecedesComputedValueInvalidation(t *testing.T)
 		}
 	}
 }
+
+
+func TestCSSNestedVarFallbackInvalidityAndRecovery(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#fallback-parent { --tone: blue; --ready: teal; }
+			#nested-invalid { --tone: var(--missing, var(--also-missing)); color: var(--tone, red); }
+			#nested-recovery { --tone: var(--missing, var(--also-missing, green)); color: var(--tone); }
+			#unused-invalid { --tone: var(--ready, var(--missing)); color: var(--tone); }
+		</style></head><body>
+			<div id="fallback-parent">
+				<p id="nested-invalid"></p>
+				<p id="nested-recovery"></p>
+				<p id="unused-invalid"></p>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id string
+		want string
+	}{
+		{id: "nested-invalid", want: "blue"},
+		{id: "nested-recovery", want: "green"},
+		{id: "unused-invalid", want: "teal"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get("--tone"); !ok || got != tc.want {
+			t.Errorf("#%s --tone = %q (present=%v), want %q", tc.id, got, ok, tc.want)
+		}
+		if got, ok := style.Get("color"); !ok || got != tc.want {
+			t.Errorf("#%s color = %q (present=%v), want %q", tc.id, got, ok, tc.want)
+		}
+	}
+}
