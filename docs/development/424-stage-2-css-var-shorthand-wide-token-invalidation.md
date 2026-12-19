@@ -15,10 +15,11 @@ Ensure CSS-wide keywords that appear as components of a multi-token custom-prope
 ## Progress
 
 - [x] Stage 423 added post-substitution component-count validation for supported box-model shorthands.
-- [ ] Add mixed CSS-wide-token shorthand regressions.
-- [ ] Validate shorthand before expanding substituted values.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBoxModelShorthandRejectsMixedCSSWideKeywordsBeforeExpansion` in root `css_test.go` (`1870aaf`), covering `inherit`, `initial`, and `unset` mixed with ordinary components, plus valid shorthand expansion.
+- [x] Reproduced that substituted shorthand values were expanded into longhand candidates before the full shorthand value was validated, allowing CSS-wide tokens to gain unintended per-longhand semantics.
+- [x] Validate substituted shorthand values before expansion and reject CSS-wide keyword components in multi-component box-model shorthand values (`a772207`).
+- [ ] Go CI [50422404944](https://github.com/jilieryuyi/go-headless/actions/runs/50422404944) and CSS fuzz [50422404960](https://github.com/jilieryuyi/go-headless/actions/runs/50422404960) queued; local Go tests/vet not run. CI does not block Stage 425.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
