@@ -14,7 +14,8 @@ Fix the focused fallback-token defect reported by the Go suite: comments at the 
 ## Progress
 
 - [x] Identified failing cases in Go run [50433573000](https://github.com/jilieryuyi/go-headless/actions/runs/50433573000): `TestCSSVarCommentsDoNotBreakFunctionTokensOrDependencyScanning` and `TestCSSVarCommentsInsideArgumentNamesAreIgnored` produce a leading space in fallback substitution.
-- [ ] Implement and verify boundary normalization without changing quoted content.
+- [x] Updated `splitCSSVarArguments` to remove comments before trimming fallback boundary whitespace; comment removal remains quote-aware, so quoted comment-like text is preserved.
+- [ ] Verify focused/full tests and vet on the exact implementation head.
 
 ## Status
 
