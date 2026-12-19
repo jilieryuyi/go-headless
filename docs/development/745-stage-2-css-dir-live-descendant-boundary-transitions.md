@@ -1,6 +1,6 @@
 # Stage 745 — CSS `:dir(auto)` live descendant boundary transitions
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head CI running**
 
 ## Context
 
@@ -8,10 +8,10 @@ Stage 744 verifies static and text-mutation isolation between interleaved `bdi` 
 
 ## Scope and acceptance criteria
 
-- [ ] Verify a neutral-only outer `bdi` falls back to LTR while nested strong text is inside a valid descendant direction boundary.
-- [ ] Change the descendant `dir` to invalid and verify its strong text now contributes to the outer `bdi` scan.
-- [ ] Restore a valid `dir` value and verify the outer `bdi` boundary exclusion returns.
-- [ ] Repeat the boundary transition for a `dir=auto` container containing a valid nested direction boundary.
+- [x] Verify a neutral-only outer `bdi` falls back to LTR while nested strong text is inside a valid descendant direction boundary.
+- [x] Change the descendant `dir` to invalid and verify its strong text now contributes to the outer `bdi` scan.
+- [x] Restore a valid `dir` value and verify the outer `bdi` boundary exclusion returns.
+- [x] Repeat the boundary transition for a `dir=auto` container containing a valid nested direction boundary.
 - [ ] Keep tests in root `css_test.go`; change `css.go` only if a test reproduces a mismatch.
 - [ ] Track Go Test/Vet and CSS fuzz independently; CI failures/delays do not stop subsequent work.
 
@@ -24,5 +24,11 @@ Stage 744 verifies static and text-mutation isolation between interleaved `bdi` 
 ## Progress
 
 - [x] Plan archived before implementation.
-- [ ] Add live descendant boundary-transition regression.
+- [x] Add live descendant boundary-transition regression in root `css_test.go` (test commit `7668dd9ef5cbe2f917bc250cb65f3235ea7833e2`).
 - [ ] Record exact-head CI outcomes.
+
+
+## CI
+
+- [ ] Go Test/Vet [50494811075](https://github.com/jilieryuyi/go-headless/actions/runs/50494811075) running.
+- [ ] CSS fuzz [50494811087](https://github.com/jilieryuyi/go-headless/actions/runs/50494811087) queued.
