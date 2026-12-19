@@ -16642,15 +16642,18 @@ func TestCSSHasMixedSiblingCombinatorChains(t *testing.T) {
 	gapNonAdjacent := newElement("span", "", "")
 	targetNonAdjacent := newElement("rect", "urn:svg", "")
 
-	children := []*xhtml.Node{
-		anchorPlusGeneral, bridgePlusGeneral, gapPlusGeneral, targetPlusGeneral,
-		anchorGeneralPlus, bridgeGeneralPlus, targetGeneralPlus,
-		anchorWrongOrder, targetBeforeBridge, bridgeAfterTarget,
-		anchorWrongNamespace, bridgeWrongNamespace, gapWrongNamespace, htmlTarget,
-		anchorNonAdjacent, bridgeNonAdjacent, gapNonAdjacent, targetNonAdjacent,
+	groups := [][]*xhtml.Node{
+		{anchorPlusGeneral, bridgePlusGeneral, gapPlusGeneral, targetPlusGeneral},
+		{anchorGeneralPlus, bridgeGeneralPlus, targetGeneralPlus},
+		{anchorWrongOrder, targetBeforeBridge, bridgeAfterTarget},
+		{anchorWrongNamespace, bridgeWrongNamespace, gapWrongNamespace, htmlTarget},
+		{anchorNonAdjacent, bridgeNonAdjacent, gapNonAdjacent, targetNonAdjacent},
 	}
-	for _, child := range children {
-		parent.AppendChild(child)
+	for _, group := range groups {
+		groupParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+		for _, child := range group {
+			groupParent.AppendChild(child)
+		}
 	}
 
 	rules := parseCSS(`@namespace svg "urn:svg";
@@ -16716,14 +16719,17 @@ func TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses(t *testing.T) {
 	bridgeWrongNamespace := element("div", "", "bridge")
 	htmlTarget := element("rect", "", "")
 
-	children := []*xhtml.Node{
-		anchorIsWhere, bridgeIsWhere, gapIsWhere, targetIsWhere,
-		anchorNotIs, excludedBridge, targetAfterExcluded,
-		anchorNotPositive, ordinaryBridge, targetAfterOrdinary,
-		anchorWrongNamespace, bridgeWrongNamespace, htmlTarget,
+	groups := [][]*xhtml.Node{
+		{anchorIsWhere, bridgeIsWhere, gapIsWhere, targetIsWhere},
+		{anchorNotIs, excludedBridge, targetAfterExcluded},
+		{anchorNotPositive, ordinaryBridge, targetAfterOrdinary},
+		{anchorWrongNamespace, bridgeWrongNamespace, htmlTarget},
 	}
-	for _, child := range children {
-		parent.AppendChild(child)
+	for _, group := range groups {
+		groupParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+		for _, child := range group {
+			groupParent.AppendChild(child)
+		}
 	}
 
 	rules := parseCSS(`@namespace svg "urn:svg";
