@@ -4576,8 +4576,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 576
 
 - [x] Review CSS attribute matching for non-ASCII values and ASCII-only case folding.
-- [ ] Add colocated tests proving the `i` flag folds ASCII letters only and preserves non-ASCII distinctions.
-- [ ] Verify `s` and default matching remain exact for non-ASCII values and escaped Unicode string content.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 577.
+- [x] Added `TestCSSAttributeUnicodeCaseMatching` in root `css_test.go` for ASCII folding inside Unicode values, non-ASCII case distinction, `s` exact matching, default exact matching, and escaped Unicode strings.
+- [x] Asserted the `i` flag folds ASCII letters only while `Ä` and `ä` remain distinct; `s` and default matching remain exact.
+- [x] No production change indicated; current ASCII-only comparison and CSS string escape decoding satisfy the cases.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 577.
 - Detailed record: [576-stage-2-css-attribute-unicode-case-matching.md](576-stage-2-css-attribute-unicode-case-matching.md).
+
+
+## CI snapshot — Stage 576
+- Go on test commit `eeebe55aaf648b862077a6750939bd50f09178c3`: run [50450111465](https://github.com/jilieryuyi/go-headless/actions/runs/50450111465) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450111438](https://github.com/jilieryuyi/go-headless/actions/runs/50450111438) **queued**.
+- Stage 575 Go [50450038550](https://github.com/jilieryuyi/go-headless/actions/runs/50450038550) queued; CSS Fuzz [50450038542](https://github.com/jilieryuyi/go-headless/actions/runs/50450038542) in progress.
+- No local Go test/vet result is claimed. Continue Stage 577 while CI runs.
+
+## Incremental development plan — Stage 577
+
+- [x] Review attribute selector matching operators and empty-value behavior for non-ASCII strings.
+- [ ] Add colocated tests for `~=`, `|=`, `^=`, `$=`, and `*=` with Unicode values and `i`/`s` flags.
+- [ ] Verify empty substring and empty token edge cases remain rejected or matched according to existing operator semantics.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 578.
+- Detailed record: [577-stage-2-css-attribute-operator-unicode.md](577-stage-2-css-attribute-operator-unicode.md).
