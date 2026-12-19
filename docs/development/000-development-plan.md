@@ -5358,3 +5358,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production change was required.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failure or queue delay does not block Stage 620.
 - Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
+
+
+## Incremental development plan — Stage 619
+
+- [x] Identified namespace-aware attribute filters inside \`:nth-child(of S)\` as a useful integration check after Stages 610 and 617–618.
+- [ ] Add colocated tests for namespace-qualified attributes inside nested \`:is()\` and \`:where()\`.
+- [ ] Exercise direct \`:nth-child()\` and nested \`:has()\` matching through parse/serialize/parse.
+- [ ] Assert specificity, including \`:where()\` zero specificity, and computed-style cascade.
+- [ ] Change production behavior only if a reproducible namespace propagation defect is demonstrated.
+- [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 620.
+- Detailed record: [619-stage-2-css-nth-child-namespace-functional-filters.md](619-stage-2-css-nth-child-namespace-functional-filters.md).
