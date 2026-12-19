@@ -8206,3 +8206,21 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep tests in root `css_test.go`; change production code only for a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [701-stage-2-css-nth-child-filter-forgiving-boundaries.md](development/701-stage-2-css-nth-child-filter-forgiving-boundaries.md).
+
+
+### Stages 697–699 final verification
+- [x] Stages 697 and 698: Go test/vet and bounded CSS fuzz passed; both archived.
+- [x] Stage 699: Go test/vet passed on all three platforms (run [50470435969](https://github.com/jilieryuyi/go-headless/actions/runs/50470435969)); bounded CSS fuzz passed (run [50470435898](https://github.com/jilieryuyi/go-headless/actions/runs/50470435898)); stage archived.
+
+### Stage 700 implementation checkpoint
+- [x] Added mixed adjacent/general-sibling `:has()` coverage for valid multi-branch unforgiving `:not()` lists, exclusion matching, specificity, cascade, serialization, and invalid-list rejection.
+- [x] No production defect demonstrated by source inspection; no `css.go` change made.
+- [ ] Go run [50470656511](https://github.com/jilieryuyi/go-headless/actions/runs/50470656511) queued; CSS fuzz run [50470656448](https://github.com/jilieryuyi/go-headless/actions/runs/50470656448) in progress.
+- Detailed record: [700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md](development/700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md).
+
+### Stage 701 implementation checkpoint
+- [x] Added `:nth-child(of ...)` grammar-boundary coverage with nested forgiving `:is()` and unforgiving `:not()` inside `:has()`.
+- [x] Covered valid matching, nested and outer invalid-list rejection, specificity propagation, cascade, and serialization.
+- [x] No production defect demonstrated by source inspection; no `css.go` change made.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
+- Detailed record: [701-stage-2-css-nth-child-filter-forgiving-boundaries.md](development/701-stage-2-css-nth-child-filter-forgiving-boundaries.md).
