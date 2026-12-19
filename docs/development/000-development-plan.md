@@ -6395,3 +6395,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 706 verification update
 - [x] Fixed-head Go test/vet run `50472797219` passed on Ubuntu, macOS, and Windows.
 - [ ] Fixed-head CSS relative-selector fuzz run `50472797197` remains in progress.
+
+
+### Stage 706 final verification
+- [x] Fixed-head Go test/vet run `50472797219` passed on Ubuntu, macOS, and Windows.
+- [x] Fixed-head CSS relative-selector fuzz run `50472797197` passed.
+- [x] Stage 706 accepted and archived.
+
+## Incremental development plan — Stage 707
+- [ ] Make `:lang()` no-namespace attribute-name matching respect HTML versus foreign element namespaces.
+- [ ] Preserve exact XML `xml:lang`, HTML case-insensitivity, precedence, and inheritance.
+- [ ] Cover direct/functional selectors, specificity, cascade, and serialization.
+- [ ] Keep tests in root `css_test.go`; only fix reproduced defects.
+- Detailed record: [707-stage-2-css-lang-namespace-aware-attributes.md](707-stage-2-css-lang-namespace-aware-attributes.md).
