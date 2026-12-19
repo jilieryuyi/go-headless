@@ -7930,3 +7930,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify the :is() specificity maximum is calculated only from surviving valid branches.
 - [ ] Assert negative matching, cascade precedence, and serialization round-trip.
 - [ ] Keep tests in root css_test.go and track exact-head Go/fuzz independently.
+
+
+## Stage 687 — :where() forgiving recovery for invalid nested relational branches
+- [ ] Cover :where() with a forbidden nested :has() branch followed by an independent valid :has() branch.
+- [ ] Verify forgiving recovery preserves valid relational matching while the entire :where() contributes zero specificity.
+- [ ] Assert positive/negative matching, cascade behavior against a lower-specificity baseline, and serialization round-trip.
+- [ ] Keep tests in root css_test.go and track exact-head Go/fuzz independently.
