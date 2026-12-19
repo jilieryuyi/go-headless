@@ -7981,3 +7981,22 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify :is() takes the maximum specificity across its valid alternatives, including :not() adopting :has() argument specificity.
 - [ ] Assert negative matching, computed-style cascade, and serialization round-trip.
 - [ ] Keep regression in root css_test.go and track exact-head Go/fuzz independently.
+
+
+### Stage 688 CI diagnosis and correction
+- [x] Initial Go run 50468948692 failed because the negative fixture placed .blocked on the descendant, but :not(:is(.blocked)) tests the subject element itself.
+- [x] Corrected the negative fixture to mark the subject div as .blocked; no production-code change was indicated by this failure.
+- [ ] Exact-head Go rerun for the corrected fixture pending.
+
+### Stage 689 implementation checkpoint
+- [x] Added :is(:not(:has(> span.blocked)), .fallback) matching and specificity coverage.
+- [x] Verified relational negation, blocked-descendant rejection, cascade precedence, and serialization round-trip.
+- [x] Kept test in root css_test.go; test commit efda6575486381456cd1bd8831e01e344e5237d1.
+- [ ] Exact-head Go/fuzz outcomes pending.
+
+
+## Stage 690 — :where(:not(:has())) zero-specificity boundary
+- [ ] Cover :where(:not(:has(> ...))) with matching and non-matching relative descendants.
+- [ ] Verify the full :not(:has()) expression contributes zero specificity when nested inside :where().
+- [ ] Assert positive/negative matching, cascade precedence against a simple type/class selector, and serialization round-trip.
+- [ ] Keep tests in root css_test.go and record exact-head Go/fuzz outcomes independently.
