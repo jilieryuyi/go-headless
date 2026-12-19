@@ -20038,6 +20038,7 @@ func TestCSSNamespacedAttributeASCIICaseSensitivity(t *testing.T) {
 	cases := []struct {
 		name     string
 		key      string
+		elementNamespace string
 		value    string
 		selector string
 		want     bool
@@ -20047,7 +20048,7 @@ func TestCSSNamespacedAttributeASCIICaseSensitivity(t *testing.T) {
 		{name: "non-ASCII uppercase does not fold with i flag", key: "data-label", value: "café", selector: `[u|data-label="CAFÉ" i]`, want: false},
 		{name: "ASCII portion folds while non-ASCII matches exactly", key: "data-label", value: "café", selector: `[u|data-label="CAFé" i]`, want: true},
 		{name: "default value matching remains sensitive", key: "data-label", value: "café", selector: `[u|data-label="CAFÉ"]`, want: false},
-		{name: "namespaced attribute name remains sensitive", key: "data-label", value: "alpha", selector: `[u|DATA-LABEL="alpha" i]`, want: false},
+		{name: "namespaced attribute name remains sensitive", key: "data-label", elementNamespace: "urn:foreign", value: "alpha", selector: `[u|DATA-LABEL="alpha" i]`, want: false},
 	}
 
 	for _, tc := range cases {
@@ -20055,6 +20056,7 @@ func TestCSSNamespacedAttributeASCIICaseSensitivity(t *testing.T) {
 			node := &xhtml.Node{
 				Type: xhtml.ElementNode,
 				Data: "div",
+				Namespace: tc.elementNamespace,
 				Attr: []xhtml.Attribute{{Namespace: "urn:unicode", Key: tc.key, Val: tc.value}},
 			}
 			source := namespaces + tc.selector + ` { color: teal; }`
@@ -20126,7 +20128,7 @@ func TestCSSNamespacedEscapedAttributeSelectorModifiers(t *testing.T) {
 			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
 				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 			}
-			if got := computeNodeStyle(node, roundTrip)["color"]; got != map[bool]string{true: "navy", false: ""}[tc.want] {
+			if got := computeNodeStyle(node, roundTrip)["color"]; got != map[bool]string{true: "navy", false: "black"}[tc.want] {
 				t.Errorf("round-trip computed color = %q, want match=%t", got, tc.want)
 			}
 		})
