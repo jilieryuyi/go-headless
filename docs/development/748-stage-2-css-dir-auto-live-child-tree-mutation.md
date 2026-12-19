@@ -12,7 +12,7 @@ Stages 738–747 cover live text and `dir` attribute changes. This increment clo
 - [x] Remove that node and verify RTL is restored.
 - [x] Keep regressions in root `css_test.go`; no production change was needed.
 - [x] Go Test/Vet [50496203924](https://github.com/jilieryuyi/go-headless/actions/runs/50496203924) passed on Ubuntu/macOS/Windows.
-- [ ] CSS fuzz [50496203957](https://github.com/jilieryuyi/go-headless/actions/runs/50496203957) remains in progress.
+- [x] CSS fuzz [50496203957](https://github.com/jilieryuyi/go-headless/actions/runs/50496203957) passed.
 
 ## Implementation plan
 1. Archive this plan before changing code.
