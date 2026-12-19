@@ -3554,3 +3554,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head CI: [Go 50426143258](https://github.com/jilieryuyi/go-headless/actions/runs/50426143258) queued; [CSS has relative-selector fuzz 50426143387](https://github.com/jilieryuyi/go-headless/actions/runs/50426143387) queued. CI does not block Stage 448.
 - Detailed record: [447-stage-2-css-inherited-custom-property-shorthand-recovery.md](development/447-stage-2-css-inherited-custom-property-shorthand-recovery.md).
+
+
+## Incremental development plan — Stage 448
+
+### Stage 448 — CSS var() fallback tokenization and cross-block cascade
+**Status: PLANNED**
+
+- [ ] Cover empty/comment-only nested fallback payloads in shorthand contexts.
+- [ ] Verify comment/token boundaries and nested commas through var() substitution.
+- [ ] Verify shorthand source order, importance, and longhand overrides across multiple style blocks.
+- [ ] Keep tests in root `css_test.go`; CI does not block Stage 449.
+- Detailed record: [448-stage-2-css-var-fallback-tokenization-cross-block-cascade.md](development/448-stage-2-css-var-fallback-tokenization-cross-block-cascade.md).
