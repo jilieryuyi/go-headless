@@ -26,3 +26,8 @@
 ## CI checkpoint
 - [x] Go test and vet steps passed on Ubuntu, macOS, and Windows (run `50464133566`; Windows cleanup was finishing at last poll).
 - [ ] Bounded CSS fuzz workflow remains in progress (run `50464133547`).
+
+
+## Final validation
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows (run `50464133566`).
+- [x] All five bounded CSS fuzz steps passed (run `50464133547`).
