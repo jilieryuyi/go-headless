@@ -5518,3 +5518,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted selector round-trip, specificity, non-match behavior, and computed-style application.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 631.
 - Detailed record: [630-stage-2-css-nth-filter-non-element-sibling-indexing.md](630-stage-2-css-nth-filter-non-element-sibling-indexing.md).
+
+
+## Incremental development plan — Stage 631
+
+- [x] Added `TestCSSNthArgumentNormalizationIsIdempotent` in root `css_test.go`.
+- [x] Added `FuzzCSSNthArgumentNormalizationIdempotence` with valid and malformed seeds.
+- [x] Covered An+B forms, comments, nested functions, quoted delimiters, and complex filters.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 632.
+- Detailed record: [631-stage-2-css-nth-argument-normalization-idempotence.md](631-stage-2-css-nth-argument-normalization-idempotence.md).
