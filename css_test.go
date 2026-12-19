@@ -15904,7 +15904,7 @@ func TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade(t *testing.T) {
 		t.Fatal(err)
 	}
 	rules := collectCSSRules(doc.root)
-	if len(rules) != 3 {
+	if len(rules) != 4 {
 		t.Fatalf("collectCSSRules() returned %d rules, want 4 valid rules", len(rules))
 	}
 	target := findCSSMatch(doc.root, "#target")
