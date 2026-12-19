@@ -18474,3 +18474,56 @@ func TestCSSNamespacedAttributeCascade(t *testing.T) {
 		t.Error("case-mismatched foreign-content attribute selector unexpectedly matched")
 	}
 }
+
+
+// TestCSSAttributeCaseCascadeAcrossNamespaces verifies HTML attribute names
+// match case-insensitively while SVG/MathML names remain case-sensitive.
+func TestCSSAttributeCaseCascadeAcrossNamespaces(t *testing.T) {
+	html := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "DATA-STATE", Val: "active"}},
+	}
+	svg := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "svg",
+		Namespace: "svg",
+		Attr: []xhtml.Attribute{{Key: "viewBox", Val: "0 0 10 10"}},
+	}
+	math := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "mi",
+		Namespace: "math",
+		Attr: []xhtml.Attribute{{Key: "definitionURL", Val: "urn:example"}},
+	}
+	rules := parseCSS(
+		`[data-state] { color: red; }`+
+			`[DATA-STATE] { color: blue; }`+
+			`[viewBox] { background-color: red; }`+
+			`[viewbox] { background-color: blue; }`+
+			`[definitionURL] { border-color: green; }`+
+			`[definitionurl] { border-color: purple; }`,
+		0,
+	)
+	if len(rules) != 6 {
+		t.Fatalf("parseCSS returned %d rules, want 6", len(rules))
+	}
+	if !rules[0].selectors[0].matches(html) || !rules[1].selectors[0].matches(html) {
+		t.Error("HTML attribute selectors did not match case-insensitively")
+	}
+	if !rules[2].selectors[0].matches(svg) || rules[3].selectors[0].matches(svg) {
+		t.Error("SVG attribute selectors did not preserve case sensitivity")
+	}
+	if !rules[4].selectors[0].matches(math) || rules[5].selectors[0].matches(math) {
+		t.Error("MathML attribute selectors did not preserve case sensitivity")
+	}
+	if got := computeNodeStyle(html, rules)["color"]; got != "blue" {
+		t.Errorf("HTML equal-specificity source order color = %q, want blue", got)
+	}
+	if got := computeNodeStyle(svg, rules)["background-color"]; got != "red" {
+		t.Errorf("SVG case-sensitive cascade background-color = %q, want red", got)
+	}
+	if got := computeNodeStyle(math, rules)["border-color"]; got != "green" {
+		t.Errorf("MathML case-sensitive cascade border-color = %q, want green", got)
+	}
+}
