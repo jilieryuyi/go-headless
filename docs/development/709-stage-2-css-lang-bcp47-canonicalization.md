@@ -1,6 +1,6 @@
 # Stage 709 — BCP 47 canonicalization for CSS :lang()
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — fixed-head CI verification pending**
 
 ## Context
 
@@ -31,8 +31,8 @@ Reference: https://www.w3.org/TR/selectors-4/#lang-pseudo
 ## Progress
 
 - [x] Stage plan archived before implementation.
-- [ ] x/text behavior verified against repository version.
-- [ ] Regression tests committed.
-- [ ] Canonicalization implementation committed.
-- [ ] Go test/vet and CSS fuzz results recorded.
+- [x] Verified the existing x/text v0.23 API exposes BCP 47 canonical parsing and canonicalization.
+- [x] Added BCP 47 alias, extlang, suppress-script, and wildcard-region regressions in root `css_test.go` (commits `f37f86297c43c48546dc3f960e0a30e7a12e4216`, `b8a15d90c6873d4ef32a9b4f324830515b851d2e`, `b8ef2c37795288a2a5317bd8af349f93aad20377`).
+- [x] Added BCP 47 tag and language-range canonicalization using existing x/text v0.23; wildcard ranges preserve wildcard positions and canonicalize fixed language/script/region subtags (commits `8746655034c80bbc755ac18aee0d054977ac448e`, `f0a009288b06910b21cd3795516a8b25dab18a79`, `38038062807dc09463586619d71a26331d3fcf70`). Updated x/text to a direct dependency in go.mod (commit `b2305886c355f99ee12f1262a8c08bceeb23909c`).
+- [ ] Fixed-head Go test/vet run `50474460442` and CSS fuzz run `50474460432` are in progress.
 - [ ] Stage accepted.
