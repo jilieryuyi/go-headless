@@ -6060,3 +6060,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Implement parser normalization and document-root matching in `css.go`.
 - [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
 - Detailed plan: [658-stage-2-css-scope-document-root.md](658-stage-2-css-scope-document-root.md).
+
+
+### Stage 658 CI checkpoint
+- [x] Go test/vet passed on all three platforms (run `50464948247`).
+- [ ] Bounded CSS fuzz run `50464948256` remains in progress.
