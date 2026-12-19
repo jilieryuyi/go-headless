@@ -5756,3 +5756,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Assert matching, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Validate exact-head Go/vet and CSS fuzz; CI failures do not block Stage 645.
 - Detailed plan: [644-stage-2-css-validity-range-functional-selectors.md](644-stage-2-css-validity-range-functional-selectors.md).
+
+### Stage 644 implementation update
+
+- [x] Added colocated coverage for `:valid`, `:invalid`, `:in-range`, and `:out-of-range` through `:is()`, `:where()`, and `:not()`.
+- [x] Covered in-range, out-of-range, and required-empty number inputs; asserted matching, specificity, round-trip, and cascade.
+- [ ] Exact-head Go/vet and CSS fuzz validation pending.
