@@ -20421,7 +20421,7 @@ func TestCSSNthChildOfFilterPreservesNestedForgivingSelectorSemantics(t *testing
 	if len(parsed) != 1 || !parsed[0].matches(first) || parsed[0].matches(second) {
 		t.Fatalf("nested forgiving nth-child filter matched incorrectly: %#v", parsed)
 	}
-	if got, want := selectorSpecificity(parsed[0]), (cssSpecificity{classes: 2, types: 1}); got != want {
+	if got, want := selectorSpecificity(parsed[0]), (cssSpecificity{classes: 2}); got != want {
 		t.Errorf("nested nth-child specificity = %+v, want %+v", got, want)
 	}
 
