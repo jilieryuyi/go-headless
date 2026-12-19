@@ -1,6 +1,6 @@
 # Stage 739 — CSS `:dir(auto)` root `bdi` descendant-boundary matrix
 
-**Status: IMPLEMENTED — exact-head CI queued**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz running**
 
 ## Context
 
@@ -29,5 +29,5 @@ The HTML Standard gives `bdi` default automatic directionality. While the existi
 
 ## CI
 
-- [ ] Go Test/Vet [50492346435](https://github.com/jilieryuyi/go-headless/actions/runs/50492346435) queued.
-- [ ] CSS fuzz [50492346479](https://github.com/jilieryuyi/go-headless/actions/runs/50492346479) queued.
+- [x] Go Test/Vet [50492346435](https://github.com/jilieryuyi/go-headless/actions/runs/50492346435) passed.
+- [ ] CSS fuzz [50492346479](https://github.com/jilieryuyi/go-headless/actions/runs/50492346479) running.
