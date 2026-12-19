@@ -21,4 +21,4 @@ Stage 751 covers valid/invalid `dir` scan boundaries. The automatic directionali
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add table-driven excluded-subtree mutation regression in commit `870bc5396f2ec378554c62863312fcd94d9639fb`.
-- [ ] Go Test/Vet [50496792196](https://github.com/jilieryuyi/go-headless/actions/runs/50496792196) queued; CSS fuzz [50496792192](https://github.com/jilieryuyi/go-headless/actions/runs/50496792192) queued.
+- [ ] Go Test/Vet [50496792196](https://github.com/jilieryuyi/go-headless/actions/runs/50496792196) queued; CSS fuzz [50496792192](https://github.com/jilieryuyi/go-headless/actions/runs/50496792192) in progress.
