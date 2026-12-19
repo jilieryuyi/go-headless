@@ -1,6 +1,6 @@
 # Stage 724 — CSS :dir() first-strong traversal and bidi formatting controls
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -46,4 +46,4 @@ CI failures or delays do not block unrelated development increments.
 
 ## Validation checkpoint
 - [x] Go Test/Vet [50489079467](https://github.com/jilieryuyi/go-headless/actions/runs/50489079467) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50489079461](https://github.com/jilieryuyi/go-headless/actions/runs/50489079461) is still running.
+- [x] CSS fuzz [50489079461](https://github.com/jilieryuyi/go-headless/actions/runs/50489079461) completed successfully.
