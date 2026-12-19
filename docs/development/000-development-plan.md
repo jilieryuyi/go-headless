@@ -7169,7 +7169,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive supplementary-plane Unicode first-strong plan before implementation.
 - [x] Add root `css_test.go` coverage for supplementary RTL Adlam and LTR Deseret scalars, neutral prefixes, precedence in both orders, and live text mutation with composed selectors (test commit `66a071acbc80711d815e060413cef31bb3b1d321`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50499801568](https://github.com/jilieryuyi/go-headless/actions/runs/50499801568) queued; CSS fuzz [50499801638](https://github.com/jilieryuyi/go-headless/actions/runs/50499801638) queued.
 - Detailed record: [766-stage-2-css-dir-auto-supplementary-plane-first-strong.md](766-stage-2-css-dir-auto-supplementary-plane-first-strong.md).
 
 
@@ -7177,7 +7177,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive live case-insensitive direction keyword plan before implementation.
 - [x] Add root `css_test.go` coverage for uppercase/mixed-case `LTR`, `AUTO`, and `RTL`, invalid and removed values, outer scan boundaries, and composed selectors (test commit `2af78745f428d85d1c63b3456da92bd98ab713a3`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50499934173](https://github.com/jilieryuyi/go-headless/actions/runs/50499934173) queued; CSS fuzz [50499934166](https://github.com/jilieryuyi/go-headless/actions/runs/50499934166) queued.
 - Detailed record: [767-stage-2-css-dir-auto-live-case-insensitive-dir-keywords.md](767-stage-2-css-dir-auto-live-case-insensitive-dir-keywords.md).
 
 
@@ -7185,5 +7185,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive bidi mark / isolate-control first-strong plan before implementation.
 - [x] Add root `css_test.go` coverage for LRM/RLM strong bidi classes, LRI/RLI/FSI/PDI non-strong controls, live text mutation, and composed selectors (test commit `e8fb07221aafc484081cd3f1270f2e88eefa8479`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50500058589](https://github.com/jilieryuyi/go-headless/actions/runs/50500058589) queued; CSS fuzz [50500058536](https://github.com/jilieryuyi/go-headless/actions/runs/50500058536) queued.
 - Detailed record: [768-stage-2-css-dir-auto-bidi-marks-isolate-controls.md](768-stage-2-css-dir-auto-bidi-marks-isolate-controls.md).
