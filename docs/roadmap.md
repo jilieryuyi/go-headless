@@ -5353,3 +5353,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 533.
 - Detailed record: [532-stage-2-css-functional-comment-runtime-matching.md](development/532-stage-2-css-functional-comment-runtime-matching.md).
+
+
+### Stage 533 — Stylesheet cascade integration for comment-aware functional selectors
+**Status: PLANNED**
+
+- [x] Inspected `parseCSS`, `collectCSSRules`, `computeNodeStyleCached`, and existing functional-selector integration tests.
+- [ ] Add stylesheet-to-computed-style regression cases.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 534.
+- [ ] Clean stale duplicate PLANNED entries for completed Stages 530–532 in this roadmap.
+- Detailed record: [533-stage-2-css-functional-comment-stylesheet-cascade.md](development/533-stage-2-css-functional-comment-stylesheet-cascade.md).
