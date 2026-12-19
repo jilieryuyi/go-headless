@@ -27091,6 +27091,8 @@ func TestCSSNamespacedAttributeOperatorEmptyValueEdges(t *testing.T) {
 // TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues
 // verifies the HTML default value matching behavior across every attribute
 // selector operator without leaking it to ordinary or foreign attributes.
+// Computed-style assertions compare distinctive declarations rather than
+// property absence because the style engine seeds initial values.
 func TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues(t *testing.T) {
 	htmlNode := &xhtml.Node{
 		Type: xhtml.ElementNode,
