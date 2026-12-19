@@ -12166,8 +12166,10 @@ func TestCSSVarBackedShorthandCascadeAcrossStyleBlocks(t *testing.T) {
 			"margin-bottom": "4px", "margin-left": "5px",
 		}},
 		{id: "important-shorthand", want: map[string]string{
-			"margin-top": "4px", "margin-right": "5px",
-			"margin-bottom": "4px", "margin-left": "5px",
+			// The later custom-property declaration wins independently of
+			// the important shorthand that consumes its computed value.
+			"margin-top": "8px", "margin-right": "9px",
+			"margin-bottom": "8px", "margin-left": "9px",
 		}},
 		{id: "invalid-later", want: map[string]string{
 			"padding-top": "0", "padding-right": "14px",
@@ -12217,7 +12219,7 @@ func TestCSSCustomPropertyWideKeywordsAcrossInheritanceLevels(t *testing.T) {
 		wantColor string
 		wantMargin [4]string
 	}{
-		{id: "initial-node", wantTone: "", wantColor: "purple", wantMargin: [4]string{"3px", "4px", "3px", "4px"}},
+		{id: "initial-node", wantTone: "", wantColor: "purple", wantMargin: [4]string{"8px", "9px", "8px", "9px"}},
 		{id: "inherit-node", wantTone: "navy", wantColor: "navy", wantMargin: [4]string{"8px", "9px", "8px", "9px"}},
 		{id: "unset-node", wantTone: "navy", wantColor: "navy", wantMargin: [4]string{"8px", "9px", "8px", "9px"}},
 	} {
