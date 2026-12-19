@@ -30,12 +30,14 @@ The :dir() pseudo-class now matches resolved LTR/RTL directionality and has cove
 - [x] Audited current :dir() normalization and comment-removal behavior.
 - [x] Archived Stage 725 plan before implementation.
 - [x] Added `TestCSSDirArgumentNormalizationCoversEscapesCommentsAndForgivingLists` to root `css_test.go` (commit `ee78ba8e118d1dac98c68bc4e8c9a4c713e9e770`).
+- [x] Added `TestCSSDirPseudoClassArgumentNormalization` covering `:not()`/`:has()` invalid arguments and cascade (commits `55d3f574c696225f6ba4ce2794ddcd0e2af87024`, `8e5797fb2f3468a2ab58713952b4e190ac40e31a`).
 - [x] Current parser correctly canonicalizes case/escapes/comments and rejects invalid forms; forgiving `:is()` preserves the valid alternative, so no production change was required.
-- [x] Go Test/Vet run `50489470918` passed on Ubuntu, macOS, and Windows.
+- [x] Go Test/Vet run `50489470918` passed on Ubuntu, macOS, and Windows for the initial normalization tests.
+- [x] Exact-head Go Test/Vet run [50489704472](https://github.com/jilieryuyi/go-headless/actions/runs/50489704472) passed on Ubuntu, macOS, and Windows including the additional `:not()`/`:has()` and cascade assertions.
 - [ ] CSS fuzz run `50489470936` remains in progress.
 
 
 ## Validation
-- [ ] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows.
-- [ ] Bounded CSS fuzz.
+- [x] Exact-head Go Test/Vet [50489704472](https://github.com/jilieryuyi/go-headless/actions/runs/50489704472) passed on all three platforms.
+- [ ] Bounded CSS fuzz [50489704550](https://github.com/jilieryuyi/go-headless/actions/runs/50489704550) remains in progress.
 - No production changes have been made; implementation changes will be considered only if the new regressions reproduce a defect.
