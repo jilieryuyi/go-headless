@@ -14,12 +14,12 @@ Verify that escaped closing delimiters, including hexadecimal CSS escapes with o
 
 ## Progress
 
-- [ ] Audit escaped delimiter handling in function-boundary scanning and substitution.
-- [ ] Add direct scanner and computed-value regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a focused regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `findCSSFunctionEnd` and `resolveCSSVariablesWithCycle`: both consume CSS escapes before treating the escaped byte as structural syntax.
+- [x] Add `TestCSSFunctionEndSkipsEscapedClosingDelimiters` and `TestCSSVarFallbackPreservesEscapedClosingDelimiters` in root `css_test.go`.
+- [x] No implementation change required; current escape consumption skips both simple escaped ')' and hexadecimal `\29 ` sequences.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `54b60881fdb8f2daef061db1f14a472035e45fb4` checked; workflow runs: CSS has relative-selector fuzz queued [50429334658](https://github.com/jilieryuyi/go-headless/actions/runs/50429334658); Go queued [50429334771](https://github.com/jilieryuyi/go-headless/actions/runs/50429334771).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
