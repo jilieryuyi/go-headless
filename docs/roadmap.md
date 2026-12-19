@@ -4031,3 +4031,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No resolver defect demonstrated; `css.go` unchanged.
 - [ ] Go CI [50420670004](https://github.com/jilieryuyi/go-headless/actions/runs/50420670004) and CSS fuzz [50420669963](https://github.com/jilieryuyi/go-headless/actions/runs/50420669963) queued; local Go tests/vet not run. CI does not block Stage 411.
 - Detailed record: [410-stage-2-css-var-empty-fallback-semantics.md](development/410-stage-2-css-var-empty-fallback-semantics.md).
+
+
+### Stage 411 — CSS empty var() substitution in shorthand consumers
+**Status: PLANNED**
+
+- [x] Stage 410 established empty fallback and present-empty custom-property semantics for resolver and longhand computed values.
+- [ ] Add shorthand integration coverage for empty substitution, fallback suppression, and longhand cascade preservation.
+- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 412.
+- Detailed record: [411-stage-2-css-empty-var-shorthand-consumers.md](development/411-stage-2-css-empty-var-shorthand-consumers.md).
