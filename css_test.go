@@ -9097,7 +9097,7 @@ func TestCSSNamespaceWildcardAndEmptyTypeSelectors(t *testing.T) {
 	}
 }
 
-func TestCSSNamespaceQualifiedAttributeSelectors(t *testing.T) {
+func TestCSSNamespaceWildcardAttributeSelectorMatrix(t *testing.T) {
 	node := &xhtml.Node{
 		Type:      xhtml.ElementNode,
 		Data:      "use",
@@ -9135,4 +9135,41 @@ func TestCSSNamespaceQualifiedAttributeSelectors(t *testing.T) {
 			}
 		})
 	}
+}
+
+
+func TestCSSNamespaceBindingsPropagateThroughFunctionalSelectors(t *testing.T) {
+	svgRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	mathRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	parent.AppendChild(svgRect)
+	parent.AppendChild(mathRect)
+
+	rules := parseCSS(`@namespace svg "urn:svg"; @namespace math "urn:math";
+		*|rect:where(svg|rect) { color: red; }
+		*|rect:is(math|rect) { color: blue; }
+		*|rect:nth-child(1 of svg|rect) { color: green; }
+		*|rect:nth-child(1 of math|rect) { color: black; }
+		*|g:has(> svg|rect) { color: purple; }
+		*|g:has(> math|rect) { color: orange; }`, 0)
+	if len(rules) != 6 {
+		t.Fatalf("parseCSS returned %d rules, want 6", len(rules))
+	}
+	assertMatch := func(rule int, node *xhtml.Node, want bool) {
+		t.Helper()
+		if got := rules[rule].selectors[0].matches(node); got != want {
+			t.Errorf("rule %d selector %q on <%s> namespace %q = %v, want %v",
+				rule, rules[rule].selectors[0].parts, node.Data, node.Namespace, got, want)
+		}
+	}
+	assertMatch(0, svgRect, true)
+	assertMatch(0, mathRect, false)
+	assertMatch(1, mathRect, true)
+	assertMatch(1, svgRect, false)
+	assertMatch(2, svgRect, true)
+	assertMatch(2, mathRect, false)
+	assertMatch(3, mathRect, true)
+	assertMatch(3, svgRect, false)
+	assertMatch(4, parent, true)
+	assertMatch(5, parent, true)
 }
