@@ -13678,3 +13678,40 @@ func TestCSSSplitWhitespaceResumesAfterBadStringNewlines(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCSSVarArgumentSplitterIgnoresCommentMarkersInsideQuotedFallbackStrings(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		input    string
+		fallback string
+	}{
+		{
+			name:     "unterminated comment marker inside string",
+			input:    `var(--missing, "literal /*", var(--tone))`,
+			fallback: `"literal /*", var(--tone)`,
+		},
+		{
+			name:     "balanced comment markers with delimiters inside string",
+			input:    `var(--missing, "literal /*, ) */", var(--tone))`,
+			fallback: `"literal /*, ) */", var(--tone)`,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			open := strings.IndexByte(tc.input, '(')
+			end := findCSSFunctionEnd(tc.input, open)
+			if end != len(tc.input)-1 {
+				t.Fatalf("findCSSFunctionEnd() = %d, want %d", end, len(tc.input)-1)
+			}
+			name, fallback, hasFallback := splitCSSVarArguments(tc.input[open+1 : end])
+			if name != "--missing" || !hasFallback || fallback != tc.fallback {
+				t.Fatalf("splitCSSVarArguments() = (%q, %q, %v), want (--missing, %q, true)", name, fallback, hasFallback, tc.fallback)
+			}
+			got, ok := resolveCSSVariables(tc.input, map[string]string{"--tone": "blue"}, nil)
+			want := strings.Replace(tc.input, "var(--tone)", "blue", 1)
+			if !ok || got != want {
+				t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
+			}
+		})
+	}
+}
