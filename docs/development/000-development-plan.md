@@ -6966,5 +6966,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Add explicit `dir=auto`, `dir=ltr`, and `dir=rtl` cases for `bdi`, including ASCII case folding and conflicting content (`css_test.go`, test commit `eca876484cb8499ff0e8c168038447170e316e4e`).
 - [x] Keep tests in root `css_test.go`; no production mismatch was reproduced.
-- [ ] Exact-test-commit Go Test/Vet [50493163764](https://github.com/jilieryuyi/go-headless/actions/runs/50493163764) and CSS fuzz [50493163593](https://github.com/jilieryuyi/go-headless/actions/runs/50493163593) running.
+- [ ] Go Test/Vet [50493163764](https://github.com/jilieryuyi/go-headless/actions/runs/50493163764) passed; CSS fuzz [50493163593](https://github.com/jilieryuyi/go-headless/actions/runs/50493163593) running.
 - Detailed record: [741-stage-2-css-dir-bdi-explicit-direction-states.md](741-stage-2-css-dir-bdi-explicit-direction-states.md).
