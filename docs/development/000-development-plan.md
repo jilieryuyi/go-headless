@@ -6643,3 +6643,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Exact-head Go Test/Vet run [50487749199](https://github.com/jilieryuyi/go-headless/actions/runs/50487749199) passed on Ubuntu, macOS, and Windows for Stage 718 code/test head `d05c9668940e646813f205db2aceb34a2f1c422f`.
 - [ ] Bounded CSS relative-selector Fuzz run [50487749178](https://github.com/jilieryuyi/go-headless/actions/runs/50487749178) remains in progress.
+
+
+## Stage 719 validation update
+
+- [x] Exact-head Go Test/Vet run [50487831731](https://github.com/jilieryuyi/go-headless/actions/runs/50487831731) passed on Ubuntu, macOS, and Windows for test commit `a683e8970ae0ab518b14d1b285ed782f3fe8771f`.
+- [ ] Bounded CSS relative-selector Fuzz run [50487831739](https://github.com/jilieryuyi/go-headless/actions/runs/50487831739) remains in progress.
