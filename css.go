@@ -1527,6 +1527,18 @@ func normalizeCSSAttributeSelector(source string) (string, bool) {
 	source = removeCSSComments(source)
 	name, operator, value, flag, ok := parseCSSAttributeSelector(source)
 	if !ok { return "", false }
+	if operator != "" {
+		// Validate the value while normalizing the selector, not only when
+		// matching it. This prevents malformed UTF-8 from entering the
+		// normalized selector representation and being treated as valid syntax.
+		if len(value) >= 2 && (value[0] == '"' || value[0] == '\'') {
+			if _, valid := decodeCSSString(value[1:len(value)-1]); !valid {
+				return "", false
+			}
+		} else if _, valid := decodeCSSIdentifier(value); !valid {
+			return "", false
+		}
+	}
 	prefix, localName, qualified, valid := splitCSSAttributeNamespace(name)
 	if !valid { return "", false }
 	normalizedName := encodeCSSAttributeName(localName)
