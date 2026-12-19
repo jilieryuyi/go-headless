@@ -6068,11 +6068,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 575 remains validation-pending; continue Stage 576 regardless of CI delays.
 
 ### Stage 576 — Attribute Unicode case matching
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed attribute matching for non-ASCII values and ASCII-only case folding.
-- [x] Planned `i`, `s`, and default matching cases with non-ASCII values and escaped Unicode strings.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSAttributeUnicodeCaseMatching` in root `css_test.go` for ASCII folding inside Unicode values, non-ASCII case distinction, `s` exact matching, default exact matching, and escaped Unicode strings.
+- [x] Asserted ASCII-only folding and exact matching semantics.
+- [x] No production change indicated; existing comparison and CSS escape decoding cover the cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 577 regardless of CI queue/failure.
 - Detailed record: [576-stage-2-css-attribute-unicode-case-matching.md](development/576-stage-2-css-attribute-unicode-case-matching.md).
+
+
+### CI update — Stage 576
+- Go [50450111465](https://github.com/jilieryuyi/go-headless/actions/runs/50450111465): queued.
+- CSS relative-selector Fuzz [50450111438](https://github.com/jilieryuyi/go-headless/actions/runs/50450111438): queued.
+- Stage 576 remains validation-pending; continue Stage 577 regardless of CI delays.
+
+### Stage 577 — Attribute operator Unicode semantics
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed attribute matching operators and empty-value behavior.
+- [x] Planned `~=`, `|=`, `^=`, `$=`, and `*=` cases with Unicode values and flags.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 578 regardless of CI queue/failure.
+- Detailed record: [577-stage-2-css-attribute-operator-unicode.md](development/577-stage-2-css-attribute-operator-unicode.md).
