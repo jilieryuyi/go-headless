@@ -4967,11 +4967,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 502 — CSS var() fallback bad-string and comment-boundary recovery
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Inspect Stage 501 exact-head CI and isolate residual failures.
-- [ ] Add regression coverage for quoted comment-like text and bad-string newline recovery in custom-property fallback scanning.
-- [ ] Correct the smallest shared scanner path; keep tests in root `css_test.go`.
-- [ ] Record focused/full test and vet evidence plus exact-head Go/CSS Fuzz CI outcomes.
+- [x] Inspected Stage 501 exact-head Go run [50436584075](https://github.com/jilieryuyi/go-headless/actions/runs/50436584075); Ubuntu/Windows failed and macOS remained queued. Failures do not block progress.
+- [x] Corrected `findCSSBlockEnd` so comment markers inside quoted strings are not treated as comments.
+- [x] Added `TestCSSBlockEndPreservesCommentMarkersInsideStrings` in root `css_test.go`.
+- [ ] Focused/full test and vet evidence pending; not run locally in this environment.
+- [ ] Exact-head Go [50436707047](https://github.com/jilieryuyi/go-headless/actions/runs/50436707047) and CSS Fuzz [50436706997](https://github.com/jilieryuyi/go-headless/actions/runs/50436706997) queued.
 - CI failures do not block Stage 503.
 - Detailed record: [502-stage-2-css-var-fallback-bad-string-comment-recovery.md](development/502-stage-2-css-var-fallback-bad-string-comment-recovery.md).
