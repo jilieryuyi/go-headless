@@ -21420,3 +21420,87 @@ func TestCSSNormalizeNthArgumentAcceptsValidAnB(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNthOfTypeRejectsOfFilterClause(t *testing.T) {
+	for _, name := range []string{"nth-of-type", "nth-last-of-type"} {
+		t.Run(name, func(t *testing.T) {
+			for _, selector := range []string{
+				"li:" + name + "(2 of .active)",
+				"li:" + name + "(odd of :is(.active, [data-label=\"of\"]))",
+			} {
+				if got := parseSelectorList(selector); len(got) != 0 {
+					t.Errorf("parseSelectorList(%q) returned %d selectors, want rejection", selector, len(got))
+				}
+			}
+			valid := "li:" + name + "(2)"
+			if got := parseSelectorList(valid); len(got) != 1 {
+				t.Errorf("parseSelectorList(%q) returned %d selectors, want 1", valid, len(got))
+			}
+		})
+	}
+}
+
+func TestCSSNthChildOfClauseTokenBoundariesAndRoundTrip(t *testing.T) {
+	cases := []struct {
+		name       string
+		argument   string
+		want       string
+		valid      bool
+	}{
+		{name: "nested filter with quoted of", argument: `2n of :is([data-label="of"], .active)`, want: `2n of :is([data-label="of"], .active)`, valid: true},
+		{name: "comment whitespace around keyword", argument: `2n/**/ of/**/ .active`, want: `2n of .active`, valid: true},
+		{name: "comment must not invent keyword boundary", argument: `2n/**/of .active`, valid: false},
+		{name: "missing filter after keyword", argument: `2n of/**/`, valid: false},
+		{name: "keyword without leading whitespace", argument: `2nof .active`, valid: false},
+		{name: "keyword prefix is formula text", argument: `2n offer .active`, valid: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := normalizeCSSNthArgument(tc.argument)
+			if ok != tc.valid {
+				t.Fatalf("normalizeCSSNthArgument(%q) valid=%v, want %v (normalized %q)", tc.argument, ok, tc.valid, got)
+			}
+			if tc.valid && got != tc.want {
+				t.Errorf("normalizeCSSNthArgument(%q) = %q, want %q", tc.argument, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCSSNthChildOfClauseNestedFilterComputedStyleRoundTrip(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		li:nth-child(2 of :is([data-label="of"], .active)) { color: darkslateblue; }
+		li:nth-last-child(1 of :where([data-label="of"], .active)) { background-color: lavender; }
+	</style></head><body><ul>
+		<li data-label="of"></li>
+		<li id="target" class="active"></li>
+		<li></li>
+	</ul></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := findCSSMatch(doc.root, "#target")
+	if target == nil {
+		t.Fatal("target element not found")
+	}
+	rules := parseCSS(`li:nth-child(2 of :is([data-label="of"], .active)) { color: darkslateblue; }`, 0)
+	if len(rules) != 1 {
+		t.Fatal("valid nth-child of-filter rule did not parse")
+	}
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: darkslateblue; }`, 0)
+	if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(target) {
+		t.Fatalf("round-trip selector %q did not match target", serialized)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := style.Get("color"); got != "darkslateblue" {
+		t.Errorf("computed color = %q, want darkslateblue", got)
+	}
+	if got, _ := style.Get("background-color"); got != "lavender" {
+		t.Errorf("computed background-color = %q, want lavender", got)
+	}
+}
