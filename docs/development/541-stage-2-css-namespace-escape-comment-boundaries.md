@@ -12,11 +12,12 @@ Verify comments adjacent to CSS escapes in @namespace prefixes and unquoted URL 
 
 ## Progress
 - [x] Inspected existing escaped namespace-prefix and escaped URL-token tests.
-- [ ] Add comment/escape interaction regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added escaped-prefix cases where comments are removed inside a single identifier token.
+- [x] Added a negative case showing real escape-terminator whitespace is not replaced by comment removal.
+- [x] Added URL-token cases for hexadecimal space and parenthesis escapes adjacent to comments.
+- [ ] Run focused/full Go tests and vet; exact-head workflow lookup is pending.
+- [ ] Fix any production defect demonstrated by tests.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 542.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
