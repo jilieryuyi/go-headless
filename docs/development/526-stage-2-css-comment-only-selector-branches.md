@@ -15,8 +15,8 @@ Lock down how comments-only and whitespace-plus-comment branches are treated in 
 - [x] Added forgiving-list coverage for leading, middle, consecutive, and trailing comment-only branches.
 - [x] Added unforgiving-list rejection coverage for comment-only branches at multiple positions.
 - [x] Confirmed the existing parser behavior matches the forgiving/unforgiving contract; no production change was needed.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit CI; continue regardless of CI queue/failure.
+- [x] Latest combined Go run 4519 includes Stage 526; Ubuntu and Windows passed, macOS remains queued. CSS Fuzz run 745 remains in progress.
+- [ ] Complete macOS and Fuzz validation.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
