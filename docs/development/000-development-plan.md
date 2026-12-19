@@ -6074,3 +6074,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Assert functional composition, specificity, serialization, and computed-style cascade in root `css_test.go`.
 - [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
 - Detailed plan: [659-stage-2-css-link-any-link-pseudo-classes.md](659-stage-2-css-link-any-link-pseudo-classes.md).
+
+
+### Stage 658 fuzz checkpoint
+- [x] Go test/vet passed on all three platforms (run `50464948247`).
+- [ ] CSS fuzz run `50464948256` remains in progress; first three fuzz stages passed at last poll.
+
+### Stage 659 CI checkpoint
+- [x] Go test/vet passed on Ubuntu and macOS (run `50465128848`).
+- [ ] Windows Go test and bounded CSS fuzz remain in progress.
