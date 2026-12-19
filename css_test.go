@@ -17059,3 +17059,31 @@ func TestCSSHasSpecificityThroughNthLastChild(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSHasForgivingRecoveryWithNestedNthLastChild verifies an invalid
+// unforgiving nth-last-child "of" list invalidates only its containing :has()
+// relative branch, allowing a separate valid relative branch to survive.
+func TestCSSHasForgivingRecoveryWithNestedNthLastChild(t *testing.T) {
+	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	fallback := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "fallback"}},
+	}
+	fallback.Parent = anchor
+	anchor.FirstChild = fallback
+
+	rules := parseCSS(
+		"section:has(> li:nth-last-child(2n of .valid, :unsupported), > .fallback) { color: red; }\n"+
+			"section:has(> li:nth-last-child(2n of .valid, :unsupported)) { color: blue; }\n"+
+			"section:has(> li:nth-last-child(2n of :unsupported)) { color: green; }",
+		0,
+	)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want 1 (only the selector with a surviving valid relative branch)", len(rules))
+	}
+	if got := rules[0].selectors[0].matches(anchor); !got {
+		t.Errorf("selector %q did not match through its surviving .fallback relative branch", rules[0].selectors[0].parts)
+	}
+}
