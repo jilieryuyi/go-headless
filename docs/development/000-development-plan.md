@@ -7147,3 +7147,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for replacing neutral/strong candidate elements, removing stale candidates, moving a candidate under a valid/invalid direction boundary, and composed selector updates (test commit `78e55fe52000d644a7c1bb21513605c574a135d8`).
 - [ ] Go Test/Vet [50499161352](https://github.com/jilieryuyi/go-headless/actions/runs/50499161352) queued; CSS fuzz [50499161232](https://github.com/jilieryuyi/go-headless/actions/runs/50499161232) queued.
 - Detailed record: [763-stage-2-css-dir-auto-live-element-replacement-continuity.md](763-stage-2-css-dir-auto-live-element-replacement-continuity.md).
+
+
+## Incremental development plan — Stage 764
+
+- [x] Archive special-element directionality scan exclusion plan before implementation.
+- [x] Add root `css_test.go` coverage for live `bdi` mutation/removal, `script`/`style`/`textarea` exclusion under reorder, ordinary valid/invalid direction boundaries, and composed selectors (test commit `b398e1f95f5d88d7e55aa936e30d5f2a4347e4cf`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [764-stage-2-css-dir-auto-live-special-element-exclusions.md](764-stage-2-css-dir-auto-live-special-element-exclusions.md).
