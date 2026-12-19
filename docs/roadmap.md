@@ -6685,3 +6685,20 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add colocated tests for escaped punctuation inside class identifiers nested in \`:has()\` and functional selectors.
 - [ ] Verify parse/serialize/parse matching, specificity, and computed style.
 - Detailed record: [611-stage-2-css-escaped-identifiers-functional-roundtrip.md](development/611-stage-2-css-escaped-identifiers-functional-roundtrip.md).
+
+
+### Stage 608–610 — CSS selector CI regression fixes
+**Status: IMPLEMENTED; UBUNTU/WINDOWS PASSED; MACOS/FUZZ PENDING**
+
+- [x] Fixed malformed UTF-8 attribute value normalization, unforgiving \`:has()\` relative lists, mixed sibling-chain traversal, namespace token boundaries/alias identity, and escaped selector punctuation serialization.
+- [x] Corrected incomplete test DOM fixtures and invalid test expectations.
+- [x] Go CI [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu and Windows passed.
+- [ ] macOS queued; CSS Fuzz [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447) still running.
+
+### Stage 611 — Escaped identifiers in functional selector round-trips
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added a colocated end-to-end test for escaped punctuation inside a class identifier nested in \`:has()\`, \`:is()\`, and \`:not()\`.
+- [x] Asserted matching, serialization round-trip, specificity, and computed style.
+- [ ] Exact-head Go [50455901197](https://github.com/jilieryuyi/go-headless/actions/runs/50455901197) queued; CSS Fuzz [50455901245](https://github.com/jilieryuyi/go-headless/actions/runs/50455901245) in progress.
+- Detailed record: [611-stage-2-css-escaped-identifiers-functional-roundtrip.md](development/611-stage-2-css-escaped-identifiers-functional-roundtrip.md).
