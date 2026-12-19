@@ -6468,3 +6468,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Implemented BCP 47 canonicalization for language tags and ranges with the existing x/text v0.23 dependency.
 - [ ] Fixed-head Go test/vet run `50474460442` and CSS fuzz run `50474460432` in progress.
 - Detailed record: [709-stage-2-css-lang-bcp47-canonicalization.md](709-stage-2-css-lang-bcp47-canonicalization.md).
+
+
+### Stage 709 CI checkpoint
+- [x] Fixed-head Go test/vet run `50475172284` passed on Ubuntu, macOS, and Windows.
+- [ ] Fixed-head CSS fuzz run `50475172290` remains in progress.
+- [x] Updated canonicalization regressions to use well-formed BCP 47 tags and aligned alpha-3 alias expectations with BCP 47 canonicalization.
