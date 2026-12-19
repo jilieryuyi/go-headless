@@ -8,14 +8,14 @@ Stage 728 removed recursion by using an explicit LIFO stack, but it pushes every
 
 ## Scope and acceptance criteria
 
-- [ ] Replace the pending-node stack with traversal frames containing the parent node and its next unvisited child.
-- [ ] Keep auxiliary traversal memory O(depth), not O(width).
-- [ ] Preserve preorder/document order and return on the first strong bidi character.
-- [ ] Preserve root-vs-descendant behavior, HTML subtree exclusions, valid descendant `dir` boundaries, and foreign namespace traversal.
-- [ ] Add a wide-sibling regression in root `css_test.go` (at least 30,000 siblings) proving the earliest strong character wins.
+- [x] Replace the pending-node stack with traversal frames containing the next unvisited child at each depth in `css.go` (commit `8ebb9ed8f6cf1352b7224d903ba68e5409339aa3`).
+- [x] Keep auxiliary traversal memory O(depth), not O(width).
+- [x] Preserve preorder/document order and return on the first strong bidi character.
+- [x] Preserve root-vs-descendant behavior, HTML subtree exclusions, valid descendant `dir` boundaries, and foreign namespace traversal.
+- [x] Add a 30,000-sibling ordering regression in root `css_test.go` (commit `d6b42eb1b35b0aeee8a01f4b23017c8b78ee21b1`).
 - [ ] Retain the existing 12,000-level deep-tree regression.
 - [ ] Keep CSS implementation and tests in `css.go` and `css_test.go`.
-- [ ] Track exact-head Go Test/Vet and CSS fuzz separately; CI failures/delays must not stop subsequent work.
+- [ ] Exact-head Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) is queued; CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) is in progress.
 
 ## Implementation plan
 
