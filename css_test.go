@@ -21050,7 +21050,7 @@ func TestCSSDefaultAndWildcardNamespaceNthOfType(t *testing.T) {
 	}{
 		{
 			name:       "wildcard namespace forward index",
-			namespaces: `@namespace *;`,
+			namespaces: ``,
 			selector:   `*|rect:nth-of-type(2)`,
 			target:     lastSVGRect,
 			wantSpec:   cssSpecificity{classes: 1, types: 1},
