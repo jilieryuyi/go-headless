@@ -27634,6 +27634,7 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<input id="auto-input-search" type="search" dir="auto" value="שלום">
 			<input id="auto-input-email" type="email" dir="auto" value="שלום">
 			<input id="auto-input-invalid-type" type="not-a-real-state" dir="auto" value="שלום">
+			<input id="auto-input-invalid-spaced-type" type=" password " dir="auto" value="שלום">
 			<input id="auto-input-password" type="password" dir="auto" value="שלום">
 			<input id="auto-input-checkbox" type="checkbox" dir="auto" value="שלום">
 			<input id="auto-input-empty" type="text" dir="auto" value="123 !!!">
@@ -27722,6 +27723,7 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(rtl)", "auto-input-search", true},
 		{":dir(rtl)", "auto-input-email", true},
 		{":dir(rtl)", "auto-input-invalid-type", true},
+		{":dir(rtl)", "auto-input-invalid-spaced-type", true},
 		{":dir(ltr)", "auto-input-password", true},
 		{":dir(ltr)", "auto-input-checkbox", true},
 		{":dir(ltr)", "auto-input-empty", true},
