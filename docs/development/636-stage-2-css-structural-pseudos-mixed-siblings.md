@@ -36,3 +36,9 @@ CI failures and queue delays are recorded but do not block continued development
 - CI also exposed unsupported computed-style lookups for `border-top-color` via the `border-color` shorthand and `text-decoration-line` via `text-decoration`. Replaced those assertions with directly declared `outline-color` and `color` properties.
 - Corrective commit: `e380e38139647a2c46221b80dc482df54eb7e2cd`.
 - Exact-head Go/vet/CSS Fuzz validation pending.
+
+
+## Validation update
+
+- Go tests and `go vet` passed on Ubuntu, Windows, and macOS for cumulative test commit `fd2487d907f3539fabb66b713535e1de59bf1559` (workflow run `50459426196`).
+- CSS relative-selector fuzz workflow for this commit remained in progress at the last check.
