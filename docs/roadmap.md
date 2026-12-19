@@ -9066,3 +9066,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify Eval-originated OnChange behavior, concurrency, and navigation lifecycle.
 - Exact-head Actions run [50553567599](https://github.com/jilieryuyi/go-headless/actions/runs/50553567599) queued; continue work independently of CI queue/failure.
 - Detailed plan: [776-stage-page-eval-persistent-javascript-runtime.md](development/776-stage-page-eval-persistent-javascript-runtime.md).
+
+ 
+## Stage 776 — Persistent Page.Eval JavaScript execution
+
+**Status: implementation complete; exact-head CI pending**
+
+- [x] Page owns a persistent Goja runtime and DOM bridge; successful navigation replaces the realm and failed navigation retains the previous committed state.
+- [x] Add `Page.Eval(ctx, source) (any, error)`, Goja Export conversion, context interruption, execution/source bounds and serialized access.
+- [x] Deliver Eval-originated DOM mutations through OnChange after releasing the runtime lock; verify read-only Eval and callback re-entry.
+- [x] Cover globals, navigation scripts, values, null/undefined, DOM access/mutation, errors, cancellation/recovery, concurrent Eval and navigation realm reset in colocated root `page_test.go`.
+- [x] Update README and architecture documentation, including trusted-code security boundary and unsupported browser semantics.
+- [ ] Verify local focused tests, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 go vet ./...`, and exact-head CI. Latest exact-head Actions run [50554811075](https://github.com/jilieryuyi/go-headless/actions/runs/50554811075) is queued; continue regardless of CI queue/failure.
+- Detailed plan: [776-stage-page-eval-persistent-javascript-runtime.md](development/776-stage-page-eval-persistent-javascript-runtime.md).
