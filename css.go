@@ -1713,7 +1713,9 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 		suffix := splitCSSWhitespace(valuePart[end+1:])
 		if len(suffix) > 1 { return "", "", "", "", false }
 		if len(suffix) == 1 {
-			flag = asciiLower(suffix[0])
+			decodedFlag, validFlag := decodeCSSIdentifier(suffix[0])
+			if !validFlag { return "", "", "", "", false }
+			flag = asciiLower(decodedFlag)
 			if flag != "i" && flag != "s" { return "", "", "", "", false }
 		}
 	} else {
@@ -1734,7 +1736,9 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 		suffix := splitCSSWhitespace(valuePart[end:])
 		if len(suffix) > 1 { return "", "", "", "", false }
 		if len(suffix) == 1 {
-			flag = asciiLower(suffix[0])
+			decodedFlag, validFlag := decodeCSSIdentifier(suffix[0])
+			if !validFlag { return "", "", "", "", false }
+			flag = asciiLower(decodedFlag)
 			if flag != "i" && flag != "s" { return "", "", "", "", false }
 		}
 	}
