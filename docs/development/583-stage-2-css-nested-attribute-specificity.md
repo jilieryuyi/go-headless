@@ -29,3 +29,9 @@ Verify attribute-selector specificity when nested in functional pseudo-classes a
 
 ## Status
 TEST COMMITTED; CI QUEUED; LOCAL TEST/VET NOT RUN.
+
+
+## CI snapshot
+- Go [50450673068](https://github.com/jilieryuyi/go-headless/actions/runs/50450673068): queued.
+- CSS relative-selector Fuzz [50450673083](https://github.com/jilieryuyi/go-headless/actions/runs/50450673083): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 584.
