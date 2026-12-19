@@ -4649,3 +4649,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; Stage 471 implementation already handles EOF comments correctly, so no additional source change was needed.
 - [ ] Focused/full tests and vet not independently run; test-head `3cf45bf19c982561781fea58c579f848cf5387f9`: CSS has relative-selector fuzz queued [50429152087](https://github.com/jilieryuyi/go-headless/actions/runs/50429152087); Go queued [50429152202](https://github.com/jilieryuyi/go-headless/actions/runs/50429152202). CI does not block Stage 473.
 - Detailed record: [472-stage-2-css-unterminated-comments-in-var-functions.md](development/472-stage-2-css-unterminated-comments-in-var-functions.md).
+
+### Stage 473 — Preserve quoted strings before recognizing comments in function scans
+**Status: PLANNED**
+
+- [ ] Audit quote-state, escape, and comment-recognition ordering in `findCSSFunctionEnd`.
+- [ ] Test comment-looking text and delimiters inside quoted strings, including an unterminated comment-looking sequence.
+- [ ] Fix comment recognition order so comments are skipped only outside strings.
+- [ ] Keep tests in root `css_test.go`.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 474.
+- Detailed record: [473-stage-2-css-function-scanner-quoted-comment-markers.md](development/473-stage-2-css-function-scanner-quoted-comment-markers.md).
