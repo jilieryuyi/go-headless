@@ -4184,9 +4184,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 426 — CSS variable-backed border shorthand expansion boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 423–425 covered box-model shorthand arity, invalidation before expansion, and cascade metadata.
-- [ ] Add root `css_test.go` regressions for variable-backed `border` width extraction and non-width tokens.
-- [ ] Fix only demonstrated expansion defects; track Go CI and CSS fuzz independently. CI does not block Stage 427.
+- [x] Add `TestCSSVarBorderShorthandExpandsOnlyUnambiguousWidth` in root `css_test.go` (`69f883f`) for mixed tokens, missing width, and multiple width-like components.
+- [x] Border shorthand expansion now emits width longhands only for exactly one width-like component (`802af81`).
+- [ ] Go CI [50422601173](https://github.com/jilieryuyi/go-headless/actions/runs/50422601173) and CSS fuzz [50422601105](https://github.com/jilieryuyi/go-headless/actions/runs/50422601105) queued; local tests/vet not run. CI does not block Stage 427.
 - Detailed record: [426-stage-2-css-var-border-shorthand-expansion.md](development/426-stage-2-css-var-border-shorthand-expansion.md).
