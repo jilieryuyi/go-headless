@@ -17241,3 +17241,30 @@ func TestCSSAttributeSelectorCommentBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSAttributeCommentEscapeAndMalformedRecovery verifies escaped comment
+// delimiters remain identifier data and unterminated comments fail closed.
+func TestCSSAttributeCommentEscapeAndMalformedRecovery(t *testing.T) {
+	t.Run("escaped slash and star in attribute name", func(t *testing.T) {
+		anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+		child := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "div",
+			Attr: []xhtml.Attribute{{Key: "data/*note", Val: "present"}},
+		}
+		child.Parent = anchor
+		anchor.FirstChild = child
+		rules := parseCSS(`section:has(> [data\2f \2a note="present"]) { color: red; }`, 0)
+		if len(rules) != 1 || !rules[0].selectors[0].matches(anchor) {
+			t.Fatalf("escaped comment delimiters did not match the literal attribute name")
+		}
+	})
+
+	t.Run("unterminated comment in attribute selector", func(t *testing.T) {
+		rules := parseCSS(`section:has(> [data-state/* unterminated) { color: red; }`, 0)
+		if len(rules) != 0 {
+			t.Fatalf("unterminated comment produced %d rules, want no valid rule", len(rules))
+		}
+	})
+}
