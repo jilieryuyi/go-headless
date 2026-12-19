@@ -5822,3 +5822,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Corrected the first/last-child union to include singleton elements, which satisfy both structural pseudo-classes.
 - [ ] Corrected-head Go/vet and bounded CSS fuzz validation pending for `af051b67`.
+
+## Incremental development plan — Stage 648
+
+- [ ] Cover `:first-of-type`, `:last-of-type`, and `:only-of-type` through `:is()`, `:where()`, `:not()`, and `:has()`.
+- [ ] Verify mixed-type and singleton match sets, specificity, serialization, and computed-style cascade.
+- [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 649.
+- Detailed plan: [648-stage-2-css-structural-type-functional-selectors.md](648-stage-2-css-structural-type-functional-selectors.md).
