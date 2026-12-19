@@ -19,7 +19,7 @@ Verify that comments between the `var` identifier and its opening parenthesis ar
 - [x] Add `TestCSSCommentSeparatedVarFunctionTokens` in root `css_test.go`, covering a two-node cycle, an acyclic nested fallback reference, and an ordinary-property consumer with comments between function identifiers and opening parentheses.
 - [x] No implementation change indicated by source audit; graph extraction and runtime substitution share the comment-aware function-token scanner.
 - [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
-- [x] Test commit `5b6373e4e74e2550fd15e4034316682c02b64f03` checked; workflow runs: no push workflow runs returned yet.
+- [x] Test commit `5b6373e4e74e2550fd15e4034316682c02b64f03` checked; workflow runs: CSS Fuzz in_progress [50428729279](https://github.com/jilieryuyi/go-headless/actions/runs/50428729279); Go queued [50428729283](https://github.com/jilieryuyi/go-headless/actions/runs/50428729283).
 
 ## Status
 
