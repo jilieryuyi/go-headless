@@ -4691,10 +4691,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [476-stage-2-css-escape-token-scanner-parity.md](development/476-stage-2-css-escape-token-scanner-parity.md).
 
 ### Stage 477 — Resume var() scanning after CSS bad-string newlines
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit top-level quote scanners for CSS bad-string newline behavior.
-- [ ] Test LF/CR/form-feed and escaped-newline behavior in root `css_test.go`.
-- [ ] Fix dependency discovery, function detection, and substitution to resume after bad strings.
-- [ ] Record exact test-head CI; CI does not block Stage 478.
+- [x] Audit top-level quote scanners for CSS bad-string newline behavior.
+- [x] Test LF/CR/form-feed and escaped-newline behavior in root `css_test.go`.
+- [x] Fix dependency discovery, function detection, and substitution to resume after bad strings.
+- [ ] Focused/full tests and vet not independently run; test-head `08d0b8f50d0937ab1378f74764bfb0b3fb63c598`: CSS has relative-selector fuzz queued [50429909346](https://github.com/jilieryuyi/go-headless/actions/runs/50429909346); Go queued [50429909369](https://github.com/jilieryuyi/go-headless/actions/runs/50429909369). CI does not block Stage 478.
 - Detailed record: [477-stage-2-css-bad-string-newline-recovery.md](development/477-stage-2-css-bad-string-newline-recovery.md).
