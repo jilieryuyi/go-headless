@@ -191,17 +191,23 @@ func (b *jsDOMBridge) install() error {
 		matches := b.document.QuerySelectorAll(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
-		return rt.ToValue(values)
+		return rt.NewArray(values...)
 	}); err != nil { return err }
 	if err := document.Set("getElementsByTagName", func(call goja.FunctionCall) goja.Value {
 		matches := b.document.GetElementsByTagName(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
-		return rt.ToValue(values)
+		return rt.NewArray(values...)
 	}); err != nil { return err }
 
 	titleGetter := rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(b.document.Title()) })
-	if err := document.DefineAccessorProperty("title", titleGetter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
+	titleSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
+		if title := b.document.QuerySelector("title"); title != nil {
+			_ = title.SetTextContent(call.Argument(0).String())
+		}
+		return goja.Undefined()
+	})
+	if err := document.DefineAccessorProperty("title", titleGetter, titleSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
 	for _, entry := range []struct{name, tag string}{
 		{name: "body", tag: "body"}, {name: "head", tag: "head"}, {name: "documentElement", tag: "html"},
 	} {
@@ -215,12 +221,11 @@ func (b *jsDOMBridge) install() error {
 	}
 	if err := rt.Set("document", document); err != nil { return err }
 
-	window := rt.NewObject()
+	window := rt.GlobalObject()
 	if err := window.Set("document", document); err != nil { return err }
 	if err := window.Set("window", window); err != nil { return err }
 	if err := window.Set("self", window); err != nil { return err }
-	if err := rt.Set("window", window); err != nil { return err }
-	if err := rt.Set("self", window); err != nil { return err }
+	if err := document.Set("defaultView", window); err != nil { return err }
 
 	console := rt.NewObject()
 	noop := func(goja.FunctionCall) goja.Value { return goja.Undefined() }
@@ -261,7 +266,7 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 		matches := element.QuerySelectorAll(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, match := range matches { values = append(values, b.elementValue(match)) }
-		return rt.ToValue(values)
+		return rt.NewArray(values...)
 	}); err != nil { panic(err) }
 
 	defineAccessor := func(name string, getter func() string, setter func(string) error) {
