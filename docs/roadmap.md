@@ -4204,9 +4204,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 428 — CSS variable-backed border shorthand token validation
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 426–427 covered unique width extraction and cascade metadata.
-- [ ] Add root `css_test.go` regressions for supported and invalid width-like tokens in variable-backed `border` shorthand.
-- [ ] Fix only demonstrated token-validation gaps; track Go CI and CSS fuzz independently. CI does not block Stage 429.
+- [x] Add `TestCSSVarBorderShorthandRecognizesNamedWidthTokens` in root `css_test.go` (`8d1ad71`) for named widths, pixel lengths, and negative-length rejection.
+- [x] Recognize `thin`, `medium`, and `thick` as border-width tokens while preserving the existing non-negative pixel-length support (`775254d`). `calc()` remains unsupported by the current layout length parser.
+- [ ] Go CI [50422901260](https://github.com/jilieryuyi/go-headless/actions/runs/50422901260) and CSS fuzz [50422901333](https://github.com/jilieryuyi/go-headless/actions/runs/50422901333) queued; local tests/vet not run. CI does not block Stage 429.
 - Detailed record: [428-stage-2-css-var-border-token-validation.md](development/428-stage-2-css-var-border-token-validation.md).
