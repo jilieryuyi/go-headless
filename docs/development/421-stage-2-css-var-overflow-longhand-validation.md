@@ -14,9 +14,10 @@ Extend computed-value validation coverage from the `overflow` shorthand to `over
 ## Progress
 
 - [x] Stage 420 fixed validation of variable-substituted overflow shorthand values before computed-style assignment.
-- [ ] Add focused axis-longhand computed-value regressions.
-- [ ] Record Go CI and CSS fuzz independently. CI does not block Stage 422.
+- [x] Add `TestCSSVarBackedOverflowLonghandsValidateAfterSubstitution` in root `css_test.go` (`eb17c87`), covering invalid two-component values for each axis, a valid opposite axis, a valid substituted axis, and an invalid important winner.
+- [x] Stage 420's computed-value guard also validates expanded axis candidates with `validCSSPropertyValue`; the new tests target both axis-specific paths. No additional implementation change was necessary.
+- [ ] Go CI [50422023594](https://github.com/jilieryuyi/go-headless/actions/runs/50422023594) and CSS fuzz [50422023573](https://github.com/jilieryuyi/go-headless/actions/runs/50422023573) are queued for test commit `eb17c87`. Local Go tests/vet have not been run. CI does not block Stage 422.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
