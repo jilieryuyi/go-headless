@@ -7481,3 +7481,24 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 660 validation status update
 - [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows (push workflow run 50466051581).
 - [ ] Bounded CSS fuzz remains in progress; it does not block Stage 661.
+
+
+### Stage 661 test-fixture correction
+- [x] Investigated failing Ubuntu/macOS jobs: the first regression used an ID-qualified `#mixed:has(...)` selector while asserting matches on differently identified nodes; this was a test-fixture error, not evidence of a production matching defect.
+- [x] Changed the matching assertion to use the unqualified `:has(...)` selector while retaining ID-qualified stylesheet rules for independent cascade checks.
+- [x] Added a second mixed-region regression covering descendant plus general-sibling branches, including a matching sibling beyond the immediately following element.
+- [x] Kept both tests in root `css_test.go`.
+- [ ] Corrected-head Go test/vet and bounded CSS fuzz verification pending.
+
+## Stage 662 — CSS :has() mixed descendant/general-sibling region coverage
+- [x] Cover `:scope .deep` and `:scope ~ .later` in one relative-selector list.
+- [x] Verify combined, descendant-only, general-sibling-only, and no-match anchors.
+- [x] Verify general-sibling search reaches later element siblings, not only the first following sibling.
+- [x] Preserve selector serialization round-trip and computed-style cascade coverage.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+### Stage 662 follow-up plan
+- [ ] Inspect corrected-head Go and fuzz workflow results independently; record failures without blocking implementation work.
+- [ ] Add focused adjacent-plus-general-sibling coverage to validate region filtering when both sibling combinators coexist.
+- [ ] Audit malformed and nested relative-selector-list branches for parser recovery and deterministic matching.
+- [ ] Proceed to the next independently testable selector feature after this audit.
