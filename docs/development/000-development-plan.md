@@ -5447,3 +5447,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Covered nested `:has()`, specificity, selector round-trip, and computed-style application.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failure or queue delay does not block Stage 625.
 - Detailed record: [624-stage-2-css-default-and-wildcard-namespace-of-type.md](624-stage-2-css-default-and-wildcard-namespace-of-type.md).
+
+
+## Incremental development plan — Stage 625
+
+- [x] Added `TestCSSNoNamespaceNthOfTypeSiblingIndex` in root `css_test.go`.
+- [x] Covered explicit no-namespace selectors against mixed namespace siblings.
+- [x] Covered forward/reverse indexing, nested `:has()`, specificity, round-trip, and computed style.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failure or queue delay does not block Stage 626.
+- Detailed record: [625-stage-2-css-no-namespace-of-type-sibling-indexing.md](625-stage-2-css-no-namespace-of-type-sibling-indexing.md).
