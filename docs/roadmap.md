@@ -5002,11 +5002,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 505 — CSS namespace escaped-prefix and URL-function token boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
 
-- [ ] Fix namespace prefix scanning when a hexadecimal escape consumes its whitespace terminator before a namespace URI string.
-- [ ] Correct doubled-backslash raw-string fixtures where a single CSS escape is intended.
-- [ ] Preserve escaped URL function names and reject whitespace-separated function lookalikes.
-- [ ] Keep namespace parser tests in root `css_test.go`.
-- [ ] Record exact-head Go and CSS Fuzz results; CI failures do not block Stage 506.
+- [x] Fix namespace prefix scanning when a hexadecimal escape consumes its whitespace terminator before a quoted namespace URI.
+- [x] Correct doubled-backslash raw-string fixtures for escaped URL function names and whitespace-separated lookalikes.
+- [x] Keep namespace parser tests in root `css_test.go`.
+- [ ] Verify exact-head Go/CSS Fuzz results for the latest fixture correction; CI failures do not block Stage 506.
 - Detailed record: [505-stage-2-css-namespace-escaped-token-boundaries.md](development/505-stage-2-css-namespace-escaped-token-boundaries.md).
