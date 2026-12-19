@@ -6791,3 +6791,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted reverse filtered indexing, zero `:where()` specificity, round-trip matching, and computed style.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - [Stage 620 — CSS :nth-last-child() :where() filter specificity](development/620-stage-2-css-nth-last-child-where-filter-specificity.md)
+
+### Stage 619 — Namespace-aware nth-child functional filters
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added colocated namespace-qualified attribute coverage inside :is()/:where() filters used by :nth-child() and nested :has().
+- [x] Asserted matching, specificity, :where() zero specificity, parse/serialize/parse, and computed style.
+- [ ] Exact-head Go/CSS Fuzz validation pending.
+- Detailed record: 619-stage-2-css-nth-child-namespace-functional-filters.md.
