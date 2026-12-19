@@ -6375,3 +6375,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Cover direct/functional `:lang()`, specificity, cascade, and serialization.
 - [ ] Keep tests in root `css_test.go`; only fix reproduced defects.
 - Detailed record: [706-stage-2-css-xml-lang-name-case.md](706-stage-2-css-xml-lang-name-case.md).
+
+
+### Stage 705 verification update
+- [x] Fixed-head Go test/vet run `50472616782` passed on Ubuntu, macOS, and Windows.
+- [ ] Fixed-head CSS relative-selector fuzz run `50472616751` remains in progress.
+
+### Stage 706 implementation checkpoint
+- [x] Added XML `xml:lang` local-name case-sensitivity regression tests in root `css_test.go` (test commit `4b841b63e8998c1d5895cf7f298523715e72a163`).
+- [x] Fixed namespaced XML `xml:Lang` being treated as `xml:lang`; HTML no-namespace fallback remains ASCII case-insensitive (fix commit `d42bc6e5e38f8fc80e45b4e954eda42069e58a35`).
+- [ ] Go run `50472797219` and CSS fuzz run `50472797197` queued.
