@@ -15,12 +15,12 @@ Verify malformed or unterminated var() function tokens do not create spurious de
 
 ## Progress
 
-- [ ] Audit malformed-token behavior in dependency extraction and runtime substitution.
-- [ ] Add unterminated-function, dependent-fallback, independent-reference, and quoted-string regression cases in root `css_test.go`.
-- [ ] Fix implementation only if a focused regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `cssCustomPropertyReferences` and `resolveCSSVariablesWithCycle`: dependency extraction stops when a function has no matching close delimiter; runtime substitution rejects the malformed token as invalid. The two paths do not invent a cycle edge.
+- [x] Add `TestCSSMalformedVarTokensDoNotCreateDependencyCycles` in root `css_test.go`, covering an unterminated var() token, inherited-value restoration, a dependent fallback, an independent valid reference, and malformed var()-looking text inside a quoted string.
+- [x] No implementation change indicated by source audit; malformed syntax invalidates the declaration without manufacturing dependency edges.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `326efbfac126b6dc0eb96663e384e95d7bee57c1` checked; workflow runs: Go queued [50428850102](https://github.com/jilieryuyi/go-headless/actions/runs/50428850102); CSS has relative-selector fuzz queued [50428850055](https://github.com/jilieryuyi/go-headless/actions/runs/50428850055).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
