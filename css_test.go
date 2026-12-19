@@ -16034,3 +16034,57 @@ func TestCSSFunctionalNamespaceCommentBoundariesPreserveNestedBindings(t *testin
 		}
 	}
 }
+
+
+// TestCSSNamespaceAtRuleCommentBoundariesPreservePreludeTokens verifies
+// comments in @namespace preludes preserve token boundaries and quoted URI data.
+func TestCSSNamespaceAtRuleCommentBoundariesPreservePreludeTokens(t *testing.T) {
+	for _, tc := range []struct {
+		name, stylesheet, namespace string
+		want                        bool
+	}{
+		{
+			name: "comment between prefix and quoted URI",
+			stylesheet: "@namespace xlink/**/\"urn:xlink\"; [xlink|href] { color: red; }",
+			namespace: "urn:xlink",
+			want: true,
+		},
+		{
+			name: "comment between prefix and url function",
+			stylesheet: "@namespace xlink/**/url(\"urn:xlink\"); [xlink|href] { color: red; }",
+			namespace: "urn:xlink",
+			want: true,
+		},
+		{
+			name: "comment-like bytes inside quoted URI",
+			stylesheet: "@namespace xlink \"urn/**/:xlink\"; [xlink|href] { color: red; }",
+			namespace: "urn/**/:xlink",
+			want: true,
+		},
+		{
+			name: "whitespace separates keyword from prefix around comment",
+			stylesheet: "@namespace /**/xlink \"urn:xlink\"; [xlink|href] { color: red; }",
+			namespace: "urn:xlink",
+			want: true,
+		},
+		{
+			name: "comment does not synthesize keyword-prefix whitespace",
+			stylesheet: "@namespace/**/xlink \"urn:xlink\"; [xlink|href] { color: red; }",
+			namespace: "urn:xlink",
+			want: false,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Attr: []xhtml.Attribute{
+				{Namespace: tc.namespace, Key: "href", Val: "#shape"},
+			}}
+			rules := parseCSS(tc.stylesheet, 0)
+			if len(rules) != 1 {
+				t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+			}
+			if got := rules[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("qualified attribute selector match = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
