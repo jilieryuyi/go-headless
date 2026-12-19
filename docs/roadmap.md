@@ -4302,3 +4302,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Record focused/full tests and vet; local execution is not available through the connected GitHub workflow tools.
 - [ ] Record exact-head Go CI and CSS fuzz results independently. CI does not block Stage 438.
 - Detailed record: [437-stage-2-css-var-border-token-regression-matrix.md](development/437-stage-2-css-var-border-token-regression-matrix.md).
+
+### Stage 438 — CSS variable-backed border shorthand comment/token boundaries
+**Status: PLANNED**
+
+- [ ] Cover adjacent-token comment removal and whitespace-preserving comment removal.
+- [ ] Cover both cases through nested `var()` fallback substitution.
+- [ ] Assert that only a standalone supported width token generates border-width longhands.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect. CI does not block Stage 439.
+- Detailed record: [438-stage-2-css-var-border-comment-token-boundaries.md](development/438-stage-2-css-var-border-comment-token-boundaries.md).
