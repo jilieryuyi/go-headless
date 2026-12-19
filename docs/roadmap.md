@@ -7651,3 +7651,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go workflow run 5749 passed test and vet on Ubuntu, macOS, and Windows for the nested unforgiving-boundary test.
 - [ ] CSS fuzz run 1029 remains in progress; relative-selector fuzz and comment-removal fuzz steps are still running/advancing, later fuzz stages pending.
 - [ ] Stage 669 exact-head Go run 5752 and CSS fuzz run 1030 are queued/in progress; results must be recorded separately.
+
+
+## Stage 670 — Discarded-branch specificity isolation
+- [x] Added a high-specificity invalid nested :not(#never, ) branch inside forgiving :is(), alongside a valid .valid alternative.
+- [x] Asserted discarded ID specificity does not leak into :is() maximum specificity; the surviving selector is only classes 1/types 1.
+- [x] Verified serialization round-trip, positive matching, and computed-style cascade against a stronger .valid.active baseline.
+- [x] Kept coverage in root css_test.go beside the functional-selector recovery suite.
+- [ ] Verify exact-head Go test/vet and CSS fuzz; record each workflow independently.
