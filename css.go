@@ -269,7 +269,7 @@ func decodeCSSURLToken(source string) (string, bool) {
 		if r == utf8.RuneError && size == 1 {
 			return "", false
 		}
-		if isCSSWhitespace(r) || r == '"' || r == '\'' || r == '(' || r == ')' || unicode.IsControl(r) {
+		if r <= unicode.MaxASCII && isCSSWhitespace(byte(r)) || r == '"' || r == '\'' || r == '(' || r == ')' || unicode.IsControl(r) {
 			return "", false
 		}
 		i += size
