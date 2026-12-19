@@ -9598,8 +9598,8 @@ func TestCSSNamespacePrefixIsolationAcrossEmbeddedStylesheets(t *testing.T) {
 	if got, ok := svgStyle.Get("color"); !ok || got != "red" {
 		t.Errorf("SVG stylesheet color = %q (present=%v), want red", got, ok)
 	}
-	if _, ok := svgStyle.Get("background-color"); ok {
-		t.Error("MathML stylesheet namespace leaked into SVG rule matching")
+	if got, ok := svgStyle.Get("background-color"); !ok || got != "transparent" {
+		t.Errorf("MathML stylesheet namespace leaked into SVG rule matching: background-color = %q (present=%v), want initial transparent", got, ok)
 	}
 
 	mathStyle, err := doc.ComputedStyle("#math-target")
@@ -9609,8 +9609,8 @@ func TestCSSNamespacePrefixIsolationAcrossEmbeddedStylesheets(t *testing.T) {
 	if got, ok := mathStyle.Get("color"); !ok || got != "purple" {
 		t.Errorf("MathML stylesheet color = %q (present=%v), want purple", got, ok)
 	}
-	if _, ok := mathStyle.Get("background-color"); ok {
-		t.Error("SVG stylesheet namespace leaked into MathML rule matching")
+	if got, ok := mathStyle.Get("background-color"); !ok || got != "transparent" {
+		t.Errorf("SVG stylesheet namespace leaked into MathML rule matching: background-color = %q (present=%v), want initial transparent", got, ok)
 	}
 }
 
@@ -9784,8 +9784,8 @@ func TestCSSMixedSVGAndMathMLNamespaceSelectorsDoNotCrossMatch(t *testing.T) {
 		if got, ok := style.Get("color"); !ok || got != tc.wantColor {
 			t.Errorf("#%s color = %q (present=%v), want %q", tc.id, got, ok, tc.wantColor)
 		}
-		if _, ok := style.Get("background-color"); ok {
-			t.Errorf("#%s matched a selector from the other namespace", tc.id)
+		if got, ok := style.Get("background-color"); !ok || got != "transparent" {
+			t.Errorf("#%s matched a selector from the other namespace: background-color = %q (present=%v), want initial transparent", tc.id, got, ok)
 		}
 	}
 }
@@ -9881,8 +9881,8 @@ func TestCSSNamespaceFunctionalSelectorsParticipateInIntegratedCascade(t *testin
 		if _, ok := style.Get("color"); ok {
 			t.Errorf("#%s unexpectedly matched namespace-qualified :is() selector", id)
 		}
-		if _, ok := style.Get("background-color"); ok {
-			t.Errorf("#%s unexpectedly matched namespace-qualified :where() selector", id)
+		if got, ok := style.Get("background-color"); !ok || got != "transparent" {
+			t.Errorf("#%s unexpectedly matched namespace-qualified :where() selector: background-color = %q (present=%v), want initial transparent", id, got, ok)
 		}
 		if _, ok := style.Get("outline-color"); ok {
 			t.Errorf("#%s unexpectedly matched namespace-qualified :not() selector", id)
