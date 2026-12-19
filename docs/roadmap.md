@@ -8694,8 +8694,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 720 — CSS :dir() form-control auto direction
-- [ ] Verify input dir=auto resolves from value and textarea dir=auto resolves from text content.
-- [ ] Keep nested textarea content out of ancestor dir=auto scans.
-- [ ] Cover first-strong LTR/RTL, neutral-only fallback, inheritance, and cascade.
-- [ ] Keep CSS tests in root css_test.go; track Go Test/Vet and CSS fuzz independently.
+- [x] Verify input dir=auto resolves from value for text/search/tel/url/email states; missing/invalid type defaults to text behavior.
+- [x] Verify textarea dir=auto resolves from its own text content and nested textarea content is excluded from ancestor scans.
+- [x] Cover first-strong RTL/LTR, neutral-only fallback, and non-text input states.
+- [x] Keep CSS tests in root css_test.go.
+- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
 - Detailed record: [720-stage-2-css-dir-form-control-auto-direction.md](development/720-stage-2-css-dir-form-control-auto-direction.md).
