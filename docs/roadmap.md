@@ -4114,9 +4114,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 419 — CSS inherited custom-property chains in shorthand substitution
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Reviewed custom-property resolution order, cycle invalidation, and deferred shorthand expansion.
-- [ ] Add root `css_test.go` regressions for multi-hop and inherited custom-property chains feeding shorthands.
-- [ ] Fix only reproduced defects; track Go CI and CSS fuzz independently. CI does not block Stage 420.
+- [x] Add `TestCSSVarBackedShorthandResolvesMultiHopAndInheritedCustomPropertyChains` in root `css_test.go` (`cbc2aa4`) for inherited/local multi-hop chains, fallback recovery, and longhand precedence.
+- [x] No implementation change: current custom-property resolution feeds deferred shorthand expansion correctly by source inspection.
+- [ ] Go CI [50421797231](https://github.com/jilieryuyi/go-headless/actions/runs/50421797231) and CSS fuzz [50421797215](https://github.com/jilieryuyi/go-headless/actions/runs/50421797215) queued; local tests/vet not run. CI does not block Stage 420.
 - Detailed record: [419-stage-2-css-inherited-var-shorthand-chains.md](development/419-stage-2-css-inherited-var-shorthand-chains.md).
