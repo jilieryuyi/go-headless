@@ -4221,3 +4221,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Existing zero handling and case-insensitive named-token matching satisfy these cases; no implementation change required.
 - [ ] CI pending for test commit; Stage 428 fuzz [50422901333](https://github.com/jilieryuyi/go-headless/actions/runs/50422901333) was in progress at last check. Local tests/vet not run. CI does not block Stage 430.
 - Detailed record: [429-stage-2-css-var-border-zero-token-casing.md](development/429-stage-2-css-var-border-zero-token-casing.md).
+
+
+### Stage 430 — CSS variable-backed border shorthand style and color token isolation
+**Status: PLANNED**
+
+- [x] Stages 428–429 cover named widths, supported pixel lengths, unitless zero, and case-insensitive matching.
+- [ ] Add root `css_test.go` tests for token order and style/color isolation in variable-backed `border` shorthand.
+- [ ] Fix only demonstrated token-classification gaps; track Go CI and CSS fuzz independently. CI does not block Stage 431.
+- Detailed record: [430-stage-2-css-var-border-style-color-isolation.md](development/430-stage-2-css-var-border-style-color-isolation.md).
