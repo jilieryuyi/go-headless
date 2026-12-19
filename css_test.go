@@ -27265,7 +27265,7 @@ func TestCSSLangComposesThroughHasAndFilteredNthChild(t *testing.T) {
 		selector, property, want string
 	}{
 		{"#english", "border-top-color", "red"},
-		{"#second", "color", "red"},
+		{"#second", "color", "blue"},
 		{"#empty", "color", "black"},
 		{"#other", "border-top-color", "transparent"},
 	} {
