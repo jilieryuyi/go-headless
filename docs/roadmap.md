@@ -7638,3 +7638,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go workflow run 5747 passed test and vet on Ubuntu, macOS, and Windows after the four specificity expectation corrections.
 - [ ] CSS fuzz workflow run 1028 remains in bounded relative-selector fuzzing; other fuzz stages pending.
 - [ ] Stage 668 newest test commit run 5749 is queued/in progress; do not inherit run 5747's pass for the later test addition.
+
+
+## Stage 669 — Multi-layer forgiving selector recovery
+- [x] Added a three-level :is() -> :where() -> invalid :not() recovery regression with a separate valid outer alternative.
+- [x] Asserted invalid inner branch isolation, surviving positive/negative matching, maximum specificity, selector serialization round-trip, and computed-style application.
+- [x] Kept the regression adjacent to other CSS selector tests in root css_test.go.
+- [ ] Verify exact-head Go test/vet across supported platforms and continue bounded CSS fuzz independently.
