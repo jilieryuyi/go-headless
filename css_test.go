@@ -24271,3 +24271,57 @@ func TestCSSNestedUnforgivingHasBoundaryInsideNot(t *testing.T) {
 		t.Error("following #after rule unexpectedly matched section anchor")
 	}
 }
+
+
+// TestCSSMultiLayerForgivingSelectorRecoveryPreservesSpecificity verifies
+// recovery across :is() -> :where() -> invalid :not() nesting. The invalid
+// inner branch must not erase the valid outer alternative or inflate its
+// specificity after selector serialization.
+func TestCSSMultiLayerForgivingSelectorRecoveryPreservesSpecificity(t *testing.T) {
+	valid := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+	invalidOnly := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "broken"}},
+	}
+
+	const source = `div:is(:where(:not(.broken,)), .valid)`
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 {
+		t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", source, len(parsed))
+	}
+	wantSpecificity := cssSpecificity{classes: 1, types: 1}
+	if got := selectorSpecificity(parsed[0]); got != wantSpecificity {
+		t.Errorf("specificity = %+v, want %+v", got, wantSpecificity)
+	}
+	if !parsed[0].matches(valid) {
+		t.Error("multi-layer forgiving selector did not retain its valid .valid alternative")
+	}
+	if parsed[0].matches(invalidOnly) {
+		t.Error("multi-layer forgiving selector matched only the discarded .broken alternative")
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 {
+		t.Fatalf("round-trip parseSelectorList(%q) returned %d selectors, want 1", serialized, len(roundTrip))
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != wantSpecificity {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, wantSpecificity)
+	}
+	if !roundTrip[0].matches(valid) || roundTrip[0].matches(invalidOnly) {
+		t.Errorf("round-trip selector %q changed valid/invalid matching", serialized)
+	}
+
+	rules := parseCSS(source+` { color: blue; }`, 0)
+	if len(rules) != 1 || !rules[0].selectors[0].matches(valid) {
+		t.Fatalf("stylesheet parser did not retain the valid multi-layer branch")
+	}
+	if got := computeNodeStyle(valid, rules)["color"]; got != "blue" {
+		t.Errorf("computed color = %q, want blue", got)
+	}
+}
