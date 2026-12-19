@@ -6523,3 +6523,28 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 603 regardless of CI queue/failure.
 - Detailed record: [602-stage-2-css-attribute-control-character-roundtrip.md](development/602-stage-2-css-attribute-control-character-roundtrip.md).
+
+
+### Stage 602 — Attribute control-character round-trips
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added `TestCSSAttributeControlCharacterRoundTrip` in root `css_test.go` for escaped tab, form-feed, and unit-separator code points in names/values.
+- [x] Asserted escaped controls round-trip and raw newline/raw-tab identifier syntax fails closed.
+- [x] No new control-character serialization defect demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- Detailed record: [602-stage-2-css-attribute-control-character-roundtrip.md](development/602-stage-2-css-attribute-control-character-roundtrip.md).
+
+### CI update — Stage 602
+- Go [50453512518](https://github.com/jilieryuyi/go-headless/actions/runs/50453512518): queued.
+- CSS relative-selector Fuzz [50453512515](https://github.com/jilieryuyi/go-headless/actions/runs/50453512515): in progress.
+- Corrected test commit Go [50453551361](https://github.com/jilieryuyi/go-headless/actions/runs/50453551361): queued; CSS Fuzz [50453551317](https://github.com/jilieryuyi/go-headless/actions/runs/50453551317): queued.
+
+### Stage 603 — Attribute invalid UTF-8 handling
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed parser/serializer handling for invalid UTF-8 and replacement runes.
+- [x] Planned malformed-source fail-safe and valid escaped replacement-rune round-trip tests.
+- [ ] Add colocated regression tests; change production code only if an invalid-UTF8 defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 604 regardless of CI queue/failure.
+- Detailed record: [603-stage-2-css-attribute-invalid-utf8.md](development/603-stage-2-css-attribute-invalid-utf8.md).
