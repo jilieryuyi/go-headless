@@ -2470,10 +2470,6 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 	return false
 }
 
-// matchesCSSLanguageRange implements RFC 4647 extended filtering. A range
-// subtag may skip intervening non-singleton language-tag subtags; a singleton
-// extension subtag cannot be skipped.
-
 // canonicalizeCSSLanguageRange canonicalizes a complete range directly. For
 // wildcard ranges, it canonicalizes fixed subtags by their BCP 47 shape while
 // leaving wildcard positions intact.
@@ -2544,6 +2540,9 @@ func canonicalizeCSSLanguageValue(value string) (string, bool) {
 	return asciiLower(tag.String()), true
 }
 
+// matchesCSSLanguageRange implements RFC 4647 extended filtering. A range
+// subtag may skip intervening non-singleton language-tag subtags; a singleton
+// extension subtag cannot be skipped.
 func matchesCSSLanguageRange(language, languageRange string) bool {
 	if languageRange == "*" {
 		return language != ""
