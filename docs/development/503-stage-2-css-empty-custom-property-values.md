@@ -16,9 +16,12 @@ Fix the CSS custom-property distinction between an explicitly empty token stream
 
 - [x] Reviewed Stage 501 CI logs; identified failures in `TestCSSVarEmptyFallbackAndPresentEmptyCustomProperty` and `TestCSSVarEmptySubstitutionDoesNotExpandShorthandsOrOverrideLonghands`.
 - [x] Confirmed `parseCSSDeclarationsWithoutCommentRemoval` currently drops all declarations when `value == ""`, including custom properties.
-- [ ] Implement the narrow parser correction and add targeted tests.
-- [ ] Record exact-head validation and next-stage handoff.
+- [x] Preserve empty/whitespace-only custom-property declarations in `parseCSSDeclarationsWithoutCommentRemoval`; empty ordinary declarations remain discarded.
+- [x] Treat empty results from ordinary-property `var()` substitution as invalid at computed-value time so modeled initial/inherited values remain in place.
+- [x] Added `TestParseCSSDeclarationsPreservesEmptyCustomProperties` in root `css_test.go`.
+- [ ] Run focused/full tests and vet; no local Go execution evidence is available in this workflow.
+- [ ] Record exact-head Go and CSS Fuzz CI for the latest code/test head.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
