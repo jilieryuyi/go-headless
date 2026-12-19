@@ -13,8 +13,11 @@ Verify HTML attribute selector value matching for enumerated attributes whose va
 
 ## Progress
 - [x] Plan archived in `docs/development/000-development-plan.md` before implementation.
-- [ ] Add colocated tests for implicit HTML enumerated-value matching and explicit flags.
-- [ ] Correct production behavior only if regression tests demonstrate a defect.
+- [x] Added `TestCSSHTMLEnumeratedAttributeValueCaseMatching` in root `css_test.go` for `dir`, `contenteditable`, `draggable`, `spellcheck`, and `translate`.
+- [x] Covered explicit `i`/`s`, ordinary case-sensitive values, and SVG controls; asserted computed-style results.
+- [x] Regression tests demonstrated that implicit HTML enumerated-value matching was missing.
+- [x] Updated attribute value comparison to apply ASCII-insensitive matching for selected HTML enumerated attributes unless `s` is specified; production commit: `9e6bd7a0f5d027465fa4e147ebf1823623bce399`.
+- [x] Also fixed wildcard namespace matching to continue scanning duplicate-local-name attributes after a value mismatch; production commit: `a5bb398d114cc364fe6988239ee956140e0d3062`.
 - [ ] Record exact-head Go/CSS Fuzz CI and local focused/full Go tests plus vet when available. CI failures or queue delays do not block Stage 593.
 
 ## Acceptance
@@ -24,4 +27,4 @@ Verify HTML attribute selector value matching for enumerated attributes whose va
 - Selector specificity remains unchanged and computed-style cascade uses the same matching result.
 
 ## Status
-PLANNED.
+REGRESSION TESTS AND PRODUCTION FIXES COMMITTED; CI/LOCAL TEST VALIDATION PENDING.
