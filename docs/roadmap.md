@@ -4375,3 +4375,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact latest test-head CI: [Go 50425654706](https://github.com/jilieryuyi/go-headless/actions/runs/50425654706) queued; [CSS has relative-selector fuzz 50425654827](https://github.com/jilieryuyi/go-headless/actions/runs/50425654827) in_progress. CI does not block Stage 446.
 - Detailed record: [445-stage-2-css-var-shorthand-invalid-computed-value-cascade-recovery.md](development/445-stage-2-css-var-shorthand-invalid-computed-value-cascade-recovery.md).
+
+### Stage 446 — CSS variable substitution and CSS-wide rollback keywords
+**Status: PLANNED**
+
+- [ ] Test `revert` / `revert-layer` produced by custom properties and fallbacks.
+- [ ] Verify invalid substituted keywords apply unset semantics to supported shorthand longhands, preserving cascade metadata.
+- [ ] Cover margin, padding, border-width, and overflow where supported; tests remain in root `css_test.go`.
+- [ ] CI does not block Stage 447.
+- Detailed record: [446-stage-2-css-var-substitution-wide-keyword-rollback.md](development/446-stage-2-css-var-substitution-wide-keyword-rollback.md).
