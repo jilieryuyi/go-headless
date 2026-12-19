@@ -16519,3 +16519,64 @@ func TestCSSNamespaceDefaultPropagationThroughHasRelativeSelectors(t *testing.T)
 		t.Error("attribute-only :has() filter incorrectly inherited the default element namespace")
 	}
 }
+
+
+// TestCSSPrefixedNamespaceResolutionInsideHasRelativeSelectors verifies
+// explicit prefix bindings survive :has() relative and functional matching.
+func TestCSSPrefixedNamespaceResolutionInsideHasRelativeSelectors(t *testing.T) {
+	appendChildren := func(parent *xhtml.Node, children ...*xhtml.Node) {
+		if len(children) == 0 {
+			return
+		}
+		parent.FirstChild = children[0]
+		for index, child := range children {
+			child.Parent = parent
+			if index > 0 {
+				child.PrevSibling = children[index-1]
+				children[index-1].NextSibling = child
+			}
+		}
+	}
+
+	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
+	htmlChild := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
+	svgChild := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#icon"}}}
+	wrapper := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "wrapper"}}}
+	svgDescendant := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	appendChildren(wrapper, svgDescendant)
+	appendChildren(anchor, htmlChild, svgChild, wrapper)
+
+	htmlOnlyAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
+	appendChildren(htmlOnlyAnchor, &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"})
+
+	rules := parseCSS(\`@namespace svg "urn:svg";
+		@namespace xlink "urn:xlink";
+		section:has(> svg|rect) { color: red; }
+		section:has(> .wrapper svg|rect) { color: blue; }
+		section:has(> :is(svg|rect)) { color: green; }
+		section:has(> :is([xlink|href])) { color: purple; }
+		section:has(> :is(sVg|rect)) { color: orange; }
+		section:has(> missing|rect) { color: black; }
+		section:has(> :is(XLINK|href)) { color: gray; }\`, 0)
+	if len(rules) != 7 {
+		t.Fatalf("parseCSS returned %d rules, want 7", len(rules))
+	}
+
+	for rule := 0; rule < 4; rule++ {
+		if got := rules[rule].selectors[0].matches(anchor); !got {
+			t.Errorf("rule %d selector %q did not match declared namespace in :has()",
+				rule, rules[rule].selectors[0].parts)
+		}
+		if got := rules[rule].selectors[0].matches(htmlOnlyAnchor); got {
+			t.Errorf("rule %d selector %q matched without the declared namespace",
+				rule, rules[rule].selectors[0].parts)
+		}
+	}
+	for _, rule := range []int{4, 5, 6} {
+		if got := rules[rule].selectors[0].matches(anchor); got {
+			t.Errorf("rule %d selector %q unexpectedly matched an unresolved prefix",
+				rule, rules[rule].selectors[0].parts)
+		}
+	}
+}
