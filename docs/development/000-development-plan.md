@@ -4139,3 +4139,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Corrected the escaped raw-string delimiter in the appended Go test before CI validation.
 - [ ] Record exact-head Go, vet, and CSS Fuzz outcomes; failures/queue delays do not block Stage 550.
+
+
+## Incremental development plan — Stage 550
+
+- [x] Plan default namespace propagation coverage through `:has()` relative selector matching.
+- [ ] Add colocated tests in root `css_test.go` for direct-child, descendant, nested functional, and attribute-only cases.
+- [ ] Fix production behavior only if tests demonstrate a defect.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 551.
+- Detailed record: [550-stage-2-css-default-namespace-has-relative-selectors.md](550-stage-2-css-default-namespace-has-relative-selectors.md).
