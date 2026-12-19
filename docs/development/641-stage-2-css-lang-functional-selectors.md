@@ -31,3 +31,9 @@ Exercise inherited HTML language metadata and explicit XML language metadata thr
 ## Validation
 
 Pending exact-head Go and fuzz checks. Do not mark validated until checks for the exact relevant code head complete successfully.
+
+
+## Validation update
+
+- Corrected implementation commit `72f848ef`: Ubuntu `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed in Actions run `50460740045`.
+- macOS/Windows Go matrix and CSS relative-selector fuzz were still running at last check.
