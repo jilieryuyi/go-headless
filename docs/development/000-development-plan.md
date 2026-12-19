@@ -6834,8 +6834,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 729
 
-- [ ] Replace the pending-node stack in CSS `:dir(auto)` first-strong scanning with parent frames that retain the next unvisited child.
+- [x] Replace the pending-node stack in CSS `:dir(auto)` first-strong scanning with parent frames retaining the next unvisited child (`css.go`, commit `8ebb9ed8f6cf1352b7224d903ba68e5409339aa3`).
 - [ ] Bound auxiliary traversal state by DOM depth (O(depth)), preserving preorder and every HTML/foreign namespace boundary.
-- [ ] Add a 30,000-sibling ordering regression in root `css_test.go`; retain the 12,000-depth regression.
-- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently; prior CI delays/failures do not block development.
+- [x] Add a 30,000-sibling ordering regression in root `css_test.go` (commit `d6b42eb1b35b0aeee8a01f4b23017c8b78ee21b1`); retain the 12,000-depth regression.
+- [ ] Exact-head Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) queued; CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) in progress.
 - Detailed record: [729-stage-2-css-dir-depth-bounded-traversal.md](729-stage-2-css-dir-depth-bounded-traversal.md).
