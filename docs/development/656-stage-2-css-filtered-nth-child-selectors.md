@@ -1,0 +1,22 @@
+# Stage 656 — CSS filtered nth-child selector-list boundaries
+
+## Plan
+- Expand CSS Selectors Level 4 `:nth-child(An+B of S)` and `:nth-last-child(An+B of S)` regression coverage.
+- Verify sibling positions are counted only among elements matching the filter selector list.
+- Cover comma-separated filter branches, complex filters, reverse indexing, and nonmatching sibling exclusion.
+- Verify selector specificity includes the maximum filter-list specificity, and serialization round-trips preserve match behavior.
+- Exercise computed-style cascade and malformed/unsupported filtered nth forms.
+- Keep tests in root `css_test.go`; only change production code if the regression tests expose a concrete defect.
+
+## Acceptance criteria
+- Filtered forward and reverse indices count only matching element siblings.
+- Selector-list filters match as a union and complex selectors retain their meaning.
+- Specificity and serialization round-trip are stable.
+- Invalid filters do not produce false matches.
+- Exact-head Go test/vet and bounded CSS fuzz outcomes are recorded; CI failures do not stop unrelated work.
+
+## Progress
+- [x] Record plan before implementation.
+- [ ] Add focused tests to root `css_test.go`.
+- [ ] Update master plan and roadmap.
+- [ ] Verify CI and archive results.
