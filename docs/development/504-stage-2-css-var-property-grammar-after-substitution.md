@@ -26,9 +26,9 @@ Declarations containing a valid `var()` function must survive parsing based on s
 - [x] Allowed authored single CSS-wide keywords through shorthand grammar validation and rejected mixed wide-keyword components.
 - [x] Added the modeled initial transparent `background-color` value for invalid empty substitutions.
 - [x] Repaired missing elements in shorthand integration fixtures and aligned invalid border shorthand expectations.
-- [ ] Exact-head Go [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461) and CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412) pending.
+- [x] Go [50438696144](https://github.com/jilieryuyi/go-headless/actions/runs/50438696144) no longer reports overflow, box-model shorthand, authored CSS-wide keyword, inheritance, or empty background-color regressions. Remaining failures were in comment parsing and var dependency fixtures.
 - [ ] Record CSS Fuzz [50437478389](https://github.com/jilieryuyi/go-headless/actions/runs/50437478389) result.
 
 ## Status
 
-IMPLEMENTED; CI VALIDATION PENDING.
+TARGETED VAR-SHORTHAND REGRESSIONS PASS; FULL CI STILL HAS UNRELATED FAILURES.
