@@ -5634,3 +5634,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verified computed-style cascade: `:where()` contributes zero specificity while `:is()`/`:not()` use their maximum argument specificity.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; failures or queue delays do not block Stage 639.
 - Detailed record: [638-stage-2-css-structural-functional-cascade.md](638-stage-2-css-structural-functional-cascade.md).
+
+
+## Stage 638 validation update
+
+- [x] Corrected the zero-specificity fixture by wrapping the complete compound selector in `:where(...)`.
+- [x] Go tests passed on Ubuntu, Windows, and macOS for `b493eb290e1c95abc074ed2a3ac115e526a3c357`.
+- [x] `go vet` passed on all three platforms for the same commit.
+- [ ] CSS relative-selector fuzz remained in progress at the last check.
+- Detailed record: [638-stage-2-css-structural-functional-cascade.md](638-stage-2-css-structural-functional-cascade.md).
