@@ -4379,3 +4379,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Stage 562 Go [50448934525](https://github.com/jilieryuyi/go-headless/actions/runs/50448934525) remains queued; CSS Fuzz [50448934533](https://github.com/jilieryuyi/go-headless/actions/runs/50448934533) remains in progress.
 - Stage 561 Go [50448867723](https://github.com/jilieryuyi/go-headless/actions/runs/50448867723) remains queued; CSS Fuzz [50448867773](https://github.com/jilieryuyi/go-headless/actions/runs/50448867773) remains in progress.
 - No local Go test/vet result is claimed. Continue development while CI executes.
+
+
+## Incremental development plan — Stage 564
+
+- [x] Review `containsCSSHasPseudo` scanning behavior for escapes, comments, and attribute-value strings.
+- [ ] Add regression coverage proving `:has(` text inside quoted attribute values and escaped identifiers is not mistaken for a nested pseudo-class.
+- [ ] Verify legitimate attribute-selector relative branches remain valid alongside a normal sibling branch.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive details, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 565.
+- Detailed record: [564-stage-2-css-has-detection-token-boundaries.md](564-stage-2-css-has-detection-token-boundaries.md).
