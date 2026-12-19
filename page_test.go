@@ -1186,3 +1186,55 @@ func TestPageCallerCancellationPreservesCommittedPage(t *testing.T) {
 	if err := <-result; !errors.Is(err, context.Canceled) { t.Fatalf("Navigate error = %v, want context.Canceled", err) }
 	if title, err := page.Title(); err != nil || title != "stable" { t.Fatalf("committed title = %q, err = %v; want stable", title, err) }
 }
+
+
+func TestPageExternalScriptRequestNotificationUsesNavigation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/": _, _ = w.Write([]byte(`<html><head><title>before</title><script src="/app.js"></script></head><body></body></html>`))
+		case "/app.js": w.Header().Set("Content-Type", "application/javascript"); _, _ = w.Write([]byte(`document.title = "external-script-loaded";`))
+		default: http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New(); if err != nil { t.Fatal(err) }; defer browser.Close()
+	page, err := browser.NewPage(); if err != nil { t.Fatal(err) }
+	var scriptRequests int
+	page.OnRequest(func(req *http.Request, _ *http.Response) { if req.URL.Path == "/app.js" { scriptRequests++ } })
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil { t.Fatal(err) }
+	if title, err := page.Title(); err != nil || title != "external-script-loaded" { t.Fatalf("title = %q, err = %v", title, err) }
+	if scriptRequests != 1 { t.Fatalf("external script OnRequest calls = %d, want 1", scriptRequests) }
+}
+
+func TestPageCallerCancellationInterruptsScriptExecution(t *testing.T) {
+	requestSeen := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/cancel-script" {
+			_, _ = w.Write([]byte(`<html><head><title>candidate</title></head><body><script>document.title = "mutated-candidate"; while (true) {}</script></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New(); if err != nil { t.Fatal(err) }; defer browser.Close()
+	page, err := browser.NewPage(); if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	changeCalls, loadCalls := 0, 0
+	page.OnChange(func(*Document) { changeCalls++ })
+	page.OnLoad(func(*Page) { loadCalls++ })
+	page.OnRequest(func(req *http.Request, _ *http.Response) { if req.URL.Path == "/cancel-script" { close(requestSeen) } })
+	ctx, cancel := context.WithCancel(context.Background())
+	result := make(chan error, 1)
+	go func() { result <- page.Navigate(ctx, server.URL+"/cancel-script") }()
+	select { case <-requestSeen: case <-time.After(2*time.Second): cancel(); t.Fatal("navigation response was not observed") }
+	// Allow the candidate's synchronous script to enter its non-terminating loop.
+	time.Sleep(50 * time.Millisecond)
+	cancel()
+	select {
+	case err := <-result:
+		if !errors.Is(err, context.Canceled) { t.Fatalf("Navigate error = %v, want context.Canceled", err) }
+	case <-time.After(2*time.Second): t.Fatal("context cancellation did not interrupt JavaScript execution")
+	}
+	if title, err := page.Title(); err != nil || title != "stable" { t.Fatalf("committed title = %q, err = %v; want stable", title, err) }
+	if changeCalls != 0 || loadCalls != 0 { t.Fatalf("candidate lifecycle events: OnChange=%d OnLoad=%d", changeCalls, loadCalls) }
+}
