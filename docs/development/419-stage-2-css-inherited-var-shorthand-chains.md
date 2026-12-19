@@ -15,9 +15,10 @@ Verify that variable-backed shorthand expansion consumes the final computed cust
 ## Progress
 
 - [x] Reviewed custom-property resolution order, cycle invalidation, and deferred shorthand expansion in `css.go`.
-- [ ] Add focused computed-style regression coverage.
-- [ ] Fix demonstrated defect if present; record Go CI and CSS fuzz independently. CI does not block Stage 420.
+- [x] Add `TestCSSVarBackedShorthandResolvesMultiHopAndInheritedCustomPropertyChains` in root `css_test.go` (`cbc2aa4`), covering parent-inherited two-hop references, local two-hop references with longhand competition, and invalid local dependency recovery through shorthand fallback.
+- [x] Source audit found the resolver canonicalizes custom-property chains before deferred shorthand expansion; no implementation defect was demonstrated, so no speculative code change was made.
+- [ ] Go CI [50421797231](https://github.com/jilieryuyi/go-headless/actions/runs/50421797231) and CSS fuzz [50421797215](https://github.com/jilieryuyi/go-headless/actions/runs/50421797215) are queued for test commit `cbc2aa4`. Local Go tests/vet have not been run. CI does not block Stage 420.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
