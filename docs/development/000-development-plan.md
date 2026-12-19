@@ -5229,3 +5229,17 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Corrected CSS raw-string escape fixtures in Stages 605/607 and adjusted expected computed defaults/specificity.
 - [ ] Latest exact-head Go run [50455409145](https://github.com/jilieryuyi/go-headless/actions/runs/50455409145): Ubuntu and Windows in progress; macOS queued. CSS Fuzz run [50455409140](https://github.com/jilieryuyi/go-headless/actions/runs/50455409140): queued at inspection.
 - [ ] Remaining CI triage: namespace at-rule comments, escaped prefix alias identity, escaped class identifiers, and escaped attribute delimiters. CI failure or queue delay does not block Stage 610.
+
+
+## Stage 609 progress — comment token boundaries
+- [x] Added colocated \`TestCSSAttributeSelectorCommentTokenBoundaries\` for namespace separator comments, operator comments, quoted comment-like content, and nested \`:is()\`.
+- [x] Latest Ubuntu Go CI run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373) passed with the Stage 609 tests included; Windows is still running and macOS queued.
+- [ ] Keep cross-platform and CSS Fuzz validation pending until all jobs complete.
+
+## Stage 610 progress — namespace prefix identity
+- [x] Corrected namespace prefix tokenization so a quoted URI is recognized as a distinct token even when no literal whitespace remains after a comment.
+- [x] Updated escaped/plain prefix alias tests to use valid namespace prelude ordering and verify that both spellings share the same decoded binding.
+- [x] Extended selector-part serialization to escape literal \`#\`, \`.\`, \`:\`, \`[\` and \`]\` marker pairs as well as other structural punctuation; this restores escaped identifiers through nested functional selector round-trips.
+- [x] Corrected namespaced attribute name matching so ASCII case folding applies only to unnamespaced HTML attributes, not custom-namespace attributes.
+- [ ] Exact-head Go run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu passed; Windows running; macOS queued. CSS Fuzz [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447) running. Follow-up cleanup commit \`475368a486abdf721b19ff86c63c2e13962c1ddd\` needs final-head validation.
+- Detailed record: [610-stage-2-css-namespace-prefix-identity.md](610-stage-2-css-namespace-prefix-identity.md).
