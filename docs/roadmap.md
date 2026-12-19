@@ -5827,11 +5827,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 561 remains validation-pending; continue Stage 562 regardless of CI delays.
 
 ### Stage 562 — forgiving recovery inside nested nth-last-child selectors
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Reviewed relative-selector parsing and existing forgiving-list coverage.
-- [x] Planned nested nth-last-child invalid/valid branch recovery cases.
-- [ ] Add colocated tests; fix production code only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasForgivingRecoveryWithNestedNthLastChild` in root `css_test.go` covering invalid nested `of` lists, valid sibling recovery, and all-invalid rejection.
+- [x] No production-code change made; the test covers the existing unforgiving nested-list / forgiving outer-list contract.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 563 regardless of CI queue/failure.
 - Detailed record: [562-stage-2-css-has-nth-last-child-forgiving-recovery.md](development/562-stage-2-css-has-nth-last-child-forgiving-recovery.md).
+
+
+### CI update — Stage 562
+- Go [50448934525](https://github.com/jilieryuyi/go-headless/actions/runs/50448934525): queued.
+- CSS relative-selector Fuzz [50448934533](https://github.com/jilieryuyi/go-headless/actions/runs/50448934533): queued.
+- Stage 562 remains validation-pending; CI delays do not block Stage 563.
