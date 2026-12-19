@@ -4091,3 +4091,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No proven implementation defect; deferred expansion path retained.
 - [ ] Go CI [50421501713](https://github.com/jilieryuyi/go-headless/actions/runs/50421501713) and CSS fuzz [50421501634](https://github.com/jilieryuyi/go-headless/actions/runs/50421501634) queued; local tests/vet not run. CI does not block Stage 417.
 - Detailed record: [416-stage-2-css-var-shorthand-cascade-integration.md](development/416-stage-2-css-var-shorthand-cascade-integration.md).
+
+
+### Stage 417 — CSS-wide keywords produced by var() substitution
+**Status: PLANNED**
+
+- [x] Stage 416 covered variable-backed shorthand validity and cascade order.
+- [ ] Add root `css_test.go` regressions for substituted `inherit`, `initial`, and `unset`-like values in longhands/shorthands.
+- [ ] Fix only proven behavior gaps; track Go CI and CSS fuzz independently. CI does not block Stage 418.
+- Detailed record: [417-stage-2-css-var-produced-css-wide-keywords.md](development/417-stage-2-css-var-produced-css-wide-keywords.md).
