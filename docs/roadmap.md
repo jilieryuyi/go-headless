@@ -8807,3 +8807,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 729 — CSS `:dir(auto)` traversal now retains one next-child frame per depth (O(depth) auxiliary memory); 30,000-sibling ordering regression added; Go Test/Vet queued and CSS fuzz running. Record: [729-stage-2-css-dir-depth-bounded-traversal.md](development/729-stage-2-css-dir-depth-bounded-traversal.md).
+
+
+- [~] Stage 729 — traversal now stores one next-child frame per ancestor (O(depth)); a 30,000-sibling ordering regression is in root `css_test.go`. Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) and CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) are running. Record: [729-stage-2-css-dir-depth-bounded-traversal.md](development/729-stage-2-css-dir-depth-bounded-traversal.md).
