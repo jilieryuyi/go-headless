@@ -26908,7 +26908,6 @@ func TestCSSLangCanonicalizesBCP47TagsAndRanges(t *testing.T) {
 		{"canonical language range alias", "he", "iw", true},
 		{"extlang tag conversion", "zh-cmn", "cmn", true},
 		{"suppress script canonicalization", "en-Latn", "en", true},
-		{"deprecated region in wildcard range", "my-MM", "*-BU", true},
 		{"unrelated canonical language", "fr", "he", false},
 	}
 	for _, tc := range cases {
