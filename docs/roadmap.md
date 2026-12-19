@@ -3861,3 +3861,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify duplicate prefix/default namespace rebinding and late declaration boundaries; no implementation fix was required.
 - [ ] Record exact-head Go CI, CSS fuzz, focused/full tests, and vet. CSS fuzz run [50418660918](https://github.com/jilieryuyi/go-headless/actions/runs/50418660918) is in progress; CI does not block Stage 401.
 - Detailed record: [400-stage-2-css-namespace-defaults-attributes-and-declaration-boundaries.md](development/400-stage-2-css-namespace-defaults-attributes-and-declaration-boundaries.md).
+
+
+### Stage 401 — CSS namespace prelude and at-rule boundaries
+**Status: IN PROGRESS**
+
+- [x] Audit `@import`, `@namespace`, and block at-rule prelude handling.
+- [ ] Add import ordering, block at-rule boundary, and namespace snapshot tests in root `css_test.go`.
+- [ ] Fix any defects; record validation. CI does not block Stage 402.
+- Detailed record: [401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md](development/401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md).
