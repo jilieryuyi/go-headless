@@ -4490,11 +4490,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [456-stage-2-css-custom-property-inheritance-and-invalid-at-computed-value-time.md](development/456-stage-2-css-custom-property-inheritance-and-invalid-at-computed-value-time.md).
 
 ### Stage 457 — Invalid var() consumers preserve inherited and initial values
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit ordinary-property invalid-at-computed-value handling.
-- [ ] Test invalid var() consumers on inherited and non-inherited properties.
-- [ ] Test valid fallbacks and ensure lower-priority declarations do not reappear.
-- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 458.
+- [x] Audit ordinary-property invalid-at-computed-value handling.
+- [x] Add `TestCSSInvalidVarConsumerUsesUnsetBehavior` for invalid var() consumers on inherited and non-inherited properties.
+- [x] Test valid fallbacks and ensure lower-priority declarations do not reappear.
+- [x] Keep tests in root `css_test.go`; no implementation change was needed.
+- [ ] Focused/full tests and vet not independently run; exact test-head `1b9af23687c473d8d7145f3a8f4fdbe6816c8ba8`: [Go 50427570805](https://github.com/jilieryuyi/go-headless/actions/runs/50427570805) queued; [CSS fuzz 50427570844](https://github.com/jilieryuyi/go-headless/actions/runs/50427570844) queued. CI does not block Stage 458.
 - Detailed record: [457-stage-2-css-invalid-var-consumer-unset-behavior.md](development/457-stage-2-css-invalid-var-consumer-unset-behavior.md).
