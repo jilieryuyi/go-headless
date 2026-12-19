@@ -1,6 +1,6 @@
 # Stage 719 — CSS :dir() foreign-content scopes and bdi inheritance
 
-**Status: TESTS ADDED — exact-head verification pending**
+**Status: TESTS ADDED — Go test/vet passed on all platforms; CSS fuzz pending**
 
 ## Context
 
@@ -12,11 +12,12 @@ Stage 718 implemented nested directionality-scope boundaries and automatic direc
 - [x] Verify a differently cased foreign-content `Dir` attribute is not treated as the directionality attribute.
 - [x] Verify descendants inherit the resolved automatic direction of a `bdi` ancestor.
 - [x] Keep all regression cases in root `css_test.go`; no production code change unless a failure reproduces.
-- [ ] Run exact-head CGO-disabled Go test/vet on Ubuntu, macOS, and Windows.
-- [ ] Run bounded CSS relative-selector Fuzz independently.
+- [x] Run exact-head CGO-disabled Go test/vet on Ubuntu, macOS, and Windows (run [50487831731](https://github.com/jilieryuyi/go-headless/actions/runs/50487831731)).
+- [ ] Run bounded CSS relative-selector Fuzz independently (run [50487831739](https://github.com/jilieryuyi/go-headless/actions/runs/50487831739), still in progress).
 
 ## Progress
 
 - [x] Added foreign-content namespace/case fixtures and a `bdi` descendant inheritance case to `TestCSSDirPseudoClassResolvesInheritedAndAutoDirection`.
 - [x] Test commit: `a683e8970ae0ab518b14d1b285ed782f3fe8771f`.
-- [ ] CI and fuzz outcomes pending; CI failures do not block unrelated planned development.
+- [x] Go Test/Vet passed on Ubuntu, macOS, and Windows in run [50487831731](https://github.com/jilieryuyi/go-headless/actions/runs/50487831731).
+- [ ] CSS fuzz run [50487831739](https://github.com/jilieryuyi/go-headless/actions/runs/50487831739) remains in progress.
