@@ -14,12 +14,12 @@ CSS comments are removed during tokenization and do not themselves create identi
 
 ## Progress
 
-- [ ] Confirm CSS comment-removal semantics and current scanner mismatch with focused regression cases.
-- [ ] Add tests across recognition, dependency discovery, and runtime substitution.
-- [ ] Implement the smallest shared scanner correction.
-- [ ] Run focused/full tests and vet where available; record limitations separately from CI.
-- [ ] Record exact-head Go and CSS fuzz CI results.
+- [x] Confirmed scanner mismatch: `findCSSVarFunctionOpen` stopped at the first comment inside an identifier, although CSS comments are removed before tokenization and therefore do not split the identifier.
+- [x] Added `TestCSSVarFunctionIdentifiersIgnoreEmbeddedComments` for `v/**/ar`, `va/**/r`, and comments before `(`; verifies function recognition, `containsCSSVarFunction`, dependency discovery, and runtime substitution.
+- [x] Updated `findCSSVarFunctionOpen` to elide comments while assembling the identifier, retaining CSS escape decoding and requiring the resulting identifier to be `var`.
+- [ ] Focused/full tests and vet not independently run in this environment; the local container previously could not resolve `github.com` for cloning.
+- [ ] Exact implementation/test head `e46e801e5677c5082c4cf3de76be14a72fb82293`: Go [50431606380](https://github.com/jilieryuyi/go-headless/actions/runs/50431606380) queued; CSS fuzz [50431606372](https://github.com/jilieryuyi/go-headless/actions/runs/50431606372) queued.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
