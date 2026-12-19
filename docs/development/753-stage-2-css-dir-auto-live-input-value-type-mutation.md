@@ -24,4 +24,4 @@ Existing coverage verifies value-based automatic directionality for URL and othe
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add input value/type mutation regression in test commit `18f3a4b26f0749dd63d2863602a7eaa72b1d3505`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50497071561](https://github.com/jilieryuyi/go-headless/actions/runs/50497071561) queued; CSS fuzz [50497071595](https://github.com/jilieryuyi/go-headless/actions/runs/50497071595) in progress.
