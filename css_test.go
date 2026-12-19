@@ -17020,3 +17020,42 @@ func TestCSSHasSpecificityThroughFunctionalWrappers(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSHasSpecificityThroughNthLastChild verifies nested :has() specificity
+// composes through :nth-last-child() and its unforgiving "of" selector list.
+func TestCSSHasSpecificityThroughNthLastChild(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		want     cssSpecificity
+	}{
+		{
+			name:     "nested is maximum inside nth-last-child of list",
+			selector: `section:has(> li:nth-last-child(2n of :is(.item, #target)))`,
+			want:     cssSpecificity{ids: 1, classes: 1, types: 2},
+		},
+		{
+			name:     "where remains zero inside nth-last-child of list",
+			selector: `section:has(> li:nth-last-child(odd of :where(#target, .item)))`,
+			want:     cssSpecificity{classes: 1, types: 2},
+		},
+		{
+			name:     "nested has inside outer nth-last-child",
+			selector: `section:nth-last-child(odd of :has(> #target))`,
+			want:     cssSpecificity{ids: 1, classes: 1, types: 2},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules; want one valid selector", tc.selector, len(rules))
+			}
+			if got := selectorSpecificity(rules[0].selectors[0]); got != tc.want {
+				t.Errorf("specificity for %q = %+v, want %+v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
