@@ -11768,3 +11768,71 @@ func TestCSSVarBorderShorthandEscapedStyleAndColorComponents(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBackedShorthandCascadeSpecificityAndStylesheetOrder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head>
+		<style>
+			.low-specificity {
+				--box: 1px 2px;
+				margin: var(--box);
+			}
+			#specificity-longhand { margin-left: 9px; }
+			#specificity-shorthand {
+				--box: 3px 4px;
+				margin: var(--box);
+			}
+			.low-longhand { margin-left: 11px; }
+			#block-order-forward {
+				--box: 5px 6px;
+				margin: var(--box);
+			}
+		</style>
+		<style>
+			#block-order-forward { margin-left: 13px; }
+			#block-order-reverse { margin-left: 15px; }
+			#block-order-reverse {
+				--box: 7px 8px;
+				margin: var(--box);
+			}
+			.important-longhand { margin-left: 17px !important; }
+			#important-shorthand {
+				--box: 9px 10px;
+				margin: var(--box) !important;
+			}
+			#important-longhand {
+				--box: 11px 12px;
+				margin: var(--box) !important;
+			}
+		</style>
+		</head><body>
+			<p id="specificity-longhand" class="low-specificity"></p>
+			<p id="specificity-shorthand" class="low-longhand"></p>
+			<p id="block-order-forward"></p>
+			<p id="block-order-reverse"></p>
+			<p id="important-longhand" class="important-longhand"></p>
+			<p id="important-shorthand"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, want string
+	}{
+		{id: "specificity-longhand", want: "9px"},
+		{id: "specificity-shorthand", want: "4px"},
+		{id: "block-order-forward", want: "13px"},
+		{id: "block-order-reverse", want: "8px"},
+		{id: "important-longhand", want: "17px"},
+		{id: "important-shorthand", want: "10px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get("margin-left"); !ok || got != tc.want {
+			t.Errorf("#%s margin-left = %q (present=%v), want %q", tc.id, got, ok, tc.want)
+		}
+	}
+}
