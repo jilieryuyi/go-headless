@@ -5142,7 +5142,7 @@ func TestCSSSelectorSpecificityVectorBoundaries(t *testing.T) {
 		{":nth-child(2n of .item, #target)", cssSpecificity{ids: 1, classes: 1}},
 		{":nth-last-child(odd of .item, #target)", cssSpecificity{ids: 1, classes: 1}},
 		{":nth-child(2n of :is(.item, #target))", cssSpecificity{ids: 1, classes: 1}},
-		{"div:is(.notice, span#target)", cssSpecificity{ids: 1, classes: 1, types: 2}},
+		{"div:is(.notice, span#target)", cssSpecificity{ids: 1, types: 2}},
 		{":has(> section#target .item)", cssSpecificity{ids: 1, classes: 1, types: 1}},
 		{":has(> .item, + #target)", cssSpecificity{ids: 1}},
 		{"#target:has(> #child)", cssSpecificity{ids: 2}},
@@ -14958,7 +14958,7 @@ func TestCSSNamespaceHasComposesWithNthOfFilters(t *testing.T) {
 		selector string
 		want     cssSpecificity
 	}{
-		{"svg|g:has(> svg|circle:nth-child(2 of :is(math|rect, #chosen)))", cssSpecificity{ids: 1, types: 2}},
+		{"svg|g:has(> svg|circle:nth-child(2 of :is(math|rect, #chosen)))", cssSpecificity{ids: 1, classes: 1, types: 2}},
 		{"svg|g:has(> svg|circle:nth-child(2 of :where(math|rect, #chosen)))", cssSpecificity{classes: 1, types: 2}},
 	} {
 		selectors := parseSelectorList(tc.selector)
