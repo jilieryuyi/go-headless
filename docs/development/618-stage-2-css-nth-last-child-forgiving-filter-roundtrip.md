@@ -1,6 +1,6 @@
 # Stage 618 — :nth-last-child() nested forgiving-filter round-trip
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; UBUNTU/WINDOWS PASSED; MACOS/FUZZ PENDING**
 
 ## Changes
 - Added TestCSSNthLastChildNestedForgivingFilterRoundTrip in root css_test.go.
