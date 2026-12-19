@@ -4191,3 +4191,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Border shorthand expansion now emits width longhands only for exactly one width-like component (`802af81`).
 - [ ] Go CI [50422601173](https://github.com/jilieryuyi/go-headless/actions/runs/50422601173) and CSS fuzz [50422601105](https://github.com/jilieryuyi/go-headless/actions/runs/50422601105) queued; local tests/vet not run. CI does not block Stage 427.
 - Detailed record: [426-stage-2-css-var-border-shorthand-expansion.md](development/426-stage-2-css-var-border-shorthand-expansion.md).
+
+
+### Stage 427 — CSS variable-backed border shorthand width cascade
+**Status: PLANNED**
+
+- [x] Stage 426 limited border width extraction to a unique width-like component.
+- [ ] Add root `css_test.go` coverage for source order and `!important` when variable-backed border shorthand competes with width longhands.
+- [ ] Fix only demonstrated cascade regressions; track Go CI and CSS fuzz independently. CI does not block Stage 428.
+- Detailed record: [427-stage-2-css-var-border-shorthand-cascade.md](development/427-stage-2-css-var-border-shorthand-cascade.md).
