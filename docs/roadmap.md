@@ -7858,3 +7858,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify nested :where() remains zero-specificity and :not() contributes zero from its argument; only outer type/class constraints contribute.
 - [ ] Assert positive/negative matching, cascade precedence, and serialization round-trip for both combinators.
 - [ ] Keep tests in root css_test.go; record exact-head Go/fuzz independently.
+
+
+## Stage 683 — Nested relational :has() specificity and matching
+- [ ] Cover nested :has() relational selectors where an outer child-relative :has() contains an inner child-relative :has().
+- [ ] Verify matching traverses both relational anchors and rejects a tree where the inner descendant condition is absent.
+- [ ] Verify specificity recursively accumulates the maximum inner and outer :has() argument specificity exactly once.
+- [ ] Assert cascade precedence and serialization round-trip preserve nested relational behavior.
+- [ ] Keep tests in root css_test.go; track exact-head Go and fuzz CI independently.
