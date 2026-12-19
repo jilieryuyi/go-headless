@@ -4976,3 +4976,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Go [50436707047](https://github.com/jilieryuyi/go-headless/actions/runs/50436707047) and CSS Fuzz [50436706997](https://github.com/jilieryuyi/go-headless/actions/runs/50436706997) queued.
 - CI failures do not block Stage 503.
 - Detailed record: [502-stage-2-css-var-fallback-bad-string-comment-recovery.md](development/502-stage-2-css-var-fallback-bad-string-comment-recovery.md).
+
+
+### Stage 503 — Preserve explicitly empty custom-property values
+**Status: PLANNED**
+
+- [ ] Preserve empty custom-property declarations while continuing to reject empty ordinary declarations.
+- [ ] Cover parsing, computed-style presence, inheritance, var() substitution, and fallback behavior.
+- [ ] Keep CSS tests in root `css_test.go`.
+- [ ] Record exact-head Go/CSS Fuzz CI and local verification evidence.
+- CI failures do not block Stage 504.
+- Detailed record: [503-stage-2-css-empty-custom-property-values.md](development/503-stage-2-css-empty-custom-property-values.md).
