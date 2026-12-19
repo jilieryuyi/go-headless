@@ -5457,8 +5457,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Inspected `parseCSS` prelude handling, `stripCSSComments`, and existing `@namespace` URI/prefix token tests.
 - [ ] Add comment-aware `@namespace` prelude regression cases.
 - [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 541.
+- [x] Exact-head Go run 4647 failed only on the initial test expectation for missing whitespace between prefix and quoted URI; Windows reproduced it and macOS remained queued.
+- [x] Corrected the test to require actual whitespace after the prefix; no production defect demonstrated.
+- [ ] Validate corrected cases on the latest exact commit and inspect CSS Fuzz CI; failures/queue delays do not block Stage 541.
 - Detailed record: [540-stage-2-css-namespace-at-rule-comment-boundaries.md](development/540-stage-2-css-namespace-at-rule-comment-boundaries.md).
 
 
