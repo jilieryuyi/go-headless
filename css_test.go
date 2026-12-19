@@ -10953,34 +10953,6 @@ func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	diagnosticRules := collectCSSRules(doc.root)
-	for _, selector := range []string{"#margin-later", "#border-important"} {
-		node := findCSSMatch(doc.root, selector)
-		style, styleErr := doc.ComputedStyle(selector)
-		if styleErr == nil {
-			spacing, present := style.Get("--four")
-			resolved, ok := resolveCSSVariables("var(--four)", map[string]string{"--four": spacing}, nil)
-			expanded := expandCSSDeclaration("margin", resolved)
-			computedLeft, computedLeftOK := style.Get("margin-left")
-			manual := map[string]cssCandidate{"margin-left": {value: "9px", order: 0, declarationOrder: 1}}
-			applyCandidate(manual, "margin-left", cssCandidate{value: expanded["margin-left"], order: 0, declarationOrder: 2})
-			borderExpanded := expandCSSDeclaration("border-width", resolved)
-			borderLeft, borderLeftOK := style.Get("border-left-width")
-			borderManual := map[string]cssCandidate{"border-left-width": {value: "9px", important: false, order: 2, declarationOrder: 2}}
-			applyCandidate(borderManual, "border-left-width", cssCandidate{value: borderExpanded["border-left-width"], important: true, order: 2, declarationOrder: 1})
-			t.Errorf("DIAGNOSTIC computed %s --four=%q present=%v containsVar=%v resolved=%q ok=%v validMargin=%v expanded=%#v computedLeft=%q/%v manual=%+v borderExpanded=%#v borderLeft=%q/%v borderManual=%+v",
-				selector, spacing, present, containsCSSVarFunction("var(--four)"), resolved, ok,
-				validCSSPropertyValue("margin", resolved), expanded, computedLeft, computedLeftOK, manual["margin-left"],
-				borderExpanded, borderLeft, borderLeftOK, borderManual["border-left-width"])
-		}
-		for _, rule := range diagnosticRules {
-			if len(rule.selectors) > 0 && rule.selectors[0].matches(node) {
-				t.Errorf("DIAGNOSTIC %s rule order=%d declarations margin=%+v margin-left=%+v border-width=%+v border-left-width=%+v",
-					selector, rule.order, rule.declarations["margin"], rule.declarations["margin-left"],
-					rule.declarations["border-width"], rule.declarations["border-left-width"])
-			}
-		}
-	}
 	for _, tc := range []struct {
 		id, property, want string
 	}{
@@ -10997,6 +10969,26 @@ func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
 			t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, tc.property, got, ok, tc.want)
 		}
 	}
+	// Recompute with fresh ancestor caches to catch map-order-dependent
+	// shorthand candidate arbitration.
+	for iteration := 0; iteration < 128; iteration++ {
+		for _, tc := range []struct {
+			id, property, want string
+		}{
+			{id: "margin-later", property: "margin-left", want: "4px"},
+			{id: "border-important", property: "border-left-width", want: "4px"},
+		} {
+			style, err := doc.ComputedStyle("#" + tc.id)
+			if err != nil {
+				t.Fatalf("iteration %d ComputedStyle(#%s): %v", iteration, tc.id, err)
+			}
+			if got, ok := style.Get(tc.property); !ok || got != tc.want {
+				t.Fatalf("iteration %d #%s %s = %q (present=%v), want %q",
+					iteration, tc.id, tc.property, got, ok, tc.want)
+			}
+		}
+	}
+
 }
 
 
