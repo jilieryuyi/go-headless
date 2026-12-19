@@ -13511,6 +13511,16 @@ func TestCSSBadStringCustomPropertyComputedValueIsInheritedWithoutReresolution(t
 		"</body></html>"))
 	if err != nil { t.Fatal(err) }
 
+	// Compare the public API path with direct computation before any API calls.
+	debugRules := collectCSSRules(doc.root)
+	debugParent := findCSSMatch(doc.root, "#bad-string-parent")
+	if debugParent == nil || len(debugRules) != 4 {
+		t.Fatalf("debug setup: parent=%v rules=%d", debugParent != nil, len(debugRules))
+	}
+	debugValues := computeNodeStyle(debugParent, debugRules)
+	if got, ok := debugValues["--label"]; !ok || got != "\"broken\nteal" {
+		t.Errorf("direct parent --label = (%q, %v), want computed bad-string value", got, ok)
+	}
 	wantInherited := "\"broken\nteal"
 	for _, id := range []string{"bad-string-parent", "bad-string-child", "bad-string-grandchild"} {
 		style, err := doc.ComputedStyle("#" + id)
