@@ -4234,9 +4234,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 431 — CSS variable-backed border shorthand multiple-token ambiguity
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 426–430 cover unique width extraction, named widths, zero, casing, and style/color order.
-- [ ] Add root `css_test.go` regressions for duplicate and mixed width candidates in substituted border shorthand.
-- [ ] Fix only demonstrated ambiguity gaps; track Go CI and CSS fuzz independently. CI does not block Stage 432.
+- [x] Add `TestCSSVarBorderShorthandRejectsMultipleWidthCandidates` in root `css_test.go` (`65fea05`) for named+length, zero+named, duplicate named, and zero+length cases.
+- [x] Existing expansion already rejects multiple width candidates and retains unique-width expansion; no source fix needed.
+- [ ] CI pending for test commit; local Go tests/vet not run. CI does not block Stage 432.
 - Detailed record: [431-stage-2-css-var-border-width-ambiguity.md](development/431-stage-2-css-var-border-width-ambiguity.md).
