@@ -4656,8 +4656,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 581
 
 - [x] Review serialization and normalization of attribute selector operator tokens and flags.
-- [ ] Add colocated tests for round-trip stability across `~=`, `|=`, `^=`, `$=`, and `*=` operators.
-- [ ] Verify canonical serialization preserves empty-value rejection and optional `i`/`s` flags.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 582.
+- [x] Added `TestCSSAttributeOperatorRoundTrip` in root `css_test.go` for `~=`, `|=`, `^=`, `$=`, and `*=` with `i`/`s` flags plus an empty substring case.
+- [x] Asserted original and serialized/reparsed selectors preserve matching outcomes and specificity.
+- [x] No production change indicated; existing canonical serialization preserves operator and flag semantics.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 582.
 - Detailed record: [581-stage-2-css-attribute-operator-roundtrip.md](581-stage-2-css-attribute-operator-roundtrip.md).
+
+
+## CI snapshot — Stage 581
+- Go on test commit `3654da997d5dcabf0a377d11c8673746363c3623`: run [50450504660](https://github.com/jilieryuyi/go-headless/actions/runs/50450504660) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450504732](https://github.com/jilieryuyi/go-headless/actions/runs/50450504732) **queued**.
+- Stage 580 Go [50450425963](https://github.com/jilieryuyi/go-headless/actions/runs/50450425963) queued; CSS Fuzz [50450425991](https://github.com/jilieryuyi/go-headless/actions/runs/50450425991) in progress.
+- No local Go test/vet result is claimed. Continue Stage 582 while CI runs.
+
+## Incremental development plan — Stage 582
+
+- [x] Review CSS selector specificity for attribute selectors, namespace-qualified attributes, and compound selectors.
+- [ ] Add colocated tests for attribute specificity across all operators and namespace forms.
+- [ ] Verify attribute operators/flags each contribute exactly one class-level component and namespaces do not add specificity.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 583.
+- Detailed record: [582-stage-2-css-attribute-specificity-matrix.md](582-stage-2-css-attribute-specificity-matrix.md).
