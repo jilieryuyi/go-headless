@@ -8588,7 +8588,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 714 validation
 - [x] Go Test/Vet run [50486397140](https://github.com/jilieryuyi/go-headless/actions/runs/50486397140) passed on Ubuntu, macOS, and Windows.
 - [x] Foreign-content :lang() matching, nth-child composition, and the Stage 713 computed-style assertion are all corrected in commit `51956be480370541d5b17b494e7a4164913eced5`.
-- [ ] CSS fuzz run [50486397145](https://github.com/jilieryuyi/go-headless/actions/runs/50486397145) is still in progress.
+- [x] CSS fuzz run [50486397145](https://github.com/jilieryuyi/go-headless/actions/runs/50486397145) passed all five fuzz steps.
 
 ### Stage 715 implementation checkpoint
 - [x] Added `TestCSSLangMultiRangeComposesThroughHasAndNthFilters` to root `css_test.go` (commit `a1ff93420d932dbc4eabf4c7109055c10af15291`).
@@ -8600,3 +8600,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Initial Go Test/Vet run [50486558028](https://github.com/jilieryuyi/go-headless/actions/runs/50486558028) isolated one test-only cascade assertion: text-decoration-line was not exposed as expected by ComputedStyle.Get.
 - [x] Replaced that assertion with a direct color declaration on the same :not(:lang(...)) branch (commit `472b061768e7a22e44008b3247761485c1032000`).
 - [ ] Exact-head Go Test/Vet rerun pending; CSS fuzz [50486558006](https://github.com/jilieryuyi/go-headless/actions/runs/50486558006) remains in progress.
+
+
+### Stage 715 corrected-head validation checkpoint
+- [x] Ubuntu Go test passed in run [50486701127](https://github.com/jilieryuyi/go-headless/actions/runs/50486701127).
+- [ ] macOS/Windows Go test/vet and fuzz run [50486701096](https://github.com/jilieryuyi/go-headless/actions/runs/50486701096) remain in progress.
