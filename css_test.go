@@ -24241,3 +24241,33 @@ func TestCSSHasNestedForgivingIsDiscardsInvalidAlternativeAndKeepsCascade(t *tes
 		t.Errorf("#invalid-only color = %q, want baseline red", got)
 	}
 }
+
+
+// TestCSSNestedUnforgivingHasBoundaryInsideNot verifies an invalid relative
+// selector list nested under :has() invalidates an enclosing unforgiving
+// :not(), without discarding a following valid rule or a separate forgiving
+// :is() rule.
+func TestCSSNestedUnforgivingHasBoundaryInsideNot(t *testing.T) {
+	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}}
+	anchor.AppendChild(child)
+
+	rules := parseCSS(
+		`section:not(:has(> .valid, >)) { color: red; }`+
+			`section:is(:has(> .valid, > .missing), .fallback) { color: blue; }`+
+			`#after { color: green; }`,
+		0,
+	)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want valid forgiving :is() and following rule only", len(rules))
+	}
+	if got := rules[0].selectors[0].matches(anchor); !got {
+		t.Error("forgiving :is() branch containing a valid :has() alternative did not match")
+	}
+	if got := rules[1].selectors[0].parts[0]; got != "#after" {
+		t.Errorf("following selector = %q, want #after", got)
+	}
+	if got := rules[1].selectors[0].matches(anchor); got {
+		t.Error("following #after rule unexpectedly matched section anchor")
+	}
+}
