@@ -3376,3 +3376,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Review the expanded-longhand candidate path; no implementation defect was identified by inspection, so `css.go` remains unchanged pending executable test evidence.
 - [ ] Verify exact-head Go CI and CSS fuzz; local Go tests/vet have not been run. CI does not block Stage 405.
 - Detailed record: [404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md](404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md).
+
+
+### Stage 405 — CSS variable-backed shorthand computed-value expansion
+
+- [x] Audit eager shorthand expansion before `var()` substitution; identify lost component boundaries for `margin: var(--spacing)`.
+- [ ] Add root `css_test.go` regressions for one-to-four component substitutions, fallback/invalid values, and shorthand-vs-longhand cascade metadata.
+- [ ] Defer expansion of variable-backed shorthand until computed-value substitution succeeds; preserve candidate importance/specificity/source order.
+- [ ] Record exact-head Go CI and CSS fuzz status separately from local test/vet evidence; CI does not block Stage 406.
+- Detailed record: [405-stage-2-css-var-backed-shorthand-computed-value-expansion.md](405-stage-2-css-var-backed-shorthand-computed-value-expansion.md).
