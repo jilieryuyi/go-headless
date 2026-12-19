@@ -23187,3 +23187,105 @@ func TestCSSPlaceholderShownApplicability(t *testing.T) {
 		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
 	}
 }
+
+
+// TestCSSCheckedDefaultFunctionalSelectorBoundaries exercises checked/default
+// form states through functional and relative selectors, including SVG lookalikes.
+func TestCSSCheckedDefaultFunctionalSelectorBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		input:is(:checked, :default) { color: red; }
+		:where(:checked) { outline-color: green; }
+		#unchecked:not(:checked) { background-color: lavender; }
+		form:has(> input:checked) { border-color: blue; }
+	</style></head><body>
+		<form id="checked-form">
+			<input id="checked-checkbox" type="checkbox" checked>
+			<input id="checked-radio" type="radio" checked>
+			<input id="default-submit" type="submit">
+			<input id="unchecked" type="checkbox">
+			<input id="ordinary-text" type="text">
+		</form>
+		<form id="unchecked-form">
+			<input id="other-unchecked" type="radio">
+		</form>
+		<select>
+			<option id="selected-option" selected>Selected</option>
+			<option id="unselected-option">Other</option>
+		</select>
+		<svg xmlns="http://www.w3.org/2000/svg">
+			<input id="svg-checkbox" type="checkbox" checked="checked"/>
+		</svg>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct {
+		selector string
+		wantIDs map[string]bool
+		wantSpecificity cssSpecificity
+	}{
+		{selector: `input:is(:checked, :default)`, wantIDs: map[string]bool{
+			"checked-checkbox": true, "checked-radio": true, "default-submit": true,
+		}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `:where(:checked)`, wantIDs: map[string]bool{
+			"checked-checkbox": true, "checked-radio": true, "selected-option": true,
+		}, wantSpecificity: cssSpecificity{}},
+		{selector: `#unchecked:not(:checked)`, wantIDs: map[string]bool{
+			"unchecked": true,
+		}, wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `form:has(> input:checked)`, wantIDs: map[string]bool{
+			"checked-form": true,
+		}, wantSpecificity: cssSpecificity{classes: 1, types: 2}},
+	}
+	ids := []string{
+		"checked-checkbox", "checked-radio", "default-submit", "unchecked",
+		"ordinary-text", "other-unchecked", "selected-option",
+		"unselected-option", "svg-checkbox", "checked-form", "unchecked-form",
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			selector := rules[0].selectors[0]
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if node == nil { t.Fatalf("missing fixture #%s", id) }
+				if got, want := selector.matches(node), tc.wantIDs[id]; got != want {
+					t.Errorf("matched #%s = %v, want %v", id, got, want)
+				}
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity)
+			}
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want {
+					t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want)
+				}
+			}
+		})
+	}
+
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#checked-checkbox", "color", "red"},
+		{"#checked-radio", "outline-color", "green"},
+		{"#selected-option", "outline-color", "green"},
+		{"#unchecked", "background-color", "lavender"},
+		{"#checked-form", "border-color", "blue"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
