@@ -1,6 +1,6 @@
 # Stage 639 — Document-root structural pseudo-classes through functional selectors
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; GO TESTS/VET PASSED; CSS FUZZ PENDING**
 
 ## Goal
 Validate `:root` and its composition with other structural pseudo-classes through `:is()`, `:where()`, and `:not()` across document matching, serialization, and the cascade. Existing boundary tests exercise the matcher directly; this stage covers the full stylesheet pipeline.
@@ -20,3 +20,9 @@ Validate `:root` and its composition with other structural pseudo-classes throug
 
 ## Validation policy
 CI failures and queue delays are recorded but do not block continued development.
+
+
+## Validation update
+
+- Go tests and `go vet` passed on Ubuntu, Windows, and macOS for test commit `e1ae118d020799154fdebce6e71fb0c6baa2a928` (workflow run `50460096868`).
+- CSS relative-selector fuzz for this commit remained in progress at the last check.
