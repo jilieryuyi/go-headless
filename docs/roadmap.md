@@ -5043,7 +5043,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Correct the sibling-scope fixture by defining the referenced custom property on the shared ancestor.
 - [x] Correct malformed child custom-property expectation: parse-invalid declarations are discarded and parent values remain inherited.
 - [x] Reverted the temporary unclosed-block acceptance experiment after CI showed it changed the intended recovery result from inherited teal to fallback lime.
-- [ ] Exact-head Go [50439040202](https://github.com/jilieryuyi/go-headless/actions/runs/50439040202) and CSS Fuzz [50439040187](https://github.com/jilieryuyi/go-headless/actions/runs/50439040187) pending.
+- [x] Ubuntu Go [50439259612](https://github.com/jilieryuyi/go-headless/actions/runs/50439259612) passed full tests and vet with CGO disabled.
+- [ ] Windows Go is running, macOS is queued, and CSS Fuzz [50439259609](https://github.com/jilieryuyi/go-headless/actions/runs/50439259609) is in progress.
 - CI failures do not block Stage 509.
 - Detailed record: [508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md](development/508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md).
 
