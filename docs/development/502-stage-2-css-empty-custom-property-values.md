@@ -20,9 +20,10 @@ Correct two closely related CSS custom-property pipeline defects surfaced by Sta
 - [x] Added `TestParseCSSDeclarationsPreservesEmptyCustomProperties` in root `css_test.go`; existing end-to-end empty-fallback and shorthand tests remain colocated.
 - [x] Fixed `findCSSBlockEnd` so quoted comment-like text is not treated as a comment.
 - [x] Added `TestCSSBlockEndPreservesCommentMarkersInsideStrings` in root `css_test.go`.
-- [x] Stage 502 Go [50436707047](https://github.com/jilieryuyi/go-headless/actions/runs/50436707047) failed on Ubuntu/Windows; the new direct scanner assertion had an off-by-one expected index, corrected in commit `b9b392facb1b63225ae8dd7ddf8b4f0da68c55b9`. The same run showed unrelated namespace, overflow, escaped-token, and malformed-var failures.
+- [x] Stage 502 Go [50436707047](https://github.com/jilieryuyi/go-headless/actions/runs/50436707047) failed on Ubuntu/Windows; macOS remained queued. The run used the pre-correction scanner assertion, whose off-by-one expectation was corrected in commit `b9b392facb1b63225ae8dd7ddf8b4f0da68c55b9`. Other reported failures include namespace, overflow, escaped-token, and malformed-var regressions.
+- [x] CSS Fuzz [50436706997](https://github.com/jilieryuyi/go-headless/actions/runs/50436706997) passed.
 - [ ] Focused/full tests and vet not run locally in this environment.
-- [ ] Exact-head Go/CSS Fuzz validation for the combined Stage 502 code/test head is pending; no later exact-head run is available yet.
+- [ ] Exact-head Go/CSS Fuzz validation for the combined Stage 502 code/test head is pending; no later exact-head Go run is available.
 
 ## Status
 
