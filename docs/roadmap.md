@@ -8798,3 +8798,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 725 exact-head validation
 - [x] Go Test/Vet [50489704472](https://github.com/jilieryuyi/go-headless/actions/runs/50489704472) passed on Ubuntu/macOS/Windows.
 - [ ] CSS fuzz [50489704550](https://github.com/jilieryuyi/go-headless/actions/runs/50489704550) remains in progress.
+
+
+- [ ] Stage 727 — CSS `:dir(auto)` URL input-state regression coverage; plan and progress record: [727-stage-2-css-dir-url-input-state-regressions.md](development/727-stage-2-css-dir-url-input-state-regressions.md).
