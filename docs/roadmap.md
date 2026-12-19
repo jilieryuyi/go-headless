@@ -7048,3 +7048,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Corrected test expectations for default computed values after initial Go CI failure.
 - [ ] Corrected-head Go and CSS fuzz CI validation pending.
+
+
+### Stage 640 corrected-head validation progress
+
+- [x] Ubuntu and macOS Go tests/vet passed; Windows Go tests passed for corrected commit `9953dc9d`.
+- [ ] Windows vet and CSS relative-selector fuzz remain in progress.
