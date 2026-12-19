@@ -6637,3 +6637,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Keep CSS regressions in root `css_test.go`; no production changes absent a reproduced defect.
 - [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows, and bounded CSS fuzz independently.
 - Detailed record: [719-stage-2-css-dir-foreign-scope-inheritance.md](719-stage-2-css-dir-foreign-scope-inheritance.md).
+
+
+## Stage 718 validation update
+
+- [x] Exact-head Go Test/Vet run [50487749199](https://github.com/jilieryuyi/go-headless/actions/runs/50487749199) passed on Ubuntu, macOS, and Windows for Stage 718 code/test head `d05c9668940e646813f205db2aceb34a2f1c422f`.
+- [ ] Bounded CSS relative-selector Fuzz run [50487749178](https://github.com/jilieryuyi/go-headless/actions/runs/50487749178) remains in progress.
