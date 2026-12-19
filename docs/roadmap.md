@@ -4775,3 +4775,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Record exact-head CI independently; CI does not block Stage 485.
 - Detailed record: [484-stage-2-css-var-escaped-identifiers-comments.md](development/484-stage-2-css-var-escaped-identifiers-comments.md).
+
+
+### Stage 485 — Exercise comment-elided var identifiers through computed styles
+**Status: PLANNED**
+
+- [ ] Test embedded-comment and escaped `var()` identifiers through stylesheet parsing and computed styles.
+- [ ] Verify nested fallback dependency discovery and cycle handling.
+- [ ] Keep tests beside CSS implementation in root `css_test.go`.
+- [ ] Record validation and exact-head CI independently; CI does not block Stage 486.
+- Detailed record: [485-stage-2-css-var-commented-identifiers-computed-style.md](development/485-stage-2-css-var-commented-identifiers-computed-style.md).
