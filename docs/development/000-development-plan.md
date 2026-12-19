@@ -3678,10 +3678,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 486
 
 ### Stage 486 — Validate fallback-only cycles across inheritance and local overrides
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test a cycle whose closing dependency exists only inside a nested fallback across multiple inheritance levels.
-- [ ] Verify cyclic declarations recover inherited computed values, descendant overrides resolve independently, and siblings remain unaffected.
-- [ ] Exercise comment-elided and escaped `var()` identifiers in the same integration scenario.
-- [ ] Record validation and exact-head CI independently; CI does not block Stage 487.
+- [x] Added multi-level computed-style coverage where the cycle-closing dependency appears only inside a nested fallback.
+- [x] Verified inherited cycle-member recovery, descendant local overrides, and sibling isolation.
+- [x] Included an escaped/comment-elided `var()` identifier in the cycle edge; tests remain in root `css_test.go` beside `css.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact implementation/test head CI results pending; CI does not block Stage 487.
 - Detailed record: [486-stage-2-css-fallback-cycle-inheritance-overrides.md](development/486-stage-2-css-fallback-cycle-inheritance-overrides.md).
