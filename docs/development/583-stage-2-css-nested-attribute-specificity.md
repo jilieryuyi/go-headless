@@ -12,11 +12,14 @@ Verify attribute-selector specificity when nested in functional pseudo-classes a
 
 ## Progress
 - [x] Reviewed the existing specificity rules for functional pseudo-classes and attribute selectors.
-- [x] Plan archived before implementation.
-- [ ] Add colocated tests for attribute selectors inside each listed functional context.
-- [ ] Verify nested selector specificity and cascade-facing tuples, including forgiving-list recovery where applicable.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results; failures or queue delays do not block Stage 584.
+- [x] Added `TestCSSNestedAttributeSelectorSpecificity` to root `css_test.go`.
+- [x] Covered `:is()` maximum argument specificity, `:not()` preservation, and `:where()` zeroing.
+- [x] Covered the extra pseudo-class contribution for nth-child/nth-last-child `of` filters.
+- [x] Covered relative attributes and namespace-qualified attributes inside `:has()`, including nested `:is()`.
+- [x] No production change made; this is regression coverage for existing behavior.
+- [x] Test commit: `6fc328790390b04cae5a59cf8cbf9e68cbe08dd0`.
+- [x] Exact-head push CI: Go [50450661357](https://github.com/jilieryuyi/go-headless/actions/runs/50450661357) and CSS relative-selector Fuzz [50450661267](https://github.com/jilieryuyi/go-headless/actions/runs/50450661267) are both queued.
+- [ ] Record eventual CI completion and run local focused/full Go tests and vet when an execution environment is available. Queue delays or failures do not block Stage 584.
 
 ## Acceptance
 - `:is()`, `:not()`, and `:has()` use the maximum argument specificity.
@@ -25,4 +28,4 @@ Verify attribute-selector specificity when nested in functional pseudo-classes a
 - Each attribute selector contributes one class-level component; namespace prefixes do not add specificity.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+TEST COMMITTED; CI QUEUED; LOCAL TEST/VET NOT RUN.
