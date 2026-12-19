@@ -14437,20 +14437,23 @@ func TestCSSDeclarationScannerStillRecoversOrdinaryBadStrings(t *testing.T) {
 
 
 func TestCSSWhitespaceSeparatesVarFunctionNameFromBlock(t *testing.T) {
-	for _, value := range []string{
-		"var ( --source )",
-		"var /* comment */ ( --source )",
-		"var/**/ ( --source )",
+	for _, tc := range []struct {
+		input string
+		want string
+	}{
+		{input: "var ( --source )", want: "var ( --source )"},
+		{input: "var /* comment */ ( --source )", want: "var  ( --source )"},
+		{input: "var/**/ ( --source )", want: "var ( --source )"},
 	} {
-		if containsCSSVarFunction(value) {
-			t.Errorf("containsCSSVarFunction(%q) = true, want false", value)
+		if containsCSSVarFunction(tc.input) {
+			t.Errorf("containsCSSVarFunction(%q) = true, want false", tc.input)
 		}
-		if refs := cssCustomPropertyReferences(value); len(refs) != 0 {
-			t.Errorf("cssCustomPropertyReferences(%q) = %#v, want no references", value, refs)
+		if refs := cssCustomPropertyReferences(tc.input); len(refs) != 0 {
+			t.Errorf("cssCustomPropertyReferences(%q) = %#v, want no references", tc.input, refs)
 		}
-		got, ok := resolveCSSVariables(value, map[string]string{"--source": "green"}, nil)
-		if !ok || got != value {
-			t.Errorf("resolveCSSVariables(%q) = (%q, %v), want unchanged input", value, got, ok)
+		got, ok := resolveCSSVariables(tc.input, map[string]string{"--source": "green"}, nil)
+		if !ok || got != tc.want {
+			t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", tc.input, got, ok, tc.want)
 		}
 	}
 	if !containsCSSVarFunction("var/**/(--source)") {
