@@ -926,6 +926,15 @@ func findCSSDeclarationColon(source string) int {
 	return -1
 }
 
+// isCSSCustomPropertyDeclarationPrefix reports whether the declaration
+// prefix before a bad-string newline names a custom property.
+func isCSSCustomPropertyDeclarationPrefix(prefix string) bool {
+	colon := findCSSDeclarationColon(prefix)
+	if colon < 1 { return false }
+	name, ok := decodeCSSIdentifier(trimCSSWhitespace(prefix[:colon]))
+	return ok && strings.HasPrefix(name, "--") && validDecodedCSSPropertyName(name)
+}
+
 func splitCSS(source string, delimiter byte) []string {
 	var parts []string
 	start := 0
@@ -935,13 +944,17 @@ func splitCSS(source string, delimiter byte) []string {
 		ch := source[i]
 		if quote != 0 {
 			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0
-			} else if (ch == '\n' || ch == '\r' || ch == '\f') && delimiter == ';' {
-				// CSS strings cannot contain an unescaped newline. Treat it as a
-				// recovery boundary so following declarations can still be parsed.
-				parts = append(parts, trimCSSWhitespace(source[start:i]))
-				start = i + 1
+			} else if (ch == '\n' || ch == '\r' || ch == '\f') {
+				// A bad-string token ends before its newline. For custom
+				// properties, keep that newline and the following component
+				// values in the same declaration; ordinary declarations still
+				// recover at the newline so later declarations remain parseable.
 				quote = 0
-				stack = stack[:0]
+				if delimiter == ';' && !isCSSCustomPropertyDeclarationPrefix(source[start:i]) {
+					parts = append(parts, trimCSSWhitespace(source[start:i]))
+					start = i + 1
+					stack = stack[:0]
+				}
 			}
 			continue
 		}
