@@ -28193,3 +28193,48 @@ func TestCSSDirAutoURLInputState(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSDirAutoFirstStrongTraversalDeepDOM verifies iterative traversal on
+// deeply nested trees while preserving document order and HTML subtree rules.
+func TestCSSDirAutoFirstStrongTraversalDeepDOM(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	current := root
+	for i := 0; i < 12000; i++ {
+		child := &xhtml.Node{Type: xhtml.ElementNode, Data: "span"}
+		current.AppendChild(child)
+		current = child
+	}
+	current.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	// This later LTR text must not win over the earlier deeply nested RTL.
+	root.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "English"})
+	if got := cssFirstStrongDirection(root); got != "rtl" {
+		t.Errorf("deep first-strong direction = %q, want rtl", got)
+	}
+
+	excluded := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	bdi := &xhtml.Node{Type: xhtml.ElementNode, Data: "bdi"}
+	bdi.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	excluded.AppendChild(bdi)
+	excluded.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "English"})
+	if got := cssFirstStrongDirection(excluded); got != "ltr" {
+		t.Errorf("descendant bdi exclusion direction = %q, want ltr", got)
+	}
+
+	// The root itself is not treated as an excluded descendant.
+	rootBdi := &xhtml.Node{Type: xhtml.ElementNode, Data: "bdi"}
+	rootBdi.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	if got := cssFirstStrongDirection(rootBdi); got != "rtl" {
+		t.Errorf("root bdi direction = %q, want rtl", got)
+	}
+
+	nestedDir := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	dirBoundary := &xhtml.Node{Type: xhtml.ElementNode, Data: "span",
+		Attr: []xhtml.Attribute{{Key: "dir", Val: "rtl"}}}
+	dirBoundary.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	nestedDir.AppendChild(dirBoundary)
+	nestedDir.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "English"})
+	if got := cssFirstStrongDirection(nestedDir); got != "ltr" {
+		t.Errorf("nested dir boundary direction = %q, want ltr", got)
+	}
+}
