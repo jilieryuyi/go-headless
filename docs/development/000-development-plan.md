@@ -5545,3 +5545,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted forward/reverse matching, namespace isolation, specificity, round-trip, and computed style.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 634.
 - Detailed record: [633-stage-2-css-namespace-nested-has-nth-filter.md](633-stage-2-css-namespace-nested-has-nth-filter.md).
+
+
+## Incremental development plan — Stage 634
+
+- [x] Added `TestCSSNthOfFilterSupportsSiblingRelativeHas` in root `css_test.go`.
+- [x] Covered adjacent/general sibling combinators inside nested `:has()` filters.
+- [x] Asserted forward/reverse filtered matching, specificity, round-trip, and computed-style application.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 635.
+- Detailed record: [634-stage-2-css-nth-filter-sibling-relative-has.md](634-stage-2-css-nth-filter-sibling-relative-has.md).
