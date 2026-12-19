@@ -2501,7 +2501,7 @@ func cssResolvedDirection(node *xhtml.Node) string {
 			if !isDir {
 				continue
 			}
-			switch asciiLower(trimCSSWhitespace(attr.Val)) {
+			switch asciiLower(attr.Val) {
 			case "ltr":
 				return "ltr"
 			case "rtl":
