@@ -3837,7 +3837,7 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 **Status: IMPLEMENTED; CI VALIDATION PENDING**
 
 - [x] Scan raw stylesheet structure before removing comments from each extracted statement/header/body.
-- [x] Add no-comment-rescan declaration split/colon helpers for already-stripped stylesheet bodies.
+- [x] Keep declaration boundary scanning aware of an unterminated joined opener so the resulting custom-property token stream is preserved as `/*;` without stripping it a second time.
 - [ ] Verify comment-removal regressions and stylesheet scanner fuzz CI.
 - [ ] Record exact-head Go and CSS Fuzz results; CI failures do not block Stage 508.
 - Detailed record: [507-stage-2-css-comment-removal-single-pass.md](507-stage-2-css-comment-removal-single-pass.md).
