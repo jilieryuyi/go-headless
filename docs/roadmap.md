@@ -6659,3 +6659,20 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Go run [50454757628](https://github.com/jilieryuyi/go-headless/actions/runs/50454757628) and CSS Fuzz run [50454757631](https://github.com/jilieryuyi/go-headless/actions/runs/50454757631) are queued.
 - [ ] Diagnose and fix only reproduced production tokenization defects.
 - Detailed record: [609-stage-2-css-selector-comment-token-boundaries.md](development/609-stage-2-css-selector-comment-token-boundaries.md).
+
+
+### Stage 609 — CSS selector comment token boundaries
+**Status: TEST COVERAGE ADDED; UBUNTU CI PASSED; CROSS-PLATFORM VALIDATION PENDING**
+
+- [x] Added tests for comments around namespace separators/operators and comment-like text inside quoted attribute values, including nested \`:is()\`.
+- [x] Ubuntu Go CI passed in run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373).
+- [ ] Windows/macOS and CSS Fuzz still running/queued.
+
+### Stage 610 — CSS namespace prefix identity
+**Status: IMPLEMENTED; CROSS-PLATFORM VALIDATION PENDING**
+
+- [x] Corrected comment-adjacent quoted URI token boundary handling.
+- [x] Corrected escaped/plain namespace prefix alias identity and redeclaration coverage.
+- [x] Extended escaped selector marker serialization and corrected custom-namespace attribute-name case sensitivity.
+- [ ] Go run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu passed, Windows running, macOS queued; CSS Fuzz [50455667447](https://github.com/jilieryuyi/go-headless/actions/runs/50455667447) running. Final cleanup head remains to be validated.
+- Detailed record: [610-stage-2-css-namespace-prefix-identity.md](development/610-stage-2-css-namespace-prefix-identity.md).
