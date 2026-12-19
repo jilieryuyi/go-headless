@@ -27,10 +27,10 @@ The HTML Standard defines a specific set of input type states whose automatic di
 
 - [x] Plan archived before implementation.
 - [x] Add complete input-state matrix in root `css_test.go`.
-- [ ] Record CI outcomes after runs complete.
+- [x] Exact-test-commit Go Test/Vet and CSS fuzz both passed.
 
 
 ## CI
 
 - [x] Go Test/Vet [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) passed.
-- [ ] CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) in progress.
+- [x] CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) passed.
