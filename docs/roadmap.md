@@ -6902,3 +6902,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted selector round-trip and computed-style application.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 629 — CSS nth-of-type filter-clause grammar](development/629-stage-2-css-nth-of-type-filter-clause-grammar.md)
+
+
+## Recent CSS selector progress — Stage 630
+
+- [x] Added regression coverage for filtered nth-child/nth-last-child indexing with text and comment siblings.
+- [x] Verified only matching element siblings contribute to the filtered index.
+- [x] Asserted round-trip, specificity, and computed-style behavior.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [Stage 630 — Filtered nth indexing with non-element siblings](development/630-stage-2-css-nth-filter-non-element-sibling-indexing.md)
