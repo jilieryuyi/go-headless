@@ -3492,7 +3492,11 @@ func matchesCSSAttributeSelectorWithNamespaces(node *xhtml.Node, selector string
 		}
 		if !nameMatches { continue }
 		actual := attr.Val
-		if flag == "i" { actual, expected = asciiLower(actual), asciiLower(expected) }
+		caseInsensitiveValue := flag == "i" ||
+			(flag != "s" && node.Namespace == "" && attr.Namespace == "" && isHTMLCaseInsensitiveEnumeratedAttribute(decodedName))
+		if caseInsensitiveValue {
+			actual, expected = asciiLower(actual), asciiLower(expected)
+		}
 		switch operator {
 		case "": return true
 		case "=": return actual == expected
@@ -3507,6 +3511,18 @@ func matchesCSSAttributeSelectorWithNamespaces(node *xhtml.Node, selector string
 		}
 	}
 	return false
+}
+
+
+// isHTMLCaseInsensitiveEnumeratedAttribute reports HTML attributes whose
+// enumerated keyword values are ASCII case-insensitive by the HTML syntax.
+func isHTMLCaseInsensitiveEnumeratedAttribute(name string) bool {
+	switch asciiLower(name) {
+	case "autocapitalize", "contenteditable", "dir", "draggable", "spellcheck", "translate":
+		return true
+	default:
+		return false
+	}
 }
 
 func cssAttributeNamespaceMatches(nodeNamespace, uri string) bool {
