@@ -15,10 +15,10 @@ Exercise the integration boundary between stylesheet collection, namespace-aware
 ## Progress
 
 - [x] Audit `collectCSSRules`, `computeNodeStyleCached`, and `applyCandidate`: style elements are walked in document order; inline declarations are candidates with inline specificity; importance is compared before specificity.
-- [ ] Add focused integration regression tests for style element placement/order, inline style cascade and !important, and SVG/MathML namespace isolation.
-- [ ] Fix any implementation defect exposed by the new tests.
-- [ ] Record exact-head Go CI and CSS fuzz status; local Go test/vet evidence must be stated separately. CI does not block Stage 404.
+- [x] Add three integration regressions in root `css_test.go` (`a220c86`): style element placement/order, inline normal/important cascade ranking, and SVG/MathML namespace isolation.
+- [x] Cascade audit confirms importance is compared before specificity and inline declarations use inline specificity; namespace selector bindings are applied per stylesheet. No implementation defect was identified by the code audit; remote CI is pending.
+- [ ] Record exact-head Go CI and CSS fuzz status; local Go test/vet have not been run in this environment. Go CI [50419298279](https://github.com/jilieryuyi/go-headless/actions/runs/50419298279) and CSS fuzz [50419298101](https://github.com/jilieryuyi/go-headless/actions/runs/50419298101) are queued for test commit `a220c86`. CI does not block Stage 404.
 
 ## Status
 
-IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
