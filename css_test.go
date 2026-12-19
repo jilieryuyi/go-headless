@@ -27031,3 +27031,58 @@ func TestCSSLangExtendedFilteringRespectsCanonicalExtensionBoundaries(t *testing
 		t.Fatal(`:lang("en-*-US") did not match when the wildcard consumed the extension singleton`)
 	}
 }
+
+
+// TestCSSNamespacedAttributeOperatorEmptyValueEdges locks down the empty
+// expected-value rules for namespaced attribute operators and namespace
+// selection. Dash-match may match an empty value or a value beginning with
+// a hyphen; token, prefix, suffix, and substring matches reject empty values.
+func TestCSSNamespacedAttributeOperatorEmptyValueEdges(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Attr: []xhtml.Attribute{
+			{Namespace: "urn:custom", Key: "dash", Val: "en-US"},
+			{Namespace: "urn:custom", Key: "empty", Val: ""},
+			{Namespace: "urn:custom", Key: "hyphen", Val: "-leading"},
+			{Namespace: "urn:custom", Key: "tokens", Val: "alpha beta"},
+			{Namespace: "urn:custom", Key: "prefix", Val: "AlphaBeta"},
+			{Namespace: "urn:custom", Key: "suffix", Val: "BetaAlpha"},
+			{Namespace: "urn:custom", Key: "contains", Val: "xAlphaBetay"},
+			{Key: "dash", Val: "en-US"},
+		},
+	}
+	namespaces := map[string]string{"custom": "urn:custom"}
+	cases := []struct {
+		selector string
+		want     bool
+	}{
+		{"[custom|dash|=en]", true},
+		{"[custom|dash|=\"\"]", false},
+		{"[custom|empty=\"\"]", true},
+		{"[custom|empty|=\"\"]", true},
+		{"[custom|hyphen|=\"\"]", true},
+		{"[custom|hyphen|=\"-\"]", false},
+		{"[custom|tokens~=\"\"]", false},
+		{"[custom|prefix^=\"\"]", false},
+		{"[custom|suffix$=\"\"]", false},
+		{"[custom|contains*=\"\"]", false},
+		{"[custom|dash|=\"EN\" i]", true},
+		{"[custom|dash|=\"EN\" s]", false},
+		{"[*|dash|=en]", true},
+		{"[|dash|=en]", true},
+		{"[custom|dash|=en-US]", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+			}
+			selectors[0].namespaces = namespaces
+			if got := selectors[0].matches(node); got != tc.want {
+				t.Errorf("selector match = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
