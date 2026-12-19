@@ -5557,7 +5557,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Inspected namespace declaration, element-selector, and attribute-selector coverage.
 - [x] Verified case-distinct prefixes bind independently to different namespace URIs.
 - [x] Verified type and attribute selectors resolve prefixes using exact-case matching; undeclared case variants do not match.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] No production-code change was needed.
 - [ ] Revalidate exact-head Go and CSS Fuzz after fixing raw-string delimiter syntax; failures/queue delays do not block Stage 547.
 - Detailed record: [546-stage-2-css-namespace-prefix-case-sensitivity.md](development/546-stage-2-css-namespace-prefix-case-sensitivity.md).
 
@@ -5580,11 +5580,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 548 — Case-sensitive namespace prefixes in functional selector arguments
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Reviewed existing namespace propagation coverage through `:is()`, `:where()`, and `:not()`.
-- [ ] Verify case-distinct prefixes inside functional type and attribute selectors.
+- [x] Verified case-distinct prefixes inside `:is()`, `:where()`, and `:not()` type/attribute selector arguments.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 549 regardless of CI queue/failure.
 - Detailed record: [548-stage-2-css-functional-namespace-prefix-case.md](development/548-stage-2-css-functional-namespace-prefix-case.md).
+
+
+### CI source correction — Stage 548
+- [x] Corrected an escaped raw-string delimiter in the newly added test before validation.
+- [ ] Verify exact-head Go and CSS Fuzz results on the corrected source.
