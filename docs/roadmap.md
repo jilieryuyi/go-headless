@@ -1052,7 +1052,7 @@ Stage 147 note: initial CI [run 50245657655](https://github.com/jilieryuyi/go-he
 - [ ] Audit specificity tuples and lexicographic precedence.
 - [ ] Test nested functional pseudo-class and `:nth-child(... of ...)` specificity boundaries.
 - [ ] Verify escaped identifiers and cascade source-order behavior.
-- [ ] Keep tests in root `css_test.go`.
+- [x] Keep tests in root `css_test.go`.
 - Plan: [148-stage-2-css-specificity-cascade-boundaries.md](development/148-stage-2-css-specificity-cascade-boundaries.md).
 
 
@@ -4651,11 +4651,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [472-stage-2-css-unterminated-comments-in-var-functions.md](development/472-stage-2-css-unterminated-comments-in-var-functions.md).
 
 ### Stage 473 — Preserve quoted strings before recognizing comments in function scans
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit quote-state, escape, and comment-recognition ordering in `findCSSFunctionEnd`.
-- [ ] Test comment-looking text and delimiters inside quoted strings, including an unterminated comment-looking sequence.
-- [ ] Fix comment recognition order so comments are skipped only outside strings.
+- [x] Audit quote-state, escape, and comment-recognition ordering in `findCSSFunctionEnd`; comment recognition had preceded active quote-state handling.
+- [x] Add `TestCSSFunctionEndPreservesCommentMarkersInsideStrings` and `TestCSSVarFallbackPreservesUnterminatedCommentLookingString`.
+- [x] Fix comment recognition order so comments are skipped only outside strings.
 - [ ] Keep tests in root `css_test.go`.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 474.
+- [ ] Focused/full tests and vet not independently run; test-head `067d4c4118bec0b54c0e697194a191a0f8f26b60`: Go queued [50429261165](https://github.com/jilieryuyi/go-headless/actions/runs/50429261165); CSS has relative-selector fuzz queued [50429261154](https://github.com/jilieryuyi/go-headless/actions/runs/50429261154). CI does not block Stage 474.
 - Detailed record: [473-stage-2-css-function-scanner-quoted-comment-markers.md](development/473-stage-2-css-function-scanner-quoted-comment-markers.md).
