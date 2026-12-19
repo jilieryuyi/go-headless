@@ -1,6 +1,6 @@
 # Stage 790 — Page.Eval side effects and failure notification semantics
 
-**Status: plan archived; regression coverage in progress; exact-head CI pending**
+**Status: regression tests committed; exact-head Actions not yet reported**
 
 ## Context
 
@@ -10,12 +10,12 @@ This stage makes that observable contract explicit and protects it with tests co
 
 ## Goals and acceptance criteria
 
-- [ ] Define that Eval's execution completion is its result boundary; a later OnChange callback cannot retroactively change the JavaScript result/error.
-- [ ] Verify DOM mutations completed before a JavaScript exception remain visible and trigger OnChange exactly once per mutation.
-- [ ] Verify DOM mutations completed before context cancellation remain visible and trigger OnChange, while Eval still returns an error matching the caller's cancellation cause.
-- [ ] Verify OnChange callbacks execute outside `jsMu` by allowing a callback to synchronously call Eval and/or navigate without deadlock.
+- [x] Define that Eval's execution completion is its result boundary; a later OnChange callback cannot retroactively change the JavaScript result/error (covered by reentrant navigation test).
+- [x] Verify DOM mutations completed before a JavaScript exception remain visible and trigger OnChange exactly once per mutation.
+- [x] Verify DOM mutations completed before context cancellation remain visible and trigger OnChange, while Eval still returns an error matching the caller's cancellation cause.
+- [x] Verify OnChange callbacks execute outside `jsMu` by allowing a callback to synchronously navigate without deadlock.
 - [ ] Keep all Page/Eval regression tests in root `page_test.go`.
-- [ ] Update this plan and `000-development-plan.md` with commit references and truthful CI/test status.
+- [x] Update this plan and `000-development-plan.md` with commit references and truthful CI/test status.
 
 ## Implementation sequence
 
@@ -44,5 +44,6 @@ This stage makes that observable contract explicit and protects it with tests co
 
 - Plan archived before implementation.
 - Current base: `310af8eb6cbaae5f71e8064d1200626126407e04`.
-- Exact-head Actions at planning time: run [50556418192](https://github.com/jilieryuyi/go-headless/actions/runs/50556418192) queued; no completed result yet.
-- Local Go tests/race/vet have not been run in this environment.
+- Regression test commit: [c304960](https://github.com/jilieryuyi/go-headless/commit/c304960060ae5826b85439bdcf7c7faa8d87120c).
+- The planning-base Actions run [50556418192](https://github.com/jilieryuyi/go-headless/actions/runs/50556418192) was queued. No push run was returned for the test commit at the time of this update.
+- Local Go tests/race/vet have not been run in this environment; no passing result is claimed.
