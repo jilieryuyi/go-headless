@@ -4480,7 +4480,7 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 			}
 		case ',':
 			if len(stack) == 0 {
-				return trimCSSWhitespace(removeCSSComments(argument[:i])), trimCSSWhitespace(argument[i+1:]), true
+				return trimCSSWhitespace(removeCSSComments(argument[:i])), trimCSSWhitespace(removeCSSComments(argument[i+1:])), true
 			}
 		}
 	}
