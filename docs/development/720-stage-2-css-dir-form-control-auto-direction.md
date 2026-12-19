@@ -36,4 +36,6 @@ The directionality resolver already reads the `value` attribute for `input dir=a
 
 - Production: `56592a824ec4d892a55f05965ad091f77b2239f8`, `69e19eb2e66374298d654c298be1126fb12072e5`.
 - Regression tests: `3e7bcc8f7adff4db5253c9f0e7ca3215ca3f696b`.
-- [ ] Exact-head Go Test/Vet on Ubuntu, macOS, Windows and bounded CSS fuzz remain pending.
+- [x] Go Test/Vet run [50488093618](https://github.com/jilieryuyi/go-headless/actions/runs/50488093618) passed on Ubuntu, macOS, and Windows for the initial Stage 720 regression set.
+- [ ] Follow-up nested-textarea regression commit `27c0b7654b524139abf52549357234acd4beef33` awaits its own CI run.
+- [ ] Bounded CSS fuzz run [50488093620](https://github.com/jilieryuyi/go-headless/actions/runs/50488093620) remains in progress.
