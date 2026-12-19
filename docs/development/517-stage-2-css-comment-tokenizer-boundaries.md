@@ -26,4 +26,4 @@ IMPLEMENTED; VALIDATION PENDING.
 - [x] Verify valid leading, inter-combinator, trailing, and adjacent-compound comments.
 - [x] Verify unclosed functional blocks remain rejected.
 - [x] Reverted the incorrect tokenizer rejection change; retained EOF comment consumption semantics.
-- [ ] Record exact-head Go and CSS Fuzz outcomes for corrected test commit `7eef377f8b2361c6096a8821acdd2dbf51f65549`.
+- [x] Triggered exact-head Go [50440763241](https://github.com/jilieryuyi/go-headless/actions/runs/50440763241) and CSS Fuzz [50440763137](https://github.com/jilieryuyi/go-headless/actions/runs/50440763137) for test commit `7eef377f8b2361c6096a8821acdd2dbf51f65549`; Ubuntu passed, Windows in progress, macOS queued, and CSS Fuzz in progress at last check.
