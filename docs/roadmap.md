@@ -4567,7 +4567,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add `TestCSSMultipleCustomPropertyCycleComponentsAreIsolated` for multiple independent cycles and a one-way dependency between cycle components.
 - [x] Test fallback consumers and a disconnected acyclic property.
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated by the audit.
-- [ ] Focused/full tests and vet not independently run; test-head `93e20c0b175c14ea1394bae19f329f4fb9edc9cc`: Go queued [50428235162](https://github.com/jilieryuyi/go-headless/actions/runs/50428235162); CSS has relative-selector fuzz queued [50428235187](https://github.com/jilieryuyi/go-headless/actions/runs/50428235187). CI does not block Stage 465.
+- [ ] Focused/full tests and vet not independently run; test-head `93e20c0b175c14ea1394bae19f329f4fb9edc9cc`: Go queued [50428235162](https://github.com/jilieryuyi/go-headless/actions/runs/50428235162); CSS Fuzz in_progress [50428235187](https://github.com/jilieryuyi/go-headless/actions/runs/50428235187). CI does not block Stage 465.
 - Detailed record: [464-stage-2-css-multiple-custom-property-cycle-components.md](development/464-stage-2-css-multiple-custom-property-cycle-components.md).
 
 ### Stage 465 — CSS dependency cycles hidden in unused fallbacks
@@ -4577,7 +4577,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add `TestCSSCustomPropertyCyclesIncludeUnusedNestedFallbackReferences` for a cycle that exists only through a fallback branch whose primary reference is valid.
 - [x] Test a non-cyclic nested fallback and a second cycle through a deeper nested-fallback branch.
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated by the audit.
-- [ ] Focused/full tests and vet not independently run; test-head `22292cf134259d7e3498816254edc3ba21fb7764`: CSS has relative-selector fuzz queued [50428297248](https://github.com/jilieryuyi/go-headless/actions/runs/50428297248); Go queued [50428297229](https://github.com/jilieryuyi/go-headless/actions/runs/50428297229). CI does not block Stage 466.
+- [ ] Focused/full tests and vet not independently run; test-head `22292cf134259d7e3498816254edc3ba21fb7764`: Go queued [50428297229](https://github.com/jilieryuyi/go-headless/actions/runs/50428297229); CSS Fuzz in_progress [50428297248](https://github.com/jilieryuyi/go-headless/actions/runs/50428297248). CI does not block Stage 466.
 - Detailed record: [465-stage-2-css-cycles-in-unused-fallback-branches.md](development/465-stage-2-css-cycles-in-unused-fallback-branches.md).
 
 ### Stage 466 — Ignore strings and comments in CSS dependency graphs
@@ -4587,7 +4587,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add `TestCSSCustomPropertyCycleGraphIgnoresStringsAndComments` for literal var()-looking text in strings and comments without false cycle edges.
 - [x] Test that real acyclic var() references remain discoverable.
 - [x] Keep tests in root `css_test.go`; no implementation change was needed.
-- [ ] Focused/full tests and vet not independently run; test-head `e75e852b440cc699cee80a65d6253bcd59df3108`: Go queued [50428359590](https://github.com/jilieryuyi/go-headless/actions/runs/50428359590). CI does not block Stage 467.
+- [ ] Focused/full tests and vet not independently run; test-head `e75e852b440cc699cee80a65d6253bcd59df3108`: Go queued [50428359590](https://github.com/jilieryuyi/go-headless/actions/runs/50428359590); CSS Fuzz in_progress [50428359621](https://github.com/jilieryuyi/go-headless/actions/runs/50428359621). CI does not block Stage 467.
 - Detailed record: [466-stage-2-css-ignore-strings-and-comments-in-cycle-graphs.md](development/466-stage-2-css-ignore-strings-and-comments-in-cycle-graphs.md).
 
 ### Stage 467 — Cycles discovered inside nested CSS functions
@@ -4597,5 +4597,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add `TestCSSCustomPropertyCyclesInsideNestedFunctions` for a cycle spanning nested function wrappers and inherited-value recovery.
 - [x] Test nested fallback traversal and ordinary-property consumers.
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated.
-- [ ] Focused/full tests and vet not independently run; test-head `8126989e39213e41b66cb28c944d5aea9658e4b8`: Go queued [50428424105](https://github.com/jilieryuyi/go-headless/actions/runs/50428424105); CSS has relative-selector fuzz queued [50428423998](https://github.com/jilieryuyi/go-headless/actions/runs/50428423998). CI does not block Stage 468.
+- [ ] Focused/full tests and vet not independently run; test-head `8126989e39213e41b66cb28c944d5aea9658e4b8`: Go queued [50428424105](https://github.com/jilieryuyi/go-headless/actions/runs/50428424105); CSS Fuzz in_progress [50428423998](https://github.com/jilieryuyi/go-headless/actions/runs/50428423998). CI does not block Stage 468.
 - Detailed record: [467-stage-2-css-cycles-inside-nested-functions.md](development/467-stage-2-css-cycles-inside-nested-functions.md).
