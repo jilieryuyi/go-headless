@@ -28062,7 +28062,9 @@ func TestCSSDirArgumentNormalizationCoversEscapesCommentsAndForgivingLists(t *te
 
 
 func TestCSSDirPseudoClassArgumentNormalization(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<html><body>
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#rtl:is(:dir(unknown), :dir(RTL)) { background-color: blue; }
+	</style></head><body>
 		<p id="ltr" dir="ltr"></p>
 		<p id="rtl" dir="rtl"></p>
 	</body></html>`))
