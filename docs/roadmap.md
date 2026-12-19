@@ -6826,3 +6826,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Kept CSS tests colocated in root `css_test.go`; no production change was needed.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - [Stage 623 — CSS namespace-aware nth-of-type sibling indexing](development/623-stage-2-css-namespace-nth-of-type-sibling-indexing.md)
+
+
+## Recent CSS selector progress — Stage 624
+
+- [x] Added default-namespace and wildcard-namespace coverage for `:nth-of-type()` and `:nth-last-of-type()`.
+- [x] Verified mixed SVG/MathML siblings with the same local name do not contaminate expanded-type indexing.
+- [x] Covered nested `:has()`, specificity, selector round-trip, and computed-style application.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
+- [Stage 624 — CSS default and wildcard namespace of-type selectors](development/624-stage-2-css-default-and-wildcard-namespace-of-type.md)
