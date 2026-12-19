@@ -17,5 +17,9 @@ Verify default-namespace and wildcard-namespace type selectors interact correctl
 - Test commit: `60f2df615e964cf9a7967d31f1b9718f718fa65e`.
 - Tests remain colocated in root `css_test.go`; no production change was needed.
 
+## Follow-up
+- Corrected the wildcard namespace test fixture to omit an unnecessary namespace declaration; `*|rect` is self-contained.
+- Follow-up test commit: `8eb2f4610733891c94658b59261788de9d6f9b7a`.
+
 ## Validation policy
 CI failures and queue delays do not block continued development.
