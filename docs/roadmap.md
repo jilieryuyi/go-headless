@@ -8568,3 +8568,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added mixed HTML/SVG :lang() composition regression coverage in root `css_test.go` (latest test commit `63593978f308963ee09facd5333d1603a1f75b2f`).
 - [x] Covered namespace-aware `lang`/ `xml:lang`, inheritance reset, :has(), filtered forward/reverse sibling positions, cascade, and selector round-trip.
 - [ ] Exact-head Go test/vet and CSS fuzz are not yet visible; continue development independently.
+
+
+### Stage 714 validation correction
+- [x] Fixed the foreign-content fixture to restore the mixed-case Lang attribute after HTML parsing, since the HTML parser normalizes foreign-content attribute names before matcher evaluation (5266c3ba57514bddcbd058a8a3ad55028bdc01b4).
+- [x] Corrected Stage 713's absent computed-style property assertion (51956be480370541d5b17b494e7a4164913eced5).
+- [x] CSS fuzz run 50485911170 passed all five fuzz steps.
+- [ ] Latest Go Test/Vet rerun and CSS fuzz for the corrected head pending.
