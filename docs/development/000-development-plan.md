@@ -3196,3 +3196,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated escaped-function and lookalike regressions in `css_test.go` (`63d653f`).
 - [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `63d653f076af0b6ec4584f1264ff3c4b182b15b6`; CI does not block Stage 390.
 - Detailed record: [389-stage-2-css-namespace-url-function-tokenization.md](389-stage-2-css-namespace-url-function-tokenization.md).
+
+ 
+### Stage 390 — CSS namespace URL function token-boundary fuzz coverage
+
+- [x] Audit current namespace URL function tokenization and Stage 389 regression coverage.
+- [ ] Add a namespace-at-rule fuzz target with deterministic result checks in `css_test.go`.
+- [ ] Seed literal, escaped, mixed-case, lookalike, malformed-escape, quoted, and unquoted URL forms.
+- [ ] Run focused/full tests, vet, and exact-head cross-platform CI; queued or failed CI does not block Stage 391.
+- Detailed record: [390-stage-2-css-namespace-url-function-token-fuzz.md](390-stage-2-css-namespace-url-function-token-fuzz.md).
