@@ -26638,3 +26638,59 @@ func TestCSSLangPrecedenceIgnoresAttributeStorageOrder(t *testing.T) {
 		t.Errorf("cascade color = %q, want rebeccapurple", got)
 	}
 }
+
+
+// TestCSSXMLLangLocalNameIsCaseSensitive verifies XML namespace attribute
+// local names are case-sensitive while HTML no-namespace spellings remain
+// ASCII case-insensitive.
+func TestCSSXMLLangLocalNameIsCaseSensitive(t *testing.T) {
+	ancestor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Attr: []xhtml.Attribute{
+		{Namespace: "xml", Key: "lang", Val: "de"},
+	}}
+	misCased := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Parent: ancestor, Attr: []xhtml.Attribute{
+		{Namespace: "xml", Key: "Lang", Val: "fr"},
+	}}
+	exact := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Parent: ancestor, Attr: []xhtml.Attribute{
+		{Namespace: "xml", Key: "lang", Val: "fr"},
+	}}
+	htmlFallback := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{
+		{Key: "XML:LANG", Val: "es"},
+	}}
+
+	cases := []struct {
+		name string
+		node *xhtml.Node
+		selector string
+		want bool
+	}{
+		{"mis-cased XML attr does not match", misCased, ":lang(fr)", false},
+		{"mis-cased XML attr does not block ancestor", misCased, ":lang(de)", true},
+		{"exact XML attr matches", exact, ":lang(fr)", true},
+		{"exact XML attr overrides ancestor", exact, ":lang(de)", false},
+		{"HTML literal xml lang remains insensitive", htmlFallback, ":lang(es)", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 || selectors[0].matches(tc.node) != tc.want {
+				t.Errorf("%s match = %v, want %v", tc.selector, len(selectors) == 1 && selectors[0].matches(tc.node), tc.want)
+			}
+		})
+	}
+
+	rules := parseCSS(`:is(:lang(fr)) { color: darkcyan; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatal("functional :lang selector did not parse")
+	}
+	if got := selectorSpecificity(rules[0].selectors[0]); got != (cssSpecificity{classes: 1}) {
+		t.Errorf("specificity = %+v, want classes:1", got)
+	}
+	if got := computeNodeStyle(exact, rules)["color"]; got != "darkcyan" {
+		t.Errorf("computed color = %q, want darkcyan", got)
+	}
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: darkcyan; }`, 0)
+	if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(exact) {
+		t.Errorf("round-trip selector %q did not preserve matching", serialized)
+	}
+}
