@@ -5790,3 +5790,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added colocated coverage for checked checkbox/radio controls, selected default options, indeterminate progress, and indeterminate radio groups.
 - [x] Covered `:is()`, `:where()`, `:not()`, and `:has()` with exact matching, specificity, round-trip, and cascade assertions.
 - [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
+
+## Incremental development plan — Stage 646
+
+- [ ] Cover `:read-only`, `:read-write`, and `:placeholder-shown` through functional selectors and relative `:has()` queries.
+- [ ] Assert match sets, specificity, serialization round-trip, and computed-style cascade across editable/readonly/disabled/filled controls.
+- [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 647.
+- Detailed plan: [646-stage-2-css-editable-placeholder-functional-selectors.md](646-stage-2-css-editable-placeholder-functional-selectors.md).
