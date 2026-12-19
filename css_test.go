@@ -23778,7 +23778,7 @@ func TestCSSScopeHasAnchorContext(t *testing.T) {
 		specificity cssSpecificity
 	}{
 		{selector: `#anchor:has(:scope > .child)`, id: "anchor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
-		{selector: `#anchor:has(:scope .deep)`, id: "anchor", want: true, specificity: cssSpecificity{ids: 1, classes: 1, types: 0}},
+		{selector: `#anchor:has(:scope .deep)`, id: "anchor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
 		{selector: `#empty-anchor:has(:scope > .child)`, id: "empty-anchor", want: false, specificity: cssSpecificity{ids: 1, classes: 2}},
 		{selector: `#empty-anchor:has(:scope .child)`, id: "empty-anchor", want: false, specificity: cssSpecificity{ids: 1, classes: 2}},
 		{selector: `#neighbor:has(:scope > .child)`, id: "neighbor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
