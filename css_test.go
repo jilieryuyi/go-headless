@@ -18628,14 +18628,13 @@ func TestCSSWildcardAndEmptyAttributeNamespaceCascade(t *testing.T) {
 	if len(rules) != 5 {
 		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
 	}
-	for i, rule := range rules {
+	for _, rule := range rules {
 		if !rule.selectors[0].matches(node) {
 			t.Errorf("selector %q did not match node containing all three href attributes", rule.selectors[0].parts)
 		}
 		if got := selectorSpecificity(rule.selectors[0]); got != (cssSpecificity{classes: 1}) {
 			t.Errorf("specificity for %q = %+v, want one class component", rule.selectors[0].parts, got)
 		}
-		_ = i
 	}
 	if !rules[0].selectors[0].matches(namespacedOnly) {
 		t.Error("wildcard namespace selector did not match namespaced attributes")
