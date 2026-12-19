@@ -7232,3 +7232,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added filtered nth-child/nth-last-child functional-selector regression coverage.
 - [x] Asserted filtered sibling matching, specificity, serialization, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS fuzz validation pending.
+
+
+## Planned CSS selector progress — Stage 650
+
+- [ ] Exercise enabled/disabled form-control states through functional selectors and relative matching.
+- [ ] Verify disabled fieldset first-legend and optgroup rules, specificity, serialization, and cascade.
+- [Stage 650 — Enabled and disabled controls through functional selectors](development/650-stage-2-css-enabled-disabled-functional-selectors.md)
