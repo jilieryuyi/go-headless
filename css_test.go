@@ -21317,3 +21317,60 @@ func TestCSSNthAnBIntegerBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSNthAnBSignWhitespaceNormalization covers valid coefficient and
+// offset spellings and verifies serialization preserves their meaning.
+func TestCSSNthAnBSignWhitespaceNormalization(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
+	children := make([]*xhtml.Node, 5)
+	for i := range children {
+		children[i] = &xhtml.Node{Type: xhtml.ElementNode, Data: "li"}
+		parent.AppendChild(children[i])
+	}
+
+	cases := []struct {
+		name      string
+		formula   string
+		canonical string
+		position int
+	}{
+		{name: "implicit positive coefficient", formula: "n", canonical: "n", position: 2},
+		{name: "explicit positive coefficient", formula: "+n", canonical: "+n", position: 2},
+		{name: "negative coefficient with offset", formula: "-n+3", canonical: "-n+3", position: 2},
+		{name: "whitespace before positive offset", formula: "2n + 1", canonical: "2n+1", position: 5},
+		{name: "whitespace before negative offset", formula: "2n - 1", canonical: "2n-1", position: 3},
+		{name: "zero coefficient", formula: "0n + 3", canonical: "0n+3", position: 3},
+		{name: "integer-only formula", formula: "3", canonical: "3", position: 3},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			target := children[tc.position-1]
+			source := "li:nth-child(" + tc.formula + ") { color: rebeccapurple; }"
+			rules := parseCSS(source, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			selector := rules[0].selectors[0]
+			if !selector.matches(target) {
+				t.Fatalf("selector %q did not match child at position %d", tc.formula, tc.position)
+			}
+			if got, want := selectorSpecificity(selector), (cssSpecificity{classes: 1, types: 1}); got != want {
+				t.Errorf("specificity = %+v, want %+v", got, want)
+			}
+
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			if !strings.Contains(serialized, tc.canonical) {
+				t.Errorf("serialized selector %q does not contain canonical formula %q", serialized, tc.canonical)
+			}
+			roundTrip := parseCSS(serialized+` { color: rebeccapurple; }`, 0)
+			if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(target) {
+				t.Fatalf("round-trip selector %q did not match child at position %d", serialized, tc.position)
+			}
+			if got := computeNodeStyle(target, roundTrip)["color"]; got != "rebeccapurple" {
+				t.Errorf("round-trip computed color = %q, want rebeccapurple", got)
+			}
+		})
+	}
+}
