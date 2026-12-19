@@ -23,4 +23,4 @@ IMPLEMENTED; VALIDATION PENDING.
 
 - [x] Add colocated :has() namespace regression coverage in root `css_test.go`; cover direct relative matching, nested `:is()`, xlink-qualified `href`, and unnamespaced `[href]` under a default element namespace.
 - [ ] Run focused/full tests and vet; connected GitHub access does not provide local Go execution.
-- [ ] Record exact-head Go and CSS Fuzz outcomes for the Stage 510 test commit.
+- [x] Trigger exact-head CI for test commit `bb0165720ea1a2aed1b5b2ee262462c95e0db5f8`: Go run [50439576363](https://github.com/jilieryuyi/go-headless/actions/runs/50439576363) has Ubuntu/Windows in progress and macOS queued; CSS Fuzz run [50439576322](https://github.com/jilieryuyi/go-headless/actions/runs/50439576322) is in progress. Final outcomes pending.
