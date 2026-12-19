@@ -6627,3 +6627,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Isolate and fix the earliest shared selector/comment/attribute parsing regression with colocated tests.
 - [ ] Re-run exact-head tests, vet, and CI without blocking subsequent stages.
 - Detailed record: [608-stage-2-css-selector-ci-regression-triage.md](development/608-stage-2-css-selector-ci-regression-triage.md).
+
+
+### Stage 608 — CSS selector CI regression triage
+**Status: IN PROGRESS; PARTIAL FIX COMMITTED; VALIDATION PENDING**
+
+- [x] Fixed invalid UTF-8 attribute values being accepted during selector normalization; added colocated regression coverage in `css_test.go`.
+- [ ] Exact-head Go run [50454597397](https://github.com/jilieryuyi/go-headless/actions/runs/50454597397) and CSS Fuzz run [50454597377](https://github.com/jilieryuyi/go-headless/actions/runs/50454597377) are queued.
+- [ ] Continue triaging `:has()`, comment tokenization, namespace matching, escaped control values, and forgiving selector-list recovery.
+- Detailed record: [608-stage-2-css-selector-ci-regression-triage.md](development/608-stage-2-css-selector-ci-regression-triage.md).
