@@ -6751,3 +6751,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted sibling filtering, specificity stability, and computed-style application.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - [Stage 617 — CSS :nth-child() nested forgiving-filter round-trip](development/617-stage-2-css-nth-child-forgiving-filter-roundtrip.md)
+
+
+### Stage 616 — Repeated CSS selector serialization idempotence
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added colocated regression coverage for escaped class punctuation, attribute names/values, and nested functional selectors.
+- [x] Asserted stable canonical serialization across three cycles, matching, specificity, and computed style.
+- [ ] Exact-head Go [50456394430](https://github.com/jilieryuyi/go-headless/actions/runs/50456394430) and CSS Fuzz [50456394446](https://github.com/jilieryuyi/go-headless/actions/runs/50456394446) queued at inspection.
+- Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](development/616-stage-2-css-selector-serialization-idempotence.md).
