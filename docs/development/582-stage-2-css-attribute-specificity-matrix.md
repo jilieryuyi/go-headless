@@ -32,3 +32,9 @@ IMPLEMENTATION COMMITTED; CI QUEUED; LOCAL TEST/VET NOT RUN.
 - Go [50450584824](https://github.com/jilieryuyi/go-headless/actions/runs/50450584824): queued.
 - CSS relative-selector Fuzz [50450584817](https://github.com/jilieryuyi/go-headless/actions/runs/50450584817): queued.
 - Exact-head validation remains pending; CI delay does not block Stage 583.
+
+
+## CI failure and repair
+- CSS Fuzz [50452904464](https://github.com/jilieryuyi/go-headless/actions/runs/50452904464) and [50453052913](https://github.com/jilieryuyi/go-headless/actions/runs/50453052913) failed during compilation due duplicated braces in this test function.
+- Repaired the test in commit `6b062831f21344470d0b55f62d24518634ce4df6`; production code was unaffected.
+- Revalidation Go [50453122532](https://github.com/jilieryuyi/go-headless/actions/runs/50453122532) and CSS Fuzz [50453122506](https://github.com/jilieryuyi/go-headless/actions/runs/50453122506) are queued.
