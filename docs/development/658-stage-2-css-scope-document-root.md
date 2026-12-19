@@ -31,3 +31,8 @@
 ## Fuzz checkpoint
 - [x] Go test/vet passed on Ubuntu, macOS, and Windows (run `50464948247`).
 - [ ] Bounded CSS fuzz run `50464948256` remains in progress; the first three fuzz stages passed, declaration-scanner fuzz was running at last poll.
+
+
+## Final validation
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows (run `50464948247`).
+- [x] All five bounded CSS fuzz steps passed (run `50464948256`).
