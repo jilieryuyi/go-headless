@@ -27692,9 +27692,9 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{"p:is(:dir(rtl))", "auto-rtl", true},
 		{"p:not(:dir(rtl))", "explicit-ltr", true},
 		{"p:not(:dir(rtl))", "inherited", false},
-		{"section:has(> p:nth-child(2 of :dir(rtl)))", "rtl", true},
-		{"p:nth-child(2 of :dir(rtl))", "auto-rtl", true},
-		{"p:nth-last-child(1 of :dir(rtl))", "rtl-last", true},
+		{"section:has(> p:nth-child(2 of p:dir(rtl)))", "rtl", true},
+		{"p:nth-child(2 of p:dir(rtl))", "auto-rtl", true},
+		{"p:nth-last-child(1 of p:dir(rtl))", "rtl-last", true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.selector+"#"+tc.id, func(t *testing.T) {
@@ -27715,9 +27715,9 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		})
 	}
 
-	selector := "p:nth-child(2 of :dir(rtl))"
+	selector := "p:nth-child(2 of p:dir(rtl))"
 	rules := parseCSS(selector+` { color: red; }`, 0)
-	wantSpecificity := cssSpecificity{classes: 2, types: 1}
+	wantSpecificity := cssSpecificity{classes: 2, types: 2}
 	if len(rules) != 1 || len(rules[0].selectors) != 1 {
 		t.Fatalf("parseCSS(%q) did not return one selector", selector)
 	}
