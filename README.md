@@ -20,6 +20,26 @@ browser, err := goheadless.New(
 
 Supported configured output formats are JPEG (default) and PNG. Layout geometry is available, but pixel painting, screenshot generation, and image encoding are not implemented yet.
 
+## Architecture at a glance
+
+The engine is organized as a layered, page-owned pipeline:
+
+```text
+Browser (shared HTTP client + defaults)
+  └─ Page (navigation state, callbacks, response metadata)
+       └─ Network: request -> response hook -> bounded body buffer
+            └─ HTML5 parser -> Document / DOM tree
+                 ├─ DOM inspection and mutation notifications
+                 ├─ CSS: tokenize -> parse -> selector match -> cascade
+                 └─ Style computation -> block-flow layout
+                      └─ [planned] display list -> paint/raster -> JPEG or PNG
+```
+
+The public API is exposed through Browser, Page, Document, and Element. Browser configuration and the HTTP client are shared; each Page owns its current document, navigation metadata, and lifecycle state. DOM nodes and computed document state are page-local. The network layer currently loads the top-level navigation; subresource loading is a future extension. CSS parsing/cascade and layout are bounded subsets. Display-list construction, pixel painting, image encoding, and JavaScript execution are not implemented.
+
+Lifecycle hooks observe implemented boundaries: load completion currently means the response has been parsed and installed as the Page's Document. Since there is no JavaScript runtime, this does not mean page scripts have executed. The future script-runtime integration must place the final load callback after script execution and any defined load-blocking work.
+
+
 ## Design goals
 
 - **Pure Go:** keep the core buildable with `CGO_ENABLED=0`.
@@ -82,22 +102,3 @@ See [docs/architecture.md](docs/architecture.md) and [docs/roadmap.md](docs/road
 ## Current layout subset
 
 The first layout pass is available through `Page.Layout()` (using the page's configured viewport) or `Document.Layout(width, height)`. It returns block-flow geometry for block-level elements, with CSS-pixel width/height, percentage widths, signed margins, percentage heights against definite containing blocks, min/max heights, adjacent block-sibling margin collapsing, CSS normal-flow auto-width and horizontal auto-margin resolution, min/max width constraints (including percentages), margin/padding/border shorthands, and `box-sizing: border-box`. This is not a complete CSS layout engine: inline formatting and text metrics, parent/child margin collapsing, intrinsic sizing, positioning, flexbox, and grid are not implemented. Layout does not yet produce a screenshot or encoded image.
-
-## Architecture at a glance
-
-The engine is organized as a layered, page-owned pipeline:
-
-```text
-Browser (shared HTTP client + defaults)
-  └─ Page (navigation state, callbacks, response metadata)
-       └─ Network: request -> response hook -> bounded body buffer
-            └─ HTML5 parser -> Document / DOM tree
-                 ├─ DOM inspection and mutation notifications
-                 ├─ CSS: tokenize -> parse -> selector match -> cascade
-                 └─ Style computation -> block-flow layout
-                      └─ [planned] display list -> paint/raster -> JPEG or PNG
-```
-
-The public API is exposed through Browser, Page, Document, and Element. Browser configuration and the HTTP client are shared; each Page owns its current document, navigation metadata, and lifecycle state. DOM nodes and computed document state are page-local. The network layer currently loads the top-level navigation; subresource loading is a future extension. CSS parsing/cascade and layout are bounded subsets. Display-list construction, pixel painting, image encoding, and JavaScript execution are not implemented.
-
-Lifecycle hooks observe implemented boundaries: load completion currently means the response has been parsed and installed as the Page's Document. Since there is no JavaScript runtime, this does not mean page scripts have executed. The future script-runtime integration must place the final load callback after script execution and any defined load-blocking work.
