@@ -24,3 +24,7 @@ Verify that function-boundary scanning and var() argument splitting apply the sa
 ## Status
 
 IMPLEMENTED; VALIDATION PENDING.
+
+## Status
+
+IMPLEMENTED; VALIDATION PENDING.
