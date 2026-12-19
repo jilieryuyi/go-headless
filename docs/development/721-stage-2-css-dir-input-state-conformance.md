@@ -1,6 +1,6 @@
 # Stage 721 — CSS :dir() HTML input directionality state conformance
 
-**Status: IMPLEMENTED — exact-head verification pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
