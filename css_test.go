@@ -20617,3 +20617,44 @@ func TestCSSNthLastChildNestedForgivingFilterRoundTrip(t *testing.T) {
 		t.Errorf("round-trip computed color = %q, want darkred", got)
 	}
 }
+
+// TestCSSNthLastChildWhereFilterKeepsZeroSpecificity verifies :where() inside
+// an :nth-last-child() of-filter does not contribute argument specificity and
+// reverse sibling counting ignores non-matching siblings.
+func TestCSSNthLastChildWhereFilterKeepsZeroSpecificity(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
+	children := []*xhtml.Node{
+		{Type: xhtml.ElementNode, Data: "li", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}},
+		{Type: xhtml.ElementNode, Data: "li", Attr: []xhtml.Attribute{{Key: "class", Val: "skip"}}},
+		{Type: xhtml.ElementNode, Data: "li", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}},
+		{Type: xhtml.ElementNode, Data: "li", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}},
+	}
+	for _, child := range children {
+		parent.AppendChild(child)
+	}
+
+	source := ":nth-last-child(2 of :where(.valid, .other))"
+	original := parseCSS(source+` { color: indigo; }`, 0)
+	if len(original) != 1 || len(original[0].selectors) != 1 {
+		t.Fatalf("parseCSS(%q) did not return one selector", source)
+	}
+	selector := original[0].selectors[0]
+	if !selector.matches(children[2]) || selector.matches(children[0]) || selector.matches(children[1]) || selector.matches(children[3]) {
+		t.Fatalf("nth-last-child where-filter selected the wrong sibling")
+	}
+	if got, want := selectorSpecificity(selector), (cssSpecificity{classes: 1}); got != want {
+		t.Errorf("specificity = %+v, want %+v (only :nth-last-child contributes)", got, want)
+	}
+
+	serialized := serializeCSSSelectorList(original[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: indigo; }`, 0)
+	if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(children[2]) || roundTrip[0].selectors[0].matches(children[3]) {
+		t.Fatalf("round-trip selector %q changed reverse filtered sibling matching", serialized)
+	}
+	if got, want := selectorSpecificity(roundTrip[0].selectors[0]), (cssSpecificity{classes: 1}); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+	if got := computeNodeStyle(children[2], roundTrip)["color"]; got != "indigo" {
+		t.Errorf("computed color = %q, want indigo", got)
+	}
+}
