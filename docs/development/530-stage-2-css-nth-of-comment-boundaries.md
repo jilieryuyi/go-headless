@@ -12,11 +12,12 @@ Ensure comments are removed at the CSS token level before splitting `:nth-child(
 
 ## Progress
 - [x] Inspected `splitCSSNthOfArgument` and `normalizeCSSNthArgument`; the scanner currently sees raw comments.
-- [ ] Add An+B / `of` comment-boundary regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added regression tests for comments between An+B and `of`, comments around `of`, and comments joining filter compounds.
+- [x] Verified comment-like text inside quoted attribute values remains literal.
+- [x] Verified `2n/**/of` is not incorrectly treated as a whitespace-delimited `of` keyword.
+- [x] Fixed the demonstrated defect by removing CSS comments before splitting the An+B argument; the shared helper preserves quoted strings and escaped delimiters.
+- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 531.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
