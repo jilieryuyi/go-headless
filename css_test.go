@@ -15072,3 +15072,26 @@ func TestCSSSelectorTokenizerConsumesUnterminatedCommentsToEOF(t *testing.T) {
 		t.Error("parseCSSRelativeSelectorList rejected a trailing comment consumed to EOF")
 	}
 }
+
+
+// TestCSSSelectorTokenizerPreservesCommentLikeStringAndEscapeContent verifies
+// that comment delimiters inside quoted values and escaped identifiers remain
+// data, while actual comments are consumed inside nested selector blocks.
+func TestCSSSelectorTokenizerPreservesCommentLikeStringAndEscapeContent(t *testing.T) {
+	for _, tc := range []struct {
+		selector string
+		want     []string
+	}{
+		{`[data-note="/* literal */"]`, []string{`[data-note="/* literal */"]`}},
+		{`[data-note="a*/b/*c"]`, []string{`[data-note="a*/b/*c"]`}},
+		{`.` + `\2f\2a`, []string{`.` + `\2f\2a`}},
+		{`:is(.a/**/,.b)`, []string{`:is(.a,.b)`}},
+		{`.a/**/.b`, []string{`.a.b`}},
+		{`:where([data-note="/*x*/"], .fallback)`, []string{`:where([data-note="/*x*/"], .fallback)`}},
+	} {
+		tokens, ok := tokenizeCSSSelector(tc.selector)
+		if !ok || !reflect.DeepEqual(tokens, tc.want) {
+			t.Errorf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", tc.selector, tokens, ok, tc.want)
+		}
+	}
+}
