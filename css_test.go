@@ -8593,3 +8593,36 @@ func TestCSSNthOfTypeCountsNamespacesSeparately(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSAtRuleKeywordsAreASCIIcaseInsensitive(t *testing.T) {
+	rules := parseCSS(`@CHARSET "utf-8"; @IMPORT url("theme.css"); @NAMESPACE svg "urn:svg"; svg|rect { color: red; }`, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+	}
+	if got := rules[0].namespaces["svg"]; got != "urn:svg" {
+		t.Errorf("uppercase @NAMESPACE binding = %q, want urn:svg", got)
+	}
+	if prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(`@NaMeSpAcE svg "urn:mixed"`); !ok || prefix != "svg" || uri != "urn:mixed" || isDefault {
+		t.Errorf("mixed-case @namespace parsed as (%q, %q, %v, %v)", prefix, uri, isDefault, ok)
+	}
+}
+
+func TestCSSAtRuleKeywordRequiresExactBoundary(t *testing.T) {
+	for _, statement := range []string{
+		`@namespacex svg "urn:fake"`,
+		`@namespace-extra svg "urn:fake"`,
+		`@namespacex "urn:fake"`,
+	} {
+		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
+			t.Errorf("parseCSSNamespaceAtRule accepted keyword lookalike %q", statement)
+		}
+	}
+	rules := parseCSS(`@namespacex svg "urn:fake"; @namespace svg "urn:real"; svg|rect { color: red; }`, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+	}
+	if _, exists := rules[0].namespaces["svg"]; exists {
+		t.Errorf("keyword lookalike incorrectly kept the namespace prelude open: %#v", rules[0].namespaces)
+	}
+}
