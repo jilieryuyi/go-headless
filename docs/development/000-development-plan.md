@@ -5362,15 +5362,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 619
 
-- [x] Identified namespace-aware attribute filters inside `:nth-child(of S)` as a useful integration check after Stages 610 and 617–618.
-- [x] Added `TestCSSNamespaceNthChildFunctionalFiltersRoundTrip` in root `css_test.go`.
-- [x] Covered named namespace-qualified attributes inside nested `:is()` and `:where()` filters.
-- [x] Exercised direct `:nth-child()` and nested `:has()` matching through parse/serialize/parse.
-- [x] Asserted namespace-aware matching, specificity (including `:where()` zero contribution), and computed-style cascade.
-- [x] No namespace propagation defect demonstrated; no production change required.
-- [x] Detailed record: [619-stage-2-css-nth-child-namespace-functional-filters.md](619-stage-2-css-nth-child-namespace-functional-filters.md).
-- [ ] Exact-head Go [50456793650](https://github.com/jilieryuyi/go-headless/actions/runs/50456793650) and CSS Fuzz [50456793634](https://github.com/jilieryuyi/go-headless/actions/runs/50456793634) queued; local Go tests/vet unavailable. CI delay/failure does not block Stage 620.
-
+- [x] Added namespace-aware tests for `:nth-child()` filters containing nested `:is()` and `:where()` selectors.
+- [x] Exercised direct matching and nested `:has()` matching with namespace-qualified attributes.
+- [x] Asserted namespace binding survives parse/serialize/parse, specificity, and computed-style cascade.
+- [x] Fixed the CI compile error caused by an unused loop index in follow-up commit `9f001be098be1522aa7f855407a9cd31fa457df7`.
+- [ ] Re-run exact-head Go tests/vet and CSS Fuzz for the fix commit; CI failure or queue delay does not block Stage 621.
+- Detailed record: [619-stage-2-css-nth-child-namespace-functional-filters.md](619-stage-2-css-nth-child-namespace-functional-filters.md).
 ## Incremental development plan — Stage 620
 
 - [x] Added `TestCSSNthLastChildWhereFilterKeepsZeroSpecificity` in root `css_test.go`.
@@ -5388,3 +5385,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production change was required.
 - [ ] Exact-head Go/CSS Fuzz validation pending.
 - Detailed record: 619-stage-2-css-nth-child-namespace-functional-filters.md.
+
+## Incremental development plan — Stage 621
+
+- [x] Reconciled the existing `TestCSSNamespacedCommentSelectorSerializationIdempotence` under a unique stage number after resolving the Stage 619 namespace-filter collision.
+- [x] Covered namespace-qualified attribute selectors, comment token boundaries, quoted comment-like text, and escaped attribute-value characters inside `:is()`.
+- [x] Asserted four-cycle canonical stability, matching, specificity, and computed-style cascade.
+- [ ] Inspect exact-head Go tests/vet and CSS Fuzz results for test commit `a53a0d7b58b5794eb0a4ad4e3542216d9d042e1f`; CI failure or queue delay does not block Stage 622.
+- Detailed record: [621-stage-2-css-namespaced-comment-selector-idempotence.md](621-stage-2-css-namespaced-comment-selector-idempotence.md).
