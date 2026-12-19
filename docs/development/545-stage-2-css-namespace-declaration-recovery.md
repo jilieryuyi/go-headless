@@ -13,8 +13,9 @@ Verify invalid namespace declarations do not create partial prefix bindings and 
 - [x] Added a malformed declaration with trailing tokens and verified it does not bind the prefix.
 - [x] Added repeated valid prefix declarations with a comment boundary and verified the final URI wins.
 - [x] No production-code defect demonstrated; existing namespace map replacement and invalid-declaration handling are retained.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 546.
+- [x] Exact-head Go run [4698](https://github.com/jilieryuyi/go-headless/actions/runs/50445825867) was queued at last check.
+- [x] Exact-head CSS Fuzz run [782](https://github.com/jilieryuyi/go-headless/actions/runs/50445825889) was queued at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures or queue delays do not block Stage 546.
 
 ## Acceptance
 - Invalid declarations do not create a usable namespace binding.
