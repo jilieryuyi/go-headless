@@ -9019,3 +9019,49 @@ func TestCSSNamespaceURLTokenRejectsRawForbiddenCharacters(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespaceDeclarationsApplyLastPrefixAndDefaultBindings(t *testing.T) {
+	rules := parseCSS(`@namespace svg "urn:old"; @namespace svg "urn:new"; @namespace "urn:default"; svg|rect, rect { color: red; }`, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+	}
+	if got := rules[0].namespaces["svg"]; got != "urn:new" {
+		t.Fatalf("svg namespace binding = %q, want urn:new", got)
+	}
+	if rules[0].defaultNamespace == nil || *rules[0].defaultNamespace != "urn:default" {
+		t.Fatalf("default namespace binding = %v, want urn:default", rules[0].defaultNamespace)
+	}
+	if len(rules[0].selectors) != 2 {
+		t.Fatalf("parsed %d selectors, want 2", len(rules[0].selectors))
+	}
+
+	newSVGRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:new"}
+	oldSVGRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:old"}
+	defaultRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:default"}
+	if !rules[0].selectors[0].matches(newSVGRect) || rules[0].selectors[0].matches(oldSVGRect) {
+		t.Fatal("explicit svg|rect selector did not use the last prefix binding")
+	}
+	if !rules[0].selectors[1].matches(defaultRect) || rules[0].selectors[1].matches(newSVGRect) {
+		t.Fatal("unprefixed rect selector did not use the default namespace binding")
+	}
+}
+
+func TestCSSNamespaceDeclarationsAfterQualifiedRuleAreIgnored(t *testing.T) {
+	rules := parseCSS(`@namespace svg "urn:svg"; svg|rect { color: red; } @namespace late "urn:late"; late|circle { color: blue; }`, 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
+	}
+	if got := rules[0].namespaces["svg"]; got != "urn:svg" {
+		t.Fatalf("first rule svg namespace binding = %q, want urn:svg", got)
+	}
+	if _, exists := rules[1].namespaces["late"]; exists {
+		t.Fatal("namespace declaration after a qualified rule unexpectedly changed the namespace environment")
+	}
+	if _, exists := rules[1].namespaces["svg"]; !exists {
+		t.Fatal("later rule lost the namespace binding declared in the prelude")
+	}
+	if rules[1].selectors[0].matches(&xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:late"}) {
+		t.Fatal("selector matched using a namespace declared after the stylesheet prelude")
+	}
+}
