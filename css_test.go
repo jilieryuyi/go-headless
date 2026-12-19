@@ -27686,7 +27686,7 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(auto)", "inherited", false},
 		{":dir()", "inherited", false},
 		{":dir(unknown)", "inherited", false},
-		{":dir("rtl")", "inherited", false},
+		{`:dir("rtl")`, "inherited", false},
 		{":dir(rtl ltr)", "inherited", false},
 		{":dir(\\72 tl)", "inherited", true},
 		{"p:is(:dir(rtl))", "auto-rtl", true},
