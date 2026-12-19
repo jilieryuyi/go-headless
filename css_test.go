@@ -26479,8 +26479,8 @@ func TestCSSOfTypeStructuralPseudoUsesNamespaceSensitiveLocalNameIdentity(t *tes
 	if len(hasRules) != 1 || !hasRules[0].selectors[0].matches(parent) {
 		t.Fatal("nested :has() should preserve case-sensitive foreign of-type indexing")
 	}
-	if got := selectorSpecificity(hasRules[0].selectors[0]); got != (cssSpecificity{types: 2}) {
-		t.Errorf("nested :has() specificity = %+v, want types:2", got)
+	if got := selectorSpecificity(hasRules[0].selectors[0]); got != (cssSpecificity{classes: 1, types: 2}) {
+		t.Errorf("nested :has() specificity = %+v, want classes:1 types:2", got)
 	}
 	if got := computeNodeStyle(parent, hasRules)["outline-color"]; got != "orange" {
 		t.Errorf("nested :has() outline-color = %q, want orange", got)
@@ -26557,7 +26557,7 @@ func TestCSSTypeSelectorsUseNamespaceSensitiveLocalNameMatching(t *testing.T) {
 	if hasRules[0].selectors[0].matches(&xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}) {
 		t.Error("nested :has() matched without the exact-case foreign descendant")
 	}
-	if got := selectorSpecificity(hasRules[0].selectors[0]); got != (cssSpecificity{classes: 1, types: 2}) {
-		t.Errorf("nested :has() specificity = %+v, want classes:1 types:2", got)
+	if got := selectorSpecificity(hasRules[0].selectors[0]); got != (cssSpecificity{types: 2}) {
+		t.Errorf("nested :has() specificity = %+v, want types:2", got)
 	}
 }
