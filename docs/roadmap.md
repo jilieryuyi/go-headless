@@ -7117,3 +7117,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Go tests and vet passed on Ubuntu and macOS; Windows test/vet steps passed for cumulative corrected commit `e60e810a`.
 - [ ] CSS fuzz for the corrected cumulative head remains in progress.
+
+## Planned CSS selector progress — Stage 644
+
+- [ ] Exercise validity and numeric range pseudo-classes through functional selectors.
+- [ ] Verify matching, specificity, serialization, and computed-style cascade.
+- [Stage 644 — Validity and range pseudos through functional selectors](development/644-stage-2-css-validity-range-functional-selectors.md)
