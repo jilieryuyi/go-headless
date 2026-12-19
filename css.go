@@ -306,6 +306,14 @@ func consumeCSSNamespacePrefixToken(source string) (int, bool) {
 					return 0, false
 				}
 				if !isCSSNameChar(r) && source[end] != '\\' {
+					// The escape terminator separates the prefix from the
+					// following token; it is consumed by the escape but is
+					// not part of the decoded namespace identifier.
+					if source[end-1] == '\n' && end >= 2 && source[end-2] == '\r' {
+						end -= 2
+					} else {
+						end--
+					}
 					break
 				}
 			}
