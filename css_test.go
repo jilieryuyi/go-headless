@@ -27687,6 +27687,10 @@ English</pre>
 			<div id="auto-nested-invalid" dir="auto"><span dir="invalid">שלום</span>English</div>
 			<div id="auto-nested-bdi" dir="auto"><bdi>שלום</bdi>English</div>
 			<bdi id="bdi-auto">שלום</bdi>
+			<bdi id="bdi-empty"></bdi>
+			<bdi id="bdi-neutral">123 !!!</bdi>
+			<bdi id="bdi-ltr-before-rtl">English שלום</bdi>
+			<bdi id="bdi-neutral-then-rtl">123 !!! שלום</bdi>
 			<bdi id="bdi-invalid" dir="invalid">שלום</bdi>
 			<bdi id="bdi-auto-parent">שלום<span id="bdi-auto-descendant">English</span></bdi>
 			<div id="auto-foreign-dir" dir="auto"><svg><text dir="rtl">שלום</text></svg>English</div>
@@ -27818,6 +27822,14 @@ English</pre>
 		{":dir(rtl)", "auto-nested-invalid", true},
 		{":dir(ltr)", "auto-nested-bdi", true},
 		{":dir(rtl)", "bdi-auto", true},
+		{":dir(ltr)", "bdi-empty", true},
+		{":dir(rtl)", "bdi-empty", false},
+		{":dir(ltr)", "bdi-neutral", true},
+		{":dir(rtl)", "bdi-neutral", false},
+		{":dir(ltr)", "bdi-ltr-before-rtl", true},
+		{":dir(rtl)", "bdi-ltr-before-rtl", false},
+		{":dir(rtl)", "bdi-neutral-then-rtl", true},
+		{":dir(ltr)", "bdi-neutral-then-rtl", false},
 		{":dir(rtl)", "bdi-invalid", true},
 		{":dir(rtl)", "bdi-auto-descendant", true},
 		{":dir(rtl)", "auto-foreign-dir", true},
