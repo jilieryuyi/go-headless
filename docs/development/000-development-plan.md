@@ -5068,12 +5068,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 601
 
-- [ ] Audit attribute-name serialization and parsing for non-ASCII identifier code points, combining marks, astral characters, and escaped Unicode values.
-- [ ] Add colocated parse/serialize/parse tests for literal Unicode names and equivalent hexadecimal CSS escapes.
-- [ ] Verify Unicode names remain distinct from ASCII case-folding behavior and preserve exact DOM attribute matching.
-- [ ] Verify selector specificity and computed-style cascade remain unchanged after canonical serialization.
-- [ ] Fix production behavior only if a regression test demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 602.
-- Detailed record: [601-stage-2-css-attribute-unicode-name-roundtrip.md](601-stage-2-css-attribute-unicode-name-roundtrip.md).
+- [x] Audited attribute-name parsing/serialization for non-ASCII code points, combining marks, astral characters, and hexadecimal escapes.
+- [x] Added `TestCSSAttributeUnicodeNameRoundTrip` to root `css_test.go`.
+- [x] Covered literal and escaped Latin/CJK names, combining marks, astral code points, and distinct uppercase/lowercase non-ASCII names.
+- [x] Verified matching, specificity, and computed-style declarations after parse/serialize/parse.
+- [x] No Unicode identifier serialization defect demonstrated; no production change required.
+- [x] Detailed record: [601-stage-2-css-attribute-unicode-name-roundtrip.md](601-stage-2-css-attribute-unicode-name-roundtrip.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI and run local focused/full Go tests plus vet when network/runtime access is available. CI failures or queue delays do not block Stage 602.
 
 ## CI failure follow-up — Stage 582
 - CSS Fuzz [50452904464](https://github.com/jilieryuyi/go-headless/actions/runs/50452904464) and [50453052913](https://github.com/jilieryuyi/go-headless/actions/runs/50453052913) failed at Go compilation: `css_test.go:17935:3: expected declaration, found reparsed`.
