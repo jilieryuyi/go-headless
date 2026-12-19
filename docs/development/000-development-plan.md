@@ -5151,3 +5151,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production defect demonstrated; no production code change required.
 - [x] Detailed record: [605-stage-2-css-namespaced-unicode-attribute-values.md](605-stage-2-css-namespaced-unicode-attribute-values.md).
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `15dfeb9ba20feb55a29e9a9da1606044f76ad571`. The workflow query returned no run and combined status had no completed checks at inspection; CI does not block Stage 606.
+
+
+## Incremental development plan — Stage 606
+
+- [x] Audited the namespaced attribute matcher: namespace-qualified attribute names compare exactly, and the `i` flag uses ASCII-only lowercasing.
+- [x] Planned positive/negative cases for ASCII value folding, non-ASCII case preservation, explicit `s`, and namespaced attribute-name case sensitivity.
+- [ ] Add colocated matching and parse/serialize/parse tests in root `css_test.go`.
+- [ ] Change production behavior only if a reproducible defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI. CI failure or queue delay does not block Stage 607.
+- Detailed record: [606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md](606-stage-2-css-namespaced-attribute-ascii-case-sensitivity.md).
