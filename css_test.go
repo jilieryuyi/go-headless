@@ -21625,3 +21625,70 @@ func FuzzCSSNthArgumentNormalizationIdempotence(f *testing.F) {
 		}
 	})
 }
+
+
+func TestCSSNthOfFilterSupportsNestedHasForwardAndReverse(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		li:nth-child(2 of li:has(> span)) { color: darkslateblue; }
+		li:nth-last-child(1 of li:has(span.marker)) { background-color: lavender; }
+	</style></head><body><ul>
+		<li id="first"><span></span></li>
+		<li id="second"><span class="marker"></span></li>
+		<li id="ignored"></li>
+		<li id="last"><div><span class="marker"></span></div></li>
+	</ul></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector string
+		wantID   string
+		wantSpec cssSpecificity
+	}{
+		{
+			selector: "li:nth-child(2 of li:has(> span))",
+			wantID:   "second",
+			wantSpec: cssSpecificity{classes: 1, types: 3},
+		},
+		{
+			selector: "li:nth-last-child(1 of li:has(span.marker))",
+			wantID:   "last",
+			wantSpec: cssSpecificity{classes: 2, types: 2},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.wantID, func(t *testing.T) {
+			got := findCSSMatch(doc.root, tc.selector)
+			if got == nil || attribute(got, "id") != tc.wantID {
+				t.Fatalf("%s matched %v, want id=%s", tc.selector, got, tc.wantID)
+			}
+			parsed := parseCSS(tc.selector+` { color: darkslateblue; }`, 0)
+			if len(parsed) != 1 || len(parsed[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			if gotSpec := selectorSpecificity(parsed[0].selectors[0]); gotSpec != tc.wantSpec {
+				t.Errorf("specificity = %+v, want %+v", gotSpec, tc.wantSpec)
+			}
+			serialized := serializeCSSSelectorList(parsed[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: darkslateblue; }`, 0)
+			if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(got) {
+				t.Errorf("round-trip selector %q did not match id=%s", serialized, tc.wantID)
+			}
+		})
+	}
+
+	for selector, expected := range map[string][2]string{
+		"#second": {"color", "darkslateblue"},
+		"#last":   {"background-color", "lavender"},
+	} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil {
+			t.Errorf("ComputedStyle(%q): %v", selector, err)
+			continue
+		}
+		if got, _ := style.Get(expected[0]); got != expected[1] {
+			t.Errorf("%s %s = %q, want %q", selector, expected[0], got, expected[1])
+		}
+	}
+}
