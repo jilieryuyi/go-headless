@@ -4996,5 +4996,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Defer property-specific grammar validation when a structurally valid declaration contains a real `var()` function.
 - [x] Preserve eager validation for declarations without `var()`.
 - [x] Add a colocated parser regression in root `css_test.go`.
-- [ ] Exact-head Go [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202) and CSS Fuzz [50437478389](https://github.com/jilieryuyi/go-headless/actions/runs/50437478389) pending.
+- [x] Discard invalid substituted shorthand declarations without synthesizing longhand candidates, preserving independently authored longhands.
+- [ ] Exact-head Go [50437478202](https://github.com/jilieryuyi/go-headless/actions/runs/50437478202) and follow-up Go/CSS Fuzz results pending.
 - Detailed record: [504-stage-2-css-var-property-grammar-after-substitution.md](development/504-stage-2-css-var-property-grammar-after-substitution.md).
