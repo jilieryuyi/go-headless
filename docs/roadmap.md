@@ -4124,9 +4124,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 420 — CSS var()-backed overflow shorthand axis cascade
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stage 419 covered inherited and multi-hop custom-property chains feeding box-model shorthands.
-- [ ] Add root `css_test.go` regressions for variable-backed `overflow` shorthand against axis-specific declarations.
-- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 421.
+- [x] Add `TestCSSVarBackedOverflowShorthandValidatesAfterSubstitution` in root `css_test.go` (`118acdf`, `ab29073`) for axis cascade, importance, and invalid substitutions.
+- [x] Fix computed-value validation gap: substituted overflow values are now checked with `validCSSPropertyValue` before assignment (`776ae63`).
+- [ ] Go CI [50421951245](https://github.com/jilieryuyi/go-headless/actions/runs/50421951245) and CSS fuzz [50421951253](https://github.com/jilieryuyi/go-headless/actions/runs/50421951253) queued; local tests/vet not run. CI does not block Stage 421.
 - Detailed record: [420-stage-2-css-var-overflow-axis-cascade.md](development/420-stage-2-css-var-overflow-axis-cascade.md).
