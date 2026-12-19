@@ -5373,8 +5373,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added stylesheet cascade coverage for equal-specificity source-order behavior.
 - [x] Verified comment-bearing `:has()` retains its higher specificity and wins the cascade.
 - [x] No production-code defect demonstrated; production code remains unchanged.
-- [ ] Run focused/full Go tests and vet; exact-commit workflow lookup is pending.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 535.
+- [x] Go run 4587: Ubuntu and Windows passed; macOS remained queued.
+- [x] CSS Fuzz run 759 was in progress at last check.
+- [ ] Complete macOS and CSS Fuzz validation.
 - Detailed record: [534-stage-2-css-comment-selector-specificity-cascade.md](development/534-stage-2-css-comment-selector-specificity-cascade.md).
 
 
@@ -5386,4 +5387,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Fix any demonstrated production defect, if present.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 536.
+- Detailed record: [535-stage-2-css-functional-string-escapes.md](development/535-stage-2-css-functional-string-escapes.md).
+
+
+### Stage 535 — CSS string escapes and line continuations in functional selectors
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added LF and CRLF line-continuation cases inside quoted `:lang()` arguments.
+- [x] Added hexadecimal escape coverage for a language-range hyphen.
+- [x] Exercised direct selector matching and stylesheet computed-style application.
+- [x] No production-code defect demonstrated; tokenizer and string decoder passed new cases on Ubuntu.
+- [x] Go run 4592: Ubuntu passed; Windows was running and macOS queued at last check.
+- [x] CSS Fuzz run 760 was queued at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 536.
 - Detailed record: [535-stage-2-css-functional-string-escapes.md](development/535-stage-2-css-functional-string-escapes.md).
