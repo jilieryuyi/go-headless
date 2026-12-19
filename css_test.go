@@ -25016,7 +25016,7 @@ func TestCSSHasNotWhereSpecificity(t *testing.T) {
 		Data: "span",
 		Attr: []xhtml.Attribute{{Key: "class", Val: "item"}},
 	}
-	root.AppendChild(positive)
+	anchor.AppendChild(positive)
 
 	const source = "div:has(> span:not(:where(#ignored, .blocked)).item)"
 	parsed := parseSelectorList(source)
