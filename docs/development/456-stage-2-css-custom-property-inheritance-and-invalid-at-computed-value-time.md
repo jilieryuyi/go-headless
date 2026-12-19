@@ -16,12 +16,12 @@ Verify that custom properties inherit their parent's computed value when a local
 
 ## Progress
 
-- [ ] Audit computed-value invalidation and inherited custom-property snapshot/restore.
-- [ ] Add inheritance, valid-fallback, CSS-wide keyword, and invalid-parent regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `computeNodeStyleCached`: inherited custom properties are snapshotted before local declarations; unresolved local custom-property values restore the inherited computed value, or become absent when no inherited value exists.
+- [x] Add `TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation` in root `css_test.go`, covering invalid local declarations across descendants, valid fallback override, explicit `inherit`/`unset`/`initial`, and a child of an invalid parent.
+- [x] No implementation change indicated by static audit; existing snapshot/restore logic matches the tested scenarios.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `9b5af033c8940265b93fc43706cd6a91f42cb3e1` checked; workflow runs: CSS has relative-selector fuzz queued [50427494451](https://github.com/jilieryuyi/go-headless/actions/runs/50427494451); Go queued [50427494419](https://github.com/jilieryuyi/go-headless/actions/runs/50427494419).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
