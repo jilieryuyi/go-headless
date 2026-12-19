@@ -4980,12 +4980,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 596
 
-- [ ] Audit CSS attribute-selector quoted string value parsing and serialization for quotes, backslashes, line continuations, control escapes, and non-ASCII values.
-- [ ] Add colocated parse/serialize/parse tests for values containing escaped quotes, escaped backslashes, hex escapes with terminators, Unicode, and comment-like text.
-- [ ] Verify matching, case flags, specificity, and computed-style cascade remain invariant after round-trip.
-- [ ] Correct serialization only if a demonstrated round-trip regression exists.
-- [ ] Archive findings and inspect exact-head Go/CSS Fuzz CI; CI failures or queue delays do not block Stage 597.
-- Detailed record: [596-stage-2-css-attribute-selector-string-roundtrip.md](596-stage-2-css-attribute-selector-string-roundtrip.md).
+- [x] Audited CSS attribute-selector quoted string value parsing and serialization for quotes, backslashes, line continuations, control escapes, and non-ASCII values.
+- [x] Added `TestCSSAttributeStringValueRoundTripEscapes` in root `css_test.go`.
+- [x] Covered escaped single/double quotes, backslashes, hex escapes with terminator whitespace, escaped newline continuation, Unicode code points, literal Unicode, tab control escapes, and explicit `i`/`s` flags.
+- [x] Verified original and round-tripped selectors preserve matching, specificity, and computed-style results.
+- [x] No serialization defect demonstrated; no production change required.
+- [x] Test commit: `baffb1e4cc7b6e4c2c72a0fd04f40a32fd457560`.
+- [x] Detailed record: [596-stage-2-css-attribute-selector-string-roundtrip.md](596-stage-2-css-attribute-selector-string-roundtrip.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI and record local focused/full Go tests plus vet when available. CI failures or queue delays do not block Stage 597.
 
 ## CI snapshot — Stage 596
 - Go on functional round-trip test commit `1f3123322b9a264c4d4d211c4b59a7fc80785f74`: run [50452345722](https://github.com/jilieryuyi/go-headless/actions/runs/50452345722) **queued**.
