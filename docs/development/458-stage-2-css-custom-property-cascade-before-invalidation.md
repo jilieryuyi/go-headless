@@ -19,7 +19,7 @@ Verify that the cascade selects the winning custom-property declaration before v
 - [x] Add `TestCSSCustomPropertyCascadePrecedesComputedValueInvalidation` in root `css_test.go`, covering higher specificity, `!important`, inherited recovery, and a valid winning declaration.
 - [x] No implementation change indicated by the audit; existing candidate selection precedes custom-property substitution.
 - [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
-- [x] Test commit `4df04253abb452c92b80e8439f7367926a3e8b25` checked; workflow runs: no workflow runs returned yet.
+- [x] Test commit `4df04253abb452c92b80e8439f7367926a3e8b25` checked; workflow runs: Go [50427638164](https://github.com/jilieryuyi/go-headless/actions/runs/50427638164) queued; CSS fuzz [50427638179](https://github.com/jilieryuyi/go-headless/actions/runs/50427638179) queued.
 
 ## Status
 
