@@ -1,6 +1,6 @@
 # Stage 623 — Wildcard and empty namespace nth-child filters
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; GO TESTS/VET PASSED; CSS FUZZ PENDING**
 
 ## Changes
 - Added TestCSSNthChildWildcardAndEmptyNamespaceFiltersRoundTrip in root css_test.go.
@@ -21,3 +21,9 @@
 - Corrected the fixtures to `:is([*|href])` and `:is([|href])` so they actually test wildcard/empty-namespace attributes.
 - Correction commit: `52b3842b1a58f7f0b56df3103ded3171b196b249`.
 - The previous Go CI failure was a test-fixture syntax issue; exact-head rerun is pending.
+
+
+## Validation update
+
+- Go test and `go vet` passed on Ubuntu, Windows, and macOS in cumulative commit `52b3842b1a58f7f0b56df3103ded3171b196b249`; this commit includes this stage's tests and subsequent CSS test additions through Stage 634.
+- CSS relative-selector fuzz workflow for that commit was still running at the last status check; no pass is claimed yet.
