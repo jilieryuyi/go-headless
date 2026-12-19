@@ -13217,3 +13217,43 @@ func TestCSSMalformedVarTokensDoNotCreateDependencyCycles(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSFunctionEndIgnoresCommentedDelimiters(t *testing.T) {
+	input := `var(--missing, fn(/* ) ] } , " */ [a, b], {x: (y, z)}))`
+	open := strings.IndexByte(input, '(')
+	got := findCSSFunctionEnd(input, open)
+	want := len(input) - 1
+	if got != want {
+		t.Fatalf("findCSSFunctionEnd() = %d (%q), want %d (%q)", got, input[got:got+1], want, input[want:want+1])
+	}
+	name, fallback, ok := splitCSSVarArguments(input[open+1 : got])
+	if !ok || name != "--missing" || fallback != `fn(/* ) ] } , " */ [a, b], {x: (y, z)})` {
+		t.Errorf("splitCSSVarArguments() = (%q, %q, %v), want (--missing, complete fallback, true)", name, fallback, ok)
+	}
+}
+
+func TestCSSVarFallbackPreservesNestedFunctionAcrossCommentedDelimiters(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#commented-function-end {
+				--fallback: var(--missing, rgb(/* ) ] } , " */ 1, 2, 3));
+				--resolved: var(--fallback);
+			}
+		</style></head><body><p id="commented-function-end"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#commented-function-end")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--fallback": "rgb( 1, 2, 3)",
+		"--resolved": "rgb( 1, 2, 3)",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
