@@ -26801,7 +26801,7 @@ func TestCSSLangUsesExtendedLanguageRangeFiltering(t *testing.T) {
 	nodes := map[string]*xhtml.Node{
 		"de-latn-de": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "de-Latn-DE"}}},
 		"fr-ch": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "fr-CH"}}},
-		"en-variant-us": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "zh-Latn-CN"}}},
+		"en-Cyrl-US": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-Cyrl-US"}}},
 		"en-singleton-us": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "en-a-US"}}},
 		"und": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: "und"}}},
 		"empty": {Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: ""}}},
