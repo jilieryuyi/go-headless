@@ -15129,3 +15129,47 @@ func TestCSSSelectorListPreservesEscapedStringCommasAndCommentBoundaries(t *test
 		t.Error("unforgiving selector-list parser accepted a malformed branch")
 	}
 }
+
+
+// TestCSSSelectorListKeepsEscapedAndNestedCommasWithinTheirComponents verifies
+// that escaped identifier commas, quoted-value commas, and nested functional
+// selector commas do not split the surrounding top-level selector list.
+func TestCSSSelectorListKeepsEscapedAndNestedCommasWithinTheirComponents(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		source string
+		want   []string
+	}{
+		{
+			name:   "escaped identifier comma",
+			source: `#foo\,bar, #tail`,
+			want:   []string{`#foo\,bar`, "#tail"},
+		},
+		{
+			name:   "nested forgiving selector list",
+			source: `:is(.first, .second), #tail`,
+			want:   []string{`:is(.first, .second)`, "#tail"},
+		},
+		{
+			name:   "nested unforgiving selector list",
+			source: `:not(.first, .second), #tail`,
+			want:   []string{`:not(.first, .second)`, "#tail"},
+		},
+		{
+			name:   "escaped quote and comma in nested attribute",
+			source: `:is([data-note="a\",b"], .fallback), #tail`,
+			want:   []string{`:is([data-note="a\",b"], .fallback)`, "#tail"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := splitCSS(tc.source, ',')
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("splitCSS(%q) = %#v, want %#v", tc.source, got, tc.want)
+			}
+			selectors := parseSelectorList(tc.source)
+			if len(selectors) != 2 {
+				t.Errorf("parseSelectorList(%q) returned %d selectors, want 2", tc.source, len(selectors))
+			}
+		})
+	}
+}
