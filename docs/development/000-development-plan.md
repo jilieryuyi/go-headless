@@ -5724,3 +5724,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Include nested `:is()` filters, match sets, specificity, round-trip, and cascade assertions.
 - [ ] Validate exact-head Go/vet and CSS fuzz; CI failures do not block Stage 644.
 - Detailed plan: [643-stage-2-css-form-state-relative-and-nth-filters.md](643-stage-2-css-form-state-relative-and-nth-filters.md).
+
+### Stage 643 implementation update
+
+- [x] Added colocated form-state matching through direct-child `:has()` and `:nth-child(... of ...)` filters.
+- [x] Covered nested `:is()`, matching, specificity, serialization round-trip, and computed-style cascade.
+- [ ] Exact-head Go/vet and CSS fuzz validation pending.
