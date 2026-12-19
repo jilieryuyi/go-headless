@@ -26920,3 +26920,19 @@ func TestCSSLangCanonicalizesBCP47TagsAndRanges(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSLangCanonicalizationPreservesExtendedFilteringSubtags(t *testing.T) {
+	tag, tagOK := canonicalizeCSSLanguageValue("en-variant-US")
+	if !tagOK || tag != "en-variant-us" {
+		t.Errorf("canonicalizeCSSLanguageValue(en-variant-US) = %q, %v; want en-variant-us, true", tag, tagOK)
+	}
+	rangeValue, rangeOK := canonicalizeCSSLanguageRange("en-*-US")
+	if !rangeOK || rangeValue != "en-*-us" {
+		t.Errorf("canonicalizeCSSLanguageRange(en-*-US) = %q, %v; want en-*-us, true", rangeValue, rangeOK)
+	}
+	wildcardRegion, wildcardRegionOK := canonicalizeCSSLanguageRange("*-BU")
+	if !wildcardRegionOK || wildcardRegion != "*-mm" {
+		t.Errorf("canonicalizeCSSLanguageRange(*-BU) = %q, %v; want *-mm, true", wildcardRegion, wildcardRegionOK)
+	}
+}
