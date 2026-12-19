@@ -4764,3 +4764,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact implementation/test head `e46e801e5677c5082c4cf3de76be14a72fb82293`: Go [50431606380](https://github.com/jilieryuyi/go-headless/actions/runs/50431606380) queued; CSS fuzz [50431606372](https://github.com/jilieryuyi/go-headless/actions/runs/50431606372). CI does not block Stage 484.
 - Detailed record: [483-stage-2-css-var-identifier-comment-elision.md](development/483-stage-2-css-var-identifier-comment-elision.md).
+
+
+### Stage 484 — Preserve escaped var identifiers across comment elision
+**Status: PLANNED**
+
+- [ ] Test CSS hexadecimal escapes interleaved with comments in `var` function identifiers.
+- [ ] Keep dependency discovery and runtime substitution consistent.
+- [ ] Cover escaped custom-property names and invalid escapes; tests remain beside `css.go` in root `css_test.go`.
+- [ ] Record validation and CI independently; CI does not block Stage 485.
+- Detailed record: [484-stage-2-css-var-escaped-identifiers-comments.md](development/484-stage-2-css-var-escaped-identifiers-comments.md).
