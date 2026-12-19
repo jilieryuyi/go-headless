@@ -21858,8 +21858,8 @@ func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		#first:first-child { color: red; }
 		#last:last-child { background-color: lavender; }
-		#first-li:first-of-type { border-color: blue; }
-		#last-li:last-of-type { outline-color: green; }
+		#first:first-of-type { border-color: blue; }
+		#last:last-of-type { outline-color: green; }
 		#only:only-child { text-decoration: underline; }
 		ul:has(> li:last-of-type) { display: block; }
 		:is(#first:first-child, #last:last-child) { font-weight: bold; }
@@ -21881,14 +21881,13 @@ func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
 	}{
 		{selector: "#first:first-child", wantID: "first", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
 		{selector: "#last:last-child", wantID: "last", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
-		{selector: "#first-li:first-of-type", wantID: "first-li", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
-		{selector: "#last-li:last-of-type", wantID: "last-li", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
+		{selector: "#first:first-of-type", wantID: "first", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
+		{selector: "#last:last-of-type", wantID: "last", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
 		{selector: "#only:only-child", wantID: "only", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.selector, func(t *testing.T) {
-			selector := strings.ReplaceAll(tc.selector, "first-li", "first")
-			selector = strings.ReplaceAll(selector, "last-li", "last")
+			selector := tc.selector
 			got := findCSSMatch(doc.root, selector)
 			if got == nil || attribute(got, "id") != tc.wantID {
 				t.Fatalf("%s matched %v, want id=%s", selector, got, tc.wantID)
