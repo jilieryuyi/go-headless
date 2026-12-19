@@ -6981,8 +6981,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 743
 
-- [ ] Add nested-`bdi` live attribute-mutation cases for explicit `ltr`/`rtl` and restoration to automatic directionality.
-- [ ] Verify ancestor auto-directionality remains isolated from the nested `bdi` across all local `dir` states and text changes.
+- [x] Add nested-`bdi` live attribute-mutation cases for explicit `ltr`/`rtl` and restoration to automatic directionality (`css_test.go`, test commit `4a02de8f387c63d8d6d8e7925eabfcc3aa58c0e1`).
+- [x] Verify ancestor auto-directionality remains isolated from the nested `bdi` across all local `dir` states and text changes.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
-- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- [ ] Exact-test-commit Go Test/Vet [50493966546](https://github.com/jilieryuyi/go-headless/actions/runs/50493966546) and CSS fuzz [50493966566](https://github.com/jilieryuyi/go-headless/actions/runs/50493966566) queued.
 - Detailed record: [743-stage-2-css-dir-nested-bdi-attribute-mutation.md](743-stage-2-css-dir-nested-bdi-attribute-mutation.md).
