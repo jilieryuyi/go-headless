@@ -49,3 +49,15 @@ The directionality resolver already reads the `value` attribute for `input dir=a
 - [x] The intermediate follow-up test commit `27c0b7654b524139abf52549357234acd4beef33` passed Go Test/Vet on Ubuntu, macOS, and Windows in run [50488193726](https://github.com/jilieryuyi/go-headless/actions/runs/50488193726).
 - [x] Latest implementation/test head `96b3df5dc2e7117d9fdc96f6c81439258a3da958` Go Test/Vet run [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) passed on all three platforms.
 - [ ] Latest CSS fuzz run [50488260340](https://github.com/jilieryuyi/go-headless/actions/runs/50488260340) is in progress.
+
+
+## Standards correction recorded in Stage 721
+
+A follow-up audit against the current WHATWG HTML directionality algorithm found that the initial Stage 720 input-state classification was incomplete. The initial implementation incorrectly treated Hidden, Password, Submit Button, Reset Button, and Button states as non-auto-directionality states, and did not implement the special LTR directionality of an input in the Telephone state when `dir` is missing or invalid.
+
+These behaviors are corrected in Stage 721:
+- [Stage 721 plan and implementation](721-stage-2-css-dir-input-state-conformance.md)
+- Production correction: `c141ba903633e99ec0f6c879d39298559b819d5c`
+- Regression coverage: `ae0ecc6836a5686a3ec83c80e42094b902378761`, `3f2f8f0799dc6de9c6ea967610ab39938f36982f`, `732d2129e39f25d068df550794cddda423cb9de2`
+
+Stage 720's original input-state acceptance criteria are superseded by Stage 721's spec-aligned criteria. Its textarea and nested-textarea fixes remain applicable.
