@@ -22,11 +22,11 @@ Reject quoted CSS namespace URI values containing unescaped newline characters w
 ## Progress
 
 - [x] Audit quoted namespace URI decoding and identify acceptance of raw newline characters.
-- [ ] Reject raw newlines in namespace quoted URI strings without rejecting escaped line continuations.
-- [ ] Add colocated positive and negative regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing.
+- [x] Reject raw newlines in namespace quoted URI strings without rejecting escaped line continuations (`4a8a89c`).
+- [x] Add colocated positive and negative regressions in `css_test.go` (`7b01a98`).
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `7b01a9839e80e305e416b31563b980346169f517`.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-PLANNED; audit complete. Stage 385 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head validation pending. Stage 385 validation remains independently tracked.
