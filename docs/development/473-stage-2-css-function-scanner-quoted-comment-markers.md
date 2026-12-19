@@ -15,12 +15,12 @@ Ensure function-boundary scanning applies CSS lexical precedence correctly: comm
 
 ## Progress
 
-- [ ] Audit lexical ordering in function-boundary scanning.
-- [ ] Add direct scanner and runtime regression tests in root `css_test.go`.
-- [ ] Fix comment recognition order to ignore comment openers inside strings.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `findCSSFunctionEnd`: Stage 471 initially skipped comments before checking active quote state, incorrectly treating literal `/*` inside strings as a real comment.
+- [x] Add `TestCSSFunctionEndPreservesCommentMarkersInsideStrings` and `TestCSSVarFallbackPreservesUnterminatedCommentLookingString` in root `css_test.go`.
+- [x] Move comment skipping after escape and active-quote handling so only actual comments outside strings are skipped.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `067d4c4118bec0b54c0e697194a191a0f8f26b60` checked; workflow runs: Go queued [50429261165](https://github.com/jilieryuyi/go-headless/actions/runs/50429261165); CSS has relative-selector fuzz queued [50429261154](https://github.com/jilieryuyi/go-headless/actions/runs/50429261154).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
