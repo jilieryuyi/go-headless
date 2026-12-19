@@ -6419,3 +6419,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added namespace-sensitive :lang() regression matrix in root `css_test.go` (test commit `9efcc78f24824dd5f3383ff14920a4ac9b0f1b74`).
 - [x] Fixed HTML-only case folding for no-namespace language attributes on foreign elements (fix commit `c932f2dcce2df59a644ba5c22dc56d918d974685`).
 - [ ] Go run `50473280903` / `50473296422` and CSS fuzz run `50473280923` in progress.
+
+
+### Stage 707 CI update
+- [x] Fixed-head Go test/vet run `50473296422` passed on Ubuntu, macOS, and Windows.
+- [x] Earlier test-only run `50473280903` failed on the new regression cases as expected because that commit intentionally preceded the production fix; the subsequent fixed-head run passed on all platforms.
+- [ ] Fixed-head CSS fuzz validation pending; the earlier fuzz run `50473280923` started on the test-only commit.
