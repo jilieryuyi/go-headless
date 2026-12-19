@@ -11442,3 +11442,54 @@ blue); border: var(--border); }
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandCommentRemovalPreservesTokenBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#joined { --border: solid/**/2px red; border: var(--border); }
+			#separated { --border: solid/**/ 3px/**/ red; border: var(--border); }
+			#fallback-joined { --border: var(--missing, solid/**/4px red); border: var(--border); }
+			#fallback-separated { --inner: var(--missing, solid/**/ 5px/**/ red); --border: var(--inner); border: var(--border); }
+		</style></head><body>
+			<p id="joined"></p><p id="separated"></p>
+			<p id="fallback-joined"></p><p id="fallback-separated"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id, want string
+	}{
+		{id: "joined"},
+		{id: "fallback-joined"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); ok {
+				t.Errorf("#%s comment-joined token unexpectedly expanded %s = %q", tc.id, property, got)
+			}
+		}
+	}
+
+	for _, tc := range []struct {
+		id, want string
+	}{
+		{id: "separated", want: "3px"},
+		{id: "fallback-separated", want: "5px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); !ok || got != tc.want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
+			}
+		}
+	}
+}
