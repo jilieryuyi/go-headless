@@ -26852,3 +26852,19 @@ func TestCSSLangUsesExtendedLanguageRangeFiltering(t *testing.T) {
 		t.Errorf("round-trip selector %q did not preserve matching", serialized)
 	}
 }
+
+
+func TestCSSLangDoesNotTrimLanguageTagValues(t *testing.T) {
+	for _, value := range []string{" en", "en ", " en "} {
+		node := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Attr: []xhtml.Attribute{{Key: "lang", Val: value}}}
+		if matchesCSSLanguage(node, []string{"en"}) {
+			t.Errorf("lang value %q matched :lang(en); language tags must not be whitespace-trimmed", value)
+		}
+		if matchesCSSLanguage(node, []string{""}) {
+			t.Errorf("non-empty invalid lang value %q matched :lang(\"\")", value)
+		}
+		if !matchesCSSLanguage(node, []string{"*"}) {
+			t.Errorf("non-empty language value %q did not match :lang(*)", value)
+		}
+	}
+}
