@@ -19315,3 +19315,55 @@ func TestCSSFunctionalNamespacedAttributeSelectorRoundTripCascade(t *testing.T) 
 		})
 	}
 }
+
+
+func TestCSSAttributeStringValueRoundTripEscapes(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		value    string
+	}{
+		{name: "escaped double quote", selector: `[data-value="quote\"value"]`, value: `quote"value`},
+		{name: "escaped single quote", selector: `[data-value='single\'value']`, value: "single'value"},
+		{name: "escaped backslash", selector: `[data-value="backslash\\tail"]`, value: `backslash\tail`},
+		{name: "hex escape terminator", selector: `[data-value="\41 BC"]`, value: "ABC"},
+		{name: "escaped newline continuation", selector: "[data-value=\"line\\\ncontinuation\"]", value: "linecontinuation"},
+		{name: "unicode code point escape", selector: `[data-value="\1F642 "]`, value: "🙂"},
+		{name: "literal unicode", selector: `[data-value="café 東京"]`, value: "café 東京"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Key: "data-value", Val: tc.value}},
+			}
+			source := tc.selector + ` { color: red; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			if !original[0].selectors[0].matches(node) {
+				t.Fatalf("original selector %q did not match value %q", tc.selector, tc.value)
+			}
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(serialized + ` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(node) {
+				t.Errorf("round-trip selector %q did not match value %q", serialized, tc.value)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(node, original)["color"]; got != "red" {
+				t.Errorf("original cascade color = %q, want red", got)
+			}
+			if got := computeNodeStyle(node, roundTrip)["color"]; got != "red" {
+				t.Errorf("round-trip cascade color = %q, want red", got)
+			}
+		})
+	}
+}
