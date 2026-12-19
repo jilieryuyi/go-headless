@@ -1,6 +1,6 @@
 # Stage 700 — Unforgiving :not() selector lists in mixed :has() sibling branches
 
-**Status: PLANNED**
+**Status: IN PROGRESS**
 
 ## Context
 
@@ -27,7 +27,7 @@ Stages 697–699 cover forgiving nested `:is()` and `:where()` lists within mixe
 ## Progress
 
 - [x] Stage scope recorded before implementation.
-- [ ] Regression tests committed.
-- [ ] Production fix (only if required by a demonstrated defect).
+- [x] Added `TestCSSHasMixedSiblingListUsesUnforgivingNotAlternatives` to root `css_test.go` (test commit `c9f326c5872a3e6a37757151b2f2966ca01fae58`).
+- [x] Source audit confirmed `:not()` uses `parseCSSUnforgivingSelectorList`, matching rejects excluded candidates, and specificity is propagated through `:has()`; no production change made before verification.
 - [ ] Exact-head Go test/vet and CSS fuzz results recorded.
 - [ ] Stage accepted.
