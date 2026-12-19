@@ -14487,15 +14487,17 @@ func TestCSSStylesheetParserKeepsBadStringCustomPropertyAndFollowingRules(t *tes
 func TestCSSStyleElementExtractionKeepsBadStringCustomProperty(t *testing.T) {
 	html := "<!doctype html><html><head><style>" +
 		"#bad-string-parent { --tone: teal; --label: \"broken\nvar(--tone); }" +
-		"#bad-string-child { --tone: red; color: blue; }" +
-		"</style></head><body><div id=\"bad-string-parent\"><p id=\"bad-string-child\"></p></div></body></html>"
+		"#bad-string-child { --tone: red; --local-label: var(--tone); color: blue; }" +
+		"#bad-string-grandchild { --tone: purple; }" +
+		"#bad-string-override { --tone: orange; --label: var(--tone); }" +
+		"</style></head><body><div id=\"bad-string-parent\"><section id=\"bad-string-child\"><p id=\"bad-string-grandchild\"></p></section><p id=\"bad-string-override\"></p></div></body></html>"
 	doc, err := parseDocument(strings.NewReader(html))
 	if err != nil {
 		t.Fatal(err)
 	}
 	rules := collectCSSRules(doc.root)
-	if len(rules) != 2 {
-		t.Fatalf("collectCSSRules() returned %d rules, want 2", len(rules))
+	if len(rules) != 4 {
+		t.Fatalf("collectCSSRules() returned %d rules, want 4", len(rules))
 	}
 	if got, ok := rules[0].declarations["--label"]; !ok || got.value != "\"broken\nvar(--tone)" {
 		t.Errorf("extracted --label = (%q, %v), want preserved bad-string value", got.value, ok)
@@ -14525,7 +14527,20 @@ func TestCSSStyleElementExtractionKeepsBadStringCustomProperty(t *testing.T) {
 	if got, ok := childValues["--label"]; !ok || got != "\"broken\nteal" {
 		t.Errorf("computed inherited child --label = (%q, %v), want parent's computed value", got, ok)
 	}
+	if got, ok := childValues["--local-label"]; !ok || got != "red" {
+		t.Errorf("computed child --local-label = (%q, %v), want red", got, ok)
+	}
 	if got, ok := childValues["color"]; !ok || got != "blue" {
 		t.Errorf("computed child color = (%q, %v), want blue", got, ok)
+	}
+	grandchild := findCSSMatch(doc.root, "#bad-string-grandchild")
+	grandchildValues := computeNodeStyle(grandchild, rules)
+	if got, ok := grandchildValues["--label"]; !ok || got != "\"broken\nteal" {
+		t.Errorf("computed grandchild inherited --label = (%q, %v), want parent's computed value", got, ok)
+	}
+	override := findCSSMatch(doc.root, "#bad-string-override")
+	overrideValues := computeNodeStyle(override, rules)
+	if got, ok := overrideValues["--label"]; !ok || got != "orange" {
+		t.Errorf("computed override --label = (%q, %v), want orange", got, ok)
 	}
 }
