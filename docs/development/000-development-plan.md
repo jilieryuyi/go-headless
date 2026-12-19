@@ -7082,3 +7082,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for live textarea text-node updates from neutral to RTL, LTR, RTL, and neutral; verify textarea `:dir()`, `:is()`, `:not()`, ancestor `:has()`, and that the textarea remains excluded from its ancestor's auto-direction scan (test commit `678aadcb705e65c2a7178f749027c99056136407`).
 - [ ] Go Test/Vet [50497167864](https://github.com/jilieryuyi/go-headless/actions/runs/50497167864) queued; CSS fuzz [50497167903](https://github.com/jilieryuyi/go-headless/actions/runs/50497167903) running.
 - Detailed record: [754-stage-2-css-dir-auto-live-textarea-value-mutation.md](754-stage-2-css-dir-auto-live-textarea-value-mutation.md).
+
+
+## Incremental development plan — Stage 755
+
+- [x] Archive the contenteditable mutation plan before implementation.
+- [x] Add root `css_test.go` coverage for dynamic RTL text insertion/removal in a contenteditable `dir=auto` host, valid/invalid nested direction boundaries, moving the subtree to an outer sibling, and composed selector updates (test commit `54886c6df4457207df55e720b7962a9fef24489f`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md](755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md).
