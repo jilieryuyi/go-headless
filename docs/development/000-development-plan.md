@@ -4464,8 +4464,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 569
 
 - [x] Review selector-list parsing and comment elision for `:is()`, `:where()`, and `:not()`.
-- [ ] Add colocated regression tests for comments around selector-list commas and nested functional pseudo arguments.
-- [ ] Verify comments containing commas, parentheses, and fake pseudo names do not create or remove selector-list branches or change specificity.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 570.
+- [x] Added `TestCSSFunctionalSelectorListCommentBoundaries` in root `css_test.go`, covering comment-contained commas and fake nested `:has()` text in `:is()`, `:where()`, and `:not()` arguments.
+- [x] Asserted all three selectors parse and match the intended relative child; comment content does not create additional branches.
+- [x] No production change indicated; existing selector-list splitting and tokenization already elide comments correctly.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 570.
 - Detailed record: [569-stage-2-css-functional-selector-list-comments.md](569-stage-2-css-functional-selector-list-comments.md).
+
+
+## CI snapshot — Stage 569
+- Go on test commit `18b405c156fc1720bbcd42219e60c0806b8080b5`: run [50449589796](https://github.com/jilieryuyi/go-headless/actions/runs/50449589796) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50449589827](https://github.com/jilieryuyi/go-headless/actions/runs/50449589827) **queued**.
+- Stage 568 Go [50449521472](https://github.com/jilieryuyi/go-headless/actions/runs/50449521472) queued; CSS Fuzz [50449521475](https://github.com/jilieryuyi/go-headless/actions/runs/50449521475) in progress.
+- No local Go test/vet result is claimed. Continue Stage 570 while CI runs.
+
+## Incremental development plan — Stage 570
+
+- [x] Review selector specificity calculation for comment-stripped functional selector arguments.
+- [ ] Add colocated tests verifying comments do not change specificity in `:is()`, `:where()`, and `:not()` when nested selector branches have different specificity.
+- [ ] Verify `:where()` still contributes zero and `:is()`/`:not()` still use the maximum surviving argument specificity after comments are removed.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 571.
+- Detailed record: [570-stage-2-css-functional-specificity-comments.md](570-stage-2-css-functional-specificity-comments.md).
