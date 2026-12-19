@@ -1,0 +1,22 @@
+# Stage 657 — CSS :lang attribute precedence and inheritance boundaries
+
+## Plan
+- Clarify language selection when an element carries both HTML `lang` and XML `xml:lang` attributes.
+- Verify HTML `lang` precedence independent of source attribute order, with inherited XML language used only when the current element has no HTML language declaration.
+- Cover nearest-ancestor inheritance, explicit empty declarations stopping inheritance, case-insensitive language matching, and namespace lookalikes.
+- Exercise direct and functional `:lang()` selectors, specificity, serialization round-trip, and computed-style cascade.
+- Add regression tests first; adjust production logic only if they demonstrate a defect. Keep tests in root `css_test.go`.
+
+## Acceptance criteria
+- Same-element `lang` wins over `xml:lang` regardless of attribute order.
+- A nearer XML language declaration overrides a more distant ancestor declaration when no same-element HTML `lang` exists.
+- Explicit empty language blocks inheritance.
+- Namespace lookalikes do not acquire HTML language semantics accidentally.
+- Exact-head Go test/vet and bounded CSS fuzz results are recorded; CI failures do not stop other work.
+
+## Progress
+- [x] Record plan before implementation.
+- [ ] Add focused tests to root `css_test.go`.
+- [ ] Fix any proven implementation defect.
+- [ ] Update master plan and roadmap.
+- [ ] Verify CI and archive results.
