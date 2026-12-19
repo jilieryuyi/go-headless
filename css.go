@@ -4527,7 +4527,11 @@ func splitCSSWhitespace(source string) []string {
 // isCSSWideKeywordComponent reports CSS-wide keywords that cannot be mixed
 // with other components in a shorthand value.
 func isCSSWideKeywordComponent(value string) bool {
-	switch asciiLower(value) {
+	decoded, valid := decodeCSSIdentifier(value)
+	if !valid {
+		return false
+	}
+	switch asciiLower(decoded) {
 	case "inherit", "initial", "unset", "revert", "revert-layer":
 		return true
 	default:
