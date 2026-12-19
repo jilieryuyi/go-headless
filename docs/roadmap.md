@@ -3981,3 +3981,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Test cyclic and inherited custom-property references consumed by deferred shorthand expansion in root `css_test.go`.
 - [ ] Fix demonstrated integration defects and record validation; CI does not block Stage 407.
 - Detailed record: [406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md](development/406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md).
+
+
+### Stage 406 — CSS custom-property cycle recovery in shorthand consumers
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Audit dependency-cycle and fallback recovery semantics.
+- [x] Add `TestCSSVarBackedShorthandCycleRecoveryAndInheritance` in root `css_test.go` (`19762d5`) for cycle recovery, internal fallback invalidation, inherited custom properties, and unrelated variables.
+- [x] No implementation defect identified; no `css.go` change required.
+- [ ] Go CI [50420067428](https://github.com/jilieryuyi/go-headless/actions/runs/50420067428) and CSS fuzz [50420067316](https://github.com/jilieryuyi/go-headless/actions/runs/50420067316) are queued. Local Go tests/vet have not been run; CI does not block Stage 407.
+- Detailed record: [406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md](development/406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md).
