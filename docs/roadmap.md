@@ -8583,3 +8583,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify specificity, serialization, and cascade; keep tests in root css_test.go.
 - [ ] Track exact-head Go test/vet and CSS fuzz independently.
 - Detailed record: [715-stage-2-css-lang-multi-range-relational-filtering.md](development/715-stage-2-css-lang-multi-range-relational-filtering.md).
+
+
+### Stage 714 validation
+- [x] Go Test/Vet run [50486397140](https://github.com/jilieryuyi/go-headless/actions/runs/50486397140) passed on Ubuntu, macOS, and Windows.
+- [x] Foreign-content :lang() matching, nth-child composition, and the Stage 713 computed-style assertion are all corrected in commit `51956be480370541d5b17b494e7a4164913eced5`.
+- [ ] CSS fuzz run [50486397145](https://github.com/jilieryuyi/go-headless/actions/runs/50486397145) is still in progress.
+
+### Stage 715 implementation checkpoint
+- [x] Added `TestCSSLangMultiRangeComposesThroughHasAndNthFilters` to root `css_test.go` (commit `a1ff93420d932dbc4eabf4c7109055c10af15291`).
+- [x] Covered multi-range extended filtering, empty/unrelated language exclusions, :is()/:not(), specificity, serialization, and cascade.
+- [ ] Exact-head Go Test/Vet and CSS fuzz runs 50486558028 / 50486558006 are queued.
