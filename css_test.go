@@ -28411,3 +28411,63 @@ func TestCSSDirAutoInputTypeStateMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSDirPseudoClassIsIndependentFromLanguageMetadata(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#lang-ar-default:lang(ar):dir(ltr) { color: red; }
+		#lang-en-explicit-rtl:lang(en):dir(rtl) { background-color: blue; }
+		#lang-ar-auto-ltr:lang(ar):dir(ltr) { outline-color: green; }
+	</style></head><body>
+		<p id="lang-ar-default" lang="ar">שלום</p>
+		<p id="lang-en-explicit-rtl" lang="en" dir="rtl">English</p>
+		<p id="lang-ar-auto-ltr" lang="ar" dir="auto">English שלום</p>
+		<p id="lang-ar-auto-rtl" lang="ar" dir="auto">שלום English</p>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector, id string
+		want         bool
+	}{
+		{":lang(ar)", "lang-ar-default", true},
+		{":dir(ltr)", "lang-ar-default", true},
+		{":dir(rtl)", "lang-ar-default", false},
+		{":lang(en)", "lang-en-explicit-rtl", true},
+		{":dir(rtl)", "lang-en-explicit-rtl", true},
+		{":dir(ltr)", "lang-en-explicit-rtl", false},
+		{":lang(ar):dir(ltr)", "lang-ar-auto-ltr", true},
+		{":dir(rtl)", "lang-ar-auto-rtl", true},
+	}
+	for _, tc := range cases {
+		node := findCSSMatch(doc.root, "#"+tc.id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", tc.id)
+		}
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != tc.want {
+			t.Errorf("%s matches %s = %v, want %v", tc.selector, tc.id, got, tc.want)
+		}
+	}
+
+	for _, tc := range []struct {
+		selector, property, want string
+	}{
+		{"#lang-ar-default", "color", "red"},
+		{"#lang-en-explicit-rtl", "background-color", "blue"},
+		{"#lang-ar-auto-ltr", "outline-color", "green"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
