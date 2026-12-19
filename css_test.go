@@ -12344,3 +12344,46 @@ func TestCSSCustomPropertyCyclesThroughFallbackDependencies(t *testing.T) {
 		t.Errorf("unrelated custom property = %q (present=%v), want orange", got, ok)
 	}
 }
+
+
+func TestCSSVarEscapedIdentifiersAndTokenBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#escaped {
+				--tone: teal;
+				--resolved: v\\61r(--t\\6f ne);
+				--lookalike: notvar(--missing);
+				--quoted: "var(--missing)";
+			}
+			#consumer { color: v\\61r(--t\\6f ne); }
+		</style></head><body>
+			<p id="escaped"></p>
+			<p id="consumer"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	escaped, err := doc.ComputedStyle("#escaped")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--tone": "teal",
+		"--resolved": "teal",
+		"--lookalike": "notvar(--missing)",
+		"--quoted": `"var(--missing)"`,
+	} {
+		if got, ok := escaped.Get(property); !ok || got != want {
+			t.Errorf("#escaped %s = %q (present=%v), want literal/resolved value %q", property, got, ok, want)
+		}
+	}
+
+	consumer, err := doc.ComputedStyle("#consumer")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := consumer.Get("color"); !ok || got != "teal" {
+		t.Errorf("#consumer color = %q (present=%v), want teal from escaped var() identifier and property name", got, ok)
+	}
+}
