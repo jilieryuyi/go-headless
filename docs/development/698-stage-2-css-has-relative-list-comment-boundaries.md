@@ -26,5 +26,6 @@ Stage 697 covers forgiving nested `:is()` alternatives inside mixed adjacent/gen
 - [x] Stage scope recorded before implementation.
 - [x] Added `TestCSSHasRelativeListCommentBoundaries` to root `css_test.go` (test commit `6b2deaaf05179ef51d0a2423f3ada321f23059f3`).
 - [x] Source audit found comments are skipped by `splitCSS` / `tokenizeCSSSelector` and function scanning; no production change made before verification.
-- [ ] Exact-head Go test/vet and CSS fuzz results recorded.
-- [ ] Stage accepted.
+- [x] Exact-head Go test/vet passed on Ubuntu, macOS, and Windows in run `50470339827`.
+- [x] Bounded CSS relative-selector fuzz passed in run `50470339834`.
+- [x] Stage accepted.
