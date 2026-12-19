@@ -6106,3 +6106,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 659 final validation
 - [x] Go test/vet passed on all three platforms (run `50465128848`).
 - [x] All five bounded CSS fuzz steps passed (run `50465128876`).
+
+
+### Stage 660 CI correction
+- [x] Initial Go run `50465479995` exposed a shared relative-selector boundary bug in `:has(:scope .deep)`.
+- [x] Fixed anchor-boundary matching for explicit `:scope` compounds (commit `da77806`); no other CI failures were reported.
+- [ ] Corrected-head Go test/vet and CSS fuzz validation pending.
