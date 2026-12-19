@@ -15,12 +15,12 @@ Lock down case-sensitive custom-property lookup during `var()` substitution, inc
 
 ## Progress
 
-- [ ] Audit declaration storage, inheritance, and lookup case handling.
-- [ ] Add case-sensitive and escaped-name regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit declaration storage and `resolveCSSCustomPropertyWithCycle` lookup: names are used as exact map keys and are not case-folded; CSS escape decoding preserves case.
+- [x] Add `TestCSSCustomPropertyNamesAreCaseSensitive` in root `css_test.go`, covering `--Tone` vs `--tone`, consumer lookups, mismatched-case fallback, and escaped-name decoding.
+- [x] No implementation change indicated by audit; exact-key lookup already preserves case.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `ea5310fb84ab100417bbcb62460d5a27ba6a43d2` checked; workflow runs: Go queued [50427313991](https://github.com/jilieryuyi/go-headless/actions/runs/50427313991).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
