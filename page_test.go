@@ -1121,3 +1121,45 @@ func TestPageFailedScriptNavigationPreservesCommittedLifecycleState(t *testing.T
 		t.Fatalf("failed candidate events: OnChange=%d OnLoad=%d, want both 0", changeCalls, loadCalls)
 	}
 }
+
+
+func TestPageNewNavigationCancelsSupersededRequest(t *testing.T) {
+	slowStarted := make(chan struct{})
+	slowCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/slow":
+			close(slowStarted)
+			<-r.Context().Done()
+			close(slowCanceled)
+		case "/fast":
+			_, _ = w.Write([]byte(`<html><head><title>fast</title></head><body></body></html>`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	slowResult := make(chan error, 1)
+	go func() { slowResult <- page.Navigate(context.Background(), server.URL+"/slow") }()
+	<-slowStarted
+	if err := page.Navigate(context.Background(), server.URL+"/fast"); err != nil {
+		t.Fatalf("Navigate(fast): %v", err)
+	}
+	select {
+	case <-slowCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded HTTP request was not canceled")
+	}
+	if err := <-slowResult; err == nil {
+		t.Fatal("superseded slow navigation succeeded, want cancellation error")
+	}
+	if title, err := page.Title(); err != nil || title != "fast" {
+		t.Fatalf("final title = %q, err = %v; want fast", title, err)
+	}
+}
