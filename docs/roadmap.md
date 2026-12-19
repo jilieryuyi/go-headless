@@ -6737,13 +6737,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [Stage 616 — CSS :nth-child() nested forgiving filter semantics](development/616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md)
 
 
-### Stage 616 — Repeated CSS selector serialization idempotence
-**Status: PLANNED**
+### Stage 618 — CSS selector serialization idempotence
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Identified repeated parse/serialize cycles as a useful regression guard for escaped selector serialization.
-- [ ] Add colocated coverage for escaped identifiers, attribute names/values, and nested functional selectors.
-- [ ] Assert stable canonical output, matching, specificity, and computed-style cascade across repeated cycles.
-- Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](development/616-stage-2-css-selector-serialization-idempotence.md).
+- [x] Reconciled the existing three-cycle escaped-selector idempotence test with the correct stage number.
+- [x] Asserted canonical output stability, matching, specificity, and computed-style cascade.
+- Detailed record: [618-stage-2-css-selector-serialization-idempotence.md](development/618-stage-2-css-selector-serialization-idempotence.md).
 
 ## Recent CSS selector progress — Stage 617
 
@@ -6769,3 +6768,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add colocated invalid-UTF-8 nested \`:is()\` filter coverage.
 - [ ] Verify reverse sibling counting, serialization round-trip, specificity, and computed style.
 - Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](development/618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
+
+## Recent CSS selector progress — Stage 619
+
+- [x] Added repeated serialization coverage for namespace-qualified attributes and comment token boundaries inside `:is()`.
+- [x] Covered quoted comment-like text and escaped plus characters in attribute values.
+- [x] Asserted four-cycle canonical stability, matching, specificity, and computed style.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
+- [Stage 619 — CSS namespaced comment selector serialization idempotence](development/619-stage-2-css-namespaced-comment-selector-idempotence.md)
