@@ -15,12 +15,12 @@ Verify cycle detection when one element contains multiple independent dependency
 
 ## Progress
 
-- [ ] Audit DFS traversal state across multiple cyclic components.
-- [ ] Add multi-component, one-way-link, fallback-consumer, and disconnected-property regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a focused regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `findCSSCustomPropertyCycles`: completed nodes remain state=2, while each active DFS path is tracked separately; back-edges mark only the active path segment belonging to that cycle.
+- [x] Add `TestCSSMultipleCustomPropertyCycleComponentsAreIsolated` in root `css_test.go`, covering two disjoint two-node cycles, a one-way edge between them, downstream fallback consumers, and a disconnected inherited reference.
+- [x] No implementation change indicated by source audit; DFS state/path handling is designed to distinguish completed components and active cycles.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `93e20c0b175c14ea1394bae19f329f4fb9edc9cc` checked; workflow runs: Go queued [50428235162](https://github.com/jilieryuyi/go-headless/actions/runs/50428235162); CSS has relative-selector fuzz queued [50428235187](https://github.com/jilieryuyi/go-headless/actions/runs/50428235187).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
