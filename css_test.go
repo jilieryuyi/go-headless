@@ -12490,7 +12490,7 @@ func TestCSSCustomPropertyNamesAreCaseSensitive(t *testing.T) {
 			#case-sensitive {
 				--Tone: teal;
 				--tone: crimson;
-				--escaped-Tone: var(--T\\6f ne);
+				--escaped-Tone: var(--T\6f ne);
 				--mismatch: var(--TONE, fallback);
 				color: var(--Tone);
 				background-color: var(--tone);
