@@ -8862,3 +8862,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go Test/Vet [50492254697](https://github.com/jilieryuyi/go-headless/actions/runs/50492254697) passed on all three platforms.
 - [ ] CSS fuzz [50492254576](https://github.com/jilieryuyi/go-headless/actions/runs/50492254576) remains in progress.
 - Detailed record: [738-stage-2-css-dir-live-mutation.md](development/738-stage-2-css-dir-live-mutation.md).
+
+
+
+### Stage 739 — CSS :dir() live mutation in composed selectors
+- [x] Verify `:is()` / `:not()` direction matching updates after text mutation.
+- [x] Verify relational `:has()` and filtered `:nth-child(... of ...)` reevaluate current directionality.
+- [x] Keep tests in root `css_test.go`; no production correction required.
+- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- Detailed record: [739-stage-2-css-dir-live-functional-mutation.md](development/739-stage-2-css-dir-live-functional-mutation.md).
