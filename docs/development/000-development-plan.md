@@ -3660,3 +3660,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact-head Go and CSS fuzz CI results pending; CI does not block Stage 485.
 - Detailed record: [484-stage-2-css-var-escaped-identifiers-comments.md](development/484-stage-2-css-var-escaped-identifiers-comments.md).
+
+
+## Incremental development plan — Stage 485
+
+### Stage 485 — Exercise comment-elided var identifiers through computed styles
+**Status: PLANNED**
+
+- [ ] Add full stylesheet/computed-style coverage for embedded-comment and escaped `var()` identifiers.
+- [ ] Verify nested fallback dependency discovery and cycle handling through the same forms.
+- [ ] Keep CSS implementation and tests together in root `css.go` / `css_test.go`.
+- [ ] Record validation and exact-head CI independently; CI does not block Stage 486.
+- Detailed record: [485-stage-2-css-var-commented-identifiers-computed-style.md](development/485-stage-2-css-var-commented-identifiers-computed-style.md).
