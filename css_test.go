@@ -15038,3 +15038,31 @@ func TestCSSHasParserRejectsNestedHasWithoutLiteralFalsePositives(t *testing.T) 
 		}
 	}
 }
+
+
+// TestCSSSelectorTokenizerRejectsUnterminatedComments ensures malformed
+// comments cannot make a valid selector prefix appear successfully tokenized.
+func TestCSSSelectorTokenizerRejectsUnterminatedComments(t *testing.T) {
+	for _, selector := range []string{
+		`.child /* unterminated`,
+		`> .child /* unterminated`,
+		`:is(.child /* unterminated)`,
+	} {
+		if tokens, ok := tokenizeCSSSelector(selector); ok {
+			t.Errorf("tokenizeCSSSelector(%q) = %#v, true; want unterminated-comment rejection", selector, tokens)
+		}
+	}
+	for _, selector := range []string{
+		`/* leading */ > .child`,
+		`> /* between */ .child`,
+		`.child/* trailing */`,
+		`.parent/* adjacent */.child`,
+	} {
+		if tokens, ok := tokenizeCSSSelector(selector); !ok {
+			t.Errorf("tokenizeCSSSelector(%q) = nil, false; want valid comment handling", selector)
+		}
+	}
+	if _, ok := parseCSSRelativeSelectorList(`> .child /* unterminated`); ok {
+		t.Error("parseCSSRelativeSelectorList accepted an unterminated comment")
+	}
+}
