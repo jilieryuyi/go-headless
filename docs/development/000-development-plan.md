@@ -6909,3 +6909,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Go Test/Vet [50490983842](https://github.com/jilieryuyi/go-headless/actions/runs/50490983842) and CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) passed.
 - Test commit: `8b54de3385b0e66cdb07bacfbc7169d413a535b4`.
 - Detailed record: [734-stage-2-css-dir-css-direction-independence.md](734-stage-2-css-dir-css-direction-independence.md).
+
+
+## Incremental development plan — Stage 737
+
+- [ ] Add empty and neutral-only default-auto `bdi` cases under an RTL ancestor; verify LTR fallback.
+- [ ] Add mixed-script and neutral-prefix cases for `bdi` first-strong ordering.
+- [ ] Keep tests in root `css_test.go`; only modify production code for a reproduced mismatch.
+- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- Detailed record: [737-stage-2-css-dir-bdi-auto-fallback.md](737-stage-2-css-dir-bdi-auto-fallback.md).
