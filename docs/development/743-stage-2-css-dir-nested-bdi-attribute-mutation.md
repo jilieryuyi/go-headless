@@ -1,6 +1,6 @@
 # Stage 743 — CSS `:dir()` nested `bdi` attribute mutation isolation
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head CI queued**
 
 ## Context
 
@@ -24,5 +24,11 @@ Stage 742 covers text-node mutations across nested `bdi` boundaries. This stage 
 ## Progress
 
 - [x] Plan archived before implementation.
-- [ ] Add nested-`bdi` attribute-mutation regression.
+- [x] Add nested-`bdi` attribute-mutation regression in root `css_test.go` (test commit `4a02de8f387c63d8d6d8e7925eabfcc3aa58c0e1`).
 - [ ] Record exact-head CI outcomes.
+
+
+## CI
+
+- [ ] Go Test/Vet [50493966546](https://github.com/jilieryuyi/go-headless/actions/runs/50493966546) queued.
+- [ ] CSS fuzz [50493966566](https://github.com/jilieryuyi/go-headless/actions/runs/50493966566) queued.
