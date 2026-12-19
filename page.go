@@ -126,7 +126,10 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	for range pendingChanges {
 		p.notifyChange(doc)
 	}
-	for _, callback := range append([]func(*Page){}, p.onLoad...) { callback(p) }
+	p.jsMu.Lock()
+	loadCallbacks := append([]func(*Page){}, p.onLoad...)
+	p.jsMu.Unlock()
+	for _, callback := range loadCallbacks { callback(p) }
 	return nil
 }
 
@@ -174,57 +177,62 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 
 // Document returns the page's current document.
 func (p *Page) Document() *Document {
-	if p == nil {
-		return nil
-	}
+	if p == nil { return nil }
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
 	return p.document
 }
 
 // Title returns the text content of the first title element.
 func (p *Page) Title() (string, error) {
-	if p == nil || p.document == nil {
-		return "", errors.New("goheadless: page has no document")
-	}
+	if p == nil { return "", errors.New("goheadless: page has no document") }
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
+	if p.document == nil { return "", errors.New("goheadless: page has no document") }
 	return p.document.Title(), nil
 }
 
 // URL returns the final URL after redirects, or an empty string before navigation.
 func (p *Page) URL() string {
-	if p == nil || p.current == nil {
-		return ""
-	}
+	if p == nil { return "" }
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
+	if p.current == nil { return "" }
 	return p.current.String()
 }
 
 // StatusCode returns the last navigation's HTTP status code, or zero before navigation.
 func (p *Page) StatusCode() int {
-	if p == nil {
-		return 0
-	}
+	if p == nil { return 0 }
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
 	return p.status
 }
 
 // ResponseHeaders returns a defensive copy of the last navigation's response headers.
 func (p *Page) ResponseHeaders() http.Header {
-	if p == nil || p.headers == nil {
-		return make(http.Header)
-	}
+	if p == nil { return make(http.Header) }
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
+	if p.headers == nil { return make(http.Header) }
 	return p.headers.Clone()
 }
 
 // HTML serializes the current document as HTML.
 func (p *Page) HTML() (string, error) {
-	if p == nil || p.document == nil {
-		return "", errors.New("goheadless: page has no document")
-	}
+	if p == nil { return "", errors.New("goheadless: page has no document") }
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
+	if p.document == nil { return "", errors.New("goheadless: page has no document") }
 	return p.document.HTML()
 }
 
 // Layout calculates the page's initial block-flow geometry using its configured viewport.
 func (p *Page) Layout() ([]*LayoutBox, error) {
-	if p == nil || p.document == nil {
-		return nil, errors.New("goheadless: page has no document")
-	}
+	if p == nil { return nil, errors.New("goheadless: page has no document") }
+	p.jsMu.Lock()
+	defer p.jsMu.Unlock()
+	if p.document == nil { return nil, errors.New("goheadless: page has no document") }
 	return p.document.Layout(p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
 }
 
@@ -232,25 +240,41 @@ func (p *Page) Layout() ([]*LayoutBox, error) {
 // its HTML, executed supported classic scripts, and installed its Document.
 // Module scripts and browser event-loop scheduling are not supported yet.
 func (p *Page) OnLoad(callback func(*Page)) {
-	if p != nil && callback != nil { p.onLoad = append(p.onLoad, callback) }
+	if p == nil || callback == nil { return }
+	p.jsMu.Lock()
+	p.onLoad = append(p.onLoad, callback)
+	p.jsMu.Unlock()
 }
 
 // OnChange registers a callback invoked after a mutation through the public DOM
 // APIs changes this page's current document.
 func (p *Page) OnChange(callback func(*Document)) {
-	if p != nil && callback != nil { p.onChange = append(p.onChange, callback) }
+	if p == nil || callback == nil { return }
+	p.jsMu.Lock()
+	p.onChange = append(p.onChange, callback)
+	p.jsMu.Unlock()
 }
 
 // OnRequest registers a callback invoked after a navigation or external classic
 // script response is received and buffered. Each callback receives a readable
 // response-body snapshot; its reads or Close calls do not affect the consumer.
 func (p *Page) OnRequest(callback func(*http.Request, *http.Response)) {
-	if p != nil && callback != nil { p.onRequest = append(p.onRequest, callback) }
+	if p == nil || callback == nil { return }
+	p.jsMu.Lock()
+	p.onRequest = append(p.onRequest, callback)
+	p.jsMu.Unlock()
 }
 
 func (p *Page) notifyChange(document *Document) {
-	if p == nil { return }
-	for _, callback := range append([]func(*Document){}, p.onChange...) { callback(document) }
+	if p == nil || document == nil { return }
+	p.jsMu.Lock()
+	if p.document != document {
+		p.jsMu.Unlock()
+		return
+	}
+	callbacks := append([]func(*Document){}, p.onChange...)
+	p.jsMu.Unlock()
+	for _, callback := range callbacks { callback(document) }
 }
 
 func (p *Page) notifyRequest(request *http.Request, response *http.Response, body []byte) {
@@ -261,7 +285,10 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 	if response.Request != nil {
 		request = response.Request
 	}
-	for _, callback := range append([]func(*http.Request, *http.Response){}, p.onRequest...) {
+	p.jsMu.Lock()
+	callbacks := append([]func(*http.Request, *http.Response){}, p.onRequest...)
+	p.jsMu.Unlock()
+	for _, callback := range callbacks {
 		requestSnapshot := request.Clone(request.Context())
 		responseSnapshot := new(http.Response)
 		*responseSnapshot = *response
