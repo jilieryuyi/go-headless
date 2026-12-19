@@ -20582,3 +20582,38 @@ func TestCSSNamespacedCommentSelectorSerializationIdempotence(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNthLastChildNestedForgivingFilterRoundTrip(t *testing.T) {
+	invalid := string([]byte{0xff})
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
+	first := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+	last := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+	parent.AppendChild(first)
+	parent.AppendChild(last)
+
+	source := ":nth-last-child(1 of :is(." + invalid + ", .valid))"
+	original := parseCSS(source+` { color: darkred; }`, 0)
+	if len(original) != 1 || !original[0].selectors[0].matches(last) || original[0].selectors[0].matches(first) {
+		t.Fatalf("original nested nth-last-child selector did not select only the last matching sibling")
+	}
+	serialized := serializeCSSSelectorList(original[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: darkred; }`, 0)
+	if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(last) || roundTrip[0].selectors[0].matches(first) {
+		t.Fatalf("round-trip selector %q changed filtered last-child matching", serialized)
+	}
+	if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+	if got := computeNodeStyle(last, roundTrip)["color"]; got != "darkred" {
+		t.Errorf("round-trip computed color = %q, want darkred", got)
+	}
+}
