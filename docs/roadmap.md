@@ -8239,3 +8239,20 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep tests in root `css_test.go`; change production code only for a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [702-stage-2-css-scope-functional-and-has-boundaries.md](development/702-stage-2-css-scope-functional-and-has-boundaries.md).
+
+
+### Stage 700 final verification
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50470883988](https://github.com/jilieryuyi/go-headless/actions/runs/50470883988)).
+- [x] Bounded CSS relative-selector fuzz passed (run [50470883971](https://github.com/jilieryuyi/go-headless/actions/runs/50470883971)).
+- [x] Stage 700 accepted and archived.
+
+### Stage 701 verification update
+- [x] Bounded CSS relative-selector fuzz passed (run [50470783722](https://github.com/jilieryuyi/go-headless/actions/runs/50470783722)).
+- [ ] Go run [50470783770](https://github.com/jilieryuyi/go-headless/actions/runs/50470783770) ran against pre-correction commit `9c790f8023e2ea2af5fa58593e82f2a276c00580` and failed only because Stage 700's stale expected specificity was still present.
+- [x] Corrected the expectation in commit `7313c61456f58ba07d6201769e5077b4c947ec1c`; corrected-head validation is queued in run [50471238254](https://github.com/jilieryuyi/go-headless/actions/runs/50471238254).
+
+### Stage 702 implementation checkpoint
+- [x] Added document-root `:scope` coverage through direct, functional, and relative `:has()` selectors in root `css_test.go`.
+- [x] Covered matching, non-matching descendants, specificity, cascade, and serialization round-trip/idempotence.
+- [x] No production defect demonstrated by source inspection; no `css.go` change made.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz queued in runs [50471238254](https://github.com/jilieryuyi/go-headless/actions/runs/50471238254) and [50471238222](https://github.com/jilieryuyi/go-headless/actions/runs/50471238222).
