@@ -8550,3 +8550,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 712 validation correction
 - [x] CSS fuzz run [50484961126](https://github.com/jilieryuyi/go-headless/actions/runs/50484961126) passed all five bounded fuzz steps.
 - [ ] Go CI run [50484961093](https://github.com/jilieryuyi/go-headless/actions/runs/50484961093) failed on the earlier test assertion; no exact-head successful run is available yet. Continue without blocking development.
+
+
+### Stage 714 — CSS :lang() foreign-content relational composition
+- [ ] Combine SVG/HTML language inheritance and attribute precedence with :has() and filtered nth-child selectors.
+- [ ] Cover exact-case foreign lang, XML-namespaced xml:lang, and explicit empty language reset.
+- [ ] Verify cascade and serialization round-trip; keep tests in root css_test.go.
+- [ ] Track exact-head Go test/vet and CSS fuzz independently.
+- Detailed record: [714-stage-2-css-lang-foreign-content-relational-composition.md](development/714-stage-2-css-lang-foreign-content-relational-composition.md).
