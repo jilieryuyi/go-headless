@@ -1214,6 +1214,10 @@ func findCSSFunctionEnd(source string, open int) int {
 	stack := []byte{'('}
 	var quote byte
 	for i := open + 1; i < len(source); i++ {
+		if next, comment := skipCSSComment(source, i); comment {
+			i = next - 1
+			continue
+		}
 		ch := source[i]
 		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
