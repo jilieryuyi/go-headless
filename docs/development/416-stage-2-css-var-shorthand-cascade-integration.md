@@ -15,9 +15,10 @@ Verify that substituted component values are validated and expanded as shorthand
 ## Progress
 
 - [x] Audited current deferred shorthand expansion and candidate application in computed-style construction.
-- [ ] Add computed-style cascade regressions for invalid and valid substituted shorthand values.
-- [ ] Fix any demonstrated defect; record Go CI and CSS fuzz independently. CI does not block Stage 417.
+- [x] Add `TestCSSVarBackedShorthandExpansionRespectsValidityAndCascadeOrder` in root `css_test.go` (`a93f668`) covering invalid five-component substitution, later valid shorthand precedence, and later longhand precedence.
+- [x] Audited the existing deferred expansion/candidate application path; no implementation defect established by source inspection, so no speculative `css.go` change was made.
+- [ ] Go CI [50421501713](https://github.com/jilieryuyi/go-headless/actions/runs/50421501713) and CSS fuzz [50421501634](https://github.com/jilieryuyi/go-headless/actions/runs/50421501634) are queued for test commit `a93f668`. Local Go tests/vet have not been run. CI does not block Stage 417.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
