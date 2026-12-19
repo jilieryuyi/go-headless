@@ -6893,3 +6893,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added valid neighboring formulas and comment normalization cases to guard against over-rejection.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 628 — Reject malformed CSS An+B formulas](development/628-stage-2-css-reject-malformed-nth-anb-formulas.md)
+
+
+## Recent CSS selector progress — Stage 629
+
+- [x] Added regression coverage for rejecting `of` filters on `:nth-of-type()` / `:nth-last-of-type()`.
+- [x] Covered valid nth-child filter clauses, nested/quoted `of` tokens, comment boundaries, and malformed forms.
+- [x] Asserted selector round-trip and computed-style application.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [Stage 629 — CSS nth-of-type filter-clause grammar](development/629-stage-2-css-nth-of-type-filter-clause-grammar.md)
