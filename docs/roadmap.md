@@ -6974,3 +6974,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS.
 - [ ] CSS relative-selector fuzz remains pending.
+
+
+## Recent CSS selector progress — Stage 636
+
+- [x] Added structural pseudo-class coverage with mixed text/comment/element siblings.
+- [x] Covered first/last/only child, first/last-of-type, nested `:has()`, `:is()`, and `:where()`.
+- [x] Asserted specificity, serialization round-trip, and computed styles.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [Stage 636 — Structural sibling pseudo-classes with mixed node siblings](development/636-stage-2-css-structural-pseudos-mixed-siblings.md)
