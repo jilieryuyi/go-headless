@@ -1,6 +1,6 @@
 # Stage 723 — CSS :dir() invalid attribute fallback
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
