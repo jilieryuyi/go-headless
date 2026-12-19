@@ -6123,3 +6123,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Corrected-head Go run `50465673816` passed all platforms for child/descendant cases.
 - [x] Adjacent-sibling test exposed `:has()` region classification using the synthetic leading combinator; fixed effective-leading-combinator classification (commit `0838710`).
 - [ ] Latest exact-head Go/vet and CSS fuzz runs `50465913074` / `50465913086` pending.
+
+
+### Stage 660 corrected-head validation
+- [x] Go test/vet passed on all three platforms after the adjacent-sibling region fix (run `50465913074`).
+- [ ] Bounded CSS fuzz run `50465913086` remains in progress.
