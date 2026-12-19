@@ -13,11 +13,13 @@ Extend CSS selector parser regression coverage for escaped structural characters
 
 ## Progress
 - [x] Inspected Stage 520 implementation and current parser/tokenizer behavior.
-- [ ] Add regression matrix for escaped structural punctuation and malformed nested selectors.
-- [ ] Fix any demonstrated parser defect, if present.
+- [x] Added a regression matrix for escaped comma, parentheses, brackets, braces, and combinators in identifiers.
+- [x] Added crossed/mismatched nested-delimiter rejection cases.
+- [x] Added tokenization coverage proving an escaped combinator stays in the identifier while a real combinator remains structural.
+- [x] Kept all CSS tests in root `css_test.go` beside the CSS module tests.
+- [x] No production-code defect was demonstrated; production code was left unchanged.
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Trigger and inspect exact-commit CI; failures or queued jobs do not stop subsequent stages.
-- [ ] Archive implementation/validation outcome and update `docs/roadmap.md`.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
