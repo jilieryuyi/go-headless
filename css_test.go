@@ -27212,6 +27212,8 @@ func TestCSSLangComposesThroughHasAndFilteredNthChild(t *testing.T) {
 	}{
 		{"section:has(> p:lang(en))", "english", true},
 		{"section:has(> p:lang(fr))", "english", true},
+		{"section:has(> p:lang(\"\"))", "english", true},
+		{"section:has(> p:lang(\"\"))", "other", false},
 		{"section:has(> p:lang(en))", "other", true},
 		{"section:has(> p:lang(fr))", "other", true},
 		{"section:has(> p:nth-child(2 of :lang(en)))", "english", true},
