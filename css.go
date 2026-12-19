@@ -2529,6 +2529,16 @@ func cssResolvedDirection(node *xhtml.Node) string {
 		if current.Namespace == "" && asciiLower(current.Data) == "bdi" {
 			return cssFirstStrongDirection(current)
 		}
+		// The HTML Telephone state is LTR when dir is Undefined (missing
+		// or invalid), regardless of the inherited direction.
+		if current.Namespace == "" && asciiLower(current.Data) == "input" {
+			for _, attr := range current.Attr {
+				if attr.Namespace == "" && asciiLower(attr.Key) == "type" &&
+					asciiLower(attr.Val) == "tel" {
+					return "ltr"
+				}
+			}
+		}
 	}
 	return "ltr"
 }
@@ -2546,14 +2556,12 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 			}
 		}
 		switch inputType {
-		case "hidden", "password", "checkbox", "radio", "file", "submit",
-			"image", "reset", "button", "number", "range", "color", "date",
-			"month", "week", "time", "datetime-local":
-			// These input states do not derive automatic directionality from value.
-			return "ltr"
+		case "hidden", "text", "search", "tel", "url", "email", "password",
+			"submit", "reset", "button":
+			// These states derive automatic directionality from the value.
 		default:
-			// Text, search, telephone, URL, and email states (including the
-			// invalid-value default to the text state) use the value.
+			// Other states do not derive automatic directionality from value.
+			return "ltr"
 		}
 		for _, attr := range node.Attr {
 			if attr.Namespace == "" && asciiLower(attr.Key) == "value" {
