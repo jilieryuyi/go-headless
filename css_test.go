@@ -15444,3 +15444,39 @@ func TestCSSSelectorParserPreservesCommentAndCombinatorBoundaries(t *testing.T) 
 		}
 	}
 }
+
+
+// TestCSSFunctionalPseudoClassesHandleCommentOnlyMembers verifies forgiving
+// :is()/:where() lists discard empty comment members while :not() rejects them.
+func TestCSSFunctionalPseudoClassesHandleCommentOnlyMembers(t *testing.T) {
+	for _, tc := range []struct {
+		name, source, want string
+	}{
+		{name: "is middle empty member", source: ":is(.active, /* empty */, .fallback)", want: ":is(.active, .fallback)"},
+		{name: "is trailing empty member", source: ":is(.active, /**/)", want: ":is(.active)"},
+		{name: "where middle empty member", source: ":where(.active, /* empty */, .fallback)", want: ":where(.active, .fallback)"},
+		{name: "nested forgiving list", source: ":is(:is(.active, /* nested */), .fallback)", want: ":is(:is(.active), .fallback)"},
+		{name: "not valid comment separator", source: ":not(.blocked, /* separator */ .disabled)", want: ":not(.blocked, .disabled)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := normalizeCSSCompound(tc.source)
+			if !ok || got != tc.want {
+				t.Fatalf("normalizeCSSCompound(%q) = %q, %v; want %q, true", tc.source, got, ok, tc.want)
+			}
+		})
+	}
+}
+
+// TestCSSNotRejectsCommentOnlyMembers verifies comments cannot hide empty
+// members from the unforgiving selector list used by :not().
+func TestCSSNotRejectsCommentOnlyMembers(t *testing.T) {
+	for _, source := range []string{
+		":not(/* leading */, .blocked)",
+		":not(.blocked, /* middle */, .disabled)",
+		":not(.blocked, /**/)",
+	} {
+		if got, ok := normalizeCSSCompound(source); ok {
+			t.Errorf("normalizeCSSCompound(%q) = %q, true; want rejection", source, got)
+		}
+	}
+}
