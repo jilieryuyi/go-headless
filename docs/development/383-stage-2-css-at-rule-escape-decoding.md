@@ -24,12 +24,12 @@ Recognize CSS at-rule keywords after CSS identifier escape decoding, rather than
 ## Progress
 
 - [x] Audit at-rule token scanning and identify missing CSS escape decoding and fixed-length slicing.
-- [ ] Decode CSS escapes in at-rule keyword tokens and expose the token end offset.
-- [ ] Update namespace prelude slicing to use the decoded token boundary.
-- [ ] Add colocated escaped-keyword and malformed-token regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing.
+- [x] Decode CSS escapes in at-rule keyword tokens and expose the token end offset (`cd0ffed`).
+- [x] Update namespace prelude slicing to use the decoded token boundary (`cd0ffed`).
+- [x] Add colocated escaped-keyword and malformed-token regressions in `css_test.go` (`103f8d3`).
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `103f8d33d661c8d03fa9438f490e17de61be71bf`.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-PLANNED; audit complete. Stage 382 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head validation pending. Stage 382 validation remains independently tracked.
