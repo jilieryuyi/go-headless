@@ -5562,3 +5562,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Root cause identified from Go CI: test fixture parsed type selectors rather than attribute selectors, causing wrong matching and specificity expectations.
 - [ ] Exact-head Go/vet rerun pending; this does not block Stage 635.
 - Detailed record: [623-stage-2-css-nth-child-wildcard-namespace-filters.md](623-stage-2-css-nth-child-wildcard-namespace-filters.md).
+
+
+## Incremental development plan — Stage 635
+
+- [x] Added `TestCSSNthFilterNestedHasUsesMaximumRelativeSpecificity` in root `css_test.go`.
+- [x] Covered a matching class branch and non-matching ID branch inside nested `:has()`.
+- [x] Asserted matching, maximum-branch specificity, serialization round-trip, and cascade precedence.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 636.
+- Detailed record: [635-stage-2-css-nth-filter-has-specificity.md](635-stage-2-css-nth-filter-has-specificity.md).
