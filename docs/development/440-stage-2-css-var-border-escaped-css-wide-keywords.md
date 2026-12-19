@@ -15,11 +15,11 @@ Ensure escaped CSS-wide keywords remain indivisible CSS-wide components after cu
 ## Progress
 
 - [x] Audit shows `isCSSWideKeywordComponent` compares raw source spelling, unlike the Stage 439 escaped-width classifier.
-- [ ] Add direct, variable, and fallback regression matrix.
-- [ ] Decode CSS escapes before CSS-wide keyword classification while retaining existing case-insensitive behavior.
-- [ ] Record focused/full tests and vet when execution evidence is available.
-- [ ] Record exact-head Go CI and CSS fuzz results independently.
+- [x] Add `TestCSSVarBorderShorthandRejectsEscapedCSSWideKeywordComponents` in root `css_test.go` for all five CSS-wide keywords across direct declarations, custom properties, and nested fallbacks.
+- [x] Fix `isCSSWideKeywordComponent` to decode CSS escapes before case-insensitive keyword classification.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head Go CI [50424735954](https://github.com/jilieryuyi/go-headless/actions/runs/50424735954) and CSS fuzz [50424735878](https://github.com/jilieryuyi/go-headless/actions/runs/50424735878) are queued for test commit `8827306a0d6852db25761aef82570fd6fd1d5c2f`. CI does not block Stage 441.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
