@@ -1,6 +1,6 @@
 # Stage 729 — Bound CSS `:dir(auto)` traversal memory by DOM depth
 
-**Status: IMPLEMENTED — exact-head validation pending**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
 
 ## Context
 
@@ -31,3 +31,8 @@ Stage 728 removed recursion by using an explicit LIFO stack, but it pushes every
 - [x] Stage plan archived before implementation.
 - [x] Implement depth-bounded traversal frames in `css.go` (commit `8ebb9ed8f6cf1352b7224d903ba68e5409339aa3`) and add the wide-tree regression in root `css_test.go` (commit `d6b42eb1b35b0aeee8a01f4b23017c8b78ee21b1`).
 - [ ] Verify exact-head CI and update validation status.
+
+
+## Validation checkpoint
+- [x] Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) passed on all three platforms.
+- [ ] CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) remains in progress.
