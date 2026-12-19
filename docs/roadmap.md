@@ -4870,10 +4870,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 493 — Stress cycle classification across a long chain of connected components
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Build 256 two-property cyclic components connected by one-way dependency edges.
-- [ ] Add acyclic prefix/suffix nodes and verify exact cycle membership for all 514 properties.
-- [ ] Keep tests beside `css.go` in root `css_test.go`; change production code only for a demonstrated mismatch.
-- [ ] Focused/full tests, vet, and exact-head Go/CSS Fuzz CI remain separately tracked; CI does not block Stage 494.
+- [x] Built 256 two-property cyclic components connected by one-way dependency edges.
+- [x] Added acyclic prefix/suffix nodes and verified expected cycle membership for all 514 properties.
+- [x] Kept the stress regression beside `css.go` in root `css_test.go`; no production mismatch demonstrated.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact implementation/test-head Go [50433375361](https://github.com/jilieryuyi/go-headless/actions/runs/50433375361) and CSS Fuzz [50433375430](https://github.com/jilieryuyi/go-headless/actions/runs/50433375430) are queued; CI does not block Stage 494.
 - Detailed record: [493-stage-2-css-cycle-connected-components-stress.md](development/493-stage-2-css-cycle-connected-components-stress.md).
