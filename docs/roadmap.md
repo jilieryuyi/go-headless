@@ -4274,9 +4274,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 435 — CSS variable-backed border shorthand invalid CSS-wide keyword components
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 426–434 cover width tokens, ambiguity, cascade, and fallback handling.
-- [ ] Add root `css_test.go` regressions for mixed and nested CSS-wide keywords in substituted `border` shorthand.
-- [ ] Fix only demonstrated invalidation gaps; track Go CI and CSS fuzz independently. CI does not block Stage 436.
+- [x] Add `TestCSSVarBorderShorthandRejectsMixedCSSWideKeywords` in root `css_test.go` (`7c577f4`) for mixed/nested CSS-wide keywords and valid control.
+- [x] Reject mixed `inherit`, `initial`, `unset`, `revert`, and `revert-layer` before border width expansion (`e0d728e`).
+- [ ] CI pending for implementation commit; local tests/vet not run. CI does not block Stage 436.
 - Detailed record: [435-stage-2-css-var-border-wide-keyword-components.md](development/435-stage-2-css-var-border-wide-keyword-components.md).
