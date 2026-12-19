@@ -9202,3 +9202,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Commits: [ab5eebf](https://github.com/jilieryuyi/go-headless/commit/ab5eebf125763920696018937ced91e39bf2e529), [1f03b2e](https://github.com/jilieryuyi/go-headless/commit/1f03b2e5ff8afb3f85bedde792b7e4f55d0dcc41), [651e9d2](https://github.com/jilieryuyi/go-headless/commit/651e9d220f91335bd486240d2dcd93e8182fd319).
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
 - Detailed plan: [786-stage-script-navigation-cancellation.md](development/786-stage-script-navigation-cancellation.md).
+
+
+## Stage 787 — Navigation cancellation and JavaScript runtime interruption races
+
+**Status: implementation and colocated regression test committed; exact-head CI pending**
+
+- [x] Atomically install the new navigation generation/cancel handle, then invoke the previous CancelFunc outside `navMu` to avoid running cancellation hooks under the state lock.
+- [x] Add `TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle`: a replacement navigation interrupts a non-terminating old script, and old deferred cleanup cannot clear the newer request's cancel handle.
+- [x] Document and preserve Goja interrupt watcher join ordering: wait for `watcherDone` before `ClearInterrupt` and Runtime reuse.
+- [x] Commits: [20d3769](https://github.com/jilieryuyi/go-headless/commit/20d3769ba3f09f93107c36bd8019d0ee97a75636), [c6eadb6](https://github.com/jilieryuyi/go-headless/commit/c6eadb6e10fa0e3319e583ebf7272342fa6a9ada), [34459d1](https://github.com/jilieryuyi/go-headless/commit/34459d1fb1ed4187dd5210018f7df5f024e0d47a).
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
+- Detailed plan: [787-stage-navigation-runtime-interruption-races.md](development/787-stage-navigation-runtime-interruption-races.md).
