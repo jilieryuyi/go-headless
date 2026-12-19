@@ -17518,3 +17518,44 @@ func TestCSSFunctionalNamespaceCommentSpecificity(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSAttributeNamespaceNameNormalizationWithComments verifies comment
+// boundaries and escaped local names preserve namespace-specific case rules.
+func TestCSSAttributeNamespaceNameNormalizationWithComments(t *testing.T) {
+	svg := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Namespace: "svg",
+		Attr: []xhtml.Attribute{{Namespace: "urn:svg", Key: "viewBox", Val: "0 0 10 10"}},
+	}
+	html := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "DATA-STATE", Val: "active"}},
+	}
+	rules := parseCSS(
+		`@namespace svg "urn:svg";`+
+			`svg|use[svg/**/|viewBox] { color: red; }`+
+			`svg|use[svg/**/|viewbox] { color: blue; }`+
+			`svg|use[svg/**/|view\42 ox] { border-color: green; }`+
+			`div[data\2d state] { outline-color: purple; }`,
+		0,
+	)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+	for index, tc := range []struct {
+		node *xhtml.Node
+		want bool
+	}{
+		{svg, true},
+		{svg, false},
+		{svg, true},
+		{html, true},
+	} {
+		if got := rules[index].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("rule %d selector %q matched = %v, want %v", index, rules[index].selectors[0].parts, got, tc.want)
+		}
+	}
+}
