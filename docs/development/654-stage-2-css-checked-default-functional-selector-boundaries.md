@@ -15,6 +15,6 @@
 
 ## Progress
 - [x] Record this plan before implementation.
-- [ ] Add regression test(s) to root `css_test.go`.
-- [ ] Update master plan and roadmap.
+- [x] Add regression test(s) to root `css_test.go`.
+- [x] Update master plan and roadmap.
 - [ ] Verify exact-head CI and bounded CSS fuzz; record outcomes.
