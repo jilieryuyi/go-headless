@@ -23965,3 +23965,57 @@ func TestCSSHasMixedDescendantAndGeneralSiblingScopeBranches(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSHasAdjacentAndGeneralSiblingScopeBranches verifies that adjacent
+// sibling branches remain restricted to the first element sibling even when
+// a general-sibling branch causes later sibling regions to be traversed.
+func TestCSSHasAdjacentAndGeneralSiblingScopeBranches(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+		#both:has(:scope + .adjacent, :scope ~ .later) { color: red; }
+		#adjacent-only:has(:scope + .adjacent, :scope ~ .later) { outline-color: green; }
+		#general-only:has(:scope + .adjacent, :scope ~ .later) { border-top-color: blue; }
+	</style></head><body>
+		<div id="both"></div><aside class="adjacent"></aside><p class="later"></p>
+		<div id="adjacent-only"></div><aside class="adjacent"></aside><p></p>
+		<div id="general-only"></div><aside></aside><p class="later"></p>
+		<div id="neither"></div><aside></aside><p></p>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := parseCSS(`:has(:scope + .adjacent, :scope ~ .later) { color: red; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatal("adjacent/general-sibling selector did not parse")
+	}
+	for _, tc := range []struct {
+		id string
+		want bool
+	}{
+		{id: "both", want: true},
+		{id: "adjacent-only", want: true},
+		{id: "general-only", want: true},
+		{id: "neither", want: false},
+	} {
+		node := findCSSMatch(doc.root, "#"+tc.id)
+		if node == nil {
+			t.Fatalf("missing fixture #%s", tc.id)
+		}
+		if got := rules[0].selectors[0].matches(node); got != tc.want {
+			t.Errorf("mixed sibling selector matches #%s = %v, want %v", tc.id, got, tc.want)
+		}
+	}
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#both", "color", "red"},
+		{"#adjacent-only", "outline-color", "green"},
+		{"#general-only", "border-top-color", "blue"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
