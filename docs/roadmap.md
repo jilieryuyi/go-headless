@@ -9190,3 +9190,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implementation [4ec9a4a](https://github.com/jilieryuyi/go-headless/commit/4ec9a4a0e1a2d9fb920a88cf0bf6636dc8a22f02), [cad6b15](https://github.com/jilieryuyi/go-headless/commit/cad6b15104e1ba94823c0e14053e342f32c86d34); test [3ad8ad0](https://github.com/jilieryuyi/go-headless/commit/3ad8ad0790b0d50dc43ea5a36a5e09cb34056244); docs [0ab32d1](https://github.com/jilieryuyi/go-headless/commit/0ab32d162018508e3399d82457464f00d03cd041).
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
 - Detailed plan: [785-stage-navigation-cancellation-semantics.md](development/785-stage-navigation-cancellation-semantics.md).
+
+
+## Stage 786 — Script navigation cancellation and request-event consistency
+
+**Status: generation propagation and colocated regression tests committed; exact-head CI pending**
+
+- [x] Propagate navigation generation through document scripts and external script fetching, fixing the stale three-argument `notifyRequest` integration call.
+- [x] Scope external-script OnRequest callbacks to the owning navigation generation.
+- [x] Add `TestPageExternalScriptRequestNotificationUsesNavigation` and `TestPageCallerCancellationInterruptsScriptExecution` in root `page_test.go`.
+- [x] Commits: [ab5eebf](https://github.com/jilieryuyi/go-headless/commit/ab5eebf125763920696018937ced91e39bf2e529), [1f03b2e](https://github.com/jilieryuyi/go-headless/commit/1f03b2e5ff8afb3f85bedde792b7e4f55d0dcc41), [651e9d2](https://github.com/jilieryuyi/go-headless/commit/651e9d220f91335bd486240d2dcd93e8182fd319).
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
+- Detailed plan: [786-stage-script-navigation-cancellation.md](development/786-stage-script-navigation-cancellation.md).
