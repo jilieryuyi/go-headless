@@ -12,11 +12,12 @@ Verify comment-only members are discarded in forgiving `:is()` and `:where()` ar
 
 ## Progress
 - [x] Inspected functional pseudo-class normalization and the forgiving/unforgiving parser call sites.
-- [ ] Add normalization regression tests for `:is()`, `:where()`, and `:not()`.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added `:is()` and `:where()` middle/trailing comment-only member tests; valid branches are preserved after normalization.
+- [x] Added nested forgiving `:is()` coverage.
+- [x] Added valid comment-separator and invalid leading/middle/trailing empty-member tests for unforgiving `:not()`.
+- [x] No production-code defect demonstrated; production code remains unchanged.
+- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; CI failure/queue delays do not block Stage 529.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
