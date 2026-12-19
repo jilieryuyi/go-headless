@@ -1,25 +1,29 @@
-# Stage 502 — Preserve empty custom properties and invalidate empty var() substitutions
+# Stage 502 — Preserve empty custom properties and CSS string/comment boundaries
 
 ## Goal
 
-Correct the distinction between a missing custom property and a present custom property whose computed value is empty. Preserve empty custom-property declarations, suppress var() fallbacks for present-empty values, and treat an empty substituted value as invalid at computed-value time for ordinary declarations and shorthands.
+Correct two closely related CSS custom-property pipeline defects surfaced by Stage 501 CI: preserve present-empty custom properties and prevent comment-like text inside quoted strings from truncating stylesheet blocks.
 
 ## Planned changes
 
-- Audit declaration parsing for empty values on custom properties versus ordinary properties.
-- Verify custom-property inheritance and fallback behavior for missing, present-empty, and explicit empty-fallback cases.
-- Ensure an empty substitution does not overwrite an ordinary property's initial/inherited value or expand a shorthand into empty components.
+- Preserve empty custom-property values while continuing to reject empty ordinary declarations.
+- Treat empty ordinary-property `var()` substitutions as invalid at computed-value time.
+- Ensure stylesheet block scanning honors quote state before comment recognition.
 - Keep all CSS regressions in root `css_test.go` beside `css.go`.
-- Run exact-head Go and CSS Fuzz CI; failures do not block Stage 503.
+- Record exact-head Go and CSS Fuzz CI; CI failures do not block Stage 503.
 
 ## Progress
 
-- [x] Stage 501 fixed map-order-dependent variable-backed shorthand expansion and added repeated-computation regression coverage.
-- [x] Go [50436770602](https://github.com/jilieryuyi/go-headless/actions/runs/50436770602) still reports `TestCSSVarEmptyFallbackAndPresentEmptyCustomProperty` and `TestCSSVarEmptySubstitutionDoesNotExpandShorthandsOrOverrideLonghands` on Ubuntu/Windows, isolating empty-value semantics as the next coherent defect.
-- [ ] Implement present-empty custom-property parsing and empty substitution invalidation.
-- [ ] Add/adjust focused tests for inline and stylesheet declarations, inheritance, fallback suppression, and shorthand behavior.
-- [ ] Record exact-head Go and CSS Fuzz outcomes.
+- [x] Stage 501 Go [50436770602](https://github.com/jilieryuyi/go-headless/actions/runs/50436770602) isolated present-empty custom-property failures after the shorthand cascade correction.
+- [x] Preserved empty/whitespace-only custom-property declarations in `parseCSSDeclarationsWithoutCommentRemoval`, while rejecting empty ordinary declarations.
+- [x] Made empty ordinary-property `var()` substitutions invalid at computed-value time, preserving modeled initial/inherited values.
+- [x] Added `TestParseCSSDeclarationsPreservesEmptyCustomProperties` in root `css_test.go`; existing end-to-end empty-fallback and shorthand tests remain colocated.
+- [x] Fixed `findCSSBlockEnd` so quoted comment-like text is not treated as a comment.
+- [x] Added `TestCSSBlockEndPreservesCommentMarkersInsideStrings` in root `css_test.go`.
+- [x] Stage 502 Go [50436707047](https://github.com/jilieryuyi/go-headless/actions/runs/50436707047) failed on Ubuntu/Windows; the new direct scanner assertion had an off-by-one expected index, corrected in commit `b9b392facb1b63225ae8dd7ddf8b4f0da68c55b9`. The same run showed unrelated namespace, overflow, escaped-token, and malformed-var failures.
+- [ ] Focused/full tests and vet not run locally in this environment.
+- [ ] Exact-head Go/CSS Fuzz validation for the combined Stage 502 code/test head is pending; no later exact-head run is available yet.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING. Proceed to Stage 503 regardless of CI outcome.
