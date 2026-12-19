@@ -3559,10 +3559,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 448
 
 ### Stage 448 — CSS var() fallback tokenization and cross-block cascade
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Cover empty/comment-only nested fallback payloads in shorthand contexts.
-- [ ] Verify comment/token boundaries and nested commas through var() substitution.
-- [ ] Verify shorthand source order, importance, and longhand overrides across multiple style blocks.
-- [ ] Keep tests in root `css_test.go`; CI does not block Stage 449.
+- [x] Add `TestCSSVarBackedShorthandFallbackCommentsAndEmptyPayloads` in root `css_test.go`, covering nested fallback comments, token separation, comment-only empty fallback, and empty nested fallback.
+- [x] Add `TestCSSVarBackedShorthandCascadeAcrossStyleBlocks`, covering later style-block shorthand order, `!important`, later longhand overrides, and invalid later shorthand recovery.
+- [x] Review existing resolver and cascade implementation; the added cases map to existing comment-aware substitution and candidate ordering, so no implementation change was justified without test execution evidence.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head CI: no workflow run for test commit `92db7e00a592e8221fc20141ffc83fa28bc8ae8e` returned yet. Recent Go workflows for earlier documentation commits remain queued; CI does not block Stage 449.
 - Detailed record: [448-stage-2-css-var-fallback-tokenization-cross-block-cascade.md](development/448-stage-2-css-var-fallback-tokenization-cross-block-cascade.md).
