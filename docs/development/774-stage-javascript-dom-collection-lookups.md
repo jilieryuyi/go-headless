@@ -1,6 +1,6 @@
 # Stage 774 — Expose live DOM collection lookups to JavaScript
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-head CI pending**
 
 ## Context
 
@@ -8,10 +8,10 @@ The Go DOM already implements `GetElementsByTagName` and `GetElementsByClassName
 
 ## Acceptance criteria
 
-- [ ] Expose `document.getElementsByClassName` as an ordered array-like result using the bridge's existing element wrappers.
-- [ ] Expose `element.getElementsByTagName` and `element.getElementsByClassName`, excluding the receiver in accordance with the Go DOM API.
-- [ ] Keep lookup results in document order and preserve wrapper identity for repeated references.
-- [ ] Add JavaScript integration tests beside the other page/script lifecycle tests in `page_test.go`.
+- [x] Expose `document.getElementsByClassName` as an ordered array-like result using the bridge's existing element wrappers.
+- [x] Expose `element.getElementsByTagName` and `element.getElementsByClassName`, excluding the receiver in accordance with the Go DOM API.
+- [x] Keep lookup results in document order and preserve wrapper identity for repeated references.
+- [x] Add JavaScript integration tests beside the other page/script lifecycle tests in `page_test.go`.
 - [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` where available; record exact-head CI separately.
 
 ## Implementation sequence
@@ -33,4 +33,7 @@ The Go DOM already implements `GetElementsByTagName` and `GetElementsByClassName
 
 - Baseline: `main` at `c3a3a4a2781a8a22c479557fff4d35c9fb2e494e`.
 - Stage 773 reconciled pinned Goja transitive requirements; exact-head CI was queued at last observation.
-- No implementation changes have been made for this stage yet.
+- Implemented the JavaScript bridge methods in `javascript.go` and added `TestPageJavaScriptDOMCollectionLookups` to `page_test.go`. Coverage checks document-wide and element-scoped lookups, document order, wrapper identity, and empty results. GitHub Actions for each incremental commit is queued; exact final-head verification is pending.
+
+- Current implementation head: `4def97e990cb5e34d233160ccb4238a1f812f948`.
+- Local Go toolchain execution is not available through the connected repository workflow; use exact-head Actions as the authoritative build/test signal.
