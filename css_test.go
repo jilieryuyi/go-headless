@@ -23289,3 +23289,126 @@ func TestCSSCheckedDefaultFunctionalSelectorBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSIndeterminateRadioGroupOwnershipBoundaries verifies that only radios
+// in the same named group, tree root, and form owner affect indeterminacy.
+func TestCSSIndeterminateRadioGroupOwnershipBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#separate-unchecked:indeterminate { color: red; }
+		input:where(:indeterminate) { outline-color: green; }
+		#owned-unchecked:not(:indeterminate) { background-color: lavender; }
+		progress:is(:indeterminate) { border-top-color: blue; }
+	</style></head><body>
+		<form id="first-form">
+			<input id="first-checked" type="radio" name="shared" checked>
+		</form>
+		<form id="second-form">
+			<input id="separate-unchecked" type="radio" name="shared">
+		</form>
+		<form id="empty-form"></form>
+		<input id="owned-unchecked" type="radio" name="external" form="external-form">
+		<form id="external-form">
+			<input id="owned-checked" type="radio" name="external" checked>
+		</form>
+		<input id="unnamed-radio" type="radio">
+		<input id="empty-name-radio" type="radio" name="">
+		<input id="empty-group-a" type="radio" name="empty-group">
+		<input id="empty-group-b" type="radio" name="empty-group">
+		<progress id="missing-value-progress"></progress>
+		<progress id="empty-value-progress" value=""></progress>
+		<progress id="zero-value-progress" value="0"></progress>
+		<svg xmlns="http://www.w3.org/2000/svg">
+			<progress id="svg-progress"></progress>
+			<input id="svg-radio" type="radio" name="shared"/>
+		</svg>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	wantIndeterminate := map[string]bool{
+		"first-checked": false,
+		"separate-unchecked": true,
+		"owned-unchecked": false,
+		"owned-checked": false,
+		"unnamed-radio": false,
+		"empty-name-radio": false,
+		"empty-group-a": true,
+		"empty-group-b": true,
+		"missing-value-progress": true,
+		"empty-value-progress": false,
+		"zero-value-progress": false,
+		"svg-progress": false,
+		"svg-radio": false,
+	}
+	selectorRules := parseCSS(`:indeterminate { color: red; }`, 0)
+	if len(selectorRules) != 1 || len(selectorRules[0].selectors) != 1 {
+		t.Fatal("could not parse :indeterminate")
+	}
+	selector := selectorRules[0].selectors[0]
+	for id, want := range wantIndeterminate {
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil { t.Fatalf("missing fixture #%s", id) }
+		if got := selector.matches(node); got != want {
+			t.Errorf("#%s :indeterminate = %v, want %v", id, got, want)
+		}
+	}
+
+	for _, tc := range []struct {
+		selector string
+		wantSpecificity cssSpecificity
+		wantIDs map[string]bool
+	}{
+		{
+			selector: `#separate-unchecked:indeterminate`,
+			wantSpecificity: cssSpecificity{ids: 1, classes: 1},
+			wantIDs: map[string]bool{"separate-unchecked": true},
+		},
+		{
+			selector: `#owned-unchecked:not(:indeterminate)`,
+			wantSpecificity: cssSpecificity{ids: 1, classes: 1},
+			wantIDs: map[string]bool{"owned-unchecked": true},
+		},
+		{
+			selector: `progress:is(:indeterminate)`,
+			wantSpecificity: cssSpecificity{classes: 1, types: 1},
+			wantIDs: map[string]bool{"missing-value-progress": true},
+		},
+	} {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		parsed := rules[0].selectors[0]
+		if got := selectorSpecificity(parsed); got != tc.wantSpecificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity)
+		}
+		for id := range wantIndeterminate {
+			node := findCSSMatch(doc.root, "#"+id)
+			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if got, want := parsed.matches(node), tc.wantIDs[id]; got != want {
+				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want)
+			}
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+			t.Fatalf("round-trip selector %q did not parse", serialized)
+		}
+		if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity {
+			t.Errorf("round-trip %q specificity = %+v, want %+v", serialized, got, tc.wantSpecificity)
+		}
+	}
+
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#separate-unchecked", "color", "red"},
+		{"#separate-unchecked", "outline-color", "green"},
+		{"#owned-unchecked", "background-color", "lavender"},
+		{"#missing-value-progress", "border-top-color", "blue"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
