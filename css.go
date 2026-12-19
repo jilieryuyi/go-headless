@@ -2300,6 +2300,9 @@ func matchesCSSNthPseudo(node *xhtml.Node, name, formula string, namespaces map[
 }
 
 func parseCSSLanguageRanges(source string) ([]string, bool) {
+	// Language ranges are tokenized after CSS comments are removed; quoted
+	// strings and escaped delimiters are preserved by the shared helper.
+	source = removeCSSComments(source)
 	branches := splitCSS(source, ',')
 	if len(branches) == 0 {
 		return nil, false
