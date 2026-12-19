@@ -1,6 +1,6 @@
 # Stage 721 — CSS :dir() HTML input directionality state conformance
 
-**Status: PLAN ARCHIVED — implementation in progress**
+**Status: IMPLEMENTED — exact-head verification pending**
 
 ## Context
 
@@ -13,11 +13,11 @@ Reference: [WHATWG HTML — The dir attribute](https://html.spec.whatwg.org/mult
 
 ## Scope and acceptance criteria
 
-- [ ] Use the spec-defined auto-directionality input state set: hidden, text, search, tel, url, email, password, submit, reset, button (and invalid/missing type defaults to text).
-- [ ] Keep checkbox, radio, file, image, number, range, color, date/time states out of value-based auto directionality.
-- [ ] Resolve `input[type=tel]` to LTR when its `dir` state is missing or invalid, independent of an RTL ancestor.
-- [ ] Preserve explicit `dir=ltr`, `dir=rtl`, and `dir=auto` handling for telephone inputs.
-- [ ] Add colocated `:dir()` tests in root `css_test.go`, including functional selector integration where useful.
+- [x] Use the spec-defined auto-directionality input state set: hidden, text, search, tel, url, email, password, submit, reset, button (and invalid/missing type defaults to text).
+- [x] Keep checkbox, radio, file, image, number, range, color, date/time states out of value-based auto directionality.
+- [x] Resolve `input[type=tel]` to LTR when its `dir` state is missing or invalid, independent of an RTL ancestor.
+- [x] Preserve explicit `dir=ltr`, `dir=rtl`, and `dir=auto` handling for telephone inputs.
+- [x] Add colocated `:dir()` tests in root `css_test.go` for auto-direction states, excluded states, and telephone inheritance exceptions.
 - [ ] Run exact-head Go Test/Vet on Ubuntu, macOS, and Windows; track CSS fuzz independently.
 
 ## Implementation plan
@@ -32,8 +32,15 @@ Reference: [WHATWG HTML — The dir attribute](https://html.spec.whatwg.org/mult
 
 - [x] Audited Stage 720 against the current WHATWG directionality algorithm.
 - [x] Archived this plan before implementation.
-- [ ] Correct input-state handling.
-- [ ] Add colocated regression tests.
+- [x] Correct input-state handling in `css.go` (commit `c141ba903633e99ec0f6c879d39298559b819d5c`).
+- [x] Add colocated regression tests in `css_test.go` (commits `ae0ecc6836a5686a3ec83c80e42094b902378761`, `3f2f8f0799dc6de9c6ea967610ab39938f36982f`, `732d2129e39f25d068df550794cddda423cb9de2`).
 - [ ] Verify exact-head CI and fuzz independently.
 
 CI failures or delays do not block unrelated development increments.
+
+
+## Validation
+
+- [ ] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz workflow.
+- CI/fuzz remain independent validation tracks and do not block the next planned increment.
