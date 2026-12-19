@@ -4467,3 +4467,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was required by this regression.
 - [ ] Focused/full tests and vet not independently run; exact test-head `e33f38e05b99cf8d55a360d5e70df264e9c4b343` CI: Go queued [50427254624](https://github.com/jilieryuyi/go-headless/actions/runs/50427254624); CSS has relative-selector fuzz queued [50427254718](https://github.com/jilieryuyi/go-headless/actions/runs/50427254718). CI does not block Stage 455.
 - Detailed record: [454-stage-2-css-var-fallback-comma-and-whitespace-grammar.md](development/454-stage-2-css-var-fallback-comma-and-whitespace-grammar.md).
+
+### Stage 455 — CSS custom-property name case sensitivity
+**Status: PLANNED**
+
+- [ ] Audit declaration storage, inheritance, and var() lookup for accidental case folding.
+- [ ] Test `--Tone` and `--tone` as distinct custom properties.
+- [ ] Test case-mismatched lookup fallback and escaped-name case preservation.
+- [ ] Keep tests in root `css_test.go`; modify implementation only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 456.
+- Detailed record: [455-stage-2-css-custom-property-case-sensitivity.md](development/455-stage-2-css-custom-property-case-sensitivity.md).
