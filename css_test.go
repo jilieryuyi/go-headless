@@ -29171,3 +29171,54 @@ func TestCSSDirPseudoClassAutoLiveChildTreeMutation(t *testing.T) {
 	require(":dir(rtl)", "tree-auto-parent", true)
 	require(":dir(rtl)", "tree-auto-child", true)
 }
+
+
+func TestCSSDirPseudoClassAutoLiveNestedElementMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="nested-tree-auto-parent" dir="auto"><span id="nested-tree-auto-child">123 !!!</span></div></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent := findCSSMatch(doc.root, "#nested-tree-auto-parent")
+	child := findCSSMatch(doc.root, "#nested-tree-auto-child")
+	if parent == nil || child == nil {
+		t.Fatal("nested child-tree directionality fixtures not found")
+	}
+
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+
+	require(":dir(ltr)", "nested-tree-auto-parent", true)
+	require(":dir(ltr)", "nested-tree-auto-child", true)
+
+	rtlSubtree := &xhtml.Node{Type: xhtml.ElementNode, Data: "b"}
+	rtlSubtree.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	parent.AppendChild(rtlSubtree)
+	require(":dir(rtl)", "nested-tree-auto-parent", true)
+	require(":dir(rtl)", "nested-tree-auto-child", true)
+
+	ltrSubtree := &xhtml.Node{Type: xhtml.ElementNode, Data: "em"}
+	ltrSubtree.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "English "})
+	parent.InsertBefore(ltrSubtree, parent.FirstChild)
+	require(":dir(ltr)", "nested-tree-auto-parent", true)
+	require(":dir(ltr)", "nested-tree-auto-child", true)
+
+	parent.RemoveChild(ltrSubtree)
+	require(":dir(rtl)", "nested-tree-auto-parent", true)
+	require(":dir(rtl)", "nested-tree-auto-child", true)
+
+	parent.RemoveChild(rtlSubtree)
+	require(":dir(ltr)", "nested-tree-auto-parent", true)
+	require(":dir(ltr)", "nested-tree-auto-child", true)
+}
