@@ -329,6 +329,11 @@ func consumeCSSNamespacePrefixToken(source string) (int, bool) {
 		if r <= unicode.MaxASCII && isCSSWhitespace(byte(r)) {
 			break
 		}
+		// A quoted namespace URI is a distinct CSS token even when a comment
+		// immediately precedes it and no literal whitespace remains.
+		if r == '"' || r == '\'' {
+			break
+		}
 		if first {
 			if !isCSSNameStart(r) && r != '-' {
 				return 0, false
@@ -1195,6 +1200,11 @@ func serializeCSSSelectorList(selectors []cssSelector) string {
 // where the character would otherwise be parsed as selector-list syntax.
 func serializeCSSSelectorPart(part string) string {
 	replacer := strings.NewReplacer(
+		"\uE000\uE001", `\#`,
+		"\uE000\uE002", `\.`,
+		"\uE000\uE003", `\:`,
+		"\uE000\uE004", `\[`,
+		"\uE000\uE005", `\]`,
 		"\uE000\uE006", `\,`,
 		"\uE000\uE007", `\>`,
 		"\uE000\uE008", `\+`,
