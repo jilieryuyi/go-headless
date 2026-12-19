@@ -6132,11 +6132,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 579 remains validation-pending; continue Stage 580 regardless of CI delays.
 
 ### Stage 580 — Attribute selector round-trip normalization
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed attribute selector normalization and serialization helpers.
-- [x] Planned parse/serialize/parse stability cases for escaped names, namespace prefixes, values, and flags.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSAttributeSelectorRoundTripNormalization` in root `css_test.go` for escaped names, quoted values, `i` flags, and namespaced attributes with `s` flags.
+- [x] Asserted parse/serialize/parse preserves matching and specificity for unqualified selectors and matching for namespaced attributes.
+- [x] No production change indicated; current canonical serializer and parser preserve these forms.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 581 regardless of CI queue/failure.
 - Detailed record: [580-stage-2-css-attribute-selector-roundtrip.md](development/580-stage-2-css-attribute-selector-roundtrip.md).
+
+
+### CI update — Stage 580
+- Go [50450425963](https://github.com/jilieryuyi/go-headless/actions/runs/50450425963): queued.
+- CSS relative-selector Fuzz [50450425991](https://github.com/jilieryuyi/go-headless/actions/runs/50450425991): queued.
+- Stage 580 remains validation-pending; continue Stage 581 regardless of CI delays.
+
+### Stage 581 — Attribute operator round-trip
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed serialization/normalization for attribute operators and flags.
+- [x] Planned round-trip coverage for `~=`, `|=`, `^=`, `$=`, and `*=` with `i`/`s` flags.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 582 regardless of CI queue/failure.
+- Detailed record: [581-stage-2-css-attribute-operator-roundtrip.md](development/581-stage-2-css-attribute-operator-roundtrip.md).
