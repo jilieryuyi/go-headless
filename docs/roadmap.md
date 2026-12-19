@@ -8720,3 +8720,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Cover :is/:not/:has/nth-child composition and cascade; keep tests in root css_test.go.
 - [ ] Track Go Test/Vet and CSS fuzz independently.
 - Detailed record: [721-stage-2-css-dir-invalid-attribute-fallback.md](development/721-stage-2-css-dir-invalid-attribute-fallback.md).
+
+
+### Stage 721 CI checkpoint
+- [x] Go run [50488505463](https://github.com/jilieryuyi/go-headless/actions/runs/50488505463) caught an invalid-input-type fallback regression.
+- [x] Fixed invalid/missing input type fallback to Text state (commit `d6fbc8f33b155a7cfb9be2426a8fb8c7b84cd618`).
+- [ ] Re-run Go Test/Vet and CSS fuzz pending.
