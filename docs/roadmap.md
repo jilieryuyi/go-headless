@@ -5376,3 +5376,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; exact-commit workflow lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 535.
 - Detailed record: [534-stage-2-css-comment-selector-specificity-cascade.md](development/534-stage-2-css-comment-selector-specificity-cascade.md).
+
+
+### Stage 535 — CSS string escapes and line continuations in functional selectors
+**Status: PLANNED**
+
+- [x] Inspected `tokenizeCSSSelector`, `decodeCSSString`, `parseCSSLanguageRanges`, and existing attribute-string continuation tests.
+- [ ] Add functional-string escape and continuation regression cases.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 536.
+- Detailed record: [535-stage-2-css-functional-string-escapes.md](development/535-stage-2-css-functional-string-escapes.md).
