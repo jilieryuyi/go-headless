@@ -16,8 +16,9 @@ Verify comment-only members are discarded in forgiving `:is()` and `:where()` ar
 - [x] Added nested forgiving `:is()` coverage.
 - [x] Added valid comment-separator and invalid leading/middle/trailing empty-member tests for unforgiving `:not()`.
 - [x] No production-code defect demonstrated; production code remains unchanged.
-- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; CI failure/queue delays do not block Stage 529.
+- [x] Exact-commit Go run [4534](https://github.com/jilieryuyi/go-headless/actions/runs/50442362746) was queued at last check.
+- [x] Exact-commit CSS Fuzz run [747](https://github.com/jilieryuyi/go-headless/actions/runs/50442362691) was in progress at last check.
+- [ ] Complete Go cross-platform and CSS Fuzz validation; run vet where available.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
