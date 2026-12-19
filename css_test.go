@@ -19771,3 +19771,81 @@ func TestCSSAttributeSelectorListDelimiterRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSAttributeCommaNameRoundTripInFunctionalLists(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	child := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{
+			Key: "data,part",
+			Val: "left,(middle),:is(.literal),right",
+		}},
+	}
+	parent.AppendChild(child)
+
+	cases := []struct {
+		name     string
+		selector string
+		target   *xhtml.Node
+	}{
+		{
+			name: "is",
+			selector: `:is([data\,part="left,(middle),:is(.literal),right"], .fallback), #outside`,
+			target: child,
+		},
+		{
+			name: "not",
+			selector: `:not([data\,part="missing,(value)"], .other), #outside`,
+			target: child,
+		},
+		{
+			name: "where",
+			selector: `:where([data\,part="left,(middle),:is(.literal),right"], .fallback), #outside`,
+			target: child,
+		},
+		{
+			name: "has",
+			selector: `section:has(> [data\,part="left,(middle),:is(.literal),right"]), #outside`,
+			target: parent,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := tc.selector + ` { color: red; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 2 {
+				t.Fatalf("parseCSS returned %d rules / %d selectors, want 1 / 2",
+					len(original), func() int {
+						if len(original) == 0 {
+							return 0
+						}
+						return len(original[0].selectors)
+					}())
+			}
+			if !original[0].selectors[0].matches(tc.target) {
+				t.Fatalf("original first selector %q did not match", tc.selector)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(serialized + ` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 2 {
+				t.Fatalf("round-trip selector list %q did not preserve two branches", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(tc.target) {
+				t.Errorf("round-trip first selector %q did not match", serialized)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(tc.target, original)["color"]; got != "red" {
+				t.Errorf("original computed color = %q, want red", got)
+			}
+			if got := computeNodeStyle(tc.target, roundTrip)["color"]; got != "red" {
+				t.Errorf("round-trip computed color = %q, want red", got)
+			}
+		})
+	}
+}
