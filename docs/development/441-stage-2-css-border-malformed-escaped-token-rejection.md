@@ -16,11 +16,12 @@ Verify that malformed CSS escapes and escaped punctuation cannot be misclassifie
 ## Progress
 
 - [x] Audit current escape decoder and Stage 439–440 border classifiers.
-- [ ] Add malformed-token classifier and computed-style tests.
-- [ ] Fix any demonstrated classification gap.
-- [ ] Record focused/full tests and vet when execution evidence is available.
-- [ ] Record exact-head Go CI and CSS fuzz results independently.
+- [x] Add `TestCSSBorderShorthandClassifiersRejectMalformedEscapedTokens` for trailing escapes, escaped LF/CR/form-feed, invalid UTF-8, and escaped punctuation; also confirm valid escaped width and CSS-wide keyword spellings remain recognized.
+- [x] Add `TestCSSVarBorderShorthandMalformedEscapesDoNotExpandWidth` for direct and fallback malformed tokens plus a valid escaped fallback.
+- [x] No `css.go` change was justified: the existing decoder rejects malformed escapes and the classifiers reject the decoded non-width/non-keyword values.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head Go CI [50424950164](https://github.com/jilieryuyi/go-headless/actions/runs/50424950164) and CSS fuzz [50424950256](https://github.com/jilieryuyi/go-headless/actions/runs/50424950256) are queued for test commit `ab3fb3717429f9feb96a5fd25c22c11d48171ec3`. CI does not block Stage 442.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
