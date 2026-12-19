@@ -7129,3 +7129,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added functional-selector coverage for form validity and numeric range pseudo-classes.
 - [x] Asserted matching, specificity, serialization, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS fuzz validation pending.
+
+
+### Latest validation checkpoint — Stages 642–644
+
+- [x] Stage 642 Go/vet matrix and all bounded CSS fuzz steps passed.
+- [x] Stage 643 Go/vet matrix passed; bounded fuzz jobs partially complete.
+- [x] Stage 644 Ubuntu Go tests/vet passed.
+- [ ] Stage 643 remaining fuzz and Stage 644 cross-platform/fuzz checks still running.
