@@ -11643,3 +11643,69 @@ func TestCSSVarBorderShorthandMalformedEscapesDoNotExpandWidth(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSBorderShorthandHexEscapeTokenBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		name, value string
+		want bool
+	}{
+		{name: "one digit plus terminator", value: `t\68 in`, want: true},
+		{name: "six digits plus terminator", value: `t\000068 ick`, want: true},
+		{name: "six digits dimension", value: `2p\000078`, want: true},
+		{name: "seventh digit changes code point", value: `2p\0000780`, want: false},
+		{name: "hex terminator tab", value: "t\\68\tick", want: true},
+		{name: "hex terminator CRLF", value: "t\\68\r\nick", want: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := isCSSBorderWidthComponent(tc.value); got != tc.want {
+				t.Errorf("isCSSBorderWidthComponent(%q) = %v, want %v", tc.value, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCSSVarBorderShorthandHexEscapeTokenBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#direct-keyword { border: t\000068 ick solid red; }
+			#direct-dimension { border: 2p\000078 solid blue; }
+			#variable-keyword { --width: t\000068 ick; border: var(--width) solid green; }
+			#fallback-dimension { border: var(--missing, 3p\000078) solid black; }
+			#seventh-digit { border: var(--missing, 2p\0000780) solid red; }
+		</style></head><body>
+			<p id="direct-keyword"></p><p id="direct-dimension"></p>
+			<p id="variable-keyword"></p><p id="fallback-dimension"></p>
+			<p id="seventh-digit"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, want string
+	}{
+		{id: "direct-keyword", want: `t\000068 ick`},
+		{id: "direct-dimension", want: `2p\000078`},
+		{id: "variable-keyword", want: `t\000068 ick`},
+		{id: "fallback-dimension", want: `3p\000078`},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); !ok || got != tc.want {
+				t.Errorf("#%s %s = %q (present=%v), want original escaped token %q", tc.id, property, got, ok, tc.want)
+			}
+		}
+	}
+	style, err := doc.ComputedStyle("#seventh-digit")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+		if got, ok := style.Get(property); ok {
+			t.Errorf("#seventh-digit unexpectedly expanded %s = %q", property, got)
+		}
+	}
+}
