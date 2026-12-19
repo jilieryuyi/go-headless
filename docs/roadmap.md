@@ -5875,3 +5875,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Latest test commit `15ca940b7e7a17c35d0b2608bb25a8c4c3c2850e` had no Actions run visible at refresh time.
 - Prior Go runs remain queued; Stage 563 CSS Fuzz [50449010842](https://github.com/jilieryuyi/go-headless/actions/runs/50449010842) remains in progress.
 - Stage 564 remains validation-pending; CI delays do not block Stage 565.
+
+
+### Stage 565 — `:has()` comment token boundaries
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed nested-`:has()` scanning, selector tokenization, and attribute-selector comment handling.
+- [x] Planned comment-content and attribute-token adjacency regression cases.
+- [ ] Add colocated tests; modify production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI.
+- [ ] Continue Stage 566 regardless of CI queue/failure.
+- Detailed record: [565-stage-2-css-has-comment-token-boundaries.md](development/565-stage-2-css-has-comment-token-boundaries.md).
