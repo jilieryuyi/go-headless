@@ -4908,3 +4908,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added helper and parser regressions beside `css.go` in root `css_test.go`.
 - [ ] Exact-head Go [50433866492](https://github.com/jilieryuyi/go-headless/actions/runs/50433866492) (Ubuntu/Windows running, macOS queued) and CSS Fuzz [50433866511](https://github.com/jilieryuyi/go-headless/actions/runs/50433866511) (running); final results pending. CI does not block Stage 497.
 - Detailed record: [496-stage-2-css-var-fallback-interior-comments.md](development/496-stage-2-css-var-fallback-interior-comments.md).
+
+
+### Stage 497 — Correct bad-string whitespace regression expectations
+**Status: PLANNED**
+
+- [ ] Correct three-value margin shorthand expectation: the third component maps to margin-bottom.
+- [ ] Preserve the closing quote in the escaped-newline token expectation.
+- [ ] Keep regressions in root `css_test.go`.
+- [ ] Record exact-head Go and CSS Fuzz CI; CI does not block Stage 498.
+- Detailed record: [497-stage-2-css-bad-string-test-expectations.md](development/497-stage-2-css-bad-string-test-expectations.md).
