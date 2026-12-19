@@ -24999,3 +24999,78 @@ func TestCSSHasNestedIsWhereSpecificityAcrossRelativeChain(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
+
+
+// TestCSSHasNotWhereSpecificity verifies :not() uses its argument's
+// specificity while a nested :where() argument contributes zero specificity.
+func TestCSSHasNotWhereSpecificity(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	anchor := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "anchor"}},
+	}
+	root.AppendChild(anchor)
+	positive := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "item"}},
+	}
+	root.AppendChild(positive)
+
+	const source = "div:has(> span:not(:where(#ignored, .blocked)).item)"
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 || !parsed[0].matches(anchor) {
+		t.Fatalf("selector %q did not match the positive .item child", source)
+	}
+	want := cssSpecificity{classes: 1, types: 2}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; nested :where() must contribute zero inside :not()", got, want)
+	}
+
+	blockedRoot := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	blockedAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	blockedRoot.AppendChild(blockedAnchor)
+	blockedChild := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "item blocked"}},
+	}
+	blockedAnchor.AppendChild(blockedChild)
+	if parsed[0].matches(blockedAnchor) {
+		t.Errorf("selector %q unexpectedly matched a child rejected by :not(:where(.blocked))", source)
+	}
+
+	ignoredRoot := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	ignoredAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	ignoredRoot.AppendChild(ignoredAnchor)
+	ignoredChild := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "id", Val: "ignored"}, {Key: "class", Val: "item"}},
+	}
+	ignoredAnchor.AppendChild(ignoredChild)
+	if parsed[0].matches(ignoredAnchor) {
+		t.Errorf("selector %q unexpectedly matched a child rejected by :not(:where(#ignored))", source)
+	}
+
+	rules := parseCSS("#anchor { color: red; }\n"+source+" { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS(%q) returned %d rules, want two", source, len(rules))
+	}
+	if got := computeNodeStyle(anchor, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red; :where() must not leak nested ID specificity", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(anchor) {
+		t.Fatalf("round-trip selector %q did not preserve matching", serialized)
+	}
+	if roundTrip[0].matches(blockedAnchor) || roundTrip[0].matches(ignoredAnchor) {
+		t.Errorf("round-trip selector %q matched a child rejected by nested :where()", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+}
