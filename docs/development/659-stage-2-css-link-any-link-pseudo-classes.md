@@ -17,7 +17,7 @@
 
 ## Progress
 - [x] Record plan before implementation.
-- [ ] Add focused tests in root `css_test.go`.
-- [ ] Implement parser and matcher support in `css.go`.
-- [ ] Update master plan and roadmap.
+- [x] Add focused tests in root `css_test.go`.
+- [x] Implement parser and matcher support in `css.go`.
+- [x] Update master plan and roadmap.
 - [ ] Verify CI and archive results.
