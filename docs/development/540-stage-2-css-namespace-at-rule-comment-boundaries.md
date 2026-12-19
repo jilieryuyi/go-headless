@@ -14,10 +14,12 @@ Verify comments in @namespace at-rule preludes preserve at-keyword, namespace-pr
 - [x] Inspected parseCSS prelude handling, stripCSSComments, and existing @namespace URI/prefix token tests.
 - [x] Added cases for comments between the namespace prefix and quoted URI or `url()` function.
 - [x] Verified comment-like bytes inside quoted namespace URIs remain literal.
-- [x] Verified a comment does not synthesize required whitespace between the `@namespace` keyword and its prefix.
+- [x] Verified comments do not synthesize required whitespace between the `@namespace` keyword and its prefix or between prefix and quoted URI.
 - [x] Preserved the actual whitespace boundary before `url()` where the prefix and function name would otherwise merge into one identifier.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 541.
+- [x] Corrected the initial invalid expectation: the quoted URI requires actual whitespace after the prefix; a comment alone does not supply it.
+- [x] Exact-head Go run [4647](https://github.com/jilieryuyi/go-headless/actions/runs/50445148893) failed only on that initial test expectation on Ubuntu; Windows failed on the same assertion, and macOS remained queued.
+- [ ] Validate corrected cases on the latest exact commit; workflow lookup is pending.
+- [ ] Inspect CSS Fuzz CI; failures/queue delays do not block Stage 541.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
