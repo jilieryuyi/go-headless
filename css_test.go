@@ -21932,3 +21932,65 @@ func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespaceStructuralOfTypePseudoClasses(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	nodes := []*xhtml.Node{
+		{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "id", Val: "html-first"}}},
+		{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "id", Val: "svg-first"}}},
+		{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math", Attr: []xhtml.Attribute{{Key: "id", Val: "math-only"}}},
+		{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg", Attr: []xhtml.Attribute{{Key: "id", Val: "svg-last"}}},
+		{Type: xhtml.ElementNode, Data: "rect", Attr: []xhtml.Attribute{{Key: "id", Val: "html-last"}}},
+	}
+	for _, node := range nodes {
+		parent.AppendChild(node)
+	}
+
+	const namespaceRules = `@namespace html "urn:html"; @namespace svg "urn:svg"; @namespace math "urn:math";`
+	cases := []struct {
+		selector string
+		target   *xhtml.Node
+		wantSpec cssSpecificity
+		property string
+		value    string
+	}{
+		{selector: `rect:first-of-type`, target: nodes[0], wantSpec: cssSpecificity{classes: 1, types: 1}, property: "color", value: "red"},
+		{selector: `svg|rect:first-of-type`, target: nodes[1], wantSpec: cssSpecificity{classes: 1, types: 1}, property: "outline-color", value: "blue"},
+		{selector: `math|rect:only-of-type`, target: nodes[2], wantSpec: cssSpecificity{classes: 1, types: 1}, property: "background-color", value: "lavender"},
+		{selector: `svg|rect:last-of-type`, target: nodes[3], wantSpec: cssSpecificity{classes: 1, types: 1}, property: "border-color", value: "green"},
+		{selector: `rect:last-of-type`, target: nodes[4], wantSpec: cssSpecificity{classes: 1, types: 1}, property: "fill", value: "orange"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			rules := parseCSS(namespaceRules+tc.selector+` { `+tc.property+`: `+tc.value+`; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			selector := rules[0].selectors[0]
+			if !selector.matches(tc.target) {
+				t.Fatalf("selector %q did not match target %s", tc.selector, attribute(tc.target, "id"))
+			}
+			if got := selectorSpecificity(selector); got != tc.wantSpec {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+			for _, other := range nodes {
+				if other != tc.target && selector.matches(other) {
+					t.Errorf("selector %q unexpectedly matched %s in namespace %q", tc.selector, attribute(other, "id"), other.Namespace)
+				}
+			}
+
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(namespaceRules+serialized+` { `+tc.property+`: `+tc.value+`; }`, 0)
+			if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(tc.target) {
+				t.Errorf("round-trip selector %q did not match %s", serialized, attribute(tc.target, "id"))
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpec {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+			if got := computeNodeStyle(tc.target, roundTrip)[tc.property]; got != tc.value {
+				t.Errorf("computed %s = %q, want %q", tc.property, got, tc.value)
+			}
+		})
+	}
+}
