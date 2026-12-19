@@ -5205,11 +5205,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 523 — CSS escape length and CRLF terminator handling
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected `consumeCSSEscape`; it caps hexadecimal escapes at six digits and has explicit CRLF handling.
-- [ ] Add six-digit and CRLF regression tests.
-- [ ] Fix any demonstrated escape-scanner defect, if present.
+- [x] Added six-digit escape and CRLF optional-terminator regression tests.
+- [x] Verified the following actual combinator remains structural.
+- [x] No production-code defect was demonstrated; production code was left unchanged.
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Inspect exact-commit CI without blocking further stages.
 - Detailed record: [523-stage-2-css-escape-crlf-boundaries.md](development/523-stage-2-css-escape-crlf-boundaries.md).
