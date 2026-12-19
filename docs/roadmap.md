@@ -5449,3 +5449,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No production defect demonstrated by the nested namespace/comment cases.
 - [ ] Complete macOS and CSS Fuzz validation; failures/queue delays do not block Stage 540.
 - Detailed record: [539-stage-2-css-functional-namespace-comment-boundaries.md](development/539-stage-2-css-functional-namespace-comment-boundaries.md).
+
+
+### Stage 540 — Comment boundaries in CSS @namespace prelude declarations
+**Status: PLANNED**
+
+- [x] Inspected `parseCSS` prelude handling, `stripCSSComments`, and existing `@namespace` URI/prefix token tests.
+- [ ] Add comment-aware `@namespace` prelude regression cases.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 541.
+- Detailed record: [540-stage-2-css-namespace-at-rule-comment-boundaries.md](development/540-stage-2-css-namespace-at-rule-comment-boundaries.md).
