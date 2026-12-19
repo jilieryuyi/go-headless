@@ -3291,3 +3291,13 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Audit confirms current namespace propagation and recursive specificity behavior covers the added cases; no implementation fix required by this regression expansion.
 - [ ] Verify exact-head Go run [50418424089](https://github.com/jilieryuyi/go-headless/actions/runs/50418424089) and CSS fuzz run [50418424084](https://github.com/jilieryuyi/go-headless/actions/runs/50418424084), both queued; focused/full tests and vet still need execution evidence. CI does not block Stage 400.
 - Detailed record: [399-stage-2-css-nested-namespace-functional-selector-lists.md](399-stage-2-css-nested-namespace-functional-selector-lists.md).
+
+
+### Stage 400 — CSS namespace defaults, attributes, and declaration boundaries
+
+- [x] Audit namespace declaration prelude handling and per-rule binding snapshots.
+- [x] Audit default namespace behavior for element selectors and attribute selector namespace defaults.
+- [ ] Add colocated tests for default, explicit empty, and wildcard element namespaces plus attribute namespace matrix.
+- [ ] Cover duplicate namespace declarations and declarations after qualified rules; fix any revealed defects.
+- [ ] Record exact-head Go CI, CSS fuzz, focused/full tests, and vet. CI does not block Stage 401.
+- Detailed record: [400-stage-2-css-namespace-defaults-attributes-and-declaration-boundaries.md](400-stage-2-css-namespace-defaults-attributes-and-declaration-boundaries.md).
