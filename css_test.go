@@ -26131,3 +26131,70 @@ func TestCSSHasRelativeListCommentBoundaries(t *testing.T) {
 		t.Errorf("normalized selector %q did not round-trip idempotently", commentedSerialized)
 	}
 }
+
+
+// TestCSSHasMixedSiblingListUsesForgivingWhereAlternatives verifies that
+// nested :where() lists discard invalid alternatives while contributing zero
+// specificity through the enclosing :has() relative-selector list.
+func TestCSSHasMixedSiblingListUsesForgivingWhereAlternatives(t *testing.T) {
+	const source = "div:has(+ span:where(.adjacent, >), ~ span:where(.later, #))"
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 {
+		t.Fatalf("parseSelectorList(%q) returned %d selectors, want one", source, len(parsed))
+	}
+
+	makeAnchor := func(adjacent, later bool) *xhtml.Node {
+		root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+		anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "baseline"}}}
+		root.AppendChild(anchor)
+		if adjacent {
+			root.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "span", Attr: []xhtml.Attribute{{Key: "class", Val: "adjacent"}}})
+		} else {
+			root.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "em"})
+		}
+		if later {
+			root.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "span", Attr: []xhtml.Attribute{{Key: "class", Val: "later"}}})
+		}
+		return anchor
+	}
+	adjacentAnchor := makeAnchor(true, false)
+	generalAnchor := makeAnchor(false, true)
+	negativeAnchor := makeAnchor(false, false)
+	for _, fixture := range []struct {
+		name string
+		node *xhtml.Node
+		want bool
+	}{
+		{name: "adjacent", node: adjacentAnchor, want: true},
+		{name: "general sibling", node: generalAnchor, want: true},
+		{name: "no matching sibling", node: negativeAnchor, want: false},
+	} {
+		if got := parsed[0].matches(fixture.node); got != fixture.want {
+			t.Errorf("%s match = %v, want %v", fixture.name, got, fixture.want)
+		}
+	}
+
+	want := cssSpecificity{types: 2}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; :where() arguments must contribute zero", got, want)
+	}
+	rules := parseCSS(".baseline { color: red; }\n"+source+" { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want two", len(rules))
+	}
+	if got := computeNodeStyle(adjacentAnchor, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red; :where() must not add class specificity", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(adjacentAnchor) || !roundTrip[0].matches(generalAnchor) {
+		t.Fatalf("round-trip selector %q did not preserve both sibling branches", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+	if again := serializeCSSSelectorList(roundTrip); again != serialized {
+		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
+	}
+}
