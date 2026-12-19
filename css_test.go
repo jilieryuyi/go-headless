@@ -12827,8 +12827,8 @@ func TestCSSDeepCustomPropertyDependencyChains(t *testing.T) {
 		stylesheet.WriteString(fmt.Sprintf("--chain-%03d: var(--chain-%03d);", i, i+1))
 		stylesheet.WriteString(fmt.Sprintf("--fallback-%03d: var(--fallback-%03d);", i, i+1))
 	}
-	stylesheet.WriteString(fmt.Sprintf("--chain-%03d: seagreen;", chainLength-1))
-	stylesheet.WriteString(fmt.Sprintf("--fallback-%03d: var(--missing-terminal, violet);", chainLength-1))
+	stylesheet.WriteString(fmt.Sprintf("--chain-%03d: green;", chainLength-1))
+	stylesheet.WriteString(fmt.Sprintf("--fallback-%03d: var(--missing-terminal, teal);", chainLength-1))
 	stylesheet.WriteString("color: var(--chain-000); background-color: var(--fallback-000);")
 	stylesheet.WriteString("}</style></head><body><div id=\"deep-chain\"></div></body></html>")
 
@@ -12841,14 +12841,14 @@ func TestCSSDeepCustomPropertyDependencyChains(t *testing.T) {
 		t.Fatal(err)
 	}
 	for property, want := range map[string]string{
-		"--chain-000": "seagreen",
-		"--chain-127": "seagreen",
-		"--chain-255": "seagreen",
-		"--fallback-000": "violet",
-		"--fallback-127": "violet",
-		"--fallback-255": "violet",
-		"color": "seagreen",
-		"background-color": "violet",
+		"--chain-000": "green",
+		"--chain-127": "green",
+		"--chain-255": "green",
+		"--fallback-000": "teal",
+		"--fallback-127": "teal",
+		"--fallback-255": "teal",
+		"color": "green",
+		"background-color": "teal",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
