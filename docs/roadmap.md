@@ -4437,3 +4437,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
 - [ ] Focused/full tests and vet not independently run; test-head `604a084cba740279f18ddf7e2d4cfd28ad4a21bf`: [Go 50426985646](https://github.com/jilieryuyi/go-headless/actions/runs/50426985646) queued; [CSS fuzz 50426985722](https://github.com/jilieryuyi/go-headless/actions/runs/50426985722) queued. CI does not block Stage 452.
 - Detailed record: [451-stage-2-css-var-escaped-identifiers-and-token-boundaries.md](development/451-stage-2-css-var-escaped-identifiers-and-token-boundaries.md).
+
+### Stage 452 — CSS var() substitution inside nested functions
+**Status: PLANNED**
+
+- [ ] Audit nested function boundary detection and fallback argument splitting.
+- [ ] Test `var()` substitution inside nested functions with comma-containing fallback payloads.
+- [ ] Ensure commas inside nested blocks do not split the outer `var()` arguments.
+- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 453.
+- Detailed record: [452-stage-2-css-var-substitution-nested-functions.md](development/452-stage-2-css-var-substitution-nested-functions.md).
