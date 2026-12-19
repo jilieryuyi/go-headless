@@ -1,6 +1,6 @@
 # Stage 633 — Namespace context in nested :has() nth filters
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; GO TESTS/VET PASSED; CSS FUZZ PENDING**
 
 ## Goal
 Verify namespace bindings survive the complete evaluation chain when a namespace-qualified `:has()` selector is nested inside an nth-child `of` filter.
@@ -19,3 +19,9 @@ Verify namespace bindings survive the complete evaluation chain when a namespace
 
 ## Validation policy
 CI failures and queue delays are recorded but do not block continued development.
+
+
+## Validation update
+
+- Go test and `go vet` passed on Ubuntu, Windows, and macOS in cumulative commit `52b3842b1a58f7f0b56df3103ded3171b196b249`; this commit includes this stage's tests and subsequent CSS test additions through Stage 634.
+- CSS relative-selector fuzz workflow for that commit was still running at the last status check; no pass is claimed yet.
