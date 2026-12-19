@@ -16580,3 +16580,55 @@ func TestCSSPrefixedNamespaceResolutionInsideHasRelativeSelectors(t *testing.T) 
 		}
 	}
 }
+
+
+// TestCSSNamespaceAwareHasSiblingCombinators verifies namespace context is
+// preserved while :has() searches adjacent and general following siblings.
+func TestCSSNamespaceAwareHasSiblingCombinators(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	generalAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
+	htmlGap := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
+	laterSVG := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	adjacentAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
+	immediateSVG := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	htmlOnlyAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
+	immediateHTML := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
+
+	children := []*xhtml.Node{generalAnchor, htmlGap, laterSVG, adjacentAnchor, immediateSVG, htmlOnlyAnchor, immediateHTML}
+	parent.FirstChild = children[0]
+	for index, child := range children {
+		child.Parent = parent
+		if index > 0 {
+			child.PrevSibling = children[index-1]
+			children[index-1].NextSibling = child
+		}
+	}
+
+	rules := parseCSS(\`@namespace "urn:svg";
+		@namespace svg "urn:svg";
+		section:has(+ svg|rect) { color: red; }
+		section:has(~ svg|rect) { color: blue; }
+		section:has(+ :is(svg|rect)) { color: green; }
+		section:has(+ rect) { color: purple; }\`, 0)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+
+	cases := []struct {
+		rule int
+		node *xhtml.Node
+		want bool
+	}{
+		{0, generalAnchor, false}, {0, adjacentAnchor, true}, {0, htmlOnlyAnchor, false},
+		{1, generalAnchor, true}, {1, adjacentAnchor, true}, {1, htmlOnlyAnchor, false},
+		{2, generalAnchor, false}, {2, adjacentAnchor, true}, {2, htmlOnlyAnchor, false},
+		// The default namespace applies to the unprefixed relative type selector.
+		{3, generalAnchor, false}, {3, adjacentAnchor, true}, {3, htmlOnlyAnchor, false},
+	}
+	for _, tc := range cases {
+		if got := rules[tc.rule].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("rule %d selector %q on anchor namespace %q = %v, want %v",
+				tc.rule, rules[tc.rule].selectors[0].parts, tc.node.Namespace, got, tc.want)
+		}
+	}
+}
