@@ -3884,3 +3884,18 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Run focused/full Go tests and vet; local execution is not available through the connected GitHub interface.
 - [x] Trigger exact-head Go [50439576363](https://github.com/jilieryuyi/go-headless/actions/runs/50439576363) and CSS Fuzz [50439576322](https://github.com/jilieryuyi/go-headless/actions/runs/50439576322) for test commit `bb0165720ea1a2aed1b5b2ee262462c95e0db5f8`; Go Ubuntu/Windows in progress, macOS queued; Fuzz in progress at last check. Final outcomes pending; CI failures do not block Stage 511.
 - Detailed record: [510-stage-2-css-namespace-has-relative-context.md](510-stage-2-css-namespace-has-relative-context.md).
+
+
+## Incremental development plan — Stage 511
+
+### Stage 511 — Verify namespace context in :has() sibling-relative selectors
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Add colocated coverage for adjacent-sibling `:has(+ math|rect)` matching.
+- [x] Add general-sibling `:has(~ svg|circle)` matching.
+- [x] Cover nested `:is()` in a sibling-relative selector list.
+- [x] Add a negative same-local-name/wrong-namespace case.
+- [x] Keep tests beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go CI and CSS Fuzz outcomes; CI failures do not block Stage 512.
+- Detailed record: [511-stage-2-css-namespace-has-sibling-context.md](511-stage-2-css-namespace-has-sibling-context.md).
