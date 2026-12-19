@@ -20440,3 +20440,39 @@ func TestCSSNthChildOfFilterPreservesNestedForgivingSelectorSemantics(t *testing
 		t.Errorf("computed color = %q, want navy", got)
 	}
 }
+
+// TestCSSNthChildNestedForgivingFilterRoundTrip verifies normalization and
+// serialization preserve nested forgiving-list recovery and specificity.
+func TestCSSNthChildNestedForgivingFilterRoundTrip(t *testing.T) {
+	invalid := string([]byte{0xff})
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
+	first := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+	second := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+	parent.AppendChild(first)
+	parent.AppendChild(second)
+
+	source := ":nth-child(1 of :is(." + invalid + ", .valid))"
+	original := parseCSS(source+` { color: maroon; }`, 0)
+	if len(original) != 1 || !original[0].selectors[0].matches(first) {
+		t.Fatalf("original nested nth-child selector did not match")
+	}
+	serialized := serializeCSSSelectorList(original[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: maroon; }`, 0)
+	if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(first) || roundTrip[0].selectors[0].matches(second) {
+		t.Fatalf("round-trip selector %q changed filtered sibling matching", serialized)
+	}
+	if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+	if got := computeNodeStyle(first, roundTrip)["color"]; got != "maroon" {
+		t.Errorf("round-trip computed color = %q, want maroon", got)
+	}
+}
