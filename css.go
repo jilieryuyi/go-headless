@@ -2508,7 +2508,12 @@ func canonicalizeCSSLanguageRange(value string) (string, bool) {
 		if !isScript && !isRegion {
 			continue
 		}
-		tag, err := language.BCP47.Parse("und-" + part)
+		context := "en-"
+		if isScript {
+			// Chinese does not suppress Latn, so script aliases remain visible.
+			context = "zh-"
+		}
+		tag, err := language.BCP47.Parse(context + part)
 		if err != nil {
 			if _, ok := err.(language.ValueError); ok {
 				continue
@@ -2517,7 +2522,7 @@ func canonicalizeCSSLanguageRange(value string) (string, bool) {
 		}
 		canonicalParts := strings.Split(asciiLower(tag.String()), "-")
 		if len(canonicalParts) > 1 {
-			parts[index] = canonicalParts[1]
+			parts[index] = canonicalParts[len(canonicalParts)-1]
 		}
 	}
 	return strings.Join(parts, "-"), true
