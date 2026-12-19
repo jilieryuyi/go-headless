@@ -1,6 +1,6 @@
 # Stage 732 — CSS :dir() independence from CSS direction declarations
 
-**Status: PLAN ARCHIVED — regression tests in progress**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -30,7 +30,7 @@ Reference: [Selectors Level 4 — The directionality pseudo-class: :dir()](https
 - [x] Archived Stage 732 plan before implementation.
 - [x] Add colocated CSS-vs-markup directionality regression cases in root `css_test.go` (commit `8b54de3385b0e66cdb07bacfbc7169d413a535b4`).
 - [x] Go Test/Vet [50490983842](https://github.com/jilieryuyi/go-headless/actions/runs/50490983842) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) remains in progress.
+- [x] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) completed successfully.
 
 CI failures or delays do not block unrelated development increments.
 
