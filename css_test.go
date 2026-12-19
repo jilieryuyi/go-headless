@@ -18086,3 +18086,90 @@ func TestCSSNestedAttributeSpecificity(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSNestedAttributeSelectorSpecificityRoundTrip verifies nested
+// attribute-selector specificity and matching survive canonical serialization.
+func TestCSSNestedAttributeSelectorSpecificityRoundTrip(t *testing.T) {
+	parent := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "section",
+		Attr: []xhtml.Attribute{{Key: "data-state", Val: "ready"}},
+	}
+	child := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "data-state", Val: "ready"}},
+	}
+	parent.AppendChild(child)
+
+	cases := []struct {
+		name     string
+		selector string
+		node     *xhtml.Node
+		want     cssSpecificity
+		wantMatch bool
+	}{
+		{
+			name:      "is maximum argument",
+			selector:  `:is([data-state="ready"], #target)`,
+			node:      parent,
+			want:      cssSpecificity{ids: 1},
+			wantMatch: true,
+		},
+		{
+			name:      "not attribute argument",
+			selector:  `:not([data-state="blocked"])`,
+			node:      parent,
+			want:      cssSpecificity{classes: 1},
+			wantMatch: true,
+		},
+		{
+			name:      "where zeroes attribute argument",
+			selector:  `:where([data-state="ready"])`,
+			node:      parent,
+			want:      cssSpecificity{},
+			wantMatch: true,
+		},
+		{
+			name:      "nth child of attribute filter",
+			selector:  `:nth-child(1 of [data-state="ready"])`,
+			node:      child,
+			want:      cssSpecificity{classes: 2},
+			wantMatch: true,
+		},
+		{
+			name:      "has relative attribute",
+			selector:  `:has(> [data-state="ready"])`,
+			node:      parent,
+			want:      cssSpecificity{classes: 1},
+			wantMatch: true,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			original := parseSelectorList(tc.selector)
+			if len(original) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(original))
+			}
+			serialized := serializeCSSSelectorList(original)
+			reparsed := parseSelectorList(serialized)
+			if len(reparsed) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", serialized, len(reparsed))
+			}
+			if got := selectorSpecificity(original[0]); got != tc.want {
+				t.Errorf("original specificity for %q = %+v, want %+v", tc.selector, got, tc.want)
+			}
+			if got := selectorSpecificity(reparsed[0]); got != tc.want {
+				t.Errorf("round-trip specificity for %q = %+v, want %+v", serialized, got, tc.want)
+			}
+			if got := original[0].matches(tc.node); got != tc.wantMatch {
+				t.Errorf("original selector %q match = %v, want %v", tc.selector, got, tc.wantMatch)
+			}
+			if got := reparsed[0].matches(tc.node); got != tc.wantMatch {
+				t.Errorf("round-trip selector %q match = %v, want %v", serialized, got, tc.wantMatch)
+			}
+		})
+	}
+}
