@@ -1,6 +1,6 @@
 # Stage 715 — CSS :lang() multi-range filtering in relational and structural selectors
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
