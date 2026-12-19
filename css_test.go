@@ -28142,3 +28142,44 @@ func TestCSSDirPseudoClassArgumentNormalization(t *testing.T) {
 		t.Errorf("forgiving :is() cascade background-color = %q, want blue", got)
 	}
 }
+
+
+// TestCSSDirAutoURLInputState verifies the URL input state participates in
+// value-based automatic directionality and retains normal dir inheritance.
+func TestCSSDirAutoURLInputState(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body dir="rtl">
+		<input id="url-auto-rtl" type="url" dir="auto" value="123 שלום">
+		<input id="url-auto-neutral" type="url" dir="auto" value="123 !!!">
+		<input id="url-auto-first-ltr" type="URL" dir="AUTO" value="hello שלום">
+		<input id="url-inherited" type="url">
+		<input id="url-invalid-dir" type="url" dir="invalid">
+		<input id="url-explicit-ltr" type="url" dir="ltr" value="שלום">
+		<input id="url-explicit-rtl" type="url" dir="rtl" value="hello">
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		id, want string
+	}{
+		{"url-auto-rtl", "rtl"},
+		{"url-auto-neutral", "ltr"},
+		{"url-auto-first-ltr", "ltr"},
+		{"url-inherited", "rtl"},
+		{"url-invalid-dir", "rtl"},
+		{"url-explicit-ltr", "ltr"},
+		{"url-explicit-rtl", "rtl"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.id, func(t *testing.T) {
+			node := findCSSMatch(doc.root, "#"+tc.id)
+			if node == nil {
+				t.Fatalf("fixture #%s not found", tc.id)
+			}
+			if got := cssResolvedDirection(node); got != tc.want {
+				t.Errorf("cssResolvedDirection(%s) = %q, want %q", tc.id, got, tc.want)
+			}
+		})
+	}
+}
