@@ -7703,8 +7703,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ## Stage 674 — Nested :where() recovery inside :is()
-- [ ] Add a nested :is(:where(...), ...) regression combining a discarded invalid :not() branch, a valid unmatched ID branch, and a surviving matching class branch.
-- [ ] Verify :where() contributes zero specificity while the outer :is() still uses the maximum specificity of its valid alternatives.
-- [ ] Assert positive/negative matching, computed-style cascade, and selector serialization round-trip.
-- [ ] Keep the regression in root css_test.go beside the existing functional-selector recovery tests.
+- [x] Added a nested :is(:where(...), ...) regression combining a discarded invalid :not() branch, a valid unmatched ID branch, and a surviving matching class branch.
+- [x] Verified :where() contributes zero specificity while the outer :is() still uses the maximum specificity of its valid alternatives.
+- [x] Added positive/negative matching, computed-style cascade, and selector serialization round-trip assertions.
+- [x] Kept the regression in root css_test.go beside the existing functional-selector recovery tests.
 - [ ] Record exact-head Go and CSS fuzz CI outcomes independently; CI failure or delay must not block the next stage.
+
+
+### Stage 674 implementation checkpoint
+- [x] Test implementation committed as 87ff43465f729a87531a8baa08065a68ea07fb19.
+- [x] Regression remains in root css_test.go; no production code changes were needed for this targeted coverage.
+- [ ] Exact-head Go test/vet and CSS fuzz results pending; record only results tied to the post-implementation head. Continue development without waiting for CI.
