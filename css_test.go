@@ -8626,3 +8626,32 @@ func TestCSSAtRuleKeywordRequiresExactBoundary(t *testing.T) {
 		t.Errorf("keyword lookalike incorrectly kept the namespace prelude open: %#v", rules[0].namespaces)
 	}
 }
+
+
+func TestCSSNamespaceAtRuleURLFunctionIsASCIIcaseInsensitive(t *testing.T) {
+	for _, tc := range []struct {
+		statement string
+		wantURI   string
+	}{
+		{`@namespace svg URL(urn:svg)`, "urn:svg"},
+		{`@namespace svg Url("urn:svg:quoted")`, "urn:svg:quoted"},
+		{`@namespace svg uRl(urn:svg:mixed)`, "urn:svg:mixed"},
+	} {
+		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(tc.statement)
+		if !ok || prefix != "svg" || uri != tc.wantURI || isDefault {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %q, %v, %v), want (svg, %q, false, true)", tc.statement, prefix, uri, isDefault, ok, tc.wantURI)
+		}
+	}
+}
+
+func TestCSSNamespaceAtRuleRejectsMalformedURLFunction(t *testing.T) {
+	for _, statement := range []string{
+		`@namespace svg URL(urn:svg`,
+		`@namespace svg URL`,
+		`@namespace svg url()`,
+	} {
+		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
+		}
+	}
+}
