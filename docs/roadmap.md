@@ -6812,3 +6812,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted specificity, parse/serialize/parse behavior, and computed-style cascade.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - [Stage 622 — CSS namespace-aware :nth-last-child() functional filters](development/622-stage-2-css-namespace-nth-last-child-functional-filters.md)
+
+### CI validation update — Stages 615–619
+- [x] Stage 615 Go matrix passed on Ubuntu/Windows/macOS and CSS Fuzz passed.
+- [x] Stage 616 Go matrix passed on Ubuntu/Windows/macOS and CSS Fuzz passed.
+- [x] Stage 618 Go passed on Ubuntu/Windows and CSS Fuzz passed; macOS pending.
+- [x] Stage 619 corrected-head Go passed on Ubuntu/Windows; CSS Fuzz running and macOS queued.
