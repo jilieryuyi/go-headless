@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
