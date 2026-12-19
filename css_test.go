@@ -27126,8 +27126,8 @@ func TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues(t *tes
 			`[data-state="mixed" i] { font-weight: bold; }`+
 			`[dir="rtl"] { fill: red; }`+
 			`[dir="rtl" i] { stroke: blue; }`+
-			`[data-state="mixed"] { opacity: 0.5; }`+
-			`[data-state="mixed" i] { visibility: visible; }`,
+			`[data-state="mixed"] { word-spacing: 1px; }`+
+			`[data-state="mixed" i] { letter-spacing: 2px; }`,
 		0,
 	)
 	if len(rules) != 13 {
@@ -27171,10 +27171,10 @@ func TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues(t *tes
 	if got := svgStyle["stroke"]; got != "blue" {
 		t.Errorf("SVG stroke = %q, want blue", got)
 	}
-	if _, ok := svgStyle["opacity"]; ok {
+	if _, ok := svgStyle["word-spacing"]; ok {
 		t.Error("SVG ordinary attribute unexpectedly matched case-insensitively")
 	}
-	if got := svgStyle["visibility"]; got != "visible" {
-		t.Errorf("SVG visibility = %q, want visible", got)
+	if got := svgStyle["letter-spacing"]; got != "2px" {
+		t.Errorf("SVG letter-spacing = %q, want 2px", got)
 	}
 }
