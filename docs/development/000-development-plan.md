@@ -5189,3 +5189,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Fix the smallest demonstrated defect and add regression coverage.
 - [ ] Re-run focused/full tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 609.
 - Detailed record: [608-stage-2-css-selector-ci-regression-triage.md](608-stage-2-css-selector-ci-regression-triage.md).
+
+
+## Stage 608 progress — malformed UTF-8 attribute values
+
+- [x] Isolated a deterministic parser defect: `normalizeCSSAttributeSelector` validated the attribute selector's structure but did not decode/validate its value until matching.
+- [x] Fixed quoted values using `decodeCSSString` and unquoted values using `decodeCSSIdentifier` before normalization (commit `9cee1eff58ae4795fa8db8059f7c5e0f0672bf38`).
+- [x] Added `TestCSSAttributeSelectorRejectsInvalidUTF8DuringNormalization` to root `css_test.go` (commit `5f7dfc1cda1eb018920b68cb5fad02eab630de5a`).
+- [ ] Exact-head Go run [50454597397](https://github.com/jilieryuyi/go-headless/actions/runs/50454597397) and CSS Fuzz run [50454597377](https://github.com/jilieryuyi/go-headless/actions/runs/50454597377) were queued at inspection; do not mark validation complete until exact-head results are available.
+- [ ] Continue investigating remaining `:has()`, comments, namespace, escaped-control-value, and forgiving-list failures; proceed with Stage 609 regardless of CI queue/failure.
+- Detailed record: [608-stage-2-css-selector-ci-regression-triage.md](608-stage-2-css-selector-ci-regression-triage.md).
