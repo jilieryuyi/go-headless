@@ -7008,8 +7008,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 746
 
-- [ ] Test live nested `dir` attribute transitions together with inherited `:dir()` matching.
-- [ ] Verify `:is()`, `:not()`, `:has()`, and filtered `:nth-child(... of ...)` selectors refresh after each transition.
+- [x] Test live nested `dir` attribute transitions together with inherited `:dir()` matching (`css_test.go`, test commit `4dcf985eab7b0957a9f8d2c0114529d0af5a2621`).
+- [x] Verify `:is()`, `:not()`, `:has()`, and filtered `:nth-child(... of ...)` selectors refresh after each transition.
 - [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
-- [ ] Run exact-test-commit Go Test/Vet and CSS fuzz independently.
+- [ ] Exact-test-commit Go Test/Vet [50495378121](https://github.com/jilieryuyi/go-headless/actions/runs/50495378121) and CSS fuzz [50495378139](https://github.com/jilieryuyi/go-headless/actions/runs/50495378139) queued.
 - Detailed record: [746-stage-2-css-dir-attribute-mutation-composed-selectors.md](746-stage-2-css-dir-attribute-mutation-composed-selectors.md).
