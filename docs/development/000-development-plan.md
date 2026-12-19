@@ -5810,3 +5810,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify first/middle/last/singleton match sets, specificity, serialization round-trip, and cascade.
 - [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 648.
 - Detailed plan: [647-stage-2-css-structural-child-functional-selectors.md](647-stage-2-css-structural-child-functional-selectors.md).
+
+### Stage 647 implementation update
+
+- [x] Added first/middle/last/singleton structural child fixtures and functional-selector regression coverage.
+- [x] Covered `:is()`, `:where()`, `:not()`, `:has()`, specificity, serialization round-trip, and computed-style cascade.
+- [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
