@@ -12165,3 +12165,121 @@ func TestCSSVarBackedShorthandCascadeAcrossStyleBlocks(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyWideKeywordsAcrossInheritanceLevels(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#root { --tone: teal; --spacing: 3px 4px; color: red; }
+			#middle { --tone: navy; --spacing: 8px 9px; }
+			#initial-node { --tone: initial; }
+			#inherit-node { --tone: inherit; }
+			#unset-node { --tone: unset; }
+			#initial-node, #inherit-node, #unset-node {
+				color: var(--tone, purple);
+				margin: var(--spacing);
+			}
+		</style></head><body>
+			<div id="root">
+				<section id="middle">
+					<p id="initial-node"></p>
+					<p id="inherit-node"></p>
+					<p id="unset-node"></p>
+				</section>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id string
+		wantTone string
+		wantColor string
+		wantMargin [4]string
+	}{
+		{id: "initial-node", wantTone: "", wantColor: "purple", wantMargin: [4]string{"3px", "4px", "3px", "4px"}},
+		{id: "inherit-node", wantTone: "navy", wantColor: "navy", wantMargin: [4]string{"8px", "9px", "8px", "9px"}},
+		{id: "unset-node", wantTone: "navy", wantColor: "navy", wantMargin: [4]string{"8px", "9px", "8px", "9px"}},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get("--tone"); tc.wantTone == "" {
+			if ok { t.Errorf("#%s --tone = %q, want absent initial custom property", tc.id, got) }
+		} else if !ok || got != tc.wantTone {
+			t.Errorf("#%s --tone = %q (present=%v), want %q", tc.id, got, ok, tc.wantTone)
+		}
+		if got, ok := style.Get("color"); !ok || got != tc.wantColor {
+			t.Errorf("#%s color = %q (present=%v), want %q", tc.id, got, ok, tc.wantColor)
+		}
+		for i, property := range []string{"margin-top", "margin-right", "margin-bottom", "margin-left"} {
+			if got, ok := style.Get(property); !ok || got != tc.wantMargin[i] {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.wantMargin[i])
+			}
+		}
+	}
+}
+
+func TestCSSVarSubstitutedWideKeywordsDoNotGainAuthoredSemantics(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#parent { color: red; }
+			#substituted-inherit { --keyword: inherit; color: var(--keyword); }
+			#substituted-initial { --keyword: initial; color: var(--keyword); }
+			#substituted-unset { --keyword: unset; color: var(--keyword); }
+		</style></head><body>
+			<div id="parent">
+				<p id="substituted-inherit"></p>
+				<p id="substituted-initial"></p>
+				<p id="substituted-unset"></p>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"substituted-inherit", "substituted-initial", "substituted-unset"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
+		if got, ok := style.Get("color"); !ok || got != "red" {
+			t.Errorf("#%s color = %q (present=%v), want inherited red because substituted keyword is not authored CSS-wide syntax", id, got, ok)
+		}
+	}
+}
+
+func TestCSSVarSubstitutedWideKeywordShorthandRespectsCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#normal { --keyword: initial; margin-left: 17px; margin: var(--keyword); }
+			#important { --keyword: inherit; margin-left: 19px !important; margin: var(--keyword) !important; }
+			#later-longhand { --keyword: unset; margin: var(--keyword) !important; margin-left: 23px !important; }
+		</style></head><body>
+			<p id="normal"></p><p id="important"></p><p id="later-longhand"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id string
+		wantLeft string
+	}{
+		{id: "normal", wantLeft: "0"},
+		{id: "important", wantLeft: "0"},
+		{id: "later-longhand", wantLeft: "23px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for _, property := range []string{"margin-top", "margin-right", "margin-bottom"} {
+			if got, ok := style.Get(property); !ok || got != "0" {
+				t.Errorf("#%s %s = %q (present=%v), want unset initial 0", tc.id, property, got, ok)
+			}
+		}
+		if got, ok := style.Get("margin-left"); !ok || got != tc.wantLeft {
+			t.Errorf("#%s margin-left = %q (present=%v), want %q", tc.id, got, ok, tc.wantLeft)
+		}
+	}
+}
