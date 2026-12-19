@@ -6919,3 +6919,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered canonical formulas, comments, nested filters, quoted delimiters, and complex selector lists.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 631 — CSS nth argument normalization idempotence](development/631-stage-2-css-nth-argument-normalization-idempotence.md)
+
+
+## Recent CSS selector progress — Stage 632
+
+- [x] Added nested `:has()` coverage inside nth-child and nth-last-child `of` filters.
+- [x] Covered direct-child and descendant relative selectors, forward/reverse indexing, specificity, round-trip, and computed style.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [Stage 632 — Nested :has() selectors inside nth filters](development/632-stage-2-css-nth-filter-nested-has.md)
