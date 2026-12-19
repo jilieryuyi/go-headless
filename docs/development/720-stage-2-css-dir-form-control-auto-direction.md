@@ -61,3 +61,10 @@ These behaviors are corrected in Stage 721:
 - Regression coverage: `ae0ecc6836a5686a3ec83c80e42094b902378761`, `3f2f8f0799dc6de9c6ea967610ab39938f36982f`, `732d2129e39f25d068df550794cddda423cb9de2`
 
 Stage 720's original input-state acceptance criteria are superseded by Stage 721's spec-aligned criteria. Its textarea and nested-textarea fixes remain applicable.
+
+
+## Validation closure (pre-Stage-721 head)
+
+- [x] Go Test/Vet [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) passed on Ubuntu, macOS, and Windows.
+- [x] CSS fuzz [50488260340](https://github.com/jilieryuyi/go-headless/actions/runs/50488260340) completed successfully.
+- [!] The original input type classification is superseded by the standards correction in [Stage 721](721-stage-2-css-dir-input-state-conformance.md).
