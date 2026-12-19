@@ -4911,10 +4911,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 497 — Correct bad-string whitespace regression expectations
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Correct three-value margin shorthand expectation: the third component maps to margin-bottom.
-- [ ] Preserve the closing quote in the escaped-newline token expectation.
-- [ ] Keep regressions in root `css_test.go`.
-- [ ] Record exact-head Go and CSS Fuzz CI; CI does not block Stage 498.
+- [x] Corrected the three-value margin shorthand expectation: the third component maps to margin-bottom.
+- [x] Preserved the closing quote in the escaped-newline string token expectation.
+- [x] Kept regressions in root `css_test.go` and documented the token/shorthand semantics.
+- [ ] Exact-head Go and CSS Fuzz CI pending; CI does not block Stage 498.
 - Detailed record: [497-stage-2-css-bad-string-test-expectations.md](development/497-stage-2-css-bad-string-test-expectations.md).
