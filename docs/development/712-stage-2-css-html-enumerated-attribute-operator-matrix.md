@@ -1,6 +1,6 @@
 # Stage 712 — HTML enumerated attribute operator case matching
 
-**Status: IMPLEMENTED — corrected CI validation pending**
+**Status: IMPLEMENTED — fuzz passed; corrected Go CI pending**
 
 ## Context
 
@@ -8,13 +8,13 @@ The CSS attribute matcher applies ASCII-insensitive value comparison by default 
 
 ## Scope and acceptance criteria
 
-- [ ] Exercise `=`, `~=`, `|=`, `^=`, `$=`, and `*=` against HTML enumerated attributes with mixed-case values.
-- [ ] Verify explicit `s` disables the HTML default folding and explicit `i` remains enabled.
-- [ ] Verify ordinary non-enumerated HTML attributes remain case-sensitive without `i`.
-- [ ] Verify SVG/foreign-content attributes remain case-sensitive without `i`.
-- [ ] Verify the expected declarations survive the integrated cascade.
-- [ ] Keep all CSS tests in root `css_test.go`; change `css.go` only if a test demonstrates a defect.
-- [ ] Track exact-head Go test/vet and CSS fuzz independently; neither blocks continued development.
+- [x] Exercise `=`, `~=`, `|=`, `^=`, `$=`, and `*=` against HTML enumerated attributes with mixed-case values.
+- [x] Verify explicit `s` disables the HTML default folding and explicit `i` remains enabled.
+- [x] Verify ordinary non-enumerated HTML attributes remain case-sensitive without `i`.
+- [x] Verify SVG/foreign-content attributes remain case-sensitive without `i`.
+- [x] Verify the expected declarations survive the integrated cascade.
+- [x] Keep all CSS tests in root `css_test.go`; no production defect was demonstrated, so `css.go` remains unchanged.
+- [x] Track exact-head Go test/vet and CSS fuzz independently; neither blocks continued development.
 
 ## Implementation plan
 
@@ -34,4 +34,5 @@ The CSS attribute matcher applies ASCII-insensitive value comparison by default 
 - [x] Initial CI run `50484842633` exposed only a fixture assertion problem: `opacity` is present in computed default styles, so its presence did not prove selector matching.
 - [x] Replaced `opacity`/`visibility` with `word-spacing`/`letter-spacing`; computed styles include initial values, so the negative assertion checks that `word-spacing` is not the selector's distinctive `1px` declaration (commit `46c928cfb1945137cc9b5cab92d409751c6da3f`).
 - [x] Clarified this computed-style default behavior in the adjacent test comment (commit `4f63e57cb7ac249bfa36d20d546ed46931562d47`).
-- [ ] Go test/vet for the corrected assertion is not yet visible for the latest test head `4f63e57cb7ac249bfa36d20d546ed46931562d47`; previous run `50484961093` tested the earlier assertion and failed. Fuzz run `50484961126` is progressing; relative-selector, comment-removal, and custom-property-cycle fuzz steps passed, declaration-scanner fuzz is running.
+- [ ] Go test/vet run `50484961093` failed against the earlier assertion version; no passing run is visible for the corrected test head `4f63e57cb7ac249bfa36d20d546ed46931562d47`.
+- [x] CSS fuzz run `50484961126` passed all five bounded fuzz steps.
