@@ -3430,3 +3430,14 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Stage 437 record and roadmap updated.
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact-head Go CI [50424126906](https://github.com/jilieryuyi/go-headless/actions/runs/50424126906) and CSS fuzz [50424127001](https://github.com/jilieryuyi/go-headless/actions/runs/50424127001) are queued for the test commit; CI does not block Stage 438.
+
+
+## Incremental development plan — Stage 438
+
+### Stage 438 — CSS variable-backed border shorthand comment/token boundaries
+
+- [ ] Cover adjacent-token comment removal and whitespace-preserving comment removal.
+- [ ] Cover both cases through nested `var()` fallback substitution.
+- [ ] Assert that only a standalone supported width token generates border-width longhands.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect. CI does not block Stage 439.
+- Detailed record: [438-stage-2-css-var-border-comment-token-boundaries.md](438-stage-2-css-var-border-comment-token-boundaries.md).
