@@ -6951,3 +6951,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Corrected wildcard and empty-namespace test fixtures to use attribute selector brackets.
 - [x] Identified CI failure as test syntax/expectation mismatch, not a production matching defect.
 - [ ] Exact-head Go/vet validation pending.
+
+
+## Recent CSS selector progress — Stage 635
+
+- [x] Added nested `:has()` maximum-specificity coverage inside nth filter lists.
+- [x] Verified non-matching ID branches still contribute specificity to cascade precedence.
+- [x] Asserted matching, specificity round-trip, and computed style.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending.
+- [Stage 635 — Maximum :has() specificity inside nth filters](development/635-stage-2-css-nth-filter-has-specificity.md)
