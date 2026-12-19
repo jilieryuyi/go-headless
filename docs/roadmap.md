@@ -5401,3 +5401,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] CSS Fuzz run 760 was queued at last check.
 - [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block Stage 536.
 - Detailed record: [535-stage-2-css-functional-string-escapes.md](development/535-stage-2-css-functional-string-escapes.md).
+
+
+### Stage 536 — CSS comments at functional pseudo-class name boundaries
+**Status: PLANNED**
+
+- [x] Inspected pseudo-class name normalization and existing ASCII case-insensitivity/comment-adjacency tests.
+- [ ] Add functional pseudo name boundary regression cases.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 537.
+- Detailed record: [536-stage-2-css-functional-pseudo-comment-name-boundaries.md](development/536-stage-2-css-functional-pseudo-comment-name-boundaries.md).
