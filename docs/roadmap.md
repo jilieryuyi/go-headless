@@ -8803,7 +8803,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 727 — CSS `:dir(auto)` URL input-state regression coverage implemented; Go Test/Vet and CSS fuzz passed. Record: [727-stage-2-css-dir-url-input-state-regressions.md](development/727-stage-2-css-dir-url-input-state-regressions.md).
 
 
-- [~] Stage 728 — iterative CSS `:dir(auto)` first-strong traversal implemented in `css.go`, with a 12,000-level regression; Go Test/Vet passed, CSS fuzz remains in progress. Record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](development/728-stage-2-css-dir-iterative-first-strong-traversal.md).
+- [x] Stage 728 — iterative CSS `:dir(auto)` first-strong traversal implemented in `css.go`, with a 12,000-level regression; Go Test/Vet and CSS fuzz passed on exact test commit. Record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](development/728-stage-2-css-dir-iterative-first-strong-traversal.md).
 
 
 - [~] Stage 729 — CSS `:dir(auto)` traversal now retains one next-child frame per depth (O(depth) auxiliary memory); 30,000-sibling ordering regression added; Go Test/Vet queued and CSS fuzz running. Record: [729-stage-2-css-dir-depth-bounded-traversal.md](development/729-stage-2-css-dir-depth-bounded-traversal.md).
