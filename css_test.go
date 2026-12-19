@@ -24840,3 +24840,86 @@ func TestCSSHasNestedForgivingIsRecoveryAcrossRelativeChain(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
 	}
 }
+
+
+// TestCSSHasWhereSpecificityAcrossSiblingRelations verifies :where() keeps
+// every nested alternative at zero specificity inside adjacent and
+// subsequent-sibling :has() relative selectors.
+func TestCSSHasWhereSpecificityAcrossSiblingRelations(t *testing.T) {
+	cases := []struct {
+		name           string
+		combinator     string
+		addIntervening bool
+	}{
+		{name: "adjacent sibling", combinator: "+"},
+		{name: "subsequent sibling", combinator: "~", addIntervening: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+			anchor := &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Key: "id", Val: "anchor"}},
+			}
+			root.AppendChild(anchor)
+			if tc.addIntervening {
+				root.AppendChild(&xhtml.Node{
+					Type: xhtml.ElementNode, Data: "span",
+					Attr: []xhtml.Attribute{{Key: "class", Val: "unrelated"}},
+				})
+			}
+			root.AppendChild(&xhtml.Node{
+				Type: xhtml.ElementNode, Data: "span",
+				Attr: []xhtml.Attribute{{Key: "class", Val: "item"}},
+			})
+
+			source := "div:has(" + tc.combinator + " span:where(.item, #valid-but-absent))"
+			parsed := parseSelectorList(source)
+			if len(parsed) != 1 || !parsed[0].matches(anchor) {
+				t.Fatalf("selector %q did not match through the .item sibling", source)
+			}
+			want := cssSpecificity{types: 2}
+			if got := selectorSpecificity(parsed[0]); got != want {
+				t.Errorf("specificity = %+v, want %+v; :where() must suppress nested ID and class specificity", got, want)
+			}
+
+			negativeRoot := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+			negativeAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+			negativeRoot.AppendChild(negativeAnchor)
+			if tc.addIntervening {
+				negativeRoot.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "span"})
+			}
+			negativeRoot.AppendChild(&xhtml.Node{
+				Type: xhtml.ElementNode, Data: "span",
+				Attr: []xhtml.Attribute{{Key: "class", Val: "unrelated"}},
+			})
+			if parsed[0].matches(negativeAnchor) {
+				t.Errorf("selector %q unexpectedly matched a sibling outside :where() alternatives", source)
+			}
+
+			rules := parseCSS(
+				"#anchor { color: red; }\n"+source+" { color: blue; }",
+				0,
+			)
+			if len(rules) != 2 {
+				t.Fatalf("parseCSS(%q) returned %d rules, want two", source, len(rules))
+			}
+			if got := computeNodeStyle(anchor, rules)["color"]; got != "red" {
+				t.Errorf("computed color = %q, want red; :where() nested specificity must remain zero", got)
+			}
+
+			serialized := serializeCSSSelectorList(parsed)
+			roundTrip := parseSelectorList(serialized)
+			if len(roundTrip) != 1 || !roundTrip[0].matches(anchor) {
+				t.Fatalf("round-trip selector %q did not preserve sibling matching", serialized)
+			}
+			if roundTrip[0].matches(negativeAnchor) {
+				t.Errorf("round-trip selector %q unexpectedly matched the negative sibling", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+		})
+	}
+}
