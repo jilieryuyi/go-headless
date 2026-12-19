@@ -3703,7 +3703,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 384 — Validate unquoted CSS namespace URL tokens
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify raw forbidden URL-token characters currently accepted in namespace URLs.
-- [ ] Validate unquoted URL token syntax while retaining escaped characters.
-- [ ] Add colocated positive/negative URL-token regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 385.
+- [x] Validate unquoted URL token syntax while retaining escaped characters (`48ca5b0`, condition correction `420a7d4`).
+- [x] Add colocated positive/negative URL-token regressions in css_test.go (`b08299c`).
+- [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `b08299cbb84831b04774f796c202e7e41d0d9dbe`; CI does not block Stage 385.
 - Detailed record: [384-stage-2-css-namespace-url-token-validation.md](development/384-stage-2-css-namespace-url-token-validation.md).
