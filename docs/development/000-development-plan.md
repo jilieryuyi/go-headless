@@ -5940,3 +5940,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Assert selector matching, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
 - [ ] Verify the bounded CSS fuzz workflow.
+
+
+## Incremental development plan — Stage 653
+- [x] Plan placeholder-shown input/textarea applicability and static markup boundaries before implementation.
+- [x] Cover eligible text-entry input types, excluded types, empty/non-empty values, textarea content, and SVG lookalikes in root `css_test.go`.
+- [x] Assert direct/functional matching, specificity, serialization round-trip, and computed-style cascade.
+- [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
+- Detailed plan: [653-stage-2-css-placeholder-shown-applicability.md](653-stage-2-css-placeholder-shown-applicability.md).
+
+### Stage 653 implementation update
+- [x] Added `TestCSSPlaceholderShownApplicability` to the colocated CSS test file.
+- [ ] Exact-head CI validation pending.
