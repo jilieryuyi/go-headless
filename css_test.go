@@ -16277,3 +16277,66 @@ func TestCSSNamespaceDeclarationRecoveryAndRepeatedBindings(t *testing.T) {
 		}
 	})
 }
+
+
+// TestCSSNamespacePrefixCaseSensitivity verifies namespace prefixes are
+// resolved as case-sensitive identifiers for both type and attribute selectors.
+func TestCSSNamespacePrefixCaseSensitivity(t *testing.T) {
+	const upperURI = "urn:namespace:upper"
+	const lowerURI = "urn:namespace:lower"
+
+	upperNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: upperURI}
+	lowerNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: lowerURI}
+	unrelatedNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:namespace:other"}
+
+	typeRules := parseCSS(\`@namespace SVG "urn:namespace:upper";
+		@namespace svg "urn:namespace:lower";
+		SVG|rect { color: red; }
+		svg|rect { color: blue; }
+		sVg|rect { color: green; }\`, 0)
+	if len(typeRules) != 3 {
+		t.Fatalf("type selector stylesheet returned %d rules, want 3", len(typeRules))
+	}
+	for _, tc := range []struct {
+		node *xhtml.Node
+		want bool
+	}{
+		{upperNode, true}, {lowerNode, false}, {unrelatedNode, false},
+	} {
+		if got := typeRules[0].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("SVG|rect on namespace %q = %v, want %v", tc.node.Namespace, got, tc.want)
+		}
+	}
+	for _, tc := range []struct {
+		node *xhtml.Node
+		want bool
+	}{
+		{lowerNode, true}, {upperNode, false}, {unrelatedNode, false},
+	} {
+		if got := typeRules[1].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("svg|rect on namespace %q = %v, want %v", tc.node.Namespace, got, tc.want)
+		}
+	}
+	if got := typeRules[2].selectors[0].matches(upperNode); got {
+		t.Errorf("undeclared case variant sVg|rect unexpectedly matched")
+	}
+
+	attributeNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "use", Attr: []xhtml.Attribute{
+		{Namespace: upperURI, Key: "href", Val: "#upper"},
+		{Namespace: lowerURI, Key: "href", Val: "#lower"},
+	}}
+	attributeRules := parseCSS(\`@namespace SVG "urn:namespace:upper";
+		@namespace svg "urn:namespace:lower";
+		[SVG|href] { color: red; }
+		[svg|href] { color: blue; }
+		[sVg|href] { color: green; }\`, 0)
+	if len(attributeRules) != 3 {
+		t.Fatalf("attribute selector stylesheet returned %d rules, want 3", len(attributeRules))
+	}
+	for index, want := range []bool{true, true, false} {
+		if got := attributeRules[index].selectors[0].matches(attributeNode); got != want {
+			t.Errorf("attribute selector %q match = %v, want %v",
+				attributeRules[index].selectors[0].parts, got, want)
+		}
+	}
+}
