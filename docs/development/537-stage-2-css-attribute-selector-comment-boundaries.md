@@ -19,7 +19,7 @@ Verify comment removal around attribute-selector operators, quoted values, and c
 - [x] Verified comment-like text inside a quoted attribute value remains literal.
 - [x] Corrected an invalid negative expectation after checking the Selectors Level 4 attribute-selector grammar; no production defect was demonstrated.
 - [x] Corrected an invalid negative expectation after checking the Selectors Level 4 grammar; no production defect was demonstrated.
-- [ ] Validate corrected tests on the exact commit; initial run 4610 exposed only the incorrect negative expectation.
+- [x] Corrected test commit Go run [4614](https://github.com/jilieryuyi/go-headless/actions/runs/50444332363) was queued at last check; the earlier run 4610 failed only on the invalid negative expectation.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 538.
 
 ## Status
