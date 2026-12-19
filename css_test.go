@@ -22431,3 +22431,57 @@ func TestCSSFormStateFunctionalSelectorsAndCascade(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSFormStatePseudosInHasAndNthFilters(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#group:has(> input:required) { color: red; }
+		input:nth-child(2 of :is(:required, :disabled)) { outline-color: green; }
+	</style></head><body>
+		<div id="group">
+			<input id="required" required="">
+			<input id="disabled" disabled="">
+			<input id="optional">
+		</div>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector string; wantID string; wantSpecificity cssSpecificity }{
+		{selector: `#group:has(> input:is(:required, :disabled))`, wantID: "group", wantSpecificity: cssSpecificity{ids: 1, classes: 1, types: 1}},
+		{selector: `input:nth-child(1 of :required, :disabled)`, wantID: "required", wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `input:nth-child(2 of :is(:required, :disabled))`, wantID: "disabled", wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+	}
+	for _, tc := range cases {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		selector := rules[0].selectors[0]
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity)
+		}
+		for _, id := range []string{"group", "required", "disabled", "optional"} {
+			node := findCSSMatch(doc.root, "#"+id)
+			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			want := id == tc.wantID
+			if got := selector.matches(node); got != want { t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want) }
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || selectorSpecificity(roundTrip[0].selectors[0]) != tc.wantSpecificity {
+			t.Errorf("round-trip %q changed parse or specificity", serialized)
+			continue
+		}
+		for _, id := range []string{"group", "required", "disabled", "optional"} {
+			node := findCSSMatch(doc.root, "#"+id)
+			if got := roundTrip[0].selectors[0].matches(node); got != (id == tc.wantID) {
+				t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, id == tc.wantID)
+			}
+		}
+	}
+
+	groupStyle, err := doc.ComputedStyle("#group")
+	if err != nil { t.Fatal(err) }
+	if got, _ := groupStyle.Get("color"); got != "red" { t.Errorf("#group color = %q, want red", got) }
+	disabledStyle, err := doc.ComputedStyle("#disabled")
+	if err != nil { t.Fatal(err) }
+	if got, _ := disabledStyle.Get("outline-color"); got != "green" { t.Errorf("#disabled outline-color = %q, want green", got) }
+}
