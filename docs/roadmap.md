@@ -5258,11 +5258,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 527 — Selector comments adjacent to combinators and compound boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Inspected current tokenizer comment removal and combinator tokenization.
-- [ ] Add focused comment/combinator adjacency matrix.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added tokenizer tests for comments joining compound fragments without creating whitespace.
+- [x] Covered comments adjacent to child, adjacent-sibling, and general-sibling combinators.
+- [x] Covered actual whitespace around comments and escaped combinators.
+- [x] Added parser/serializer integration tests.
+- [x] No production-code defect demonstrated; production code remains unchanged.
+- [ ] Run focused/full Go tests and vet; exact-commit CI lookup has not returned runs yet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 528.
 - Detailed record: [527-stage-2-css-selector-comment-combinator-boundaries.md](development/527-stage-2-css-selector-comment-combinator-boundaries.md).
