@@ -3492,22 +3492,39 @@ func matchesCSSAttributeSelectorWithNamespaces(node *xhtml.Node, selector string
 		}
 		if !nameMatches { continue }
 		actual := attr.Val
+		comparisonExpected := expected
 		caseInsensitiveValue := flag == "i" ||
 			(flag != "s" && node.Namespace == "" && attr.Namespace == "" && isHTMLCaseInsensitiveEnumeratedAttribute(decodedName))
 		if caseInsensitiveValue {
-			actual, expected = asciiLower(actual), asciiLower(expected)
+			actual = asciiLower(actual)
+			comparisonExpected = asciiLower(comparisonExpected)
 		}
+		matchesValue := false
 		switch operator {
-		case "": return true
-		case "=": return actual == expected
+		case "":
+			matchesValue = true
+		case "=":
+			matchesValue = actual == comparisonExpected
 		case "~=":
-			for _, token := range splitCSSWhitespace(actual) { if token == expected { return true } }
+			for _, token := range splitCSSWhitespace(actual) {
+				if token == comparisonExpected {
+					matchesValue = true
+					break
+				}
+			}
+		case "|=":
+			matchesValue = actual == comparisonExpected || strings.HasPrefix(actual, comparisonExpected+"-")
+		case "^=":
+			matchesValue = comparisonExpected != "" && strings.HasPrefix(actual, comparisonExpected)
+		case "$=":
+			matchesValue = comparisonExpected != "" && strings.HasSuffix(actual, comparisonExpected)
+		case "*=":
+			matchesValue = comparisonExpected != "" && strings.Contains(actual, comparisonExpected)
+		default:
 			return false
-		case "|=": return actual == expected || strings.HasPrefix(actual, expected+"-")
-		case "^=": return expected != "" && strings.HasPrefix(actual, expected)
-		case "$=": return expected != "" && strings.HasSuffix(actual, expected)
-		case "*=": return expected != "" && strings.Contains(actual, expected)
-		default: return false
+		}
+		if matchesValue {
+			return true
 		}
 	}
 	return false
