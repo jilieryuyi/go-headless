@@ -23104,3 +23104,86 @@ func TestCSSReadOnlyReadWriteControlBoundaries(t *testing.T) {
 		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
 	}
 }
+
+
+// TestCSSPlaceholderShownApplicability covers placeholder visibility for
+// supported HTML text-entry controls and excludes unsupported control states.
+func TestCSSPlaceholderShownApplicability(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		input:placeholder-shown, textarea:placeholder-shown { color: red; }
+		#scope :where(:placeholder-shown) { outline-color: green; }
+		#scope :not(:placeholder-shown) { background-color: lavender; }
+	</style></head><body>
+		<input id="text-empty" placeholder="hint">
+		<input id="search-empty" type="search" placeholder="hint">
+		<input id="email-empty" type="email" placeholder="hint">
+		<input id="password-empty" type="password" placeholder="hint">
+		<input id="url-empty" type="url" placeholder="hint">
+		<input id="tel-empty" type="tel" placeholder="hint">
+		<input id="unknown-empty" type="future-state" placeholder="hint">
+		<input id="explicit-empty" value="" placeholder="hint">
+		<input id="text-filled" value="hello" placeholder="hint">
+		<input id="without-placeholder">
+		<input id="number-empty" type="number" placeholder="hint">
+		<input id="date-empty" type="date" placeholder="hint">
+		<input id="range-empty" type="range" placeholder="hint">
+		<input id="checkbox-empty" type="checkbox" placeholder="hint">
+		<textarea id="textarea-empty" placeholder="hint"></textarea>
+		<textarea id="textarea-filled" placeholder="hint">hello</textarea>
+		<textarea id="textarea-no-placeholder"></textarea>
+		<div id="scope">
+			<input id="scoped-empty" placeholder="hint">
+			<input id="scoped-filled" value="x" placeholder="hint">
+		</div>
+		<svg xmlns="http://www.w3.org/2000/svg"><input id="svg-input" placeholder="hint"/></svg>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct {
+		selector string
+		wantIDs map[string]bool
+		wantSpecificity cssSpecificity
+	}{
+		{selector: `input:placeholder-shown`, wantIDs: map[string]bool{
+			"text-empty": true, "search-empty": true, "email-empty": true,
+			"password-empty": true, "url-empty": true, "tel-empty": true,
+			"unknown-empty": true, "explicit-empty": true,
+		}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `textarea:placeholder-shown`, wantIDs: map[string]bool{"textarea-empty": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `#scope :where(:placeholder-shown)`, wantIDs: map[string]bool{"scoped-empty": true}, wantSpecificity: cssSpecificity{ids: 1}},
+		{selector: `#scope :not(:placeholder-shown)`, wantIDs: map[string]bool{"scoped-filled": true}, wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+	}
+	ids := []string{"text-empty", "search-empty", "email-empty", "password-empty", "url-empty", "tel-empty", "unknown-empty", "explicit-empty", "text-filled", "without-placeholder", "number-empty", "date-empty", "range-empty", "checkbox-empty", "textarea-empty", "textarea-filled", "textarea-no-placeholder", "scope", "scoped-empty", "scoped-filled", "svg-input"}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+			selector := rules[0].selectors[0]
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if node == nil { t.Fatalf("missing fixture #%s", id) }
+				if got, want := selector.matches(node), tc.wantIDs[id]; got != want { t.Errorf("matched #%s = %v, want %v", id, got, want) }
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 { t.Fatalf("round-trip selector %q did not parse", serialized) }
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity { t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want) }
+			}
+		})
+	}
+
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#text-empty", "color", "red"},
+		{"#textarea-empty", "color", "red"},
+		{"#scoped-empty", "outline-color", "green"},
+		{"#scoped-filled", "background-color", "lavender"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+	}
+}
