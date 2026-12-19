@@ -8819,7 +8819,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover supplementary-plane RTL Adlam and LTR Deseret strong characters.
 - [x] Verify a combining mark (NSM) is skipped before the first strong character.
 - [x] Keep tests in root `css_test.go`; no production change made.
-- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- [ ] Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) queued; CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) running.
 - Detailed record: [730-stage-2-css-dir-supplementary-bidi.md](development/730-stage-2-css-dir-supplementary-bidi.md).
 
 
