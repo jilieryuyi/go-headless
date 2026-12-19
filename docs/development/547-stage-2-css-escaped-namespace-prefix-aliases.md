@@ -24,3 +24,7 @@ Verify escaped namespace prefix spellings are decoded before namespace binding l
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI correction
+The initial CI run found the same raw-string delimiter syntax issue in this stage's appended fixture. It was corrected together with the Stage 546 fixture in `css_test.go`; exact-head validation is pending.
