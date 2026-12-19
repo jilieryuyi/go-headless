@@ -5177,3 +5177,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered escaped quotes and commas inside nested attribute selectors.
 - [ ] Verify exact-commit CI jobs; workflow lookup did not yet return runs.
 - Detailed record: [520-stage-2-css-escaped-nested-selector-delimiters.md](development/520-stage-2-css-escaped-nested-selector-delimiters.md).
+
+
+### Stage 521 — Escaped structural delimiters and malformed nested selector recovery
+**Status: PLANNED**
+
+- [x] Inspected Stage 520 implementation and current parser/tokenizer behavior.
+- [ ] Add regression matrix for escaped structural punctuation and malformed nested selectors.
+- [ ] Fix any demonstrated parser defect, if present.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Trigger and inspect exact-commit CI; failures or queued jobs do not stop subsequent stages.
+- Detailed record: [521-stage-2-css-escaped-structural-delimiters.md](development/521-stage-2-css-escaped-structural-delimiters.md).
