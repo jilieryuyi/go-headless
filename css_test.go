@@ -16732,7 +16732,7 @@ func TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses(t *testing.T) {
 
 	anchorIsWhere := element("section", "urn:svg", "")
 	bridgeIsWhere := element("div", "", "bridge")
-	gapIsWhere := element("span", "", "")
+	gapIsWhere := element("span", "", "gap")
 	targetIsWhere := element("rect", "urn:svg", "")
 
 	anchorNotIs := element("section", "urn:svg", "")
@@ -16764,8 +16764,8 @@ func TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses(t *testing.T) {
 
 	rules := parseCSS(`@namespace svg "urn:svg";
 		section:has(+ :is(.bridge, .alternate) ~ :where(svg|rect)) { color: red; }
-		section:has(~ :not(.excluded) + :is(svg|rect)) { color: blue; }
-		section:has(~ :not(:is(.excluded, .hidden)) + :where(svg|rect)) { color: green; }
+		section:has(~ :not(.excluded, .gap) + :is(svg|rect)) { color: blue; }
+		section:has(~ :not(:is(.excluded, .hidden, .gap)) + :where(svg|rect)) { color: green; }
 		section:has(+ :is(.bridge, .alternate) ~ :where(svg|rect), ~ :not(.excluded) + svg|rect) { color: purple; }`, 0)
 	if len(rules) != 4 {
 		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
