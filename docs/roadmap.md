@@ -7794,3 +7794,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Kept test in root css_test.go beside existing :has() regressions.
 - [x] Test implementation committed as c26eefb1e4d00e8b7bccd5333b8859bea82c6b0a.
 - [ ] Exact-head Go test/vet and CSS fuzz results pending; continue development without waiting for CI.
+
+
+## Stage 679 — :where() zero-specificity across :has() sibling relations
+- [ ] Cover :has(+ ...) and :has(~ ...) where the relative selector compound contains nested :where() alternatives, including a valid unmatched ID selector.
+- [ ] Verify :where() suppresses specificity of every nested alternative while the outer :has() accumulates only the remaining compound/combinator selector specificity.
+- [ ] Verify adjacent and subsequent sibling matching independently, including negative sibling candidates.
+- [ ] Assert computed-style cascade precedence against an ID/class selector and serialization round-trip.
+- [ ] Keep all regression cases in root css_test.go with existing :has() tests.
+- [ ] Record exact-head Go and fuzz results separately; CI failure/queue does not stop subsequent development.
