@@ -19777,7 +19777,7 @@ func TestCSSAttributeEscapedDelimiterRoundTrip(t *testing.T) {
 	}
 	valid := []string{
 			`[data\5d part="bracket"]`,
-				`[data\29 part="paren"]`,
+				`[data\29 paren="paren"]`,
 					`[data\22 quote="quote"]`,
 						`[data-state="value with \] and \) and \" quote"]`,
 							`[data-path="path\\to\\file"]`,
