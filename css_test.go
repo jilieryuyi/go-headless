@@ -22962,3 +22962,70 @@ func TestCSSEnabledDisabledFunctionalSelectorsAndCascade(t *testing.T) {
 		t.Error("SVG element with an input local name unexpectedly matched an HTML form-state pseudo-class")
 	}
 }
+
+
+// TestCSSContentEditableInheritanceFunctionalSelectorsAndCascade verifies
+// inherited contenteditable states, invalid-value inheritance, explicit false
+// boundaries, and plaintext-only editing through functional selectors.
+func TestCSSContentEditableInheritanceFunctionalSelectorsAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		[contenteditable]:is(:read-write, :read-only) { color: red; }
+		#editor :where(:read-write) { outline-color: green; }
+		#editor :not(:read-write) { background-color: lavender; }
+		section:has(> #locked:read-only) { border-top-style: solid; }
+	</style></head><body>
+		<section id="editor" contenteditable="true">
+			<p id="inherited">Inherited</p>
+			<div id="invalid" contenteditable="invalid-value"><span id="invalid-inherited">Invalid inherits</span></div>
+			<div id="locked" contenteditable="false"><span id="locked-child">Locked</span></div>
+			<div id="plaintext" contenteditable="plaintext-only"><span id="plaintext-child">Plain text</span></div>
+		</section>
+		<p id="outside">Outside</p>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector string; wantIDs map[string]bool; wantSpecificity cssSpecificity }{
+		{selector: `[contenteditable]:is(:read-write, :read-only)`, wantIDs: map[string]bool{"editor": true, "invalid": true, "locked": true, "plaintext": true}, wantSpecificity: cssSpecificity{classes: 2}},
+		{selector: `#editor :where(:read-write)`, wantIDs: map[string]bool{"inherited": true, "invalid": true, "invalid-inherited": true, "plaintext": true, "plaintext-child": true}, wantSpecificity: cssSpecificity{ids: 1}},
+		{selector: `#editor :not(:read-write)`, wantIDs: map[string]bool{"locked": true, "locked-child": true}, wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `section:has(> #locked:read-only)`, wantIDs: map[string]bool{"editor": true}, wantSpecificity: cssSpecificity{ids: 1, classes: 1, types: 1}},
+	}
+	ids := []string{"editor", "inherited", "invalid", "invalid-inherited", "locked", "locked-child", "plaintext", "plaintext-child", "outside"}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+			selector := rules[0].selectors[0]
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if node == nil { t.Fatalf("missing fixture #%s", id) }
+				if got, want := selector.matches(node), tc.wantIDs[id]; got != want { t.Errorf("matched #%s = %v, want %v", id, got, want) }
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 { t.Fatalf("round-trip selector %q did not parse", serialized) }
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity { t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want) }
+			}
+		})
+	}
+
+	for _, tc := range []struct { selector, property, want string }{
+		{selector: "#editor", property: "color", want: "red"},
+		{selector: "#invalid", property: "color", want: "red"},
+		{selector: "#locked", property: "color", want: "red"},
+		{selector: "#plaintext", property: "color", want: "red"},
+		{selector: "#inherited", property: "outline-color", want: "green"},
+		{selector: "#invalid-inherited", property: "outline-color", want: "green"},
+		{selector: "#plaintext-child", property: "outline-color", want: "green"},
+		{selector: "#locked-child", property: "background-color", want: "lavender"},
+		{selector: "#editor", property: "border-top-style", want: "solid"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+	}
+}
