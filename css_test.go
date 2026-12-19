@@ -15614,3 +15614,62 @@ func TestCSSFunctionalCommentSelectorsMatchThroughTheFullPipeline(t *testing.T) 
 		t.Errorf("quoted comment-like language range unexpectedly matched id=%s", attribute(got, "id"))
 	}
 }
+
+
+// TestCSSFunctionalCommentSelectorsReachStylesheetCascade verifies comment-aware
+// functional selectors survive style extraction, CSS parsing, matching, and cascade.
+func TestCSSFunctionalCommentSelectorsReachStylesheetCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		"li:nth-child(2n/**/ of .active/**/.featured) { color: red; }"+
+		"li:lang(en/**/-US) { background-color: blue; }"+
+		"ul:has(> li/**/.active) { border-color: green; }"+
+		"li:lang(\"en/**/-US\") { outline-color: purple; }"+
+		"</style></head><body><ul id=\"list\">"+
+		"<li id=\"first\" class=\"active featured\" lang=\"en-US\"></li>"+
+		"<li id=\"plain\" lang=\"fr\"></li>"+
+		"<li id=\"third\" class=\"active featured\" lang=\"en-US\"></li>"+
+		"</ul></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	rules := collectCSSRules(doc.root)
+	if len(rules) != 3 {
+		t.Fatalf("collectCSSRules() returned %d rules, want 3 valid rules (quoted comment-like :lang selector must be rejected)", len(rules))
+	}
+
+	list := findCSSMatch(doc.root, "#list")
+	first := findCSSMatch(doc.root, "#first")
+	plain := findCSSMatch(doc.root, "#plain")
+	third := findCSSMatch(doc.root, "#third")
+	if list == nil || first == nil || plain == nil || third == nil {
+		t.Fatal("stylesheet fixture elements were not found")
+	}
+
+	listStyle := computeNodeStyle(list, rules)
+	firstStyle := computeNodeStyle(first, rules)
+	plainStyle := computeNodeStyle(plain, rules)
+	thirdStyle := computeNodeStyle(third, rules)
+
+	if got := listStyle["border-color"]; got != "green" {
+		t.Errorf("list border-color = %q, want green from :has() rule", got)
+	}
+	if got := firstStyle["background-color"]; got != "blue" {
+		t.Errorf("first background-color = %q, want blue from :lang() rule", got)
+	}
+	if got := thirdStyle["background-color"]; got != "blue" {
+		t.Errorf("third background-color = %q, want blue from :lang() rule", got)
+	}
+	if got := thirdStyle["color"]; got != "red" {
+		t.Errorf("third color = %q, want red from filtered :nth-child() rule", got)
+	}
+	if got := firstStyle["color"]; got == "red" {
+		t.Errorf("first unexpectedly matched even-positioned filtered :nth-child() rule")
+	}
+	if got := plainStyle["color"]; got == "red" || got == "blue" {
+		t.Errorf("plain element unexpectedly matched functional selector rules: color=%q background=%q", got, plainStyle["background-color"])
+	}
+	if got := thirdStyle["outline-color"]; got == "purple" {
+		t.Errorf("quoted comment-like :lang() argument unexpectedly survived stylesheet parsing")
+	}
+}
