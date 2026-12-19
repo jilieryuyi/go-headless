@@ -6917,7 +6917,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add mixed-script and neutral-prefix cases for `bdi` first-strong ordering.
 - [x] Keep tests in root `css_test.go`; no production change was required.
 - [x] Go Test/Vet [50491978586](https://github.com/jilieryuyi/go-headless/actions/runs/50491978586) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) remains in progress.
+- [x] CSS fuzz [50491978574](https://github.com/jilieryuyi/go-headless/actions/runs/50491978574) completed successfully.
 - Detailed record: [737-stage-2-css-dir-bdi-auto-fallback.md](737-stage-2-css-dir-bdi-auto-fallback.md).
 
 
@@ -6937,6 +6937,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify changing an `input dir=auto` value updates `:dir()` matching.
 - [x] Verify changing an explicit ancestor `dir` updates inherited descendant matches.
 - [x] Keep all regressions in root `css_test.go`; no production correction was required.
-- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- [x] Go Test/Vet [50492254697](https://github.com/jilieryuyi/go-headless/actions/runs/50492254697) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz [50492254576](https://github.com/jilieryuyi/go-headless/actions/runs/50492254576) remains in progress.
 - Test commit: `75d6bd9e4a484774745a106bb364041dde8f9ee0`.
 - Detailed record: [738-stage-2-css-dir-live-mutation.md](738-stage-2-css-dir-live-mutation.md).
