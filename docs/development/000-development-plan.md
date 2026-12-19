@@ -6877,7 +6877,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [731-stage-2-css-dir-input-state-conformance.md](731-stage-2-css-dir-input-state-conformance.md).
 
 
-## Incremental development plan — Stage 732
+## Incremental development plan — Stage 734
 
 - [x] Verify CSS `direction: rtl` alone does not change a default-LTR element's `:dir()` match.
 - [x] Verify HTML `dir=rtl` remains directionally RTL even when CSS sets `direction: ltr`.
@@ -6886,7 +6886,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Go Test/Vet [50490983842](https://github.com/jilieryuyi/go-headless/actions/runs/50490983842) passed on Ubuntu, macOS, and Windows.
 - [x] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) completed successfully.
 - Test commit: `8b54de3385b0e66cdb07bacfbc7169d413a535b4`.
-- Detailed record: [732-stage-2-css-dir-css-direction-independence.md](732-stage-2-css-dir-css-direction-independence.md).
+- Detailed record: [734-stage-2-css-dir-css-direction-independence.md](734-stage-2-css-dir-css-direction-independence.md).
 
 
 ## Incremental development plan — Stage 731
@@ -6915,3 +6915,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
 - Test commit: `2ba1bfecd125ff2b7185bac56e281395bd25baba`.
 - Detailed record: [733-stage-2-css-dir-lang-direction-independence.md](733-stage-2-css-dir-lang-direction-independence.md).
+
+
+## Incremental development plan — Stage 734
+- [x] Verify CSS `direction` declarations do not alter document-language `:dir()` matching.
+- [x] Verify HTML `dir=rtl` remains RTL under CSS `direction:ltr`.
+- [x] Verify computed CSS direction declarations still apply.
+- [x] Keep regressions in root `css_test.go`; no production correction was required.
+- [x] Go Test/Vet [50490983842](https://github.com/jilieryuyi/go-headless/actions/runs/50490983842) and CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) passed.
+- Test commit: `8b54de3385b0e66cdb07bacfbc7169d413a535b4`.
+- Detailed record: [734-stage-2-css-dir-css-direction-independence.md](734-stage-2-css-dir-css-direction-independence.md).
