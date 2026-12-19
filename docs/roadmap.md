@@ -4308,6 +4308,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Add `TestCSSVarBorderShorthandCommentRemovalPreservesTokenBoundaries` in root `css_test.go` for comment-joined tokens, comment-adjacent whitespace, and both cases through variable fallback.
 - [x] Source audit confirms comment removal does not synthesize whitespace and the existing tokenizer preserves the expected boundaries; no `css.go` change was justified by this matrix.
-- [ ] Record focused/full tests and vet when execution evidence is available.
-- [ ] Record exact-head Go CI and CSS fuzz independently. CI does not block Stage 439.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Go CI [50424334846](https://github.com/jilieryuyi/go-headless/actions/runs/50424334846) is queued and CSS fuzz [50424334795](https://github.com/jilieryuyi/go-headless/actions/runs/50424334795) is in progress for test commit `e35b15752369738a51cca49adbd061649f7761a9`. Follow-up cleanup commit `1037ae7` has no run visible yet. CI does not block Stage 439.
 - Detailed record: [438-stage-2-css-var-border-comment-token-boundaries.md](development/438-stage-2-css-var-border-comment-token-boundaries.md).
