@@ -6896,7 +6896,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify `dir=auto` first-strong direction is independent of `lang`.
 - [x] Verify `:lang()` and `:dir()` can match independently and compose in cascade.
 - [x] Keep regression tests in root `css_test.go`; no production change unless a failure is reproduced.
-- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- [x] Go Test/Vet [50491450507](https://github.com/jilieryuyi/go-headless/actions/runs/50491450507) and CSS fuzz [50491450544](https://github.com/jilieryuyi/go-headless/actions/runs/50491450544) passed.
 - Test commit: `2ba1bfecd125ff2b7185bac56e281395bd25baba`.
 - Detailed record: [733-stage-2-css-dir-lang-direction-independence.md](733-stage-2-css-dir-lang-direction-independence.md).
 
