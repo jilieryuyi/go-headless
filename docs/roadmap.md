@@ -6818,3 +6818,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 616 Go matrix passed on Ubuntu/Windows/macOS and CSS Fuzz passed.
 - [x] Stage 618 Go passed on Ubuntu/Windows and CSS Fuzz passed; macOS pending.
 - [x] Stage 619 corrected-head Go passed on Ubuntu/Windows; CSS Fuzz running and macOS queued.
+
+## Recent CSS selector progress — Stage 623
+
+- [x] Added namespace-aware `:nth-of-type()` and `:nth-last-of-type()` sibling-index tests with mixed SVG/MathML namespaces sharing the same local name.
+- [x] Covered nested `:has()`, specificity, parse/serialize/parse matching, and computed-style application.
+- [x] Kept CSS tests colocated in root `css_test.go`; no production change was needed.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
+- [Stage 623 — CSS namespace-aware nth-of-type sibling indexing](development/623-stage-2-css-namespace-nth-of-type-sibling-indexing.md)
