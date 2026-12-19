@@ -18438,18 +18438,6 @@ func TestCSSAttributeNamespaceAndEscapedNameMatching(t *testing.T) {
 // TestCSSNamespacedAttributeCascade verifies namespaced and escaped attribute
 // selectors retain matching and specificity in the cascade.
 func TestCSSNamespacedAttributeCascade(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<html><head><style>
-		@namespace svg "urn:svg";
-		svg|use { color: green; }
-		svg|use[svg|viewBox] { color: blue; }
-		#target { background-color: green; }
-		svg|use[svg|viewBox] { background-color: blue; }
-		svg|use[svg|view\42 ox] { border-color: purple; }
-		svg|use[svg|viewbox] { outline-color: red; }
-	</style></head><body><svg:use id="target"></svg:use></body></html>`))
-	if err != nil {
-		t.Fatal(err)
-	}
 	node := &xhtml.Node{
 		Type: xhtml.ElementNode,
 		Data: "use",
@@ -18459,13 +18447,30 @@ func TestCSSNamespacedAttributeCascade(t *testing.T) {
 			{Namespace: "urn:svg", Key: "viewBox", Val: "0 0 10 10"},
 		},
 	}
-	rules := parseCSS(`@namespace svg "urn:svg"; svg|use[svg|viewBox] { color: blue; }`, 0)
-	if len(rules) != 1 || !rules[0].selectors[0].matches(node) {
-		t.Fatal("namespaced attribute selector did not match SVG attribute")
+	rules := parseCSS(`@namespace svg "urn:svg";`+
+		`svg|use { color: green; }`+
+		`svg|use[svg|viewBox] { color: blue; }`+
+		`#target { background-color: green; }`+
+		`svg|use[svg|viewBox] { background-color: blue; }`+
+		`svg|use[svg|view\42 ox] { border-color: purple; }`+
+		`svg|use[svg|viewbox] { outline-color: red; }`, 0)
+	if len(rules) != 6 {
+		t.Fatalf("parseCSS returned %d rules, want 6", len(rules))
 	}
-	wrongCase := parseCSS(`@namespace svg "urn:svg"; svg|use[svg|viewbox] { color: red; }`, 0)
-	if len(wrongCase) != 1 || wrongCase[0].selectors[0].matches(node) {
-		t.Fatal("foreign-content attribute matching unexpectedly ignored case")
+	if !rules[1].selectors[0].matches(node) || rules[3].selectors[0].matches(node) {
+		t.Fatal("namespaced attribute matching or foreign-content case sensitivity is incorrect")
 	}
-	_ = doc
+	style := computeNodeStyle(node, rules)
+	for property, want := range map[string]string{
+		"color": "blue",
+		"background-color": "green",
+		"border-color": "purple",
+	} {
+		if got := style[property]; got != want {
+			t.Errorf("%s = %q, want %q", property, got, want)
+		}
+	}
+	if _, ok := style["outline-color"]; ok {
+		t.Error("case-mismatched foreign-content attribute selector unexpectedly matched")
+	}
 }
