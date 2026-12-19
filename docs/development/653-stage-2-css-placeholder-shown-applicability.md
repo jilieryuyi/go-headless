@@ -15,6 +15,6 @@
 
 ## Progress
 - [x] Plan and acceptance criteria recorded before implementation.
-- [ ] Add regression tests in `css_test.go`.
-- [ ] Update master plan and roadmap.
+- [x] Add regression tests in `css_test.go`.
+- [x] Update master plan and roadmap.
 - [ ] Verify exact-head CI and bounded CSS fuzz; record results.
