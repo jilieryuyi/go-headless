@@ -6205,3 +6205,26 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root `css_test.go`; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [701-stage-2-css-nth-child-filter-forgiving-boundaries.md](701-stage-2-css-nth-child-filter-forgiving-boundaries.md).
+
+
+### Stage 697–698 final verification
+- [x] Stage 697 Go test/vet and bounded CSS fuzz both passed (runs `50470243161`, `50470243182`).
+- [x] Stage 698 Go test/vet and bounded CSS fuzz both passed (runs `50470339827`, `50470339834`).
+- [x] Both stages accepted and archived.
+
+### Stage 699 final verification
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows (run `50470435969`).
+- [x] Bounded CSS relative-selector fuzz passed (run `50470435898`).
+- [x] Stage accepted and archived.
+
+### Stage 700 — implementation checkpoint
+- [x] Added mixed sibling-relative `:has()` coverage with multi-branch unforgiving `:not()` lists in root `css_test.go` (test commit `c9f326c5872a3e6a37757151b2f2966ca01fae58`).
+- [x] Covered candidate exclusions, invalid nested-list rejection, maximum specificity, cascade precedence, and serialization round-trip/idempotence.
+- [x] No production defect demonstrated by source inspection; no `css.go` change made.
+- [ ] Go run `50470656511` queued; CSS fuzz run `50470656448` in progress.
+
+### Stage 701 — implementation checkpoint
+- [x] Added nested forgiving/unforgiving grammar boundary coverage for `:nth-child(of ...)` inside `:has()` in root `css_test.go` (test commit `9c790f8023e2ea2af5fa58593e82f2a276c00580`).
+- [x] Covered nested `:is()` invalid-alternative filtering, nested `:not()` rejection, outer filter-list rejection, matching, specificity, and serialization.
+- [x] No production defect demonstrated by source inspection; no `css.go` change made.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
