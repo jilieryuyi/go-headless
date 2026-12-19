@@ -3252,3 +3252,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated end-to-end regressions in root `css_test.go` for last-declaration-wins prefix bindings, default and explicit namespace selector matching, and declarations after qualified rules (`879e359`).
 - [ ] Run focused/full tests and vet; exact-head Go run [50417666900](https://github.com/jilieryuyi/go-headless/actions/runs/50417666900) and CSS fuzz run [50417666884](https://github.com/jilieryuyi/go-headless/actions/runs/50417666884) are queued. Stage 394 Go run [50417333237](https://github.com/jilieryuyi/go-headless/actions/runs/50417333237) remains queued and fuzz run [50417333227](https://github.com/jilieryuyi/go-headless/actions/runs/50417333227) is in progress. CI does not block Stage 396.
 - Detailed record: [395-stage-2-css-namespace-declaration-order-and-selector-binding-integration.md](395-stage-2-css-namespace-declaration-order-and-selector-binding-integration.md).
+
+
+### Stage 396 — CSS namespace wildcard and attribute selector matching
+
+- [x] Inspect namespace-aware type and attribute selector matching.
+- [x] Review Stage 395 integration coverage.
+- [ ] Add colocated regressions for `*|name`, `|name`, `[*|attr]`, `[|attr]`, explicit prefix attributes, and undeclared prefixes.
+- [ ] Run focused/full tests and vet; record exact-head cross-platform CI and fuzz results. Stage 395 Go run [50417666900](https://github.com/jilieryuyi/go-headless/actions/runs/50417666900) is queued and CSS fuzz run [50417666884](https://github.com/jilieryuyi/go-headless/actions/runs/50417666884) was in progress at Stage 396 start. CI does not block Stage 397.
+- Detailed record: [396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md](396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md).
