@@ -7453,3 +7453,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 660 scope sibling coverage
 - [x] Added adjacent-sibling relative selector regression coverage.
 - [ ] Re-run exact-head Go/vet and CSS fuzz.
+
+
+### Stage 660 sibling-region correction
+- [x] Fixed `:has()` sibling/descendant region classification when relative selectors begin with explicit `:scope`.
+- [ ] Latest exact-head CI pending.
