@@ -373,8 +373,17 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 	name, keywordEnd := cssAtRuleNameToken(statement)
 	if name != "namespace" { return "", "", false, false }
 	rest := trimCSSWhitespace(statement[keywordEnd:])
+	if strings.HasSuffix(rest, ";") {
+		rest = trimCSSWhitespace(rest[:len(rest)-1])
+	}
 	if rest == "" { return "", "", false, false }
-	if rest[0] != 34 && rest[0] != 39 {
+	functionEnd, isFunctionName := consumeCSSNameToken(rest)
+	functionName := ""
+	if isFunctionName {
+		functionName, isFunctionName = decodeCSSIdentifier(rest[:functionEnd])
+	}
+	isURLFunction := isFunctionName && asciiLower(functionName) == "url" && functionEnd < len(rest) && rest[functionEnd] == '('
+	if rest[0] != 34 && rest[0] != 39 && !isURLFunction {
 		end, valid := consumeCSSNamespacePrefixToken(rest)
 		if !valid { return "", "", false, false }
 		prefix, valid = decodeCSSIdentifier(rest[:end])
@@ -383,7 +392,7 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 	} else {
 		isDefault = true
 	}
-	functionEnd, isFunctionName := consumeCSSNameToken(rest)
+	functionEnd, isFunctionName = consumeCSSNameToken(rest)
 	functionName := ""
 	if isFunctionName {
 		functionName, isFunctionName = decodeCSSIdentifier(rest[:functionEnd])
