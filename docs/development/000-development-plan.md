@@ -7261,3 +7261,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Add colocated redirect regression coverage and clarify redirect-hop scope.
 - [ ] Run focused tests, CGO-disabled full tests/vet, and record exact-head CI without blocking later work.
 - Detailed record: [772-stage-request-hook-redirect-pairing.md](772-stage-request-hook-redirect-pairing.md).
+
+
+## Incremental development plan — Stage 773
+
+- [x] Inspect the all-platform Go 1.23 module-graph failure and pinned Goja dependency metadata.
+- [x] Archive Stage 773 plan before changing dependency files.
+- [ ] Reconcile go.mod with the pinned Goja module graph without unnecessary upgrades.
+- [ ] Verify module consistency, CGO-disabled tests and vet; record exact-head CI without blocking later stages.
+- Detailed record: [773-stage-goja-module-graph-reconciliation.md](773-stage-goja-module-graph-reconciliation.md).

@@ -9008,3 +9008,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add redirect regression coverage in root `page_test.go` and preserve readable response-body snapshots.
 - [ ] Record exact-head tests/vet/CI; CI does not gate further increments.
 - Detailed plan: [772-stage-request-hook-redirect-pairing.md](development/772-stage-request-hook-redirect-pairing.md).
+
+
+## Stage 773 — Goja module graph reconciliation
+
+**Status: planned; prior CI failure diagnosed**
+
+- [x] Diagnose Linux/macOS/Windows CI failure: Go 1.23 requires module-file updates before tests run.
+- [x] Archive the dependency repair plan.
+- [ ] Add the pinned Goja revision's missing indirect module requirements.
+- [ ] Verify CGO-disabled tests/vet and record exact-head CI.
+- Detailed plan: [773-stage-goja-module-graph-reconciliation.md](development/773-stage-goja-module-graph-reconciliation.md).
