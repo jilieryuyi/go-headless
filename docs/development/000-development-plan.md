@@ -7243,3 +7243,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add colocated document_test.go and page_test.go coverage for JS-created nodes and OnLoad ordering.
 - [ ] Update exact-head CI verification after documentation changes.
 - Detailed record: [771-stage-javascript-dom-node-construction.md](771-stage-javascript-dom-node-construction.md).
+
+### Stage 771 — JavaScript DOM node construction
+
+- [x] Add Document.CreateElement and same-document-safe Element.AppendChild/RemoveChild operations.
+- [x] Expose document.createElement and Element tree mutation methods to JavaScript; wrapper identity is cached per runtime.
+- [x] Add colocated tests for JS-created nodes, DOM changes and OnLoad ordering.
+- [ ] Verify exact-head CGO-disabled tests and vet; code head `d9f8ff022b1ee48a4f68908d38a0fec56bb765d2` Actions run [50502746442](https://github.com/jilieryuyi/go-headless/actions/runs/50502746442) queued.
+- Detailed record: [771-stage-javascript-dom-node-construction.md](771-stage-javascript-dom-node-construction.md).
