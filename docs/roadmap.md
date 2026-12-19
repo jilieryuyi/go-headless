@@ -8023,3 +8023,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Restored the unrelated Stage 685 descendant-only fixture to avoid unnecessary changes.
 - [x] Final fixture corrections committed as e331eb7458185c227d556388a50cc1debafa0675 and b32a4906f63d7dcd2da25d7be309df4ae7293f67.
 - [ ] Exact-head full-suite result pending.
+
+
+### Corrected integration CI result (Stages 688–690)
+- [x] Exact-head Go run 50469188477 on e331eb7458185c227d556388a50cc1debafa0675 passed test and vet on Ubuntu, macOS, and Windows. This head includes the corrected Stage 688 fixture plus Stages 689 and 690 regressions.
+- [ ] Exact-head CSS fuzz run 50469188428 remained in bounded relative-selector fuzzing at last inspection; later fuzz stages pending.
