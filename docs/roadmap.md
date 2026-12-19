@@ -6636,3 +6636,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Go run [50454597397](https://github.com/jilieryuyi/go-headless/actions/runs/50454597397) and CSS Fuzz run [50454597377](https://github.com/jilieryuyi/go-headless/actions/runs/50454597377) are queued.
 - [ ] Continue triaging `:has()`, comment tokenization, namespace matching, escaped control values, and forgiving selector-list recovery.
 - Detailed record: [608-stage-2-css-selector-ci-regression-triage.md](development/608-stage-2-css-selector-ci-regression-triage.md).
+
+
+### Stage 609 — CSS selector comment token boundaries
+**Status: PLANNED**
+
+- [x] Identified CI failure clusters involving comments around namespace separators and comment-like text in quoted attribute values.
+- [ ] Add colocated tests in `css_test.go` across top-level and nested functional selectors.
+- [ ] Correct any reproduced comment/token boundary issue and verify parse/serialize/parse behavior.
+- Detailed record: [609-stage-2-css-selector-comment-token-boundaries.md](development/609-stage-2-css-selector-comment-token-boundaries.md).
