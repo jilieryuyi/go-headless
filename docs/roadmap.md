@@ -6164,11 +6164,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 581 remains validation-pending; continue Stage 582 regardless of CI delays.
 
 ### Stage 582 — Attribute selector specificity matrix
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed specificity handling for attributes and namespace-qualified attributes.
-- [x] Planned operator and namespace matrix coverage.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSAttributeSelectorSpecificityMatrix` in root `css_test.go` for all attribute operators, matching flags, and named/wildcard/empty namespaces.
+- [x] Asserted one class-level contribution per attribute selector, no namespace contribution, and stable specificity after serialization.
+- [x] No production change indicated; existing specificity calculation satisfies the matrix.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 583 regardless of CI queue/failure.
 - Detailed record: [582-stage-2-css-attribute-specificity-matrix.md](development/582-stage-2-css-attribute-specificity-matrix.md).
+
+
+### CI update — Stage 582
+- Go [50450584824](https://github.com/jilieryuyi/go-headless/actions/runs/50450584824): queued.
+- CSS relative-selector Fuzz [50450584817](https://github.com/jilieryuyi/go-headless/actions/runs/50450584817): queued.
+- Stage 582 remains validation-pending; continue Stage 583 regardless of CI delays.
+
+### Stage 583 — Nested attribute selector specificity
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed attribute specificity composition inside functional pseudos and `:has()`.
+- [x] Planned nested cases for `:is()`, `:not()`, `:where()`, nth-child `of`, and `:has()`.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 584 regardless of CI queue/failure.
+- Detailed record: [583-stage-2-css-nested-attribute-specificity.md](development/583-stage-2-css-nested-attribute-specificity.md).
