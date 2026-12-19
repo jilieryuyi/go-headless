@@ -1,6 +1,6 @@
 # Stage 746 — CSS `:dir()` attribute mutation and composed selector freshness
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — exact-test-commit CI queued**
 
 ## Context
 
@@ -8,9 +8,9 @@ Stage 745 verifies that changing descendant `dir` values updates the first-stron
 
 ## Scope and acceptance criteria
 
-- [ ] Change a nested descendant's `dir` between valid, invalid, and missing states and verify its parent's automatic direction and the descendant's inherited direction.
-- [ ] Verify `:is()` and `:not()` immediately reflect each state transition.
-- [ ] Verify `:has()` and filtered `:nth-child(... of ...)` immediately reflect each state transition.
+- [x] Change a nested descendant's `dir` between valid, invalid, and missing states and verify its parent's automatic direction and the descendant's inherited direction.
+- [x] Verify `:is()` and `:not()` immediately reflect each state transition.
+- [x] Verify `:has()` and filtered `:nth-child(... of ...)` immediately reflect each state transition.
 - [ ] Include a second sibling so filtered positional matching is sensitive to the current `:dir()` result.
 - [ ] Keep tests in root `css_test.go`; change `css.go` only if a test reproduces a mismatch.
 - [ ] Track Go Test/Vet and CSS fuzz independently; CI failures/delays do not stop subsequent work.
@@ -24,5 +24,11 @@ Stage 745 verifies that changing descendant `dir` values updates the first-stron
 ## Progress
 
 - [x] Plan archived before implementation.
-- [ ] Add composed-selector attribute-mutation regression.
+- [x] Add composed-selector attribute-mutation regression in root `css_test.go` (test commit `4dcf985eab7b0957a9f8d2c0114529d0af5a2621`).
 - [ ] Record exact-head CI outcomes.
+
+
+## CI
+
+- [ ] Go Test/Vet [50495378121](https://github.com/jilieryuyi/go-headless/actions/runs/50495378121) queued.
+- [ ] CSS fuzz [50495378139](https://github.com/jilieryuyi/go-headless/actions/runs/50495378139) queued.
