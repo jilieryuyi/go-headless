@@ -5439,3 +5439,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Change production behavior only if a reproducible namespace matching defect is demonstrated.
 - [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 624.
 - Detailed record: 623-stage-2-css-nth-child-wildcard-namespace-filters.md.
+
+## Incremental development plan — Stage 624
+
+- [x] Added `TestCSSDefaultAndWildcardNamespaceNthOfType` in root `css_test.go`.
+- [x] Covered wildcard and default namespace semantics with mixed-namespace siblings.
+- [x] Covered nested `:has()`, specificity, selector round-trip, and computed-style application.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failure or queue delay does not block Stage 625.
+- Detailed record: [624-stage-2-css-default-and-wildcard-namespace-of-type.md](624-stage-2-css-default-and-wildcard-namespace-of-type.md).
