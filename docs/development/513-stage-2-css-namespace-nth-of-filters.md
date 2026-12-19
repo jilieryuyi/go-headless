@@ -27,6 +27,6 @@ IMPLEMENTED; VALIDATION PENDING.
 - [x] Cover forward/reverse positions with nested :is(), :where(), and :not() filters.
 - [x] Include same-local-name siblings in different namespaces and wrong-namespace exclusion cases.
 - [ ] Run focused/full Go tests and vet where available.
-- [ ] Record exact-head Go and CSS Fuzz outcomes for test commit `321c0864336b39b489f6acb4ae3a75e43a9d12aa`.
+- [x] Triggered exact-head Go [50440004620](https://github.com/jilieryuyi/go-headless/actions/runs/50440004620) and CSS Fuzz [50440004678](https://github.com/jilieryuyi/go-headless/actions/runs/50440004678) for test commit `321c0864336b39b489f6acb4ae3a75e43a9d12aa`; Go queued and CSS Fuzz in progress at last check. Final outcomes pending.
 - [ ] Run focused/full tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz outcomes.
