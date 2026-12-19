@@ -5078,5 +5078,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered nested :is() selector lists and wrong-namespace negative matching.
 - [x] Kept tests beside css.go in root css_test.go.
 - [ ] Run focused/full Go tests and vet where available.
-- [ ] Record exact-head Go and CSS Fuzz outcomes; CI failures do not block Stage 512.
+- [x] Triggered exact-head Go [50439703298](https://github.com/jilieryuyi/go-headless/actions/runs/50439703298) and CSS Fuzz [50439703288](https://github.com/jilieryuyi/go-headless/actions/runs/50439703288); both queued at last check. Final outcomes pending; CI failures do not block Stage 512.
 - Detailed record: [511-stage-2-css-namespace-has-sibling-context.md](development/511-stage-2-css-namespace-has-sibling-context.md).
