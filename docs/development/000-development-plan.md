@@ -7064,5 +7064,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive excluded-subtree mutation plan before implementation.
 - [x] Add table-driven root `css_test.go` coverage for dynamic insertion/removal of `bdi`, `script`, `style`, and `textarea` containing Hebrew text; verify the ancestor scan excludes each subtree, and `bdi` still resolves its own direction (test commit `870bc5396f2ec378554c62863312fcd94d9639fb`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50496792196](https://github.com/jilieryuyi/go-headless/actions/runs/50496792196) and CSS fuzz [50496792192](https://github.com/jilieryuyi/go-headless/actions/runs/50496792192) queued.
 - Detailed record: [752-stage-2-css-dir-auto-excluded-subtree-mutation.md](752-stage-2-css-dir-auto-excluded-subtree-mutation.md).
