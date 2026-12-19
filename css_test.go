@@ -15013,3 +15013,28 @@ func TestCSSNamespaceHasNthOfFiltersPreserveAttributeNamespaces(t *testing.T) {
 		t.Errorf("selectorSpecificity() = %+v, want %+v", got, wantSpecificity)
 	}
 }
+
+
+// TestCSSHasParserRejectsNestedHasWithoutLiteralFalsePositives verifies that
+// nested relational pseudo-classes are rejected through functional selectors,
+// while :has-like text in attribute strings and escaped identifiers is safe.
+func TestCSSHasParserRejectsNestedHasWithoutLiteralFalsePositives(t *testing.T) {
+	for _, selector := range []string{
+		`:has(> :is(:has(.nested)))`,
+		`:has(> :where(:has(.nested)))`,
+		`:has(> :not(:has(.nested)))`,
+	} {
+		if normalized, ok := normalizeCSSCompound(selector); ok {
+			t.Errorf("normalizeCSSCompound(%q) = %q, true; want nested :has() rejection", selector, normalized)
+		}
+	}
+
+	for _, selector := range []string{
+		`:has(> [data-note=":has(.literal)"])`,
+		`:has(> .card\\:has)`,
+	} {
+		if normalized, ok := normalizeCSSCompound(selector); !ok {
+			t.Errorf("normalizeCSSCompound(%q) = %q, false; want valid literal selector", selector, normalized)
+		}
+	}
+}
