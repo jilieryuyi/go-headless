@@ -5264,3 +5264,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit CI; failures or queued jobs do not block Stage 526.
 - Detailed record: [525-stage-2-css-selector-string-continuations.md](development/525-stage-2-css-selector-string-continuations.md).
+
+
+### Stage 526 — Comment-only branches in forgiving and unforgiving selector lists
+**Status: PLANNED**
+
+- [x] Inspected `parseSelectorList` and `parseCSSUnforgivingSelectorList` branch handling.
+- [ ] Add comment-only branch regression matrix.
+- [ ] Fix any demonstrated behavior defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit CI; continue regardless of CI queue/failure.
+- Detailed record: [526-stage-2-css-comment-only-selector-branches.md](development/526-stage-2-css-comment-only-selector-branches.md).
