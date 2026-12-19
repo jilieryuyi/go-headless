@@ -5275,3 +5275,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit CI; continue regardless of CI queue/failure.
 - Detailed record: [526-stage-2-css-comment-only-selector-branches.md](development/526-stage-2-css-comment-only-selector-branches.md).
+
+
+### Stage 526 — Comment-only branches in forgiving and unforgiving selector lists
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added forgiving-list coverage for leading, middle, consecutive, and trailing comment-only branches.
+- [x] Added unforgiving-list rejection coverage for comment-only branches at multiple positions.
+- [x] Existing parser behavior matches the forgiving/unforgiving contract; no production change was needed.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit CI; continue regardless of CI queue/failure.
+- Detailed record: [526-stage-2-css-comment-only-selector-branches.md](development/526-stage-2-css-comment-only-selector-branches.md).
