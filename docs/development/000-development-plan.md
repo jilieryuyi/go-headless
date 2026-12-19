@@ -5850,3 +5850,18 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Corrected-head Go tests/vet passed on Ubuntu, macOS, and Windows.
 - [x] All five bounded CSS fuzz steps passed.
+
+
+## Incremental development plan — Stage 649
+
+- [ ] Cover filtered forward/reverse `:nth-child(An+B of S)` and `:nth-last-child(An+B of S)` nested in `:is()`, `:where()`, `:not()`, and relative `:has()`.
+- [ ] Verify filtered sibling indexing, specificity, serialization round-trip, and computed-style cascade.
+- [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 650.
+- Detailed plan: [649-stage-2-css-filtered-nth-functional-selectors.md](649-stage-2-css-filtered-nth-functional-selectors.md).
+
+### Historical validation reconciliation — Stages 645–648
+
+- [x] Stage 645: three-platform Go test/vet matrix and all five bounded CSS fuzz steps passed.
+- [x] Stage 646: three-platform Go test/vet matrix and all five bounded CSS fuzz steps passed.
+- [x] Stage 647: corrected singleton expectation; corrected-head Go test/vet matrix and all five bounded CSS fuzz steps passed.
+- [x] Stage 648: three-platform Go test/vet matrix and all five bounded CSS fuzz steps passed.
