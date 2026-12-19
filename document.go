@@ -7,6 +7,7 @@ import (
 	"unicode"
 
 	xhtml "golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
 
 // Document is the parsed HTML document for a Page.
@@ -25,6 +26,26 @@ func parseDocument(reader interface{ Read([]byte) (int, error) }) (*Document, er
 		return nil, err
 	}
 	return &Document{root: root}, nil
+}
+
+
+// CreateElement creates a detached HTML element owned by this document.
+// The tag name is normalized to lowercase.
+func (d *Document) CreateElement(tagName string) (*Element, error) {
+	if d == nil || d.root == nil {
+		return nil, errors.New("goheadless: document is not initialized")
+	}
+	tagName = strings.TrimSpace(tagName)
+	if !validHTMLAttributeName(tagName) {
+		return nil, errors.New("goheadless: invalid HTML tag name")
+	}
+	tagName = strings.ToLower(tagName)
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		DataAtom: atom.Lookup([]byte(tagName)),
+		Data: tagName,
+	}
+	return &Element{node: node, document: d}, nil
 }
 
 // Title returns the normalized text content of the first title element.
@@ -642,6 +663,23 @@ func (e *Element) AppendChild(child *Element) error {
 	return nil
 }
 
+
+// RemoveChild removes child, which must be a direct child of this element.
+func (e *Element) RemoveChild(child *Element) error {
+	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
+		return errors.New("goheadless: parent element is not initialized")
+	}
+	if child == nil || child.node == nil || child.node.Parent != e.node {
+		return errors.New("goheadless: child is not a direct child")
+	}
+	if e.document != child.document {
+		return errors.New("goheadless: cannot remove a child owned by another document")
+	}
+	e.node.RemoveChild(child.node)
+	e.notifyChange()
+	return nil
+}
+
 // PrependChild moves child to the beginning of this element's child nodes.
 func (e *Element) PrependChild(child *Element) error {
 	if err := validateElementInsertion(e, child); err != nil {
@@ -700,6 +738,9 @@ func validateElementInsertion(parent, child *Element) error {
 	}
 	if child == nil || child.node == nil || child.node.Type != xhtml.ElementNode {
 		return errors.New("goheadless: child element is not initialized")
+	}
+	if parent.document != child.document {
+		return errors.New("goheadless: cannot insert an element owned by another document")
 	}
 	for ancestor := parent.node; ancestor != nil; ancestor = ancestor.Parent {
 		if ancestor == child.node {
