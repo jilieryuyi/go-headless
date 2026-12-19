@@ -38,3 +38,10 @@ The first Go CI run (`50460562000`) found five incorrect test expectations for t
 
 - Corrected exact-head Go run `50460626422`: Ubuntu `go test ./...` and `go vet ./...` passed; macOS `go test ./...` and `go vet ./...` passed; Windows `go test ./...` passed and `go vet ./...` was still running at last check.
 - CSS relative-selector fuzz run `50460626407` was still running at last check.
+
+
+## Latest validation status
+
+- [x] Corrected commit `9953dc9d`: `CGO_ENABLED=0 go test ./...` and `go vet ./...` passed on Ubuntu, macOS, and Windows in Go run `50460626422`.
+- [x] CSS relative-selector fuzz and CSS comment-removal fuzz passed in run `50460626407`.
+- [ ] Remaining bounded fuzz jobs (custom-property cycle graph, declaration scanner, namespace at-rule) were still running at last check.
