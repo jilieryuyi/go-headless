@@ -14482,3 +14482,25 @@ func TestCSSStylesheetParserKeepsBadStringCustomPropertyAndFollowingRules(t *tes
 		t.Errorf("child color = (%q, %v), want blue", got.value, ok)
 	}
 }
+
+
+func TestCSSStyleElementExtractionKeepsBadStringCustomProperty(t *testing.T) {
+	html := "<!doctype html><html><head><style>" +
+		"#bad-string-parent { --tone: teal; --label: \"broken\nvar(--tone); }" +
+		"#bad-string-child { --tone: red; color: blue; }" +
+		"</style></head><body><div id=\"bad-string-parent\"><p id=\"bad-string-child\"></p></div></body></html>"
+	doc, err := parseDocument(strings.NewReader(html))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := collectCSSRules(doc.root)
+	if len(rules) != 2 {
+		t.Fatalf("collectCSSRules() returned %d rules, want 2", len(rules))
+	}
+	if got, ok := rules[0].declarations["--label"]; !ok || got.value != "\"broken\nvar(--tone)" {
+		t.Errorf("extracted --label = (%q, %v), want preserved bad-string value", got.value, ok)
+	}
+	if got, ok := rules[1].declarations["--tone"]; !ok || got.value != "red" {
+		t.Errorf("extracted child --tone = (%q, %v), want red", got.value, ok)
+	}
+}
