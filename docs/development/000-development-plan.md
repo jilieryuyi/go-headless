@@ -5056,9 +5056,20 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 600
 
-- [x] Review how CSS attribute selector serialization interacts with selector-list escaping and comma-bearing identifiers.
-- [ ] Add colocated tests for attribute names/values containing escaped commas and nested selector-list delimiters.
-- [ ] Verify serialization preserves branch count and does not split escaped punctuation into new selectors.
-- [ ] Correct serialization only if a demonstrated round-trip regression exists.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 601.
-- Detailed record: [600-stage-2-css-attribute-selector-list-delimiters.md](600-stage-2-css-attribute-selector-list-delimiters.md).
+- [x] Reviewed selector-list escaping and comma-bearing attribute tokens.
+- [x] Added `TestCSSAttributeCommaNameRoundTripInFunctionalLists` in root `css_test.go`.
+- [x] Covered escaped commas in attribute names, quoted commas/parentheses, and selector-like fragments inside `:is()`, `:not()`, `:where()`, and `:has()`.
+- [x] Verified selector branch count, matching, specificity, and computed-style declarations after parse/serialize/parse.
+- [x] No selector-list serialization defect demonstrated; no production change required.
+- [x] Detailed record: [600-stage-2-css-attribute-selector-list-delimiters.md](600-stage-2-css-attribute-selector-list-delimiters.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI and run local focused/full Go tests plus vet when network/runtime access is available. CI failures or queue delays do not block Stage 601.
+
+
+## Incremental development plan — Stage 601
+
+- [ ] Audit attribute-name serialization and parsing for non-ASCII identifier code points, combining marks, astral characters, and escaped Unicode values.
+- [ ] Add colocated parse/serialize/parse tests for literal Unicode names and equivalent hexadecimal CSS escapes.
+- [ ] Verify Unicode names remain distinct from ASCII case-folding behavior and preserve exact DOM attribute matching.
+- [ ] Verify selector specificity and computed-style cascade remain unchanged after canonical serialization.
+- [ ] Fix production behavior only if a regression test demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 602.
+- Detailed record: [601-stage-2-css-attribute-unicode-name-roundtrip.md](601-stage-2-css-attribute-unicode-name-roundtrip.md).
