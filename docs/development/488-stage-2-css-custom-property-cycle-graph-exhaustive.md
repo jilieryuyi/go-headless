@@ -20,7 +20,7 @@ Validate the directed-cycle detector against an independent reachability oracle 
 - [x] No mismatch was exposed; production code remains unchanged.
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Go [50432565348](https://github.com/jilieryuyi/go-headless/actions/runs/50432565348) remains queued on exact implementation/test head `140908ba594c525b3ab35d9bc4990d80a1df2bdd`.
-- [ ] CSS fuzz [50432565671](https://github.com/jilieryuyi/go-headless/actions/runs/50432565671) is in progress on that exact head.
+- [x] CSS fuzz [50432565671](https://github.com/jilieryuyi/go-headless/actions/runs/50432565671) passed on that exact head.
 
 ## Status
 
