@@ -1,6 +1,6 @@
 # Stage 746 — CSS `:dir()` attribute mutation and composed selector freshness
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz running**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -31,4 +31,4 @@ Stage 745 verifies that changing descendant `dir` values updates the first-stron
 ## CI
 
 - [x] Go Test/Vet [50495378121](https://github.com/jilieryuyi/go-headless/actions/runs/50495378121) passed.
-- [ ] CSS fuzz [50495378139](https://github.com/jilieryuyi/go-headless/actions/runs/50495378139) running.
+- [x] CSS fuzz [50495378139](https://github.com/jilieryuyi/go-headless/actions/runs/50495378139) passed.
