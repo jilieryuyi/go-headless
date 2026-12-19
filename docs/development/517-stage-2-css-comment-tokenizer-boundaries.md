@@ -26,4 +26,5 @@ IMPLEMENTED; VALIDATION PENDING.
 - [x] Confirmed the tokenizer silently accepted an unterminated comment after a valid prefix; changed that branch to return a parse failure.
 - [x] Keep all CSS tests in root css_test.go beside css.go.
 - [ ] Run focused/full Go tests and vet where available.
-- [ ] Record exact-head Go and CSS Fuzz outcomes for implementation commit `f7666c72aa83f24f570f406d95b5804e31be8223`.
+- [x] First CI attempt for implementation commit `f7666c72aa83f24f570f406d95b5804e31be8223` exposed a test-only compile error: an unused local in the valid-comment loop (`css_test.go`). Fixed the binding in `dfb3976ea915245932aac5be4e00dcb3e01f7f51`.
+- [ ] Record exact-head Go and CSS Fuzz outcomes for the corrected test commit `dfb3976ea915245932aac5be4e00dcb3e01f7f51`.
