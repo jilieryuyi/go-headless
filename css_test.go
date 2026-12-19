@@ -25730,3 +25730,63 @@ func TestCSSNotWhereHasZeroSpecificity(t *testing.T) {
 		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
 	}
 }
+
+
+// TestCSSNotWhereIsSpecificitySuppression verifies :where() suppresses the
+// maximum specificity of a nested forgiving :is(), including when wrapped
+// by :not().
+func TestCSSNotWhereIsSpecificitySuppression(t *testing.T) {
+	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+	anchor := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "baseline"}},
+	}
+	root.AppendChild(anchor)
+
+	const source = "div:not(:where(:is(.blocked, #blocked)))"
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 || !parsed[0].matches(anchor) {
+		t.Fatalf("selector %q did not match a subject without either blocked marker", source)
+	}
+	want := cssSpecificity{types: 1}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; :where() must suppress the inner :is() maximum before :not() adopts it", got, want)
+	}
+
+	for _, attr := range []xhtml.Attribute{
+		{Key: "class", Val: "blocked"},
+		{Key: "id", Val: "blocked"},
+	} {
+		blockedRoot := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+		blocked := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "div",
+			Attr: []xhtml.Attribute{attr},
+		}
+		blockedRoot.AppendChild(blocked)
+		if parsed[0].matches(blocked) {
+			t.Errorf("selector %q unexpectedly matched subject with %s=%q", source, attr.Key, attr.Val)
+		}
+	}
+
+	rules := parseCSS(".baseline { color: red; }\n"+source+" { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS(%q) returned %d rules, want two", source, len(rules))
+	}
+	if got := computeNodeStyle(anchor, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red; nested ID specificity must be suppressed by :where()", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(anchor) {
+		t.Fatalf("round-trip selector %q did not preserve matching", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+	if again := serializeCSSSelectorList(roundTrip); again != serialized {
+		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
+	}
+}
