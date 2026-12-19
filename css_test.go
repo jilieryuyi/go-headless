@@ -18715,3 +18715,42 @@ func TestCSSNamespacedAttributeValueOperators(t *testing.T) {
 		t.Error("custom namespace selector matched an xlink attribute value")
 	}
 }
+
+
+// TestCSSNamespacedAttributeOperators verifies attribute operators inspect
+// only the namespace selected by named, wildcard, or empty namespace prefixes.
+func TestCSSNamespacedAttributeOperators(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Attr: []xhtml.Attribute{
+			{Namespace: "urn:xlink", Key: "href", Val: "shape linked"},
+			{Namespace: "urn:custom", Key: "href", Val: "urn:example"},
+			{Key: "href", Val: "plain value"},
+		},
+	}
+	source := `@namespace xlink "urn:xlink"; @namespace custom "urn:custom";` +
+		`[xlink|href="shape linked"] { color: red; }` +
+		`[xlink|href~="linked"] { background-color: red; }` +
+		`[custom|href|="urn"] { border-color: red; }` +
+		`[xlink|href^="shape"] { outline-color: red; }` +
+		`[custom|href$="example"] { text-decoration-color: red; }` +
+		`[xlink|href*="ape li"] { font-weight: bold; }` +
+		`[*|href="plain value"] { display: block; }` +
+		`[|href="plain value"] { visibility: visible; }` +
+		`[xlink|href="plain value"] { opacity: 0; }` +
+		`[custom|href="shape linked"] { z-index: 1; }`
+	rules := parseCSS(source, 0)
+	if len(rules) != 10 {
+		t.Fatalf("parseCSS returned %d rules, want 10", len(rules))
+	}
+	want := []bool{true, true, true, true, true, true, true, true, false, false}
+	for i, rule := range rules {
+		if got := rule.selectors[0].matches(node); got != want[i] {
+			t.Errorf("selector %q match = %v, want %v", rule.selectors[0].parts, got, want[i])
+		}
+		if got := selectorSpecificity(rule.selectors[0]); got != (cssSpecificity{classes: 1}) {
+			t.Errorf("specificity for %q = %+v, want one class component", rule.selectors[0].parts, got)
+		}
+	}
+}
