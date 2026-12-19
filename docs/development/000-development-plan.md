@@ -5108,8 +5108,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 602
 
 - [x] Review selector serialization and parsing of escaped attribute names that decode to CSS control characters.
-- [ ] Add colocated tests for escaped tab/form-feed/control code points in attribute names and values.
-- [ ] Verify forbidden raw control characters remain rejected and escaped values round-trip to the intended decoded code points.
-- [ ] Correct serialization only if a demonstrated control-character regression exists.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 603.
+- [x] Added `TestCSSAttributeControlCharacterRoundTrip` in root `css_test.go` for escaped tab, form-feed, unit-separator code points in names/values, plus raw newline and raw-tab identifier rejection.
+- [x] Asserted escaped controls match after parse/serialize/parse and raw forbidden syntax fails closed.
+- [x] No new control-character serialization defect demonstrated; existing escape decoding and identifier encoding cover these cases.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 603.
 - Detailed record: [602-stage-2-css-attribute-control-character-roundtrip.md](602-stage-2-css-attribute-control-character-roundtrip.md).
+
+
+## CI snapshot — Stage 602
+- Go on control-character test commit `c26bf4e1535c3f068f3dc879abe0121bb9f2d119`: run [50453512518](https://github.com/jilieryuyi/go-headless/actions/runs/50453512518) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50453512515](https://github.com/jilieryuyi/go-headless/actions/runs/50453512515) **in progress**.
+- Latest correction commit `5d1a14bed6be659ab3eca3c0c6bae4d8e745a624`: Go [50453551361](https://github.com/jilieryuyi/go-headless/actions/runs/50453551361) queued; CSS Fuzz [50453551317](https://github.com/jilieryuyi/go-headless/actions/runs/50453551317) queued.
+- No local Go tests/vet run in this environment. Continue Stage 603 while CI runs.
+
+## Incremental development plan — Stage 603
+
+- [x] Review attribute selector parsing/serialization for invalid UTF-8 and replacement-rune handling.
+- [ ] Add colocated tests for malformed UTF-8 in selector source and valid replacement-rune escapes in values/names.
+- [ ] Verify invalid source bytes fail safely without panics and valid escaped replacement values round-trip.
+- [ ] Correct parser behavior only if a demonstrated invalid-UTF8 regression exists.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 604.
+- Detailed record: [603-stage-2-css-attribute-invalid-utf8.md](603-stage-2-css-attribute-invalid-utf8.md).
