@@ -5956,11 +5956,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 568 remains validation-pending; continue Stage 569 regardless of CI delays.
 
 ### Stage 569 — Functional selector-list comments
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed selector-list parsing and comment handling in `:is()`, `:where()`, and `:not()`.
-- [x] Planned tests for comments around commas and nested functional pseudo arguments.
-- [ ] Add colocated regression cases; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSFunctionalSelectorListCommentBoundaries` in root `css_test.go` for comments around selector-list commas in `:is()`, `:where()`, and `:not()`.
+- [x] Covered comments containing commas and fake nested `:has()` text; asserted parsing and matching.
+- [x] No production change indicated; existing selector-list splitting/tokenization already removes comments correctly.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 570 regardless of CI queue/failure.
 - Detailed record: [569-stage-2-css-functional-selector-list-comments.md](development/569-stage-2-css-functional-selector-list-comments.md).
+
+
+### CI update — Stage 569
+- Go [50449589796](https://github.com/jilieryuyi/go-headless/actions/runs/50449589796): queued.
+- CSS relative-selector Fuzz [50449589827](https://github.com/jilieryuyi/go-headless/actions/runs/50449589827): queued.
+- Stage 569 remains validation-pending; continue Stage 570 regardless of CI delays.
+
+### Stage 570 — Functional selector specificity with comments
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed specificity calculation for comment-stripped functional selector arguments.
+- [x] Planned different-specificity branch cases for `:is()`, `:not()`, and zeroing behavior for `:where()`.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 571 regardless of CI queue/failure.
+- Detailed record: [570-stage-2-css-functional-specificity-comments.md](development/570-stage-2-css-functional-specificity-comments.md).
