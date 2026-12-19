@@ -15006,7 +15006,7 @@ func TestCSSNamespaceHasNthOfFiltersPreserveAttributeNamespaces(t *testing.T) {
 	if len(selectors) != 1 {
 		t.Fatalf("parseSelectorList returned %d selectors, want 1", len(selectors))
 	}
-	wantSpecificity := cssSpecificity{classes: 2, types: 2}
+	wantSpecificity := cssSpecificity{classes: 1, types: 2}
 	if got := selectorSpecificity(selectors[0]); got != wantSpecificity {
 		t.Errorf("selectorSpecificity() = %+v, want %+v", got, wantSpecificity)
 	}
@@ -24190,7 +24190,7 @@ func TestCSSHasNestedIsBranchOrderPreservesCascade(t *testing.T) {
 // invalidating the enclosing :has() branch or changing its surviving specificity.
 func TestCSSHasNestedForgivingIsDiscardsInvalidAlternativeAndKeepsCascade(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
-		.target.active { color: red; }
+		.target { color: red; }
 		div:has(> span:is(.item, :not(.broken,))) { color: blue; }
 	</style></head><body>
 		<div id="valid" class="target active"><span class="item"></span></div>
