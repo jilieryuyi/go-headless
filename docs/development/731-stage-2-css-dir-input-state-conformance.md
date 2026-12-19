@@ -1,6 +1,6 @@
 # Stage 731 — CSS `:dir(auto)` input-state conformance matrix
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — CI queued**
 
 ## Context
 
@@ -8,11 +8,11 @@ The HTML Standard defines a specific set of input type states whose automatic di
 
 ## Scope and acceptance criteria
 
-- [ ] Add a table-driven regression in root `css_test.go` covering every value-derived input state.
-- [ ] Cover representative non-value-derived states including checkbox, radio, file, image, number, range, color, date, month, week, time, and datetime-local.
-- [ ] Verify ASCII case-insensitive type matching and invalid type fallback to the Text state.
-- [ ] Verify empty and neutral-only values resolve to LTR for a non-empty control value only when appropriate to the HTML algorithm; empty value remains no strong direction and the caller's auto-direction fallback is LTR.
-- [ ] Keep production changes out unless a matrix case reproduces a real mismatch.
+- [x] Add a table-driven regression in root `css_test.go` covering every value-derived input state (`css_test.go`, test commit `c8a33c9d0c917dbb28687816f028a42dff441151`).
+- [x] Cover non-value-derived states: checkbox, radio, file, image, number, range, color, date, month, week, time, and datetime-local.
+- [x] Verify ASCII case-insensitive type matching, missing type default, and invalid type fallback to the Text state.
+- [x] Verify empty and neutral-only values resolve to the implementation's LTR fallback.
+- [x] No production mismatch was found; production code remains unchanged.
 - [ ] Record exact-head Go Test/Vet and CSS fuzz independently; do not block later development on CI delays or failures.
 
 ## Implementation plan
@@ -25,5 +25,11 @@ The HTML Standard defines a specific set of input type states whose automatic di
 ## Progress
 
 - [x] Plan archived before implementation.
-- [ ] Add complete input-state matrix.
-- [ ] Record CI outcomes.
+- [x] Add complete input-state matrix in root `css_test.go`.
+- [ ] Record CI outcomes after runs complete.
+
+
+## CI
+
+- [ ] Go Test/Vet [50491042341](https://github.com/jilieryuyi/go-headless/actions/runs/50491042341) queued.
+- [ ] CSS fuzz [50491042363](https://github.com/jilieryuyi/go-headless/actions/runs/50491042363) queued.
