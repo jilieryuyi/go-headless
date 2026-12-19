@@ -7258,3 +7258,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Go tests/vet passed on all three platforms.
 - [x] All five bounded CSS fuzz steps passed.
+
+
+### Stage 650 corrected-head validation checkpoint
+
+- [x] Corrected-head Go tests/vet passed on all three platforms.
+- [ ] Bounded CSS fuzz validation pending.
