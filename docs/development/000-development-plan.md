@@ -6578,3 +6578,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Covered extended wildcard matching, alternate range, empty/unrelated language exclusion, :is()/:not(), specificity, serialization, and cascade.
 - [ ] Initial Go Test/Vet run 50486558028 failed only the new cascade assertion for text-decoration-line; corrected to a direct color declaration in commit 472b061768e7a22e44008b3247761485c1032000. Rerun pending.
 - [ ] CSS fuzz run 50486558006 is in progress; relative-selector fuzz passed and comment-removal fuzz is running.
+
+
+## Incremental development plan — Stage 716
+- [ ] Extend :lang() foreign-content coverage from SVG to MathML, including language inheritance from HTML and foreign ancestors.
+- [ ] Cover exact-case foreign lang and XML-namespaced xml:lang precedence in MathML descendants.
+- [ ] Exercise :has(), nth-child/nth-last-child of-filters, empty language resets, cascade, specificity, and serialization.
+- [ ] Keep tests in root css_test.go; production changes require a reproduced defect.
+- [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Detailed record: [716-stage-2-css-lang-mathml-relational-composition.md](716-stage-2-css-lang-mathml-relational-composition.md).
