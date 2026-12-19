@@ -6260,11 +6260,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 587 remains validation-pending; continue Stage 588 regardless of CI delays.
 
 ### Stage 588 — HTML/foreign attribute case cascade
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed existing HTML versus foreign-content attribute case handling.
-- [x] Planned cascade winner tests for HTML, SVG, and MathML case-variant attribute names.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSAttributeCaseCascadeAcrossNamespaces` in root `css_test.go` for mixed-case unqualified attributes on HTML, SVG, and MathML nodes.
+- [x] Asserted HTML case-insensitive matching/source order and SVG/MathML case-sensitive cascade winners.
+- [x] No production change indicated; existing namespace-sensitive attribute matching satisfies these cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 589 regardless of CI queue/failure.
 - Detailed record: [588-stage-2-css-html-foreign-attribute-case-cascade.md](development/588-stage-2-css-html-foreign-attribute-case-cascade.md).
+
+
+### CI update — Stage 588
+- Go [50451187480](https://github.com/jilieryuyi/go-headless/actions/runs/50451187480): queued.
+- CSS relative-selector Fuzz [50451187472](https://github.com/jilieryuyi/go-headless/actions/runs/50451187472): queued.
+- Stage 588 remains validation-pending; continue Stage 589 regardless of CI delays.
+
+### Stage 589 — Wildcard/empty namespace attribute cascade
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed namespace matching for wildcard and empty namespace attributes.
+- [x] Planned cascade tests where attributes exist in multiple namespaces.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 590 regardless of CI queue/failure.
+- Detailed record: [589-stage-2-css-wildcard-attribute-namespace-cascade.md](development/589-stage-2-css-wildcard-attribute-namespace-cascade.md).
