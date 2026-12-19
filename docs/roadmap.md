@@ -4753,3 +4753,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact implementation/test head `ef9ff169fb370a1cf45bc9fb6ced7628aecad336`: Go [50431298043](https://github.com/jilieryuyi/go-headless/actions/runs/50431298043) queued; CSS fuzz [50431297880](https://github.com/jilieryuyi/go-headless/actions/runs/50431297880). CI does not block Stage 483.
 - Detailed record: [482-stage-2-css-var-fallback-quoted-comment-markers.md](development/482-stage-2-css-var-fallback-quoted-comment-markers.md).
+
+
+### Stage 483 — Recognize var() identifiers across embedded CSS comments
+**Status: PLANNED**
+
+- [ ] Test comments embedded inside the `var` function identifier and between identifier and `(`.
+- [ ] Keep dependency discovery and runtime substitution consistent.
+- [ ] Preserve escaped identifier handling; keep tests beside `css.go` in root `css_test.go`.
+- [ ] Record validation and CI independently; CI does not block Stage 484.
+- Detailed record: [483-stage-2-css-var-identifier-comment-elision.md](development/483-stage-2-css-var-identifier-comment-elision.md).
