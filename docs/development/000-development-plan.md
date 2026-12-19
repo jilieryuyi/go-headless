@@ -6309,3 +6309,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 703 CI update
 - [x] Go test/vet run `50471752918` passed on Ubuntu, macOS, and Windows.
 - [ ] Bounded CSS relative-selector fuzz run `50471752894` remains in progress.
+
+
+## Incremental development plan — Stage 704
+- [ ] Correct foreign namespace type-selector local-name matching to be case-sensitive.
+- [ ] Preserve HTML/no-namespace ASCII case-insensitive behavior and wildcard/prefix namespace semantics.
+- [ ] Cover escaped names, functional wrappers, `:has()`, specificity, cascade, and serialization.
+- [ ] Keep regressions in root `css_test.go`; track Go and Fuzz independently.
+- Detailed record: [704-stage-2-css-namespace-sensitive-type-selectors.md](704-stage-2-css-namespace-sensitive-type-selectors.md).
