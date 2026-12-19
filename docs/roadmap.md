@@ -8613,3 +8613,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exercise :has(), filtered nth-child/nth-last-child, specificity, serialization, and cascade.
 - [ ] Keep CSS tests in root css_test.go; track Go Test/Vet and CSS fuzz independently.
 - Detailed record: [716-stage-2-css-lang-mathml-relational-composition.md](development/716-stage-2-css-lang-mathml-relational-composition.md).
+
+
+### Stage 715 validation
+- [x] Go Test/Vet run [50486701127](https://github.com/jilieryuyi/go-headless/actions/runs/50486701127) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz run [50486701096](https://github.com/jilieryuyi/go-headless/actions/runs/50486701096) remains in progress.
+
+### Stage 716 implementation checkpoint
+- [x] Added `TestCSSLangMathMLComposesThroughHasAndNthFilters` to root `css_test.go` (commit `894f8f57431574184ce0b8545068e784612569b3`).
+- [x] Covered inherited, exact-case, XML-namespaced, and empty language values through relational/filtered selectors and cascade.
+- [ ] Exact-head Go Test/Vet and CSS fuzz validation pending.
