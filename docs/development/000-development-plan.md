@@ -5596,7 +5596,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Covered first/last/only child and first/last-of-type with interleaved text/comments and mixed elements.
 - [x] Covered nested structural pseudos through `:has()`, `:is()`, and `:where()`.
 - [x] Asserted specificity, serialization round-trip, and computed-style application.
-- [ ] Exact-head Go/vet/CSS Fuzz validation pending; failures or queue delays do not block Stage 637.
+- [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for cumulative commit `fd2487d907f3539fabb66b713535e1de59bf1559`.
+- [ ] CSS relative-selector fuzz pending; failures or queue delays do not block Stage 637.
 - Detailed record: [636-stage-2-css-structural-pseudos-mixed-siblings.md](636-stage-2-css-structural-pseudos-mixed-siblings.md).
 
 
@@ -5612,7 +5613,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added `TestCSSNamespaceStructuralOfTypePseudoClasses` in root `css_test.go`.
 - [x] Covered HTML, SVG, and MathML siblings sharing a local name but requiring namespace-isolated of-type indexes.
 - [x] Asserted first/last/only-of-type matching, specificity, serialization round-trip, and computed styles.
-- [ ] Exact-head Go/vet/CSS Fuzz validation pending; failures or queue delays do not block Stage 638.
+- [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for cumulative commit `fd2487d907f3539fabb66b713535e1de59bf1559`.
+- [ ] CSS relative-selector fuzz pending; failures or queue delays do not block Stage 638.
 - Detailed record: [637-stage-2-css-namespace-structural-of-type.md](637-stage-2-css-namespace-structural-of-type.md).
 
 
