@@ -19,8 +19,9 @@ Verify CSS comments adjacent to namespace separators in attribute selectors pres
 - [x] Kept all regression coverage in root `css_test.go`; no production defect has been demonstrated.
 - [x] Corrected the explicit-empty-namespace fixture to retain an unqualified `href`, matching the existing selector contract.
 - [x] Run 4628 exposed an adjacent pre-existing namespace fixture accidentally missing its unqualified `href`; restored that fixture in commit `b6b74bb`.
-- [ ] Validate corrected namespace tests on current HEAD; latest exact-commit workflows were not yet visible.
-- [ ] Complete CSS Fuzz validation; failures/queue delays do not block Stage 539.
+- [x] Exact-head Go run [4635](https://github.com/jilieryuyi/go-headless/actions/runs/50444909881): Ubuntu and Windows passed; macOS remained queued.
+- [x] Exact-head CSS Fuzz run [770](https://github.com/jilieryuyi/go-headless/actions/runs/50444909800) was still running at last check.
+- [ ] Complete macOS and CSS Fuzz validation; failures/queue delays do not block Stage 539.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
