@@ -20070,3 +20070,55 @@ func TestCSSAttributeInvalidUTF8AndReplacementRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespacedUnicodeAttributeRoundTrip(t *testing.T) {
+	const namespaces = `@namespace u "urn:unicode"; @namespace o "urn:other";`
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Namespace: "urn:unicode", Key: "café", Val: "accent"},
+			{Namespace: "urn:other", Key: "café", Val: "other"},
+			{Key: "café", Val: "plain"},
+		},
+	}
+	cases := []struct {
+		name     string
+		selector string
+	}{
+		{name: "named namespace escaped local name", selector: `[u|caf\00e9="accent"]`},
+		{name: "wildcard namespace escaped local name", selector: `[*|caf\00e9="accent"]`},
+		{name: "empty namespace escaped local name", selector: `[|caf\00e9="plain"]`},
+		{name: "functional list with two namespace URIs", selector: `:is([u|caf\00e9="accent"], [o|caf\00e9="other"])`},
+		{name: "not list with named and empty namespace", selector: `:not([u|caf\00e9="missing"], [|caf\00e9="absent"])`},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := namespaces + tc.selector + ` { color: red; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			if !original[0].selectors[0].matches(node) {
+				t.Fatalf("original namespaced Unicode selector %q did not match", tc.selector)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(node) {
+				t.Errorf("round-trip selector %q did not match", serialized)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if got := computeNodeStyle(node, roundTrip)["color"]; got != "red" {
+				t.Errorf("round-trip computed color = %q, want red", got)
+			}
+		})
+	}
+}
