@@ -34,3 +34,9 @@
 - [x] Language precedence/inheritance regression tests and full Go test/vet steps passed on Ubuntu, macOS, and Windows (run `50464464109`).
 - [x] No production change was needed.
 - [ ] Bounded CSS fuzz run `50464464122` remains in progress.
+
+
+## Final validation
+- [x] Language precedence/inheritance tests and Go test/vet passed on Ubuntu, macOS, and Windows (run `50464464109`).
+- [x] No production change was required.
+- [x] All five bounded CSS fuzz steps passed (run `50464464122`).
