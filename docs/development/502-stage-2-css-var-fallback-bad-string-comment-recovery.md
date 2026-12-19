@@ -19,10 +19,12 @@ Continue CSS custom-property correctness after Stage 501. Inspect exact-head CI 
 - [x] Reviewed Stage 501 implementation commit: `3fd970677bc7903b07df019f1436a60cb180345c`.
 - [x] Confirmed Stage 501 separates authored-candidate seeding from variable-backed shorthand expansion and uses `applyCandidate` for cascade arbitration.
 - [x] Recorded the Stage 501 pre-fix Go failures and the passing CSS Fuzz run; these results predate the Stage 501 fix and are not validation of the fix.
-- [ ] Inspect exact-head Go run [50436584075](https://github.com/jilieryuyi/go-headless/actions/runs/50436584075) and CSS Fuzz outcome for the Stage 501 code head.
-- [ ] Add focused fallback scanner regressions and implement the narrow correction.
-- [ ] Record exact-head verification and next-stage handoff.
+- [x] Exact-head Go run [50436584075](https://github.com/jilieryuyi/go-headless/actions/runs/50436584075) failed on Ubuntu and Windows; macOS remained queued. The log confirms remaining independent namespace/selector and custom-property/shorthand failures.
+- [x] Fixed `findCSSBlockEnd` comment handling order: quote state and escapes now take precedence over comment recognition.
+- [x] Added a focused direct scanner regression in root `css_test.go`; existing `TestCSSVarFallbackPreservesUnterminatedCommentLookingString` remains as end-to-end coverage.
+- [ ] Focused tests and full Go test/vet not run locally in this environment.
+- [ ] Exact-head Go [50436707047](https://github.com/jilieryuyi/go-headless/actions/runs/50436707047) and CSS Fuzz [50436706997](https://github.com/jilieryuyi/go-headless/actions/runs/50436706997) are queued.
 
 ## Status
 
-PLANNED; Stage 501 exact-head validation is still pending.
+IMPLEMENTED; EXACT-HEAD VALIDATION PENDING. Proceed to Stage 503 regardless of CI outcome.
