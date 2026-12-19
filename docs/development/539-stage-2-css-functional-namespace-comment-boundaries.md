@@ -12,11 +12,12 @@ Verify namespace-qualified attribute selectors remain correctly bound when comme
 
 ## Progress
 - [x] Inspected existing namespace propagation tests for :is(), :where(), :not(), :nth-child(), and :has().
-- [ ] Add nested functional-selector namespace/comment regression cases.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added nested namespace/comment coverage for `:is()`, `:where()`, `:not()`, `:nth-child(of ...)`, and `:has()`.
+- [x] Added direct matching assertions for namespaced and unqualified attributes.
+- [x] Added computed-style checks for nested functional rules and `:has()` on the parent.
+- [ ] Run focused/full Go tests and vet; exact-head workflow lookup is pending.
+- [ ] Fix any production defect demonstrated by tests.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 540.
-- [ ] Archive outcomes and update roadmap.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
