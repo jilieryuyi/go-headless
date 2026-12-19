@@ -20001,9 +20001,9 @@ newline"]`,
 // TestCSSAttributeInvalidUTF8Handling verifies malformed UTF-8 is rejected
 // safely while valid replacement-rune escapes remain round-trip compatible.
 func TestCSSAttributeInvalidUTF8Handling(t *testing.T) {
-	invalidName := "[data" + string([]byte{0xff}) + "="value"]"
-	invalidValue := "[data-value="" + string([]byte{0xff}) + ""]"
-	invalidEscapedValue := "[data-value="\\" + string([]byte{0xff}) + ""]"
+	invalidName := `[data` + string([]byte{0xff}) + `="value"]`
+	invalidValue := `[data-value="` + string([]byte{0xff}) + `"]`
+	invalidEscapedValue := `[data-value="\\` + string([]byte{0xff}) + `"]`
 	for _, source := range []string{invalidName, invalidValue, invalidEscapedValue} {
 		if parsed := parseSelectorList(source); len(parsed) != 0 {
 			t.Errorf("invalid UTF-8 selector %q returned %d selectors, want 0", source, len(parsed))
@@ -20013,9 +20013,9 @@ func TestCSSAttributeInvalidUTF8Handling(t *testing.T) {
 	node := &xhtml.Node{
 		Type: xhtml.ElementNode,
 		Data: "div",
-		Attr: []xhtml.Attribute{{Key: "data-value", Val: "�"}},
+		Attr: []xhtml.Attribute{{Key: "data-value", Val: "\uFFFD"}},
 	}
-	selector := `[data-value="\fffd "]`
+	selector := `[data-value="\\fffd "]`
 	parsed := parseSelectorList(selector)
 	if len(parsed) != 1 || !parsed[0].matches(node) {
 		t.Fatalf("valid replacement-rune selector %q did not match", selector)
