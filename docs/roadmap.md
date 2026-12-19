@@ -6804,3 +6804,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 619 CI follow-up
 - [x] Fixed a test-only unused loop index reported by CSS Fuzz compile step.
 - [ ] Corrected-head Go [50456901658](https://github.com/jilieryuyi/go-headless/actions/runs/50456901658) and CSS Fuzz [50456901644](https://github.com/jilieryuyi/go-headless/actions/runs/50456901644) queued.
+
+## Recent CSS selector progress — Stage 622
+
+- [x] Added namespace-aware reverse sibling filtering for `:nth-last-child()` with nested `:where()` and `:is()`.
+- [x] Covered direct matching and matching through `:has()`.
+- [x] Asserted specificity, parse/serialize/parse behavior, and computed-style cascade.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
+- [Stage 622 — CSS namespace-aware :nth-last-child() functional filters](development/622-stage-2-css-namespace-nth-last-child-functional-filters.md)
