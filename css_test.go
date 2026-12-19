@@ -18237,3 +18237,41 @@ func TestCSSCompoundAttributeSpecificity(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSAttributeSpecificityCascadeAndSourceOrder(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#target { color: blue; }
+		.item[data-state="ready"] { color: red; }
+		div { background-color: blue; }
+		[data-state="ready"] { background-color: red; }
+		[data-state="ready"] { border-color: red; }
+		[data-role="target"] { border-color: blue; }
+		[data-state="READY" i] { outline-color: red; }
+		[data-role="target"] { outline-color: blue; }
+	</style></head><body>
+		<div id="target" class="item" data-state="ready" data-role="target">content</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#target")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		property string
+		want     string
+		reason   string
+	}{
+		{property: "color", want: "blue", reason: "ID specificity must beat a later class-plus-attribute selector"},
+		{property: "background-color", want: "red", reason: "attribute specificity must beat a type selector"},
+		{property: "border-color", want: "blue", reason: "equal attribute specificity must fall back to later source order"},
+		{property: "outline-color", want: "blue", reason: "the i flag must not change attribute specificity or source-order tie-breaking"},
+	}
+	for _, tc := range cases {
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s: %s = %q, want %q", tc.reason, tc.property, got, tc.want)
+		}
+	}
+}
