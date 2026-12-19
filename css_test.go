@@ -21879,11 +21879,11 @@ func TestCSSStructuralPseudoClassesIgnoreNonElementSiblings(t *testing.T) {
 		wantID   string
 		wantSpec cssSpecificity
 	}{
-		{selector: "#first:first-child", wantID: "first", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
-		{selector: "#last:last-child", wantID: "last", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
-		{selector: "#first:first-of-type", wantID: "first", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
-		{selector: "#last:last-of-type", wantID: "last", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
-		{selector: "#only:only-child", wantID: "only", wantSpec: cssSpecificity{ids: 1, classes: 1, types: 1}},
+		{selector: "#first:first-child", wantID: "first", wantSpec: cssSpecificity{ids: 1, classes: 1}},
+		{selector: "#last:last-child", wantID: "last", wantSpec: cssSpecificity{ids: 1, classes: 1}},
+		{selector: "#first:first-of-type", wantID: "first", wantSpec: cssSpecificity{ids: 1, classes: 1}},
+		{selector: "#last:last-of-type", wantID: "last", wantSpec: cssSpecificity{ids: 1, classes: 1}},
+		{selector: "#only:only-child", wantID: "only", wantSpec: cssSpecificity{ids: 1, classes: 1}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.selector, func(t *testing.T) {
