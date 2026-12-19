@@ -12482,3 +12482,37 @@ func TestCSSVarFallbackUsesFirstTopLevelComma(t *testing.T) {
 		t.Errorf("invalid var() name produced %q (present=%v), want invalid custom property", got, ok)
 	}
 }
+
+
+func TestCSSCustomPropertyNamesAreCaseSensitive(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#case-sensitive {
+				--Tone: teal;
+				--tone: crimson;
+				--escaped-Tone: var(--T\\6f ne);
+				--mismatch: var(--TONE, fallback);
+				color: var(--Tone);
+				background-color: var(--tone);
+			}
+		</style></head><body><p id="case-sensitive"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#case-sensitive")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--Tone": "teal",
+		"--tone": "crimson",
+		"--escaped-Tone": "teal",
+		"--mismatch": "fallback",
+		"color": "teal",
+		"background-color": "crimson",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
