@@ -9766,3 +9766,103 @@ func TestCSSMixedSVGAndMathMLNamespaceSelectorsDoNotCrossMatch(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSShorthandLonghandCascadeAcrossInlineAndStylesheetDeclarations(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#inline-normal { margin-left: 3px; margin-top: 4px; }
+			#stylesheet-important { margin-left: 5px !important; }
+			#inline-important { margin-left: 6px !important; }
+			.target { margin-left: 7px !important; }
+			#specificity-important { margin-left: 8px !important; }
+			#same-order { margin: 1px 2px; margin-left: 9px; }
+			#reverse-order { margin-left: 9px; margin: 1px 2px; }
+			#earlier-important { margin: 3px !important; margin-left: 10px; }
+		</style></head><body>
+			<p id="inline-normal" style="margin: 1px 2px"></p>
+			<p id="stylesheet-important" style="margin: 1px 2px"></p>
+			<p id="inline-important" style="margin: 1px 2px !important"></p>
+			<p id="specificity-important" class="target" style="margin: 1px 2px"></p>
+			<p id="same-order"></p>
+			<p id="reverse-order"></p>
+			<p id="earlier-important"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, property, want string
+	}{
+		{"inline-normal", "margin-left", "2px"},
+		{"inline-normal", "margin-top", "1px"},
+		{"stylesheet-important", "margin-left", "5px"},
+		{"inline-important", "margin-left", "2px"},
+		{"specificity-important", "margin-left", "8px"},
+		{"same-order", "margin-left", "9px"},
+		{"reverse-order", "margin-left", "2px"},
+		{"earlier-important", "margin-left", "3px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, tc.property, got, ok, tc.want)
+		}
+	}
+}
+
+func TestCSSNamespaceFunctionalSelectorsParticipateInIntegratedCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			@namespace svg "http://www.w3.org/2000/svg";
+			@namespace math "http://www.w3.org/1998/Math/MathML";
+			:is(svg|rect, math|mi) { color: red; }
+			:where(svg|rect, math|mi) { background-color: red; }
+			:not(svg|circle, math|mn) { outline-color: green; }
+			.override { color: blue; background-color: blue; }
+			#specific { color: purple; }
+		</style></head><body>
+			<svg><rect id="svg-functional" class="override"></rect><circle id="svg-circle"></circle></svg>
+			<math><mi id="math-functional" class="override"></mi><mn id="math-number"></mn></math>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id, wantColor, wantBackground string
+	}{
+		{"svg-functional", "blue", "blue"},
+		{"math-functional", "blue", "blue"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := style.Get("color"); !ok || got != tc.wantColor {
+			t.Errorf("#%s color = %q (present=%v), want %q", tc.id, got, ok, tc.wantColor)
+		}
+		if got, ok := style.Get("background-color"); !ok || got != tc.wantBackground {
+			t.Errorf("#%s background-color = %q (present=%v), want %q", tc.id, got, ok, tc.wantBackground)
+		}
+		if got, ok := style.Get("outline-color"); !ok || got != "green" {
+			t.Errorf("#%s :not() namespace context outline-color = %q (present=%v), want green", tc.id, got, ok)
+		}
+	}
+	for _, id := range []string{"svg-circle", "math-number"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := style.Get("color"); ok {
+			t.Errorf("#%s unexpectedly matched namespace-qualified :is() selector", id)
+		}
+		if _, ok := style.Get("background-color"); ok {
+			t.Errorf("#%s unexpectedly matched namespace-qualified :where() selector", id)
+		}
+		if _, ok := style.Get("outline-color"); ok {
+			t.Errorf("#%s unexpectedly matched namespace-qualified :not() selector", id)
+		}
+	}
+}
