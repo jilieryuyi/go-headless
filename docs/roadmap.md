@@ -7717,8 +7717,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ## Stage 675 — :has() specificity with nested :where()
-- [ ] Add a relative-selector regression for div:has(:where(.child, #unmatched)) with a matching child and a valid unmatched ID alternative.
-- [ ] Verify :has() inherits the argument specificity, while :where() keeps its entire nested selector list at zero specificity.
-- [ ] Assert positive/negative relative matching, cascade precedence against an ID selector, and serialization round-trip.
-- [ ] Keep the test in root css_test.go alongside the existing CSS functional-selector tests.
+- [x] Added a relative-selector regression for div:has(:where(.child, #unmatched)) with a matching child and a valid unmatched ID alternative.
+- [x] Verified :has() inherits the argument specificity, while :where() keeps its entire nested selector list at zero specificity.
+- [x] Added positive/negative relative matching, cascade precedence against an ID selector, and serialization round-trip.
+- [x] Kept the test in root css_test.go alongside the existing CSS functional-selector tests.
 - [ ] Record exact-head Go and fuzz CI independently; do not wait for CI failures or queues before further work.
+
+
+### Stage 674 CI update
+- [x] Exact-head Go run 50467948484 on 87ff43465f729a87531a8baa08065a68ea07fb19: Ubuntu test and vet passed; macOS and Windows test/vet steps passed, with job finalization still in progress at inspection.
+- [ ] Exact-head fuzz run 50467948467 remains in bounded relative-selector fuzzing; later fuzz stages are pending.
+
+### Stage 675 implementation checkpoint
+- [x] Added nested :has(:where(...)) coverage to root css_test.go; verifies :where() prevents an unmatched ID alternative from increasing :has() specificity.
+- [x] Test implementation committed as 18b0149daccbfb428d144fc9d897532c9c7bd14f.
+- [ ] Exact-head Go test/vet and CSS fuzz results pending; record separately and continue development without waiting.
