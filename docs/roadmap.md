@@ -8499,8 +8499,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 711 — namespaced attribute operator edge semantics
-- [ ] Add empty expected-value coverage for `=`, `~=`, `|=`, `^=`, `$=`, and `*=`.
-- [ ] Verify dash-match empty-value boundaries, case modifiers, and named/wildcard/empty namespace selection.
+- [x] Add empty expected-value coverage for `=`, `~=`, `|=`, `^=`, `$=`, and `*=`.
+- [x] Verify dash-match empty-value boundaries, case modifiers, and named/wildcard/empty namespace selection.
 - [ ] Keep regressions in root `css_test.go`; production fixes require a reproduced defect.
 - [ ] Verify exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [711-stage-2-css-namespaced-attribute-operator-edges.md](development/711-stage-2-css-namespaced-attribute-operator-edges.md).
@@ -8509,8 +8509,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 711 implementation checkpoint
 - [x] Added namespaced attribute empty-value/operator boundary matrix to root `css_test.go` (commit `1226c6de12f86bc5b9c9261e0aec766890df8a36`).
 - [x] Existing matcher behavior satisfied the matrix; no production change was necessary.
-- [ ] Go test/vet [50484615950](https://github.com/jilieryuyi/go-headless/actions/runs/50484615950) is in progress.
-- [ ] CSS fuzz [50484615933](https://github.com/jilieryuyi/go-headless/actions/runs/50484615933) is queued.
+- [ ] Go test/vet [50484615950](https://github.com/jilieryuyi/go-headless/actions/runs/50484615950) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz [50484615933](https://github.com/jilieryuyi/go-headless/actions/runs/50484615933) is in progress; relative-selector fuzz passed.
 
 
 ### Stage 712 — HTML enumerated attribute operator case matching
