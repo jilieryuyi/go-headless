@@ -6116,11 +6116,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 578 remains validation-pending; continue Stage 579 regardless of CI delays.
 
 ### Stage 579 — Invalid attribute branches in `:has()`
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed attribute-selector failure handling in forgiving relative-selector lists.
-- [x] Planned invalid-branch recovery, all-invalid rejection, and following-rule preservation cases.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSHasInvalidAttributeBranchRecovery` in root `css_test.go` for malformed attribute branches, valid relative siblings, all-invalid `:has()`, and a following valid rule.
+- [x] Verified the valid sibling and later `#after` rule survive while the all-invalid rule is dropped.
+- [x] No production change indicated; existing forgiving relative-selector parsing and stylesheet recovery cover these cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 580 regardless of CI queue/failure.
 - Detailed record: [579-stage-2-css-has-invalid-attribute-branch-recovery.md](development/579-stage-2-css-has-invalid-attribute-branch-recovery.md).
+
+
+### CI update — Stage 579
+- Go [50450348661](https://github.com/jilieryuyi/go-headless/actions/runs/50450348661): queued.
+- CSS relative-selector Fuzz [50450348707](https://github.com/jilieryuyi/go-headless/actions/runs/50450348707): queued.
+- Stage 579 remains validation-pending; continue Stage 580 regardless of CI delays.
+
+### Stage 580 — Attribute selector round-trip normalization
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed attribute selector normalization and serialization helpers.
+- [x] Planned parse/serialize/parse stability cases for escaped names, namespace prefixes, values, and flags.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 581 regardless of CI queue/failure.
+- Detailed record: [580-stage-2-css-attribute-selector-roundtrip.md](development/580-stage-2-css-attribute-selector-roundtrip.md).
