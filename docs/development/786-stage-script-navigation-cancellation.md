@@ -10,10 +10,10 @@
 
 ## Tasks
 
-- [ ] Propagate navigation generation through document script execution and external-script request notification.
-- [ ] Suppress external-script OnRequest callbacks when their navigation has been superseded.
-- [ ] Add colocated regression coverage for external script request callbacks and cancellation during an infinite script.
-- [ ] Verify runtime interruption returns promptly and candidate document does not commit.
+- [x] Propagate navigation generation through document script execution, external-script fetch, and request notification.
+- [x] External-script OnRequest dispatch uses the same generation guard as navigation requests.
+- [x] Add colocated tests for external-script OnRequest and cancellation during an infinite inline script.
+- [x] Add a bounded regression assertion for prompt Goja interruption and preservation of the previously committed document (execution not yet run locally).
 - [ ] Update roadmap and master plan.
 - [ ] Check exact-head Actions; local Go tests/race/vet are unavailable through the current connector path.
 
@@ -23,3 +23,11 @@
 - Do not expose candidate document state before successful commit.
 - Keep the generation check as the final guard even when Context cancellation is observed.
 - Keep page tests in root `page_test.go` alongside `page.go`.
+
+
+## Commits
+
+- Navigation generation propagation: ab5eebf125763920696018937ced91e39bf2e529.
+- External script request-event generation: 1f03b2e5ff8afb3f85bedde792b7e4f55d0dcc41.
+- External script and script cancellation tests: 651e9d220f91335bd486240d2dcd93e8182fd319.
+- Local Go tests/race/vet were not run; no passing result is claimed.
