@@ -4719,8 +4719,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 584
 
 - [x] Review selector specificity for compound attribute selectors combined with IDs, classes, and type selectors.
-- [ ] Add colocated tests for specificity addition across compound selectors with namespaced and escaped attribute names.
-- [ ] Verify attribute specificity adds to the compound's other components and does not double-count namespace prefixes or flags.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 585.
+- [x] Added `TestCSSCompoundAttributeSpecificity` in root `css_test.go` for type + ID + class + attribute combinations, escaped attribute names, namespace-qualified attributes, and matching flags.
+- [x] Asserted attributes add exactly one class-level component; namespace prefixes and flags add none.
+- [x] No production change indicated; existing specificity addition handles the compound matrix.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 585.
 - Detailed record: [584-stage-2-css-compound-attribute-specificity.md](584-stage-2-css-compound-attribute-specificity.md).
+
+
+## CI snapshot — Stage 584
+- Go on test commit `7599ace48e98acf9b162df9081c3e8dfe2601eeb`: run [50450753810](https://github.com/jilieryuyi/go-headless/actions/runs/50450753810) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450753880](https://github.com/jilieryuyi/go-headless/actions/runs/50450753880) **queued**.
+- Stage 583 Go [50450673068](https://github.com/jilieryuyi/go-headless/actions/runs/50450673068) queued; CSS Fuzz [50450673083](https://github.com/jilieryuyi/go-headless/actions/runs/50450673083) queued.
+- No local Go test/vet result is claimed. Continue Stage 585 while CI runs.
+
+## Incremental development plan — Stage 585
+
+- [x] Review specificity comparison and cascade ordering for selectors with differing attribute/ID/class/type components.
+- [ ] Add colocated cascade tests proving IDs outrank attributes, attributes outrank type selectors, and equal-specificity attribute selectors fall back to source order.
+- [ ] Verify importance and source order remain independent of attribute selector operator/flag syntax.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 586.
+- Detailed record: [585-stage-2-css-attribute-specificity-cascade.md](585-stage-2-css-attribute-specificity-cascade.md).
