@@ -17146,8 +17146,7 @@ func TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers(t *testing.
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-			tc.child.Parent = anchor
-			anchor.FirstChild = tc.child
+			anchor.AppendChild(tc.child)
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
 			if len(rules) != 1 {
 				t.Fatalf("parseCSS(%q) returned %d rules, want 1", tc.selector, len(rules))
@@ -17191,8 +17190,7 @@ func TestCSSHasDetectionIgnoresCommentContents(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-			tc.child.Parent = anchor
-			anchor.FirstChild = tc.child
+			anchor.AppendChild(tc.child)
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
 			if len(rules) != 1 || len(rules[0].selectors) != 1 {
 				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
@@ -17229,8 +17227,7 @@ func TestCSSAttributeSelectorCommentBoundaries(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 			child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: tc.attrs}
-			child.Parent = anchor
-			anchor.FirstChild = child
+			anchor.AppendChild(child)
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
 			if len(rules) != 1 || len(rules[0].selectors) != 1 {
 				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
@@ -17253,8 +17250,7 @@ func TestCSSAttributeCommentEscapeAndMalformedRecovery(t *testing.T) {
 			Data: "div",
 			Attr: []xhtml.Attribute{{Key: "data/*note", Val: "present"}},
 		}
-		child.Parent = anchor
-		anchor.FirstChild = child
+		anchor.AppendChild(child)
 		rules := parseCSS(`section:has(> [data\2f \2a note="present"]) { color: red; }`, 0)
 		if len(rules) != 1 || !rules[0].selectors[0].matches(anchor) {
 			t.Fatalf("escaped comment delimiters did not match the literal attribute name")
@@ -17310,8 +17306,7 @@ func TestCSSFunctionalPseudoCommentBoundaries(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-			tc.child.Parent = anchor
-			anchor.FirstChild = tc.child
+			anchor.AppendChild(tc.child)
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
 			if len(rules) != 1 || len(rules[0].selectors) != 1 {
 				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
@@ -17356,8 +17351,7 @@ func TestCSSFunctionalSelectorListCommentBoundaries(t *testing.T) {
 					{Key: "class", Val: "target"},
 				},
 			}
-			child.Parent = anchor
-			anchor.FirstChild = child
+			anchor.AppendChild(child)
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
 			if len(rules) != 1 || len(rules[0].selectors) != 1 {
 				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
@@ -17403,8 +17397,7 @@ func TestCSSFunctionalSelectorSpecificityWithComments(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 			child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: tc.attrs}
-			child.Parent = anchor
-			anchor.FirstChild = child
+			anchor.AppendChild(child)
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
 			if len(rules) != 1 || len(rules[0].selectors) != 1 {
 				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
@@ -17430,8 +17423,7 @@ func TestCSSHasCommentForgivingRecovery(t *testing.T) {
 			Data: "div",
 			Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
 		}
-		child.Parent = anchor
-		anchor.FirstChild = child
+		anchor.AppendChild(child)
 		selector := `section:has(> .missing /* , ) :unsupported( */, > .target)`
 		rules := parseCSS(selector+` { color: red; }`, 0)
 		if len(rules) != 1 || !rules[0].selectors[0].matches(anchor) {
@@ -17598,8 +17590,7 @@ func TestCSSAttributeValueEscapesAndMatchingFlags(t *testing.T) {
 				Data: "div",
 				Attr: []xhtml.Attribute{{Key: "data-value", Val: tc.value}},
 			}
-			child.Parent = anchor
-			anchor.FirstChild = child
+			anchor.AppendChild(child)
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
 			if len(rules) != 1 || len(rules[0].selectors) != 1 {
 				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
@@ -17755,8 +17746,7 @@ func TestCSSInvalidAttributeSelectorRecovery(t *testing.T) {
 			Data: "div",
 			Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
 		}
-		child.Parent = anchor
-		anchor.FirstChild = child
+		anchor.AppendChild(child)
 		rules := parseCSS(`section:has(> :is(.target, [data-state="ready" bogus])) { color: red; }`, 0)
 		if len(rules) != 1 || !rules[0].selectors[0].matches(anchor) {
 			t.Error(":is() did not preserve its valid selector branch")
@@ -18068,8 +18058,7 @@ func TestCSSNestedAttributeSpecificity(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 			child := &xhtml.Node{Type: xhtml.ElementNode, Data: tc.childTag, Attr: tc.attrs}
-			child.Parent = anchor
-			anchor.FirstChild = child
+			anchor.AppendChild(child)
 			rules := parseCSS(tc.selector+` { color: red; }`, 0)
 			if len(rules) != 1 || len(rules[0].selectors) != 1 {
 				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
@@ -19047,8 +19036,7 @@ func TestCSSAttributeSelectorSyntaxValidation(t *testing.T) {
 	t.Run("forgiving is keeps valid sibling", func(t *testing.T) {
 		anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 		child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "target"}}}
-		child.Parent = anchor
-		anchor.FirstChild = child
+		anchor.AppendChild(child)
 		rules := parseCSS(`section:has(> :is(.target, [data-state="ready" x])) { color: red; }`, 0)
 		if len(rules) != 1 || !rules[0].selectors[0].matches(anchor) {
 			t.Error(":is() did not retain its valid sibling branch")
