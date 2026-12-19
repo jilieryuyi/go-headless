@@ -4416,8 +4416,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 566
 
 - [x] Review comment stripping in `normalizeCSSAttributeSelector` and confirm `removeCSSComments` preserves quoted strings and CSS escapes.
-- [ ] Add colocated tests for comments around attribute matcher/operator/value/flag boundaries.
-- [ ] Verify comment-like text inside quoted attribute values is preserved literally and still matches case-sensitive/case-insensitive selector semantics.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 567.
+- [x] Added `TestCSSAttributeSelectorCommentBoundaries` in root `css_test.go`, covering comments around matcher/value/flag boundaries and comment-like text inside quoted values.
+- [x] Verified expected matching semantics in the regression cases: ASCII-insensitive `i` matching and literal preservation of `/* ... */` inside strings.
+- [x] No additional production change indicated; Stage 565's `removeCSSComments` integration handles both cases while preserving quoted data.
+- [x] Detailed records and roadmap updated; exact-head CI is queued and does not block Stage 567.
 - Detailed record: [566-stage-2-css-attribute-comment-tokenization.md](566-stage-2-css-attribute-comment-tokenization.md).
+
+
+## CI snapshot — Stage 566
+- Go on test commit `6c8e087b226d4f8eb248768b1bce6947ed6c4a8b`: run [50449367935](https://github.com/jilieryuyi/go-headless/actions/runs/50449367935) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50449367981](https://github.com/jilieryuyi/go-headless/actions/runs/50449367981) **queued**.
+- Stage 565 implementation Go [50449309436](https://github.com/jilieryuyi/go-headless/actions/runs/50449309436) queued; CSS Fuzz [50449309482](https://github.com/jilieryuyi/go-headless/actions/runs/50449309482) in progress.
+- No local Go test/vet result is claimed. Continue Stage 567 while CI runs.
+
+## Incremental development plan — Stage 567
+
+- [x] Review how attribute-selector comments are stripped and how escaped comment delimiters are preserved.
+- [ ] Add colocated tests for escaped slash sequences and quoted strings adjacent to comment boundaries, ensuring only actual CSS comments are removed.
+- [ ] Verify malformed/unclosed comments fail safely without accepting a truncated attribute selector.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 568.
+- Detailed record: [567-stage-2-css-attribute-comment-escape-recovery.md](567-stage-2-css-attribute-comment-escape-recovery.md).
