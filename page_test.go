@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -1162,4 +1163,26 @@ func TestPageNewNavigationCancelsSupersededRequest(t *testing.T) {
 	if title, err := page.Title(); err != nil || title != "fast" {
 		t.Fatalf("final title = %q, err = %v; want fast", title, err)
 	}
+}
+
+
+func TestPageCallerCancellationPreservesCommittedPage(t *testing.T) {
+	requestStarted := make(chan struct{})
+	requestCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/slow" { close(requestStarted); <-r.Context().Done(); close(requestCanceled); return }
+		_, _ = w.Write([]byte("<html><head><title>stable</title></head><body></body></html>"))
+	}))
+	defer server.Close()
+	browser, err := New(); if err != nil { t.Fatal(err) }; defer browser.Close()
+	page, err := browser.NewPage(); if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	ctx, cancel := context.WithCancel(context.Background())
+	result := make(chan error, 1)
+	go func() { result <- page.Navigate(ctx, server.URL+"/slow") }()
+	<-requestStarted
+	cancel()
+	select { case <-requestCanceled: case <-time.After(2*time.Second): t.Fatal("caller cancellation did not reach HTTP request") }
+	if err := <-result; !errors.Is(err, context.Canceled) { t.Fatalf("Navigate error = %v, want context.Canceled", err) }
+	if title, err := page.Title(); err != nil || title != "stable" { t.Fatalf("committed title = %q, err = %v; want stable", title, err) }
 }
