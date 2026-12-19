@@ -20191,7 +20191,7 @@ func TestCSSAttributeSelectorCommentTokenBoundaries(t *testing.T) {
 
 func TestCSSFunctionalEscapedIdentifierRoundTrip(t *testing.T) {
 	const className = `:has(x)#[].,>+~/(*)`
-	const escapedClass = `.:has\(x\)\#\[\]\.\,\>\+\~\/\(\*\)`
+	const escapedClass = `.\:has\(x\)\#\[\]\.\,\>\+\~\/\(\*\)`
 	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	child := &xhtml.Node{
 		Type: xhtml.ElementNode,
