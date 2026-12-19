@@ -4544,8 +4544,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 574
 
 - [x] Review attribute namespace matching behavior for case-sensitive namespaced attributes and comment-normalized selectors.
-- [ ] Add colocated tests for namespace-qualified attribute names with mixed case and escaped local-name characters adjacent to comments.
-- [ ] Verify HTML attribute-name case handling remains distinct from foreign-content namespace behavior.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 575.
+- [x] Added `TestCSSAttributeNamespaceNameNormalizationWithComments` in root `css_test.go` for namespaced `viewBox`, case-mismatched `viewbox`, escaped `view\42 ox`, and escaped HTML `data\2d state`.
+- [x] Asserted foreign-content namespace attribute names remain case-sensitive while escaped names and comment boundaries normalize correctly; HTML attribute-name matching retains its existing behavior.
+- [x] No production change indicated; existing namespace-aware attribute matching and CSS escape decoding cover these cases.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 575.
 - Detailed record: [574-stage-2-css-attribute-namespace-name-normalization.md](574-stage-2-css-attribute-namespace-name-normalization.md).
+
+
+## CI snapshot — Stage 574
+- Go on test commit `c939c0a7b26a857ca82409e07f7092570b1e48ee`: run [50449969072](https://github.com/jilieryuyi/go-headless/actions/runs/50449969072) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50449969223](https://github.com/jilieryuyi/go-headless/actions/runs/50449969223) **queued**.
+- Stage 573 Go [50449893709](https://github.com/jilieryuyi/go-headless/actions/runs/50449893709) queued; CSS Fuzz [50449893703](https://github.com/jilieryuyi/go-headless/actions/runs/50449893703) in progress.
+- No local Go test/vet result is claimed. Continue Stage 575 while CI runs.
+
+## Incremental development plan — Stage 575
+
+- [x] Review CSS attribute-selector value normalization for comments, quoted strings, and escape decoding.
+- [ ] Add colocated tests for escaped delimiters and comment-like sequences in attribute values with `i` and `s` flags.
+- [ ] Verify case-insensitive matching changes only ASCII letters and does not mutate literal comment-like or escaped value content.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 576.
+- Detailed record: [575-stage-2-css-attribute-value-escape-comments.md](575-stage-2-css-attribute-value-escape-comments.md).
