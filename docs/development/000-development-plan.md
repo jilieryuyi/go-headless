@@ -5413,3 +5413,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Stage 618 Go run 50456561650: Ubuntu and Windows passed; CSS Fuzz 50456561663 passed; macOS was still queued at last inspection.
 - [x] Stage 619 corrected-head Go run 50456901658: Ubuntu and Windows passed; CSS Fuzz 50456901644 remained in progress; macOS queued.
 - [ ] Do not mark Stages 618/619 fully validated until their macOS and remaining Fuzz jobs finish.
+
+## Incremental development plan — Stage 623
+
+- [ ] Audit comment removal and namespace tokenization inside `:nth-child()`/`:nth-last-child()` `of` filters.
+- [ ] Add colocated parse/serialize/parse tests for comments around namespace separators and comment-like text inside quoted attribute values.
+- [ ] Exercise direct nth filters and nested `:has()` matching with namespace-qualified attributes.
+- [ ] Verify filtered sibling indices, branch matching, specificity, and computed-style cascade remain stable after canonical serialization.
+- [ ] Correct production behavior only if a reproducible comment/namespace token-boundary defect exists; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 624.
+- Detailed record: [623-stage-2-css-nth-filter-namespace-comment-roundtrip.md](623-stage-2-css-nth-filter-namespace-comment-roundtrip.md).
