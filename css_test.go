@@ -17610,3 +17610,63 @@ func TestCSSAttributeValueEscapesAndMatchingFlags(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSAttributeUnicodeCaseMatching verifies the i flag folds ASCII only
+// and preserves non-ASCII distinctions, including escaped Unicode values.
+func TestCSSAttributeUnicodeCaseMatching(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		value    string
+		want     bool
+	}{
+		{
+			name:     "i folds ascii letters in unicode value",
+			selector: `[data-name="ÄBC" i]`,
+			value:    "Äbc",
+			want:     true,
+		},
+		{
+			name:     "i does not fold non ascii letters",
+			selector: `[data-name="äBC" i]`,
+			value:    "Äbc",
+			want:     false,
+		},
+		{
+			name:     "s remains exact",
+			selector: `[data-name="ÄBC" s]`,
+			value:    "Äbc",
+			want:     false,
+		},
+		{
+			name:     "default remains exact",
+			selector: `[data-name="Äbc"]`,
+			value:    "Äbc",
+			want:     true,
+		},
+		{
+			name:     "escaped unicode string",
+			selector: `[data-name="\c4 bc" i]`,
+			value:    "Äbc",
+			want:     true,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			node := &xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "div",
+				Attr: []xhtml.Attribute{{Key: "data-name", Val: tc.value}},
+			}
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+			}
+			if got := selectors[0].matches(node); got != tc.want {
+				t.Errorf("selector %q match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
