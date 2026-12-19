@@ -5589,7 +5589,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Reviewed existing namespace propagation coverage through `:is()`, `:where()`, and `:not()`.
 - [x] Verified case-distinct prefixes inside `:is()`, `:where()`, and `:not()` type/attribute selector arguments.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] No production-code change was needed.
 - [x] Exact-head Go run 4733 was queued on all platforms; CSS Fuzz run 786 was in progress.
 - [ ] Complete cross-platform and Fuzz validation; continue Stage 549 regardless of CI queue/failure.
 - Detailed record: [548-stage-2-css-functional-namespace-prefix-case.md](development/548-stage-2-css-functional-namespace-prefix-case.md).
@@ -5619,12 +5619,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 550 — Default namespace propagation through `:has()` relative selectors
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected `matchesCSSHas` and relative selector matching; candidates carry namespace context.
-- [ ] Verify direct-child and descendant type selectors honor the default namespace.
-- [ ] Verify nested `:is()` and attribute-only relative selector behavior.
+- [x] Verified direct-child and descendant type selectors honor the default namespace.
+- [x] Verified nested `:is()` and attribute-only relative selector behavior.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 551 regardless of CI queue/failure.
 - Detailed record: [550-stage-2-css-default-namespace-has-relative-selectors.md](development/550-stage-2-css-default-namespace-has-relative-selectors.md).
+
+
+### Stage 550 source correction
+- [x] Corrected the escaped raw-string delimiter in the appended test before CI validation.
+- [ ] Verify exact-head Go and CSS Fuzz results.
