@@ -21692,3 +21692,53 @@ func TestCSSNthOfFilterSupportsNestedHasForwardAndReverse(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespaceNestedHasInsideNthOfFilter(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	first := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	wrongNamespace := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	last := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:math"}
+	first.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg"})
+	wrongNamespace.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:math"})
+	last.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "circle", Namespace: "urn:svg"})
+	parent.AppendChild(first)
+	parent.AppendChild(wrongNamespace)
+	parent.AppendChild(last)
+
+	const namespaces = `@namespace svg "urn:svg"; @namespace math "urn:math";`
+	selectors := []string{
+		`svg|g > math|rect:nth-child(2 of math|rect:has(> svg|circle))`,
+		`svg|g > math|rect:nth-last-child(1 of math|rect:has(> svg|circle))`,
+	}
+	for index, selector := range selectors {
+		t.Run(fmt.Sprintf("direction_%d", index), func(t *testing.T) {
+			rules := parseCSS(namespaces+selector+` { color: darkslateblue; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", selector)
+			}
+			parsed := rules[0].selectors[0]
+			if !parsed.matches(last) {
+				t.Fatalf("selector %q did not match the last eligible MathML rect", selector)
+			}
+			if parsed.matches(first) {
+				t.Errorf("selector %q unexpectedly matched the first eligible MathML rect", selector)
+			}
+			if parsed.matches(wrongNamespace) {
+				t.Errorf("selector %q unexpectedly matched the MathML rect with a MathML circle", selector)
+			}
+			if got, want := selectorSpecificity(parsed), (cssSpecificity{classes: 1, types: 4}); got != want {
+				t.Errorf("specificity = %+v, want %+v", got, want)
+			}
+
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: darkslateblue; }`, 0)
+			if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(last) {
+				t.Fatalf("round-trip selector %q did not match the last eligible rect", serialized)
+			}
+			if got := computeNodeStyle(last, roundTrip)["color"]; got != "darkslateblue" {
+				t.Errorf("round-trip computed color = %q, want darkslateblue", got)
+			}
+		})
+	}
+}
