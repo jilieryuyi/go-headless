@@ -4076,3 +4076,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production-code change was needed.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 546.
 - Detailed record: [545-stage-2-css-namespace-declaration-recovery.md](545-stage-2-css-namespace-declaration-recovery.md).
+
+
+## Stage 541 test-fixture semantics correction
+
+- [x] Confirmed the single whitespace after the hexadecimal escape is consumed as its terminator; the following name character continues the same identifier token. The regression expectation is therefore a successful namespace match, not a token-separation failure.
+- [ ] Verify the exact-head Go test/vet and CSS Fuzz runs when runners become available; proceed with later stages regardless of CI queue/failure.
