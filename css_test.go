@@ -16611,7 +16611,6 @@ func TestCSSNamespaceAwareHasSiblingCombinators(t *testing.T) {
 // TestCSSHasMixedSiblingCombinatorChains verifies :has() backtracking across
 // adjacent and general sibling combinators, including mixed leading branches.
 func TestCSSHasMixedSiblingCombinatorChains(t *testing.T) {
-	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
 	newElement := func(name, namespace, class string) *xhtml.Node {
 		node := &xhtml.Node{Type: xhtml.ElementNode, Data: name, Namespace: namespace}
 		if class != "" {
@@ -16693,7 +16692,6 @@ func TestCSSHasMixedSiblingCombinatorChains(t *testing.T) {
 // TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses verifies nested
 // functional compounds retain their meaning across mixed sibling combinators.
 func TestCSSHasMixedSiblingChainsWithFunctionalPseudoClasses(t *testing.T) {
-	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
 	element := func(name, namespace, class string) *xhtml.Node {
 		node := &xhtml.Node{Type: xhtml.ElementNode, Data: name, Namespace: namespace}
 		if class != "" {
