@@ -339,6 +339,22 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 		return rt.NewArray(values...)
 	})
 	if err := object.DefineAccessorProperty("children", childrenGetter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+
+	defineElementAccessor := func(name string, getter func() *Element) {
+		get := rt.ToValue(func(goja.FunctionCall) goja.Value {
+			return b.elementValue(getter())
+		})
+		if err := object.DefineAccessorProperty(name, get, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+	}
+	defineElementAccessor("parentElement", element.ParentElement)
+	defineElementAccessor("firstElementChild", element.FirstElementChild)
+	defineElementAccessor("lastElementChild", element.LastElementChild)
+	defineElementAccessor("nextElementSibling", element.NextElementSibling)
+	defineElementAccessor("previousElementSibling", element.PreviousElementSibling)
+	childElementCountGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+		return rt.ToValue(len(element.Children()))
+	})
+	if err := object.DefineAccessorProperty("childElementCount", childElementCountGetter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
 	tagName := strings.ToUpper(element.node.Data)
 	_ = object.Set("tagName", tagName)
 	_ = object.Set("nodeName", tagName)
