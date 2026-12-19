@@ -7357,3 +7357,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover XML-only language metadata and explicit empty HTML lang declarations.
 - [x] Assert specificity, serialization round-trip, and computed-style cascade.
 - [ ] Confirm whether implementation correction is needed and verify CI.
+
+
+### Stage 655 final validation
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows.
+- [x] All five bounded CSS fuzz steps passed.
+
+### Stage 656 CI correction
+- [x] Corrected test-only specificity expectation; no production change.
+- [ ] Corrected-head CI pending.
