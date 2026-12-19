@@ -3222,5 +3222,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Inspect the existing CSS fuzz workflow and confirm it omits `FuzzCSSNamespaceAtRuleDeterminism`.
 - [x] Add a bounded 30-second namespace at-rule fuzz step with CGO disabled and constrained parallelism.
-- [ ] Verify the workflow executes the namespace fuzz target on the current main head; record CI result without blocking Stage 393.
+- [x] Inspect initial workflow run [50416732984](https://github.com/jilieryuyi/go-headless/actions/runs/50416732984); it failed before creating jobs because the fuzz command lines were malformed.
+- [x] Correct both declaration and namespace fuzz command lines using simple unquoted Go regexp arguments.
+- [ ] Verify the corrected workflow executes the namespace fuzz target on the current main head; record CI result without blocking Stage 393.
 - Detailed record: [392-stage-2-css-namespace-at-rule-fuzz-ci.md](392-stage-2-css-namespace-at-rule-fuzz-ci.md).

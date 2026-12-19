@@ -3773,9 +3773,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [391-stage-2-css-namespace-url-token-rescan-fix.md](development/391-stage-2-css-namespace-url-token-rescan-fix.md).
 
 ### Stage 392 — CSS namespace at-rule fuzz CI
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; WORKFLOW CORRECTION COMMITTED; VALIDATION PENDING**
 
 - [x] Add `FuzzCSSNamespaceAtRuleDeterminism` to the bounded CSS fuzz workflow.
-- [ ] Verify the workflow runs the namespace fuzz target on the exact commit.
+- [x] Correct malformed fuzz command lines after initial run [50416732984](https://github.com/jilieryuyi/go-headless/actions/runs/50416732984) failed before creating jobs.
+- [ ] Verify the corrected workflow runs the namespace fuzz target on the exact commit.
 - The fuzz job remains supplementary validation and does not block Stage 393.
 - Detailed record: [392-stage-2-css-namespace-at-rule-fuzz-ci.md](development/392-stage-2-css-namespace-at-rule-fuzz-ci.md).

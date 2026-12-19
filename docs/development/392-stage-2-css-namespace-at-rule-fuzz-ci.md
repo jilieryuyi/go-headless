@@ -20,8 +20,10 @@ Ensure the deterministic namespace at-rule fuzz target is exercised by the repos
 
 - [x] Confirm the namespace fuzz target exists in root `css_test.go`.
 - [x] Add a bounded namespace at-rule fuzz step to the existing CSS fuzz workflow.
-- [ ] Verify the workflow executes the target successfully on the exact commit.
+- [x] Inspect initial run [50416732984](https://github.com/jilieryuyi/go-headless/actions/runs/50416732984); it failed before job creation because the shell command lines were malformed.
+- [x] Correct the declaration and namespace fuzz commands to use simple unquoted regular-expression arguments.
+- [ ] Verify the corrected workflow executes the target successfully on the exact commit.
 
 ## Status
 
-WORKFLOW CHANGE COMMITTED; VALIDATION PENDING. A failed or queued fuzz run will be recorded and will not block Stage 393.
+WORKFLOW CHANGE AND COMMAND-LINE CORRECTION COMMITTED; VALIDATION PENDING. A failed or queued fuzz run will be recorded and will not block Stage 393.
