@@ -8,13 +8,14 @@ The :dir() matcher resolves explicit direction, inherited direction, and dir=aut
 
 ## Scope and acceptance criteria
 
-- [ ] Match :dir(ltr) for elements with no directionality declaration and the document's default LTR direction.
-- [ ] Verify empty and whitespace-padded invalid dir values do not create a directionality boundary and inherit the nearest valid ancestor's direction.
-- [ ] Verify HTML dir attribute names and values are ASCII case-insensitive.
-- [ ] Verify foreign-content dir attribute names remain case-sensitive while valid exact-name values are ASCII case-insensitive.
-- [ ] Exercise direct :dir(), :is(), :not(), :has(), and nth-child(... of ...) matching and cascade.
-- [ ] Keep all CSS tests in root css_test.go; production changes require a reproduced defect.
-- [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently; CI failures do not block development.
+- [x] Match :dir(ltr) for elements with no directionality declaration and the document's default LTR direction.
+- [x] Verify empty and whitespace-padded invalid dir values do not create a directionality boundary and inherit the nearest valid ancestor's direction.
+- [x] Verify HTML dir attribute names and values are ASCII case-insensitive.
+- [x] Verify foreign-content dir/Dir attribute names remain distinct in the parsed DOM; Stage 722 establishes that neither form has HTML directionality semantics.
+- [x] Exercise direct :dir(), :is(), :not(), :has(), and nth-child(... of ...) matching and cascade.
+- [x] Keep all CSS tests in root css_test.go; no production change was required.
+- [x] Go Test/Vet passed on Ubuntu, macOS, and Windows in run [50488645826](https://github.com/jilieryuyi/go-headless/actions/runs/50488645826).
+- [ ] CSS fuzz run [50488645796](https://github.com/jilieryuyi/go-headless/actions/runs/50488645796) remains in progress.
 
 ## Implementation plan
 
