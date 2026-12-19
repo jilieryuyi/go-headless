@@ -1,6 +1,6 @@
 # Stage 701 — Unforgiving :nth-child(of ...) filter lists with nested forgiving functions
 
-**Status: PLANNED**
+**Status: IN PROGRESS**
 
 ## Context
 
@@ -26,7 +26,7 @@ The `:nth-child(An+B of selector-list)` filter is an unforgiving selector list, 
 ## Progress
 
 - [x] Stage scope recorded before implementation.
-- [ ] Regression tests committed.
-- [ ] Production fix (only if required by a demonstrated defect).
+- [x] Added `TestCSSNthChildOfFilterPreservesNestedForgivingBoundariesInHas` to root `css_test.go` (test commit `9c790f8023e2ea2af5fa58593e82f2a276c00580`).
+- [x] Source audit confirmed outer `of` filters use `parseCSSUnforgivingSelectorList`, nested `:is()` uses forgiving parsing, and nested `:not()` uses unforgiving parsing; no production change made before verification.
 - [ ] Exact-head Go test/vet and CSS fuzz results recorded.
 - [ ] Stage accepted.
