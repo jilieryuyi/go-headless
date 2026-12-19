@@ -15282,3 +15282,39 @@ func TestCSSSelectorHexEscapeConsumesCRLFTerminator(t *testing.T) {
 		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", source, got, ok, want)
 	}
 }
+
+
+// TestCSSSelectorCommentsAdjacentToEscapes verifies comment recognition does
+// not reinterpret escaped slash/star characters or consume neighboring escapes.
+func TestCSSSelectorCommentsAdjacentToEscapes(t *testing.T) {
+	for _, tc := range []struct {
+		name, source, want string
+	}{
+		{name: "escaped slash and star", source: ".a\\/*\\*.b", want: ".a\\/*\\*.b"},
+		{name: "real comment after escaped punctuation", source: ".a\\/*\\*/**/.b", want: ".a\\/*\\*.b"},
+		{name: "comment after six-digit escape", source: ".foo\\00002f/**/bar", want: ".foo\\00002fbar"},
+		{name: "comment between escaped identifier pieces", source: ".foo\\2f /**/bar", want: ".foo\\2f bar"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := tokenizeCSSSelector(tc.source)
+			if !ok || !reflect.DeepEqual(got, []string{tc.want}) {
+				t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want [%q], true", tc.source, got, ok, tc.want)
+			}
+		})
+	}
+}
+
+// TestCSSSelectorCommentEscapeAdjacencyInsideFunctions verifies comments and
+// escaped delimiters remain local to nested selector branches.
+func TestCSSSelectorCommentEscapeAdjacencyInsideFunctions(t *testing.T) {
+	source := ":is(.foo\\2c /**/bar, [data-note=\\"a\\\\*/**/b\\"], .fallback), #tail"
+	got := splitCSS(source, ',')
+	want := []string{":is(.foo\\2c bar, [data-note=\\"a\\\\*/**/b\\"], .fallback)", "#tail"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("splitCSS(%q) = %#v, want %#v", source, got, want)
+	}
+	tokens, ok := tokenizeCSSSelector(got[0])
+	if !ok || !reflect.DeepEqual(tokens, []string{got[0]}) {
+		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want intact functional selector", got[0], tokens, ok)
+	}
+}
