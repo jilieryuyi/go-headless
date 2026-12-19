@@ -7343,3 +7343,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 655 validation checkpoint
 - [x] Go test/vet steps passed on all three platforms.
 - [ ] Bounded CSS fuzz workflow remains in progress.
+
+
+## Stage 656 — CSS filtered nth-child selector-list boundaries
+- [x] Cover filtered forward and reverse sibling indexing with selector-list unions.
+- [x] Cover complex filters and exclusion of nonmatching element siblings.
+- [x] Assert specificity, serialization, invalid filter rejection, and computed-style cascade in root `css_test.go`.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
