@@ -1,6 +1,6 @@
 # Stage 723 — CSS :dir() invalid attribute fallback
 
-**Status: IN PROGRESS — plan archived before implementation**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
 
 ## Context
 
@@ -28,6 +28,7 @@ The :dir() matcher resolves explicit direction, inherited direction, and dir=aut
 
 - [x] Audited existing :dir() inheritance, bdi, foreign-content, and form-control coverage.
 - [x] Archived Stage 723 plan before implementation.
-- [ ] Add invalid/unspecified directionality regression cases to root css_test.go.
-- [ ] Review matcher behavior and correct only a reproduced defect.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes.
+- [x] Added `TestCSSDirInvalidAndUnspecifiedAttributesPreserveDirectionInheritance` to root `css_test.go` (commit `bf45d2b4173746ca3d4a7ba1bbcbc6ffb99841fb`).
+- [x] Verified the existing matcher correctly handles default LTR, empty/invalid inheritance, HTML ASCII case-insensitivity, and foreign-content attribute-name case-sensitivity; no production correction was required.
+- [x] Go Test/Vet run `50488645826` passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz run `50488645796` remains in progress.
