@@ -27180,3 +27180,101 @@ func TestCSSHTMLEnumeratedAttributeOperatorsUseASCIICaseInsensitiveValues(t *tes
 		t.Errorf("SVG letter-spacing = %q, want 2px", got)
 	}
 }
+
+
+// TestCSSLangComposesThroughHasAndFilteredNthChild verifies that effective
+// inherited language is evaluated for relational descendants and for each
+// sibling considered by an nth-child "of" selector.
+func TestCSSLangComposesThroughHasAndFilteredNthChild(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		section:has(> p:nth-child(2 of :lang(en))) { border-top-color: red; }
+		p:nth-child(2 of :lang(en)) { color: blue; }
+	</style></head><body>
+		<section id="english" lang="en-US">
+			<p id="first"></p>
+			<p id="french" lang="fr-CA"></p>
+			<p id="empty" lang=""></p>
+			<p id="second"></p>
+		</section>
+		<section id="other">
+			<p id="other-first" lang="fr"></p>
+			<p id="other-second" lang="en-GB"></p>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector string
+		id       string
+		want     bool
+	}{
+		{"section:has(> p:lang(en))", "english", true},
+		{"section:has(> p:lang(fr))", "english", true},
+		{"section:has(> p:lang(en))", "other", true},
+		{"section:has(> p:lang(fr))", "other", true},
+		{"section:has(> p:nth-child(2 of :lang(en)))", "english", true},
+		{"section:has(> p:nth-child(2 of :lang(en)))", "other", false},
+		{"p:nth-child(1 of :lang(en))", "first", true},
+		{"p:nth-child(2 of :lang(en))", "second", true},
+		{"p:nth-child(3 of :lang(en))", "second", false},
+		{"p:nth-last-child(1 of :lang(en))", "second", true},
+		{"p:nth-child(2 of :lang(en))", "empty", false},
+		{"p:lang(en)", "empty", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector+"#"+tc.id, func(t *testing.T) {
+			node := findCSSMatch(doc.root, "#"+tc.id)
+			if node == nil {
+				t.Fatalf("fixture #%s not found", tc.id)
+			}
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			if got := rules[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("%q match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		selector string
+		want     cssSpecificity
+	}{
+		{"section:has(> p:nth-child(2 of :lang(en)))", cssSpecificity{classes: 2, types: 2}},
+		{"p:nth-child(2 of :lang(en))", cssSpecificity{classes: 2, types: 1}},
+	} {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		if got := selectorSpecificity(rules[0].selectors[0]); got != tc.want {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.want)
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 ||
+			selectorSpecificity(roundTrip[0].selectors[0]) != tc.want {
+			t.Errorf("round-trip %q changed parse or specificity", serialized)
+		}
+	}
+
+	for _, tc := range []struct {
+		selector, property, want string
+	}{
+		{"#english", "border-top-color", "red"},
+		{"#second", "color", "red"},
+		{"#empty", "color", "black"},
+		{"#other", "border-top-color", "transparent"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
