@@ -4707,3 +4707,19 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep tests in root `css_test.go`; fix production behavior only when a regression demonstrates a defect.
 - [ ] Archive results, update the roadmap, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 585.
 - Detailed record: [584-stage-2-css-nested-attribute-specificity-roundtrip.md](584-stage-2-css-nested-attribute-specificity-roundtrip.md).
+
+
+## CI snapshot — Stage 583
+- Go on test commit `903987e06871dacede9674cb066181becb75ace0`: run [50450673068](https://github.com/jilieryuyi/go-headless/actions/runs/50450673068) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450673083](https://github.com/jilieryuyi/go-headless/actions/runs/50450673083) **queued**.
+- Stage 582 Go [50450584824](https://github.com/jilieryuyi/go-headless/actions/runs/50450584824) queued; CSS Fuzz [50450584817](https://github.com/jilieryuyi/go-headless/actions/runs/50450584817) in progress.
+- No local Go test/vet result is claimed. Continue Stage 584 while CI runs.
+
+## Incremental development plan — Stage 584
+
+- [x] Review selector specificity for compound attribute selectors combined with IDs, classes, and type selectors.
+- [ ] Add colocated tests for specificity addition across compound selectors with namespaced and escaped attribute names.
+- [ ] Verify attribute specificity adds to the compound's other components and does not double-count namespace prefixes or flags.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 585.
+- Detailed record: [584-stage-2-css-compound-attribute-specificity.md](584-stage-2-css-compound-attribute-specificity.md).
