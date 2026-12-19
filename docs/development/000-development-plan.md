@@ -6593,7 +6593,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Added MathML language composition regressions to root `css_test.go` (commit `894f8f57431574184ce0b8545068e784612569b3`).
 - [x] Covered HTML ancestor inheritance, exact-case MathML lang, XML-namespaced xml:lang, empty reset, :has(), filtered nth-child/nth-last-child, specificity, serialization, and cascade.
 - [x] Go Test/Vet run 50486925013 passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz run 50486925042 failed during job setup; failed job retry has been queued.
+- [x] CSS fuzz retry run 50486925042 passed all five bounded fuzz steps.
 
 
 ## Incremental development plan — Stage 717
@@ -6609,7 +6609,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Implemented :dir(ltr|rtl), inherited explicit direction, and first-strong dir=auto resolution in css.go (commits `5616b326ce66c3cc62ac2bc2cd5e8a84c35b13e8`, `c88281fd17a21afaa9cee355eba378ad83a929d2`, `5d81b2379c51cf587b0ec150bade14e588eeee5c`).
 - [x] Added colocated tests for HTML/foreign attribute-name casing, auto direction, :is/:not/:has/nth filters, specificity, serialization, and cascade (commit `1e77d16f85d784669972a2aa212a290902f55bb5`).
 - [x] Go Test/Vet run 50487687983 passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz run 50487688012 in progress.
+- [x] CSS fuzz run 50487688012 passed all five bounded fuzz steps.
 
 
 ## Incremental development plan — Stage 718
@@ -6618,7 +6618,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Exclude nested `bdi` and valid nested `dir` scopes from an ancestor's first-strong scan; keep invalid nested `dir` values transparent.
 - [x] Treat `bdi` with missing/invalid `dir` as automatic directionality.
 - [x] Keep all CSS regressions in root `css_test.go`; no new test directory or split module files.
-- [ ] Verify exact-head CGO-disabled Go test/vet across Ubuntu, macOS, and Windows, plus bounded CSS fuzz independently.
+- [x] Go Test/Vet run 50487749199 passed on Ubuntu, macOS, and Windows.
+- [x] CSS fuzz run 50487749178 passed all five bounded fuzz steps.
 - Detailed record: [718-stage-2-css-dir-auto-scope-boundaries.md](718-stage-2-css-dir-auto-scope-boundaries.md).
 
 ## Incremental development plan — Stage 717/718 CI update
@@ -6635,7 +6636,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify foreign-content attribute-name case sensitivity (`dir` versus `Dir`).
 - [x] Verify descendants inherit resolved direction from an automatic `bdi` ancestor.
 - [x] Keep CSS regressions in root `css_test.go`; no production changes absent a reproduced defect.
-- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows, and bounded CSS fuzz independently.
+- [x] Go Test/Vet run 50487831731 passed on Ubuntu, macOS, and Windows.
+- [x] CSS fuzz run 50487831739 passed all five bounded fuzz steps.
 - Detailed record: [719-stage-2-css-dir-foreign-scope-inheritance.md](719-stage-2-css-dir-foreign-scope-inheritance.md).
 
 
@@ -6656,7 +6658,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify input dir=auto uses its value attribute and first-strong bidi character; restrict this behavior to text/search/tel/url/email input states and invalid/missing type defaults.
 - [x] Cover LTR/RTL, neutral-only fallback, input type-state boundaries (including whitespace-invalid tokens), and nested textarea exclusion.
 - [x] Keep tests in root css_test.go; production changes are limited to reproduced defects.
-- [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
+- [x] Added input/textarea dir=auto regression cases in root css_test.go (test commit 3e7bcc8f7adff4db5253c9f0e7ca3215ca3f696b).
+- [x] Fixed root textarea scanning and input state handling in css.go (commits 56592a824ec4d892a55f05965ad091f77b2239f8 and 69e19eb2e66374298d654c298be1126fb12072e5).
+- [x] Go Test/Vet run 50488075367 passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz run 50488075278 remains in progress.
 - Detailed record: [720-stage-2-css-dir-form-control-auto-direction.md](720-stage-2-css-dir-form-control-auto-direction.md).
 
 ### Stage 720 implementation progress
