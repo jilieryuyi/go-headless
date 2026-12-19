@@ -7527,3 +7527,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Cover descendant, adjacent-sibling, and general-sibling region combinations without duplicating fixtures unnecessarily.
 - [ ] Keep all regression tests in root `css_test.go`.
 - [ ] Run exact-head Go test/vet and bounded CSS fuzz; record outcomes separately.
+
+
+### Stage 663 implementation progress
+- [x] Added three branch-order permutations spanning child, adjacent-sibling, and general-sibling relative branches.
+- [x] Asserted identical matching outcomes for child-only, adjacent-only, general-only, and neither-match anchors.
+- [x] Asserted maximum-argument specificity remains invariant across permutations.
+- [x] Kept regression coverage in root `css_test.go`.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
