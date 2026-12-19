@@ -8167,3 +8167,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No production defect demonstrated by source inspection; no `css.go` change made.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
 - Detailed record: [698-stage-2-css-has-relative-list-comment-boundaries.md](development/698-stage-2-css-has-relative-list-comment-boundaries.md).
+
+
+## Stage 699 — Forgiving :where() alternatives in mixed :has() sibling lists
+- [ ] Cover adjacent- and general-sibling relative branches containing nested `:where()` with valid and invalid alternatives.
+- [ ] Verify forgiving alternative filtering and zero specificity through `:has()`.
+- [ ] Verify positive/negative matching, cascade precedence, and serialization round-trip/idempotence.
+- [ ] Keep tests in root `css_test.go`; change production code only for a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md](development/699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md).
