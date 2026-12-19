@@ -27399,3 +27399,106 @@ func TestCSSLangForeignContentComposesThroughHasAndNthFilters(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSLangMultiRangeComposesThroughHasAndNthFilters verifies that
+// comma-separated language ranges and extended wildcard filtering retain
+// their candidate set through relational and structural selector nesting.
+func TestCSSLangMultiRangeComposesThroughHasAndNthFilters(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		section:has(> p:nth-child(2 of :lang("en-*-US", fr))) { border-top-color: red; }
+		p:nth-child(1 of :lang("en-*-US", fr)) { color: green; }
+		p:nth-child(2 of :lang("en-*-US", fr)) { background-color: blue; }
+		p:nth-last-child(1 of :lang("en-*-US", fr)) { outline-color: purple; }
+		p:not(:lang("en-*-US", fr)) { text-decoration: line-through; }
+	</style></head><body>
+		<section id="languages">
+			<p id="english-cyrillic" lang="en-Cyrl-US"></p>
+			<p id="french-swiss" lang="fr-CH"></p>
+			<p id="empty-language" lang=""></p>
+			<p id="german" lang="de-DE"></p>
+			<p id="french-last" lang="fr-FR"></p>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector string
+		id       string
+		want     bool
+	}{
+		{`section:has(> p:nth-child(2 of :lang("en-*-US", fr)))`, "languages", true},
+		{`p:lang("en-*-US", fr)`, "english-cyrillic", true},
+		{`p:lang("en-*-US", fr)`, "french-swiss", true},
+		{`p:lang("en-*-US", fr)`, "empty-language", false},
+		{`p:lang("en-*-US", fr)`, "german", false},
+		{`p:nth-child(1 of :lang("en-*-US", fr))`, "english-cyrillic", true},
+		{`p:nth-child(2 of :lang("en-*-US", fr))`, "french-swiss", true},
+		{`p:nth-child(3 of :lang("en-*-US", fr))`, "french-last", true},
+		{`p:nth-last-child(1 of :lang("en-*-US", fr))`, "french-last", true},
+		{`p:nth-last-child(2 of :lang("en-*-US", fr))`, "french-swiss", true},
+		{`p:is(:lang("en-*-US", fr))`, "english-cyrillic", true},
+		{`p:is(:lang("en-*-US", fr))`, "german", false},
+		{`p:not(:lang("en-*-US", fr))`, "empty-language", true},
+		{`p:not(:lang("en-*-US", fr))`, "german", true},
+		{`p:not(:lang("en-*-US", fr))`, "french-last", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector+"#"+tc.id, func(t *testing.T) {
+			node := findCSSMatch(doc.root, "#"+tc.id)
+			if node == nil {
+				t.Fatalf("fixture #%s not found", tc.id)
+			}
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			if got := rules[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("%q match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		selector string
+		want     cssSpecificity
+	}{
+		{`section:has(> p:nth-child(2 of :lang("en-*-US", fr)))`, cssSpecificity{classes: 2, types: 2}},
+		{`p:nth-child(2 of :lang("en-*-US", fr))`, cssSpecificity{classes: 2, types: 1}},
+		{`p:not(:lang("en-*-US", fr))`, cssSpecificity{classes: 1, types: 1}},
+	} {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		if got := selectorSpecificity(rules[0].selectors[0]); got != tc.want {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.want)
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 ||
+			selectorSpecificity(roundTrip[0].selectors[0]) != tc.want {
+			t.Errorf("round-trip %q changed parse or specificity", serialized)
+		}
+	}
+
+	for _, tc := range []struct {
+		selector, property, want string
+	}{
+		{"#languages", "border-top-color", "red"},
+		{"#english-cyrillic", "color", "green"},
+		{"#french-swiss", "background-color", "blue"},
+		{"#french-last", "outline-color", "purple"},
+		{"#empty-language", "text-decoration-line", "line-through"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
