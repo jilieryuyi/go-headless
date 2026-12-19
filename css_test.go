@@ -11539,3 +11539,33 @@ func TestCSSVarBorderShorthandRecognizesEscapedWidthTokens(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandRejectsEscapedCSSWideKeywordComponents(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#inherit { border: in\68 erit 2px solid red; }
+			#initial { border: ini\74 ial 2px solid red; }
+			#unset { --keyword: un\73 et; border: var(--keyword) 2px solid red; }
+			#revert { border: var(--missing, re\76 ert) 2px solid red; }
+			#revert-layer { --keyword: revert-\6c ayer; border: var(--missing, var(--keyword)) 2px solid red; }
+		</style></head><body>
+			<p id="inherit"></p><p id="initial"></p><p id="unset"></p>
+			<p id="revert"></p><p id="revert-layer"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, id := range []string{"inherit", "initial", "unset", "revert", "revert-layer"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); ok {
+				t.Errorf("#%s unexpectedly expanded escaped CSS-wide component into %s = %q", id, property, got)
+			}
+		}
+	}
+}
