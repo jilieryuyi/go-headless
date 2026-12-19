@@ -5238,8 +5238,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered comments adjacent to six-digit escapes and optional hex-escape terminators.
 - [x] Added nested functional selector coverage with escaped commas and quoted comment-like text.
 - [x] No production-code defect was demonstrated; production code was left unchanged.
-- [ ] Run focused/full Go tests and vet for the Stage 524 test commit.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures or queue delays do not stop the next stage.
+- [x] Initial Go/Fuzz runs found an invalid Go string-literal quote in the nested fixture; corrected in commit `61e8972`.
+- [ ] Verify corrected Go run 4508 and CSS Fuzz run 741; validation remains pending.
 - Detailed record: [524-stage-2-css-comment-escape-adjacency.md](development/524-stage-2-css-comment-escape-adjacency.md).
 
 
@@ -5251,4 +5251,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Fix any demonstrated production defect, if present.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit CI; do not let failures or queued jobs block Stage 526.
+- Detailed record: [525-stage-2-css-selector-string-continuations.md](development/525-stage-2-css-selector-string-continuations.md).
+
+
+### Stage 525 — Escaped line continuations in selector tokenization
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added LF and CRLF continuation tests for single- and double-quoted attribute values.
+- [x] Covered commas, brackets, and parentheses inside the continued strings.
+- [x] Added rejection cases for unescaped LF/CRLF in quoted selectors.
+- [x] No production-code defect was demonstrated; production code was left unchanged.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit CI; failures or queued jobs do not block Stage 526.
 - Detailed record: [525-stage-2-css-selector-string-continuations.md](development/525-stage-2-css-selector-string-continuations.md).
