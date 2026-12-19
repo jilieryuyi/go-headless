@@ -5746,3 +5746,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 558 regardless of CI queue/failure.
 - Detailed record: [557-stage-2-css-has-nested-forgiving-lists.md](development/557-stage-2-css-has-nested-forgiving-lists.md).
+
+
+### CI snapshot — Stages 556–557
+- Stage 556 implementation `4a25291fb48110e689c800b2ef7cd09ac02e923a`: CSS Fuzz `50447720468` in progress; Go `50447720520` queued. Corrected test commit `dcbe2fc32cf534fb0efdd2fcec7f57fc8bde2a66`: CSS Fuzz `50447794220` in progress; Go `50447794162` queued.
+- Stage 557 latest test commit `e45cc158cfb1d07188caf05e82d260847bfdcc17`: CSS Fuzz `50447941590` queued; Go `50447941598` queued.
+- Stages 556–557 remain validation-pending until their corresponding checks complete.

@@ -4261,3 +4261,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production-code change was required.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 558.
 - Detailed record: [557-stage-2-css-has-nested-forgiving-lists.md](557-stage-2-css-has-nested-forgiving-lists.md).
+
+
+## CI snapshot — Stages 556–557
+
+- Stage 556 implementation Fuzz `50447720468` in progress / Go `50447720520` queued; corrected-test Fuzz `50447794220` in progress / Go `50447794162` queued.
+- Stage 557 Fuzz `50447941590` and Go `50447941598` queued on test commit `e45cc158cfb1d07188caf05e82d260847bfdcc17`.
+- Do not claim validation success before completion; continue work while CI runs.

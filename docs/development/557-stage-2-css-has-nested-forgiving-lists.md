@@ -28,3 +28,8 @@ IMPLEMENTED; VALIDATION PENDING.
 
 ## Source correction
 - [x] Corrected the Go test's CSS source separators before CI validation.
+
+## CI snapshot
+
+- Latest Stage 557 test commit `e45cc158cfb1d07188caf05e82d260847bfdcc17`: CSS Fuzz [50447941590](https://github.com/jilieryuyi/go-headless/actions/runs/50447941590) **queued**; Go [50447941598](https://github.com/jilieryuyi/go-headless/actions/runs/50447941598) **queued**.
+- Stage validation remains pending; CI queue does not block subsequent development.

@@ -27,3 +27,9 @@ IMPLEMENTED; VALIDATION PENDING.
 ## Source correction
 
 - [x] Corrected the Go test's CSS source separators to use actual Go newline escapes before relying on CI results.
+
+## CI snapshot
+
+- Parser implementation commit `4a25291fb48110e689c800b2ef7cd09ac02e923a`: CSS Fuzz [50447720468](https://github.com/jilieryuyi/go-headless/actions/runs/50447720468) **in progress**; Go [50447720520](https://github.com/jilieryuyi/go-headless/actions/runs/50447720520) **queued**.
+- Test-correction commit `dcbe2fc32cf534fb0efdd2fcec7f57fc8bde2a66`: CSS Fuzz [50447794220](https://github.com/jilieryuyi/go-headless/actions/runs/50447794220) **in progress**; Go [50447794162](https://github.com/jilieryuyi/go-headless/actions/runs/50447794162) **queued**.
+- Stage validation remains pending until CI completes.
