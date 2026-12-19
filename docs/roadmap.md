@@ -5268,3 +5268,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; exact-commit CI lookup has not returned runs yet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 528.
 - Detailed record: [527-stage-2-css-selector-comment-combinator-boundaries.md](development/527-stage-2-css-selector-comment-combinator-boundaries.md).
+
+
+### Stage 528 — Comment-only members in functional pseudo-class arguments
+**Status: PLANNED**
+
+- [x] Inspected functional pseudo-class normalization and forgiving/unforgiving parser call sites.
+- [ ] Add normalization regression tests for `:is()`, `:where()`, and `:not()`.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; CI failure/queue delays do not block Stage 529.
+- Detailed record: [528-stage-2-css-functional-pseudo-comment-branches.md](development/528-stage-2-css-functional-pseudo-comment-branches.md).
