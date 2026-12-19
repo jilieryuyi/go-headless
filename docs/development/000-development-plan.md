@@ -4786,3 +4786,25 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Correct production behavior only if a regression demonstrates a defect.
 - [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 588.
 - Detailed record: [587-stage-2-css-namespaced-attribute-cascade.md](587-stage-2-css-namespaced-attribute-cascade.md).
+
+
+## Stage 586 progress update — namespace matching
+
+- [x] Reviewed `splitCSSAttributeNamespace`, identifier decoding, and namespace-aware attribute matching.
+- [x] Added `TestCSSAttributeNamespaceAndEscapedNameMatching` to root `css_test.go` for escaped HTML names, HTML case folding, unprefixed attributes, named aliases, XML namespace, wildcard/empty namespace, and unknown prefixes.
+- [x] No production defect demonstrated; regression test commit: `69a129a209c6f713e0c4406f8ee4b70b8f48a5b5`.
+- [ ] Functional pseudo-class attribute specificity/cascade cases remain open under Stage 586.
+- Detailed namespace record: [586-stage-2-css-attribute-namespace-cascade.md](586-stage-2-css-attribute-namespace-cascade.md).
+
+## CI snapshot — Stage 586
+- Namespace test commit: `69a129a209c6f713e0c4406f8ee4b70b8f48a5b5`; commit-scoped workflow lookup returned no runs at this time.
+- No local Go test/vet result is claimed. Continue functional-pseudo cascade coverage regardless of CI delay/failure.
+
+## Incremental development plan — Stage 587
+
+- [ ] Verify attribute-selector specificity inside `:is()`, `:not()`, `:where()`, and `:has()` against competing direct ID/class/type selectors in computed-style cascade.
+- [ ] Add colocated tests proving max-argument specificity, `:where()` zeroing, and `:has()` relative selector specificity affect winner selection correctly.
+- [ ] Include source-order ties and `!important` where they clarify independent cascade dimensions.
+- [ ] Change production behavior only when a regression demonstrates a defect.
+- [ ] Archive detailed results, update the roadmap, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 588.
+- Detailed record: [587-stage-2-css-functional-attribute-cascade.md](587-stage-2-css-functional-attribute-cascade.md).
