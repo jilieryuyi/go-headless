@@ -8322,3 +8322,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Initial Go run [50472001087](https://github.com/jilieryuyi/go-headless/actions/runs/50472001087) ran against test-only commit `b4cf10119b0c31c39cef3c60a3dbf523490b6adf`, before the production matcher fix; it reproduced the case-folding mismatches.
 - [x] Corrected the `:has()` specificity expectation in commit `b8cce810a786fd4f114841eebda3e1e4c452f4b8`.
 - [ ] Corrected-head Go test/vet and CSS fuzz validation pending.
+
+
+### Stage 704 follow-up
+- [x] Post-fix Go run [50472107256](https://github.com/jilieryuyi/go-headless/actions/runs/50472107256) confirmed the foreign namespace type-matching assertions passed; it found two incorrect test-only specificity expectations.
+- [x] Corrected the Stage 703 `:nth-of-type()` specificity and Stage 704 plain `:has()` specificity in commit `307c43e648a9d543fbf00034dcce07bafd5c28c7`.
+- [ ] Corrected-head Go test/vet and CSS fuzz results pending.
