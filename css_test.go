@@ -29543,3 +29543,81 @@ func TestCSSDirAutoLiveTextareaValueMutation(t *testing.T) {
 	require(":dir(ltr)", scope, true)
 	require("section:has(> textarea:dir(rtl))", scope, false)
 }
+
+
+func TestCSSDirAutoLiveContentEditableSubtreeMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="editable-auto-outer" dir="auto">
+			<div id="editable-auto-host" contenteditable="true" dir="auto">123 !!!</div>
+			<div id="editable-auto-sibling">123 !!!</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer := findCSSMatch(doc.root, "#editable-auto-outer")
+	host := findCSSMatch(doc.root, "#editable-auto-host")
+	sibling := findCSSMatch(doc.root, "#editable-auto-sibling")
+	if outer == nil || host == nil || sibling == nil {
+		t.Fatal("contenteditable directionality mutation fixtures not found")
+	}
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+
+	require(":dir(ltr)", "editable-auto-host", true)
+	require(":dir(ltr)", "editable-auto-outer", true)
+
+	rtlText := &xhtml.Node{Type: xhtml.TextNode, Data: " שלום"}
+	host.AppendChild(rtlText)
+	require(":dir(rtl)", "editable-auto-host", true)
+	require(":dir(rtl)", "editable-auto-outer", true)
+	require("div:is(:dir(rtl))", "editable-auto-host", true)
+	require("div:not(:dir(ltr))", "editable-auto-host", true)
+	require("section:has(> div#editable-auto-host:dir(rtl))", "editable-auto-outer", true)
+
+	host.RemoveChild(rtlText)
+	require(":dir(ltr)", "editable-auto-host", true)
+	require(":dir(ltr)", "editable-auto-outer", true)
+	require("section:has(> div#editable-auto-host:dir(rtl))", "editable-auto-outer", false)
+
+	boundary := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "dir", Val: "ltr"}},
+	}
+	boundary.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	host.AppendChild(boundary)
+	require(":dir(ltr)", "editable-auto-host", true)
+	require(":dir(ltr)", "editable-auto-outer", true)
+
+	// An invalid dir value does not establish a scan boundary.
+	boundary.Attr[0].Val = "invalid"
+	require(":dir(rtl)", "editable-auto-host", true)
+	require(":dir(rtl)", "editable-auto-outer", true)
+	require("section:has(> div#editable-auto-host:dir(rtl))", "editable-auto-outer", true)
+
+	// Moving the subtree out of the editable host changes the host's
+	// direction, while the outer auto container still scans the moved text.
+	host.RemoveChild(boundary)
+	sibling.AppendChild(boundary)
+	require(":dir(ltr)", "editable-auto-host", true)
+	require(":dir(rtl)", "editable-auto-outer", true)
+	require(":dir(rtl)", "editable-auto-sibling", true)
+
+	sibling.RemoveChild(boundary)
+	require(":dir(ltr)", "editable-auto-outer", true)
+	require(":dir(ltr)", "editable-auto-sibling", true)
+	require("section:has(> div#editable-auto-host:dir(rtl))", "editable-auto-outer", false)
+}
