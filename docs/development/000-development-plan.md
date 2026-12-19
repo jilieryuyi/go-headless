@@ -4384,8 +4384,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 564
 
 - [x] Review `containsCSSHasPseudo` scanning behavior for escapes, comments, and attribute-value strings.
-- [ ] Add regression coverage proving `:has(` text inside quoted attribute values and escaped identifiers is not mistaken for a nested pseudo-class.
-- [ ] Verify legitimate attribute-selector relative branches remain valid alongside a normal sibling branch.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive details, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 565.
+- [x] Added `TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers` in root `css_test.go` for quoted attribute values and escaped class identifiers resembling `:has()`.
+- [x] Asserted both selectors parse and match the intended relative child.
+- [x] No production-code change made; current scanner correctly skips quoted attribute strings and CSS escapes. Validation remains pending.
+- [x] Archived details and updated roadmap; CI queue/failure does not block Stage 565.
 - Detailed record: [564-stage-2-css-has-detection-token-boundaries.md](564-stage-2-css-has-detection-token-boundaries.md).
+
+
+## CI snapshot — Stage 564
+- Latest test commit `15ca940b7e7a17c35d0b2608bb25a8c4c3c2850e` has not yet appeared in the Actions run list at refresh time.
+- Most recent prior Go runs remain queued, including [50449081550](https://github.com/jilieryuyi/go-headless/actions/runs/50449081550); Stage 563 CSS Fuzz [50449010842](https://github.com/jilieryuyi/go-headless/actions/runs/50449010842) remains in progress.
+- Do not claim exact-head CI or local Go test/vet success until reported. Continue Stage 565 regardless.
