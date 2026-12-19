@@ -4989,3 +4989,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Record exact-head Go/CSS Fuzz CI and local verification evidence.
 - CI failures do not block Stage 504.
 - Detailed record: [503-stage-2-css-empty-custom-property-values.md](development/503-stage-2-css-empty-custom-property-values.md).
+
+
+### Stage 502 — Preserve empty custom properties and invalidate empty var() substitutions
+**Status: PLANNED**
+
+- [ ] Preserve explicitly empty custom-property declarations while continuing to reject empty ordinary declarations.
+- [ ] Distinguish missing custom properties from present-empty values so fallback arguments are suppressed correctly.
+- [ ] Treat empty variable substitution as invalid at computed-value time for ordinary declarations and shorthands.
+- [ ] Keep tests beside `css.go` in root `css_test.go`.
+- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 503.
+- Detailed record: [502-stage-2-css-empty-custom-property-values.md](development/502-stage-2-css-empty-custom-property-values.md).
