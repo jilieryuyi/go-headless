@@ -3599,10 +3599,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 480
 
 ### Stage 480 — Resume var() fallback scanning after bad-string newlines
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test LF/CR/form-feed bad-string termination inside var() fallback payloads.
-- [ ] Verify function-end scanning, top-level fallback comma splitting, nested custom-property dependency discovery, and runtime substitution agree.
-- [ ] Preserve escaped-newline behavior and keep tests in root `css_test.go` beside `css.go`.
-- [ ] Record focused/full tests, vet, and exact-head CI independently; CI does not block Stage 481.
+- [x] Add `TestCSSVarFallbackScannersResumeAfterBadStringNewlines` for LF, CR, and form-feed inside var() fallbacks.
+- [x] Align function-end scanning, fallback splitting, nested dependency discovery, and runtime substitution after bad-string termination.
+- [x] Preserve escaped-newline behavior; tests remain in root `css_test.go` beside `css.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact test-head `bf8cdd0868daa40afce6d9b22c73334d84d01743`: Go [50430684218](https://github.com/jilieryuyi/go-headless/actions/runs/50430684218) queued; CSS fuzz [50430684194](https://github.com/jilieryuyi/go-headless/actions/runs/50430684194). CI does not block Stage 481.
 - Detailed record: [480-stage-2-css-var-fallback-bad-string-newline-recovery.md](development/480-stage-2-css-var-fallback-bad-string-newline-recovery.md).
