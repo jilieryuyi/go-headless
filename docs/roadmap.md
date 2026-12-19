@@ -8458,3 +8458,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implemented BCP 47 canonicalization using existing x/text v0.23 and preserved wildcard positions.
 - [ ] Fixed-head Go test/vet [50474460442](https://github.com/jilieryuyi/go-headless/actions/runs/50474460442) and CSS fuzz [50474460432](https://github.com/jilieryuyi/go-headless/actions/runs/50474460432) in progress.
 - Detailed record: [709-stage-2-css-lang-bcp47-canonicalization.md](development/709-stage-2-css-lang-bcp47-canonicalization.md).
+
+
+### Stage 709 CI checkpoint
+- [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50475172284](https://github.com/jilieryuyi/go-headless/actions/runs/50475172284)).
+- [ ] Fixed-head CSS fuzz run [50475172290](https://github.com/jilieryuyi/go-headless/actions/runs/50475172290) remains in progress.
+- [x] Updated canonicalization fixtures to valid BCP 47 tags and aligned alpha-3 alias expectations.
