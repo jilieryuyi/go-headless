@@ -16968,7 +16968,7 @@ func TestCSSHasSpecificityThroughNthLastChild(t *testing.T) {
 		{
 			name:     "nested has inside outer nth-last-child",
 			selector: `section:nth-last-child(odd of :has(> #target))`,
-			want:     cssSpecificity{ids: 1, classes: 1, types: 2},
+			want:     cssSpecificity{ids: 1, classes: 1, types: 1},
 		},
 	}
 
