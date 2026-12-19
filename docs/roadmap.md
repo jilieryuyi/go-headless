@@ -5444,7 +5444,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added nested namespace/comment coverage for `:is()`, `:where()`, `:not()`, `:nth-child(of ...)`, and `:has()`.
 - [x] Added direct matching assertions for namespaced and unqualified attributes.
 - [x] Added computed-style checks for nested functional rules and `:has()` on the parent.
-- [ ] Run focused/full Go tests and vet; exact-head workflow lookup is pending.
-- [ ] Fix any production defect demonstrated by tests.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 540.
+- [x] Exact-head Go run 4635: Ubuntu and Windows passed; macOS remained queued.
+- [x] Exact-head CSS Fuzz run 770 was still running at last check.
+- [x] No production defect demonstrated by the nested namespace/comment cases.
+- [ ] Complete macOS and CSS Fuzz validation; failures/queue delays do not block Stage 540.
 - Detailed record: [539-stage-2-css-functional-namespace-comment-boundaries.md](development/539-stage-2-css-functional-namespace-comment-boundaries.md).
