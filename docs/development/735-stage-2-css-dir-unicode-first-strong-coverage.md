@@ -1,6 +1,6 @@
 # Stage 735 — CSS `:dir(auto)` Unicode first-strong conformance coverage
 
-**Status: IMPLEMENTED — exact-head CI queued**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -16,7 +16,7 @@ Stages 727–729 expanded URL input handling and made first-strong subtree scann
 - [x] Keep tests colocated in root `css_test.go`; no production change was necessary.
 - [x] Exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) passed.
 - [x] CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) passed.
-- [ ] Later main-head Go run [50490749951](https://github.com/jilieryuyi/go-headless/actions/runs/50490749951) is queued.
+- [x] Later main-head Go run [50490749951](https://github.com/jilieryuyi/go-headless/actions/runs/50490749951) passed.
 
 ## Implementation plan
 
