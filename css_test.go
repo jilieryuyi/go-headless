@@ -15564,6 +15564,10 @@ func TestCSSLangLanguageRangesRemoveCommentsBeforeDecoding(t *testing.T) {
 		})
 	}
 }
+	selectors := parseSelectorList(":lang(en/**/-US)")
+	if got := serializeCSSSelectorList(selectors); got != ":lang(en-us)" {
+		t.Errorf("parseSelectorList with comments = %q, want %q", got, ":lang(en-us)")
+	}
 
 // TestCSSLangLanguageRangesPreserveQuotedCommentText verifies comment-like
 // bytes inside quoted language ranges are data, not comment delimiters.
