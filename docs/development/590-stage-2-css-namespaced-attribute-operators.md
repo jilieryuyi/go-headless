@@ -27,3 +27,9 @@ Verify attribute matching operators are constrained to the selected namespace wh
 
 ## Status
 REGRESSION TEST COMMITTED; CI/LOCAL TEST VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50451385695](https://github.com/jilieryuyi/go-headless/actions/runs/50451385695): queued.
+- CSS relative-selector Fuzz [50451385722](https://github.com/jilieryuyi/go-headless/actions/runs/50451385722): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 591.
