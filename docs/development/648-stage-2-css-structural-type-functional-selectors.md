@@ -29,3 +29,9 @@ Add regression coverage for `:first-of-type`, `:last-of-type`, and `:only-of-typ
 ## Validation
 
 Exact-head Go and CSS fuzz CI pending.
+
+
+## Validation progress
+
+- [x] `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed on Ubuntu, macOS, and Windows (Go run `50462061074`).
+- [ ] Bounded CSS fuzz workflow `50462061091` remained in progress at last check.
