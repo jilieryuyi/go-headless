@@ -20396,3 +20396,47 @@ func TestCSSNestedForgivingSelectorListsDiscardInvalidFunctionalBranches(t *test
 		})
 	}
 }
+
+// TestCSSNthChildOfFilterPreservesNestedForgivingSelectorSemantics verifies
+// :nth-child(... of ...) keeps the forgiving behavior of nested :is(), while
+// the selector list directly following "of" remains unforgiving.
+func TestCSSNthChildOfFilterPreservesNestedForgivingSelectorSemantics(t *testing.T) {
+	invalid := string([]byte{0xff})
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
+	first := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+	second := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+	parent.AppendChild(first)
+	parent.AppendChild(second)
+
+	nested := ":nth-child(1 of :is(." + invalid + ", .valid))"
+	parsed := parseSelectorList(nested)
+	if len(parsed) != 1 || !parsed[0].matches(first) || parsed[0].matches(second) {
+		t.Fatalf("nested forgiving nth-child filter matched incorrectly: %#v", parsed)
+	}
+	if got, want := selectorSpecificity(parsed[0]), (cssSpecificity{classes: 2, types: 1}); got != want {
+		t.Errorf("nested nth-child specificity = %+v, want %+v", got, want)
+	}
+
+	// The "of" selector list itself is unforgiving: one invalid top-level
+	// branch invalidates the complete nth-child selector.
+	unforgiving := ":nth-child(1 of ." + invalid + ", .valid)"
+	if got := parseSelectorList(unforgiving); len(got) != 0 {
+		t.Errorf("invalid top-level nth-child filter branch produced selectors: %#v", got)
+	}
+
+	rules := parseCSS(nested+` { color: navy; }`, 0)
+	if len(rules) != 1 || !rules[0].selectors[0].matches(first) {
+		t.Fatalf("stylesheet parser did not retain valid nested nth-child filter")
+	}
+	if got := computeNodeStyle(first, rules)["color"]; got != "navy" {
+		t.Errorf("computed color = %q, want navy", got)
+	}
+}
