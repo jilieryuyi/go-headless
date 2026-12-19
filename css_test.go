@@ -12855,3 +12855,46 @@ func TestCSSDeepCustomPropertyDependencyChains(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCyclesRecognizeEscapedIdentifiers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#escaped-cycle-parent {
+				--tone: blue;
+				--accent: teal;
+				--mode: green;
+				--flag: purple;
+				--source: orange;
+			}
+			#escaped-cycle-child {
+				--tone: var(--accent);
+				--accent: var(--t\6f ne);
+				--mode: var(--flag);
+				--flag: v\61r(--mode);
+				--resolved: v\61r(--source);
+				color: var(--resolved);
+			}
+		</style></head><body>
+			<div id="escaped-cycle-parent"><p id="escaped-cycle-child"></p></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#escaped-cycle-child")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--tone": "blue",
+		"--accent": "teal",
+		"--mode": "green",
+		"--flag": "purple",
+		"--resolved": "orange",
+		"color": "orange",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
