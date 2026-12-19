@@ -1,6 +1,6 @@
 # Stage 718 — CSS :dir() automatic-directionality scope boundaries
 
-**Status: IMPLEMENTED — exact-head verification pending**
+**Status: IMPLEMENTED — Go test/vet passed on all platforms; bounded CSS fuzz pending**
 
 ## Context
 
@@ -16,8 +16,8 @@ The HTML Standard defines directionality for `dir=auto` and `bdi`; see [WHATWG H
 - [x] Treat missing or invalid `dir` on an HTML `bdi` element as automatic directionality.
 - [x] Keep script, style, and textarea descendants out of the ancestor scan.
 - [x] Keep CSS regression tests beside the CSS module in root `css_test.go`.
-- [ ] Verify exact-head `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
-- [ ] Verify the bounded CSS relative-selector Fuzz workflow independently.
+- [x] Verify exact-head Go test/vet on Ubuntu, macOS, and Windows (run [50487749199](https://github.com/jilieryuyi/go-headless/actions/runs/50487749199)).
+- [ ] Verify the bounded CSS relative-selector Fuzz workflow independently (run [50487749178](https://github.com/jilieryuyi/go-headless/actions/runs/50487749178), still in progress).
 
 ## Implementation
 
@@ -31,4 +31,5 @@ The HTML Standard defines directionality for `dir=auto` and `bdi`; see [WHATWG H
 - [x] Plan archived before implementation.
 - [x] Production change committed: `724ca2766311b1b5641be9b4de811e361bc1c01b`.
 - [x] Regression tests committed: `d05c9668940e646813f205db2aceb34a2f1c422f`.
-- [ ] Exact-head Go Test/Vet and CSS fuzz outcomes pending; CI is validation evidence and does not block the next increment.
+- [x] Exact-head Go Test/Vet passed on all three platforms in run [50487749199](https://github.com/jilieryuyi/go-headless/actions/runs/50487749199).
+- [ ] CSS fuzz run [50487749178](https://github.com/jilieryuyi/go-headless/actions/runs/50487749178) remains in progress; continue development independently.
