@@ -7429,3 +7429,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Test commit: [d48ebec](https://github.com/jilieryuyi/go-headless/commit/d48ebecf88cd5d9f1cddbbc29a2e362ddc9b389c).
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
 - Detailed plan: [788-stage-lifecycle-callback-reentrancy.md](development/788-stage-lifecycle-callback-reentrancy.md).
+
+
+## Stage 789 — Navigation commit and callback result semantics
+
+**Status: API contract clarified; Stage 788 regression tests explicitly document result boundary**
+
+- [x] Define atomic document commit as the `Navigate` success boundary.
+- [x] A replacement from pre-commit OnRequest supersedes the old call; a replacement from post-commit OnChange/OnLoad does not retroactively fail it.
+- [x] Clarify the contract in `Page.Navigate` API documentation.
+- [x] Existing Stage 788 tests assert these outcomes; comments now make the contract explicit.
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending.
+- Detailed plan: [789-stage-navigation-commit-and-callback-result-semantics.md](development/789-stage-navigation-commit-and-callback-result-semantics.md).
