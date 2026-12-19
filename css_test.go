@@ -15358,3 +15358,39 @@ func TestCSSSelectorTokenizerRejectsUnescapedStringNewlines(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSSelectorListsHandleCommentOnlyBranches verifies forgiving lists drop
+// comment-only branches while unforgiving lists reject them.
+func TestCSSSelectorListsHandleCommentOnlyBranches(t *testing.T) {
+	for _, source := range []string{
+		"#one, /* comment-only */, #two",
+		"/* leading */, #one, /* middle */, #two",
+		"#one, /**/, /* another empty branch */, #two",
+	} {
+		selectors := parseSelectorList(source)
+		if len(selectors) != 2 {
+			t.Errorf("parseSelectorList(%q) returned %d selectors, want 2", source, len(selectors))
+		} else if got := serializeCSSSelectorList(selectors); got != "#one, #two" {
+			t.Errorf("serializeCSSSelectorList(%q) = %q, want %q", source, got, "#one, #two")
+		}
+		if _, ok := parseCSSUnforgivingSelectorList(source); ok {
+			t.Errorf("parseCSSUnforgivingSelectorList(%q) accepted a comment-only branch", source)
+		}
+	}
+}
+
+// TestCSSUnforgivingSelectorListRejectsCommentOnlyEdges verifies comments do
+// not disguise empty leading or trailing branches as valid selectors.
+func TestCSSUnforgivingSelectorListRejectsCommentOnlyEdges(t *testing.T) {
+	for _, source := range []string{
+		"/* leading only */",
+		"#one, /* trailing only */",
+		"/* leading */, #one",
+		"#one, /**/",
+	} {
+		if _, ok := parseCSSUnforgivingSelectorList(source); ok {
+			t.Errorf("parseCSSUnforgivingSelectorList(%q) accepted an empty comment branch", source)
+		}
+	}
+}
