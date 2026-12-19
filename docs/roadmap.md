@@ -7632,3 +7632,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] In the same stylesheet, verified a separate forgiving :is() containing a valid :has() branch remains active and a following valid rule survives parser recovery.
 - [x] Asserted matching and parser recovery boundaries in root css_test.go.
 - [ ] Verify latest Go test/vet and CSS fuzz results on the corrected head.
+
+
+### Stage 667/668 corrected-head CI checkpoint
+- [x] Go workflow run 5747 passed test and vet on Ubuntu, macOS, and Windows after the four specificity expectation corrections.
+- [ ] CSS fuzz workflow run 1028 remains in bounded relative-selector fuzzing; other fuzz stages pending.
+- [ ] Stage 668 newest test commit run 5749 is queued/in progress; do not inherit run 5747's pass for the later test addition.
