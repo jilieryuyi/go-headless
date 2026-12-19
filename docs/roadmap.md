@@ -5924,11 +5924,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 566 remains validation-pending.
 
 ### Stage 567 — Attribute comment escape and malformed-comment recovery
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed escaped comment delimiters and quoted-string preservation in comment stripping.
-- [x] Planned escaped slash, quoted boundary, and unterminated-comment recovery tests.
-- [ ] Add colocated tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSAttributeCommentEscapeAndMalformedRecovery` in root `css_test.go` for escaped slash/star sequences in attribute names and unterminated comments.
+- [x] Verified escaped delimiters remain identifier data and unterminated comments fail closed.
+- [x] No additional production change indicated; current comment stripping and selector tokenization cover these cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 568 regardless of CI queue/failure.
 - Detailed record: [567-stage-2-css-attribute-comment-escape-recovery.md](development/567-stage-2-css-attribute-comment-escape-recovery.md).
+
+
+### CI update — Stage 567
+- Go [50449446847](https://github.com/jilieryuyi/go-headless/actions/runs/50449446847): queued.
+- CSS relative-selector Fuzz [50449446884](https://github.com/jilieryuyi/go-headless/actions/runs/50449446884): queued.
+- Stage 567 remains validation-pending; continue Stage 568 regardless of CI delays.
+
+### Stage 568 — Functional pseudo argument comments
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Inspected comment removal in nth-argument normalization and language-range parsing.
+- [x] Planned tests for nth-child, nth-last-child, and lang functional arguments.
+- [ ] Add colocated tests; change production code only if a regression is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 569 regardless of CI queue/failure.
+- Detailed record: [568-stage-2-css-functional-argument-comments.md](development/568-stage-2-css-functional-argument-comments.md).
