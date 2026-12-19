@@ -22000,3 +22000,120 @@ func TestCSSNamespaceStructuralOfTypePseudoClasses(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSStructuralFunctionalSelectorsMatchAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		li { color: black; outline-color: purple; }
+		.entry { color: blue; }
+		li:where(:has(> .mark)) { color: green; }
+		li:is(:has(> .mark), #never) { color: red; }
+		:not(li:has(> .missing)) { background-color: lavender; }
+		li:where(:first-child:has(> .mark)) { outline-color: orange; }
+	</style></head><body><ul>
+		<li id="a" class="entry"><span class="mark"></span></li>
+		<li id="b" class="entry"><span class="mark"></span></li>
+		<li id="c" class="entry"><span class="other"></span></li>
+	</ul></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		name       string
+		selector   string
+		wantIDs    []string
+		wantSpec   cssSpecificity
+	}{
+		{
+			name:     "where zeroes nested has specificity",
+			selector: `li:where(:has(> .mark))`,
+			wantIDs:  []string{"a", "b"},
+			wantSpec: cssSpecificity{types: 1},
+		},
+		{
+			name:     "is uses maximum branch specificity",
+			selector: `li:is(:has(> .mark), #never)`,
+			wantIDs:  []string{"a", "b"},
+			wantSpec: cssSpecificity{ids: 1, types: 1},
+		},
+		{
+			name:     "not uses nested has specificity",
+			selector: `:not(li:has(> .missing))`,
+			wantIDs:  []string{"a", "b", "c"},
+			wantSpec: cssSpecificity{classes: 1, types: 1},
+		},
+		{
+			name:     "where zeroes structural and has specificity",
+			selector: `li:where(:first-child:has(> .mark))`,
+			wantIDs:  []string{"a"},
+			wantSpec: cssSpecificity{types: 1},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			selector := rules[0].selectors[0]
+			if got := selectorSpecificity(selector); got != tc.wantSpec {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+
+			want := make(map[string]bool, len(tc.wantIDs))
+			for _, id := range tc.wantIDs {
+				want[id] = true
+			}
+			for _, id := range []string{"a", "b", "c"} {
+				node := findCSSMatch(doc.root, "#"+id)
+				if node == nil {
+					t.Fatalf("missing fixture node #%s", id)
+				}
+				if got := selector.matches(node); got != want[id] {
+					t.Errorf("selector %q matched #%s = %v, want %v", tc.selector, id, got, want[id])
+				}
+			}
+
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpec {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+			for _, id := range []string{"a", "b", "c"} {
+				node := findCSSMatch(doc.root, "#"+id)
+				if got := roundTrip[0].selectors[0].matches(node); got != want[id] {
+					t.Errorf("round-trip selector %q matched #%s = %v, want %v", serialized, id, got, want[id])
+				}
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		id       string
+		color    string
+		outline  string
+	}{
+		{id: "a", color: "red", outline: "purple"},
+		{id: "b", color: "red", outline: "purple"},
+		{id: "c", color: "blue", outline: "purple"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, _ := style.Get("color"); got != tc.color {
+			t.Errorf("#%s color = %q, want %q", tc.id, got, tc.color)
+		}
+		if got, _ := style.Get("outline-color"); got != tc.outline {
+			t.Errorf("#%s outline-color = %q, want %q", tc.id, got, tc.outline)
+		}
+		if got, _ := style.Get("background-color"); got != "lavender" {
+			t.Errorf("#%s background-color = %q, want lavender", tc.id, got)
+		}
+	}
+}
