@@ -27630,6 +27630,15 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<p id="auto-ltr" dir="auto">123 hello</p>
 			<p id="auto-empty" dir="auto">123 !!!</p>
 			<p id="rtl-last" dir="rtl">آخر</p>
+			<input id="auto-input-text" type="text" dir="auto" value="שלום">
+			<input id="auto-input-search" type="search" dir="auto" value="שלום">
+			<input id="auto-input-email" type="email" dir="auto" value="שלום">
+			<input id="auto-input-invalid-type" type="not-a-real-state" dir="auto" value="שלום">
+			<input id="auto-input-password" type="password" dir="auto" value="שלום">
+			<input id="auto-input-checkbox" type="checkbox" dir="auto" value="שלום">
+			<input id="auto-input-empty" type="text" dir="auto" value="123 !!!">
+			<textarea id="auto-textarea" dir="auto">123 שלום</textarea>
+			<textarea id="auto-textarea-ltr" dir="auto">123 hello</textarea>
 			<div id="auto-nested-dir" dir="auto"><span dir="rtl">שלום</span>English</div>
 			<div id="auto-nested-auto" dir="auto"><span dir="auto">שלום</span>English</div>
 			<div id="auto-nested-invalid" dir="auto"><span dir="invalid">שלום</span>English</div>
@@ -27708,6 +27717,15 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(ltr)", "auto-ltr", true},
 		{":dir(ltr)", "auto-empty", true},
 		{":dir(rtl)", "rtl-last", true},
+		{":dir(rtl)", "auto-input-text", true},
+		{":dir(rtl)", "auto-input-search", true},
+		{":dir(rtl)", "auto-input-email", true},
+		{":dir(rtl)", "auto-input-invalid-type", true},
+		{":dir(ltr)", "auto-input-password", true},
+		{":dir(ltr)", "auto-input-checkbox", true},
+		{":dir(ltr)", "auto-input-empty", true},
+		{":dir(rtl)", "auto-textarea", true},
+		{":dir(ltr)", "auto-textarea-ltr", true},
 		{":dir(ltr)", "auto-nested-dir", true},
 		{":dir(ltr)", "auto-nested-auto", true},
 		{":dir(rtl)", "auto-nested-invalid", true},
