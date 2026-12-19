@@ -4674,6 +4674,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Review CSS selector specificity for attribute selectors, namespace-qualified attributes, and compound selectors.
 - [x] Added `TestCSSAttributeSelectorSpecificityMatrix` in root `css_test.go` for presence, exact, token, language-prefix, prefix, suffix, substring operators, `i`/`s` flags, and named/wildcard/empty namespaces.
 - [x] Asserted each attribute selector contributes exactly one class-level component, namespaces add none, and canonical serialization preserves specificity; namespaced type compounds add only their type contribution.
+- [x] Fixed a test-source syntax error caused by duplicated closing braces in the matrix loop; corrected the function and removed an unused loop index.
 - [x] No production change indicated; existing specificity calculation satisfies the matrix.
 - [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 583.
 - Detailed record: [582-stage-2-css-attribute-specificity-matrix.md](582-stage-2-css-attribute-specificity-matrix.md).
@@ -5073,3 +5074,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify selector specificity and computed-style cascade remain unchanged after canonical serialization.
 - [ ] Fix production behavior only if a regression test demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 602.
 - Detailed record: [601-stage-2-css-attribute-unicode-name-roundtrip.md](601-stage-2-css-attribute-unicode-name-roundtrip.md).
+
+## CI failure follow-up — Stage 582
+- CSS Fuzz [50452904464](https://github.com/jilieryuyi/go-headless/actions/runs/50452904464) and [50453052913](https://github.com/jilieryuyi/go-headless/actions/runs/50453052913) failed at Go compilation: `css_test.go:17935:3: expected declaration, found reparsed`.
+- Root cause: two stray closing braces in `TestCSSAttributeSelectorSpecificityMatrix`, not a production CSS/Fuzz failure.
+- Fixed in commit `6b062831f21344470d0b55f62d24518634ce4df6` by replacing the malformed function with a balanced loop.
+- Revalidation: Go [50453122532](https://github.com/jilieryuyi/go-headless/actions/runs/50453122532) queued; CSS Fuzz [50453122506](https://github.com/jilieryuyi/go-headless/actions/runs/50453122506) queued.
+- CI failure did not block Stages 583–600.
