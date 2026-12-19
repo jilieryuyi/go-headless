@@ -6138,3 +6138,17 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep all CSS regressions in root `css_test.go`; change `css.go` only if the regression demonstrates a production defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently; CI delays/failures do not block the next increment.
 - Detailed record: [697-stage-2-css-forgiving-is-alternatives-in-mixed-has-relative-lists.md](697-stage-2-css-forgiving-is-alternatives-in-mixed-has-relative-lists.md).
+
+
+### Stage 697 — implementation checkpoint
+- [x] Added mixed adjacent/general-sibling `:has()` relative-list tests with forgiving nested `:is()` alternatives in root `css_test.go` (commit `cef801d097361010bcce88a3b9e70a13266ebcd8`).
+- [x] Covered positive/negative matching, surviving-branch maximum specificity, cascade precedence, serialization round-trip/idempotence, and invalid outer relative-list rejection.
+- [x] Existing implementation audit did not demonstrate a production defect; no `css.go` change made.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz results pending; initial workflow lookup returned no runs. CI is non-blocking.
+- Detailed record: [697-stage-2-css-forgiving-is-alternatives-in-mixed-has-relative-lists.md](697-stage-2-css-forgiving-is-alternatives-in-mixed-has-relative-lists.md).
+
+### Stage 698 — mixed :has() branch normalization audit
+- [ ] Audit nested forgiving `:is()` / `:where()` alternatives with leading relative combinators and comment/whitespace boundaries.
+- [ ] Add only missing regression cases; preserve the unforgiving outer `:has()` relative-list contract.
+- [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
