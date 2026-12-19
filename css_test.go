@@ -11569,3 +11569,77 @@ func TestCSSVarBorderShorthandRejectsEscapedCSSWideKeywordComponents(t *testing.
 		}
 	}
 }
+
+
+func TestCSSBorderShorthandClassifiersRejectMalformedEscapedTokens(t *testing.T) {
+	invalidUTF8 := string([]byte{0x74, 0x68, 0x5c, 0xff})
+	cases := []struct {
+		name, value string
+	}{
+		{name: "trailing escape", value: string([]byte{'t', 'h', '\\'})},
+		{name: "escaped LF", value: "th\\\nin"},
+		{name: "escaped CR", value: "th\\\rin"},
+		{name: "escaped form feed", value: "th\\\fin"},
+		{name: "invalid UTF-8 after escape", value: invalidUTF8},
+		{name: "escaped punctuation", value: `th\/in`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if isCSSBorderWidthComponent(tc.value) {
+				t.Errorf("isCSSBorderWidthComponent(%q) = true, want false", tc.value)
+			}
+			if isCSSWideKeywordComponent(tc.value) {
+				t.Errorf("isCSSWideKeywordComponent(%q) = true, want false", tc.value)
+			}
+		})
+	}
+	for _, tc := range []struct {
+		value string
+		want  bool
+	}{
+		{value: `t\68 in`, want: true},
+		{value: `2p\78`, want: true},
+		{value: `in\68 erit`, want: true},
+	} {
+		if got := isCSSBorderWidthComponent(tc.value); got != tc.want {
+			t.Errorf("isCSSBorderWidthComponent(%q) = %v, want %v", tc.value, got, tc.want)
+		}
+	}
+	if !isCSSWideKeywordComponent(`in\68 erit`) {
+		t.Error("escaped inherit should remain a CSS-wide keyword")
+	}
+}
+
+func TestCSSVarBorderShorthandMalformedEscapesDoNotExpandWidth(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#direct { border: th\/in solid red; }
+			#fallback { border: var(--missing, th\/in) solid blue; }
+			#valid { border: var(--missing, t\68 in) solid green; }
+		</style></head><body>
+			<p id="direct"></p><p id="fallback"></p><p id="valid"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"direct", "fallback"} {
+		style, err := doc.ComputedStyle("#" + id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", id, err)
+		}
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); ok {
+				t.Errorf("#%s malformed escaped token unexpectedly expanded %s = %q", id, property, got)
+			}
+		}
+	}
+	style, err := doc.ComputedStyle("#valid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+		if got, ok := style.Get(property); !ok || got != `t\68 in` {
+			t.Errorf("#valid %s = %q (present=%v), want original escaped width token", property, got, ok)
+		}
+	}
+}
