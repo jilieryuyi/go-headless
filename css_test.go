@@ -12516,3 +12516,66 @@ func TestCSSCustomPropertyNamesAreCaseSensitive(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#parent { --tone: blue; }
+			#invalid-child { --tone: var(--missing); color: var(--tone, red); }
+			#valid-child { --tone: var(--missing, green); color: var(--tone); }
+			#inherit-child { --tone: inherit; color: var(--tone); }
+			#unset-child { --tone: unset; color: var(--tone); }
+			#initial-child { --tone: initial; color: var(--tone, red); }
+			#invalid-parent { --tone: var(--missing); }
+			#invalid-grandchild { color: var(--tone, purple); }
+		</style></head><body>
+			<div id="parent">
+				<div id="invalid-child"><span id="invalid-grandchild"></span></div>
+				<div id="valid-child"></div>
+				<div id="inherit-child"></div>
+				<div id="unset-child"></div>
+				<div id="initial-child"></div>
+			</div>
+			<div id="invalid-parent"><span id="invalid-grandchild"></span></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id string
+		want string
+	}{
+		{id: "invalid-child", want: "blue"},
+		{id: "valid-child", want: "green"},
+		{id: "inherit-child", want: "blue"},
+		{id: "unset-child", want: "blue"},
+		{id: "initial-child", want: "red"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get("color"); !ok || got != tc.want {
+			t.Errorf("#%s color = %q (present=%v), want %q", tc.id, got, ok, tc.want)
+		}
+		if tc.id == "initial-child" {
+			if got, ok := style.Get("--tone"); ok {
+				t.Errorf("#initial-child --tone = %q (present=%v), want guaranteed-invalid initial value", got, ok)
+			}
+		} else {
+			if got, ok := style.Get("--tone"); !ok || (tc.id == "valid-child" && got != "green") || (tc.id != "valid-child" && got != "blue") {
+				t.Errorf("#%s --tone = %q (present=%v), want inherited/computed value", tc.id, got, ok)
+			}
+		}
+	}
+
+	grandchild, err := doc.ComputedStyle("#invalid-grandchild")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := grandchild.Get("color"); !ok || got != "blue" {
+		t.Errorf("#invalid-grandchild color = %q (present=%v), want blue", got, ok)
+	}
+}
