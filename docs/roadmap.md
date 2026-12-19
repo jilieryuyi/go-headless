@@ -8484,3 +8484,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added BCP 47 canonicalization idempotence coverage for grandfathered/extlang/variant/extension/private-use tags and wildcard ranges in root `css_test.go`.
 - [x] Added RFC 4647 extension-singleton boundary regressions; test commit `17c9621d78f5e78885495e66a8bf68f8ca11db6e`.
 - [ ] Exact-head Go test/vet run [50484258902](https://github.com/jilieryuyi/go-headless/actions/runs/50484258902) and CSS fuzz run [50484258883](https://github.com/jilieryuyi/go-headless/actions/runs/50484258883) queued.
+
+
+### Stage 709 accepted
+- [x] Fixed-head Go test/vet run [50475743610](https://github.com/jilieryuyi/go-headless/actions/runs/50475743610) passed on Ubuntu, macOS, and Windows.
+- [x] Fixed-head CSS relative-selector fuzz run [50475743607](https://github.com/jilieryuyi/go-headless/actions/runs/50475743607) passed.
+- [x] Documentation-head Go test/vet run [50475925816](https://github.com/jilieryuyi/go-headless/actions/runs/50475925816) passed.
+- [x] Stage 709 accepted and archived.
