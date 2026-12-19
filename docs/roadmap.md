@@ -8823,4 +8823,4 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [730-stage-2-css-dir-supplementary-bidi.md](development/730-stage-2-css-dir-supplementary-bidi.md).
 
 
-- [~] Stage 730 — Unicode `:dir(auto)` first-strong tests added for Arabic AL, Hebrew R, supplementary-plane Adlam R and Deseret L, mixed-script ordering, neutral prefixes, and empty/neutral-only values; exact-head Go Test/Vet and CSS fuzz queued. Record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](development/730-stage-2-css-dir-unicode-first-strong-coverage.md).
+- [~] Stage 730 — Unicode `:dir(auto)` first-strong tests added for Arabic AL, Hebrew R, supplementary-plane Adlam R and Deseret L, mixed-script ordering, neutral prefixes, and empty/neutral-only values; Go Test/Vet passed, CSS fuzz running. Record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](development/730-stage-2-css-dir-unicode-first-strong-coverage.md).
