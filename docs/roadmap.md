@@ -4943,11 +4943,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 500 — Trace bad-string custom properties through stylesheet parsing
-**Status: PLANNED**
+**Status: IN PROGRESS; PUBLIC-API VALIDATION PENDING**
 
-- [x] Added a stylesheet-rule parser regression for bad-string custom properties and following rules; exact-head Go [50434544251](https://github.com/jilieryuyi/go-headless/actions/runs/50434544251) and CSS Fuzz [50434544219](https://github.com/jilieryuyi/go-headless/actions/runs/50434544219) queued.
-- [ ] Identify the first stage that drops the custom-property or following declarations.
-- [ ] Fix the narrow pipeline defect while preserving ordinary-property recovery.
-- [ ] Keep tests beside `css.go` in root `css_test.go`.
-- [ ] Latest expanded-fixture Go [50434891325](https://github.com/jilieryuyi/go-headless/actions/runs/50434891325) and CSS Fuzz [50434891299](https://github.com/jilieryuyi/go-headless/actions/runs/50434891299) are queued/running; CI does not block Stage 501.
+- [x] Added stylesheet-rule and HTML style-element extraction regressions, including parent/child/grandchild inheritance and sibling override scenarios in root `css_test.go`.
+- [x] Added `Document.ComputedStyle` API assertions to compare public API behavior with lower-level `computeNodeStyle` results.
+- [x] Go [50434891325](https://github.com/jilieryuyi/go-headless/actions/runs/50434891325) failed Ubuntu/Windows on multiple variable-backed shorthand and malformed-token tests and the original bad-string inheritance test; the lower-level Stage 500 integration regression did not appear in the failure list.
+- [x] CSS Fuzz [50434891299](https://github.com/jilieryuyi/go-headless/actions/runs/50434891299) passed relative-selector, comment-removal, and custom-property cycle-graph fuzz stages; declaration-scanner fuzz was still running when checked.
+- [ ] Validate the new public-API assertions on exact-head Go [50435169411](https://github.com/jilieryuyi/go-headless/actions/runs/50435169411) and CSS Fuzz [50435169364](https://github.com/jilieryuyi/go-headless/actions/runs/50435169364); CI does not block Stage 501.
 - Detailed record: [500-stage-2-css-bad-string-stylesheet-pipeline.md](development/500-stage-2-css-bad-string-stylesheet-pipeline.md).
