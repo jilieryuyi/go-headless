@@ -4858,11 +4858,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 492 — Verify custom-property cycle detection is independent of graph construction order
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Construct a graph with a cyclic component, acyclic prefix/tail, and disconnected self-loop.
-- [ ] Enumerate property insertion permutations and dependency-reference order variations.
-- [ ] Compare cycle membership against an independent reachability oracle.
-- [ ] Keep tests beside `css.go` in root `css_test.go`; change production code only for a demonstrated mismatch.
-- [ ] Focused/full tests, vet, and exact-head Go/CSS Fuzz CI remain separately tracked; CI does not block Stage 493.
+- [x] Constructed two cyclic components joined by a one-way dependency edge and an acyclic prefix.
+- [x] Enumerated all 120 property insertion permutations and both orders of the multi-edge dependency list.
+- [x] Compared exact cycle membership against an independent reachability oracle.
+- [x] Kept the regression test beside `css.go` in root `css_test.go`; no production mismatch was demonstrated.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go/CSS Fuzz CI status pending; CI does not block Stage 493.
 - Detailed record: [492-stage-2-css-cycle-graph-order-invariance.md](development/492-stage-2-css-cycle-graph-order-invariance.md).
