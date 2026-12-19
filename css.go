@@ -278,6 +278,17 @@ func decodeCSSURLToken(source string) (string, bool) {
 }
 
 func consumeCSSNamespacePrefixToken(source string) (int, bool) {
+	if len(source) > 0 && source[0] == '-' {
+		if len(source) == 1 {
+			return 0, false
+		}
+		if source[1] != '-' && source[1] != '\\' {
+			r, size := utf8.DecodeRuneInString(source[1:])
+			if r == utf8.RuneError && size == 1 || !isCSSNameStart(r) {
+				return 0, false
+			}
+		}
+	}
 	end := 0
 	first := true
 	for end < len(source) {
