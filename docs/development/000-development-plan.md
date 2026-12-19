@@ -5465,3 +5465,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production change was required.
 - [ ] Exact-head Go/CSS Fuzz validation pending.
 - Detailed record: 623-stage-2-css-nth-child-wildcard-namespace-filters.md.
+
+## Stage 623 follow-up — namespace comments in nth filters
+
+- [x] Added `TestCSSNthFilterNamespaceCommentRoundTrip` in root `css_test.go`.
+- [x] Covered comments around namespace separators and comment-like text inside quoted attribute values.
+- [x] Covered `:nth-child()`, `:nth-last-child()`, nested `:is()` / `:where()`, and `:has()` matching, specificity, serialization, and computed style.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI queue delays do not block future work.
+- Detailed record: [623-stage-2-css-nth-filter-namespace-comment-roundtrip.md](623-stage-2-css-nth-filter-namespace-comment-roundtrip.md).
