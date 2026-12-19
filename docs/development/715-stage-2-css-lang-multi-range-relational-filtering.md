@@ -1,0 +1,33 @@
+# Stage 715 — CSS :lang() multi-range filtering in relational and structural selectors
+
+**Status: IN PROGRESS — plan archived before implementation**
+
+## Context
+
+Direct :lang() coverage already exercises BCP 47 canonicalization, wildcard extended filtering, and comma-separated ranges. Stages 713–714 cover composition through :has(), filtered nth-child selectors, and foreign-content inheritance. This increment combines multiple language ranges and extended wildcard patterns with relational and forward/reverse structural filtering to verify range-list semantics survive selector nesting.
+
+## Scope and acceptance criteria
+
+- [ ] Match comma-separated :lang() ranges when nested inside :has() and nth-child of-filters.
+- [ ] Verify extended wildcard subtag filtering alongside a second independent language range.
+- [ ] Verify explicit empty and unrelated language tags are excluded from non-empty range lists.
+- [ ] Verify nth-last-child uses the same range-list candidate set as nth-child.
+- [ ] Verify nested :is()/:not() composition, specificity, serialization, and cascade.
+- [ ] Keep all CSS tests in root `css_test.go`; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently; CI failures do not block continued development.
+
+## Implementation plan
+
+1. Audit existing multi-range :lang(), wildcard filtering, and nth-child-of coverage to avoid duplication.
+2. Add a focused fixture with extended-range matches, a second language branch, an explicit empty language, and a non-matching tag.
+3. Assert relational matching, forward/reverse filtered positions, functional composition, specificity, serialization, and cascade.
+4. Correct production code only if the new regression matrix demonstrates a defect.
+5. Update the master plan, roadmap, and this stage record with exact commit and validation outcomes.
+
+## Progress
+
+- [x] Audited direct multi-range and extended-filtering tests and prior relational/structural composition coverage.
+- [x] Archived Stage 715 plan before implementation.
+- [ ] Add multi-range relational and filtered structural regression coverage.
+- [ ] Review matcher behavior and correct only a reproduced defect.
+- [ ] Record exact-head Go test/vet and CSS fuzz outcomes.
