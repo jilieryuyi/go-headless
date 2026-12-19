@@ -14,8 +14,9 @@ Verify comment removal does not change the stylesheet prelude state machine for 
 - [x] Added a comment-separated `@import` followed by a valid `@namespace` declaration.
 - [x] Added a comment-bearing block at-rule case proving later namespace declarations are ignored.
 - [ ] Fix a production defect only if demonstrated.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 545.
+- [x] Exact-head Go run [4698](https://github.com/jilieryuyi/go-headless/actions/runs/50445825867) was queued at last check.
+- [x] Exact-head CSS Fuzz run [782](https://github.com/jilieryuyi/go-headless/actions/runs/50445825889) was queued at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures or queue delays do not block Stage 545.
 
 ## Acceptance
 - Valid imports followed by namespace declarations bind the expected namespace.
