@@ -5430,3 +5430,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Covered nested `:has()`, specificity, selector round-trip, and computed-style application.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; CI failure or queue delay does not block Stage 624.
 - Detailed record: [623-stage-2-css-namespace-nth-of-type-sibling-indexing.md](623-stage-2-css-namespace-nth-of-type-sibling-indexing.md).
+
+## Incremental development plan — Stage 623
+- [x] Identified wildcard and explicit no-namespace attribute filters as the remaining namespace modes not directly covered by Stages 619/622.
+- [ ] Add colocated sibling fixtures with namespaced and unnamespaced attributes.
+- [ ] Cover *|attr and |attr inside nested :is() filters and through :has().
+- [ ] Assert matching, parse/serialize/parse stability, specificity, and computed style.
+- [ ] Change production behavior only if a reproducible namespace matching defect is demonstrated.
+- [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 624.
+- Detailed record: 623-stage-2-css-nth-child-wildcard-namespace-filters.md.
