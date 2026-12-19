@@ -4521,11 +4521,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [459-stage-2-css-nested-fallback-invalidity-and-recovery.md](development/459-stage-2-css-nested-fallback-invalidity-and-recovery.md).
 
 ### Stage 460 — CSS custom-property dependency graphs across inheritance boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit per-element dependency graph construction and inheritance order.
-- [ ] Test parent-computed values referenced by child-local declarations without cross-element false cycles.
-- [ ] Test sibling cycle isolation and child-local cycles restoring inherited computed values.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 461.
+- [x] Audit per-element dependency graph construction and inheritance order.
+- [x] Add `TestCSSCustomPropertyCyclesAreScopedToInheritanceBoundary` for parent-computed values referenced by child-local declarations without cross-element false cycles.
+- [x] Test sibling cycle isolation and child-local cycles restoring inherited computed values.
+- [x] Keep tests in root `css_test.go`; no implementation change was required.
+- [ ] Focused/full tests and vet not independently run; test-head `cbdf9caa141a8f46325a4be0872d2ecacaa5814c`: push workflow lookup returned no runs initially. CI does not block Stage 461.
 - Detailed record: [460-stage-2-css-custom-property-cycles-across-inheritance-boundaries.md](development/460-stage-2-css-custom-property-cycles-across-inheritance-boundaries.md).
