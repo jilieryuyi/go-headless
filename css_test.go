@@ -18654,3 +18654,64 @@ func TestCSSWildcardAndEmptyAttributeNamespaceCascade(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespacedAttributeValueOperators(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Attr: []xhtml.Attribute{
+			{Key: "data", Val: "plain-only"},
+			{Namespace: "urn:xlink", Key: "data", Val: "linked-item token"},
+			{Namespace: "urn:custom", Key: "data", Val: "custom-value"},
+		},
+	}
+	rules := parseCSS(
+		`@namespace xlink "urn:xlink"; @namespace custom "urn:custom";`+
+			`[xlink|data="linked-item token"] { color: red; }`+
+			`[xlink|data~="token"] { background-color: red; }`+
+			`[xlink|data|="linked"] { border-color: red; }`+
+			`[xlink|data^="linked"] { outline-color: red; }`+
+			`[xlink|data$="token"] { text-decoration-color: red; }`+
+			`[xlink|data*="ked-i"] { text-decoration-line: underline; }`+
+			`[*|data~="token"] { font-style: italic; }`+
+			`[|data="plain-only"] { font-weight: bold; }`+
+			`[xlink|data="plain-only"] { opacity: 0; }`+
+			`[custom|data="linked-item token"] { visibility: hidden; }`,
+		0,
+	)
+	if len(rules) != 10 {
+		t.Fatalf("parseCSS returned %d rules, want 10", len(rules))
+	}
+	for i := 0; i < 8; i++ {
+		if !rules[i].selectors[0].matches(node) {
+			t.Errorf("selector %q did not match the intended attribute", rules[i].selectors[0].parts)
+		}
+	}
+	for _, i := range []int{8, 9} {
+		if rules[i].selectors[0].matches(node) {
+			t.Errorf("selector %q unexpectedly matched an attribute in another namespace", rules[i].selectors[0].parts)
+		}
+	}
+	style := computeNodeStyle(node, rules)
+	for property, want := range map[string]string{
+		"color":                  "red",
+		"background-color":       "red",
+		"border-color":            "red",
+		"outline-color":           "red",
+		"text-decoration-color":   "red",
+		"text-decoration-line":    "underline",
+		"font-style":              "italic",
+		"font-weight":             "bold",
+	} {
+		if got := style[property]; got != want {
+			t.Errorf("%s = %q, want %q", property, got, want)
+		}
+	}
+	if _, ok := style["opacity"]; ok {
+		t.Error("xlink exact-value selector matched an unnamespaced attribute value")
+	}
+	if _, ok := style["visibility"]; ok {
+		t.Error("custom namespace selector matched an xlink attribute value")
+	}
+}
