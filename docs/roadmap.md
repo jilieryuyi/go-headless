@@ -9053,3 +9053,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Cover values, globals, scripts, DOM access, errors, cancellation, concurrency, and navigation lifecycle in colocated `page_test.go`.
 - [ ] Document lifecycle, supported semantics, limitations, and trusted-code security boundary.
 - Detailed plan: [776-stage-page-eval-persistent-javascript-runtime.md](development/776-stage-page-eval-persistent-javascript-runtime.md).
+
+ 
+### Stage 776 — Persistent Page.Eval JavaScript execution
+
+**Status: implementation in progress; Stage 776.1 complete; exact-head CI pending**
+
+- [x] Refactor navigation script execution to create a candidate Goja runtime and DOM bridge, including pages without executable scripts.
+- [x] Commit the candidate Document/runtime/bridge together only after supported scripts execute successfully; preserve the previous committed state on failure.
+- [x] Add lifecycle integration coverage in root `page_test.go`, including successful realm replacement and failed-navigation preservation.
+- [ ] Implement public `Page.Eval(ctx, source) (any, error)`, value conversion, cancellation and serialized execution.
+- [ ] Verify Eval-originated OnChange behavior, concurrency, and navigation lifecycle.
+- Exact-head Actions run [50553567599](https://github.com/jilieryuyi/go-headless/actions/runs/50553567599) queued; continue work independently of CI queue/failure.
+- Detailed plan: [776-stage-page-eval-persistent-javascript-runtime.md](development/776-stage-page-eval-persistent-javascript-runtime.md).
