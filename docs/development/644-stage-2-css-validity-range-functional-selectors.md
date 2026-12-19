@@ -30,3 +30,10 @@ Cover HTML constraint-validation and numeric range pseudo-classes inside `:is()`
 ## Validation
 
 Exact-head Go and CSS fuzz CI pending.
+
+
+## Validation progress
+
+- [x] Ubuntu `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` passed in Go run `50461319159`.
+- [ ] macOS and Windows Go test/vet matrix still running at last check.
+- [ ] CSS fuzz workflow still running.
