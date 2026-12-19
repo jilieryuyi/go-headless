@@ -3859,6 +3859,17 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 	}
 	return false
 }
+// matchesCSSRelativeCompound binds an explicit :scope compound in a
+// relative selector to the :has() anchor, not to the document element.
+func matchesCSSRelativeCompound(node *xhtml.Node, part string, anchor *xhtml.Node, namespaces map[string]string, defaultNamespace *string) bool {
+	if node == anchor && strings.Contains(part, ":scope") {
+		part = strings.Replace(part, ":scope", "", 1)
+		if part == "" { return true }
+		return matchesCSSCompoundWithNamespaces(node, part, namespaces, defaultNamespace)
+	}
+	return matchesCSSCompoundWithNamespaces(node, part, namespaces, defaultNamespace)
+}
+
 func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelector) bool {
 	if anchor == nil || candidate == nil || len(selector.parts) < 2 ||
 		len(selector.combinators) != len(selector.parts)-1 {
@@ -3878,7 +3889,7 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 		current := candidate
 		for index := len(selector.parts)-1; index > 0; index-- {
 			if current == nil || current.Type != xhtml.ElementNode ||
-				!matchesCSSCompoundWithNamespaces(current, selector.parts[index], selector.namespaces, selector.defaultNamespace) {
+				!matchesCSSRelativeCompound(current, selector.parts[index], anchor, selector.namespaces, selector.defaultNamespace) {
 				return false
 			}
 			switch selector.combinators[index-1] {
@@ -3947,7 +3958,7 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 		if index == 0 {
 			matched = current == anchor
 		} else if current != nil && current.Type == xhtml.ElementNode &&
-			matchesCSSCompoundWithNamespaces(current, selector.parts[index], selector.namespaces, selector.defaultNamespace) {
+			matchesCSSRelativeCompound(current, selector.parts[index], anchor, selector.namespaces, selector.defaultNamespace) {
 			switch selector.combinators[index-1] {
 			case '>':
 				matched = match(current.Parent, index-1)
