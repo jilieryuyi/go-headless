@@ -20658,3 +20658,74 @@ func TestCSSNthLastChildWhereFilterKeepsZeroSpecificity(t *testing.T) {
 		t.Errorf("computed color = %q, want indigo", got)
 	}
 }
+
+
+func TestCSSNthChildNamespaceAwareFunctionalFiltersRoundTrip(t *testing.T) {
+	const namespaces = `@namespace x "urn:xlink";`
+	list := &xhtml.Node{Type: xhtml.ElementNode, Data: "ul"}
+	first := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#shape"}},
+	}
+	second := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "fallback"}},
+	}
+	list.AppendChild(first)
+	list.AppendChild(second)
+
+	source := namespaces + `
+		li:nth-child(1 of :where([x|href], .fallback)) { color: red; }
+		li:nth-child(1 of :is([x|href], .fallback)) { background-color: blue; }
+		ul:has(> li:nth-child(1 of :is([x|href], .fallback))) { border-color: green; }`
+	rules := parseCSS(source, 0)
+	if len(rules) != 3 {
+		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
+	}
+	if !rules[0].selectors[0].matches(first) || rules[0].selectors[0].matches(second) {
+		t.Error(":where() namespace-aware nth-child filter selected the wrong sibling")
+	}
+	if !rules[1].selectors[0].matches(first) || rules[1].selectors[0].matches(second) {
+		t.Error(":is() namespace-aware nth-child filter selected the wrong sibling")
+	}
+	if !rules[2].selectors[0].matches(list) {
+		t.Error(":has() did not preserve namespace bindings in its nested nth-child filter")
+	}
+
+	wantSpecificities := []cssSpecificity{
+		{classes: 1, types: 1},
+		{classes: 2, types: 1},
+		{classes: 2, types: 2},
+	}
+	for index, rule := range rules {
+		if got := selectorSpecificity(rule.selectors[0]); got != wantSpecificities[index] {
+			t.Errorf("rule %d specificity = %+v, want %+v", index, got, wantSpecificities[index])
+		}
+	}
+
+	serialized := make([]string, len(rules))
+	for index, rule := range rules {
+		serialized[index] = serializeCSSSelectorList(rule.selectors)
+	}
+	roundTripSource := namespaces
+	for index, selector := range serialized {
+		roundTripSource += selector + ` { color: purple; }`
+	}
+	roundTrip := parseCSS(roundTripSource, 0)
+	if len(roundTrip) != 3 {
+		t.Fatalf("round-trip parseCSS returned %d rules, want 3", len(roundTrip))
+	}
+	if !roundTrip[0].selectors[0].matches(first) || roundTrip[0].selectors[0].matches(second) ||
+		!roundTrip[1].selectors[0].matches(first) || roundTrip[1].selectors[0].matches(second) ||
+		!roundTrip[2].selectors[0].matches(list) {
+		t.Error("namespace-aware nth-child matching changed after parse/serialize/parse")
+	}
+	if got := computeNodeStyle(first, roundTrip)["color"]; got != "purple" {
+		t.Errorf("round-trip first-child color = %q, want purple", got)
+	}
+	if got := computeNodeStyle(list, roundTrip)["color"]; got != "purple" {
+		t.Errorf("round-trip list color = %q, want purple", got)
+	}
+}
