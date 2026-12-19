@@ -9152,3 +9152,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implementation [3d6b9f6](https://github.com/jilieryuyi/go-headless/commit/3d6b9f604319f7497c73a77dcc7b440d52891f97); test [8dc05a8](https://github.com/jilieryuyi/go-headless/commit/8dc05a80905335ec9e92af4d8b7141336d92f239).
 - [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
 - Detailed plan: [782-stage-onrequest-stale-batch-reentrancy.md](development/782-stage-onrequest-stale-batch-reentrancy.md).
+
+
+## Stage 783 — Define and test Page lifecycle event ordering
+
+**Status: API contract and colocated regression tests committed; exact-head CI pending**
+
+- [x] Document successful-navigation ordering: OnRequest after response receipt; buffered script OnChange after commit; OnLoad after OnChange.
+- [x] Document that failed/superseded candidates do not emit candidate OnChange/OnLoad, while OnRequest may already have been observed.
+- [x] Add root page_test.go event-order regression test and failed-script-navigation state-preservation test.
+- [x] API contract [4bfe04e](https://github.com/jilieryuyi/go-headless/commit/4bfe04eaac446c4ca872578e6718b980f4cb5313); tests [086014e](https://github.com/jilieryuyi/go-headless/commit/086014e11a130300875dc929e191bfc2659a28e7).
+- [ ] Exact-head Actions and local focused/race/full tests plus vet remain pending; do not block further work on CI.
+- Detailed plan: [783-stage-page-lifecycle-event-order.md](development/783-stage-page-lifecycle-event-order.md).
