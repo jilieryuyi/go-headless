@@ -19445,3 +19445,83 @@ func TestCSSFunctionalAttributeSelectorRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSNamespaceAliasFunctionalRoundTripCascade(t *testing.T) {
+	const prelude = `@namespace a "urn:shared"; @namespace b "urn:shared";`
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	child := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "li",
+		Attr: []xhtml.Attribute{{Namespace: "urn:shared", Key: "href", Val: "#shape"}},
+	}
+	parent.AppendChild(child)
+
+	cases := []struct {
+		name     string
+		selector string
+		node     *xhtml.Node
+		property string
+		value    string
+		wantSpec cssSpecificity
+	}{
+		{
+			name: "is aliases with nested where",
+			selector: `:is([a|href="#shape"], :where([b|href="#shape"]))`,
+			node: child, property: "color", value: "red",
+			wantSpec: cssSpecificity{classes: 1},
+		},
+		{
+			name: "not mixed aliases",
+			selector: `:not([a|href="#missing"], :is([b|href="#other"]))`,
+			node: child, property: "background-color", value: "blue",
+			wantSpec: cssSpecificity{classes: 1},
+		},
+		{
+			name: "has nested alias selector",
+			selector: `section:has(> :is([a|href="#shape"], [b|href="#other"]))`,
+			node: parent, property: "border-color", value: "green",
+			wantSpec: cssSpecificity{classes: 1, types: 1},
+		},
+		{
+			name: "nth child filter aliases",
+			selector: `li:nth-child(1 of :is([a|href="#shape"], [b|href="#other"]))`,
+			node: child, property: "outline-color", value: "purple",
+			wantSpec: cssSpecificity{classes: 2, types: 1},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := prelude + tc.selector + " { " + tc.property + ": " + tc.value + "; }"
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			if !original[0].selectors[0].matches(tc.node) {
+				t.Fatalf("original selector %q did not match", tc.selector)
+			}
+			if got := selectorSpecificity(original[0].selectors[0]); got != tc.wantSpec {
+				t.Fatalf("original specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(prelude+serialized+" { "+tc.property+": "+tc.value+"; }", 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(tc.node) {
+				t.Errorf("round-trip selector %q did not match", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpec {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+			if got := computeNodeStyle(tc.node, original)[tc.property]; got != tc.value {
+				t.Errorf("original cascade %s = %q, want %q", tc.property, got, tc.value)
+			}
+			if got := computeNodeStyle(tc.node, roundTrip)[tc.property]; got != tc.value {
+				t.Errorf("round-trip cascade %s = %q, want %q", tc.property, got, tc.value)
+			}
+		})
+	}
+}
