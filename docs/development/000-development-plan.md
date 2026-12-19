@@ -6165,3 +6165,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production defect demonstrated by source inspection; no `css.go` change made.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
 - Detailed record: [698-stage-2-css-has-relative-list-comment-boundaries.md](698-stage-2-css-has-relative-list-comment-boundaries.md).
+
+
+## Incremental development plan — Stage 699
+- [ ] Cover forgiving invalid-alternative handling in nested `:where()` branches inside mixed adjacent/general-sibling `:has()` relative lists.
+- [ ] Verify `:where()` alternatives match independently and contribute zero specificity through `:has()`.
+- [ ] Cover positive/negative matching, cascade precedence, and serialization round-trip/idempotence.
+- [ ] Keep tests in root `css_test.go`; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md](699-stage-2-css-forgiving-where-alternatives-in-has-sibling-lists.md).
