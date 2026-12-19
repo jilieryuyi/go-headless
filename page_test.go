@@ -1054,3 +1054,70 @@ func TestPageOnRequestNavigationStopsStaleCallbackBatch(t *testing.T) {
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
 }
+
+
+func TestPageLifecycleEventOrder(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><head><title>lifecycle</title></head><body><div id="target"></div><script>document.getElementById("target").setAttribute("data-ready", "yes")</script></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var events []string
+	page.OnRequest(func(*http.Request, *http.Response) { events = append(events, "request") })
+	page.OnChange(func(*Document) { events = append(events, "change") })
+	page.OnLoad(func(*Page) { events = append(events, "load") })
+
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	want := []string{"request", "change", "load"}
+	if len(events) != len(want) {
+		t.Fatalf("lifecycle events = %v, want %v", events, want)
+	}
+	for i := range want {
+		if events[i] != want[i] { t.Fatalf("lifecycle events = %v, want %v", events, want) }
+	}
+}
+
+func TestPageFailedScriptNavigationPreservesCommittedLifecycleState(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/bad" {
+			w.Header().Set("X-Page-Version", "candidate")
+			_, _ = w.Write([]byte(`<html><head><title>candidate</title></head><body><script>throw new Error("script failed")</script></body></html>`))
+			return
+		}
+		w.Header().Set("X-Page-Version", "committed")
+		_, _ = w.Write([]byte(`<html><head><title>committed</title></head><body></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/ok"); err != nil { t.Fatal(err) }
+
+	changeCalls, loadCalls := 0, 0
+	page.OnChange(func(*Document) { changeCalls++ })
+	page.OnLoad(func(*Page) { loadCalls++ })
+	beforeURL, beforeStatus, beforeHeaders := page.URL(), page.StatusCode(), page.ResponseHeaders()
+
+	if err := page.Navigate(context.Background(), server.URL+"/bad"); err == nil {
+		t.Fatal("Navigate(bad) succeeded, want script execution error")
+	}
+	if got, err := page.Title(); err != nil || got != "committed" {
+		t.Fatalf("active title = %q, err = %v; want committed", got, err)
+	}
+	if page.URL() != beforeURL || page.StatusCode() != beforeStatus {
+		t.Fatalf("committed metadata changed after failed navigation: url=%q status=%d", page.URL(), page.StatusCode())
+	}
+	if got := page.ResponseHeaders().Get("X-Page-Version"); got != beforeHeaders.Get("X-Page-Version") {
+		t.Fatalf("committed response header = %q, want %q", got, beforeHeaders.Get("X-Page-Version"))
+	}
+	if changeCalls != 0 || loadCalls != 0 {
+		t.Fatalf("failed candidate events: OnChange=%d OnLoad=%d, want both 0", changeCalls, loadCalls)
+	}
+}
