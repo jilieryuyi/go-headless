@@ -16550,7 +16550,7 @@ func TestCSSPrefixedNamespaceResolutionInsideHasRelativeSelectors(t *testing.T) 
 	htmlOnlyAnchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Namespace: "urn:svg"}
 	appendChildren(htmlOnlyAnchor, &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"})
 
-	rules := parseCSS(\`@namespace svg "urn:svg";
+	rules := parseCSS(`@namespace svg "urn:svg";
 		@namespace xlink "urn:xlink";
 		section:has(> svg|rect) { color: red; }
 		section:has(> .wrapper svg|rect) { color: blue; }
@@ -16558,7 +16558,7 @@ func TestCSSPrefixedNamespaceResolutionInsideHasRelativeSelectors(t *testing.T) 
 		section:has(> :is([xlink|href])) { color: purple; }
 		section:has(> :is(sVg|rect)) { color: orange; }
 		section:has(> missing|rect) { color: black; }
-		section:has(> :is(XLINK|href)) { color: gray; }\`, 0)
+		section:has(> :is(XLINK|href)) { color: gray; }`, 0)
 	if len(rules) != 7 {
 		t.Fatalf("parseCSS returned %d rules, want 7", len(rules))
 	}
