@@ -4021,3 +4021,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No implementation defect demonstrated; `css.go` unchanged.
 - [ ] Go CI [50420561435](https://github.com/jilieryuyi/go-headless/actions/runs/50420561435) and CSS fuzz [50420561476](https://github.com/jilieryuyi/go-headless/actions/runs/50420561476) queued; local Go tests/vet not run. CI does not block Stage 410.
 - Detailed record: [409-stage-2-css-custom-property-multi-level-inheritance-recovery.md](development/409-stage-2-css-custom-property-multi-level-inheritance-recovery.md).
+
+
+### Stage 410 — CSS var() empty fallback and empty custom-property values
+**Status: PLANNED**
+
+- [x] Audit resolver behavior for empty fallback arguments versus present empty custom-property values.
+- [ ] Add resolver and computed-style regression tests in root `css_test.go`.
+- [ ] Fix only demonstrated defects; record local tests and CI/fuzz separately. CI does not block Stage 411.
+- Detailed record: [410-stage-2-css-var-empty-fallback-semantics.md](development/410-stage-2-css-var-empty-fallback-semantics.md).
