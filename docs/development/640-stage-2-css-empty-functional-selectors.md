@@ -1,6 +1,6 @@
 # Stage 640 — CSS :empty through functional selectors
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; CORRECTED AFTER FIRST CI FAILURE; VALIDATION PENDING**
 
 ## Goal
 
@@ -25,9 +25,10 @@ Lock down the supported `:empty` semantics through the selector parser, matcher,
 
 ## Implementation commit
 
-- Test commit: `f429a50a8514fd92958e1c46570c3b5b540b5ecf`.
+- Initial test commit: `f429a50a8514fd92958e1c46570c3b5b540b5ecf`.
+- Corrected test commit: `9953dc9da04d61a22624ef17d2eb6ae9cedf4978`.
 - No production change was made: the current matcher already implements the intended empty-element child-node boundary; this increment adds end-to-end regression protection.
 
 ## Validation
 
-Pending exact-head local/CI checks. Do not treat implementation as validated until checks for the exact relevant commit complete successfully.
+The first Go CI run (`50460562000`) found five incorrect test expectations for the engine's default computed values (`color: black` and `background-color: transparent`); the fixtures were corrected in `9953dc9da04d61a22624ef17d2eb6ae9cedf4978`. Exact-head rerun pending. Do not treat implementation as validated until checks for the exact relevant commit complete successfully.
