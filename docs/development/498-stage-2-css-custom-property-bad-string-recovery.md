@@ -23,4 +23,4 @@ Fix the remaining computed custom-property inheritance failures for values conta
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; INTEGRATION VALIDATION STILL FAILS. Do not mark complete until the existing computed-style inheritance regressions pass.
