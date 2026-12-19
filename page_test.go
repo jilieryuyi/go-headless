@@ -609,6 +609,8 @@ func TestPageEvalDOMMutationAndRecovery(t *testing.T) {
 		changes++
 		if doc != page.Document() { t.Error("Eval OnChange received a non-active document") }
 	})
+	if _, err := page.Eval(context.Background(), "document.title"); err != nil { t.Fatal(err) }
+	if changes != 0 { t.Fatalf("read-only Eval triggered %d OnChange callbacks, want 0", changes) }
 	if _, err := page.Eval(context.Background(), "document.getElementById('target').setAttribute('data-eval', 'yes')"); err != nil {
 		t.Fatal(err)
 	}
@@ -649,4 +651,27 @@ func TestPageEvalContextCancellationAndRuntimeRecovery(t *testing.T) {
 	value, err := page.Eval(context.Background(), "40 + 2")
 	if err != nil { t.Fatalf("Eval after cancellation: %v", err) }
 	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval after cancellation = %v, want 42", value) }
+}
+
+
+func TestPageEvalRealmResetsAfterSuccessfulNavigation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/first" {
+			_, _ = w.Write([]byte(`<html><body><script>globalThis.onlyOnFirstPage = "first";</script></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><body></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	value, err := page.Eval(context.Background(), "onlyOnFirstPage")
+	if err != nil || fmt.Sprint(value) != "first" { t.Fatalf("first realm value = %v, err = %v", value, err) }
+	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil { t.Fatal(err) }
+	value, err = page.Eval(context.Background(), "typeof onlyOnFirstPage")
+	if err != nil || value != "undefined" { t.Fatalf("new realm typeof old global = %v, err = %v; want undefined", value, err) }
 }
