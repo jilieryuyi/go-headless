@@ -13413,3 +13413,52 @@ func TestCSSCustomPropertyCycleGraphFindsNestedReferenceAcrossCrossedDelimiters(
 		}
 	}
 }
+
+
+func TestCSSVarScannersIgnoreEscapedQuotesAndHexEscapesInsideStrings(t *testing.T) {
+	value := `"quoted \" var(--ghost) and \22 var(--ghost)" v\61r(--real)`
+	refs := cssCustomPropertyReferences(value)
+	if len(refs) != 1 || refs[0] != "--real" {
+		t.Fatalf("cssCustomPropertyReferences() = %#v, want [--real]", refs)
+	}
+	if !containsCSSVarFunction(value) {
+		t.Fatal("containsCSSVarFunction() = false, want true for escaped var() identifier")
+	}
+	custom := map[string]string{"--real": "green", "--ghost": "red"}
+	got, ok := resolveCSSVariables(value, custom, nil)
+	want := `"quoted \" var(--ghost) and \22 var(--ghost)" green`
+	if !ok || got != want {
+		t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
+	}
+}
+
+func TestCSSVarEscapedIdentifierAdjacentToCommentsHasConsistentDependencies(t *testing.T) {
+	value := `"var(--string-only)" /* var(--comment-only) */ v\61r/**/(--actual)`
+	refs := cssCustomPropertyReferences(value)
+	if len(refs) != 1 || refs[0] != "--actual" {
+		t.Fatalf("cssCustomPropertyReferences() = %#v, want [--actual]", refs)
+	}
+	if !containsCSSVarFunction(value) {
+		t.Fatal("containsCSSVarFunction() = false, want true")
+	}
+	custom := map[string]string{"--actual": "navy"}
+	got, ok := resolveCSSVariables(value, custom, nil)
+	want := `"var(--string-only)"  navy`
+	if !ok || got != want {
+		t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
+	}
+}
+
+func TestCSSVarHexEscapesDoNotExposeStringContentsAsDependencies(t *testing.T) {
+	value := `"prefix \5c 22 var(--hidden) suffix" var(--visible)`
+	refs := cssCustomPropertyReferences(value)
+	if len(refs) != 1 || refs[0] != "--visible" {
+		t.Fatalf("cssCustomPropertyReferences() = %#v, want [--visible]", refs)
+	}
+	custom := map[string]string{"--hidden": "red", "--visible": "blue"}
+	got, ok := resolveCSSVariables(value, custom, nil)
+	want := `"prefix \5c 22 var(--hidden) suffix" blue`
+	if !ok || got != want {
+		t.Errorf("resolveCSSVariables() = (%q, %v), want (%q, true)", got, ok, want)
+	}
+}
