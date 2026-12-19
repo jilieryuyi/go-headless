@@ -6760,3 +6760,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted stable canonical serialization across three cycles, matching, specificity, and computed style.
 - [ ] Exact-head Go [50456394430](https://github.com/jilieryuyi/go-headless/actions/runs/50456394430) and CSS Fuzz [50456394446](https://github.com/jilieryuyi/go-headless/actions/runs/50456394446) queued at inspection.
 - Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](development/616-stage-2-css-selector-serialization-idempotence.md).
+
+
+### Stage 618 — :nth-last-child() nested forgiving-filter round-trip
+**Status: PLANNED**
+
+- [x] Identified the symmetric last-child filter case after Stage 617's nth-child coverage.
+- [ ] Add colocated invalid-UTF-8 nested \`:is()\` filter coverage.
+- [ ] Verify reverse sibling counting, serialization round-trip, specificity, and computed style.
+- Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](development/618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
