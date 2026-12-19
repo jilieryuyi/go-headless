@@ -5807,3 +5807,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 559 Go [50448655966](https://github.com/jilieryuyi/go-headless/actions/runs/50448655966): queued; CSS Fuzz [50448655986](https://github.com/jilieryuyi/go-headless/actions/runs/50448655986): in progress.
 - Stage 560 Go [50448743486](https://github.com/jilieryuyi/go-headless/actions/runs/50448743486): queued; CSS Fuzz [50448743485](https://github.com/jilieryuyi/go-headless/actions/runs/50448743485): queued.
 - Stages 559–560 remain validation-pending; CI delays do not block Stage 561.
+
+ 
+### Stage 561 — `:nth-last-child()` specificity with nested `:has()`
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed Stage 559–560 coverage and current nth-child specificity handling.
+- [x] Planned nested `:has()`, `:is()`, and `:where()` cases inside nth-last-child selector arguments.
+- [ ] Add colocated regression cases in root `css_test.go`; change production code only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 562 regardless of CI queue/failure.
+- Detailed record: [561-stage-2-css-has-nth-last-child-specificity.md](development/561-stage-2-css-has-nth-last-child-specificity.md).
+
