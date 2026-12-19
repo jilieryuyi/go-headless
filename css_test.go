@@ -19280,8 +19280,7 @@ func TestCSSFunctionalAttributeSelectorRoundTrip(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-			tc.child.Parent = parent
-			parent.FirstChild = tc.child
+			parent.AppendChild(tc.child)
 			rules := parseCSS(namespaces+tc.selector+` { color: red; }`, 0)
 			if len(rules) != 1 || !rules[0].selectors[0].matches(parent) {
 				t.Fatalf("original selector %q did not parse and match", tc.selector)
@@ -19427,8 +19426,7 @@ func TestCSSAttributeNamespaceAliasRoundTrip(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-			tc.child.Parent = parent
-			parent.FirstChild = tc.child
+			parent.AppendChild(tc.child)
 			rules := parseCSS(namespaces+tc.selector+` { color: red; }`, 0)
 			if len(rules) != 1 || !rules[0].selectors[0].matches(parent) {
 				t.Fatalf("original selector %q did not match", tc.selector)
