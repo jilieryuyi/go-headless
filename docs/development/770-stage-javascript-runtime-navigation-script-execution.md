@@ -1,6 +1,6 @@
 # Stage 770 — JavaScript runtime and navigation script execution
 
-**Status: PLANNED — implementation not started**
+**Status: IMPLEMENTED — exact-head CI verification pending**
 
 ## Context
 
@@ -10,27 +10,27 @@ The repository currently targets Go 1.23 and requires CGO-disabled builds on Lin
 
 ## Scope and acceptance criteria
 
-- [ ] Add a small internal JavaScript runtime adapter with one runtime instance per Page navigation/document; do not expose the third-party runtime in the public API.
-- [ ] Pin a Go 1.23-compatible, pure-Go runtime revision and record the rationale/version in go.mod and architecture docs.
-- [ ] Execute supported classic JavaScript scripts in document order after HTML parsing and before Page.OnLoad.
-- [ ] Support inline classic scripts and same-origin/HTTP(S) external classic scripts through the page HTTP client; bound source bytes and respect navigation context cancellation.
-- [ ] Route external script requests through the existing Page.OnRequest hook with independent readable request/response snapshots.
-- [ ] Provide a deliberately small DOM bridge: document lookup/query, element attributes/text/HTML and supported mutation operations; mutation must continue to trigger Page.OnChange.
-- [ ] Define behavior for unsupported module scripts, invalid script MIME types, and script runtime errors. Do not silently claim unsupported scripts executed.
-- [ ] Prevent a failed script from corrupting the previous committed page document; document the chosen navigation error behavior.
-- [ ] Add colocated regression tests: script execution/lifecycle/network tests in page_test.go; DOM bridge and script-driven mutation tests in document_test.go.
-- [ ] Move OnLoad dispatch until all supported blocking scripts for the navigation have completed.
-- [ ] Document the runtime boundary, supported script subset, error handling and remaining browser semantics in README.md and docs/architecture.md.
+- [x] Add an internal JavaScript runtime adapter with one runtime instance per Page navigation/document; do not expose the third-party runtime in the public API.
+- [x] Pin Goja `v0.0.0-20250630131328-58d95d85e994` (module Go 1.20, pure Go) while retaining this project's Go 1.23 directive.
+- [x] Execute supported classic JavaScript scripts sequentially in document order after HTML parsing and before Page.OnLoad.
+- [x] Support inline and HTTP(S) external classic scripts through the page HTTP client; bound source bytes and respect navigation context cancellation.
+- [x] Route external script requests through Page.OnRequest with independent readable request/response snapshots.
+- [x] Provide a deliberately small DOM bridge: document lookup/query, element attributes/text/HTML; JS mutations use public Element methods and are queued for Page.OnChange after document commit.
+- [x] Reject module scripts explicitly; ignore non-executable data-block MIME types; return contextual navigation errors for script runtime failures.
+- [x] Keep the previous committed page state intact until parsing and supported script execution succeed.
+- [x] Add colocated regression tests in page_test.go and document_test.go for inline/external execution, DOM access/mutation, OnRequest, OnLoad ordering, module rejection and script errors.
+- [x] Move OnLoad dispatch until all supported classic scripts have completed.
+- [x] Document the runtime boundary, supported script subset, error handling and remaining browser semantics in README.md and docs/architecture.md.
 
 ## Implementation sequence
 
 1. [x] Inspect the current Go version, Page navigation flow, DOM API, existing event hooks and CI requirements.
 2. [x] Archive this plan and update the master plan / roadmap before implementation.
-3. [ ] Add the pinned runtime dependency and internal runtime adapter with context cancellation and execution limits.
-4. [ ] Add script extraction, source loading and ordered execution; keep external script requests within the existing network hook pipeline.
-5. [ ] Add minimal document/element bindings and ensure JS-originated DOM changes use public mutation methods.
-6. [ ] Add colocated tests for execution order, DOM mutation, external resource hook, cancellation, errors and OnLoad ordering.
-7. [ ] Update architecture and public documentation; clearly list unsupported script features.
+3. [x] Add the pinned runtime dependency and internal runtime adapter with context cancellation and execution limits.
+4. [x] Add script extraction, external source loading and sequential execution; keep external script requests within the existing network hook pipeline.
+5. [x] Add minimal document/element bindings and ensure JS-originated DOM changes use public mutation methods.
+6. [x] Add colocated tests for inline/external execution, DOM mutation, request hook and OnLoad ordering; [ ] add context interruption regression coverage.
+7. [x] Update architecture and public documentation; clearly list unsupported script features.
 8. [ ] Run focused tests, CGO_ENABLED=0 go test ./..., and CGO_ENABLED=0 go vet ./...; record CI status and continue independent of CI failures.
 
 ## Design constraints and non-goals
