@@ -6020,11 +6020,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 572 remains validation-pending; continue Stage 573 regardless of CI delays.
 
 ### Stage 573 — Functional namespace selector comments
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed namespace composition inside functional selector arguments and relative selectors.
-- [x] Planned nested `:is()`, `:where()`, `:not()`, nth-child `of`, and `:has()` namespace comment cases.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Verified existing `TestCSSFunctionalNamespaceCommentBoundariesPreserveNestedBindings` covers comment-bearing namespace attributes in `:is()`, `:where()`, `:not()`, nth-child, and `:has()` contexts.
+- [x] Added `TestCSSFunctionalNamespaceCommentSpecificity` in root `css_test.go` to assert specificity across these functional compositions.
+- [x] No production change indicated; namespace propagation and comment normalization cover the tested contexts.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 574 regardless of CI queue/failure.
 - Detailed record: [573-stage-2-css-functional-namespace-comments.md](development/573-stage-2-css-functional-namespace-comments.md).
+
+
+### CI update — Stage 573
+- Go [50449893709](https://github.com/jilieryuyi/go-headless/actions/runs/50449893709): queued.
+- CSS relative-selector Fuzz [50449893703](https://github.com/jilieryuyi/go-headless/actions/runs/50449893703): queued.
+- Stage 573 remains validation-pending; continue Stage 574 regardless of CI delays.
+
+### Stage 574 — Attribute namespace name normalization
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed namespace-qualified attribute matching and existing case-sensitivity coverage.
+- [x] Planned mixed-case and escaped local-name cases with comment boundaries.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 575 regardless of CI queue/failure.
+- Detailed record: [574-stage-2-css-attribute-namespace-name-normalization.md](development/574-stage-2-css-attribute-namespace-name-normalization.md).
