@@ -29987,3 +29987,82 @@ func TestCSSDirAutoLiveDeepDescendantFirstStrongMutation(t *testing.T) {
 	require(":dir(ltr)", auto, false)
 	require("section:has(> div#deep-mutation-auto:dir(rtl))", scope, true)
 }
+
+
+func TestCSSDirAutoLiveTextNodeStructureMutation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="text-structure-scope">
+			<div id="text-structure-auto" dir="auto">
+				<span id="text-structure-first">123 !!!</span>
+				<span id="text-structure-later">English</span>
+			</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#text-structure-auto")
+	first := findCSSMatch(doc.root, "#text-structure-first")
+	later := findCSSMatch(doc.root, "#text-structure-later")
+	scope := findCSSMatch(doc.root, "#text-structure-scope")
+	if auto == nil || first == nil || later == nil || scope == nil ||
+		first.FirstChild == nil || first.FirstChild.Type != xhtml.TextNode {
+		t.Fatal("text-node structure mutation fixtures not found")
+	}
+	originalNeutral := first.FirstChild
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+
+	require(":dir(ltr)", auto, true)
+	require("div:is(:dir(ltr))", auto, true)
+	require("div:not(:dir(rtl))", auto, true)
+	require("section:has(> div#text-structure-auto:dir(ltr))", scope, true)
+
+	insertedRTL := &xhtml.Node{Type: xhtml.TextNode, Data: "שלום"}
+	auto.InsertBefore(insertedRTL, later)
+	require(":dir(rtl)", auto, true)
+	require("section:has(> div#text-structure-auto:dir(rtl))", scope, true)
+
+	auto.RemoveChild(insertedRTL)
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", auto, false)
+
+	replacementRTL := &xhtml.Node{Type: xhtml.TextNode, Data: "שלום"}
+	first.InsertBefore(replacementRTL, originalNeutral)
+	first.RemoveChild(originalNeutral)
+	require(":dir(rtl)", auto, true)
+
+	empty := &xhtml.Node{Type: xhtml.TextNode, Data: ""}
+	first.InsertBefore(empty, replacementRTL)
+	first.RemoveChild(replacementRTL)
+	first.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "123"})
+	first.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: " !!! "})
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", auto, false)
+
+	laterRTL := &xhtml.Node{Type: xhtml.TextNode, Data: "שלום"}
+	later.RemoveChild(later.FirstChild)
+	later.AppendChild(laterRTL)
+	earlierLTR := &xhtml.Node{Type: xhtml.TextNode, Data: "English"}
+	auto.InsertBefore(earlierLTR, later)
+	require(":dir(ltr)", auto, true)
+	require("div:is(:dir(ltr))", auto, true)
+	require("div:not(:dir(rtl))", auto, true)
+
+	auto.RemoveChild(earlierLTR)
+	later.RemoveChild(laterRTL)
+	first.RemoveChild(empty)
+	first.RemoveChild(first.FirstChild)
+	first.RemoveChild(first.FirstChild)
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", auto, false)
+	require("section:has(> div#text-structure-auto:dir(ltr))", scope, true)
+}
