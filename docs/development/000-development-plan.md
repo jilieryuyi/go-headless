@@ -3713,3 +3713,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact-head Go [50432565348](https://github.com/jilieryuyi/go-headless/actions/runs/50432565348) and CSS fuzz [50432565671](https://github.com/jilieryuyi/go-headless/actions/runs/50432565671) queued; CI does not block Stage 489.
 - Detailed record: [488-stage-2-css-custom-property-cycle-graph-exhaustive.md](development/488-stage-2-css-custom-property-cycle-graph-exhaustive.md).
+
+
+## Incremental development plan — Stage 489
+
+### Stage 489 — Exhaustively verify nested fallback dependency edges
+**Status: PLANNED**
+
+- [ ] Enumerate all 512 three-node directed graphs with each edge nested inside a fallback.
+- [ ] Alternate comment-elided and escaped `var()` function identifiers; ensure missing outer references do not become graph edges.
+- [ ] Compare exact cycle membership with the independent reachability oracle.
+- [ ] Keep tests in root `css_test.go`; CI does not block Stage 490.
+- Detailed record: [489-stage-2-css-nested-fallback-cycle-graph-exhaustive.md](development/489-stage-2-css-nested-fallback-cycle-graph-exhaustive.md).
