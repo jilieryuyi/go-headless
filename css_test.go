@@ -12633,3 +12633,46 @@ func TestCSSInvalidVarConsumerUsesUnsetBehavior(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCascadePrecedesComputedValueInvalidation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#cascade-parent { --tone: blue; }
+			.lower-specificity { --tone: green; }
+			#specificity-invalid { --tone: var(--missing); color: var(--tone); }
+			.important-invalid { --tone: var(--missing) !important; }
+			#importance-invalid { --tone: green; color: var(--tone); }
+			.valid-lower { --tone: green; }
+			#valid-winner { --tone: orange; color: var(--tone); }
+		</style></head><body>
+			<div id="cascade-parent">
+				<p id="specificity-invalid" class="lower-specificity"></p>
+				<p id="importance-invalid" class="important-invalid"></p>
+				<p id="valid-winner" class="valid-lower"></p>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id string
+		want string
+	}{
+		{id: "specificity-invalid", want: "blue"},
+		{id: "importance-invalid", want: "blue"},
+		{id: "valid-winner", want: "orange"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get("--tone"); !ok || got != tc.want {
+			t.Errorf("#%s --tone = %q (present=%v), want %q", tc.id, got, ok, tc.want)
+		}
+		if got, ok := style.Get("color"); !ok || got != tc.want {
+			t.Errorf("#%s color = %q (present=%v), want %q", tc.id, got, ok, tc.want)
+		}
+	}
+}
