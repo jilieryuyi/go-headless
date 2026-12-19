@@ -10686,15 +10686,18 @@ func TestCSSVarBackedOverflowShorthandValidatesAfterSubstitution(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id, x, y string
+		id, x, y, shorthand string
 	}{
-		{id: "valid", x: "hidden", y: "auto"},
-		{id: "invalid", x: "clip", y: "visible"},
-		{id: "important", x: "hidden", y: "scroll"},
+		{id: "valid", x: "hidden", y: "auto", shorthand: "hidden scroll"},
+		{id: "invalid", x: "clip", y: "visible", shorthand: "visible"},
+		{id: "important", x: "hidden", y: "scroll", shorthand: "hidden scroll"},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
 		if err != nil {
 			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get("overflow"); !ok || got != tc.shorthand {
+			t.Errorf("#%s overflow = %q (present=%v), want %q", tc.id, got, ok, tc.shorthand)
 		}
 		for property, want := range map[string]string{"overflow-x": tc.x, "overflow-y": tc.y} {
 			if got, ok := style.Get(property); !ok || got != want {
