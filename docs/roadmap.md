@@ -3787,7 +3787,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover escaped whitespace and escaped parentheses accepted by unquoted namespace URL tokens.
 - [x] Reject raw whitespace, quotes, parentheses, and control characters.
 - [ ] Keep tests colocated in `css_test.go`.
-- [ ] Record exact-head tests, vet, cross-platform CI, and namespace fuzz results; Go CI [50417333237](https://github.com/jilieryuyi/go-headless/actions/runs/50417333237) and CSS fuzz workflow [50417333227](https://github.com/jilieryuyi/go-headless/actions/runs/50417333227) are queued. CI does not block Stage 395.
+- [x] Record prior namespace fuzz success: Stage 393 run [50416967310](https://github.com/jilieryuyi/go-headless/actions/runs/50416967310).
+- [ ] Record exact-head tests, vet, and cross-platform CI; Stage 394 Go run [50417333237](https://github.com/jilieryuyi/go-headless/actions/runs/50417333237) is queued. CI does not block Stage 395.
 - Detailed record: [394-stage-2-css-namespace-url-token-validation-matrix.md](development/394-stage-2-css-namespace-url-token-validation-matrix.md).
 
 ### Stage 393 — Correct namespace token-scan variable scopes
