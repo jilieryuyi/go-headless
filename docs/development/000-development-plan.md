@@ -3187,3 +3187,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated valid/invalid prefix regressions in `css_test.go` (`dcf61c6`).
 - [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `dcf61c6f420083f695aabc60f38e2cbafb873ff3`; CI does not block Stage 389.
 - Detailed record: [388-stage-2-css-namespace-prefix-start-validation.md](388-stage-2-css-namespace-prefix-start-validation.md).
+
+
+### Stage 389 — Tokenize escaped namespace URL function names
+
+- [x] Audit literal-only URL function detection and identify escaped function-name incompatibility.
+- [ ] Recognize URL functions using decoded CSS identifier tokens.
+- [ ] Add colocated escaped-function and lookalike regressions in `css_test.go`.
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 390.
+- Detailed record: [389-stage-2-css-namespace-url-function-tokenization.md](389-stage-2-css-namespace-url-function-tokenization.md).
