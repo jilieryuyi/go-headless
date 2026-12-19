@@ -20026,3 +20026,47 @@ func TestCSSAttributeInvalidUTF8Handling(t *testing.T) {
 		t.Errorf("replacement-rune round-trip selector %q did not match", serialized)
 	}
 }
+
+
+func TestCSSAttributeInvalidUTF8AndReplacementRoundTrip(t *testing.T) {
+	const replacement = "�"
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{
+			Key: "data" + replacement + "name",
+			Val: "value" + replacement,
+		}},
+	}
+	for _, selector := range []string{
+		`[data\0 name="value\0 "]`,
+		`[data\110000 name="value\110000 "]`,
+		`[data�name="value�"]`,
+	} {
+		parsed := parseSelectorList(selector)
+		if len(parsed) != 1 || !parsed[0].matches(node) {
+			t.Fatalf("replacement-rune selector %q did not parse and match", selector)
+		}
+		serialized := serializeCSSSelectorList(parsed)
+		reparsed := parseSelectorList(serialized)
+		if len(reparsed) != 1 || !reparsed[0].matches(node) {
+			t.Errorf("replacement-rune round-trip %q did not match", serialized)
+		}
+		if got, want := selectorSpecificity(reparsed[0]), selectorSpecificity(parsed[0]); got != want {
+			t.Errorf("replacement-rune round-trip specificity = %+v, want %+v", got, want)
+		}
+	}
+
+	invalidName := string([]byte{'[', 'd', 'a', 't', 'a', 0xff, ']'})
+	invalidValueBytes := append([]byte(`[data-value="`), 0xff)
+	invalidValue := string(append(invalidValueBytes, []byte(`"]`)...))
+	for _, malformed := range []string{invalidName, invalidValue} {
+		selectors := parseSelectorList(malformed)
+		if len(selectors) > 0 && selectors[0].matches(node) {
+			t.Errorf("invalid UTF-8 selector %q unexpectedly matched", malformed)
+		}
+		if matchesCSSCompound(node, malformed) {
+			t.Errorf("matchesCSSCompound accepted invalid UTF-8 selector %q", malformed)
+		}
+	}
+}
