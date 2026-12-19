@@ -25,9 +25,9 @@ Recognize the CSS `url()` function by its decoded CSS identifier, not only by a 
 - [x] Audit literal-only URL function detection and identify escaped function-name incompatibility.
 - [x] Recognize URL functions using decoded CSS identifier tokens (`70333f2`, scanner correction `81120c1`).
 - [x] Add colocated escaped-function and lookalike regressions in `css_test.go` (`63d653f`).
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing for test head `1ea77361da0a24819005854f93986cfaa08514b6`; Go run `50416192689` and CSS fuzz run `50416192748` are queued.
+- [ ] Exact-head CI run `50416180702` for the subsequent Stage 389 regression-test head failed `go test ./...` on Ubuntu and Windows. The failures exposed pre-existing namespace parser dispatch/semicolon handling gaps; the corrective parser change is tracked in Stage 390 (`a83136b`). Revalidation is queued in Go run `50416411408` and CSS fuzz run `50416411411`.
 - [x] Update plan, roadmap, and this record with implementation/test commits; validation remains pending.
 
 ## Status
 
-IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head validation pending. Stage 388 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; initial exact-head CI exposed parser defects and is not accepted. A corrective parser change is committed under Stage 390; exact-head revalidation remains pending.
