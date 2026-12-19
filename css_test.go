@@ -10094,3 +10094,43 @@ func TestCSSFallbackOnlyCustomPropertyCycleAllowsOuterUseSiteRecovery(t *testing
 		}
 	}
 }
+
+
+func TestCSSInvalidWinningCustomPropertyUsesInheritedValue(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#root { --tone: teal; --accent: orange; }
+			.scope #specificity { --tone: navy; }
+			#specificity { --tone: var(--missing-specificity); }
+			#source-order { --tone: navy; }
+			#source-order { --tone: var(--missing-order); }
+			#important { --tone: navy; }
+			#important { --tone: var(--missing-important) !important; }
+			#explicit-inherit { --tone: inherit; }
+			#specificity, #source-order, #important, #explicit-inherit {
+				color: var(--tone);
+			}
+		</style></head><body>
+			<div id="root" class="scope">
+				<p id="specificity"></p>
+				<p id="source-order"></p>
+				<p id="important"></p>
+				<p id="explicit-inherit"></p>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, selector := range []string{"#specificity", "#source-order", "#important", "#explicit-inherit"} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
+		for property, want := range map[string]string{"--tone": "teal", "color": "teal", "--accent": "orange"} {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("%s %s = %q (present %v), want inherited/retained %q", selector, property, got, ok, want)
+			}
+		}
+	}
+}
