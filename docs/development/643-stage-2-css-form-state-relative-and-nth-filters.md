@@ -51,3 +51,9 @@ Exact-head Go and CSS fuzz CI pending.
 - [x] Go tests and `go vet` passed on Ubuntu, macOS, and Windows for corrected commit `e60e810a` (run `50461144084`).
 - [x] Relative-selector, CSS comment-removal, and custom-property cycle fuzz steps passed in run `50461144025`.
 - [ ] CSS declaration-scanner and namespace-at-rule fuzz steps were still running at last check.
+
+
+## Fuzz validation update
+
+- [x] Relative-selector, CSS comment-removal, custom-property cycle graph, and declaration-scanner fuzz steps passed.
+- [ ] Namespace at-rule fuzz step was still running at last check.
