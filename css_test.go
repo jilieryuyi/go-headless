@@ -18594,3 +18594,64 @@ func TestCSSHTMLAndForeignAttributeCaseCascade(t *testing.T) {
 		t.Error("MathML uppercase MATHVARIANT selector unexpectedly matched lowercase mathvariant")
 	}
 }
+
+
+// TestCSSWildcardAndEmptyAttributeNamespaceCascade verifies wildcard,
+// empty, and named namespaces match the correct attributes and cascade.
+func TestCSSWildcardAndEmptyAttributeNamespaceCascade(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Attr: []xhtml.Attribute{
+			{Namespace: "urn:xlink", Key: "href", Val: "#linked"},
+			{Namespace: "urn:custom", Key: "href", Val: "#custom"},
+			{Key: "href", Val: "#plain"},
+		},
+	}
+	namespacedOnly := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Attr: []xhtml.Attribute{
+			{Namespace: "urn:xlink", Key: "href", Val: "#linked"},
+			{Namespace: "urn:custom", Key: "href", Val: "#custom"},
+		},
+	}
+	rules := parseCSS(
+		`@namespace xlink "urn:xlink"; @namespace custom "urn:custom";`+
+			`[*|href] { color: red; }`+
+			`[|href] { background-color: blue; }`+
+			`[xlink|href] { border-color: red; }`+
+			`[custom|href] { border-color: blue; }`+
+			`[href] { outline-color: purple; }`,
+		0,
+	)
+	if len(rules) != 5 {
+		t.Fatalf("parseCSS returned %d rules, want 5", len(rules))
+	}
+	for i, rule := range rules {
+		if !rule.selectors[0].matches(node) {
+			t.Errorf("selector %q did not match node containing all three href attributes", rule.selectors[0].parts)
+		}
+		if got := selectorSpecificity(rule.selectors[0]); got != (cssSpecificity{classes: 1}) {
+			t.Errorf("specificity for %q = %+v, want one class component", rule.selectors[0].parts, got)
+		}
+		_ = i
+	}
+	if !rules[0].selectors[0].matches(namespacedOnly) {
+		t.Error("wildcard namespace selector did not match namespaced attributes")
+	}
+	if rules[1].selectors[0].matches(namespacedOnly) || rules[4].selectors[0].matches(namespacedOnly) {
+		t.Error("empty/unprefixed namespace selector matched a namespaced-only node")
+	}
+	style := computeNodeStyle(node, rules)
+	for property, want := range map[string]string{
+		"color": "red",
+		"background-color": "blue",
+		"border-color": "blue",
+		"outline-color": "purple",
+	} {
+		if got := style[property]; got != want {
+			t.Errorf("%s = %q, want %q", property, got, want)
+		}
+	}
+}
