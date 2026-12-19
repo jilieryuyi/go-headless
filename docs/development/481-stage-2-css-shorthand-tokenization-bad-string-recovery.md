@@ -19,7 +19,9 @@ Make the shared CSS component-value whitespace tokenizer recover from bad-string
 - [x] Fix `css.go`: end the bad-string quote state and reprocess the newline through normal top-level whitespace handling.
 - [x] Preserve escaped-newline handling and ordinary quoted-string grouping in explicit regression cases.
 - [ ] Focused/full tests and vet not independently run in this environment.
-- [ ] Exact test-head `340f5121c455d3ee03255deb7dad28e5a32fd5a7`: Go [50430991495](https://github.com/jilieryuyi/go-headless/actions/runs/50430991495) queued; CSS fuzz [50430991536](https://github.com/jilieryuyi/go-headless/actions/runs/50430991536) queued.
+- [ ] Focused/full tests and vet remain unverified outside CI.
+- [x] Exact test-head `340f5121c455d3ee03255deb7dad28e5a32fd5a7`: CSS fuzz [50430991536](https://github.com/jilieryuyi/go-headless/actions/runs/50430991536) passed.
+- [ ] Go [50430991495](https://github.com/jilieryuyi/go-headless/actions/runs/50430991495) remains queued.
 
 ## Status
 
