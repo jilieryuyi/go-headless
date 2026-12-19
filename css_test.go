@@ -13655,7 +13655,8 @@ func TestCSSSplitWhitespaceResumesAfterBadStringNewlines(t *testing.T) {
 			if got, wantValue := expanded["margin-right"], "calc(1px + 2px)"; got != wantValue {
 				t.Errorf("expanded margin-right = %q, want %q (expanded=%#v)", got, wantValue, expanded)
 			}
-			if got, wantValue := expanded["margin-bottom"], `"broken`; got != wantValue {
+			// Three-value margin syntax maps the third component to the bottom side.
+			if got, wantValue := expanded["margin-bottom"], "3px"; got != wantValue {
 				t.Errorf("expanded margin-bottom = %q, want %q (expanded=%#v)", got, wantValue, expanded)
 			}
 		})
@@ -13664,7 +13665,8 @@ func TestCSSSplitWhitespaceResumesAfterBadStringNewlines(t *testing.T) {
 	t.Run("escaped newline remains in string", func(t *testing.T) {
 		source := string([]byte{'\\', '\n'})
 		source = `"kept` + source + `together" 2px`
-		want := []string{source[:len(source)-5], "2px"}
+		// The escaped newline stays in the string, so its closing quote is part of the token.
+		want := []string{source[:len(source)-4], "2px"}
 		if got := splitCSSWhitespace(source); !reflect.DeepEqual(got, want) {
 			t.Errorf("splitCSSWhitespace() = %#v, want %#v", got, want)
 		}
