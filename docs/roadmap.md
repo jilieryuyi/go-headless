@@ -4983,7 +4983,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 503 — Preserve escaped tokens in CSS border shorthand classification
-**Status: IN PROGRESS**
+**Status: TEST FIXTURE CORRECTIONS APPLIED; VALIDATION PENDING**
+
+- [x] Identified that escaped dimensions such as `2p\\78 solid` require a second whitespace separator: the first space terminates the hex escape and is not a token separator.
+- [x] Corrected the `isCSSBorderWidthComponent` expectation for escaped `inherit`: it is a CSS-wide keyword, not a width component.
+- [x] Kept regressions in root `css_test.go`; no production decoder change was needed for these token-boundary cases.
+- [ ] Exact-head Go [50437209899](https://github.com/jilieryuyi/go-headless/actions/runs/50437209899) and CSS Fuzz [50437209931](https://github.com/jilieryuyi/go-headless/actions/runs/50437209931) pending.
+- CI failures do not block Stage 504.
+- Detailed record: [503-stage-2-css-border-shorthand-escaped-token-classification.md](development/503-stage-2-css-border-shorthand-escaped-token-classification.md).
 
 - [ ] Reproduce direct and variable-substituted escaped width keywords/dimensions.
 - [ ] Verify hexadecimal escape terminators, escaped whitespace, and malformed-token rejection.
