@@ -3866,6 +3866,7 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Add colocated coverage for namespace-qualified attributes inside :is(), :where(), :not(), and :nth-child(... of ...).
 - [x] Verify default element namespace does not leak into unprefixed attribute selectors.
 - [x] Keep all CSS namespace tests in root css_test.go beside css.go.
-- [ ] Verify exact-head Go tests on Ubuntu/Windows/macOS and CSS Fuzz.
+- [x] Exact-head Go [50439309846](https://github.com/jilieryuyi/go-headless/actions/runs/50439309846): Ubuntu and Windows passed; macOS remained queued at last check.
+- [ ] CSS Fuzz [50439259609](https://github.com/jilieryuyi/go-headless/actions/runs/50439259609) remains in progress.
 - [ ] Continue independent CSS parser/resolver work regardless of CI failures.
 - Detailed record: [509-stage-2-css-namespace-attribute-functional-context.md](509-stage-2-css-namespace-attribute-functional-context.md).

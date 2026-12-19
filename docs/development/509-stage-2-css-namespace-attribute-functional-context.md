@@ -20,3 +20,6 @@ Verify that stylesheet namespace bindings survive nested functional pseudo-class
 ## Status
 
 IMPLEMENTED; CI VALIDATION PENDING. CI failures do not block Stage 510.
+
+- [x] Exact-head Go run [50439309846](https://github.com/jilieryuyi/go-headless/actions/runs/50439309846): Ubuntu and Windows passed; macOS remained queued at last check.
+- [ ] CSS Fuzz run [50439259609](https://github.com/jilieryuyi/go-headless/actions/runs/50439259609) is still running.
