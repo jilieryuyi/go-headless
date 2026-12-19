@@ -29688,3 +29688,79 @@ func TestCSSDirAutoNestedContentEditableReparenting(t *testing.T) {
 	require(":dir(ltr)", inner, true)
 	require("section:has(> div#outer-editable:dir(rtl))", scope, false)
 }
+
+
+func TestCSSDirAutoLiveSiblingReorderFirstStrongPrecedence(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="dir-reorder-scope">
+			<div id="dir-reorder-auto" dir="auto">
+				<span id="dir-reorder-rtl">שלום</span>
+				<span id="dir-reorder-ltr">English</span>
+			</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#dir-reorder-auto")
+	rtl := findCSSMatch(doc.root, "#dir-reorder-rtl")
+	ltr := findCSSMatch(doc.root, "#dir-reorder-ltr")
+	scope := findCSSMatch(doc.root, "#dir-reorder-scope")
+	if auto == nil || rtl == nil || ltr == nil || scope == nil {
+		t.Fatal("sibling reorder directionality fixtures not found")
+	}
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+
+	require(":dir(rtl)", auto, true)
+	require(":dir(ltr)", auto, false)
+	require("div:is(:dir(rtl))", auto, true)
+	require("div:not(:dir(ltr))", auto, true)
+	require("section:has(> div#dir-reorder-auto:dir(rtl))", scope, true)
+
+	// Moving the existing LTR child before the RTL child changes the
+	// first strong character without changing either child's text.
+	auto.InsertBefore(ltr, rtl)
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", auto, false)
+	require("section:has(> div#dir-reorder-auto:dir(ltr))", scope, true)
+
+	auto.InsertBefore(rtl, ltr)
+	require(":dir(rtl)", auto, true)
+	require(":dir(ltr)", auto, false)
+
+	neutral := &xhtml.Node{Type: xhtml.ElementNode, Data: "span"}
+	neutral.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "123 !!!"})
+	auto.InsertBefore(neutral, rtl)
+	require(":dir(rtl)", auto, true)
+
+	// A valid nested direction attribute excludes its subtree from the
+	// ancestor scan, so the following LTR sibling becomes decisive.
+	boundary := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "dir", Val: "ltr"}},
+	}
+	auto.InsertBefore(boundary, rtl)
+	boundary.AppendChild(rtl)
+	require(":dir(ltr)", auto, true)
+	require("section:has(> div#dir-reorder-auto:dir(ltr))", scope, true)
+
+	boundary.Attr[0].Val = "invalid"
+	require(":dir(rtl)", auto, true)
+	require("section:has(> div#dir-reorder-auto:dir(rtl))", scope, true)
+
+	auto.RemoveChild(boundary)
+	auto.InsertBefore(rtl, ltr)
+	require(":dir(rtl)", auto, true)
+	require(":dir(ltr)", auto, false)
+	require("section:has(> div#dir-reorder-auto:dir(rtl))", scope, true)
+}
