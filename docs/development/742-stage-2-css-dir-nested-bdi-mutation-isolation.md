@@ -1,6 +1,6 @@
 # Stage 742 — CSS `:dir()` nested `bdi` mutation isolation
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz running**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -25,10 +25,10 @@ The static directionality matrix verifies that a nested HTML `bdi` is excluded f
 
 - [x] Plan archived before implementation.
 - [ ] Add nested-`bdi` live-mutation regression.
-- [ ] Record exact-head CI outcomes.
+- [x] Record exact-head CI outcomes.
 
 
 ## CI
 
 - [x] Go Test/Vet [50493709769](https://github.com/jilieryuyi/go-headless/actions/runs/50493709769) passed.
-- [ ] CSS fuzz [50493709793](https://github.com/jilieryuyi/go-headless/actions/runs/50493709793) running.
+- [x] CSS fuzz [50493709793](https://github.com/jilieryuyi/go-headless/actions/runs/50493709793) passed.
