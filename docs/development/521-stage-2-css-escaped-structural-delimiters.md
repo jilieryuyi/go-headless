@@ -19,7 +19,7 @@ Extend CSS selector parser regression coverage for escaped structural characters
 - [x] Kept all CSS tests in root `css_test.go` beside the CSS module tests.
 - [x] No production-code defect was demonstrated; production code was left unchanged.
 - [x] Inspected CI failure on run 50441386431: Go compilation stopped at a malformed escaped-comma fuzz seed (`css_test.go:3612`); corrected the seed on main.
-- [x] A subsequent CI attempt exposed a pre-existing malformed, redundant selector fixture at `css_test.go:4090`; removed the dead malformed statement, retaining the actual selector construction immediately below it.
+- [x] A subsequent CI attempt exposed a pre-existing malformed, redundant selector fixture at `css_test.go:4090`; removed the malformed redundant initializer and restored the remaining selector construction as a short declaration (`:=`).
 - [ ] Re-run focused/full Go tests and vet on the corrected HEAD; validation remains pending.
 - [ ] Inspect exact-commit CI; failures or queued jobs do not stop subsequent stages.
 
