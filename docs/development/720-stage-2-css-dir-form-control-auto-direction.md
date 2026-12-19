@@ -41,3 +41,10 @@ The directionality resolver already reads the `value` attribute for `input dir=a
 - [ ] Bounded CSS fuzz run [50488093620](https://github.com/jilieryuyi/go-headless/actions/runs/50488093620) remains in progress.
 
 - Follow-up type-token correction: `16fb18b9453c5f14d8120982e601154804919f70`; whitespace-invalid regression: `96b3df5dc2e7117d9fdc96f6c81439258a3da958`.
+
+
+## Latest validation checkpoint
+
+- [x] The intermediate follow-up test commit `27c0b7654b524139abf52549357234acd4beef33` passed Go Test/Vet on Ubuntu, macOS, and Windows in run [50488193726](https://github.com/jilieryuyi/go-headless/actions/runs/50488193726).
+- [ ] Latest implementation/test head `96b3df5dc2e7117d9fdc96f6c81439258a3da958` Go Test/Vet run [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) is in progress.
+- [ ] Latest CSS fuzz run [50488260340](https://github.com/jilieryuyi/go-headless/actions/runs/50488260340) is in progress.
