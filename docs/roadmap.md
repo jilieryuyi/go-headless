@@ -4679,3 +4679,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation mismatch was found.
 - [ ] Focused/full tests and vet not independently run; test-head `e8c59e31b574e85125604c3f999c49d8ad048eb7`: Go queued [50429509319](https://github.com/jilieryuyi/go-headless/actions/runs/50429509319); CSS has relative-selector fuzz queued [50429509356](https://github.com/jilieryuyi/go-headless/actions/runs/50429509356). CI does not block Stage 476.
 - Detailed record: [475-stage-2-css-crossed-delimiter-var-arguments.md](development/475-stage-2-css-crossed-delimiter-var-arguments.md).
+
+### Stage 476 — Align CSS escape consumption across var() token scanners
+**Status: PLANNED**
+
+- [ ] Audit escape consumption and quote-state handling across dependency discovery and runtime substitution.
+- [ ] Test escaped quotes, hexadecimal escapes, and escaped var() identifiers adjacent to strings/comments.
+- [ ] Verify runtime substitution and dependency-graph parity; keep tests in root `css_test.go`.
+- [ ] Fix implementation only if a focused regression demonstrates scanner divergence.
+- [ ] Record exact test-head CI; CI does not block Stage 477.
+- Detailed record: [476-stage-2-css-escape-token-scanner-parity.md](development/476-stage-2-css-escape-token-scanner-parity.md).
