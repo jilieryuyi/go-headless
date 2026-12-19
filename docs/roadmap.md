@@ -4061,3 +4061,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Graph and resolver canonicalization agree; no implementation change required.
 - [ ] Go CI [50421084146](https://github.com/jilieryuyi/go-headless/actions/runs/50421084146) and CSS fuzz [50421084206](https://github.com/jilieryuyi/go-headless/actions/runs/50421084206) queued; local tests/vet not run. CI does not block Stage 414.
 - Detailed record: [413-stage-2-css-escaped-custom-property-dependency-graph.md](development/413-stage-2-css-escaped-custom-property-dependency-graph.md).
+
+
+### Stage 414 — CSS comments inside var() argument names
+**Status: PLANNED**
+
+- [x] Stage 412 established comment-aware function tokenization and delimiter scanning; Stage 413 established escaped-name graph/resolver consistency.
+- [ ] Add root `css_test.go` regressions for comments around custom-property names and scanner/resolver agreement.
+- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 415.
+- Detailed record: [414-stage-2-css-comments-var-argument-names.md](development/414-stage-2-css-comments-var-argument-names.md).
