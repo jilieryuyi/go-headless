@@ -7043,3 +7043,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered direct matching plus nested :is(), :where(), and :not(), serialization, specificity, and computed-style application.
 - [ ] Exact-head Go tests/vet/CSS relative-selector fuzz validation pending.
 - [Stage 640 — CSS :empty through functional selectors](development/640-stage-2-css-empty-functional-selectors.md)
+
+### Stage 640 CI follow-up
+
+- [x] Corrected test expectations for default computed values after initial Go CI failure.
+- [ ] Corrected-head Go and CSS fuzz CI validation pending.
