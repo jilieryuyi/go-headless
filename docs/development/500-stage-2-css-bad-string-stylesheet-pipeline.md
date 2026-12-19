@@ -17,9 +17,11 @@ Diagnose and fix the remaining end-to-end failure where direct declaration parsi
 - [x] Stage 498 direct declaration-scanner tests pass, but exact-head Go [50434262042](https://github.com/jilieryuyi/go-headless/actions/runs/50434262042) still fails the existing end-to-end computed-style tests for bad-string custom-property inheritance.
 - [x] Stage 499 corrected invalid whitespace-separated var() fixtures and added explicit negative token-boundary tests.
 - [x] Added `TestCSSStylesheetParserKeepsBadStringCustomPropertyAndFollowingRules` to inspect the stylesheet-rule parser output independently of HTML document construction.
-- [x] Go [50434724370](https://github.com/jilieryuyi/go-headless/actions/runs/50434724370) passed the new stylesheet-rule and style-element extraction assertions, including simplified parent/child computed values, but the broader existing inheritance fixture still failed. Expanded the pipeline fixture to include the grandchild and sibling override cases. Latest Go [50434891325](https://github.com/jilieryuyi/go-headless/actions/runs/50434891325) and CSS Fuzz [50434891299](https://github.com/jilieryuyi/go-headless/actions/runs/50434891299) are running for the expanded case.
+- [x] Go [50434724370](https://github.com/jilieryuyi/go-headless/actions/runs/50434724370) passed the new stylesheet-rule and style-element extraction assertions, including simplified parent/child computed values, but the existing public-API inheritance test still failed. Expanded the fixture to include grandchild and sibling overrides, then added direct `Document.ComputedStyle` assertions to the pipeline test to compare the public API with the lower-level computation.
+- [x] Go [50434891325](https://github.com/jilieryuyi/go-headless/actions/runs/50434891325) failed Ubuntu/Windows on multiple pre-existing variable-backed shorthand and malformed-token tests, plus the original bad-string inheritance test. The new lower-level pipeline regression did not appear in the failure list. CSS Fuzz [50434891299](https://github.com/jilieryuyi/go-headless/actions/runs/50434891299) passed relative-selector, comment-removal, and custom-property cycle-graph fuzz stages; declaration-scanner fuzz was still running when checked.
+- [ ] Validate the new public-API assertions on exact-head Go [50435169411](https://github.com/jilieryuyi/go-headless/actions/runs/50435169411) and CSS Fuzz [50435169364](https://github.com/jilieryuyi/go-headless/actions/runs/50435169364).
 - [ ] Implement the narrow integration fix and verify on CI.
 
 ## Status
 
-PLANNED.
+IN PROGRESS; PUBLIC-API INTEGRATION REGRESSION ADDED, VALIDATION PENDING.
