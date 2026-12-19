@@ -16289,11 +16289,11 @@ func TestCSSNamespacePrefixCaseSensitivity(t *testing.T) {
 	lowerNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: lowerURI}
 	unrelatedNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:namespace:other"}
 
-	typeRules := parseCSS(\`@namespace SVG "urn:namespace:upper";
+	typeRules := parseCSS(`@namespace SVG "urn:namespace:upper";
 		@namespace svg "urn:namespace:lower";
 		SVG|rect { color: red; }
 		svg|rect { color: blue; }
-		sVg|rect { color: green; }\`, 0)
+		sVg|rect { color: green; }`, 0)
 	if len(typeRules) != 3 {
 		t.Fatalf("type selector stylesheet returned %d rules, want 3", len(typeRules))
 	}
@@ -16325,11 +16325,11 @@ func TestCSSNamespacePrefixCaseSensitivity(t *testing.T) {
 		{Namespace: upperURI, Key: "href", Val: "#upper"},
 		{Namespace: lowerURI, Key: "href", Val: "#lower"},
 	}}
-	attributeRules := parseCSS(\`@namespace SVG "urn:namespace:upper";
+	attributeRules := parseCSS(`@namespace SVG "urn:namespace:upper";
 		@namespace svg "urn:namespace:lower";
 		[SVG|href] { color: red; }
 		[svg|href] { color: blue; }
-		[sVg|href] { color: green; }\`, 0)
+		[sVg|href] { color: green; }`, 0)
 	if len(attributeRules) != 3 {
 		t.Fatalf("attribute selector stylesheet returned %d rules, want 3", len(attributeRules))
 	}
@@ -16348,11 +16348,11 @@ func TestCSSNamespaceEscapedPrefixAliasesShareBindingIdentity(t *testing.T) {
 	oldNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:namespace:old"}
 	newNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:namespace:new"}
 
-	rules := parseCSS(\`@namespace s\76 g "urn:namespace:old";
+	rules := parseCSS(`@namespace s\76 g "urn:namespace:old";
 		svg|rect { color: red; }
 		s\76 g|rect { color: blue; }
 		@namespace svg "urn:namespace:new";
-		s\76 g|rect { color: green; }\`, 0)
+		s\76 g|rect { color: green; }`, 0)
 	if len(rules) != 3 {
 		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
 	}
