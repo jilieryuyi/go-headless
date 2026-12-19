@@ -7090,3 +7090,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for dynamic RTL text insertion/removal in a contenteditable `dir=auto` host, valid/invalid nested direction boundaries, moving the subtree to an outer sibling, and composed selector updates (test commit `54886c6df4457207df55e720b7962a9fef24489f`).
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
 - Detailed record: [755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md](755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md).
+
+
+## Incremental development plan — Stage 756
+
+- [x] Archive nested contenteditable reparenting plan before implementation.
+- [x] Add root `css_test.go` coverage for moving RTL text between nested and outer editable hosts, valid/invalid dir scan boundaries, and composed selector updates (test commit `a6732356dcf7e4b9fcb3c8babceff1f3d1e314f9`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md](756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md).
