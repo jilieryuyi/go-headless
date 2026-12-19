@@ -22,6 +22,7 @@ Extend the Stage 510 namespace regression coverage from child-relative selectors
 
 IMPLEMENTED; VALIDATION PENDING.
 
-- [x] Add colocated namespace-aware sibling-relative :has() tests in root `css_test.go`, covering adjacent/general siblings, nested `:is()`, and wrong-namespace negatives.
+- [x] Add colocated namespace-aware sibling-relative :has() tests in root `css_test.go`, covering adjacent/general siblings and nested `:is()`.
+- [x] Strengthen the negative case in follow-up commit `1be5f7e755005af6ba22b16c6b2bf0e0aff738f8`: wrong-namespace same-name sibling is now immediately adjacent to its own subject, so the negative assertion exercises the intended boundary.
 - [ ] Run focused/full tests and vet where available.
-- [x] Trigger exact-head Go [50439703298](https://github.com/jilieryuyi/go-headless/actions/runs/50439703298) and CSS Fuzz [50439703288](https://github.com/jilieryuyi/go-headless/actions/runs/50439703288) for test commit `497b79454f7e0767a38913ae6467c494751f45ee`; Go Ubuntu passed; Windows in progress; macOS queued; CSS Fuzz in progress at last check. Final outcomes pending.
+- [x] Trigger exact-head Go [50439703298](https://github.com/jilieryuyi/go-headless/actions/runs/50439703298) and CSS Fuzz [50439703288](https://github.com/jilieryuyi/go-headless/actions/runs/50439703288) for test commit `497b79454f7e0767a38913ae6467c494751f45ee`; Original run: Go Ubuntu/Windows passed, macOS queued; CSS Fuzz in progress at last check. The corrected negative test triggered follow-up Go [50439828242](https://github.com/jilieryuyi/go-headless/actions/runs/50439828242) (queued) and CSS Fuzz [50439828227](https://github.com/jilieryuyi/go-headless/actions/runs/50439828227) (in progress). Final outcomes pending.
