@@ -15173,3 +15173,47 @@ func TestCSSSelectorListKeepsEscapedAndNestedCommasWithinTheirComponents(t *test
 		})
 	}
 }
+
+
+// TestCSSSelectorEscapedStructuralDelimitersStayWithinIdentifiers verifies
+// that escaped structural punctuation cannot terminate a selector component
+// or split the surrounding selector list.
+func TestCSSSelectorEscapedStructuralDelimitersStayWithinIdentifiers(t *testing.T) {
+	for _, escaped := range []string{",", "(", ")", "[", "]", "{", "}", ">", "+", "~"} {
+		t.Run(escaped, func(t *testing.T) {
+			source := "#before" + "\\\\" + escaped + "after, #tail"
+			got := splitCSS(source, ',')
+			if len(got) != 2 || got[0] != "#before"+"\\\\"+escaped+"after" || got[1] != "#tail" {
+				t.Fatalf("splitCSS(%q) = %#v, want escaped identifier and #tail", source, got)
+			}
+		})
+	}
+}
+
+// TestCSSSelectorTokenizerRejectsCrossedNestedDelimiters verifies that a
+// mismatched closer cannot be mistaken for a valid end to a nested selector.
+func TestCSSSelectorTokenizerRejectsCrossedNestedDelimiters(t *testing.T) {
+	for _, source := range []string{
+		":is(.first], .second)",
+		":is([data-note=\"value\"), .second)",
+		":not(.first), .second]",
+	} {
+		t.Run(source, func(t *testing.T) {
+			if tokens, ok := tokenizeCSSSelector(source); ok {
+				t.Fatalf("tokenizeCSSSelector(%q) = %#v, want malformed selector rejection", source, tokens)
+			}
+		})
+	}
+}
+
+// TestCSSSelectorTokenizerPreservesEscapedCombinators verifies escaped
+// combinator characters remain in an identifier while a real combinator
+// still separates adjacent compounds.
+func TestCSSSelectorTokenizerPreservesEscapedCombinators(t *testing.T) {
+	source := "#foo\\\\>bar > .child"
+	got, ok := tokenizeCSSSelector(source)
+	want := []string{"#foo\\\\>bar", ">", ".child"}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", source, got, ok, want)
+	}
+}
