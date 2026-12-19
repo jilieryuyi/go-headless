@@ -9104,7 +9104,7 @@ func TestCSSNamespaceQualifiedAttributeSelectors(t *testing.T) {
 		Namespace: "urn:svg",
 		Attr: []xhtml.Attribute{
 			{Namespace: "", Key: "href", Val: "#plain"},
-			{Namespace: "urn:xlink", Key: "href", Val: "#linked"},
+			{Namespace: "http://www.w3.org/1999/xlink", Key: "href", Val: "#linked"},
 			{Namespace: "urn:other", Key: "href", Val: "#other"},
 		},
 	}
@@ -9121,6 +9121,7 @@ func TestCSSNamespaceQualifiedAttributeSelectors(t *testing.T) {
 		{selector: "[missing|href]", want: false},
 		{selector: "[svg|missing]", want: false},
 	}
+	defaultNamespace := "urn:svg"
 	for _, test := range tests {
 		t.Run(test.selector, func(t *testing.T) {
 			selectors := parseSelectorList(test.selector)
@@ -9128,7 +9129,7 @@ func TestCSSNamespaceQualifiedAttributeSelectors(t *testing.T) {
 				t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", test.selector, len(selectors))
 			}
 			selectors[0].namespaces = namespaces
-			selectors[0].defaultNamespace = stringPointer("urn:svg")
+			selectors[0].defaultNamespace = &defaultNamespace
 			if got := selectors[0].matches(node); got != test.want {
 				t.Errorf("selector %q = %v, want %v", test.selector, got, test.want)
 			}
