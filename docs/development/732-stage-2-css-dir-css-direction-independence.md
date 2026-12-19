@@ -29,6 +29,12 @@ Reference: [Selectors Level 4 — The directionality pseudo-class: :dir()](https
 - [x] Audited the Selectors Level 4 definition of `:dir()`.
 - [x] Archived Stage 732 plan before implementation.
 - [x] Add colocated CSS-vs-markup directionality regression cases in root `css_test.go` (commit `8b54de3385b0e66cdb07bacfbc7169d413a535b4`).
-- [ ] Record exact-head CI and fuzz outcomes.
+- [x] Go Test/Vet [50490983842](https://github.com/jilieryuyi/go-headless/actions/runs/50490983842) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) remains in progress.
 
 CI failures or delays do not block unrelated development increments.
+
+
+## Validation checkpoint
+- [x] Go Test/Vet [50490983842](https://github.com/jilieryuyi/go-headless/actions/runs/50490983842) passed on all three platforms.
+- [ ] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) remains in progress.
