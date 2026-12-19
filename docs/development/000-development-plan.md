@@ -3165,7 +3165,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 386 — Reject raw newlines in quoted namespace URIs
 
 - [x] Audit quoted namespace URI decoding and identify acceptance of raw newline characters.
-- [ ] Reject raw LF, CR, and form-feed while preserving escaped line continuations.
-- [ ] Add colocated positive and negative regressions in `css_test.go`.
-- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 387.
+- [x] Reject raw LF, CR, and form-feed while preserving escaped line continuations (`4a8a89c`).
+- [x] Add colocated positive and negative regressions in `css_test.go` (`7b01a98`).
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `7b01a9839e80e305e416b31563b980346169f517`; CI does not block Stage 387.
 - Detailed record: [386-stage-2-css-namespace-quoted-string-validation.md](386-stage-2-css-namespace-quoted-string-validation.md).
