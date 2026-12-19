@@ -2277,6 +2277,18 @@ func validCSSNthFormula(formula string) bool {
  return true
 }
 
+// sameCSSOfTypeIdentity follows HTML's ASCII-insensitive tag-name rules
+// while preserving case-sensitive local names in foreign namespaces.
+func sameCSSOfTypeIdentity(a, b *xhtml.Node) bool {
+	if a == nil || b == nil || a.Namespace != b.Namespace {
+		return false
+	}
+	if a.Namespace == "" {
+		return equalCSSASCIIInsensitive(a.Data, b.Data)
+	}
+	return a.Data == b.Data
+}
+
 func matchesCSSNthPseudo(node *xhtml.Node, name, formula string, namespaces map[string]string, defaultNamespace *string) bool {
  if node == nil || node.Type != xhtml.ElementNode || node.Parent == nil { return false }
  formulaSource, selectorSource, hasOf, ok := splitCSSNthOfArgument(formula)
@@ -2297,7 +2309,7 @@ func matchesCSSNthPseudo(node *xhtml.Node, name, formula string, namespaces map[
  index, total := 0, 0
  for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
   if sibling.Type != xhtml.ElementNode { continue }
-  if ofType && (sibling.Namespace != node.Namespace || !equalCSSASCIIInsensitive(sibling.Data, node.Data)) { continue }
+  if ofType && !sameCSSOfTypeIdentity(sibling, node) { continue }
   if hasOf {
    matched := false
    for _, filter := range filters { if filter.matches(sibling) { matched = true; break } }
@@ -3473,7 +3485,7 @@ func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
  for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
   if sibling.Type != xhtml.ElementNode { continue }
   if strings.HasSuffix(name, "-of-type") &&
-   (sibling.Namespace != node.Namespace || !equalCSSASCIIInsensitive(sibling.Data, node.Data)) {
+   !sameCSSOfTypeIdentity(sibling, node) {
    continue
   }
   count++
