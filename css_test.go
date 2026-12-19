@@ -27305,6 +27305,19 @@ func TestCSSLangForeignContentComposesThroughHasAndNthFilters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The HTML parser normalizes foreign-content attribute names while parsing.
+	// Restore the mixed-case spelling explicitly to exercise the SVG matcher
+	// boundary rather than the parser's token normalization.
+	foreignMixedCase := findCSSMatch(doc.root, "#foreign-mixed-case")
+	if foreignMixedCase == nil {
+		t.Fatal("fixture #foreign-mixed-case not found")
+	}
+	for index := range foreignMixedCase.Attr {
+		if foreignMixedCase.Attr[index].Key == "lang" && foreignMixedCase.Attr[index].Namespace == "" {
+			foreignMixedCase.Attr[index].Key = "Lang"
+			break
+		}
+	}
 
 	cases := []struct {
 		selector string
