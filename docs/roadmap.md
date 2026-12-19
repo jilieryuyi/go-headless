@@ -4500,12 +4500,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [457-stage-2-css-invalid-var-consumer-unset-behavior.md](development/457-stage-2-css-invalid-var-consumer-unset-behavior.md).
 
 ### Stage 458 — CSS custom-property cascade before computed-value invalidation
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit custom-property candidate cascade and computed-value invalidation order.
-- [ ] Test higher-specificity invalid declarations and inherited recovery.
-- [ ] Test invalid `!important` declarations against normal valid declarations.
-- [ ] Test a valid winning declaration control.
-- [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 459.
+- [x] Audit custom-property candidate cascade and computed-value invalidation order.
+- [x] Add `TestCSSCustomPropertyCascadePrecedesComputedValueInvalidation` for higher-specificity invalid declarations and inherited recovery.
+- [x] Test invalid `!important` declarations against normal valid declarations.
+- [x] Test a valid winning declaration control.
+- [x] Keep tests in root `css_test.go`; no implementation change was required.
+- [ ] Focused/full tests and vet not independently run; test-head `4df04253abb452c92b80e8439f7367926a3e8b25`: CSS has relative-selector fuzz queued [50427638179](https://github.com/jilieryuyi/go-headless/actions/runs/50427638179); Go queued [50427638164](https://github.com/jilieryuyi/go-headless/actions/runs/50427638164). CI does not block Stage 459.
 - Detailed record: [458-stage-2-css-custom-property-cascade-before-invalidation.md](development/458-stage-2-css-custom-property-cascade-before-invalidation.md).
