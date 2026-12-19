@@ -4991,7 +4991,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [503-stage-2-css-border-shorthand-escaped-token-classification.md](development/503-stage-2-css-border-shorthand-escaped-token-classification.md).
 
 ### Stage 504 — Defer property grammar validation for var()-backed declarations
-**Status: IMPLEMENTED; CI VALIDATION PENDING**
+**Status: TARGETED REGRESSIONS PASS; FULL CI HAS OTHER FAILURES**
 
 - [x] Defer property-specific grammar validation when a structurally valid declaration contains a real `var()` function.
 - [x] Preserve eager validation for declarations without `var()`.
@@ -5004,7 +5004,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 505 — CSS namespace escaped-prefix and URL-function token boundaries
-**Status: IMPLEMENTED; CI VALIDATION PENDING**
+**Status: TARGETED NAMESPACE REGRESSIONS PASS; FULL CI HAS OTHER FAILURES**
 
 - [x] Fix namespace prefix scanning when a hexadecimal escape consumes its whitespace terminator before a quoted namespace URI.
 - [x] Correct doubled-backslash raw-string fixtures for escaped URL function names and whitespace-separated lookalikes.
@@ -5027,7 +5027,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 507 — Preserve single-pass CSS comment removal across stylesheet parsing
-**Status: IMPLEMENTED; CI VALIDATION PENDING**
+**Status: COMMENT REGRESSIONS PASS; FULL CI HAS VAR TEST FAILURES**
 
 - [x] Scan raw stylesheet structure before removing comments from extracted statements, headers, and declaration bodies.
 - [x] Preserve a newly joined unterminated opener as component-value data through declaration boundary scanning, yielding the one-pass `/*;` value without a second comment removal.
@@ -5044,3 +5044,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Reuse colocated custom-property fallback/dependency regression coverage in root css_test.go.
 - [ ] Exact-head Go/Fuzz/vet validation pending; Stage 509 is not blocked by CI failures.
 - Detailed record: [508-stage-2-css-malformed-custom-property-component-values.md](development/508-stage-2-css-malformed-custom-property-component-values.md).
+
+
+### Stage 508 — Verify escaped var() identifiers and malformed-token dependency recovery
+**Status: IMPLEMENTED; CI VALIDATION PENDING**
+
+- [x] Verify escaped `var()` function names and escaped custom-property names with inherited scope.
+- [x] Correct the sibling-scope fixture by defining the referenced custom property on the shared ancestor.
+- [x] Correct malformed child custom-property expectation: parse-invalid declarations are discarded and parent values remain inherited.
+- [ ] Exact-head Go [50439040202](https://github.com/jilieryuyi/go-headless/actions/runs/50439040202) and CSS Fuzz [50439040187](https://github.com/jilieryuyi/go-headless/actions/runs/50439040187) pending.
+- CI failures do not block Stage 509.
+- Detailed record: [508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md](development/508-stage-2-css-var-escaped-identifiers-and-malformed-dependency-recovery.md).
