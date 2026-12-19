@@ -6344,3 +6344,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 704 Go CI update
 - [x] Corrected-head Go test/vet run `50472216184` passed on Ubuntu, macOS, and Windows.
 - [ ] CSS relative-selector fuzz run `50472216122` remains in progress.
+
+
+## Incremental development plan — Stage 705
+- [ ] Verify deterministic HTML `lang` precedence over `xml:lang` independent of attribute order.
+- [ ] Verify empty `lang` suppresses fallback/inheritance and nearest ancestor language remains correct.
+- [ ] Cover `:lang()` ranges, functional wrappers, specificity, cascade, and serialization.
+- [ ] Keep tests in root `css_test.go`; only fix demonstrated defects.
+- Detailed record: [705-stage-2-css-lang-precedence-order.md](705-stage-2-css-lang-precedence-order.md).
