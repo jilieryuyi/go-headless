@@ -7225,3 +7225,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Stage 645–648 Go tests/vet passed on Ubuntu, macOS, and Windows.
 - [x] Stage 645–648 bounded CSS fuzz suites all passed (Stage 647 after correcting singleton expectation).
+
+
+### Stage 649 implementation update
+
+- [x] Added filtered nth-child/nth-last-child functional-selector regression coverage.
+- [x] Asserted filtered sibling matching, specificity, serialization, and computed-style cascade.
+- [ ] Exact-head Go/vet/CSS fuzz validation pending.
