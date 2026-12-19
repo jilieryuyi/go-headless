@@ -18173,3 +18173,31 @@ func TestCSSNestedAttributeSelectorSpecificityRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSCompoundAttributeSelectorSpecificity verifies attribute specificity
+// adds exactly one class component to other compound-selector components.
+func TestCSSCompoundAttributeSelectorSpecificity(t *testing.T) {
+	cases := []struct {
+		selector string
+		want     cssSpecificity
+	}{
+		{selector: `section[data-state]`, want: cssSpecificity{classes: 1, types: 1}},
+		{selector: `section.notice[data-state="ready"]`, want: cssSpecificity{classes: 2, types: 1}},
+		{selector: `#target[data-state]`, want: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `svg|use[xlink|href]`, want: cssSpecificity{classes: 1, types: 1}},
+		{selector: `[data\\2d state]`, want: cssSpecificity{classes: 1}},
+		{selector: `[data-state="ready" i]`, want: cssSpecificity{classes: 1}},
+		{selector: `[data-state="ready" s]`, want: cssSpecificity{classes: 1}},
+	}
+
+	for _, tc := range cases {
+		parsed := parseSelectorList(tc.selector)
+		if len(parsed) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(parsed))
+		}
+		if got := selectorSpecificity(parsed[0]); got != tc.want {
+			t.Errorf("specificity for %q = %+v, want %+v", tc.selector, got, tc.want)
+		}
+	}
+}
