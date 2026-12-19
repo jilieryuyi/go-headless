@@ -15,9 +15,10 @@ Ensure style and color tokens in variable-backed `border` shorthand do not get m
 ## Progress
 
 - [x] Stages 428–429 cover named width keywords, non-negative pixel lengths, unitless zero, and case-insensitive matching.
-- [ ] Add token-order and color/style isolation regressions.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBorderShorthandWidthExtractionIgnoresStyleAndColorOrder` in root `css_test.go` (`2cd9766`), covering width-first, width-last, hex-color-before-width, and style/color-only substitutions.
+- [x] Existing width-token classification already ignores supported style/color tokens and extracts a unique width regardless of token order; no implementation change was required.
+- [ ] Go CI [50423029410](https://github.com/jilieryuyi/go-headless/actions/runs/50423029410) is queued for the stage plan commit; test commit run not yet reflected in latest Actions listing. CSS fuzz [50422990908](https://github.com/jilieryuyi/go-headless/actions/runs/50422990908) is in progress. Local Go tests/vet have not been run. CI does not block Stage 431.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
