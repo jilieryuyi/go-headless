@@ -5081,3 +5081,19 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Fixed in commit `6b062831f21344470d0b55f62d24518634ce4df6` by replacing the malformed function with a balanced loop.
 - Revalidation: Go [50453122532](https://github.com/jilieryuyi/go-headless/actions/runs/50453122532) queued; CSS Fuzz [50453122506](https://github.com/jilieryuyi/go-headless/actions/runs/50453122506) queued.
 - CI failure did not block Stages 583–600.
+
+
+## CI snapshot — Stage 600
+- Latest test-related Go [50453196226](https://github.com/jilieryuyi/go-headless/actions/runs/50453196226): queued; CSS relative-selector Fuzz [50453196243](https://github.com/jilieryuyi/go-headless/actions/runs/50453196243): in progress.
+- Latest docs/head Go [50453244603](https://github.com/jilieryuyi/go-headless/actions/runs/50453244603): queued.
+- Stage 582 repair Go [50453122532](https://github.com/jilieryuyi/go-headless/actions/runs/50453122532): queued; CSS Fuzz [50453122506](https://github.com/jilieryuyi/go-headless/actions/runs/50453122506): in progress.
+- No local Go tests/vet run in this environment. Continue Stage 601 while CI runs.
+
+## Incremental development plan — Stage 601
+
+- [x] Review selector serialization of escaped commas and commas inside nested functional arguments.
+- [ ] Add colocated tests for escaped closing brackets, parentheses, and quotes in attribute names/values.
+- [ ] Verify delimiters remain literal when escaped and malformed escape endings remain rejected.
+- [ ] Correct serialization only if a demonstrated delimiter regression exists.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 602.
+- Detailed record: [601-stage-2-css-attribute-escaped-delimiter-roundtrip.md](601-stage-2-css-attribute-escaped-delimiter-roundtrip.md).
