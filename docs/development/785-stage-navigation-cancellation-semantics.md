@@ -8,7 +8,7 @@
 - [x] Wrap caller cancellation causes so errors.Is can identify context.Canceled / context.DeadlineExceeded.
 - [x] Distinguish caller cancellation from supersession using a generation-aware error helper.
 - [x] Document cancellation behavior and errors.Is semantics on Page.Navigate.
-- [ ] Update roadmap and master development plan.
+- [x] Update roadmap and master development plan (commits e98d60d and 8bfbb94).
 - [ ] Check exact-head Actions; local Go tests/race/vet unavailable through current connector path.
 
 ## Constraints
