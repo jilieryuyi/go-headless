@@ -26,4 +26,4 @@ Stages 757–760 cover sibling ordering and text mutation while preserving much 
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add text-node insertion/removal/replacement regression in test commit `a0cb74b2e08bad53582e2fee18870d4b9c054c58`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50498868397](https://github.com/jilieryuyi/go-headless/actions/runs/50498868397) queued; CSS fuzz [50498868407](https://github.com/jilieryuyi/go-headless/actions/runs/50498868407) queued.
