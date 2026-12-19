@@ -3142,3 +3142,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Add colocated escaped-keyword and malformed-token regressions in `css_test.go` (`103f8d3`).
 - [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `103f8d33d661c8d03fa9438f490e17de61be71bf`; CI does not block Stage 384.
 - Detailed record: [383-stage-2-css-at-rule-escape-decoding.md](383-stage-2-css-at-rule-escape-decoding.md).
+
+
+### Stage 384 — Validate unquoted CSS namespace URL tokens
+
+- [x] Audit unquoted namespace URL parsing and identify missing URL-token validation.
+- [ ] Reject forbidden raw URL-token characters while preserving valid escapes.
+- [ ] Add colocated escaped-character and malformed URL-token regressions in `css_test.go`.
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 385.
+- Detailed record: [384-stage-2-css-namespace-url-token-validation.md](384-stage-2-css-namespace-url-token-validation.md).
