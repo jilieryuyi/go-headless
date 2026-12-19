@@ -7754,3 +7754,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Kept tests in root css_test.go alongside existing CSS functional-selector coverage.
 - [x] Test implementation committed as 616495f2f87228173773e73d2aba0c74bcbe3988.
 - [ ] Exact-head Go test/vet and fuzz results pending; continue development independently of CI.
+
+
+## Stage 677 — Nested forgiving recovery across :has() sibling relations
+- [ ] Cover nested forgiving :is() recovery in :has() adjacent-sibling (+) and subsequent-sibling (~) relative selectors.
+- [ ] Verify the matching sibling remains discoverable when an invalid nested :not() alternative is discarded, and a sibling with only the discarded alternative does not match.
+- [ ] Verify relative-selector specificity and serialization round-trip for both sibling combinators.
+- [ ] Verify computed-style cascade uses the recovered sibling selectors without leaking discarded ID specificity.
+- [ ] Keep regression coverage in root css_test.go with existing :has() tests; track Go and fuzz CI separately.
