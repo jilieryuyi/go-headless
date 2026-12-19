@@ -1179,6 +1179,10 @@ func TestDocumentCreateElementAndRemoveChild(t *testing.T) {
 	if err := doc.GetElementByID("root").RemoveChild(crossDocument); err == nil {
 		t.Fatal("RemoveChild accepted a child not attached to the parent")
 	}
+	nonElement := &Element{node: &xhtml.Node{Type: xhtml.TextNode, Data: "text"}, document: doc}
+	if err := doc.GetElementByID("root").RemoveChild(nonElement); err == nil {
+		t.Fatal("RemoveChild accepted a non-element node")
+	}
 }
 
 func TestJavaScriptDOMBridgeCreatesAndRemovesElements(t *testing.T) {
