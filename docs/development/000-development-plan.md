@@ -7072,7 +7072,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive the live input mutation plan before implementation.
 - [x] Add root `css_test.go` coverage for changing `dir=auto` input `value` and `type` attributes after parsing; verify `:dir()`, `:is()`, `:not()`, ancestor `:has()`, explicit dir overrides, and restoring automatic value-derived direction (test commit `18f3a4b26f0749dd63d2863602a7eaa72b1d3505`).
-- [ ] Go Test/Vet [50497071561](https://github.com/jilieryuyi/go-headless/actions/runs/50497071561) queued; [CSS fuzz 50497071595](https://github.com/jilieryuyi/go-headless/actions/runs/50497071595) passed.
+- [ ] Go Test/Vet [50497071561](https://github.com/jilieryuyi/go-headless/actions/runs/50497071561) queued; [x] CSS fuzz [50497071595](https://github.com/jilieryuyi/go-headless/actions/runs/50497071595) passed.
 - Detailed record: [753-stage-2-css-dir-auto-live-input-value-type-mutation.md](753-stage-2-css-dir-auto-live-input-value-type-mutation.md).
 
 
@@ -7080,7 +7080,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive the textarea mutation plan before implementation.
 - [x] Add root `css_test.go` coverage for live textarea text-node updates from neutral to RTL, LTR, RTL, and neutral; verify textarea `:dir()`, `:is()`, `:not()`, ancestor `:has()`, and that the textarea remains excluded from its ancestor's auto-direction scan (test commit `678aadcb705e65c2a7178f749027c99056136407`).
-- [ ] Go Test/Vet [50497167864](https://github.com/jilieryuyi/go-headless/actions/runs/50497167864) queued; CSS fuzz [50497167903](https://github.com/jilieryuyi/go-headless/actions/runs/50497167903) running.
+- [ ] Go Test/Vet [50497167864](https://github.com/jilieryuyi/go-headless/actions/runs/50497167864) queued; [x] CSS fuzz [50497167903](https://github.com/jilieryuyi/go-headless/actions/runs/50497167903) passed.
 - Detailed record: [754-stage-2-css-dir-auto-live-textarea-value-mutation.md](754-stage-2-css-dir-auto-live-textarea-value-mutation.md).
 
 
@@ -7088,7 +7088,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive the contenteditable mutation plan before implementation.
 - [x] Add root `css_test.go` coverage for dynamic RTL text insertion/removal in a contenteditable `dir=auto` host, valid/invalid nested direction boundaries, moving the subtree to an outer sibling, and composed selector updates (test commit `54886c6df4457207df55e720b7962a9fef24489f`).
-- [ ] Go Test/Vet [50497417739](https://github.com/jilieryuyi/go-headless/actions/runs/50497417739) queued; CSS fuzz [50497417701](https://github.com/jilieryuyi/go-headless/actions/runs/50497417701) running.
+- [ ] Go Test/Vet [50497417739](https://github.com/jilieryuyi/go-headless/actions/runs/50497417739) queued; [x] CSS fuzz [50497417701](https://github.com/jilieryuyi/go-headless/actions/runs/50497417701) passed.
 - Detailed record: [755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md](755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md).
 
 
@@ -7096,7 +7096,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive nested contenteditable reparenting plan before implementation.
 - [x] Add root `css_test.go` coverage for moving RTL text between nested and outer editable hosts, valid/invalid dir scan boundaries, and composed selector updates (test commit `a6732356dcf7e4b9fcb3c8babceff1f3d1e314f9`).
-- [ ] Go Test/Vet [50497545829](https://github.com/jilieryuyi/go-headless/actions/runs/50497545829) queued; CSS fuzz [50497545862](https://github.com/jilieryuyi/go-headless/actions/runs/50497545862) queued.
+- [ ] Go Test/Vet [50497545829](https://github.com/jilieryuyi/go-headless/actions/runs/50497545829) queued; [x] CSS fuzz [50497545862](https://github.com/jilieryuyi/go-headless/actions/runs/50497545862) passed.
 - Detailed record: [756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md](756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md).
 
 
@@ -7104,5 +7104,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive sibling reorder / first-strong precedence plan before implementation.
 - [x] Add root `css_test.go` coverage for reordering existing RTL/LTR children, neutral sibling insertion, valid/invalid nested dir scan boundaries, and composed selector updates (test commit `d8c3d76eb1b1011b939ac9d70013c0a430e59b35`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50497948783](https://github.com/jilieryuyi/go-headless/actions/runs/50497948783) queued; CSS fuzz [50497948704](https://github.com/jilieryuyi/go-headless/actions/runs/50497948704) queued.
 - Detailed record: [757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md](757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md).
