@@ -4001,3 +4001,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No resolver/graph implementation defect was demonstrated; `css.go` remains unchanged.
 - [ ] Go CI [50420297264](https://github.com/jilieryuyi/go-headless/actions/runs/50420297264) and CSS fuzz [50420297131](https://github.com/jilieryuyi/go-headless/actions/runs/50420297131) are queued; local tests/vet have not been run. CI does not block Stage 408.
 - Detailed record: [407-stage-2-css-var-fallback-dependency-cycle-integration.md](development/407-stage-2-css-var-fallback-dependency-cycle-integration.md).
+
+
+### Stage 408 — CSS custom-property cascade and invalid-value inheritance
+**Status: PLANNED**
+
+- [x] Audit existing invalid-local-value inheritance coverage and identify missing coverage for a winning invalid candidate suppressing lower-priority local declarations.
+- [ ] Add root `css_test.go` integration tests for cascade winner selection, invalid-at-computed-value inheritance, and descendant consumption.
+- [ ] Fix only demonstrated defects; record local tests, Go CI, and CSS fuzz independently. CI does not block Stage 409.
+- Detailed record: [408-stage-2-css-invalid-custom-property-cascade-inheritance.md](development/408-stage-2-css-invalid-custom-property-cascade-inheritance.md).
