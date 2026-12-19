@@ -4948,7 +4948,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added stylesheet-rule and HTML style-element extraction regressions, including parent/child/grandchild inheritance and sibling override scenarios in root `css_test.go`.
 - [x] Added `Document.ComputedStyle` API assertions to compare public API behavior with lower-level `computeNodeStyle` results.
 - [x] Diagnosed the original bad-string inheritance fixture: it used a literal `
-` (backslash plus `n`) rather than an actual LF (`\n`), so the CSS string never terminated and the stylesheet correctly produced zero rules. Corrected the fixture; the separate Stage 500 lower-level and public-API integration checks pass in the earlier run.
+` (backslash plus `n`) rather than an actual LF (`
+`), so the CSS string never terminated and the stylesheet correctly produced zero rules. Corrected the fixture; the separate Stage 500 lower-level and public-API integration checks pass in the earlier run.
 - [x] Go [50434891325](https://github.com/jilieryuyi/go-headless/actions/runs/50434891325) also failed Ubuntu/Windows on existing variable-backed shorthand and malformed-token tests.
 - [x] CSS Fuzz [50434891299](https://github.com/jilieryuyi/go-headless/actions/runs/50434891299) passed relative-selector, comment-removal, and custom-property cycle-graph fuzz stages; declaration-scanner fuzz was still running when checked.
 - [x] Initial public-API validation [50435169411](https://github.com/jilieryuyi/go-headless/actions/runs/50435169411) failed at compilation because an over-broad test-only replacement changed unrelated loop variables; no tests ran, and CSS Fuzz [50435169364](https://github.com/jilieryuyi/go-headless/actions/runs/50435169364) was skipped. Restored the affected loops.
@@ -8973,4 +8974,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Document event timing, body ownership, mutation scope, current JS boundary and architecture in README / docs/architecture.md.
 - [ ] Run focused tests, CGO_ENABLED=0 go test ./..., and CGO_ENABLED=0 go vet ./...; implementation-head Actions run [50501502954](https://github.com/jilieryuyi/go-headless/actions/runs/50501502954) and latest documentation-head run [50501535446](https://github.com/jilieryuyi/go-headless/actions/runs/50501535446) are queued. Continue development independently of queue/failure.
 - Detailed plan: [769-stage-page-lifecycle-dom-change-network-hooks.md](development/769-stage-page-lifecycle-dom-change-network-hooks.md).
-\n\n## Stage 770 — JavaScript runtime and navigation script execution\n\n**Status: implemented; exact-head CI verification pending**\n\n- [x] Add a Go 1.23-compatible pure-Go Goja runtime and navigation-owned adapter.\n- [x] Execute supported classic inline/external scripts before OnLoad; external requests use OnRequest.\n- [x] Add a bounded DOM bridge with JS-originated changes flowing through public DOM APIs.\n- [x] Add colocated tests and document unsupported browser semantics. [ ] Verify exact-head CGO-disabled builds.\n- Detailed plan: [770-stage-javascript-runtime-navigation-script-execution.md](development/770-stage-javascript-runtime-navigation-script-execution.md).\n
+
+
+## Stage 770 — JavaScript runtime and navigation script execution
+
+**Status: implemented; exact-head CI verification pending**
+
+- [x] Add a Go 1.23-compatible pure-Go Goja runtime and navigation-owned adapter.
+- [x] Execute supported classic inline/external scripts before OnLoad; external requests use OnRequest.
+- [x] Add a bounded DOM bridge with JS-originated changes flowing through public DOM APIs.
+- [x] Add colocated tests and document unsupported browser semantics. [ ] Verify exact-head CGO-disabled builds.
+- Detailed plan: [770-stage-javascript-runtime-navigation-script-execution.md](development/770-stage-javascript-runtime-navigation-script-execution.md).
