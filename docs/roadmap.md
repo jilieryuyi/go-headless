@@ -7087,3 +7087,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added form-state functional-selector regression coverage in root `css_test.go`.
 - [x] Covered matching, specificity, serialization, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS fuzz validation pending.
+
+## Planned CSS selector progress — Stage 643
+
+- [ ] Exercise form-state pseudo-classes in `:has()` relative selectors and nth-child `of` filters.
+- [ ] Verify nested functional matching, specificity, serialization, and cascade.
+- [Stage 643 — Form-state pseudos in relative and nth-child filters](development/643-stage-2-css-form-state-relative-and-nth-filters.md)
