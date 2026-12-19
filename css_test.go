@@ -10543,3 +10543,55 @@ func TestCSSVarConcatenatedWideKeywordDoesNotGainKeywordSemantics(t *testing.T) 
 		}
 	}
 }
+
+
+func TestCSSVarBackedShorthandPreservesImportantPriority(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#normal-shorthand {
+				--box: 1px 2px;
+				margin-left: 9px !important;
+				margin: var(--box);
+			}
+			#important-shorthand {
+				--box: 3px 4px;
+				margin-left: 9px;
+				margin: var(--box) !important;
+			}
+			#important-tie {
+				--box: 5px 6px;
+				margin: var(--box) !important;
+				margin-left: 9px !important;
+			}
+		</style></head><body>
+			<p id="normal-shorthand"></p>
+			<p id="important-shorthand"></p>
+			<p id="important-tie"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id string
+		top, right, bottom, left string
+	}{
+		{id: "normal-shorthand", top: "1px", right: "2px", bottom: "1px", left: "9px"},
+		{id: "important-shorthand", top: "3px", right: "4px", bottom: "3px", left: "4px"},
+		{id: "important-tie", top: "5px", right: "6px", bottom: "5px", left: "9px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for property, want := range map[string]string{
+			"margin-top": tc.top,
+			"margin-right": tc.right,
+			"margin-bottom": tc.bottom,
+			"margin-left": tc.left,
+		} {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, want)
+			}
+		}
+	}
+}
