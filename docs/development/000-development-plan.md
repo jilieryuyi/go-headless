@@ -6196,3 +6196,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
 - [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
 - Detailed record: [700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md](700-stage-2-css-unforgiving-not-lists-in-has-sibling-branches.md).
+
+
+## Incremental development plan — Stage 701
+- [ ] Verify `:nth-child(An+B of ...)` filter-list unforgiving behavior alongside nested forgiving `:is()` / `:where()` and unforgiving `:not()`.
+- [ ] Cover a valid nested forgiving alternative and a malformed nested `:not()` alternative inside a relational `:has()` selector.
+- [ ] Verify matching, specificity, and selector serialization round-trip/idempotence.
+- [ ] Keep tests in root `css_test.go`; production changes require a reproduced defect.
+- [ ] Track exact-head Go test/vet and bounded CSS fuzz independently.
+- Detailed record: [701-stage-2-css-nth-child-filter-forgiving-boundaries.md](701-stage-2-css-nth-child-filter-forgiving-boundaries.md).
