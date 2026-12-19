@@ -1997,6 +1997,22 @@ func equalCSSASCIIInsensitive(a, b string) bool {
  return true
 }
 
+func cssElementNamespaceMatches(nodeNamespace, uri string) bool {
+	if nodeNamespace == uri {
+		return true
+	}
+	// golang.org/x/net/html stores foreign-content namespace tokens rather
+	// than their full namespace URIs on parsed nodes.
+	switch uri {
+	case "http://www.w3.org/2000/svg":
+		return nodeNamespace == "svg"
+	case "http://www.w3.org/1998/Math/MathML":
+		return nodeNamespace == "math"
+	default:
+		return false
+	}
+}
+
 func matchesCSSCompound(node *xhtml.Node, selector string) bool {
  return matchesCSSCompoundWithNamespaces(node, selector, nil, nil)
 }
@@ -2004,7 +2020,7 @@ func matchesCSSCompound(node *xhtml.Node, selector string) bool {
 func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespaces map[string]string, defaultNamespace *string) bool {
  if node == nil || node.Type != xhtml.ElementNode || selector == "" { return false }
  if selector == "*" {
-  return defaultNamespace == nil || node.Namespace == *defaultNamespace
+  return defaultNamespace == nil || cssElementNamespaceMatches(node.Namespace, *defaultNamespace)
  }
  i := 0
  if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' && selector[0] != ':' {
@@ -2021,9 +2037,9 @@ func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespa
    case "*":
    default:
     uri, exists := namespaces[prefix]
-    if !exists || node.Namespace != uri { return false }
+    if !exists || !cssElementNamespaceMatches(node.Namespace, uri) { return false }
    }
-  } else if defaultNamespace != nil && node.Namespace != *defaultNamespace {
+  } else if defaultNamespace != nil && !cssElementNamespaceMatches(node.Namespace, *defaultNamespace) {
    return false
   }
   if localName != "*" && !equalCSSASCIIInsensitive(node.Data, decodeCSSSelectorName(localName)) { return false }
