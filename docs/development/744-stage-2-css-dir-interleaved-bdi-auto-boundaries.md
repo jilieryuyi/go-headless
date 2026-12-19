@@ -1,6 +1,6 @@
 # Stage 744 — CSS `:dir(auto)` interleaved `bdi` and auto-container boundaries
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz running**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -26,10 +26,10 @@ Stages 742–743 cover nested `bdi` text and attribute mutations. The directiona
 
 - [x] Plan archived before implementation.
 - [x] Add interleaved-boundary mutation regression in root `css_test.go` (test commit `f6eebaf82a873138dbae5088fa537b95e66a4b8f`).
-- [ ] Record exact-head CI outcomes.
+- [x] Record exact-head CI outcomes.
 
 
 ## CI
 
 - [x] Go Test/Vet [50494491051](https://github.com/jilieryuyi/go-headless/actions/runs/50494491051) passed.
-- [ ] CSS fuzz [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073) running.
+- [x] CSS fuzz [50494491073](https://github.com/jilieryuyi/go-headless/actions/runs/50494491073) passed.
