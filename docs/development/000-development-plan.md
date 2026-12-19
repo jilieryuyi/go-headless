@@ -6825,8 +6825,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 728
 
-- [ ] Replace recursive `:dir(auto)` first-strong subtree scanning with iterative depth-first traversal.
-- [ ] Preserve document order, root-vs-descendant exclusions, valid nested `dir` boundaries, and foreign namespace behavior.
-- [ ] Add a 12,000-level nested DOM regression and keep tests in root `css_test.go`.
-- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows and bounded CSS fuzz independently.
+- [x] Replace recursive `:dir(auto)` first-strong subtree scanning with iterative depth-first traversal in `css.go` (commit `927ebbc1ba86994a162c5e7cb3224aca6da27555`).
+- [x] Preserve document order, root-vs-descendant exclusions, valid nested `dir` boundaries, and foreign namespace behavior.
+- [x] Add a 12,000-level nested DOM regression and keep tests in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
+- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows and bounded CSS fuzz independently; runs not yet visible.
 - Detailed record: [728-stage-2-css-dir-iterative-first-strong-traversal.md](728-stage-2-css-dir-iterative-first-strong-traversal.md).
