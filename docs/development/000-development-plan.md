@@ -4268,3 +4268,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Stage 556 implementation Fuzz `50447720468` in progress / Go `50447720520` queued; corrected-test Fuzz `50447794220` in progress / Go `50447794162` queued.
 - Stage 557 Fuzz `50447941590` and Go `50447941598` queued on test commit `e45cc158cfb1d07188caf05e82d260847bfdcc17`.
 - Do not claim validation success before completion; continue work while CI runs.
+
+
+## Incremental development plan — Stage 558
+
+- [x] Plan specificity regression coverage after forgiving `:has()` branch recovery.
+- [ ] Add colocated `css_test.go` assertions for invalid ID branches and branch-order reversal.
+- [ ] Fix production behavior only if tests demonstrate a defect.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 559.
+- Detailed record: [558-stage-2-css-has-specificity-after-recovery.md](558-stage-2-css-has-specificity-after-recovery.md).
