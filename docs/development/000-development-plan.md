@@ -6034,3 +6034,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 657 language precedence checkpoint
 - [x] Language precedence/inheritance regression tests passed on Ubuntu and Windows in run `50464464109`; no production change required.
 - [ ] macOS Go test/vet and bounded CSS fuzz remain in progress.
+
+
+### Stage 656 Go test/vet result
+- [x] Corrected-head Go test/vet steps passed on Ubuntu, macOS, and Windows (run `50464464109`).
+- [ ] Bounded CSS fuzz run `50464464122` remains in progress.
+
+### Stage 657 Go test/vet result
+- [x] Language precedence/inheritance regression tests and full Go test/vet passed on all three platforms; no production change needed.
+- [ ] Bounded CSS fuzz run `50464464122` remains in progress.
