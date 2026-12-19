@@ -6627,7 +6627,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Diagnosed Stage 717 Go CI failure [50487553346](https://github.com/jilieryuyi/go-headless/actions/runs/50487553346): the original filtered sibling selector included an SVG sibling that correctly inherited RTL.
 - [x] Corrected the fixture to filter paragraph siblings with `p:dir(rtl)` (commit `6be555291a6c6e9db48b81d9a62389e7c82081b5`).
 - [x] Implemented Stage 718 nested directionality-scope handling in `css.go` (commit `724ca2766311b1b5641be9b4de811e361bc1c01b`) and colocated regression cases in `css_test.go` (commit `d05c9668940e646813f205db2aceb34a2f1c422f`).
-- [ ] Exact-head Go Test/Vet and CSS fuzz after Stage 718 remain pending; do not treat the earlier failed run as validation.
+- [x] Exact-head Go Test/Vet run 50487687983 and CSS fuzz run 50487688012 both passed after the Stage 718 follow-up.
 
 
 ## Incremental development plan — Stage 719
@@ -6660,8 +6660,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Keep tests in root css_test.go; production changes are limited to reproduced defects.
 - [x] Added input/textarea dir=auto regression cases in root css_test.go (test commit 3e7bcc8f7adff4db5253c9f0e7ca3215ca3f696b).
 - [x] Fixed root textarea scanning and input state handling in css.go (commits 56592a824ec4d892a55f05965ad091f77b2239f8 and 69e19eb2e66374298d654c298be1126fb12072e5).
-- [x] Go Test/Vet run 50488075367 passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz run 50488075278 remains in progress.
+- [x] Latest Go Test/Vet run 50488260326 passed on Ubuntu, macOS, and Windows for implementation/test head 96b3df5dc2e7117d9fdc96f6c81439258a3da958.
+- [ ] Latest CSS fuzz run 50488260340 remains in progress; relative-selector fuzz passed and comment-removal fuzz is running.
 - Detailed record: [720-stage-2-css-dir-form-control-auto-direction.md](720-stage-2-css-dir-form-control-auto-direction.md).
 
 ### Stage 720 implementation progress
