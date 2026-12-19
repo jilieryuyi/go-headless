@@ -11,9 +11,9 @@ Verify namespace-aware relative selectors using adjacent-sibling (`+`) and gener
 
 ## Progress
 - [x] Inspected `matchesCSSHas` sibling-region traversal and relative-selector combinator matching.
-- [ ] Add adjacent and general sibling regression cases with interleaved namespaces.
-- [ ] Add nested functional and default namespace cases.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added adjacent- and general-sibling cases with interleaved HTML and SVG siblings.
+- [x] Added nested `:is()` coverage and an unprefixed relative type selector under the default namespace.
+- [x] No production-code defect demonstrated; existing sibling-region traversal is retained.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 553 regardless of CI queue/failure.
 
@@ -23,4 +23,7 @@ Verify namespace-aware relative selectors using adjacent-sibling (`+`) and gener
 - Nested functional and default namespace selector matching remains consistent.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
+
+## Source correction
+The appended Go test initially contained an escaped raw-string delimiter from the write payload. It was corrected in a follow-up commit before CI validation.
