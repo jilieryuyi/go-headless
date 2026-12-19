@@ -4254,9 +4254,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 433 — CSS variable-backed border shorthand cascade fallback boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 426–432 cover width-token extraction and ambiguity boundaries.
-- [ ] Add root `css_test.go` regressions for cascade behavior around ambiguous substituted border shorthands.
-- [ ] Fix only demonstrated cascade defects; track Go CI and CSS fuzz independently. CI does not block Stage 434.
+- [x] Add `TestCSSVarBorderAmbiguousShorthandPreservesWidthCascade` in root `css_test.go` (`e452d0e`) for before/after longhands and important precedence.
+- [x] Existing ambiguous expansion does not synthesize width candidates; cascade metadata remains with independent longhands. No source fix required.
+- [ ] CI pending for test commit; local Go tests/vet not run. CI does not block Stage 434.
 - Detailed record: [433-stage-2-css-var-border-ambiguous-cascade.md](development/433-stage-2-css-var-border-ambiguous-cascade.md).
