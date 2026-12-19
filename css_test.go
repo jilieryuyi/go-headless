@@ -30066,3 +30066,77 @@ func TestCSSDirAutoLiveTextNodeStructureMutation(t *testing.T) {
 	require(":dir(rtl)", auto, false)
 	require("section:has(> div#text-structure-auto:dir(ltr))", scope, true)
 }
+
+
+func TestCSSDirAutoLiveCommentAndNonElementBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="comment-boundary-scope">
+			<div id="comment-boundary-auto" dir="auto"><!-- leading -->
+				<span id="comment-boundary-neutral">123 !!!</span>
+				<!-- between candidates -->
+				<span id="comment-boundary-ltr">English</span>
+			</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#comment-boundary-auto")
+	neutral := findCSSMatch(doc.root, "#comment-boundary-neutral")
+	ltr := findCSSMatch(doc.root, "#comment-boundary-ltr")
+	scope := findCSSMatch(doc.root, "#comment-boundary-scope")
+	if auto == nil || neutral == nil || ltr == nil || scope == nil {
+		t.Fatal("comment boundary directionality fixtures not found")
+	}
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+
+	require(":dir(ltr)", auto, true)
+	require("div:is(:dir(ltr))", auto, true)
+	require("div:not(:dir(rtl))", auto, true)
+
+	rtl := &xhtml.Node{Type: xhtml.TextNode, Data: "שלום"}
+	comment := &xhtml.Node{Type: xhtml.CommentNode, Data: " inserted comment "}
+	auto.InsertBefore(comment, ltr)
+	auto.InsertBefore(rtl, ltr)
+	require(":dir(rtl)", auto, true)
+	require("section:has(> div#comment-boundary-auto:dir(rtl))", scope, true)
+
+	// Comments are ignored by first-strong scanning; moving them around
+	// the candidate must not change which text node wins.
+	auto.RemoveChild(comment)
+	auto.InsertBefore(comment, rtl)
+	require(":dir(rtl)", auto, true)
+	auto.RemoveChild(comment)
+	auto.AppendChild(comment)
+	require(":dir(rtl)", auto, true)
+
+	// Move the RTL candidate after the LTR text: preorder selects LTR.
+	auto.RemoveChild(rtl)
+	auto.AppendChild(rtl)
+	require(":dir(ltr)", auto, true)
+
+	// A valid nested direction boundary excludes the RTL candidate from
+	// the outer host, but removing the boundary makes it eligible again.
+	boundary := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "dir", Val: "ltr"}},
+	}
+	auto.InsertBefore(boundary, rtl)
+	boundary.AppendChild(rtl)
+	require(":dir(ltr)", auto, true)
+	boundary.Attr[0].Val = "invalid"
+	require(":dir(rtl)", auto, true)
+	require("div:is(:dir(rtl))", auto, true)
+	require("div:not(:dir(ltr))", auto, true)
+	require("section:has(> div#comment-boundary-auto:dir(rtl))", scope, true)
+}
