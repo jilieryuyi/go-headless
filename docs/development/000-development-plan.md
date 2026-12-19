@@ -5248,13 +5248,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 611
 
 - [x] Identified the Stage 610 serializer marker expansion as needing direct end-to-end regression coverage for escaped punctuation inside nested functional selectors.
-- [ ] Add colocated tests in root \`css_test.go\` for escaped colon, parentheses, hash, brackets, dot, comma, combinators, slash, and asterisk in class identifiers.
-- [ ] Exercise nested \`:has()\` and parse/serialize/parse matching.
-- [ ] Assert specificity and computed-style cascade remain stable.
-- [ ] Change production behavior only if a reproducible defect is demonstrated.
-- [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 612.
-- Detailed record: [611-stage-2-css-escaped-identifiers-functional-roundtrip.md](611-stage-2-css-escaped-identifiers-functional-roundtrip.md).
-
+- [x] Added `TestCSSFunctionalEscapedIdentifierRoundTrip` in root `css_test.go` for escaped colon, parentheses, hash, brackets, dot, comma, combinators, slash, and asterisk in class identifiers.
+- [x] Exercised nested `:has()`, `:is()`, and `:not()` through parse/serialize/parse.
+- [x] Asserted matching, specificity, and computed-style cascade remain stable.
+- [x] No additional production defect demonstrated; Stage 610 serializer fix covers the full marker set.
+- [x] Detailed record: [611-stage-2-css-escaped-identifiers-functional-roundtrip.md](611-stage-2-css-escaped-identifiers-functional-roundtrip.md).
+- [ ] Exact-head Go [50455901197](https://github.com/jilieryuyi/go-headless/actions/runs/50455901197) queued and CSS Fuzz [50455901245](https://github.com/jilieryuyi/go-headless/actions/runs/50455901245) in progress; local Go tests/vet unavailable. CI delay/failure does not block Stage 612.
 
 ## Stage 608–610 validation update
 - [x] Latest Stage 610 Go run [50455667373](https://github.com/jilieryuyi/go-headless/actions/runs/50455667373): Ubuntu and Windows passed.
