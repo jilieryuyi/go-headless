@@ -5289,8 +5289,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added nested forgiving `:is()` coverage inside `:has()`.
 - [x] Added rejection cases for leading, middle, trailing, and sole comment-only branches.
 - [x] No production-code defect demonstrated; production code remains unchanged.
-- [ ] Run focused/full Go tests and vet; exact-commit workflow lookup is pending.
-- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 530.
+- [x] Exact-commit Go run 4541 was queued; CSS Fuzz run 748 was in progress at last check.
+- [ ] Complete cross-platform and Fuzz validation; run vet where available.
 - Detailed record: [529-stage-2-css-has-relative-comment-branches.md](development/529-stage-2-css-has-relative-comment-branches.md).
 
 
@@ -5301,5 +5301,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add An+B / `of` comment-boundary regression cases.
 - [ ] Fix any demonstrated production defect, if present.
 - [ ] Run focused/full Go tests and vet.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 531.
+- Detailed record: [530-stage-2-css-nth-of-comment-boundaries.md](development/530-stage-2-css-nth-of-comment-boundaries.md).
+
+
+### Stage 530 — CSS comments around the An+B `of` clause
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added tests for comments between An+B and `of`, around `of`, and within filter compounds.
+- [x] Verified quoted attribute comment-like text is preserved.
+- [x] Verified comment removal does not synthesize the whitespace required by the `of` keyword.
+- [x] Fixed the demonstrated defect by removing comments before splitting the An+B argument, preserving strings and escapes.
+- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 531.
 - Detailed record: [530-stage-2-css-nth-of-comment-boundaries.md](development/530-stage-2-css-nth-of-comment-boundaries.md).
