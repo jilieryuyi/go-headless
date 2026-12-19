@@ -5536,3 +5536,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted matching, specificity, selector round-trip, and computed-style application.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 633.
 - Detailed record: [632-stage-2-css-nth-filter-nested-has.md](632-stage-2-css-nth-filter-nested-has.md).
+
+
+## Incremental development plan — Stage 633
+
+- [x] Added `TestCSSNamespaceNestedHasInsideNthOfFilter` in root `css_test.go`.
+- [x] Covered mixed SVG/MathML descendants and nested namespace-qualified `:has()` filters.
+- [x] Asserted forward/reverse matching, namespace isolation, specificity, round-trip, and computed style.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 634.
+- Detailed record: [633-stage-2-css-namespace-nested-has-nth-filter.md](633-stage-2-css-namespace-nested-has-nth-filter.md).
