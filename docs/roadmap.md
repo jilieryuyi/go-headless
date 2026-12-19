@@ -8922,3 +8922,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 755 — added live `contenteditable` `:dir(auto)` text/subtree mutation coverage, valid/invalid nested dir boundaries, subtree reparenting, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md](development/755-stage-2-css-dir-auto-live-contenteditable-subtree-mutation.md).
+
+
+- [~] Stage 756 — added nested contenteditable `:dir(auto)` reparenting coverage, including valid/invalid direction boundaries and composed selectors in root `css_test.go`; exact-head CI pending. Record: [756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md](development/756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md).
