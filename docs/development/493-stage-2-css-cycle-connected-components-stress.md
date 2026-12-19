@@ -17,7 +17,7 @@ Exercise the custom-property dependency graph with hundreds of distinct strongly
 - [x] Reviewed existing long-chain and exhaustive small-graph tests to avoid duplicating their coverage.
 - [x] Added `TestCSSCustomPropertyCycleGraphFindsLongChainOfConnectedComponents` to root `css_test.go`; covers 256 two-node cycles and acyclic prefix/suffix nodes (514 properties total).
 - [ ] Run focused/full Go tests and vet when execution is available.
-- [ ] Record exact-head Go and CSS Fuzz CI status.
+- [x] Recorded exact implementation/test-head Go [50433375361](https://github.com/jilieryuyi/go-headless/actions/runs/50433375361) and CSS Fuzz [50433375430](https://github.com/jilieryuyi/go-headless/actions/runs/50433375430); both are queued and no combined checks have completed.
 
 ## Status
 
