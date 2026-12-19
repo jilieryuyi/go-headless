@@ -4892,10 +4892,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 495 — Normalize comments at CSS var() fallback boundaries
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Remove comments before trimming only the outer CSS whitespace of a fallback argument.
-- [ ] Preserve quoted comment-like text, nested delimiters, and internal whitespace.
-- [ ] Keep regressions beside `css.go` in root `css_test.go`.
-- [ ] Track exact-head test/vet and CSS Fuzz CI; CI does not block Stage 496.
+- [x] Remove comments before trimming outer fallback whitespace; existing quote-aware comment handling preserves comment-like strings and nested delimiters.
+- [x] Reuse colocated regressions in root `css_test.go` for leading fallback comments, comma/closer characters inside comments, and quoted comment markers.
+- [ ] Exact-head test/vet and CSS Fuzz CI pending; CI does not block Stage 496.
 - Detailed record: [495-stage-2-css-var-fallback-comment-boundaries.md](development/495-stage-2-css-var-fallback-comment-boundaries.md).
