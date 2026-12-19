@@ -669,8 +669,8 @@ func (e *Element) RemoveChild(child *Element) error {
 	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
 		return errors.New("goheadless: parent element is not initialized")
 	}
-	if child == nil || child.node == nil || child.node.Parent != e.node {
-		return errors.New("goheadless: child is not a direct child")
+	if child == nil || child.node == nil || child.node.Type != xhtml.ElementNode || child.node.Parent != e.node {
+		return errors.New("goheadless: child is not a direct element child")
 	}
 	if e.document != child.document {
 		return errors.New("goheadless: cannot remove a child owned by another document")
