@@ -4134,9 +4134,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 421 — CSS variable-backed overflow longhand validation
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stage 420 fixed post-substitution validation for variable-backed `overflow` shorthand.
-- [ ] Add root `css_test.go` regressions for substituted `overflow-x` and `overflow-y` values.
-- [ ] Fix only demonstrated defects; track Go CI and CSS fuzz independently. CI does not block Stage 422.
+- [x] Add `TestCSSVarBackedOverflowLonghandsValidateAfterSubstitution` in root `css_test.go` (`eb17c87`) for both axes, valid/invalid substitutions, and invalid important winner behavior.
+- [x] Stage 420's computed-value validation guard also covers expanded axis candidates; no further implementation change needed.
+- [ ] Go CI [50422023594](https://github.com/jilieryuyi/go-headless/actions/runs/50422023594) and CSS fuzz [50422023573](https://github.com/jilieryuyi/go-headless/actions/runs/50422023573) queued; local tests/vet not run. CI does not block Stage 422.
 - Detailed record: [421-stage-2-css-var-overflow-longhand-validation.md](development/421-stage-2-css-var-overflow-longhand-validation.md).
