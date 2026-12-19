@@ -28,3 +28,9 @@
 - [x] No production code change was needed for Stage 657.
 - [ ] macOS Go test/vet is still in progress in run `50464464109`.
 - [ ] Bounded CSS fuzz run `50464464122` is still in progress.
+
+
+## Go test/vet result
+- [x] Language precedence/inheritance regression tests and full Go test/vet steps passed on Ubuntu, macOS, and Windows (run `50464464109`).
+- [x] No production change was needed.
+- [ ] Bounded CSS fuzz run `50464464122` remains in progress.
