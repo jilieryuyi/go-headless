@@ -26767,3 +26767,31 @@ func TestCSSLangAttributeNamesRespectElementNamespace(t *testing.T) {
 		t.Errorf("round-trip selector %q did not preserve matching", serialized)
 	}
 }
+
+
+func TestCSSLangForeignNamespaceInheritanceThroughWhere(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "svg", Namespace: "svg", Attr: []xhtml.Attribute{
+		{Key: "lang", Val: "zh-Hant"},
+	}}
+	child := &xhtml.Node{Type: xhtml.ElementNode, Data: "text", Namespace: "svg", Parent: parent, Attr: []xhtml.Attribute{
+		{Key: "Lang", Val: "fr"},
+	}}
+	rules := parseCSS(`:where(:lang(zh-Hant)) { color: teal; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatal("functional :where(:lang()) selector did not parse")
+	}
+	if !rules[0].selectors[0].matches(child) {
+		t.Fatal("foreign case-variant attribute incorrectly blocked inherited language")
+	}
+	if got := selectorSpecificity(rules[0].selectors[0]); got != (cssSpecificity{}) {
+		t.Errorf("specificity = %+v, want zero", got)
+	}
+	if got := computeNodeStyle(child, rules)["color"]; got != "teal" {
+		t.Errorf("cascade color = %q, want teal", got)
+	}
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: teal; }`, 0)
+	if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(child) {
+		t.Errorf("round-trip selector %q did not preserve matching", serialized)
+	}
+}
