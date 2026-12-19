@@ -15,7 +15,7 @@ The :dir() matcher resolves explicit direction, inherited direction, and dir=aut
 - [x] Exercise direct :dir(), :is(), :not(), :has(), and nth-child(... of ...) matching and cascade.
 - [x] Keep all CSS tests in root css_test.go; no production change was required.
 - [x] Go Test/Vet passed on Ubuntu, macOS, and Windows in run [50488645826](https://github.com/jilieryuyi/go-headless/actions/runs/50488645826).
-- [ ] CSS fuzz run [50488645796](https://github.com/jilieryuyi/go-headless/actions/runs/50488645796) remains in progress.
+- [x] CSS fuzz [50488645796](https://github.com/jilieryuyi/go-headless/actions/runs/50488645796) completed successfully.
 
 ## Implementation plan
 
@@ -32,4 +32,4 @@ The :dir() matcher resolves explicit direction, inherited direction, and dir=aut
 - [x] Added `TestCSSDirInvalidAndUnspecifiedAttributesPreserveDirectionInheritance` to root `css_test.go` (commit `bf45d2b4173746ca3d4a7ba1bbcbc6ffb99841fb`).
 - [x] Verified the existing matcher correctly handles default LTR, empty/invalid inheritance, HTML ASCII case-insensitivity, and foreign-content attribute-name case-sensitivity; no production correction was required.
 - [x] Go Test/Vet run `50488645826` passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz run `50488645796` remains in progress.
+- [x] CSS fuzz [50488645796](https://github.com/jilieryuyi/go-headless/actions/runs/50488645796) completed successfully.
