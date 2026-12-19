@@ -7412,3 +7412,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Exclude missing href, non-link elements, and SVG lookalikes.
 - [x] Cover functional selectors, specificity, serialization, and computed-style cascade.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+
+### Stage 658 fuzz checkpoint
+- [x] Go test/vet passed on all three platforms.
+- [ ] CSS fuzz remains in progress.
+
+### Stage 659 CI checkpoint
+- [x] Go test/vet passed on Ubuntu and macOS.
+- [ ] Windows Go test and CSS fuzz remain in progress.
