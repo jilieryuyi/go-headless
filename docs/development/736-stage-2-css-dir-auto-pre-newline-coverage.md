@@ -1,6 +1,6 @@
 # Stage 736 — CSS `:dir(auto)` preformatted text newline coverage
 
-**Status: IMPLEMENTED — CI running**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -32,4 +32,4 @@ The HTML Standard specifies first-strong directionality for `dir=auto` and notes
 ## CI
 
 - [x] Go Test/Vet [50491473946](https://github.com/jilieryuyi/go-headless/actions/runs/50491473946) passed.
-- [ ] CSS fuzz [50491473936](https://github.com/jilieryuyi/go-headless/actions/runs/50491473936) running.
+- [x] CSS fuzz [50491473936](https://github.com/jilieryuyi/go-headless/actions/runs/50491473936) passed.
