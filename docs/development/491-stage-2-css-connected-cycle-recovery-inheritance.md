@@ -14,12 +14,13 @@ Exercise computed custom-property recovery when multiple strongly connected comp
 
 ## Progress
 
-- [ ] Add connected-cycle-component recovery and propagation coverage.
-- [ ] Verify inherited recovery values and descendant-local override isolation.
-- [ ] Verify dependent fallback chains and unrelated inherited properties.
-- [ ] Fix any demonstrated production defect.
-- [ ] Record validation and exact-head CI.
+- [x] Added `TestCSSConnectedCycleComponentsRecoverAndPropagateThroughInheritance` in root `css_test.go`.
+- [x] Covered two two-node cycles joined by a one-way dependency edge, with external fallback recovery and a second dependent property.
+- [x] Asserted inherited baseline values, descendant propagation, local override isolation, and an unrelated inherited source.
+- [x] No production mismatch was demonstrated; `css.go` remains unchanged.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact implementation/test head `c92f3fedd2123d25732fe36740dea17c86f674ae`: Go [50433135282](https://github.com/jilieryuyi/go-headless/actions/runs/50433135282) queued; CSS fuzz [50433135193](https://github.com/jilieryuyi/go-headless/actions/runs/50433135193) queued.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
