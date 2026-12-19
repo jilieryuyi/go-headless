@@ -27,6 +27,6 @@ The repository has broad direct :lang(), inheritance, BCP 47 extended-filtering,
 
 - [x] Audited existing :lang() inheritance, extended-range, functional selector, and cascade coverage.
 - [x] Archived Stage 713 plan before implementation.
-- [ ] Add relational and filtered structural composition regressions.
-- [ ] Review matcher behavior and make a minimal production correction only if required.
-- [ ] Record exact-head Go test/vet and fuzz outcomes.
+- [x] Added `TestCSSLangComposesThroughHasAndFilteredNthChild` to root `css_test.go` (test commits `19546b040c702997adc2a76033597c7eed28b3ea` and `6ada017ddd32f9007a5e2c6b4b92120db3dadcb2`).
+- [x] Reviewed the existing :lang(), :has(), and nth-child filtered matcher paths; this increment adds regression coverage only, with no production defect yet demonstrated.
+- [ ] Record exact-head Go test/vet and fuzz outcomes; workflow dispatch is not yet visible for the latest test head.
