@@ -21,3 +21,13 @@ Stage 718 implemented nested directionality-scope boundaries and automatic direc
 - [x] Test commit: `a683e8970ae0ab518b14d1b285ed782f3fe8771f`.
 - [x] Go Test/Vet passed on Ubuntu, macOS, and Windows in run [50487831731](https://github.com/jilieryuyi/go-headless/actions/runs/50487831731).
 - [x] CSS fuzz run [50487831739](https://github.com/jilieryuyi/go-headless/actions/runs/50487831739) passed all five bounded steps.
+
+
+## Standards correction recorded in Stage 722
+
+The original foreign-content directionality assumptions in this stage were superseded after auditing the current WHATWG HTML Living Standard. The HTML `dir` attribute is defined only for HTML-namespace elements. Literal `dir` or `Dir` attributes on SVG/MathML/other foreign elements do not set directionality and do not form `dir=auto` scan boundaries; their text remains eligible for an ancestor HTML auto-directionality scan.
+
+Corrected production behavior and tests:
+- [Stage 722 plan and implementation](722-stage-2-css-dir-foreign-namespace-inheritance.md)
+- Production: `2edf97d380e701d76a8c0eb706afd3e2ac10dd78`
+- Tests: `2019956085364dfb84b954757b2091ca5ae1abcd`
