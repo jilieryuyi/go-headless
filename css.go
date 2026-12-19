@@ -4538,11 +4538,15 @@ func isCSSWideKeywordComponent(value string) bool {
 // isCSSBorderWidthComponent reports whether a border shorthand token belongs
 // to the supported border-width subset.
 func isCSSBorderWidthComponent(value string) bool {
-	switch asciiLower(value) {
+	decoded, valid := decodeCSSIdentifier(value)
+	if !valid {
+		return false
+	}
+	switch asciiLower(decoded) {
 	case "thin", "medium", "thick":
 		return true
 	}
-	_, ok := layoutLengthValue(value)
+	_, ok := layoutLengthValue(decoded)
 	return ok
 }
 
