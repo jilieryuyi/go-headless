@@ -21191,9 +21191,9 @@ func TestCSSNthChildWildcardAndEmptyNamespaceFiltersRoundTrip(t *testing.T) {
 	list.AppendChild(otherNamespace)
 
 	source := `
-		li:nth-child(1 of :is(*|href)) { color: red; }
-		li:nth-child(1 of :is(|href)) { background-color: blue; }
-		ul:has(> li:nth-child(1 of :is(*|href))) { border-color: green; }`
+		li:nth-child(1 of :is([*|href])) { color: red; }
+		li:nth-child(1 of :is([|href])) { background-color: blue; }
+		ul:has(> li:nth-child(1 of :is([*|href]))) { border-color: green; }`
 	rules := parseCSS(source, 0)
 	if len(rules) != 3 {
 		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
