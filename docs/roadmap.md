@@ -4579,3 +4579,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated by the audit.
 - [ ] Focused/full tests and vet not independently run; test-head `22292cf134259d7e3498816254edc3ba21fb7764`: CSS has relative-selector fuzz queued [50428297248](https://github.com/jilieryuyi/go-headless/actions/runs/50428297248); Go queued [50428297229](https://github.com/jilieryuyi/go-headless/actions/runs/50428297229). CI does not block Stage 466.
 - Detailed record: [465-stage-2-css-cycles-in-unused-fallback-branches.md](development/465-stage-2-css-cycles-in-unused-fallback-branches.md).
+
+### Stage 466 — Ignore strings and comments in CSS dependency graphs
+**Status: PLANNED**
+
+- [ ] Audit quote and comment skipping during custom-property dependency extraction.
+- [ ] Test literal var()-looking text in strings and comments without false cycle edges.
+- [ ] Test that real acyclic var() references remain discoverable.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 467.
+- Detailed record: [466-stage-2-css-ignore-strings-and-comments-in-cycle-graphs.md](development/466-stage-2-css-ignore-strings-and-comments-in-cycle-graphs.md).
