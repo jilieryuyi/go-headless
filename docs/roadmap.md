@@ -7740,7 +7740,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Existing adjacent TestCSSHasForgivingRelativeSelectorList coverage already verifies invalid direct relative-list branches reject the unforgiving outer :has() selector.
 - [x] Added matching, computed-style cascade, and serialization round-trip assertions across invalid-branch positions.
 - [x] Kept all cases in root css_test.go with the existing :has() and functional-selector tests.
-- [ ] Track exact-head Go and fuzz workflows independently; CI delays/failures do not block the next stage.
+- [x] Track exact-head Go and fuzz workflows independently; CI delays/failures do not block the next stage.
 
 
 ### Stage 675 CI result
@@ -7762,3 +7762,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify relative-selector specificity and serialization round-trip for both sibling combinators.
 - [ ] Verify computed-style cascade uses the recovered sibling selectors without leaking discarded ID specificity.
 - [ ] Keep regression coverage in root css_test.go with existing :has() tests; track Go and fuzz CI separately.
+
+
+### Stage 676 CI result
+- [x] Exact-head Go run 50468118321 on 616495f2f87228173773e73d2aba0c74bcbe3988 passed test and vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head CSS fuzz run 50468118274 remained in bounded relative-selector fuzzing at last inspection; later stages pending.
+
+### Stage 677 implementation checkpoint
+- [x] Added adjacent-sibling (+) and subsequent-sibling (~) cases for nested forgiving :is() recovery inside :has().
+- [x] Verified surviving .item matching, rejection of a sibling that only matches the discarded invalid alternative, specificity isolation, cascade precedence, and serialization round-trip.
+- [x] Kept regression in root css_test.go beside existing :has() tests.
+- [x] Test implementation committed as 699a1641ada98fadfa08eb7479a6a6b9b817ad12.
+- [ ] Exact-head Go test/vet and CSS fuzz results pending; continue independently of CI.
