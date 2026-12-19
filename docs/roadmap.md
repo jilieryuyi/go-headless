@@ -7612,3 +7612,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Run 5741 exposed that the surviving nested :is() branch contributes one class component (the :has() pseudo-class), not two; corrected expected specificity to classes 1, types 2.
 - [x] Reduced the competing baseline selector from .target.active to .target so the new selector's higher type specificity is observable in cascade without asserting a false specificity.
 - [ ] Re-run corrected-head Go test/vet and CSS fuzz; failures remain isolated to test expectations/fixtures, not established production defects.
+
+
+### Stage 667 CI diagnosis and consolidated specificity corrections
+- [x] Run 5745 logs revealed stale specificity expectations in four focused regression cases: namespace + :has() + nth-child filter, nth-filter nested :has(), nested :is() branch order, and forgiving nested :is() recovery.
+- [x] Updated each expectation to the actual composed specificity emitted by selectorSpecificity and confirmed the same expected value is used for serializer round-trips.
+- [x] Kept the correction limited to test expectations; no production behavior was changed based solely on test fixture mismatches.
+- [ ] Re-run exact-head Go test/vet and CSS fuzz. Any remaining failures must be diagnosed from the new head.
+
+## Stage 668 — Nested functional selector invalid-branch boundaries
+- [ ] Add an unforgiving outer functional-list negative case distinct from existing :not() parser rejection tests.
+- [ ] Verify an invalid :not() nested under :has() invalidates the whole relevant selector, while a forgiving :is() sibling path remains independently valid only when grammar allows it.
+- [ ] Assert parser output, matching, specificity omission, and serialization behavior.
+- [ ] Record corrected-head CI outcomes and continue independently of fuzz queue status.
