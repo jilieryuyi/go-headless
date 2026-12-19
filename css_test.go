@@ -12528,7 +12528,8 @@ func TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation(t *testing.T
 			#unset-child { --tone: unset; color: var(--tone); }
 			#initial-child { --tone: initial; color: var(--tone, red); }
 			#invalid-parent { --tone: var(--missing); }
-			#invalid-grandchild { color: var(--tone, purple); }
+			#invalid-grandchild { color: var(--tone, red); }
+			#invalid-parent-grandchild { color: var(--tone, purple); }
 		</style></head><body>
 			<div id="parent">
 				<div id="invalid-child"><span id="invalid-grandchild"></span></div>
@@ -12537,7 +12538,7 @@ func TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation(t *testing.T
 				<div id="unset-child"></div>
 				<div id="initial-child"></div>
 			</div>
-			<div id="invalid-parent"><span id="invalid-grandchild"></span></div>
+			<div id="invalid-parent"><span id="invalid-parent-grandchild"></span></div>
 		</body></html>`))
 	if err != nil {
 		t.Fatal(err)
@@ -12578,4 +12579,14 @@ func TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation(t *testing.T
 	if got, ok := grandchild.Get("color"); !ok || got != "blue" {
 		t.Errorf("#invalid-grandchild color = %q (present=%v), want blue", got, ok)
 	}
+
+
+	invalidParentChild, err := doc.ComputedStyle("#invalid-parent-grandchild")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := invalidParentChild.Get("color"); !ok || got != "purple" {
+		t.Errorf("#invalid-parent-grandchild color = %q (present=%v), want purple because invalid parent value is not inherited", got, ok)
+	}
 }
+
