@@ -18011,3 +18011,78 @@ func TestCSSNestedAttributeSelectorSpecificity(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSNestedAttributeSpecificity verifies attribute specificity composes
+// through functional pseudo-classes, nth-child filters, and :has() branches.
+func TestCSSNestedAttributeSpecificity(t *testing.T) {
+	cases := []struct {
+		name     string
+		selector string
+		childTag string
+		attrs    []xhtml.Attribute
+		want     cssSpecificity
+	}{
+		{
+			name:     "is uses maximum argument specificity",
+			selector: `section:has(> :is([data-state="ready"], #target))`,
+			childTag: "div",
+			attrs:    []xhtml.Attribute{{Key: "data-state", Val: "ready"}},
+			want:     cssSpecificity{ids: 1, types: 1},
+		},
+		{
+			name:     "not uses maximum argument specificity",
+			selector: `section:has(> :not([data-state="missing"], .disabled))`,
+			childTag: "div",
+			attrs:    []xhtml.Attribute{{Key: "data-state", Val: "ready"}},
+			want:     cssSpecificity{classes: 1, types: 1},
+		},
+		{
+			name:     "where zeroes nested attribute specificity",
+			selector: `section:has(> :where([data-state="ready"], #target))`,
+			childTag: "div",
+			attrs:    []xhtml.Attribute{{Key: "data-state", Val: "ready"}},
+			want:     cssSpecificity{types: 1},
+		},
+		{
+			name:     "nth child adds filter specificity",
+			selector: `section:has(> li:nth-child(1 of [data-state="ready"]))`,
+			childTag: "li",
+			attrs:    []xhtml.Attribute{{Key: "data-state", Val: "ready"}},
+			want:     cssSpecificity{classes: 2, types: 2},
+		},
+		{
+			name:     "nth last child adds filter specificity",
+			selector: `section:has(> li:nth-last-child(1 of [data-state="ready"]))`,
+			childTag: "li",
+			attrs:    []xhtml.Attribute{{Key: "data-state", Val: "ready"}},
+			want:     cssSpecificity{classes: 2, types: 2},
+		},
+		{
+			name:     "has uses relative attribute specificity",
+			selector: `section:has(> [data-state="ready"])`,
+			childTag: "div",
+			attrs:    []xhtml.Attribute{{Key: "data-state", Val: "ready"}},
+			want:     cssSpecificity{classes: 1, types: 1},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+			child := &xhtml.Node{Type: xhtml.ElementNode, Data: tc.childTag, Attr: tc.attrs}
+			child.Parent = anchor
+			anchor.FirstChild = child
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) returned %d rules, want one valid selector", tc.selector, len(rules))
+			}
+			if !rules[0].selectors[0].matches(anchor) {
+				t.Errorf("selector %q did not match its intended child", tc.selector)
+			}
+			if got := selectorSpecificity(rules[0].selectors[0]); got != tc.want {
+				t.Errorf("specificity for %q = %+v, want %+v", tc.selector, got, tc.want)
+			}
+		})
+	}
+}
