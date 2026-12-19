@@ -15307,9 +15307,9 @@ func TestCSSSelectorCommentsAdjacentToEscapes(t *testing.T) {
 // TestCSSSelectorCommentEscapeAdjacencyInsideFunctions verifies comments and
 // escaped delimiters remain local to nested selector branches.
 func TestCSSSelectorCommentEscapeAdjacencyInsideFunctions(t *testing.T) {
-	source := ":is(.foo\\2c /**/bar, [data-note=\\"a\\\\*/**/b\\"], .fallback), #tail"
+	source := ":is(.foo\\2c /**/bar, [data-note=\"a\\*/**/b\"], .fallback), #tail"
 	got := splitCSS(source, ',')
-	want := []string{":is(.foo\\2c bar, [data-note=\\"a\\\\*/**/b\\"], .fallback)", "#tail"}
+	want := []string{":is(.foo\\2c bar, [data-note=\"a\\*/**/b\"], .fallback)", "#tail"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("splitCSS(%q) = %#v, want %#v", source, got, want)
 	}
