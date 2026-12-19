@@ -23,5 +23,9 @@ Verify comment removal does not change the stylesheet prelude state machine for 
 - Namespace declarations after a disallowed block at-rule are ignored.
 - Existing rules and stylesheet-local bindings remain deterministic.
 
+- [x] Exact-head Go run [4733](https://github.com/jilieryuyi/go-headless/actions/runs/50446206126) was queued on Ubuntu, Windows, and macOS at last check.
+- [x] Exact-head CSS Fuzz run [786](https://github.com/jilieryuyi/go-headless/actions/runs/50446206154) was in progress at last check.
+- [ ] Complete cross-platform and Fuzz validation; failures/queue delays do not block the next stage.
+
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
