@@ -1,6 +1,6 @@
 # Stage 749 — CSS `:dir(auto)` nested element insertion and removal
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz in progress**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 Stage 748 covers direct text-node insertion and first-strong reordering. This increment checks that dynamically inserted and removed element subtrees participate in the same recursive first-strong scan, with direction inherited by existing descendants.
