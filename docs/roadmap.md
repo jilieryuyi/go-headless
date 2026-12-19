@@ -9000,13 +9000,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 772 — Request hook redirect pairing
 
-**Status: planned**
+**Status: implemented; exact-head CI pending**
 
 - [x] Identify mismatch between the original navigation request and `Response.Request` after redirects.
 - [x] Archive the bounded correction plan.
-- [ ] Ensure `OnRequest(request, response)` receives the request that produced the returned response.
-- [ ] Add redirect regression coverage in root `page_test.go` and preserve readable response-body snapshots.
-- [ ] Record exact-head tests/vet/CI; CI does not gate further increments.
+- [x] Ensure `OnRequest(request, response)` receives the request that produced the returned response, falling back to the original request if unavailable.
+- [x] Add redirect regression coverage in root `page_test.go` and preserve readable response-body snapshots.
+- [x] Clarify that intermediate redirect hops are not separately reported.
+- [ ] Record exact-head tests/vet/CI; run [50552829435](https://github.com/jilieryuyi/go-headless/actions/runs/50552829435) queued.
 - Detailed plan: [772-stage-request-hook-redirect-pairing.md](development/772-stage-request-hook-redirect-pairing.md).
 
 
@@ -9018,4 +9019,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Archive the dependency repair plan.
 - [ ] Add the pinned Goja revision's missing indirect module requirements.
 - [ ] Verify CGO-disabled tests/vet and record exact-head CI.
+- Detailed plan: [773-stage-goja-module-graph-reconciliation.md](development/773-stage-goja-module-graph-reconciliation.md).
+
+
+## Stage 773 — Goja module graph reconciliation
+
+**Status: dependency correction committed; exact-head CI pending**
+
+- [x] Diagnose all-platform Go 1.23 failure before tests: module metadata required updates.
+- [x] Add missing pinned indirect requirements from the Goja module graph; no Goja or Go version upgrade.
+- [ ] Verify exact-head tests and vet on all CI operating systems; runs [50552924042](https://github.com/jilieryuyi/go-headless/actions/runs/50552924042) and [50552924075](https://github.com/jilieryuyi/go-headless/actions/runs/50552924075) queued.
 - Detailed plan: [773-stage-goja-module-graph-reconciliation.md](development/773-stage-goja-module-graph-reconciliation.md).

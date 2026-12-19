@@ -7257,9 +7257,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Inspect request-hook dispatch and identify redirected request/response mismatch.
 - [x] Archive Stage 772 plan before implementation.
-- [ ] Pass the response-producing request to OnRequest, falling back to the original request when unavailable.
-- [ ] Add colocated redirect regression coverage and clarify redirect-hop scope.
-- [ ] Run focused tests, CGO-disabled full tests/vet, and record exact-head CI without blocking later work.
+- [x] Pass Response.Request to OnRequest when available, falling back to the original request.
+- [x] Add colocated redirect regression coverage in page_test.go and clarify that intermediate redirect hops are not separately reported.
+- [ ] Verify focused tests, CGO-disabled full tests/vet; exact-head Actions run [50552829435](https://github.com/jilieryuyi/go-headless/actions/runs/50552829435) was queued at last check.
 - Detailed record: [772-stage-request-hook-redirect-pairing.md](772-stage-request-hook-redirect-pairing.md).
 
 
@@ -7267,6 +7267,20 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Inspect the all-platform Go 1.23 module-graph failure and pinned Goja dependency metadata.
 - [x] Archive Stage 773 plan before changing dependency files.
-- [ ] Reconcile go.mod with the pinned Goja module graph without unnecessary upgrades.
-- [ ] Verify module consistency, CGO-disabled tests and vet; record exact-head CI without blocking later stages.
+- [x] Reconcile go.mod with the pinned Goja module graph by adding the missing pinned indirect requirements without upgrading Goja.
+- [ ] Verify module consistency, CGO-disabled tests and vet; exact-head Actions runs [50552924042](https://github.com/jilieryuyi/go-headless/actions/runs/50552924042) and [50552924075](https://github.com/jilieryuyi/go-headless/actions/runs/50552924075) are queued.
 - Detailed record: [773-stage-goja-module-graph-reconciliation.md](773-stage-goja-module-graph-reconciliation.md).
+
+
+### Stage 772 — Request hook redirect pairing
+
+- [x] Correct OnRequest to use Response.Request when available, so request and response identify the same HTTP exchange after redirects.
+- [x] Add redirect coverage in colocated page_test.go; preserve readable response snapshots.
+- [x] Document that the current hook reports the response returned by the HTTP client and does not separately report intermediate redirect hops.
+- [ ] Verify exact-head CI; run [50552829435](https://github.com/jilieryuyi/go-headless/actions/runs/50552829435) queued at last check.
+
+### Stage 773 — Goja module graph reconciliation
+
+- [x] Diagnose all-platform Go 1.23 test startup failure: go.mod required updates before tests could run.
+- [x] Add pinned indirect dependencies declared by the pinned Goja module without upgrading Goja or Go.
+- [ ] Verify go mod tidy consistency, CGO_ENABLED=0 go test ./..., and go vet ./... on Linux/macOS/Windows; exact-head runs [50552924042](https://github.com/jilieryuyi/go-headless/actions/runs/50552924042) and [50552924075](https://github.com/jilieryuyi/go-headless/actions/runs/50552924075) queued at last check.
