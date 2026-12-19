@@ -25,4 +25,4 @@ Stage 757 verifies that sibling order determines which strong character wins. Th
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add first-strong candidate text mutation regression in test commit `29dd764a397496d59c1d4a8c1dab93f161166b1e`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50498178847](https://github.com/jilieryuyi/go-headless/actions/runs/50498178847) queued; CSS fuzz [50498178846](https://github.com/jilieryuyi/go-headless/actions/runs/50498178846) queued.
