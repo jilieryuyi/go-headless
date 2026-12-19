@@ -7694,3 +7694,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified a normal class selector wins the cascade, plus serialization round-trip matching and specificity.
 - [x] Kept regression in root css_test.go with the functional selector tests.
 - [ ] Verify exact-head Go test/vet and continue CSS fuzz independently.
+
+
+### Stage 672 CI result and Stage 673 checkpoint
+- [x] Go workflow run 5760 passed test and vet on Ubuntu, macOS, and Windows for valid unmatched :is() specificity coverage.
+- [ ] CSS fuzz run 1033 remains in progress; relative-selector fuzz was observed running, later stages pending at last check.
+- [ ] Stage 673 exact-head Go run 5763 and CSS fuzz run 1034 are queued; record their results independently.
