@@ -32,3 +32,9 @@ Lock down the supported `:empty` semantics through the selector parser, matcher,
 ## Validation
 
 The first Go CI run (`50460562000`) found five incorrect test expectations for the engine's default computed values (`color: black` and `background-color: transparent`); the fixtures were corrected in `9953dc9da04d61a22624ef17d2eb6ae9cedf4978`. Exact-head rerun pending. Do not treat implementation as validated until checks for the exact relevant commit complete successfully.
+
+
+## Validation update
+
+- Corrected exact-head Go run `50460626422`: Ubuntu `go test ./...` and `go vet ./...` passed; macOS `go test ./...` and `go vet ./...` passed; Windows `go test ./...` passed and `go vet ./...` was still running at last check.
+- CSS relative-selector fuzz run `50460626407` was still running at last check.
