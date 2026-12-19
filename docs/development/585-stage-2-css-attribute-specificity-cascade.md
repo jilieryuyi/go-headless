@@ -27,3 +27,9 @@ Verify cascade ordering behaves correctly when competing declarations differ by 
 
 ## Status
 TESTS COMMITTED; EXACT-HEAD CI PENDING; LOCAL TEST/VET NOT RUN.
+
+
+## CI snapshot
+- Go [50450872588](https://github.com/jilieryuyi/go-headless/actions/runs/50450872588): queued.
+- CSS relative-selector Fuzz [50450872589](https://github.com/jilieryuyi/go-headless/actions/runs/50450872589): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 586.
