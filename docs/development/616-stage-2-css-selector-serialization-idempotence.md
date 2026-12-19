@@ -17,3 +17,11 @@ Verify repeated parse/serialize cycles converge to a stable selector representat
 - Work directly on `main`.
 - Keep CSS tests together in root `css_test.go`.
 - Archive progress in this record, the aggregate plan, and roadmap.
+
+
+## CI snapshot
+- Test commit: `8c644982dd1b4179f7bf931ef78ffda41d3234a0`.
+- Go [50456394430](https://github.com/jilieryuyi/go-headless/actions/runs/50456394430): queued.
+- CSS relative-selector Fuzz [50456394446](https://github.com/jilieryuyi/go-headless/actions/runs/50456394446): in progress.
+- Latest branch Go [50456404618](https://github.com/jilieryuyi/go-headless/actions/runs/50456404618): queued.
+- Local Go tests and `go vet` unavailable because the container could not resolve `github.com`. CI queue delays do not block Stage 617.
