@@ -8886,4 +8886,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [~] Stage 742 — added live-mutation coverage proving nested `bdi` directionality is isolated from its ancestor while each element responds to its own text changes; Go Test/Vet passed and CSS fuzz running [50493709769](https://github.com/jilieryuyi/go-headless/actions/runs/50493709769) [50493709793](https://github.com/jilieryuyi/go-headless/actions/runs/50493709793). Record: [742-stage-2-css-dir-nested-bdi-mutation-isolation.md](development/742-stage-2-css-dir-nested-bdi-mutation-isolation.md).
 
 
-- [ ] Stage 743 — verify nested `bdi` `dir` attribute mutations (`ltr`, `rtl`, and removal) affect only its own `:dir()` result, never the ancestor's automatic directionality. Record: [743-stage-2-css-dir-nested-bdi-attribute-mutation.md](development/743-stage-2-css-dir-nested-bdi-attribute-mutation.md).
+- [~] Stage 743 — added nested `bdi` `dir` attribute mutation coverage; exact-head Go Test/Vet and CSS fuzz queued [50493966546](https://github.com/jilieryuyi/go-headless/actions/runs/50493966546) [50493966566](https://github.com/jilieryuyi/go-headless/actions/runs/50493966566). Record: [743-stage-2-css-dir-nested-bdi-attribute-mutation.md](development/743-stage-2-css-dir-nested-bdi-attribute-mutation.md).
+
