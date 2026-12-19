@@ -5509,3 +5509,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; local execution is unavailable through the connected GitHub interface.
 - [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 543.
 - Detailed record: [542-stage-2-css-namespace-at-rule-escape-comments.md](development/542-stage-2-css-namespace-at-rule-escape-comments.md).
+
+
+### Stage 543 — Escaped namespace URI payloads and quoted-comment preservation
+**Status: PLANNED**
+
+- [x] Inspected existing namespace URL escape and quoted URI comment coverage.
+- [ ] Add combined escape/comment URI payload cases for quoted and unquoted namespace URIs.
+- [ ] Fix a production defect only if a regression demonstrates one.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 544 regardless of CI queue/failure.
+- Detailed record: [543-stage-2-css-namespace-uri-escape-comments.md](development/543-stage-2-css-namespace-uri-escape-comments.md).
