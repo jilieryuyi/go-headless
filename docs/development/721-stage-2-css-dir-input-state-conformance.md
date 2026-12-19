@@ -13,7 +13,7 @@ Reference: [WHATWG HTML — The dir attribute](https://html.spec.whatwg.org/mult
 
 ## Scope and acceptance criteria
 
-- [x] Use the spec-defined auto-directionality input state set: hidden, text, search, tel, url, email, password, submit, reset, button (and invalid/missing type defaults to text).
+- [x] Use the spec-defined auto-directionality input state set: hidden, text, search, tel, url, email, password, submit, reset, button; preserve invalid/missing type fallback to Text.
 - [x] Keep checkbox, radio, file, image, number, range, color, date/time states out of value-based auto directionality.
 - [x] Resolve `input[type=tel]` to LTR when its `dir` state is missing or invalid, independent of an RTL ancestor.
 - [x] Preserve explicit `dir=ltr`, `dir=rtl`, and `dir=auto` handling for telephone inputs.
@@ -44,3 +44,10 @@ CI failures or delays do not block unrelated development increments.
 - [ ] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows.
 - [ ] Bounded CSS fuzz workflow.
 - CI/fuzz remain independent validation tracks and do not block the next planned increment.
+
+
+## CI failure and correction
+
+- [x] Initial Go run [50488505463](https://github.com/jilieryuyi/go-headless/actions/runs/50488505463) exposed that the first allowlist rewrite accidentally made invalid input types LTR instead of applying the Text-state fallback. The failing cases were `auto-input-invalid-type` and `auto-input-invalid-spaced-type`.
+- [x] Corrected the switch to explicitly exclude only non-auto states and let invalid/missing values use Text behavior: commit `d6fbc8f33b155a7cfb9be2426a8fb8c7b84cd618`.
+- [ ] Exact-head Go Test/Vet for the correction and bounded CSS fuzz remain pending.
