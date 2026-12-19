@@ -5614,3 +5614,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted first/last/only-of-type matching, specificity, serialization round-trip, and computed styles.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; failures or queue delays do not block Stage 638.
 - Detailed record: [637-stage-2-css-namespace-structural-of-type.md](637-stage-2-css-namespace-structural-of-type.md).
+
+
+## Cross-platform validation — Stages 636–637
+
+- [x] Go tests passed on Ubuntu, Windows, and macOS for cumulative test commit `fd2487d907f3539fabb66b713535e1de59bf1559`.
+- [x] `go vet` passed on Ubuntu, Windows, and macOS for the same commit.
+- [x] Includes Stage 636 structural sibling tests and Stage 637 namespace-aware of-type tests.
+- [ ] CSS relative-selector fuzz remained in progress at the last check.
