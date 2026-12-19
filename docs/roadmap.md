@@ -4943,7 +4943,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 500 — Trace bad-string custom properties through stylesheet parsing
-**Status: FIX IDENTIFIED; FIXTURE CORRECTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; TARGETED BAD-STRING REGRESSIONS PASS; FULL CI HAS OTHER FAILURES**
 
 - [x] Added stylesheet-rule and HTML style-element extraction regressions, including parent/child/grandchild inheritance and sibling override scenarios in root `css_test.go`.
 - [x] Added `Document.ComputedStyle` API assertions to compare public API behavior with lower-level `computeNodeStyle` results.
