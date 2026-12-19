@@ -5527,3 +5527,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Covered An+B forms, comments, nested functions, quoted delimiters, and complex filters.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 632.
 - Detailed record: [631-stage-2-css-nth-argument-normalization-idempotence.md](631-stage-2-css-nth-argument-normalization-idempotence.md).
+
+
+## Incremental development plan — Stage 632
+
+- [x] Added `TestCSSNthOfFilterSupportsNestedHasForwardAndReverse` in root `css_test.go`.
+- [x] Covered direct-child and descendant `:has()` filters in forward/reverse nth indexing.
+- [x] Asserted matching, specificity, selector round-trip, and computed-style application.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 633.
+- Detailed record: [632-stage-2-css-nth-filter-nested-has.md](632-stage-2-css-nth-filter-nested-has.md).
