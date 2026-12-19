@@ -5558,8 +5558,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified case-distinct prefixes bind independently to different namespace URIs.
 - [x] Verified type and attribute selectors resolve prefixes using exact-case matching; undeclared case variants do not match.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
-- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
-- [ ] Continue Stage 547 regardless of CI queue/failure.
+- [ ] Revalidate exact-head Go and CSS Fuzz after fixing raw-string delimiter syntax; failures/queue delays do not block Stage 547.
 - Detailed record: [546-stage-2-css-namespace-prefix-case-sensitivity.md](development/546-stage-2-css-namespace-prefix-case-sensitivity.md).
 
 
@@ -5570,6 +5569,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified escaped declarations and plain/escaped selector prefixes resolve to one decoded prefix.
 - [x] Verified a plain-spelling redeclaration updates the binding referenced by an escaped selector.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
-- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
-- [ ] Continue Stage 548 regardless of CI queue/failure.
+- [ ] Revalidate exact-head Go and CSS Fuzz after fixing raw-string delimiter syntax; failures/queue delays do not block Stage 548.
 - Detailed record: [547-stage-2-css-escaped-namespace-prefix-aliases.md](development/547-stage-2-css-escaped-namespace-prefix-aliases.md).
+
+
+### CI follow-up — Stages 546–547
+- [x] Inspected failed CSS Fuzz run 50446009971 and found compile/setup failure: literal backslashes before raw-string delimiters in appended Go tests (`css_test.go` around line 16292).
+- [x] Corrected the raw-string delimiters in the Stage 546 and Stage 547 tests and committed the fix.
+- [ ] Verify Go and CSS Fuzz workflows on the corrected head; do not stop subsequent development while runs are queued.
