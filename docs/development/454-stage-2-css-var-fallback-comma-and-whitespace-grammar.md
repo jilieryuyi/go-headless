@@ -15,12 +15,12 @@ Verify that only the first top-level comma separates the custom-property name fr
 
 ## Progress
 
-- [ ] Audit first-comma splitting and fallback whitespace handling.
-- [ ] Add multi-comma and whitespace regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `splitCSSVarArguments`: it tracks nested blocks and returns at the first top-level comma; subsequent commas remain in the fallback.
+- [x] Add `TestCSSVarFallbackUsesFirstTopLevelComma` in root `css_test.go`, covering multiple fallback commas, nested function commas, and unused fallback when the referenced property exists.
+- [x] No implementation change indicated by audit; first-comma-only splitting is already implemented.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `e33f38e05b99cf8d55a360d5e70df264e9c4b343` checked; workflow runs: none returned at initial lookup.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
