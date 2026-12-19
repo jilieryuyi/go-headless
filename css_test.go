@@ -22883,3 +22883,82 @@ func TestCSSNthOfFilteredPositionsInsideFunctionalSelectors(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if got, _ := lastEligible.Get("background-color"); got == "lavender" { t.Errorf("last eligible sibling unexpectedly matched :not(:nth-last-child(1 of .eligible))") }
 }
+
+
+// TestCSSEnabledDisabledFunctionalSelectorsAndCascade verifies form-control
+// disabledness through functional selectors, including fieldset/legend and
+// optgroup inheritance boundaries.
+func TestCSSEnabledDisabledFunctionalSelectorsAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		input:is(:enabled, :disabled) { color: red; }
+		input:where(:disabled) { outline-color: green; }
+		input:not(:disabled) { background-color: lavender; }
+		form:has(> fieldset:disabled) { border-top-style: solid; }
+		option:is(:enabled, :disabled) { border-top-color: blue; }
+		option:where(:disabled) { border-bottom-color: purple; }
+		option:not(:disabled) { text-decoration-line: underline; }
+	</style></head><body>
+		<form id="form">
+			<fieldset id="disabled-fieldset" disabled>
+				<legend><input id="first-legend-input"></legend>
+				<input id="fieldset-disabled-input">
+				<legend><input id="later-legend-input"></legend>
+			</fieldset>
+			<select disabled><option id="disabled-select-option">A</option></select>
+			<select><optgroup disabled><option id="disabled-optgroup-option">B</option></optgroup><option id="enabled-option">C</option></select>
+			<button id="enabled-button">Go</button>
+		</form>
+		<svg xmlns="http://www.w3.org/2000/svg"><input id="svg-input" disabled=""/></svg>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector string; wantIDs map[string]bool; wantSpecificity cssSpecificity }{
+		{selector: `input:is(:enabled, :disabled)`, wantIDs: map[string]bool{"first-legend-input": true, "fieldset-disabled-input": true, "later-legend-input": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `input:where(:disabled)`, wantIDs: map[string]bool{"fieldset-disabled-input": true, "later-legend-input": true}, wantSpecificity: cssSpecificity{types: 1}},
+		{selector: `input:not(:disabled)`, wantIDs: map[string]bool{"first-legend-input": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `form:has(> fieldset:disabled)`, wantIDs: map[string]bool{"form": true}, wantSpecificity: cssSpecificity{classes: 1, types: 2}},
+		{selector: `option:is(:enabled, :disabled)`, wantIDs: map[string]bool{"disabled-select-option": true, "disabled-optgroup-option": true, "enabled-option": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `option:where(:disabled)`, wantIDs: map[string]bool{"disabled-optgroup-option": true}, wantSpecificity: cssSpecificity{types: 1}},
+		{selector: `option:not(:disabled)`, wantIDs: map[string]bool{"disabled-select-option": true, "enabled-option": true}, wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+	}
+	ids := []string{"form", "disabled-fieldset", "first-legend-input", "fieldset-disabled-input", "later-legend-input", "disabled-select-option", "disabled-optgroup-option", "enabled-option", "enabled-button", "svg-input"}
+	for _, tc := range cases {
+		t.Run(tc.selector, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+			selector := rules[0].selectors[0]
+			if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if node == nil { t.Fatalf("missing fixture #%s", id) }
+				if got, want := selector.matches(node), tc.wantIDs[id]; got != want { t.Errorf("matched #%s = %v, want %v", id, got, want) }
+			}
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 { t.Fatalf("round-trip selector %q did not parse", serialized) }
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity { t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpecificity) }
+			for _, id := range ids {
+				node := findCSSMatch(doc.root, "#"+id)
+				if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want { t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want) }
+			}
+		})
+	}
+
+	for _, tc := range []struct { selector, property, want string }{
+		{selector: "#first-legend-input", property: "color", want: "red"},
+		{selector: "#first-legend-input", property: "background-color", want: "lavender"},
+		{selector: "#fieldset-disabled-input", property: "outline-color", want: "green"},
+		{selector: "#later-legend-input", property: "outline-color", want: "green"},
+		{selector: "#form", property: "border-top-style", want: "solid"},
+		{selector: "#disabled-select-option", property: "text-decoration-line", want: "underline"},
+		{selector: "#disabled-optgroup-option", property: "border-bottom-color", want: "purple"},
+		{selector: "#enabled-option", property: "text-decoration-line", want: "underline"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+	}
+	if node := findCSSMatch(doc.root, "#svg-input"); node == nil { t.Fatal("SVG input fixture not found") } else if matchesCSSStructuralPseudo(node, "enabled") || matchesCSSStructuralPseudo(node, "disabled") {
+		t.Error("SVG element with an input local name unexpectedly matched an HTML form-state pseudo-class")
+	}
+}
