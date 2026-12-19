@@ -3446,7 +3446,7 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 439
 
 ### Stage 439 — CSS variable-backed border shorthand escaped width-token identifiers
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Add `TestCSSVarBorderShorthandRecognizesEscapedWidthTokens` in root `css_test.go` for escaped named widths, escaped dimension units, custom-property substitution, fallback substitution, escaped whitespace, and multiple-width rejection.
 - [x] Fix `isCSSBorderWidthComponent` to decode CSS escapes for classification while retaining the original authored token as the expanded width value.
@@ -3465,3 +3465,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head Go CI [50424735954](https://github.com/jilieryuyi/go-headless/actions/runs/50424735954) and CSS fuzz [50424735878](https://github.com/jilieryuyi/go-headless/actions/runs/50424735878) are queued for test commit `8827306a0d6852db25761aef82570fd6fd1d5c2f`. CI does not block Stage 441.
 - Detailed record: [440-stage-2-css-var-border-escaped-css-wide-keywords.md](development/440-stage-2-css-var-border-escaped-css-wide-keywords.md).
+
+
+## Incremental development plan — Stage 441
+
+### Stage 441 — CSS border shorthand malformed escaped-token rejection
+**Status: PLANNED**
+
+- [ ] Cover trailing backslashes, escaped newlines, invalid UTF-8, and escaped punctuation in width and CSS-wide keyword classifiers.
+- [ ] Verify malformed width candidates are not expanded in direct declarations or `var()` fallbacks.
+- [ ] Preserve valid escaped tokens and original authored values; tests remain in root `css_test.go`.
+- [ ] Fix only demonstrated defects; CI does not block Stage 442.
+- Detailed record: [441-stage-2-css-border-malformed-escaped-token-rejection.md](development/441-stage-2-css-border-malformed-escaped-token-rejection.md).
