@@ -5970,3 +5970,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 654 implementation update
 - [x] Added `TestCSSCheckedDefaultFunctionalSelectorBoundaries` to root `css_test.go`.
 - [ ] Exact-head CI validation pending.
+
+
+### Stage 653 validation update
+- [x] Corrected-head Go tests and vet passed on Ubuntu, macOS, and Windows (run `50463822337`).
+- [ ] Bounded CSS fuzz run `50463793096` remains in progress; do not mark fuzz validation complete yet.
