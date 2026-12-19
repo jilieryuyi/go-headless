@@ -10956,6 +10956,14 @@ func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
 	diagnosticRules := collectCSSRules(doc.root)
 	for _, selector := range []string{"#margin-later", "#border-important"} {
 		node := findCSSMatch(doc.root, selector)
+		style, styleErr := doc.ComputedStyle(selector)
+		if styleErr == nil {
+			spacing, present := style.Get("--four")
+			resolved, ok := resolveCSSVariables("var(--four)", map[string]string{"--four": spacing}, nil)
+			t.Errorf("DIAGNOSTIC computed %s --four=%q present=%v containsVar=%v resolved=%q ok=%v validMargin=%v",
+				selector, spacing, present, containsCSSVarFunction("var(--four)"), resolved, ok,
+				validCSSPropertyValue("margin", resolved))
+		}
 		for _, rule := range diagnosticRules {
 			if len(rule.selectors) > 0 && rule.selectors[0].matches(node) {
 				t.Errorf("DIAGNOSTIC %s rule order=%d declarations margin=%+v margin-left=%+v border-width=%+v border-left-width=%+v",
