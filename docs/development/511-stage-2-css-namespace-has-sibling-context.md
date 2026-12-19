@@ -24,4 +24,4 @@ IMPLEMENTED; VALIDATION PENDING.
 
 - [x] Add colocated namespace-aware sibling-relative :has() tests in root `css_test.go`, covering adjacent/general siblings, nested `:is()`, and wrong-namespace negatives.
 - [ ] Run focused/full tests and vet where available.
-- [x] Trigger exact-head Go [50439703298](https://github.com/jilieryuyi/go-headless/actions/runs/50439703298) and CSS Fuzz [50439703288](https://github.com/jilieryuyi/go-headless/actions/runs/50439703288) for test commit `497b79454f7e0767a38913ae6467c494751f45ee`; both runs are queued at last check. Final outcomes pending.
+- [x] Trigger exact-head Go [50439703298](https://github.com/jilieryuyi/go-headless/actions/runs/50439703298) and CSS Fuzz [50439703288](https://github.com/jilieryuyi/go-headless/actions/runs/50439703288) for test commit `497b79454f7e0767a38913ae6467c494751f45ee`; Go Ubuntu passed; Windows in progress; macOS queued; CSS Fuzz in progress at last check. Final outcomes pending.
