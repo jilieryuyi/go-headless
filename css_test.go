@@ -22268,11 +22268,11 @@ func TestCSSEmptyPseudoClassFunctionalSelectorsAndCascade(t *testing.T) {
 		background      string
 		borderTopColor  string
 	}{
-		{id: "empty", color: "red", outline: "green", background: "", borderTopColor: "blue"},
-		{id: "comment", color: "red", outline: "green", background: "", borderTopColor: "blue"},
-		{id: "whitespace", color: "", outline: "", background: "lavender", borderTopColor: ""},
-		{id: "text", color: "", outline: "", background: "lavender", borderTopColor: ""},
-		{id: "element", color: "", outline: "", background: "lavender", borderTopColor: ""},
+		{id: "empty", color: "red", outline: "green", background: "transparent", borderTopColor: "blue"},
+		{id: "comment", color: "red", outline: "green", background: "transparent", borderTopColor: "blue"},
+		{id: "whitespace", color: "black", outline: "", background: "lavender", borderTopColor: ""},
+		{id: "text", color: "black", outline: "", background: "lavender", borderTopColor: ""},
+		{id: "element", color: "black", outline: "", background: "lavender", borderTopColor: ""},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
 		if err != nil {
