@@ -769,7 +769,8 @@ func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDecl
 			value, important = trimCSSWhitespace(value[:index]), true
 		}
 		if (value != "" || strings.HasPrefix(property, "--")) && !isUnsupportedCSSWideKeyword(value) &&
-			validCSSDeclarationValueForProperty(value, strings.HasPrefix(property, "--")) && validCSSPropertyValue(property, value) {
+			validCSSDeclarationValueForProperty(value, strings.HasPrefix(property, "--")) &&
+			(containsCSSVarFunction(value) || validCSSPropertyValue(property, value)) {
 			decl := cssDeclaration{value: value, important: important, order: declarationOrder}
 			// A shorthand containing var() cannot be split until its custom
 			// property references have been substituted. The replacement may
