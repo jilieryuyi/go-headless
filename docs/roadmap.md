@@ -8645,3 +8645,19 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added CSS :dir(ltr|rtl) matching with inherited direction and first-strong dir=auto resolution in css.go.
 - [x] Added tests in root css_test.go for namespace-aware dir attributes, functional/relational/structural composition, invalid arguments, specificity, serialization, and cascade.
 - [ ] Go Test/Vet [50487247100](https://github.com/jilieryuyi/go-headless/actions/runs/50487247100) and CSS fuzz [50487247124](https://github.com/jilieryuyi/go-headless/actions/runs/50487247124) pending.
+
+
+### Stage 717 validation correction
+
+- [x] Go CI [50487553346](https://github.com/jilieryuyi/go-headless/actions/runs/50487553346) exposed an incorrect filtered-sibling fixture: a later SVG sibling inherited RTL and was correctly included by `:dir(rtl)`.
+- [x] Corrected relational/filtered structural test selectors to use `p:dir(rtl)` (commit `6be555291a6c6e9db48b81d9a62389e7c82081b5`).
+- [ ] Exact-head Go Test/Vet and CSS fuzz for the corrected/follow-up head remain pending.
+
+### Stage 718 — CSS :dir() automatic-directionality scope boundaries
+
+- [x] Exclude nested `bdi` and descendants with valid `dir` states from an ancestor `dir=auto` first-strong scan.
+- [x] Preserve contribution from descendants with invalid `dir` values.
+- [x] Resolve HTML `bdi` with missing/invalid `dir` from its own text directionality.
+- [x] Add colocated regression cases in root `css_test.go`; implementation in `css.go`.
+- [ ] Verify exact-head CGO-disabled Go test/vet on Ubuntu, macOS, and Windows, plus bounded CSS fuzz independently.
+- Detailed record: [718-stage-2-css-dir-auto-scope-boundaries.md](development/718-stage-2-css-dir-auto-scope-boundaries.md).
