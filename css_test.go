@@ -9878,8 +9878,8 @@ func TestCSSNamespaceFunctionalSelectorsParticipateInIntegratedCascade(t *testin
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, ok := style.Get("color"); ok {
-			t.Errorf("#%s unexpectedly matched namespace-qualified :is() selector", id)
+		if got, ok := style.Get("color"); !ok || got != "black" {
+			t.Errorf("#%s unexpectedly matched namespace-qualified :is() selector: color = %q (present=%v), want initial black", id, got, ok)
 		}
 		if got, ok := style.Get("background-color"); !ok || got != "transparent" {
 			t.Errorf("#%s unexpectedly matched namespace-qualified :where() selector: background-color = %q (present=%v), want initial transparent", id, got, ok)
