@@ -30361,3 +30361,59 @@ func TestCSSDirAutoUnicodeFirstStrongScalarPrecedence(t *testing.T) {
 	textContent.Data = "!!! 😀 ́ שלום English"
 	assertDirection("rtl")
 }
+
+
+func TestCSSDirAutoSupplementaryPlaneFirstStrongPrecedence(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="supplementary-first-strong-scope">
+			<div id="supplementary-first-strong-auto" dir="auto"><span id="supplementary-first-strong-text">123 😀 𞤀 𐐀</span></div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#supplementary-first-strong-auto")
+	textNode := findCSSMatch(doc.root, "#supplementary-first-strong-text")
+	scope := findCSSMatch(doc.root, "#supplementary-first-strong-scope")
+	if auto == nil || textNode == nil || scope == nil ||
+		textNode.FirstChild == nil || textNode.FirstChild.Type != xhtml.TextNode {
+		t.Fatal("supplementary-plane first-strong fixtures not found")
+	}
+	content := textNode.FirstChild
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+	assertDirection := func(want string) {
+		t.Helper()
+		require(":dir("+want+")", auto, true)
+		other := "rtl"
+		if want == "rtl" {
+			other = "ltr"
+		}
+		require(":dir("+other+")", auto, false)
+		require("div:is(:dir("+want+"))", auto, true)
+		require("div:not(:dir("+other+"))", auto, true)
+		require("section:has(> div#supplementary-first-strong-auto:dir("+want+"))", scope, true)
+	}
+
+	// Adlam U+1E900 is RTL; Deseret U+10400 is LTR.
+	assertDirection("rtl")
+	content.Data = "123 😀 𐐀 𞤀"
+	assertDirection("ltr")
+
+	content.Data = "!!! 𞤀 𐐀"
+	assertDirection("rtl")
+
+	content.Data = "123 😀 !!!"
+	assertDirection("ltr")
+
+	content.Data = "𐐀 𞤀"
+	assertDirection("ltr")
+}
