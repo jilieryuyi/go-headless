@@ -3935,8 +3935,14 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	// importance, specificity, and source order so it competes normally with
 	// independently authored longhand declarations.
 	computedCandidates := make(map[string]cssCandidate, len(candidates))
+	// Seed every authored candidate before expanding any variable-backed
+	// shorthand. Otherwise map iteration can expand a shorthand first and a
+	// later copy of its explicit longhand can overwrite the higher-priority
+	// expanded candidate without cascade comparison.
 	for property, candidate := range candidates {
 		computedCandidates[property] = candidate
+	}
+	for property, candidate := range candidates {
 		if strings.HasPrefix(property, "--") || !containsCSSVarFunction(candidate.value) {
 			continue
 		}
