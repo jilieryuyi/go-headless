@@ -1,6 +1,6 @@
 # Stage 710 — BCP 47 :lang() canonicalization boundary audit
 
-**Status: PLANNED — implementation not yet started**
+**Status: IN PROGRESS — regression tests committed; exact-head CI pending**
 
 ## Context
 
@@ -31,7 +31,9 @@ Stage 709 added BCP 47 canonicalization on top of RFC 4647 extended filtering. I
 
 - [x] Stage plan archived before implementation.
 - [x] Verified Stage 709's final Go test/vet run `50475743610` passed and CSS fuzz run `50475743607` passed.
-- [ ] Source audit and regression matrix pending.
-- [ ] Implementation / regression results pending.
+- [x] Audited the existing canonicalization and RFC 4647 matcher helpers; extension singletons cannot be skipped, while a wildcard may consume a singleton.
+- [x] Added canonicalization idempotence coverage for grandfathered, extlang, variant, extension, and private-use tag forms in root `css_test.go` (commit `17c9621d78f5e78885495e66a8bf68f8ca11db6e`).
+- [x] Added wildcard-range idempotence/position-preservation and extension-singleton matching regressions in root `css_test.go` (commit `17c9621d78f5e78885495e66a8bf68f8ca11db6e`).
+- [ ] Review test outcomes; production changes only if a defect is reproduced.
 - [ ] Exact-head Go test/vet and CSS fuzz pending.
 - [ ] Stage accepted.
