@@ -16434,10 +16434,10 @@ func TestCSSNamespaceDefaultPropagationThroughNestedNthChildFilters(t *testing.T
 		}
 	}
 
-	rules := parseCSS(\`@namespace "urn:svg";
+	rules := parseCSS(`@namespace "urn:svg";
 		:nth-child(2 of :is(rect)) { color: red; }
 		:nth-last-child(1 of :where(rect)) { color: blue; }
-		:nth-child(3 of [data-kind]) { color: green; }\`, 0)
+		:nth-child(3 of [data-kind]) { color: green; }`, 0)
 	if len(rules) != 3 {
 		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
 	}
