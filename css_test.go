@@ -22448,8 +22448,8 @@ func TestCSSFormStatePseudosInHasAndNthFilters(t *testing.T) {
 
 	cases := []struct { selector string; wantID string; wantSpecificity cssSpecificity }{
 		{selector: `#group:has(> input:is(:required, :disabled))`, wantID: "group", wantSpecificity: cssSpecificity{ids: 1, classes: 1, types: 1}},
-		{selector: `input:nth-child(1 of :required, :disabled)`, wantID: "required", wantSpecificity: cssSpecificity{classes: 1, types: 1}},
-		{selector: `input:nth-child(2 of :is(:required, :disabled))`, wantID: "disabled", wantSpecificity: cssSpecificity{classes: 1, types: 1}},
+		{selector: `input:nth-child(1 of :required, :disabled)`, wantID: "required", wantSpecificity: cssSpecificity{classes: 2, types: 1}},
+		{selector: `input:nth-child(2 of :is(:required, :disabled))`, wantID: "disabled", wantSpecificity: cssSpecificity{classes: 2, types: 1}},
 	}
 	for _, tc := range cases {
 		rules := parseCSS(tc.selector+` { color: red; }`, 0)
