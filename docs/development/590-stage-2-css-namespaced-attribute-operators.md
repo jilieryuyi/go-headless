@@ -15,7 +15,9 @@ Verify attribute matching operators are constrained to the selected namespace wh
 - [x] Covered all six operators against the xlink-namespaced `data` attribute.
 - [x] Covered wildcard namespace token matching and empty-namespace exact matching on a separate unnamespaced attribute sharing the same local name.
 - [x] Covered negative exact-value cases proving named namespace selectors do not cross-match same-local-name attributes in other namespaces.
-- [x] Asserted computed-style declarations for each positive case; no production defect demonstrated by the reviewed namespace-filtering path.
+- [x] Asserted computed-style declarations for each positive case.
+- [x] The wildcard multi-attribute case exposed an implementation defect: matching returned false at the first same-local-name attribute whose value failed, without checking later namespace-eligible attributes.
+- [x] Fixed the matcher to continue scanning eligible attributes until one value matches; production fix commit: `a5bb398d114cc364fe6988239ee956140e0d3062`.
 - [x] Test commit: `ad9b47552b501836bba1af7b64e26039469a68d4`.
 - [ ] Record exact-head Go/CSS Fuzz CI completion and local focused/full Go tests plus vet when an execution environment is available. CI failures/queue delays do not block Stage 591.
 
@@ -26,7 +28,7 @@ Verify attribute matching operators are constrained to the selected namespace wh
 - Matching flags and operator semantics remain unchanged.
 
 ## Status
-REGRESSION TEST COMMITTED; CI/LOCAL TEST VALIDATION PENDING.
+REGRESSION TEST AND PRODUCTION FIX COMMITTED; CI/LOCAL TEST VALIDATION PENDING.
 
 
 ## CI snapshot
