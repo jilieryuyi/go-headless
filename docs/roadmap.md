@@ -7162,3 +7162,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exercise readonly/readwrite/placeholder-shown through functional selectors and `:has()`.
 - [ ] Verify matching, specificity, serialization, and computed-style cascade.
 - [Stage 646 — Editable and placeholder states through functional selectors](development/646-stage-2-css-editable-placeholder-functional-selectors.md)
+
+### Stage 646 implementation update
+
+- [x] Added functional-selector coverage for readonly/readwrite and placeholder-shown states, including relative matching.
+- [x] Asserted match sets, specificity, serialization, and computed-style cascade.
+- [ ] Exact-head Go/vet/CSS fuzz validation pending.
