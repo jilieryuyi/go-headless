@@ -261,7 +261,10 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 		if len(value) >= 2 && (value[0] == 34 || value[0] == 39) && value[len(value)-1] == value[0] {
 			uri, ok = decodeCSSString(value[1:len(value)-1])
 		} else {
-			uri, ok = value, value != ""
+			if value == "" {
+				return "", "", false, false
+			}
+			uri, ok = decodeCSSIdentifier(value)
 		}
 		return prefix, uri, isDefault, ok
 	}
