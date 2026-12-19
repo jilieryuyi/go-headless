@@ -5302,3 +5302,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verified a class selector wins the cascade over the recovered `:where()` rule.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `85b80c070421c01ca5ad89eed99105d5ae64fc1d`. CI failure or queue delay does not block Stage 615.
 - Detailed record: [614-stage-2-css-where-invalid-utf8-forgiving-recovery.md](614-stage-2-css-where-invalid-utf8-forgiving-recovery.md).
+
+## Incremental development plan — Stage 615
+
+- [x] Added `TestCSSNestedForgivingSelectorListsDiscardInvalidFunctionalBranches` in root `css_test.go`.
+- [x] Covered malformed nested `:not()` and `:has()` branches inside forgiving `:is()` and `:where()` lists.
+- [x] Asserted valid sibling-branch matching, `:is()` specificity, and `:where()` zero specificity.
+- [x] Verified stylesheet parsing and computed-style application.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `ebf5d07911b95a7479ff382f6c83a0db41063593`. CI failure or queue delay does not block Stage 616.
+- Detailed record: [615-stage-2-css-nested-forgiving-functional-selector-recovery.md](615-stage-2-css-nested-forgiving-functional-selector-recovery.md).
