@@ -3969,9 +3969,13 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 				}
 				for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
 					if ancestor == anchor {
-						// A relative selector cannot satisfy an earlier compound
-						// with an ancestor outside its :has() anchor.
-						matched = index-1 == 0
+						// The synthetic first compound represents the anchor.
+						// An explicit :scope compound may also match that same node.
+						if index-1 == 0 {
+							matched = true
+						} else if strings.Contains(selector.parts[index-1], ":scope") {
+							matched = match(ancestor, index-1)
+						}
 						break
 					}
 					if ancestor.Type == xhtml.ElementNode && match(ancestor, index-1) {
