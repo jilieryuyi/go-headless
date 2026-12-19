@@ -3942,3 +3942,17 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz outcomes for corrected test commit `c17a9b31c5ecc21f925492ff07d98fe0d4089546`.
 - Detailed record: [514-stage-2-css-has-nth-namespace-composition.md](514-stage-2-css-has-nth-namespace-composition.md).
+
+
+## Incremental development plan — Stage 515
+
+### Stage 515 — Namespace-qualified attribute filters inside structural :has() candidates
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Add :has() relative selectors containing :nth-child(of ...) filters with namespace-qualified attributes.
+- [x] Cover xlink, unnamespaced, and unrelated-namespace attributes sharing local name `href`.
+- [x] Cover nested :is() and :not() filters and sibling positions.
+- [x] Verify composed specificity and keep tests beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [x] Triggered exact-head Go [50440296072](https://github.com/jilieryuyi/go-headless/actions/runs/50440296072) for test commit `48d96829d0adbb1dcef9fb14d4cd9b9a04654aef`; queued at last check.
+- Detailed record: [515-stage-2-css-has-nth-attribute-namespace.md](515-stage-2-css-has-nth-attribute-namespace.md).
