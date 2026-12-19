@@ -3781,6 +3781,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - The fuzz job remains supplementary validation and does not block Stage 393.
 - Detailed record: [392-stage-2-css-namespace-at-rule-fuzz-ci.md](development/392-stage-2-css-namespace-at-rule-fuzz-ci.md).
 
+### Stage 394 — CSS namespace URL-token validation matrix
+**Status: PLAN RECORDED; IMPLEMENTATION IN PROGRESS**
+
+- [ ] Cover escaped whitespace and delimiters accepted by unquoted namespace URL tokens.
+- [ ] Reject raw whitespace, quotes, parentheses, control characters, and malformed escapes.
+- [ ] Keep tests colocated in `css_test.go`.
+- [ ] Record exact-head tests, vet, cross-platform CI, and namespace fuzz results; CI does not block Stage 395.
+- Detailed record: [394-stage-2-css-namespace-url-token-validation-matrix.md](development/394-stage-2-css-namespace-url-token-validation-matrix.md).
+
 ### Stage 393 — Correct namespace token-scan variable scopes
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
