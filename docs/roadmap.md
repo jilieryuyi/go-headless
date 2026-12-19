@@ -8387,3 +8387,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 706 verification update
 - [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50472797219](https://github.com/jilieryuyi/go-headless/actions/runs/50472797219)).
 - [ ] Fixed-head CSS relative-selector fuzz run [50472797197](https://github.com/jilieryuyi/go-headless/actions/runs/50472797197) remains in progress.
+
+
+### Stage 706 final verification
+- [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50472797219](https://github.com/jilieryuyi/go-headless/actions/runs/50472797219)).
+- [x] Fixed-head CSS relative-selector fuzz passed (run [50472797197](https://github.com/jilieryuyi/go-headless/actions/runs/50472797197)).
+- [x] Stage 706 accepted and archived.
+
+## Stage 707 — Namespace-aware :lang() attributes
+- [ ] Apply HTML case-insensitive attribute-name matching only to HTML/no-namespace elements.
+- [ ] Verify foreign namespace attribute names are case-sensitive.
+- [ ] Preserve XML `xml:lang`, precedence, and inheritance behavior.
+- Detailed record: [707-stage-2-css-lang-namespace-aware-attributes.md](development/707-stage-2-css-lang-namespace-aware-attributes.md).
