@@ -4617,5 +4617,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add `TestCSSCommentSeparatedVarFunctionTokens` for cycle detection when comments appear between var and its opening parenthesis.
 - [x] Test acyclic nested fallback substitution and an ordinary-property consumer with comment-separated function tokens.
 - [x] Keep tests in root `css_test.go`; no implementation change was indicated.
-- [ ] Focused/full tests and vet not independently run; test-head `5b6373e4e74e2550fd15e4034316682c02b64f03`: push workflow lookup returned no runs yet. CI does not block Stage 470.
+- [ ] Focused/full tests and vet not independently run; test-head `5b6373e4e74e2550fd15e4034316682c02b64f03`: CSS Fuzz in_progress [50428634988](https://github.com/jilieryuyi/go-headless/actions/runs/50428634988); Go queued [50428635008](https://github.com/jilieryuyi/go-headless/actions/runs/50428635008). CI does not block Stage 470.
 - Detailed record: [469-stage-2-css-comment-separated-var-function-tokens.md](development/469-stage-2-css-comment-separated-var-function-tokens.md).
