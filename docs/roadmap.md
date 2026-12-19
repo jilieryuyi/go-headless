@@ -5092,3 +5092,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet where available.
 - [x] Triggered exact-head Go [50439868850](https://github.com/jilieryuyi/go-headless/actions/runs/50439868850) and CSS Fuzz [50439868777](https://github.com/jilieryuyi/go-headless/actions/runs/50439868777); both queued at last check. Final outcomes pending; CI failures do not block Stage 513.
 - Detailed record: [512-stage-2-css-namespace-has-functional-cascade.md](development/512-stage-2-css-namespace-has-functional-cascade.md).
+
+
+### Stage 513 — Namespace-aware structural pseudo-class filter lists
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added namespace-aware :nth-child() and :nth-last-child() selector-list filter tests.
+- [x] Covered nested :is(), :where(), and :not(), including wrong-namespace siblings.
+- [x] Kept tests beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go and CSS Fuzz outcomes; CI failures do not block Stage 514.
+- Detailed record: [513-stage-2-css-namespace-nth-of-filters.md](development/513-stage-2-css-namespace-nth-of-filters.md).
