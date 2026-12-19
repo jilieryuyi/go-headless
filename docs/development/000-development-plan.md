@@ -5784,3 +5784,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Include positive/negative checkbox, radio, option, and progress fixtures; assert matching, specificity, round-trip, and cascade.
 - [ ] Validate exact-head Go/vet and bounded CSS fuzz; CI failures do not block Stage 646.
 - Detailed plan: [645-stage-2-css-checked-default-indeterminate-functional-selectors.md](645-stage-2-css-checked-default-indeterminate-functional-selectors.md).
+
+### Stage 645 implementation update
+
+- [x] Added colocated coverage for checked checkbox/radio controls, selected default options, indeterminate progress, and indeterminate radio groups.
+- [x] Covered `:is()`, `:where()`, `:not()`, and `:has()` with exact matching, specificity, round-trip, and cascade assertions.
+- [ ] Exact-head Go/vet and bounded CSS fuzz validation pending.
