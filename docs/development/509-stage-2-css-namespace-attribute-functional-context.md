@@ -14,12 +14,12 @@ Verify that stylesheet namespace bindings survive nested functional pseudo-class
 ## Validation
 
 - Exact-head Go CI is triggered by the Stage 509 commit; platform and CSS Fuzz outcomes will be recorded in the plan.
-- The latest Stage 508 run [50439204282](https://github.com/jilieryuyi/go-headless/actions/runs/50439204282) is still validating the escaped var() fixture and malformed-token expectation changes.
+- The latest Stage 508 run [50439259612](https://github.com/jilieryuyi/go-headless/actions/runs/50439204282) is still validating the escaped var() fixture and malformed-token expectation changes.
 - Local Go execution is not available through the connected GitHub interface.
 
 ## Status
 
-IMPLEMENTED; CI VALIDATION PENDING. CI failures do not block Stage 510.
+TARGETED TESTS PASS; macOS/CSS Fuzz validation pending. CI failures do not block Stage 510.
 
 - [x] Exact-head Go run [50439309846](https://github.com/jilieryuyi/go-headless/actions/runs/50439309846): Ubuntu and Windows passed; macOS remained queued at last check.
-- [ ] CSS Fuzz run [50439259609](https://github.com/jilieryuyi/go-headless/actions/runs/50439259609) is still running.
+- [ ] CSS Fuzz run [50439309808](https://github.com/jilieryuyi/go-headless/actions/runs/50439309808) is still running.
