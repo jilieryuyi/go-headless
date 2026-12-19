@@ -4081,3 +4081,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] No implementation change required; existing remover preserves strings and escaped markers.
 - [ ] Go CI [50421347862](https://github.com/jilieryuyi/go-headless/actions/runs/50421347862) and CSS fuzz [50421347911](https://github.com/jilieryuyi/go-headless/actions/runs/50421347911) queued; local tests/vet not run. CI does not block Stage 416.
 - Detailed record: [415-stage-2-css-var-comment-escape-audit.md](development/415-stage-2-css-var-comment-escape-audit.md).
+
+
+### Stage 416 — CSS variable substitution and shorthand cascade integration
+**Status: PLANNED**
+
+- [x] Audited deferred shorthand expansion and candidate application in computed-style construction.
+- [ ] Add root `css_test.go` computed-style regressions for invalid substituted shorthand and longhand precedence.
+- [ ] Fix only proven defects; track Go CI and CSS fuzz independently. CI does not block Stage 417.
+- Detailed record: [416-stage-2-css-var-shorthand-cascade-integration.md](development/416-stage-2-css-var-shorthand-cascade-integration.md).
