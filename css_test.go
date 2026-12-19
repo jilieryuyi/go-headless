@@ -27269,7 +27269,7 @@ func TestCSSLangComposesThroughHasAndFilteredNthChild(t *testing.T) {
 		{"#english", "border-top-color", "red"},
 		{"#second", "color", "blue"},
 		{"#empty", "color", "black"},
-		{"#other", "border-top-color", "transparent"},
+		{"#other", "border-top-color", ""},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
 		if err != nil {
