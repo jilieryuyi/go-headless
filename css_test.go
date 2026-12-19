@@ -19900,3 +19900,46 @@ func TestCSSAttributeUnicodeNameRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSAttributeEscapedDelimiterRoundTrip verifies escaped delimiters in
+// attribute names and quoted values survive canonical serialization.
+func TestCSSAttributeEscapedDelimiterRoundTrip(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "data]part", Val: "bracket"},
+			{Key: "data)paren", Val: "paren"},
+			{Key: `data"quote`, Val: "quote"},
+			{Key: "data-state", Val: `value with ] and ) and " quote`},
+			{Key: "data-path", Val: `path\to\file`},
+		},
+	}
+	valid := []string{
+			`[data\5d part="bracket"]`,
+				`[data\29 part="paren"]`,
+					`[data\22 quote="quote"]`,
+						`[data-state="value with \] and \) and \" quote"]`,
+							`[data-path="path\\to\\file"]`,
+	}
+	for _, source := range valid {
+		parsed := parseSelectorList(source)
+		if len(parsed) != 1 || !parsed[0].matches(node) {
+			t.Fatalf("original selector %q did not parse and match", source)
+		}
+		serialized := serializeCSSSelectorList(parsed)
+		reparsed := parseSelectorList(serialized)
+		if len(reparsed) != 1 || !reparsed[0].matches(node) {
+			t.Errorf("round-trip selector %q did not match", serialized)
+		}
+	}
+	for _, source := range []string{
+				`[data-state="trailing\"]`,
+					`[data\]`,
+	} {
+		if parsed := parseSelectorList(source); len(parsed) != 0 {
+			t.Errorf("malformed selector %q returned %d selectors, want 0", source, len(parsed))
+		}
+	}
+}
