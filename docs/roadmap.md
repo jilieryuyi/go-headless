@@ -5512,10 +5512,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 543 — Escaped namespace URI payloads and quoted-comment preservation
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Inspected existing namespace URL escape and quoted URI comment coverage.
-- [ ] Add combined escape/comment URI payload cases for quoted and unquoted namespace URIs.
+- [x] Added unquoted URL escape cases for slash and escaped closing parenthesis adjacent to comments.
+- [x] Added quoted URI coverage proving comment-like bytes remain literal after escape decoding.
 - [ ] Fix a production defect only if a regression demonstrates one.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 544 regardless of CI queue/failure.
