@@ -27,3 +27,10 @@
 - [x] Initial Go run `50465479995` failed on all three platforms: the descendant-relative selector `:has(:scope .deep)` could not match its anchor because the matcher stopped at the synthetic anchor boundary before evaluating the explicit `:scope` compound.
 - [x] Updated `matchesCSSRelativeSelector` to evaluate the explicit `:scope` compound against the `:has()` anchor at that boundary (commit `da77806`).
 - [ ] Corrected-head Go test/vet and bounded CSS fuzz validation pending.
+
+
+## Follow-up CI correction log
+- [x] Corrected-head Go run `50465673816` passed on all three platforms for child and descendant scope-anchor cases.
+- [x] Added adjacent-sibling coverage `:has(:scope + .sibling)`; run `50465790011` then exposed that `:has()` region classification still treated the synthetic descendant combinator as the effective leading combinator.
+- [x] Updated region classification to use the combinator after the explicit leading `:scope` compound (commit `0838710`).
+- [ ] Exact-head Go/vet run `50465913074` and CSS fuzz run `50465913086` are in progress.
