@@ -14765,17 +14765,18 @@ func TestCSSNamespaceAttributeContextPropagatesThroughHasRelativeSelectors(t *te
 		@namespace "urn:svg";
 		svg|g:has(> svg|use[xlink|href]) { color: red; }
 		svg|g:has(> svg|use:is([xlink|href])) { background-color: blue; }
-		svg|g:has(> use[href]) { outline-color: green; }`, 0)
-	if len(rules) != 3 {
-		t.Fatalf("parseCSS returned %d rules, want 3", len(rules))
+		svg|g:has(> use[href]) { outline-color: green; }
+		svg|g:has(> use[xlink|href][href]) { border-color: purple; }`, 0)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
 	}
 
 	for index, tc := range []struct {
 		node *xhtml.Node
-		want [3]bool
+		want [4]bool
 	}{
-		{xlinkParent, [3]bool{true, true, false}},
-		{plainParent, [3]bool{false, false, true}},
+		{xlinkParent, [4]bool{true, true, false, false}},
+		{plainParent, [4]bool{false, false, true, false}},
 	} {
 		for ruleIndex, want := range tc.want {
 			if got := rules[ruleIndex].selectors[0].matches(tc.node); got != want {
