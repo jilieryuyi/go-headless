@@ -57,7 +57,7 @@ type cssCandidate struct { value string; important bool; specificity cssSpecific
 // initialCSSValues contains initial values for the CSS properties whose
 // defaults are modeled by this package. Unknown properties remain absent.
 var initialCSSValues = map[string]string{
-	"display": "inline", "color": "black", "font-family": "serif",
+	"display": "inline", "color": "black", "background-color": "transparent", "font-family": "serif",
 	"font-size": "16px", "font-style": "normal", "font-weight": "normal",
 	"line-height": "normal", "visibility": "visible", "text-align": "start",
 	"white-space": "normal", "letter-spacing": "normal", "word-spacing": "normal",
@@ -853,9 +853,12 @@ func setCSSDeclaration(declarations map[string]cssDeclaration, property string, 
 // Skipping the declaration is safer than exposing the keyword as a computed
 // property value or pretending that revert and revert-layer are equivalent.
 func isUnsupportedCSSWideKeyword(value string) bool {
-	switch {
-	case asciiLower(value) == "revert",
-		asciiLower(value) == "revert-layer":
+	decoded, ok := decodeCSSIdentifier(trimCSSWhitespace(value))
+	if !ok {
+		return false
+	}
+	switch asciiLower(decoded) {
+	case "revert", "revert-layer":
 		return true
 	default:
 		return false
@@ -864,13 +867,17 @@ func isUnsupportedCSSWideKeyword(value string) bool {
 
 func validCSSPropertyValue(property, value string) bool {
 	parts := splitCSSWhitespace(value)
+	// A single CSS-wide keyword is valid for every supported property. Mixed
+	// shorthand components are rejected below before any expansion occurs.
+	if len(parts) == 1 && isCSSWideKeywordComponent(parts[0]) {
+		return true
+	}
 	if property == "margin" || property == "padding" || property == "border-width" {
 		if len(parts) < 1 || len(parts) > 4 {
 			return false
 		}
 		for _, part := range parts {
-			switch asciiLower(part) {
-			case "inherit", "initial", "unset":
+			if isCSSWideKeywordComponent(part) {
 				return false
 			}
 		}
