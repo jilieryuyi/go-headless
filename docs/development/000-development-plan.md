@@ -6150,7 +6150,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 698 — mixed :has() branch normalization audit
 - [ ] Audit nested forgiving `:is()` / `:where()` alternatives with leading relative combinators and comment/whitespace boundaries.
 - [ ] Add only missing regression cases; preserve the unforgiving outer `:has()` relative-list contract.
-- [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
+- [x] Keep CSS tests in root `css_test.go`; no production change was needed.
 - [x] Track exact-head Go test/vet and bounded CSS fuzz independently; Go Test/Vet run 50486397140 and CSS fuzz run 50486397145 both passed.
 
 
@@ -6815,9 +6815,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 727
 
-- [ ] Verify HTML `input type=url dir=auto` resolves from its value's first strong bidi character.
-- [ ] Verify neutral-only URL values fall back to LTR and type matching is ASCII case-insensitive.
-- [ ] Verify missing/invalid `dir` on URL inputs inherits normally, distinguishing the Telephone-state exception.
+- [x] Verify HTML `input type=url dir=auto` resolves from its value's first strong bidi character (test commit `1458e4758198f5cc1832ac13bff157efda5e3009`).
+- [x] Verify neutral-only URL values fall back to LTR and type matching is ASCII case-insensitive.
+- [x] Verify missing/invalid `dir` on URL inputs inherits normally, distinguishing the Telephone-state exception.
 - [ ] Keep CSS tests in root `css_test.go`; production changes require a reproduced defect.
-- [ ] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows and bounded CSS fuzz independently.
+- [ ] Exact-head Go Test/Vet run [50489959397](https://github.com/jilieryuyi/go-headless/actions/runs/50489959397) and CSS fuzz run [50489959458](https://github.com/jilieryuyi/go-headless/actions/runs/50489959458) are queued.
 - Detailed record: [727-stage-2-css-dir-url-input-state-regressions.md](727-stage-2-css-dir-url-input-state-regressions.md).
