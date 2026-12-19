@@ -5926,3 +5926,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Corrected-head Go tests/vet passed on Ubuntu, macOS, and Windows.
 - [x] All five bounded CSS fuzz steps passed.
+
+
+#### Stage 651 validation checkpoint
+
+- [x] Go tests/vet passed on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz validation pending; relative-selector and comment-removal steps passed.
