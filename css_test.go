@@ -27635,6 +27635,9 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 			<div id="auto-ltr-first-descendant" dir="auto"><span>English</span><span>שלום</span></div>
 			<p id="auto-control-before-rtl" dir="auto">&#x2067;שלום English</p>
 			<p id="auto-control-before-ltr" dir="auto">&#x202A;English שלום</p>
+			<p id="auto-adlam-before-latin" dir="auto">&#x1E900;English</p>
+			<p id="auto-deseret-before-arabic" dir="auto">&#x10400;שלום</p>
+			<p id="auto-combining-before-rtl" dir="auto">&#x0301;שלום</p>
 			<div id="auto-foreign-bdi" dir="auto"><svg><bdi>שלום</bdi></svg>English</div>
 			<div id="auto-foreign-script" dir="auto"><svg><script>שלום</script></svg>English</div>
 			<div id="auto-foreign-style" dir="auto"><svg><style>שלום</style></svg>English</div>
@@ -27754,6 +27757,11 @@ func TestCSSDirPseudoClassResolvesInheritedAndAutoDirection(t *testing.T) {
 		{":dir(ltr)", "auto-ltr-first-descendant", true},
 		{":dir(rtl)", "auto-control-before-rtl", true},
 		{":dir(ltr)", "auto-control-before-ltr", true},
+		{":dir(rtl)", "auto-adlam-before-latin", true},
+		{":dir(ltr)", "auto-adlam-before-latin", false},
+		{":dir(ltr)", "auto-deseret-before-arabic", true},
+		{":dir(rtl)", "auto-deseret-before-arabic", false},
+		{":dir(rtl)", "auto-combining-before-rtl", true},
 		{":dir(rtl)", "auto-foreign-bdi", true},
 		{":dir(rtl)", "auto-foreign-script", true},
 		{":dir(rtl)", "auto-foreign-style", true},
