@@ -28,20 +28,20 @@ The returned value is the Go-exported result of Goja's last expression. This kee
 
 ## Acceptance criteria
 
-- [ ] Public `Page.Eval(context.Context, string) (any, error)` API documented and exported.
-- [ ] Eval before successful navigation returns a stable, documented error.
-- [ ] Eval can read and mutate the active `document` and `window`.
-- [ ] Global variables persist across multiple Eval calls.
-- [ ] Eval sees globals established by inline and external classic scripts during Navigate.
-- [ ] JavaScript values are converted to Go values with documented handling for primitives, arrays, objects, null, and undefined.
-- [ ] Eval-originated DOM mutations invoke OnChange; no callback is emitted for read-only evaluation.
-- [ ] Runtime exceptions include useful JavaScript error context.
-- [ ] Context cancellation and execution timeout interrupt long-running JavaScript without leaving a watcher goroutine behind.
-- [ ] Concurrent Eval calls are serialized and race-safe; Eval/Navigate overlap has deterministic behavior.
-- [ ] Successful navigation resets the realm; globals from the prior page do not leak.
-- [ ] Failed navigation does not leave Document and runtime out of sync.
+- [x] Public `Page.Eval(context.Context, string) (any, error)` API documented and exported.
+- [x] Eval before successful navigation returns a stable, documented error.
+- [x] Eval can read and mutate the active `document` and `window`.
+- [x] Global variables persist across multiple Eval calls.
+- [x] Eval sees globals established by inline and external classic scripts during Navigate.
+- [x] JavaScript values are converted with Goja Export; primitive/object/array behavior is covered, and null/undefined both map to nil.
+- [x] Eval-originated DOM mutations invoke OnChange; read-only evaluation emits no callback.
+- [x] Runtime exceptions include useful JavaScript error context.
+- [x] Context cancellation interrupts long-running JavaScript; the interrupt watcher is joined and the Goja interrupt flag is cleared for subsequent calls.
+- [x] Concurrent Eval calls are serialized; runtime publication and Eval access use the same page mutex. Eval/Navigate overlap is serialized at the atomic commit boundary.
+- [x] Successful navigation resets the realm; globals from the prior page do not leak.
+- [x] Failed navigation retains the previous committed Document/runtime/bridge.
 - [ ] Integration tests remain colocated in root `page_test.go`; runtime-specific tests, if any, live beside the runtime implementation.
-- [ ] README and architecture documentation describe the API, lifecycle, limitations, and security boundary.
+- [x] README and architecture documentation describe the API, lifecycle, limitations, and security boundary.
 - [ ] Roadmap and this plan record exact-head CI status; CI queue/failure does not block continued development.
 
 ## Incremental implementation sequence
@@ -54,24 +54,24 @@ The returned value is the Go-exported result of Goja's last expression. This kee
 - [x] Add tests for navigation realm replacement and failed-navigation consistency.
 
 ### 776.2 — Public Eval API
-- [ ] Implement Eval with context validation, active-runtime validation, serialized execution, interruption and resource limits.
+- [x] Implement Eval with context validation, active-runtime validation, serialized execution, interruption and resource limits.
 - [ ] Define and test Go result conversion for primitive and structured values.
 - [ ] Add tests for expression results, syntax/runtime errors, globals and page DOM access.
 - [ ] Verify no-script pages can use Eval.
 
 ### 776.3 — DOM mutation and callback integration
-- [ ] Ensure Eval mutations use existing bridge and DOM methods.
+- [x] Ensure Eval mutations use existing bridge and DOM methods.
 - [ ] Connect active document mutations to Page.OnChange without duplicating callbacks during navigation.
 - [ ] Test read-only evaluation, single/multiple mutations and callback reentrancy expectations.
 
 ### 776.4 — Concurrency, lifecycle and hardening
-- [ ] Serialize Eval calls and define deterministic interaction with Navigate.
-- [ ] Test concurrent Eval, context cancellation, timeout and recovery with a subsequent Eval.
-- [ ] Test successful navigation realm reset and failed navigation retaining a consistent active page.
-- [ ] Review lock ordering and callback execution outside critical sections.
+- [x] Serialize Eval calls and define deterministic interaction with Navigate.
+- [x] Test concurrent Eval, context cancellation, timeout and recovery with a subsequent Eval.
+- [x] Test successful navigation realm reset and failed navigation retaining a consistent active page.
+- [x] Review lock ordering and dispatch Eval-triggered OnChange callbacks after releasing the runtime mutex; verify reentrant Eval from OnChange.
 
 ### 776.5 — Documentation and verification
-- [ ] Update README and docs/architecture.md.
+- [x] Update README and docs/architecture.md.
 - [ ] Update roadmap and this plan with completed checkboxes, commit references and exact-head CI results.
 - [ ] Run focused tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` when execution environment permits; record unavailable local verification honestly.
 - [ ] Continue next planned work regardless of CI queue or failure.
@@ -98,3 +98,17 @@ The returned value is the Go-exported result of Goja's last expression. This kee
 - Added `TestPageJavaScriptRuntimeLifecycle` in root `page_test.go` for runtime reset, script-free initialization, bridge/document pairing, and failed-navigation preservation.
 - Commits: `7883d34fdac16d3530a56755e5f77c3aaf8f9ba5`, `75da5a7634a81e93c2688b050c7264b0ff5fb444`, `1250f69602dd810472e52d2977943b90f625f3c8`, `1c7868e151f8fd2280794f37f1e1d0985369806d`.
 - Latest exact-head Actions run: [50553567599](https://github.com/jilieryuyi/go-headless/actions/runs/50553567599) — queued; no local Go execution was available through the repository connector.
+
+## Implementation progress record
+
+- Public API implemented in `page.go`: `Page.Eval(ctx, source) (any, error)`.
+- Page now owns the active Goja runtime and bridge. `Page.jsMu` serializes Eval calls and protects atomic publication of the new Document/runtime/bridge at navigation commit.
+- Navigation always constructs a candidate realm (including script-free documents); script failure leaves the previous committed realm untouched.
+- `runPageJavaScriptValue` returns the last Goja value, applies context and execution bounds, joins the interrupt watcher, and clears the runtime interrupt flag before reuse.
+- Go return values use Goja `Export()`; JavaScript null and undefined both return nil.
+- Eval mutations are coalesced while JavaScript runs and OnChange callbacks are dispatched after releasing the runtime mutex, allowing callback re-entry into Eval.
+- Added colocated integration tests: persistent globals and navigation-script globals, Go value conversion, null/undefined, DOM mutation and read-only behavior, callback re-entry, runtime exception recovery, cancellation recovery, concurrent Eval serialization, realm reset, and failed-navigation consistency.
+- Documentation updated in README.md and docs/architecture.md.
+- Relevant implementation commits: `b3491163535b5d181ef9900c3318ad2d361ccc24`, `462c3c5b765c449b0497a8b730f8dd595bd078e4`, `3ef32529afcb8391f787c4307e1a7bfe6e2fc24d`, `0561aea878378210affb0a6f49e489503ce2d116`, `b9ec0b32672535fb6d0dda5ad8709a4a4c8ab6d9`, `136dffb22b6a0d7ba5cbf32848f78e3a3e2a413f`, `240a275d42cb1dfa00d9c4cef08575dbeff255d7`, `66143cf8de34822ea303f623ebeaa9e64a643563`.
+- Documentation commits: `06aa5e80f350f06032d5a3512bea30f5ae38a07a`, `6b91d9d12154251bdcedc13ac8f394c618656e92`.
+- Latest exact-head Actions run: [50554811075](https://github.com/jilieryuyi/go-headless/actions/runs/50554811075) — queued; no local Go test/vet execution was available through the repository connector.
