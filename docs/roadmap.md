@@ -5271,11 +5271,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 528 — Comment-only members in functional pseudo-class arguments
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Inspected functional pseudo-class normalization and forgiving/unforgiving parser call sites.
-- [ ] Add normalization regression tests for `:is()`, `:where()`, and `:not()`.
-- [ ] Fix any demonstrated production defect, if present.
-- [ ] Run focused/full Go tests and vet.
+- [x] Added `:is()`/`:where()` comment-only member normalization and nested forgiving-list tests.
+- [x] Added `:not()` valid comment-separator and invalid empty-member tests.
+- [x] No production-code defect demonstrated; production code remains unchanged.
+- [ ] Run focused/full Go tests and vet; exact-commit CI lookup is pending.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; CI failure/queue delays do not block Stage 529.
 - Detailed record: [528-stage-2-css-functional-pseudo-comment-branches.md](development/528-stage-2-css-functional-pseudo-comment-branches.md).
