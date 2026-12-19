@@ -4479,12 +4479,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [455-stage-2-css-custom-property-case-sensitivity.md](development/455-stage-2-css-custom-property-case-sensitivity.md).
 
 ### Stage 456 — CSS custom-property inheritance after computed-value invalidation
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit inherited custom-property snapshot/restore during computed-value invalidation.
-- [ ] Test invalid local declarations restoring the parent's computed custom-property value through multiple descendants.
-- [ ] Test valid fallback overrides and explicit `inherit`, `unset`, and `initial`.
-- [ ] Test descendants of a parent whose custom property is itself invalid.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 457.
+- [x] Audit inherited custom-property snapshot/restore during computed-value invalidation.
+- [x] Add `TestCSSCustomPropertyInheritanceAfterComputedValueInvalidation` for invalid local declarations restoring the parent's computed value through descendants.
+- [x] Test valid fallback overrides and explicit `inherit`, `unset`, and `initial`.
+- [x] Test descendants of a parent whose custom property is itself invalid.
+- [x] Keep tests in root `css_test.go`; no implementation change was justified by the audit.
+- [ ] Focused/full tests and vet not independently run; test-head `9b5af033c8940265b93fc43706cd6a91f42cb3e1`: CSS has relative-selector fuzz queued [50427494451](https://github.com/jilieryuyi/go-headless/actions/runs/50427494451); Go queued [50427494419](https://github.com/jilieryuyi/go-headless/actions/runs/50427494419). CI does not block Stage 457.
 - Detailed record: [456-stage-2-css-custom-property-inheritance-and-invalid-at-computed-value-time.md](development/456-stage-2-css-custom-property-inheritance-and-invalid-at-computed-value-time.md).
