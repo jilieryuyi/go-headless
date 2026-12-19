@@ -1,14 +1,14 @@
 # Stage 752 — CSS `:dir(auto)` live insertion/removal of excluded HTML subtrees
 
-**Status: PLAN ARCHIVED — implementation in progress**
+**Status: IMPLEMENTED — verification pending**
 
 ## Context
 Stage 751 covers valid/invalid `dir` scan boundaries. The automatic directionality scan also excludes descendant `bdi`, `script`, `style`, and `textarea` elements. This increment verifies these exclusions remain correct when such subtrees are dynamically inserted and removed.
 
 ## Acceptance criteria
-- [ ] Dynamically insert each excluded element before an LTR strong text node; its RTL text must not change the ancestor's LTR direction.
-- [ ] Verify inserted `bdi` resolves its own direction to RTL while remaining excluded from the ancestor scan.
-- [ ] Remove each inserted subtree and verify the ancestor remains LTR.
+- [x] Dynamically insert each excluded element before an LTR strong text node; its RTL text must not change the ancestor's LTR direction.
+- [x] Verify inserted `bdi` resolves its own direction to RTL while remaining excluded from the ancestor scan.
+- [x] Remove each inserted subtree and verify the ancestor remains LTR.
 - [ ] Keep regression in root `css_test.go`; modify production code only for a reproduced defect.
 - [ ] Track Go Test/Vet and CSS fuzz independently; CI failures/delays do not stop further work.
 
@@ -20,5 +20,5 @@ Stage 751 covers valid/invalid `dir` scan boundaries. The automatic directionali
 
 ## Progress
 - [x] Plan archived before implementation.
-- [ ] Add and run excluded-subtree mutation regression.
+- [x] Add table-driven excluded-subtree mutation regression in commit `870bc5396f2ec378554c62863312fcd94d9639fb`.
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
