@@ -28620,7 +28620,7 @@ func TestCSSDirPseudoClassLiveMutationUpdatesComposedSelectors(t *testing.T) {
 	require("p:not(:dir(rtl))", "live-first", true)
 	require("section:has(> p#live-first:dir(rtl))", "live-parent", false)
 	require("p:nth-child(1 of p:dir(rtl))", "live-first", false)
-	require("p:nth-child(1 of p:dir(rtl))", "live-second", false)
+	require("p:nth-child(1 of p:dir(rtl))", "live-second", true)
 
 	first.FirstChild.Data = "שלום"
 	require("p:is(:dir(rtl))", "live-first", true)
