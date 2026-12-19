@@ -17800,3 +17800,54 @@ func TestCSSHasInvalidAttributeBranchRecovery(t *testing.T) {
 		t.Errorf("following valid rule selector = %q, want #after", rules[1].selectors[0].parts[0])
 	}
 }
+
+
+// TestCSSAttributeSelectorRoundTripNormalization verifies canonical
+// serialization preserves escaped names, quoted values, flags, and namespaces.
+func TestCSSAttributeSelectorRoundTripNormalization(t *testing.T) {
+	t.Run("escaped name and quoted value", func(t *testing.T) {
+		source := `[data\2d state="literal /* :has(.x) */ A\2b B" i]`
+		selectors := parseSelectorList(source)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList returned %d selectors, want 1", len(selectors))
+		}
+		serialized := serializeCSSSelectorList(selectors)
+		reparsed := parseSelectorList(serialized)
+		if len(reparsed) != 1 {
+			t.Fatalf("round-trip parseSelectorList(%q) returned %d selectors, want 1", serialized, len(reparsed))
+		}
+		node := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "div",
+			Attr: []xhtml.Attribute{{Key: "data-state", Val: "literal /* :has(.x) */ a+b"}},
+		}
+		if !selectors[0].matches(node) || !reparsed[0].matches(node) {
+			t.Errorf("selector round trip changed attribute matching: %q", serialized)
+		}
+		if got, want := selectorSpecificity(reparsed[0]), selectorSpecificity(selectors[0]); got != want {
+			t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+		}
+	})
+
+	t.Run("namespaced attribute", func(t *testing.T) {
+		const namespace = `@namespace xlink "urn:xlink";`
+		source := namespace + `[xlink|href="#shape" s] { color: red; }`
+		rules := parseCSS(source, 0)
+		if len(rules) != 1 {
+			t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(namespace+serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 {
+			t.Fatalf("round-trip parseCSS(%q) returned %d rules, want 1", serialized, len(roundTrip))
+		}
+		node := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "use",
+			Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#shape"}},
+		}
+		if !rules[0].selectors[0].matches(node) || !roundTrip[0].selectors[0].matches(node) {
+			t.Errorf("namespaced selector round trip changed matching: %q", serialized)
+		}
+	})
+}
