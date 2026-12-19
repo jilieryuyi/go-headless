@@ -19,7 +19,7 @@ Verify that custom-property cycle detection includes references nested in fallba
 - [x] Add `TestCSSCustomPropertyCyclesIncludeUnusedNestedFallbackReferences` in root `css_test.go`, covering a cycle reachable only through an unused fallback, a second cycle behind a deeper nested fallback, and a successful non-cyclic nested fallback.
 - [x] No implementation change indicated by source audit; dependency extraction deliberately traverses nested fallback branches independently of runtime fallback selection.
 - [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
-- [x] Test commit `22292cf134259d7e3498816254edc3ba21fb7764` checked; workflow runs: CSS has relative-selector fuzz queued [50428297248](https://github.com/jilieryuyi/go-headless/actions/runs/50428297248); Go queued [50428297229](https://github.com/jilieryuyi/go-headless/actions/runs/50428297229).
+- [x] Test commit `22292cf134259d7e3498816254edc3ba21fb7764` checked; current push workflow status: Go queued [50428297229](https://github.com/jilieryuyi/go-headless/actions/runs/50428297229); CSS Fuzz in_progress [50428297248](https://github.com/jilieryuyi/go-headless/actions/runs/50428297248).
 
 ## Status
 
