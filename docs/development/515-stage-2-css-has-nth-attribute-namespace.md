@@ -21,8 +21,10 @@ Verify that attribute namespace bindings remain intact when attribute selectors 
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
 
-- [ ] Add :has() + :nth-child(of [namespace|attribute]) regression tests.
-- [ ] Verify nested functional selector context and namespace isolation.
-- [ ] Record exact-head CI outcomes.
+- [x] Add :has() + :nth-child(of [namespace|attribute]) regression tests in root css_test.go.
+- [x] Cover direct [xlink|href], nested :is() and :not() filters, and distinguish xlink, unnamespaced, and unrelated attribute namespaces.
+- [x] Verify positive/negative matching, sibling filter positions, and composed specificity.
+- [ ] Run focused/full Go tests and vet where available.
+- [x] Triggered exact-head Go [50440296072](https://github.com/jilieryuyi/go-headless/actions/runs/50440296072) for test commit `48d96829d0adbb1dcef9fb14d4cd9b9a04654aef`; queued at last check. Await final result.
