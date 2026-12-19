@@ -3972,3 +3972,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Expand variable-backed shorthand after substitution, preserving candidate importance/specificity/rule/declaration order (`3066040`, `71963c3`, `9860dc4`).
 - [ ] Go CI [50419937553](https://github.com/jilieryuyi/go-headless/actions/runs/50419937553) and CSS fuzz [50419937612](https://github.com/jilieryuyi/go-headless/actions/runs/50419937612) are queued for final test commit `1f16c19`. Local Go tests/vet have not been run. CI does not block Stage 406.
 - Detailed record: [405-stage-2-css-var-backed-shorthand-computed-value-expansion.md](development/405-stage-2-css-var-backed-shorthand-computed-value-expansion.md).
+
+
+### Stage 406 — CSS custom-property cycle recovery in shorthand consumers
+**Status: IN PROGRESS**
+
+- [x] Audit cycle graph and fallback recovery behavior.
+- [ ] Test cyclic and inherited custom-property references consumed by deferred shorthand expansion in root `css_test.go`.
+- [ ] Fix demonstrated integration defects and record validation; CI does not block Stage 407.
+- Detailed record: [406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md](development/406-stage-2-css-var-cycle-recovery-in-shorthand-consumers.md).
