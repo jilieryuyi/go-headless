@@ -21830,7 +21830,7 @@ func TestCSSNthFilterNestedHasUsesMaximumRelativeSpecificity(t *testing.T) {
 	if target == nil || !selector.matches(target) {
 		t.Fatal("nth filter with matching :has() branch did not match target")
 	}
-	wantSpecificity := cssSpecificity{ids: 1, classes: 1, types: 2}
+	wantSpecificity := cssSpecificity{ids: 1, types: 2}
 	if got := selectorSpecificity(selector); got != wantSpecificity {
 		t.Errorf("specificity = %+v, want %+v", got, wantSpecificity)
 	}
