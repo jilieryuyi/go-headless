@@ -172,9 +172,9 @@ func (p *Page) OnChange(callback func(*Document)) {
 	if p != nil && callback != nil { p.onChange = append(p.onChange, callback) }
 }
 
-// OnRequest registers a callback invoked after a navigation response is received
-// and buffered. Each callback receives a readable response-body snapshot; its
-// reads or Close calls do not affect navigation parsing.
+// OnRequest registers a callback invoked after a navigation or external classic
+// script response is received and buffered. Each callback receives a readable
+// response-body snapshot; its reads or Close calls do not affect the consumer.
 func (p *Page) OnRequest(callback func(*http.Request, *http.Response)) {
 	if p != nil && callback != nil { p.onRequest = append(p.onRequest, callback) }
 }
