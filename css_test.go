@@ -8863,3 +8863,30 @@ func TestCSSNamespaceAtRuleValidatesLeadingHyphenPrefixes(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespaceAtRuleRecognizesEscapedURLFunctionNames(t *testing.T) {
+	for _, statement := range []string{
+		`@namespace u\72l(urn:svg)`,
+		`@namespace U\72L(urn:svg)`,
+		`@namespace u\72 l(urn:svg)`,
+		`@namespace u\rl(urn:svg)`,
+	} {
+		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
+		if !ok || !isDefault || prefix != "" || uri != "urn:svg" {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %q, %v, %v), want default urn:svg namespace", statement, prefix, uri, isDefault, ok)
+		}
+	}
+}
+
+func TestCSSNamespaceAtRuleRejectsEscapedURLFunctionLookalikes(t *testing.T) {
+	for _, statement := range []string{
+		`@namespace u\72x(urn:svg)`,
+		`@namespace u\72l (urn:svg)`,
+		`@namespace u\72l(urn:svg) trailing`,
+	} {
+		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
+		}
+	}
+}
