@@ -29,7 +29,7 @@ The repository currently targets Go 1.23 and requires CGO-disabled builds on Lin
 3. [x] Add the pinned runtime dependency and internal runtime adapter with context cancellation and execution limits.
 4. [x] Add script extraction, external source loading and sequential execution; keep external script requests within the existing network hook pipeline.
 5. [x] Add minimal document/element bindings and ensure JS-originated DOM changes use public mutation methods.
-6. [x] Add colocated tests for inline/external execution, DOM mutation, request hook and OnLoad ordering; [ ] add context interruption regression coverage.
+6. [x] Add colocated tests for inline/external execution, DOM mutation, request hook and OnLoad ordering; [x] add context interruption regression coverage.
 7. [x] Update architecture and public documentation; clearly list unsupported script features.
 8. [ ] Run focused tests, CGO_ENABLED=0 go test ./..., and CGO_ENABLED=0 go vet ./...; record CI status and continue independent of CI failures.
 
@@ -43,3 +43,13 @@ The repository currently targets Go 1.23 and requires CGO-disabled builds on Lin
 - Runtime instances are page/navigation-owned and must not be used concurrently.
 - Bound script source size, call stack, and execution time; context cancellation must interrupt long-running JavaScript.
 - A script error must be surfaced as a navigation error with script URL/source context. The old page state remains intact until the new document and supported script phase succeeds.
+
+## Progress
+
+- [x] Plan archived before implementation.
+- [x] Goja dependency pinned at `v0.0.0-20250630131328-58d95d85e994`; its module declares Go 1.20, and this project remains Go 1.23.
+- [x] Added inline/external classic script execution, bounded execution, Context interruption, DOM bridge, script request hooks, and OnLoad-after-script ordering.
+- [x] Added colocated regression tests in `page_test.go` and `document_test.go`.
+- [x] Updated README and architecture pipeline.
+- [ ] Exact code/documentation head `6cf6c6ebbb400780d019d04f9acf1714080a0fb4`: Actions run [50502413039](https://github.com/jilieryuyi/go-headless/actions/runs/50502413039) is queued.
+- [ ] Run results for CGO-disabled Go Test/Vet on Ubuntu, macOS and Windows are pending. This environment cannot run the repository's Go toolchain locally.
