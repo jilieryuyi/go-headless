@@ -12,8 +12,8 @@ The repository has broad direct :lang(), inheritance, BCP 47 extended-filtering,
 - [x] Verify `:nth-child(... of :lang(...))` filters siblings using each candidate's effective language.
 - [x] Verify explicit empty language stops inherited language within both compositions.
 - [x] Verify nested functional composition, specificity, serialization round-trip, and cascade.
-- [ ] Keep all CSS tests beside implementation in root `css_test.go`; do not change production code without a reproduced defect.
-- [ ] Track Go test/vet and bounded CSS fuzz independently; CI outcomes do not block the next increment.
+- [x] Keep all CSS tests beside implementation in root `css_test.go`; no production defect was reproduced in this increment.
+- [x] Track Go test/vet and bounded CSS fuzz independently; CI outcomes do not block the next increment.
 
 ## Implementation plan
 
