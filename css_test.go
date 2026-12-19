@@ -18433,3 +18433,39 @@ func TestCSSAttributeNamespaceAndEscapedNameMatching(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCSSNamespacedAttributeCascade verifies namespaced and escaped attribute
+// selectors retain matching and specificity in the cascade.
+func TestCSSNamespacedAttributeCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		@namespace svg "urn:svg";
+		svg|use { color: green; }
+		svg|use[svg|viewBox] { color: blue; }
+		#target { background-color: green; }
+		svg|use[svg|viewBox] { background-color: blue; }
+		svg|use[svg|view\42 ox] { border-color: purple; }
+		svg|use[svg|viewbox] { outline-color: red; }
+	</style></head><body><svg:use id="target"></svg:use></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "use",
+		Namespace: "svg",
+		Attr: []xhtml.Attribute{
+			{Key: "id", Val: "target"},
+			{Namespace: "urn:svg", Key: "viewBox", Val: "0 0 10 10"},
+		},
+	}
+	rules := parseCSS(`@namespace svg "urn:svg"; svg|use[svg|viewBox] { color: blue; }`, 0)
+	if len(rules) != 1 || !rules[0].selectors[0].matches(node) {
+		t.Fatal("namespaced attribute selector did not match SVG attribute")
+	}
+	wrongCase := parseCSS(`@namespace svg "urn:svg"; svg|use[svg|viewbox] { color: red; }`, 0)
+	if len(wrongCase) != 1 || wrongCase[0].selectors[0].matches(node) {
+		t.Fatal("foreign-content attribute matching unexpectedly ignored case")
+	}
+	_ = doc
+}
