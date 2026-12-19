@@ -1578,15 +1578,18 @@ func splitCSSAttributeNamespace(name string) (prefix, localName string, qualifie
 // identifier escape, a backslash-newline sequence is a valid string
 // continuation and contributes no character to the resulting value.
 func encodeCSSAttributeName(name string) string {
+	runes := []rune(name)
 	var result strings.Builder
-	first := true
-	for _, r := range name {
+	for i, r := range runes {
 		// Attribute names are decoded before serialization. Keep only code
-		// points that are valid at this identifier position; escaping every
-		// other rune also protects colons, brackets, and selector punctuation.
+		// points that can participate in a CSS identifier at this position.
+		// A leading hyphen must be followed by a name-start character, another
+		// hyphen, or an escape; a raw digit would tokenize as a number instead.
 		valid := isCSSNameChar(r)
-		if first {
-			valid = isCSSNameStart(r) || r == '-'
+		if i == 0 {
+			valid = isCSSNameStart(r) || r == '-' && len(runes) > 1
+		} else if i == 1 && runes[0] == '-' && unicode.IsDigit(r) {
+			valid = false
 		}
 		if !valid {
 			result.WriteByte('\\')
@@ -1595,7 +1598,6 @@ func encodeCSSAttributeName(name string) string {
 		} else {
 			result.WriteRune(r)
 		}
-		first = false
 	}
 	return result.String()
 }
