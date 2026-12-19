@@ -52,11 +52,21 @@ Lifecycle hooks observe implemented boundaries: load completion currently means 
 
 Pages expose three navigation/document events:
 
-- `Page.OnLoad(func(*Page))` runs after a successful navigation has parsed and installed the new Document.
+- `Page.OnLoad(func(*Page))` runs after a successful navigation has parsed the HTML, executed all supported classic scripts in document order, and installed the new Document.
 - `Page.OnChange(func(*Document))` runs after a public DOM mutation changes the document (attribute, text, HTML-fragment, or element-tree operations).
-- `Page.OnRequest(func(*http.Request, *http.Response))` observes each top-level navigation request and its response. Each callback gets a readable response-body snapshot; consuming or closing it does not consume the parser's independent body buffer.
+- `Page.OnRequest(func(*http.Request, *http.Response))` observes navigation and external classic-script requests and their responses. Each callback gets a readable response-body snapshot; consuming or closing it does not consume the parser's independent body buffer.
 
 Example:
+
+```go
+import (
+    "fmt"
+    "io"
+    "net/http"
+
+    "github.com/jilieryuyi/go-headless"
+)
+```
 
 ```go
 page.OnLoad(func(p *goheadless.Page) {
@@ -71,19 +81,21 @@ page.OnRequest(func(req *http.Request, resp *http.Response) {
 })
 ```
 
-JavaScript execution is not implemented yet. Accordingly, OnLoad currently marks HTML parsing/document installation complete, not completion of page-script execution. Once a script runtime is added, the callback boundary must be moved after the script phase.
+The initial JavaScript runtime uses a Go 1.23-compatible pure-Go Goja revision. It supports classic inline/external scripts and a limited DOM bridge. Scripts run sequentially after the full HTML document has been parsed; this is not a parser-time HTML execution model, and `async`/`defer` timing is not emulated. Module scripts and browser event-loop APIs remain unsupported. A script error returns a navigation error and leaves the previously committed page document intact.
 
 ## Current capabilities
 
 - Create a browser instance and isolated page objects.
 - Navigate to HTTP and HTTPS URLs using Go's `net/http`.
 - Parse response bodies with an HTML5 parser.
+- Execute classic inline and external JavaScript with an embedded pure-Go ECMAScript runtime before firing `Page.OnLoad`.
+- Expose an initial `document` / element DOM bridge for lookup, selectors, attributes, text and HTML-fragment mutations.
 - Read the document title and serialized HTML.
 - Query elements by simple tag, ID, or class selectors.
 - Compute an initial subset of CSS styles from embedded `<style>` blocks and inline `style` attributes, including basic specificity, source order, `!important`, and inheritance.
 - Inspect response status, final URL, and headers.
 
-The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset. Layout supports only an early block-flow subset; pixel rendering is not implemented yet.
+The JavaScript environment is an initial subset: classic scripts execute sequentially after HTML parsing; module scripts, parser-time execution, event-loop tasks, timers, workers, fetch/XHR and full browser APIs are not implemented. `async` and `defer` scheduling semantics are not modeled. Script source and execution time are bounded, and script errors fail navigation without replacing the previous document. The DOM query and CSS selector APIs are intentionally incomplete. CSS parsing, selectors, cascade, and computed values cover only an initial subset. Layout supports only an early block-flow subset; pixel rendering is not implemented yet.
 
 ## Quick start
 
