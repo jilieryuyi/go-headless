@@ -8752,3 +8752,31 @@ func TestCSSNamespaceAtRuleRejectsForbiddenRawURLTokenCharacters(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNamespaceAtRuleTokenizesEscapedPrefixes(t *testing.T) {
+	for _, statement := range []string{
+		`@namespace s\76 g "urn:svg"`,
+		`@namespace \73 vg "urn:svg"`,
+		`@namespace s\vg "urn:svg"`,
+	} {
+		prefix, uri, isDefault, ok := parseCSSNamespaceAtRule(statement)
+		if !ok || prefix != "svg" || uri != "urn:svg" || isDefault {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %q, %v, %v), want (svg, urn:svg, false, true)", statement, prefix, uri, isDefault, ok)
+		}
+	}
+}
+
+func TestCSSEscapedNamespacePrefixMatchesStylesheetSelector(t *testing.T) {
+	rules := parseCSS(`@namespace s\76 g "urn:svg"; s\76 g|rect { color: red; }`, 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want 1", len(rules))
+	}
+	if got := rules[0].namespaces["svg"]; got != "urn:svg" {
+		t.Fatalf("escaped namespace prefix binding = %q, want urn:svg", got)
+	}
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: "urn:svg"}
+	if !rules[0].selectors[0].matches(node) {
+		t.Fatal("selector using escaped namespace prefix did not match the SVG element")
+	}
+}
