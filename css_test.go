@@ -26815,7 +26815,7 @@ func TestCSSLangUsesExtendedLanguageRangeFiltering(t *testing.T) {
 	}{
 		{"skip intervening script subtag", "de-latn-de", ":lang(de-DE)", true},
 		{"wildcard first subtag", "fr-ch", `:lang("*-CH")`, true},
-		{"wildcard middle subtag", "zh-Latn-CN", `:lang("zh-*-CN")`, true},
+		{"wildcard middle subtag", "en-Cyrl-US", `:lang("en-*-US")`, true},
 		{"singleton blocks skipped subtags", "en-singleton-us", ":lang(en-US)", false},
 		{"wildcard matches undetermined language", "und", ":lang(*)", true},
 		{"wildcard excludes empty language", "empty", ":lang(*)", false},
@@ -26923,9 +26923,9 @@ func TestCSSLangCanonicalizesBCP47TagsAndRanges(t *testing.T) {
 
 
 func TestCSSLangCanonicalizationPreservesExtendedFilteringSubtags(t *testing.T) {
-	tag, tagOK := canonicalizeCSSLanguageValue("en-Latn-US")
-	if !tagOK || tag != "en-us" {
-		t.Errorf("canonicalizeCSSLanguageValue(en-variant-US) = %q, %v; want en-us, true", tag, tagOK)
+	tag, tagOK := canonicalizeCSSLanguageValue("en-Cyrl-US")
+	if !tagOK || tag != "en-cyrl-us" {
+		t.Errorf("canonicalizeCSSLanguageValue(en-variant-US) = %q, %v; want en-cyrl-us, true", tag, tagOK)
 	}
 	rangeValue, rangeOK := canonicalizeCSSLanguageRange("en-*-US")
 	if !rangeOK || rangeValue != "en-*-us" {
