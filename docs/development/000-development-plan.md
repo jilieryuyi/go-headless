@@ -6861,12 +6861,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [730-stage-2-css-dir-supplementary-bidi.md](730-stage-2-css-dir-supplementary-bidi.md).
 
 
-## Incremental development plan — Stage 730
+## Incremental development plan — Stage 735
 
 - [x] Add table-driven `cssFirstStrongInText` tests for Latin L, Hebrew R, Arabic AL, supplementary-plane strong characters, mixed order, neutral prefixes, empty and neutral-only strings (`css_test.go`, test commit `578a7d6c30ec7ffb02f9469f2c25295a651b6f9d`).
 - [x] Keep tests in root `css_test.go`; no production change was required.
-- [x] Exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) passed; [ ] CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) remains in progress.
-- Detailed record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](730-stage-2-css-dir-unicode-first-strong-coverage.md).
+- [x] Exact-test-commit Go Test/Vet [50490745434](https://github.com/jilieryuyi/go-headless/actions/runs/50490745434) and CSS fuzz [50490745459](https://github.com/jilieryuyi/go-headless/actions/runs/50490745459) passed.
+- Detailed record: [735-stage-2-css-dir-unicode-first-strong-coverage.md](735-stage-2-css-dir-unicode-first-strong-coverage.md).
 
 
 ## Incremental development plan — Stage 731
@@ -6897,12 +6897,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [731-stage-2-css-dir-input-state-conformance.md](731-stage-2-css-dir-input-state-conformance.md).
 
 
-## Incremental development plan — Stage 732
+## Incremental development plan — Stage 736
 
 - [x] Add `pre dir=auto` integration fixtures covering newline-delimited paragraphs, neutral prefixes, mixed L/R ordering, and neutral-only fallback (`css_test.go`, test commit `76837c08a7f43dca845ec3076afa2eb7df155335`).
 - [x] Keep tests in root `css_test.go`; no production mismatch was found, so `css.go` remains unchanged.
-- [ ] Stage 732 exact-test-commit Go Test/Vet [50491473946](https://github.com/jilieryuyi/go-headless/actions/runs/50491473946) queued and CSS fuzz [50491473936](https://github.com/jilieryuyi/go-headless/actions/runs/50491473936) running; continue development without waiting.
-- Detailed record: [732-stage-2-css-dir-auto-pre-newline-coverage.md](732-stage-2-css-dir-auto-pre-newline-coverage.md).
+- [x] Stage 736 exact-test-commit Go Test/Vet [50491473946](https://github.com/jilieryuyi/go-headless/actions/runs/50491473946) passed; CSS fuzz [50491473936](https://github.com/jilieryuyi/go-headless/actions/runs/50491473936) remains in progress.
+- Detailed record: [736-stage-2-css-dir-auto-pre-newline-coverage.md](736-stage-2-css-dir-auto-pre-newline-coverage.md).
 
 
 ## Incremental development plan — Stage 733
