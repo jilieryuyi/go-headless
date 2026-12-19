@@ -4524,6 +4524,17 @@ func splitCSSWhitespace(source string) []string {
 	return parts
 }
 
+// isCSSWideKeywordComponent reports CSS-wide keywords that cannot be mixed
+// with other components in a shorthand value.
+func isCSSWideKeywordComponent(value string) bool {
+	switch asciiLower(value) {
+	case "inherit", "initial", "unset", "revert", "revert-layer":
+		return true
+	default:
+		return false
+	}
+}
+
 // isCSSBorderWidthComponent reports whether a border shorthand token belongs
 // to the supported border-width subset.
 func isCSSBorderWidthComponent(value string) bool {
@@ -4556,6 +4567,11 @@ func expandCSSDeclaration(property, value string) map[string]string {
 		return map[string]string{"overflow-x": x, "overflow-y": y, property: value}
 	}
 	if property == "border" {
+		for _, part := range parts {
+			if isCSSWideKeywordComponent(part) {
+				return map[string]string{property: value}
+			}
+		}
 		width := ""
 		for _, part := range parts {
 			if isCSSBorderWidthComponent(part) {
