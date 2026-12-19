@@ -13290,3 +13290,39 @@ func TestCSSUnterminatedCommentsDoNotCloseVarFunctionsOrCreateEdges(t *testing.T
 		}
 	}
 }
+
+
+func TestCSSFunctionEndPreservesCommentMarkersInsideStrings(t *testing.T) {
+	input := `var(--missing, fn("/* unterminated )", 2))`
+	open := strings.IndexByte(input, '(')
+	got := findCSSFunctionEnd(input, open)
+	want := len(input) - 1
+	if got != want {
+		t.Errorf("findCSSFunctionEnd() = %d, want %d", got, want)
+	}
+}
+
+func TestCSSVarFallbackPreservesUnterminatedCommentLookingString(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#quoted-comment-marker {
+				--fallback: var(--missing, fn("/* unterminated )", 2));
+				--resolved: var(--fallback);
+			}
+		</style></head><body><p id="quoted-comment-marker"></p></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#quoted-comment-marker")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--fallback": `fn("/* unterminated )", 2)`,
+		"--resolved": `fn("/* unterminated )", 2)`,
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
