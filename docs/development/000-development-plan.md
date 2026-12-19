@@ -5893,3 +5893,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Corrected `input:not(:disabled)` to include the SVG local-name lookalike, because HTML form-state pseudos do not apply to SVG.
 - [ ] Corrected-head Go/vet and bounded CSS fuzz validation pending.
+
+
+#### Stage 649 final validation
+
+- [x] Go tests/vet passed on Ubuntu, macOS, and Windows (run `50462581373`).
+- [x] All five bounded CSS fuzz steps passed (run `50462581393`).
