@@ -25988,3 +25988,90 @@ func TestCSSIsFallbackAfterWhereNotHasFails(t *testing.T) {
 		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
 	}
 }
+
+
+// TestCSSHasMixedSiblingListUsesForgivingIsAlternatives verifies that invalid
+// alternatives are discarded inside :is(), while the surrounding :has()
+// relative-selector list keeps its unforgiving branch semantics.
+func TestCSSHasMixedSiblingListUsesForgivingIsAlternatives(t *testing.T) {
+	const source = "div:has(+ span:is(.adjacent, >), ~ span:is(.later, #))"
+	parsed := parseSelectorList(source)
+	if len(parsed) != 1 {
+		t.Fatalf("parseSelectorList(%q) returned %d selectors, want one", source, len(parsed))
+	}
+
+	makeAnchor := func(withAdjacent, withLater bool) *xhtml.Node {
+		root := &xhtml.Node{Type: xhtml.ElementNode, Data: "main"}
+		anchor := &xhtml.Node{
+			Type: xhtml.ElementNode,
+			Data: "div",
+			Attr: []xhtml.Attribute{{Key: "class", Val: "baseline active"}},
+		}
+		root.AppendChild(anchor)
+		if withAdjacent {
+			root.AppendChild(&xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "span",
+				Attr: []xhtml.Attribute{{Key: "class", Val: "adjacent"}},
+			})
+		} else {
+			root.AppendChild(&xhtml.Node{Type: xhtml.ElementNode, Data: "em"})
+		}
+		if withLater {
+			root.AppendChild(&xhtml.Node{
+				Type: xhtml.ElementNode,
+				Data: "span",
+				Attr: []xhtml.Attribute{{Key: "class", Val: "later"}},
+			})
+		}
+		return anchor
+	}
+
+	adjacentAnchor := makeAnchor(true, false)
+	if !parsed[0].matches(adjacentAnchor) {
+		t.Errorf("selector %q did not match its valid adjacent-sibling :is() alternative", source)
+	}
+	generalAnchor := makeAnchor(false, true)
+	if !parsed[0].matches(generalAnchor) {
+		t.Errorf("selector %q did not match its valid general-sibling :is() alternative", source)
+	}
+	negativeAnchor := makeAnchor(false, false)
+	if parsed[0].matches(negativeAnchor) {
+		t.Errorf("selector %q unexpectedly matched without a valid sibling alternative", source)
+	}
+
+	// The invalid nested alternatives (>, bare #) must not contribute
+	// specificity. Each surviving :is() branch contributes one class and
+	// one type; :has() takes the maximum branch, then the outer div adds a type.
+	want := cssSpecificity{classes: 1, types: 2}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v", got, want)
+	}
+
+	rules := parseCSS(".baseline.active { color: red; }\n"+source+" { color: blue; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want two", len(rules))
+	}
+	if got := computeNodeStyle(adjacentAnchor, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red; surviving :is() specificity must remain below two classes", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(adjacentAnchor) || !roundTrip[0].matches(generalAnchor) {
+		t.Fatalf("round-trip selector %q did not preserve both sibling branches", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+	if again := serializeCSSSelectorList(roundTrip); again != serialized {
+		t.Errorf("selector serialization is not idempotent: first %q, second %q", serialized, again)
+	}
+
+	// :has() itself remains unforgiving: an invalid top-level relative branch
+	// invalidates the complete functional selector instead of being skipped.
+	invalidOuter := parseSelectorList("div:has(+ span:is(.adjacent, >), ~)")
+	if len(invalidOuter) != 0 {
+		t.Errorf("invalid top-level :has() branch yielded %d selectors, want none", len(invalidOuter))
+	}
+}
