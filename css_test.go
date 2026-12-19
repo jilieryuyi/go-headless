@@ -9899,11 +9899,11 @@ func TestCSSVarBackedMarginShorthandExpandsAfterSubstitution(t *testing.T) {
 			#three { --spacing: 1px 2px 3px; margin: var(--spacing); }
 			#four { --spacing: 1px 2px 3px 4px; margin: var(--spacing); }
 			#fallback { margin: var(--missing, 5px 6px); }
-			#escaped { --spacing: 19px 20px; margin: \\76 ar(--spacing); }
+			#escaped { --spacing: 19px 20px; margin: \76 ar(--spacing); }
 			#invalid { margin: var(--missing); }
 		</style></head><body>
 			<p id="one"></p><p id="two"></p><p id="three"></p><p id="four"></p>
-			<p id="fallback"></p><p id="invalid"></p>
+			<p id="fallback"></p><p id="escaped"></p><p id="invalid"></p>
 		</body></html>`))
 	if err != nil {
 		t.Fatal(err)
@@ -9948,6 +9948,7 @@ func TestCSSVarBackedShorthandPreservesCascadeMetadata(t *testing.T) {
 		</style></head><body>
 			<p id="later"></p><p id="earlier"></p><p id="important"></p>
 			<p id="inline" style="margin: var(--spacing)"></p>
+			<p id="same-rule-before"></p><p id="same-rule-after"></p><p id="same-rule-important"></p>
 		</body></html>`))
 	if err != nil {
 		t.Fatal(err)
@@ -11360,8 +11361,8 @@ func TestCSSVarBorderShorthandFallbackExpansionBoundaries(t *testing.T) {
 
 	style, err := doc.ComputedStyle("#unresolved")
 	if err != nil { t.Fatal(err) }
-	if got, ok := style.Get("border-left-width"); !ok || got != "7px" {
-		t.Errorf("unresolved border changed independent border-left-width to %q (present=%v), want 7px", got, ok)
+	if got, ok := style.Get("border-left-width"); ok {
+		t.Errorf("invalid unresolved border shorthand exposed earlier border-left-width %q", got)
 	}
 	for _, tc := range []struct{ id, want string }{
 		{id: "valid-fallback", want: "3px"},
