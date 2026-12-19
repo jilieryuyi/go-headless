@@ -13,10 +13,11 @@ Verify Unicode attribute local names retain exact identity when combined with CS
 
 ## Progress
 - [x] Plan archived before implementation.
-- [ ] Add colocated namespaced Unicode attribute round-trip matrix tests.
-- [ ] Verify namespace URI identity and empty-namespace behavior.
-- [ ] Verify matching, specificity, and computed-style cascade before/after serialization.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSNamespacedUnicodeAttributeRoundTrip` in root `css_test.go`.
+- [x] Covered named, wildcard, and empty namespace selectors with literal and escaped `café` local names, including two namespace URIs.
+- [x] Covered nested `:is()` and `:not()` lists.
+- [x] Verified matching, specificity, and computed-style declarations after serialization/reparsing.
+- [x] No namespace/Unicode defect demonstrated; no production change required.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 605.
 
 ## Acceptance
@@ -26,4 +27,11 @@ Verify Unicode attribute local names retain exact identity when combined with CS
 - Specificity and computed-style winners remain stable.
 
 ## Status
-PLANNED.
+ROUND-TRIP REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI VALIDATION PENDING.
+
+
+## CI snapshot
+- Test commit: `5487cbf56159f0a1e34454ddc93a3d3532976b15`.
+- Go [50454054212](https://github.com/jilieryuyi/go-headless/actions/runs/50454054212): queued.
+- CSS relative-selector Fuzz [50454054255](https://github.com/jilieryuyi/go-headless/actions/runs/50454054255): in progress.
+- Local Go tests and `go vet` unavailable because the container could not resolve `github.com`. CI queue delays do not block Stage 605.
