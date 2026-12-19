@@ -15,7 +15,7 @@ Eval buffers one notification per mutation and dispatches that count after execu
 - [ ] Verify later observers and remaining queued notifications are not delivered for the stale document.
 - [ ] Verify the completed Eval result remains unchanged and the replacement document is active.
 - [ ] Keep the regression test in root page_test.go beside page.go.
-- [ ] Update docs/roadmap.md and docs/development/000-development-plan.md with exact commit and CI status.
+- [x] Update docs/roadmap.md and docs/development/000-development-plan.md with implementation progress and exact commit references.
 - [ ] Record focused/race/full test and vet results only when actually executed; CI queue/failure does not block further work.
 
 ## Implementation sequence
@@ -48,4 +48,7 @@ Eval buffers one notification per mutation and dispatches that count after execu
 - Local Go tests/race/vet have not been run through the available connector path.
 
 - Regression test commit: [5ffec39](https://github.com/jilieryuyi/go-headless/commit/5ffec393c3f3aedae81ecd9eb1275b1d53938678).
+- Master plan update: [0d2a71b](https://github.com/jilieryuyi/go-headless/commit/0d2a71bb6d8c2f312150d51878eff20ec68c192f).
+- Roadmap update: [f696d10](https://github.com/jilieryuyi/go-headless/commit/f696d102aaaef9e4db626f75678f89c9db88635e).
+- Latest exact documentation head has no associated push workflow run or combined status entries when checked; Stage 790 implementation-head run [50556572423](https://github.com/jilieryuyi/go-headless/actions/runs/50556572423) remains queued. Local tests/race/vet remain unrun.
 - Test execution is pending; no local pass is claimed.
