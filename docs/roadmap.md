@@ -8605,3 +8605,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 715 corrected-head validation checkpoint
 - [x] Ubuntu Go test passed in run [50486701127](https://github.com/jilieryuyi/go-headless/actions/runs/50486701127).
 - [ ] macOS/Windows Go test/vet and fuzz run [50486701096](https://github.com/jilieryuyi/go-headless/actions/runs/50486701096) remain in progress.
+
+
+### Stage 716 — CSS :lang() MathML relational composition
+- [ ] Extend foreign-content language composition coverage to MathML.
+- [ ] Verify exact-case lang, XML-namespaced xml:lang, inheritance and empty resets.
+- [ ] Exercise :has(), filtered nth-child/nth-last-child, specificity, serialization, and cascade.
+- [ ] Keep CSS tests in root css_test.go; track Go Test/Vet and CSS fuzz independently.
+- Detailed record: [716-stage-2-css-lang-mathml-relational-composition.md](development/716-stage-2-css-lang-mathml-relational-composition.md).
