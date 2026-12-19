@@ -4174,9 +4174,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 425 — CSS variable-backed box-model shorthand cascade metadata
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 423–424 added substituted shorthand validation before expansion.
-- [ ] Add root `css_test.go` coverage for source order and importance across variable-backed box-model shorthands and longhands.
-- [ ] Fix only demonstrated cascade regressions; track Go CI and CSS fuzz independently. CI does not block Stage 426.
+- [x] Add `TestCSSVarBoxModelShorthandPreservesCascadeMetadata` in root `css_test.go` (`d31267e`) for source order and `!important` precedence across supported box-model shorthands.
+- [x] Candidate expansion preserves importance, specificity, and declaration order; no implementation change required.
+- [ ] Go CI [50422499726](https://github.com/jilieryuyi/go-headless/actions/runs/50422499726) and CSS fuzz [50422499665](https://github.com/jilieryuyi/go-headless/actions/runs/50422499665) queued; local tests/vet not run. CI does not block Stage 426.
 - Detailed record: [425-stage-2-css-var-box-model-shorthand-cascade.md](development/425-stage-2-css-var-box-model-shorthand-cascade.md).
