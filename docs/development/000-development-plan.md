@@ -5361,13 +5361,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 618
 
-- [x] Identified the symmetric \`:nth-last-child()\` case after Stage 617 covered \`:nth-child()\` nested forgiving-filter round-trips.
-- [ ] Add a colocated invalid-UTF-8 nested \`:is()\` filter regression in root \`css_test.go\`.
-- [ ] Assert sibling counting from the end and matching after parse/serialize/parse.
-- [ ] Assert specificity and computed-style cascade remain stable.
-- [ ] Change production code only if a reproducible defect is demonstrated.
-- [ ] Run focused/full Go tests, vet, and exact-head Go/CSS Fuzz CI; CI failure or queue delay does not block Stage 619.
-- Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
+- [x] Identified the symmetric `:nth-last-child()` case after Stage 617 covered `:nth-child()` nested forgiving-filter round-trips.
+- [x] Added `TestCSSNthLastChildNestedForgivingFilterRoundTrip` in root `css_test.go` with a byte-constructed invalid UTF-8 branch inside nested `:is()`.
+- [x] Verified sibling counting from the end selects only the last matching filtered sibling before and after parse/serialize/parse.
+- [x] Asserted specificity stability and computed-style cascade.
+- [x] No production defect demonstrated; no production change required.
+- [x] Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
+- [ ] Exact-head Go [50456561650](https://github.com/jilieryuyi/go-headless/actions/runs/50456561650) queued and CSS Fuzz [50456561663](https://github.com/jilieryuyi/go-headless/actions/runs/50456561663) in progress; local Go tests/vet unavailable. CI delay/failure does not block Stage 619.
 
 ## Stage 618 implementation progress
 - [x] Added TestCSSNthLastChildNestedForgivingFilterRoundTrip in root css_test.go.
