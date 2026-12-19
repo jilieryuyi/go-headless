@@ -5145,8 +5145,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 605
 
 - [x] Reviewed Stage 604 namespace-qualified Unicode local-name coverage and existing unqualified Unicode value round-trip tests.
-- [x] Planned literal and hexadecimal-escaped Latin, CJK, combining-mark, astral, and replacement-rune values on a namespaced attribute.
-- [ ] Add colocated parse/serialize/parse matching, specificity, and computed-style regression coverage in root `css_test.go`.
-- [ ] Change production behavior only if a reproducible defect is demonstrated.
-- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI. CI failure or queue delay does not block Stage 606.
-- Detailed record: [605-stage-2-css-namespaced-unicode-attribute-values.md](605-stage-2-css-namespaced-unicode-attribute-values.md).
+- [x] Added `TestCSSNamespacedUnicodeAttributeValueRoundTrip` in root `css_test.go`.
+- [x] Covered literal and hexadecimal-escaped Latin, CJK, combining-mark, astral, and replacement-rune values on namespaced attributes, plus a nested `:is()` selector.
+- [x] Asserted matching, specificity, and computed-style cascade remain stable after parse/serialize/parse.
+- [x] No production defect demonstrated; no production code change required.
+- [x] Detailed record: [605-stage-2-css-namespaced-unicode-attribute-values.md](605-stage-2-css-namespaced-unicode-attribute-values.md).
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `15dfeb9ba20feb55a29e9a9da1606044f76ad571`. The workflow query returned no run and combined status had no completed checks at inspection; CI does not block Stage 606.
