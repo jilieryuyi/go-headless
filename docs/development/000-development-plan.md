@@ -3297,7 +3297,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 
 - [x] Audit namespace declaration prelude handling and per-rule binding snapshots.
 - [x] Audit default namespace behavior for element selectors and attribute selector namespace defaults.
-- [ ] Add colocated tests for default, explicit empty, and wildcard element namespaces plus attribute namespace matrix.
+- [x] Add colocated default, explicit empty, and wildcard element namespace tests plus attribute namespace matrix in root `css_test.go` (`253ae4c`).
 - [ ] Cover duplicate namespace declarations and declarations after qualified rules; fix any revealed defects.
-- [ ] Record exact-head Go CI, CSS fuzz, focused/full tests, and vet. CI does not block Stage 401.
+- [ ] Record exact-head Go CI, CSS fuzz, focused/full tests, and vet. Stage 400 CSS fuzz run [50418660918](https://github.com/jilieryuyi/go-headless/actions/runs/50418660918) is queued. CI does not block Stage 401.
 - Detailed record: [400-stage-2-css-namespace-defaults-attributes-and-declaration-boundaries.md](400-stage-2-css-namespace-defaults-attributes-and-declaration-boundaries.md).
