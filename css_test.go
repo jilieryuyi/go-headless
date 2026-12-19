@@ -23763,9 +23763,11 @@ func TestCSSScopeHasAnchorContext(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
 		#anchor:has(:scope > .child) { color: red; }
 		#anchor:has(:scope .deep) { outline-color: green; }
+		#anchor:has(:scope + .sibling) { text-decoration: underline; }
 		#neighbor:has(:scope > .child) { border-top-color: blue; }
 	</style></head><body>
 		<div id="anchor"><span class="child"></span><section><i class="deep"></i></section></div>
+		<aside class="sibling" id="after-anchor"></aside>
 		<div id="empty-anchor"></div>
 		<div id="neighbor"><span class="child"></span></div>
 	</body></html>`))
@@ -23779,6 +23781,7 @@ func TestCSSScopeHasAnchorContext(t *testing.T) {
 	}{
 		{selector: `#anchor:has(:scope > .child)`, id: "anchor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
 		{selector: `#anchor:has(:scope .deep)`, id: "anchor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
+		{selector: `#anchor:has(:scope + .sibling)`, id: "anchor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
 		{selector: `#empty-anchor:has(:scope > .child)`, id: "empty-anchor", want: false, specificity: cssSpecificity{ids: 1, classes: 2}},
 		{selector: `#empty-anchor:has(:scope .child)`, id: "empty-anchor", want: false, specificity: cssSpecificity{ids: 1, classes: 2}},
 		{selector: `#neighbor:has(:scope > .child)`, id: "neighbor", want: true, specificity: cssSpecificity{ids: 1, classes: 2}},
@@ -23808,6 +23811,7 @@ func TestCSSScopeHasAnchorContext(t *testing.T) {
 	for _, tc := range []struct{ selector, property, want string }{
 		{"#anchor", "color", "red"},
 		{"#anchor", "outline-color", "green"},
+		{"#anchor", "text-decoration", "underline"},
 		{"#neighbor", "border-top-color", "blue"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
