@@ -3502,3 +3502,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet: not independently run in this environment.
 - [ ] Exact test-head Go CI and CSS fuzz: [Go 50425252342](https://github.com/jilieryuyi/go-headless/actions/runs/50425252342) queued; [CSS has relative-selector fuzz 50425252292](https://github.com/jilieryuyi/go-headless/actions/runs/50425252292) queued for test commit `7da0e7f2aebe9afc0444f10eecf1072153941d93`. CI does not block Stage 444.
 - Detailed record: [443-stage-2-css-var-border-escaped-style-color-components.md](development/443-stage-2-css-var-border-escaped-style-color-components.md).
+
+
+## Incremental development plan — Stage 444
+
+### Stage 444 — CSS variable-backed shorthand cascade specificity and stylesheet order
+**Status: PLANNED**
+
+- [ ] Test higher/lower specificity conflicts between variable-backed shorthands and longhands.
+- [ ] Test equal-specificity ordering across multiple style blocks in both directions.
+- [ ] Test `!important` interactions while preserving declaration metadata.
+- [ ] Keep tests in root `css_test.go`; CI does not block Stage 445.
+- Detailed record: [444-stage-2-css-var-shorthand-cascade-specificity-stylesheet-order.md](development/444-stage-2-css-var-shorthand-cascade-specificity-stylesheet-order.md).
