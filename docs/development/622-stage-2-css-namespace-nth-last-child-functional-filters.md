@@ -24,3 +24,11 @@ Verify namespace bindings survive nested forgiving selector filters inside `:nth
 
 ## Handoff
 Continue with another bounded selector grammar or matching edge while exact-head CI runs.
+
+
+## CI snapshot
+- Test commit: `3bf5329d64bae329be59b2b8fa8a5b23fff7e7a8`.
+- Go [50456959657](https://github.com/jilieryuyi/go-headless/actions/runs/50456959657): queued.
+- CSS relative-selector Fuzz [50456959647](https://github.com/jilieryuyi/go-headless/actions/runs/50456959647): in progress.
+- Latest branch Go [50457009298](https://github.com/jilieryuyi/go-headless/actions/runs/50457009298): queued.
+- Local Go tests and `go vet` unavailable because the container could not resolve `github.com`. CI queue delays do not block Stage 623.
