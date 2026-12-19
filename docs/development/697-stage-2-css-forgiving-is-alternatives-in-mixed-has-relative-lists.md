@@ -30,5 +30,6 @@ Stages 694–696 cover nested functional selectors in sibling-relative `:has()` 
 - [x] Added `TestCSSHasMixedSiblingListUsesForgivingIsAlternatives` to root `css_test.go` (test commit `cef801d097361010bcce88a3b9e70a13266ebcd8`).
 - [x] Initial implementation audit found the existing forgiving `:is()` parser and unforgiving `:has()` relative-list parser already express the intended split; no production change made before verification.
 - [x] Exact-head Go test/vet passed on Ubuntu, macOS, and Windows in run `50470243161` for test commit `cef801d097361010bcce88a3b9e70a13266ebcd8`.
-- [ ] Bounded CSS relative-selector fuzz run `50470243182` is still in progress; keep Stage 697 open until it completes.
-- [ ] Stage accepted.
+- [x] Bounded CSS relative-selector fuzz run `50470243182` completed successfully.
+- [x] Stage accepted; Go test/vet and CSS fuzz both passed.
+- [x] Stage accepted.
