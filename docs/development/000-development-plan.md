@@ -4528,8 +4528,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 573
 
 - [x] Review how attribute namespace selectors compose inside `:is()`, `:where()`, `:not()`, nth-child `of` lists, and `:has()` relative branches.
-- [ ] Add colocated tests verifying comments around namespace separators remain correct in each nested functional context.
-- [ ] Verify namespace bindings are inherited and specificity/matching are unchanged by comment placement.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 574.
+- [x] Verified existing `TestCSSFunctionalNamespaceCommentBoundariesPreserveNestedBindings` covers comment-bearing namespace attributes in `:is()`, `:where()`, `:not()`, nth-child, and `:has()` contexts.
+- [x] Added `TestCSSFunctionalNamespaceCommentSpecificity` in root `css_test.go` to assert specificity for `:is()`, `:where()`, `:not()`, nth-child `of`, and `:has()` compositions.
+- [x] No production change indicated; namespace binding propagation and comment normalization are already correct in these cases.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 574.
 - Detailed record: [573-stage-2-css-functional-namespace-comments.md](573-stage-2-css-functional-namespace-comments.md).
+
+
+## CI snapshot — Stage 573
+- Go on test commit `c20e3642643ecd3f50938fdca9509f9e4c7fa1cf`: run [50449893709](https://github.com/jilieryuyi/go-headless/actions/runs/50449893709) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50449893703](https://github.com/jilieryuyi/go-headless/actions/runs/50449893703) **queued**.
+- Stage 572 Go [50449806606](https://github.com/jilieryuyi/go-headless/actions/runs/50449806606) queued; CSS Fuzz [50449806612](https://github.com/jilieryuyi/go-headless/actions/runs/50449806612) in progress.
+- No local Go test/vet result is claimed. Continue Stage 574 while CI runs.
+
+## Incremental development plan — Stage 574
+
+- [x] Review attribute namespace matching behavior for case-sensitive namespaced attributes and comment-normalized selectors.
+- [ ] Add colocated tests for namespace-qualified attribute names with mixed case and escaped local-name characters adjacent to comments.
+- [ ] Verify HTML attribute-name case handling remains distinct from foreign-content namespace behavior.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 575.
+- Detailed record: [574-stage-2-css-attribute-namespace-name-normalization.md](574-stage-2-css-attribute-namespace-name-normalization.md).
