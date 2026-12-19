@@ -4592,8 +4592,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 577
 
 - [x] Review attribute selector matching operators and empty-value behavior for non-ASCII strings.
-- [ ] Add colocated tests for `~=`, `|=`, `^=`, `$=`, and `*=` with Unicode values and `i`/`s` flags.
-- [ ] Verify empty substring and empty token edge cases remain rejected or matched according to existing operator semantics.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 578.
+- [x] Added `TestCSSAttributeOperatorsWithUnicodeValues` in root `css_test.go`, covering `~=`, `|=`, `^=`, `$=`, and `*=` with Unicode values and `i`/`s` flags.
+- [x] Verified ASCII-only folding, non-ASCII distinctions, and empty substring/prefix/suffix rejection.
+- [x] No production change indicated; existing operator matching uses the expected ASCII-insensitive semantics.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 578.
 - Detailed record: [577-stage-2-css-attribute-operator-unicode.md](577-stage-2-css-attribute-operator-unicode.md).
+
+
+## CI snapshot — Stage 577
+- Go on test commit `e07e61cf7b57c44a43c97f72509ee77ffbacd719`: run [50450193887](https://github.com/jilieryuyi/go-headless/actions/runs/50450193887) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450193745](https://github.com/jilieryuyi/go-headless/actions/runs/50450193745) **queued**.
+- Stage 576 Go [50450111465](https://github.com/jilieryuyi/go-headless/actions/runs/50450111465) queued; CSS Fuzz [50450111438](https://github.com/jilieryuyi/go-headless/actions/runs/50450111438) in progress.
+- No local Go test/vet result is claimed. Continue Stage 578 while CI runs.
+
+## Incremental development plan — Stage 578
+
+- [x] Review attribute selector parser recovery for malformed matcher/value combinations.
+- [ ] Add colocated tests for malformed operators, missing values, invalid flags, and trailing garbage after quoted values.
+- [ ] Verify invalid selectors are rejected without affecting valid sibling selectors in a selector list or later CSS rules.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 579.
+- Detailed record: [578-stage-2-css-attribute-invalid-selector-recovery.md](578-stage-2-css-attribute-invalid-selector-recovery.md).
