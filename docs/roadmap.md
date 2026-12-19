@@ -8940,3 +8940,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 761 — added live text-node insertion/removal/replacement coverage, including empty and neutral text nodes, first-strong precedence changes, and composed selectors in root `css_test.go`; exact-head CI pending. Record: [761-stage-2-css-dir-auto-live-text-node-structure-mutation.md](development/761-stage-2-css-dir-auto-live-text-node-structure-mutation.md).
+
+
+- [~] Stage 762 — added live comment-node relocation and text candidate ordering coverage, including nested valid/invalid direction boundaries and composed selectors in root `css_test.go`; exact-head CI pending. Record: [762-stage-2-css-dir-auto-live-comment-non-element-boundaries.md](development/762-stage-2-css-dir-auto-live-comment-non-element-boundaries.md).
