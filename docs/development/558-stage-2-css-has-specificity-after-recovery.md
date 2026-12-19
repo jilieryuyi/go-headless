@@ -11,8 +11,8 @@ Verify selector specificity is computed from the surviving valid relative-select
 
 ## Progress
 - [x] Inspected `maxCSSSelectorListSpecificityFromRelative`; it reuses `parseCSSRelativeSelectorList`.
-- [ ] Add specificity assertions for invalid ID-bearing branches in both list orders.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasSpecificityIgnoresDiscardedInvalidBranches` with invalid ID-bearing branches in both list orders.
+- [x] No production-code defect demonstrated; relative specificity already reuses the corrected forgiving parser.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz runs.
 - [ ] Continue Stage 559 regardless of CI queue/failure.
 
@@ -22,4 +22,7 @@ Verify selector specificity is computed from the surviving valid relative-select
 - Valid branches retain their normal specificity contribution.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
+
+## Source correction
+- [x] Corrected Go test CSS source separators before CI validation.

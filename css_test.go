@@ -16912,7 +16912,7 @@ func TestCSSHasNestedForgivingAndUnforgivingLists(t *testing.T) {
 // TestCSSHasSpecificityIgnoresDiscardedInvalidBranches verifies invalid
 // relative-selector branches cannot inflate :has() specificity.
 func TestCSSHasSpecificityIgnoresDiscardedInvalidBranches(t *testing.T) {
-	rules := parseCSS("section:has(> .valid, > #target:unsupported) { color: red; }\\n"+
+	rules := parseCSS("section:has(> .valid, > #target:unsupported) { color: red; }\n"+
 		"section:has(> #target:unsupported, > .valid) { color: blue; }", 0)
 	if len(rules) != 2 {
 		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))

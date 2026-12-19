@@ -5706,7 +5706,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Inspected `:has()` region classification and separate descendant/sibling candidate traversal.
 - [x] Verified branch-order invariance for direct-child and following-sibling descendant branches.
 - [x] Added negative controls for wrong-namespace sibling descendants and absent child branches.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] No production-code change was needed.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 556 regardless of CI queue/failure.
 - Detailed record: [555-stage-2-css-has-mixed-region-selector-lists.md](development/555-stage-2-css-has-mixed-region-selector-lists.md).
@@ -5755,11 +5755,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 558 — `:has()` specificity after invalid-branch recovery
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Confirmed relative-list specificity calculation reuses the forgiving relative-list parser.
-- [ ] Verify discarded ID-bearing branches contribute no specificity.
-- [ ] Verify branch-order invariance and preservation of valid-branch specificity.
+- [x] Added assertions that discarded ID-bearing branches contribute no specificity.
+- [x] Added branch-order invariance assertions and checked valid class/type specificity.
 - [ ] Fix production behavior only if a regression demonstrates a defect.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 559 regardless of CI queue/failure.

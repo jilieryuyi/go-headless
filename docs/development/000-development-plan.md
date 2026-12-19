@@ -4273,7 +4273,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 558
 
 - [x] Plan specificity regression coverage after forgiving `:has()` branch recovery.
-- [ ] Add colocated `css_test.go` assertions for invalid ID branches and branch-order reversal.
-- [ ] Fix production behavior only if tests demonstrate a defect.
+- [x] Added `TestCSSHasSpecificityIgnoresDiscardedInvalidBranches` in `css_test.go` for invalid ID branches and branch-order reversal.
+- [x] No production-code change was required.
 - [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 559.
 - Detailed record: [558-stage-2-css-has-specificity-after-recovery.md](558-stage-2-css-has-specificity-after-recovery.md).
