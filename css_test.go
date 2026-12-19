@@ -18754,3 +18754,85 @@ func TestCSSNamespacedAttributeOperators(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSAttributeValueFlagsWithNamespaces(t *testing.T) {
+	svgNode := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "use", Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{
+			{Namespace: "urn:xlink", Key: "eq", Val: "MiXeD"},
+			{Namespace: "urn:xlink", Key: "tokens", Val: "Alpha BeTa"},
+			{Namespace: "urn:xlink", Key: "lang", Val: "EN-us"},
+			{Namespace: "urn:xlink", Key: "prefix", Val: "PreFixValue"},
+			{Namespace: "urn:xlink", Key: "suffix", Val: "ValueSuffix"},
+			{Namespace: "urn:xlink", Key: "contains", Val: "MidNeedleEnd"},
+		},
+	}
+	htmlNode := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "div",
+		Attr: []xhtml.Attribute{{Key: "DATA-STATE", Val: "MiXeD"}},
+	}
+	mathNode := &xhtml.Node{
+		Type: xhtml.ElementNode, Data: "mi", Namespace: "urn:math",
+		Attr: []xhtml.Attribute{{Key: "CaseName", Val: "MiXeD"}},
+	}
+	rules := parseCSS(
+		`@namespace xlink "urn:xlink";`+
+			`[xlink|eq="mixed" i] { color: red; }`+
+			`[xlink|eq="mixed" s] { color: blue; }`+
+			`[xlink|tokens~="beta" i] { background-color: red; }`+
+			`[xlink|tokens~="beta" s] { background-color: blue; }`+
+			`[xlink|lang|="en" i] { border-color: red; }`+
+			`[xlink|lang|="en" s] { border-color: blue; }`+
+			`[xlink|prefix^="prefix" i] { outline-color: red; }`+
+			`[xlink|prefix^="prefix" s] { outline-color: blue; }`+
+			`[xlink|suffix$="suffix" i] { text-decoration-color: red; }`+
+			`[xlink|suffix$="suffix" s] { text-decoration-color: blue; }`+
+			`[xlink|contains*="needle" i] { column-rule-color: red; }`+
+			`[xlink|contains*="needle" s] { column-rule-color: blue; }`+
+			`[*|eq="mixed" i] { opacity: 0.5; }`+
+			`[|eq="mixed" i] { visibility: hidden; }`+
+			`[data-state="mixed" i] { font-style: italic; }`+
+			`[data-state="mixed" s] { font-weight: bold; }`+
+			`[CaseName="mixed" i] { letter-spacing: 1px; }`+
+			`[casename="mixed" i] { word-spacing: 1px; }`,
+		0,
+	)
+	if len(rules) != 18 {
+		t.Fatalf("parseCSS returned %d rules, want 18", len(rules))
+	}
+	for i := 0; i < 6; i++ {
+		if !rules[i*2].selectors[0].matches(svgNode) {
+			t.Errorf("case-insensitive selector %q did not match SVG attribute value", rules[i*2].selectors[0].parts)
+		}
+		if rules[i*2+1].selectors[0].matches(svgNode) {
+			t.Errorf("case-sensitive selector %q unexpectedly matched mixed-case SVG value", rules[i*2+1].selectors[0].parts)
+		}
+	}
+	if !rules[12].selectors[0].matches(svgNode) || rules[13].selectors[0].matches(svgNode) {
+		t.Error("wildcard/empty namespace matching was affected by value flags")
+	}
+	if !rules[14].selectors[0].matches(htmlNode) || rules[15].selectors[0].matches(htmlNode) {
+		t.Error("HTML attribute-name case handling and value flags did not remain independent")
+	}
+	if !rules[16].selectors[0].matches(mathNode) || rules[17].selectors[0].matches(mathNode) {
+		t.Error("MathML attribute-name case sensitivity and value flags did not remain independent")
+	}
+	style := computeNodeStyle(svgNode, rules)
+	for property, want := range map[string]string{
+		"color": "red",
+		"background-color": "red",
+		"border-color": "red",
+		"outline-color": "red",
+		"text-decoration-color": "red",
+		"column-rule-color": "red",
+		"opacity": "0.5",
+	} {
+		if got := style[property]; got != want {
+			t.Errorf("%s = %q, want %q", property, got, want)
+		}
+	}
+	if _, ok := style["visibility"]; ok {
+		t.Error("empty namespace selector unexpectedly matched a namespaced attribute")
+	}
+}
