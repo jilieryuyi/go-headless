@@ -7456,3 +7456,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Plan/progress archive: [893ec4d](https://github.com/jilieryuyi/go-headless/commit/893ec4d684573550542e51992c3543b4fadfdae8).
 - [ ] Exact-head Actions run [50556548064](https://github.com/jilieryuyi/go-headless/actions/runs/50556548064) is queued; focused Eval tests, race tests, full tests and vet remain pending. Local Go execution is unavailable through the current connector path; no local pass is claimed. CI queue/failure must not block further work.
 - Detailed plan: [790-stage-page-eval-side-effect-semantics.md](development/790-stage-page-eval-side-effect-semantics.md).
+
+## Stage 791 — Page.Eval stale notification batch suppression
+
+**Status: regression test committed; exact-head verification pending**
+
+- [x] Audit Eval's queued mutation notifications and document-identity guards.
+- [x] Archive the Stage 791 plan before implementation.
+- [x] Add `TestPageEvalSuppressesQueuedChangesAfterReentrantNavigation` in root `page_test.go`: two DOM mutations are queued; the first observer replaces the page; later observers and queued stale notifications must be suppressed.
+- [ ] Run focused, race, full CGO-disabled tests, and vet; no local Go execution is available through the current connector path.
+- [ ] Verify exact-head Actions and update status; queued/failed CI does not block subsequent development.
+- Test commit: [5ffec39](https://github.com/jilieryuyi/go-headless/commit/5ffec393c3f3aedae81ecd9eb1275b1d53938678).
+- Detailed plan: [791-stage-page-eval-stale-notification-batch.md](development/791-stage-page-eval-stale-notification-batch.md).
