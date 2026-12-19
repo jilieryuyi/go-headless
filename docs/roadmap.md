@@ -6292,11 +6292,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 589 remains validation-pending; continue Stage 590 regardless of CI delays.
 
 ### Stage 590 — Namespaced attribute operators
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed attribute matching operators and namespace filtering behavior.
-- [x] Planned exact/token/prefix/suffix/substring coverage across named/wildcard/empty namespaces.
-- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSNamespacedAttributeOperators` in root `css_test.go` for exact, token, language-prefix, prefix, suffix, and substring operators across named, wildcard, and empty namespaces.
+- [x] Verified operators do not cross-match same-local-name attributes in other namespaces; wildcard and empty namespace behavior is correct.
+- [x] Asserted one class-level specificity component for each attribute selector; no production change indicated.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 591 regardless of CI queue/failure.
 - Detailed record: [590-stage-2-css-namespaced-attribute-operators.md](development/590-stage-2-css-namespaced-attribute-operators.md).
+
+
+### CI update — Stage 590
+- Go [50451385695](https://github.com/jilieryuyi/go-headless/actions/runs/50451385695): queued.
+- CSS relative-selector Fuzz [50451385722](https://github.com/jilieryuyi/go-headless/actions/runs/50451385722): queued.
+- Stage 590 remains validation-pending; continue Stage 591 regardless of CI delays.
+
+### Stage 591 — Prefixed attribute namespaces
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed XML namespace aliases and prefixed attribute parsing.
+- [x] Planned `xml:*` namespace and literal-colon attribute name cases.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 592 regardless of CI queue/failure.
+- Detailed record: [591-stage-2-css-prefixed-attribute-namespaces.md](development/591-stage-2-css-prefixed-attribute-namespaces.md).
