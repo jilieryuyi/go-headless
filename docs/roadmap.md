@@ -4425,5 +4425,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify cycle invalidation is limited to participating custom properties, inherited values are restored, and unrelated custom properties remain usable.
 - [x] Verify an ordinary declaration can use its own fallback when a referenced custom property is invalidated by a cycle.
 - [ ] Keep tests in root `css_test.go`; modify `css.go` only for a demonstrated defect.
-- [ ] Focused/full tests and vet not independently run; exact test-head `49977ac63ac56a5da9ad306f297af17d1030852e` currently has no push-triggered workflow runs reported. CI does not block Stage 451.
+- [ ] Focused/full tests and vet not independently run; exact test-head `49977ac63ac56a5da9ad306f297af17d1030852e`: [Go 50426817590](https://github.com/jilieryuyi/go-headless/actions/runs/50426817590) queued; [CSS fuzz 50426817651](https://github.com/jilieryuyi/go-headless/actions/runs/50426817651) in progress. CI does not block Stage 451.
 - Detailed record: [450-stage-2-css-custom-property-fallback-dependency-cycles.md](development/450-stage-2-css-custom-property-fallback-dependency-cycles.md).
