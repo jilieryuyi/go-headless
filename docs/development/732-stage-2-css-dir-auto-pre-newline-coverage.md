@@ -1,6 +1,6 @@
 # Stage 732 — CSS `:dir(auto)` preformatted text newline coverage
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — CI running**
 
 ## Context
 
@@ -8,11 +8,11 @@ The HTML Standard specifies first-strong directionality for `dir=auto` and notes
 
 ## Scope and acceptance criteria
 
-- [ ] Add `pre dir=auto` selector integration cases to root `css_test.go`.
-- [ ] Verify neutral-only first paragraph followed by Hebrew resolves element directionality from the first strong character in tree order.
-- [ ] Verify Latin in an earlier paragraph wins over later Hebrew, and Hebrew in an earlier paragraph wins over later Latin.
-- [ ] Verify newline/neutral-only content with no strong characters falls back to LTR.
-- [ ] Keep production code unchanged unless a case demonstrates a concrete mismatch.
+- [x] Add `pre dir=auto` selector integration cases to root `css_test.go` (test commit `76837c08a7f43dca845ec3076afa2eb7df155335`).
+- [x] Verify neutral-only first paragraph followed by Hebrew resolves element directionality from the first strong character in tree order.
+- [x] Verify Latin in an earlier paragraph wins over later Hebrew, and Hebrew in an earlier paragraph wins over later Latin.
+- [x] Verify newline/neutral-only content with no strong characters falls back to LTR.
+- [x] No mismatch was exposed; production code remains unchanged.
 - [ ] Track Go Test/Vet and CSS fuzz independently; CI status must not gate continued work.
 
 ## Implementation plan
@@ -26,4 +26,10 @@ The HTML Standard specifies first-strong directionality for `dir=auto` and notes
 
 - [x] Plan archived before implementation.
 - [ ] Add preformatted newline directionality cases.
-- [ ] Record exact-head CI outcomes.
+- [ ] Record exact-head CI outcomes after runs complete.
+
+
+## CI
+
+- [ ] Go Test/Vet [50491473946](https://github.com/jilieryuyi/go-headless/actions/runs/50491473946) queued.
+- [ ] CSS fuzz [50491473936](https://github.com/jilieryuyi/go-headless/actions/runs/50491473936) running.
