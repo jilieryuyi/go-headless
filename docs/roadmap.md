@@ -8711,3 +8711,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep regressions in root `css_test.go`.
 - [ ] Exact-head Go Test/Vet on Ubuntu/macOS/Windows and bounded CSS fuzz pending.
 - Detailed record: [721-stage-2-css-dir-input-state-conformance.md](development/721-stage-2-css-dir-input-state-conformance.md).
+
+
+### Stage 721 — CSS :dir() invalid attribute fallback
+- [ ] Cover default LTR when directionality is unspecified.
+- [ ] Cover empty/whitespace-padded invalid dir values and inherited direction.
+- [ ] Verify HTML attribute-name/value case folding and foreign-content case-sensitive attribute names.
+- [ ] Cover :is/:not/:has/nth-child composition and cascade; keep tests in root css_test.go.
+- [ ] Track Go Test/Vet and CSS fuzz independently.
+- Detailed record: [721-stage-2-css-dir-invalid-attribute-fallback.md](development/721-stage-2-css-dir-invalid-attribute-fallback.md).
