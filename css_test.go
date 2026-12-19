@@ -11207,3 +11207,36 @@ func TestCSSVarBorderShorthandRejectsMultipleWidthCandidates(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandNonWidthTokensDoNotCountAsWidths(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#repeated-style { --border: 2px solid dashed red; border: var(--border); }
+			#color-like-tokens { --border: blue #123456 3px dotted; border: var(--border); }
+			#repeated-style-no-width { --border: solid dashed red; border: var(--border); }
+		</style></head><body>
+			<p id="repeated-style"></p><p id="color-like-tokens"></p>
+			<p id="repeated-style-no-width"></p>
+		</body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, tc := range []struct{ id, want string }{
+		{id: "repeated-style", want: "2px"},
+		{id: "color-like-tokens", want: "3px"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); !ok || got != tc.want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
+			}
+		}
+	}
+	style, err := doc.ComputedStyle("#repeated-style-no-width")
+	if err != nil { t.Fatal(err) }
+	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+		if _, ok := style.Get(property); ok {
+			t.Errorf("#repeated-style-no-width unexpectedly expanded %s", property)
+		}
+	}
+}
