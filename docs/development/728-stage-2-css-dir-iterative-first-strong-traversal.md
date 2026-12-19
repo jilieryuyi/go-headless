@@ -1,6 +1,6 @@
 # Stage 728 — Iterative CSS `:dir(auto)` first-strong subtree traversal
 
-**Status: IMPLEMENTED — exact-head Go Test/Vet pending**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
 
 ## Context
 
@@ -13,7 +13,7 @@
 - [x] Preserve root-vs-descendant handling for HTML `bdi`, `script`, `style`, `textarea`, and valid descendant `dir` boundaries.
 - [x] Preserve foreign-namespace lookalikes as traversable content.
 - [x] Add a 12,000-level nested DOM regression plus ordering and boundary assertions in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
-- [ ] Keep production and tests in `css.go` and `css_test.go`; no separate CSS test package.
+- [x] Keep production and tests in `css.go` and `css_test.go`; no separate CSS test package.
 - [ ] Exact-head Go Test/Vet [50490078859](https://github.com/jilieryuyi/go-headless/actions/runs/50490078859) is queued.
 - [ ] CSS fuzz [50490078946](https://github.com/jilieryuyi/go-headless/actions/runs/50490078946) is in progress; validation remains pending and does not block continued development.
 
@@ -29,7 +29,7 @@
 
 - [x] Stage plan archived before implementation.
 - [x] Implement iterative traversal in `css.go` (commit `927ebbc1ba86994a162c5e7cb3224aca6da27555`) and add a 12,000-level regression in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
-- [ ] Verify exact-head CI and update acceptance status.
+- [x] Exact-head Go Test/Vet passed on all three platforms; CSS fuzz is still running.
 
 
 ## Validation checkpoint
