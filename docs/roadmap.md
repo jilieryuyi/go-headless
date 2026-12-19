@@ -8810,3 +8810,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [~] Stage 729 — traversal now stores one next-child frame per ancestor (O(depth)); a 30,000-sibling ordering regression is in root `css_test.go`. Go Test/Vet [50490310121](https://github.com/jilieryuyi/go-headless/actions/runs/50490310121) passed; CSS fuzz [50490310103](https://github.com/jilieryuyi/go-headless/actions/runs/50490310103) remains in progress. Record: [729-stage-2-css-dir-depth-bounded-traversal.md](development/729-stage-2-css-dir-depth-bounded-traversal.md).
+
+
+- [ ] Stage 730 — expand CSS `:dir(auto)` first-strong Unicode conformance coverage (Arabic AL, Hebrew R, supplementary-plane L, mixed order, neutral prefixes). Record: [730-stage-2-css-dir-unicode-first-strong-coverage.md](development/730-stage-2-css-dir-unicode-first-strong-coverage.md).
