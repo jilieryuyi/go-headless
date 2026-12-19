@@ -2459,11 +2459,7 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 			continue
 		}
 		canonicalLanguage, languageOK := canonicalizeCSSLanguageValue(language)
-		canonicalRange := languageRange
-		rangeOK := true
-		if !strings.Contains(languageRange, "*") {
-			canonicalRange, rangeOK = canonicalizeCSSLanguageValue(languageRange)
-		}
+		canonicalRange, rangeOK := canonicalizeCSSLanguageRange(languageRange)
 		if languageOK && rangeOK && matchesCSSLanguageRange(canonicalLanguage, canonicalRange) {
 			return true
 		}
@@ -2474,6 +2470,46 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 // matchesCSSLanguageRange implements RFC 4647 extended filtering. A range
 // subtag may skip intervening non-singleton language-tag subtags; a singleton
 // extension subtag cannot be skipped.
+
+// canonicalizeCSSLanguageRange canonicalizes a complete range directly. For
+// wildcard ranges, it canonicalizes fixed subtags by their BCP 47 shape while
+// leaving wildcard positions intact.
+func canonicalizeCSSLanguageRange(value string) (string, bool) {
+	if !strings.Contains(value, "*") {
+		return canonicalizeCSSLanguageValue(value)
+	}
+	parts := strings.Split(value, "-")
+	for index, part := range parts {
+		if part == "*" {
+			continue
+		}
+		if index == 0 {
+			canonical, ok := canonicalizeCSSLanguageValue(part)
+			if !ok {
+				return "", false
+			}
+			parts[index] = canonical
+			continue
+		}
+		isScript := len(part) == 4
+		isRegion := len(part) == 2 || len(part) == 3 && part[0] >= '0' && part[0] <= '9'
+		if !isScript && !isRegion {
+			continue
+		}
+		tag, err := language.BCP47.Parse("und-" + part)
+		if err != nil {
+			if _, ok := err.(language.ValueError); ok {
+				continue
+			}
+			return "", false
+		}
+		canonicalParts := strings.Split(asciiLower(tag.String()), "-")
+		if len(canonicalParts) > 1 {
+			parts[index] = canonicalParts[1]
+		}
+	}
+	return strings.Join(parts, "-"), true
+}
 
 // canonicalizeCSSLanguageValue applies BCP 47 canonicalization. x/text reports
 // syntactically valid but unregistered subtags as ValueError; those values are
