@@ -4519,3 +4519,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests in root `css_test.go`; no implementation change was needed.
 - [ ] Focused/full tests and vet not independently run; test-head `11ede550aa5247626e145a52b8d44f9912dfa136`: Go queued [50427702148](https://github.com/jilieryuyi/go-headless/actions/runs/50427702148); CSS has relative-selector fuzz queued [50427702128](https://github.com/jilieryuyi/go-headless/actions/runs/50427702128). CI does not block Stage 460.
 - Detailed record: [459-stage-2-css-nested-fallback-invalidity-and-recovery.md](development/459-stage-2-css-nested-fallback-invalidity-and-recovery.md).
+
+### Stage 460 — CSS custom-property dependency graphs across inheritance boundaries
+**Status: PLANNED**
+
+- [ ] Audit per-element dependency graph construction and inheritance order.
+- [ ] Test parent-computed values referenced by child-local declarations without cross-element false cycles.
+- [ ] Test sibling cycle isolation and child-local cycles restoring inherited computed values.
+- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
+- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 461.
+- Detailed record: [460-stage-2-css-custom-property-cycles-across-inheritance-boundaries.md](development/460-stage-2-css-custom-property-cycles-across-inheritance-boundaries.md).
