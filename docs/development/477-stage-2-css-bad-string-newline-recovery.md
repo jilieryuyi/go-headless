@@ -14,11 +14,11 @@ Align top-level var() token discovery and substitution with CSS string-token beh
 
 ## Progress
 
-- [ ] Audit top-level quote scanners for CSS bad-string newline behavior.
-- [ ] Add LF/CR/form-feed and escaped-newline regression tests in root `css_test.go`.
-- [ ] Fix dependency discovery, function detection, and substitution to resume after bad strings.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `cssCustomPropertyReferences`, `containsCSSVarFunction`, and `resolveCSSVariablesWithCycle`; they now stop quoted scanning before unescaped LF, CR, and form-feed, then reprocess the newline.
+- [x] Add `TestCSSVarScannersResumeAfterBadStringNewlines` for LF/CR/form-feed and `TestCSSVarScannersKeepEscapedNewlineInsideString` for escaped-newline continuation in root `css_test.go`.
+- [x] Fix dependency discovery, function detection, and substitution to resume after bad-string tokens; escaped newline sequences remain inside strings.
+- [x] Test-head `08d0b8f50d0937ab1378f74764bfb0b3fb63c598` checked; CSS has relative-selector fuzz queued [50429909346](https://github.com/jilieryuyi/go-headless/actions/runs/50429909346); Go queued [50429909369](https://github.com/jilieryuyi/go-headless/actions/runs/50429909369).
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
