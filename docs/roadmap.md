@@ -8311,3 +8311,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Preserve HTML ASCII-insensitive matching and namespace wildcard behavior.
 - [ ] Cover escaped local names, functional wrappers, `:has()`, specificity, cascade, and serialization.
 - Detailed record: [704-stage-2-css-namespace-sensitive-type-selectors.md](development/704-stage-2-css-namespace-sensitive-type-selectors.md).
+
+
+### Stage 703 final verification
+- [x] Go test/vet passed on Ubuntu, macOS, and Windows (run [50471752918](https://github.com/jilieryuyi/go-headless/actions/runs/50471752918)).
+- [x] CSS relative-selector fuzz passed (run [50471752894](https://github.com/jilieryuyi/go-headless/actions/runs/50471752894)).
+- [x] Stage 703 accepted and archived.
+
+### Stage 704 test/CI correction
+- [x] Initial Go run [50472001087](https://github.com/jilieryuyi/go-headless/actions/runs/50472001087) ran against test-only commit `b4cf10119b0c31c39cef3c60a3dbf523490b6adf`, before the production matcher fix; it reproduced the case-folding mismatches.
+- [x] Corrected the `:has()` specificity expectation in commit `b8cce810a786fd4f114841eebda3e1e4c452f4b8`.
+- [ ] Corrected-head Go test/vet and CSS fuzz validation pending.
