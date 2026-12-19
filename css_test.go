@@ -17851,3 +17851,53 @@ func TestCSSAttributeSelectorRoundTripNormalization(t *testing.T) {
 		}
 	})
 }
+
+ 
+// TestCSSAttributeOperatorRoundTrip verifies operator and flag semantics
+// remain stable after canonical selector serialization and reparsing.
+func TestCSSAttributeOperatorRoundTrip(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{
+			{Key: "data-tags", Val: "alpha beta"},
+			{Key: "data-lang", Val: "en-US"},
+			{Key: "data-prefix", Val: "prefix-value"},
+			{Key: "data-suffix", Val: "value-suffix"},
+			{Key: "data-substring", Val: "a-middle-z"},
+			{Key: "data-case", Val: "MiXeD"},
+		},
+	}
+	cases := []struct {
+		selector string
+		want     bool
+	}{
+		{"[data-tags~=\"ALPHA\" i]", true},
+		{"[data-lang|=\"EN\" i]", true},
+		{"[data-prefix^=\"PRE\" i]", true},
+		{"[data-suffix$=\"SUFFIX\" i]", true},
+		{"[data-substring*=\"MIDDLE\" i]", true},
+		{"[data-case=\"MiXeD\" s]", true},
+		{"[data-substring*=\"\"]", false},
+	}
+	for _, tc := range cases {
+		selectors := parseSelectorList(tc.selector)
+		if len(selectors) != 1 {
+			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", tc.selector, len(selectors))
+		}
+		serialized := serializeCSSSelectorList(selectors)
+		reparsed := parseSelectorList(serialized)
+		if len(reparsed) != 1 {
+			t.Fatalf("round-trip parseSelectorList(%q) returned %d selectors, want 1", serialized, len(reparsed))
+		}
+		if got := selectors[0].matches(node); got != tc.want {
+			t.Errorf("original selector %q match = %v, want %v", tc.selector, got, tc.want)
+		}
+		if got := reparsed[0].matches(node); got != tc.want {
+			t.Errorf("round-trip selector %q match = %v, want %v", serialized, got, tc.want)
+		}
+		if got, want := selectorSpecificity(reparsed[0]), selectorSpecificity(selectors[0]); got != want {
+			t.Errorf("round-trip specificity for %q = %+v, want %+v", serialized, got, want)
+		}
+	}
+}
