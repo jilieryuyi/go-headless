@@ -29,6 +29,7 @@ The selector matcher supports :lang() and several structural/relational pseudo-c
 - [x] Confirmed :dir() has no matcher branch in the current pseudo-class dispatcher.
 - [x] Confirmed `golang.org/x/text` is already a direct dependency.
 - [x] Archived Stage 717 plan before implementation.
-- [ ] Add :dir() implementation and colocated regression tests.
-- [ ] Validate behavior and correct any reproduced defects.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes.
+- [x] Implemented `:dir(ltr|rtl)` matching and directionality resolution in `css.go` (commits `5616b326ce66c3cc62ac2bc2cd5e8a84c35b13e8`, `c88281fd17a21afaa9cee355eba378ad83a929d2`, and `5d81b2379c51cf587b0ec150bade14e588eeee5c`).
+- [x] Added `TestCSSDirPseudoClassResolvesInheritedAndAutoDirection` to root `css_test.go` (commit `1e77d16f85d784669972a2aa212a290902f55bb5`).
+- [x] Added coverage for explicit inheritance, first-strong dir=auto, HTML/foreign attribute-name casing, functional/relational/filtered structural composition, invalid arguments, specificity, serialization, and cascade.
+- [ ] Record exact-head Go Test/Vet and CSS fuzz outcomes; runs `50487247100` and `50487247124` are in progress/queued.
