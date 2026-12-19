@@ -3779,11 +3779,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 503
 
 ### Stage 503 — Preserve explicitly empty custom-property values
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Trace `--name:` / whitespace-only custom-property declarations through declaration splitting, parsing, inheritance, and computed-style resolution.
-- [ ] Preserve an authored empty custom-property token stream as a present value without treating an empty ordinary-property declaration as valid.
-- [ ] Verify `var(--empty)`, empty fallbacks, inherited empty values, and sibling/local overrides.
-- [ ] Keep all regressions in root `css_test.go`, beside `css.go`.
+- [x] Trace `--name:` / whitespace-only custom-property declarations through declaration splitting, parsing, inheritance, and computed-style resolution.
+- [x] Preserve empty/whitespace-only custom-property declarations while continuing to reject empty ordinary-property declarations.
+- [x] Treat empty ordinary-property `var()` substitutions as invalid at computed-value time.
+- [x] Add a colocated parser regression in root `css_test.go`.
 - [ ] Validate exact-head Go and CSS Fuzz CI; failures do not block Stage 504.
 - Detailed record: [503-stage-2-css-empty-custom-property-values.md](503-stage-2-css-empty-custom-property-values.md).
