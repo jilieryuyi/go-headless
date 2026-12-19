@@ -3999,3 +3999,18 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Run focused/full Go tests and vet where available.
 - [x] Triggered exact-head Go [50440927941](https://github.com/jilieryuyi/go-headless/actions/runs/50440927941) and CSS Fuzz [50440928026](https://github.com/jilieryuyi/go-headless/actions/runs/50440928026); both queued at last check.
 - Detailed record: [518-stage-2-css-comment-string-boundaries.md](518-stage-2-css-comment-string-boundaries.md).
+
+
+## Incremental development plan — Stage 519
+
+### Stage 519 — Selector-list separators, escaped strings, and recovery
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Escaped quotes preserve commas inside quoted attribute values.
+- [x] Comments around selector-list separators do not change branch count.
+- [x] Forgiving selector lists retain later valid branches after malformed branches.
+- [x] Unforgiving selector lists reject empty and malformed branches.
+- [x] No production-code change currently required.
+- [ ] Run focused/full Go tests and vet where available.
+- [x] Triggered Go [50441071052](https://github.com/jilieryuyi/go-headless/actions/runs/50441071052) and CSS Fuzz [50441071028](https://github.com/jilieryuyi/go-headless/actions/runs/50441071028); both queued at last check.
+- Detailed record: [519-stage-2-css-selector-list-string-recovery.md](519-stage-2-css-selector-list-string-recovery.md).
