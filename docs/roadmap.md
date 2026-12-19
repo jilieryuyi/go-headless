@@ -7463,3 +7463,21 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 660 corrected-head validation
 - [x] Go test/vet passed on Ubuntu, macOS, and Windows after the adjacent-sibling scope fix.
 - [ ] Bounded CSS fuzz remains in progress.
+
+
+## Stage 661 — CSS :has() mixed :scope-relative branch coverage
+- [x] Add a mixed relative-selector-list regression with explicit `:scope + sibling` and `:scope > child` branches.
+- [x] Verify sibling-only, child-only, combined, and neither-match anchors independently.
+- [x] Preserve specificity, serialization round-trip, and computed-style cascade assertions.
+- [x] Keep all CSS regression tests co-located in root `css_test.go`.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+### Stage 661 follow-up plan
+- [ ] Inspect exact-head CI for the new regression commit; record Go matrix and fuzz outcomes separately.
+- [ ] If the mixed-branch regression exposes a production defect, fix only the affected :has() region classification/matching path and add the smallest focused test.
+- [ ] Audit additional mixed :scope-relative selector-list combinations (descendant + sibling, adjacent + general sibling) before expanding implementation.
+- [ ] Continue to the next independently testable CSS selector behavior without waiting for unrelated or prolonged CI jobs.
+
+### Stage 660 validation status update
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows (push workflow run 50466051581).
+- [ ] Bounded CSS fuzz remains in progress; it does not block Stage 661.
