@@ -3739,7 +3739,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 388 — Validate leading hyphens in namespace prefixes
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify acceptance of lone hyphen and hyphen-digit namespace prefixes.
-- [ ] Enforce CSS identifier start rules for leading hyphens.
-- [ ] Add colocated valid/invalid prefix regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 389.
+- [x] Enforce CSS identifier start rules for leading hyphens (`dd0971f`).
+- [x] Add colocated valid/invalid prefix regressions in css_test.go (`dcf61c6`).
+- [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `dcf61c6f420083f695aabc60f38e2cbafb873ff3`; CI does not block Stage 389.
 - Detailed record: [388-stage-2-css-namespace-prefix-start-validation.md](development/388-stage-2-css-namespace-prefix-start-validation.md).
