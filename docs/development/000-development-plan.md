@@ -6228,3 +6228,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Covered nested `:is()` invalid-alternative filtering, nested `:not()` rejection, outer filter-list rejection, matching, specificity, and serialization.
 - [x] No production defect demonstrated by source inspection; no `css.go` change made.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz pending.
+
+
+### Stage 700 CI correction
+- [x] The initial Go run `50470656511` caught a test expectation error: the outer `#subject` contributes an additional ID alongside the ID selected by `:not()`.
+- [x] Corrected the expected specificity in `css_test.go` (follow-up commit `7313c61456f58ba07d6201769e5077b4c947ec1c`); no production defect was indicated.
+- [ ] Corrected-head Go run `50470883988` and CSS fuzz run `50470883971` queued.
