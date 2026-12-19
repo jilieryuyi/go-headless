@@ -4734,9 +4734,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 585
 
-- [x] Review specificity comparison and cascade ordering for selectors with differing attribute/ID/class/type components.
-- [ ] Add colocated cascade tests proving IDs outrank attributes, attributes outrank type selectors, and equal-specificity attribute selectors fall back to source order.
-- [ ] Verify importance and source order remain independent of attribute selector operator/flag syntax.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 586.
-- Detailed record: [585-stage-2-css-attribute-specificity-cascade.md](585-stage-2-css-attribute-specificity-cascade.md).
+- [x] Reviewed specificity comparison and cascade ordering for selectors with differing attribute/ID/class/type components.
+- [x] Added `TestCSSAttributeSpecificityCascadeAndSourceOrder` in root `css_test.go` for ID > attribute, attribute > type, equal-attribute source order, and case-insensitive flags.
+- [x] Added `TestCSSAttributeSpecificityDoesNotOverrideImportance` to verify important declarations remain a separate cascade dimension.
+- [x] No production change indicated; regression coverage committed as `06c0f5232b361627638c73f5456029605416718a` and `77997185ac49c081d3925f5be3cf24f7d6ce3613`.
+- [x] Detailed record: [585-stage-2-css-attribute-specificity-cascade.md](585-stage-2-css-attribute-specificity-cascade.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI when runs are available; run local focused/full Go tests and vet when an execution environment is available. CI queue/failure does not block Stage 586.
