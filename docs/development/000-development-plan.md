@@ -7028,7 +7028,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive the stage plan before code changes.
 - [x] Add live `dir=auto` child-tree mutation coverage in root `css_test.go` (commit `7b3099ad0a3c4bea47252fe269f1e1a959c139eb`): neutral fallback, appended RTL text, earlier inserted LTR text, removal and inherited descendant updates.
-- [ ] Run focused Go tests and exact-head Go Test/Vet; current exact-head CI status has no reported run yet.
+- [x] Exact-head Go Test/Vet [50496203924](https://github.com/jilieryuyi/go-headless/actions/runs/50496203924) passed.
+- [ ] CSS fuzz [50496203957](https://github.com/jilieryuyi/go-headless/actions/runs/50496203957) remains in progress.
 - [ ] Track CSS fuzz independently; CI delay/failure does not block subsequent development.
 - Detailed record: [748-stage-2-css-dir-auto-live-child-tree-mutation.md](748-stage-2-css-dir-auto-live-child-tree-mutation.md).
 
