@@ -7074,3 +7074,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for changing `dir=auto` input `value` and `type` attributes after parsing; verify `:dir()`, `:is()`, `:not()`, ancestor `:has()`, explicit dir overrides, and restoring automatic value-derived direction (test commit `18f3a4b26f0749dd63d2863602a7eaa72b1d3505`).
 - [ ] Record exact-head Go Test/Vet and CSS fuzz.
 - Detailed record: [753-stage-2-css-dir-auto-live-input-value-type-mutation.md](753-stage-2-css-dir-auto-live-input-value-type-mutation.md).
+
+
+## Incremental development plan — Stage 754
+
+- [x] Archive the textarea mutation plan before implementation.
+- [x] Add root `css_test.go` coverage for live textarea text-node updates from neutral to RTL, LTR, RTL, and neutral; verify textarea `:dir()`, `:is()`, `:not()`, ancestor `:has()`, and that the textarea remains excluded from its ancestor's auto-direction scan (test commit `678aadcb705e65c2a7178f749027c99056136407`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [754-stage-2-css-dir-auto-live-textarea-value-mutation.md](754-stage-2-css-dir-auto-live-textarea-value-mutation.md).
