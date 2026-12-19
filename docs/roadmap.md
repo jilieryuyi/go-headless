@@ -8726,3 +8726,22 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go run [50488505463](https://github.com/jilieryuyi/go-headless/actions/runs/50488505463) caught an invalid-input-type fallback regression.
 - [x] Fixed invalid/missing input type fallback to Text state (commit `d6fbc8f33b155a7cfb9be2426a8fb8c7b84cd618`).
 - [ ] Re-run Go Test/Vet and CSS fuzz pending.
+
+
+### Stage 720 validation closure
+- [x] Go Test/Vet [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) passed on Ubuntu/macOS/Windows.
+- [x] CSS fuzz [50488260340](https://github.com/jilieryuyi/go-headless/actions/runs/50488260340) completed successfully.
+- [!] Stage 721 later corrected incomplete input-state semantics; see its archived standards correction.
+
+### Stage 721 validation tracking
+- [x] Go CI [50488505463](https://github.com/jilieryuyi/go-headless/actions/runs/50488505463) exposed invalid input type fallback regression; corrected in `d6fbc8f33b155a7cfb9be2426a8fb8c7b84cd618`.
+- [ ] Corrected-head Go CI [50488613755](https://github.com/jilieryuyi/go-headless/actions/runs/50488613755) in progress.
+- [ ] CSS fuzz [50488613788](https://github.com/jilieryuyi/go-headless/actions/runs/50488613788) in progress.
+
+### Stage 722 — CSS :dir() foreign-namespace direction inheritance
+- [x] Ignore literal `dir`/ `Dir` attributes on foreign namespace elements for direction inheritance.
+- [x] Do not let foreign `dir` attributes create nested `dir=auto` scan boundaries.
+- [x] Keep foreign descendant text eligible for an ancestor HTML `dir=auto` scan.
+- [x] Correct Stage 719 regression expectations in root `css_test.go`.
+- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- Detailed record: [722-stage-2-css-dir-foreign-namespace-inheritance.md](development/722-stage-2-css-dir-foreign-namespace-inheritance.md).
