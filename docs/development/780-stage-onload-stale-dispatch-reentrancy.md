@@ -1,6 +1,6 @@
 # Stage 780 — Suppress stale OnLoad dispatch after reentrant navigation
 
-**Status: plan created; implementation in progress**
+**Status: implementation and colocated regression tests committed; CI pending**
 
 ## Problem
 
@@ -17,12 +17,19 @@ Navigate commits a document, releases locks, dispatches pending OnChange notific
 ## Progress
 
 - [x] Inspect Navigate ordering and confirm callbacks can re-enter Navigate after commit.
-- [ ] Add active-document guarded OnLoad dispatch.
-- [ ] Add regression test for OnChange-triggered navigation suppressing stale OnLoad.
-- [ ] Add regression test for OnLoad-triggered navigation stopping remaining stale callbacks.
-- [ ] Update master development plan and roadmap.
-- [ ] Check Actions; local Go tests/race/vet are unavailable through the current GitHub-only execution path. CI status must not block subsequent work.
+- [x] Add active-document guarded OnLoad dispatch and stop a callback batch after reentrant replacement.
+- [x] Add TestPageOnChangeNavigationSuppressesStaleOnLoad.
+- [x] Add TestPageOnLoadNavigationStopsStaleCallbackBatch.
+- [x] Update master development plan and roadmap.
+- [ ] Check exact-head Actions; local Go tests/race/vet are unavailable through the current GitHub-only execution path. CI status must not block subsequent work.
 
 ## Locking contract
 
 jsMu is held only while checking active document identity and copying callback slices. User callbacks always execute without jsMu held.
+
+
+## Commits
+
+- Implementation: 7702ed58d78179c3461f6857de14f17fd894c3b9.
+- Colocated tests: 8c222f77c1553f21807e512a6e00f32b644da0a8.
+- No local Go test/race/vet result is claimed.
