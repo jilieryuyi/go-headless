@@ -73,13 +73,16 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// Keep navSeq as the final guard because cancellation may race with progress.
 	navigationCtx, cancelNavigation := context.WithCancel(ctx)
 	p.navMu.Lock()
-	if p.navCancel != nil {
-		p.navCancel()
-	}
+	previousCancel := p.navCancel
 	p.navSeq++
 	navigationSeq := p.navSeq
 	p.navCancel = cancelNavigation
 	p.navMu.Unlock()
+	// Cancellation can wake transports and JavaScript interrupt watchers. Do not
+	// run those cancellation hooks while holding the navigation state mutex.
+	if previousCancel != nil {
+		previousCancel()
+	}
 	defer func() {
 		p.navMu.Lock()
 		if p.navSeq == navigationSeq {
