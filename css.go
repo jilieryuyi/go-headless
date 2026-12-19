@@ -834,7 +834,16 @@ func isUnsupportedCSSWideKeyword(value string) bool {
 func validCSSPropertyValue(property, value string) bool {
 	parts := splitCSSWhitespace(value)
 	if property == "margin" || property == "padding" || property == "border-width" {
-		return len(parts) >= 1 && len(parts) <= 4
+		if len(parts) < 1 || len(parts) > 4 {
+			return false
+		}
+		for _, part := range parts {
+			switch asciiLower(part) {
+			case "inherit", "initial", "unset":
+				return false
+			}
+		}
+		return true
 	}
 	if property != "overflow" && property != "overflow-x" && property != "overflow-y" {
 		return true
@@ -3906,7 +3915,8 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 		}
 		resolved, ok := resolveCSSVariables(candidate.value, customProperties, nil)
 		if !ok || asciiLower(resolved) == "inherit" ||
-			asciiLower(resolved) == "initial" || asciiLower(resolved) == "unset" {
+			asciiLower(resolved) == "initial" || asciiLower(resolved) == "unset" ||
+			!validCSSPropertyValue(property, resolved) {
 			continue
 		}
 		for expanded, expandedValue := range expandCSSDeclaration(property, resolved) {
