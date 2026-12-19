@@ -26,7 +26,7 @@ Reject malformed unquoted `url(...)` namespace URI payloads instead of accepting
 - [x] Audit unquoted namespace URL parsing and identify missing URL-token validation.
 - [x] Validate raw URL-token characters while preserving valid escapes (`48ca5b0`, condition correction `420a7d4`).
 - [ ] Add colocated positive escaped and negative malformed URL-token regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `b08299cbb84831b04774f796c202e7e41d0d9dbe`.
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing. The first fuzz run on implementation commit `48ca5b0` exposed a rune/byte compile mismatch in whitespace validation; corrected in `420a7d4`. The latest test head `b08299cbb84831b04774f796c202e7e41d0d9dbe` has Go run [50415299103](https://github.com/jilieryuyi/go-headless/actions/runs/50415299103) queued and CSS fuzz run [50415299144](https://github.com/jilieryuyi/go-headless/actions/runs/50415299144) in progress.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
