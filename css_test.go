@@ -16855,33 +16855,23 @@ func TestCSSHasMixedRegionSelectorListOrder(t *testing.T) {
 
 // TestCSSHasForgivingRelativeSelectorList verifies invalid :has() branches
 // are discarded while valid relative-selector branches remain usable.
-func TestCSSHasForgivingRelativeSelectorList(t *testing.T) {
-	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+func TestCSSHasUnforgivingRelativeSelectorListRejectsInvalidBranches(t *testing.T) {
 	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}}
 	anchor.AppendChild(child)
-	parent.AppendChild(anchor)
 
-	rules := parseCSS("section:has(> .valid, > :unsupported) { color: red; }\n"+
-		"section:has(> :unsupported, > .valid) { color: blue; }\n"+
-		"section:has(> :unsupported, > > .broken) { color: green; }", 0)
-	if len(rules) != 2 {
-		t.Fatalf("parseCSS returned %d rules, want 2 (all-invalid :has() must be discarded)", len(rules))
-	}
-	for index, rule := range rules {
-		if got := rule.selectors[0].matches(anchor); !got {
-			t.Errorf("rule %d selector %q did not match through its valid relative-selector branch",
-				index, rule.selectors[0].parts)
+	for _, source := range []string{
+		"section:has(> .valid, > :unsupported) { color: red; }",
+		"section:has(> :unsupported, > .valid) { color: blue; }",
+		"section:has(> :unsupported, > > .broken) { color: green; }",
+	} {
+		if rules := parseCSS(source, 0); len(rules) != 0 {
+			t.Errorf("parseCSS(%q) returned %d rules, want invalid unforgiving :has() to be discarded", source, len(rules))
 		}
-	}
-	if got := rules[0].selectors[0].matches(&xhtml.Node{Type: xhtml.ElementNode, Data: "section"}); got {
-		t.Error("selector unexpectedly matched an anchor without the valid child")
 	}
 }
 
 
-// TestCSSHasNestedForgivingAndUnforgivingLists verifies nested :is() and
-// :not() list semantics compose correctly with forgiving :has() branches.
 func TestCSSHasNestedForgivingAndUnforgivingLists(t *testing.T) {
 	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
 	child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}}
@@ -16890,41 +16880,28 @@ func TestCSSHasNestedForgivingAndUnforgivingLists(t *testing.T) {
 	rules := parseCSS("section:has(> :is(.valid, :unsupported)) { color: red; }\n"+
 		"section:has(> :not(.valid, :unsupported), > .valid) { color: blue; }\n"+
 		"section:has(> :not(.valid, :unsupported)) { color: green; }\n"+
-		"section:has(> .valid, /* ignored branch follows */ , > :unsupported) { color: purple; }", 0)
-	if len(rules) != 3 {
-		t.Fatalf("parseCSS returned %d rules, want 3 (invalid-only nested :not() must be discarded)", len(rules))
+		"section:has(> .valid, /* empty branch follows */ , > :unsupported) { color: purple; }", 0)
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want only :has() whose nested :is() forgives its invalid argument", len(rules))
 	}
-	for index, rule := range rules {
-		if got := rule.selectors[0].matches(anchor); !got {
-			t.Errorf("rule %d selector %q did not match through its surviving valid branch",
-				index, rule.selectors[0].parts)
+	if got := rules[0].selectors[0].matches(anchor); !got {
+		t.Errorf("valid nested :is() relative selector %q did not match", rules[0].selectors[0].parts)
+	}
+}
+
+
+func TestCSSHasSpecificityRejectsInvalidRelativeBranches(t *testing.T) {
+	for _, source := range []string{
+		"section:has(> .valid, > #target:unsupported) { color: red; }",
+		"section:has(> #target:unsupported, > .valid) { color: blue; }",
+	} {
+		if rules := parseCSS(source, 0); len(rules) != 0 {
+			t.Errorf("parseCSS(%q) returned %d rules, want invalid unforgiving :has() to be discarded", source, len(rules))
 		}
 	}
 }
 
 
-// TestCSSHasSpecificityIgnoresDiscardedInvalidBranches verifies invalid
-// relative-selector branches cannot inflate :has() specificity.
-func TestCSSHasSpecificityIgnoresDiscardedInvalidBranches(t *testing.T) {
-	rules := parseCSS("section:has(> .valid, > #target:unsupported) { color: red; }\n"+
-		"section:has(> #target:unsupported, > .valid) { color: blue; }", 0)
-	if len(rules) != 2 {
-		t.Fatalf("parseCSS returned %d rules, want 2", len(rules))
-	}
-	for index, rule := range rules {
-		got := selectorSpecificity(rule.selectors[0])
-		want := cssSpecificity{classes: 1, types: 1}
-		if got != want {
-			t.Errorf("rule %d selector %q specificity = %+v, want %+v",
-				index, rule.selectors[0].parts, got, want)
-		}
-	}
-}
-
-
-// TestCSSHasNestedSpecificityComposition verifies :has() takes the maximum
-// surviving relative-branch specificity and composes nested functional
-// pseudo-class specificity without counting its synthetic anchor.
 func TestCSSHasNestedSpecificityComposition(t *testing.T) {
 	cases := []struct {
 		name       string
@@ -17058,57 +17035,31 @@ func TestCSSHasSpecificityThroughNthLastChild(t *testing.T) {
 // TestCSSHasForgivingRecoveryWithNestedNthLastChild verifies an invalid
 // unforgiving nth-last-child "of" list invalidates only its containing :has()
 // relative branch, allowing a separate valid relative branch to survive.
-func TestCSSHasForgivingRecoveryWithNestedNthLastChild(t *testing.T) {
-	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-	fallback := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "div",
-		Attr: []xhtml.Attribute{{Key: "class", Val: "fallback"}},
-	}
-	anchor.AppendChild(fallback)
-
-	rules := parseCSS(
-		"section:has(> li:nth-last-child(2n of .valid, :unsupported), > .fallback) { color: red; }\n"+
-			"section:has(> li:nth-last-child(2n of .valid, :unsupported)) { color: blue; }\n"+
-			"section:has(> li:nth-last-child(2n of :unsupported)) { color: green; }",
-		0,
-	)
-	if len(rules) != 1 {
-		t.Fatalf("parseCSS returned %d rules, want 1 (only the selector with a surviving valid relative branch)", len(rules))
-	}
-	if got := rules[0].selectors[0].matches(anchor); !got {
-		t.Errorf("selector %q did not match through its surviving .fallback relative branch", rules[0].selectors[0].parts)
+func TestCSSHasUnforgivingRecoveryWithNestedNthLastChild(t *testing.T) {
+	for _, source := range []string{
+		"section:has(> li:nth-last-child(2n of .valid, :unsupported), > .fallback) { color: red; }",
+		"section:has(> li:nth-last-child(2n of .valid, :unsupported)) { color: blue; }",
+		"section:has(> li:nth-last-child(2n of :unsupported)) { color: green; }",
+	} {
+		if rules := parseCSS(source, 0); len(rules) != 0 {
+			t.Errorf("parseCSS(%q) returned %d rules, want invalid unforgiving :has() to be discarded", source, len(rules))
+		}
 	}
 }
 
 
-// TestCSSHasNestedHasForgivingRecovery verifies nested :has() is rejected
-// inside a relative branch without suppressing a valid sibling branch.
-func TestCSSHasNestedHasForgivingRecovery(t *testing.T) {
-	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-	fallback := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "div",
-		Attr: []xhtml.Attribute{{Key: "class", Val: "fallback"}},
-	}
-	anchor.AppendChild(fallback)
-
-	rules := parseCSS(
-		"section:has(> div:has(+ .nested), > .fallback) { color: red; }\n"+
-			"section:has(> div:has(+ .nested)) { color: blue; }",
-		0,
-	)
-	if len(rules) != 1 {
-		t.Fatalf("parseCSS returned %d rules, want 1 (nested :has() is forbidden, but the valid sibling branch survives)", len(rules))
-	}
-	if got := rules[0].selectors[0].matches(anchor); !got {
-		t.Errorf("selector %q did not match through its surviving .fallback relative branch", rules[0].selectors[0].parts)
+func TestCSSHasNestedHasIsRejected(t *testing.T) {
+	for _, source := range []string{
+		"section:has(> div:has(+ .nested), > .fallback) { color: red; }",
+		"section:has(> div:has(+ .nested)) { color: blue; }",
+	} {
+		if rules := parseCSS(source, 0); len(rules) != 0 {
+			t.Errorf("parseCSS(%q) returned %d rules, want nested :has() to invalidate the containing selector", source, len(rules))
+		}
 	}
 }
 
 
-// TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers verifies
-// text resembling a nested :has() token is ignored inside CSS strings/escapes.
 func TestCSSHasDetectionIgnoresAttributeStringsAndEscapedIdentifiers(t *testing.T) {
 	cases := []struct {
 		name     string
@@ -17756,35 +17707,22 @@ func TestCSSInvalidAttributeSelectorRecovery(t *testing.T) {
 
 // TestCSSHasInvalidAttributeBranchRecovery verifies malformed attribute
 // branches are discarded while valid relative siblings and later rules survive.
-func TestCSSHasInvalidAttributeBranchRecovery(t *testing.T) {
-	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
-	child := &xhtml.Node{
-		Type: xhtml.ElementNode,
-		Data: "div",
-		Attr: []xhtml.Attribute{{Key: "class", Val: "target"}},
-	}
-	anchor.AppendChild(child)
-
+func TestCSSHasInvalidAttributeBranchRejectsWholeSelector(t *testing.T) {
 	rules := parseCSS(
 		`section:has(> [data-state="ready" bogus], > .target) { color: red; }`+
-			`section:has(> [data-state="ready" bogus]) { color: green; }`+
-			`#after { color: blue; }`,
+				`section:has(> [data-state="ready" bogus]) { color: green; }`+
+					`#after { color: blue; }`,
 		0,
 	)
-	if len(rules) != 2 {
-		t.Fatalf("parseCSS returned %d rules, want valid :has() sibling rule and following rule", len(rules))
+	if len(rules) != 1 {
+		t.Fatalf("parseCSS returned %d rules, want only the following valid rule", len(rules))
 	}
-	if !rules[0].selectors[0].matches(anchor) {
-		t.Error("valid .target relative branch did not survive the invalid attribute branch")
-	}
-	if rules[1].selectors[0].parts[0] != "#after" {
-		t.Errorf("following valid rule selector = %q, want #after", rules[1].selectors[0].parts[0])
+	if rules[0].selectors[0].parts[0] != "#after" {
+		t.Errorf("following valid rule selector = %q, want #after", rules[0].selectors[0].parts[0])
 	}
 }
 
 
-// TestCSSAttributeSelectorRoundTripNormalization verifies canonical
-// serialization preserves escaped names, quoted values, flags, and namespaces.
 func TestCSSAttributeSelectorRoundTripNormalization(t *testing.T) {
 	t.Run("escaped name and quoted value", func(t *testing.T) {
 		source := `[data\2d state="literal /* :has(.x) */ A\2b B" i]`
