@@ -35,5 +35,6 @@ Stage 709 added BCP 47 canonicalization on top of RFC 4647 extended filtering. I
 - [x] Added canonicalization idempotence coverage for grandfathered, extlang, variant, extension, and private-use tag forms in root `css_test.go` (commit `17c9621d78f5e78885495e66a8bf68f8ca11db6e`).
 - [x] Added wildcard-range idempotence/position-preservation and extension-singleton matching regressions in root `css_test.go` (commit `17c9621d78f5e78885495e66a8bf68f8ca11db6e`).
 - [ ] Review test outcomes; production changes only if a defect is reproduced.
-- [ ] Exact-head Go test/vet and CSS fuzz pending.
+- [x] Exact-head Go test/vet run `50484258902` passed on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz run `50484258883` remains in progress.
 - [ ] Stage accepted.
