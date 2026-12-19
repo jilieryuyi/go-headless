@@ -8256,3 +8256,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered matching, non-matching descendants, specificity, cascade, and serialization round-trip/idempotence.
 - [x] No production defect demonstrated by source inspection; no `css.go` change made.
 - [ ] Exact-head Go test/vet and bounded CSS fuzz queued in runs [50471238254](https://github.com/jilieryuyi/go-headless/actions/runs/50471238254) and [50471238222](https://github.com/jilieryuyi/go-headless/actions/runs/50471238222).
+
+
+### Stage 702 CI correction
+- [x] Initial Go run [50471238254](https://github.com/jilieryuyi/go-headless/actions/runs/50471238254) exposed two incorrect specificity expectations: `:has()` adopts its argument maximum without adding its own pseudo-class weight.
+- [x] Corrected both assertions in follow-up commit `382b7003210e8161768e85e8502a252dceae8e00`.
+- [ ] Corrected-head Go test/vet and CSS fuzz results pending workflow discovery.
