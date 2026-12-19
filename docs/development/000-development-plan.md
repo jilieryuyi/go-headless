@@ -3870,3 +3870,17 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] CSS Fuzz [50439259609](https://github.com/jilieryuyi/go-headless/actions/runs/50439259609) remains in progress.
 - [ ] Continue independent CSS parser/resolver work regardless of CI failures.
 - Detailed record: [509-stage-2-css-namespace-attribute-functional-context.md](509-stage-2-css-namespace-attribute-functional-context.md).
+
+
+## Incremental development plan — Stage 510
+
+### Stage 510 — Propagate namespace context into :has() relative selectors
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Add colocated coverage for namespace-qualified element and attribute selectors inside :has() relative child selectors.
+- [x] Cover a nested :is() selector inside :has().
+- [x] Distinguish xlink-qualified [xlink|href] from unnamespaced [href] while a default element namespace is active.
+- [x] Keep the regression beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet; local execution is not available through the connected GitHub interface.
+- [ ] Record exact-head Go CI and CSS Fuzz outcomes. CI failures do not block Stage 511.
+- Detailed record: [510-stage-2-css-namespace-has-relative-context.md](510-stage-2-css-namespace-has-relative-context.md).
