@@ -14144,12 +14144,12 @@ func TestCSSConnectedCycleComponentsRecoverAndPropagateThroughInheritance(t *tes
 				--from-a: purple;
 				color: var(--chain, black);
 				background-color: var(--from-c);
-				border-color: var(--from-a);
+				border-top-color: var(--from-a);
 			}
 			#connected-cycle-leaf {
 				color: var(--chain);
 				background-color: var(--from-c);
-				border-color: var(--source);
+				border-top-color: var(--source);
 			}
 		</style></head><body>
 			<div id="connected-cycle-root">
