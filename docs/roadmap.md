@@ -4164,9 +4164,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 424 — CSS variable-backed shorthand CSS-wide token invalidation
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stage 423 added component-count validation for substituted box-model shorthands.
-- [ ] Add root `css_test.go` regressions for CSS-wide tokens mixed into shorthand substitutions.
-- [ ] Reject invalid substituted shorthand values before expanding longhand candidates; track Go CI and CSS fuzz independently. CI does not block Stage 425.
+- [x] Add `TestCSSVarBoxModelShorthandRejectsMixedCSSWideKeywordsBeforeExpansion` in root `css_test.go` (`1870aaf`) for mixed `inherit`/`initial`/`unset` components and valid shorthand expansion.
+- [x] Validate substituted shorthand values before expansion and reject mixed CSS-wide keyword components (`a772207`).
+- [ ] Go CI [50422404944](https://github.com/jilieryuyi/go-headless/actions/runs/50422404944) and CSS fuzz [50422404960](https://github.com/jilieryuyi/go-headless/actions/runs/50422404960) queued; local tests/vet not run. CI does not block Stage 425.
 - Detailed record: [424-stage-2-css-var-shorthand-wide-token-invalidation.md](development/424-stage-2-css-var-shorthand-wide-token-invalidation.md).
