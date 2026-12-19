@@ -7015,3 +7015,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted match sets, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
 - [Stage 638 — Structural selector matching and functional-pseudo cascade](development/638-stage-2-css-structural-functional-cascade.md)
+
+
+## Stage 638 validation checkpoint
+
+- [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for corrected commit `b493eb29`.
+- [ ] CSS relative-selector fuzz remained in progress at the last check.
