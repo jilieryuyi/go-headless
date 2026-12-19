@@ -5267,3 +5267,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No new production change required; Stage 610 serializer behavior is now directly covered.
 - [ ] Exact-head Go run [50455901197](https://github.com/jilieryuyi/go-headless/actions/runs/50455901197) was queued; CSS Fuzz [50455901245](https://github.com/jilieryuyi/go-headless/actions/runs/50455901245) was in progress.
 - Detailed record: [611-stage-2-css-escaped-identifiers-functional-roundtrip.md](611-stage-2-css-escaped-identifiers-functional-roundtrip.md).
+
+## Incremental development plan — Stage 612
+
+- [x] Audited the existing CSS identifier decoder: NUL and out-of-range/surrogate scalar escapes normalize to U+FFFD.
+- [x] Added `TestCSSFunctionalEscapedIdentifierReplacementRoundTrip` in root `css_test.go`.
+- [x] Covered NUL and out-of-range hexadecimal escapes against a DOM identifier containing U+FFFD.
+- [x] Exercised direct `:has()` and nested `:is()` matching.
+- [x] Asserted parse/serialize/parse matching, specificity stability, and computed-style cascade.
+- [x] No production change was needed; current decoder behavior is consistent with the tested replacement semantics.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `7ea3ebd81324a93ad8d14074280c2c50f59df873`. CI failure or queue delay does not block Stage 613.
+- Detailed record: [612-stage-2-css-functional-replacement-character-roundtrip.md](612-stage-2-css-functional-replacement-character-roundtrip.md).
