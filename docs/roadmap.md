@@ -7502,3 +7502,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add focused adjacent-plus-general-sibling coverage to validate region filtering when both sibling combinators coexist.
 - [ ] Audit malformed and nested relative-selector-list branches for parser recovery and deterministic matching.
 - [ ] Proceed to the next independently testable selector feature after this audit.
+
+
+### Stage 662 sibling-region audit extension
+- [x] Added adjacent-plus-general-sibling coverage to ensure `:scope + .adjacent` stays restricted to the first following element while `:scope ~ .later` can match a later sibling.
+- [x] Cover combined, adjacent-only, general-sibling-only, and neither-match cases, plus computed-style cascade.
+- [x] Keep all CSS regression tests together in root `css_test.go`.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
+
+### CI failure record and continuation policy
+- [x] Stage 661 initial Go run 5721 exposed an ID-qualified test-selector fixture error on Ubuntu, macOS, and Windows; no production-code defect was established.
+- [x] Corrected the selector fixture and added independent descendant/general-sibling and adjacent/general-sibling regression coverage.
+- [ ] Re-check corrected-head Go matrix and CSS fuzz runs; CI queue/failure does not pause Stage 662 work.
