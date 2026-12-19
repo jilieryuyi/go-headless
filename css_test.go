@@ -14005,3 +14005,59 @@ func TestCSSCustomPropertyCycleGraphMatchesExhaustiveReachabilityOracle(t *testi
 		}
 	}
 }
+
+func TestCSSNestedFallbackCycleGraphMatchesExhaustiveReachabilityOracle(t *testing.T) {
+	const nodeCount = 3
+	names := []string{"--nested-a", "--nested-b", "--nested-c"}
+	edgeCount := nodeCount * nodeCount
+
+	for mask := 0; mask < 1<<edgeCount; mask++ {
+		adjacency := make([][]int, nodeCount)
+		custom := make(map[string]string, nodeCount)
+		for from := 0; from < nodeCount; from++ {
+			var references []string
+			for to := 0; to < nodeCount; to++ {
+				bit := from*nodeCount + to
+				if mask&(1<<bit) == 0 {
+					continue
+				}
+				adjacency[from] = append(adjacency[from], to)
+				function := "v/**/ar"
+				if bit%2 == 1 {
+					function = "v\61/**/r"
+				}
+				references = append(references, fmt.Sprintf("var(--missing-%d, %s(%s))", bit, function, names[to]))
+			}
+			custom[names[from]] = strings.Join(references, " ")
+		}
+
+		got := findCSSCustomPropertyCycles(custom)
+		for node := 0; node < nodeCount; node++ {
+			want := false
+			for _, first := range adjacency[node] {
+				visited := make([]bool, nodeCount)
+				queue := []int{first}
+				for len(queue) > 0 {
+					current := queue[0]
+					queue = queue[1:]
+					if current == node {
+						want = true
+						break
+					}
+					if visited[current] {
+						continue
+					}
+					visited[current] = true
+					queue = append(queue, adjacency[current]...)
+				}
+				if want {
+					break
+				}
+			}
+			if cycle := got[names[node]]; cycle != want {
+				t.Errorf("nested fallback graph mask %#x: cycle membership for %s = %v, want %v; edges=%v",
+					mask, names[node], cycle, want, adjacency)
+			}
+		}
+	}
+}
