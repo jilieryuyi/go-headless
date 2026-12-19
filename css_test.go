@@ -22117,3 +22117,91 @@ func TestCSSStructuralFunctionalSelectorsMatchAndCascade(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSRootPseudoFunctionalSelectorsAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		html { color: black; }
+		:root { color: red; }
+		:where(:root:first-child) { color: blue; }
+		:is(:root, #never) { background-color: lavender; }
+		body:not(:root) { outline-color: green; }
+	</style></head><body><main id="content"></main></body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	root := findCSSMatch(doc.root, "html")
+	body := findCSSMatch(doc.root, "body")
+	if root == nil || body == nil {
+		t.Fatal("document root or body element missing")
+	}
+
+	cases := []struct {
+		name     string
+		selector string
+		wantRoot bool
+		wantBody bool
+		wantSpec cssSpecificity
+	}{
+		{name: "root pseudo", selector: `:root`, wantRoot: true, wantSpec: cssSpecificity{classes: 1}},
+		{name: "root first child", selector: `:root:first-child`, wantRoot: true, wantSpec: cssSpecificity{classes: 2}},
+		{name: "is maximum branch", selector: `:is(:root, #never)`, wantRoot: true, wantSpec: cssSpecificity{ids: 1}},
+		{name: "where zero specificity", selector: `:where(:root:first-child)`, wantRoot: true, wantSpec: cssSpecificity{}},
+		{name: "not root", selector: `:not(:root)`, wantBody: true, wantSpec: cssSpecificity{classes: 1}},
+		{name: "typed not root", selector: `body:not(:root)`, wantBody: true, wantSpec: cssSpecificity{classes: 1, types: 1}},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			selector := rules[0].selectors[0]
+			if got := selectorSpecificity(selector); got != tc.wantSpec {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+			if got := selector.matches(root); got != tc.wantRoot {
+				t.Errorf("selector %q matched document root = %v, want %v", tc.selector, got, tc.wantRoot)
+			}
+			if got := selector.matches(body); got != tc.wantBody {
+				t.Errorf("selector %q matched body = %v, want %v", tc.selector, got, tc.wantBody)
+			}
+
+			serialized := serializeCSSSelectorList(rules[0].selectors)
+			roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpec {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+			if got := roundTrip[0].selectors[0].matches(root); got != tc.wantRoot {
+				t.Errorf("round-trip selector %q matched document root = %v, want %v", serialized, got, tc.wantRoot)
+			}
+			if got := roundTrip[0].selectors[0].matches(body); got != tc.wantBody {
+				t.Errorf("round-trip selector %q matched body = %v, want %v", serialized, got, tc.wantBody)
+			}
+		})
+	}
+
+	rootStyle, err := doc.ComputedStyle("html")
+	if err != nil {
+		t.Fatalf("ComputedStyle(html): %v", err)
+	}
+	if got, _ := rootStyle.Get("color"); got != "red" {
+		t.Errorf("root color = %q, want red (:root outranks later zero-specificity :where())", got)
+	}
+	if got, _ := rootStyle.Get("background-color"); got != "lavender" {
+		t.Errorf("root background-color = %q, want lavender", got)
+	}
+
+	bodyStyle, err := doc.ComputedStyle("body")
+	if err != nil {
+		t.Fatalf("ComputedStyle(body): %v", err)
+	}
+	if got, _ := bodyStyle.Get("outline-color"); got != "green" {
+		t.Errorf("body outline-color = %q, want green", got)
+	}
+}
