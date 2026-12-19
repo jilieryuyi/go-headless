@@ -15,11 +15,13 @@ Exercise the custom-property cycle graph and computed-value recovery together ac
 
 ## Progress
 
-- [ ] Add multi-level inheritance integration coverage for fallback-only cycle edges.
-- [ ] Verify cycle-member recovery, descendant overrides, and sibling isolation.
-- [ ] Fix any demonstrated implementation mismatch.
-- [ ] Record validation and exact-head CI.
+- [x] Added `TestCSSFallbackOnlyCyclesRecoverAcrossInheritanceAndOverrides` with a root, cyclic middle element, inherited leaf, local override, and unaffected sibling.
+- [x] The cycle-closing reference is nested only in a fallback (`--tone: var(--missing, var(--accent))`); the other edge uses escaped/comment-elided `v\\61/**/r(--tone)`.
+- [x] Assertions cover custom-property values and ordinary computed-style consumers at each inheritance boundary.
+- [x] Code review found no implementation mismatch requiring a production change; the existing per-element cycle graph and inherited-value recovery are now covered together.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact implementation/test head CI results pending.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
