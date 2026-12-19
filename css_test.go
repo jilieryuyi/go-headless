@@ -17908,19 +17908,19 @@ func TestCSSAttributeOperatorRoundTrip(t *testing.T) {
 func TestCSSAttributeSelectorSpecificityMatrix(t *testing.T) {
 	selectors := []string{
 		`[data-state]`,
-			`[data-state="ready"]`,
-			`[data-state~="ready"]`,
-			`[data-state|="en"]`,
-			`[data-state^="pre"]`,
-			`[data-state$="post"]`,
-			`[data-state*="mid"]`,
-			`[data-state="ready" i]`,
-			`[data-state="ready" s]`,
-			`[xlink|href]`,
-			`[*|href]`,
-			`[|href]`,
+		`[data-state="ready"]`,
+		`[data-state~="ready"]`,
+		`[data-state|="en"]`,
+		`[data-state^="pre"]`,
+		`[data-state$="post"]`,
+		`[data-state*="mid"]`,
+		`[data-state="ready" i]`,
+		`[data-state="ready" s]`,
+		`[xlink|href]`,
+		`[*|href]`,
+		`[|href]`,
 	}
-	for index, source := range selectors {
+	for _, source := range selectors {
 		parsed := parseSelectorList(source)
 		if len(parsed) != 1 {
 			t.Fatalf("parseSelectorList(%q) returned %d selectors, want 1", source, len(parsed))
@@ -17930,8 +17930,6 @@ func TestCSSAttributeSelectorSpecificityMatrix(t *testing.T) {
 			t.Errorf("specificity for %q = %+v, want %+v", source, got, want)
 		}
 		serialized := serializeCSSSelectorList(parsed)
-		}
-		}
 		reparsed := parseSelectorList(serialized)
 		if len(reparsed) != 1 {
 			t.Fatalf("round-trip parseSelectorList(%q) returned %d selectors, want 1", serialized, len(reparsed))
@@ -17950,9 +17948,6 @@ func TestCSSAttributeSelectorSpecificityMatrix(t *testing.T) {
 	}
 }
 
-
-// TestCSSNestedAttributeSelectorSpecificity verifies attribute-selector
-// specificity is preserved or zeroed correctly by functional pseudo-classes.
 func TestCSSNestedAttributeSelectorSpecificity(t *testing.T) {
 	cases := []struct {
 		name     string
