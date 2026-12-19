@@ -5810,12 +5810,28 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
  
 ### Stage 561 — `:nth-last-child()` specificity with nested `:has()`
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Reviewed Stage 559–560 coverage and current nth-child specificity handling.
-- [x] Planned nested `:has()`, `:is()`, and `:where()` cases inside nth-last-child selector arguments.
-- [ ] Add colocated regression cases in root `css_test.go`; change production code only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasSpecificityThroughNthLastChild` in root `css_test.go` for nested `:has()`, `:is()` maximum specificity, and `:where()` zeroing.
+- [x] Confirmed expected nth-last-child class contribution in all cases; no production change indicated by source inspection.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
 - [ ] Continue Stage 562 regardless of CI queue/failure.
 - Detailed record: [561-stage-2-css-has-nth-last-child-specificity.md](development/561-stage-2-css-has-nth-last-child-specificity.md).
 
+
+
+### CI update — Stage 561
+- Go [50448867723](https://github.com/jilieryuyi/go-headless/actions/runs/50448867723): queued.
+- CSS relative-selector Fuzz [50448867773](https://github.com/jilieryuyi/go-headless/actions/runs/50448867773): queued.
+- Stage 561 remains validation-pending; continue Stage 562 regardless of CI delays.
+
+### Stage 562 — forgiving recovery inside nested nth-last-child selectors
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed relative-selector parsing and existing forgiving-list coverage.
+- [x] Planned nested nth-last-child invalid/valid branch recovery cases.
+- [ ] Add colocated tests; fix production code only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 563 regardless of CI queue/failure.
+- Detailed record: [562-stage-2-css-has-nth-last-child-forgiving-recovery.md](development/562-stage-2-css-has-nth-last-child-forgiving-recovery.md).
