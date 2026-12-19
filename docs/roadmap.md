@@ -7061,3 +7061,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Covered `:lang()` through `:is()`, `:where()`, and `:not()`, including specificity, round-trip, and computed styles.
 - [ ] Exact-head Go/vet/CSS relative-selector fuzz validation pending.
 - [Stage 641 — CSS :lang() through functional selectors](development/641-stage-2-css-lang-functional-selectors.md)
+
+
+### Stage 641 validation progress
+
+- [x] Ubuntu Go tests and vet passed for corrected commit `72f848ef`.
+- [ ] macOS/Windows and CSS relative-selector fuzz still running.
