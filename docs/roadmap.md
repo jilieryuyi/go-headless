@@ -4756,10 +4756,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 483 — Recognize var() identifiers across embedded CSS comments
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test comments embedded inside the `var` function identifier and between identifier and `(`.
-- [ ] Keep dependency discovery and runtime substitution consistent.
-- [ ] Preserve escaped identifier handling; keep tests beside `css.go` in root `css_test.go`.
-- [ ] Record validation and CI independently; CI does not block Stage 484.
+- [x] Test comments embedded inside `var` identifiers and between identifier and `(`.
+- [x] Align function recognition, dependency discovery, and runtime substitution through the shared scanner.
+- [x] Preserve CSS escape decoding; tests remain beside `css.go` in root `css_test.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact implementation/test head `e46e801e5677c5082c4cf3de76be14a72fb82293`: Go [50431606380](https://github.com/jilieryuyi/go-headless/actions/runs/50431606380) queued; CSS fuzz [50431606372](https://github.com/jilieryuyi/go-headless/actions/runs/50431606372). CI does not block Stage 484.
 - Detailed record: [483-stage-2-css-var-identifier-comment-elision.md](development/483-stage-2-css-var-identifier-comment-elision.md).
