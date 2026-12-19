@@ -5661,3 +5661,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] `go vet` passed on all three platforms for the same commit.
 - [ ] CSS relative-selector fuzz remained in progress at the last check.
 - Detailed record: [639-stage-2-css-root-functional-selectors.md](639-stage-2-css-root-functional-selectors.md).
+
+### Stage 640 — CSS :empty through functional selectors
+
+- [x] Add colocated tests for empty, comment-only, whitespace-text, ordinary-text, and element-child cases.
+- [x] Cover direct :empty plus :is(), :where(), and :not() matching, serialization, specificity, and computed style.
+- [x] Confirm existing matcher semantics and add regression coverage without changing production behavior.
+- [ ] Exact-head Go tests, vet, and CSS relative-selector fuzz validation pending.
+- Detailed record: [640-stage-2-css-empty-functional-selectors.md](640-stage-2-css-empty-functional-selectors.md).
