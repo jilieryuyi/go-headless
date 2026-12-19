@@ -4291,3 +4291,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - Stage 557 CSS Fuzz `50447941590`: success; Go `50447941598`: queued.
 - Stage 558 CSS Fuzz `50448100421`: in progress; Go `50448100397`: queued.
+
+
+## Incremental development plan — Stage 559
+
+- [x] Inspect Stage 558 and the current `:has()` relative-selector specificity implementation before extending coverage.
+- [ ] Add colocated regression tests for maximum specificity across valid relative branches and nested `:is()`, `:where()`, and `:nth-child(... of ...)` arguments.
+- [ ] Verify nested `:has()` specificity composes with the outer selector and synthetic relative anchor contributes nothing.
+- [ ] Correct production code only if a regression demonstrates a defect.
+- [ ] Run focused/full Go tests and vet when an execution environment is available; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Archive implementation details and update roadmap/progress; CI failures or queue delays do not block Stage 560.
+- Detailed record: [559-stage-2-css-has-nested-specificity.md](559-stage-2-css-has-nested-specificity.md).
+
