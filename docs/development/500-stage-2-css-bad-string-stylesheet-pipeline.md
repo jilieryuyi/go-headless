@@ -24,7 +24,8 @@ Diagnose and fix the remaining end-to-end failure where direct declaration parsi
 - [x] The first public-API validation attempt [50435169411](https://github.com/jilieryuyi/go-headless/actions/runs/50435169411) did not reach tests: an over-broad test-only replacement changed unrelated loop variables, causing compile errors; CSS Fuzz [50435169364](https://github.com/jilieryuyi/go-headless/actions/runs/50435169364) was skipped after the build failure.
 - [x] Restored the unrelated test loops and corrected the new API assertions to use the table row variable only within their own loop.
 - [ ] Revalidate corrected exact-head Go [50435268341](https://github.com/jilieryuyi/go-headless/actions/runs/50435268341) and CSS Fuzz [50435268297](https://github.com/jilieryuyi/go-headless/actions/runs/50435268297).
-- [ ] Implement the narrow integration fix and verify on CI.
+- [x] Corrected the test fixture; no further production change was needed because the original source contained a literal backslash-n, not an unescaped newline.
+- [x] CSS Fuzz [50435593803](https://github.com/jilieryuyi/go-headless/actions/runs/50435593803) passed all five bounded stages: relative selectors, comment removal, custom-property cycle graphs, declaration scanner, and namespace at-rules.
 
 ## Status
 
