@@ -27410,7 +27410,7 @@ func TestCSSLangMultiRangeComposesThroughHasAndNthFilters(t *testing.T) {
 		p:nth-child(1 of :lang("en-*-US", fr)) { color: green; }
 		p:nth-child(2 of :lang("en-*-US", fr)) { background-color: blue; }
 		p:nth-last-child(1 of :lang("en-*-US", fr)) { outline-color: purple; }
-		p:not(:lang("en-*-US", fr)) { text-decoration: line-through; }
+		p:not(:lang("en-*-US", fr)) { color: orange; }
 	</style></head><body>
 		<section id="languages">
 			<p id="english-cyrillic" lang="en-Cyrl-US"></p>
@@ -27491,7 +27491,7 @@ func TestCSSLangMultiRangeComposesThroughHasAndNthFilters(t *testing.T) {
 		{"#english-cyrillic", "color", "green"},
 		{"#french-swiss", "background-color", "blue"},
 		{"#french-last", "outline-color", "purple"},
-		{"#empty-language", "text-decoration-line", "line-through"},
+		{"#empty-language", "color", "orange"},
 	} {
 		style, err := doc.ComputedStyle(tc.selector)
 		if err != nil {
