@@ -8105,3 +8105,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify blocked class/ID alternatives reject the later sibling and nested :where() specificity remains zero.
 - [ ] Assert cascade precedence, serialization round-trip/idempotence, and exact-head Go/fuzz tracking.
 - [ ] Keep regression in root css_test.go.
+
+
+### Stage 695 implementation checkpoint
+- [x] Added general-sibling :has() coverage with an intervening em and a later span:not(:where(:is(.blocked, #blocked))).
+- [x] Verified later-sibling matching, blocked class/ID rejection, specificity suppression, cascade precedence, and serialization round-trip/idempotence.
+- [x] Kept regression in root css_test.go; test commit b71df260dc86dc2b250f1a1fe5d24008c6398038.
+- [ ] Exact-head Go/fuzz outcomes pending.
