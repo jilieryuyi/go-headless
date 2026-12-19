@@ -5014,3 +5014,17 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify matching, specificity, and computed-style cascade results before and after serialization.
 - [ ] Correct production behavior only when a regression test demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 599.
 - Detailed record: [598-stage-2-css-attribute-namespace-snapshot-roundtrip.md](598-stage-2-css-attribute-namespace-snapshot-roundtrip.md).
+
+## CI snapshot — Stage 597
+- Go on alias round-trip test commit `78070ecfc62138048883660836d30aee31aee01e`: run [50452523546](https://github.com/jilieryuyi/go-headless/actions/runs/50452523546) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50452523600](https://github.com/jilieryuyi/go-headless/actions/runs/50452523600) **queued**.
+- No local Go tests/vet run in this environment. Continue Stage 598 while CI runs.
+
+## Incremental development plan — Stage 598
+
+- [x] Review `encodeCSSAttributeName` behavior for decoded names containing punctuation and non-identifier starting characters.
+- [ ] Add colocated round-trip tests for attribute names beginning with digits and containing brackets, parentheses, dots, and hashes.
+- [ ] Verify canonical escaping reparses to the original attribute name and preserves matching/specificity.
+- [ ] Correct serialization only if a demonstrated round-trip regression exists.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 599.
+- Detailed record: [598-stage-2-css-attribute-name-punctuation-roundtrip.md](598-stage-2-css-attribute-name-punctuation-roundtrip.md).
