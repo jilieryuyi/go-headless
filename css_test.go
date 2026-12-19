@@ -10595,3 +10595,64 @@ func TestCSSVarBackedShorthandPreservesImportantPriority(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBackedShorthandResolvesMultiHopAndInheritedCustomPropertyChains(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#parent {
+				--spacing: var(--base-spacing);
+				--base-spacing: 10px 20px;
+			}
+			#inherited {
+				margin: var(--spacing);
+				margin-left: 30px;
+			}
+			#local-chain {
+				--local-spacing: var(--local-base);
+				--local-base: 3px 4px;
+				padding: var(--local-spacing);
+				padding-right: 12px;
+			}
+			#invalid-chain {
+				--local-spacing: var(--missing-spacing);
+				margin: var(--local-spacing, 7px 8px);
+			}
+		</style></head><body>
+			<div id="parent">
+				<p id="inherited"></p>
+			</div>
+			<p id="local-chain"></p>
+			<p id="invalid-chain"></p>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		id string
+		properties map[string]string
+	}{
+		{id: "inherited", properties: map[string]string{
+			"margin-top": "10px", "margin-right": "20px",
+			"margin-bottom": "10px", "margin-left": "30px",
+		}},
+		{id: "local-chain", properties: map[string]string{
+			"padding-top": "3px", "padding-right": "12px",
+			"padding-bottom": "3px", "padding-left": "4px",
+		}},
+		{id: "invalid-chain", properties: map[string]string{
+			"margin-top": "7px", "margin-right": "8px",
+			"margin-bottom": "7px", "margin-left": "8px",
+		}},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		for property, want := range tc.properties {
+			if got, ok := style.Get(property); !ok || got != want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, want)
+			}
+		}
+	}
+}
