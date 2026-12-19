@@ -4244,9 +4244,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 432 — CSS variable-backed border shorthand duplicate component validation
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 426–431 cover unique/multiple width tokens, named widths, zero, casing, and style/color ordering.
-- [ ] Add root `css_test.go` tests for repeated/conflicting style and color-like components within the supported border shorthand subset.
-- [ ] Fix only demonstrated token-classification defects; track Go CI and CSS fuzz independently. CI does not block Stage 433.
+- [x] Add `TestCSSVarBorderShorthandNonWidthTokensDoNotCountAsWidths` in root `css_test.go` (`98ee66b`) for repeated style-like tokens, multiple color-like tokens, and no-width input.
+- [x] Width extraction counts only supported width tokens. Full `border` grammar validation remains out of scope; tests assert token isolation, not rejection of every malformed style/color sequence.
+- [ ] CI pending for test commit; local Go tests/vet not run. CI does not block Stage 433.
 - Detailed record: [432-stage-2-css-var-border-component-validation.md](development/432-stage-2-css-var-border-component-validation.md).
