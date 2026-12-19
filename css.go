@@ -2458,6 +2458,9 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 		if !tagged {
 			continue
 		}
+		if languageRange == "*" {
+			return true
+		}
 		canonicalLanguage, languageOK := canonicalizeCSSLanguageValue(language)
 		canonicalRange, rangeOK := canonicalizeCSSLanguageRange(languageRange)
 		if languageOK && rangeOK && matchesCSSLanguageRange(canonicalLanguage, canonicalRange) {
