@@ -8810,3 +8810,34 @@ continuation");`,
 		}
 	}
 }
+
+
+func TestCSSNamespaceQuotedURIRejectsUnescapedMatchingQuotes(t *testing.T) {
+	for _, statement := range []string{
+		`@namespace "urn:raw"quote";`,
+		`@namespace 'urn:raw'quote';`,
+		`@namespace url("urn:raw"quote");`,
+		`@namespace url('urn:raw'quote');`,
+	} {
+		if _, _, _, ok := parseCSSNamespaceAtRule(statement); ok {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = ok, want false", statement)
+		}
+	}
+}
+
+func TestCSSNamespaceQuotedURIAcceptsEscapedAndOppositeQuotes(t *testing.T) {
+	for _, tc := range []struct {
+		statement string
+		wantURI   string
+	}{
+		{`@namespace "urn:escaped\"quote";`, `urn:escaped"quote`},
+		{`@namespace 'urn:escaped\'quote';`, `urn:escaped'quote`},
+		{`@namespace "urn:opposite'quote";`, `urn:opposite'quote`},
+		{`@namespace url("urn:escaped\22 quote");`, `urn:escaped"quote`},
+	} {
+		_, uri, isDefault, ok := parseCSSNamespaceAtRule(tc.statement)
+		if !ok || !isDefault || uri != tc.wantURI {
+			t.Errorf("parseCSSNamespaceAtRule(%q) = (%q, %v, %v), want (%q, true, true)", tc.statement, uri, isDefault, ok, tc.wantURI)
+		}
+	}
+}
