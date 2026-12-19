@@ -8651,7 +8651,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Go CI [50487553346](https://github.com/jilieryuyi/go-headless/actions/runs/50487553346) exposed an incorrect filtered-sibling fixture: a later SVG sibling inherited RTL and was correctly included by `:dir(rtl)`.
 - [x] Corrected relational/filtered structural test selectors to use `p:dir(rtl)` (commit `6be555291a6c6e9db48b81d9a62389e7c82081b5`).
-- [ ] Exact-head Go Test/Vet and CSS fuzz for the corrected/follow-up head remain pending.
+- [x] Go Test/Vet [50487687983](https://github.com/jilieryuyi/go-headless/actions/runs/50487687983) and CSS fuzz [50487688012](https://github.com/jilieryuyi/go-headless/actions/runs/50487688012) passed after the Stage 718 follow-up.
 
 ### Stage 718 — CSS :dir() automatic-directionality scope boundaries
 
@@ -8698,5 +8698,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify textarea dir=auto resolves from its own text content and nested textarea content is excluded from ancestor scans.
 - [x] Cover first-strong RTL/LTR, neutral-only fallback, non-text input states, and invalid whitespace-padded type tokens.
 - [x] Keep CSS tests in root css_test.go.
-- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- [x] Go Test/Vet [50488260326](https://github.com/jilieryuyi/go-headless/actions/runs/50488260326) passed on all three platforms.
+- [ ] CSS fuzz [50488260340](https://github.com/jilieryuyi/go-headless/actions/runs/50488260340) remains in progress.
 - Detailed record: [720-stage-2-css-dir-form-control-auto-direction.md](development/720-stage-2-css-dir-form-control-auto-direction.md).
