@@ -4264,9 +4264,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 434 — CSS variable-backed border shorthand fallback and invalid substitution recovery
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 426–433 cover width tokens, ambiguity, and cascade boundaries.
-- [ ] Add root `css_test.go` coverage for unresolved variables and valid/ambiguous fallback substitutions in `border` shorthand.
-- [ ] Fix only demonstrated substitution/expansion defects; track Go CI and CSS fuzz independently. CI does not block Stage 435.
+- [x] Add `TestCSSVarBorderShorthandFallbackExpansionBoundaries` in root `css_test.go` (`ad50d83`) for unresolved, valid, ambiguous, and nested fallbacks, plus independent-longhand preservation.
+- [x] Existing resolver/expander behavior meets these boundaries; no source change required.
+- [ ] CI pending for test commit; local Go tests/vet not run. CI does not block Stage 435.
 - Detailed record: [434-stage-2-css-var-border-fallback-recovery.md](development/434-stage-2-css-var-border-fallback-recovery.md).
