@@ -28592,6 +28592,80 @@ func TestCSSDirPseudoClassReevaluatesAfterDOMMutation(t *testing.T) {
 }
 
 
+func TestCSSDirPseudoClassNestedBDIAttributeMutationIsolation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<bdi id="outer-bdi-attr">123 !!! <bdi id="inner-bdi-attr">שלום</bdi></bdi>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	matches := func(selector, id string) bool {
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		return rules[0].selectors[0].matches(node)
+	}
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		if got := matches(selector, id); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+
+	outer := findCSSMatch(doc.root, "#outer-bdi-attr")
+	inner := findCSSMatch(doc.root, "#inner-bdi-attr")
+	if outer == nil || inner == nil || inner.FirstChild == nil {
+		t.Fatal("nested bdi attribute mutation fixtures not found")
+	}
+	setDir := func(value string) {
+		for index := range inner.Attr {
+			if inner.Attr[index].Namespace == "" && asciiLower(inner.Attr[index].Key) == "dir" {
+				inner.Attr[index].Val = value
+				return
+			}
+		}
+		inner.Attr = append(inner.Attr, xhtml.Attribute{Key: "dir", Val: value})
+	}
+	removeDir := func() {
+		attrs := inner.Attr[:0]
+		for _, attr := range inner.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "dir" {
+				continue
+			}
+			attrs = append(attrs, attr)
+		}
+		inner.Attr = attrs
+	}
+
+	// The outer bdi has no strong character outside its nested bdi, so it
+	// falls back to LTR while the nested bdi independently resolves RTL.
+	require(":dir(ltr)", "outer-bdi-attr", true)
+	require(":dir(rtl)", "inner-bdi-attr", true)
+
+	setDir("ltr")
+	require(":dir(ltr)", "outer-bdi-attr", true)
+	require(":dir(ltr)", "inner-bdi-attr", true)
+	require(":dir(rtl)", "inner-bdi-attr", false)
+
+	setDir("rtl")
+	require(":dir(ltr)", "outer-bdi-attr", true)
+	require(":dir(rtl)", "inner-bdi-attr", true)
+
+	removeDir()
+	require(":dir(ltr)", "outer-bdi-attr", true)
+	require(":dir(rtl)", "inner-bdi-attr", true)
+
+	inner.FirstChild.Data = "English"
+	require(":dir(ltr)", "outer-bdi-attr", true)
+	require(":dir(ltr)", "inner-bdi-attr", true)
+}
+
 func TestCSSDirPseudoClassNestedBDILiveMutationIsolation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<bdi id="outer-bdi">English <bdi id="inner-bdi">שלום</bdi></bdi>
