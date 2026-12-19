@@ -20339,3 +20339,60 @@ func TestCSSWhereForgivesInvalidUTF8BranchesWithoutAddingSpecificity(t *testing.
 		t.Errorf("computed color = %q, want green from the higher-specificity class rule", got)
 	}
 }
+
+// TestCSSNestedForgivingSelectorListsDiscardInvalidFunctionalBranches verifies
+// invalid nested unforgiving pseudo-class branches are discarded by an outer
+// forgiving :is()/:where() list without losing its valid alternatives.
+func TestCSSNestedForgivingSelectorListsDiscardInvalidFunctionalBranches(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}},
+	}
+
+	cases := []struct {
+		name        string
+		selector    string
+		wantSpec    cssSpecificity
+	}{
+		{
+			name:     "is discards nested invalid not branch",
+			selector: ":is(:not(.valid, ), .valid)",
+			wantSpec: cssSpecificity{classes: 1},
+		},
+		{
+			name:     "is discards nested invalid has branch",
+			selector: ":is(:has(> .missing, >), .valid)",
+			wantSpec: cssSpecificity{classes: 1},
+		},
+		{
+			name:     "where discards nested invalid not branch",
+			selector: ":where(:not(.valid, ), .valid)",
+			wantSpec: cssSpecificity{},
+		},
+		{
+			name:     "where discards nested invalid has branch",
+			selector: ":where(:has(> .missing, >), .valid)",
+			wantSpec: cssSpecificity{},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			parsed := parseSelectorList(tc.selector)
+			if len(parsed) != 1 || !parsed[0].matches(node) {
+				t.Fatalf("parseSelectorList(%q) did not retain a matching valid branch: %#v", tc.selector, parsed)
+			}
+			if got := selectorSpecificity(parsed[0]); got != tc.wantSpec {
+				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpec)
+			}
+
+			rules := parseCSS(tc.selector+` { color: teal; }`, 0)
+			if len(rules) != 1 || !rules[0].selectors[0].matches(node) {
+				t.Fatalf("parseCSS(%q) did not retain the valid branch", tc.selector)
+			}
+			if got := computeNodeStyle(node, rules)["color"]; got != "teal" {
+				t.Errorf("computed color = %q, want teal", got)
+			}
+		})
+	}
+}
