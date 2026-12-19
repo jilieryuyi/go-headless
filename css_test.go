@@ -15785,3 +15785,60 @@ func TestCSSLangFunctionalStringsDecodeEscapesAndLineContinuations(t *testing.T)
 		t.Errorf("unrelated language unexpectedly matched :lang() rules: %+v", frStyle)
 	}
 }
+
+
+// TestCSSFunctionalPseudoCommentNameBoundaries verifies comments at pseudo
+// name boundaries are removed before functional-selector tokenization.
+func TestCSSFunctionalPseudoCommentNameBoundaries(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>"+
+		"li:/**/lang(en-US) { color: red; }"+
+		"li:nth-child/**/(2n of .active) { background-color: blue; }"+
+		"li:/**/IS(.active) { border-color: green; }"+
+		"ul:/**/HAS(> li/**/.active) { outline-color: purple; }"+
+		"</style></head><body><ul id=\"list\">"+
+		"<li id=\"first\" class=\"active\" lang=\"en-US\"></li>"+
+		"<li id=\"second\" class=\"active\" lang=\"fr\"></li>"+
+		"</ul></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		selector, wantID string
+	}{
+		{"li:/**/lang(en-US)", "first"},
+		{"li:nth-child/**/(2n of .active)", "second"},
+		{"li:n/**/th-child(2n of .active)", "second"},
+		{"li:/**/IS(.active)", "first"},
+	} {
+		if got := findCSSMatch(doc.root, tc.selector); got == nil || attribute(got, "id") != tc.wantID {
+			t.Errorf("findCSSMatch(%q) = %v, want id=%s", tc.selector, got, tc.wantID)
+		}
+	}
+
+	rules := collectCSSRules(doc.root)
+	if len(rules) != 4 {
+		t.Fatalf("collectCSSRules() returned %d rules, want 4", len(rules))
+	}
+	list := findCSSMatch(doc.root, "#list")
+	first := findCSSMatch(doc.root, "#first")
+	second := findCSSMatch(doc.root, "#second")
+	if list == nil || first == nil || second == nil {
+		t.Fatal("pseudo-class comment fixture elements were not found")
+	}
+	listStyle := computeNodeStyle(list, rules)
+	firstStyle := computeNodeStyle(first, rules)
+	secondStyle := computeNodeStyle(second, rules)
+	if got := firstStyle["color"]; got != "red" {
+		t.Errorf(":/**/lang() color = %q, want red", got)
+	}
+	if got := secondStyle["background-color"]; got != "blue" {
+		t.Errorf(":nth-child/**/() background-color = %q, want blue", got)
+	}
+	if got := firstStyle["border-color"]; got != "green" || secondStyle["border-color"] != "green" {
+		t.Errorf(":/**/IS() border colors = %q and %q, want green", got, secondStyle["border-color"])
+	}
+	if got := listStyle["outline-color"]; got != "purple" {
+		t.Errorf(":/**/HAS() outline-color = %q, want purple", got)
+	}
+}
