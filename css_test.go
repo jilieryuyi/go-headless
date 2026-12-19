@@ -28268,3 +28268,30 @@ func TestCSSDirAutoFirstStrongTraversalWideDOM(t *testing.T) {
 		t.Errorf("wide first-strong direction = %q, want rtl", got)
 	}
 }
+
+
+func TestCSSFirstStrongInTextUnicodeClasses(t *testing.T) {
+	tests := []struct {
+		name  string
+		value string
+		want  string
+	}{
+		{name: "neutral prefix before Hebrew", value: "123 !!! \u05D0", want: "rtl"},
+		{name: "combining mark and Arabic-Indic digits before Hebrew", value: "\u0301\u0661\u0662 !!! \u05D0", want: "rtl"},
+		{name: "Arabic strong AL", value: "\u0627 English", want: "rtl"},
+		{name: "Arabic mathematical supplementary AL", value: "\U0001EE00 English", want: "rtl"},
+		{name: "supplementary-plane Adlam strong R", value: "\U0001E900 English", want: "rtl"},
+		{name: "supplementary-plane Deseret strong L", value: "\U00010400 שלום", want: "ltr"},
+		{name: "Latin before Arabic", value: "English \u0627", want: "ltr"},
+		{name: "Arabic before Latin", value: "\u0627 English", want: "rtl"},
+		{name: "neutral only", value: "123 !!! \u0301", want: ""},
+		{name: "empty", value: "", want: ""},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cssFirstStrongInText(tc.value); got != tc.want {
+				t.Errorf("cssFirstStrongInText(%q) = %q, want %q", tc.value, got, tc.want)
+			}
+		})
+	}
+}
