@@ -4722,10 +4722,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 480 — Resume var() fallback scanning after bad-string newlines
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Add LF/CR/form-feed bad-string newline cases inside var() fallback payloads.
-- [ ] Align function-end scanning, fallback argument splitting, dependency discovery, and runtime substitution.
-- [ ] Preserve escaped-newline behavior; keep tests in root `css_test.go`.
-- [ ] Record tests, vet, and exact-head CI; CI does not block Stage 481.
+- [x] Add LF/CR/form-feed bad-string newline cases inside var() fallback payloads.
+- [x] Align function-end scanning, fallback argument splitting, dependency discovery, and runtime substitution.
+- [x] Preserve escaped-newline behavior; tests remain in root `css_test.go`.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact test-head `bf8cdd0868daa40afce6d9b22c73334d84d01743`: Go [50430684218](https://github.com/jilieryuyi/go-headless/actions/runs/50430684218) queued; CSS fuzz [50430684194](https://github.com/jilieryuyi/go-headless/actions/runs/50430684194). CI does not block Stage 481.
 - Detailed record: [480-stage-2-css-var-fallback-bad-string-newline-recovery.md](development/480-stage-2-css-var-fallback-bad-string-newline-recovery.md).
