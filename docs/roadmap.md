@@ -4551,11 +4551,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Detailed record: [462-stage-2-css-deep-custom-property-dependency-chains.md](development/462-stage-2-css-deep-custom-property-dependency-chains.md).
 
 ### Stage 463 — Escaped identifiers in CSS custom-property dependency cycles
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Audit escaped function and custom-property identifier decoding in dependency extraction.
-- [ ] Test escaped custom-property references and escaped var() function names in cycle detection.
-- [ ] Test a non-cyclic escaped reference control.
-- [ ] Keep tests in root `css_test.go`; change `css.go` only for a demonstrated defect.
-- [ ] Run focused/full tests and vet; record exact test-head CI. CI does not block Stage 464.
+- [x] Audit escaped function and custom-property identifier decoding in dependency extraction.
+- [x] Add `TestCSSCustomPropertyCyclesRecognizeEscapedIdentifiers` for escaped custom-property references and escaped var() function names in cycle detection.
+- [x] Test a non-cyclic escaped reference control.
+- [x] Keep tests in root `css_test.go`; no implementation change was required.
+- [ ] Focused/full tests and vet not independently run; test-head `cba2c52983ecfdb286733204a82b7a9bcaa192a0`: Go queued [50428095837](https://github.com/jilieryuyi/go-headless/actions/runs/50428095837); CSS has relative-selector fuzz in_progress [50428095832](https://github.com/jilieryuyi/go-headless/actions/runs/50428095832). CI does not block Stage 464.
 - Detailed record: [463-stage-2-css-escaped-identifiers-in-cycle-detection.md](development/463-stage-2-css-escaped-identifiers-in-cycle-detection.md).
