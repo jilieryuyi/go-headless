@@ -9041,3 +9041,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Plan and progress: [Stage 774](development/774-stage-javascript-dom-collection-lookups.md).
 
 - [Stage 775 JavaScript element-tree navigation](development/775-stage-javascript-element-tree-navigation.md) — implemented read-only `parentElement`, `firstElementChild`, `lastElementChild`, `nextElementSibling`, `previousElementSibling`, and `childElementCount`; integration coverage is in `page_test.go`. Exact-head CI verification pending.
+
+ 
+## Stage 776 — Persistent Page.Eval JavaScript execution
+
+**Status: planned; implementation not started**
+
+- [ ] Retain a page-owned Goja runtime and DOM bridge across Eval calls; reset the realm on successful navigation.
+- [ ] Add `Page.Eval(ctx, source) (any, error)` with Go-value conversion, context interruption, execution bounds, and serialized runtime access.
+- [ ] Preserve navigation atomicity and OnLoad ordering; integrate Eval DOM mutations with OnChange.
+- [ ] Cover values, globals, scripts, DOM access, errors, cancellation, concurrency, and navigation lifecycle in colocated `page_test.go`.
+- [ ] Document lifecycle, supported semantics, limitations, and trusted-code security boundary.
+- Detailed plan: [776-stage-page-eval-persistent-javascript-runtime.md](development/776-stage-page-eval-persistent-javascript-runtime.md).
