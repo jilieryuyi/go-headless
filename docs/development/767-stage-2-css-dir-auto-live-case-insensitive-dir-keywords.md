@@ -25,4 +25,4 @@ The automatic-direction scan treats valid descendant `dir` values as boundaries.
 ## Progress
 - [x] Plan archived before implementation.
 - [x] Add case-insensitive direction keyword regression in test commit `2af78745f428d85d1c63b3456da92bd98ab713a3`.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50499934173](https://github.com/jilieryuyi/go-headless/actions/runs/50499934173) queued; CSS fuzz [50499934166](https://github.com/jilieryuyi/go-headless/actions/runs/50499934166) queued.
