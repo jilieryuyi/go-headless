@@ -9876,6 +9876,7 @@ func TestCSSVarBackedMarginShorthandExpandsAfterSubstitution(t *testing.T) {
 			#three { --spacing: 1px 2px 3px; margin: var(--spacing); }
 			#four { --spacing: 1px 2px 3px 4px; margin: var(--spacing); }
 			#fallback { margin: var(--missing, 5px 6px); }
+			#escaped { --spacing: 19px 20px; margin: \\76 ar(--spacing); }
 			#invalid { margin: var(--missing); }
 		</style></head><body>
 			<p id="one"></p><p id="two"></p><p id="three"></p><p id="four"></p>
@@ -9893,6 +9894,7 @@ func TestCSSVarBackedMarginShorthandExpandsAfterSubstitution(t *testing.T) {
 		{"three", [4]string{"1px", "2px", "3px", "2px"}},
 		{"four", [4]string{"1px", "2px", "3px", "4px"}},
 		{"fallback", [4]string{"5px", "6px", "5px", "6px"}},
+		{"escaped", [4]string{"19px", "20px", "19px", "20px"}},
 		{"invalid", [4]string{"0", "0", "0", "0"}},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
