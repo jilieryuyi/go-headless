@@ -1,6 +1,6 @@
 # Stage 645 — Checked, default, and indeterminate state functional selectors
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 ## Goal
 
@@ -8,11 +8,11 @@ Add integration regression coverage for checkedness, default form-control state,
 
 ## Plan
 
-- [ ] Add `TestCSSCheckedDefaultIndeterminateFunctionalSelectorsAndCascade` to root `css_test.go`.
-- [ ] Cover checked checkbox/radio and selected default option controls.
-- [ ] Cover indeterminate progress and radio-group states plus negative controls.
-- [ ] Exercise `:is()`, `:where()`, `:not()`, and `:has()` combinations.
-- [ ] Assert exact match sets, functional-selector specificity, serialization round-trip, and computed-style cascade.
+- [x] Add `TestCSSCheckedDefaultIndeterminateFunctionalSelectorsAndCascade` to root `css_test.go`.
+- [x] Cover checked checkbox/radio and selected default option controls.
+- [x] Cover indeterminate progress and radio-group states plus negative controls.
+- [x] Exercise `:is()`, `:where()`, `:not()`, and `:has()` combinations.
+- [x] Assert exact match sets, functional-selector specificity, serialization round-trip, and computed-style cascade.
 - [ ] Run focused CSS tests, Go test/vet matrix, and bounded CSS fuzz CI; record failures and continue the next increment.
 
 ## File placement
@@ -22,6 +22,11 @@ Add integration regression coverage for checkedness, default form-control state,
 - `docs/development/000-development-plan.md` — cumulative plan.
 - `docs/roadmap.md` — roadmap.
 
+## Implementation commit
+
+- Test commit: `4a3b09221cb004d1786ef5d35f65eda4094205a4`.
+- No production change; this stage exercises existing checked/default/indeterminate matching through functional and relative selectors.
+
 ## Validation
 
-Pending implementation and exact-head CI.
+Exact-head Go and CSS fuzz CI pending.
