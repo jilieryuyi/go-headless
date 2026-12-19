@@ -14,10 +14,10 @@ Verify CSS attribute selector string values survive canonical serialization and 
 
 ## Progress
 - [x] Plan archived before implementation.
-- [ ] Add colocated string-value round-trip matrix tests.
-- [ ] Verify matching, flags, and specificity before/after serialization.
-- [ ] Verify computed-style cascade winners remain stable.
-- [ ] Correct serialization only if a regression demonstrates a defect.
+- [x] Added `TestCSSAttributeStringValueRoundTripEscapes` in root `css_test.go`.
+- [x] Covered escaped single/double quotes, backslashes, hex escapes with terminator whitespace, escaped newline continuation, Unicode code-point and literal Unicode values, tab control escapes, and explicit `i`/`s` flags.
+- [x] Verified original and round-tripped selectors match, retain specificity, and produce the same computed-style declaration.
+- [x] No serialization defect demonstrated by the reviewed cases; no production change required.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results; failures or queue delays do not block Stage 597.
 
 ## Acceptance
@@ -27,4 +27,4 @@ Verify CSS attribute selector string values survive canonical serialization and 
 - Specificity and computed-style winners remain unchanged.
 
 ## Status
-PLANNED.
+ROUND-TRIP REGRESSION COVERAGE COMMITTED; NO PRODUCTION CHANGE REQUIRED; CI VALIDATION PENDING.
