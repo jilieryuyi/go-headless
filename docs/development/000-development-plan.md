@@ -4014,3 +4014,16 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Run focused/full Go tests and vet where available.
 - [x] Triggered Go [50441071052](https://github.com/jilieryuyi/go-headless/actions/runs/50441071052) and CSS Fuzz [50441071028](https://github.com/jilieryuyi/go-headless/actions/runs/50441071028); both queued at last check.
 - Detailed record: [519-stage-2-css-selector-list-string-recovery.md](519-stage-2-css-selector-list-string-recovery.md).
+
+
+## Incremental development plan — Stage 520
+
+### Stage 520 — Escaped delimiters in nested selector-list parsing
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Escaped identifier commas remain within their selector branch.
+- [x] Nested `:is()` / `:not()` commas do not split outer selector lists.
+- [x] Escaped quote and comma inside nested attribute selectors are covered.
+- [x] Asserted `splitCSS` boundaries and top-level parsed selector count.
+- [ ] Verify exact-commit CI jobs; workflow lookup for `3bd288d4ed5ebad52c009b7005c08ad8eec1c780` did not yet return runs.
+- Detailed record: [520-stage-2-css-escaped-nested-selector-delimiters.md](520-stage-2-css-escaped-nested-selector-delimiters.md).
