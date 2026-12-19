@@ -10426,7 +10426,7 @@ func TestCSSVarCommentsInsideArgumentNamesAreIgnored(t *testing.T) {
 	}{
 		{name: "leading name comment", input: "var(/* leading */ --theme)", want: "teal"},
 		{name: "trailing name comment", input: "var(--theme /* trailing */, red)", want: "teal"},
-		{name: "comment between escaped name fragments", input: `var(--th/* join */\\65 me)`, want: "teal"},
+		{name: "comment between escaped name fragments", input: `var(--th/* join */\65 me)`, want: "teal"},
 		{name: "missing name with comment before comma", input: "var(--missing /* note */, blue)", want: "blue"},
 		{name: "comment at fallback start", input: "var(--missing, /* fallback */ var(--theme))", want: "teal"},
 	}
@@ -10443,5 +10443,24 @@ func TestCSSVarCommentsInsideArgumentNamesAreIgnored(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+
+func TestCSSVarCommentRemovalPreservesStringsAndEscapedCommentMarkers(t *testing.T) {
+	input := `var(--missing, "/* var(--ignored) */")`
+	got, ok := resolveCSSVariables(input, map[string]string{}, nil)
+	want := `"/* var(--ignored) */"`
+	if !ok || got != want {
+		t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", input, got, ok, want)
+	}
+	refs := cssCustomPropertyReferences(input)
+	if len(refs) != 1 || refs[0] != "--missing" {
+		t.Errorf("cssCustomPropertyReferences(%q) = %#v, want only --missing", input, refs)
+	}
+
+	escaped := `\/* escaped opener *\/`
+	if got := removeCSSComments(escaped); got != escaped {
+		t.Errorf("removeCSSComments(%q) = %q, want escaped comment markers preserved", escaped, got)
 	}
 }
