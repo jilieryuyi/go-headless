@@ -2611,7 +2611,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 269 — Contenteditable `:read-write` / `:read-only` boundaries
 
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Match editable roots and inherited descendants from `contenteditable` state.
 - [x] Respect explicit false boundaries and nested true overrides.
@@ -4324,7 +4324,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 440 — CSS variable-backed border shorthand escaped CSS-wide keyword boundaries
 **Status: PLANNED**
 
-- [ ] Cover escaped `inherit`, `initial`, `unset`, `revert`, and `revert-layer` in direct, variable, and fallback values.
-- [ ] Ensure mixed escaped CSS-wide keyword plus width candidates never expand border-width longhands.
-- [ ] Keep tests in root `css_test.go`; fix only demonstrated classification gaps. CI does not block Stage 441.
+- [x] Add `TestCSSVarBorderShorthandRejectsEscapedCSSWideKeywordComponents` in root `css_test.go` for all five CSS-wide keywords across direct declarations, custom properties, and nested fallbacks.
+- [x] Fix `isCSSWideKeywordComponent` to decode CSS escapes before case-insensitive keyword classification.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head Go CI [50424735954](https://github.com/jilieryuyi/go-headless/actions/runs/50424735954) and CSS fuzz [50424735878](https://github.com/jilieryuyi/go-headless/actions/runs/50424735878) are queued for test commit `8827306a0d6852db25761aef82570fd6fd1d5c2f`. CI does not block Stage 441.
 - Detailed record: [440-stage-2-css-var-border-escaped-css-wide-keywords.md](development/440-stage-2-css-var-border-escaped-css-wide-keywords.md).
