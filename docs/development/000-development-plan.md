@@ -6785,7 +6785,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep CSS tests in root css_test.go; production changes require a reproduced defect.
 - [x] Added argument normalization tests in root css_test.go (commit ee78ba8e118d1dac98c68bc4e8c9a4c713e9e770); parser behavior passed without production changes.
 - [x] Go Test/Vet run 50489470918 passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz run 50489470936 remains in progress.
+- [ ] CSS fuzz [50489704550](https://github.com/jilieryuyi/go-headless/actions/runs/50489704550) remains in progress.
 - Detailed record: [725-stage-2-css-dir-argument-normalization.md](725-stage-2-css-dir-argument-normalization.md).
 
 
@@ -6806,3 +6806,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 726 validation update
 - [x] Go Test/Vet [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750) passed on Ubuntu, macOS, and Windows.
 - [ ] CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) remains in progress.
+
+
+### Stage 725 exact-head validation
+- [x] Go Test/Vet [50489704472](https://github.com/jilieryuyi/go-headless/actions/runs/50489704472) passed on Ubuntu, macOS, and Windows for both Stage 725 test increments.
+- [ ] CSS fuzz [50489704550](https://github.com/jilieryuyi/go-headless/actions/runs/50489704550) remains in progress.
