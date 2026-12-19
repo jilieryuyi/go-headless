@@ -19,7 +19,7 @@ Protect custom-property dependency graph traversal against deep acyclic chains a
 - [x] Add `TestCSSDeepCustomPropertyDependencyChains` in root `css_test.go`, generating 256-node acyclic chains ending in a concrete value and in a missing-reference fallback.
 - [x] No implementation change indicated by the audit; the explicit-stack graph walk and current substitution handled the designed boundary at source-review level.
 - [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
-- [x] Test commit `271198429a27376904cf26a1b9d05cecf5da04c8` checked; workflow runs: CSS has relative-selector fuzz queued [50428000176](https://github.com/jilieryuyi/go-headless/actions/runs/50428000176); Go queued [50428000118](https://github.com/jilieryuyi/go-headless/actions/runs/50428000118).
+- [x] Corrected test-head `91644f9c4e5143706295b74a726fed2d13e25ded` (uses established color values): CSS has relative-selector fuzz queued [50428036766](https://github.com/jilieryuyi/go-headless/actions/runs/50428036766); Go queued [50428036787](https://github.com/jilieryuyi/go-headless/actions/runs/50428036787).
 
 ## Status
 
