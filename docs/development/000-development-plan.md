@@ -3507,10 +3507,11 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stage 444
 
 ### Stage 444 — CSS variable-backed shorthand cascade specificity and stylesheet order
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [ ] Test higher/lower specificity conflicts between variable-backed shorthands and longhands.
-- [ ] Test equal-specificity ordering across multiple style blocks in both directions.
-- [ ] Test `!important` interactions while preserving declaration metadata.
-- [ ] Keep tests in root `css_test.go`; CI does not block Stage 445.
+- [x] Add `TestCSSVarBackedShorthandCascadeSpecificityAndStylesheetOrder` in root `css_test.go`.
+- [x] Cover stronger longhand and stronger shorthand specificity, equal-specificity ordering across separate style blocks in both directions, and important shorthand/longhand conflicts.
+- [x] Audit confirms expanded candidates carry `important`, `specificity`, `order`, and `declarationOrder`; no implementation defect demonstrated, so no `css.go` change.
+- [ ] Focused/full tests and vet: not independently run in this environment.
+- [ ] Exact test-head CI: [Go 50425416035](https://github.com/jilieryuyi/go-headless/actions/runs/50425416035) queued. CI does not block Stage 445.
 - Detailed record: [444-stage-2-css-var-shorthand-cascade-specificity-stylesheet-order.md](development/444-stage-2-css-var-shorthand-cascade-specificity-stylesheet-order.md).
