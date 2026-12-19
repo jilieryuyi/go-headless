@@ -3192,7 +3192,7 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 ### Stage 389 — Tokenize escaped namespace URL function names
 
 - [x] Audit literal-only URL function detection and identify escaped function-name incompatibility.
-- [ ] Recognize URL functions using decoded CSS identifier tokens.
-- [ ] Add colocated escaped-function and lookalike regressions in `css_test.go`.
-- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing; CI does not block Stage 390.
+- [x] Recognize URL functions using decoded CSS identifier tokens (`70333f2`, scanner correction `81120c1`).
+- [x] Add colocated escaped-function and lookalike regressions in `css_test.go` (`63d653f`).
+- [ ] Verify tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `63d653f076af0b6ec4584f1264ff3c4b182b15b6`; CI does not block Stage 390.
 - Detailed record: [389-stage-2-css-namespace-url-function-tokenization.md](389-stage-2-css-namespace-url-function-tokenization.md).
