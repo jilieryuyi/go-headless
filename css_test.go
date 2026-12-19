@@ -13257,3 +13257,36 @@ func TestCSSVarFallbackPreservesNestedFunctionAcrossCommentedDelimiters(t *testi
 		}
 	}
 }
+
+
+func TestCSSUnterminatedCommentsDoNotCloseVarFunctionsOrCreateEdges(t *testing.T) {
+	input := `var(--broken, fn(1, 2) /* unterminated ) ] } , --looks-like-a-reference */`
+	open := strings.IndexByte(input, '(')
+	if got := findCSSFunctionEnd(input, open); got != -1 {
+		t.Errorf("findCSSFunctionEnd() = %d, want -1 for unterminated comment", got)
+	}
+	if refs := cssCustomPropertyReferences(input); len(refs) != 0 {
+		t.Errorf("cssCustomPropertyReferences() = %#v, want no references from unterminated function", refs)
+	}
+
+	custom := map[string]string{
+		"--broken": "var(--missing /* unterminated ) ] }",
+		"--dependent": "var(--broken, lime)",
+		"--safe": "teal",
+		"--quoted": `"/* unterminated-looking comment ) */"`,
+	}
+	for _, tc := range []struct {
+		input string
+		want string
+	}{
+		{input: "var(--broken, red)", want: "red"},
+		{input: "var(--dependent)", want: "lime"},
+		{input: "var(--safe)", want: "teal"},
+		{input: "var(--quoted)", want: `"/* unterminated-looking comment ) */"`},
+	} {
+		got, ok := resolveCSSVariables(tc.input, custom, nil)
+		if !ok || got != tc.want {
+			t.Errorf("resolveCSSVariables(%q) = (%q, %v), want (%q, true)", tc.input, got, ok, tc.want)
+		}
+	}
+}
