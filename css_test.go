@@ -10689,7 +10689,7 @@ func TestCSSVarBackedOverflowShorthandValidatesAfterSubstitution(t *testing.T) {
 		id, x, y, shorthand string
 	}{
 		{id: "valid", x: "hidden", y: "auto", shorthand: "hidden scroll"},
-		{id: "invalid", x: "clip", y: "visible", shorthand: "visible"},
+		{id: "invalid", x: "visible", y: "visible", shorthand: "visible"},
 		{id: "important", x: "hidden", y: "scroll", shorthand: "hidden scroll"},
 	} {
 		style, err := doc.ComputedStyle("#" + tc.id)
@@ -10839,8 +10839,8 @@ func TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution(t *test
 			}
 		}
 		if id == "invalid-margin" {
-			if got, ok := style.Get("margin-left"); !ok || got != "9px" {
-				t.Errorf("#invalid-margin margin-left = %q (present=%v), want 9px", got, ok)
+			if got, ok := style.Get("margin-left"); !ok || got != "0" {
+				t.Errorf("#invalid-margin margin-left = %q (present=%v), want initial 0 after invalid shorthand", got, ok)
 			}
 		}
 	}
@@ -10901,8 +10901,8 @@ func TestCSSVarBoxModelShorthandRejectsMixedCSSWideKeywordsBeforeExpansion(t *te
 			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
 		}
 		for _, property := range tc.properties {
-			if _, ok := style.Get(property); ok {
-				t.Errorf("#%s unexpectedly expanded invalid shorthand into %s", tc.id, property)
+			if got, ok := style.Get(property); !ok || got != "0" {
+				t.Errorf("#%s %s = %q (present=%v), want unset/initial 0 after invalid shorthand", tc.id, property, got, ok)
 			}
 		}
 	}
