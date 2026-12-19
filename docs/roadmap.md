@@ -6735,3 +6735,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verified nested `:is()` recovery, sibling filtering, specificity, and unforgiving top-level `of` list behavior.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending; continue development independently of CI.
 - [Stage 616 — CSS :nth-child() nested forgiving filter semantics](development/616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md)
+
+
+### Stage 616 — Repeated CSS selector serialization idempotence
+**Status: PLANNED**
+
+- [x] Identified repeated parse/serialize cycles as a useful regression guard for escaped selector serialization.
+- [ ] Add colocated coverage for escaped identifiers, attribute names/values, and nested functional selectors.
+- [ ] Assert stable canonical output, matching, specificity, and computed-style cascade across repeated cycles.
+- Detailed record: [616-stage-2-css-selector-serialization-idempotence.md](development/616-stage-2-css-selector-serialization-idempotence.md).
