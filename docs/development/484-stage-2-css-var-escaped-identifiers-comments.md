@@ -15,12 +15,13 @@ Ensure CSS hexadecimal escapes and comments are processed in the correct order w
 
 ## Progress
 
-- [ ] Add regression cases for escaped `var` identifiers interleaved with comments.
-- [ ] Correct any scanner mismatch demonstrated by the tests.
-- [ ] Validate nested fallback/dependency behavior with the same escaped identifier forms.
-- [ ] Record focused/full tests and vet where available.
-- [ ] Record exact-head Go and CSS fuzz CI results.
+- [x] Added regression cases for `v\\61/**/r(...)`, `v/**/\\61r(...)`, an escaped custom-property name, and a hexadecimal escape with its whitespace terminator.
+- [x] Verified function-open recognition, `containsCSSVarFunction`, dependency references, and runtime substitution across the escaped forms.
+- [x] Added rejection coverage for an escaped newline in a function identifier.
+- [x] Existing shared scanner preserves the raw CSS escape spelling while eliding comments, then decodes the assembled identifier; no implementation change was needed after the cross-path tests.
+- [ ] Focused/full tests and vet not independently run in this environment.
+- [ ] Exact-head Go and CSS fuzz CI results pending.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
