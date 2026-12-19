@@ -4786,3 +4786,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Record exact-head CI independently; CI does not block Stage 486.
 - Detailed record: [485-stage-2-css-var-commented-identifiers-computed-style.md](development/485-stage-2-css-var-commented-identifiers-computed-style.md).
+
+
+### Stage 486 — Validate fallback-only cycles across inheritance and local overrides
+**Status: PLANNED**
+
+- [ ] Cover nested fallback-only cycle edges through multi-level computed-style inheritance.
+- [ ] Verify inherited recovery, descendant overrides, and sibling isolation.
+- [ ] Keep CSS tests beside implementation in root `css_test.go`.
+- [ ] Record validation and exact-head CI independently; CI does not block Stage 487.
+- Detailed record: [486-stage-2-css-fallback-cycle-inheritance-overrides.md](development/486-stage-2-css-fallback-cycle-inheritance-overrides.md).
