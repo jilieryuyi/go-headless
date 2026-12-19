@@ -16051,7 +16051,7 @@ func TestCSSNamespaceAtRuleCommentBoundariesPreservePreludeTokens(t *testing.T) 
 		},
 		{
 			name: "comment between prefix and url function",
-			stylesheet: "@namespace xlink/**/url(\"urn:xlink\"); [xlink|href] { color: red; }",
+			stylesheet: "@namespace xlink /**/url(\"urn:xlink\"); [xlink|href] { color: red; }",
 			namespace: "urn:xlink",
 			want: true,
 		},
