@@ -44,12 +44,16 @@ func (p *Page) RenderConfig() RenderConfig {
 
 // Navigate requests a URL and replaces the page's document with the parsed HTML response.
 // Non-2xx HTTP responses are still parsed and exposed; callers can inspect StatusCode.
-// For a navigation that commits successfully, OnRequest runs after the response is
-// received, script-generated DOM changes are notified after commit, and OnLoad runs
-// after those OnChange notifications. A request may emit OnRequest and later fail or
-// be superseded; failed/superseded candidates do not emit OnChange or OnLoad.
-// Caller cancellation errors wrap ctx.Err(), so errors.Is can identify Canceled
-// or DeadlineExceeded. Supersession returns a distinct navigation error.
+// OnRequest runs after the response is received and before the candidate document
+// commits. Script-generated DOM changes are notified after commit, then OnLoad runs
+// after those OnChange notifications. The commit is the success boundary: once this
+// navigation commits, Navigate returns nil even if an OnChange or OnLoad callback
+// synchronously starts a newer navigation. Such a post-commit navigation does not
+// retroactively fail the already committed call. Conversely, a replacement started
+// from OnRequest supersedes the still-uncommitted candidate, so that older Navigate
+// returns a supersession/cancellation error and does not commit its candidate. Failed
+// candidates do not emit OnChange or OnLoad. Caller cancellation errors wrap ctx.Err(),
+// so errors.Is can identify Canceled or DeadlineExceeded.
 func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if p == nil || p.client == nil {
 		return errors.New("goheadless: page is not initialized")
