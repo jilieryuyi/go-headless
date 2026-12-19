@@ -1,6 +1,6 @@
 # Stage 724 — CSS :dir() first-strong traversal and bidi formatting controls
 
-**Status: PLAN ARCHIVED — regression tests in progress**
+**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz pending**
 
 ## Context
 
@@ -33,11 +33,12 @@ Reference: [WHATWG HTML — text node directionality and contained text auto dir
 - [x] Archived Stage 724 plan before implementation.
 - [x] Add first-strong ordering, neutral-node traversal, and bidi-control regressions in root `css_test.go` (commit `f4aeb515c8d2ac432943c48b92df19c1088ddfca`).
 - [x] No production change was required; current first-strong traversal already follows the tested tree-order behavior.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz results.
+- [x] Go Test/Vet run `50489079467` passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz run `50489079461` remains in progress.
 
 CI failures or delays do not block unrelated development increments.
 
 
 ## Validation
-- [ ] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows.
-- [ ] Bounded CSS fuzz.
+- [x] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows in run `50489079467`.
+- [ ] Bounded CSS fuzz in run `50489079461`.
