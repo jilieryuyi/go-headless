@@ -1,0 +1,34 @@
+# Stage 712 — HTML enumerated attribute operator case matching
+
+**Status: IN PROGRESS — plan archived before implementation**
+
+## Context
+
+The CSS attribute matcher applies ASCII-insensitive value comparison by default to HTML enumerated attributes and honors explicit `i` and `s` modifiers. Existing coverage verifies this mainly with exact-value selectors. This stage extends the regression surface across the complete attribute-operator set and checks the computed cascade, while ensuring the default HTML behavior does not leak into foreign-content attributes.
+
+## Scope and acceptance criteria
+
+- [ ] Exercise `=`, `~=`, `|=`, `^=`, `$=`, and `*=` against HTML enumerated attributes with mixed-case values.
+- [ ] Verify explicit `s` disables the HTML default folding and explicit `i` remains enabled.
+- [ ] Verify ordinary non-enumerated HTML attributes remain case-sensitive without `i`.
+- [ ] Verify SVG/foreign-content attributes remain case-sensitive without `i`.
+- [ ] Verify the expected declarations survive the integrated cascade.
+- [ ] Keep all CSS tests in root `css_test.go`; change `css.go` only if a test demonstrates a defect.
+- [ ] Track exact-head Go test/vet and CSS fuzz independently; neither blocks continued development.
+
+## Implementation plan
+
+1. Recheck the HTML enumerated-attribute helper and current focused tests.
+2. Add a table-driven operator matrix to root `css_test.go`.
+3. Add negative controls for `s`, ordinary attributes, and foreign-content nodes.
+4. Run focused and repository-wide validation through CI.
+5. Correct production behavior only if the new regression matrix exposes a mismatch.
+6. Update the total plan, roadmap, and this stage record with commit and CI outcomes.
+
+## Progress
+
+- [x] Inspected current matcher and existing exact-value HTML enumerated-attribute coverage.
+- [x] Archived Stage 712 plan before implementation.
+- [ ] Add operator matrix and negative controls.
+- [ ] Review results; make minimal production correction only if required.
+- [ ] Record exact-head Go test/vet and fuzz results.
