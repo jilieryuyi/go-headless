@@ -1,6 +1,6 @@
 # Stage 636 — Structural sibling pseudo-classes with mixed node siblings
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; GO TESTS/VET PASSED; CSS FUZZ PENDING**
 
 ## Goal
 Lock down the element-only sibling semantics of `:first-child`, `:last-child`, `:only-child`, and their `of-type` counterparts when text and comment nodes are interleaved, including use inside `:has()` and functional selector lists.
