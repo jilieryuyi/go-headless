@@ -21567,3 +21567,61 @@ func TestCSSNthOfFiltersIgnoreNonElementSiblings(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSNthArgumentNormalizationIsIdempotent(t *testing.T) {
+	for _, source := range []string{
+		"odd",
+		"even",
+		"2n + 1",
+		"-n + 3",
+		"0n + 4",
+		"2n/**/ of .active, .featured",
+		`3 of :is(.active, [data-kind="a,b"])`,
+		"2n of ul > li.active",
+		`n/**/ of :where([title="of"], .selected)`,
+	} {
+		t.Run(source, func(t *testing.T) {
+			first, ok := normalizeCSSNthArgument(source)
+			if !ok {
+				t.Fatalf("normalizeCSSNthArgument(%q) rejected valid input", source)
+			}
+			second, ok := normalizeCSSNthArgument(first)
+			if !ok {
+				t.Fatalf("normalizing canonical output %q failed", first)
+			}
+			if second != first {
+				t.Errorf("normalization is not idempotent: first=%q second=%q", first, second)
+			}
+		})
+	}
+}
+
+func FuzzCSSNthArgumentNormalizationIdempotence(f *testing.F) {
+	for _, seed := range []string{
+		"odd",
+		"2n + 1",
+		"-n + 3",
+		"2n/**/ of .active",
+		`3 of :is(.active, [data-kind="a,b"])`,
+		"2n of ul > li.active",
+		"2n of ",
+		"2n/**/of .active",
+		`n of [title="of, n+1"]`,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, source string) {
+		if len(source) > 2048 {
+			t.Skip()
+		}
+		first, ok := normalizeCSSNthArgument(source)
+		if !ok {
+			return
+		}
+		second, secondOK := normalizeCSSNthArgument(first)
+		if !secondOK || second != first {
+			t.Fatalf("normalization is not idempotent for %q: first=%q second=%q valid=%v", source, first, second, secondOK)
+		}
+	})
+}
