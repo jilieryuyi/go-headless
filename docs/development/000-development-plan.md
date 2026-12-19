@@ -3928,3 +3928,17 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Record exact-head Go and CSS Fuzz outcomes for test commit `321c0864336b39b489f6acb4ae3a75e43a9d12aa`.
 - Detailed record: [513-stage-2-css-namespace-nth-of-filters.md](513-stage-2-css-namespace-nth-of-filters.md).
+
+
+## Incremental development plan — Stage 514
+
+### Stage 514 — Compose :has() with namespace-aware nth-child(of ...) filters
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Add :has() relative selectors containing :nth-child() and :nth-last-child() with namespace-aware of-clause filters.
+- [x] Cover nested :is(), :where(), and :not(), mixed SVG/MathML siblings, and wrong-namespace negatives.
+- [x] Verify specificity of nested :is() and :where() filter branches.
+- [x] Keep tests beside css.go in root css_test.go.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Record exact-head Go and CSS Fuzz outcomes for corrected test commit `c17a9b31c5ecc21f925492ff07d98fe0d4089546`.
+- Detailed record: [514-stage-2-css-has-nth-namespace-composition.md](514-stage-2-css-has-nth-namespace-composition.md).
