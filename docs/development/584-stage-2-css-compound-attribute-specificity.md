@@ -26,3 +26,9 @@ Verify attribute selector specificity adds correctly to other components in a co
 
 ## Status
 TESTS COMMITTED; CI STATUS PENDING; LOCAL TEST/VET NOT RUN.
+
+
+## CI snapshot
+- Go [50450753810](https://github.com/jilieryuyi/go-headless/actions/runs/50450753810): queued.
+- CSS relative-selector Fuzz [50450753880](https://github.com/jilieryuyi/go-headless/actions/runs/50450753880): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 585.
