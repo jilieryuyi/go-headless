@@ -8793,3 +8793,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go Test/Vet [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750) passed on all three platforms.
 - [x] CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) passed all five bounded steps.
 - Detailed record: [726-stage-2-css-dir-html-subtree-exclusions.md](development/726-stage-2-css-dir-html-subtree-exclusions.md).
+
+
+### Stage 725 exact-head validation
+- [x] Go Test/Vet [50489704472](https://github.com/jilieryuyi/go-headless/actions/runs/50489704472) passed on Ubuntu/macOS/Windows.
+- [ ] CSS fuzz [50489704550](https://github.com/jilieryuyi/go-headless/actions/runs/50489704550) remains in progress.
