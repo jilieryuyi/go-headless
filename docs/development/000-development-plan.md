@@ -4997,9 +4997,20 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 597
 
-- [x] Review CSS attribute selector serialization of nested namespace bindings and escaped local names.
-- [ ] Add colocated tests for multiple namespace aliases bound to the same URI across nested functional selector lists.
-- [ ] Verify canonical serialization retains semantic namespace identity even when source aliases differ.
-- [ ] Correct serialization only if a demonstrated round-trip regression exists.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 598.
-- Detailed record: [597-stage-2-css-namespace-alias-roundtrip.md](597-stage-2-css-namespace-alias-roundtrip.md).
+- [x] Reviewed CSS attribute selector serialization of nested namespace bindings and escaped local names.
+- [x] Added `TestCSSNamespaceAliasFunctionalRoundTripCascade` in root `css_test.go`.
+- [x] Covered multiple prefixes bound to one URI inside `:is()`, nested `:where()`, `:not()`, `:has()`, and `:nth-child(... of ...)`.
+- [x] Verified matching, specificity, and computed-style cascade before and after serialization.
+- [x] No namespace alias serialization defect demonstrated; no production change required.
+- [x] Detailed record: [597-stage-2-css-namespace-alias-roundtrip.md](597-stage-2-css-namespace-alias-roundtrip.md).
+- [ ] Inspect exact-head Go/CSS Fuzz CI and record local focused/full Go tests plus vet when available. CI failures or queue delays do not block Stage 598.
+
+
+## Incremental development plan — Stage 598
+
+- [ ] Audit CSS attribute selector normalization of escaped local names when namespace prefixes are escaped, aliases are redeclared, or default namespace bindings change between stylesheet rules.
+- [ ] Add colocated parse/serialize/parse tests proving each rule retains its namespace-binding snapshot and decoded local-name identity.
+- [ ] Cover escaped prefix aliases, same-URI aliases, prefix redeclarations, and default namespace changes without implicitly qualifying unprefixed attributes.
+- [ ] Verify matching, specificity, and computed-style cascade results before and after serialization.
+- [ ] Correct production behavior only when a regression test demonstrates a defect; archive results and inspect exact-head Go/CSS Fuzz CI. Failures or queue delays do not block Stage 599.
+- Detailed record: [598-stage-2-css-attribute-namespace-snapshot-roundtrip.md](598-stage-2-css-attribute-namespace-snapshot-roundtrip.md).
