@@ -26,3 +26,9 @@ Verify every attribute selector operator and namespace form contributes exactly 
 
 ## Status
 IMPLEMENTATION COMMITTED; CI QUEUED; LOCAL TEST/VET NOT RUN.
+
+
+## CI snapshot
+- Go [50450584824](https://github.com/jilieryuyi/go-headless/actions/runs/50450584824): queued.
+- CSS relative-selector Fuzz [50450584817](https://github.com/jilieryuyi/go-headless/actions/runs/50450584817): queued.
+- Exact-head validation remains pending; CI delay does not block Stage 583.
