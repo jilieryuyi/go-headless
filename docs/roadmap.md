@@ -8828,3 +8828,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 - [ ] Stage 731 — complete CSS `:dir(auto)` input type-state conformance matrix for value-derived and LTR-only states; verify case folding and invalid-type fallback. Record: [731-stage-2-css-dir-input-state-conformance.md](development/731-stage-2-css-dir-input-state-conformance.md).
+
+
+### Stage 731 — CSS :dir() independent of computed CSS direction
+- [x] Verify CSS `direction` declarations do not alter document-language directionality matching.
+- [x] Verify markup `dir=rtl` still matches `:dir(rtl)` under CSS `direction:ltr`.
+- [x] Verify computed CSS direction values continue to apply.
+- [ ] Exact-head Go Test/Vet and CSS fuzz pending.
+- Detailed record: [731-stage-2-css-dir-css-direction-independence.md](development/731-stage-2-css-dir-css-direction-independence.md).
