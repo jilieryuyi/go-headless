@@ -19,7 +19,7 @@ Reference: [WHATWG HTML — The dir attribute, foreign namespace rule and direct
 - [x] Correct Stage 719 tests that previously encoded foreign attributes as directionality boundaries.
 - [ ] Keep all CSS regression tests colocated in root `css_test.go`.
 - [x] Verify exact-head Go Test/Vet on Ubuntu, macOS, and Windows (run [50488734403](https://github.com/jilieryuyi/go-headless/actions/runs/50488734403)).
-- [ ] Bounded CSS fuzz run [50488734427](https://github.com/jilieryuyi/go-headless/actions/runs/50488734427) remains in progress.
+- [x] Bounded CSS fuzz [50488734427](https://github.com/jilieryuyi/go-headless/actions/runs/50488734427) completed successfully.
 
 ## Implementation plan
 
