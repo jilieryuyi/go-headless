@@ -3647,3 +3647,15 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [ ] Focused/full tests and vet not independently run in this environment.
 - [ ] Exact implementation/test head `e46e801e5677c5082c4cf3de76be14a72fb82293`: Go [50431606380](https://github.com/jilieryuyi/go-headless/actions/runs/50431606380) queued; CSS fuzz [50431606372](https://github.com/jilieryuyi/go-headless/actions/runs/50431606372). CI does not block Stage 484.
 - Detailed record: [483-stage-2-css-var-identifier-comment-elision.md](development/483-stage-2-css-var-identifier-comment-elision.md).
+
+
+## Incremental development plan — Stage 484
+
+### Stage 484 — Preserve escaped var identifiers across comment elision
+**Status: PLANNED**
+
+- [ ] Test hexadecimal escapes adjacent to embedded comments in `var` function identifiers.
+- [ ] Verify function recognition, dependency discovery, and runtime substitution agree.
+- [ ] Cover escaped custom-property names and invalid escape rejection.
+- [ ] Record validation and exact-head CI independently; CI does not block Stage 485.
+- Detailed record: [484-stage-2-css-var-escaped-identifiers-comments.md](development/484-stage-2-css-var-escaped-identifiers-comments.md).
