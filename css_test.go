@@ -20277,3 +20277,17 @@ func TestCSSNamespacedEscapedAttributeSelectorModifiers(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCSSAttributeSelectorRejectsInvalidUTF8DuringNormalization(t *testing.T) {
+	invalidQuoted := string(append([]byte(`[data-value="`), append([]byte{0xff}, []byte(`"]`)...)...))
+	invalidEscaped := string(append([]byte(`[data-value="\\`), append([]byte{0xff}, []byte(`"]`)...)...))
+	for _, selector := range []string{invalidQuoted, invalidEscaped} {
+		if got := parseSelectorList(selector); len(got) != 0 {
+			t.Errorf("parseSelectorList(%q) returned %d selectors, want 0", selector, len(got))
+		}
+		if matchesCSSCompound(&xhtml.Node{Type: xhtml.ElementNode, Data: "div"}, selector) {
+			t.Errorf("matchesCSSCompound accepted invalid UTF-8 selector %q", selector)
+		}
+	}
+}
