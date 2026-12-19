@@ -12,6 +12,7 @@ import (
 
 	xhtml "golang.org/x/net/html"
 	"golang.org/x/text/language"
+	"golang.org/x/text/unicode/bidi"
 )
 
 // ComputedStyle contains the supported, cascaded CSS property values for an element.
@@ -2174,6 +2175,14 @@ func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespa
     ranges, valid := parseCSSLanguageRanges(selector[i+1:end])
     if !valid || !matchesCSSLanguage(node, ranges) { return false }
     i = end + 1
+   } else if name == "dir" {
+    if i >= len(selector) || selector[i] != '(' { return false }
+    end := findCSSFunctionEnd(selector, i)
+    if end < 0 { return false }
+    argument, valid := decodeCSSIdentifier(trimCSSWhitespace(selector[i+1:end]))
+    argument = asciiLower(argument)
+    if !valid || argument != "ltr" && argument != "rtl" || !matchesCSSDirection(node, argument) { return false }
+    i = end + 1
    } else if name == "has" {
     if i >= len(selector) || selector[i] != '(' { return false }
     end := findCSSFunctionEnd(selector, i)
@@ -2468,6 +2477,99 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 		}
 	}
 	return false
+}
+
+
+// matchesCSSDirection resolves the inherited directionality of a node for
+// the CSS :dir() pseudo-class. The first strong bidi character determines
+// dir=auto; elements without an explicit direction default to ltr.
+func matchesCSSDirection(node *xhtml.Node, wanted string) bool {
+	return cssResolvedDirection(node) == wanted
+}
+
+func cssResolvedDirection(node *xhtml.Node) string {
+	for current := node; current != nil; current = current.Parent {
+		if current.Type != xhtml.ElementNode {
+			continue
+		}
+		for _, attr := range current.Attr {
+			if attr.Namespace != "" {
+				continue
+			}
+			isDir := current.Namespace == "" && asciiLower(attr.Key) == "dir" ||
+				current.Namespace != "" && attr.Key == "dir"
+			if !isDir {
+				continue
+			}
+			switch asciiLower(trimCSSWhitespace(attr.Val)) {
+			case "ltr":
+				return "ltr"
+			case "rtl":
+				return "rtl"
+			case "auto":
+				return cssFirstStrongDirection(current)
+			default:
+				// Invalid values do not override an inherited direction.
+			}
+			break
+		}
+	}
+	return "ltr"
+}
+
+func cssFirstStrongDirection(node *xhtml.Node) string {
+	if node == nil {
+		return "ltr"
+	}
+	if asciiLower(node.Data) == "input" {
+		for _, attr := range node.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "value" {
+				if direction := cssFirstStrongInText(attr.Val); direction != "" {
+					return direction
+				}
+				return "ltr"
+			}
+		}
+		return "ltr"
+	}
+	var visit func(*xhtml.Node) string
+	visit = func(current *xhtml.Node) string {
+		if current == nil {
+			return ""
+		}
+		if current.Type == xhtml.TextNode {
+			return cssFirstStrongInText(current.Data)
+		}
+		if current.Type == xhtml.ElementNode {
+			switch asciiLower(current.Data) {
+			case "script", "style":
+				return ""
+			}
+		}
+		for child := current.FirstChild; child != nil; child = child.NextSibling {
+			if direction := visit(child); direction != "" {
+				return direction
+			}
+		}
+		return ""
+	}
+	if direction := visit(node); direction != "" {
+		return direction
+	}
+	return "ltr"
+}
+
+func cssFirstStrongInText(value string) string {
+	for _, r := range value {
+		class := bidi.LookupRune(r).Class()
+		switch class {
+		case bidi.L:
+			return "ltr"
+		case bidi.R, bidi.AL:
+			return "rtl"
+		}
+	}
+	return ""
 }
 
 // canonicalizeCSSLanguageRange canonicalizes a complete range directly. For
