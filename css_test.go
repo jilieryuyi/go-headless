@@ -12898,3 +12898,52 @@ func TestCSSCustomPropertyCyclesRecognizeEscapedIdentifiers(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSMultipleCustomPropertyCycleComponentsAreIsolated(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#multi-cycle-parent {
+				--a: amber;
+				--b: blue;
+				--c: coral;
+				--d: darkgreen;
+				--source: orange;
+			}
+			#multi-cycle-child {
+				--a: var(--b) var(--c);
+				--b: var(--a);
+				--c: var(--d);
+				--d: var(--c);
+				--from-first-cycle: var(--a, lime);
+				--from-second-cycle: var(--c, teal);
+				--independent: var(--source);
+				color: var(--from-first-cycle);
+				background-color: var(--from-second-cycle);
+			}
+		</style></head><body>
+			<div id="multi-cycle-parent"><p id="multi-cycle-child"></p></div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#multi-cycle-child")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--a": "amber",
+		"--b": "blue",
+		"--c": "coral",
+		"--d": "darkgreen",
+		"--from-first-cycle": "lime",
+		"--from-second-cycle": "teal",
+		"--independent": "orange",
+		"color": "lime",
+		"background-color": "teal",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
