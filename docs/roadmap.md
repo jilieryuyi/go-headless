@@ -7735,9 +7735,22 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ## Stage 676 — Forgiving :is() recovery inside unforgiving :has()
-- [ ] Cover a valid :has() relative selector whose nested :is() discards an invalid :not() alternative while retaining a matching branch.
-- [ ] Verify nested :is() specificity is calculated from surviving valid alternatives, including a valid unmatched ID branch.
-- [ ] Cover a separate :has() argument with an invalid direct relative-list branch and assert the unforgiving outer :has() selector is rejected rather than partially retained.
-- [ ] Assert matching, computed-style cascade, and serialization round-trip for the recovered valid selector.
-- [ ] Keep all cases in root css_test.go with the existing :has() and functional-selector tests.
+- [x] Covered nested :has() / :is() forgiving recovery with a discarded invalid :not() alternative and surviving matching branch.
+- [x] Verified nested :is() specificity uses surviving valid alternatives, including a valid unmatched ID branch; discarded invalid ID specificity is excluded.
+- [x] Existing adjacent TestCSSHasForgivingRelativeSelectorList coverage already verifies invalid direct relative-list branches reject the unforgiving outer :has() selector.
+- [x] Added matching, computed-style cascade, and serialization round-trip assertions across invalid-branch positions.
+- [x] Kept all cases in root css_test.go with the existing :has() and functional-selector tests.
 - [ ] Track exact-head Go and fuzz workflows independently; CI delays/failures do not block the next stage.
+
+
+### Stage 675 CI result
+- [x] Exact-head Go run 50467999802 on 18b0149daccbfb428d144fc9d897532c9c7bd14f passed test and vet on Ubuntu, macOS, and Windows.
+- [ ] Exact-head CSS fuzz run 50468000770: relative-selector fuzz passed; comment-removal fuzz was still running at last inspection, later stages pending.
+
+### Stage 676 implementation checkpoint
+- [x] Added branch-order coverage for nested forgiving :is() alternatives inside :has(), with invalid high-specificity :not() branches first, middle, and last.
+- [x] Verified valid unmatched ID alternatives still determine :is() maximum specificity, while discarded invalid ID specificity never leaks into :has().
+- [x] Added matching, computed-style cascade, and serialization round-trip assertions.
+- [x] Kept tests in root css_test.go alongside existing CSS functional-selector coverage.
+- [x] Test implementation committed as 616495f2f87228173773e73d2aba0c74bcbe3988.
+- [ ] Exact-head Go test/vet and fuzz results pending; continue development independently of CI.
