@@ -23412,3 +23412,102 @@ func TestCSSIndeterminateRadioGroupOwnershipBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSFilteredNthChildSelectorLists verifies that the optional selector list
+// filters sibling positions before applying the An+B formula.
+func TestCSSFilteredNthChildSelectorLists(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		li:nth-child(2n of .eligible, .special) { color: red; }
+		li:nth-last-child(2 of .eligible, .special) { outline-color: green; }
+		#four:nth-child(3 of ul > li.eligible) { background-color: lavender; }
+	</style></head><body>
+		<ul id="items">
+			<li id="one" class="eligible">one</li>
+			<li id="skip-one" class="other">skip</li>
+			<li id="two" class="eligible">two</li>
+			<li id="three" class="special">three</li>
+			<li id="four" class="eligible">four</li>
+			<li id="skip-two" class="other">skip</li>
+		</ul>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct {
+		selector string
+		wantIDs map[string]bool
+		wantSpecificity cssSpecificity
+	}{
+		{
+			selector: `li:nth-child(2n of .eligible, .special)`,
+			wantIDs: map[string]bool{"two": true, "four": true},
+			wantSpecificity: cssSpecificity{classes: 2, types: 1},
+		},
+		{
+			selector: `li:nth-last-child(2 of .eligible, .special)`,
+			wantIDs: map[string]bool{"three": true},
+			wantSpecificity: cssSpecificity{classes: 2, types: 1},
+		},
+		{
+			selector: `#four:nth-child(3 of ul > li.eligible)`,
+			wantIDs: map[string]bool{"four": true},
+			wantSpecificity: cssSpecificity{ids: 1, classes: 2, types: 3},
+		},
+	}
+	ids := []string{"one", "skip-one", "two", "three", "four", "skip-two"}
+	for _, tc := range cases {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+		}
+		selector := rules[0].selectors[0]
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity {
+			t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity)
+		}
+		for _, id := range ids {
+			node := findCSSMatch(doc.root, "#"+id)
+			if node == nil { t.Fatalf("missing fixture #%s", id) }
+			if got, want := selector.matches(node), tc.wantIDs[id]; got != want {
+				t.Errorf("%q matched #%s = %v, want %v", tc.selector, id, got, want)
+			}
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+			t.Fatalf("round-trip selector %q did not parse", serialized)
+		}
+		if got := selectorSpecificity(roundTrip[0].selectors[0]); got != tc.wantSpecificity {
+			t.Errorf("round-trip %q specificity = %+v, want %+v", serialized, got, tc.wantSpecificity)
+		}
+		for _, id := range ids {
+			node := findCSSMatch(doc.root, "#"+id)
+			if got, want := roundTrip[0].selectors[0].matches(node), tc.wantIDs[id]; got != want {
+				t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want)
+			}
+		}
+	}
+
+	for _, selector := range []string{
+		`li:nth-child(2n of)`,
+		`li:nth-child(2n of .eligible,)`,
+		`li:nth-child(2n of .eligible >)`,
+		`li:nth-last-child(2 of .eligible,, .special)`,
+	} {
+		if got := findCSSMatch(doc.root, selector); got != nil {
+			t.Errorf("invalid filtered nth selector %q matched #%s", selector, attribute(got, "id"))
+		}
+	}
+
+	for _, tc := range []struct{ selector, property, want string }{
+		{"#two", "color", "red"},
+		{"#four", "color", "red"},
+		{"#three", "outline-color", "green"},
+		{"#four", "background-color", "lavender"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+}
