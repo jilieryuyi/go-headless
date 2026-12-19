@@ -3310,3 +3310,12 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Fix parser defects revealed by tests; document that import resource fetching is outside this parser-level stage.
 - [ ] Record exact-head Go CI, CSS fuzz, full tests, and vet. CI does not block Stage 402.
 - Detailed record: [401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md](401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md).
+
+
+### Stage 401 — CSS namespace prelude and at-rule boundaries
+
+- [x] Audit `parseCSS` handling of `@import`, `@namespace`, and block at-rules.
+- [x] Add import-ordering, block at-rule boundary, and per-rule namespace snapshot regressions in root `css_test.go` (`ed0520b`).
+- [x] Existing parser prelude handling and per-rule binding copies satisfy these regression expectations; no implementation change was required. This parser stage does not implement network fetching of imported stylesheets.
+- [ ] Verify Go CI [50418880083](https://github.com/jilieryuyi/go-headless/actions/runs/50418880083) and CSS fuzz [50418880132](https://github.com/jilieryuyi/go-headless/actions/runs/50418880132), both queued; full tests and vet remain pending. CI does not block Stage 402.
+- Detailed record: [401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md](401-stage-2-css-namespace-prelude-and-at-rule-boundaries.md).
