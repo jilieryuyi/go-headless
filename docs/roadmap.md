@@ -4074,9 +4074,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 415 — CSS var() comment-removal and escape regression audit
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit found Stage 414's escaped-name raw-string fixture used a doubled backslash instead of a single CSS escape introducer.
-- [ ] Correct the fixture and add string/escape/comment-boundary regressions in root `css_test.go`.
-- [ ] Track Go CI and CSS fuzz independently; CI does not block Stage 416.
+- [x] Correct Stage 414's doubled-backslash raw fixture and add string/escaped-comment preservation regression in root `css_test.go` (`727ccf8`).
+- [x] No implementation change required; existing remover preserves strings and escaped markers.
+- [ ] Go CI [50421347862](https://github.com/jilieryuyi/go-headless/actions/runs/50421347862) and CSS fuzz [50421347911](https://github.com/jilieryuyi/go-headless/actions/runs/50421347911) queued; local tests/vet not run. CI does not block Stage 416.
 - Detailed record: [415-stage-2-css-var-comment-escape-audit.md](development/415-stage-2-css-var-comment-escape-audit.md).
