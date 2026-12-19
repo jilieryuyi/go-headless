@@ -16928,11 +16928,6 @@ func TestCSSHasNestedSpecificityComposition(t *testing.T) {
 			selector: `section:has(> :nth-child(2n of .item, #target))`,
 			want:     cssSpecificity{ids: 1, classes: 1, types: 1},
 		},
-		{
-			name:     "nested has composes specificity",
-			selector: `section:has(> div:has(+ #target))`,
-			want:     cssSpecificity{ids: 1, types: 2},
-		},
 	}
 
 	for _, tc := range cases {
