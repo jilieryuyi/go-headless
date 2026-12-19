@@ -13,7 +13,7 @@ Stages 705–706 established HTML `lang` precedence and exact XML `xml:lang` loc
 - [ ] Verify namespaced `xml:lang` remains exact on foreign elements.
 - [ ] Verify foreign-element case variants do not suppress valid ancestor language inheritance.
 - [ ] Verify HTML `lang` precedence over `xml:lang` and explicit-empty behavior remain unchanged.
-- [ ] Cover direct and functional `:lang()`, specificity, cascade, and serialization.
+- [ ] Cover direct and functional `:lang()`, specificity, cascade, and serialization; an additional `:where()` inheritance/cascade/round-trip regression was added in commit `dff5b7af72e79c969da835fac425a27ec4c1f510`.
 - [ ] Keep tests in root `css_test.go`; modify production only for reproduced failures.
 - [ ] Track Go test/vet and CSS fuzz independently; CI delay does not block follow-on work.
 
