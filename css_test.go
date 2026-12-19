@@ -20729,3 +20729,85 @@ func TestCSSNthChildNamespaceAwareFunctionalFiltersRoundTrip(t *testing.T) {
 		t.Errorf("round-trip list color = %q, want purple", got)
 	}
 }
+
+
+func TestCSSNamespaceNthChildFunctionalFiltersRoundTrip(t *testing.T) {
+	const namespaces = `@namespace svg "urn:svg"; @namespace math "urn:math"; @namespace xlink "urn:xlink";`
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "g", Namespace: "urn:svg"}
+	htmlRect := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect"}
+	mathRect := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "rect",
+		Namespace: "urn:math",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#math"}},
+	}
+	svgCircle := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "circle",
+		Namespace: "urn:svg",
+		Attr: []xhtml.Attribute{{Namespace: "urn:xlink", Key: "href", Val: "#svg"}},
+	}
+	parent.AppendChild(htmlRect)
+	parent.AppendChild(mathRect)
+	parent.AppendChild(svgCircle)
+
+	cases := []struct {
+		name     string
+		selector string
+		target   *xhtml.Node
+	}{
+		{
+			name: "nth-child is namespace filter",
+			selector: `svg|circle:nth-child(2 of :is([xlink|href="#math"], [xlink|href="#svg"]))`,
+			target: svgCircle,
+		},
+		{
+			name: "nth-child where namespace filter",
+			selector: `svg|circle:nth-child(2 of :where([xlink|href="#math"], [xlink|href="#svg"]))`,
+			target: svgCircle,
+		},
+		{
+			name: "has nested nth-child is namespace filter",
+			selector: `svg|g:has(> svg|circle:nth-child(2 of :is([xlink|href="#math"], [xlink|href="#svg"])))`,
+			target: parent,
+		},
+		{
+			name: "has nested nth-child where namespace filter",
+			selector: `svg|g:has(> svg|circle:nth-child(2 of :where([xlink|href="#math"], [xlink|href="#svg"])))`,
+			target: parent,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := namespaces + tc.selector + ` { color: darkblue; }`
+			original := parseCSS(source, 0)
+			if len(original) != 1 || len(original[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector rule", source)
+			}
+			if !original[0].selectors[0].matches(tc.target) {
+				t.Fatalf("original selector %q did not match", tc.selector)
+			}
+
+			serialized := serializeCSSSelectorList(original[0].selectors)
+			roundTrip := parseCSS(namespaces+serialized+` { color: darkblue; }`, 0)
+			if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+				t.Fatalf("round-trip selector %q did not parse", serialized)
+			}
+			if !roundTrip[0].selectors[0].matches(tc.target) {
+				t.Errorf("round-trip selector %q did not match", serialized)
+			}
+			if got, want := selectorSpecificity(roundTrip[0].selectors[0]), selectorSpecificity(original[0].selectors[0]); got != want {
+				t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+			}
+			if tc.name == "nth-child where namespace filter" || tc.name == "has nested nth-child where namespace filter" {
+				if got := selectorSpecificity(roundTrip[0].selectors[0]).classes; got != 1 {
+					t.Errorf(":where() filter specificity contribution = %d, want only the nth-child pseudo-class", got)
+				}
+			}
+			if got := computeNodeStyle(tc.target, roundTrip)["color"]; got != "darkblue" {
+				t.Errorf("round-trip computed color = %q, want darkblue", got)
+			}
+		})
+	}
+}
