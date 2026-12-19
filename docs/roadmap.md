@@ -7297,3 +7297,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Cover non-readonly-applicable input types and inherited `contenteditable` boundaries.
 - [x] Assert functional matching, specificity, serialization, and cascade; keep tests in root `css_test.go`.
 - [ ] Exact-head cross-platform Go test/vet CI and bounded CSS fuzz verification pending.
+
+
+## Stage 653 — CSS placeholder-shown applicability
+- [x] Cover supported text-entry inputs and unsupported input types.
+- [x] Cover missing/empty/non-empty values, textarea text content, and SVG namespace exclusion.
+- [x] Assert functional matching, specificity, serialization round-trip, and cascade in root `css_test.go`.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
