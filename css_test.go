@@ -12716,3 +12716,57 @@ func TestCSSNestedVarFallbackInvalidityAndRecovery(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSCustomPropertyCyclesAreScopedToInheritanceBoundary(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#cycle-parent {
+				--tone: var(--accent, orange);
+				--accent: teal;
+			}
+			#cross-boundary-child {
+				--accent: var(--tone);
+				color: var(--accent);
+			}
+			#local-cycle-child {
+				--tone: var(--accent);
+				--accent: var(--tone);
+				color: var(--tone);
+			}
+			#untouched-sibling { color: var(--tone); }
+		</style></head><body>
+			<div id="cycle-parent">
+				<p id="cross-boundary-child"></p>
+				<p id="local-cycle-child"></p>
+				<p id="untouched-sibling"></p>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		id string
+		property string
+		want string
+	}{
+		{id: "cycle-parent", property: "--tone", want: "teal"},
+		{id: "cross-boundary-child", property: "--tone", want: "teal"},
+		{id: "cross-boundary-child", property: "--accent", want: "teal"},
+		{id: "cross-boundary-child", property: "color", want: "teal"},
+		{id: "local-cycle-child", property: "--tone", want: "teal"},
+		{id: "local-cycle-child", property: "--accent", want: "teal"},
+		{id: "local-cycle-child", property: "color", want: "teal"},
+		{id: "untouched-sibling", property: "--tone", want: "teal"},
+		{id: "untouched-sibling", property: "color", want: "teal"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil {
+			t.Fatalf("ComputedStyle(#%s): %v", tc.id, err)
+		}
+		if got, ok := style.Get(tc.property); !ok || got != tc.want {
+			t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, tc.property, got, ok, tc.want)
+		}
+	}
+}
