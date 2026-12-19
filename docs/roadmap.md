@@ -6737,13 +6737,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [Stage 616 — CSS :nth-child() nested forgiving filter semantics](development/616-stage-2-css-nth-child-nested-forgiving-filter-semantics.md)
 
 
-### Stage 618 — CSS selector serialization idempotence
-**Status: IMPLEMENTED; VALIDATION PENDING**
-
-- [x] Reconciled the existing three-cycle escaped-selector idempotence test with the correct stage number.
-- [x] Asserted canonical output stability, matching, specificity, and computed-style cascade.
-- Detailed record: [618-stage-2-css-selector-serialization-idempotence.md](development/618-stage-2-css-selector-serialization-idempotence.md).
-
 ## Recent CSS selector progress — Stage 617
 
 - [x] Added parse/serialize/parse coverage for nested forgiving `:is()` inside `:nth-child(... of ...)`.
@@ -6762,13 +6755,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 618 — :nth-last-child() nested forgiving-filter round-trip
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Identified the symmetric last-child filter case after Stage 617's nth-child coverage.
-- [ ] Add colocated invalid-UTF-8 nested \`:is()\` filter coverage.
-- [ ] Verify reverse sibling counting, serialization round-trip, specificity, and computed style.
+- [x] Added colocated invalid-UTF-8 nested `:is()` filter coverage.
+- [x] Verified reverse sibling counting, parse/serialize/parse matching, specificity, and computed style.
+- [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - Detailed record: [618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md](development/618-stage-2-css-nth-last-child-forgiving-filter-roundtrip.md).
-
 ## Recent CSS selector progress — Stage 619
 
 - [x] Added repeated serialization coverage for namespace-qualified attributes and comment token boundaries inside `:is()`.
