@@ -7168,3 +7168,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added functional-selector coverage for readonly/readwrite and placeholder-shown states, including relative matching.
 - [x] Asserted match sets, specificity, serialization, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS fuzz validation pending.
+
+## Planned CSS selector progress — Stage 647
+
+- [ ] Exercise first/last/only-child structural states through functional selectors and relative matching.
+- [ ] Verify match sets, specificity, serialization, and computed-style cascade.
+- [Stage 647 — Structural child pseudos through functional selectors](development/647-stage-2-css-structural-child-functional-selectors.md)
