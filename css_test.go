@@ -19330,6 +19330,9 @@ func TestCSSAttributeStringValueRoundTripEscapes(t *testing.T) {
 		{name: "escaped newline continuation", selector: "[data-value=\"line\\\ncontinuation\"]", value: "linecontinuation"},
 		{name: "unicode code point escape", selector: `[data-value="\1F642 "]`, value: "🙂"},
 		{name: "literal unicode", selector: `[data-value="café 東京"]`, value: "café 東京"},
+		{name: "tab control escape", selector: `[data-value="left\\9 right"]`, value: "left\tright"},
+		{name: "explicit insensitive flag", selector: `[data-value="MiXeD" i]`, value: "mixed"},
+		{name: "explicit sensitive flag", selector: `[data-value="MiXeD" s]`, value: "MiXeD"},
 	}
 
 	for _, tc := range cases {
