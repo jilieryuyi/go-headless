@@ -6043,3 +6043,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ### Stage 657 Go test/vet result
 - [x] Language precedence/inheritance regression tests and full Go test/vet passed on all three platforms; no production change needed.
 - [ ] Bounded CSS fuzz run `50464464122` remains in progress.
+
+
+### Stage 656 final validation
+- [x] Corrected-head Go test/vet passed on all three platforms (run `50464464109`).
+- [x] All five bounded CSS fuzz steps passed (run `50464464122`).
+
+### Stage 657 final validation
+- [x] Language precedence/inheritance tests and Go test/vet passed on all three platforms; no production change required (run `50464464109`).
+- [x] All five bounded CSS fuzz steps passed (run `50464464122`).
