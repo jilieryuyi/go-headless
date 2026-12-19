@@ -4181,3 +4181,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Candidate expansion preserves importance, specificity, and declaration order; no implementation change required.
 - [ ] Go CI [50422499726](https://github.com/jilieryuyi/go-headless/actions/runs/50422499726) and CSS fuzz [50422499665](https://github.com/jilieryuyi/go-headless/actions/runs/50422499665) queued; local tests/vet not run. CI does not block Stage 426.
 - Detailed record: [425-stage-2-css-var-box-model-shorthand-cascade.md](development/425-stage-2-css-var-box-model-shorthand-cascade.md).
+
+
+### Stage 426 — CSS variable-backed border shorthand expansion boundaries
+**Status: PLANNED**
+
+- [x] Stages 423–425 covered box-model shorthand arity, invalidation before expansion, and cascade metadata.
+- [ ] Add root `css_test.go` regressions for variable-backed `border` width extraction and non-width tokens.
+- [ ] Fix only demonstrated expansion defects; track Go CI and CSS fuzz independently. CI does not block Stage 427.
+- Detailed record: [426-stage-2-css-var-border-shorthand-expansion.md](development/426-stage-2-css-var-border-shorthand-expansion.md).
