@@ -17,8 +17,8 @@ Verify CSS comments do not change selector specificity or cascade precedence bey
 - [x] Verified a comment-bearing `:has()` selector retains its higher specificity and wins the cascade.
 - [x] No production-code defect demonstrated; production code remains unchanged.
 - [x] Exact-commit Go run [4587](https://github.com/jilieryuyi/go-headless/actions/runs/50443507816): Ubuntu and Windows passed; macOS remained queued at last check.
-- [x] Exact-commit CSS Fuzz run [759](https://github.com/jilieryuyi/go-headless/actions/runs/50443507843) was in progress at last check.
-- [ ] Complete macOS and CSS Fuzz validation.
+- [x] Exact-commit CSS Fuzz run [759](https://github.com/jilieryuyi/go-headless/actions/runs/50443507843) passed.
+- [ ] Complete macOS validation.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
