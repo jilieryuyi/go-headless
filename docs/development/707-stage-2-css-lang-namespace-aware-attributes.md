@@ -28,7 +28,7 @@ Stages 705–706 established HTML `lang` precedence and exact XML `xml:lang` loc
 ## Progress
 
 - [x] Stage recorded before implementation.
-- [ ] Regression tests committed.
-- [ ] Production fix committed (if required).
-- [ ] Go test/vet and CSS fuzz results recorded.
+- [x] Added `TestCSSLangAttributeNamesRespectElementNamespace` in root `css_test.go` (test commit `9efcc78f24824dd5f3383ff14920a4ac9b0f1b74`), covering HTML folding, SVG exact matching, case variants, XML namespace, inheritance, functional matching, specificity, cascade, and serialization.
+- [x] Fixed `matchesCSSLanguage` so no-namespace `lang` / literal `xml:lang` names use HTML case folding only on HTML/no-namespace elements; foreign elements now require exact spelling (fix commit `c932f2dcce2df59a644ba5c22dc56d918d974685`).
+- [ ] Go run `50473280903` / `50473296422` and CSS fuzz run `50473280923` are running/queued.
 - [ ] Stage accepted.
