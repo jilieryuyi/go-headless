@@ -16,8 +16,9 @@ Verify LF and CRLF string continuations remain inside quoted attribute-selector 
 - [x] Verified commas, brackets, and parentheses after continuations remain quoted data through list splitting and tokenization.
 - [x] Added rejection cases for unescaped LF and CRLF inside quoted selectors.
 - [x] No production-code defect was demonstrated; production code was left unchanged.
-- [ ] Run focused/full Go tests and vet.
-- [ ] Inspect exact-commit CI; do not let failures or queued jobs block Stage 526.
+- [x] The first Go run 4511 inherited the Stage 524 incorrect expectation and failed there before evaluating the new cases.
+- [x] Latest combined Go run 4519 includes Stage 525; Ubuntu has passed so far, Windows is running and macOS is queued. CSS Fuzz run 745 is running.
+- [ ] Complete cross-platform and Fuzz validation.
 
 ## Status
 IMPLEMENTED; VALIDATION PENDING.
