@@ -15,9 +15,10 @@ Verify border-width token recognition for unitless zero and case-insensitive nam
 ## Progress
 
 - [x] Stage 428 recognizes named width keywords and supported non-negative pixel lengths.
-- [ ] Add focused zero/casing and non-width-token regressions.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBorderShorthandZeroAndCaseInsensitiveNamedWidths` in root `css_test.go` (`db924e1`), covering unitless zero, mixed-case `THiN`, and style/color-only values that must not create width longhands.
+- [x] Existing `layoutLengthValue` accepts unitless `0`; `isCSSBorderWidthComponent` uses ASCII case folding for named keywords. No implementation change was needed.
+- [ ] Go CI [50422959507](https://github.com/jilieryuyi/go-headless/actions/runs/50422959507) is queued for plan commit; test commit CI run not yet visible in latest run list. CSS fuzz [50422901333](https://github.com/jilieryuyi/go-headless/actions/runs/50422901333) remains in progress for Stage 428 implementation. Local Go tests/vet have not been run. CI does not block Stage 430.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
