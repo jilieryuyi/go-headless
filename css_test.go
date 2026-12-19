@@ -27691,6 +27691,8 @@ English</pre>
 			<bdi id="bdi-neutral">123 !!!</bdi>
 			<bdi id="bdi-ltr-before-rtl">English שלום</bdi>
 			<bdi id="bdi-neutral-then-rtl">123 !!! שלום</bdi>
+			<bdi id="bdi-descendant-exclusions"><script>English</script><style>English</style><textarea>English</textarea><bdi>English</bdi><span dir="ltr">English</span><span dir="rtl">English</span><span dir="auto">English</span>שלום</bdi>
+			<bdi id="bdi-invalid-descendant-dir"><span dir="invalid">שלום</span>English</bdi>
 			<bdi id="bdi-invalid" dir="invalid">שלום</bdi>
 			<bdi id="bdi-auto-parent">שלום<span id="bdi-auto-descendant">English</span></bdi>
 			<div id="auto-foreign-dir" dir="auto"><svg><text dir="rtl">שלום</text></svg>English</div>
@@ -27830,6 +27832,10 @@ English</pre>
 		{":dir(rtl)", "bdi-ltr-before-rtl", false},
 		{":dir(rtl)", "bdi-neutral-then-rtl", true},
 		{":dir(ltr)", "bdi-neutral-then-rtl", false},
+		{":dir(rtl)", "bdi-descendant-exclusions", true},
+		{":dir(ltr)", "bdi-descendant-exclusions", false},
+		{":dir(rtl)", "bdi-invalid-descendant-dir", true},
+		{":dir(ltr)", "bdi-invalid-descendant-dir", false},
 		{":dir(rtl)", "bdi-invalid", true},
 		{":dir(rtl)", "bdi-auto-descendant", true},
 		{":dir(rtl)", "auto-foreign-dir", true},
