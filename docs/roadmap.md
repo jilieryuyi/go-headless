@@ -8287,3 +8287,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Cover forward/reverse indices, first/last/only-of-type, nested `:has()`, specificity, cascade, and serialization.
 - [ ] Keep CSS regressions in root `css_test.go`.
 - Detailed record: [703-stage-2-css-namespace-sensitive-of-type-identity.md](development/703-stage-2-css-namespace-sensitive-of-type-identity.md).
+
+
+### Stage 702 final verification
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50471352316](https://github.com/jilieryuyi/go-headless/actions/runs/50471352316)).
+- [x] Corrected-head CSS relative-selector fuzz passed (run [50471352309](https://github.com/jilieryuyi/go-headless/actions/runs/50471352309)).
+- [x] Stage 702 accepted and archived.
+
+### Stage 703 implementation checkpoint
+- [x] Added namespace-sensitive of-type structural selector tests in root `css_test.go` (commit `3e07aaca899b91ec9e5aedce46cb58081e3b1db9`).
+- [x] Fixed both nth-of-type and first/last/only-of-type sibling indexing to use case-sensitive local names in foreign namespaces, while retaining HTML case-insensitivity (commit `5ad4d72d89d114f30210a37b267a8c5dfc6647d4`).
+- [ ] Go run [50471752918](https://github.com/jilieryuyi/go-headless/actions/runs/50471752918): Ubuntu passed; macOS and Windows pending.
+- [ ] CSS fuzz run [50471752894](https://github.com/jilieryuyi/go-headless/actions/runs/50471752894) in progress.
