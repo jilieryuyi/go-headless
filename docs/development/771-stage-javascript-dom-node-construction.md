@@ -42,5 +42,5 @@ Stage 770 added a page-owned Goja runtime, classic inline/external script execut
 - [x] Exposed document.createElement, appendChild, removeChild, remove, and live children snapshots to JavaScript.
 - [x] Added tests for creation/validation/ownership, JS create/append/remove, OnChange notifications, and elements being available before OnLoad.
 - [x] Updated README and architecture documentation.
-- [ ] Exact implementation head `d9f8ff022b1ee48a4f68908d38a0fec56bb765d2`: Actions run [50502746442](https://github.com/jilieryuyi/go-headless/actions/runs/50502746442) queued.
+- [ ] Latest code head `ad1fe21ce8d887942981ff296dfb938f5a865a7c`: Actions run [50502829161](https://github.com/jilieryuyi/go-headless/actions/runs/50502829161) queued.
 - [ ] Go Test/Vet results pending on Ubuntu, macOS and Windows; this environment cannot run the Go toolchain locally.
