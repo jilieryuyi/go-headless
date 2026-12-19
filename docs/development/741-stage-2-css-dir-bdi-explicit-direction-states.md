@@ -1,6 +1,6 @@
 # Stage 741 — CSS `:dir()` explicit direction states on `bdi`
 
-**Status: IMPLEMENTED — Go Test/Vet passed; CSS fuzz running**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
@@ -24,10 +24,10 @@ The HTML Standard makes a missing or invalid `dir` attribute on `bdi` behave lik
 
 - [x] Plan archived before implementation.
 - [x] Add explicit-`dir` `bdi` state cases in root `css_test.go` (test commit `eca876484cb8499ff0e8c168038447170e316e4e`).
-- [ ] Record exact-head CI outcomes.
+- [x] Record exact-head CI outcomes.
 
 
 ## CI
 
 - [x] Go Test/Vet [50493163764](https://github.com/jilieryuyi/go-headless/actions/runs/50493163764) passed.
-- [ ] CSS fuzz [50493163593](https://github.com/jilieryuyi/go-headless/actions/runs/50493163593) running.
+- [x] CSS fuzz [50493163593](https://github.com/jilieryuyi/go-headless/actions/runs/50493163593) passed.
