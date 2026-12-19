@@ -1522,6 +1522,9 @@ func normalizeCSSCompound(source string) (string, bool) {
 }
 
 func normalizeCSSAttributeSelector(source string) (string, bool) {
+	// CSS comments are removed during tokenization, including comments between
+	// an attribute name and its matcher. Normalize the same token stream here.
+	source = removeCSSComments(source)
 	name, operator, value, flag, ok := parseCSSAttributeSelector(source)
 	if !ok { return "", false }
 	prefix, localName, qualified, valid := splitCSSAttributeNamespace(name)
