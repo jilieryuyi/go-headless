@@ -12,8 +12,9 @@ Exercise interaction between the forgiving relative-selector list accepted by `:
 ## Progress
 - [x] Reviewed existing relative-selector parsing and forgiving/unforgiving selector-list handling.
 - [x] Archived this plan before implementation.
-- [ ] Add and validate colocated recovery tests.
-- [ ] Fix production behavior only if a regression demonstrates a defect.
+- [x] Added `TestCSSHasForgivingRecoveryWithNestedNthLastChild` in root `css_test.go`.
+- [x] Covered invalid nested `of` lists, recovery through a valid sibling relative branch, and rejection when all branches are invalid.
+- [x] No production-code change made; validation is pending CI.
 - [ ] Record focused/full Go, vet, and exact-head Go/CSS Fuzz CI results. CI failures or queue delays do not block Stage 563.
 
 ## Acceptance
@@ -22,4 +23,10 @@ Exercise interaction between the forgiving relative-selector list accepted by `:
 - An all-invalid `:has()` is rejected.
 
 ## Status
-PLANNED; IMPLEMENTATION IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
+
+
+## CI snapshot
+- Go [50448934525](https://github.com/jilieryuyi/go-headless/actions/runs/50448934525): queued.
+- CSS relative-selector Fuzz [50448934533](https://github.com/jilieryuyi/go-headless/actions/runs/50448934533): queued.
+- CI delays do not block Stage 563.
