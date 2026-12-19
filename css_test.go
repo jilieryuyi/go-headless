@@ -21950,17 +21950,18 @@ func TestCSSNamespaceStructuralOfTypePseudoClasses(t *testing.T) {
 
 	const namespaceRules = `@namespace html "urn:html"; @namespace svg "urn:svg"; @namespace math "urn:math";`
 	cases := []struct {
-		selector string
-		target   *xhtml.Node
-		wantSpec cssSpecificity
-		property string
-		value    string
+		selector     string
+		target       *xhtml.Node
+		wantMatches  []int
+		wantSpec     cssSpecificity
+		property     string
+		value        string
 	}{
-		{selector: `rect:first-of-type`, target: nodes[0], wantSpec: cssSpecificity{classes: 1, types: 1}, property: "color", value: "red"},
-		{selector: `svg|rect:first-of-type`, target: nodes[1], wantSpec: cssSpecificity{classes: 1, types: 1}, property: "outline-color", value: "blue"},
-		{selector: `math|rect:only-of-type`, target: nodes[2], wantSpec: cssSpecificity{classes: 1, types: 1}, property: "background-color", value: "lavender"},
-		{selector: `svg|rect:last-of-type`, target: nodes[3], wantSpec: cssSpecificity{classes: 1, types: 1}, property: "border-color", value: "green"},
-		{selector: `rect:last-of-type`, target: nodes[4], wantSpec: cssSpecificity{classes: 1, types: 1}, property: "fill", value: "orange"},
+		{selector: `rect:first-of-type`, target: nodes[0], wantMatches: []int{0, 1, 2}, wantSpec: cssSpecificity{classes: 1, types: 1}, property: "color", value: "red"},
+		{selector: `svg|rect:first-of-type`, target: nodes[1], wantMatches: []int{1}, wantSpec: cssSpecificity{classes: 1, types: 1}, property: "outline-color", value: "blue"},
+		{selector: `math|rect:only-of-type`, target: nodes[2], wantMatches: []int{2}, wantSpec: cssSpecificity{classes: 1, types: 1}, property: "background-color", value: "lavender"},
+		{selector: `svg|rect:last-of-type`, target: nodes[3], wantMatches: []int{3}, wantSpec: cssSpecificity{classes: 1, types: 1}, property: "border-color", value: "green"},
+		{selector: `rect:last-of-type`, target: nodes[4], wantMatches: []int{2, 3, 4}, wantSpec: cssSpecificity{classes: 1, types: 1}, property: "fill", value: "orange"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.selector, func(t *testing.T) {
@@ -21975,9 +21976,13 @@ func TestCSSNamespaceStructuralOfTypePseudoClasses(t *testing.T) {
 			if got := selectorSpecificity(selector); got != tc.wantSpec {
 				t.Errorf("specificity = %+v, want %+v", got, tc.wantSpec)
 			}
-			for _, other := range nodes {
-				if other != tc.target && selector.matches(other) {
-					t.Errorf("selector %q unexpectedly matched %s in namespace %q", tc.selector, attribute(other, "id"), other.Namespace)
+			wantMatches := make(map[int]bool, len(tc.wantMatches))
+			for _, index := range tc.wantMatches {
+				wantMatches[index] = true
+			}
+			for index, other := range nodes {
+				if got, want := selector.matches(other), wantMatches[index]; got != want {
+					t.Errorf("selector %q matched %s in namespace %q = %v, want %v", tc.selector, attribute(other, "id"), other.Namespace, got, want)
 				}
 			}
 
