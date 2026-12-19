@@ -7672,3 +7672,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted surviving matching, class-only maximum specificity, computed style, and serialization round-trip are invariant across branch positions.
 - [x] Kept all selector regression tests together in root css_test.go.
 - [ ] Verify exact-head Go test/vet and continue CSS fuzz independently.
+
+
+## Stage 672 — Valid unmatched alternative specificity
+- [x] Added a mixed :is() list with a matching class branch, a valid but non-matching ID branch, and an invalid nested :not() branch containing another ID.
+- [x] Asserted :is() specificity includes the valid non-matching ID alternative but excludes the invalid branch.
+- [x] Verified cascade precedence, positive matching through the class branch, and serialization round-trip.
+- [x] Kept selector tests together in root css_test.go.
+- [ ] Verify exact-head Go test/vet; continue fuzz workflows independently.
