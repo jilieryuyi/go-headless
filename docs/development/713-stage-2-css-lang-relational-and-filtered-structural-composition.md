@@ -8,10 +8,10 @@ The repository has broad direct :lang(), inheritance, BCP 47 extended-filtering,
 
 ## Scope and acceptance criteria
 
-- [ ] Verify `:has()` can match an ancestor based on descendants whose effective language is inherited.
-- [ ] Verify `:nth-child(... of :lang(...))` filters siblings using each candidate's effective language.
-- [ ] Verify explicit empty language stops inherited language within both compositions.
-- [ ] Verify nested functional composition, specificity, serialization round-trip, and cascade where supported.
+- [x] Verify `:has()` can match an ancestor based on descendants whose effective language is inherited, explicitly overridden, or explicitly empty.
+- [x] Verify `:nth-child(... of :lang(...))` filters siblings using each candidate's effective language.
+- [x] Verify explicit empty language stops inherited language within both compositions.
+- [x] Verify nested functional composition, specificity, serialization round-trip, and cascade.
 - [ ] Keep all CSS tests beside implementation in root `css_test.go`; do not change production code without a reproduced defect.
 - [ ] Track Go test/vet and bounded CSS fuzz independently; CI outcomes do not block the next increment.
 
@@ -27,6 +27,6 @@ The repository has broad direct :lang(), inheritance, BCP 47 extended-filtering,
 
 - [x] Audited existing :lang() inheritance, extended-range, functional selector, and cascade coverage.
 - [x] Archived Stage 713 plan before implementation.
-- [x] Added `TestCSSLangComposesThroughHasAndFilteredNthChild` to root `css_test.go` (test commits `19546b040c702997adc2a76033597c7eed28b3ea` and `6ada017ddd32f9007a5e2c6b4b92120db3dadcb2`).
+- [x] Added `TestCSSLangComposesThroughHasAndFilteredNthChild` to root `css_test.go` (test commits `19546b040c702997adc2a76033597c7eed28b3ea`, `6ada017ddd32f9007a5e2c6b4b92120db3dadcb2`, and `e89e66a7271f68fc36a21f6686a424a8648a5a8f`).
 - [x] Reviewed the existing :lang(), :has(), and nth-child filtered matcher paths; this increment adds regression coverage only, with no production defect yet demonstrated.
 - [ ] Record exact-head Go test/vet and fuzz outcomes; workflow dispatch is not yet visible for the latest test head.
