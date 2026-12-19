@@ -107,10 +107,10 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.current = finalURL
 	p.status = resp.StatusCode
 	p.headers = resp.Header.Clone()
+	doc.onChange = func() { p.notifyChange(doc) }
 	for range pendingChanges {
 		p.notifyChange(doc)
 	}
-	doc.onChange = func() { p.notifyChange(doc) }
 	for _, callback := range append([]func(*Page){}, p.onLoad...) { callback(p) }
 	return nil
 }
