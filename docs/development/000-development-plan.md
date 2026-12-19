@@ -7058,3 +7058,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` regression for dynamically inserting a Hebrew subtree, toggling a valid `dir=ltr` scan boundary, changing it to invalid (which must not block scanning), restoring the boundary, and removing the subtree; verify inherited descendant and ancestor `:has()` matching. Final detached-node assertion fix: `4be8144887d3c8946f16c5a71900cde5713ff034`.
 - [ ] Go Test/Vet [50496609537](https://github.com/jilieryuyi/go-headless/actions/runs/50496609537) queued; CSS fuzz [50496609496](https://github.com/jilieryuyi/go-headless/actions/runs/50496609496) in progress.
 - Detailed record: [751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md](751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md).
+
+
+## Incremental development plan — Stage 752
+
+- [x] Archive excluded-subtree mutation plan before implementation.
+- [x] Add table-driven root `css_test.go` coverage for dynamic insertion/removal of `bdi`, `script`, `style`, and `textarea` containing Hebrew text; verify the ancestor scan excludes each subtree, and `bdi` still resolves its own direction (test commit `870bc5396f2ec378554c62863312fcd94d9639fb`).
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- Detailed record: [752-stage-2-css-dir-auto-excluded-subtree-mutation.md](752-stage-2-css-dir-auto-excluded-subtree-mutation.md).
