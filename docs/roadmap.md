@@ -6092,3 +6092,19 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 578 regardless of CI queue/failure.
 - Detailed record: [577-stage-2-css-attribute-operator-unicode.md](development/577-stage-2-css-attribute-operator-unicode.md).
+
+
+### CI update — Stage 577
+- Go [50450193887](https://github.com/jilieryuyi/go-headless/actions/runs/50450193887): queued.
+- CSS relative-selector Fuzz [50450193745](https://github.com/jilieryuyi/go-headless/actions/runs/50450193745): queued.
+- Stage 577 remains validation-pending; continue Stage 578 regardless of CI delays.
+
+### Stage 578 — Invalid attribute selector recovery
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed attribute-selector parsing and current malformed value/flag validation.
+- [x] Planned malformed matcher/value/flag and trailing-garbage recovery tests.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 579 regardless of CI queue/failure.
+- Detailed record: [578-stage-2-css-attribute-invalid-selector-recovery.md](development/578-stage-2-css-attribute-invalid-selector-recovery.md).
