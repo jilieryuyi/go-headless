@@ -16465,16 +16465,8 @@ func TestCSSNamespaceDefaultPropagationThroughNestedNthChildFilters(t *testing.T
 // default element namespaces are retained while :has() evaluates relative lists.
 func TestCSSNamespaceDefaultPropagationThroughHasRelativeSelectors(t *testing.T) {
 	appendChildren := func(parent *xhtml.Node, children ...*xhtml.Node) {
-		if len(children) == 0 {
-			return
-		}
-		parent.FirstChild = children[0]
-		for index, child := range children {
-			child.Parent = parent
-			if index > 0 {
-				child.PrevSibling = children[index-1]
-				children[index-1].NextSibling = child
-			}
+		for _, child := range children {
+			parent.AppendChild(child)
 		}
 	}
 
@@ -16520,16 +16512,8 @@ func TestCSSNamespaceDefaultPropagationThroughHasRelativeSelectors(t *testing.T)
 // explicit prefix bindings survive :has() relative and functional matching.
 func TestCSSPrefixedNamespaceResolutionInsideHasRelativeSelectors(t *testing.T) {
 	appendChildren := func(parent *xhtml.Node, children ...*xhtml.Node) {
-		if len(children) == 0 {
-			return
-		}
-		parent.FirstChild = children[0]
-		for index, child := range children {
-			child.Parent = parent
-			if index > 0 {
-				child.PrevSibling = children[index-1]
-				children[index-1].NextSibling = child
-			}
+		for _, child := range children {
+			parent.AppendChild(child)
 		}
 	}
 
