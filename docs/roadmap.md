@@ -7393,3 +7393,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 657 final validation
 - [x] Language precedence/inheritance tests and Go test/vet passed on all three platforms; no production change required.
 - [x] All five bounded CSS fuzz steps passed.
+
+
+## Stage 658 — CSS :scope document-root selector support
+- [x] Add `:scope` parsing and document-root-only matching.
+- [x] Cover combinators, functional selectors, relative `:has()`, specificity, round-trip serialization, and cascade.
+- [x] Keep regression coverage in root `css_test.go`.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
