@@ -1,6 +1,6 @@
 # Stage 608 — Triage CSS selector CI regressions
 
-**Status: IN PROGRESS; PARTIAL FIX COMMITTED; VALIDATION PENDING**
+**Status: IN PROGRESS; PARSER FIX AND TEST-FIXTURE REPAIRS COMMITTED; VALIDATION PENDING**
 
 ## Trigger
 Stage 604 Go workflow [50454054212](https://github.com/jilieryuyi/go-headless/actions/runs/50454054212) failed on Ubuntu and Windows during `Test without CGO`; macOS remained queued at inspection. The CSS relative-selector Fuzz workflow [50454054255](https://github.com/jilieryuyi/go-headless/actions/runs/50454054255) completed successfully.
@@ -19,7 +19,9 @@ These failures are observed on the Stage 604 test-only commit, before Stages 605
 - [x] Fixed `normalizeCSSAttributeSelector` to validate quoted values with `decodeCSSString` and unquoted values with `decodeCSSIdentifier` before normalization.
 - [x] Added colocated regression coverage; all CSS tests remain in root `css_test.go`.
 - [ ] Re-run focused tests, full `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...` where execution is available.
-- [ ] Exact-head Go run [50454597397](https://github.com/jilieryuyi/go-headless/actions/runs/50454597397) and CSS Fuzz run [50454597377](https://github.com/jilieryuyi/go-headless/actions/runs/50454597377) are queued at inspection. Earlier CI failures remain for `:has()` relative matching, comments, namespace matching, escaped control values, and forgiving branch recovery; continue triage without blocking Stage 609.
+- [x] Found that multiple `:has()` regression fixtures manually set `Parent`/`FirstChild` without maintaining `LastChild`; replaced eight remaining single-child fixture pairs with `AppendChild` (commit `042c6ca`). A prior commit `f927718` had already corrected two more fixtures.
+- [ ] Go run [50454822879](https://github.com/jilieryuyi/go-headless/actions/runs/50454822879) and CSS Fuzz run [50454822878](https://github.com/jilieryuyi/go-headless/actions/runs/50454822878) for fixture corrections are queued. The UTF-8 fix run [50454597397](https://github.com/jilieryuyi/go-headless/actions/runs/50454597397) remains queued and Fuzz [50454597377](https://github.com/jilieryuyi/go-headless/actions/runs/50454597377) was in progress at last inspection.
+- [ ] Remaining comment/namespace/escaped-control-value failures require exact-head re-evaluation after fixture corrections. Continue triage without blocking Stage 609.
 
 ## Constraints
 - Continue directly on `main`.
