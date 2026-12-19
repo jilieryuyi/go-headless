@@ -4560,8 +4560,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 575
 
 - [x] Review CSS attribute-selector value normalization for comments, quoted strings, and escape decoding.
-- [ ] Add colocated tests for escaped delimiters and comment-like sequences in attribute values with `i` and `s` flags.
-- [ ] Verify case-insensitive matching changes only ASCII letters and does not mutate literal comment-like or escaped value content.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 576.
+- [x] Added `TestCSSAttributeValueEscapesAndMatchingFlags` in root `css_test.go`, covering escaped plus signs and literal comment-like text in quoted values under `i` and `s` flags.
+- [x] Asserted ASCII-insensitive matching succeeds, exact case-sensitive matching succeeds, and mismatched case-sensitive matching fails.
+- [x] No production change indicated; existing CSS string escape decoding and attribute matching flags satisfy these cases.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 576.
 - Detailed record: [575-stage-2-css-attribute-value-escape-comments.md](575-stage-2-css-attribute-value-escape-comments.md).
+
+
+## CI snapshot — Stage 575
+- Go on test commit `8b36ce7ddd7b938fc87c71d575341e140d02e45d`: run [50450038550](https://github.com/jilieryuyi/go-headless/actions/runs/50450038550) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450038542](https://github.com/jilieryuyi/go-headless/actions/runs/50450038542) **queued**.
+- Stage 574 Go [50449969072](https://github.com/jilieryuyi/go-headless/actions/runs/50449969072) queued; CSS Fuzz [50449969223](https://github.com/jilieryuyi/go-headless/actions/runs/50449969223) in progress.
+- No local Go test/vet result is claimed. Continue Stage 576 while CI runs.
+
+## Incremental development plan — Stage 576
+
+- [x] Review CSS attribute matching for non-ASCII values and ASCII-only case folding.
+- [ ] Add colocated tests proving the `i` flag folds ASCII letters only and preserves non-ASCII distinctions.
+- [ ] Verify `s` and default matching remain exact for non-ASCII values and escaped Unicode string content.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 577.
+- Detailed record: [576-stage-2-css-attribute-unicode-case-matching.md](576-stage-2-css-attribute-unicode-case-matching.md).
