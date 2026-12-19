@@ -3897,5 +3897,5 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 - [x] Add a negative same-local-name/wrong-namespace case.
 - [x] Keep tests beside css.go in root css_test.go.
 - [ ] Run focused/full Go tests and vet where available.
-- [x] Triggered exact-head Go [50439703298](https://github.com/jilieryuyi/go-headless/actions/runs/50439703298) and CSS Fuzz [50439703288](https://github.com/jilieryuyi/go-headless/actions/runs/50439703288) for test commit `497b79454f7e0767a38913ae6467c494751f45ee`; both queued at last check. Final outcomes pending; CI failures do not block Stage 512.
+- [x] Triggered exact-head Go [50439703298](https://github.com/jilieryuyi/go-headless/actions/runs/50439703298) and CSS Fuzz [50439703288](https://github.com/jilieryuyi/go-headless/actions/runs/50439703288) for test commit `497b79454f7e0767a38913ae6467c494751f45ee`; Go Ubuntu passed; Windows in progress; macOS queued; CSS Fuzz in progress at last check. Final outcomes pending; CI failures do not block Stage 512.
 - Detailed record: [511-stage-2-css-namespace-has-sibling-context.md](511-stage-2-css-namespace-has-sibling-context.md).
