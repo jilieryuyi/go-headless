@@ -34,11 +34,12 @@ Reference: [WHATWG HTML — contained text auto directionality](https://html.spe
 - [x] Archived Stage 726 plan before implementation.
 - [x] Correct HTML-only and root-aware exclusion handling in `css.go` (commit `0d0c91219f180e7bf991838d44c96e89eac4b397`).
 - [x] Add colocated regression tests in root `css_test.go` (commit `23d8891220e7ca9a09c43b975b8c0dfa514cdf31`).
-- [ ] Record exact-head CI and fuzz results.
+- [x] Go Test/Vet run `50489434750` passed on Ubuntu, macOS, and Windows.
+- [x] CSS fuzz run `50489434716` passed all five bounded fuzz steps.
 
 CI failures or delays do not block unrelated development increments.
 
 
 ## Validation checkpoint
 - [x] Go Test/Vet [50489434750](https://github.com/jilieryuyi/go-headless/actions/runs/50489434750) passed on Ubuntu, macOS, and Windows.
-- [ ] CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) is still running.
+- [x] CSS fuzz [50489434716](https://github.com/jilieryuyi/go-headless/actions/runs/50489434716) passed all five bounded steps.
