@@ -4951,7 +4951,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Go [50434891325](https://github.com/jilieryuyi/go-headless/actions/runs/50434891325) also failed Ubuntu/Windows on existing variable-backed shorthand and malformed-token tests.
 - [x] CSS Fuzz [50434891299](https://github.com/jilieryuyi/go-headless/actions/runs/50434891299) passed relative-selector, comment-removal, and custom-property cycle-graph fuzz stages; declaration-scanner fuzz was still running when checked.
 - [x] Initial public-API validation [50435169411](https://github.com/jilieryuyi/go-headless/actions/runs/50435169411) failed at compilation because an over-broad test-only replacement changed unrelated loop variables; no tests ran, and CSS Fuzz [50435169364](https://github.com/jilieryuyi/go-headless/actions/runs/50435169364) was skipped. Restored the affected loops.
-- [ ] Revalidate corrected exact-head Go [50435268341](https://github.com/jilieryuyi/go-headless/actions/runs/50435268341) and CSS Fuzz [50435268297](https://github.com/jilieryuyi/go-headless/actions/runs/50435268297); CI does not block Stage 501.
+- [x] Corrected-fixture Go [50435593806](https://github.com/jilieryuyi/go-headless/actions/runs/50435593806) confirms the original inheritance and Stage 500 integration regressions no longer fail; unrelated shorthand/malformed-token failures remain. CSS Fuzz [50435593803](https://github.com/jilieryuyi/go-headless/actions/runs/50435593803) passed relative-selector fuzz and was still running comment-removal fuzz when checked; CI does not block Stage 501.
 - Detailed record: [500-stage-2-css-bad-string-stylesheet-pipeline.md](development/500-stage-2-css-bad-string-stylesheet-pipeline.md).
 
 
