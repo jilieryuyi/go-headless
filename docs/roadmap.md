@@ -7278,3 +7278,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added functional-selector coverage for inherited contenteditable states, invalid-value inheritance, false boundaries, and plaintext-only.
 - [x] Asserted matching, specificity, serialization, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS fuzz validation pending.
+
+
+### Stage 650 final validation
+
+- [x] Corrected-head Go tests/vet passed on all three platforms.
+- [x] All five bounded CSS fuzz steps passed.
