@@ -48,6 +48,8 @@ func (p *Page) RenderConfig() RenderConfig {
 // received, script-generated DOM changes are notified after commit, and OnLoad runs
 // after those OnChange notifications. A request may emit OnRequest and later fail or
 // be superseded; failed/superseded candidates do not emit OnChange or OnLoad.
+// Caller cancellation errors wrap ctx.Err(), so errors.Is can identify Canceled
+// or DeadlineExceeded. Supersession returns a distinct navigation error.
 func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if p == nil || p.client == nil {
 		return errors.New("goheadless: page is not initialized")
