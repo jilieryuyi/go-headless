@@ -15,9 +15,11 @@ Harden the new comment-removal path with tests proving that comment-like text in
 ## Progress
 
 - [x] Audit found Stage 414's escaped-name fixture contained two literal backslashes, so it did not accurately test a CSS hex escape.
-- [ ] Correct the fixture and add lexical-preservation regressions.
-- [ ] Record final Go CI and CSS fuzz status independently. CI does not block Stage 416.
+- [x] Correct Stage 414 raw-string fixture from a doubled backslash to a single CSS hex escape introducer (`727ccf8`).
+- [x] Add `TestCSSVarCommentRemovalPreservesStringsAndEscapedCommentMarkers` in root `css_test.go` (`727ccf8`), checking comment-like text and nested `var()` inside quoted fallback strings, dependency extraction, and escaped comment delimiters.
+- [x] No implementation defect found in the comment remover; no `css.go` change required.
+- [ ] Go CI [50421347862](https://github.com/jilieryuyi/go-headless/actions/runs/50421347862) and CSS fuzz [50421347911](https://github.com/jilieryuyi/go-headless/actions/runs/50421347911) are queued for commit `727ccf8`. Local Go tests/vet have not been run. CI does not block Stage 416.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
