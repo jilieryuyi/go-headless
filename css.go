@@ -4312,6 +4312,52 @@ func isCSSNameByteBefore(source string, index int) bool {
 	return backslashes%2 == 1
 }
 
+// removeCSSComments removes comment tokens without changing quoted strings or
+// escaped delimiters. It is used for the var() name token before identifier
+// validation; fallback content is passed through the normal resolver instead.
+func removeCSSComments(value string) string {
+	var out strings.Builder
+	for i := 0; i < len(value); {
+		ch := value[i]
+		if ch == '"' || ch == '\'' {
+			quote := ch
+			start := i
+			i++
+			for i < len(value) {
+				if value[i] == '\\' {
+					i = consumeCSSEscape(value, i)
+					continue
+				}
+				if value[i] == quote {
+					i++
+					break
+				}
+				i++
+			}
+			out.WriteString(value[start:i])
+			continue
+		}
+		if next, comment := skipCSSComment(value, i); comment {
+			i = next
+			continue
+		}
+		if ch == '\\' {
+			next := consumeCSSEscape(value, i)
+			if next <= i+1 {
+				out.WriteByte(ch)
+				i++
+			} else {
+				out.WriteString(value[i:next])
+				i = next
+			}
+			continue
+		}
+		out.WriteByte(ch)
+		i++
+	}
+	return out.String()
+}
+
 func splitCSSVarArguments(argument string) (name, fallback string, hasFallback bool) {
 	// Track the innermost simple block, not independent delimiter counts:
 	// a crossed closer must not expose a comma still inside an outer block.
@@ -4357,11 +4403,11 @@ func splitCSSVarArguments(argument string) (name, fallback string, hasFallback b
 			}
 		case ',':
 			if len(stack) == 0 {
-				return trimCSSWhitespace(argument[:i]), trimCSSWhitespace(argument[i+1:]), true
+				return trimCSSWhitespace(removeCSSComments(argument[:i])), trimCSSWhitespace(argument[i+1:]), true
 			}
 		}
 	}
-	return trimCSSWhitespace(argument), "", false
+	return trimCSSWhitespace(removeCSSComments(argument)), "", false
 }
 
 func resolveCSSCustomProperty(name string, custom map[string]string, stack map[string]bool) (string, bool) {
