@@ -4898,3 +4898,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Reuse colocated regressions in root `css_test.go` for leading fallback comments, comma/closer characters inside comments, and quoted comment markers.
 - [ ] Latest exact-head Go [50433666719](https://github.com/jilieryuyi/go-headless/actions/runs/50433666719) and CSS Fuzz [50433666683](https://github.com/jilieryuyi/go-headless/actions/runs/50433666683) are queued/running; test/vet conclusions pending. CI does not block Stage 496.
 - Detailed record: [495-stage-2-css-var-fallback-comment-boundaries.md](development/495-stage-2-css-var-fallback-comment-boundaries.md).
+
+
+### Stage 496 — Preserve internal comments while trimming var() fallback boundaries
+**Status: PLANNED**
+
+- [ ] Trim only leading/trailing CSS comments and whitespace in `var()` fallback arguments.
+- [ ] Preserve interior comments, nested delimiters, and quoted comment markers during argument splitting.
+- [ ] Keep regression tests beside `css.go` in root `css_test.go`.
+- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 497.
+- Detailed record: [496-stage-2-css-var-fallback-interior-comments.md](development/496-stage-2-css-var-fallback-interior-comments.md).
