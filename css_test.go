@@ -19150,7 +19150,7 @@ func TestCSSAttributeCommentEscapeInteraction(t *testing.T) {
 	valid := []string{
 		`[xml\:lang/**/="fr"]`,
 			`[data-state/**/=ready]`,
-				`[data-note="literal /* :has(.fake) */ value"/**/i]`,
+				`[data-note="literal /* :has(.fake) */ value" /**/i]`,
 	}
 	for _, source := range valid {
 		selectors := parseSelectorList(source)
