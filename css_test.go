@@ -27280,3 +27280,110 @@ func TestCSSLangComposesThroughHasAndFilteredNthChild(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSLangForeignContentComposesThroughHasAndNthFilters verifies language
+// inheritance and attribute-name rules remain namespace-aware when composed
+// through relational and filtered structural selectors.
+func TestCSSLangForeignContentComposesThroughHasAndNthFilters(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		svg:has(> text:nth-child(2 of :lang(en))) { border-top-color: red; }
+		svg:has(> text:lang(fr)) { border-bottom-color: blue; }
+		svg > text:nth-child(2 of :lang(en)) { color: green; }
+		svg > text:nth-last-child(1 of :lang(en)) { outline-color: purple; }
+	</style></head><body>
+		<section id="html-language" lang="en-US">
+			<svg id="foreign">
+				<text id="inherited"></text>
+				<text id="foreign-mixed-case" Lang="fr"></text>
+				<text id="xml-language" xml:lang="fr"></text>
+				<text id="empty-language" lang=""></text>
+				<text id="after-empty"></text>
+			</svg>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cases := []struct {
+		selector string
+		id       string
+		want     bool
+	}{
+		{"text:lang(en)", "inherited", true},
+		{"text:lang(en)", "foreign-mixed-case", true},
+		{"text:lang(fr)", "foreign-mixed-case", false},
+		{"text:lang(fr)", "xml-language", true},
+		{"text:lang(en)", "xml-language", false},
+		{`:text:lang("")`, "empty-language", false},
+		{`text:lang("")`, "empty-language", true},
+		{"text:lang(en)", "empty-language", false},
+		{"text:lang(en)", "after-empty", true},
+		{"svg:has(> text:nth-child(2 of :lang(en)))", "foreign", true},
+		{"svg:has(> text:lang(fr))", "foreign", true},
+		{`svg:has(> text:lang(""))`, "foreign", true},
+		{"text:nth-child(2 of :lang(en))", "foreign-mixed-case", true},
+		{"text:nth-child(3 of :lang(en))", "foreign-mixed-case", false},
+		{"text:nth-last-child(1 of :lang(en))", "after-empty", true},
+		{"text:nth-last-child(2 of :lang(en))", "after-empty", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.selector+"#"+tc.id, func(t *testing.T) {
+			node := findCSSMatch(doc.root, "#"+tc.id)
+			if node == nil {
+				t.Fatalf("fixture #%s not found", tc.id)
+			}
+			rules := parseCSS(tc.selector+` { color: red; }`, 0)
+			if len(rules) != 1 || len(rules[0].selectors) != 1 {
+				t.Fatalf("parseCSS(%q) did not return one selector", tc.selector)
+			}
+			if got := rules[0].selectors[0].matches(node); got != tc.want {
+				t.Errorf("%q match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		selector, property, want string
+	}{
+		{"#foreign", "border-top-color", "red"},
+		{"#foreign", "border-bottom-color", "blue"},
+		{"#foreign-mixed-case", "color", "green"},
+		{"#after-empty", "outline-color", "purple"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%s): %v", tc.selector, err)
+		}
+		if got, _ := style.Get(tc.property); got != tc.want {
+			t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want)
+		}
+	}
+
+	for _, selector := range []string{
+		`svg:has(> text:nth-child(2 of :lang(en)))`,
+		`text:nth-last-child(1 of :lang(en))`,
+	} {
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 {
+			t.Errorf("round-trip %q failed to parse", serialized)
+			continue
+		}
+		for _, id := range []string{"foreign", "foreign-mixed-case", "xml-language", "empty-language", "after-empty"} {
+			node := findCSSMatch(doc.root, "#"+id)
+			if node == nil {
+				t.Fatalf("fixture #%s not found", id)
+			}
+			want := rules[0].selectors[0].matches(node)
+			if got := roundTrip[0].selectors[0].matches(node); got != want {
+				t.Errorf("round-trip %q matched #%s = %v, want %v", serialized, id, got, want)
+			}
+		}
+	}
+}
