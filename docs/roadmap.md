@@ -7105,3 +7105,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Adjusted the disabled-control outline expectation because disabled controls also match `:optional`.
 - [ ] Corrected-head validation pending.
+
+
+### Stage 643 CI correction
+
+- [x] Corrected nth-filter specificity expectations to include both `:nth-child()` and its `of` filter.
+- [ ] Corrected-head validation pending.
