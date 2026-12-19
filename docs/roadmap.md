@@ -4945,7 +4945,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 500 — Trace bad-string custom properties through stylesheet parsing
 **Status: PLANNED**
 
-- [ ] Add pipeline-level tests for stylesheet rules and computed custom-property values with LF/CR/form-feed bad strings.
+- [x] Added a stylesheet-rule parser regression for bad-string custom properties and following rules; exact-head Go [50434544251](https://github.com/jilieryuyi/go-headless/actions/runs/50434544251) and CSS Fuzz [50434544219](https://github.com/jilieryuyi/go-headless/actions/runs/50434544219) queued.
 - [ ] Identify the first stage that drops the custom-property or following declarations.
 - [ ] Fix the narrow pipeline defect while preserving ordinary-property recovery.
 - [ ] Keep tests beside `css.go` in root `css_test.go`.
