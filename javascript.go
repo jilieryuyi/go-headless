@@ -206,6 +206,12 @@ func (b *jsDOMBridge) install() error {
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
 		return rt.NewArray(values...)
 	}); err != nil { return err }
+	if err := document.Set("getElementsByClassName", func(call goja.FunctionCall) goja.Value {
+		matches := b.document.GetElementsByClassName(call.Argument(0).String())
+		values := make([]interface{}, 0, len(matches))
+		for _, element := range matches { values = append(values, b.elementValue(element)) }
+		return rt.NewArray(values...)
+	}); err != nil { return err }
 
 	titleGetter := rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(b.document.Title()) })
 	titleSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
@@ -287,6 +293,18 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	}); err != nil { panic(err) }
 	if err := object.Set("querySelectorAll", func(call goja.FunctionCall) goja.Value {
 		matches := element.QuerySelectorAll(call.Argument(0).String())
+		values := make([]interface{}, 0, len(matches))
+		for _, match := range matches { values = append(values, b.elementValue(match)) }
+		return rt.NewArray(values...)
+	}); err != nil { panic(err) }
+	if err := object.Set("getElementsByTagName", func(call goja.FunctionCall) goja.Value {
+		matches := element.GetElementsByTagName(call.Argument(0).String())
+		values := make([]interface{}, 0, len(matches))
+		for _, match := range matches { values = append(values, b.elementValue(match)) }
+		return rt.NewArray(values...)
+	}); err != nil { panic(err) }
+	if err := object.Set("getElementsByClassName", func(call goja.FunctionCall) goja.Value {
+		matches := element.GetElementsByClassName(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, match := range matches { values = append(values, b.elementValue(match)) }
 		return rt.NewArray(values...)
