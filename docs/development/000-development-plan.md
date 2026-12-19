@@ -5509,3 +5509,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted valid selector round-trip and computed-style application.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 630.
 - Detailed record: [629-stage-2-css-nth-of-type-filter-clause-grammar.md](629-stage-2-css-nth-of-type-filter-clause-grammar.md).
+
+
+## Incremental development plan — Stage 630
+
+- [x] Added `TestCSSNthOfFiltersIgnoreNonElementSiblings` in root `css_test.go`.
+- [x] Covered filtered forward/reverse indexing with mixed text, comments, eligible, and ineligible elements.
+- [x] Asserted selector round-trip, specificity, non-match behavior, and computed-style application.
+- [ ] Exact-head Go/vet/CSS Fuzz validation pending; CI failures or queue delays do not block Stage 631.
+- Detailed record: [630-stage-2-css-nth-filter-non-element-sibling-indexing.md](630-stage-2-css-nth-filter-non-element-sibling-indexing.md).
