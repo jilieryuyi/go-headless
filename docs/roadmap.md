@@ -8434,3 +8434,8 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implemented extended filtering and fixed selector normalization to preserve quoted wildcard/empty ranges.
 - [ ] Fixed-head Go test/vet and CSS fuzz CI pending; initial CI exposed an empty-range normalization regression that has since been fixed.
 - Detailed record: [708-stage-2-css-lang-extended-filtering.md](development/708-stage-2-css-lang-extended-filtering.md).
+
+
+### Stage 708 CI checkpoint
+- [x] Fixed-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50474062994](https://github.com/jilieryuyi/go-headless/actions/runs/50474062994)).
+- [ ] Fixed-head CSS fuzz run [50474062968](https://github.com/jilieryuyi/go-headless/actions/runs/50474062968) remains in progress.
