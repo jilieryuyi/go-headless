@@ -27,4 +27,4 @@ Investigate the recurring Go CI failures in variable-backed shorthand expansion.
 
 ## Status
 
-IMPLEMENTED; EXACT-HEAD VALIDATION PENDING.
+IMPLEMENTED; TARGETED CASCADE REGRESSIONS PASS; FULL CI HAS UNRELATED FAILURES.
