@@ -28592,6 +28592,76 @@ func TestCSSDirPseudoClassReevaluatesAfterDOMMutation(t *testing.T) {
 }
 
 
+func TestCSSDirPseudoClassInterleavedBDIAutoBoundaryMutationIsolation(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<bdi id="bdi-parent">English <div id="auto-child" dir="auto">שלום <bdi id="nested-bdi">English</bdi></div> שלום</bdi>
+		<div id="auto-parent" dir="auto"><bdi id="bdi-child">שלום</bdi> English</div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	matches := func(selector, id string) bool {
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		return rules[0].selectors[0].matches(node)
+	}
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		if got := matches(selector, id); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+
+	bdiParent := findCSSMatch(doc.root, "#bdi-parent")
+	autoChild := findCSSMatch(doc.root, "#auto-child")
+	nestedBDI := findCSSMatch(doc.root, "#nested-bdi")
+	autoParent := findCSSMatch(doc.root, "#auto-parent")
+	bdiChild := findCSSMatch(doc.root, "#bdi-child")
+	if bdiParent == nil || bdiParent.FirstChild == nil || autoChild == nil ||
+		autoChild.FirstChild == nil || nestedBDI == nil || nestedBDI.FirstChild == nil ||
+		autoParent == nil || autoParent.LastChild == nil || bdiChild == nil || bdiChild.FirstChild == nil {
+		t.Fatal("interleaved directionality boundary fixtures not found")
+	}
+
+	// A bdi skips its nested dir=auto container; that container still
+	// resolves its own direction, excluding its nested bdi.
+	require(":dir(ltr)", "bdi-parent", true)
+	require(":dir(rtl)", "auto-child", true)
+	require(":dir(ltr)", "nested-bdi", true)
+
+	autoChild.FirstChild.Data = "English "
+	require(":dir(ltr)", "bdi-parent", true)
+	require(":dir(ltr)", "auto-child", true)
+	nestedBDI.FirstChild.Data = "שלום"
+	require(":dir(ltr)", "auto-child", true)
+	require(":dir(rtl)", "nested-bdi", true)
+
+	// Text directly owned by the outer bdi remains eligible even though
+	// the nested auto container is a boundary.
+	bdiParent.FirstChild.Data = "שלום "
+	require(":dir(rtl)", "bdi-parent", true)
+	require(":dir(ltr)", "auto-child", true)
+
+	// Conversely, a dir=auto container skips a nested bdi, whose own
+	// direction is independent of the containing element's first-strong scan.
+	require(":dir(ltr)", "auto-parent", true)
+	require(":dir(rtl)", "bdi-child", true)
+	bdiChild.FirstChild.Data = "English"
+	require(":dir(ltr)", "auto-parent", true)
+	require(":dir(ltr)", "bdi-child", true)
+
+	autoParent.LastChild.Data = "שלום"
+	require(":dir(rtl)", "auto-parent", true)
+	require(":dir(ltr)", "bdi-child", true)
+}
+
 func TestCSSDirPseudoClassNestedBDIAttributeMutationIsolation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<bdi id="outer-bdi-attr">123 !!! <bdi id="inner-bdi-attr">שלום</bdi></bdi>
