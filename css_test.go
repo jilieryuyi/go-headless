@@ -7172,8 +7172,8 @@ func TestCSSLangMatchesInheritedLanguageRanges(t *testing.T) {
 	if got := findCSSMatch(doc.root, `#empty:lang(en)`); got != nil {
 		t.Fatalf("explicit empty lang inherited an ancestor language: #%s", attribute(got, "id"))
 	}
-	if got := findCSSMatch(doc.root, `#english-short:lang(en)`); got != nil {
-		t.Fatal("language range en incorrectly matched eng")
+	if got := findCSSMatch(doc.root, `#english-short:lang(en)`); got == nil {
+		t.Fatal("BCP 47 canonicalization did not match the alpha-3 language alias eng to en")
 	}
 }
 
