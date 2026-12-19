@@ -7195,3 +7195,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add root `css_test.go` coverage for LRM/RLM strong bidi classes, LRI/RLI/FSI/PDI non-strong controls, live text mutation, and composed selectors (test commit `e8fb07221aafc484081cd3f1270f2e88eefa8479`).
 - [ ] Go Test/Vet [50500058589](https://github.com/jilieryuyi/go-headless/actions/runs/50500058589) queued; CSS fuzz [50500058536](https://github.com/jilieryuyi/go-headless/actions/runs/50500058536) queued.
 - Detailed record: [768-stage-2-css-dir-auto-bidi-marks-isolate-controls.md](768-stage-2-css-dir-auto-bidi-marks-isolate-controls.md).
+
+## Incremental development plan — Stage 769
+
+- [x] Audit current Page/Browser/Document navigation and mutation APIs; confirm current HEAD 10fd9c070e4c84bb1b40331357428322b9af927a.
+- [x] Archive lifecycle, DOM-change and network-request hook plan before implementation.
+- [ ] Add Page.OnLoad after HTML parsing and the currently unsupported/no-op script phase.
+- [ ] Add Page.OnChange for public DOM mutations with tests beside document.go in document_test.go.
+- [ ] Add OnRequest request/response hook with a replayable response body; test beside navigation in page_test.go.
+- [ ] Expand README architecture design and align docs/architecture.md.
+- [ ] Run focused tests, CGO-disabled full tests and vet; record exact-head CI independently of further development.
+- Detailed record: [769-stage-page-lifecycle-dom-change-network-hooks.md](769-stage-page-lifecycle-dom-change-network-hooks.md).
