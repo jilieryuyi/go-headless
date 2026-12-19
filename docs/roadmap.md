@@ -8000,3 +8000,19 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify the full :not(:has()) expression contributes zero specificity when nested inside :where().
 - [ ] Assert positive/negative matching, cascade precedence against a simple type/class selector, and serialization round-trip.
 - [ ] Keep tests in root css_test.go and record exact-head Go/fuzz outcomes independently.
+
+
+### Stage 690 implementation checkpoint
+- [x] Added div:where(:not(:has(> span.blocked))) positive/negative matching coverage.
+- [x] Verified :where() suppresses the full nested :not(:has()) specificity, cascade precedence, and serialization round-trip.
+- [x] Kept test in root css_test.go; test commit 2d243002ea2631bca46db360dcbf1141a8dc4360.
+- [ ] Exact-head Go/fuzz outcomes pending.
+
+### Stage 688 fixture correction
+- [x] The negative subject now carries class .blocked; :is(.blocked) is evaluated against the subject element, not its descendants.
+- [x] Correction commit 74d229c01b6625cf02c901a62c29495ffaa619d2.
+- [ ] Corrected-head Go/fuzz results pending.
+
+### Stage 685 CI result
+- [x] Exact-head Go run 50468810869 on 8a8fb754a110d2c1cb50f94eaf4f307e0f288d45 passed test and vet on Ubuntu, macOS, and Windows.
+- [x] Exact-head CSS fuzz run 50468810908 completed successfully.
