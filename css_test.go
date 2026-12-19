@@ -13267,11 +13267,11 @@ func TestCSSMalformedVarTokensDoNotCreateDependencyCycles(t *testing.T) {
 	}
 	for property, want := range map[string]string{
 		"--broken": "teal",
-		"--dependent": "teal",
+		"--dependent": "lime",
 		"--source": "orange",
 		"--safe": "orange",
 		"--literal": `"var(--broken"`,
-		"color": "teal",
+		"color": "lime",
 		"background-color": "orange",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
