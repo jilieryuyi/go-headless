@@ -76,13 +76,16 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		return fmt.Errorf("goheadless: response body exceeds %d bytes", maxDocumentBytes)
 	}
 
-	requestSnapshot := req.Clone(ctx)
-	responseSnapshot := new(http.Response)
-	*responseSnapshot = *resp
-	responseSnapshot.Header = resp.Header.Clone()
-	responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 	for _, callback := range append([]func(*http.Request, *http.Response){}, p.onRequest...) {
+		requestSnapshot := req.Clone(ctx)
+		responseSnapshot := new(http.Response)
+		*responseSnapshot = *resp
+		responseSnapshot.Request = requestSnapshot
+		responseSnapshot.Header = resp.Header.Clone()
+		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 		callback(requestSnapshot, responseSnapshot)
+		// Keep the response pointer readable even if the callback consumed or
+		// closed its body. The parser itself uses the independent body buffer.
 		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 	}
 
