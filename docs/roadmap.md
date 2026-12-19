@@ -5218,3 +5218,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Re-run focused/full Go tests and vet on corrected HEAD; validation remains pending.
 - [ ] Inspect exact-commit CI without blocking further stages.
 - Detailed record: [523-stage-2-css-escape-crlf-boundaries.md](development/523-stage-2-css-escape-crlf-boundaries.md).
+
+
+### Stage 524 — Selector comment boundaries adjacent to CSS escapes
+**Status: PLANNED**
+
+- [x] Reviewed existing selector comment, string, escape, and nested-list tests.
+- [ ] Add a compact adjacent-comment/escape regression matrix.
+- [ ] Fix any demonstrated production defect, if present.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures or queue delays do not stop the next stage.
+- Detailed record: [524-stage-2-css-comment-escape-adjacency.md](development/524-stage-2-css-comment-escape-adjacency.md).
