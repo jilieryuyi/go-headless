@@ -7100,27 +7100,31 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md](756-stage-2-css-dir-auto-nested-contenteditable-reparenting.md).
 
 
+
 ## Incremental development plan — Stage 757
 
 - [x] Archive sibling reorder / first-strong precedence plan before implementation.
-- [x] Add root `css_test.go` coverage for reordering existing RTL/LTR children, neutral sibling insertion, valid/invalid nested dir scan boundaries, and composed selector updates (test commit `d8c3d76eb1b1011b939ac9d70013c0a430e59b35`).
+- [x] Add root `css_test.go` coverage for RTL/LTR child reordering, neutral siblings, nested dir boundaries, and composed selector updates (test commit `d8c3d76eb1b1011b939ac9d70013c0a430e59b35`).
 - [ ] Go Test/Vet [50497948783](https://github.com/jilieryuyi/go-headless/actions/runs/50497948783) queued; CSS fuzz [50497948704](https://github.com/jilieryuyi/go-headless/actions/runs/50497948704) queued.
-- [ ] Stage 758 Go [50498178847](https://github.com/jilieryuyi/go-headless/actions/runs/50498178847) queued; CSS fuzz [50498178846](https://github.com/jilieryuyi/go-headless/actions/runs/50498178846) queued.
-- Detailed record: [758-stage-2-css-dir-auto-live-first-strong-text-mutation.md](758-stage-2-css-dir-auto-live-first-strong-text-mutation.md).
 - Detailed record: [757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md](757-stage-2-css-dir-auto-live-sibling-reorder-first-strong.md).
-
 
 ## Incremental development plan — Stage 758
 
 - [x] Archive first-strong candidate text mutation plan before implementation.
-- [x] Add root `css_test.go` coverage for mutating the first strong text candidate between RTL, LTR, and neutral text so the next eligible sibling becomes decisive; verify `:dir()`, `:is()`, `:not()`, and ancestor `:has()` (test commit `29dd764a397496d59c1d4a8c1dab93f161166b1e`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [x] Add root `css_test.go` coverage for RTL/LTR/neutral text mutation and fallback between sibling candidates, with composed selectors (test commit `29dd764a397496d59c1d4a8c1dab93f161166b1e`).
+- [ ] Go Test/Vet [50498178847](https://github.com/jilieryuyi/go-headless/actions/runs/50498178847) queued; CSS fuzz [50498178846](https://github.com/jilieryuyi/go-headless/actions/runs/50498178846) queued.
 - Detailed record: [758-stage-2-css-dir-auto-live-first-strong-text-mutation.md](758-stage-2-css-dir-auto-live-first-strong-text-mutation.md).
-
 
 ## Incremental development plan — Stage 759
 
 - [x] Archive nested directionality boundary / cross-depth preorder plan before implementation.
-- [x] Add root `css_test.go` coverage for nested `dir=auto` boundaries, invalid boundary participation, intermediate valid boundary exclusion, and cross-depth subtree reparenting; verify composed selectors (test commit `2495312f2c5afb096a129a53f362638df0385da6`).
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [x] Add root `css_test.go` coverage for nested auto-direction boundaries, invalid boundary participation, valid intermediate boundary exclusion, and cross-depth wrapper reparenting (test commit `2495312f2c5afb096a129a53f362638df0385da6`).
+- [ ] Go Test/Vet [50498459369](https://github.com/jilieryuyi/go-headless/actions/runs/50498459369) queued; CSS fuzz [50498459393](https://github.com/jilieryuyi/go-headless/actions/runs/50498459393) queued.
 - Detailed record: [759-stage-2-css-dir-auto-nested-boundary-cross-depth-order.md](759-stage-2-css-dir-auto-nested-boundary-cross-depth-order.md).
+
+## Incremental development plan — Stage 760
+
+- [x] Archive deep descendant text mutation plan before implementation.
+- [x] Add root `css_test.go` coverage for deep nested first-strong candidate changes between neutral, RTL, and LTR; verify later sibling fallback and composed selector updates (test commit `7ef61cf7e0e44c0740d5696c2b89fb4c7e467cf7`).
+- [ ] Go Test/Vet and CSS fuzz exact-head results pending.
+- Detailed record: [760-stage-2-css-dir-auto-live-deep-descendant-text-mutation.md](760-stage-2-css-dir-auto-live-deep-descendant-text-mutation.md).
