@@ -6291,3 +6291,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Cover nth-of-type, nth-last-of-type, first/last/only-of-type, nested `:has()`, specificity, cascade, and serialization.
 - [ ] Keep CSS tests in root `css_test.go`; independently track Go CI and CSS Fuzz.
 - Detailed record: [703-stage-2-css-namespace-sensitive-of-type-identity.md](703-stage-2-css-namespace-sensitive-of-type-identity.md).
+
+
+### Stage 702 final verification
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows in run `50471352316`.
+- [x] Corrected-head bounded CSS relative-selector fuzz passed in run `50471352309`.
+- [x] Stage 702 accepted and archived.
+
+### Stage 703 implementation checkpoint
+- [x] Added foreign-namespace case-sensitive of-type regressions in root `css_test.go` (test commit `3e07aaca899b91ec9e5aedce46cb58081e3b1db9`).
+- [x] Reproduced and fixed incorrect ASCII case-folding in both nth-of-type and first/last/only-of-type sibling indexing (fix commit `5ad4d72d89d114f30210a37b267a8c5dfc6647d4`).
+- [x] Preserved HTML-namespace ASCII case-insensitive type identity and distinct namespace behavior in the test fixture.
+- [ ] Go test/vet run `50471752918`: Ubuntu passed; macOS and Windows still running.
+- [ ] CSS fuzz run `50471752894` in progress.
