@@ -4889,3 +4889,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Kept the regression beside `css.go` in root `css_test.go`.
 - [ ] Exact-head Go [50433573000](https://github.com/jilieryuyi/go-headless/actions/runs/50433573000) and CSS Fuzz [50433573005](https://github.com/jilieryuyi/go-headless/actions/runs/50433573005) are running; test/vet results pending. CI does not block Stage 495.
 - Detailed record: [494-stage-2-css-cross-edge-scc-regression.md](development/494-stage-2-css-cross-edge-scc-regression.md).
+
+
+### Stage 495 — Normalize comments at CSS var() fallback boundaries
+**Status: PLANNED**
+
+- [ ] Remove comments before trimming only the outer CSS whitespace of a fallback argument.
+- [ ] Preserve quoted comment-like text, nested delimiters, and internal whitespace.
+- [ ] Keep regressions beside `css.go` in root `css_test.go`.
+- [ ] Track exact-head test/vet and CSS Fuzz CI; CI does not block Stage 496.
+- Detailed record: [495-stage-2-css-var-fallback-comment-boundaries.md](development/495-stage-2-css-var-fallback-comment-boundaries.md).
