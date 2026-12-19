@@ -4953,3 +4953,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Initial public-API validation [50435169411](https://github.com/jilieryuyi/go-headless/actions/runs/50435169411) failed at compilation because an over-broad test-only replacement changed unrelated loop variables; no tests ran, and CSS Fuzz [50435169364](https://github.com/jilieryuyi/go-headless/actions/runs/50435169364) was skipped. Restored the affected loops.
 - [ ] Revalidate corrected exact-head Go [50435268341](https://github.com/jilieryuyi/go-headless/actions/runs/50435268341) and CSS Fuzz [50435268297](https://github.com/jilieryuyi/go-headless/actions/runs/50435268297); CI does not block Stage 501.
 - Detailed record: [500-stage-2-css-bad-string-stylesheet-pipeline.md](development/500-stage-2-css-bad-string-stylesheet-pipeline.md).
+
+
+### Stage 501 — Restore variable-backed shorthand validation and cascade ordering
+**Status: PLANNED**
+
+- [ ] Audit the shared `var()` substitution, shorthand validation, and cascade candidate path.
+- [ ] Reproduce one margin/padding shorthand expansion failure and one invalid-at-computed-value cascade-position failure.
+- [ ] Keep focused regressions beside `css.go` in root `css_test.go`.
+- [ ] Fix the shared path without mixing in unrelated overflow or identifier parsing failures.
+- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 502.
+- Detailed record: [501-stage-2-css-var-shorthand-cascade-validation.md](development/501-stage-2-css-var-shorthand-cascade-validation.md).
