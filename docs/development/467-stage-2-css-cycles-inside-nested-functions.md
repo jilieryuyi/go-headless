@@ -19,7 +19,7 @@ Verify that dependency graph extraction discovers var() references nested inside
 - [x] Add `TestCSSCustomPropertyCyclesInsideNestedFunctions` in root `css_test.go`, covering a cycle across `calc()`/`min()`, a nested fallback reference inside `calc()`, and ordinary-property consumers.
 - [x] No implementation change indicated by source audit; nested function contents are scanned for var() references.
 - [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
-- [x] Test commit `8126989e39213e41b66cb28c944d5aea9658e4b8` checked; workflow runs: Go queued [50428424105](https://github.com/jilieryuyi/go-headless/actions/runs/50428424105); CSS has relative-selector fuzz queued [50428423998](https://github.com/jilieryuyi/go-headless/actions/runs/50428423998).
+- [x] Test commit `8126989e39213e41b66cb28c944d5aea9658e4b8` checked; current push workflow status: Go queued [50428424105](https://github.com/jilieryuyi/go-headless/actions/runs/50428424105); CSS Fuzz in_progress [50428423998](https://github.com/jilieryuyi/go-headless/actions/runs/50428423998).
 
 ## Status
 
