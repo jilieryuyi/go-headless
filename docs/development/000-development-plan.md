@@ -6504,3 +6504,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Fixed-head CSS relative-selector fuzz run `50475743607` passed.
 - [x] Follow-up documentation-head Go test/vet run `50475925816` passed.
 - [x] Stage 709 accepted and archived; Stage 710 proceeds independently.
+
+
+### Stage 710 CI update
+- [x] Exact-head Go test/vet run `50484258902` passed on Ubuntu, macOS, and Windows.
+- [ ] Bounded CSS fuzz run `50484258883` remains in progress; continue development without waiting for it.
