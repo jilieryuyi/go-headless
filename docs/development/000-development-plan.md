@@ -4332,9 +4332,25 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 561
 
 - [x] Review the Stage 559–560 specificity coverage and current `:nth-child()` / `:nth-last-child()` handling.
-- [ ] Add colocated regression cases for nested `:has()` specificity inside `:nth-last-child(... of ...)`, including nested selector-list maxima.
-- [ ] Verify `:where()` remains zero-specificity inside the `of` selector list and both nth-child variants add exactly one class-level contribution.
-- [ ] Correct production code only if a regression demonstrates a defect.
-- [ ] Archive the detailed record, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; CI failures or queue delays do not block Stage 562.
+- [x] Added `TestCSSHasSpecificityThroughNthLastChild` to root `css_test.go`, covering nested `:has()`, nested `:is()` maximum, and zero-specificity `:where()` inside nth-last-child arguments.
+- [x] Verified expected specificity includes exactly one class-level contribution from `:nth-last-child()` in each case.
+- [x] No production-code change made; source inspection indicates existing handling already covers these cases. CI validation remains pending.
+- [x] Archived the detailed record and updated roadmap/progress; CI queue/failure does not block Stage 562.
 - Detailed record: [561-stage-2-css-has-nth-last-child-specificity.md](561-stage-2-css-has-nth-last-child-specificity.md).
 
+
+
+## CI snapshot — Stage 561
+- Stage 561 Go on test commit `8a85ba88d8d33463fe41a201a0a05fc7f9aac898`: run [50448867723](https://github.com/jilieryuyi/go-headless/actions/runs/50448867723) **queued**.
+- Stage 561 CSS relative-selector Fuzz on the same commit: run [50448867773](https://github.com/jilieryuyi/go-headless/actions/runs/50448867773) **queued**.
+- Prior Stage 559–560 Go runs remain queued; Stage 560 Fuzz [50448743485](https://github.com/jilieryuyi/go-headless/actions/runs/50448743485) remains in progress.
+- No local Go test/vet result is claimed. Continue development while CI executes.
+
+## Incremental development plan — Stage 562
+
+- [x] Review current relative-selector parsing and Stage 556–561 coverage.
+- [ ] Add regression tests for `:has()` forgiving relative-selector branches containing nested `:nth-last-child(... of ...)` with invalid and valid alternatives.
+- [ ] Verify an invalid nested branch is discarded without suppressing a valid sibling branch, while all-invalid nested arguments invalidate the containing selector.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive details, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; CI failures or queue delays do not block Stage 563.
+- Detailed record: [562-stage-2-css-has-nth-last-child-forgiving-recovery.md](562-stage-2-css-has-nth-last-child-forgiving-recovery.md).
