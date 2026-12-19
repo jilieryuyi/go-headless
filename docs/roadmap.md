@@ -4940,3 +4940,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep tests beside `css.go` in root `css_test.go`.
 - [ ] Exact-head Go [50434346388](https://github.com/jilieryuyi/go-headless/actions/runs/50434346388) queued and CSS Fuzz [50434346414](https://github.com/jilieryuyi/go-headless/actions/runs/50434346414) running; CI does not block Stage 500.
 - Detailed record: [499-stage-2-css-var-function-token-comment-boundaries.md](development/499-stage-2-css-var-function-token-comment-boundaries.md).
+
+
+### Stage 500 — Trace bad-string custom properties through stylesheet parsing
+**Status: PLANNED**
+
+- [ ] Add pipeline-level tests for stylesheet rules and computed custom-property values with LF/CR/form-feed bad strings.
+- [ ] Identify the first stage that drops the custom-property or following declarations.
+- [ ] Fix the narrow pipeline defect while preserving ordinary-property recovery.
+- [ ] Keep tests beside `css.go` in root `css_test.go`.
+- [ ] Track exact-head Go and CSS Fuzz CI; CI does not block Stage 501.
+- Detailed record: [500-stage-2-css-bad-string-stylesheet-pipeline.md](development/500-stage-2-css-bad-string-stylesheet-pipeline.md).
