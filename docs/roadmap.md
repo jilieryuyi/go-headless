@@ -4151,3 +4151,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Stage 420's computed-value validation guard covers the fallback results; no further implementation change required.
 - [ ] Go CI [50422092664](https://github.com/jilieryuyi/go-headless/actions/runs/50422092664) and CSS fuzz [50422092648](https://github.com/jilieryuyi/go-headless/actions/runs/50422092648) queued; local tests/vet not run. CI does not block Stage 423.
 - Detailed record: [422-stage-2-css-overflow-var-fallback-validation.md](development/422-stage-2-css-overflow-var-fallback-validation.md).
+
+
+### Stage 423 — CSS variable-backed box-model shorthand component limits
+**Status: PLANNED**
+
+- [x] Stages 420–422 hardened overflow substitution and computed-value validation.
+- [ ] Add root `css_test.go` regressions for valid and invalid substituted `margin`, `padding`, and `border-width` component counts.
+- [ ] Fix only demonstrated validation gaps; track Go CI and CSS fuzz independently. CI does not block Stage 424.
+- Detailed record: [423-stage-2-css-var-box-model-shorthand-arity.md](development/423-stage-2-css-var-box-model-shorthand-arity.md).
