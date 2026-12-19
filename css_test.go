@@ -14600,7 +14600,7 @@ func TestCSSBlockEndPreservesCommentMarkersInsideStrings(t *testing.T) {
 
 
 func TestParseCSSDeclarationsPreservesEmptyCustomProperties(t *testing.T) {
-	got := ParseInlineStyle("--empty: ; --spaces: \\t ; color: ;")
+	got := ParseInlineStyle("--empty: ; --spaces: \t ; color: ;")
 	for _, property := range []string{"--empty", "--spaces"} {
 		if value, ok := got[property]; !ok || value != "" {
 			t.Errorf("%s = %q (present=%v), want a present empty custom-property value", property, value, ok)
