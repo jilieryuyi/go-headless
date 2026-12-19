@@ -5202,3 +5202,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet where available.
 - [ ] Inspect exact-commit CI; queued/failed jobs do not block continued development.
 - Detailed record: [522-stage-2-css-hex-escape-boundaries.md](development/522-stage-2-css-hex-escape-boundaries.md).
+
+
+### Stage 523 — CSS escape length and CRLF terminator handling
+**Status: PLANNED**
+
+- [x] Inspected `consumeCSSEscape`; it caps hexadecimal escapes at six digits and has explicit CRLF handling.
+- [ ] Add six-digit and CRLF regression tests.
+- [ ] Fix any demonstrated escape-scanner defect, if present.
+- [ ] Run focused/full Go tests and vet where available.
+- [ ] Inspect exact-commit CI without blocking further stages.
+- Detailed record: [523-stage-2-css-escape-crlf-boundaries.md](development/523-stage-2-css-escape-crlf-boundaries.md).
