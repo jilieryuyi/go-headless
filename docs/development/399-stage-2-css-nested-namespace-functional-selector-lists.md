@@ -17,10 +17,13 @@ Stress nested functional pseudo-classes and selector-list branches with namespac
 
 - [x] Audit current namespace propagation for `:is()`, `:where()`, `:not()`, and `:has()`.
 - [x] Audit recursive specificity calculation and selector-list parsing paths.
-- [ ] Add nested namespace matching and specificity regressions in `css_test.go`.
-- [ ] Fix any behavior defect exposed by focused tests.
-- [ ] Record exact-head Go CI, CSS fuzz, full tests, and vet results when evidence is available; CI does not block Stage 400.
+- [x] Add nested namespace matching, recursive specificity, and invalid-list handling regressions in `css_test.go` (`02a0e23`).
+- [x] Existing namespace propagation, recursive specificity, and forgiving/unforgiving list handling cover the added scenarios; no implementation change was required by this test expansion.
+- [x] Add nested namespace matching coverage for nested `:is()`, `:where()`, `:not()`, and `:has()` selector branches in root `css_test.go` (`02a0e23`).
+- [x] Add recursive Specificity assertions including `:where()` zeroing and maximum-branch behavior.
+- [x] Add forgiving `:is()`/`:where()` versus unforgiving `:not()` invalid-branch regressions.
+- [ ] Verify exact-head Go run [50418424089](https://github.com/jilieryuyi/go-headless/actions/runs/50418424089) and CSS fuzz run [50418424084](https://github.com/jilieryuyi/go-headless/actions/runs/50418424084); both are queued. Focused/full tests and vet still need execution evidence. CI does not block Stage 400.
 
 ## Status
 
-IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
