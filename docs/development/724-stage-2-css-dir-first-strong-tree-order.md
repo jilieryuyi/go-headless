@@ -42,3 +42,8 @@ CI failures or delays do not block unrelated development increments.
 ## Validation
 - [x] Exact-head Go Test/Vet on Ubuntu, macOS, and Windows in run `50489079467`.
 - [ ] Bounded CSS fuzz in run `50489079461`.
+
+
+## Validation checkpoint
+- [x] Go Test/Vet [50489079467](https://github.com/jilieryuyi/go-headless/actions/runs/50489079467) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz [50489079461](https://github.com/jilieryuyi/go-headless/actions/runs/50489079461) is still running.
