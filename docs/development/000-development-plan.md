@@ -5770,3 +5770,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Stage 643 Go tests/vet passed on all three platforms; first three bounded fuzz steps passed.
 - [x] Stage 644 Ubuntu Go tests/vet passed.
 - [ ] Stage 643 remaining fuzz steps and Stage 644 macOS/Windows/fuzz remain in progress.
+
+
+#### Latest Stage 643–644 validation
+
+- [x] Stage 643 Go tests/vet passed on all platforms; four of five bounded fuzz steps passed, namespace at-rule fuzz still running.
+- [x] Stage 644 Go tests/vet passed on Ubuntu, macOS, and Windows.
+- [ ] Stage 644 CSS fuzz still running.
