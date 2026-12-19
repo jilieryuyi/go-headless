@@ -7123,3 +7123,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exercise validity and numeric range pseudo-classes through functional selectors.
 - [ ] Verify matching, specificity, serialization, and computed-style cascade.
 - [Stage 644 — Validity and range pseudos through functional selectors](development/644-stage-2-css-validity-range-functional-selectors.md)
+
+### Stage 644 implementation update
+
+- [x] Added functional-selector coverage for form validity and numeric range pseudo-classes.
+- [x] Asserted matching, specificity, serialization, and computed-style cascade.
+- [ ] Exact-head Go/vet/CSS fuzz validation pending.
