@@ -4175,6 +4175,9 @@ func containsCSSVarFunction(value string) bool {
 			continue
 		}
 		if ch == '\\' {
+			if _, ok := findCSSVarFunctionOpen(value, i); ok {
+				return true
+			}
 			i = consumeCSSEscape(value, i)
 			continue
 		}
