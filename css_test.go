@@ -10964,9 +10964,14 @@ func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
 			computedLeft, computedLeftOK := style.Get("margin-left")
 			manual := map[string]cssCandidate{"margin-left": {value: "9px", order: 0, declarationOrder: 1}}
 			applyCandidate(manual, "margin-left", cssCandidate{value: expanded["margin-left"], order: 0, declarationOrder: 2})
-			t.Errorf("DIAGNOSTIC computed %s --four=%q present=%v containsVar=%v resolved=%q ok=%v validMargin=%v expanded=%#v computedLeft=%q/%v manual=%+v",
+			borderExpanded := expandCSSDeclaration("border-width", resolved)
+			borderLeft, borderLeftOK := style.Get("border-left-width")
+			borderManual := map[string]cssCandidate{"border-left-width": {value: "9px", important: false, order: 2, declarationOrder: 2}}
+			applyCandidate(borderManual, "border-left-width", cssCandidate{value: borderExpanded["border-left-width"], important: true, order: 2, declarationOrder: 1})
+			t.Errorf("DIAGNOSTIC computed %s --four=%q present=%v containsVar=%v resolved=%q ok=%v validMargin=%v expanded=%#v computedLeft=%q/%v manual=%+v borderExpanded=%#v borderLeft=%q/%v borderManual=%+v",
 				selector, spacing, present, containsCSSVarFunction("var(--four)"), resolved, ok,
-				validCSSPropertyValue("margin", resolved), expanded, computedLeft, computedLeftOK, manual["margin-left"])
+				validCSSPropertyValue("margin", resolved), expanded, computedLeft, computedLeftOK, manual["margin-left"],
+				borderExpanded, borderLeft, borderLeftOK, borderManual["border-left-width"])
 		}
 		for _, rule := range diagnosticRules {
 			if len(rule.selectors) > 0 && rule.selectors[0].matches(node) {
