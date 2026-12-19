@@ -23841,13 +23841,13 @@ func TestCSSScopeHasMixedRelativeBranches(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	selectorText := `#mixed:has(:scope + .sibling, :scope > .child)`
+	selectorText := `:has(:scope + .sibling, :scope > .child)`
 	rules := parseCSS(selectorText+` { color: red; }`, 0)
 	if len(rules) != 1 || len(rules[0].selectors) != 1 {
 		t.Fatalf("parseCSS(%q) did not return one selector", selectorText)
 	}
 	selector := rules[0].selectors[0]
-	wantSpecificity := cssSpecificity{ids: 1, classes: 2}
+	wantSpecificity := cssSpecificity{classes: 2}
 	if got := selectorSpecificity(selector); got != wantSpecificity {
 		t.Errorf("specificity = %+v, want %+v", got, wantSpecificity)
 	}
