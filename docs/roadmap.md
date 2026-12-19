@@ -5397,3 +5397,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 538.
 - Detailed record: [537-stage-2-css-attribute-selector-comment-boundaries.md](development/537-stage-2-css-attribute-selector-comment-boundaries.md).
+
+
+### Stage 537 — Comment boundaries in CSS attribute selector flags and values
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added direct matching cases for comments around attribute names, operators, values, and `i`/`s` flags.
+- [x] Added negative coverage proving comments do not synthesize whitespace required before a case flag.
+- [x] Added stylesheet cascade coverage for case-insensitive, case-sensitive, and unquoted attribute values.
+- [x] Verified comment-like text inside quoted attribute values remains literal.
+- [ ] Run focused/full Go tests and vet; no exact-commit workflow run was visible immediately after the test commit.
+- [ ] Fix any production defect demonstrated by tests.
+- [ ] Inspect exact-commit Go and CSS Fuzz CI; failures/queue delays do not block Stage 538.
+- Detailed record: [537-stage-2-css-attribute-selector-comment-boundaries.md](development/537-stage-2-css-attribute-selector-comment-boundaries.md).
