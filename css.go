@@ -2491,8 +2491,17 @@ func canonicalizeCSSLanguageRange(value string) (string, bool) {
 			parts[index] = canonical
 			continue
 		}
-		isScript := len(part) == 4
-		isRegion := len(part) == 2 || len(part) == 3 && part[0] >= '0' && part[0] <= '9'
+		allAlpha, allDigits := true, true
+		for _, ch := range part {
+			if ch < 'a' || ch > 'z' {
+				allAlpha = false
+			}
+			if ch < '0' || ch > '9' {
+				allDigits = false
+			}
+		}
+		isScript := len(part) == 4 && allAlpha
+		isRegion := len(part) == 2 && allAlpha || len(part) == 3 && allDigits
 		if !isScript && !isRegion {
 			continue
 		}
