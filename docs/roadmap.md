@@ -7405,3 +7405,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 658 CI checkpoint
 - [x] Go test/vet passed on Ubuntu, macOS, and Windows.
 - [ ] Bounded CSS fuzz workflow remains in progress.
+
+
+## Stage 659 — CSS :link and :any-link static hyperlink applicability
+- [x] Cover HTML anchors, areas, and link elements with href, including empty href.
+- [x] Exclude missing href, non-link elements, and SVG lookalikes.
+- [x] Cover functional selectors, specificity, serialization, and computed-style cascade.
+- [ ] Exact-head Go test/vet and bounded CSS fuzz verification pending.
