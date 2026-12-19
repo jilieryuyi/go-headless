@@ -24506,3 +24506,56 @@ func TestCSSWhereForgivingRecoveryKeepsZeroSpecificity(t *testing.T) {
 		t.Errorf("round-trip specificity = %+v, want zero", got)
 	}
 }
+
+
+// TestCSSIsSpecificityRespectsNestedWhereRecovery verifies a nested :where()
+// remains zero-specificity inside an outer forgiving :is(), even when its
+// arguments contain discarded and valid-but-unmatched high-specificity branches.
+func TestCSSIsSpecificityRespectsNestedWhereRecovery(t *testing.T) {
+	node := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "valid active"}},
+	}
+	const selector = `:is(:where(:not(#discarded, ), #valid-but-absent, .valid), .fallback)`
+	parsed := parseSelectorList(selector)
+	if len(parsed) != 1 || !parsed[0].matches(node) {
+		t.Fatalf("selector %q did not match through the surviving nested .valid branch", selector)
+	}
+	want := cssSpecificity{classes: 1}
+	if got := selectorSpecificity(parsed[0]); got != want {
+		t.Errorf("specificity = %+v, want %+v; :where() must suppress all inner argument specificity", got, want)
+	}
+
+	negative := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "div",
+		Attr: []xhtml.Attribute{{Key: "class", Val: "unrelated"}},
+	}
+	if parsed[0].matches(negative) {
+		t.Errorf("selector %q unexpectedly matched an element without .valid or .fallback", selector)
+	}
+
+	rules := parseCSS(`
+		.valid.active { color: red; }
+		`+selector+` { color: blue; }
+	`, 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want two", len(rules))
+	}
+	if got := computeNodeStyle(node, rules)["color"]; got != "red" {
+		t.Errorf("computed color = %q, want red; nested :where() must not leak #valid-but-absent specificity", got)
+	}
+
+	serialized := serializeCSSSelectorList(parsed)
+	roundTrip := parseSelectorList(serialized)
+	if len(roundTrip) != 1 || !roundTrip[0].matches(node) {
+		t.Fatalf("round-trip selector %q did not preserve matching", serialized)
+	}
+	if roundTrip[0].matches(negative) {
+		t.Errorf("round-trip selector %q unexpectedly matched the negative element", serialized)
+	}
+	if got := selectorSpecificity(roundTrip[0]); got != want {
+		t.Errorf("round-trip specificity = %+v, want %+v", got, want)
+	}
+}
