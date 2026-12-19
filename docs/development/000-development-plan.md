@@ -4361,3 +4361,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Stage 562 CSS relative-selector Fuzz on the same commit: run [50448934533](https://github.com/jilieryuyi/go-headless/actions/runs/50448934533) **queued**.
 - Stage 561 Go [50448867723](https://github.com/jilieryuyi/go-headless/actions/runs/50448867723) remains queued; Stage 561 CSS Fuzz [50448867773](https://github.com/jilieryuyi/go-headless/actions/runs/50448867773) remains in progress.
 - No local Go test/vet result is claimed. Continue development while CI runs.
+
+
+## Incremental development plan — Stage 563
+
+- [x] Inspect `normalizeCSSCompound` and confirm nested `:has()` is explicitly prohibited by `containsCSSHasPseudo`.
+- [ ] Add colocated regression tests proving nested `:has()` invalidates only its containing forgiving relative branch, while a valid sibling branch survives.
+- [ ] Verify an outer `:has()` with only nested-`:has()` branches is rejected.
+- [ ] Correct production code only if a regression demonstrates a defect.
+- [ ] Archive details, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 564.
+- Detailed record: [563-stage-2-css-has-nesting-prohibition-recovery.md](563-stage-2-css-has-nesting-prohibition-recovery.md).
