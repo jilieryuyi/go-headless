@@ -7574,3 +7574,22 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Add positive and negative matching cases plus specificity and serialization assertions in root css_test.go.
 - [ ] Verify computed-style behavior for the new interaction.
 - [ ] Record exact-head Go and fuzz results independently; CI delays/failures do not block the next implementation step.
+
+
+### Stage 665 nested functional-selector interaction
+- [x] Identified a distinct gap: branch-order invariance when a forgiving :is() is nested inside :has(), itself wrapped by another :is(), with cascade impact.
+- [x] Added reversed inner/outer functional alternatives across two anchors and a negative anchor.
+- [x] Asserted specificity, serializer/parser round-trip, positive and negative matching, and computed-style cascade.
+- [x] Kept the regression test in root css_test.go.
+- [ ] Verify exact-head Go test/vet and bounded CSS fuzz; do not block further work on CI.
+
+### Stage 664 exact-head validation checkpoint
+- [x] Go workflow run 5737: Ubuntu and macOS test/vet passed; Windows test/vet steps passed (job completion still being reported by the workflow service at last check).
+- [ ] CSS fuzz workflow run 1023 still executing relative-selector fuzz; remaining fuzz stages pending.
+- [ ] The later Stage 664 negative-path extension is covered by its own newer CI run and must not inherit the earlier baseline result.
+
+## Stage 666 — Functional-selector nested specificity and invalid alternatives
+- [ ] Extend the nested :is()/:has() cascade scenario with an invalid forgiving alternative that must be discarded without losing valid matching branches.
+- [ ] Verify malformed unforgiving branches remain rejected at the correct functional-selector boundary.
+- [ ] Check maximum specificity and serialization stability after recovery.
+- [ ] Add only distinct cases to root css_test.go and record CI outcomes independently.
