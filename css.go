@@ -3907,6 +3907,7 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			applyCandidate(computedCandidates, expanded, cssCandidate{
 				value: expandedValue, important: candidate.important,
 				specificity: candidate.specificity, order: candidate.order,
+				declarationOrder: candidate.declarationOrder,
 			})
 		}
 	}
