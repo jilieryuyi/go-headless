@@ -6455,3 +6455,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Preserve wildcard positions, valid unknown subtags, and Stage 708 behavior.
 - [ ] Use the existing golang.org/x/text dependency after verifying its v0.23 behavior.
 - Detailed record: [709-stage-2-css-lang-bcp47-canonicalization.md](709-stage-2-css-lang-bcp47-canonicalization.md).
+
+
+## Stage 708 accepted
+- [x] Fixed-head Go test/vet run `50474062994` passed on Ubuntu, macOS, and Windows.
+- [x] Fixed-head CSS fuzz run `50474062968` passed.
+- [x] Fixed empty/wildcard selector normalization discovered by the initial failing run; final fixed-head validation passed.
+- [x] Stage 708 accepted and archived.
+
+## Stage 709 implementation checkpoint
+- [x] Added BCP 47 alias/extlang/suppress-script/wildcard-region regressions in root `css_test.go`.
+- [x] Implemented BCP 47 canonicalization for language tags and ranges with the existing x/text v0.23 dependency.
+- [ ] Fixed-head Go test/vet run `50474460442` and CSS fuzz run `50474460432` in progress.
+- Detailed record: [709-stage-2-css-lang-bcp47-canonicalization.md](709-stage-2-css-lang-bcp47-canonicalization.md).
