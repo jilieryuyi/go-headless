@@ -31,6 +31,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	}
 
 	var scripts []pageScript
+	unsupportedType := ""
 	walk(doc.root, func(node *xhtml.Node) {
 		if node.Type != xhtml.ElementNode || !strings.EqualFold(node.Data, "script") {
 			return
@@ -39,10 +40,15 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		switch scriptType {
 		case "", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript":
 			scripts = append(scripts, pageScript{node: node, src: attribute(node, "src"), code: textContent(node)})
+		case "module":
+			unsupportedType = "JavaScript module scripts are not supported yet"
 		default:
 			// Data blocks (for example application/ld+json) are not executable.
 		}
 	})
+	if unsupportedType != "" {
+		return fmt.Errorf("goheadless: %s", unsupportedType)
+	}
 
 	if len(scripts) == 0 {
 		return nil
