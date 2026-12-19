@@ -7271,3 +7271,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exercise inherited contenteditable states and readonly boundaries through functional selectors and relative matching.
 - [ ] Verify match sets, specificity, serialization, and computed-style cascade.
 - [Stage 651 — Contenteditable inheritance through functional selectors](development/651-stage-2-css-contenteditable-functional-selectors.md)
+
+
+### Stage 651 implementation update
+
+- [x] Added functional-selector coverage for inherited contenteditable states, invalid-value inheritance, false boundaries, and plaintext-only.
+- [x] Asserted matching, specificity, serialization, and computed-style cascade.
+- [ ] Exact-head Go/vet/CSS fuzz validation pending.
