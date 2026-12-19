@@ -10953,6 +10953,17 @@ func TestCSSVarBoxModelShorthandPreservesCascadeMetadata(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	diagnosticRules := collectCSSRules(doc.root)
+	for _, selector := range []string{"#margin-later", "#border-important"} {
+		node := findCSSMatch(doc.root, selector)
+		for _, rule := range diagnosticRules {
+			if len(rule.selectors) > 0 && rule.selectors[0].matches(node) {
+				t.Logf("%s rule order=%d declarations margin=%+v margin-left=%+v border-width=%+v border-left-width=%+v",
+					selector, rule.order, rule.declarations["margin"], rule.declarations["margin-left"],
+					rule.declarations["border-width"], rule.declarations["border-left-width"])
+			}
+		}
+	}
 	for _, tc := range []struct {
 		id, property, want string
 	}{
