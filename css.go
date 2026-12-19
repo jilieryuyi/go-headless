@@ -1462,8 +1462,20 @@ func normalizeCSSCompound(source string) (string, bool) {
     ranges, valid := parseCSSLanguageRanges(source[i+1:end])
     if !valid { return "", false }
     result.WriteString(":lang(")
-    result.WriteString(strings.Join(ranges, ", "))
-    result.WriteByte(')')
+     for index, languageRange := range ranges {
+      if index > 0 {
+       result.WriteString(", ")
+      }
+      // Empty and wildcard-subtag ranges must remain strings when normalized.
+      if languageRange == "" || strings.Contains(languageRange, "*") {
+       result.WriteByte('"')
+       result.WriteString(languageRange)
+       result.WriteByte('"')
+      } else {
+       result.WriteString(languageRange)
+      }
+     }
+     result.WriteByte(')')
     i = end + 1
    case "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type":
     if i >= len(source) || source[i] != '(' { return "", false }
