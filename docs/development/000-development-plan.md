@@ -3359,3 +3359,11 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [x] Review matching/cascade implementation; no defect identified, no implementation change required by this stage's regression scope.
 - [ ] Verify Go CI [50419298279](https://github.com/jilieryuyi/go-headless/actions/runs/50419298279) and CSS fuzz [50419298101](https://github.com/jilieryuyi/go-headless/actions/runs/50419298101), both queued. Local Go tests and vet have not been run. CI does not block Stage 404.
 - Detailed record: [403-stage-2-css-document-order-inline-cascade-and-mixed-namespaces.md](403-stage-2-css-document-order-inline-cascade-and-mixed-namespaces.md).
+
+
+### Stage 404 — CSS shorthand/longhand cascade and namespace-functional integration
+
+- [x] Audit shorthand expansion, importance retention, and per-longhand cascade candidate ordering.
+- [ ] Add root `css_test.go` integration coverage for inline shorthand vs stylesheet longhand, importance crossovers, declaration order, and namespace-qualified functional selectors.
+- [ ] Fix only defects demonstrated by regression tests; record exact-head Go CI and CSS fuzz status separately from local test/vet evidence.
+- Detailed record: [404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md](404-stage-2-css-shorthand-longhand-namespace-functional-cascade.md).
