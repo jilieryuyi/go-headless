@@ -27,5 +27,6 @@ Stage 697 validates forgiving nested `:is()` alternatives inside mixed sibling-r
 - [x] Stage scope recorded before implementation.
 - [x] Added `TestCSSHasMixedSiblingListUsesForgivingWhereAlternatives` to root `css_test.go` (test commit `a36bda6763b5cd4dabb42c1e8487b83493b3e0d6`).
 - [x] Existing normalization/matching/specificity audit showed the expected forgiving `:where()` path; no production change made before verification.
-- [ ] Exact-head Go test/vet and CSS fuzz results recorded.
+- [x] Exact-head Go test/vet passed on Ubuntu, macOS, and Windows in run `50470435969`.
+- [ ] Bounded CSS relative-selector fuzz run `50470435898` remains in progress.
 - [ ] Stage accepted.
