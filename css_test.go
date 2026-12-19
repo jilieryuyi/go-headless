@@ -16854,3 +16854,32 @@ func TestCSSHasMixedRegionSelectorListOrder(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSHasForgivingRelativeSelectorList verifies invalid :has() branches
+// are discarded while valid relative-selector branches remain usable.
+func TestCSSHasForgivingRelativeSelectorList(t *testing.T) {
+	parent := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	anchor := &xhtml.Node{Type: xhtml.ElementNode, Data: "section"}
+	child := &xhtml.Node{Type: xhtml.ElementNode, Data: "div", Attr: []xhtml.Attribute{{Key: "class", Val: "valid"}}}
+	child.Parent = anchor
+	anchor.FirstChild = child
+	parent.FirstChild = anchor
+	anchor.Parent = parent
+
+	rules := parseCSS("section:has(> .valid, > :unsupported) { color: red; }\\n"+
+		"section:has(> :unsupported, > .valid) { color: blue; }\\n"+
+		"section:has(> :unsupported, > > .broken) { color: green; }", 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS returned %d rules, want 2 (all-invalid :has() must be discarded)", len(rules))
+	}
+	for index, rule := range rules {
+		if got := rule.selectors[0].matches(anchor); !got {
+			t.Errorf("rule %d selector %q did not match through its valid relative-selector branch",
+				index, rule.selectors[0].parts)
+		}
+	}
+	if got := rules[0].selectors[0].matches(&xhtml.Node{Type: xhtml.ElementNode, Data: "section"}); got {
+		t.Error("selector unexpectedly matched an anchor without the valid child")
+	}
+}

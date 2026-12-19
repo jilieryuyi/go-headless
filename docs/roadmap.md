@@ -5717,3 +5717,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 554 CSS Fuzz: [50447267037](https://github.com/jilieryuyi/go-headless/actions/runs/50447267037) **in progress**; Go [50447266957](https://github.com/jilieryuyi/go-headless/actions/runs/50447266957) **queued**.
 - Stage 555 CSS Fuzz: [50447398736](https://github.com/jilieryuyi/go-headless/actions/runs/50447398736) **in progress**; Go [50447398759](https://github.com/jilieryuyi/go-headless/actions/runs/50447398759) **queued**. Latest docs-head Go [50447448761](https://github.com/jilieryuyi/go-headless/actions/runs/50447448761) **queued**.
 - All stages remain validation-pending until their Go checks complete; CI queue/failures do not block subsequent stages.
+
+ 
+### Stage 556 — Forgiving relative-selector lists in `:has()`
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Confirmed the old parser rejected the whole list on the first invalid branch.
+- [x] Skip invalid branches independently; retain valid branches.
+- [x] Reject the :has() argument only when every branch is invalid.
+- [x] Added `TestCSSHasForgivingRelativeSelectorList` in root `css_test.go`.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Go and CSS Fuzz CI.
+- [ ] Continue Stage 557 regardless of CI queue/failure.
+- Detailed record: [556-stage-2-css-has-forgiving-relative-selector-lists.md](development/556-stage-2-css-has-forgiving-relative-selector-lists.md).

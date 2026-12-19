@@ -4239,3 +4239,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Stage 554 CSS Fuzz `50447267037`: in progress; Go `50447266957`: queued.
 - Stage 555 CSS Fuzz `50447398736`: in progress; Go `50447398759`: queued; latest docs-head Go `50447448761`: queued.
 - Keep validation states explicit and continue Stage 556 while CI runs.
+
+ 
+## Incremental development plan — Stage 556
+
+- [x] Plan and implement forgiving relative-selector-list parsing for `:has()`.
+- [x] Add colocated regression coverage for valid-first, valid-last, malformed and all-invalid branches.
+- [x] Correct parser behavior to discard invalid branches independently.
+- [ ] Record focused/full Go, vet, and exact-head CI outcomes; failures/queue delays do not block Stage 557.
+- Detailed record: [556-stage-2-css-has-forgiving-relative-selector-lists.md](556-stage-2-css-has-forgiving-relative-selector-lists.md).

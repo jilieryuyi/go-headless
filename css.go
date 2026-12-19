@@ -3628,7 +3628,7 @@ func parseCSSRelativeSelectorList(source string) ([]cssSelector, bool) {
 	selectors := make([]cssSelector, 0, len(branches))
 	for _, branch := range branches {
 		tokens, ok := tokenizeCSSSelector(trimCSSWhitespace(branch))
-		if !ok || len(tokens) == 0 { return nil, false }
+		if !ok || len(tokens) == 0 { continue }
 		selector := cssSelector{}
 		first := tokens[0]
 		if len(first) == 1 && strings.ContainsRune(">+~", rune(first[0])) {
@@ -3640,14 +3640,15 @@ func parseCSSRelativeSelectorList(source string) ([]cssSelector, bool) {
 			selector.combinators = append(selector.combinators, ' ')
 		}
 		var pending byte
+		validBranch := true
 		for _, token := range tokens {
 			if len(token) == 1 && strings.ContainsRune(">+~", rune(token[0])) {
-				if pending != 0 { return nil, false }
+				if pending != 0 { validBranch = false; break }
 				pending = token[0]
 				continue
 			}
 			part, valid := normalizeCSSCompound(token)
-			if !valid { return nil, false }
+			if !valid { validBranch = false; break }
 			if len(selector.parts) > 1 {
 				if pending == 0 { pending = ' ' }
 				selector.combinators = append(selector.combinators, pending)
@@ -3655,9 +3656,13 @@ func parseCSSRelativeSelectorList(source string) ([]cssSelector, bool) {
 			selector.parts = append(selector.parts, part)
 			pending = 0
 		}
-		if pending != 0 || len(selector.parts) < 2 || len(selector.combinators) != len(selector.parts)-1 { return nil, false }
+		if !validBranch || pending != 0 || len(selector.parts) < 2 || len(selector.combinators) != len(selector.parts)-1 {
+			continue
+		}
 		selectors = append(selectors, selector)
 	}
+	// :has() takes a forgiving relative-selector list: invalid branches are
+	// discarded, but the whole pseudo-class is invalid when none survive.
 	return selectors, len(selectors) > 0
 }
 
