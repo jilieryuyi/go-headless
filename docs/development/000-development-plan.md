@@ -4672,8 +4672,24 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 ## Incremental development plan — Stage 582
 
 - [x] Review CSS selector specificity for attribute selectors, namespace-qualified attributes, and compound selectors.
-- [ ] Add colocated tests for attribute specificity across all operators and namespace forms.
-- [ ] Verify attribute operators/flags each contribute exactly one class-level component and namespaces do not add specificity.
-- [ ] Correct production behavior only if a regression demonstrates a defect.
-- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 583.
+- [x] Added `TestCSSAttributeSelectorSpecificityMatrix` in root `css_test.go` for presence, exact, token, language-prefix, prefix, suffix, substring operators, `i`/`s` flags, and named/wildcard/empty namespaces.
+- [x] Asserted each attribute selector contributes exactly one class-level component, namespaces add none, and canonical serialization preserves specificity; namespaced type compounds add only their type contribution.
+- [x] No production change indicated; existing specificity calculation satisfies the matrix.
+- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 583.
 - Detailed record: [582-stage-2-css-attribute-specificity-matrix.md](582-stage-2-css-attribute-specificity-matrix.md).
+
+
+## CI snapshot — Stage 582
+- Go on test commit `8e20e73e72936cfc93c6f8e786730f692eaec22c`: run [50450584824](https://github.com/jilieryuyi/go-headless/actions/runs/50450584824) **queued**.
+- CSS relative-selector Fuzz on the same commit: run [50450584817](https://github.com/jilieryuyi/go-headless/actions/runs/50450584817) **queued**.
+- Stage 581 Go [50450504660](https://github.com/jilieryuyi/go-headless/actions/runs/50450504660) queued; CSS Fuzz [50450504732](https://github.com/jilieryuyi/go-headless/actions/runs/50450504732) in progress.
+- No local Go test/vet result is claimed. Continue Stage 583 while CI runs.
+
+## Incremental development plan — Stage 583
+
+- [x] Review how attribute selector specificity composes inside functional pseudo-classes and `:has()`.
+- [ ] Add colocated tests for attribute selectors inside `:is()`, `:not()`, `:where()`, nth-child `of`, and `:has()`.
+- [ ] Verify max-argument specificity, zeroing behavior, and class-level contributions remain correct for nested attribute selectors.
+- [ ] Correct production behavior only if a regression demonstrates a defect.
+- [ ] Archive detailed results, update roadmap/progress, and inspect exact-head Go/CSS Fuzz CI; failures or queue delays do not block Stage 584.
+- Detailed record: [583-stage-2-css-nested-attribute-specificity.md](583-stage-2-css-nested-attribute-specificity.md).
