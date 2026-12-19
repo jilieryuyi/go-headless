@@ -22608,3 +22608,67 @@ func TestCSSCheckedDefaultIndeterminateFunctionalSelectorsAndCascade(t *testing.
 		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
 	}
 }
+
+
+func TestCSSEditableAndPlaceholderFunctionalSelectorsAndCascade(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		input:is(:read-write, :placeholder-shown) { color: red; }
+		input:where(:read-only) { outline-color: green; }
+		input:not(:placeholder-shown) { background-color: lavender; }
+		form:has(> input:read-write) { border-top-style: solid; }
+	</style></head><body>
+		<form id="editable-form">
+			<input id="editable-empty" placeholder="name">
+			<input id="readonly-empty" readonly="" placeholder="name">
+			<input id="disabled-empty" disabled="" placeholder="name">
+			<input id="filled" placeholder="name" value="Ada">
+			<input id="no-placeholder">
+		</form>
+		<textarea id="empty-textarea" placeholder="message"></textarea>
+		<textarea id="readonly-textarea" readonly="" placeholder="message"></textarea>
+	</body></html>`))
+	if err != nil { t.Fatal(err) }
+
+	cases := []struct { selector, wantID string; wantSpecificity cssSpecificity }{
+		{selector: `#editable-empty:is(:read-write, :placeholder-shown)`, wantID: "editable-empty", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `#readonly-empty:where(:read-only)`, wantID: "readonly-empty", wantSpecificity: cssSpecificity{ids: 1}},
+		{selector: `#filled:not(:placeholder-shown)`, wantID: "filled", wantSpecificity: cssSpecificity{ids: 1, classes: 1}},
+		{selector: `form:has(> input:read-write)`, wantID: "editable-form", wantSpecificity: cssSpecificity{classes: 1, types: 2}},
+	}
+	ids := []string{"editable-empty", "readonly-empty", "disabled-empty", "filled", "no-placeholder", "empty-textarea", "readonly-textarea", "editable-form"}
+	for _, tc := range cases {
+		rules := parseCSS(tc.selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 { t.Fatalf("parseCSS(%q) did not return one selector", tc.selector) }
+		selector := rules[0].selectors[0]
+		if got := selectorSpecificity(selector); got != tc.wantSpecificity { t.Errorf("%q specificity = %+v, want %+v", tc.selector, got, tc.wantSpecificity) }
+		for _, id := range ids {
+			node := findCSSMatch(doc.root, "#"+id)
+			if id == "editable-form" { node = findCSSMatch(doc.root, "form#editable-form") }
+			if node == nil { t.Fatalf("missing fixture %s", id) }
+			want := id == tc.wantID
+			if got := selector.matches(node); got != want { t.Errorf("%q matched %s = %v, want %v", tc.selector, id, got, want) }
+		}
+		serialized := serializeCSSSelectorList(rules[0].selectors)
+		roundTrip := parseCSS(serialized+` { color: red; }`, 0)
+		if len(roundTrip) != 1 || len(roundTrip[0].selectors) != 1 || selectorSpecificity(roundTrip[0].selectors[0]) != tc.wantSpecificity {
+			t.Errorf("round-trip %q changed parse or specificity", serialized)
+			continue
+		}
+		for _, id := range ids {
+			node := findCSSMatch(doc.root, "#"+id)
+			if id == "editable-form" { node = findCSSMatch(doc.root, "form#editable-form") }
+			if got := roundTrip[0].selectors[0].matches(node); got != (id == tc.wantID) { t.Errorf("round-trip %q matched %s = %v, want %v", serialized, id, got, id == tc.wantID) }
+		}
+	}
+
+	for _, tc := range []struct { selector, property, want string }{
+		{selector: "#editable-empty", property: "color", want: "red"},
+		{selector: "#readonly-empty", property: "outline-color", want: "green"},
+		{selector: "#filled", property: "background-color", want: "lavender"},
+		{selector: "#editable-form", property: "border-top-style", want: "solid"},
+	} {
+		style, err := doc.ComputedStyle(tc.selector)
+		if err != nil { t.Fatalf("ComputedStyle(%s): %v", tc.selector, err) }
+		if got, _ := style.Get(tc.property); got != tc.want { t.Errorf("%s %s = %q, want %q", tc.selector, tc.property, got, tc.want) }
+	}
+}
