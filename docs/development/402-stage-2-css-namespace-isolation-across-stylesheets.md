@@ -16,10 +16,10 @@ Validate stylesheet-local namespace environments through document-level rule col
 ## Progress
 
 - [x] Audit `collectCSSRules`: each style element is parsed with a fresh `parseCSS` call; accumulated rule count supplies source order.
-- [ ] Add document-level namespace isolation and cascade tests.
-- [ ] Fix any integration defect exposed by tests.
-- [ ] Record exact-head Go CI, CSS fuzz, full tests, and vet. CI does not block Stage 403.
+- [x] Add four document-level tests in root `css_test.go` (`c876be5`): prefix isolation, default namespace isolation, cross-stylesheet cascade order, and malformed/empty stylesheet recovery.
+- [x] No integration defect was exposed by the regression design; `collectCSSRules` already starts an independent parser environment per style element while continuing global rule order.
+- [ ] Record exact-head Go CI, CSS fuzz, full tests, and vet. The push workflow lookup returned no runs at this commit yet; latest branch runs are listed in the roadmap. CI does not block Stage 403.
 
 ## Status
 
-IN PROGRESS.
+IMPLEMENTED; VALIDATION PENDING.
