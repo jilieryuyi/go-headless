@@ -16373,3 +16373,43 @@ func TestCSSNamespaceEscapedPrefixAliasesShareBindingIdentity(t *testing.T) {
 		t.Error("escaped selector alias did not observe plain-spelling redeclaration")
 	}
 }
+
+
+// TestCSSNamespacePrefixCaseSensitivityInFunctionalSelectors verifies exact
+// prefix lookup is preserved through nested functional selector evaluation.
+func TestCSSNamespacePrefixCaseSensitivityInFunctionalSelectors(t *testing.T) {
+	const upperURI = "urn:functional:upper"
+	const lowerURI = "urn:functional:lower"
+
+	upperNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: upperURI,
+		Attr: []xhtml.Attribute{{Namespace: upperURI, Key: "href", Val: "#upper"}}}
+	lowerNode := &xhtml.Node{Type: xhtml.ElementNode, Data: "rect", Namespace: lowerURI,
+		Attr: []xhtml.Attribute{{Namespace: lowerURI, Key: "href", Val: "#lower"}}}
+
+	rules := parseCSS(\`@namespace SVG "urn:functional:upper";
+		@namespace svg "urn:functional:lower";
+		:is(SVG|rect) { color: red; }
+		:where(svg|rect) { color: blue; }
+		:not([SVG|href]) { border-color: green; }
+		:not([svg|href]) { outline-color: purple; }\`, 0)
+	if len(rules) != 4 {
+		t.Fatalf("parseCSS returned %d rules, want 4", len(rules))
+	}
+
+	cases := []struct {
+		rule int
+		node *xhtml.Node
+		want bool
+	}{
+		{0, upperNode, true}, {0, lowerNode, false},
+		{1, lowerNode, true}, {1, upperNode, false},
+		{2, upperNode, false}, {2, lowerNode, true},
+		{3, lowerNode, false}, {3, upperNode, true},
+	}
+	for _, tc := range cases {
+		if got := rules[tc.rule].selectors[0].matches(tc.node); got != tc.want {
+			t.Errorf("rule %d selector %q on namespace %q = %v, want %v",
+				tc.rule, rules[tc.rule].selectors[0].parts, tc.node.Namespace, got, tc.want)
+		}
+	}
+}
