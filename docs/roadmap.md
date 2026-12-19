@@ -3810,3 +3810,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated integration coverage for last-declaration-wins prefix bindings, default and prefixed selector matching, and late namespace declarations (`879e359`).
 - [ ] Record tests, vet, exact-head CI, and fuzz results. Stage 395 Go run [50417666900](https://github.com/jilieryuyi/go-headless/actions/runs/50417666900) and CSS fuzz run [50417666884](https://github.com/jilieryuyi/go-headless/actions/runs/50417666884) are queued; CI does not block Stage 396.
 - Detailed record: [395-stage-2-css-namespace-declaration-order-and-selector-binding-integration.md](development/395-stage-2-css-namespace-declaration-order-and-selector-binding-integration.md).
+
+
+### Stage 396 — CSS namespace wildcard and attribute selector matching
+**Status: PLANNED; AUDIT COMPLETE**
+
+- [x] Audit namespace-aware type and attribute matching.
+- [x] Review current end-to-end namespace regressions.
+- [ ] Add colocated wildcard, empty-namespace, explicit-prefix, and undeclared-prefix matching tests.
+- [ ] Record tests, vet, exact-head CI, and fuzz results; CI does not block Stage 397.
+- Detailed record: [396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md](development/396-stage-2-css-namespace-wildcard-and-attribute-selector-matching.md).
