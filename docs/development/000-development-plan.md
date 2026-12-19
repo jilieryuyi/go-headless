@@ -5988,3 +5988,8 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Cover SVG namespace lookalikes, direct/functional selectors, specificity, serialization, and computed-style cascade in root `css_test.go`.
 - [ ] Verify exact-head Go test/vet matrix and bounded CSS fuzz workflow.
 - Detailed plan: [655-stage-2-css-indeterminate-radio-group-ownership.md](655-stage-2-css-indeterminate-radio-group-ownership.md).
+
+
+### Stage 653 final validation
+- [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows (run `50463822337`).
+- [x] All five bounded CSS fuzz steps passed (run `50463793096`).
