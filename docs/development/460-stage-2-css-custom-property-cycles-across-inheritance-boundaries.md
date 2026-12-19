@@ -16,12 +16,12 @@ Verify that custom-property dependency cycles are computed per element, after in
 
 ## Progress
 
-- [ ] Audit per-element custom-property dependency graph construction and inheritance order.
-- [ ] Add parent/child cross-boundary, sibling-isolation, and child-local-cycle regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates a defect.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI and update roadmap.
+- [x] Audit `computeNodeStyleCached`: parent styles are computed first, inherited custom properties are copied as computed values, and cycle detection runs on the child's resulting custom-property set.
+- [x] Add `TestCSSCustomPropertyCyclesAreScopedToInheritanceBoundary` in root `css_test.go`, covering parent-computed references used by child declarations, sibling isolation, child-local cycles, inherited recovery, and ordinary-property consumers.
+- [x] No implementation change indicated by the audit; per-element dependency graph construction matches the intended inheritance boundary.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; awaiting GitHub Actions.
+- [x] Test commit `cbdf9caa141a8f46325a4be0872d2ecacaa5814c` checked; no push workflow runs returned at initial lookup.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
