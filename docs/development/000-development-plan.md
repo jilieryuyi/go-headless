@@ -7223,5 +7223,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add a pure-Go Goja runtime, execute supported classic scripts before OnLoad, and provide a bounded DOM bridge.
 - [x] Add external classic script loading through the OnRequest hook, cancellation and execution limits.
 - [x] Add colocated tests and document unsupported browser/runtime features.
-- [ ] Run CGO-disabled tests/vet and record CI without blocking subsequent work.
+- [ ] Run CGO-disabled tests/vet and record CI without blocking subsequent work; code/documentation head `6cf6c6ebbb400780d019d04f9acf1714080a0fb4` Actions run [50502413039](https://github.com/jilieryuyi/go-headless/actions/runs/50502413039) is queued.
 - Detailed record: [770-stage-javascript-runtime-navigation-script-execution.md](770-stage-javascript-runtime-navigation-script-execution.md).
