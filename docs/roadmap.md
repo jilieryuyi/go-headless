@@ -6228,11 +6228,27 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage 585 remains validation-pending; continue Stage 586 regardless of CI delays.
 
 ### Stage 586 — Functional attribute specificity cascade
-**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
-- [x] Reviewed functional pseudo specificity and cascade comparison ordering.
-- [x] Planned `:is()`, `:not()`, `:where()`, and `:has()` cascade competition cases.
-- [ ] Add colocated cascade tests; change production code only if a defect is demonstrated.
+- [x] Added `TestCSSFunctionalAttributeSpecificityCascade` in root `css_test.go` for `:is()`, `:not()`, `:where()`, and `:has()` attribute specificity against type/class selectors.
+- [x] Asserted max-ID win, `:where()` zeroing, equal-specificity source order, and `:has()` relative attribute specificity.
+- [x] No production change indicated; existing functional specificity and cascade ordering cover the cases.
 - [ ] Run focused/full Go tests and vet; inspect exact-head CI.
 - [ ] Continue Stage 587 regardless of CI queue/failure.
 - Detailed record: [586-stage-2-css-functional-attribute-cascade.md](development/586-stage-2-css-functional-attribute-cascade.md).
+
+
+### CI update — Stage 586
+- Go [50450952544](https://github.com/jilieryuyi/go-headless/actions/runs/50450952544): queued.
+- CSS relative-selector Fuzz [50450952451](https://github.com/jilieryuyi/go-headless/actions/runs/50450952451): queued.
+- Stage 586 remains validation-pending; continue Stage 587 regardless of CI delays.
+
+### Stage 587 — Namespaced attribute cascade
+**Status: PLANNED; IMPLEMENTATION IN PROGRESS**
+
+- [x] Reviewed namespaced/escaped attribute selector specificity and matching.
+- [x] Planned cascade competition cases for namespaced and escaped attributes.
+- [ ] Add colocated regression tests; change production code only if a defect is demonstrated.
+- [ ] Run focused/full Go tests and vet; inspect exact-head CI.
+- [ ] Continue Stage 588 regardless of CI queue/failure.
+- Detailed record: [587-stage-2-css-namespaced-attribute-cascade.md](development/587-stage-2-css-namespaced-attribute-cascade.md).
