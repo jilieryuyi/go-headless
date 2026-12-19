@@ -26694,3 +26694,76 @@ func TestCSSXMLLangLocalNameIsCaseSensitive(t *testing.T) {
 		t.Errorf("round-trip selector %q did not preserve matching", serialized)
 	}
 }
+
+
+// TestCSSLangAttributeNamesRespectElementNamespace verifies no-namespace
+// language attributes use HTML name folding only on HTML/no-namespace nodes.
+func TestCSSLangAttributeNamesRespectElementNamespace(t *testing.T) {
+	htmlParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "section", Attr: []xhtml.Attribute{
+		{Key: "lang", Val: "de"},
+	}}
+	htmlUpper := &xhtml.Node{Type: xhtml.ElementNode, Data: "p", Parent: htmlParent, Attr: []xhtml.Attribute{
+		{Key: "LANG", Val: "en"},
+	}}
+	svgParent := &xhtml.Node{Type: xhtml.ElementNode, Data: "svg", Namespace: "svg", Attr: []xhtml.Attribute{
+		{Key: "lang", Val: "de"},
+	}}
+	svgExact := &xhtml.Node{Type: xhtml.ElementNode, Data: "text", Namespace: "svg", Parent: svgParent, Attr: []xhtml.Attribute{
+		{Key: "lang", Val: "en"},
+	}}
+	svgMixed := &xhtml.Node{Type: xhtml.ElementNode, Data: "text", Namespace: "svg", Parent: svgParent, Attr: []xhtml.Attribute{
+		{Key: "Lang", Val: "fr"},
+	}}
+	svgUpper := &xhtml.Node{Type: xhtml.ElementNode, Data: "text", Namespace: "svg", Parent: svgParent, Attr: []xhtml.Attribute{
+		{Key: "LANG", Val: "fr"},
+	}}
+	svgLiteralXMLUpper := &xhtml.Node{Type: xhtml.ElementNode, Data: "text", Namespace: "svg", Parent: svgParent, Attr: []xhtml.Attribute{
+		{Key: "XML:LANG", Val: "fr"},
+	}}
+	svgXMLExact := &xhtml.Node{Type: xhtml.ElementNode, Data: "text", Namespace: "svg", Parent: svgParent, Attr: []xhtml.Attribute{
+		{Namespace: "xml", Key: "lang", Val: "fr"},
+	}}
+
+	cases := []struct {
+		name string
+		node *xhtml.Node
+		selector string
+		want bool
+	}{
+		{"HTML attr name remains insensitive", htmlUpper, ":lang(en)", true},
+		{"foreign exact attr name matches", svgExact, ":lang(en)", true},
+		{"foreign mixed case does not match", svgMixed, ":lang(fr)", false},
+		{"foreign mixed case allows inheritance", svgMixed, ":lang(de)", true},
+		{"foreign uppercase does not match", svgUpper, ":lang(fr)", false},
+		{"foreign uppercase allows inheritance", svgUpper, ":lang(de)", true},
+		{"foreign literal xml lang is case sensitive", svgLiteralXMLUpper, ":lang(fr)", false},
+		{"foreign XML namespace attr matches", svgXMLExact, ":lang(fr)", true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			selectors := parseSelectorList(tc.selector)
+			if len(selectors) != 1 {
+				t.Fatalf("parseSelectorList(%q) returned %d selectors", tc.selector, len(selectors))
+			}
+			if got := selectors[0].matches(tc.node); got != tc.want {
+				t.Errorf("%s match = %v, want %v", tc.selector, got, tc.want)
+			}
+		})
+	}
+
+	rules := parseCSS(`:is(:lang(en)) { color: darkslateblue; }`, 0)
+	if len(rules) != 1 || len(rules[0].selectors) != 1 {
+		t.Fatal("functional :lang selector did not parse")
+	}
+	if got := selectorSpecificity(rules[0].selectors[0]); got != (cssSpecificity{classes: 1}) {
+		t.Errorf("specificity = %+v, want classes:1", got)
+	}
+	if got := computeNodeStyle(svgExact, rules)["color"]; got != "darkslateblue" {
+		t.Errorf("cascade color = %q, want darkslateblue", got)
+	}
+	serialized := serializeCSSSelectorList(rules[0].selectors)
+	roundTrip := parseCSS(serialized+` { color: darkslateblue; }`, 0)
+	if len(roundTrip) != 1 || !roundTrip[0].selectors[0].matches(svgExact) {
+		t.Errorf("round-trip selector %q did not preserve matching", serialized)
+	}
+}
