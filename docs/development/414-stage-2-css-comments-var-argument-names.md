@@ -15,9 +15,11 @@ Ensure comments inside the first argument of `var()` are removed before validati
 ## Progress
 
 - [x] Stage 412 established comment-aware function tokenization and delimiter scanning; Stage 413 established escaped-name graph/resolver consistency.
-- [ ] Add argument-name comment resolver and dependency-scanner regressions.
-- [ ] Fix any demonstrated defect and record exact-head Go CI/CSS fuzz independently. CI does not block Stage 415.
+- [x] Add `TestCSSVarCommentsInsideArgumentNamesAreIgnored` in root `css_test.go` (`668a5c5`) for leading/trailing name comments, escaped identifier fragments, and fallback comments.
+- [x] The regression exposed that comments remained in the first `var()` argument and caused custom-property name validation to fail.
+- [x] Add `removeCSSComments` for the name token while preserving strings and escapes; fallback content continues through comment-aware resolution (`b13a3ca`).
+- [ ] Go CI [50421177511](https://github.com/jilieryuyi/go-headless/actions/runs/50421177511) and CSS fuzz [50421177481](https://github.com/jilieryuyi/go-headless/actions/runs/50421177481) are queued for final fix commit `b13a3ca`. Local Go tests/vet have not been run. CI does not block Stage 415.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
