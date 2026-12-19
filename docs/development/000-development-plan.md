@@ -5711,3 +5711,9 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Assert matching, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Validate exact implementation head with Go tests/vet and CSS fuzz CI; CI delays do not block Stage 643.
 - Detailed plan: [642-stage-2-css-form-state-functional-selectors.md](642-stage-2-css-form-state-functional-selectors.md).
+
+### Stage 642 implementation update
+
+- [x] Added colocated required/optional and enabled/disabled functional-selector tests.
+- [x] Covered `:is()`, `:where()`, `:not()`, specificity, serialization round-trip, and computed-style cascade.
+- [ ] Exact-head Go/vet and CSS fuzz validation pending.
