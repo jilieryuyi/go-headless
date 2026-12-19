@@ -15261,3 +15261,25 @@ func TestCSSNestedSelectorHexEscapesDoNotSplitOuterList(t *testing.T) {
 		t.Fatalf("splitCSS(%q) = %#v, want %#v", source, got, want)
 	}
 }
+
+// TestCSSSelectorHexEscapeStopsAfterSixDigits verifies a seventh hexadecimal
+// character is not consumed as part of the preceding CSS escape.
+func TestCSSSelectorHexEscapeStopsAfterSixDigits(t *testing.T) {
+	source := "#foo\\00002cX, #tail"
+	got := splitCSS(source, ',')
+	want := []string{"#foo\\00002cX", "#tail"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("splitCSS(%q) = %#v, want %#v", source, got, want)
+	}
+}
+
+// TestCSSSelectorHexEscapeConsumesCRLFTerminator verifies CRLF is consumed as
+// one optional escape terminator rather than becoming descendant whitespace.
+func TestCSSSelectorHexEscapeConsumesCRLFTerminator(t *testing.T) {
+	source := "#foo\\2c\r\nbar > .child"
+	got, ok := tokenizeCSSSelector(source)
+	want := []string{"#foo\\2c\r\nbar", ">", ".child"}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatalf("tokenizeCSSSelector(%q) = %#v, %v; want %#v, true", source, got, ok, want)
+	}
+}
