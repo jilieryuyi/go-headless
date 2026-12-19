@@ -4154,9 +4154,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 423 — CSS variable-backed box-model shorthand component limits
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 420–422 hardened overflow substitution and computed-value validation.
-- [ ] Add root `css_test.go` regressions for valid and invalid substituted `margin`, `padding`, and `border-width` component counts.
-- [ ] Fix only demonstrated validation gaps; track Go CI and CSS fuzz independently. CI does not block Stage 424.
+- [x] Add `TestCSSVarBoxModelShorthandsValidateComponentCountAfterSubstitution` in root `css_test.go` (`5cb6fd4`) for invalid five-component and valid four-component substitutions.
+- [x] Validate one-to-four component counts for substituted `margin`, `padding`, and `border-width` values before computed-style assignment (`603f55e`).
+- [ ] Go CI [50422282840](https://github.com/jilieryuyi/go-headless/actions/runs/50422282840) and CSS fuzz [50422282843](https://github.com/jilieryuyi/go-headless/actions/runs/50422282843) queued; local tests/vet not run. CI does not block Stage 424.
 - Detailed record: [423-stage-2-css-var-box-model-shorthand-arity.md](development/423-stage-2-css-var-box-model-shorthand-arity.md).
