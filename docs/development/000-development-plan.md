@@ -5393,3 +5393,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Asserted four-cycle canonical stability, matching, specificity, and computed-style cascade.
 - [ ] Inspect exact-head Go tests/vet and CSS Fuzz results for test commit `a53a0d7b58b5794eb0a4ad4e3542216d9d042e1f`; CI failure or queue delay does not block Stage 622.
 - Detailed record: [621-stage-2-css-namespaced-comment-selector-idempotence.md](621-stage-2-css-namespaced-comment-selector-idempotence.md).
+
+## Stage 619 CI follow-up
+- [x] Fixed a test-only unused loop index caught by CSS Fuzz's compile step (commit 845ea584e69894e5ac18529dbdee0ea71ce8f0d3).
+- [ ] Corrected-head Go run 50456901658 and CSS Fuzz run 50456901644 queued at inspection.
