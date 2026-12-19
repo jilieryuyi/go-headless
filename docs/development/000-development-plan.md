@@ -6877,15 +6877,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Detailed record: [731-stage-2-css-dir-input-state-conformance.md](731-stage-2-css-dir-input-state-conformance.md).
 
 
-## Incremental development plan — Stage 731
+## Incremental development plan — Stage 732
 
 - [x] Verify CSS `direction: rtl` alone does not change a default-LTR element's `:dir()` match.
 - [x] Verify HTML `dir=rtl` remains directionally RTL even when CSS sets `direction: ltr`.
 - [x] Verify computed CSS `direction` declarations still apply normally.
 - [x] Keep regression tests in root `css_test.go`; no production change unless a failure is reproduced.
-- [ ] Verify exact-head Go Test/Vet and bounded CSS fuzz independently.
+- [x] Go Test/Vet [50490983842](https://github.com/jilieryuyi/go-headless/actions/runs/50490983842) passed on Ubuntu, macOS, and Windows.
+- [ ] CSS fuzz [50490983840](https://github.com/jilieryuyi/go-headless/actions/runs/50490983840) remains in progress.
 - Test commit: `8b54de3385b0e66cdb07bacfbc7169d413a535b4`.
-- Detailed record: [731-stage-2-css-dir-css-direction-independence.md](731-stage-2-css-dir-css-direction-independence.md).
+- Detailed record: [732-stage-2-css-dir-css-direction-independence.md](732-stage-2-css-dir-css-direction-independence.md).
 
 
 ## Incremental development plan — Stage 731
