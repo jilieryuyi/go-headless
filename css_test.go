@@ -10508,3 +10508,38 @@ func TestCSSVarBackedShorthandExpansionRespectsValidityAndCascadeOrder(t *testin
 		}
 	}
 }
+
+
+func TestCSSVarConcatenatedWideKeywordDoesNotGainKeywordSemantics(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#parent { margin-left: 30px; }
+			#parent > #longhand {
+				--prefix: in;
+				--suffix: herit;
+				margin-left: var(--prefix)var(--suffix);
+			}
+			#parent > #shorthand {
+				--prefix: in;
+				--suffix: herit;
+				margin: var(--prefix)var(--suffix);
+			}
+		</style></head><body>
+			<div id="parent">
+				<p id="longhand"></p>
+				<p id="shorthand"></p>
+			</div>
+		</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []string{"#longhand", "#shorthand"} {
+		style, err := doc.ComputedStyle(selector)
+		if err != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, err)
+		}
+		if got, ok := style.Get("margin-left"); !ok || got != "0" {
+			t.Errorf("%s margin-left = %q (present=%v), want initial 0; substituted inherit must not be reinterpreted", selector, got, ok)
+		}
+	}
+}
