@@ -16,12 +16,16 @@ Strengthen regression coverage for custom-property dependency cycles whose refer
 
 ## Progress
 
-- [ ] Audit dependency graph and inheritance recovery paths.
-- [ ] Add focused fallback-cycle regression tests in root `css_test.go`.
-- [ ] Fix implementation only if a regression demonstrates incorrect behavior.
-- [ ] Run focused/full tests and vet, or record why execution is unavailable.
-- [ ] Record exact test-head CI status and update roadmap.
+- [x] Audit `cssCustomPropertyReferences`, `findCSSCustomPropertyCycles`, and `computeNodeStyleCached`: references are collected recursively through fallback arguments; detected cycle members are removed before resolution and restore inherited computed custom-property values when present. No implementation defect was established by inspection.
+- [x] Add `TestCSSCustomPropertyCyclesThroughFallbackDependencies` in root `css_test.go`, covering nested-fallback self-cycle, mutual fallback-only cycle, inherited recovery, unrelated custom-property resolution, and consumer fallback for an unseeded cycle.
+- [x] No `css.go` change: current graph traversal and recovery path appear to implement the covered semantics; retain implementation unchanged unless CI reveals a failing regression.
+- [ ] Focused/full tests and `go vet` not independently executable through the available GitHub connector; exact test-head CI lookup returned no workflow runs.
+- [x] Checked exact test commit `49977ac63ac56a5da9ad306f297af17d1030852e`; GitHub returned no push-triggered workflow runs at the time of inspection. Validation remains pending.
 
 ## Status
 
 PLANNED.
+
+## Status
+
+IMPLEMENTED; VALIDATION PENDING.
