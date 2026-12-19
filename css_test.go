@@ -12817,3 +12817,41 @@ func TestCSSCustomPropertyCycleMembersAndDependentFallbacks(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSDeepCustomPropertyDependencyChains(t *testing.T) {
+	const chainLength = 256
+	var stylesheet strings.Builder
+	stylesheet.WriteString("<!doctype html><html><head><style>#deep-chain {")
+	for i := 0; i < chainLength-1; i++ {
+		stylesheet.WriteString(fmt.Sprintf("--chain-%03d: var(--chain-%03d);", i, i+1))
+		stylesheet.WriteString(fmt.Sprintf("--fallback-%03d: var(--fallback-%03d);", i, i+1))
+	}
+	stylesheet.WriteString(fmt.Sprintf("--chain-%03d: seagreen;", chainLength-1))
+	stylesheet.WriteString(fmt.Sprintf("--fallback-%03d: var(--missing-terminal, violet);", chainLength-1))
+	stylesheet.WriteString("color: var(--chain-000); background-color: var(--fallback-000);")
+	stylesheet.WriteString("}</style></head><body><div id=\"deep-chain\"></div></body></html>")
+
+	doc, err := parseDocument(strings.NewReader(stylesheet.String()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	style, err := doc.ComputedStyle("#deep-chain")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for property, want := range map[string]string{
+		"--chain-000": "seagreen",
+		"--chain-127": "seagreen",
+		"--chain-255": "seagreen",
+		"--fallback-000": "violet",
+		"--fallback-127": "violet",
+		"--fallback-255": "violet",
+		"color": "seagreen",
+		"background-color": "violet",
+	} {
+		if got, ok := style.Get(property); !ok || got != want {
+			t.Errorf("%s = %q (present=%v), want %q", property, got, ok, want)
+		}
+	}
+}
