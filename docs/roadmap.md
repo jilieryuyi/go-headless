@@ -4963,3 +4963,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Added 128 repeated computed-style iterations for margin shorthand and important border-width cascade stability in root `css_test.go`.
 - [ ] Track exact-head Go and CSS Fuzz CI; unrelated CI failures do not block Stage 502.
 - Detailed record: [501-stage-2-css-var-shorthand-cascade-validation.md](development/501-stage-2-css-var-shorthand-cascade-validation.md).
+
+
+
+### Stage 502 — CSS var() fallback bad-string and comment-boundary recovery
+**Status: PLANNED**
+
+- [ ] Inspect Stage 501 exact-head CI and isolate residual failures.
+- [ ] Add regression coverage for quoted comment-like text and bad-string newline recovery in custom-property fallback scanning.
+- [ ] Correct the smallest shared scanner path; keep tests in root `css_test.go`.
+- [ ] Record focused/full test and vet evidence plus exact-head Go/CSS Fuzz CI outcomes.
+- CI failures do not block Stage 503.
+- Detailed record: [502-stage-2-css-var-fallback-bad-string-comment-recovery.md](development/502-stage-2-css-var-fallback-bad-string-comment-recovery.md).
