@@ -6649,3 +6649,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Exact-head Go Test/Vet run [50487831731](https://github.com/jilieryuyi/go-headless/actions/runs/50487831731) passed on Ubuntu, macOS, and Windows for test commit `a683e8970ae0ab518b14d1b285ed782f3fe8771f`.
 - [ ] Bounded CSS relative-selector Fuzz run [50487831739](https://github.com/jilieryuyi/go-headless/actions/runs/50487831739) remains in progress.
+
+
+## Incremental development plan — Stage 720
+- [ ] Resolve dir=auto directionality for textarea text content while keeping nested textarea content out of ancestor first-strong scans.
+- [ ] Verify input dir=auto uses its value attribute and first-strong bidi character.
+- [ ] Cover LTR/RTL, neutral-only fallback, inheritance, and nested-control boundaries.
+- [ ] Keep tests in root css_test.go; production changes require a reproduced defect.
+- [ ] Track exact-head Go Test/Vet and bounded CSS fuzz independently.
+- Detailed record: [720-stage-2-css-dir-form-control-auto-direction.md](720-stage-2-css-dir-form-control-auto-direction.md).
