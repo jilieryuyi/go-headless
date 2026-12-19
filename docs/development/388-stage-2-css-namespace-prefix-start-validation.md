@@ -22,11 +22,11 @@ Enforce CSS identifier start rules for namespace prefixes, particularly a leadin
 ## Progress
 
 - [x] Audit namespace prefix start handling and identify unconditional leading-hyphen acceptance.
-- [ ] Enforce valid CSS identifier starts after a leading hyphen.
-- [ ] Add colocated valid/invalid prefix regressions in `css_test.go`.
-- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing.
+- [x] Enforce valid CSS identifier starts after a leading hyphen (`dd0971f`).
+- [x] Add colocated valid/invalid prefix regressions in `css_test.go` (`dcf61c6`).
+- [ ] Verify focused/full tests, vet, exact-head CI, and CSS fuzzing for latest main HEAD `dcf61c6f420083f695aabc60f38e2cbafb873ff3`.
 - [ ] Update plan, roadmap, and this record with commits and validation.
 
 ## Status
 
-PLANNED; audit complete. Stage 387 validation remains independently tracked.
+IMPLEMENTATION AND COLOCATED REGRESSION TESTS COMMITTED; exact-head validation pending. Stage 387 validation remains independently tracked.
