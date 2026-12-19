@@ -5022,12 +5022,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 ## Incremental development plan — Stage 598
 
-- [x] Review `encodeCSSAttributeName` behavior for decoded names containing punctuation and non-identifier starting characters.
-- [x] Added `TestCSSAttributeNamePunctuationRoundTrip` in root `css_test.go` for digit-leading names and names containing brackets, parentheses, dots, hashes, and colons.
-- [x] Asserted original escaped selectors and canonical serialized/reparsed selectors match the same attributes and retain one class-level specificity component.
-- [x] No new encoder defect demonstrated; the Stage 591 identifier-position escaping fix handles these punctuation forms.
-- [x] Detailed record and roadmap updated; exact-head Go/CSS Fuzz CI is queued and does not block Stage 599.
-- Detailed record: [598-stage-2-css-attribute-name-punctuation-roundtrip.md](598-stage-2-css-attribute-name-punctuation-roundtrip.md).
+- [x] Reviewed `encodeCSSAttributeName` for punctuation and non-identifier starting characters.
+- [x] Added `TestCSSAttributeNamePunctuationRoundTrip` in root `css_test.go`, covering digit-leading names, punctuation, a leading hyphen followed by a digit, and a lone hyphen.
+- [x] Demonstrated that the encoder emitted invalid raw identifier starts for `-1data` and `-`; the prior test matrix had missed these cases.
+- [x] Fixed `encodeCSSAttributeName` to escape a digit immediately after a leading hyphen and to escape a lone hyphen.
+- [x] Added exact canonical-serialization assertions and verified matching/specificity through parse/serialize/parse.
+- [x] Implementation commit: `51b63af2da1de3b701629028e27257644b7cf3f0`; test commits: `89cdd5a2bd162dfb8d4e1cba141ea1235ad7a8d8`, `6b80263a0ad6adb99d9e414c5f7b4d1cc6768d20`, `5e643a6bf9dc53f05faba3c278d246a061554652`.
+- [x] Detailed record: [598-stage-2-css-attribute-name-punctuation-roundtrip.md](598-stage-2-css-attribute-name-punctuation-roundtrip.md).
+- [ ] Record exact-head Go/CSS Fuzz CI completion and local focused/full Go tests plus vet when available. CI failures or queue delays do not block Stage 600.
 
 
 ## CI snapshot — Stage 598
