@@ -36,3 +36,10 @@ Exact-head Go and CSS fuzz CI pending.
 - Initial test commit `2d00fdbc3ea3d22d7a8defa5f5d106ef81f29e12` failed on all three Go platforms because a singleton element is simultaneously `:first-child` and `:last-child`.
 - Corrected the expected match set to include `#only` in `li:is(:first-child, :last-child)` in `af051b67ddf02364e6a33862c07fa6f559a2f043`.
 - The failure was in the test expectation; no production selector change was indicated. Corrected-head CI pending.
+
+
+## Corrected-head validation
+
+- [x] Corrected commit `af051b67ddf02364e6a33862c07fa6f559a2f043` passed `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows (Go run `50461952921`).
+- [x] Relative-selector and CSS comment-removal fuzz steps passed (fuzz run `50461952917`).
+- [ ] Remaining bounded CSS fuzz steps were still running at last check.
