@@ -1,6 +1,6 @@
 # Stage 733 — CSS :dir() independence from HTML language metadata
 
-**Status: PLAN ARCHIVED — regression tests in progress**
+**Status: COMPLETE — Go Test/Vet and CSS fuzz passed**
 
 ## Context
 
