@@ -2573,44 +2573,55 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 		}
 		return "ltr"
 	}
-	var visit func(*xhtml.Node, bool) string
-	visit = func(current *xhtml.Node, root bool) string {
+	type directionNode struct {
+		node *xhtml.Node
+		root bool
+	}
+	// Use an explicit stack so deeply nested, untrusted DOM trees cannot
+	// exhaust the Go call stack. Push children in reverse order to retain
+	// the recursive walk's document-order (preorder) behavior.
+	stack := []directionNode{{node: node, root: true}}
+	for len(stack) > 0 {
+		entry := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		current := entry.node
 		if current == nil {
-			return ""
+			continue
 		}
 		if current.Type == xhtml.TextNode {
-			return cssFirstStrongInText(current.Data)
-		}
-		if current.Type == xhtml.ElementNode && current.Namespace == "" {
-			tag := asciiLower(current.Data)
-			if !root {
-				// Only HTML descendants create these directionality scan
-				// boundaries. The root itself is not excluded when computing
-				// its own auto directionality.
-				if tag == "bdi" || tag == "script" || tag == "style" || tag == "textarea" {
-					return ""
-				}
-				for _, attr := range current.Attr {
-					isDir := current.Namespace == "" && asciiLower(attr.Key) == "dir"
-					if !isDir {
-						continue
-					}
-					switch asciiLower(attr.Val) {
-					case "ltr", "rtl", "auto":
-						return ""
-					}
-				}
-			}
-		}
-		for child := current.FirstChild; child != nil; child = child.NextSibling {
-			if direction := visit(child, false); direction != "" {
+			if direction := cssFirstStrongInText(current.Data); direction != "" {
 				return direction
 			}
+			continue
 		}
-		return ""
-	}
-	if direction := visit(node, true); direction != "" {
-		return direction
+		if current.Type == xhtml.ElementNode && current.Namespace == "" && !entry.root {
+			tag := asciiLower(current.Data)
+			// Only HTML descendants create these directionality scan
+			// boundaries. The root itself is not excluded when computing
+			// its own auto directionality.
+			if tag == "bdi" || tag == "script" || tag == "style" || tag == "textarea" {
+				continue
+			}
+			blocked := false
+			for _, attr := range current.Attr {
+				if attr.Namespace != "" || asciiLower(attr.Key) != "dir" {
+					continue
+				}
+				switch asciiLower(attr.Val) {
+				case "ltr", "rtl", "auto":
+					blocked = true
+				}
+				if blocked {
+					break
+				}
+			}
+			if blocked {
+				continue
+			}
+		}
+		for child := current.LastChild; child != nil; child = child.PrevSibling {
+			stack = append(stack, directionNode{node: child})
+		}
 	}
 	return "ltr"
 }
