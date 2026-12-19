@@ -3721,7 +3721,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 386 — Reject raw newlines in quoted namespace URIs
 **Status: PLANNED; AUDIT COMPLETE**
 - [x] Identify raw newline acceptance in quoted namespace URI decoding.
-- [ ] Reject raw newlines but preserve escaped line continuations.
-- [ ] Add colocated quoted URI regressions in css_test.go.
-- [ ] Verify tests, vet, and CSS fuzzing; CI does not block Stage 387.
+- [x] Reject raw newlines but preserve escaped line continuations (`4a8a89c`).
+- [x] Add colocated quoted URI regressions in css_test.go (`7b01a98`).
+- [ ] Verify tests, vet, and CSS fuzzing for latest main HEAD `7b01a9839e80e305e416b31563b980346169f517`; CI does not block Stage 387.
 - Detailed record: [386-stage-2-css-namespace-quoted-string-validation.md](development/386-stage-2-css-namespace-quoted-string-validation.md).
