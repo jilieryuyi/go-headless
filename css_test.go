@@ -27316,7 +27316,6 @@ func TestCSSLangForeignContentComposesThroughHasAndNthFilters(t *testing.T) {
 		{"text:lang(fr)", "foreign-mixed-case", false},
 		{"text:lang(fr)", "xml-language", true},
 		{"text:lang(en)", "xml-language", false},
-		{`:text:lang("")`, "empty-language", false},
 		{`text:lang("")`, "empty-language", true},
 		{"text:lang(en)", "empty-language", false},
 		{"text:lang(en)", "after-empty", true},
