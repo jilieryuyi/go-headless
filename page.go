@@ -115,7 +115,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	return nil
 }
 
-// Document returns the page's current document.
 // Eval executes JavaScript in the active page's persistent JavaScript realm.
 // The returned value is converted to a Go value. Eval runs trusted code only;
 // it is not a security sandbox for untrusted JavaScript.
@@ -155,6 +154,7 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	return value.Export(), nil
 }
 
+// Document returns the page's current document.
 func (p *Page) Document() *Document {
 	if p == nil {
 		return nil
