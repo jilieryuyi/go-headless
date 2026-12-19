@@ -15,9 +15,10 @@ Verify that substituted border shorthand values containing CSS-wide keywords mix
 ## Progress
 
 - [x] Stages 426–434 cover width-token recognition, ambiguity, cascade, and fallback boundaries.
-- [ ] Add CSS-wide keyword substitution regressions for border shorthand.
-- [ ] Record CI status; local tests/vet status must be explicit.
+- [x] Add `TestCSSVarBorderShorthandRejectsMixedCSSWideKeywords` in root `css_test.go` (`7c577f4`), covering mixed `inherit`, `initial`, `unset`, nested substitution, and a valid control case.
+- [x] Reproduced a gap: mixed CSS-wide keyword tokens were not rejected before border width extraction. Add `isCSSWideKeywordComponent` and conservatively leave the original shorthand unexpanded when any of `inherit`, `initial`, `unset`, `revert`, or `revert-layer` appears (`e0d728e`).
+- [ ] Go CI for implementation commit is pending/awaiting latest Actions listing. Local Go tests/vet have not been run. CI does not block Stage 436.
 
 ## Status
 
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
