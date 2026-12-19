@@ -11106,3 +11106,35 @@ func TestCSSVarBorderShorthandRecognizesNamedWidthTokens(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSVarBorderShorthandZeroAndCaseInsensitiveNamedWidths(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html>
+		<html><head><style>
+			#zero { --border: dashed 0 red; border: var(--border); }
+			#mixed-case { --border: THiN solid blue; border: var(--border); }
+			#style-color-only { --border: solid red; border: var(--border); }
+		</style></head><body>
+			<p id="zero"></p><p id="mixed-case"></p><p id="style-color-only"></p>
+		</body></html>`))
+	if err != nil { t.Fatal(err) }
+	for _, tc := range []struct{ id, want string }{
+		{id: "zero", want: "0"},
+		{id: "mixed-case", want: "THiN"},
+	} {
+		style, err := doc.ComputedStyle("#" + tc.id)
+		if err != nil { t.Fatalf("ComputedStyle(#%s): %v", tc.id, err) }
+		for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+			if got, ok := style.Get(property); !ok || got != tc.want {
+				t.Errorf("#%s %s = %q (present=%v), want %q", tc.id, property, got, ok, tc.want)
+			}
+		}
+	}
+	style, err := doc.ComputedStyle("#style-color-only")
+	if err != nil { t.Fatal(err) }
+	for _, property := range []string{"border-top-width", "border-right-width", "border-bottom-width", "border-left-width"} {
+		if _, ok := style.Get(property); ok {
+			t.Errorf("#style-color-only unexpectedly expanded %s", property)
+		}
+	}
+}
