@@ -1,0 +1,29 @@
+# Stage 763 — CSS `:dir(auto)` dynamic element replacement and subtree candidate continuity
+
+**Status: PLAN ARCHIVED — implementation in progress**
+
+## Context
+Stages 761–762 cover text-node and comment-node structure. This increment focuses on replacing complete element candidates while preserving or changing their DOM position: the auto-direction host must derive direction from the current eligible subtree, not stale references to removed nodes.
+
+## Acceptance criteria
+- [ ] Parse an auto-direction host with a first neutral wrapper and a later LTR wrapper; verify LTR.
+- [ ] Replace the neutral wrapper with a new RTL wrapper at the same position; verify RTL.
+- [ ] Remove the RTL wrapper and verify the later LTR wrapper takes over.
+- [ ] Replace the later LTR wrapper with a neutral wrapper; verify default LTR when no strong candidates remain.
+- [ ] Insert a new RTL wrapper before the neutral wrapper and verify RTL.
+- [ ] Move that RTL wrapper under a valid nested `dir=ltr` boundary; verify the outer host skips it.
+- [ ] Remove the nested boundary and verify the RTL candidate participates again.
+- [ ] Verify `:dir()`, `:is()`, `:not()`, and ancestor `:has()` after replacements and moves.
+- [ ] Keep tests in root `css_test.go`; modify production code only for a reproduced mismatch.
+- [ ] Track Go Test/Vet and CSS fuzz independently; CI failure/delay must not stop later stages.
+
+## Implementation plan
+1. Archive this plan before code changes.
+2. Add a focused element replacement / stale candidate regression using existing DOM operations.
+3. Update master plan and roadmap.
+4. Record exact-head Go Test/Vet and CSS fuzz when available.
+
+## Progress
+- [x] Plan archived before implementation.
+- [ ] Add and run element replacement / subtree continuity regression.
+- [ ] Record exact-head Go Test/Vet and CSS fuzz.
