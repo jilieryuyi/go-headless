@@ -1,6 +1,6 @@
 # Stage 637 — Namespace-aware first/last/only-of-type structural selectors
 
-**Status: IMPLEMENTED; VALIDATION PENDING**
+**Status: IMPLEMENTED; GO TESTS/VET PASSED; CSS FUZZ PENDING**
 
 ## Goal
 Verify the non-nth structural `of-type` pseudo-classes count siblings by both local element name and namespace, rather than merging HTML, SVG, and MathML elements that share a local name.
