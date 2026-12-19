@@ -8338,3 +8338,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 704 Go CI update
 - [x] Corrected-head Go test/vet passed on Ubuntu, macOS, and Windows (run [50472216184](https://github.com/jilieryuyi/go-headless/actions/runs/50472216184)).
 - [ ] CSS relative-selector fuzz run [50472216122](https://github.com/jilieryuyi/go-headless/actions/runs/50472216122) remains in progress.
+
+
+## Stage 705 — Deterministic :lang() attribute precedence
+- [ ] Verify HTML `lang` beats `xml:lang` regardless of attribute order.
+- [ ] Verify explicit empty `lang`, XML fallback, nearest ancestor inheritance, and language ranges.
+- [ ] Cover functional selectors, specificity, cascade, and serialization.
+- Detailed record: [705-stage-2-css-lang-precedence-order.md](development/705-stage-2-css-lang-precedence-order.md).
