@@ -14460,3 +14460,25 @@ func TestCSSWhitespaceSeparatesVarFunctionNameFromBlock(t *testing.T) {
 		t.Fatal("comment-adjacent var/**/( was not recognized as a function token")
 	}
 }
+
+
+func TestCSSStylesheetParserKeepsBadStringCustomPropertyAndFollowingRules(t *testing.T) {
+	source := "#bad-string-parent { --tone: teal; --label: \"broken\nvar(--tone); } " +
+		"#bad-string-child { --tone: red; color: blue; }"
+	rules := parseCSS(source, 0)
+	if len(rules) != 2 {
+		t.Fatalf("parseCSS() returned %d rules, want 2", len(rules))
+	}
+	if got, ok := rules[0].declarations["--label"]; !ok || got.value != "\"broken\nvar(--tone)" {
+		t.Errorf("parent --label = (%q, %v), want preserved bad-string value", got.value, ok)
+	}
+	if got, ok := rules[0].declarations["--tone"]; !ok || got.value != "teal" {
+		t.Errorf("parent --tone = (%q, %v), want teal", got.value, ok)
+	}
+	if got, ok := rules[1].declarations["--tone"]; !ok || got.value != "red" {
+		t.Errorf("child --tone = (%q, %v), want red", got.value, ok)
+	}
+	if got, ok := rules[1].declarations["color"]; !ok || got.value != "blue" {
+		t.Errorf("child color = (%q, %v), want blue", got.value, ok)
+	}
+}
