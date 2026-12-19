@@ -39,5 +39,5 @@ The :dir() pseudo-class now matches resolved LTR/RTL directionality and has cove
 
 ## Validation
 - [x] Exact-head Go Test/Vet [50489704472](https://github.com/jilieryuyi/go-headless/actions/runs/50489704472) passed on all three platforms.
-- [ ] Bounded CSS fuzz [50489704550](https://github.com/jilieryuyi/go-headless/actions/runs/50489704550) remains in progress.
+- [x] Bounded CSS fuzz [50489704550](https://github.com/jilieryuyi/go-headless/actions/runs/50489704550) passed all five steps.
 - No production changes have been made; implementation changes will be considered only if the new regressions reproduce a defect.
