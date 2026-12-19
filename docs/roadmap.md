@@ -6851,3 +6851,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Asserted specificity, parse/serialize/parse stability, and computed style.
 - [ ] Exact-head Go tests/vet and CSS Fuzz validation pending.
 - [Stage 625 — CSS explicit no-namespace of-type sibling indexing](development/625-stage-2-css-no-namespace-of-type-sibling-indexing.md)
+
+### Stage 623 — Wildcard and empty namespace nth-child filters
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Added colocated *|href and |href filter coverage inside :is(), :nth-child(), and :has().
+- [x] Asserted matching, specificity, serialization round-trip, and computed style.
+- [ ] Exact-head Go/CSS Fuzz validation pending.
+- Detailed record: 623-stage-2-css-nth-child-wildcard-namespace-filters.md.
