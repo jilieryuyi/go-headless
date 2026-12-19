@@ -28592,6 +28592,94 @@ func TestCSSDirPseudoClassReevaluatesAfterDOMMutation(t *testing.T) {
 }
 
 
+func TestCSSDirPseudoClassLiveDescendantBoundaryTransitions(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<bdi id="bdi-boundary-parent">123 !!! <span id="bdi-boundary-child" dir="auto">שלום</span></bdi>
+		<div id="auto-boundary-parent" dir="auto">123 !!! <span id="auto-boundary-child" dir="ltr">שלום</span></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	matches := func(selector, id string) bool {
+		node := findCSSMatch(doc.root, "#"+id)
+		if node == nil {
+			t.Fatalf("fixture #%s not found", id)
+		}
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		return rules[0].selectors[0].matches(node)
+	}
+	require := func(selector, id string, want bool) {
+		t.Helper()
+		if got := matches(selector, id); got != want {
+			t.Errorf("%s matches #%s = %v, want %v", selector, id, got, want)
+		}
+	}
+	setDir := func(node *xhtml.Node, value string) {
+		for index := range node.Attr {
+			if node.Attr[index].Namespace == "" && asciiLower(node.Attr[index].Key) == "dir" {
+				node.Attr[index].Val = value
+				return
+			}
+		}
+		node.Attr = append(node.Attr, xhtml.Attribute{Key: "dir", Val: value})
+	}
+	removeDir := func(node *xhtml.Node) {
+		attrs := node.Attr[:0]
+		for _, attr := range node.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "dir" {
+				continue
+			}
+			attrs = append(attrs, attr)
+		}
+		node.Attr = attrs
+	}
+
+	bdiParent := findCSSMatch(doc.root, "#bdi-boundary-parent")
+	bdiChild := findCSSMatch(doc.root, "#bdi-boundary-child")
+	autoParent := findCSSMatch(doc.root, "#auto-boundary-parent")
+	autoChild := findCSSMatch(doc.root, "#auto-boundary-child")
+	if bdiParent == nil || bdiChild == nil || autoParent == nil || autoChild == nil {
+		t.Fatal("descendant boundary transition fixtures not found")
+	}
+
+	// A valid descendant dir value blocks its strong text from the
+	// containing bdi's scan. Invalid and missing values do not.
+	require(":dir(ltr)", "bdi-boundary-parent", true)
+	require(":dir(rtl)", "bdi-boundary-child", true)
+	setDir(bdiChild, "invalid")
+	require(":dir(rtl)", "bdi-boundary-parent", true)
+	require(":dir(rtl)", "bdi-boundary-child", true)
+	setDir(bdiChild, "rtl")
+	require(":dir(ltr)", "bdi-boundary-parent", true)
+	require(":dir(rtl)", "bdi-boundary-child", true)
+	removeDir(bdiChild)
+	require(":dir(rtl)", "bdi-boundary-parent", true)
+	require(":dir(rtl)", "bdi-boundary-child", true)
+	setDir(bdiChild, "auto")
+	require(":dir(ltr)", "bdi-boundary-parent", true)
+
+	// The same live boundary transition applies when the scanning root is
+	// an ordinary dir=auto element rather than a bdi.
+	require(":dir(ltr)", "auto-boundary-parent", true)
+	require(":dir(ltr)", "auto-boundary-child", true)
+	setDir(autoChild, "invalid")
+	require(":dir(rtl)", "auto-boundary-parent", true)
+	require(":dir(rtl)", "auto-boundary-child", true)
+	setDir(autoChild, "auto")
+	require(":dir(ltr)", "auto-boundary-parent", true)
+	require(":dir(rtl)", "auto-boundary-child", true)
+	setDir(autoChild, "ltr")
+	require(":dir(ltr)", "auto-boundary-parent", true)
+	require(":dir(ltr)", "auto-boundary-child", true)
+	removeDir(autoChild)
+	require(":dir(rtl)", "auto-boundary-parent", true)
+	require(":dir(rtl)", "auto-boundary-child", true)
+}
+
 func TestCSSDirPseudoClassInterleavedBDIAutoBoundaryMutationIsolation(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body>
 		<bdi id="bdi-parent">English <div id="auto-child" dir="auto">שלום <bdi id="nested-bdi">English</bdi></div> שלום</bdi>
