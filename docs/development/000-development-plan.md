@@ -5378,3 +5378,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verified parse/serialize/parse matching, specificity stability, and computed-style cascade.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Go/CSS Fuzz CI for test commit `9e70f603bba91bb565035759b20d072b2f938531`. CI failure or queue delay does not block Stage 621.
 - Detailed record: [620-stage-2-css-nth-last-child-where-filter-specificity.md](620-stage-2-css-nth-last-child-where-filter-specificity.md).
+
+## Stage 619 implementation progress
+- [x] Added TestCSSNthChildNamespaceAwareFunctionalFiltersRoundTrip in root css_test.go.
+- [x] Covered namespace-qualified attributes in nested :is() and :where() filters used by :nth-child().
+- [x] Exercised the same filter inside :has() and asserted namespace propagation.
+- [x] Asserted sibling matching, specificity including :where() zero specificity, parse/serialize/parse stability, and computed style.
+- [x] No production change was required.
+- [ ] Exact-head Go/CSS Fuzz validation pending.
+- Detailed record: 619-stage-2-css-nth-child-namespace-functional-filters.md.
