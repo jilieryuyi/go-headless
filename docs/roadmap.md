@@ -4294,9 +4294,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 437 — CSS variable-backed border shorthand keyword boundary regression matrix
-**Status: PLANNED**
+**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Stages 426–436 cover width tokens, ambiguity, fallbacks, cascade, and CSS-wide keywords.
-- [ ] Review root `css_test.go` and add only missing non-duplicative table-driven border token cases.
-- [ ] Fix only demonstrated regressions; track Go CI and CSS fuzz independently. CI does not block Stage 438.
+- [x] Add `TestCSSVarBorderShorthandWhitespaceAndFallbackRegressionMatrix` in root `css_test.go` for tab/newline token boundaries, nested fallback width extraction, multiple-width rejection, and CSS-wide keyword rejection.
+- [x] Source audit confirms the existing whitespace tokenizer and border-width classifier satisfy this bounded matrix; no source change was warranted.
+- [ ] Record focused/full tests and vet; local execution is not available through the connected GitHub workflow tools.
+- [ ] Record exact-head Go CI and CSS fuzz results independently. CI does not block Stage 438.
 - Detailed record: [437-stage-2-css-var-border-token-regression-matrix.md](development/437-stage-2-css-var-border-token-regression-matrix.md).
