@@ -14,8 +14,8 @@
 - [x] Preserve foreign-namespace lookalikes as traversable content.
 - [x] Add a 12,000-level nested DOM regression plus ordering and boundary assertions in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
 - [x] Keep production and tests in `css.go` and `css_test.go`; no separate CSS test package.
-- [ ] Exact-head Go Test/Vet [50490078859](https://github.com/jilieryuyi/go-headless/actions/runs/50490078859) is queued.
-- [ ] CSS fuzz [50490078946](https://github.com/jilieryuyi/go-headless/actions/runs/50490078946) is in progress; validation remains pending and does not block continued development.
+- [x] Exact-head Go Test/Vet [50490078859](https://github.com/jilieryuyi/go-headless/actions/runs/50490078859) passed.
+- [x] CSS fuzz [50490078946](https://github.com/jilieryuyi/go-headless/actions/runs/50490078946) passed.
 
 ## Implementation plan
 
@@ -29,9 +29,9 @@
 
 - [x] Stage plan archived before implementation.
 - [x] Implement iterative traversal in `css.go` (commit `927ebbc1ba86994a162c5e7cb3224aca6da27555`) and add a 12,000-level regression in root `css_test.go` (commit `3327ab232b529f56e02ea461b16a0a865978f3bd`).
-- [x] Exact-head Go Test/Vet passed on all three platforms; CSS fuzz is still running.
+- [x] Exact-head Go Test/Vet passed on all three platforms; CSS fuzz passed.
 
 
 ## Validation checkpoint
-- [ ] Go Test/Vet for deep-tree test commit [50490078859](https://github.com/jilieryuyi/go-headless/actions/runs/50490078859): Ubuntu passed; macOS and Windows are still running.
-- [ ] CSS fuzz [50490078946](https://github.com/jilieryuyi/go-headless/actions/runs/50490078946) remains in progress.
+- [x] Go Test/Vet for deep-tree test commit [50490078859](https://github.com/jilieryuyi/go-headless/actions/runs/50490078859) passed on Ubuntu, macOS, and Windows.
+- [x] CSS fuzz [50490078946](https://github.com/jilieryuyi/go-headless/actions/runs/50490078946) passed.
