@@ -15544,3 +15544,40 @@ func TestCSSNthChildOfKeywordStillRequiresWhitespace(t *testing.T) {
 		t.Errorf("normalizeCSSCompound(%q) = %q, true; want rejection", source, got)
 	}
 }
+
+
+// TestCSSLangLanguageRangesRemoveCommentsBeforeDecoding verifies comments are
+// removed before decoding unquoted language ranges and list members.
+func TestCSSLangLanguageRangesRemoveCommentsBeforeDecoding(t *testing.T) {
+	for _, tc := range []struct {
+		name, source, want string
+	}{
+		{name: "comment joins language identifier", source: ":lang(en/**/-US)", want: ":lang(en-us)"},
+		{name: "comment separates list members", source: ":lang(en, /* separator */ fr)", want: ":lang(en, fr)"},
+		{name: "comment around comma", source: ":lang(en /* before */, /* after */ fr)", want: ":lang(en, fr)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := normalizeCSSCompound(tc.source)
+			if !ok || got != tc.want {
+				t.Fatalf("normalizeCSSCompound(%q) = %q, %v; want %q, true", tc.source, got, ok, tc.want)
+			}
+		})
+	}
+}
+
+// TestCSSLangLanguageRangesPreserveQuotedCommentText verifies comment-like
+// bytes inside quoted language ranges are data, not comment delimiters.
+func TestCSSLangLanguageRangesPreserveQuotedCommentText(t *testing.T) {
+	source := ":lang(\"en/**/-US\")"
+	if got, ok := normalizeCSSCompound(source); ok {
+		t.Errorf("normalizeCSSCompound(%q) = %q, true; want invalid literal language range", source, got)
+	}
+	for _, source := range []string{
+		":lang(en, /**/, fr)",
+		":lang(/* leading */, en)",
+	} {
+		if got, ok := normalizeCSSCompound(source); ok {
+			t.Errorf("normalizeCSSCompound(%q) = %q, true; want empty range rejection", source, got)
+		}
+	}
+}
