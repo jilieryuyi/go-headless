@@ -3217,3 +3217,10 @@ Stage 293 validates that option/optgroup disabledness remains independent from t
 - [ ] Run focused namespace tests, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Record exact-head Linux, macOS, and Windows CI results; CI failures or queued jobs do not block Stage 392.
 - Detailed record: [391-stage-2-css-namespace-url-token-rescan-fix.md](391-stage-2-css-namespace-url-token-rescan-fix.md).
+
+### Stage 392 — Run CSS namespace at-rule fuzzing in CI
+
+- [x] Inspect the existing CSS fuzz workflow and confirm it omits `FuzzCSSNamespaceAtRuleDeterminism`.
+- [x] Add a bounded 30-second namespace at-rule fuzz step with CGO disabled and constrained parallelism.
+- [ ] Verify the workflow executes the namespace fuzz target on the current main head; record CI result without blocking Stage 393.
+- Detailed record: [392-stage-2-css-namespace-at-rule-fuzz-ci.md](392-stage-2-css-namespace-at-rule-fuzz-ci.md).

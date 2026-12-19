@@ -3771,3 +3771,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Run focused/full tests and vet; capture exact-head cross-platform CI evidence.
 - CI remains validation evidence and does not block Stage 392.
 - Detailed record: [391-stage-2-css-namespace-url-token-rescan-fix.md](development/391-stage-2-css-namespace-url-token-rescan-fix.md).
+
+### Stage 392 — CSS namespace at-rule fuzz CI
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Add `FuzzCSSNamespaceAtRuleDeterminism` to the bounded CSS fuzz workflow.
+- [ ] Verify the workflow runs the namespace fuzz target on the exact commit.
+- The fuzz job remains supplementary validation and does not block Stage 393.
+- Detailed record: [392-stage-2-css-namespace-at-rule-fuzz-ci.md](development/392-stage-2-css-namespace-at-rule-fuzz-ci.md).

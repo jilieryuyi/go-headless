@@ -55,4 +55,14 @@ jobs:
         env:
           CGO_ENABLED: '0'
           GOMAXPROCS: '2'
-        run: go test -run='^$' -fuzz='^FuzzCSSDeclarationScannerDeterminism$' -fuzztime=30s .
+        run: go test -run='^
+ -fuzz='^FuzzCSSDeclarationScannerDeterminism
+ -fuzztime=30s .
+
+      - name: Run bounded CSS namespace at-rule fuzzing
+        env:
+          CGO_ENABLED: '0'
+          GOMAXPROCS: '2'
+        run: go test -run='^
+ -fuzz='^FuzzCSSNamespaceAtRuleDeterminism
+ -fuzztime=30s .
