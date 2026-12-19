@@ -24,4 +24,4 @@ Stages 765–766 cover Unicode strong characters and supplementary-plane scripts
 ## Progress
 - [x] Plan archived before implementation.
 - [ ] Add and run bidi mark/isolate-control regression.
-- [ ] Record exact-head Go Test/Vet and CSS fuzz.
+- [ ] Go Test/Vet [50500058589](https://github.com/jilieryuyi/go-headless/actions/runs/50500058589) queued; CSS fuzz [50500058536](https://github.com/jilieryuyi/go-headless/actions/runs/50500058536) queued.
