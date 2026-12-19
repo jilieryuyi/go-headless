@@ -30140,3 +30140,78 @@ func TestCSSDirAutoLiveCommentAndNonElementBoundaries(t *testing.T) {
 	require("div:not(:dir(ltr))", auto, true)
 	require("section:has(> div#comment-boundary-auto:dir(rtl))", scope, true)
 }
+
+
+func TestCSSDirAutoLiveElementReplacementContinuity(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body>
+		<section id="element-replace-scope">
+			<div id="element-replace-auto" dir="auto">
+				<div id="element-replace-first">123 !!!</div>
+				<span id="element-replace-later">English</span>
+			</div>
+		</section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	auto := findCSSMatch(doc.root, "#element-replace-auto")
+	first := findCSSMatch(doc.root, "#element-replace-first")
+	later := findCSSMatch(doc.root, "#element-replace-later")
+	scope := findCSSMatch(doc.root, "#element-replace-scope")
+	if auto == nil || first == nil || later == nil || scope == nil {
+		t.Fatal("element replacement directionality fixtures not found")
+	}
+	require := func(selector string, node *xhtml.Node, want bool) {
+		t.Helper()
+		rules := parseCSS(selector+` { color: red; }`, 0)
+		if len(rules) != 1 || len(rules[0].selectors) != 1 {
+			t.Fatalf("parseCSS(%q) did not return one selector", selector)
+		}
+		if got := rules[0].selectors[0].matches(node); got != want {
+			t.Errorf("%s matches node = %v, want %v", selector, got, want)
+		}
+	}
+
+	require(":dir(ltr)", auto, true)
+	require("div:is(:dir(ltr))", auto, true)
+
+	rtlReplacement := &xhtml.Node{Type: xhtml.ElementNode, Data: "div"}
+	rtlReplacement.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	auto.InsertBefore(rtlReplacement, first)
+	auto.RemoveChild(first)
+	require(":dir(rtl)", auto, true)
+	require("section:has(> div#element-replace-auto:dir(rtl))", scope, true)
+
+	auto.RemoveChild(rtlReplacement)
+	require(":dir(ltr)", auto, true)
+	require(":dir(rtl)", auto, false)
+
+	neutralReplacement := &xhtml.Node{Type: xhtml.ElementNode, Data: "span"}
+	neutralReplacement.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "123 !!!"})
+	auto.InsertBefore(neutralReplacement, later)
+	auto.RemoveChild(later)
+	require(":dir(ltr)", auto, true)
+
+	earlierRTL := &xhtml.Node{Type: xhtml.ElementNode, Data: "article"}
+	earlierRTL.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	auto.InsertBefore(earlierRTL, neutralReplacement)
+	require(":dir(rtl)", auto, true)
+
+	boundary := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "section",
+		Attr: []xhtml.Attribute{{Key: "dir", Val: "ltr"}},
+	}
+	auto.InsertBefore(boundary, earlierRTL)
+	boundary.AppendChild(earlierRTL)
+	require(":dir(ltr)", auto, true)
+	boundary.Attr[0].Val = "invalid"
+	require(":dir(rtl)", auto, true)
+
+	auto.RemoveChild(boundary)
+	auto.InsertBefore(earlierRTL, neutralReplacement)
+	require(":dir(rtl)", auto, true)
+	require("div:is(:dir(rtl))", auto, true)
+	require("div:not(:dir(ltr))", auto, true)
+	require("section:has(> div#element-replace-auto:dir(rtl))", scope, true)
+}
