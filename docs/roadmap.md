@@ -9092,3 +9092,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Implementation commit [b94c60b](https://github.com/jilieryuyi/go-headless/commit/b94c60b8d46a426370674cf84c21c1e4ae3814d6); regression test commit [95b71b3](https://github.com/jilieryuyi/go-headless/commit/95b71b3e77ea9491288cb131c964fa0200969f6e).
 - [ ] Focused tests, CGO_ENABLED=0 go test ./..., CGO_ENABLED=0 go vet ./..., and exact-head Actions verification pending; continue development independently of CI queue/failure.
 - Detailed plan: [777-stage-eval-result-export-synchronization.md](development/777-stage-eval-result-export-synchronization.md).
+
+
+## Stage 778 — Page concurrent navigation commit ordering
+
+**Status: implementation and colocated regression test committed; exact-head CI pending**
+
+- [x] Assign navigation generations; a candidate can commit only while its generation is still the newest navigation intent.
+- [x] Commit Document, Goja runtime, DOM bridge, final URL, HTTP status, and response headers under the page commit locks.
+- [x] Add deterministic slow-first/fast-second regression coverage in root page_test.go; verify stale navigation cannot overwrite the winner or emit OnLoad/OnChange.
+- [x] Implementation commit [5840f9a](https://github.com/jilieryuyi/go-headless/commit/5840f9a3fd335564a2efb78e9c4c04513bb5fd3a); test commit [3ea4f25](https://github.com/jilieryuyi/go-headless/commit/3ea4f252b1ca51569c1de74fb37b66a29633bde4).
+- [ ] Verify exact-head CI and local focused/full tests plus vet; queued/failed CI does not block subsequent development.
+- Detailed plan: [778-stage-page-concurrent-navigation-ordering.md](development/778-stage-page-concurrent-navigation-ordering.md).
