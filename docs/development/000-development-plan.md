@@ -4058,3 +4058,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Corrected the namespace prefix/quoted-string boundary expectation: the prefix IDENT and quoted STRING are separate CSS tokens even when adjacent, so whitespace is optional at that token boundary.
 - [x] Retained the negative case where an `@namespace` at-keyword and following prefix merge into a single identifier when no token boundary exists.
 - [ ] Verify exact-head Go tests and vet; CI failures or queue delays do not block Stage 544.
+
+
+## Incremental development plan — Stage 544
+
+- [x] Plan namespace prelude ordering coverage around comment-bearing `@import` and block at-rules.
+- [ ] Add colocated tests in root `css_test.go`.
+- [ ] Fix production behavior only if demonstrated by tests.
+- [ ] Record focused/full Go, vet, and exact-head CI status; failures/queue delays do not block Stage 545.
+- Detailed record: [544-stage-2-css-namespace-prelude-ordering-comments.md](544-stage-2-css-namespace-prelude-ordering-comments.md).
