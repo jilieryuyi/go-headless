@@ -12,7 +12,8 @@ Exercise CSS escape decoding in namespace URI payloads when comment-like bytes a
 
 ## Progress
 - [x] Inspected existing namespace URL escape and quoted URI comment coverage.
-- [ ] Add combined escape/comment URI payload cases.
+- [x] Added unquoted URL escape cases for slash and escaped closing parenthesis adjacent to comments.
+- [x] Added quoted URI coverage proving comment-like bytes remain literal after escape decoding.
 - [ ] Fix a production defect only if the new regression proves one.
 - [ ] Run focused/full Go tests and vet.
 - [ ] Inspect exact-head Go and CSS Fuzz runs; failures or queue delays do not block Stage 544.
@@ -24,4 +25,4 @@ Exercise CSS escape decoding in namespace URI payloads when comment-like bytes a
 - Invalid input remains bounded and panic-free.
 
 ## Status
-PLANNED.
+IMPLEMENTED; VALIDATION PENDING.
