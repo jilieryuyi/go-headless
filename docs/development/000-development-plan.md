@@ -7048,7 +7048,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Archive plan before implementation.
 - [x] Add composed-selector coverage for live `:dir(auto)` child-tree append/removal in root `css_test.go` (test commit `308babea67ce728902c5a76300d50c2457dff1ca`): `:is()`, `:not()`, inherited descendant matching, ancestor `:has()`, and filtered `:nth-child(... of ...)`.
 - [x] Go Test/Vet [50496463437](https://github.com/jilieryuyi/go-headless/actions/runs/50496463437) passed.
-- [ ] CSS fuzz [50496463392](https://github.com/jilieryuyi/go-headless/actions/runs/50496463392) remains in progress.
+- [x] CSS fuzz [50496463392](https://github.com/jilieryuyi/go-headless/actions/runs/50496463392) passed.
 - Detailed record: [750-stage-2-css-dir-auto-child-tree-composed-selectors.md](750-stage-2-css-dir-auto-child-tree-composed-selectors.md).
 
 
@@ -7056,7 +7056,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - [x] Archive boundary-subtree plan before implementation.
 - [x] Add root `css_test.go` regression for dynamically inserting a Hebrew subtree, toggling a valid `dir=ltr` scan boundary, changing it to invalid (which must not block scanning), restoring the boundary, and removing the subtree; verify inherited descendant and ancestor `:has()` matching. Final detached-node assertion fix: `4be8144887d3c8946f16c5a71900cde5713ff034`.
-- [ ] Go Test/Vet [50496609537](https://github.com/jilieryuyi/go-headless/actions/runs/50496609537) queued; CSS fuzz [50496609496](https://github.com/jilieryuyi/go-headless/actions/runs/50496609496) in progress.
+- [x] Go Test/Vet [50496609537](https://github.com/jilieryuyi/go-headless/actions/runs/50496609537) passed on macOS, Ubuntu, and Windows; CSS fuzz [50496609496](https://github.com/jilieryuyi/go-headless/actions/runs/50496609496) passed.
 - Detailed record: [751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md](751-stage-2-css-dir-auto-live-boundary-subtree-mutation.md).
 
 
