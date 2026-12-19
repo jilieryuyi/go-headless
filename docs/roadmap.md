@@ -8478,3 +8478,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify RFC 4647 extension-singleton behavior and preserve valid unregistered subtags.
 - [ ] Keep CSS regressions in root `css_test.go`; production changes require a reproduced defect.
 - Detailed record: [710-stage-2-css-lang-bcp47-boundary-audit.md](development/710-stage-2-css-lang-bcp47-boundary-audit.md).
+
+
+### Stage 710 implementation checkpoint
+- [x] Added BCP 47 canonicalization idempotence coverage for grandfathered/extlang/variant/extension/private-use tags and wildcard ranges in root `css_test.go`.
+- [x] Added RFC 4647 extension-singleton boundary regressions; test commit `17c9621d78f5e78885495e66a8bf68f8ca11db6e`.
+- [ ] Exact-head Go test/vet run [50484258902](https://github.com/jilieryuyi/go-headless/actions/runs/50484258902) and CSS fuzz run [50484258883](https://github.com/jilieryuyi/go-headless/actions/runs/50484258883) queued.
