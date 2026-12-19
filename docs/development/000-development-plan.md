@@ -3760,7 +3760,7 @@ The detailed stage records for Stages 407–436 remain the per-stage source of t
 ## Incremental development plan — Stages 492–501
 
 - Stages 492–500: continue the CSS custom-property dependency, fallback-token, bad-string recovery, and stylesheet integration work. Detailed stage records are stored alongside this plan under `docs/development/`; see `docs/roadmap.md` for the recorded implementation and CI outcomes.
-- Stage 501: restore variable-backed shorthand cascade ordering. The implementation commit `3fd970677bc7903b07df019f1436a60cb180345c` seeds authored candidates before expanding variable-backed shorthands; regression coverage is in root `css_test.go`. Exact-head validation is pending.
+- Stage 501: restore variable-backed shorthand cascade ordering. The implementation commit `3fd970677bc7903b07df019f1436a60cb180345c` seeds authored candidates before expanding variable-backed shorthands; regression coverage is in root `css_test.go`. Targeted cascade regressions pass in Go run [50436770602](https://github.com/jilieryuyi/go-headless/actions/runs/50436770602) on Ubuntu/Windows; full CI still fails on separate namespace, empty-var, overflow, escaped-token, and malformed-var regressions. CSS Fuzz [50436770582](https://github.com/jilieryuyi/go-headless/actions/runs/50436770582) was still running at last check.
 
 ## Incremental development plan — Stage 502
 
