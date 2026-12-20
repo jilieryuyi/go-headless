@@ -1,0 +1,133 @@
+package goja
+
+import (
+	"fmt"
+	"strings"
+)
+
+// test262ExecutionOptions contains only resources the caller has explicitly
+// made available to the harness. Missing includes are never silently ignored.
+type test262ExecutionOptions struct {
+	Includes map[string]string
+}
+
+// test262ExecutionResult records an execution outcome. PASS is assigned only
+// after source compilation and execution (or a declared negative assertion)
+// have both satisfied the test's expectation.
+type test262ExecutionResult struct {
+	ID     string
+	Status test262CaseStatus
+	Reason string
+}
+
+// executeTest262Case runs one READY synchronous script in a fresh Runtime.
+// Module, async, resolution-negative and unavailable-harness cases remain
+// UNSUPPORTED until their respective host facilities are implemented.
+func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions) test262ExecutionResult {
+	result := test262ExecutionResult{ID: tc.ID, Status: test262Failed}
+	if tc.Status != test262Ready {
+		result.Status = tc.Status
+		result.Reason = strings.Join(tc.Reasons, "; ")
+		return result
+	}
+
+	var prelude strings.Builder
+	for _, include := range tc.Metadata.Includes {
+		source, ok := options.Includes[include]
+		if !ok {
+			result.Status = test262Unsupported
+			result.Reason = "unavailable harness include: " + include
+			return result
+		}
+		prelude.WriteString(source)
+		prelude.WriteByte('\n')
+	}
+
+	strict := false
+	for _, flag := range tc.Metadata.Flags {
+		switch flag {
+		case "onlyStrict":
+			strict = true
+		case "noStrict":
+			strict = false
+		case "raw":
+			// Raw tests are still ordinary scripts, but must not receive a
+			// harness prelude or injected include source.
+			if prelude.Len() != 0 {
+				result.Status = test262Unsupported
+				result.Reason = "raw test cannot use injected harness includes"
+				return result
+			}
+		case "async", "module":
+			result.Status = test262Unsupported
+			result.Reason = "unsupported Test262 flag: " + flag
+			return result
+		default:
+			result.Status = test262Unsupported
+			result.Reason = "unsupported Test262 flag: " + flag
+			return result
+		}
+	}
+
+	if tc.Metadata.Negative != nil && tc.Metadata.Negative.Phase == "resolution" {
+		result.Status = test262Unsupported
+		result.Reason = "resolution-phase negative tests require a module linker"
+		return result
+	}
+	if tc.Metadata.Negative != nil && tc.Metadata.Negative.Phase != "parse" && tc.Metadata.Negative.Phase != "runtime" {
+		result.Status = test262Unsupported
+		result.Reason = "unsupported negative phase: " + tc.Metadata.Negative.Phase
+		return result
+	}
+
+	source := prelude.String() + tc.Source
+	program, err := Compile(tc.ID, source, strict)
+	negative := tc.Metadata.Negative
+	if negative != nil && negative.Phase == "parse" {
+		if err == nil {
+			result.Reason = "expected parse error " + negative.Type + ", but compilation succeeded"
+			return result
+		}
+		if !test262ErrorHasName(err, negative.Type) {
+			result.Reason = fmt.Sprintf("expected parse error %s, got %v", negative.Type, err)
+			return result
+		}
+		result.Status = test262Passed
+		result.Reason = "expected parse error observed"
+		return result
+	}
+	if err != nil {
+		result.Reason = "compile failed: " + err.Error()
+		return result
+	}
+
+	runtime := New()
+	_, err = runtime.RunProgram(program)
+	if negative != nil && negative.Phase == "runtime" {
+		if err == nil {
+			result.Reason = "expected runtime error " + negative.Type + ", but execution succeeded"
+			return result
+		}
+		if !test262ErrorHasName(err, negative.Type) {
+			result.Reason = fmt.Sprintf("expected runtime error %s, got %v", negative.Type, err)
+			return result
+		}
+		result.Status = test262Passed
+		result.Reason = "expected runtime error observed"
+		return result
+	}
+	if err != nil {
+		result.Reason = "execution failed: " + err.Error()
+		return result
+	}
+	result.Status = test262Passed
+	return result
+}
+
+func test262ErrorHasName(err error, name string) bool {
+	if err == nil || name == "" {
+		return false
+	}
+	message := err.Error()
+	return message == name || strings.HasPrefix(message, name+":") || strings.HasPrefix(message, name+" ")
+}
