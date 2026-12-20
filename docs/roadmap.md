@@ -10129,3 +10129,17 @@ Detailed records: [Stage 839](development/839-stage-test262-frontmatter-and-capa
 - [ ] Add deterministic suite discovery and aggregate result reporting in a later increment.
 
 Detailed record: [Stage 841 — Bounded synchronous Test262 execution](development/841-stage-test262-synchronous-execution.md).
+
+
+## Stage 842 — Deterministic Test262 suite execution and reporting
+
+**Status: implementation and colocated regression tests committed; execution and exact-head CI verification pending**
+
+- [x] Sort scheduled cases by stable ID without mutating caller input.
+- [x] Reject duplicate IDs.
+- [x] Execute cases serially with isolated Runtime instances.
+- [x] Aggregate PASS/FAIL/SKIP/UNSUPPORTED counts independently.
+- [ ] Run focused/full/race/vet checks and inspect exact-head Actions.
+- [ ] Add pinned-suite discovery and harness loading in a later stage.
+
+Detailed record: [Stage 842 — Deterministic Test262 suite reporting](development/842-stage-test262-suite-reporting.md).
