@@ -9699,3 +9699,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Regression test: [b7081f8](https://github.com/jilieryuyi/go-headless/commit/b7081f81b12703d6b385ff09e91a44d20956ae43) in root page_test.go.
 - Covers 404 visibility/body, script-load error propagation, no execution, previous document preservation, and no extra OnLoad.
 - Verification pending; CI remains non-blocking.
+
+## Stage 816 — Script failure and change-notification atomicity
+
+**Status: planned**
+
+- [ ] Verify earlier candidate DOM mutations do not leak OnChange when a later script fails.
+- [ ] Verify scripts after the failed external script are not executed.
+- [ ] Verify the prior document remains active and OnLoad is not emitted for the failed candidate.
+- [ ] Keep regressions in root page_test.go; CI remains non-blocking.
+- Detailed plan: [816-stage-script-failure-change-notification-atomicity.md](development/816-stage-script-failure-change-notification-atomicity.md).
