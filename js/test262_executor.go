@@ -131,3 +131,33 @@ func test262ErrorHasName(err error, name string) bool {
 	message := err.Error()
 	return message == name || strings.HasPrefix(message, name+":") || strings.HasPrefix(message, name+" ")
 }
+
+
+// test262SuiteSummary is a deterministic, serial execution report. Counts
+// include every scheduled status; READY should not remain after execution.
+type test262SuiteSummary struct {
+	Results []test262ExecutionResult
+	Counts  map[test262CaseStatus]int
+}
+
+// executeTest262Suite sorts cases by ID before execution so reports are stable
+// regardless of discovery order. Each case still receives its own Runtime.
+func executeTest262Suite(cases []test262ScheduledCase, options test262ExecutionOptions) (test262SuiteSummary, error) {
+	ordered := append([]test262ScheduledCase(nil), cases...)
+	sort.Slice(ordered, func(i, j int) bool { return ordered[i].ID < ordered[j].ID })
+	for i := 1; i < len(ordered); i++ {
+		if ordered[i-1].ID == ordered[i].ID {
+			return test262SuiteSummary{}, fmt.Errorf("duplicate Test262 case ID %q", ordered[i].ID)
+		}
+	}
+	summary := test262SuiteSummary{
+		Results: make([]test262ExecutionResult, 0, len(ordered)),
+		Counts:  make(map[test262CaseStatus]int),
+	}
+	for _, tc := range ordered {
+		result := executeTest262Case(tc, options)
+		summary.Results = append(summary.Results, result)
+		summary.Counts[result.Status]++
+	}
+	return summary, nil
+}
