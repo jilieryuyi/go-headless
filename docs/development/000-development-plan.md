@@ -8171,3 +8171,35 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add colocated executor tests and document the supported diagnostic boundary.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [850-stage-structured-parser-diagnostics.md](850-stage-structured-parser-diagnostics.md).
+
+
+### Stage 851 — Test262 default assert.js baseline
+
+- [x] Archive the Stage 851 plan before implementation.
+- [x] Inject the project-maintained bounded `assert.js` source for ordinary non-raw cases.
+- [x] Preserve caller override, baseline order, and duplicate suppression.
+- [x] Keep raw tests free of all harness source.
+- [x] Add colocated executor tests and update Test262 support notes.
+- [ ] Exact-head CI verification remains pending; see [851-stage-test262-default-assert-harness.md](851-stage-test262-default-assert-harness.md).
+
+### Stage 852 — Test262 default sta.js baseline
+
+- [x] Archive the Stage 852 plan before implementation.
+- [x] Add the pinned, bounded `sta.js` subset (`Test262Error`, `thrower`, `$DONOTEVALUATE`).
+- [x] Load `sta.js` before `assert.js` for ordinary non-raw tests.
+- [x] Preserve caller override, duplicate suppression, and raw isolation.
+- [x] Add colocated tests and update support notes.
+- [ ] Exact-head CI verification remains pending; see [852-stage-test262-default-sta-harness.md](852-stage-test262-default-sta-harness.md).
+
+### Stage 853 — Test262 harness baseline and migrated-engine CI regression repair
+
+- [x] Archive the stage plan and inspect exact-head CI logs.
+- [x] Replace stale external Goja test import with the project-owned `js` package.
+- [x] Align assertion tests with implicit non-raw `assert.js` baseline semantics.
+- [x] Use a non-baseline harness name in missing-include tests.
+- [x] Align runtime-negative assertions with structured Error identity diagnostics.
+- [x] Strip only the delimiter-adjacent LF/CRLF after Test262 frontmatter and add regression tests.
+- [x] Keep tests in their module directory.
+- [ ] Re-run focused/full/race/vet checks and inspect exact-head Actions; initial run [50589859989](https://github.com/jilieryuyi/go-headless/actions/runs/50589859989) failed on Linux/macOS/Windows and is recorded as non-blocking.
+- Detailed plan: [853-stage-test262-ci-regression-repair.md](853-stage-test262-ci-regression-repair.md).
+
