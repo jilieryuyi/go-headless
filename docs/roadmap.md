@@ -10342,3 +10342,10 @@ Executor: `e6373ef398a77c3613e4ef0606d2c31dd610ba66`; regressions: `e676de5931ec
 Add focused execution tests that prove `onlyStrict` compiles in strict mode and `noStrict` uses the default non-strict script mode. This validates mode selection without claiming complete strict-mode Test262 coverage.
 
 Regression tests: `b8cf93ced1908cdf3b53e6c0aff9444f9a300a82`. Existing executor behavior required no code change. Detailed plan: [Stage 867](development/867-stage-test262-strict-mode-execution.md).
+
+
+## Stage 868 — Preserve default and directive strictness semantics
+
+**Status: plan archived; implementation pending.**
+
+Protect the default non-strict Test262 script mode and JavaScript source-level `"use strict"` directive independently of the Test262 `onlyStrict` / `noStrict` flags. Keep the focused regressions in the `js` package. Detailed plan: [Stage 868](development/868-stage-test262-default-and-directive-strictness.md).
