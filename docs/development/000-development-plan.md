@@ -7809,3 +7809,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add colocated regression coverage in root page_test.go.
 - Implementation commit: 9f1de2f9246b8a0fc84ca8f1e6dc61e887950354; test commit: 59432055d34a78b8e2fb72ee6eda40158d562221.
 - Verification pending; CI remains non-blocking.
+
+### Stage 814 — External script request and response lifecycle
+
+- [x] Plan archived in 814-stage-external-script-request-lifecycle.md.
+- [x] Add regression coverage for redirected script request/response URL consistency.
+- [x] Verify each observer gets an independent response body and closing one does not affect later observers or script execution.
+- [x] Verify navigation and external-script response bodies close exactly once when an OnRequest callback panic unwinds navigation.
+- Regression test commit: a80bc2d3eb22de071a49cb2845b808f0de042ac7.
+- No production change required; focused/full/race tests and vet remain pending. CI remains non-blocking.
