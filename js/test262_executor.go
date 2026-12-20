@@ -2,6 +2,7 @@ package goja
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 )
 
