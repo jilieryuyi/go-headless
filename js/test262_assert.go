@@ -117,7 +117,7 @@ assert.throws = function throws(expectedError, callback, message) {
             else message += "Expected a " + expectedName + " but got a " + actualName;
             throw new Test262Error(message);
         }
-        return;
+        return thrown;
     }
     message += "Expected a " + expectedError.name + " to be thrown but no exception was thrown at all";
     throw new Test262Error(message);
