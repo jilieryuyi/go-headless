@@ -8380,7 +8380,7 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 871 — Align Test262 throws assertion diagnostics
 
 - [x] Archive the Stage 871 plan before implementation: [871-stage-test262-throws-diagnostics.md](871-stage-test262-throws-diagnostics.md).
-- [ ] Match pinned-harness diagnostics for primitive throws, constructor mismatch (including same-name constructors), and no-throw cases.
-- [ ] Preserve exact constructor identity and the existing thrown-object return extension.
-- [ ] Add colocated diagnostic regressions and update the support-boundary documentation.
-- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
+- [x] Match pinned-harness diagnostics for primitive throws, constructor mismatch (including same-name constructors), and no-throw cases.
+- [x] Preserve exact constructor identity and the existing thrown-object return extension.
+- [x] Add colocated diagnostic regressions and update the support-boundary documentation.
+- [ ] Run focused/full/race/vet checks (not available in this GitHub-only editing session); exact-head Actions [50695039614](https://github.com/jilieryuyi/go-headless/actions/runs/50695039614) is queued for `ec5154a765aa64b101b7770bb5ff7cb2cde8ac19`. CI remains non-blocking.
