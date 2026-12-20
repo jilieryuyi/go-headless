@@ -3,24 +3,26 @@ package goja
 import (
 	"fmt"
 	"strings"
+
+	"gopkg.in/yaml.v2"
 )
 
 type test262Negative struct {
-	Phase string
-	Type  string
+	Phase string `yaml:"phase"`
+	Type  string `yaml:"type"`
 }
 
 type test262Metadata struct {
-	Description string
-	Features    []string
-	Flags       []string
-	Includes    []string
-	Negative    *test262Negative
+	Description string          `yaml:"description"`
+	Features    []string        `yaml:"features"`
+	Flags       []string        `yaml:"flags"`
+	Includes    []string        `yaml:"includes"`
+	Negative    *test262Negative `yaml:"negative"`
 }
 
-// parseTest262Frontmatter extracts the YAML-like metadata block used by
-// Test262 and returns the remaining JavaScript source. It intentionally parses
-// only the metadata subset needed by the local capability filter.
+// parseTest262Frontmatter extracts the YAML frontmatter used by Test262 and
+// returns the remaining JavaScript source. Unknown YAML fields are ignored so
+// new upstream metadata does not break the capability classifier.
 func parseTest262Frontmatter(source string) (test262Metadata, string, error) {
 	const open = "/*---"
 	const close = "---*/"
@@ -28,108 +30,21 @@ func parseTest262Frontmatter(source string) (test262Metadata, string, error) {
 	if start < 0 {
 		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: opening %q delimiter not found", open)
 	}
-	endRel := strings.Index(source[start+len(open):], close)
+	headerStart := start + len(open)
+	endRel := strings.Index(source[headerStart:], close)
 	if endRel < 0 {
 		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: closing %q delimiter not found", close)
 	}
-	end := start + len(open) + endRel
-	header := source[start+len(open) : end]
-	body := source[end+len(close):]
+	end := headerStart + endRel
+
 	var metadata test262Metadata
-	var listKey string
-	var inNegative bool
-	for lineNo, raw := range strings.Split(header, "\n") {
-		line := strings.TrimSpace(raw)
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		if strings.HasPrefix(line, "- ") && listKey != "" {
-			value := unquoteTest262Scalar(strings.TrimSpace(strings.TrimPrefix(line, "- ")))
-			switch listKey {
-			case "features":
-				metadata.Features = append(metadata.Features, value)
-			case "flags":
-				metadata.Flags = append(metadata.Flags, value)
-			case "includes":
-				metadata.Includes = append(metadata.Includes, value)
-			}
-			continue
-		}
-		if strings.HasPrefix(line, "negative:") {
-			metadata.Negative = &test262Negative{}
-			inNegative = true
-			listKey = ""
-			continue
-		}
-		if inNegative && strings.HasPrefix(raw, "  ") {
-			key, value, ok := strings.Cut(line, ":")
-			if !ok {
-				continue
-			}
-			switch strings.TrimSpace(key) {
-			case "phase":
-				metadata.Negative.Phase = unquoteTest262Scalar(strings.TrimSpace(value))
-			case "type":
-				metadata.Negative.Type = unquoteTest262Scalar(strings.TrimSpace(value))
-			}
-			continue
-		}
-		inNegative = false
-		key, value, ok := strings.Cut(line, ":")
-		if !ok {
-			// Multiline YAML values (for example info: |) are intentionally
-			// ignored; their contents are not execution requirements.
-			listKey = ""
-			continue
-		}
-		key = strings.TrimSpace(key)
-		value = strings.TrimSpace(value)
-		switch key {
-		case "description":
-			metadata.Description = unquoteTest262Scalar(value)
-			listKey = ""
-		case "features", "flags", "includes":
-			listKey = key
-			if strings.HasPrefix(value, "[") && strings.HasSuffix(value, "]") {
-				values := strings.TrimSpace(value[1 : len(value)-1])
-				if values != "" {
-					for _, item := range strings.Split(values, ",") {
-						v := unquoteTest262Scalar(strings.TrimSpace(item))
-						switch key {
-						case "features":
-							metadata.Features = append(metadata.Features, v)
-						case "flags":
-							metadata.Flags = append(metadata.Flags, v)
-						case "includes":
-							metadata.Includes = append(metadata.Includes, v)
-						}
-					}
-				}
-				listKey = ""
-			} else if value != "" {
-				return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter line %d: expected a list for %s", lineNo+1, key)
-			}
-		default:
-			// Preserve forward compatibility: unrelated Test262 metadata such
-			// as esid, info, author and locale-specific fields is not required
-			// by this classifier.
-			listKey = ""
-		}
+	if err := yaml.Unmarshal([]byte(source[headerStart:end]), &metadata); err != nil {
+		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: decode YAML: %w", err)
 	}
 	if metadata.Negative != nil && (metadata.Negative.Phase == "" || metadata.Negative.Type == "") {
 		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: negative metadata requires phase and type")
 	}
-	return metadata, body, nil
-}
-
-func unquoteTest262Scalar(value string) string {
-	value = strings.TrimSpace(value)
-	if len(value) >= 2 {
-		if (value[0] == '"' && value[len(value)-1] == '"') || (value[0] == '\'' && value[len(value)-1] == '\'') {
-			return value[1 : len(value)-1]
-		}
-	}
-	return value
+	return metadata, source[end+len(close):], nil
 }
 
 type test262Capabilities struct {
