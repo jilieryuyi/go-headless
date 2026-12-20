@@ -16,20 +16,33 @@ func installTest262Host(r *Runtime) error {
 	host := r.NewObject()
 	host.self.setOwnStr(unistring.NewFromString("global"), r.ToValue(r.GlobalObject()), true)
 	evalScript := r.newNativeFunc(func(call FunctionCall) Value {
-		arg := call.Argument(0)
-		source, ok := arg.(String)
-		if !ok {
-			panic(r.NewTypeError("$262.evalScript requires a string argument"))
-		}
-		value, err := r.RunString(source.String())
-		if err != nil {
-			if ex, ok := err.(*Exception); ok {
-				panic(ex.val)
-			}
-			panic(r.NewGoError(err))
-		}
-		return nilSafe(value)
+		return evalTest262Script(r, call.Argument(0))
 	}, unistring.NewFromString("evalScript"), 1)
 	host.self.setOwnStr(unistring.NewFromString("evalScript"), evalScript, true)
+	createRealm := r.newNativeFunc(func(FunctionCall) Value {
+		realmRuntime := New()
+		if err := installTest262Host(realmRuntime); err != nil {
+			panic(r.NewGoError(err))
+		}
+		return realmRuntime.Get("$262")
+	}, unistring.NewFromString("createRealm"), 0)
+	host.self.setOwnStr(unistring.NewFromString("createRealm"), createRealm, true)
 	return r.Set("$262", host)
+}
+
+// evalTest262Script evaluates source in the supplied Realm's global
+// environment and preserves JavaScript-thrown values across the host boundary.
+func evalTest262Script(r *Runtime, arg Value) Value {
+	source, ok := arg.(String)
+	if !ok {
+		panic(r.NewTypeError("$262.evalScript requires a string argument"))
+	}
+	value, err := r.RunString(source.String())
+	if err != nil {
+		if ex, ok := err.(*Exception); ok {
+			panic(ex.val)
+		}
+		panic(r.NewGoError(err))
+	}
+	return nilSafe(value)
 }
