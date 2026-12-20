@@ -42,3 +42,6 @@ After the Go 1.23 root-package compile fixes, Ubuntu Actions run [50689429797](h
 - Follow-up run [50690812266](https://github.com/jilieryuyi/go-headless/actions/runs/50690812266) reached another older CSS regression, TestCSSDirAutoLiveSpecialElementScanExclusions. It moved text and special elements between parents without detaching them first. Corrected bdi text movement and script/style/textarea reordering in `d87226a7cdce65cfb922403ad069b67ef4e3ec06`. Exact-head verification pending.
 
 - The same CI run pinpointed a second ownership transition in the special-element test: after moving the bdi text node into the outer host, the fixture needed to detach it from that host before restoring it under a replacement bdi. Fixed in `44e08e27169ea8fc8e5d947a93f60305243e368a`. Exact-head verification pending.
+
+
+- Exact-head Actions run [50691091492](https://github.com/jilieryuyi/go-headless/actions/runs/50691091492) is still in progress on commit `44e08e27169ea8fc8e5d947a93f60305243e368a`; Ubuntu, macOS, and Windows test steps had started, with vet steps not yet reached at last inspection. This is pending evidence, not a pass or failure.
