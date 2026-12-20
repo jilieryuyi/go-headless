@@ -7774,3 +7774,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add colocated regression coverage in root page_test.go.
 - Test commit: 9098a9b00aa5b0e6a48f2a5d7145440bb2ec31de; implementation commit: c920fbb34e924ac7e842761fb2e9a1ad9c9bcc4f; import formatting: 65ffefc3dc992c9d4bf7c9457a3490301b65e4b7.
 - Exact-head Actions returned no runs/checks; local Go tests/race/vet remain unrun. Verification pending; CI remains non-blocking.
+
+### Stage 810 — Reentrant navigation supersedes an in-flight OnRequest dispatch
+
+- [x] Plan archived in 810-stage-onrequest-reentrant-navigation-supersedes-dispatch.md.
+- [x] Add colocated page_test.go regression for a callback starting a newer navigation while the old callback batch is running.
+- [x] Assert stale observers are skipped, outer navigation reports superseded, and newer URL/title remain committed.
+- Regression test initially committed as ffdd4ce2212e383befaa8f2cecb6c309409e5806 and corrected in 2b2e61c02a0935df3a5c1cf3e05520f59effe73d to avoid recursive sync.Once deadlock in the test fixture.
+- No production change required; verification pending. CI remains non-blocking.
