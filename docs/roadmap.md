@@ -10274,3 +10274,5 @@ Latest validation: JS package tests passed in run [50690684165](https://github.c
 
 
 Stage 859 follow-up: `TestCSSDirAutoLiveSpecialElementScanExclusions` had attached-node moves when testing bdi/script/style/textarea scan boundaries. These are now explicitly detached before reordering (d87226a7cdce65cfb922403ad069b67). Exact-head CI pending.
+
+Stage 859 follow-up: fixed the remaining bdi text-node ownership transition by detaching it from the outer host before restoring it to the replacement bdi (44e08e27169ea8fc8e5d947a93f60305243e368a). Exact-head CI pending.
