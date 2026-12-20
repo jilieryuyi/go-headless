@@ -10153,3 +10153,10 @@ Detailed record: [Stage 842 — Deterministic Test262 suite reporting](developme
 - [x] Explicit, path-validated harness include source loading compatible with the executor (Stage 844).
 - [ ] Add the Test262 `$262` host object and spec-defined harness environment in bounded, independently tested increments; current implementation does not claim this compatibility.
 - [ ] Run focused/full/race/vet verification and record exact-head CI results; validation remains pending and does not block further development.
+
+
+### Stage 845 — Initial Test262 `$262` host object
+
+**Status: planned; implementation not started.**
+
+Begin with per-Runtime `$262.global` and synchronous `$262.evalScript(source)`, with explicit isolation and error-propagation tests. Other host hooks remain unsupported until implemented and validated individually. Detailed plan: [845-stage-test262-host-object.md](development/845-stage-test262-host-object.md).
