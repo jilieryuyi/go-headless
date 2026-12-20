@@ -10285,3 +10285,12 @@ Stage 859 follow-up: fixed the remaining bdi text-node ownership transition by d
 The bounded async Test262 completion adapter will follow JavaScript truthiness for `$DONE(error)`: falsy values complete successfully, while truthy values report a completion failure. Exactly-once completion and the existing Promise-job checkpoint remain unchanged. This does not add timers, task queues, or full async harness compatibility.
 
 Implementation: `a02162a980b7a77de503f688459b51232e5eda26`; tests: `f8e998a9e45dbbfbe9253d4e0fa7bfc039044a24`. Detailed plan: [Stage 861](development/861-stage-test262-async-done-truthiness.md).
+
+
+## Stage 862 — Support Test262 early-phase negative diagnostics
+
+**Status: plan archived; implementation pending.**
+
+Recognize Test262's `early` negative phase and route it through the existing structured compiler SyntaxError diagnostic matcher. This is a bounded mapping because the parser does not yet expose a distinct early-error diagnostic category; resolution and unknown phases remain unsupported.
+
+Detailed plan: [Stage 862](development/862-stage-test262-early-negative-phase.md).
