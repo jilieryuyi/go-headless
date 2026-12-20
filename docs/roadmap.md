@@ -10069,7 +10069,21 @@ Detailed record: [Stage 838 — ECMAScript conformance smoke harness](developmen
 
 Detailed record: [Stage 839 — Test262 frontmatter and capability filtering](development/839-stage-test262-frontmatter-and-capability-filtering.md).
 
-**Next:** Stage 840 builds a metadata-driven test-case scheduler with explicit expected-negative handling, while keeping actual execution disabled for requirements the runtime cannot yet satisfy.
+## Stage 840 — Metadata-driven Test262 case scheduling
+
+**Status: scheduler and regression tests committed; execution pending**
+
+- [x] Define READY, SKIP, UNSUPPORTED, PASS and FAIL states.
+- [x] Schedule parsed test cases deterministically without executing JavaScript.
+- [x] Support explicit case-ID and feature exclusions with mandatory reasons.
+- [x] Preserve negative phase/type metadata for a future executor.
+- [x] Ensure scheduler never assigns PASS or FAIL.
+- [ ] Run focused JS tests and validate scheduler behavior against additional upstream metadata examples.
+- [ ] Implement execution and expected-negative validation only after harness prerequisites are supported.
+
+Detailed record: [Stage 840 — Test262 case scheduling](development/840-stage-test262-case-scheduling.md).
+
+**Next:** Stage 841 adds an execution adapter for a deliberately small synchronous Test262 subset, including strict-mode handling and expected parse/runtime negative assertions.
 
 ## Stage 831 — JavaScript runtime API and ownership audit
 
