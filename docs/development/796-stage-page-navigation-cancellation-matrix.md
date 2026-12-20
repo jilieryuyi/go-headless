@@ -1,6 +1,6 @@
 # Stage 796 — Page lifecycle cancellation and committed-state matrix
 
-**Status: plan archived; implementation pending**
+**Status: cancellation regression committed; verification pending**
 
 ## Context
 
@@ -47,3 +47,7 @@ Stages 790–795 cover Eval side-effect semantics, notification batching/reentra
 - Base HEAD: `16eca08eb4724b50a1491da1193557858e16d704`.
 - Stage 795 regression-head Actions run [50557327281](https://github.com/jilieryuyi/go-headless/actions/runs/50557327281) was queued at last check.
 - Local Go focused/race/full tests and vet are not available through the current connector path.
+
+- Regression test commit: [96a6684](https://github.com/jilieryuyi/go-headless/commit/96a6684ce930fba462ff35bad70606caa38c4771).
+- The test asserts the prior Document identity, URL/title/status/headers, and persistent JS realm survive cancellation; no OnRequest/OnChange/OnLoad callbacks run for the incomplete response.
+- Exact-head Actions status pending; local Go tests/race/vet remain unrun.
