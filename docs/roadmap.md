@@ -9517,3 +9517,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - Added a second `OnRequest` observer to verify each HTTP error response body snapshot is independently readable after the first observer consumes its copy; commit [b353c3c](https://github.com/jilieryuyi/go-headless/commit/b353c3cb380aabf998f028632fdd384fb152c7e2).
 - Follow-up exact-head Actions run [50572317226](https://github.com/jilieryuyi/go-headless/actions/runs/50572317226) is queued (run 7059); Ubuntu, macOS, and Windows jobs were queued at last inspection. Local Go tests/race/vet remain unrun.
+
+## Stage 805 — OnRequest response snapshot isolation
+
+**Status: planned**
+
+- [ ] Deep-copy mutable response metadata (including Trailer and TransferEncoding) for each OnRequest observer.
+- [ ] Add colocated Page regression coverage proving one observer cannot mutate metadata seen by later observers.
+- [ ] Preserve independent readable response bodies and navigation state.
+- [ ] Run focused/full/race tests and vet; exact-head CI remains evidence, not a development gate.
+- Detailed plan: [805-stage-onrequest-response-snapshot-isolation.md](development/805-stage-onrequest-response-snapshot-isolation.md).
