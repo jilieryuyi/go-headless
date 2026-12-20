@@ -456,6 +456,26 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	})
 	if err := object.DefineAccessorProperty("children", childrenGetter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
 
+	idGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+		value, _ := element.GetAttribute("id")
+		return rt.ToValue(value)
+	})
+	idSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
+		if err := element.SetAttribute("id", call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+		return goja.Undefined()
+	})
+	if err := object.DefineAccessorProperty("id", idGetter, idSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+
+	classNameGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+		value, _ := element.GetAttribute("class")
+		return rt.ToValue(value)
+	})
+	classNameSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
+		if err := element.SetAttribute("class", call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+		return goja.Undefined()
+	})
+	if err := object.DefineAccessorProperty("className", classNameGetter, classNameSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+
 	textContentGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
 		return rt.ToValue(element.TextContent())
 	})
