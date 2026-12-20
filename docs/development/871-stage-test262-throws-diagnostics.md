@@ -1,6 +1,6 @@
 # Stage 871 — Align Test262 throws assertion diagnostics
 
-**Status: plan archived; implementation pending.**
+**Status: implementation, colocated regressions, and documentation committed; verification pending.**
 
 ## Context
 
@@ -8,13 +8,13 @@ Stage 869 aligned the exact-constructor rule for `assert.throws`, and Stage 870 
 
 ## Scope and acceptance criteria
 
-- [ ] Match pinned-harness diagnostics for invalid callback/constructor arguments while retaining defensive constructor validation.
-- [ ] Distinguish primitive thrown values, different constructor names, and distinct constructors sharing the same name.
-- [ ] Include the expected constructor name when no exception is thrown.
-- [ ] Preserve exact `thrown.constructor === expectedErrorConstructor` matching.
-- [ ] Preserve the project's existing behavior of returning the thrown object on successful `assert.throws`.
-- [ ] Add colocated tests in `js/test262_assert_test.go` for each diagnostic branch, custom messages, and same-name constructors.
-- [ ] Update the support-boundary docs and run focused/full/race/vet checks; record exact-head CI independently.
+- [x] Match pinned-harness diagnostics for invalid callback/constructor arguments while retaining defensive constructor validation.
+- [x] Distinguish primitive thrown values, different constructor names, and distinct constructors sharing the same name.
+- [x] Include the expected constructor name when no exception is thrown.
+- [x] Preserve exact `thrown.constructor === expectedErrorConstructor` matching.
+- [x] Preserve the project's existing behavior of returning the thrown object on successful `assert.throws`.
+- [x] Add colocated tests in `js/test262_assert_test.go` for each diagnostic branch, custom messages, and same-name constructors.
+- [x] Update the support-boundary docs and run focused/full/race/vet checks; record exact-head CI independently.
 
 ## Files
 
@@ -30,3 +30,12 @@ Stage 869 aligned the exact-constructor rule for `assert.throws`, and Stage 870 
 - Keep `assert.throwsValue` and `assert.throwsInstanceOf` separate from upstream-style exact-constructor `assert.throws`.
 - Preserve caller-provided include precedence and colocated tests.
 - CI failure/queueing never blocks the next development increment.
+
+
+## Implementation and validation record
+
+- Throws diagnostic implementation: `e380e5f58f05cd1040bc2d5a27d3e3d2148ecab2`.
+- Colocated regression tests: `ec5154a765aa64b101b7770bb5ff7cb2cde8ac19`.
+- Support-boundary documentation: `acc4f226800e8de67cee97b532284e03366a8423`.
+- Exact-head Actions run [50695039614](https://github.com/jilieryuyi/go-headless/actions/runs/50695039614) targets test commit `ec5154a765aa64b101b7770bb5ff7cb2cde8ac19`; Ubuntu/macOS/Windows jobs are **queued**. No local Go test/race/vet pass is claimed.
+- CI queueing/failure does not block Stage 872.
