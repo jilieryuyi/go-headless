@@ -24,6 +24,14 @@ The project-maintained `assert.js` baseline is intentionally bounded, but severa
 - `docs/development/000-development-plan.md`
 - `docs/roadmap.md`
 
+## Verification progress
+
+- Implementation commit: `aa4a3f3ee68dfd9c97c555328e1d3ec4be426c4b`.
+- Colocated regression commit: `659217db3fb6a24629a9f91b2dad3c9d5e46b05e`.
+- Follow-up source delimiter correction: `c467bdb9f58cbf8f9000a222a39966bf9ec10de4`.
+- Exact-head Actions run [50694156895](https://github.com/jilieryuyi/go-headless/actions/runs/50694156895) targets `c467bdb9f58cbf8f9000a222a39966bf9ec10de4`; all Ubuntu, macOS, and Windows jobs are currently **queued**.
+- No local Go execution is available in this GitHub-only editing session. Focused/full/race/vet success is not claimed.
+
 ## Design constraints
 
 - Do not import or vendor the full upstream harness in this increment.
