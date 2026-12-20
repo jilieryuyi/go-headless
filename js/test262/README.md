@@ -31,3 +31,8 @@ Before importing upstream test files, preserve their source paths and copyright/
 ## Filesystem discovery
 
 `discoverTest262Cases` accepts an `io/fs.FS` and a root pointing to the upstream checkout's `test/` directory. It recursively schedules `.js` files using stable relative paths as IDs, excludes `harness/`, and delegates capability/skip decisions to the scheduler. It does not execute tests, download a checkout, or load harness files. Callers remain responsible for obtaining the pinned upstream revision and explicitly supplying harness includes to execution.
+
+
+## Explicit harness include loading
+
+`loadTest262Includes` reads only include names explicitly requested by the caller from a supplied `io/fs.FS` and harness root. It rejects invalid and escaping paths, deduplicates repeated names, and returns raw source strings suitable for `test262ExecutionOptions.Includes`. It does not evaluate resources, recursively discover dependencies, fetch files, or implement the Test262 `$262` host API. The caller remains responsible for supplying a checkout at the documented pinned revision and choosing which harness resources to load.
