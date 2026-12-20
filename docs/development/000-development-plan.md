@@ -7865,3 +7865,14 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Test commit: 31b6ff1d1803c47979aaf513946dee6e531c9a90.
 - Production fix: e5da9bf3406321ffe05f7e27b2400a4e3f9f56e0.
 - Verification pending; CI remains non-blocking.
+
+### Stage 820 — JavaScript className and attribute reflection
+
+- [x] Plan archived in 820-stage-javascript-classname-and-attribute-reflection.md.
+- [x] Add a stable live JavaScript `classList` view with add/remove/contains/toggle/replace/item/value/length.
+- [x] Keep `className`, class attribute access, and classList operations synchronized.
+- [x] Make JavaScript setAttribute and reflected property setters surface validation errors.
+- [x] Verify id/class selector visibility from both JavaScript and Go APIs.
+- Bridge commit: 4cd04ef637a23ba3892a94086395cef2b04f5fd1.
+- Test commits: 72e654b2da6e9b2f075128105ed4171b4dfb47c6 and 4d9dfaab8c22191b7bd9defe9cd9bb4b4551abcb.
+- Verification pending; CI remains non-blocking.
