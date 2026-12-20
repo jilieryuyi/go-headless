@@ -10236,4 +10236,13 @@ Stage 853 follow-up: CI run [50637145073](https://github.com/jilieryuyi/go-headl
 
 **Status: code fixes committed; exact-head validation pending.**
 
-The latest CI compile exposed Go 1.23 API incompatibilities in TLS certificate/header snapshots, a package-name alias error in the root JS bridge test, and incorrect `multipart.Form.Value` test access. These were patched without raising the minimum Go version or moving tests. The JS engine package itself passed in the failing run. Final code head `72720382ca6f5e55efff8d2f8264ad5c445eb51d` awaits exact-head test/vet. Detailed plan: [Stage 857](development/857-stage-go123-root-build-compatibility.md).
+The latest CI compile exposed Go 1.23 API incompatibilities in TLS certificate/header snapshots, a package-name alias error in the root JS bridge test, and incorrect `multipart.Form.Value` test access. These were patched without raising the minimum Go version or moving tests. The JS engine package itself passed in the failing run. An intermediate run [50689260216](https://github.com/jilieryuyi/go-headless/actions/runs/50689260216) caught a remaining `http.Header`/`textproto.MIMEHeader` assignment mismatch on all three platforms; corrected in `ad06756af8c6efbfacdea099d869ced0be75ec3a`. Exact-head test/vet remains pending. Detailed plan: [Stage 857](development/857-stage-go123-root-build-compatibility.md).
+
+
+## Stage 858 — Detect unhandled Promise rejections in async Test262 cases
+
+**Status: implementation and colocated regression tests committed; exact-head verification pending.**
+
+Async Test262 execution now installs the JS engine's existing Promise rejection tracker per isolated Runtime. Rejections are recorded until a handler is attached; any rejection still unhandled after the Promise-job checkpoint makes the case FAIL. Tests cover direct unhandled rejection, catch/then handlers, late handling within queued Promise jobs, and unhandled derived Promises. Synchronous cases and general Promise scheduling are unchanged. This is bounded checkpoint behavior, not full browser/Node rejection-event timing.
+
+Detailed plan: [Stage 858](development/858-stage-test262-unhandled-promise-rejections.md).
