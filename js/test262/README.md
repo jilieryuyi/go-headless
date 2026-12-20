@@ -20,3 +20,11 @@ This directory does not currently vendor upstream Test262 test files. The local 
 - Includes are not loaded or evaluated by this stage.
 
 Before importing upstream test files, preserve their source paths and copyright/license headers and review their associated Test262 license and harness requirements. Keep the upstream revision pin explicit when updating fixtures.
+
+## Scheduling
+
+`js/test262_scheduler.go` creates READY, SKIP, or UNSUPPORTED scheduling
+records. READY means only that the declared requirements are present in the
+caller-supplied capability maps; it is not a conformance pass. Explicit skips
+must carry a reason. The scheduler never executes source and never assigns
+PASS or FAIL. Those states are reserved for a future execution layer.
