@@ -1578,3 +1578,100 @@ func TestPageEvalSuppressesQueuedChangesAfterReentrantNavigation(t *testing.T) {
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
 }
+
+
+// Stage 792: a context canceled before Eval starts must not execute JavaScript.
+func TestPageEvalPreCanceledContextDoesNotExecuteScript(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body><div id="target"></div></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, evalErr := page.Eval(ctx, `document.getElementById("target").setAttribute("data-should-not-run", "yes")`)
+	if !errors.Is(evalErr, context.Canceled) {
+		t.Fatalf("Eval error = %v, want context.Canceled", evalErr)
+	}
+	if _, ok := page.Document().GetElementByID("target").GetAttribute("data-should-not-run"); ok {
+		t.Fatal("JavaScript ran despite context already being canceled")
+	}
+	if changes != 0 {
+		t.Fatalf("OnChange calls = %d, want 0 for pre-canceled Eval", changes)
+	}
+
+	value, err := page.Eval(context.Background(), `document.title`)
+	if err != nil { t.Fatalf("Eval after pre-canceled call: %v", err) }
+	if got := fmt.Sprint(value); got != "stable" {
+		t.Fatalf("Eval after pre-canceled call = %q, want stable", got)
+	}
+}
+
+// Stage 792: after an active Eval is interrupted, the persistent Goja Runtime
+// must be reusable and must not inherit a stale interrupt.
+func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><head><title>before</title></head><body><div id="target"></div></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	ctx, cancel := context.WithCancel(context.Background())
+	result := make(chan error, 1)
+	go func() {
+		_, evalErr := page.Eval(ctx, `document.getElementById("target").setAttribute("data-before-interrupt", "kept"); while (true) {}`)
+		result <- evalErr
+	}()
+	// The mutation is synchronous and precedes the infinite loop.
+	time.Sleep(50 * time.Millisecond)
+	cancel()
+	select {
+	case evalErr := <-result:
+		if !errors.Is(evalErr, context.Canceled) {
+			t.Fatalf("interrupted Eval error = %v, want context.Canceled", evalErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("context cancellation did not interrupt Eval")
+	}
+
+	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-before-interrupt"); !ok || got != "kept" {
+		t.Fatalf("pre-interrupt DOM mutation = %q, %v; want kept, true", got, ok)
+	}
+	if changes != 1 {
+		t.Fatalf("OnChange calls after interrupted Eval = %d, want 1", changes)
+	}
+
+	value, evalErr := page.Eval(context.Background(), `
+		document.title = "recovered";
+		document.getElementById("target").setAttribute("data-after-recovery", "yes");
+		23;
+	`)
+	if evalErr != nil { t.Fatalf("Eval after Runtime interruption: %v", evalErr) }
+	if got := fmt.Sprint(value); got != "23" {
+		t.Fatalf("recovery Eval result = %q, want 23", got)
+	}
+	if title, err := page.Title(); err != nil || title != "recovered" {
+		t.Fatalf("recovered title = %q, err = %v; want recovered", title, err)
+	}
+	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-after-recovery"); !ok || got != "yes" {
+		t.Fatalf("post-recovery DOM mutation = %q, %v; want yes, true", got, ok)
+	}
+	if changes != 3 {
+		t.Fatalf("total OnChange calls = %d, want 3 (one before interrupt, two after recovery)", changes)
+	}
+}
