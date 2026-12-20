@@ -41,3 +41,8 @@ Before importing upstream test files, preserve their source paths and copyright/
 ## Initial `$262` host subset
 
 The Test262 executor installs a fresh `$262` host object into each case Runtime. The implemented subset exposes `$262.global` (the current realm's global object) and `$262.evalScript(source)` for string input. `evalScript` runs in the same Runtime/global environment and propagates JavaScript exceptions. This does not implement `createRealm`, agents, `detachArrayBuffer`, `gc`, or the complete Test262 host contract.
+
+
+## Core assertion include (Stage 846)
+
+When a case explicitly declares `assert.js`, the executor can provide a project-maintained synchronous subset if the caller has not supplied that include. The subset includes callable `assert(condition, message)`, `assert.fail`, `assert.sameValue`, `assert.notSameValue`, synchronous `assert.throws`, and `assert.compareArray`. It uses `Object.is` for SameValue comparisons, including NaN and signed zero. Caller-provided include source takes precedence. This is not the complete upstream `assert.js`: async assertions and additional harness helpers are not implemented, and no full Test262 compatibility claim is made.
