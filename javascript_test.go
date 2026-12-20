@@ -31,3 +31,21 @@ func TestJSDOMBridgeRejectsForeignAndPlainObjects(t *testing.T) {
 		t.Fatal("bridge accepted an object created by a different Runtime")
 	}
 }
+
+ // BenchmarkJSDOMBridgeRealmInitialization measures fresh Realm/Bridge setup
+ // plus lazy wrapper materialization for a stable 256-element DOM fixture.
+func BenchmarkJSDOMBridgeRealmInitialization(b *testing.B) {
+	markup := "<html><body>" + strings.Repeat(`<div class="item">value</div>`, 256) + "</body></html>"
+	b.ReportAllocs()
+	b.SetBytes(int64(len(markup)))
+	for i := 0; i < b.N; i++ {
+		document, err := parseDocument(strings.NewReader(markup))
+		if err != nil { b.Fatal(err) }
+		runtime := js.New()
+		bridge := newJSDOMBridge(runtime, document)
+		if err := bridge.install(); err != nil { b.Fatal(err) }
+		for _, element := range document.GetElementsByTagName("div") {
+			bridge.elementValue(element)
+		}
+	}
+}
