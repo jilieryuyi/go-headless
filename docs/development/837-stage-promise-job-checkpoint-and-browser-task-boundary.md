@@ -1,6 +1,6 @@
 # Stage 837 — ECMAScript Promise jobs and browser task-queue boundary
 
-**Status: plan recorded; regression coverage in progress**
+**Status: Promise checkpoint regression test committed; additional cleanup tests and verification pending**
 
 ## Goal
 
@@ -16,11 +16,15 @@ Document and test the current ECMAScript Promise job semantics in the local JS e
 ## Work items
 
 - [x] Audit Promise job draining and abrupt-exit cleanup in the owned JS engine.
-- [ ] Add Page.Eval regression coverage proving queued Promise callbacks have run before Eval returns.
-- [ ] Verify nested Promise jobs are drained in the same checkpoint.
+- [x] Add Page.Eval regression coverage proving queued Promise callbacks have run before Eval returns.
+- [x] Verify nested Promise jobs are drained in the same checkpoint.
 - [ ] Verify a rejected script execution does not leak pending Promise jobs into the next Eval.
-- [ ] Document that timers/tasks/rendering are not implemented and require a separate host scheduler.
+- [x] Document that timers/tasks/rendering are not implemented and require a separate host scheduler.
 - [ ] Run focused/full tests, race, vet and CGO-disabled validation; record exact-head CI independently.
+
+## Current boundary
+
+The current integration drains ECMAScript Promise jobs at the end of each successful top-level RunString. This is not a browser event loop: timers, queued tasks, DOM events, animation frames, rendering opportunities, and task-source ordering are not implemented. This stage deliberately does not emulate those facilities.
 
 ## Constraints
 
