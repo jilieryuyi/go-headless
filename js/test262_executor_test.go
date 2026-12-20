@@ -481,3 +481,26 @@ func TestExecuteTest262AsyncDoneUsesJavaScriptTruthyErrorSemantics(t *testing.T)
 		})
 	}
 }
+
+
+func TestExecuteTest262EarlyNegativeUsesStructuredCompilerDiagnostic(t *testing.T) {
+	tc := readyTest262Case(
+		"language/negative-early/duplicate-lexical.js",
+		`const = ;`,
+		test262Metadata{Negative: &test262Negative{Phase: "early", Type: "SyntaxError"}},
+	)
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Passed || got.Reason != "expected parse error observed" {
+		t.Fatalf("early negative SyntaxError = %#v, want PASS", got)
+	}
+
+	tc = readyTest262Case(
+		"language/negative-early/no-error.js",
+		`var value = 1;`,
+		test262Metadata{Negative: &test262Negative{Phase: "early", Type: "SyntaxError"}},
+	)
+	got = executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "expected parse error SyntaxError") {
+		t.Fatalf("early negative without a compiler error = %#v, want FAIL", got)
+	}
+}
