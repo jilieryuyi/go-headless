@@ -10114,3 +10114,18 @@ Detailed record: [Stage 831 — JavaScript runtime API and ownership audit](deve
 - [ ] Add differential language-only fixtures against a pinned V8/Node reference after the execution harness is deterministic.
 
 Detailed records: [Stage 839](development/839-stage-test262-frontmatter-and-capability-filtering.md), [Stage 840](development/840-stage-test262-yaml-frontmatter-parser.md), [V8-aligned engine roadmap](development/830-stage-v8-aligned-js-engine-roadmap.md).
+
+
+## Stage 841 — Bounded synchronous Test262 execution adapter
+
+**Status: implementation and colocated regression tests committed; execution and exact-head CI verification pending**
+
+- [x] Execute READY classic scripts in a fresh Runtime per case.
+- [x] Apply onlyStrict/noStrict compilation modes.
+- [x] Resolve harness includes only from explicit caller-provided source; missing includes remain UNSUPPORTED.
+- [x] Validate expected parse/runtime negative error names; mismatches are FAIL.
+- [x] Preserve SKIP/UNSUPPORTED without executing test source.
+- [ ] Run focused JS tests, full CGO-disabled tests, race tests, and vet; inspect exact-head Actions independently.
+- [ ] Add deterministic suite discovery and aggregate result reporting in a later increment.
+
+Detailed record: [Stage 841 — Bounded synchronous Test262 execution](development/841-stage-test262-synchronous-execution.md).
