@@ -8211,7 +8211,7 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Archive the Stage 854 plan before implementation.
 - [x] Add recursive `$262.createRealm()` host support backed by a fresh Runtime per Realm.
 - [x] Expose each Realm's own `global`, `evalScript`, and `createRealm` operations.
-- [x] Cover parent/child isolation, sibling isolation, nested creation, and exception propagation in colocated `js/test262_host_test.go`.
+- [x] Verify independent intrinsic objects plus parent/child, sibling, and nested Realm isolation; cover exception propagation in colocated `js/test262_host_test.go`.
 - [x] Document the bounded Realm host surface and unsupported full-Realm semantics.
 - [ ] Focused/full/race/vet and exact-head CI verification pending; CI is non-blocking.
 - Detailed plan: [854-stage-test262-realm-creation.md](854-stage-test262-realm-creation.md).
