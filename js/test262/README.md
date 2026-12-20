@@ -125,3 +125,8 @@ The metadata classifier and executor reject cases declaring both `onlyStrict` an
 ## Harness/test compilation isolation (Stage 866)
 
 Baseline and declared harness includes are compiled as a separate prelude Program and executed in the same per-case Runtime before the test source is compiled and executed. A syntax error in an include is reported as a harness failure and cannot satisfy a test's expected parse/early SyntaxError. The test's negative diagnostic is matched only against compilation of the test body. This preserves shared global state and include order while keeping the harness and test as distinct scripts; it is not a complete model of every upstream harness execution detail.
+
+
+## Strictness mode execution checks (Stage 867)
+
+Focused executor regressions verify that `onlyStrict` enables strict script semantics (including undefined `this` for a plain function call) and `noStrict` preserves the default sloppy-script `this` binding to the global object. These tests validate the flag-to-compiler mode mapping only; they do not establish broad strict-mode conformance.
