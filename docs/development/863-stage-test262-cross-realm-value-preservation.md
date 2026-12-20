@@ -1,6 +1,6 @@
 # Stage 863 — Preserve Test262 cross-Realm values and thrown objects
 
-**Status: planned; implementation not started**
+**Status: regression tests committed; exact-head verification pending**
 
 ## Context
 
@@ -9,12 +9,18 @@ The bounded Test262 host implements `$262.createRealm()` and child-Realm `evalSc
 ## Goals and acceptance criteria
 
 - [x] Archive this plan and register it in the master plan and roadmap before implementation.
-- [ ] Verify `evalScript` returns child-Realm objects without cloning or losing their identity.
-- [ ] Verify an object thrown by child-Realm `evalScript` can be caught in the parent with identity and child-Realm constructor/prototype intact.
-- [ ] Verify primitive return values and `undefined` remain correctly represented.
-- [ ] Add colocated host regressions in `js/test262_host_test.go`.
-- [ ] Document the verified cross-Realm boundary without claiming full Realm/agent support.
+- [x] Verify `evalScript` returns child-Realm objects without cloning or losing their identity.
+- [x] Verify an object thrown by child-Realm `evalScript` can be caught in the parent with identity and child-Realm constructor/prototype intact.
+- [x] Verify primitive return values and `undefined` remain correctly represented.
+- [x] Add colocated host regressions in `js/test262_host_test.go`.
+- [x] Document the verified cross-Realm boundary without claiming full Realm/agent support.
 - [ ] Run focused JS tests and exact-head cross-platform CI; CI failures remain non-blocking.
+
+## Progress
+
+- Cross-Realm regression tests: `67bbd552cb3deffe2e872758bfad36cde4a51622`.
+- Host implementation required no change: the existing bridge already preserves the child Runtime's values and thrown exception value; tests now make this contract explicit.
+- README boundary note committed; focused and exact-head CI verification pending.
 
 ## Constraints
 
