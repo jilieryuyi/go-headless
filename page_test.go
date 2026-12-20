@@ -2511,3 +2511,173 @@ func TestPageNewNavigationSupersedesPausedRedirectCallback(t *testing.T) {
 		t.Fatalf("OnLoad calls = %d, want 1 for the committed new document", loadCalls)
 	}
 }
+
+
+// Stage 801: caller cancellation while a redirect policy callback is paused
+// must preserve the last committed page and suppress candidate callbacks.
+func TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState(t *testing.T) {
+	redirectPolicyEntered := make(chan struct{})
+	releaseRedirectPolicy := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			w.Header().Set("X-Stable", "committed")
+			_, _ = io.WriteString(w, `<html><head><title>stable baseline</title></head><body></body></html>`)
+		case "/redirect-start":
+			http.Redirect(w, r, "/redirect-final", http.StatusFound)
+		case "/redirect-final":
+			w.Header().Set("X-Candidate", "must-not-commit")
+			_, _ = io.WriteString(w, `<html><head><title>redirect candidate</title></head><body></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := &http.Client{
+		Timeout: 5 * time.Second,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if req.URL.Path == "/redirect-final" {
+				close(redirectPolicyEntered)
+				<-releaseRedirectPolicy
+			}
+			return nil
+		},
+	}
+	browser, err := New(WithHTTPClient(client))
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableTitle, err := page.Title()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stableStatus := page.StatusCode()
+	stableHeaders := page.ResponseHeaders()
+	if _, err := page.Eval(context.Background(), `globalThis.redirectCancelBaseline = "alive"`); err != nil {
+		t.Fatal(err)
+	}
+
+	requestCalls, changeCalls, loadCalls := 0, 0, 0
+	page.OnRequest(func(*http.Request, *http.Response) { requestCalls++ })
+	page.OnChange(func(*Document) { changeCalls++ })
+	page.OnLoad(func(*Page) { loadCalls++ })
+
+	ctx, cancel := context.WithCancel(context.Background())
+	result := make(chan error, 1)
+	go func() {
+		result <- page.Navigate(ctx, server.URL+"/redirect-start")
+	}()
+	select {
+	case <-redirectPolicyEntered:
+	case <-time.After(2 * time.Second):
+		cancel()
+		close(releaseRedirectPolicy)
+		t.Fatal("navigation did not pause in CheckRedirect")
+	}
+
+	cancel()
+	close(releaseRedirectPolicy)
+	select {
+	case navigateErr := <-result:
+		if !errors.Is(navigateErr, context.Canceled) {
+			t.Fatalf("Navigate error = %v, want context.Canceled", navigateErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Navigate did not stop after caller cancellation")
+	}
+
+	if page.Document() != stableDocument {
+		t.Fatal("canceled redirect candidate replaced committed Document")
+	}
+	if page.URL() != stableURL {
+		t.Fatalf("committed URL = %q, want %q", page.URL(), stableURL)
+	}
+	if got, err := page.Title(); err != nil || got != stableTitle {
+		t.Fatalf("committed title = %q, err = %v; want %q", got, err, stableTitle)
+	}
+	if page.StatusCode() != stableStatus {
+		t.Fatalf("committed status = %d, want %d", page.StatusCode(), stableStatus)
+	}
+	if got := page.ResponseHeaders().Get("X-Stable"); got != stableHeaders.Get("X-Stable") {
+		t.Fatalf("committed X-Stable = %q, want %q", got, stableHeaders.Get("X-Stable"))
+	}
+	if got := page.ResponseHeaders().Get("X-Candidate"); got != "" {
+		t.Fatalf("candidate header leaked into committed response: %q", got)
+	}
+	if requestCalls != 0 || changeCalls != 0 || loadCalls != 0 {
+		t.Fatalf("callbacks for canceled redirect candidate: request=%d change=%d load=%d; want all zero", requestCalls, changeCalls, loadCalls)
+	}
+	value, err := page.Eval(context.Background(), "redirectCancelBaseline")
+	if err != nil || fmt.Sprint(value) != "alive" {
+		t.Fatalf("committed Runtime after redirect cancellation = %v, err = %v", value, err)
+	}
+}
+
+// Stage 801: a caller-supplied redirect policy rejection must not replace
+// the committed page or dispatch callbacks for the rejected candidate.
+func TestPageRedirectPolicyRejectionPreservesCommittedState(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, `<html><head><title>policy baseline</title></head><body></body></html>`)
+		case "/redirect-start":
+			http.Redirect(w, r, "/redirect-final", http.StatusFound)
+		case "/redirect-final":
+			_, _ = io.WriteString(w, `<html><head><title>must not be read</title></head><body></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := &http.Client{
+		Timeout: 5 * time.Second,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if req.URL.Path == "/redirect-final" {
+				return errors.New("redirect blocked by test policy")
+			}
+			return nil
+		},
+	}
+	browser, err := New(WithHTTPClient(client))
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	requestCalls, changeCalls, loadCalls := 0, 0, 0
+	page.OnRequest(func(*http.Request, *http.Response) { requestCalls++ })
+	page.OnChange(func(*Document) { changeCalls++ })
+	page.OnLoad(func(*Page) { loadCalls++ })
+
+	err = page.Navigate(context.Background(), server.URL+"/redirect-start")
+	if err == nil || !strings.Contains(err.Error(), "redirect blocked by test policy") {
+		t.Fatalf("Navigate(policy rejected) error = %v, want policy rejection", err)
+	}
+	if page.Document() != stableDocument || page.URL() != stableURL {
+		t.Fatal("redirect policy rejection changed committed Document or URL")
+	}
+	if title, titleErr := page.Title(); titleErr != nil || title != "policy baseline" {
+		t.Fatalf("committed title = %q, err = %v; want policy baseline", title, titleErr)
+	}
+	if requestCalls != 0 || changeCalls != 0 || loadCalls != 0 {
+		t.Fatalf("callbacks for rejected redirect: request=%d change=%d load=%d; want all zero", requestCalls, changeCalls, loadCalls)
+	}
+}
