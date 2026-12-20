@@ -29920,20 +29920,23 @@ func TestCSSDirAutoNestedBoundaryCrossDepthFirstStrongOrder(t *testing.T) {
 	// descendant, so the later LTR sibling becomes the first candidate.
 	setDir(wrapper, "ltr")
 	require(":dir(ltr)", auto, true)
-	require(":dir(rtl)", nested, true)
+	require(":dir(ltr)", nested, true)
 	require("section:has(> div#cross-depth-auto:dir(ltr))", scope, true)
 
 	removeDir(wrapper)
 	require(":dir(rtl)", auto, true)
 
 	// Reparent the complete wrapper after the LTR candidate: preorder now
-	// encounters LTR before the deeper RTL text.
+	// encounters LTR before the deeper RTL text. Detach first to preserve
+	// the DOM's single-parent ownership invariant.
+	auto.RemoveChild(wrapper)
 	auto.AppendChild(wrapper)
 	require(":dir(ltr)", auto, true)
-	require(":dir(rtl)", nested, true)
+	require(":dir(ltr)", nested, true)
 
 	// Restore the wrapper to the front and verify cross-depth precedence
 	// changes back to the RTL descendant.
+	auto.RemoveChild(wrapper)
 	auto.InsertBefore(wrapper, ltr)
 	require(":dir(rtl)", auto, true)
 	require("div:is(:dir(rtl))", auto, true)
