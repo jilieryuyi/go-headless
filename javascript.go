@@ -346,6 +346,11 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 
 	classList := rt.NewObject()
 	tokenList := element.ClassList()
+	requireArguments := func(call goja.FunctionCall, count int, method string) {
+		if len(call.Arguments) < count {
+			panic(rt.NewTypeError("%s requires at least %d argument(s)", method, count))
+		}
+	}
 	if err := classList.Set("add", func(call goja.FunctionCall) goja.Value {
 		tokens := make([]string, len(call.Arguments))
 		for i, arg := range call.Arguments { tokens[i] = arg.String() }
@@ -359,11 +364,13 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 		return goja.Undefined()
 	}); err != nil { panic(err) }
 	if err := classList.Set("contains", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "DOMTokenList.contains")
 		contains, err := tokenList.Contains(call.Argument(0).String())
 		if err != nil { panic(rt.NewGoError(err)) }
 		return rt.ToValue(contains)
 	}); err != nil { panic(err) }
 	if err := classList.Set("toggle", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "DOMTokenList.toggle")
 		var force []bool
 		if len(call.Arguments) > 1 && !goja.IsUndefined(call.Argument(1)) {
 			force = append(force, call.Argument(1).ToBoolean())
@@ -373,11 +380,13 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 		return rt.ToValue(changed)
 	}); err != nil { panic(err) }
 	if err := classList.Set("replace", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 2, "DOMTokenList.replace")
 		changed, err := tokenList.Replace(call.Argument(0).String(), call.Argument(1).String())
 		if err != nil { panic(rt.NewGoError(err)) }
 		return rt.ToValue(changed)
 	}); err != nil { panic(err) }
 	if err := classList.Set("item", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "DOMTokenList.item")
 		value, ok := tokenList.Item(int(call.Argument(0).ToInteger()))
 		if !ok { return goja.Null() }
 		return rt.ToValue(value)
