@@ -62,25 +62,27 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 			return result
 		}
 	} else {
-		// Test262's ordinary script environment provides assert.js as baseline
-		// harness state, even when it is not listed in the test's includes.
-		// A caller-supplied pinned harness always takes precedence.
-		assertSource, ok := options.Includes["assert.js"]
-		if !ok {
-			assertSource, ok = test262BuiltinInclude("assert.js")
+		// Test262's ordinary script environment provides sta.js and assert.js
+		// as baseline harness state, even when they are not listed in includes.
+		// Caller-supplied pinned harness files always take precedence.
+		for _, baseline := range []string{"sta.js", "assert.js"} {
+			source, ok := options.Includes[baseline]
+			if !ok {
+				source, ok = test262BuiltinInclude(baseline)
+			}
+			if !ok {
+				result.Status = test262Unsupported
+				result.Reason = "unavailable harness include: " + baseline
+				return result
+			}
+			prelude.WriteString(source)
+			prelude.WriteByte('\n')
 		}
-		if !ok {
-			result.Status = test262Unsupported
-			result.Reason = "unavailable harness include: assert.js"
-			return result
-		}
-		prelude.WriteString(assertSource)
-		prelude.WriteByte('\n')
 
 		for _, include := range tc.Metadata.Includes {
-			// assert.js has already been loaded as baseline state. Do not run it
-			// a second time when a test also lists it explicitly.
-			if include == "assert.js" {
+			// Baseline files have already been loaded. Do not run them a second
+			// time when a test also lists them explicitly.
+			if include == "sta.js" || include == "assert.js" {
 				continue
 			}
 			source, ok := options.Includes[include]
