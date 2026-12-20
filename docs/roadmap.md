@@ -9652,10 +9652,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 813 — Isolate request snapshots between OnRequestError handlers
 
-**Status: planned**
+**Status: implementation and regression test committed; verification pending**
 
-- [ ] Give each OnRequestError handler an independent request metadata snapshot.
-- [ ] Reuse snapshot-copy logic for OnRequest and OnRequestError.
-- [ ] Test URL/Header/form isolation and keep tests beside page.go in root page_test.go.
+- [x] Give each OnRequestError handler an independent request metadata snapshot.
+- [x] Reuse snapshot-copy logic for OnRequest and OnRequestError.
+- [x] Test URL/Header/form isolation and keep tests beside page.go in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 - Detailed plan: [813-stage-onrequest-error-request-snapshot-isolation.md](development/813-stage-onrequest-error-request-snapshot-isolation.md).
+
+### Stage 813 implementation checkpoint
+
+- Implementation: [9f1de2f](https://github.com/jilieryuyi/go-headless/commit/9f1de2f9246b8a0fc84ca8f1e6dc61e887950354); regression test: [5943205](https://github.com/jilieryuyi/go-headless/commit/59432055d34a78b8e2fb72ee6eda40158d562221).
+- Error handlers now receive separate request metadata snapshots; regression covers URL, Header, TransferEncoding, Form, PostForm, and MultipartForm.Value.
+- Verification pending; CI remains non-blocking.
