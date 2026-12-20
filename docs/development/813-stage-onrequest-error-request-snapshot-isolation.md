@@ -1,6 +1,6 @@
 # Stage 813 — Isolate request snapshots between OnRequestError handlers
 
-**Status: planned**
+**Status: implementation and regression test committed; verification pending**
 
 ## Context
 
@@ -15,12 +15,18 @@ Stage 811 snapshots the OnRequestError handler list, but currently passes the sa
 
 ## Acceptance criteria
 
-- [ ] Each OnRequestError handler receives an independent request pointer and mutable metadata.
-- [ ] URL, Header, form values, and multipart metadata mutations are isolated.
-- [ ] Existing OnRequest snapshot behavior remains unchanged.
+- [x] Each OnRequestError handler receives an independent request pointer and mutable metadata.
+- [x] URL, Header, form values, and multipart metadata mutations are isolated.
+- [x] Existing OnRequest snapshot behavior remains unchanged.
 - [ ] Keep tests in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 
 ## Progress log
 
 - 2026-12-20: planned after reviewing the Stage 811 error-handler loop and finding that all error handlers share one request snapshot.
+### Implementation checkpoint
+
+- Implementation commit: 9f1de2f9246b8a0fc84ca8f1e6dc61e887950354 (`page.go`).
+- Regression test commit: 59432055d34a78b8e2fb72ee6eda40158d562221 (`page_test.go`).
+- Added `cloneRequestSnapshot` and use it for both OnRequest observers and each OnRequestError handler. Tests cover URL, Header, TransferEncoding, Form, PostForm, and MultipartForm.Value isolation.
+- Focused/full/race tests and vet remain pending; CI is not a development gate.
