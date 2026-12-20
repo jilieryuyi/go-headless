@@ -90,7 +90,7 @@ func classifyTest262(metadata test262Metadata, capabilities test262Capabilities)
 	}
 	if metadata.Negative != nil {
 		switch metadata.Negative.Phase {
-		case "parse", "runtime":
+		case "parse", "early", "runtime":
 		default:
 			// Resolution negatives require a module linker, which the
 			// executor does not implement.
