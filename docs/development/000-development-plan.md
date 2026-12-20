@@ -8309,3 +8309,11 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
 
 - Stage 859 exact-head run [50691091492](https://github.com/jilieryuyi/go-headless/actions/runs/50691091492) is still in progress on `44e08e2`; three OS test steps started, vet not yet reported. Keep this verification pending while later stages proceed.
+
+
+### Stage 863 — Preserve Test262 cross-Realm values and thrown objects
+
+- [x] Archive the Stage 863 plan before implementation: [863-stage-test262-cross-realm-value-preservation.md](863-stage-test262-cross-realm-value-preservation.md).
+- [ ] Verify child-Realm object identity, prototypes, primitive/undefined return values, and thrown-object identity across `$262.evalScript`.
+- [ ] Add colocated regressions in `js/test262_host_test.go` and document the bounded cross-Realm guarantee.
+- [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
