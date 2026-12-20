@@ -3458,3 +3458,129 @@ func TestPageOnRequestErrorHandlerRequestSnapshotsAreIsolated(t *testing.T) {
 
 	if err := page.Navigate(context.Background(), server.URL+"/error-snapshots"); err != nil { t.Fatalf("Navigate: %v", err) }
 }
+
+// Stage 814: redirected external scripts keep request/response snapshots aligned.
+func TestPageExternalScriptRedirectOnRequestSnapshotsAreIndependent(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><p id="target">before</p><script src="/redirect.js"></script></body></html>`)
+	})
+	mux.HandleFunc("/redirect.js", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/actual.js", http.StatusFound)
+	})
+	mux.HandleFunc("/actual.js", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript")
+		_, _ = io.WriteString(w, `document.getElementById("target").textContent = "redirected";`)
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var callbackPaths []string
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request.URL.Path == "/" { return }
+		if response.Request == nil || response.Request.URL == nil {
+			t.Errorf("script response.Request is nil")
+			return
+		}
+		callbackPaths = append(callbackPaths, request.URL.Path+"|"+response.Request.URL.Path)
+		if request.URL.Path != "/actual.js" || response.Request.URL.Path != "/actual.js" {
+			t.Errorf("redirect callback request/response paths = %q/%q, want /actual.js", request.URL.Path, response.Request.URL.Path)
+		}
+		oneByte := make([]byte, 1)
+		if _, err := response.Body.Read(oneByte); err != nil && err != io.EOF {
+			t.Errorf("first observer read: %v", err)
+		}
+		if err := response.Body.Close(); err != nil { t.Errorf("first observer close: %v", err) }
+	})
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request.URL.Path == "/" { return }
+		body, err := io.ReadAll(response.Body)
+		if err != nil { t.Errorf("second observer read: %v", err) }
+		if !strings.Contains(string(body), "redirected") {
+			t.Errorf("second observer body = %q, want redirected script source", body)
+		}
+	})
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatalf("Navigate: %v", err) }
+	if len(callbackPaths) != 1 || callbackPaths[0] != "/actual.js|/actual.js" {
+		t.Fatalf("script callback paths = %v, want [/actual.js|/actual.js]", callbackPaths)
+	}
+	if got := page.Document().GetElementByID("target").TextContent(); got != "redirected" {
+		t.Fatalf("script result = %q, want redirected", got)
+	}
+}
+
+type pageCloseTrackingRoundTripper struct {
+	base   http.RoundTripper
+	mu     sync.Mutex
+	closes map[string]int
+}
+
+func (rt *pageCloseTrackingRoundTripper) RoundTrip(request *http.Request) (*http.Response, error) {
+	response, err := rt.base.RoundTrip(request)
+	if err != nil { return nil, err }
+	if response.Body == nil { return response, nil }
+	original := response.Body
+	response.Body = &pageCloseTrackingBody{
+		ReadCloser: original,
+		onClose: func() {
+			rt.mu.Lock()
+			rt.closes[request.URL.Path]++
+			rt.mu.Unlock()
+		},
+	}
+	return response, nil
+}
+
+type pageCloseTrackingBody struct {
+	io.ReadCloser
+	onClose func()
+}
+
+func (body *pageCloseTrackingBody) Close() error {
+	err := body.ReadCloser.Close()
+	body.onClose()
+	return err
+}
+
+// Stage 814: callback panics still release both document and external-script bodies.
+func TestPageExternalScriptResponseBodyClosesWhenOnRequestPanics(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><script src="/app.js"></script></body></html>`)
+	})
+	mux.HandleFunc("/app.js", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `window.scriptExecuted = true;`)
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	tracker := &pageCloseTrackingRoundTripper{base: http.DefaultTransport, closes: make(map[string]int)}
+	client := &http.Client{Transport: tracker}
+	browser, err := New(WithHTTPClient(client))
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request.URL.Path == "/app.js" { panic("script observer panic") }
+	})
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		_ = page.Navigate(context.Background(), server.URL)
+	}()
+	if recovered != "script observer panic" {
+		t.Fatalf("recovered panic = %v, want script observer panic", recovered)
+	}
+	tracker.mu.Lock()
+	defer tracker.mu.Unlock()
+	if tracker.closes["/"] != 1 { t.Errorf("document response close count = %d, want 1", tracker.closes["/"]) }
+	if tracker.closes["/app.js"] != 1 { t.Errorf("script response close count = %d, want 1", tracker.closes["/app.js"]) }
+}
