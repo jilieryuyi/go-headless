@@ -156,7 +156,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		result.Reason = "resolution-phase negative tests require a module linker"
 		return result
 	}
-	if tc.Metadata.Negative != nil && tc.Metadata.Negative.Phase != "parse" && tc.Metadata.Negative.Phase != "runtime" {
+	if tc.Metadata.Negative != nil && tc.Metadata.Negative.Phase != "parse" && tc.Metadata.Negative.Phase != "early" && tc.Metadata.Negative.Phase != "runtime" {
 		result.Status = test262Unsupported
 		result.Reason = "unsupported negative phase: " + tc.Metadata.Negative.Phase
 		return result
@@ -165,7 +165,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 	source := prelude.String() + tc.Source
 	program, err := Compile(tc.ID, source, strict)
 	negative := tc.Metadata.Negative
-	if negative != nil && negative.Phase == "parse" {
+	if negative != nil && (negative.Phase == "parse" || negative.Phase == "early") {
 		if err == nil {
 			result.Reason = "expected parse error " + negative.Type + ", but compilation succeeded"
 			return result
