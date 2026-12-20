@@ -379,6 +379,27 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		responseSnapshot.Header = response.Header.Clone()
 		responseSnapshot.Trailer = response.Trailer.Clone()
 		responseSnapshot.TransferEncoding = append([]string(nil), response.TransferEncoding...)
+		if response.TLS != nil {
+			tlsSnapshot := *response.TLS
+			tlsSnapshot.PeerCertificates = append(response.TLS.PeerCertificates[:0:0], response.TLS.PeerCertificates...)
+			for i, certificate := range tlsSnapshot.PeerCertificates {
+				if certificate != nil { tlsSnapshot.PeerCertificates[i] = certificate.Clone() }
+			}
+			tlsSnapshot.VerifiedChains = append(response.TLS.VerifiedChains[:0:0], response.TLS.VerifiedChains...)
+			for i, chain := range tlsSnapshot.VerifiedChains {
+				tlsSnapshot.VerifiedChains[i] = append(chain[:0:0], chain...)
+				for j, certificate := range tlsSnapshot.VerifiedChains[i] {
+					if certificate != nil { tlsSnapshot.VerifiedChains[i][j] = certificate.Clone() }
+				}
+			}
+			tlsSnapshot.SignedCertificateTimestamps = append(response.TLS.SignedCertificateTimestamps[:0:0], response.TLS.SignedCertificateTimestamps...)
+			for i, timestamp := range tlsSnapshot.SignedCertificateTimestamps {
+				tlsSnapshot.SignedCertificateTimestamps[i] = append(timestamp[:0:0], timestamp...)
+			}
+			tlsSnapshot.OCSPResponse = append(response.TLS.OCSPResponse[:0:0], response.TLS.OCSPResponse...)
+			tlsSnapshot.TLSUnique = append(response.TLS.TLSUnique[:0:0], response.TLS.TLSUnique...)
+			responseSnapshot.TLS = &tlsSnapshot
+		}
 		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 		callback(requestSnapshot, responseSnapshot)
 		// Each observer owns its reader; reset the retained snapshot after the
