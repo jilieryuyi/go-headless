@@ -9370,3 +9370,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Regression-head Actions run [50557560971](https://github.com/jilieryuyi/go-headless/actions/runs/50557560971) is queued (run 6995); master-plan commit run [50557579365](https://github.com/jilieryuyi/go-headless/actions/runs/50557579365) is queued (run 6997).
 - Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
 - Detailed archive: [797-stage-rejected-navigation-intents.md](development/797-stage-rejected-navigation-intents.md).
+
+## Stage 798 — Redirect-chain cancellation and final-response isolation
+
+**Status: regression test committed; exact-head verification pending**
+
+- [x] Add `TestPageRedirectFinalResponseCancellationPreservesCommittedState`: redirect to a flushed, channel-gated final response, then cancel while its body is incomplete.
+- [x] Verify caller cancellation, final handler cancellation, and preservation of committed Document/URL/title/status/headers/Runtime.
+- [x] Verify redirect/intermediate and partial final-response metadata are not committed; incomplete candidate emits no OnRequest/OnChange/OnLoad.
+- [x] Keep regression in root `page_test.go`, beside `page.go`.
+- [x] No production fix indicated by the tested response-read/commit boundary.
+- [ ] Focused/race/full CGO-disabled tests and vet pending; local Go execution unavailable through current connector path.
+- [ ] Exact-head Actions status pending; CI queue/failure does not block development.
+- Regression test: [07d3637](https://github.com/jilieryuyi/go-headless/commit/07d3637956bc12a64fa5489138e46315207604b4); fixture correction: [eff0125](https://github.com/jilieryuyi/go-headless/commit/eff012534d72d41f44960b2ca5cb432119525942).
+- Detailed plan: [798-stage-redirect-cancellation-isolation.md](development/798-stage-redirect-cancellation-isolation.md).
