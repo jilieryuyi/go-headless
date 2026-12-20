@@ -10262,6 +10262,6 @@ Stage 859 CI follow-up: run [50690166911](https://github.com/jilieryuyi/go-headl
 
 ## Stage 860 — Align Test262 scheduling with executor support boundaries
 
-**Status: plan archived; implementation not started.**
+**Status: implementation committed; focused and exact-head CI verification pending.**
 
-Prevent Test262 cases from being marked READY when the executor can only return UNSUPPORTED: resolution-phase negatives, async negative cases, module scripts, and raw tests declaring harness includes. Preserve explicit UNSUPPORTED reasons and existing parse/runtime-negative behavior. Plan: [Stage 860](development/860-stage-test262-classifier-executor-alignment.md).
+Prevent Test262 cases from being marked READY when the executor can only return UNSUPPORTED: resolution-phase negatives, async negative cases, module scripts, and raw tests declaring harness includes. Preserve explicit UNSUPPORTED reasons and existing parse/runtime-negative behavior. Classifier implementation `cb7eded4cbd4a02a8e3639bd7d376ed3a3c5817d`, regression tests `2326ce675246f1f9de102703fa03f40069443263`. Plan: [Stage 860](development/860-stage-test262-classifier-executor-alignment.md).
