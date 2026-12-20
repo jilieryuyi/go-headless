@@ -1,6 +1,6 @@
 # Stage 792 — Page.Eval cancellation boundaries and Runtime recovery
 
-**Status: plan archived; implementation not started**
+**Status: regression tests committed; exact-head verification pending**
 
 ## Context
 
@@ -43,3 +43,6 @@
 
 - Base HEAD: `064969a6d5368b6e998fe6e6fefe166aec722089`.
 - Stage 791 exact-head Actions run [50556713973](https://github.com/jilieryuyi/go-headless/actions/runs/50556713973) was queued at last check; no local Go execution is available through the current connector path.
+
+- Regression test commit: [5275bca](https://github.com/jilieryuyi/go-headless/commit/5275bca2e80160a9d57b9f87f8c38e3a433f2925).
+- Tests have not yet been executed locally; no pass is claimed.
