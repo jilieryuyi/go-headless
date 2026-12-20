@@ -9472,3 +9472,24 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Stage archive Actions run [50558323688](https://github.com/jilieryuyi/go-headless/actions/runs/50558323688) is queued (run 7037); master-plan Actions run [50558336241](https://github.com/jilieryuyi/go-headless/actions/runs/50558336241) is queued (run 7038).
 - Regression test and roadmap commits returned no workflow runs in exact-head lookups.
 - Local focused/race/full Go tests and vet remain unrun; no passing result is claimed.
+
+
+## Stage 803 — Response body read and size-limit failure isolation
+
+**Status: regression tests committed; exact-head verification pending**
+
+- [x] Add `TestPageResponseBodyFailuresPreserveCommittedState` with deterministic body-read error and response larger than the 16 MiB navigation limit.
+- [x] Verify failed candidates preserve committed Document identity, URL, title, status, response headers, and persistent JavaScript Runtime.
+- [x] Verify failed candidates emit no OnRequest, OnChange, or OnLoad callbacks.
+- [x] Keep Page regression tests in root `page_test.go`, beside `page.go`.
+- [x] No production fix indicated: both errors return from response buffering before request notification, parsing, script execution, or commit.
+- [ ] Focused/race/full Go tests and vet pending; not executed locally, no pass claimed.
+- [ ] Exact-head Actions verification pending; CI queue/failure does not block Stage 804.
+- Regression test: [abf477e](https://github.com/jilieryuyi/go-headless/commit/abf477e467a01f72bbbf28d3d4325fd333cccc3c); fixture metadata correction: [1232c57](https://github.com/jilieryuyi/go-headless/commit/1232c57b5dbd3f19db8d29ce6d8916286581ecec).
+- Detailed plan: [803-stage-response-body-failure-isolation.md](development/803-stage-response-body-failure-isolation.md).
+
+### Stage 803 CI update
+
+- Regression test fixture follow-up Actions run [50572083628](https://github.com/jilieryuyi/go-headless/actions/runs/50572083628) is queued (run 7045).
+- No workflow run was returned for plan archive commit `8dc56b9` or progress archive commit `5aa048e`; this is not a passing result.
+- Local focused/race/full Go tests and vet remain unrun; no pass is claimed.
