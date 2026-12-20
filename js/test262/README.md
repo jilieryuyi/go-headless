@@ -12,19 +12,12 @@ This directory does not currently vendor upstream Test262 test files. The local 
 
 ## Current support boundary
 
-- `js/test262_metadata.go` extracts a deliberately limited subset of frontmatter: description, features, flags, includes, and negative phase/type.
-- It preserves the JavaScript body as text and does not execute it.
-- Frontmatter is decoded with the repository-pinned YAML v2 parser into typed fields. Only description, features, flags, includes, and negative phase/type are consumed; unrelated fields are ignored for forward compatibility.
+- `js/test262_metadata.go` extracts description, features, flags, includes, and negative phase/type from YAML frontmatter.
 - `classifyTest262` compares requirements against caller-supplied capability maps. An empty or missing capability entry is unsupported.
-- Negative phases are metadata only. Expected parse/resolution/runtime errors are not yet executed or asserted.
-- Includes are not loaded or evaluated by this stage.
+- `js/test262_scheduler.go` schedules cases as READY, SKIP, or UNSUPPORTED. READY is eligibility, not a conformance pass.
+- `js/test262_executor.go` executes READY classic synchronous scripts in a fresh Runtime. It applies `onlyStrict`/`noStrict`, resolves explicitly supplied include source, and checks parse/runtime negative error names.
+- Async, module, resolution-negative, and missing-include cases remain UNSUPPORTED. No harness include is downloaded or read implicitly.
+- PASS is assigned only after successful execution or a matching expected-negative assertion. Compilation/runtime errors and mismatched negative expectations are FAIL.
+- The executor is a bounded first step, not full Test262 support. This repository does not currently vendor upstream Test262 test files.
 
 Before importing upstream test files, preserve their source paths and copyright/license headers and review their associated Test262 license and harness requirements. Keep the upstream revision pin explicit when updating fixtures.
-
-## Scheduling
-
-`js/test262_scheduler.go` creates READY, SKIP, or UNSUPPORTED scheduling
-records. READY means only that the declared requirements are present in the
-caller-supplied capability maps; it is not a conformance pass. Explicit skips
-must carry a reason. The scheduler never executes source and never assigns
-PASS or FAIL. Those states are reserved for a future execution layer.
