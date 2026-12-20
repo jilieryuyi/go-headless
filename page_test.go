@@ -3871,3 +3871,61 @@ func TestElementInvalidInsertionIsAtomic(t *testing.T) {
 	if got := parent.QuerySelector("#child"); got == nil || got.node != child.node { t.Fatal("cycle rejection changed first document tree") }
 	if got := second.GetElementByID("foreign"); got == nil || got.node != foreign.node { t.Fatal("cross-document rejection changed second document tree") }
 }
+
+// Stage 819: unchanged text and fragment content must not emit DOM changes.
+func TestElementSameTextAndInnerHTMLAreNoOps(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="text">same</div><div id="html"><b>same</b></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	changes := 0
+	doc.onChange = func() { changes++ }
+	textElement, htmlElement := doc.GetElementByID("text"), doc.GetElementByID("html")
+	if err := textElement.SetTextContent("same"); err != nil { t.Fatal(err) }
+	if err := htmlElement.SetInnerHTML(`<b>same</b>`); err != nil { t.Fatal(err) }
+	if changes != 0 { t.Fatalf("no-op text/innerHTML changes = %d, want 0", changes) }
+	if err := textElement.SetTextContent("changed"); err != nil { t.Fatal(err) }
+	if err := htmlElement.SetInnerHTML(`<i>changed</i>`); err != nil { t.Fatal(err) }
+	if changes != 2 { t.Fatalf("real text/innerHTML changes = %d, want 2", changes) }
+}
+
+// Stage 819: DOMTokenList no-ops must preserve original class formatting and avoid notifications.
+func TestDOMTokenListNoOpsPreserveClassFormatting(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="  alpha   beta "></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	element := doc.GetElementByID("target")
+	list := element.ClassList()
+	original, _ := element.GetAttribute("class")
+	changes := 0
+	doc.onChange = func() { changes++ }
+
+	if err := list.Add("alpha"); err != nil { t.Fatal(err) }
+	if err := list.Remove("missing"); err != nil { t.Fatal(err) }
+	if _, err := list.Toggle("alpha", true); err != nil { t.Fatal(err) }
+	if _, err := list.Toggle("missing", false); err != nil { t.Fatal(err) }
+	if _, err := list.Replace("missing", "gamma"); err != nil { t.Fatal(err) }
+	got, _ := element.GetAttribute("class")
+	if got != original { t.Fatalf("class after no-op token operations = %q, want original %q", got, original) }
+	if changes != 0 { t.Fatalf("no-op token operations emitted %d changes, want 0", changes) }
+
+	if err := list.Add("gamma"); err != nil { t.Fatal(err) }
+	if changes != 1 { t.Fatalf("one real token addition emitted %d changes, want 1", changes) }
+	if got, _ := element.GetAttribute("class"); got != original+" gamma" {
+		t.Fatalf("class after real addition = %q", got)
+	}
+}
+
+// Stage 819: invalid token batches must not partially mutate class or notify.
+func TestDOMTokenListInvalidBatchIsAtomic(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="alpha beta"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	element := doc.GetElementByID("target")
+	list := element.ClassList()
+	original, _ := element.GetAttribute("class")
+	changes := 0
+	doc.onChange = func() { changes++ }
+
+	if err := list.Add("gamma", "bad token"); err == nil { t.Fatal("invalid Add batch unexpectedly succeeded") }
+	if err := list.Remove("alpha", ""); err == nil { t.Fatal("invalid Remove batch unexpectedly succeeded") }
+	got, _ := element.GetAttribute("class")
+	if got != original { t.Fatalf("class after invalid batch = %q, want %q", got, original) }
+	if changes != 0 { t.Fatalf("invalid token batches emitted %d changes, want 0", changes) }
+}
