@@ -2,6 +2,7 @@ package goja
 
 import (
 	"strings"
+	"fmt"
 	"testing"
 )
 
@@ -152,5 +153,64 @@ func TestExecuteTest262CaseInstallsHostObject(t *testing.T) {
 	got := executeTest262Case(tc, test262ExecutionOptions{})
 	if got.Status != test262Passed {
 		t.Fatalf("Test262 host object was not installed correctly: %#v", got)
+	}
+}
+
+
+func TestExecuteTest262RuntimeNegativeUsesErrorInstanceIdentity(t *testing.T) {
+	tests := map[string]struct {
+		source string
+		typeName string
+		want test262CaseStatus
+	}{
+		"subclass accepted": {
+			source: `function CustomTypeError() {} CustomTypeError.prototype = Object.create(TypeError.prototype); CustomTypeError.prototype.constructor = CustomTypeError; throw new CustomTypeError();`,
+			typeName: "TypeError",
+			want: test262Passed,
+		},
+		"spoofed plain object rejected": {
+			source: `throw { name: "TypeError", message: "spoofed" };`,
+			typeName: "TypeError",
+			want: test262Failed,
+		},
+		"spoofed Error name rejected": {
+			source: `var err = new RangeError("actual"); err.name = "TypeError"; throw err;`,
+			typeName: "TypeError",
+			want: test262Failed,
+		},
+		"primitive rejected": {
+			source: `throw "TypeError: looks similar";`,
+			typeName: "TypeError",
+			want: test262Failed,
+		},
+		"wrong constructor rejected": {
+			source: `throw new RangeError("actual");`,
+			typeName: "TypeError",
+			want: test262Failed,
+		},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			got := executeTest262Case(readyTest262Case(
+				"language/negative-runtime/"+name+".js",
+				tc.source,
+				test262Metadata{Negative: &test262Negative{Phase: "runtime", Type: tc.typeName}},
+			), test262ExecutionOptions{})
+			if got.Status != tc.want {
+				t.Fatalf("runtime negative classification = %#v, want status %s", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestTest262RuntimeErrorMatcherRequiresJavaScriptException(t *testing.T) {
+	if test262RuntimeErrorHasType(nil, "TypeError") {
+		t.Fatal("nil error must not match")
+	}
+	if test262RuntimeErrorHasType(fmt.Errorf("TypeError: forged"), "TypeError") {
+		t.Fatal("formatted Go error must not match a JavaScript Error instance")
+	}
+	if test262RuntimeErrorHasType(fmt.Errorf("TypeError"), "") {
+		t.Fatal("empty expected name must not match")
 	}
 }
