@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -75,7 +76,7 @@ func TestPinnedTest262FixtureSourcesRetainUpstreamFrontmatter(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(source) == 0 || !containsTest262LicenseHeader(string(source)) {
+		if len(source) == 0 || !strings.Contains(string(source), "// Copyright") {
 			t.Errorf("fixture %q is missing its upstream license header", name)
 		}
 		if _, _, err := parseTest262Frontmatter(string(source)); err != nil {
@@ -84,27 +85,3 @@ func TestPinnedTest262FixtureSourcesRetainUpstreamFrontmatter(t *testing.T) {
 	}
 }
 
-func containsTest262LicenseHeader(source string) bool {
-	return len(source) >= 10 && (source[:10] == "// Copyrig" || hasTest262Copyright(source))
-}
-
-func hasTest262Copyright(source string) bool {
-	for _, line := range splitTest262Lines(source) {
-		if len(line) >= 12 && line[:12] == "// Copyright" {
-			return true
-		}
-	}
-	return false
-}
-
-func splitTest262Lines(source string) []string {
-	var lines []string
-	start := 0
-	for i := 0; i < len(source); i++ {
-		if source[i] == '\n' {
-			lines = append(lines, source[start:i])
-			start = i + 1
-		}
-	}
-	return append(lines, source[start:])
-}
