@@ -7914,3 +7914,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Regression test commit: ea63f67ca2fc1685633ec13b09972e6b9307e517.
 - Bridge fix commit: 162346959f953918d655dc20b396be66946b9515.
 - Verification pending; CI remains non-blocking.
+
+### Stage 823 — JavaScript Document method required-argument semantics
+
+- [ ] Plan archived in 823-stage-javascript-document-required-arguments.md.
+- [ ] Require one argument for createElement/getElementById/querySelector/querySelectorAll/getElementsByTagName/getElementsByClassName.
+- [ ] Throw TypeError before invoking the DOM API; preserve Document title setter behavior.
+- [ ] Add colocated Page.Eval regressions and verify no DOM mutation/notifications.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
