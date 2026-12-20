@@ -10098,3 +10098,19 @@ Detailed record: [Stage 840 — Test262 case scheduling](development/840-stage-t
 - [ ] Run focused JS tests, full CGO-disabled tests, race tests, and vet; record exact-head CI independently.
 
 Detailed record: [Stage 831 — JavaScript runtime API and ownership audit](development/831-stage-js-runtime-api-audit.md).
+
+
+## JavaScript engine and Test262 workstream (2026-12-20)
+
+`js/` is maintained as the project's own ECMAScript engine, using V8 as a capability/architecture reference. This is a staged engineering target, not a current compatibility claim.
+
+- [x] Import and maintain the engine source locally; keep engine tests beside engine code.
+- [x] Document Runtime ownership, Page lifecycle, interruption, Realm identity, Promise job checkpoints, and the current browser-host boundary (Stages 831–837).
+- [x] Add a curated local ECMAScript smoke suite and pin Test262 reference revision `2d7b22ad527737bf5017469aacffb5fa7ba19c60` (Stage 838).
+- [x] Parse Test262 frontmatter and classify feature/flag/include requirements (Stage 839).
+- [x] Decode Test262 frontmatter as YAML with typed metadata and regression coverage (Stage 840; test execution and exact-head CI pending).
+- [ ] Implement reproducible execution of pinned Test262 cases, harness includes, isolated test realms, and negative-phase assertions (Stage 841).
+- [ ] Track pass/fail/skip/unsupported counts by exact commit; never count unsupported or unexecuted tests as passing.
+- [ ] Add differential language-only fixtures against a pinned V8/Node reference after the execution harness is deterministic.
+
+Detailed records: [Stage 839](development/839-stage-test262-frontmatter-and-capability-filtering.md), [Stage 840](development/840-stage-test262-yaml-frontmatter-parser.md), [V8-aligned engine roadmap](development/830-stage-v8-aligned-js-engine-roadmap.md).
