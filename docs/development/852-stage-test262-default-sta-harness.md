@@ -47,4 +47,8 @@ GitHub source edits do not execute Go commands. Record only actual Go command ou
 
 ## Verification record
 
-GitHub source edits do not execute Go commands. The exact-head Go Actions run and any local Go test/race/vet output will be recorded after the implementation commits. Queued workflows are not passes and do not block further independent work.
+GitHub source edits do not execute Go commands. Local `go test`, `go test -race`, and `go vet` have not been run in this environment.
+
+- Exact tested HEAD: `9d1643a1812feb287ee87bafe6a8d0217fe749de`.
+- Exact-head Go Actions run: [50589838997](https://github.com/jilieryuyi/go-headless/actions/runs/50589838997), status `queued`, conclusion `null`.
+- Verification remains pending. A queued workflow is not a pass and does not block independent subsequent work.
