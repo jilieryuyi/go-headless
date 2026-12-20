@@ -9478,14 +9478,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 **Status: regression tests committed; exact-head verification pending**
 
-- [x] Add `TestPageResponseBodyFailuresPreserveCommittedState` with deterministic body-read error and response larger than the 16 MiB navigation limit.
+- [x] Add `TestPageResponseBodyFailuresPreserveCommittedState` with a partial-byte body-read error and response larger than the 16 MiB navigation limit.
 - [x] Verify failed candidates preserve committed Document identity, URL, title, status, response headers, and persistent JavaScript Runtime.
 - [x] Verify failed candidates emit no OnRequest, OnChange, or OnLoad callbacks.
 - [x] Keep Page regression tests in root `page_test.go`, beside `page.go`.
 - [x] No production fix indicated: both errors return from response buffering before request notification, parsing, script execution, or commit.
 - [ ] Focused/race/full Go tests and vet pending; not executed locally, no pass claimed.
 - [ ] Exact-head Actions verification pending; CI queue/failure does not block Stage 804.
-- Regression test: [abf477e](https://github.com/jilieryuyi/go-headless/commit/abf477e467a01f72bbbf28d3d4325fd333cccc3c); fixture metadata correction: [1232c57](https://github.com/jilieryuyi/go-headless/commit/1232c57b5dbd3f19db8d29ce6d8916286581ecec).
+- Regression test: [abf477e](https://github.com/jilieryuyi/go-headless/commit/abf477e467a01f72bbbf28d3d4325fd333cccc3c); fixture metadata correction: [1232c57](https://github.com/jilieryuyi/go-headless/commit/1232c57b5dbd3f19db8d29ce6d8916286581ecec); partial-read coverage: [afc5aae](https://github.com/jilieryuyi/go-headless/commit/afc5aae2366a0f0c843625773fd7461e0be7cd82).
 - Detailed plan: [803-stage-response-body-failure-isolation.md](development/803-stage-response-body-failure-isolation.md).
 
 ### Stage 803 CI update
