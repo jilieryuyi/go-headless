@@ -28,7 +28,7 @@ Promote a narrow, deterministic subset of Test262 `async` classic-script cases f
 ## Implementation record
 
 - [x] `js/test262_executor.go`: accept the `async` flag for classic scripts, install isolated `$DONE` state, and validate exactly-once successful completion after the Runtime Promise-job checkpoint.
-- [x] `js/test262_executor_test.go`: add colocated regression coverage for fulfilled/nested Promise jobs, missing/duplicate completion, error completion, and no `$DONE` leakage to synchronous cases.
+- [x] `js/test262_executor_test.go`: add colocated regression coverage for fulfilled/rejected/nested Promise jobs, missing/duplicate completion, error completion, and no `$DONE` leakage to synchronous cases.
 - [x] `js/test262/README.md`: document the bounded support and unsupported timer/task/agent semantics.
 - [ ] Inspect exact-head CI; failures and queued runs remain non-blocking.
 
