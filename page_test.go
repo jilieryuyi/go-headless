@@ -1775,11 +1775,13 @@ func (c *evalStartSignalContext) cancel() {
 func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	requestStarted := make(chan struct{})
 	allowResponse := make(chan struct{})
+	responseWritten := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/replacement" {
 			close(requestStarted)
 			<-allowResponse
 			_, _ = w.Write([]byte(`<html><head><title>replacement</title></head><body><div id="replacement"></div></body></html>`))
+			close(responseWritten)
 			return
 		}
 		_, _ = w.Write([]byte(`<html><head><title>initial</title></head><body><div id="old"></div></body></html>`))
@@ -1826,8 +1828,18 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		t.Fatal("replacement navigation did not reach the HTTP handler")
 	}
 
-	// Keep the response gated until Eval has returned. This proves that the
-	// network phase overlaps Eval, while the final commit follows Runtime release.
+	// Deliver the complete replacement response while Eval still owns jsMu.
+	// Navigate can parse its candidate but must wait for Eval to release the Runtime
+	// before it atomically commits the replacement Document/Runtime pair.
+	close(allowResponse)
+	select {
+	case <-responseWritten:
+	case <-time.After(2 * time.Second):
+		evalCtx.cancel()
+		t.Fatal("replacement response was not written while Eval was active")
+	}
+	// Allow the navigation goroutine to consume the response and reach commit.
+	time.Sleep(25 * time.Millisecond)
 	evalCtx.cancel()
 	select {
 	case evalErr := <-evalResult:
@@ -1835,13 +1847,11 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 			t.Fatalf("overlapped Eval error = %v, want context.Canceled", evalErr)
 		}
 	case <-time.After(2 * time.Second):
-		close(allowResponse)
 		t.Fatal("Eval did not release the Runtime after cancellation")
 	}
 	if got, ok := oldDocument.GetElementByID("old").GetAttribute("data-before-navigation"); !ok || got != "kept" {
 		t.Fatalf("old Document pre-navigation mutation = %q, %v; want kept, true", got, ok)
 	}
-	close(allowResponse)
 	select {
 	case navigateErr := <-navigateResult:
 		if navigateErr != nil { t.Fatalf("replacement Navigate: %v", navigateErr) }
