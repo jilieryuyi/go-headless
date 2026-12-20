@@ -26,3 +26,8 @@ Before importing upstream test files, preserve their source paths and copyright/
 ## Batch execution and reporting
 
 `executeTest262Suite` accepts scheduled cases, sorts a copy by stable case ID, rejects duplicates, executes serially, and reports explicit PASS/FAIL/SKIP/UNSUPPORTED counts. It does not discover upstream files or imply full-suite coverage.
+
+
+## Filesystem discovery
+
+`discoverTest262Cases` accepts an `io/fs.FS` and a root pointing to the upstream checkout's `test/` directory. It recursively schedules `.js` files using stable relative paths as IDs, excludes `harness/`, and delegates capability/skip decisions to the scheduler. It does not execute tests, download a checkout, or load harness files. Callers remain responsible for obtaining the pinned upstream revision and explicitly supplying harness includes to execution.
