@@ -7818,3 +7818,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify navigation and external-script response bodies close exactly once when an OnRequest callback panic unwinds navigation.
 - Regression test commit: a80bc2d3eb22de071a49cb2845b808f0de042ac7.
 - No production change required; focused/full/race tests and vet remain pending. CI remains non-blocking.
+
+### Stage 815 — External script HTTP error and document commit boundaries
+
+- [x] Plan archived in 815-stage-external-script-http-error-boundaries.md.
+- [x] Verify OnRequest receives non-2xx external script response status and body.
+- [x] Verify failed script source is not executed and Navigate returns a contextual error.
+- [x] Verify previously committed document remains current and OnLoad is not emitted for the failed candidate.
+- Regression test commit: b7081f81b12703d6b385ff09e91a44d20956ae43.
+- No production change required; verification pending and CI remains non-blocking.
