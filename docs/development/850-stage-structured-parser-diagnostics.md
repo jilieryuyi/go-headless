@@ -1,6 +1,6 @@
 # Stage 850 — Structured parser diagnostic classification for Test262
 
-**Status: plan archived; investigation in progress**
+**Status: bounded structured SyntaxError matching implemented and documented; verification pending**
 
 ## Goal
 
@@ -9,13 +9,13 @@ Reduce reliance on formatted compiler error strings when classifying Test262 par
 ## Scope and acceptance criteria
 
 - [x] Archive the plan before implementation.
-- [ ] Inspect parser/compiler error construction and all existing tests that depend on error text.
-- [ ] Define an internal diagnostic kind for syntax/early errors only where the parser can classify them reliably.
-- [ ] Preserve current public error formatting and wrapping behavior.
-- [ ] Route Test262 parse-negative matching through structured diagnostic kinds when available.
-- [ ] Keep a conservative fallback for unclassified parser errors; never infer a specific error kind from arbitrary source text.
-- [ ] Add parser and Test262 executor tests in their owning `js/` module files.
-- [ ] Document unsupported diagnostic categories and avoid claiming full parse-negative conformance.
+- [x] Inspect parser/compiler error construction and existing public error formatting constraints.
+- [x] Reuse the existing concrete `*CompilerSyntaxError` diagnostic type for syntax diagnostics; no new parser-wide enum was needed.
+- [x] Preserve current public error formatting and wrapping behavior.
+- [x] Route Test262 parse-negative matching through structured diagnostic types; only `SyntaxError` is currently recognized.
+- [x] Keep unclassified diagnostics unmatched; never infer a specific error kind from arbitrary source text.
+- [x] Add Test262 executor tests in `js/test262_executor_test.go`.
+- [x] Document unsupported diagnostic categories and avoid claiming full parse-negative conformance.
 - [ ] Run focused/full/race/vet checks where available; inspect exact-head CI separately. CI does not block subsequent work.
 
 ## Out of scope
