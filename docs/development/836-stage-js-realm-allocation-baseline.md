@@ -1,6 +1,6 @@
 # Stage 836 — JavaScript Realm allocation and DOM bridge resource baseline
 
-**Status: plan recorded; benchmark implementation in progress**
+**Status: benchmark committed; measurement run pending**
 
 ## Goal
 
@@ -17,11 +17,33 @@ Establish a repeatable allocation baseline for creating a Page-like JavaScript R
 ## Work items
 
 - [x] Audit Realm and wrapper allocation points.
-- [ ] Add a benchmark for creating a fresh Runtime/Bridge and materializing wrappers for a fixed DOM fixture.
-- [ ] Report allocations and bytes/op with testing.B.ReportAllocs.
-- [ ] Document benchmark invocation and interpretation; do not assert brittle allocation counts.
+- [x] Add a benchmark for creating a fresh Runtime/Bridge and materializing wrappers for a fixed DOM fixture.
+- [x] Report allocations and bytes/op with testing.B.ReportAllocs.
+- [x] Document benchmark invocation and interpretation; do not assert brittle allocation counts.
 - [ ] Run benchmark with -benchmem and capture a baseline on a known Go version/platform.
 - [ ] Later compare heap profiles across repeated navigation after a reliable local runner is available.
+
+## Benchmark usage
+
+Run `go test ./... -run '^
+
+- Keep bridge benchmarks in javascript_test.go beside javascript.go.
+- Do not force GC, use finalizers, or assert exact heap sizes in unit tests.
+- Do not add pooling or public disposal APIs before benchmark/heap-profile evidence and an async callback ownership design.
+
+## Acceptance
+
+A reproducible benchmark reports allocations for fresh Realm + Bridge setup and wrapper materialization over a fixed fixture. Results are recorded as environment-specific baselines, not universal performance guarantees.
+ -bench '^BenchmarkJSDOMBridgeRealmInitialization
+
+- Keep bridge benchmarks in javascript_test.go beside javascript.go.
+- Do not force GC, use finalizers, or assert exact heap sizes in unit tests.
+- Do not add pooling or public disposal APIs before benchmark/heap-profile evidence and an async callback ownership design.
+
+## Acceptance
+
+A reproducible benchmark reports allocations for fresh Realm + Bridge setup and wrapper materialization over a fixed fixture. Results are recorded as environment-specific baselines, not universal performance guarantees.
+ -benchmem`. The benchmark includes HTML parsing, fresh Runtime creation, Bridge installation, and wrapper materialization for 256 div elements. Compare only results from the same Go version, OS/architecture, and machine class. Do not treat this as a leak test.
 
 ## Constraints
 
