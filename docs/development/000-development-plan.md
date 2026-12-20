@@ -8110,8 +8110,8 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 845 — Initial Test262 `$262` host object
 
 - [x] Archive the Stage 845 plan before implementation.
-- [ ] Inspect Runtime native-function and re-entrant execution APIs.
-- [ ] Install a per-Runtime `$262` object with `global` and `evalScript`.
-- [ ] Add colocated host-object regression tests and document unsupported host facilities.
+- [x] Inspect Runtime native-function and re-entrant execution APIs.
+- [x] Install a per-Runtime `$262` object with `global` and `evalScript`.
+- [x] Add colocated host-object regression tests and document unsupported host facilities.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [845-stage-test262-host-object.md](845-stage-test262-host-object.md).
