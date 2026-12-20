@@ -3643,3 +3643,42 @@ func TestPageExternalScriptHTTPErrorPreservesPreviousDocument(t *testing.T) {
 	}
 	if loadCalls != 1 { t.Fatalf("OnLoad calls after failed candidate = %d, want 1", loadCalls) }
 }
+// Stage 816: failed candidate scripts do not leak buffered DOM change notifications.
+func TestPageScriptFailureDoesNotNotifyCandidateChangesOrRunLaterScripts(t *testing.T) {
+	navigationCount := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
+		if request.URL.Path == "/missing.js" {
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = io.WriteString(w, "window.failedScriptLoaded = true;")
+			return
+		}
+		navigationCount++
+		if navigationCount == 1 {
+			_, _ = io.WriteString(w, `<html><head><title>previous</title></head><body><p id="target">stable</p></body></html>`)
+			return
+		}
+		_, _ = io.WriteString(w, `<html><head><title>candidate</title></head><body><p id="target">before</p><script>document.getElementById("target").textContent = "mutated-before-failure";</script><script src="/missing.js"></script><script>window.lateScriptRan = true; document.getElementById("target").textContent = "late-script-ran";</script></body></html>`)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	changeCalls := 0
+	loadCalls := 0
+	page.OnChange(func(*Document) { changeCalls++ })
+	page.OnLoad(func(*Page) { loadCalls++ })
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatalf("initial Navigate: %v", err) }
+	if changeCalls != 0 { t.Fatalf("initial OnChange calls = %d, want 0", changeCalls) }
+	if loadCalls != 1 { t.Fatalf("initial OnLoad calls = %d, want 1", loadCalls) }
+
+	err = page.Navigate(context.Background(), server.URL)
+	if err == nil || !strings.Contains(err.Error(), "load script") { t.Fatalf("Navigate error = %v, want external script load failure", err) }
+	if got := page.Document().Title(); got != "previous" { t.Fatalf("active document title = %q, want previous", got) }
+	if got := page.Document().GetElementByID("target").TextContent(); got != "stable" { t.Fatalf("active document target = %q, want stable", got) }
+	if changeCalls != 0 { t.Fatalf("OnChange calls after failed candidate = %d, want 0", changeCalls) }
+	if loadCalls != 1 { t.Fatalf("OnLoad calls after failed candidate = %d, want 1", loadCalls) }
+}
