@@ -32,7 +32,8 @@ type Page struct {
 	headers      http.Header
 	onLoad       []func(*Page)
 	onChange     []func(*Document)
-	onRequest    []func(*http.Request, *http.Response)
+	onRequest      []func(*http.Request, *http.Response)
+	onRequestError []func(*http.Request, error)
 }
 
 // RenderConfig returns this page's rendering configuration by value.
@@ -310,6 +311,17 @@ func (p *Page) OnRequest(callback func(*http.Request, *http.Response)) {
 	p.jsMu.Unlock()
 }
 
+// OnRequestError registers a handler for panics raised by OnRequest callbacks.
+// When at least one handler is registered, observer panics are reported and
+// dispatch continues. Without an error handler, OnRequest panics retain their
+// original behavior and propagate to the Navigate caller.
+func (p *Page) OnRequestError(callback func(*http.Request, error)) {
+	if p == nil || callback == nil { return }
+	p.jsMu.Lock()
+	p.onRequestError = append(p.onRequestError, callback)
+	p.jsMu.Unlock()
+}
+
 func (p *Page) notifyChange(document *Document) {
 	if p == nil || document == nil { return }
 	p.jsMu.Lock()
@@ -366,6 +378,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 
 	p.jsMu.Lock()
 	callbacks := append([]func(*http.Request, *http.Response){}, p.onRequest...)
+	errorCallbacks := append([]func(*http.Request, error){}, p.onRequestError...)
 	p.jsMu.Unlock()
 	for _, callback := range callbacks {
 		p.navMu.Lock()
@@ -406,7 +419,26 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 			responseSnapshot.TLS = &tlsSnapshot
 		}
 		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
-		callback(requestSnapshot, responseSnapshot)
+		var panicValue any
+		panicked := false
+		func() {
+			defer func() {
+				if recovered := recover(); recovered != nil {
+					panicValue = recovered
+					panicked = true
+				}
+			}()
+			callback(requestSnapshot, responseSnapshot)
+		}()
+		if panicked {
+			if len(errorCallbacks) == 0 {
+				panic(panicValue)
+			}
+			callbackErr := fmt.Errorf("goheadless: OnRequest callback panicked: %v", panicValue)
+			for _, errorCallback := range errorCallbacks {
+				errorCallback(requestSnapshot, callbackErr)
+			}
+		}
 		// Each observer owns its reader; reset the retained snapshot after the
 		// callback so reading or closing it never affects navigation or scripts.
 		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
