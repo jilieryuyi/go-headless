@@ -3417,3 +3417,44 @@ func TestPageOnRequestErrorHandlerReentrantNavigationStopsStaleDispatch(t *testi
 	if fmt.Sprint(events) != fmt.Sprint(wantEvents) { t.Fatalf("events = %v, want %v", events, wantEvents) }
 	if got, err := page.Title(); err != nil || got != "new" { t.Fatalf("Title() = %q, err = %v; want new", got, err) }
 }
+
+// Stage 813: each OnRequestError handler receives its own request snapshot.
+func TestPageOnRequestErrorHandlerRequestSnapshotsAreIsolated(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><head><title>error request snapshots</title></head><body>ok</body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		request.Form = url.Values{"form": {"original"}}
+		request.PostForm = url.Values{"post": {"original"}}
+		request.MultipartForm = &multipart.Form{Value: url.Values{"multi": {"original"}}}
+		panic("trigger error handlers")
+	})
+	var firstHandlerRequest *http.Request
+	page.OnRequestError(func(request *http.Request, _ error) {
+		firstHandlerRequest = request
+		request.URL.Path = "/mutated"
+		request.Header.Set("X-Error-Handler", "mutated")
+		request.TransferEncoding = append(request.TransferEncoding, "mutated")
+		request.Form["form"][0] = "mutated"
+		request.PostForm["post"][0] = "mutated"
+		request.MultipartForm.Value["multi"][0] = "mutated"
+	})
+	page.OnRequestError(func(request *http.Request, _ error) {
+		if request == firstHandlerRequest { t.Error("error handlers share the same request pointer") }
+		if got := request.URL.Path; got != "/error-snapshots" { t.Errorf("URL.Path = %q", got) }
+		if got := request.Header.Get("X-Error-Handler"); got != "" { t.Errorf("X-Error-Handler = %q", got) }
+		if len(request.TransferEncoding) != 0 { t.Errorf("TransferEncoding = %v", request.TransferEncoding) }
+		if got := request.Form.Get("form"); got != "original" { t.Errorf("Form[form] = %q", got) }
+		if got := request.PostForm.Get("post"); got != "original" { t.Errorf("PostForm[post] = %q", got) }
+		if got := request.MultipartForm.Value.Get("multi"); got != "original" { t.Errorf("MultipartForm.Value[multi] = %q", got) }
+	})
+
+	if err := page.Navigate(context.Background(), server.URL+"/error-snapshots"); err != nil { t.Fatalf("Navigate: %v", err) }
+}
