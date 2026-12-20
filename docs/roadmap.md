@@ -10268,3 +10268,6 @@ Prevent Test262 cases from being marked READY when the executor can only return 
 
 
 Stage 859 latest fix: `TestCSSDirAutoLiveCommentAndNonElementBoundaries` now detaches its RTL candidate before appending it to a nested direction boundary (a488ab51bba3a536ef9c2153d280fe0721d0650c). Stage 860 classifier reason ordering was corrected after CI exposed a duplicate async-negative reason (c0e77068e85d2fd980ca0636ce1d9fb2a7679359). Exact-head verification pending.
+
+
+Latest validation: JS package tests passed in run [50690684165](https://github.com/jilieryuyi/go-headless/actions/runs/50690684165), including Stage 860 classifier regressions. Root CSS tests still exposed fixture ordering and attached-node ownership defects; corrected in c261fdf79f0e22c680277b0e15a64845dcc7dd07. Exact-head verification pending.
