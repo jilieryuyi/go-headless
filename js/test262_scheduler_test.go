@@ -1,0 +1,82 @@
+package goja
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestScheduleTest262CaseReady(t *testing.T) {
+	source := "/*---\nfeatures: [Promise]\nflags: [noStrict]\nnegative:\n  phase: runtime\n  type: TypeError\n---*/\nthrow new TypeError();"
+	got, err := scheduleTest262Case("built-ins/Promise/example.js", source, test262ScheduleOptions{
+		Capabilities: test262Capabilities{
+			Features: map[string]bool{"Promise": true},
+			Flags: map[string]bool{"noStrict": true},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Status != test262Ready {
+		t.Fatalf("status = %s, want %s (%v)", got.Status, test262Ready, got.Reasons)
+	}
+	if got.Metadata.Negative == nil || got.Metadata.Negative.Phase != "runtime" || got.Metadata.Negative.Type != "TypeError" {
+		t.Fatalf("negative expectation was not preserved: %#v", got.Metadata.Negative)
+	}
+	if !strings.Contains(got.Source, "throw new TypeError()") {
+		t.Fatalf("source body was not preserved: %q", got.Source)
+	}
+}
+
+func TestScheduleTest262CaseUnsupported(t *testing.T) {
+	got, err := scheduleTest262Case("language/example.js", "/*---\nfeatures: [Temporal]\n---*/\ntrue;", test262ScheduleOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Status != test262Unsupported || !reflect.DeepEqual(got.Reasons, []string{"unsupported feature: Temporal"}) {
+		t.Fatalf("unexpected schedule result: %#v", got)
+	}
+}
+
+func TestScheduleTest262CaseExplicitSkip(t *testing.T) {
+	got, err := scheduleTest262Case("language/example.js", "/*---\nfeatures: [Promise]\n---*/\ntrue;", test262ScheduleOptions{
+		SkipIDs: map[string]string{"language/example.js": "known harness incompatibility"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Status != test262Skipped || !reflect.DeepEqual(got.Reasons, []string{"known harness incompatibility"}) {
+		t.Fatalf("unexpected schedule result: %#v", got)
+	}
+}
+
+func TestScheduleTest262CaseFeatureSkip(t *testing.T) {
+	got, err := scheduleTest262Case("built-ins/example.js", "/*---\nfeatures: [Temporal]\n---*/\ntrue;", test262ScheduleOptions{
+		SkipFeatures: map[string]string{"Temporal": "not implemented by the engine"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Status != test262Skipped || !reflect.DeepEqual(got.Reasons, []string{"feature Temporal: not implemented by the engine"}) {
+		t.Fatalf("unexpected schedule result: %#v", got)
+	}
+}
+
+func TestScheduleTest262CaseRequiresSkipReason(t *testing.T) {
+	_, err := scheduleTest262Case("case.js", "/*---\n---*/\ntrue;", test262ScheduleOptions{
+		SkipIDs: map[string]string{"case.js": "  "},
+	})
+	if err == nil {
+		t.Fatal("expected empty explicit skip reason to be rejected")
+	}
+}
+
+func TestScheduleTest262CaseDoesNotAssignExecutionResult(t *testing.T) {
+	got, err := scheduleTest262Case("case.js", "/*---\n---*/\ntrue;", test262ScheduleOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Status == test262Passed || got.Status == test262Failed {
+		t.Fatalf("scheduler must not assign execution result %s", got.Status)
+	}
+}
