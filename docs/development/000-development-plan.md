@@ -7723,3 +7723,28 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 
 - Added a second `OnRequest` observer to verify each HTTP error response body snapshot is independently readable after the first observer consumes its copy; commit [b353c3c](https://github.com/jilieryuyi/go-headless/commit/b353c3cb380aabf998f028632fdd384fb152c7e2).
 - Follow-up exact-head Actions run [50572317226](https://github.com/jilieryuyi/go-headless/actions/runs/50572317226) is queued (run 7059); Ubuntu, macOS, and Windows jobs were queued at last inspection. Local Go tests/race/vet remain unrun.
+
+
+## Incremental development record — 2026-12-20
+
+### Stage 805 — OnRequest response snapshot isolation
+
+- [x] Planned and archived in 805-stage-onrequest-response-snapshot-isolation.md.
+- [x] Added Trailer and TransferEncoding copies to each OnRequest response snapshot.
+- [x] Added colocated multi-observer regression coverage in root page_test.go.
+- Test commit: 33d54c2d473e50480cfb909b8bd6ffa19d13639b; implementation commit: 367543003e5ac8c29a72193aeab53343da6752f0.
+- Exact-head CI returned no run/check; local Go test/race/vet were not executed. Verification remains pending.
+
+### Stage 806 — OnRequest TLS snapshot isolation
+
+- [x] Planned and archived in 806-stage-onrequest-tls-snapshot-isolation.md.
+- [x] Copy TLS ConnectionState per observer, including certificate objects, verified chains, SCTs, OCSP response, and TLSUnique.
+- [x] Added colocated tests for observer and transport-state isolation, including certificate serial mutation.
+- Test commits: 564bc50a5ddc02430ed35b92a9f7ea397aaf244b and 4f5e540fecf33a5da343cec4650449b98d0f0290; implementation commit: a830c0b5e3accdddfb7856bfea2e7db3aa5bd86d.
+- Exact-head CI returned no run/check; local Go test/race/vet were not executed. Verification remains pending.
+
+### Execution constraints
+
+- Continue directly on main and keep Page tests beside page.go in root page_test.go.
+- CI queue, failure, or missing workflow results do not stop the next increment; do not claim validation without exact-head evidence.
+- A local clone/test attempt was blocked because the execution environment could not resolve github.com; no local test pass is claimed.
