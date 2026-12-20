@@ -7950,3 +7950,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Regression test commit: 9f645b3da5a7646dab698ef2e2b54c9cbd051be5.
 - Bridge fix commit: 540a4c84a44233ac2ce609044aac3c2b5edfce70.
 - GitHub Actions run 7221 queued; local tests/race/vet not run; verification pending and CI remains non-blocking.
+
+### Stage 825 — JavaScript Element prependChild and replaceChild bridge
+
+- [ ] Plan archived in 825-stage-javascript-element-prepend-replace-child.md.
+- [ ] Expose prependChild(child) and replaceChild(newChild, oldChild) through the JavaScript Element bridge.
+- [ ] Validate arity and bridge Element types; preserve child return identity and Go ownership/hierarchy checks.
+- [ ] Add Page.Eval regressions for ordering, invalid inputs, replacement, and notifications in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
