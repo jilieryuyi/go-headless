@@ -17,7 +17,9 @@ Stage 867 added direct execution regressions for the Test262 `onlyStrict` and `n
 ## Progress
 
 - Regression tests: `js/test262_executor_strictness_test.go` committed in `8442c0d54ba4ba762191d1b888d29002c9789d4a`.
-- Production executor unchanged; focused tests and exact-head CI verification pending.
+- Production executor unchanged.
+- Local focused test execution was not available in this GitHub-only editing session; no local pass is claimed.
+- GitHub Actions run [50693508631](https://github.com/jilieryuyi/go-headless/actions/runs/50693508631) for the test commit is **queued**; combined status currently has no completed checks.
 
 ## Implementation outline
 
