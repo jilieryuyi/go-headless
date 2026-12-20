@@ -96,7 +96,7 @@ func classifyTest262(metadata test262Metadata, capabilities test262Capabilities)
 			// executor does not implement.
 			result.Reasons = append(result.Reasons, "unsupported negative phase: "+metadata.Negative.Phase)
 		}
-		if containsTest262Flag(metadata.Flags, "async") {
+		if containsTest262Flag(metadata.Flags, "async") && capabilities.Flags["async"] {
 			result.Reasons = append(result.Reasons, "unsupported async negative tests")
 		}
 	}
