@@ -2323,3 +2323,80 @@ func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing
 		t.Fatalf("committed Runtime after redirect cancellation = %v, err = %v", value, err)
 	}
 }
+
+
+// Stage 799: a redirect loop must fail within the HTTP client's redirect
+// policy and leave the last committed Page state untouched.
+func TestPageRedirectLoopFailurePreservesCommittedState(t *testing.T) {
+	redirectRequests := 0
+	loopServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		redirectRequests++
+		http.Redirect(w, r, "/loop", http.StatusFound)
+	}))
+	defer loopServer.Close()
+
+	stableServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Stable-Version", "committed")
+		_, _ = io.WriteString(w, `<html><head><title>stable before redirect loop</title></head><body><div id="stable"></div></body></html>`)
+	}))
+	defer stableServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), stableServer.URL+"/"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableTitle, err := page.Title()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stableStatus := page.StatusCode()
+	stableHeaders := page.ResponseHeaders()
+	if _, err := page.Eval(context.Background(), `globalThis.redirectLoopBaseline = "alive"`); err != nil {
+		t.Fatal(err)
+	}
+
+	requestCalls, changeCalls, loadCalls := 0, 0, 0
+	page.OnRequest(func(*http.Request, *http.Response) { requestCalls++ })
+	page.OnChange(func(*Document) { changeCalls++ })
+	page.OnLoad(func(*Page) { loadCalls++ })
+
+	loopErr := page.Navigate(context.Background(), loopServer.URL+"/loop")
+	if loopErr == nil || !strings.Contains(strings.ToLower(loopErr.Error()), "redirect") {
+		t.Fatalf("redirect-loop Navigate error = %v, want redirect-policy error", loopErr)
+	}
+	if redirectRequests == 0 || redirectRequests > 20 {
+		t.Fatalf("redirect loop requests = %d, want a bounded positive count (at most 20)", redirectRequests)
+	}
+	if page.Document() != stableDocument {
+		t.Fatal("redirect loop replaced committed Document")
+	}
+	if page.URL() != stableURL {
+		t.Fatalf("committed URL = %q, want %q", page.URL(), stableURL)
+	}
+	if got, err := page.Title(); err != nil || got != stableTitle {
+		t.Fatalf("committed title = %q, err = %v; want %q", got, err, stableTitle)
+	}
+	if page.StatusCode() != stableStatus {
+		t.Fatalf("committed status = %d, want %d", page.StatusCode(), stableStatus)
+	}
+	if got := page.ResponseHeaders().Get("X-Stable-Version"); got != stableHeaders.Get("X-Stable-Version") {
+		t.Fatalf("committed response header = %q, want %q", got, stableHeaders.Get("X-Stable-Version"))
+	}
+	if requestCalls != 0 || changeCalls != 0 || loadCalls != 0 {
+		t.Fatalf("callbacks for redirect-loop failure: request=%d change=%d load=%d; want all zero", requestCalls, changeCalls, loadCalls)
+	}
+	value, err := page.Eval(context.Background(), "redirectLoopBaseline")
+	if err != nil || fmt.Sprint(value) != "alive" {
+		t.Fatalf("committed Runtime after redirect-loop failure = %v, err = %v", value, err)
+	}
+}
