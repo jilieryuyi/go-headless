@@ -1,6 +1,6 @@
 # Stage 868 — Preserve default and directive strictness semantics
 
-**Status: plan archived; implementation pending**
+**Status: regression tests committed; exact-head verification pending**
 
 ## Context
 
@@ -8,11 +8,16 @@ Stage 867 added direct execution regressions for the Test262 `onlyStrict` and `n
 
 ## Goals and acceptance criteria
 
-- [ ] Add a regression proving a Test262 script without strictness flags retains ordinary sloppy-script `this` binding.
-- [ ] Add a regression proving a source-level `"use strict"` directive still enforces strict `this` binding when no Test262 strictness flag is present.
-- [ ] Keep the tests beside the JS Test262 executor in the `js` package.
+- [x] Add a regression proving a Test262 script without strictness flags retains ordinary sloppy-script `this` binding.
+- [x] Add a regression proving a source-level `"use strict"` directive still enforces strict `this` binding when no Test262 strictness flag is present.
+- [x] Keep the tests beside the JS Test262 executor in the `js` package.
 - [ ] Do not change executor behavior unless a regression exposes a defect.
 - [ ] Record focused test and exact-head CI evidence; queued/failed CI does not block the next stage.
+
+## Progress
+
+- Regression tests: `js/test262_executor_strictness_test.go` committed in `8442c0d54ba4ba762191d1b888d29002c9789d4a`.
+- Production executor unchanged; focused tests and exact-head CI verification pending.
 
 ## Implementation outline
 
