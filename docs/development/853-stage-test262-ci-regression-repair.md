@@ -41,10 +41,10 @@ These are independent repair targets; CI failure is recorded evidence, not a rea
 ## Implementation progress
 
 - [x] Stage plan and failure evidence archived.
-- [x] Code and regression tests committed in `document_test.go`, `js/test262_assert_test.go`, `js/test262_executor_test.go`, `js/test262_metadata.go`, and `js/test262_metadata_test.go`.
+- [x] Code and regression tests committed in `document_test.go`, `page_test.go`, `js/test262_assert_test.go`, `js/test262_executor_test.go`, `js/test262_metadata.go`, and `js/test262_metadata_test.go`.
 - [x] Roadmap/master-plan synchronization.
 - [ ] Exact-head CI follow-up and verification record.
 
 ## Verification record
 
-No local Go command has been run in this environment. Starting exact-head CI run [50589859989](https://github.com/jilieryuyi/go-headless/actions/runs/50589859989) failed on all three operating systems. The fixes are committed on `main`; the follow-up exact-head Actions run has not yet been confirmed. Verification of this stage remains pending.
+No local Go command has been run in this environment. Starting exact-head CI run [50589859989](https://github.com/jilieryuyi/go-headless/actions/runs/50589859989) failed on all three operating systems. The first repair run [50637145073](https://github.com/jilieryuyi/go-headless/actions/runs/50637145073) exposed a malformed declaration in `page_test.go`; that literal escaped newline has been corrected in commit `b861763c5f496db4c759471bc44e2bb7ba0c1f89`. A new exact-head run is awaited. Verification of this stage remains pending.
