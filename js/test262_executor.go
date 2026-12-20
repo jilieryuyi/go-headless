@@ -1,6 +1,7 @@
 package goja
 
 import (
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -92,7 +93,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 			result.Reason = "expected parse error " + negative.Type + ", but compilation succeeded"
 			return result
 		}
-		if !test262ErrorHasName(err, negative.Type) {
+		if !test262ParseErrorHasType(err, negative.Type) {
 			result.Reason = fmt.Sprintf("expected parse error %s, got %v", negative.Type, err)
 			return result
 		}
@@ -154,12 +155,15 @@ func test262RuntimeErrorHasType(err error, name string) bool {
 	return constructor.self.hasInstance(thrown)
 }
 
-func test262ErrorHasName(err error, name string) bool {
-	if err == nil || name == "" {
+// test262ParseErrorHasType recognizes parser/compiler syntax diagnostics by
+// their concrete type. It intentionally does not inspect formatted messages:
+// arbitrary Go errors must not be able to impersonate a parse SyntaxError.
+func test262ParseErrorHasType(err error, name string) bool {
+	if err == nil || name != "SyntaxError" {
 		return false
 	}
-	message := err.Error()
-	return message == name || strings.HasPrefix(message, name+":") || strings.HasPrefix(message, name+" ")
+	var syntaxError *CompilerSyntaxError
+	return errors.As(err, &syntaxError)
 }
 
 
