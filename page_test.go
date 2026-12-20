@@ -4415,3 +4415,32 @@ func TestPageDetachedDocumentDoesNotAffectActiveLifecycle(t *testing.T) {
 	}
 	if changes != 1 { t.Fatalf("active mutation notifications = %d, want 1", changes) }
 }
+
+ // Stage 835: one DOM node must have one stable wrapper identity within a Page Realm.
+func TestPageEvalDOMBridgePreservesElementIdentity(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><main id="root"><span id="target">value</span></main></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `(() => {
+		const target = document.getElementById("target");
+		const byDocumentQuery = document.querySelector("#target");
+		const byElementQuery = document.getElementById("root").querySelector("#target");
+		const byChildren = document.getElementById("root").children[0];
+		const byTag = document.getElementsByTagName("span")[0];
+		return target === byDocumentQuery &&
+			target === byElementQuery &&
+			target === byChildren &&
+			target === byTag &&
+			document.querySelector("#root") === document.getElementById("root");
+	})()`)
+	if err != nil { t.Fatalf("Eval DOM wrapper identity: %v", err) }
+	if value != true { t.Fatalf("DOM wrapper identity = %#v, want true", value) }
+}
