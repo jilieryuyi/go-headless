@@ -9732,3 +9732,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Regression tests: [3e26a01](https://github.com/jilieryuyi/go-headless/commit/3e26a0134145c1a4df23a90d5fe1b64c5a7b4c1f) in root page_test.go.
 - Tests cover detached reference reuse, document query visibility, exact mutation event counts, and notification delivery after a script exception.
 - Verification pending; CI remains non-blocking.
+
+## Stage 818 — DOM mutation notifications and replacement consistency
+
+**Status: planned**
+
+- [ ] Fix and test duplicate OnChange notifications from Element.Remove.
+- [ ] Verify appendChild/prependChild moves preserve tree/query consistency with one notification.
+- [ ] Verify replaceChild and innerHTML keep detached references and document queries consistent.
+- [ ] Verify cyclic and cross-document insertions fail atomically without notifications.
+- [ ] Keep regressions in root page_test.go; CI remains non-blocking.
+- Detailed plan: [818-stage-dom-mutation-notification-and-replacement.md](development/818-stage-dom-mutation-notification-and-replacement.md).
