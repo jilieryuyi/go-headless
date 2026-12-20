@@ -4068,3 +4068,50 @@ func TestPageEvalClassListRequiredArguments(t *testing.T) {
 		t.Fatalf("class after toggle with undefined force = %q, want empty", got)
 	}
 }
+
+// Stage 822: bridged Element methods reject omitted required arguments.
+func TestPageEvalElementMethodsRequireArguments(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><main id="root"><div id="target"></div></main></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	value, err := page.Eval(context.Background(), `(() => {
+		const el = document.getElementById("target");
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		return expectTypeError(() => el.appendChild()) &&
+			expectTypeError(() => el.removeChild()) &&
+			expectTypeError(() => el.getAttribute()) &&
+			expectTypeError(() => el.hasAttribute()) &&
+			expectTypeError(() => el.setAttribute("probe")) &&
+			expectTypeError(() => el.removeAttribute()) &&
+			expectTypeError(() => el.querySelector()) &&
+			expectTypeError(() => el.querySelectorAll()) &&
+			expectTypeError(() => el.getElementsByTagName()) &&
+			expectTypeError(() => el.getElementsByClassName()) &&
+			el.childElementCount === 0 &&
+			!el.hasAttribute("probe");
+	})()`)
+	if err != nil { t.Fatalf("Eval missing Element arguments: %v", err) }
+	if value != true { t.Fatalf("missing-argument result = %#v, want true", value) }
+	if changes != 0 { t.Fatalf("missing required Element arguments emitted %d changes, want 0", changes) }
+
+	value, err = page.Eval(context.Background(), `(() => {
+		const el = document.getElementById("target");
+		el.remove();
+		return document.getElementById("target") === null;
+	})()`)
+	if err != nil { t.Fatalf("zero-argument Element.remove(): %v", err) }
+	if value != true { t.Fatalf("Element.remove() result = %#v, want true", value) }
+}
