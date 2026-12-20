@@ -57,3 +57,10 @@ The project-maintained built-in `assert.js` subset additionally exposes:
 - `assert.throwsInstanceOf(callback, expectedErrorConstructor, message)`: callback-first instance assertion; returns the thrown value.
 
 These helpers are synchronous only. A non-throwing callback, mismatched thrown value/type, or invalid argument fails the case. This remains a deliberately bounded compatibility subset, not the complete upstream harness; async assertions and `throwsAsync` are not supported.
+
+
+## Pinned upstream fixture probes (Stage 848)
+
+A small fixture set is vendored under `js/test262/fixtures/test/` from the pinned upstream revision `2d7b22ad527737bf5017469aacffb5fa7ba19c60`. The original upstream relative paths, copyright notices, and BSD-license references are retained. See [the fixture manifest](fixtures/README.md) for the exact inventory.
+
+`js/test262_fixture_test.go` discovers these files through `io/fs`, validates their frontmatter/provenance, schedules them with explicit feature capabilities, supplies the project's bounded built-in `assert.js` as baseline harness state, and executes them through the normal synchronous suite runner. This is a smoke probe of two selected cases only—not a conformance score, broad compatibility claim, or substitute for running upstream Test262. Go test/race/vet and exact-head Actions results must be recorded separately.
