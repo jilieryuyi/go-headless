@@ -10195,3 +10195,12 @@ Detailed plan: [Stage 848 — Pinned Test262 fixture compatibility probes](devel
 Runtime-negative Test262 checks now validate the thrown JavaScript Error object against the requested built-in constructor using prototype-chain instance semantics. Subclasses pass; primitives, spoofed-name objects, changed Error names, and wrong constructors fail. Parse-negative checks remain separate and still use compiler diagnostic names until structured parser diagnostics are available. Focused/full/race/vet and exact-head CI verification remain pending.
 
 Detailed plan: [Stage 849 — Runtime negative-test Error identity](development/849-stage-runtime-negative-error-identity.md).
+
+
+## Stage 850 — Structured parser diagnostic classification for Test262
+
+**Status: plan archived; parser/compiler investigation in progress.**
+
+Investigate stable parser diagnostic categories and connect them to Test262 parse-negative matching without changing public error strings or guessing error types from arbitrary text.
+
+Detailed plan: [Stage 850 — Structured parser diagnostic classification](development/850-stage-structured-parser-diagnostics.md).
