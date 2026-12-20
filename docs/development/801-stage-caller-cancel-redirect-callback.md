@@ -37,3 +37,8 @@ Stage 800 covers a newer navigation superseding an older redirect candidate whil
 - Caller cancellation test verifies context.Canceled, committed Document/URL/title/status/headers/Runtime preservation, and zero candidate callbacks.
 - Policy rejection test verifies the policy error, committed Document/URL/title preservation, and zero candidate callbacks.
 - Local Go focused/race/full tests and vet remain unrun; exact-head Actions status pending.
+
+## CI and validation
+
+- Regression-head Actions run [50558099551](https://github.com/jilieryuyi/go-headless/actions/runs/50558099551) is queued (run 7028); master-plan run [50558121921](https://github.com/jilieryuyi/go-headless/actions/runs/50558121921) is queued (run 7030). No workflow run was returned for roadmap commit `b19ecb3d2cd7c5b7a0c60ea2a309d9398cd3d476`.
+- Local Go focused/race/full tests and vet were not executed; no passing result is claimed.
