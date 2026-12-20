@@ -10017,7 +10017,19 @@ Detailed record: [Stage 834 — Page Runtime lifecycle and detached-document iso
 
 Detailed record: [Stage 835 — DOM bridge identity and cross-Realm reference safety](development/835-stage-dom-bridge-identity-and-cross-realm-safety.md).
 
-**Next:** Stage 836 defines explicit bridge detachment and resource-retention diagnostics for future asynchronous host callbacks; no public disposal API until callback ownership semantics are specified.
+## Stage 836 — JavaScript Realm allocation and DOM bridge resource baseline
+
+**Status: benchmark committed; measurement run pending**
+
+- [x] Audit Realm and wrapper allocation points.
+- [x] Add a benchmark for fresh Runtime/Bridge setup and 256 DOM wrapper materializations.
+- [x] Report allocations and bytes/op with testing.B.ReportAllocs.
+- [ ] Run benchmark with -benchmem and capture a baseline on a known Go version/platform.
+- [ ] Later compare heap profiles across repeated navigation after a reliable local runner is available.
+
+Detailed record: [Stage 836 — JavaScript Realm allocation baseline](development/836-stage-js-realm-allocation-baseline.md).
+
+**Next:** Stage 837 investigates Promise job draining and host-driven task ordering, keeping ECMAScript jobs separate from browser task queues.
 
 ## Stage 831 — JavaScript runtime API and ownership audit
 
