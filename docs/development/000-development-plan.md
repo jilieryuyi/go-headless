@@ -7940,3 +7940,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify invalid values do not mutate DOM or emit OnChange; preserve valid child operations and identity.
 - [ ] Add Page.Eval regressions in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+
+### Stage 824 implementation checkpoint
+
+- [x] Plan archived in 824-stage-javascript-element-child-argument-types.md.
+- [x] Validate appendChild/removeChild values as bridge-backed Element references; reject null/undefined/primitives/foreign objects with JavaScript TypeError.
+- [x] Verify invalid values do not mutate DOM or emit OnChange; preserve valid child operation identity.
+- [x] Add Page.Eval regressions in root page_test.go.
+- Regression test commit: 9f645b3da5a7646dab698ef2e2b54c9cbd051be5.
+- Bridge fix commit: 540a4c84a44233ac2ce609044aac3c2b5edfce70.
+- GitHub Actions run 7221 queued; local tests/race/vet not run; verification pending and CI remains non-blocking.
