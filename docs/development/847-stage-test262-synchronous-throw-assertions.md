@@ -1,6 +1,6 @@
 # Stage 847 — Test262 synchronous throw assertion compatibility
 
-**Status: plan archived; implementation in progress**
+**Status: synchronous implementation and documentation committed; Go/CI verification pending**
 
 ## Goal
 
@@ -16,7 +16,7 @@ Extend the project-maintained synchronous `assert.js` subset with commonly used 
 - [x] Cover failure paths for wrong thrown values, wrong instance types, missing throws, and invalid arguments.
 - [x] Preserve caller-supplied `assert.js` precedence and explicit include opt-in.
 - [x] Keep implementation and tests colocated in `js/test262_assert.go` and `js/test262_assert_test.go`.
-- [ ] Update Test262 support documentation to enumerate the implemented synchronous subset and clearly exclude async/full upstream compatibility.
+- [x] Update Test262 support documentation to enumerate the implemented synchronous subset and clearly exclude async/full upstream compatibility.
 - [ ] Run focused/full/race/vet checks where execution is available; inspect exact-head CI separately. CI does not block subsequent work.
 
 ## Design constraints
