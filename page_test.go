@@ -1315,7 +1315,8 @@ func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t 
 }
 
 
-// OnRequest runs before commit, so a callback-triggered replacement makes the old Navigate fail.\nfunc TestPageOnRequestCallbackNavigationStopsStaleDispatch(t *testing.T) {
+// OnRequest runs before commit, so a callback-triggered replacement makes the old Navigate fail.(t *testing.T) {
+func TestPageOnRequestCallbackNavigationStopsStaleDispatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte("<html><head><title>"+strings.TrimPrefix(r.URL.Path, "/")+"</title></head><body></body></html>"))
 	}))
