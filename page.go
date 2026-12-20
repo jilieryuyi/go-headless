@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strings"
@@ -376,6 +377,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		requestSnapshot.TransferEncoding = append([]string(nil), request.TransferEncoding...)
 		requestSnapshot.Form = cloneURLValues(request.Form)
 		requestSnapshot.PostForm = cloneURLValues(request.PostForm)
+		requestSnapshot.MultipartForm = cloneMultipartForm(request.MultipartForm)
 		responseSnapshot := new(http.Response)
 		*responseSnapshot = *response
 		responseSnapshot.Request = requestSnapshot
@@ -419,6 +421,34 @@ func cloneURLValues(values url.Values) url.Values {
 	cloned := make(url.Values, len(values))
 	for key, entries := range values {
 		cloned[key] = append([]string(nil), entries...)
+	}
+	return cloned
+}
+
+// cloneMultipartForm isolates mutable multipart metadata for one observer.
+// FileHeader's unexported backing-store fields are intentionally retained by
+// the struct copy so FileHeader.Open continues to work. Consequently the
+// underlying temporary file is shared: callbacks must not call RemoveAll on
+// their snapshot, because that would remove storage still used by other copies.
+func cloneMultipartForm(form *multipart.Form) *multipart.Form {
+	if form == nil {
+		return nil
+	}
+	cloned := &multipart.Form{
+		Value: cloneURLValues(url.Values(form.Value)),
+		File:  make(map[string][]*multipart.FileHeader, len(form.File)),
+	}
+	for key, files := range form.File {
+		clonedFiles := make([]*multipart.FileHeader, len(files))
+		for i, file := range files {
+			if file == nil {
+				continue
+			}
+			fileSnapshot := *file
+			fileSnapshot.Header = file.Header.Clone()
+			clonedFiles[i] = &fileSnapshot
+		}
+		cloned.File[key] = clonedFiles
 	}
 	return cloned
 }
