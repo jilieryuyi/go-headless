@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"crypto/x509"
 	"net"
-	"crypto/x509"
 	"context"
 	"errors"
 	"fmt"
