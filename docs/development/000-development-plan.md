@@ -7836,3 +7836,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify previous document remains active and OnLoad count does not increase.
 - Regression test final commit: 033eb6f9e4bd730652126c443f186875a3b22148.
 - No production change required; verification pending and CI remains non-blocking.
+
+### Stage 817 — DOM detachment and partial script mutations
+
+- [x] Plan archived in 817-stage-dom-detachment-and-partial-script-mutations.md.
+- [x] Verify removed nodes leave document queries and retained JS references can be reinserted.
+- [x] Verify partial DOM changes survive a JavaScript exception and each OnChange notification is delivered.
+- [x] Verify callbacks observe final post-script DOM state.
+- Regression test commit: 3e26a0134145c1a4df23a90d5fe1b64c5a7b4c1f.
+- No production change required; verification pending and CI remains non-blocking.
