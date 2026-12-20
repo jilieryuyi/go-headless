@@ -8237,3 +8237,14 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [ ] Verify the exact fix head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` across CI platforms.
 - Fix commit: `d6e6408a45263344ecba3b31867089e245ed72fc`.
 - Prior failing Actions run: [50688717890](https://github.com/jilieryuyi/go-headless/actions/runs/50688717890); Ubuntu and Windows failed during root-package parsing at `page_test.go:1393`, while the JS package passed. Exact-head follow-up remains pending.
+
+
+### Stage 857 — Restore root-package Go 1.23 build compatibility
+
+- [x] Archive the focused plan before implementation.
+- [x] Replace unavailable TLS certificate/header Clone calls with Go 1.23-compatible cloning.
+- [x] Fix root JS bridge test import alias and multipart.Form.Value map assertions.
+- [x] Keep root Page and JS bridge tests beside their implementation files.
+- [ ] Verify exact final code head `72720382ca6f5e55efff8d2f8264ad5c445eb51d` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- Prior failing evidence: [Actions 50689083969](https://github.com/jilieryuyi/go-headless/actions/runs/50689083969), Ubuntu root package compile failed; all `js` packages passed. Intermediate follow-up [50689233215](https://github.com/jilieryuyi/go-headless/actions/runs/50689233215) was queued before the final import cleanup.
+- Detailed plan: [857-stage-go123-root-build-compatibility.md](857-stage-go123-root-build-compatibility.md).
