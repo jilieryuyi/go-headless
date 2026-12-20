@@ -8105,3 +8105,13 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Document the explicit resource-loading boundary; no implicit evaluation or $262 compatibility claim.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [844-stage-test262-harness-include-loading.md](844-stage-test262-harness-include-loading.md).
+
+
+### Stage 845 — Initial Test262 `$262` host object
+
+- [x] Archive the Stage 845 plan before implementation.
+- [ ] Inspect Runtime native-function and re-entrant execution APIs.
+- [ ] Install a per-Runtime `$262` object with `global` and `evalScript`.
+- [ ] Add colocated host-object regression tests and document unsupported host facilities.
+- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
+- Detailed plan: [845-stage-test262-host-object.md](845-stage-test262-host-object.md).
