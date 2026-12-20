@@ -10328,8 +10328,8 @@ Request normalization: `89b307ee8499f88a84eafa3a71818de59fd5bdab`; test correcti
 
 ## Stage 866 — Isolate Test262 harness compilation from test diagnostics
 
-**Status: plan archived; implementation pending.**
+**Status: implementation committed; exact-head verification pending.**
 
 Compile and execute the harness prelude as separate scripts in the same case Runtime before compiling the test source. This prevents malformed harness includes from satisfying a test's expected parse/early negative diagnostic.
 
-Detailed plan: [Stage 866](development/866-stage-test262-harness-diagnostic-isolation.md).
+Executor: `e6373ef398a77c3613e4ef0606d2c31dd610ba66`; regressions: `e676de5931ec1701e938f6d61552098d222ff33c`. Detailed plan: [Stage 866](development/866-stage-test262-harness-diagnostic-isolation.md).
