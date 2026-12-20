@@ -456,6 +456,26 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	})
 	if err := object.DefineAccessorProperty("children", childrenGetter, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
 
+	textContentGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+		return rt.ToValue(element.TextContent())
+	})
+	textContentSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
+		if err := element.SetTextContent(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+		return goja.Undefined()
+	})
+	if err := object.DefineAccessorProperty("textContent", textContentGetter, textContentSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+
+	innerHTMLGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
+		value, err := element.InnerHTML()
+		if err != nil { panic(rt.NewGoError(err)) }
+		return rt.ToValue(value)
+	})
+	innerHTMLSetter := rt.ToValue(func(call goja.FunctionCall) goja.Value {
+		if err := element.SetInnerHTML(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+		return goja.Undefined()
+	})
+	if err := object.DefineAccessorProperty("innerHTML", innerHTMLGetter, innerHTMLSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+
 	defineElementAccessor := func(name string, getter func() *Element) {
 		get := rt.ToValue(func(goja.FunctionCall) goja.Value {
 			return b.elementValue(getter())
