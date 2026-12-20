@@ -518,3 +518,30 @@ func TestExecuteTest262RejectsConflictingStrictnessFlags(t *testing.T) {
 		}
 	}
 }
+
+
+func TestExecuteTest262ParseNegativeDoesNotPassOnHarnessSyntaxError(t *testing.T) {
+	tc := readyTest262Case("language/negative-parse/broken-harness.js", `var validTestSource = 1;`, test262Metadata{
+		Includes: []string{"assert.js"},
+		Negative: &test262Negative{Phase: "parse", Type: "SyntaxError"},
+	})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"assert.js": `function broken( {`,
+	}})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "compile harness failed") {
+		t.Fatalf("malformed harness must not satisfy a test-source parse negative: %#v", got)
+	}
+}
+
+func TestExecuteTest262ParseNegativeMatchesOnlyTestSourceAfterHarness(t *testing.T) {
+	tc := readyTest262Case("language/negative-parse/valid-harness.js", `const = ;`, test262Metadata{
+		Includes: []string{"helper.js"},
+		Negative: &test262Negative{Phase: "parse", Type: "SyntaxError"},
+	})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"helper.js": `var helperLoadedBeforeTest = true;`,
+	}})
+	if got.Status != test262Passed || got.Reason != "expected parse error observed" {
+		t.Fatalf("valid harness followed by expected test-source SyntaxError = %#v, want PASS", got)
+	}
+}
