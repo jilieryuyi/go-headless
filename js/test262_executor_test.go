@@ -234,3 +234,56 @@ func TestTest262ParseNegativeUsesStructuredCompilerDiagnostic(t *testing.T) {
 		t.Fatal("nil error must not match")
 	}
 }
+
+func TestExecuteTest262CaseProvidesImplicitAssertBaseline(t *testing.T) {
+	tc := readyTest262Case("language/assert-baseline.js",
+		`assert.sameValue(1 + 1, 2); assert.notSameValue(1, 2);`,
+		test262Metadata{})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Passed {
+		t.Fatalf("ordinary Test262 script did not receive baseline assert.js: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseUsesCallerAssertBaseline(t *testing.T) {
+	tc := readyTest262Case("language/assert-override.js",
+		`if (!assert.callerProvided) throw new Error("caller assert.js was not used");`,
+		test262Metadata{Includes: []string{"assert.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"assert.js": `var assert = function() {}; assert.callerProvided = true;`,
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("caller-provided assert.js did not take precedence: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseLoadsExplicitAssertOnlyOnce(t *testing.T) {
+	tc := readyTest262Case("language/assert-once.js",
+		`if (assertLoadCount !== 1) throw new Error("assert.js loaded more than once");`,
+		test262Metadata{Includes: []string{"assert.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"assert.js": `var assertLoadCount = (typeof assertLoadCount === "undefined" ? 0 : assertLoadCount) + 1; var assert = function() {};`,
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("explicit baseline assert.js was not loaded exactly once: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseRawFlagDoesNotInjectHarness(t *testing.T) {
+	tc := readyTest262Case("language/raw-no-harness.js",
+		`if (typeof assert !== "undefined") throw new Error("raw test received assert.js");`,
+		test262Metadata{Flags: []string{"raw"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Passed {
+		t.Fatalf("raw test unexpectedly received a harness prelude: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseRawFlagRejectsExplicitHarnessIncludes(t *testing.T) {
+	tc := readyTest262Case("language/raw-with-include.js", "true;",
+		test262Metadata{Flags: []string{"raw"}, Includes: []string{"assert.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Unsupported || got.Reason != "raw test cannot use injected harness includes" {
+		t.Fatalf("raw test with harness includes must remain unsupported: %#v", got)
+	}
+}
