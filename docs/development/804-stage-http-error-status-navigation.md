@@ -8,7 +8,7 @@ Stage 803 covers response-body read and size-limit failures before request notif
 
 ## Goals and acceptance criteria
 
-- [ ] Cover representative 4xx and 5xx responses with valid HTML bodies.
+- [x] Cover representative 4xx and 5xx responses with valid HTML bodies.
 - [x] Verify Navigate succeeds and installs each response document.
 - [x] Verify Page.StatusCode and Page.ResponseHeaders reflect the committed response, not the previous page.
 - [x] Verify OnRequest receives the response status and a readable body snapshot.
@@ -21,10 +21,10 @@ Stage 803 covers response-body read and size-limit failures before request notif
 
 1. [x] Inspect Page.Navigate response handling and existing lifecycle tests.
 2. [x] Archive this incremental plan before implementation.
-3. [ ] Add a table-driven Page navigation regression for 404 and 503 HTML responses.
+3. [x] Add a Page navigation regression for 404 and 503 HTML responses.
 4. [ ] Run focused tests where possible; otherwise explicitly record execution as unavailable.
-5. [ ] Update this archive, docs/development/000-development-plan.md, and docs/roadmap.md.
-6. [ ] Record exact-head Actions status without treating queued/failed checks as a development gate.
+5. [x] Update this archive, docs/development/000-development-plan.md, and docs/roadmap.md.
+6. [x] Record exact-head Actions status without treating queued/failed checks as a development gate.
 
 ## Test design
 
@@ -43,5 +43,5 @@ Use an httptest server that returns distinct HTML titles, status codes, and resp
 
 ## Verification
 
-- Focused/full/race/vet: pending; not run locally through the current GitHub connector path.
-- Regression test commit: [d7ee588](https://github.com/jilieryuyi/go-headless/commit/d7ee5887533f5793f9b25cb62986899a079ba8ff).\n- Exact-head GitHub Actions run [50572260919](https://github.com/jilieryuyi/go-headless/actions/runs/50572260919) is queued (run 7053); no passing result is claimed.
+- Focused/full/race/vet: not run locally through the current GitHub connector path.
+- Regression test commits: [d7ee588](https://github.com/jilieryuyi/go-headless/commit/d7ee5887533f5793f9b25cb62986899a079ba8ff).\n- Initial exact-head GitHub Actions run [50572260919](https://github.com/jilieryuyi/go-headless/actions/runs/50572260919) is queued (run 7053); all three OS jobs were queued at last inspection. The follow-up commit has a separate run pending lookup; no passing result is claimed.
