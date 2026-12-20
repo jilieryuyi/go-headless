@@ -87,7 +87,6 @@ func TestExecuteTest262CaseDoesNotExecuteScheduledSkip(t *testing.T) {
 
 func TestExecuteTest262CaseMarksUnsupportedFacilities(t *testing.T) {
 	for name, metadata := range map[string]test262Metadata{
-		"async": {Flags: []string{"async"}},
 		"module": {Flags: []string{"module"}},
 		"resolution": {Negative: &test262Negative{Phase: "resolution", Type: "SyntaxError"}},
 	} {
@@ -106,7 +105,7 @@ func TestExecuteTest262SuiteSortsResultsAndCountsStatuses(t *testing.T) {
 		readyTest262Case("z-pass.js", "true;", test262Metadata{}),
 		{ID: "b-skip.js", Status: test262Skipped, Reasons: []string{"excluded"}},
 		readyTest262Case("a-fail.js", "throw new Error('failure');", test262Metadata{}),
-		readyTest262Case("m-unsupported.js", "true;", test262Metadata{Flags: []string{"async"}}),
+		readyTest262Case("m-unsupported.js", "true;", test262Metadata{Flags: []string{"module"}}),
 	}
 	got, err := executeTest262Suite(cases, test262ExecutionOptions{})
 	if err != nil {
