@@ -1,6 +1,6 @@
 # Stage 854 — Test262 Realm creation through $262.createRealm
 
-**Status: planned; implementation in progress**
+**Status: implementation committed; focused/full verification and exact-head CI pending**
 
 ## Goal
 
@@ -9,12 +9,12 @@ Extend the project-owned Test262 host object with isolated Realm creation. A cre
 ## Scope and acceptance criteria
 
 - [x] Archive this stage plan before implementation.
-- [ ] Add `$262.createRealm()` to every installed Test262 host object.
-- [ ] Return a Realm host object exposing its own `global`, `evalScript`, and recursive `createRealm`.
-- [ ] Ensure each Realm uses a distinct Runtime and does not leak global bindings to its parent or siblings.
-- [ ] Preserve JavaScript exception identity when `evalScript` throws.
-- [ ] Add colocated tests in `js/test262_host_test.go` for creation, global identity, parent/sibling isolation, nested creation, and exception propagation.
-- [ ] Update Test262 support documentation and the development roadmap.
+- [x] Add `$262.createRealm()` to every installed Test262 host object.
+- [x] Return a Realm host object exposing its own `global`, `evalScript`, and recursive `createRealm`.
+- [x] Ensure each Realm uses a distinct Runtime and does not leak global bindings to its parent or siblings.
+- [x] Preserve JavaScript exception identity when `evalScript` throws.
+- [x] Add colocated tests in `js/test262_host_test.go` for creation, global identity, parent/sibling isolation, nested creation, and exception propagation.
+- [x] Update Test262 support documentation and the development roadmap.
 - [ ] Inspect exact-head CI; CI failures/queued runs remain non-blocking.
 
 ## Design constraints
@@ -26,10 +26,13 @@ Extend the project-owned Test262 host object with isolated Realm creation. A cre
 
 ## Implementation record
 
-Implementation and verification progress will be recorded here as work proceeds.
+- [x] Implementation committed: `js/test262_host.go` now installs `$262.createRealm()` recursively; each invocation allocates a new `Runtime` and returns its `$262` host object.
+- [x] Colocated regression tests appended to `js/test262_host_test.go` for parent/child and sibling isolation, nested creation, and thrown TypeError propagation.
+- [x] `js/test262/README.md` documents the bounded support and explicitly lists missing full-Realm semantics.
+- [ ] Run focused/full/race/vet checks and inspect exact-head Actions.
 
 ## Verification
 
-- Focused Go tests: pending (local Go execution is not available in the GitHub file-editing workflow).
+- Focused Go tests: not run in this workflow; pending CI evidence.
 - Full tests/race/vet: pending.
 - Exact-head GitHub Actions: pending; failures do not block subsequent stages.
