@@ -9916,3 +9916,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Verify no-op writes and OnChange counts; keep Page.Eval tests in root page_test.go.
 - [ ] Focused/full/race tests and vet; exact-head Actions result pending.
 - Regression test: [b90c86d](https://github.com/jilieryuyi/go-headless/commit/b90c86dac91dea2c1d68f49c2cd4f6053a2c99a6); bridge: [3254421](https://github.com/jilieryuyi/go-headless/commit/3254421228a8bfe80913687baaedb5d3ac0bfee5).
+
+## Stage 828 — JavaScript Element id and className accessors
+
+**Status: planned; implementation not started**
+
+- [ ] Expose Element.id and Element.className as live attribute-backed properties.
+- [ ] Verify attribute/property/selector/classList synchronization and no-op notification behavior.
+- [ ] Keep Page.Eval tests in root page_test.go; CI remains non-blocking.
+- Detailed plan: [828-stage-javascript-element-id-classname-accessors.md](development/828-stage-javascript-element-id-classname-accessors.md).
