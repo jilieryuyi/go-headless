@@ -9665,3 +9665,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Implementation: [9f1de2f](https://github.com/jilieryuyi/go-headless/commit/9f1de2f9246b8a0fc84ca8f1e6dc61e887950354); regression test: [5943205](https://github.com/jilieryuyi/go-headless/commit/59432055d34a78b8e2fb72ee6eda40158d562221).
 - Error handlers now receive separate request metadata snapshots; regression covers URL, Header, TransferEncoding, Form, PostForm, and MultipartForm.Value.
 - Verification pending; CI remains non-blocking.
+
+## Stage 814 — External script request and response lifecycle
+
+**Status: planned**
+
+- [ ] Verify redirected script callbacks receive the final request/response URL consistently.
+- [ ] Verify observer-local response body reads and Close calls do not affect other observers or script execution.
+- [ ] Verify underlying navigation and script response bodies close exactly once when callbacks panic.
+- [ ] Keep regressions beside page.go in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+- Detailed plan: [814-stage-external-script-request-lifecycle.md](development/814-stage-external-script-request-lifecycle.md).
+
