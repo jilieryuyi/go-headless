@@ -4157,3 +4157,58 @@ func TestPageEvalDocumentMethodsRequireArguments(t *testing.T) {
 	if value != true { t.Fatalf("valid createElement result = %#v, want true", value) }
 	if changes != 0 { t.Fatalf("detached createElement emitted %d changes, want 0", changes) }
 }
+
+// Stage 824: child mutation methods reject values that are not bridge Elements.
+func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><main id="root"><div id="existing"></div></main></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	value, err := page.Eval(context.Background(), `(() => {
+		const root = document.getElementById("root");
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		const invalid = [
+			() => root.appendChild(null),
+			() => root.appendChild(undefined),
+			() => root.appendChild("child"),
+			() => root.appendChild(42),
+			() => root.appendChild({}),
+			() => root.removeChild(null),
+			() => root.removeChild(undefined),
+			() => root.removeChild("child"),
+			() => root.removeChild({}),
+		];
+		return invalid.every(expectTypeError) &&
+			root.childElementCount === 1 &&
+			root.firstElementChild.id === "existing";
+	})()`)
+	if err != nil { t.Fatalf("Eval invalid child values: %v", err) }
+	if value != true { t.Fatalf("invalid child argument result = %#v, want true", value) }
+	if changes != 0 { t.Fatalf("invalid child arguments emitted %d changes, want 0", changes) }
+
+	value, err = page.Eval(context.Background(), `(() => {
+		const root = document.getElementById("root");
+		const child = document.createElement("section");
+		child.id = "new-child";
+		const appended = root.appendChild(child);
+		const appendPreservedIdentity = appended === child && root.lastElementChild === child;
+		const removed = root.removeChild(child);
+		return appendPreservedIdentity && removed === child &&
+			root.childElementCount === 1 && document.getElementById("new-child") === null;
+	})()`)
+	if err != nil { t.Fatalf("valid appendChild/removeChild: %v", err) }
+	if value != true { t.Fatalf("valid child operation result = %#v, want true", value) }
+	if changes != 2 { t.Fatalf("valid append/remove emitted %d changes, want 2", changes) }
+}
