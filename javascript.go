@@ -279,19 +279,26 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 			panic(rt.NewTypeError(fmt.Sprintf("%s requires at least %d argument(s)", method, count)))
 		}
 	}
+	requireElementArgument := func(call goja.FunctionCall, index int, method string) *Element {
+		child := b.elementFromValue(call.Argument(index))
+		if child == nil {
+			panic(rt.NewTypeError(fmt.Sprintf("%s argument %d must be an Element", method, index+1)))
+		}
+		return child
+	}
 	object := rt.NewObject()
 	b.elements[element.node] = object
 	b.nodes[object] = element
 
 	if err := object.Set("appendChild", func(call goja.FunctionCall) goja.Value {
 		requireArguments(call, 1, "Element.appendChild")
-		child := b.elementFromValue(call.Argument(0))
+		child := requireElementArgument(call, 0, "Element.appendChild")
 		if err := element.AppendChild(child); err != nil { panic(rt.NewGoError(err)) }
 		return call.Argument(0)
 	}); err != nil { panic(err) }
 	if err := object.Set("removeChild", func(call goja.FunctionCall) goja.Value {
 		requireArguments(call, 1, "Element.removeChild")
-		child := b.elementFromValue(call.Argument(0))
+		child := requireElementArgument(call, 0, "Element.removeChild")
 		if err := element.RemoveChild(child); err != nil { panic(rt.NewGoError(err)) }
 		return call.Argument(0)
 	}); err != nil { panic(err) }
