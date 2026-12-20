@@ -2400,3 +2400,114 @@ func TestPageRedirectLoopFailurePreservesCommittedState(t *testing.T) {
 		t.Fatalf("committed Runtime after redirect-loop failure = %v, err = %v", value, err)
 	}
 }
+
+
+// Stage 800: a newer navigation supersedes an older candidate paused between
+// redirect hops inside a caller-provided CheckRedirect callback.
+func TestPageNewNavigationSupersedesPausedRedirectCallback(t *testing.T) {
+	redirectPolicyEntered := make(chan struct{})
+	releaseRedirectPolicy := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/old":
+			http.Redirect(w, r, "/old-final", http.StatusFound)
+		case "/old-final":
+			w.Header().Set("X-Candidate", "stale")
+			_, _ = io.WriteString(w, `<html><head><title>old candidate</title></head><body><script>document.title = "old executed"</script></body></html>`)
+		case "/new":
+			w.Header().Set("X-Candidate", "current")
+			_, _ = io.WriteString(w, `<html><head><title>new candidate</title></head><body><script>document.title = "new committed"</script></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := &http.Client{
+		Timeout: 5 * time.Second,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if req.URL.Path == "/old-final" {
+				close(redirectPolicyEntered)
+				<-releaseRedirectPolicy
+			}
+			return nil
+		},
+	}
+	browser, err := New(WithHTTPClient(client))
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var callbackMu sync.Mutex
+	requestPaths := make([]string, 0, 2)
+	changeCalls, loadCalls := 0, 0
+	page.OnRequest(func(req *http.Request, _ *http.Response) {
+		callbackMu.Lock()
+		requestPaths = append(requestPaths, req.URL.Path)
+		callbackMu.Unlock()
+	})
+	page.OnChange(func(*Document) {
+		callbackMu.Lock()
+		changeCalls++
+		callbackMu.Unlock()
+	})
+	page.OnLoad(func(*Page) {
+		callbackMu.Lock()
+		loadCalls++
+		callbackMu.Unlock()
+	})
+
+	oldResult := make(chan error, 1)
+	go func() {
+		oldResult <- page.Navigate(context.Background(), server.URL+"/old")
+	}()
+	select {
+	case <-redirectPolicyEntered:
+	case <-time.After(2 * time.Second):
+		close(releaseRedirectPolicy)
+		t.Fatal("older navigation did not enter CheckRedirect")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/new"); err != nil {
+		close(releaseRedirectPolicy)
+		t.Fatalf("Navigate(new): %v", err)
+	}
+	close(releaseRedirectPolicy)
+
+	select {
+	case oldErr := <-oldResult:
+		if oldErr == nil {
+			t.Fatal("older redirect navigation succeeded after being superseded")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("older redirect navigation did not finish after redirect callback was released")
+	}
+
+	if got, err := page.Title(); err != nil || got != "new committed" {
+		t.Fatalf("final title = %q, err = %v; want new committed", got, err)
+	}
+	if got := page.URL(); got != server.URL+"/new" {
+		t.Fatalf("final URL = %q, want %q", got, server.URL+"/new")
+	}
+	if got := page.StatusCode(); got != http.StatusOK {
+		t.Fatalf("final status = %d, want %d", got, http.StatusOK)
+	}
+	if got := page.ResponseHeaders().Get("X-Candidate"); got != "current" {
+		t.Fatalf("final X-Candidate = %q, want current", got)
+	}
+	callbackMu.Lock()
+	defer callbackMu.Unlock()
+	if len(requestPaths) != 1 || requestPaths[0] != "/new" {
+		t.Fatalf("OnRequest paths = %v, want only /new", requestPaths)
+	}
+	if changeCalls != 1 {
+		t.Fatalf("OnChange calls = %d, want 1 for the committed new document", changeCalls)
+	}
+	if loadCalls != 1 {
+		t.Fatalf("OnLoad calls = %d, want 1 for the committed new document", loadCalls)
+	}
+}
