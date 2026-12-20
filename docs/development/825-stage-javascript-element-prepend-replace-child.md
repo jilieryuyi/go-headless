@@ -1,6 +1,6 @@
 # Stage 825 — JavaScript Element prependChild and replaceChild bridge
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 ## Context
 
@@ -35,3 +35,11 @@ The Go Element API already implements `PrependChild` and `ReplaceChild`, includi
 ## Progress log
 
 - 2026-12-20: Confirmed `document.go` already implements Element.PrependChild and Element.ReplaceChild; the JavaScript bridge does not expose either method.
+
+
+## Implementation checkpoint
+
+- Regression tests: [d42c919](https://github.com/jilieryuyi/go-headless/commit/d42c919b6c0970f50fa2f35eca4545eea43e896e) in root page_test.go.
+- JavaScript bridge implementation: [0ffcf7f](https://github.com/jilieryuyi/go-headless/commit/0ffcf7f29ea402b6ffc5fe77679f8cf0ac3ac44b) in javascript.go.
+- Tests cover missing/wrong argument TypeErrors, prepend ordering and return identity, replacement return identity, detached old-child rejection, and exactly two notifications for the successful mutations.
+- Focused/full/race tests and vet have not been run locally. Exact-head Actions result pending; CI remains non-blocking.
