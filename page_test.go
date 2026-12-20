@@ -2960,6 +2960,15 @@ func TestPageNavigatesHTTPErrorStatusDocuments(t *testing.T) {
 		}
 		events = append(events, "request:"+request.URL.Path)
 	})
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		expected, ok := responses[request.URL.Path]
+		if !ok { return }
+		body, readErr := io.ReadAll(response.Body)
+		if readErr != nil { t.Errorf("read independent OnRequest body: %v", readErr) }
+		if !strings.Contains(string(body), expected.marker) {
+			t.Errorf("independent OnRequest body %q does not contain marker %q", body, expected.marker)
+		}
+	})
 	page.OnLoad(func(loaded *Page) {
 		title, titleErr := loaded.Title()
 		if titleErr != nil {
