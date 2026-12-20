@@ -1,6 +1,6 @@
 # Stage 807 — OnRequest request metadata isolation
 
-**Status: planned**
+**Status: implementation committed; verification pending**
 
 ## Context
 
@@ -15,8 +15,8 @@ Stage 805 and 806 isolated mutable response metadata between OnRequest observers
 
 ## Acceptance criteria
 
-- [ ] First observer mutates request TransferEncoding, Form, and PostForm; second observer sees original values.
-- [ ] The original request retained by the RoundTripper remains unchanged.
+- [x] First observer mutates request TransferEncoding, Form, and PostForm; second observer sees original values.
+- [x] The original request retained by the RoundTripper remains unchanged.
 - [ ] URL, Header, and Trailer isolation from Request.Clone remains intact.
 - [ ] Run focused/full/race tests and vet where available; record exact-head CI, but do not block subsequent work on queued/failed/missing CI.
 
@@ -28,3 +28,9 @@ Stage 805 and 806 isolated mutable response metadata between OnRequest observers
 ## Progress log
 
 - 2026-12-20: planned after auditing notifyRequest. Request.Clone covers URL, Header, and Trailer, but TransferEncoding, Form, and PostForm are shallow-copied.
+### Implementation checkpoint
+
+- Test commit: b9343d12cac9650261744108560afc9671e8bb2b (root page_test.go).
+- Implementation commit: 4738385d81d2991f7bd875a456a1e7d23e35b5fc (page.go).
+- Request snapshots now independently copy TransferEncoding and deep-copy Form/PostForm maps and their value slices; URL, Header, and Trailer remain covered by Request.Clone.
+- Exact-head Actions lookup returned no runs and combined status returned no checks. Local Go tests/race/vet remain unrun; no passing result is claimed.
