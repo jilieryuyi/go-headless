@@ -9620,10 +9620,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 811 — OnRequest callback panic reporting and isolation
 
-**Status: planned**
+**Status: implementation and regression tests committed; verification pending**
 
-- [ ] Add opt-in OnRequestError reporting for recovered observer panics.
-- [ ] Continue later observers only when an error handler is registered; preserve default panic propagation otherwise.
-- [ ] Snapshot error handlers at dispatch start and add colocated tests in root page_test.go.
+- [x] Add opt-in OnRequestError reporting for recovered observer panics.
+- [x] Continue later observers only when an error handler is registered; preserve default panic propagation otherwise.
+- [x] Snapshot error handlers at dispatch start and add colocated tests in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 - Detailed plan: [811-stage-onrequest-panic-error-isolation.md](development/811-stage-onrequest-panic-error-isolation.md).
+
+### Stage 811 implementation checkpoint
+
+- Implementation: [de8a0ba](https://github.com/jilieryuyi/go-headless/commit/de8a0ba76aa4f6ca95ec2c912afb319c2277f7f7); regression tests: [0adb3ad](https://github.com/jilieryuyi/go-headless/commit/0adb3ad712b1e32047b9a2f4099bc2f624bd671b).
+- Tests cover opt-in panic reporting and continuation, default panic propagation, handler snapshot semantics, and error-handler panic propagation.
+- Verification pending; CI remains non-blocking.
