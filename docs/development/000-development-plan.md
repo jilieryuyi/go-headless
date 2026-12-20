@@ -7800,3 +7800,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify nested navigation commits and outer navigation reports superseded.
 - Implementation commit: 9f32cf17d48ac57025a9b6009b53ae36743b190e; test commit: 9736c53b9361cbe41c4069dc169b02963d1018ce.
 - Verification pending; CI remains non-blocking.
+
+### Stage 813 — Isolate request snapshots between OnRequestError handlers
+
+- [x] Plan archived in 813-stage-onrequest-error-request-snapshot-isolation.md.
+- [x] Add shared `cloneRequestSnapshot` helper for OnRequest observers and OnRequestError handlers.
+- [x] Give every error handler independent URL/Header/TransferEncoding/Form/PostForm/MultipartForm metadata.
+- [x] Add colocated regression coverage in root page_test.go.
+- Implementation commit: 9f1de2f9246b8a0fc84ca8f1e6dc61e887950354; test commit: 59432055d34a78b8e2fb72ee6eda40158d562221.
+- Verification pending; CI remains non-blocking.
