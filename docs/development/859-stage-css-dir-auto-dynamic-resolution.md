@@ -45,3 +45,6 @@ After the Go 1.23 root-package compile fixes, Ubuntu Actions run [50689429797](h
 
 
 - Exact-head Actions run [50691091492](https://github.com/jilieryuyi/go-headless/actions/runs/50691091492) is still in progress on commit `44e08e27169ea8fc8e5d947a93f60305243e368a`; Ubuntu, macOS, and Windows test steps had started, with vet steps not yet reached at last inspection. This is pending evidence, not a pass or failure.
+
+
+- Exact-head run [50691091492](https://github.com/jilieryuyi/go-headless/actions/runs/50691091492) completed with failure on Ubuntu, macOS, and Windows. All three root-package runs failed before vet: (1) `TestPageLoadsExternalScriptsThroughOnRequest` observed an empty URL.Path for the root URL rather than `/`; (2) `TestPageJavaScriptExecutionHonorsContextCancellation` incorrectly expected a nil Document although NewPage installs an initial empty Document; (3) `TestPageOnLoadNavigationStopsStaleCallbackBatch` deadlocked by re-entering the same sync.Once from synchronous OnLoad dispatch and hit the 10-minute test timeout. No CSS-specific failing test appeared in the logs, and the JS/subpackages passed, but the full repository suite did not pass. These root navigation issues are handled under Stage 865; Stage 859 remains pending full-suite verification.
