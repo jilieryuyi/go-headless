@@ -105,3 +105,8 @@ The metadata classifier marks resolution-phase negative cases UNSUPPORTED becaus
 ## Async completion error truthiness (Stage 861)
 
 The bounded `$DONE(error)` callback uses JavaScript truthiness: omitted/undefined, null, false, numeric zero, and the empty string complete successfully; truthy strings and objects (including Error instances) fail the case. Duplicate calls still fail, and the check occurs after the existing Promise-job checkpoint. This is a narrow completion-protocol correction, not full upstream async harness support.
+
+
+## Early-phase negative diagnostics (Stage 862)
+
+Test262 `negative.phase: early` is accepted and checked through the same structured `*CompilerSyntaxError` diagnostic bridge as `parse` negatives. This reflects the current compiler's diagnostic granularity: it does not yet distinguish parser syntax errors from all ECMAScript early errors. Resolution-phase and unknown negative phases remain unsupported; this bounded mapping is not complete early-error conformance.
