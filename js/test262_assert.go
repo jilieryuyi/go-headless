@@ -1,0 +1,68 @@
+package goja
+
+// test262BuiltinInclude returns the project-maintained, deliberately bounded
+// source for a well-known Test262 include. Caller-provided sources take
+// precedence in the executor.
+func test262BuiltinInclude(name string) (string, bool) {
+	if name != "assert.js" {
+		return "", false
+	}
+	return test262AssertSource, true
+}
+
+const test262AssertSource = `
+// Project-maintained synchronous subset of Test262 harness assert.js.
+var assert = function assert(condition, message) {
+    if (!condition) {
+        throw new Error(message === undefined ? "Test262 assertion failed" : String(message));
+    }
+};
+assert.fail = function fail(message) {
+    throw new Error(message === undefined ? "Test262 assertion failed" : String(message));
+};
+assert.sameValue = function sameValue(actual, expected, message) {
+    if (!Object.is(actual, expected)) {
+        throw new Error(message === undefined ? "Expected SameValue equality" : String(message));
+    }
+};
+assert.notSameValue = function notSameValue(actual, unexpected, message) {
+    if (Object.is(actual, unexpected)) {
+        throw new Error(message === undefined ? "Expected values to differ" : String(message));
+    }
+};
+assert.throws = function throws(expectedError, callback, message) {
+    if (typeof expectedError !== "function") {
+        throw new TypeError("assert.throws expectedError must be a constructor");
+    }
+    if (typeof callback !== "function") {
+        throw new TypeError("assert.throws callback must be callable");
+    }
+    var thrown = false;
+    var thrownValue;
+    try {
+        callback();
+    } catch (error) {
+        thrown = true;
+        thrownValue = error;
+    }
+    if (!thrown) {
+        throw new Error(message === undefined ? "Expected callback to throw" : String(message));
+    }
+    if (!(thrownValue instanceof expectedError)) {
+        throw new Error(message === undefined ? "Thrown value has an unexpected error type" : String(message));
+    }
+    return thrownValue;
+};
+assert.compareArray = function compareArray(actual, expected, message) {
+    if (actual === null || expected === null ||
+        actual === undefined || expected === undefined ||
+        actual.length !== expected.length) {
+        throw new Error(message === undefined ? "Array lengths differ" : String(message));
+    }
+    for (var i = 0; i < actual.length; i++) {
+        if (!Object.is(actual[i], expected[i])) {
+            throw new Error(message === undefined ? "Array values differ at index " + i : String(message));
+        }
+    }
+};
+`
