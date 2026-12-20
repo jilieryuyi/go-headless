@@ -3957,7 +3957,10 @@ func TestPageEvalClassListAndClassNameStaySynchronized(t *testing.T) {
 		const removed = el.className === "beta delta";
 		list.toggle("epsilon");
 		const toggled = el.className === "beta delta epsilon";
-		stable && reflected && added && removed && toggled &&
+		const undefinedForce = list.toggle("epsilon", undefined) === false &&
+			!list.contains("epsilon");
+		list.toggle("epsilon");
+		stable && reflected && added && removed && toggled && undefinedForce &&
 			list.length === 3 && list.item(0) === "beta";
 	`)
 	if err != nil { t.Fatalf("Eval classList synchronization: %v", err) }
