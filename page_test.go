@@ -3263,3 +3263,37 @@ func TestPageOnRequestMultipartFormSnapshotsAreIsolated(t *testing.T) {
 	if got := originalRequest.MultipartForm.File["upload"][0].Filename; got != "original.txt" { t.Errorf("transport Filename = %q", got) }
 	if got := originalRequest.MultipartForm.File["upload"][0].Header.Get("Content-Type"); got != "application/octet-stream" { t.Errorf("transport Content-Type = %q", got) }
 }
+
+// Stage 810: a reentrant newer navigation stops the superseded request dispatch.
+func TestPageOnRequestReentrantNavigationSupersedesDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = fmt.Fprintf(w, `<html><head><title>%s</title></head><body>ok</body></html>`, strings.TrimPrefix(r.URL.Path, "/"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var events []string
+	var navigateOnce sync.Once
+	var nestedErr error
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		events = append(events, "first:"+request.URL.Path)
+		navigateOnce.Do(func() { nestedErr = page.Navigate(context.Background(), server.URL+"/new") })
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		events = append(events, "second:"+request.URL.Path)
+	})
+
+	outerErr := page.Navigate(context.Background(), server.URL+"/old")
+	if nestedErr != nil { t.Fatalf("nested Navigate: %v", nestedErr) }
+	if outerErr == nil || !strings.Contains(outerErr.Error(), "navigation superseded by a newer navigation") {
+		t.Fatalf("outer Navigate error = %v, want superseded navigation error", outerErr)
+	}
+	wantEvents := []string{"first:/old", "first:/new", "second:/new"}
+	if fmt.Sprint(events) != fmt.Sprint(wantEvents) { t.Fatalf("callback events = %v, want %v", events, wantEvents) }
+	if got, err := page.Title(); err != nil || got != "new" { t.Fatalf("Title() = %q, err = %v; want new", got, err) }
+	if got := page.URL(); got != server.URL+"/new" { t.Errorf("URL() = %q, want %q", got, server.URL+"/new") }
+}
