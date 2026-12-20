@@ -8331,5 +8331,5 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 
 - [x] Archive the Stage 865 plan before implementation: [865-stage-navigation-callback-regressions.md](865-stage-navigation-callback-regressions.md).
 - [ ] Normalize root request paths in cloned OnRequest snapshots; fix cancellation and reentrant OnLoad regression tests.
-- [ ] Preserve synchronous callback/reentrant navigation semantics and document Stage 859 CI evidence.
+- [x] Preserve synchronous callback/reentrant navigation semantics and document Stage 859 CI evidence.
 - [ ] Verify focused root tests and exact-head cross-platform CI; CI remains non-blocking.
