@@ -9298,3 +9298,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Actions status pending; CI queue/failure does not block subsequent work.
 - Regression commits: [ad63110](https://github.com/jilieryuyi/go-headless/commit/ad6311077b4ca41a684175fb946a7be742a75704), [9c8c3ce](https://github.com/jilieryuyi/go-headless/commit/9c8c3ce08cbbf84c42e49a77f2fba511771879ee).
 - Detailed plan: [794-stage-page-eval-navigation-concurrency.md](development/794-stage-page-eval-navigation-concurrency.md).
+
+### Stage 794 progress update
+
+- Finalized concurrency ordering: the replacement HTTP response is delivered while Eval still holds `jsMu`; navigation can prepare its candidate but must wait for Runtime release before committing.
+- Added a context watcher start signal and retained the old-document mutation assertion; no timing-only assertion is used to decide whether navigation and callback dispatch win their post-unlock race.
+- Final regression test commit: [d70f23f](https://github.com/jilieryuyi/go-headless/commit/d70f23f31a1fdb2ef54e5561619fb0287aca39af).
+- Exact-head Actions run [50557186261](https://github.com/jilieryuyi/go-headless/actions/runs/50557186261) is queued; local tests/race/vet remain unrun.
+- Detailed archive: [794-stage-page-eval-navigation-concurrency.md](development/794-stage-page-eval-navigation-concurrency.md).
