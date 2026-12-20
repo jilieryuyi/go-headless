@@ -8215,3 +8215,14 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Document the bounded Realm host surface and unsupported full-Realm semantics.
 - [ ] Focused/full/race/vet and exact-head CI verification pending; CI is non-blocking.
 - Detailed plan: [854-stage-test262-realm-creation.md](854-stage-test262-realm-creation.md).
+
+### Stage 855 — Bounded async Test262 `$DONE` execution
+
+- [x] Archive Stage 855 before implementation.
+- [x] Install per-case `$DONE` only for `async` classic scripts.
+- [x] Validate exactly-once completion and fail on missing completion or `$DONE(error)`.
+- [x] Execute Promise-driven async cases using the existing Runtime job checkpoint; no browser task loop is introduced.
+- [x] Add colocated tests for fulfilled/nested Promise jobs, missing/duplicate completion, error completion, and synchronous isolation.
+- [x] Document that timers, tasks, agents, async harness helpers, and full upstream async semantics remain unsupported.
+- [ ] Focused/full/race/vet and exact-head CI verification pending; CI remains non-blocking.
+- Detailed plan: [855-stage-test262-async-done.md](855-stage-test262-async-done.md).
