@@ -3300,3 +3300,85 @@ func TestPageOnRequestReentrantNavigationSupersedesDispatch(t *testing.T) {
 	if got, err := page.Title(); err != nil || got != "new" { t.Fatalf("Title() = %q, err = %v; want new", got, err) }
 	if got := page.URL(); got != server.URL+"/new" { t.Errorf("URL() = %q, want %q", got, server.URL+"/new") }
 }
+
+// Stage 811: OnRequest panics are reported and isolated only when opted in.
+func TestPageOnRequestPanicReportingContinuesDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><head><title>panic handling</title></head><body>ok</body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var observers []string
+	var reported []string
+	lateHandlerCalls := 0
+	page.OnRequest(func(*http.Request, *http.Response) {
+		observers = append(observers, "panic-one")
+		panic("observer failure one")
+	})
+	page.OnRequest(func(*http.Request, *http.Response) {
+		observers = append(observers, "panic-two")
+		panic("observer failure two")
+	})
+	page.OnRequest(func(*http.Request, *http.Response) { observers = append(observers, "after-panics") })
+	page.OnRequestError(func(request *http.Request, callbackErr error) {
+		reported = append(reported, request.URL.Path+":"+callbackErr.Error())
+		if len(reported) == 1 {
+			page.OnRequestError(func(*http.Request, error) { lateHandlerCalls++ })
+		}
+	})
+
+	if err := page.Navigate(context.Background(), server.URL+"/panic"); err != nil { t.Fatalf("Navigate: %v", err) }
+	wantObservers := []string{"panic-one", "panic-two", "after-panics"}
+	if fmt.Sprint(observers) != fmt.Sprint(wantObservers) { t.Fatalf("observers = %v, want %v", observers, wantObservers) }
+	if len(reported) != 2 { t.Fatalf("reported panic count = %d, want 2: %v", len(reported), reported) }
+	for _, message := range reported {
+		if !strings.Contains(message, "/panic:goheadless: OnRequest callback panicked:") { t.Errorf("reported error lacks request context: %q", message) }
+	}
+	if lateHandlerCalls != 0 { t.Errorf("late error handler calls = %d, want 0 for current dispatch", lateHandlerCalls) }
+}
+
+func TestPageOnRequestPanicPropagatesWithoutErrorHandler(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><head><title>panic propagation</title></head><body>ok</body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.OnRequest(func(*http.Request, *http.Response) { panic("unhandled observer panic") })
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		_ = page.Navigate(context.Background(), server.URL+"/panic")
+	}()
+	if recovered != "unhandled observer panic" { t.Fatalf("recovered panic = %v, want original panic value", recovered) }
+}
+
+func TestPageOnRequestErrorHandlerPanicPropagates(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><head><title>error handler panic</title></head><body>ok</body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.OnRequest(func(*http.Request, *http.Response) { panic("observer panic") })
+	page.OnRequestError(func(*http.Request, error) { panic("error handler panic") })
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		_ = page.Navigate(context.Background(), server.URL+"/panic")
+	}()
+	if recovered != "error handler panic" { t.Fatalf("recovered panic = %v, want error handler panic", recovered) }
+}
