@@ -486,7 +486,7 @@ func TestExecuteTest262AsyncDoneUsesJavaScriptTruthyErrorSemantics(t *testing.T)
 func TestExecuteTest262EarlyNegativeUsesStructuredCompilerDiagnostic(t *testing.T) {
 	tc := readyTest262Case(
 		"language/negative-early/duplicate-lexical.js",
-		`const = ;`,
+		`let value; let value;`,
 		test262Metadata{Negative: &test262Negative{Phase: "early", Type: "SyntaxError"}},
 	)
 	got := executeTest262Case(tc, test262ExecutionOptions{})
