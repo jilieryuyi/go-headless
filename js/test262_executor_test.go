@@ -545,3 +545,24 @@ func TestExecuteTest262ParseNegativeMatchesOnlyTestSourceAfterHarness(t *testing
 		t.Fatalf("valid harness followed by expected test-source SyntaxError = %#v, want PASS", got)
 	}
 }
+
+
+func TestExecuteTest262OnlyStrictAppliesStrictThisBinding(t *testing.T) {
+	tc := readyTest262Case("language/strict/only-strict-this.js",
+		`function plainCallThis() { return this; } if (plainCallThis() !== undefined) throw new Error("onlyStrict did not apply strict this binding");`,
+		test262Metadata{Flags: []string{"onlyStrict"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Passed {
+		t.Fatalf("onlyStrict execution did not use strict mode: %#v", got)
+	}
+}
+
+func TestExecuteTest262NoStrictKeepsSloppyThisBinding(t *testing.T) {
+	tc := readyTest262Case("language/strict/no-strict-this.js",
+		`function plainCallThis() { return this; } if (plainCallThis() !== globalThis) throw new Error("noStrict did not preserve sloppy this binding");`,
+		test262Metadata{Flags: []string{"noStrict"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Passed {
+		t.Fatalf("noStrict execution did not use non-strict mode: %#v", got)
+	}
+}
