@@ -4365,3 +4365,53 @@ func TestPageEvalElementIDAndClassNameAccessors(t *testing.T) {
 	if value != true { t.Fatalf("id/className result = %#v, want true", value) }
 	if changes != 4 { t.Fatalf("id/className operations emitted %d changes, want 4", changes) }
 }
+
+ // Stage 834: a document retained across navigation must be detached from the active Page.
+func TestPageDetachedDocumentDoesNotAffectActiveLifecycle(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/first":
+			_, _ = w.Write([]byte(`<html><body><p id="target">first</p></body></html>`))
+		case "/second":
+			_, _ = w.Write([]byte(`<html><body><p id="target">second</p></body></html>`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	oldDocument := page.Document()
+	if oldDocument == nil { t.Fatal("first navigation did not install a document") }
+
+	changes := 0
+	page.OnChange(func(document *Document) {
+		changes++
+		if document != page.Document() { t.Error("active Page notified an observer with a detached document") }
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil { t.Fatal(err) }
+	activeDocument := page.Document()
+	if activeDocument == nil || activeDocument == oldDocument { t.Fatal("navigation did not replace the active document") }
+	if changes != 0 { t.Fatalf("navigation emitted %d mutation notifications, want 0", changes) }
+
+	oldTarget := oldDocument.GetElementByID("target")
+	if oldTarget == nil { t.Fatal("detached document lost its existing DOM tree") }
+	if err := oldTarget.SetTextContent("detached mutation"); err != nil { t.Fatalf("mutate detached document: %v", err) }
+	if changes != 0 { t.Fatalf("detached mutation emitted %d active-page notifications, want 0", changes) }
+	if got := oldDocument.GetElementByID("target").TextContent(); got != "detached mutation" {
+		t.Fatalf("detached document text = %q, want detached mutation", got)
+	}
+	if got := activeDocument.GetElementByID("target").TextContent(); got != "second" {
+		t.Fatalf("active document text = %q, want second", got)
+	}
+
+	if err := activeDocument.GetElementByID("target").SetTextContent("active mutation"); err != nil {
+		t.Fatalf("mutate active document: %v", err)
+	}
+	if changes != 1 { t.Fatalf("active mutation notifications = %d, want 1", changes) }
+}
