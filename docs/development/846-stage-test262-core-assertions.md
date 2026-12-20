@@ -8,7 +8,7 @@ Add a small, explicit synchronous assertion layer for Test262-style scripts. Ass
 
 ## Scope
 
-- [ ] Inspect existing Runtime value equality, callable invocation, and Error construction APIs.
+- [x] Inspect existing Runtime value equality, callable invocation, and Error construction APIs.
 - [x] Define a project-owned core assertion source with a documented, stable include key.
 - [x] Implement callable `assert(condition, message)` and `assert.fail(message)`.
 - [x] Implement `assert.sameValue` and `assert.notSameValue` using ECMAScript SameValue semantics (including NaN and signed zero).
@@ -16,7 +16,7 @@ Add a small, explicit synchronous assertion layer for Test262-style scripts. Ass
 - [x] Implement `assert.compareArray(actual, expected, message)` with length and element SameValue checks.
 - [x] Add colocated tests for success and failure paths, NaN, signed zero, thrown and non-thrown callbacks, wrong error constructors, and array mismatches.
 - [x] Integrate the core include as an explicit built-in fallback without overriding caller-supplied include source.
-- [ ] Document async assertions, modules, agents, and full upstream harness behavior as unsupported until separately implemented.
+- [x] Document async assertions, modules, agents, and full upstream harness behavior as unsupported until separately implemented.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 
 ## Design constraints
