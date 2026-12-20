@@ -10377,3 +10377,12 @@ The bounded assertion include now exposes `_isSameValue`, `_toString`, and `_for
 Exact-head Actions [50694931955](https://github.com/jilieryuyi/go-headless/actions/runs/50694931955) is queued for `b233174400bffdab3ad618c2713b81fc2331bcbb`; local Go test/race/vet execution was unavailable. CI does not block the next stage.
 
 Detailed plan: [Stage 870](development/870-stage-test262-assertion-formatting.md).
+
+
+## Stage 871 — Align Test262 throws assertion diagnostics
+
+**Status: plan archived; implementation pending.**
+
+Align the built-in exact-constructor `assert.throws` failure messages with the pinned Test262 harness for primitive throws, different or same-name constructors, and callbacks that do not throw. Retain the existing project-specific return-value extension.
+
+Detailed plan: [Stage 871](development/871-stage-test262-throws-diagnostics.md).
