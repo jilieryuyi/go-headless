@@ -10143,3 +10143,13 @@ Detailed record: [Stage 841 — Bounded synchronous Test262 execution](developme
 - [ ] Add pinned-suite discovery and harness loading in a later stage.
 
 Detailed record: [Stage 842 — Deterministic Test262 suite reporting](development/842-stage-test262-suite-reporting.md).
+
+
+### Test262 execution increments (Stages 841–844)
+
+- [x] Bounded synchronous execution adapter with isolated Runtime per case and negative parse/runtime checks (Stage 841).
+- [x] Deterministic serial suite runner with duplicate-ID rejection and PASS/FAIL/SKIP/UNSUPPORTED reporting (Stage 842).
+- [x] Filesystem discovery of `.js` cases with stable relative IDs and harness directory exclusion (Stage 843).
+- [x] Explicit, path-validated harness include source loading compatible with the executor (Stage 844).
+- [ ] Add the Test262 `$262` host object and spec-defined harness environment in bounded, independently tested increments; current implementation does not claim this compatibility.
+- [ ] Run focused/full/race/vet verification and record exact-head CI results; validation remains pending and does not block further development.
