@@ -135,3 +135,8 @@ Focused executor regressions verify that `onlyStrict` enables strict script sema
 ## Core assertion semantic alignment (Stage 869)
 
 The built-in synchronous assertion subset now follows key observable rules from the pinned upstream `harness/assert.js`: callable `assert` accepts only the boolean value `true` (not arbitrary truthy values); `assert.throws` checks the thrown object's exact `constructor` rather than accepting subclasses through `instanceof`; and `assert.compareArray` rejects primitive inputs before comparing array-like lengths and SameValue elements. The built-in subset also exposes the bounded helpers `compareArray`, `isNegativeZero`, and `isPrimitive`. Project-specific `throwsValue` and `throwsInstanceOf` remain available. This is targeted semantic alignment, not a complete upstream harness implementation.
+
+
+## Assertion formatting helpers (Stage 870)
+
+The bounded built-in `assert.js` now also exposes `assert._isSameValue`, `assert._formatIdentityFreeValue`, and `assert._toString`. SameValue and compareArray failures include formatted values and the pinned harness's diagnostic shape; formatting handles negative zero, BigInt, Symbols, and objects whose string conversion throws a TypeError. These helpers are maintained against the pinned harness revision and remain a deliberately bounded subset. The project-specific `assert.throws` return-value behavior is retained for compatibility with existing callers.
