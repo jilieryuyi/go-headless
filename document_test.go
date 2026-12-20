@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dop251/goja"
+	"github.com/jilieryuyi/go-headless/js"
 
 	xhtml "golang.org/x/net/html"
 )
