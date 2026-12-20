@@ -48,3 +48,9 @@ These are independent repair targets; CI failure is recorded evidence, not a rea
 ## Verification record
 
 No local Go command has been run in this environment. Starting exact-head CI run [50589859989](https://github.com/jilieryuyi/go-headless/actions/runs/50589859989) failed on all three operating systems. The first repair run [50637145073](https://github.com/jilieryuyi/go-headless/actions/runs/50637145073) exposed a malformed declaration in `page_test.go`; that literal escaped newline has been corrected in commit `b861763c5f496db4c759471bc44e2bb7ba0c1f89`. A new exact-head run is awaited. Verification of this stage remains pending.
+
+## Additional follow-up (after Stage 854)
+
+- Exact-head run [50688467153](https://github.com/jilieryuyi/go-headless/actions/runs/50688467153) failed on Linux, macOS, and Windows before the root package tests could compile. The Go compiler identified another literal `\\nfunc` sequence in the comment immediately before `TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad` in `page_test.go`.
+- [x] Replaced that literal escape with a real line break in commit `9de2beb254dc424dafbbeb1e8e1f6e70955f1137`.
+- [ ] Re-run exact-head CI and record whether further root-package setup errors remain. This repair is independent of Stage 854/855 and does not block their implementation.
