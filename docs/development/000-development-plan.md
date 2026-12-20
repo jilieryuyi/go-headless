@@ -8281,3 +8281,6 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Align classifier results with executor UNSUPPORTED behavior for resolution-negative, async-negative, module, and raw-with-includes cases.
 - [x] Add colocated metadata regressions and document the support boundary.
 - [ ] Verify focused JS tests and exact-head CI; CI is non-blocking.
+
+- Stage 859 follow-up: `TestCSSDirAutoLiveCommentAndNonElementBoundaries` had one attached-node fixture; fixed by detaching the RTL candidate before reparenting in a488ab51bba3a536ef9c2153d280fe0721d0650c. Exact-head CI pending.
+- Stage 860 follow-up: CI exposed a duplicate async-negative classifier reason when async was already unsupported; adjusted to emit the structural reason only when async capability is declared, commit c0e77068e85d2fd980ca0636ce1d9fb2a7679359. Exact-head CI pending.
