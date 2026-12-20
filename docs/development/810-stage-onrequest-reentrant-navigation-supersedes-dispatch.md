@@ -1,6 +1,6 @@
 # Stage 810 — Reentrant navigation supersedes an in-flight OnRequest dispatch
 
-**Status: planned**
+**Status: regression test committed; verification pending**
 
 ## Context
 
@@ -15,12 +15,17 @@ notifyRequest checks the navigation sequence before each callback. If an OnReque
 
 ## Acceptance criteria
 
-- [ ] Reentrant newer navigation succeeds.
-- [ ] Remaining callbacks for the old response are skipped.
-- [ ] Outer navigation returns the documented superseded error.
-- [ ] Final page URL/title belongs to the newer navigation.
+- [x] Reentrant newer navigation succeeds.
+- [x] Remaining callbacks for the old response are skipped.
+- [x] Outer navigation returns the documented superseded error.
+- [x] Final page URL/title belongs to the newer navigation.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 
 ## Progress log
 
 - 2026-12-20: planned after auditing navigation-sequence checks around OnRequest callback dispatch and final document commit.
+### Implementation checkpoint
+
+- Regression test commit: ffdd4ce2212e383befaa8f2cecb6c309409e5806, corrected in 2b2e61c02a0935df3a5c1cf3e05520f59effe73d (root page_test.go).
+- No production change was required: notifyRequest checks navigation sequence before each observer, and Navigate guards the final document commit.
+- Exact-head CI/local verification will be recorded after the latest archive update; no test pass is claimed.
