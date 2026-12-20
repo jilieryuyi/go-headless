@@ -7468,3 +7468,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Verify exact-head Actions and update status; queued/failed CI does not block subsequent development.
 - Test commit: [5ffec39](https://github.com/jilieryuyi/go-headless/commit/5ffec393c3f3aedae81ecd9eb1275b1d53938678).
 - Detailed plan: [791-stage-page-eval-stale-notification-batch.md](development/791-stage-page-eval-stale-notification-batch.md).
+
+## Stage 792 — Page.Eval cancellation boundaries and Runtime recovery
+
+**Status: regression tests committed; exact-head verification pending**
+
+- [x] Add `TestPageEvalPreCanceledContextDoesNotExecuteScript`: a pre-canceled context does not run JavaScript or emit OnChange, and a subsequent Eval succeeds.
+- [x] Add `TestPageEvalRuntimeRecoversAfterContextCancellation`: interrupt an active infinite script after a DOM mutation, then verify the same persistent Runtime can execute a later script and mutate the document.
+- [x] Keep both Page/Eval tests in root `page_test.go`, beside `page.go`.
+- [ ] Focused/race/full CGO-disabled tests and vet are pending; no local Go runtime available through the current connector path.
+- [ ] Exact-head Actions status to be checked and archived; CI queue/failure does not block continued development.
+- Regression tests: [5275bca](https://github.com/jilieryuyi/go-headless/commit/5275bca2e80160a9d57b9f87f8c38e3a433f2925).
+- Detailed plan: [792-stage-page-eval-cancellation-runtime-recovery.md](development/792-stage-page-eval-cancellation-runtime-recovery.md).
