@@ -120,3 +120,8 @@ The bounded `$262.createRealm()` host bridge returns values from child-Realm `ev
 ## Strictness flag validation (Stage 864)
 
 The metadata classifier and executor reject cases declaring both `onlyStrict` and `noStrict`. These flags are mutually exclusive; accepting both would otherwise make the resulting strictness depend on metadata ordering. Either flag alone remains supported when the caller advertises that flag capability. The default mode is unchanged.
+
+
+## Harness/test compilation isolation (Stage 866)
+
+Baseline and declared harness includes are compiled as a separate prelude Program and executed in the same per-case Runtime before the test source is compiled and executed. A syntax error in an include is reported as a harness failure and cannot satisfy a test's expected parse/early SyntaxError. The test's negative diagnostic is matched only against compilation of the test body. This preserves shared global state and include order while keeping the harness and test as distinct scripts; it is not a complete model of every upstream harness execution detail.
