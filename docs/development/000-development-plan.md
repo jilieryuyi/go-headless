@@ -7855,3 +7855,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify cyclic and cross-document insertions fail atomically without notifications.
 - Regression test commit: 0e2d520bf08f93548699728754783df108badb0a.
 - No production change required; verification pending and CI remains non-blocking.
+
+### Stage 819 — No-op DOM mutations and DOMTokenList semantics
+
+- [x] Plan archived in 819-stage-noop-dom-mutations-and-token-list.md.
+- [x] Avoid notifications for unchanged text-node content and equivalent serialized innerHTML.
+- [x] Avoid DOMTokenList Add/Remove rewrites when token membership does not change.
+- [x] Preserve original class attribute formatting on no-op operations and keep invalid token batches atomic.
+- Test commit: 31b6ff1d1803c47979aaf513946dee6e531c9a90.
+- Production fix: e5da9bf3406321ffe05f7e27b2400a4e3f9f56e0.
+- Verification pending; CI remains non-blocking.
