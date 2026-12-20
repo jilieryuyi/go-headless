@@ -25,16 +25,30 @@ type test262ExecutionResult struct {
 }
 
 type test262AsyncCompletion struct {
-	called    bool
-	duplicate bool
-	err       Value
+	called              bool
+	duplicate           bool
+	err                 Value
+	unhandledRejections map[*Promise]Value
 }
 
 // installTest262Done installs the per-case completion callback used by the
 // bounded async Test262 adapter. Runtime.leave drains Promise jobs before the
 // caller observes the execution result.
 func installTest262Done(r *Runtime) (*test262AsyncCompletion, error) {
-	completion := &test262AsyncCompletion{}
+	completion := &test262AsyncCompletion{
+		unhandledRejections: make(map[*Promise]Value),
+	}
+	r.promiseRejectionTracker = func(promise *Promise, operation PromiseRejectionOperation) {
+		if promise == nil {
+			return
+		}
+		switch operation {
+		case PromiseRejectionReject:
+			completion.unhandledRejections[promise] = promise.Result()
+		case PromiseRejectionHandle:
+			delete(completion.unhandledRejections, promise)
+		}
+	}
 	done := r.newNativeFunc(func(call FunctionCall) Value {
 		if completion.called {
 			completion.duplicate = true
@@ -210,6 +224,9 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 			return result
 		case completion.err != nil:
 			result.Reason = "$DONE called with error: " + completion.err.String()
+			return result
+		case len(completion.unhandledRejections) != 0:
+			result.Reason = fmt.Sprintf("async test left %d unhandled Promise rejection(s) after the Promise-job checkpoint", len(completion.unhandledRejections))
 			return result
 		}
 	}
