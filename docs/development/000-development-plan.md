@@ -8299,3 +8299,11 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Apply JavaScript truthiness to the optional `$DONE(error)` argument, preserving exactly-once completion.
 - [x] Add colocated falsy/truthy completion-argument regressions in `js/test262_executor_test.go`.
 - [x] Document the bounded completion rule; exact-head CI verification pending and non-blocking.
+
+
+### Stage 862 — Support Test262 early-phase negative diagnostics
+
+- [x] Archive the Stage 862 plan before implementation: [862-stage-test262-early-negative-phase.md](862-stage-test262-early-negative-phase.md).
+- [ ] Classify `negative.phase: early` as supported and match it through structured compiler SyntaxError diagnostics.
+- [ ] Add colocated classifier/executor regressions and document the bounded diagnostic mapping.
+- [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
