@@ -30153,6 +30153,7 @@ func TestCSSDirAutoLiveCommentAndNonElementBoundaries(t *testing.T) {
 		Attr: []xhtml.Attribute{{Key: "dir", Val: "ltr"}},
 	}
 	auto.InsertBefore(boundary, rtl)
+	auto.RemoveChild(rtl)
 	boundary.AppendChild(rtl)
 	require(":dir(ltr)", auto, true)
 	boundary.Attr[0].Val = "invalid"
