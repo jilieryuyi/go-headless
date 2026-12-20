@@ -263,16 +263,23 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	if element == nil || element.node == nil { return goja.Null() }
 	if existing := b.elements[element.node]; existing != nil { return existing }
 	rt := b.runtime
+	requireArguments := func(call goja.FunctionCall, count int, method string) {
+		if len(call.Arguments) < count {
+			panic(rt.NewTypeError("%s requires at least %d argument(s)", method, count))
+		}
+	}
 	object := rt.NewObject()
 	b.elements[element.node] = object
 	b.nodes[object] = element
 
 	if err := object.Set("appendChild", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.appendChild")
 		child := b.elementFromValue(call.Argument(0))
 		if err := element.AppendChild(child); err != nil { panic(rt.NewGoError(err)) }
 		return call.Argument(0)
 	}); err != nil { panic(err) }
 	if err := object.Set("removeChild", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.removeChild")
 		child := b.elementFromValue(call.Argument(0))
 		if err := element.RemoveChild(child); err != nil { panic(rt.NewGoError(err)) }
 		return call.Argument(0)
@@ -283,38 +290,46 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	}); err != nil { panic(err) }
 
 	if err := object.Set("getAttribute", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.getAttribute")
 		value, ok := element.GetAttribute(call.Argument(0).String())
 		if !ok { return goja.Null() }
 		return rt.ToValue(value)
 	}); err != nil { panic(err) }
 	if err := object.Set("hasAttribute", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.hasAttribute")
 		_, ok := element.GetAttribute(call.Argument(0).String())
 		return rt.ToValue(ok)
 	}); err != nil { panic(err) }
 	if err := object.Set("setAttribute", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 2, "Element.setAttribute")
 		if err := element.SetAttribute(call.Argument(0).String(), call.Argument(1).String()); err != nil { panic(rt.NewGoError(err)) }
 		return goja.Undefined()
 	}); err != nil { panic(err) }
 	if err := object.Set("removeAttribute", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.removeAttribute")
 		element.RemoveAttribute(call.Argument(0).String())
 		return goja.Undefined()
 	}); err != nil { panic(err) }
 	if err := object.Set("querySelector", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.querySelector")
 		return b.elementValue(element.QuerySelector(call.Argument(0).String()))
 	}); err != nil { panic(err) }
 	if err := object.Set("querySelectorAll", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.querySelectorAll")
 		matches := element.QuerySelectorAll(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, match := range matches { values = append(values, b.elementValue(match)) }
 		return rt.NewArray(values...)
 	}); err != nil { panic(err) }
 	if err := object.Set("getElementsByTagName", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.getElementsByTagName")
 		matches := element.GetElementsByTagName(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, match := range matches { values = append(values, b.elementValue(match)) }
 		return rt.NewArray(values...)
 	}); err != nil { panic(err) }
 	if err := object.Set("getElementsByClassName", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.getElementsByClassName")
 		matches := element.GetElementsByClassName(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, match := range matches { values = append(values, b.elementValue(match)) }
@@ -346,11 +361,6 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 
 	classList := rt.NewObject()
 	tokenList := element.ClassList()
-	requireArguments := func(call goja.FunctionCall, count int, method string) {
-		if len(call.Arguments) < count {
-			panic(rt.NewTypeError("%s requires at least %d argument(s)", method, count))
-		}
-	}
 	if err := classList.Set("add", func(call goja.FunctionCall) goja.Value {
 		tokens := make([]string, len(call.Arguments))
 		for i, arg := range call.Arguments { tokens[i] = arg.String() }
