@@ -9718,11 +9718,17 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 817 — DOM detachment and partial script mutations
 
-**Status: planned**
+**Status: regression tests committed; verification pending**
 
-- [ ] Verify removed nodes disappear from document queries while retained references remain reusable.
-- [ ] Verify reinserting a retained node restores document query visibility.
-- [ ] Verify DOM changes before a JavaScript exception remain applied and OnChange notifications are delivered.
-- [ ] Verify OnChange callbacks observe the final post-script DOM state.
+- [x] Verify removed nodes disappear from document queries while retained references remain reusable.
+- [x] Verify reinserting a retained node restores document query visibility.
+- [x] Verify DOM changes before a JavaScript exception remain applied and OnChange notifications are delivered.
+- [x] Verify OnChange callbacks observe the final post-script DOM state.
 - [ ] Keep regressions in root page_test.go; CI remains non-blocking.
 - Detailed plan: [817-stage-dom-detachment-and-partial-script-mutations.md](development/817-stage-dom-detachment-and-partial-script-mutations.md).
+
+### Stage 817 implementation checkpoint
+
+- Regression tests: [3e26a01](https://github.com/jilieryuyi/go-headless/commit/3e26a0134145c1a4df23a90d5fe1b64c5a7b4c1f) in root page_test.go.
+- Tests cover detached reference reuse, document query visibility, exact mutation event counts, and notification delivery after a script exception.
+- Verification pending; CI remains non-blocking.
