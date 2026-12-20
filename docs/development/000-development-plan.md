@@ -8366,3 +8366,12 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 
 
 - Stage 869 validation update: exact-head Actions run [50694156895](https://github.com/jilieryuyi/go-headless/actions/runs/50694156895) targets `c467bdb9f58cbf8f9000a222a39966bf9ec10de4`; Ubuntu/macOS/Windows jobs are queued. Local Go test/race/vet execution was unavailable, so validation remains pending and does not block further development.
+
+
+### Stage 870 — Complete Test262 assertion value formatting helpers
+
+- [x] Archive the Stage 870 plan before implementation: [870-stage-test262-assertion-formatting.md](870-stage-test262-assertion-formatting.md).
+- [ ] Implement pinned-harness formatting helpers and expose the assertion helper APIs.
+- [ ] Align SameValue and compareArray failure diagnostics with the pinned harness.
+- [ ] Add colocated regressions in `js/test262_assert_test.go` and update the support-boundary documentation.
+- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
