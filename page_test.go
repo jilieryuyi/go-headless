@@ -2011,3 +2011,118 @@ func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
 		t.Fatalf("preserved page mutation = %q, %v; want usable, true", got, ok)
 	}
 }
+
+
+// Stage 796: cancel navigation while its response body is still streaming.
+// The last committed Document and Runtime must remain a coherent, usable state.
+func TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle(t *testing.T) {
+	bodyStarted := make(chan struct{})
+	handlerCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			w.Header().Set("X-Page-Version", "stable")
+			_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body><div id="stable"></div><script>globalThis.stableRealm = "alive";</script></body></html>`))
+		case "/streaming-candidate":
+			w.Header().Set("X-Page-Version", "candidate")
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, `<html><head><title>incomplete candidate</title></head><body>`)
+			if flusher, ok := w.(http.Flusher); ok {
+				flusher.Flush()
+			}
+			close(bodyStarted)
+			<-r.Context().Done()
+			close(handlerCanceled)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableTitle, err := page.Title()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stableStatus := page.StatusCode()
+	stableHeaders := page.ResponseHeaders()
+
+	requestCalls, changeCalls, loadCalls := 0, 0, 0
+	page.OnRequest(func(*http.Request, *http.Response) { requestCalls++ })
+	page.OnChange(func(*Document) { changeCalls++ })
+	page.OnLoad(func(*Page) { loadCalls++ })
+
+	ctx, cancel := context.WithCancel(context.Background())
+	navigationResult := make(chan error, 1)
+	go func() {
+		navigationResult <- page.Navigate(ctx, server.URL+"/streaming-candidate")
+	}()
+	select {
+	case <-bodyStarted:
+	case <-time.After(2 * time.Second):
+		cancel()
+		t.Fatal("streaming response body did not start")
+	}
+
+	cancel()
+	select {
+	case navigateErr := <-navigationResult:
+		if !errors.Is(navigateErr, context.Canceled) {
+			t.Fatalf("canceled Navigate error = %v, want context.Canceled", navigateErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Navigate did not return after caller canceled during body read")
+	}
+	select {
+	case <-handlerCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("HTTP handler did not observe request cancellation")
+	}
+
+	if page.Document() != stableDocument {
+		t.Fatal("canceled candidate replaced the committed Document")
+	}
+	if got := page.URL(); got != stableURL {
+		t.Fatalf("committed URL = %q, want %q", got, stableURL)
+	}
+	if got, err := page.Title(); err != nil || got != stableTitle {
+		t.Fatalf("committed title = %q, err = %v; want %q", got, err, stableTitle)
+	}
+	if got := page.StatusCode(); got != stableStatus {
+		t.Fatalf("committed status = %d, want %d", got, stableStatus)
+	}
+	if got := page.ResponseHeaders().Get("X-Page-Version"); got != stableHeaders.Get("X-Page-Version") {
+		t.Fatalf("committed response header = %q, want %q", got, stableHeaders.Get("X-Page-Version"))
+	}
+	if requestCalls != 0 || changeCalls != 0 || loadCalls != 0 {
+		t.Fatalf("canceled candidate lifecycle callbacks: request=%d change=%d load=%d; want all zero", requestCalls, changeCalls, loadCalls)
+	}
+
+	value, evalErr := page.Eval(context.Background(), `
+		document.getElementById("stable").setAttribute("data-after-cancel", "yes");
+		stableRealm;
+	`)
+	if evalErr != nil {
+		t.Fatalf("Eval on committed page after canceled navigation: %v", evalErr)
+	}
+	if got := fmt.Sprint(value); got != "alive" {
+		t.Fatalf("committed Runtime value = %q, want alive", got)
+	}
+	if got, ok := stableDocument.GetElementByID("stable").GetAttribute("data-after-cancel"); !ok || got != "yes" {
+		t.Fatalf("committed DOM mutation = %q, %v; want yes, true", got, ok)
+	}
+}
