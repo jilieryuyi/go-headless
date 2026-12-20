@@ -50,7 +50,7 @@ func TestExecuteTest262CaseRejectsWrongNegativeError(t *testing.T) {
 		Negative: &test262Negative{Phase: "runtime", Type: "RangeError"},
 	})
 	got := executeTest262Case(tc, test262ExecutionOptions{})
-	if got.Status != test262Failed || !strings.Contains(got.Reason, "expected runtime error RangeError") {
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "expected runtime error instance RangeError") {
 		t.Fatalf("wrong negative error must fail: %#v", got)
 	}
 }
