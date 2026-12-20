@@ -7782,3 +7782,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Assert stale observers are skipped, outer navigation reports superseded, and newer URL/title remain committed.
 - Regression test initially committed as ffdd4ce2212e383befaa8f2cecb6c309409e5806 and corrected in 2b2e61c02a0935df3a5c1cf3e05520f59effe73d to avoid recursive sync.Once deadlock in the test fixture.
 - No production change required; verification pending. CI remains non-blocking.
+
+### Stage 811 — OnRequest callback panic reporting and isolation
+
+- [x] Plan archived in 811-stage-onrequest-panic-error-isolation.md.
+- [x] Add opt-in `Page.OnRequestError(func(*http.Request, error))` with request-specific panic reporting.
+- [x] Continue later OnRequest observers when an error handler is registered; preserve original panic propagation without handlers.
+- [x] Snapshot error handlers at dispatch start; error-handler panics remain visible and propagate.
+- Implementation commit: de8a0ba76aa4f6ca95ec2c912afb319c2277f7f7; regression test commit: 0adb3ad712b1e32047b9a2f4099bc2f624bd671b.
+- Verification pending; CI remains non-blocking.
