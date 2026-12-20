@@ -3244,7 +3244,7 @@ func TestPageOnRequestMultipartFormSnapshotsAreIsolated(t *testing.T) {
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		got := request.MultipartForm
 		if got == firstForm { t.Error("observers share MultipartForm pointer") }
-		if value := got.Value.Get("field"); value != "original-value" { t.Errorf("Value[field] = %q", value) }
+		if value := got.Value["field"][0]; value != "original-value" { t.Errorf("Value[field] = %q", value) }
 		if _, ok := got.Value["new"]; ok { t.Error("second observer saw added multipart value") }
 		file := got.File["upload"][0]
 		if file == nil { t.Fatal("second observer file header is nil") }
@@ -3262,7 +3262,7 @@ func TestPageOnRequestMultipartFormSnapshotsAreIsolated(t *testing.T) {
 
 	if err := page.Navigate(context.Background(), "http://multipart-snapshot.test/upload"); err != nil { t.Fatalf("Navigate: %v", err) }
 	if originalRequest == nil || originalRequest.MultipartForm == nil { t.Fatal("transport multipart form was not retained") }
-	if got := originalRequest.MultipartForm.Value.Get("field"); got != "original-value" { t.Errorf("transport Value[field] = %q", got) }
+	if got := originalRequest.MultipartForm.Value["field"][0]; got != "original-value" { t.Errorf("transport Value[field] = %q", got) }
 	if got := originalRequest.MultipartForm.File["upload"][0].Filename; got != "original.txt" { t.Errorf("transport Filename = %q", got) }
 	if got := originalRequest.MultipartForm.File["upload"][0].Header.Get("Content-Type"); got != "application/octet-stream" { t.Errorf("transport Content-Type = %q", got) }
 }
@@ -3456,7 +3456,7 @@ func TestPageOnRequestErrorHandlerRequestSnapshotsAreIsolated(t *testing.T) {
 		if len(request.TransferEncoding) != 0 { t.Errorf("TransferEncoding = %v", request.TransferEncoding) }
 		if got := request.Form.Get("form"); got != "original" { t.Errorf("Form[form] = %q", got) }
 		if got := request.PostForm.Get("post"); got != "original" { t.Errorf("PostForm[post] = %q", got) }
-		if got := request.MultipartForm.Value.Get("multi"); got != "original" { t.Errorf("MultipartForm.Value[multi] = %q", got) }
+		if got := request.MultipartForm.Value["multi"][0]; got != "original" { t.Errorf("MultipartForm.Value[multi] = %q", got) }
 	})
 
 	if err := page.Navigate(context.Background(), server.URL+"/error-snapshots"); err != nil { t.Fatalf("Navigate: %v", err) }
