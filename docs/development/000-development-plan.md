@@ -8322,6 +8322,6 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 864 — Reject conflicting Test262 strictness flags
 
 - [x] Archive the Stage 864 plan before implementation: [864-stage-test262-strict-flag-validation.md](864-stage-test262-strict-flag-validation.md).
-- [ ] Reject metadata that combines mutually exclusive `onlyStrict` and `noStrict` flags, both in classification and defensively in execution.
-- [ ] Add colocated regressions and document strictness flag validation.
+- [x] Reject metadata that combines mutually exclusive `onlyStrict` and `noStrict` flags, both in classification and defensively in execution.
+- [x] Add colocated regressions and document strictness flag validation.
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
