@@ -50,4 +50,6 @@ Stages 798–802 pin failures before response buffering and commit, including re
 - Regression test commit: [abf477e](https://github.com/jilieryuyi/go-headless/commit/abf477e467a01f72bbbf28d3d4325fd333cccc3c).
 - Fixture metadata follow-up: [1232c57](https://github.com/jilieryuyi/go-headless/commit/1232c57b5dbd3f19db8d29ce6d8916286581ecec).
 - Tests have not been executed locally; no passing result is claimed.
-- Exact-head Actions lookup pending; CI queue/failure does not block Stage 804.
+- Regression test Actions run [50572069961](https://github.com/jilieryuyi/go-headless/actions/runs/50572069961) is queued (run 7044); fixture follow-up run [50572083628](https://github.com/jilieryuyi/go-headless/actions/runs/50572083628) is queued (run 7045).
+- No workflow run was returned for roadmap commit [edde586](https://github.com/jilieryuyi/go-headless/commit/edde586873df4c28f9af172009042f1a43aaf3a4); this is not a passing result.
+- CI queue/failure does not block Stage 804.
