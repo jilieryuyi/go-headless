@@ -1,6 +1,6 @@
 # Stage 844 — Explicit Test262 harness include loading
 
-**Status: implementation and colocated regression tests committed; local execution and exact-head CI verification pending**
+**Status: implementation and colocated regression tests committed; CI queued; local execution pending**
 
 ## Goal
 
