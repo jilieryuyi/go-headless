@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"math/big"
 	"net/http"
 	"net/url"
@@ -3198,4 +3199,66 @@ func TestPageOnRequestRegistrationDuringDispatchAppliesToNextResponse(t *testing
 	if err := page.Navigate(context.Background(), server.URL+"/two"); err != nil { t.Fatalf("second Navigate: %v", err) }
 	wantSecond := []string{"first:/two", "second:/two", "late:/two"}
 	if fmt.Sprint(events) != fmt.Sprint(wantSecond) { t.Fatalf("second dispatch events = %v, want %v", events, wantSecond) }
+}
+
+// Stage 809: multipart form metadata is isolated while file backing storage remains readable.
+func TestPageOnRequestMultipartFormSnapshotsAreIsolated(t *testing.T) {
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	if err := writer.WriteField("field", "original-value"); err != nil { t.Fatal(err) }
+	fileWriter, err := writer.CreateFormFile("upload", "original.txt")
+	if err != nil { t.Fatal(err) }
+	if _, err := fileWriter.Write([]byte("original file bytes")); err != nil { t.Fatal(err) }
+	if err := writer.Close(); err != nil { t.Fatal(err) }
+	form, err := multipart.NewReader(bytes.NewReader(body.Bytes()), writer.Boundary()).ReadForm(1 << 20)
+	if err != nil { t.Fatal(err) }
+	defer form.RemoveAll()
+
+	var originalRequest *http.Request
+	transport := pageTestRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		request.MultipartForm = form
+		originalRequest = request
+		return &http.Response{StatusCode: http.StatusOK, Status: "200 OK", Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`<html><head><title>multipart snapshot</title></head><body>ok</body></html>`)), ContentLength: -1, Request: request}, nil
+	})
+	browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var firstForm *multipart.Form
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		firstForm = request.MultipartForm
+		request.MultipartForm.Value["field"][0] = "mutated-value"
+		request.MultipartForm.Value["new"] = []string{"observer-only"}
+		file := request.MultipartForm.File["upload"][0]
+		file.Filename = "mutated.txt"
+		file.Size = 1
+		file.Header.Set("Content-Type", "application/x-mutated")
+		request.MultipartForm.File["upload"][0] = nil
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		got := request.MultipartForm
+		if got == firstForm { t.Error("observers share MultipartForm pointer") }
+		if value := got.Value.Get("field"); value != "original-value" { t.Errorf("Value[field] = %q", value) }
+		if _, ok := got.Value["new"]; ok { t.Error("second observer saw added multipart value") }
+		file := got.File["upload"][0]
+		if file == nil { t.Fatal("second observer file header is nil") }
+		if file.Filename != "original.txt" { t.Errorf("Filename = %q", file.Filename) }
+		if file.Size != int64(len("original file bytes")) { t.Errorf("Size = %d", file.Size) }
+		if got := file.Header.Get("Content-Type"); got != "application/octet-stream" { t.Errorf("Content-Type = %q", got) }
+		opened, err := file.Open()
+		if err != nil { t.Fatalf("FileHeader.Open: %v", err) }
+		data, readErr := io.ReadAll(opened)
+		closeErr := opened.Close()
+		if readErr != nil { t.Errorf("read uploaded file: %v", readErr) }
+		if closeErr != nil { t.Errorf("close uploaded file: %v", closeErr) }
+		if string(data) != "original file bytes" { t.Errorf("uploaded file bytes = %q", data) }
+	})
+
+	if err := page.Navigate(context.Background(), "http://multipart-snapshot.test/upload"); err != nil { t.Fatalf("Navigate: %v", err) }
+	if originalRequest == nil || originalRequest.MultipartForm == nil { t.Fatal("transport multipart form was not retained") }
+	if got := originalRequest.MultipartForm.Value.Get("field"); got != "original-value" { t.Errorf("transport Value[field] = %q", got) }
+	if got := originalRequest.MultipartForm.File["upload"][0].Filename; got != "original.txt" { t.Errorf("transport Filename = %q", got) }
+	if got := originalRequest.MultipartForm.File["upload"][0].Header.Get("Content-Type"); got != "application/octet-stream" { t.Errorf("transport Content-Type = %q", got) }
 }
