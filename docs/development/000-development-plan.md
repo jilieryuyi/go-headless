@@ -8278,6 +8278,6 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 860 — Align Test262 scheduling with executor support boundaries
 
 - [x] Archive the plan before implementation: [860-stage-test262-classifier-executor-alignment.md](860-stage-test262-classifier-executor-alignment.md).
-- [ ] Align classifier results with executor UNSUPPORTED behavior for resolution-negative, async-negative, module, and raw-with-includes cases.
-- [ ] Add colocated metadata/scheduler regressions and document the support boundary.
+- [x] Align classifier results with executor UNSUPPORTED behavior for resolution-negative, async-negative, module, and raw-with-includes cases.
+- [x] Add colocated metadata regressions and document the support boundary.
 - [ ] Verify focused JS tests and exact-head CI; CI is non-blocking.
