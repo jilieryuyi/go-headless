@@ -1,0 +1,46 @@
+# Stage 793 — Reentrant Page.Eval from OnChange callbacks
+
+**Status: plan archived; implementation not started**
+
+## Context
+
+`Page.Eval` releases `jsMu` before dispatching buffered OnChange callbacks. This permits callbacks to call Page APIs, including Eval, without deadlocking the persistent Goja Runtime. Eval temporarily replaces `Document.onChange` while collecting mutation notifications and restores the previous hook before callback dispatch. Nested Eval from an OnChange callback is therefore an important boundary: it must use the same Runtime safely, dispatch its own mutation notifications, and not corrupt the outer Eval result or notification hook.
+
+## Goals and acceptance criteria
+
+- [ ] Add a regression where an OnChange callback performs a nested `Page.Eval` that mutates the same active document.
+- [ ] Verify nested Eval completes without deadlock and returns its own value.
+- [ ] Verify nested mutation notifications are dispatched and callback recursion is bounded by an explicit test guard.
+- [ ] Verify the outer Eval result remains unchanged after nested callback work.
+- [ ] Verify later independent DOM mutations still trigger OnChange, proving the temporary document hook was restored.
+- [ ] Keep tests in root `page_test.go` beside `page.go`.
+- [ ] Update master plan, roadmap, and stage archive with commit and exact-head CI status.
+
+## Implementation sequence
+
+1. [x] Inspect Eval's `doc.onChange` hook save/restore, jsMu release point, and existing callback reentrancy tests.
+2. [x] Archive this bounded plan before implementation.
+3. [ ] Add nested-Eval-from-OnChange regression in root `page_test.go`.
+4. [ ] Run focused tests, race tests, full CGO-disabled tests, and vet when a Go environment is available.
+5. [ ] Record exact-head Actions status and update all plan records.
+6. [ ] Continue to the next Page/Eval boundary regardless of queued or failed CI.
+
+## Contract
+
+- User callbacks execute outside `jsMu` and may call Page.Eval synchronously.
+- Nested Eval uses the same persistent Runtime only after the outer RunString and interrupt watcher have fully completed.
+- Each Eval restores the previous `Document.onChange` hook before dispatching callbacks.
+- Nested callback work does not rewrite the already-computed outer Eval result.
+
+## Constraints
+
+- Preserve current Runtime serialization and interrupt watcher join ordering.
+- Do not invoke callbacks while holding `jsMu` or `navMu`.
+- Do not add a second Runtime or change the public API without a demonstrated need.
+- Keep Page tests colocated in root `page_test.go`.
+- CI queue/failure does not block subsequent development.
+
+## Progress
+
+- Base HEAD: `43abe45fb745299fd544c307b4d39a9af50920ad`.
+- Stage 792 exact-head Actions run [50556848060](https://github.com/jilieryuyi/go-headless/actions/runs/50556848060) was queued when checked on 2026-12-20; local Go tests/race/vet are not available through the current connector path.
