@@ -214,3 +214,23 @@ func TestTest262RuntimeErrorMatcherRequiresJavaScriptException(t *testing.T) {
 		t.Fatal("empty expected name must not match")
 	}
 }
+
+
+func TestTest262ParseNegativeUsesStructuredCompilerDiagnostic(t *testing.T) {
+	_, syntaxErr := Compile("negative.js", "const = ;", false)
+	if syntaxErr == nil {
+		t.Fatal("expected parser/compiler syntax diagnostic")
+	}
+	if !test262ParseErrorHasType(syntaxErr, "SyntaxError") {
+		t.Fatalf("structured syntax diagnostic was not recognized: %T: %v", syntaxErr, syntaxErr)
+	}
+	if test262ParseErrorHasType(syntaxErr, "TypeError") {
+		t.Fatal("syntax diagnostic must not match TypeError")
+	}
+	if test262ParseErrorHasType(fmt.Errorf("SyntaxError: fabricated message"), "SyntaxError") {
+		t.Fatal("formatted Go error must not impersonate a parser diagnostic")
+	}
+	if test262ParseErrorHasType(nil, "SyntaxError") {
+		t.Fatal("nil error must not match")
+	}
+}
