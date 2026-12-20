@@ -1739,3 +1739,140 @@ func TestPageEvalCanReenterFromOnChangeCallback(t *testing.T) {
 		t.Fatalf("later mutation = %q, %v; want yes, true", got, ok)
 	}
 }
+
+
+// evalStartSignalContext exposes when Eval's cancellation watcher has subscribed
+// to the context. The test uses this to coordinate navigation overlap without
+// relying solely on a sleep to start the two operations.
+type evalStartSignalContext struct {
+	context.Context
+	done chan struct{}
+	started chan struct{}
+	once sync.Once
+}
+
+func (c *evalStartSignalContext) Done() <-chan struct{} {
+	c.once.Do(func() { close(c.started) })
+	return c.done
+}
+
+func (c *evalStartSignalContext) Err() error {
+	select {
+	case <-c.done:
+		return context.Canceled
+	default:
+		return nil
+	}
+}
+
+func (c *evalStartSignalContext) cancel() {
+	close(c.done)
+}
+
+// Stage 794: a navigation may fetch its replacement while Eval owns the
+// persistent Runtime. Once Eval exits, navigation must commit a consistent
+// Document/Runtime pair and later Eval calls must use that replacement.
+func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
+	requestStarted := make(chan struct{})
+	allowResponse := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/replacement" {
+			close(requestStarted)
+			<-allowResponse
+			_, _ = w.Write([]byte(`<html><head><title>replacement</title></head><body><div id="replacement"></div></body></html>`))
+			return
+		}
+		_, _ = w.Write([]byte(`<html><head><title>initial</title></head><body><div id="old"></div></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatal(err) }
+	oldDocument := page.Document()
+
+	evalCtx := &evalStartSignalContext{
+		Context: context.Background(),
+		done: make(chan struct{}),
+		started: make(chan struct{}),
+	}
+	evalResult := make(chan error, 1)
+	go func() {
+		_, evalErr := page.Eval(evalCtx, `
+			document.getElementById("old").setAttribute("data-before-navigation", "kept");
+			while (true) {}
+		`)
+		evalResult <- evalErr
+	}()
+	select {
+	case <-evalCtx.started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Eval did not install its cancellation watcher")
+	}
+
+	navigateResult := make(chan error, 1)
+	go func() {
+		navigateResult <- page.Navigate(context.Background(), server.URL+"/replacement")
+	}()
+	select {
+	case <-requestStarted:
+	case <-time.After(2 * time.Second):
+		evalCtx.cancel()
+		t.Fatal("replacement navigation did not reach the HTTP handler")
+	}
+
+	// Keep the response gated until Eval has returned. This proves that the
+	// network phase overlaps Eval, while the final commit follows Runtime release.
+	evalCtx.cancel()
+	select {
+	case evalErr := <-evalResult:
+		if !errors.Is(evalErr, context.Canceled) {
+			t.Fatalf("overlapped Eval error = %v, want context.Canceled", evalErr)
+		}
+	case <-time.After(2 * time.Second):
+		close(allowResponse)
+		t.Fatal("Eval did not release the Runtime after cancellation")
+	}
+	close(allowResponse)
+	select {
+	case navigateErr := <-navigateResult:
+		if navigateErr != nil { t.Fatalf("replacement Navigate: %v", navigateErr) }
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement navigation did not commit after Eval released the Runtime")
+	}
+
+	newDocument := page.Document()
+	if newDocument == nil || newDocument == oldDocument {
+		t.Fatal("navigation did not replace the active Document")
+	}
+	if got := page.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("page URL = %q, want replacement URL", got)
+	}
+	if got, err := page.Title(); err != nil || got != "replacement" {
+		t.Fatalf("page title = %q, err = %v; want replacement", got, err)
+	}
+	if newDocument.GetElementByID("replacement") == nil {
+		t.Fatal("replacement Document is missing its expected element")
+	}
+	if newDocument.GetElementByID("old") != nil {
+		t.Fatal("replacement Document unexpectedly contains the old page element")
+	}
+
+	value, evalErr := page.Eval(context.Background(), `
+		document.title = "evaluated replacement";
+		document.getElementById("replacement").setAttribute("data-current-runtime", "yes");
+		document.title;
+	`)
+	if evalErr != nil { t.Fatalf("Eval after concurrent navigation: %v", evalErr) }
+	if got := fmt.Sprint(value); got != "evaluated replacement" {
+		t.Fatalf("post-navigation Eval result = %q, want evaluated replacement", got)
+	}
+	if got, err := page.Title(); err != nil || got != "evaluated replacement" {
+		t.Fatalf("post-navigation title = %q, err = %v", got, err)
+	}
+	if got, ok := newDocument.GetElementByID("replacement").GetAttribute("data-current-runtime"); !ok || got != "yes" {
+		t.Fatalf("post-navigation mutation = %q, %v; want yes, true", got, ok)
+	}
+}
