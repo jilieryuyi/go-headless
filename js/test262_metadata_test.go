@@ -109,3 +109,57 @@ func TestClassifyTest262RejectsUnknownNegativePhase(t *testing.T) {
 		t.Fatalf("unexpected classification: %#v", got)
 	}
 }
+
+func TestParseTest262FrontmatterUsesYAMLScalarAndSequenceRules(t *testing.T) {
+	source := `/*---
+description: |
+  Preserve a multiline description.
+  Keep punctuation: commas, colons, and # markers.
+features: [Promise, "Intl,Segmenter"]
+flags:
+  - onlyStrict
+  - noStrict
+includes: ["assert.js", 'sta.js']
+negative: {phase: runtime, type: TypeError}
+esid: sec-promise.resolve
+---*/
+const result = Promise.resolve(1);
+`
+	metadata, body, err := parseTest262Frontmatter(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(metadata.Description, "multiline description.") ||
+		!strings.Contains(metadata.Description, "commas, colons, and # markers.") {
+		t.Fatalf("multiline YAML description was not preserved: %q", metadata.Description)
+	}
+	if !reflect.DeepEqual(metadata.Features, []string{"Promise", "Intl,Segmenter"}) {
+		t.Fatalf("quoted comma in flow sequence was split: %#v", metadata.Features)
+	}
+	if !reflect.DeepEqual(metadata.Flags, []string{"onlyStrict", "noStrict"}) {
+		t.Fatalf("block sequence was not decoded: %#v", metadata.Flags)
+	}
+	if !reflect.DeepEqual(metadata.Includes, []string{"assert.js", "sta.js"}) {
+		t.Fatalf("quoted include sequence was not decoded: %#v", metadata.Includes)
+	}
+	if metadata.Negative == nil || metadata.Negative.Phase != "runtime" || metadata.Negative.Type != "TypeError" {
+		t.Fatalf("inline negative mapping was not decoded: %#v", metadata.Negative)
+	}
+	if body != "const result = Promise.resolve(1);\n" {
+		t.Fatalf("JavaScript body changed: %q", body)
+	}
+}
+
+func TestParseTest262FrontmatterRejectsInvalidYAMLFieldTypes(t *testing.T) {
+	for name, source := range map[string]string{
+		"features-not-sequence": "/*---\nfeatures: true\n---*/\n",
+		"negative-not-mapping":  "/*---\nnegative: runtime\n---*/\n",
+		"malformed-yaml":        "/*---\nfeatures: [Promise\n---*/\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, _, err := parseTest262Frontmatter(source); err == nil {
+				t.Fatal("expected YAML decoding error")
+			}
+		})
+	}
+}
