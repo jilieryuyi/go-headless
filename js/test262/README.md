@@ -115,3 +115,8 @@ Test262 `negative.phase: early` is accepted and checked through the same structu
 ## Cross-Realm value preservation (Stage 863)
 
 The bounded `$262.createRealm()` host bridge returns values from child-Realm `evalScript` directly rather than cloning them. Regression coverage verifies child-Realm object identity and constructor association, primitive/undefined results, and preservation of a thrown child-Realm TypeError object when caught in the parent Realm. This does not imply support for agents, modules, shared memory, or full host-defined Realm lifecycle semantics.
+
+
+## Strictness flag validation (Stage 864)
+
+The metadata classifier and executor reject cases declaring both `onlyStrict` and `noStrict`. These flags are mutually exclusive; accepting both would otherwise make the resulting strictness depend on metadata ordering. Either flag alone remains supported when the caller advertises that flag capability. The default mode is unchanged.
