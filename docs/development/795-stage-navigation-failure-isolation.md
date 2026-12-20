@@ -50,3 +50,5 @@ Existing coverage verifies that the latest navigation intent wins, that a newer 
 - Regression test commit: [d81cc6e](https://github.com/jilieryuyi/go-headless/commit/d81cc6e3ff9131cc535b96c373cdf0c80e968033).
 - The test asserts that a late response from the superseded request cannot commit after the newer script candidate fails.
 - Exact-head Actions lookup returned no run at the time of the first check; recheck after documentation commits. Local Go tests/race/vet remain unrun.
+
+- Regression-head Actions run [50557327281](https://github.com/jilieryuyi/go-headless/actions/runs/50557327281) is queued (run 6979); master-plan commit run [50557353491](https://github.com/jilieryuyi/go-headless/actions/runs/50557353491) is also queued (run 6981). Roadmap-head lookup did not yet return a run. No local test pass is claimed.
