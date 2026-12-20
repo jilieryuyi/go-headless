@@ -8245,8 +8245,8 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Replace unavailable TLS certificate/header Clone calls with Go 1.23-compatible cloning.
 - [x] Fix root JS bridge test import alias and multipart.Form.Value map assertions.
 - [x] Keep root Page and JS bridge tests beside their implementation files.
-- [ ] Verify exact final Stage 857 code head `ad06756af8c6efbfacdea099d869ced0be75ec3a` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
-- Prior failing evidence: [Actions 50689083969](https://github.com/jilieryuyi/go-headless/actions/runs/50689083969), Ubuntu root package compile failed; all `js` packages passed. Intermediate follow-up [50689233215](https://github.com/jilieryuyi/go-headless/actions/runs/50689233215) failed on a remaining MIMEHeader type mismatch; corrected in `ad06756af8c6efbfacdea099d869ced0be75ec3a`. Run [50689429797](https://github.com/jilieryuyi/go-headless/actions/runs/50689429797) is queued for that correction.
+- [x] Confirm the Stage 857 root-package compile blockers are cleared on Ubuntu in run [50689429797](https://github.com/jilieryuyi/go-headless/actions/runs/50689429797); full test/vet remains pending because Stage 859 CSS regressions fail.
+- Prior failing evidence: [Actions 50689083969](https://github.com/jilieryuyi/go-headless/actions/runs/50689083969), Ubuntu root package compile failed; all `js` packages passed. Intermediate follow-up [50689233215](https://github.com/jilieryuyi/go-headless/actions/runs/50689233215) failed on a remaining MIMEHeader type mismatch; corrected in `ad06756af8c6efbfacdea099d869ced0be75ec3a`. Run [50689429797](https://github.com/jilieryuyi/go-headless/actions/runs/50689429797) compiled the root package successfully but failed in CSS `:dir(auto)` regressions; `js` packages passed. The CSS failures are tracked in Stage 859.
 - Detailed plan: [857-stage-go123-root-build-compatibility.md](857-stage-go123-root-build-compatibility.md).
 
 
@@ -8260,3 +8260,14 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Document the bounded semantics in `js/test262/README.md`.
 - [ ] Run focused/full/race/vet and exact-head Actions; CI remains non-blocking.
 - Detailed plan: [858-stage-test262-unhandled-promise-rejections.md](858-stage-test262-unhandled-promise-rejections.md).
+
+
+### Stage 859 — Correct dynamic `:dir(auto)` resolution for controls and editable subtrees
+
+- [x] Archive the Stage 859 plan before changing implementation/tests.
+- [x] Resolve missing-dir text-entry input direction from its live value; keep telephone input LTR and non-text states unaffected.
+- [x] Include nested editable `dir=auto` text in the editing host's directionality scan when both nodes belong to the same editable subtree.
+- [x] Fix the nested contenteditable reparenting fixture to detach its text node before appending to the boundary span.
+- [x] Keep implementation in `css.go` and regressions in root `css_test.go`.
+- [ ] Verify the corrected exact head with focused/full `CGO_ENABLED=0 go test ./...` and `go vet ./...`; follow-up Actions [50689664107](https://github.com/jilieryuyi/go-headless/actions/runs/50689664107) / [50689670462](https://github.com/jilieryuyi/go-headless/actions/runs/50689670462) are pending.
+- Detailed plan: [859-stage-css-dir-auto-dynamic-resolution.md](859-stage-css-dir-auto-dynamic-resolution.md).
