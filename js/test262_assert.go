@@ -100,7 +100,9 @@ assert.notSameValue = function notSameValue(actual, unexpected, message) {
     throw new Test262Error(message);
 };
 assert.throws = function throws(expectedError, callback, message) {
-    if (typeof expectedError !== "function" || typeof callback !== "function") throw new Test262Error("assert.throws requires an error constructor and a callback");
+    if (typeof expectedError !== "function" || typeof callback !== "function") {
+        throw new Test262Error("assert.throws requires two arguments: the error constructor and a function to run");
+    }
     if (message === undefined) message = "";
     else message += " ";
     try {
@@ -113,8 +115,11 @@ assert.throws = function throws(expectedError, callback, message) {
         if (thrown.constructor !== expectedError) {
             var expectedName = expectedError.name;
             var actualName = thrown.constructor.name;
-            if (expectedName === actualName) message += "Expected a " + expectedName + " but got a different error constructor with the same name";
-            else message += "Expected a " + expectedName + " but got a " + actualName;
+            if (expectedName === actualName) {
+                message += "Expected a " + expectedName + " but got a different error constructor with the same name";
+            } else {
+                message += "Expected a " + expectedName + " but got a " + actualName;
+            }
             throw new Test262Error(message);
         }
         return thrown;
