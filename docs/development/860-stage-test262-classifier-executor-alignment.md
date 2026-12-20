@@ -1,6 +1,6 @@
 # Stage 860 — Align Test262 scheduling with executor support boundaries
 
-**Status: plan archived; implementation not started**
+**Status: implementation committed; focused and exact-head CI verification pending**
 
 ## Context
 
@@ -9,13 +9,13 @@ The Test262 metadata classifier currently accepts negative phases `parse`, `reso
 ## Goals and acceptance criteria
 
 - [x] Archive this plan and update the master plan/roadmap before implementation.
-- [ ] Make classification reject resolution-phase negatives until a module linker exists.
-- [ ] Make classification reject async negative cases until the async negative protocol is implemented.
-- [ ] Make classification reject module scripts regardless of caller-supplied flag capability, matching executor behavior.
-- [ ] Reject raw tests that declare harness includes at scheduling time, matching executor behavior.
-- [ ] Add colocated classifier/scheduler regressions in `js/test262_metadata_test.go` or the existing adjacent Test262 scheduler test file after inspecting current organization.
+- [x] Make classification reject resolution-phase negatives until a module linker exists.
+- [x] Make classification reject async negative cases until the async negative protocol is implemented.
+- [x] Make classification reject module scripts regardless of caller-supplied flag capability, matching executor behavior.
+- [x] Reject raw tests that declare harness includes at scheduling time, matching executor behavior.
+- [x] Add colocated classifier regressions in `js/test262_metadata_test.go`.
 - [ ] Keep executor behavior and PASS/FAIL semantics unchanged.
-- [ ] Document the exact classifier/executor support boundary in `js/test262/README.md`.
+- [x] Document the exact classifier/executor support boundary in `js/test262/README.md`.
 - [ ] Run focused JS tests and rely on cross-platform CI for full test/vet; CI failures must not block later work.
 
 ## Constraints
@@ -32,3 +32,10 @@ The Test262 metadata classifier currently accepts negative phases `parse`, `reso
 3. Add tests for resolution-negative, async-negative, module, and raw-with-includes combinations, plus supported parse/runtime negatives.
 4. Update Test262 README and progress archives.
 5. Trigger CI and continue work regardless of its outcome.
+
+
+## Progress
+
+- Implementation: `cb7eded4cbd4a02a8e3639bd7d376ed3a3c5817d`.
+- Colocated classifier regressions: `2326ce675246f1f9de102703fa03f40069443263`.
+- README boundary documentation committed in the subsequent documentation update. Exact-head test/vet remains pending.
