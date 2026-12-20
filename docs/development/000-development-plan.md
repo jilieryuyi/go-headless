@@ -7986,3 +7986,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Regression test commit: ac64b5f98c16ae70078a156c2afb75db127a7c00.
 - Bridge implementation commit: 12403b63ac932e19ff82b00f2073f56da9592373.
 - Verification pending; CI remains non-blocking.
+
+### Stage 827 — JavaScript Element textContent and innerHTML accessors
+
+- [ ] Plan archived in 827-stage-javascript-element-content-accessors.md.
+- [ ] Expose Element.textContent and Element.innerHTML as readable/writable JavaScript accessors.
+- [ ] Preserve literal-text escaping and HTML fragment parsing; propagate setter errors.
+- [ ] Verify no-op writes do not emit duplicate OnChange; add Page.Eval tests in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
