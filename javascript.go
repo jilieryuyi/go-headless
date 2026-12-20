@@ -194,30 +194,41 @@ func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
 func (b *jsDOMBridge) install() error {
 	rt := b.runtime
 	document := rt.NewObject()
+	requireArguments := func(call goja.FunctionCall, count int, method string) {
+		if len(call.Arguments) < count {
+			panic(rt.NewTypeError(fmt.Sprintf("%s requires at least %d argument(s)", method, count)))
+		}
+	}
 	if err := document.Set("createElement", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Document.createElement")
 		element, err := b.document.CreateElement(call.Argument(0).String())
 		if err != nil { panic(rt.NewGoError(err)) }
 		return b.elementValue(element)
 	}); err != nil { return err }
 	if err := document.Set("getElementById", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Document.getElementById")
 		return b.elementValue(b.document.GetElementByID(call.Argument(0).String()))
 	}); err != nil { return err }
 	if err := document.Set("querySelector", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Document.querySelector")
 		return b.elementValue(b.document.QuerySelector(call.Argument(0).String()))
 	}); err != nil { return err }
 	if err := document.Set("querySelectorAll", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Document.querySelectorAll")
 		matches := b.document.QuerySelectorAll(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
 		return rt.NewArray(values...)
 	}); err != nil { return err }
 	if err := document.Set("getElementsByTagName", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Document.getElementsByTagName")
 		matches := b.document.GetElementsByTagName(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
 		return rt.NewArray(values...)
 	}); err != nil { return err }
 	if err := document.Set("getElementsByClassName", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Document.getElementsByClassName")
 		matches := b.document.GetElementsByClassName(call.Argument(0).String())
 		values := make([]interface{}, 0, len(matches))
 		for _, element := range matches { values = append(values, b.elementValue(element)) }
