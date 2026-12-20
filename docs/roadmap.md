@@ -9536,10 +9536,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 806 — OnRequest TLS snapshot isolation
 
-**Status: planned**
+**Status: implementation committed; verification pending**
 
-- [ ] Give each OnRequest observer an independent Response.TLS connection-state snapshot.
-- [ ] Deep-copy mutable TLS byte slices, nested slices, and certificate metadata.
-- [ ] Add colocated regression coverage in page_test.go.
+- [x] Give each OnRequest observer an independent Response.TLS connection-state snapshot.
+- [x] Deep-copy mutable TLS byte slices, nested slices, and certificate metadata.
+- [x] Add colocated regression coverage in page_test.go.
 - [ ] Run focused/full/race tests and vet; CI remains non-blocking.
 - Detailed plan: [806-stage-onrequest-tls-snapshot-isolation.md](development/806-stage-onrequest-tls-snapshot-isolation.md).
+
+### Stage 806 implementation checkpoint
+
+- Test commit: [564bc50](https://github.com/jilieryuyi/go-headless/commit/564bc50a5ddc02430ed35b92a9f7ea397aaf244b); implementation commit: [a830c0b](https://github.com/jilieryuyi/go-headless/commit/a830c0b5e3accdddfb7856bfea2e7db3aa5bd86d).
+- Exact-head workflow lookup returned no runs and combined status returned no checks. Local Go test/race/vet remain unrun; no passing validation is claimed.
+- Continue development without treating the missing workflow result as a gate.
