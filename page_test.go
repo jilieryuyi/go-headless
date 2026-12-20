@@ -2913,3 +2913,79 @@ func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
 		})
 	}
 }
+
+
+func TestPageNavigatesHTTPErrorStatusDocuments(t *testing.T) {
+	responses := map[string]struct {
+		status int
+		title  string
+		marker string
+	}{
+		"/not-found":  {status: http.StatusNotFound, title: "not found document", marker: "missing"},
+		"/unavailable": {status: http.StatusServiceUnavailable, title: "unavailable document", marker: "temporarily unavailable"},
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		response, ok := responses[r.URL.Path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("X-Response-Marker", response.marker)
+		w.WriteHeader(response.status)
+		_, _ = fmt.Fprintf(w, "<html><head><title>%s</title></head><body>%s</body></html>", response.title, response.marker)
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var events []string
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		expected, ok := responses[request.URL.Path]
+		if !ok {
+			t.Errorf("OnRequest path = %q, want a known error document", request.URL.Path)
+			return
+		}
+		if response.StatusCode != expected.status {
+			t.Errorf("OnRequest status = %d, want %d", response.StatusCode, expected.status)
+		}
+		body, readErr := io.ReadAll(response.Body)
+		if readErr != nil { t.Errorf("read OnRequest body: %v", readErr) }
+		if !strings.Contains(string(body), expected.title) {
+			t.Errorf("OnRequest body %q does not contain title %q", body, expected.title)
+		}
+		events = append(events, "request:"+request.URL.Path)
+	})
+	page.OnLoad(func(loaded *Page) {
+		title, titleErr := loaded.Title()
+		if titleErr != nil {
+			t.Errorf("OnLoad Title: %v", titleErr)
+			return
+		}
+		if title == "" { t.Error("OnLoad observed an empty committed title") }
+		events = append(events, "load:"+title)
+	})
+
+	for path, expected := range responses {
+		events = nil
+		if err := page.Navigate(context.Background(), server.URL+path); err != nil {
+			t.Fatalf("Navigate(%s) returned error for HTTP %d: %v", path, expected.status, err)
+		}
+		if got := page.StatusCode(); got != expected.status {
+			t.Errorf("StatusCode() after %s = %d, want %d", path, got, expected.status)
+		}
+		if got, want := page.ResponseHeaders().Get("X-Response-Marker"), expected.marker; got != want {
+			t.Errorf("X-Response-Marker after %s = %q, want %q", path, got, want)
+		}
+		if got, titleErr := page.Title(); titleErr != nil || got != expected.title {
+			t.Errorf("Title() after %s = %q, err = %v; want %q", path, got, titleErr, expected.title)
+		}
+		if len(events) != 2 || !strings.HasPrefix(events[0], "request:") || events[1] != "load:"+expected.title {
+			t.Errorf("lifecycle events after %s = %v, want request then load:%q", path, events, expected.title)
+		}
+	}
+}
