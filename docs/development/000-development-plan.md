@@ -7922,3 +7922,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Throw TypeError before invoking the DOM API; preserve Document title setter behavior.
 - [ ] Add colocated Page.Eval regressions and verify no DOM mutation/notifications.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+
+### Stage 823 implementation checkpoint
+
+- [x] Plan archived in 823-stage-javascript-document-required-arguments.md.
+- [x] Require one argument for createElement/getElementById/querySelector/querySelectorAll/getElementsByTagName/getElementsByClassName; missing arguments throw JavaScript TypeError.
+- [x] Verify rejected calls do not create elements, mutate the document, or emit OnChange; preserve title setter behavior.
+- [x] Add colocated Page.Eval regressions in root page_test.go.
+- Regression test commit: a33d1b039dcdc321e9e8fa5c705caf34f47f9cab.
+- Bridge fix commit: c65382dd4801e8e6f9db774a54f96fd425f18998.
+- Verification pending; CI remains non-blocking.
