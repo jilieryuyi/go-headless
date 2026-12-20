@@ -390,3 +390,14 @@ func TestExecuteTest262SyncCaseDoesNotInstallDone(t *testing.T) {
 		t.Fatalf("synchronous test must not receive $DONE: %#v", got)
 	}
 }
+
+
+func TestExecuteTest262AsyncPromiseRejectionReportsDoneError(t *testing.T) {
+	tc := readyTest262Case("language/async/promise-rejection.js",
+		`Promise.reject(new Error("async rejection")).then(function() {}, function(error) { $DONE(error); });`,
+		test262Metadata{Flags: []string{"async"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "async rejection") {
+		t.Fatalf("rejected Promise passed its error to $DONE and must fail: %#v", got)
+	}
+}
