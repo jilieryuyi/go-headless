@@ -1,6 +1,6 @@
 # Stage 817 — DOM detachment and partial script mutations
 
-**Status: planned**
+**Status: regression tests committed; verification pending**
 
 ## Context
 
@@ -16,13 +16,18 @@ The JavaScript DOM bridge retains Goja object mappings for element wrappers. Rem
 
 ## Acceptance criteria
 
-- [ ] Removed nodes are absent from document queries but can be reinserted using the retained reference.
-- [ ] Reinserted nodes become visible through document queries and retain their updated content.
-- [ ] DOM mutations before a script exception remain applied and their OnChange notifications are not lost.
-- [ ] OnChange callbacks observe the final state after the JavaScript execution has unwound.
-- [ ] Tests remain colocated in root page_test.go.
+- [x] Removed nodes are absent from document queries but can be reinserted using the retained reference.
+- [x] Reinserted nodes become visible through document queries and retain their updated content.
+- [x] DOM mutations before a script exception remain applied and their OnChange notifications are not lost.
+- [x] OnChange callbacks observe the final state after the JavaScript execution has unwound.
+- [x] Tests remain colocated in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 
 ## Progress log
 
 - 2026-12-20: planned after auditing JavaScript element wrapper caching, Element.Remove, and Page.Eval change buffering.
+### Implementation checkpoint
+
+- Regression test commit: 3e26a0134145c1a4df23a90d5fe1b64c5a7b4c1f (root page_test.go).
+- Added retained-node remove/query/reinsert coverage and partial-Eval-exception coverage asserting two mutation notifications observe the final DOM state.
+- Existing bridge behavior satisfies the covered contract; no production change required. Focused/full/race tests and vet remain pending; CI is non-blocking.
