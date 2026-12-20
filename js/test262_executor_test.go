@@ -1,8 +1,8 @@
 package goja
 
 import (
-	"strings"
 	"fmt"
+	"strings"
 	"testing"
 )
 
