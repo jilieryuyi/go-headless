@@ -8341,3 +8341,11 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Compile and execute harness prelude independently in the case Runtime; match negative parse/early diagnostics only against the test body.
 - [x] Add colocated executor regressions and document the boundary.
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
+
+
+### Stage 867 — Verify Test262 strictness execution modes
+
+- [x] Archive the Stage 867 plan before implementation: [867-stage-test262-strict-mode-execution.md](867-stage-test262-strict-mode-execution.md).
+- [ ] Add execution regressions proving onlyStrict and noStrict apply the expected JavaScript this-binding semantics.
+- [ ] Preserve default mode and Stage 864 conflict rejection; document the bounded strictness guarantee.
+- [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
