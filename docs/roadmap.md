@@ -9405,3 +9405,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Actions status pending; CI queue/failure does not block development.
 - Regression test: [ef04d3e](https://github.com/jilieryuyi/go-headless/commit/ef04d3e2b4a248c3c05f4e2b099332e767a4afc9).
 - Detailed plan: [799-stage-redirect-loop-failure.md](development/799-stage-redirect-loop-failure.md).
+
+### Stage 799 CI update
+
+- Regression-head Actions run [50557829875](https://github.com/jilieryuyi/go-headless/actions/runs/50557829875) is queued (run 7012).
+- Master-plan run [50557850292](https://github.com/jilieryuyi/go-headless/actions/runs/50557850292) and roadmap run [50557858048](https://github.com/jilieryuyi/go-headless/actions/runs/50557858048) are queued (runs 7014–7015).
+- Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
+- Detailed archive: [799-stage-redirect-loop-failure.md](development/799-stage-redirect-loop-failure.md).
