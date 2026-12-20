@@ -33,7 +33,7 @@ function $DONOTEVALUATE() {
 `
 
 
-const test262AssertSource = \`
+const test262AssertSource = `
 /* Project-maintained bounded subset aligned with Test262 harness/assert.js. */
 function isNegativeZero(value) { return value === 0 && 1 / value === -Infinity; }
 function isPrimitive(value) { return !value || (typeof value !== "object" && typeof value !== "function"); }
@@ -87,4 +87,4 @@ assert.compareArray = function assertCompareArray(actual, expected, message) {
     if (isPrimitive(actual) || isPrimitive(expected)) throw new Test262Error(message === undefined ? "compareArray arguments must be array-like objects" : String(message));
     if (!compareArray(actual, expected)) throw new Test262Error(message === undefined ? "Array-like values differ: " + compareArray.format(actual) + " vs " + compareArray.format(expected) : String(message));
 };
-\`;
+`;
