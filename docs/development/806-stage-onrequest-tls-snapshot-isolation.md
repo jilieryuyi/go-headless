@@ -1,6 +1,6 @@
 # Stage 806 — OnRequest TLS snapshot isolation
 
-**Status: planned**
+**Status: implementation committed; exact-head verification pending**
 
 ## Context
 
@@ -15,11 +15,17 @@ Stage 805 isolated response Trailer and TransferEncoding between OnRequest obser
 
 ## Acceptance criteria
 
-- [ ] Mutating TLS ServerName, TLSUnique, and SignedCertificateTimestamps in one observer does not affect the next observer.
-- [ ] The original transport TLS state remains unchanged.
-- [ ] Response.TLS is a distinct pointer per observer.
+- [x] Mutating TLS ServerName, TLSUnique, and SignedCertificateTimestamps in one observer does not affect the next observer.
+- [x] The original transport TLS state remains unchanged.
+- [x] Response.TLS is a distinct pointer per observer.
 - [ ] Run focused/full/race tests and vet where execution is available; record exact-head CI without blocking later work.
 
 ## Progress log
 
 - 2026-12-20: planned as a follow-up to Stage 805. Stage 805 implementation commit: 367543003e5ac8c29a72193aeab53343da6752f0.
+### Implementation checkpoint
+
+- Test commit: 564bc50a5ddc02430ed35b92a9f7ea397aaf244b (root page_test.go).
+- Implementation commit: a830c0b5e3accdddfb7856bfea2e7db3aa5bd86d (page.go).
+- Each callback now receives a copied TLS ConnectionState; certificate objects, verified chains, SCT byte slices, OCSP response, and TLSUnique are copied.
+- Exact-head workflow lookup returned no runs and combined status returned no checks. Local Go test/race/vet have not been run; no passing result is claimed.
