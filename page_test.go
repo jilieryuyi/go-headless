@@ -4444,3 +4444,31 @@ func TestPageEvalDOMBridgePreservesElementIdentity(t *testing.T) {
 	if err != nil { t.Fatalf("Eval DOM wrapper identity: %v", err) }
 	if value != true { t.Fatalf("DOM wrapper identity = %#v, want true", value) }
 }
+
+ // Stage 837: Promise jobs drain before Page.Eval returns, including nested jobs.
+func TestPageEvalDrainsPromiseJobsBeforeReturning(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	if _, err := page.Eval(context.Background(), `globalThis.promiseOrder = ["sync"];
+		Promise.resolve().then(() => {
+			promiseOrder.push("first");
+			Promise.resolve().then(() => promiseOrder.push("nested"));
+		});
+		undefined`); err != nil {
+		t.Fatalf("schedule Promise jobs: %v", err)
+	}
+	value, err := page.Eval(context.Background(), `promiseOrder.join(",")`)
+	if err != nil { t.Fatalf("read Promise job order: %v", err) }
+	if got, want := fmt.Sprint(value), "sync,first,nested"; got != want {
+		t.Fatalf("Promise job order = %q, want %q", got, want)
+	}
+}
