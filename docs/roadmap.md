@@ -9466,3 +9466,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head CI verification pending; no workflow run was returned for the regression commit. CI status does not block the next stage.
 - Regression test: [9c8cfe7](https://github.com/jilieryuyi/go-headless/commit/9c8cfe7005373bfbb9ac65acbf5cfb31403498b2).
 - Detailed archive: [802-stage-redirect-target-failure-isolation.md](development/802-stage-redirect-target-failure-isolation.md).
+
+### Stage 802 CI update
+
+- Stage archive Actions run [50558323688](https://github.com/jilieryuyi/go-headless/actions/runs/50558323688) is queued (run 7037); master-plan Actions run [50558336241](https://github.com/jilieryuyi/go-headless/actions/runs/50558336241) is queued (run 7038).
+- Regression test and roadmap commits returned no workflow runs in exact-head lookups.
+- Local focused/race/full Go tests and vet remain unrun; no passing result is claimed.
