@@ -377,6 +377,8 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		*responseSnapshot = *response
 		responseSnapshot.Request = requestSnapshot
 		responseSnapshot.Header = response.Header.Clone()
+		responseSnapshot.Trailer = response.Trailer.Clone()
+		responseSnapshot.TransferEncoding = append([]string(nil), response.TransferEncoding...)
 		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 		callback(requestSnapshot, responseSnapshot)
 		// Each observer owns its reader; reset the retained snapshot after the
