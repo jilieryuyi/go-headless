@@ -2785,3 +2785,124 @@ func TestPageRedirectTargetFailuresPreserveCommittedState(t *testing.T) {
 	}
 }
 
+
+
+// pageTestRoundTripperFunc allows deterministic response-body failures without
+// relying on transport timing or a partially closed network connection.
+type pageTestRoundTripperFunc func(*http.Request) (*http.Response, error)
+
+func (fn pageTestRoundTripperFunc) RoundTrip(request *http.Request) (*http.Response, error) {
+	return fn(request)
+}
+
+type pageTestReadErrorBody struct{}
+
+func (pageTestReadErrorBody) Read([]byte) (int, error) {
+	return 0, errors.New("injected response body read failure")
+}
+
+func (pageTestReadErrorBody) Close() error { return nil }
+
+// Stage 803: response buffering failures must not replace the committed page.
+func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
+	const maxDocumentBytes = 16 << 20
+	tests := []struct {
+		name string
+		body func() io.ReadCloser
+	}{
+		{
+			name: "read error",
+			body: func() io.ReadCloser { return pageTestReadErrorBody{} },
+		},
+		{
+			name: "body exceeds navigation limit",
+			body: func() io.ReadCloser {
+				return io.NopCloser(strings.NewReader(strings.Repeat("x", maxDocumentBytes+1)))
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			transport := pageTestRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+				body := io.ReadCloser(io.NopCloser(strings.NewReader(
+					`<html><head><title>stable response baseline</title></head><body></body></html>`,
+				)))
+				header := make(http.Header)
+				header.Set("X-Stable", "committed")
+				if request.URL.Path == "/candidate" {
+					body = tc.body()
+					header = make(http.Header)
+					header.Set("X-Candidate", "must-not-commit")
+				}
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Status:     "200 OK",
+					Header:     header,
+					Body:       body,
+					Request:    request,
+				}, nil
+			})
+			browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer browser.Close()
+			page, err := browser.NewPage()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			const baseURL = "http://page-body-failure.test"
+			if err := page.Navigate(context.Background(), baseURL+"/stable"); err != nil {
+				t.Fatalf("Navigate(stable): %v", err)
+			}
+			stableDocument := page.Document()
+			stableURL := page.URL()
+			stableTitle, err := page.Title()
+			if err != nil {
+				t.Fatal(err)
+			}
+			stableStatus := page.StatusCode()
+			stableHeaders := page.ResponseHeaders()
+			if _, err := page.Eval(context.Background(), `globalThis.bodyFailureBaseline = "still usable"`); err != nil {
+				t.Fatalf("seed Runtime: %v", err)
+			}
+
+			requestCalls, changeCalls, loadCalls := 0, 0, 0
+			page.OnRequest(func(*http.Request, *http.Response) { requestCalls++ })
+			page.OnChange(func(*Document) { changeCalls++ })
+			page.OnLoad(func(*Page) { loadCalls++ })
+
+			err = page.Navigate(context.Background(), baseURL+"/candidate")
+			if err == nil {
+				t.Fatal("Navigate(candidate) succeeded, want response body failure")
+			}
+			if page.Document() != stableDocument {
+				t.Fatal("failed response body replaced committed Document")
+			}
+			if page.URL() != stableURL {
+				t.Fatalf("committed URL = %q, want %q", page.URL(), stableURL)
+			}
+			if got, titleErr := page.Title(); titleErr != nil || got != stableTitle {
+				t.Fatalf("committed title = %q, err = %v; want %q", got, titleErr, stableTitle)
+			}
+			if page.StatusCode() != stableStatus {
+				t.Fatalf("committed status = %d, want %d", page.StatusCode(), stableStatus)
+			}
+			if got := page.ResponseHeaders().Get("X-Stable"); got != stableHeaders.Get("X-Stable") {
+				t.Fatalf("committed X-Stable = %q, want %q", got, stableHeaders.Get("X-Stable"))
+			}
+			if got := page.ResponseHeaders().Get("X-Candidate"); got != "" {
+				t.Fatalf("candidate response headers leaked into committed page: %q", got)
+			}
+			if requestCalls != 0 || changeCalls != 0 || loadCalls != 0 {
+				t.Fatalf("callbacks for failed response body: request=%d change=%d load=%d; want all zero", requestCalls, changeCalls, loadCalls)
+			}
+			value, evalErr := page.Eval(context.Background(), "bodyFailureBaseline")
+			if evalErr != nil || fmt.Sprint(value) != "still usable" {
+				t.Fatalf("committed Runtime after response body failure = %v, err = %v", value, evalErr)
+			}
+		})
+	}
+}
