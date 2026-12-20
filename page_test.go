@@ -3772,3 +3772,108 @@ func TestPageEvalPartialDOMMutationsNotifyAfterScriptException(t *testing.T) {
 		t.Fatalf("final target text = %q, want after-error", got)
 	}
 }
+
+// Stage 818: Element.Remove must emit exactly one DOM change notification.
+func TestPageEvalElementRemoveNotifiesOnce(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="parent"><p id="child">remove me</p></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	if _, err := page.Eval(context.Background(), `document.getElementById("child").remove()`); err != nil { t.Fatal(err) }
+	if changes != 1 { t.Fatalf("OnChange calls for one remove = %d, want 1", changes) }
+	if page.Document().GetElementByID("child") != nil { t.Fatal("removed child remains in document") }
+}
+
+// Stage 818: moving children between parents must leave a coherent tree and notify once per move.
+func TestPageEvalAppendAndPrependMoveChildrenOnce(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="left"><i id="a">A</i><i id="b">B</i></div><div id="right"><i id="c">C</i></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	_, err = page.Eval(context.Background(), `
+		const left = document.getElementById("left");
+		const right = document.getElementById("right");
+		right.appendChild(document.getElementById("a"));
+		right.prependChild ? right.prependChild(document.getElementById("b")) : right.insertBefore(document.getElementById("b"), right.firstChild);
+	`)
+	if err != nil { t.Fatal(err) }
+	if changes != 2 { t.Fatalf("OnChange calls for two moves = %d, want 2", changes) }
+	if page.Document().GetElementByID("a").node.Parent != page.Document().GetElementByID("right").node {
+		t.Fatal("appendChild did not move node to right parent")
+	}
+	if got := page.Document().GetElementByID("right").TextContent(); got != "BAC" {
+		t.Fatalf("right text after moves = %q, want BAC", got)
+	}
+	if got := page.Document().GetElementByID("left").TextContent(); got != "" {
+		t.Fatalf("left text after moves = %q, want empty", got)
+	}
+}
+
+// Stage 818: replacement and innerHTML must detach old references and expose new nodes.
+func TestPageEvalReplaceChildAndInnerHTMLReferences(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="host"><p id="old">old</p></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	value, err := page.Eval(context.Background(), `
+		globalThis.oldReference = document.getElementById("old");
+		globalThis.replacement = document.createElement("section");
+		replacement.id = "replacement";
+		replacement.textContent = "new";
+		document.getElementById("host").replaceChild(replacement, oldReference);
+		const detachedAfterReplace = oldReference.parentNode === null;
+		document.getElementById("host").innerHTML = '<article id="fresh">fresh</article>';
+		detachedAfterReplace &&
+			document.getElementById("old") === null &&
+			document.getElementById("replacement") === null &&
+			document.getElementById("fresh").textContent === "fresh" &&
+			oldReference.textContent === "old" &&
+			replacement.textContent === "new";
+	`)
+	if err != nil { t.Fatal(err) }
+	if value != true { t.Fatalf("replace/innerHTML consistency = %#v, want true", value) }
+	if changes != 2 { t.Fatalf("OnChange calls for replace and innerHTML = %d, want 2", changes) }
+	if page.Document().GetElementByID("fresh") == nil { t.Fatal("new innerHTML node is not queryable") }
+}
+
+// Stage 818: invalid cyclic and cross-document insertions must not mutate either tree.
+func TestElementInvalidInsertionIsAtomic(t *testing.T) {
+	first, err := parseDocument(strings.NewReader(`<html><body><div id="parent"><span id="child"></span></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	second, err := parseDocument(strings.NewReader(`<html><body><div id="foreign"></div></body></html>`))
+	if err != nil { t.Fatal(err) }
+	parent := first.GetElementByID("parent")
+	child := first.GetElementByID("child")
+	foreign := second.GetElementByID("foreign")
+	changes := 0
+	first.onChange = func() { changes++ }
+	if err := child.AppendChild(parent); err == nil { t.Fatal("cyclic insertion unexpectedly succeeded") }
+	if err := parent.AppendChild(foreign); err == nil { t.Fatal("cross-document insertion unexpectedly succeeded") }
+	if changes != 0 { t.Fatalf("OnChange calls after invalid insertions = %d, want 0", changes) }
+	if parent.QuerySelector("#child") != child { t.Fatal("cycle rejection changed first document tree") }
+	if second.GetElementByID("foreign") != foreign { t.Fatal("cross-document rejection changed second document tree") }
+}
