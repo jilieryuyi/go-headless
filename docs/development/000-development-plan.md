@@ -8093,3 +8093,15 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Document explicit caller ownership of the checkout and harness includes; no implicit download/vendor behavior.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [843-stage-test262-filesystem-discovery.md](843-stage-test262-filesystem-discovery.md).
+
+
+### Stage 844 — Explicit Test262 harness include loading
+
+- [x] Archive the Stage 844 plan before implementation.
+- [x] Add an io/fs-based loader for explicitly requested harness resources.
+- [x] Validate roots and reject absolute, traversal, backslash, and malformed include paths.
+- [x] Deduplicate requested includes and return source strings compatible with the executor.
+- [x] Add colocated tests for loading, duplicates, unsafe paths, missing files, invalid roots, empty requests, and executor integration.
+- [x] Document the explicit resource-loading boundary; no implicit evaluation or $262 compatibility claim.
+- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
+- Detailed plan: [844-stage-test262-harness-include-loading.md](844-stage-test262-harness-include-loading.md).
