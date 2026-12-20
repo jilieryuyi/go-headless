@@ -10297,3 +10297,12 @@ Implementation: `de2abaef4fe906b1bdb93d61344f558d0e49974a`; executor: `f37b7ebc8
 
 
 Stage 859 exact-head run [50691091492](https://github.com/jilieryuyi/go-headless/actions/runs/50691091492) is in progress on `44e08e2`; platform test steps have started and exact-head verification remains pending. Later Test262 work continues independently.
+
+
+## Stage 863 — Preserve Test262 cross-Realm values and thrown objects
+
+**Status: plan archived; implementation pending.**
+
+Verify that the bounded `$262.createRealm()` / `evalScript` bridge preserves child-Realm object identity, prototypes, primitive values, and thrown object identity across the host callback boundary. This stage does not add agents, module loading, or a browser task queue.
+
+Detailed plan: [Stage 863](development/863-stage-test262-cross-realm-value-preservation.md).
