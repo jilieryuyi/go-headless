@@ -7568,3 +7568,17 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Regression-head Actions run [50557468946](https://github.com/jilieryuyi/go-headless/actions/runs/50557468946) is queued (run 6987); master-plan commit run [50557492675](https://github.com/jilieryuyi/go-headless/actions/runs/50557492675) is queued (run 6989).
 - Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
 - Detailed archive: [796-stage-page-navigation-cancellation-matrix.md](development/796-stage-page-navigation-cancellation-matrix.md).
+
+## Stage 797 — Rejected navigation intents do not supersede active navigation
+
+**Status: regression test committed; exact-head verification pending**
+
+- [x] Add `TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation` with a channel-gated valid navigation.
+- [x] Verify unsupported schemes and malformed URLs are rejected while the valid navigation remains active and commits successfully.
+- [x] Verify final URL/title/status/headers/Document and exactly one OnRequest plus one OnLoad callback.
+- [x] No production fix required: URL/scheme validation already precedes `navSeq` and `navCancel` registration.
+- [x] Keep regression in root `page_test.go`, beside `page.go`.
+- [ ] Focused/race/full CGO-disabled tests and vet pending; local Go execution unavailable through current connector path.
+- [ ] Exact-head Actions status pending; CI queue/failure does not block development.
+- Regression test: [7ff0e05](https://github.com/jilieryuyi/go-headless/commit/7ff0e05620b79dcd095f66c73161d496ee9065e4).
+- Detailed plan: [797-stage-rejected-navigation-intents.md](development/797-stage-rejected-navigation-intents.md).
