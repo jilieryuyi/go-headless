@@ -9808,7 +9808,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 822 — JavaScript Element method required-argument semantics
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 - [ ] Reject omitted required arguments for bridged Element methods with JavaScript TypeError.
 - [ ] Preserve zero-argument Element.remove() and ensure invalid calls do not mutate DOM or notify.
@@ -9833,3 +9833,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep Page.Eval integration tests in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; exact-head CI remains non-blocking.
 - Detailed plan: [823-stage-javascript-document-required-arguments.md](development/823-stage-javascript-document-required-arguments.md).
+
+### Stage 823 implementation checkpoint
+
+- [x] Reject omitted required arguments for Document.createElement, getElementById, querySelector, querySelectorAll, getElementsByTagName, and getElementsByClassName.
+- [x] Verify rejected calls do not create elements, mutate the DOM, or emit OnChange; preserve title setter behavior.
+- [x] Keep Page.Eval integration tests in root page_test.go.
+- [ ] Focused/full/race tests and vet; exact-head Actions result pending.
+- Regression tests: [a33d1b0](https://github.com/jilieryuyi/go-headless/commit/a33d1b039dcdc321e9e8fa5c705caf34f47f9cab); bridge fix: [c65382d](https://github.com/jilieryuyi/go-headless/commit/c65382dd4801e8e6f9db774a54f96fd425f18998).
