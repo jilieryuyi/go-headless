@@ -8269,5 +8269,5 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Include nested editable `dir=auto` text in the editing host's directionality scan when both nodes belong to the same editable subtree.
 - [x] Fix the nested contenteditable reparenting fixture to detach its text node before appending to the boundary span.
 - [x] Keep implementation in `css.go` and regressions in root `css_test.go`.
-- [ ] Verify the corrected exact head with focused/full `CGO_ENABLED=0 go test ./...` and `go vet ./...`; follow-up Actions [50689664107](https://github.com/jilieryuyi/go-headless/actions/runs/50689664107) / [50689670462](https://github.com/jilieryuyi/go-headless/actions/runs/50689670462) are pending.
+- [ ] Verify the corrected exact head with focused/full `CGO_ENABLED=0 go test ./...` and `go vet ./...`; follow-up Actions [50689664107](https://github.com/jilieryuyi/go-headless/actions/runs/50689664107) / [50689670462](https://github.com/jilieryuyi/go-headless/actions/runs/50689670462) cover intermediate heads. Latest scan-boundary refinement awaits CI.
 - Detailed plan: [859-stage-css-dir-auto-dynamic-resolution.md](859-stage-css-dir-auto-dynamic-resolution.md).
