@@ -4258,3 +4258,35 @@ func TestPageEvalElementPrependAndReplaceChild(t *testing.T) {
 	if value != true { t.Fatalf("prepend/replace result = %#v, want true", value) }
 	if changes != 2 { t.Fatalf("successful prepend/replace emitted %d changes, want 2", changes) }
 }
+
+// Stage 826: expose Element.matches and Element.closest to page JavaScript.
+func TestPageEvalElementMatchesAndClosest(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><section id="ancestor" class="container"><div id="target" class="leaf active"></div></section></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `(() => {
+		const target = document.getElementById("target");
+		const ancestor = document.getElementById("ancestor");
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		return expectTypeError(() => target.matches()) &&
+			expectTypeError(() => target.closest()) &&
+			target.matches(".leaf") === true &&
+			target.matches("section") === false &&
+			target.closest(".leaf") === target &&
+			target.closest("section") === ancestor &&
+			target.closest(".missing") === null;
+	})()`)
+	if err != nil { t.Fatalf("Eval matches/closest: %v", err) }
+	if value != true { t.Fatalf("matches/closest result = %#v, want true", value) }
+}
