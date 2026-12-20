@@ -1892,3 +1892,122 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		t.Fatalf("post-navigation mutation = %q, %v; want yes, true", got, ok)
 	}
 }
+
+
+// Stage 795: a newer navigation intent supersedes an older candidate even
+// when the newer candidate subsequently fails during script execution.
+func TestPageFailedSupersedingNavigationPreservesCommittedPage(t *testing.T) {
+	slowStarted := make(chan struct{})
+	releaseSlow := make(chan struct{})
+	slowResponseWritten := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			w.Header().Set("X-Page-State", "stable")
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body><div id="stable"></div></body></html>`))
+		case "/older-candidate":
+			close(slowStarted)
+			<-releaseSlow
+			_, _ = w.Write([]byte(`<html><head><title>older candidate</title></head><body><div id="older"></div></body></html>`))
+			close(slowResponseWritten)
+		case "/newer-failure":
+			_, _ = w.Write([]byte(`<html><head><title>failing candidate</title></head><body><script>throw new Error("candidate script failed")</script></body></html>`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableTitle, err := page.Title()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stableStatus := page.StatusCode()
+	stableHeaders := page.ResponseHeaders()
+
+	loadCalls, changeCalls := 0, 0
+	page.OnLoad(func(*Page) { loadCalls++ })
+	page.OnChange(func(*Document) { changeCalls++ })
+
+	olderResult := make(chan error, 1)
+	go func() {
+		olderResult <- page.Navigate(context.Background(), server.URL+"/older-candidate")
+	}()
+	select {
+	case <-slowStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("older candidate request did not start")
+	}
+
+	newerErr := page.Navigate(context.Background(), server.URL+"/newer-failure")
+	if newerErr == nil || !strings.Contains(newerErr.Error(), "candidate script failed") {
+		t.Fatalf("newer failing navigation error = %v, want script execution failure", newerErr)
+	}
+
+	select {
+	case olderErr := <-olderResult:
+		if olderErr == nil || !strings.Contains(olderErr.Error(), "superseded") {
+			t.Fatalf("older candidate error = %v, want superseded navigation", olderErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("older candidate did not terminate after being superseded")
+	}
+
+	// Even if the older server response arrives late, its generation is stale
+	// and it must not replace the last committed page.
+	close(releaseSlow)
+	select {
+	case <-slowResponseWritten:
+	case <-time.After(2 * time.Second):
+		t.Fatal("older candidate handler did not release its late response")
+	}
+
+	if got := page.Document(); got != stableDocument {
+		t.Fatal("failed/superseded candidates replaced the committed Document")
+	}
+	if got := page.URL(); got != stableURL {
+		t.Fatalf("committed URL = %q, want stable URL %q", got, stableURL)
+	}
+	if got, err := page.Title(); err != nil || got != stableTitle {
+		t.Fatalf("committed title = %q, err = %v; want %q", got, err, stableTitle)
+	}
+	if got := page.StatusCode(); got != stableStatus {
+		t.Fatalf("committed status = %d, want %d", got, stableStatus)
+	}
+	if got := page.ResponseHeaders().Get("X-Page-State"); got != stableHeaders.Get("X-Page-State") {
+		t.Fatalf("committed response header = %q, want %q", got, stableHeaders.Get("X-Page-State"))
+	}
+	if loadCalls != 0 || changeCalls != 0 {
+		t.Fatalf("failed/superseded candidates emitted callbacks: OnLoad=%d OnChange=%d", loadCalls, changeCalls)
+	}
+
+	value, evalErr := page.Eval(context.Background(), `
+		document.getElementById("stable").setAttribute("data-after-failure", "usable");
+		document.title;
+	`)
+	if evalErr != nil {
+		t.Fatalf("Eval on preserved committed page: %v", evalErr)
+	}
+	if got := fmt.Sprint(value); got != stableTitle {
+		t.Fatalf("preserved page Eval title = %q, want %q", got, stableTitle)
+	}
+	if got, ok := stableDocument.GetElementByID("stable").GetAttribute("data-after-failure"); !ok || got != "usable" {
+		t.Fatalf("preserved page mutation = %q, %v; want usable, true", got, ok)
+	}
+}
