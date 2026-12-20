@@ -1,6 +1,6 @@
 # Stage 866 — Isolate Test262 harness compilation from test diagnostics
 
-**Status: planned; implementation not started**
+**Status: implementation and regressions committed; exact-head verification pending**
 
 ## Context
 
@@ -9,13 +9,19 @@ The executor currently concatenates baseline and declared harness includes with 
 ## Goals and acceptance criteria
 
 - [x] Archive this plan and register it in the master plan and roadmap before implementation.
-- [ ] Compile harness prelude separately and report harness compilation failures as FAIL, never as a passing negative test.
-- [ ] Execute harness prelude in the same per-case Runtime before compiling/running the test source, preserving shared globals and include order.
-- [ ] Match parse/early negative expectations only against compilation of the test source itself.
+- [x] Compile harness prelude separately and report harness compilation failures as FAIL, never as a passing negative test.
+- [x] Execute harness prelude in the same per-case Runtime before compiling/running the test source, preserving shared globals and include order.
+- [x] Match parse/early negative expectations only against compilation of the test source itself.
 - [ ] Preserve async $DONE installation, runtime-negative matching, and existing include precedence/deduplication.
-- [ ] Add colocated executor regressions for malformed caller-supplied harness plus valid negative source, and valid harness plus expected parse-negative source.
-- [ ] Document the separate harness/test execution boundary and limitations.
+- [x] Add colocated executor regressions for malformed caller-supplied harness plus valid negative source, and valid harness plus expected parse-negative source.
+- [x] Document the separate harness/test execution boundary and limitations.
 - [ ] Run focused JS tests and exact-head cross-platform CI; CI failures remain non-blocking.
+
+## Progress
+
+- Executor isolation: `e6373ef398a77c3613e4ef0606d2c31dd610ba66`.
+- Regression tests: `e676de5931ec1701e938f6d61552098d222ff33c`.
+- README boundary note committed; focused and exact-head CI verification pending.
 
 ## Constraints
 
