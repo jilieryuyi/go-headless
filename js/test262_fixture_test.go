@@ -34,25 +34,14 @@ func TestPinnedTest262FixturesDiscoverAndExecute(t *testing.T) {
 		t.Fatalf("discovered fixture IDs = %#v, want %#v", gotIDs, wantIDs)
 	}
 
-	// Test262's standard runner makes assert.js available to ordinary tests
-	// as baseline harness state, even when it is not listed in includes.
-	// The current executor models that baseline through its explicit include
-	// mechanism, so add the built-in include to each fixture's execution
-	// metadata without modifying the pinned upstream source files.
-	includes := map[string]string{}
-	assertSource, ok := test262BuiltinInclude("assert.js")
-	if !ok {
-		t.Fatal("built-in assert.js include is unavailable")
-	}
-	includes["assert.js"] = assertSource
-
+	// Ordinary Test262 scripts receive the baseline assert.js from the
+	// executor. Keep the pinned upstream metadata and source unchanged.
 	for i := range cases {
 		if cases[i].Status != test262Ready {
 			t.Fatalf("fixture %q scheduled as %s: %v", cases[i].ID, cases[i].Status, cases[i].Reasons)
 		}
-		cases[i].Metadata.Includes = append(cases[i].Metadata.Includes, "assert.js")
 	}
-	summary, err := executeTest262Suite(cases, test262ExecutionOptions{Includes: includes})
+	summary, err := executeTest262Suite(cases, test262ExecutionOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
