@@ -8138,3 +8138,14 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Update Test262 support boundary documentation.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [847-stage-test262-synchronous-throw-assertions.md](847-stage-test262-synchronous-throw-assertions.md).
+
+
+### Stage 848 — Pinned Test262 fixture compatibility probes
+
+- [x] Archive the fixture-validation scope and confirm the existing upstream revision pin.
+- [ ] Vendor a small set of real upstream classic-script fixtures with original headers and source paths.
+- [ ] Add a fixture manifest and integration tests covering discovery, explicit include loading, and PASS/FAIL/UNSUPPORTED classification.
+- [ ] Keep fixture integration tests colocated in `js/test262_fixture_test.go`.
+- [ ] Document that these probes are not broad Test262 conformance evidence.
+- [ ] Run Go test/race/vet and inspect exact-head CI; do not block later increments on CI.
+- Detailed plan: [848-stage-pinned-test262-fixtures.md](848-stage-pinned-test262-fixtures.md).
