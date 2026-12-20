@@ -265,7 +265,7 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	rt := b.runtime
 	requireArguments := func(call goja.FunctionCall, count int, method string) {
 		if len(call.Arguments) < count {
-			panic(rt.NewTypeError("%s requires at least %d argument(s)", method, count))
+			panic(rt.NewTypeError(fmt.Sprintf("%s requires at least %d argument(s)", method, count)))
 		}
 	}
 	object := rt.NewObject()
