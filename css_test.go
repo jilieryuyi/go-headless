@@ -30294,6 +30294,7 @@ func TestCSSDirAutoLiveSpecialElementScanExclusions(t *testing.T) {
 
 	// Removing the bdi boundary exposes its RTL text to the outer scan.
 	bdiText := bdi.FirstChild
+	bdi.RemoveChild(bdiText)
 	auto.InsertBefore(bdiText, bdi)
 	auto.RemoveChild(bdi)
 	require(":dir(rtl)", auto, true)
@@ -30305,15 +30306,21 @@ func TestCSSDirAutoLiveSpecialElementScanExclusions(t *testing.T) {
 	restoredBDI.AppendChild(bdiText)
 	auto.InsertBefore(restoredBDI, ltr)
 	require(":dir(ltr)", auto, true)
+	auto.RemoveChild(script)
 	auto.InsertBefore(script, ltr)
+	auto.RemoveChild(style)
 	auto.InsertBefore(style, ltr)
+	auto.RemoveChild(textarea)
 	auto.InsertBefore(textarea, ltr)
 	require(":dir(ltr)", auto, true)
 
 	// Moving an excluded element after the LTR candidate does not affect
 	// the result either.
+	auto.RemoveChild(script)
 	auto.AppendChild(script)
+	auto.RemoveChild(style)
 	auto.AppendChild(style)
+	auto.RemoveChild(textarea)
 	auto.AppendChild(textarea)
 	require(":dir(ltr)", auto, true)
 
