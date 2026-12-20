@@ -167,3 +167,67 @@ assert.sameValue(compareArray.format([1, 2]), "[1, 2]");
 		t.Fatalf("Test262 assertion utility helpers should behave as expected: %#v", got)
 	}
 }
+
+
+func TestTest262BuiltinAssertFormattingHelpers(t *testing.T) {
+	source := `
+assert.sameValue(assert._isSameValue(NaN, NaN), true);
+assert.sameValue(assert._isSameValue(0, -0), false);
+assert.sameValue(assert._isSameValue("x", "x"), true);
+assert.sameValue(assert._formatIdentityFreeValue("text"), '"text"');
+assert.sameValue(assert._formatIdentityFreeValue(12n), "12n");
+assert.sameValue(assert._formatIdentityFreeValue(-0), "-0");
+assert.sameValue(assert._formatIdentityFreeValue(0), "0");
+assert.sameValue(assert._formatIdentityFreeValue(null), "null");
+assert.sameValue(assert._formatIdentityFreeValue(undefined), "undefined");
+assert.sameValue(assert._formatIdentityFreeValue(true), "true");
+assert.sameValue(assert._toString(Symbol("tag")), "Symbol(tag)");
+assert.sameValue(assert._toString({ toString: function () { return "custom"; } }), "custom");
+assert.sameValue(assert._toString({ toString: function () { throw new TypeError("coercion"); } }), "[object Object]");
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("pinned Test262 formatting helpers should behave as expected: %#v", got)
+	}
+}
+
+func TestTest262BuiltinAssertSameValueDiagnostics(t *testing.T) {
+	cases := []struct {
+		name string
+		source string
+		want string
+	}{
+		{name: "signedZero", source: "assert.sameValue(0, -0);", want: "Expected SameValue(«0», «-0») to be true"},
+		{name: "notSameValue", source: "assert.notSameValue(NaN, NaN);", want: "Expected SameValue(«NaN», «NaN») to be false"},
+		{name: "customMessage", source: "assert.sameValue(1, 2, 'custom detail');", want: "custom detail Expected SameValue(«1», «2») to be true"},
+		{name: "comparisonThrows", source: "assert._isSameValue = function () { throw new TypeError('comparison'); }; assert.sameValue(1, 2);", want: "_isSameValue operation threw"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := runTest262Assert(t, tc.source)
+			if got.Status != test262Failed || !containsTest262Text(got.Reason, tc.want) {
+				t.Fatalf("expected failure containing %q, got %#v", tc.want, got)
+			}
+		})
+	}
+}
+
+func TestTest262BuiltinAssertCompareArrayDiagnostics(t *testing.T) {
+	cases := []struct {
+		name string
+		source string
+		want string
+	}{
+		{name: "mismatch", source: "assert.compareArray([1], [2], 'detail');", want: "Actual [1] and expected [2] should have the same contents. detail"},
+		{name: "actualPrimitive", source: "assert.compareArray(1, []);", want: "Actual argument [1] shouldn't be primitive."},
+		{name: "expectedPrimitive", source: "assert.compareArray([], null);", want: "Expected argument [null] shouldn't be primitive."},
+		{name: "symbolMessage", source: "assert.compareArray([1], [2], Symbol('detail'));", want: "Symbol(detail)"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := runTest262Assert(t, tc.source)
+			if got.Status != test262Failed || !containsTest262Text(got.Reason, tc.want) {
+				t.Fatalf("expected failure containing %q, got %#v", tc.want, got)
+			}
+		})
+	}
+}
