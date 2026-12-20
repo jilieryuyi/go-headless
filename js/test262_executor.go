@@ -116,8 +116,8 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 			result.Reason = "expected runtime error " + negative.Type + ", but execution succeeded"
 			return result
 		}
-		if !test262ErrorHasName(err, negative.Type) {
-			result.Reason = fmt.Sprintf("expected runtime error %s, got %v", negative.Type, err)
+		if !test262RuntimeErrorHasType(err, negative.Type) {
+			result.Reason = fmt.Sprintf("expected runtime error instance %s, got %v", negative.Type, err)
 			return result
 		}
 		result.Status = test262Passed
@@ -130,6 +130,28 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 	}
 	result.Status = test262Passed
 	return result
+}
+
+// test262RuntimeErrorHasType checks the actual thrown JavaScript Error
+// object against the named built-in constructor. Unlike parse diagnostics,
+// runtime-negative tests must not infer the error type from formatted text.
+func test262RuntimeErrorHasType(err error, name string) bool {
+	if err == nil || name == "" {
+		return false
+	}
+	exception, ok := err.(*Exception)
+	if !ok || exception == nil {
+		return false
+	}
+	thrown, ok := exception.Value().(*Object)
+	if !ok || thrown == nil || thrown.runtime == nil {
+		return false
+	}
+	constructor, ok := thrown.runtime.Get(name).(*Object)
+	if !ok || constructor == nil || constructor.self == nil {
+		return false
+	}
+	return constructor.self.hasInstance(thrown)
 }
 
 func test262ErrorHasName(err error, name string) bool {
