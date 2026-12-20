@@ -8165,9 +8165,9 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 850 — Structured parser diagnostic classification for Test262
 
 - [x] Archive the investigation and implementation scope.
-- [ ] Inspect parser/compiler diagnostic construction and compatibility constraints.
-- [ ] Add stable internal diagnostic kinds where classification is reliable, preserving public error formatting.
-- [ ] Route parse-negative Test262 matching through structured kinds with conservative unknown fallback.
-- [ ] Add colocated parser/executor tests and document the supported diagnostic boundary.
+- [x] Inspect parser/compiler diagnostic construction and compatibility constraints.
+- [x] Reuse the existing concrete `*CompilerSyntaxError` type for syntax diagnostics, preserving public error formatting.
+- [x] Route parse-negative Test262 matching through structured types with conservative unknown fallback.
+- [x] Add colocated executor tests and document the supported diagnostic boundary.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [850-stage-structured-parser-diagnostics.md](850-stage-structured-parser-diagnostics.md).
