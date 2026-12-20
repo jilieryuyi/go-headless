@@ -4019,3 +4019,52 @@ func TestPageEvalInvalidSetAttributeReturnsError(t *testing.T) {
 		t.Fatal("invalid attribute was added despite JavaScript error")
 	}
 }
+
+// Stage 821: DOMTokenList methods reject omitted required arguments before mutation.
+func TestPageEvalClassListRequiredArguments(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="target" class="alpha"></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	value, err := page.Eval(context.Background(), `(() => {
+		const list = document.getElementById("target").classList;
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		return expectTypeError(() => list.contains()) &&
+			expectTypeError(() => list.toggle()) &&
+			expectTypeError(() => list.replace("alpha")) &&
+			expectTypeError(() => list.item()) &&
+			list.value === "alpha";
+	})()`)
+	if err != nil { t.Fatalf("Eval missing classList arguments: %v", err) }
+	if value != true { t.Fatalf("missing-argument result = %#v, want true", value) }
+	if changes != 0 { t.Fatalf("missing required arguments emitted %d changes, want 0", changes) }
+
+	value, err = page.Eval(context.Background(), `(() => {
+		const list = document.getElementById("target").classList;
+		list.add();
+		list.remove();
+		return list.value === "alpha";
+	})()`)
+	if err != nil { t.Fatalf("zero-argument add/remove: %v", err) }
+	if value != true { t.Fatalf("zero-argument add/remove result = %#v, want true", value) }
+	if changes != 0 { t.Fatalf("zero-argument add/remove emitted %d changes, want 0", changes) }
+
+	value, err = page.Eval(context.Background(), `document.getElementById("target").classList.toggle("alpha", undefined)`)
+	if err != nil { t.Fatalf("toggle with undefined force: %v", err) }
+	if value != false { t.Fatalf("toggle with undefined force = %#v, want false", value) }
+	if got := page.Document().GetElementByID("target").ClassName(); got != "" {
+		t.Fatalf("class after toggle with undefined force = %q, want empty", got)
+	}
+}
