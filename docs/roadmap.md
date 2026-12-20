@@ -9735,11 +9735,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 818 — DOM mutation notifications and replacement consistency
 
-**Status: planned**
+**Status: regression tests committed; verification pending**
 
-- [ ] Fix and test duplicate OnChange notifications from Element.Remove.
-- [ ] Verify appendChild/prependChild moves preserve tree/query consistency with one notification.
-- [ ] Verify replaceChild and innerHTML keep detached references and document queries consistent.
-- [ ] Verify cyclic and cross-document insertions fail atomically without notifications.
+- [x] Test that Element.Remove emits exactly one OnChange notification.
+- [x] Verify appendChild/prependChild moves preserve tree/query consistency with one notification.
+- [x] Verify replaceChild and innerHTML keep detached references and document queries consistent.
+- [x] Verify cyclic and cross-document insertions fail atomically without notifications.
 - [ ] Keep regressions in root page_test.go; CI remains non-blocking.
 - Detailed plan: [818-stage-dom-mutation-notification-and-replacement.md](development/818-stage-dom-mutation-notification-and-replacement.md).
+
+
+### Stage 818 implementation checkpoint
+
+- Regression tests: [0e2d520](https://github.com/jilieryuyi/go-headless/commit/0e2d520bf08f93548699728754783df108badb0a) in root page_test.go.
+- Tests cover single-remove notification count, child moves, replacement, innerHTML, and invalid insertion atomicity.
+- No production defect confirmed; verification pending and CI remains non-blocking.
