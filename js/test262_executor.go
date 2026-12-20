@@ -33,22 +33,8 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		return result
 	}
 
-	var prelude strings.Builder
-	for _, include := range tc.Metadata.Includes {
-		source, ok := options.Includes[include]
-		if !ok {
-			source, ok = test262BuiltinInclude(include)
-		}
-		if !ok {
-			result.Status = test262Unsupported
-			result.Reason = "unavailable harness include: " + include
-			return result
-		}
-		prelude.WriteString(source)
-		prelude.WriteByte('\n')
-	}
-
 	strict := false
+	raw := false
 	for _, flag := range tc.Metadata.Flags {
 		switch flag {
 		case "onlyStrict":
@@ -56,13 +42,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		case "noStrict":
 			strict = false
 		case "raw":
-			// Raw tests are still ordinary scripts, but must not receive a
-			// harness prelude or injected include source.
-			if prelude.Len() != 0 {
-				result.Status = test262Unsupported
-				result.Reason = "raw test cannot use injected harness includes"
-				return result
-			}
+			raw = true
 		case "async", "module":
 			result.Status = test262Unsupported
 			result.Reason = "unsupported Test262 flag: " + flag
@@ -71,6 +51,49 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 			result.Status = test262Unsupported
 			result.Reason = "unsupported Test262 flag: " + flag
 			return result
+		}
+	}
+
+	var prelude strings.Builder
+	if raw {
+		if len(tc.Metadata.Includes) != 0 {
+			result.Status = test262Unsupported
+			result.Reason = "raw test cannot use injected harness includes"
+			return result
+		}
+	} else {
+		// Test262's ordinary script environment provides assert.js as baseline
+		// harness state, even when it is not listed in the test's includes.
+		// A caller-supplied pinned harness always takes precedence.
+		assertSource, ok := options.Includes["assert.js"]
+		if !ok {
+			assertSource, ok = test262BuiltinInclude("assert.js")
+		}
+		if !ok {
+			result.Status = test262Unsupported
+			result.Reason = "unavailable harness include: assert.js"
+			return result
+		}
+		prelude.WriteString(assertSource)
+		prelude.WriteByte('\n')
+
+		for _, include := range tc.Metadata.Includes {
+			// assert.js has already been loaded as baseline state. Do not run it
+			// a second time when a test also lists it explicitly.
+			if include == "assert.js" {
+				continue
+			}
+			source, ok := options.Includes[include]
+			if !ok {
+				source, ok = test262BuiltinInclude(include)
+			}
+			if !ok {
+				result.Status = test262Unsupported
+				result.Reason = "unavailable harness include: " + include
+				return result
+			}
+			prelude.WriteString(source)
+			prelude.WriteByte('\n')
 		}
 	}
 
