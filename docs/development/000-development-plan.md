@@ -7690,3 +7690,23 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Stage archive commit Actions run [50558323688](https://github.com/jilieryuyi/go-headless/actions/runs/50558323688) is queued (run 7037); master-plan commit run [50558336241](https://github.com/jilieryuyi/go-headless/actions/runs/50558336241) is queued (run 7038).
 - Regression test commit `9c8cfe7005373bfbb9ac65acbf5cfb31403498b2` returned no workflow run; roadmap commit returned no workflow run.
 - Local focused/race/full Go tests and vet remain unrun; no passing result is claimed.
+
+
+## Stage 803 — Response body failure isolation
+
+- [x] Add deterministic partial-read-error and over-16-MiB response-body regressions in root `page_test.go`.
+- [x] Verify failed candidates preserve the committed Document, URL, title, status, headers, and persistent Runtime; no request/change/load callbacks leak.
+- [x] No production fix indicated by inspection of the response-buffering/commit boundary.
+- [ ] Focused/full/race tests and vet remain unrun locally; exact-head Actions evidence is queued/pending. CI does not block Stage 804.
+- Detailed archive: [803-stage-response-body-failure-isolation.md](803-stage-response-body-failure-isolation.md).
+
+## Stage 804 — HTTP error status navigation
+
+**Status: regression test committed; verification pending**
+
+- [x] Archive the incremental plan before implementation: [804-stage-http-error-status-navigation.md](804-stage-http-error-status-navigation.md).
+- [x] Add `TestPageNavigatesHTTPErrorStatusDocuments` in root `page_test.go`, covering HTTP 404 and 503 HTML responses.
+- [x] Assert non-2xx responses install the document and commit status/headers; OnRequest precedes OnLoad and OnLoad sees the installed document.
+- [ ] Run focused, full, race, and vet checks when an execution environment is available; no pass is claimed yet.
+- [ ] Record exact-head Actions result; queued or failed CI does not block the next increment.
+- Detailed archive: [804-stage-http-error-status-navigation.md](804-stage-http-error-status-navigation.md).
