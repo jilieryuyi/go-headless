@@ -21,3 +21,8 @@ This directory does not currently vendor upstream Test262 test files. The local 
 - The executor is a bounded first step, not full Test262 support. This repository does not currently vendor upstream Test262 test files.
 
 Before importing upstream test files, preserve their source paths and copyright/license headers and review their associated Test262 license and harness requirements. Keep the upstream revision pin explicit when updating fixtures.
+
+
+## Batch execution and reporting
+
+`executeTest262Suite` accepts scheduled cases, sorts a copy by stable case ID, rejects duplicates, executes serially, and reports explicit PASS/FAIL/SKIP/UNSUPPORTED counts. It does not discover upstream files or imply full-suite coverage.
