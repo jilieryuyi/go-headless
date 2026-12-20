@@ -9979,7 +9979,20 @@ The local `js/` tree is a first-class project subsystem. V8 is the reference for
 
 Detailed record: [Stage 832 — Runtime ownership contract tests](development/832-stage-js-runtime-ownership-contract-tests.md).
 
-**Next:** Stage 833 adds explicit interruption and recovery contract tests for the owned Runtime.
+## Stage 833 — JavaScript Runtime interruption and recovery
+
+**Status: regression tests committed; local execution and CI verification pending**
+
+- [x] Confirm Interrupt/ClearInterrupt behavior and top-level abrupt-exit cleanup in engine source.
+- [x] Add deterministic in-flight interruption coverage using a Go callback handshake before an infinite JS loop.
+- [x] Assert the returned error is InterruptedError and preserves the supplied value.
+- [x] Assert the Runtime can execute a fresh script after top-level interruption.
+- [x] Cover an interrupt requested while idle and verify the next Run* call consumes it.
+- [ ] Run focused JS tests, full CGO-disabled tests, race tests, and vet; record exact-head Actions independently.
+
+Detailed record: [Stage 833 — JavaScript Runtime interruption and recovery](development/833-stage-js-runtime-interruption-and-recovery.md).
+
+**Next:** Stage 834 adds lifecycle and teardown contract tests, including ownership boundaries and retained host references.
 
 ## Stage 831 — JavaScript runtime API and ownership audit
 
