@@ -1,6 +1,6 @@
 # Stage 840 — Metadata-driven Test262 case scheduling
 
-**Status: plan recorded; scheduler implementation in progress**
+**Status: metadata-driven scheduler and regression tests committed; execution pending**
 
 ## Goal
 
@@ -8,12 +8,18 @@ Turn parsed Test262 files into explicit scheduling records before attempting exe
 
 ## Work items
 
-- [ ] Define stable case statuses: READY, SKIP, UNSUPPORTED, PASS, FAIL.
-- [ ] Add deterministic scheduling for one Test262 source using parsed frontmatter.
-- [ ] Support explicit case-ID and feature exclusions with mandatory reasons.
-- [ ] Preserve negative phase/type on scheduled cases without claiming the expected error has been verified.
-- [ ] Add tests for ready, skip, unsupported, and malformed source cases.
-- [ ] Document that READY means eligible for a future executor, not passed conformance.
+- [x] Define stable case statuses: READY, SKIP, UNSUPPORTED, PASS, FAIL.
+- [x] Add deterministic scheduling for one Test262 source using parsed frontmatter.
+- [x] Support explicit case-ID and feature exclusions with mandatory reasons.
+- [x] Preserve negative phase/type on scheduled cases without claiming the expected error has been verified.
+- [x] Add tests for ready, skip, unsupported, empty skip reason, and non-execution behavior.
+- [x] Document that READY means eligible for a future executor, not passed conformance.
+
+## Implemented files
+
+- `js/test262_scheduler.go` — deterministic single-case scheduling.
+- `js/test262_scheduler_test.go` — READY, SKIP, UNSUPPORTED and status-boundary tests.
+- `js/test262/README.md` — scheduling semantics and result-state boundary.
 
 ## Constraints
 
