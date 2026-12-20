@@ -10230,3 +10230,10 @@ Stage 853 follow-up: CI run [50637145073](https://github.com/jilieryuyi/go-headl
 ## Latest development continuation — Stage 856
 
 - [Stage 856 — Repair remaining malformed Page test declaration](development/856-stage-page-test-syntax-repair.md): the exact-head Actions run 50688717890 exposed a second literal escaped-newline comment in root `page_test.go`, causing parser setup failures on Ubuntu and Windows. The comment/function boundary was repaired in commit `d6e6408a45263344ecba3b31867089e245ed72fc`; exact-head CI verification is pending and does not block subsequent work.
+
+
+## Stage 857 — Restore root-package Go 1.23 build compatibility
+
+**Status: code fixes committed; exact-head validation pending.**
+
+The latest CI compile exposed Go 1.23 API incompatibilities in TLS certificate/header snapshots, a package-name alias error in the root JS bridge test, and incorrect `multipart.Form.Value` test access. These were patched without raising the minimum Go version or moving tests. The JS engine package itself passed in the failing run. Final code head `72720382ca6f5e55efff8d2f8264ad5c445eb51d` awaits exact-head test/vet. Detailed plan: [Stage 857](development/857-stage-go123-root-build-compatibility.md).
