@@ -4327,3 +4327,41 @@ func TestPageEvalElementTextContentAndInnerHTML(t *testing.T) {
 	if value != true { t.Fatalf("content accessor result = %#v, want true", value) }
 	if changes != 2 { t.Fatalf("content writes emitted %d changes, want 2", changes) }
 }
+
+// Stage 828: id and className properties stay synchronized with attributes and classList.
+func TestPageEvalElementIDAndClassNameAccessors(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="before" class="old"></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	value, err := page.Eval(context.Background(), `(() => {
+		const element = document.getElementById("before");
+		const initial = element.id === "before" && element.className === "old";
+		element.id = "after";
+		element.className = "new active";
+		const reflected = element.getAttribute("id") === "after" &&
+			element.getAttribute("class") === "new active" &&
+			document.querySelector("#after") === element &&
+			element.classList.contains("active");
+		element.id = "after";
+		element.className = "new active";
+		const noOp = element.id === "after" && element.className === "new active";
+		element.removeAttribute("id");
+		element.removeAttribute("class");
+		const removed = element.id === "" && element.className === "" &&
+			!element.classList.contains("active");
+		return initial && reflected && noOp && removed;
+	})()`)
+	if err != nil { t.Fatalf("Eval id/className accessors: %v", err) }
+	if value != true { t.Fatalf("id/className result = %#v, want true", value) }
+	if changes != 4 { t.Fatalf("id/className operations emitted %d changes, want 4", changes) }
+}
