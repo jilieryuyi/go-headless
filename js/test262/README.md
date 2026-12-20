@@ -8,14 +8,14 @@ The engine's conformance work is tracked in the development records under `docs/
 - Pinned reference revision: `2d7b22ad527737bf5017469aacffb5fa7ba19c60`
 - Revision date: 2026-12-18
 
-This directory does not currently vendor upstream Test262 test files. The local smoke probes and metadata parser are project-authored. Do not describe them as official Test262 tests or as proof of Test262 compliance.
+This directory vendors only a small, explicitly pinned set of upstream Test262 fixture files under `fixtures/test/`; it does not vendor the full upstream suite. The local smoke probes and metadata parser are project-authored. Do not describe the small fixture set as proof of Test262 compliance.
 
 ## Current support boundary
 
 - `js/test262_metadata.go` extracts description, features, flags, includes, and negative phase/type from YAML frontmatter.
 - `classifyTest262` compares requirements against caller-supplied capability maps. An empty or missing capability entry is unsupported.
 - `js/test262_scheduler.go` schedules cases as READY, SKIP, or UNSUPPORTED. READY is eligibility, not a conformance pass.
-- `js/test262_executor.go` executes READY classic synchronous scripts in a fresh Runtime. It applies `onlyStrict`/`noStrict`, resolves explicitly supplied include source, and checks parse/runtime negative error names.
+- `js/test262_executor.go` executes READY classic synchronous scripts in a fresh Runtime. It applies `onlyStrict`/`noStrict`, provides the bounded baseline `assert.js` to ordinary non-raw tests (caller-supplied source wins), resolves other explicitly requested includes, and checks parse/runtime negative error names.
 - Async, module, resolution-negative, and missing-include cases remain UNSUPPORTED. No harness include is downloaded or read implicitly.
 - PASS is assigned only after successful execution or a matching expected-negative assertion. Compilation/runtime errors and mismatched negative expectations are FAIL.
 - The executor is a bounded first step, not full Test262 support. This repository does not currently vendor upstream Test262 test files.
@@ -30,12 +30,12 @@ Before importing upstream test files, preserve their source paths and copyright/
 
 ## Filesystem discovery
 
-`discoverTest262Cases` accepts an `io/fs.FS` and a root pointing to the upstream checkout's `test/` directory. It recursively schedules `.js` files using stable relative paths as IDs, excludes `harness/`, and delegates capability/skip decisions to the scheduler. It does not execute tests, download a checkout, or load harness files. Callers remain responsible for obtaining the pinned upstream revision and explicitly supplying harness includes to execution.
+`discoverTest262Cases` accepts an `io/fs.FS` and a root pointing to the upstream checkout's `test/` directory. It recursively schedules `.js` files using stable relative paths as IDs, excludes `harness/`, and delegates capability/skip decisions to the scheduler. It does not execute tests, download a checkout, or load harness files. Callers remain responsible for obtaining the pinned upstream revision and supplying any non-baseline harness includes required by execution.
 
 
 ## Explicit harness include loading
 
-`loadTest262Includes` reads only include names explicitly requested by the caller from a supplied `io/fs.FS` and harness root. It rejects invalid and escaping paths, deduplicates repeated names, and returns raw source strings suitable for `test262ExecutionOptions.Includes`. It does not evaluate resources, recursively discover dependencies, fetch files, or implement the Test262 `$262` host API. The caller remains responsible for supplying a checkout at the documented pinned revision and choosing which harness resources to load.
+`loadTest262Includes` reads only include names explicitly requested by the caller from a supplied `io/fs.FS` and harness root. It rejects invalid and escaping paths, deduplicates repeated names, and returns raw source strings suitable for `test262ExecutionOptions.Includes`. It does not evaluate resources, recursively discover dependencies, fetch files, or implement the Test262 `$262` host API. The caller remains responsible for supplying a checkout at the documented pinned revision and choosing which non-baseline harness resources to load.
 
 
 ## Initial `$262` host subset
@@ -76,3 +76,8 @@ Parse-negative tests remain separate and currently classify compiler diagnostics
 ## Parse-negative diagnostic classification (Stage 850)
 
 Parse-negative cases expecting `SyntaxError` are matched against the concrete internal `*CompilerSyntaxError` diagnostic type via Go error unwrapping, not by inspecting the formatted error string. Unknown diagnostic types and other expected error names are not guessed. Runtime-negative cases continue to use actual thrown Error object identity as described above. This is a bounded diagnostic bridge, not complete ECMAScript early-error classification.
+
+
+## Default assertion harness (Stage 851)
+
+Ordinary non-raw scripts receive the project's bounded `assert.js` subset as baseline harness state even when `assert.js` is absent from frontmatter `includes`. A caller-supplied `Includes["assert.js"]` takes precedence, and an explicit `assert.js` include does not cause a second evaluation. Raw tests receive no implicit harness source; raw tests declaring includes remain UNSUPPORTED. This stage does not add other implicit harness files or claim complete upstream harness compatibility.
