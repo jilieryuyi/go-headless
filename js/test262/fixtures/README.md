@@ -16,7 +16,7 @@ These are a deliberately small set of upstream source fixtures used to smoke-tes
 | `test/built-ins/Error/name.js` | `Error.prototype.name` | PASS |
 | `test/built-ins/Array/prototype/includes/samevaluezero.js` | `Array.prototype.includes` SameValueZero search | PASS |
 
-The integration test uses the exact fixture source and paths. The Test262 runner convention provides `assert.js` as baseline harness state for ordinary tests; because this project's executor currently models harness resources through explicit include metadata, the test adds the built-in `assert.js` include to its in-memory scheduled-case metadata. It does not rewrite the vendored upstream fixture files.
+The integration test uses the exact fixture source and paths. The Test262 runner convention provides `assert.js` as baseline harness state for ordinary tests. The project executor now provides its bounded built-in `assert.js` automatically to non-raw scripts, so the integration test executes the pinned fixture metadata unchanged. Caller-supplied harness source still takes precedence.
 
 ## Updating
 
