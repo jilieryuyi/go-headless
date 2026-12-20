@@ -110,3 +110,8 @@ The bounded `$DONE(error)` callback uses JavaScript truthiness: omitted/undefine
 ## Early-phase negative diagnostics (Stage 862)
 
 Test262 `negative.phase: early` is accepted and checked through the same structured `*CompilerSyntaxError` diagnostic bridge as `parse` negatives. This reflects the current compiler's diagnostic granularity: it does not yet distinguish parser syntax errors from all ECMAScript early errors. Resolution-phase and unknown negative phases remain unsupported; this bounded mapping is not complete early-error conformance.
+
+
+## Cross-Realm value preservation (Stage 863)
+
+The bounded `$262.createRealm()` host bridge returns values from child-Realm `evalScript` directly rather than cloning them. Regression coverage verifies child-Realm object identity and constructor association, primitive/undefined results, and preservation of a thrown child-Realm TypeError object when caught in the parent Realm. This does not imply support for agents, modules, shared memory, or full host-defined Realm lifecycle semantics.
