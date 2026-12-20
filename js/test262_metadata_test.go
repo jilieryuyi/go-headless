@@ -150,6 +150,23 @@ const result = Promise.resolve(1);
 	}
 }
 
+func TestParseTest262FrontmatterRemovesOnlyDelimiterLineEnding(t *testing.T) {
+	for name, suffix := range map[string]string{
+		"LF": "\nfirst();\n\nsecond();",
+		"CRLF": "\r\nfirst();\r\n\r\nsecond();",
+		"no delimiter newline": "first();",
+	} {
+		t.Run(name, func(t *testing.T) {
+			source := "/*---\nflags: []\n---*/" + suffix
+			_, body, err := parseTest262Frontmatter(source)
+			if err != nil { t.Fatal(err) }
+			want := strings.TrimPrefix(strings.TrimPrefix(suffix, "\r\n"), "\n")
+			if suffix == "first();" { want = suffix }
+			if body != want { t.Fatalf("body = %q, want %q", body, want) }
+		})
+	}
+}
+
 func TestParseTest262FrontmatterRejectsInvalidYAMLFieldTypes(t *testing.T) {
 	for name, source := range map[string]string{
 		"features-not-sequence": "/*---\nfeatures: true\n---*/\n",
