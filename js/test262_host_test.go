@@ -1,0 +1,60 @@
+package goja
+
+import (
+	"strings"
+	"testing"
+)
+
+func newTest262HostRuntime(t *testing.T) *Runtime {
+	t.Helper()
+	r := New()
+	if err := installTest262Host(r); err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+func TestTest262HostGlobalReferencesCurrentRuntime(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString("$262.global === globalThis")
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("$262.global must be the current global object: value=%v err=%v", got, err)
+	}
+}
+
+func TestTest262HostEvalScriptSharesGlobalEnvironment(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString("$262.evalScript('var test262HostValue = 42'); test262HostValue")
+	if err != nil || got.ToInteger() != 42 {
+		t.Fatalf("evalScript did not share the global environment: value=%v err=%v", got, err)
+	}
+}
+
+func TestTest262HostEvalScriptPropagatesJavaScriptException(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	_, err := r.RunString("$262.evalScript(\"throw new TypeError('host boom')\")")
+	if err == nil || !strings.Contains(err.Error(), "host boom") {
+		t.Fatalf("expected original JavaScript exception, got %v", err)
+	}
+}
+
+func TestTest262HostEvalScriptRequiresString(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	for _, source := range []string{"$262.evalScript()", "$262.evalScript(42)", "$262.evalScript(null)"} {
+		if _, err := r.RunString(source); err == nil || !strings.Contains(err.Error(), "TypeError") {
+			t.Errorf("expected TypeError for %s, got %v", source, err)
+		}
+	}
+}
+
+func TestTest262HostIsIsolatedPerRuntime(t *testing.T) {
+	first := newTest262HostRuntime(t)
+	second := newTest262HostRuntime(t)
+	if _, err := first.RunString("$262.evalScript('var isolatedHostValue = 1')"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := second.RunString("typeof isolatedHostValue")
+	if err != nil || got.String() != "undefined" {
+		t.Fatalf("host state leaked between Runtime instances: value=%v err=%v", got, err)
+	}
+}
