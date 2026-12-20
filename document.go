@@ -377,12 +377,17 @@ func (l *DOMTokenList) Add(tokens ...string) error {
 	for _, token := range current {
 		seen[token] = struct{}{}
 	}
+	changed := false
 	for _, token := range tokens {
 		if _, exists := seen[token]; exists {
 			continue
 		}
 		current = append(current, token)
 		seen[token] = struct{}{}
+		changed = true
+	}
+	if !changed {
+		return nil
 	}
 	return l.setTokens(current)
 }
@@ -405,6 +410,9 @@ func (l *DOMTokenList) Remove(tokens ...string) error {
 		if _, exists := removed[token]; !exists {
 			result = append(result, token)
 		}
+	}
+	if len(result) == len(current) {
+		return nil
 	}
 	return l.setTokens(result)
 }
@@ -806,6 +814,9 @@ func (e *Element) SetTextContent(value string) error {
 	if e == nil || e.node == nil || e.node.Type != xhtml.ElementNode {
 		return errors.New("goheadless: element is not initialized")
 	}
+	if value == "" && e.node.FirstChild == nil || value != "" && e.node.FirstChild != nil && e.node.FirstChild == e.node.LastChild && e.node.FirstChild.Type == xhtml.TextNode && e.node.FirstChild.Data == value {
+		return nil
+	}
 	for e.node.FirstChild != nil {
 		e.node.RemoveChild(e.node.FirstChild)
 	}
@@ -839,6 +850,21 @@ func (e *Element) SetInnerHTML(markup string) error {
 	fragment, err := xhtml.ParseFragment(strings.NewReader(markup), e.node)
 	if err != nil {
 		return err
+	}
+	var current bytes.Buffer
+	for child := e.node.FirstChild; child != nil; child = child.NextSibling {
+		if err := xhtml.Render(&current, child); err != nil {
+			return err
+		}
+	}
+	var replacement bytes.Buffer
+	for _, child := range fragment {
+		if err := xhtml.Render(&replacement, child); err != nil {
+			return err
+		}
+	}
+	if current.String() == replacement.String() {
+		return nil
 	}
 	for e.node.FirstChild != nil {
 		e.node.RemoveChild(e.node.FirstChild)
