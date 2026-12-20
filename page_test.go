@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"crypto/tls"
 	"context"
 	"errors"
 	"fmt"
@@ -3055,4 +3056,53 @@ func TestPageOnRequestResponseMetadataSnapshotsAreIsolated(t *testing.T) {
 	if len(originalResponse.TransferEncoding) != 1 || originalResponse.TransferEncoding[0] != "chunked" { t.Errorf("transport transfer encoding = %v, want [chunked]", originalResponse.TransferEncoding) }
 	if got := originalResponse.Header.Get("X-Response"); got != "original" { t.Errorf("transport response header = %q, want original", got) }
 	if got, titleErr := page.Title(); titleErr != nil || got != "snapshot isolation" { t.Errorf("committed title = %q, err = %v", got, titleErr) }
+}
+
+// Stage 806: each OnRequest observer receives an isolated TLS connection-state snapshot.
+func TestPageOnRequestTLSSnapshotsAreIsolated(t *testing.T) {
+	var originalResponse *http.Response
+	transport := pageTestRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		state := &tls.ConnectionState{
+			ServerName: "original.example",
+			TLSUnique: []byte("original-unique"),
+			SignedCertificateTimestamps: [][]byte{[]byte("original-sct")},
+		}
+		response := &http.Response{
+			StatusCode: http.StatusOK,
+			Status: "200 OK",
+			Header: make(http.Header),
+			TLS: state,
+			Body: io.NopCloser(strings.NewReader(`<html><head><title>TLS snapshot</title></head><body>ok</body></html>`)),
+			ContentLength: -1,
+			Request: request,
+		}
+		originalResponse = response
+		return response, nil
+	})
+	browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var firstTLS *tls.ConnectionState
+	page.OnRequest(func(_ *http.Request, response *http.Response) {
+		firstTLS = response.TLS
+		response.TLS.ServerName = "mutated.example"
+		response.TLS.TLSUnique[0] = 'X'
+		response.TLS.SignedCertificateTimestamps[0][0] = 'X'
+	})
+	page.OnRequest(func(_ *http.Request, response *http.Response) {
+		if response.TLS == nil { t.Fatal("second observer TLS snapshot is nil") }
+		if response.TLS == firstTLS { t.Error("observers share the same TLS state pointer") }
+		if response.TLS.ServerName != "original.example" { t.Errorf("second observer ServerName = %q", response.TLS.ServerName) }
+		if got := string(response.TLS.TLSUnique); got != "original-unique" { t.Errorf("second observer TLSUnique = %q", got) }
+		if got := string(response.TLS.SignedCertificateTimestamps[0]); got != "original-sct" { t.Errorf("second observer SCT = %q", got) }
+	})
+
+	if err := page.Navigate(context.Background(), "https://snapshot.test/tls"); err != nil { t.Fatalf("Navigate: %v", err) }
+	if originalResponse == nil || originalResponse.TLS == nil { t.Fatal("transport TLS state was not captured") }
+	if originalResponse.TLS.ServerName != "original.example" { t.Errorf("transport ServerName = %q", originalResponse.TLS.ServerName) }
+	if got := string(originalResponse.TLS.TLSUnique); got != "original-unique" { t.Errorf("transport TLSUnique = %q", got) }
+	if got := string(originalResponse.TLS.SignedCertificateTimestamps[0]); got != "original-sct" { t.Errorf("transport SCT = %q", got) }
 }
