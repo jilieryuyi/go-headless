@@ -76,6 +76,11 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		result.Reason = strings.Join(tc.Reasons, "; ")
 		return result
 	}
+	if containsTest262Flag(tc.Metadata.Flags, "onlyStrict") && containsTest262Flag(tc.Metadata.Flags, "noStrict") {
+		result.Status = test262Unsupported
+		result.Reason = "conflicting strictness flags: onlyStrict and noStrict"
+		return result
+	}
 
 	strict := false
 	raw := false
