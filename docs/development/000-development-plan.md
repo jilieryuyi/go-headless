@@ -7748,3 +7748,4 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Continue directly on main and keep Page tests beside page.go in root page_test.go.
 - CI queue, failure, or missing workflow results do not stop the next increment; do not claim validation without exact-head evidence.
 - A local clone/test attempt was blocked because the execution environment could not resolve github.com; no local test pass is claimed.
+- Stage 806 test formatting follow-up: aa30537ac23b82ec02fb342282caef85ae10e6d5.
