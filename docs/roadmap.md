@@ -10333,3 +10333,12 @@ Request normalization: `89b307ee8499f88a84eafa3a71818de59fd5bdab`; test correcti
 Compile and execute the harness prelude as separate scripts in the same case Runtime before compiling the test source. This prevents malformed harness includes from satisfying a test's expected parse/early negative diagnostic.
 
 Executor: `e6373ef398a77c3613e4ef0606d2c31dd610ba66`; regressions: `e676de5931ec1701e938f6d61552098d222ff33c`. Detailed plan: [Stage 866](development/866-stage-test262-harness-diagnostic-isolation.md).
+
+
+## Stage 867 — Verify Test262 strictness execution modes
+
+**Status: plan archived; implementation pending.**
+
+Add focused execution tests that prove `onlyStrict` compiles in strict mode and `noStrict` uses the default non-strict script mode. This validates mode selection without claiming complete strict-mode Test262 coverage.
+
+Detailed plan: [Stage 867](development/867-stage-test262-strict-mode-execution.md).
