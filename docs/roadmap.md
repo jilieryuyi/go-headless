@@ -10157,6 +10157,6 @@ Detailed record: [Stage 842 — Deterministic Test262 suite reporting](developme
 
 ### Stage 845 — Initial Test262 `$262` host object
 
-**Status: planned; implementation not started.**
+**Status: initial subset implemented and committed; execution verification pending.**
 
-Begin with per-Runtime `$262.global` and synchronous `$262.evalScript(source)`, with explicit isolation and error-propagation tests. Other host hooks remain unsupported until implemented and validated individually. Detailed plan: [845-stage-test262-host-object.md](development/845-stage-test262-host-object.md).
+Implemented per-Runtime `$262.global` and synchronous `$262.evalScript(string)` using the same Runtime/global environment, with exception propagation, argument validation, isolation tests, and executor installation. Other host hooks remain unsupported until implemented and validated individually. Detailed plan: [845-stage-test262-host-object.md](development/845-stage-test262-host-object.md).
