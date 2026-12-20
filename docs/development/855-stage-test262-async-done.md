@@ -1,6 +1,6 @@
 # Stage 855 — Bounded async Test262 `$DONE` execution
 
-**Status: planned; implementation not started**
+**Status: implementation committed; focused/full verification and exact-head CI pending**
 
 ## Goal
 
@@ -9,13 +9,13 @@ Promote a narrow, deterministic subset of Test262 `async` classic-script cases f
 ## Scope and acceptance criteria
 
 - [x] Archive this stage plan before implementation.
-- [ ] Install a per-case `$DONE` callback only for tests carrying the `async` flag.
-- [ ] Track exactly-once completion and preserve a supplied completion error as a test failure.
-- [ ] Permit async-flagged classic scripts to execute through the existing Runtime Promise-job drain.
-- [ ] Mark missing `$DONE`, duplicate `$DONE`, and `$DONE(error)` outcomes as FAIL with actionable reasons.
-- [ ] Keep ordinary synchronous tests unaffected and ensure each case has isolated completion state.
-- [ ] Add colocated executor tests for Promise fulfillment/rejection, nested microtasks, missing completion, duplicate completion, and error completion.
-- [ ] Document that timers, task queues, async harness helpers, and full upstream async semantics remain unsupported.
+- [x] Install a per-case `$DONE` callback only for tests carrying the `async` flag.
+- [x] Track exactly-once completion and preserve a supplied completion error as a test failure.
+- [x] Permit async-flagged classic scripts to execute through the existing Runtime Promise-job drain.
+- [x] Mark missing `$DONE`, duplicate `$DONE`, and `$DONE(error)` outcomes as FAIL with actionable reasons.
+- [x] Keep ordinary synchronous tests unaffected and ensure each case has isolated completion state.
+- [x] Add colocated executor tests for fulfilled Promise, nested Promise jobs, missing completion, duplicate completion, `$DONE(error)`, and synchronous-case isolation.
+- [x] Document that timers, task queues, async harness helpers, and full upstream async semantics remain unsupported.
 - [ ] Inspect exact-head CI; failures/queued runs remain non-blocking.
 
 ## Design constraints
@@ -24,6 +24,13 @@ Promote a narrow, deterministic subset of Test262 `async` classic-script cases f
 - Do not claim general Test262 async support. Only the `$DONE` completion protocol and jobs drained before the top-level call returns are in scope.
 - Keep code and tests in `js/test262_executor.go` / `js/test262_executor_test.go`.
 - Keep async completion state per execution; never share it across Runtime instances.
+
+## Implementation record
+
+- [x] `js/test262_executor.go`: accept the `async` flag for classic scripts, install isolated `$DONE` state, and validate exactly-once successful completion after the Runtime Promise-job checkpoint.
+- [x] `js/test262_executor_test.go`: add colocated regression coverage for fulfilled/nested Promise jobs, missing/duplicate completion, error completion, and no `$DONE` leakage to synchronous cases.
+- [x] `js/test262/README.md`: document the bounded support and unsupported timer/task/agent semantics.
+- [ ] Inspect exact-head CI; failures and queued runs remain non-blocking.
 
 ## Verification
 
