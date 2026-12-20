@@ -9863,7 +9863,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 825 — JavaScript Element prependChild and replaceChild bridge
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 - [ ] Expose Element.prependChild(child) and Element.replaceChild(newChild, oldChild).
 - [ ] Validate required arguments and bridge-backed Element values; preserve child return identity.
@@ -9889,3 +9889,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Test self matching, ancestor matching, no match, and missing arguments.
 - [ ] Keep Page.Eval tests in root page_test.go; CI remains non-blocking.
 - Detailed plan: [826-stage-javascript-element-matches-closest.md](development/826-stage-javascript-element-matches-closest.md).
+
+### Stage 826 implementation checkpoint
+
+- [x] Expose Element.matches(selector) and Element.closest(selector).
+- [x] Require selector arguments; preserve boolean/null return behavior and bridge identity.
+- [x] Test self matching, ancestor matching, no match, and missing arguments.
+- [x] Keep Page.Eval tests in root page_test.go.
+- [ ] Focused/full/race tests and vet; exact-head Actions result pending.
+- Regression tests: [ac64b5f](https://github.com/jilieryuyi/go-headless/commit/ac64b5f98c16ae70078a156c2afb75db127a7c00); bridge: [12403b6](https://github.com/jilieryuyi/go-headless/commit/12403b63ac932e19ff82b00f2073f56da9592373).
