@@ -10276,3 +10276,12 @@ Latest validation: JS package tests passed in run [50690684165](https://github.c
 Stage 859 follow-up: `TestCSSDirAutoLiveSpecialElementScanExclusions` had attached-node moves when testing bdi/script/style/textarea scan boundaries. These are now explicitly detached before reordering (d87226a7cdce65cfb922403ad069b67). Exact-head CI pending.
 
 Stage 859 follow-up: fixed the remaining bdi text-node ownership transition by detaching it from the outer host before restoring it to the replacement bdi (44e08e27169ea8fc8e5d947a93f60305243e368a). Exact-head CI pending.
+
+
+## Stage 861 — Match Test262 async $DONE error truthiness
+
+**Status: plan archived; implementation pending.**
+
+The bounded async Test262 completion adapter will follow JavaScript truthiness for `$DONE(error)`: falsy values complete successfully, while truthy values report a completion failure. Exactly-once completion and the existing Promise-job checkpoint remain unchanged. This does not add timers, task queues, or full async harness compatibility.
+
+Detailed plan: [Stage 861](development/861-stage-test262-async-done-truthiness.md).
