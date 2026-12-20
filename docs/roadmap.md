@@ -10243,7 +10243,7 @@ The latest CI compile exposed Go 1.23 API incompatibilities in TLS certificate/h
 
 **Status: implementation and colocated regression tests committed; exact-head verification pending.**
 
-Async Test262 execution now installs the JS engine's existing Promise rejection tracker per isolated Runtime. Rejections are recorded until a handler is attached; any rejection still unhandled after the Promise-job checkpoint makes the case FAIL. Tests cover direct unhandled rejection, catch/then handlers, late handling within queued Promise jobs, and unhandled derived Promises. Synchronous cases and general Promise scheduling are unchanged. This is bounded checkpoint behavior, not full browser/Node rejection-event timing.
+Async Test262 execution now installs the JS engine's existing Promise rejection tracker per isolated Runtime. Rejections are recorded until a handler is attached; any rejection still unhandled after the Promise-job checkpoint makes the case FAIL. Tests cover direct unhandled rejection, catch/then handlers, late handling within queued Promise jobs, and unhandled derived Promises. Synchronous cases and general Promise scheduling are unchanged. This is bounded checkpoint behavior, not full browser/Node rejection-event timing. CI run [50689520615](https://github.com/jilieryuyi/go-headless/actions/runs/50689520615) passed the `js` package tests; overall repository validation was blocked by unrelated root CSS `:dir(auto)` failures, now tracked in Stage 859.
 
 Detailed plan: [Stage 858](development/858-stage-test262-unhandled-promise-rejections.md).
 
