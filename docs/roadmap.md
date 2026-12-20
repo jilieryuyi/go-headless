@@ -9901,7 +9901,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 827 — JavaScript Element textContent and innerHTML accessors
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 - [ ] Expose Element.textContent and Element.innerHTML as readable/writable properties.
 - [ ] Preserve literal text escaping versus HTML fragment parsing.
@@ -9925,3 +9925,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify attribute/property/selector/classList synchronization and no-op notification behavior.
 - [ ] Keep Page.Eval tests in root page_test.go; CI remains non-blocking.
 - Detailed plan: [828-stage-javascript-element-id-classname-accessors.md](development/828-stage-javascript-element-id-classname-accessors.md).
+
+### Stage 828 implementation checkpoint
+
+- [x] Expose Element.id and Element.className as live attribute-backed properties.
+- [x] Verify attribute/property/selector/classList synchronization and no-op notification behavior.
+- [x] Keep Page.Eval tests in root page_test.go.
+- [ ] Focused/full/race tests and vet; exact-head Actions result pending.
+- Regression test: [6b24209](https://github.com/jilieryuyi/go-headless/commit/6b2420922d3c9356cca74baf8767fdf8a8fb02ff); bridge: [32a5531](https://github.com/jilieryuyi/go-headless/commit/32a5531edb08524f398ca4c66b570c4c661e01d5).
