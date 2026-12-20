@@ -8317,3 +8317,11 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add regressions verifying child-Realm object identity, prototypes, primitive/undefined return values, and thrown-object identity across `$262.evalScript`.
 - [x] Add colocated regressions in `js/test262_host_test.go` and document the bounded cross-Realm guarantee.
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
+
+
+### Stage 864 — Reject conflicting Test262 strictness flags
+
+- [x] Archive the Stage 864 plan before implementation: [864-stage-test262-strict-flag-validation.md](864-stage-test262-strict-flag-validation.md).
+- [ ] Reject metadata that combines mutually exclusive `onlyStrict` and `noStrict` flags, both in classification and defensively in execution.
+- [ ] Add colocated regressions and document strictness flag validation.
+- [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
