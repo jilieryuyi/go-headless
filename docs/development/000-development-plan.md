@@ -8028,7 +8028,7 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Inventory the current Goja integration and pin the upstream source snapshot and MIT license.
 - [x] Import upstream engine source and colocated tests under `js/`, preserving package layout.
 - [x] Rewrite internal imports and switch the project integration to the repository-local engine.
-- [x] Preserve upstream provenance and remove the direct external Goja module dependency; transitive module checksum cleanup is deferred until tidy can run.
+- [x] Preserve upstream provenance and license; remove external `goja`/`goja_nodejs` requirements and their checksums while retaining the engine's needed third-party dependencies.
 - [ ] Keep Page integration regressions in root `page_test.go`; engine tests remain beside engine source.
 - [ ] Run focused/full/race tests and vet where available; CI is non-blocking.
 - Detailed plan: [829-stage-goja-source-migration.md](829-stage-goja-source-migration.md).

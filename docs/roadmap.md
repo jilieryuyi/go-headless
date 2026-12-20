@@ -9943,6 +9943,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Bring the Goja engine source and colocated tests into `js/`, preserving package boundaries and rewriting internal module imports.
 - [x] Switch the existing Page JavaScript integration to the local package and remove the direct external Goja requirement.
 - [x] Preserve upstream MIT license and provenance in `js/LICENSE` and `js/UPSTREAM.md`.
-- Verification pending: local tests/race/vet not run; Actions status to be recorded. This stage establishes source ownership, not complete browser compatibility.
+- Verification pending: local tests/race/vet not run; Go matrix run [50577622093](https://github.com/jilieryuyi/go-headless/actions/runs/50577622093) and CSS fuzz run [50577622047](https://github.com/jilieryuyi/go-headless/actions/runs/50577622047) are queued. This stage establishes source ownership, not complete browser compatibility.
 - Detailed plan: [829-stage-goja-source-migration.md](development/829-stage-goja-source-migration.md).
 

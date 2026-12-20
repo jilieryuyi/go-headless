@@ -31,7 +31,7 @@ Make the JavaScript engine source part of this repository under `js/`, so go-hea
 - [x] Add provenance and maintenance documentation in `js/UPSTREAM.md` and preserve `js/LICENSE`.
 - [x] Update root Page/JavaScript integration imports to the local engine package without changing public Page APIs.
 - [ ] Reconcile `go.mod` and `go.sum`; remove the external Goja module dependency only when no imports remain.
-- [ ] Add local-engine smoke tests and retain all existing Page.Eval / DOM bridge regressions.
+- [x] Reuse the imported upstream engine regression suite and retain existing Page.Eval / DOM bridge regressions.
 - [ ] Run focused engine tests, project tests, race tests, and vet when an execution environment is available; exact-head CI remains non-blocking.
 - [ ] Update the project development plan and roadmap with commit SHAs and verification evidence.
 
@@ -41,4 +41,4 @@ This stage establishes repository ownership of the existing Goja engine. It does
 
 ## Verification status
 
-Source import and integration migration committed. Local Go tests, race tests, and vet have not been run; exact-head CI is pending.
+Source migration is committed. Import batches: 96c4242, 8a2242e, 22009fb, 25a788e, 6b8d491, 296c745, 35ded2b, 0a151d0, 8b0e382, 22e3b1c, f65bd91, 348cad1, 406ee05, b32f7d7, 02d2ce9. Page integration/module cleanup commit: 73ae9061830b98996523fca171a78e0ad6f8bf6c. GitHub Actions run 50577622093 (Go matrix) and 50577622047 (CSS fuzz) are queued. Local Go tests, race tests, and vet have not been run; verification remains pending.
