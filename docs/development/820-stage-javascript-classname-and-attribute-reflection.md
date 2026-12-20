@@ -1,6 +1,6 @@
 # Stage 820 — JavaScript className and attribute reflection
 
-**Status: planned**
+**Status: implementation and regression tests committed; verification pending**
 
 ## Scope
 
@@ -21,3 +21,11 @@
 ## Progress log
 
 - 2026-12-20: source audit found JavaScript element bridge exposes `className` but no `classList`; setAttribute currently discards validation errors. Go query methods evaluate the current tree on every call, so no selector cache invalidation is required.
+
+
+## Implementation checkpoint
+
+- JavaScript bridge commit: 4cd04ef637a23ba3892a94086395cef2b04f5fd1.
+- Integration tests: 72e654b2da6e9b2f075128105ed4171b4dfb47c6 and selector-subset adjustment 4d9dfaab8c22191b7bd9defe9cd9bb4b4551abcb.
+- `classList` exposes add/remove/contains/toggle/replace/item/value/length and is cached per element bridge object. `setAttribute` and reflected property setters now propagate validation errors to JavaScript.
+- Verification pending; CI remains non-blocking.
