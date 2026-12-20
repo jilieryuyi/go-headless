@@ -8205,6 +8205,7 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 
 
 - [x] Repair an additional malformed literal escaped newline in the root `page_test.go` declaration, discovered by follow-up CI run [50637145073](https://github.com/jilieryuyi/go-headless/actions/runs/50637145073); commit `b861763c5f496db4c759471bc44e2bb7ba0c1f89`.
+- [x] Repair the next literal escaped newline before `TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad` in `page_test.go`, identified by run [50688467153](https://github.com/jilieryuyi/go-headless/actions/runs/50688467153); commit `9de2beb254dc424dafbbeb1e8e1f6e70955f1137`. Exact-head CI follow-up remains pending.
 
 ### Stage 854 — Test262 Realm creation through `$262.createRealm`
 
