@@ -2626,7 +2626,7 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 					// A nested editable element inside the same editing
 					// host is not a directionality scan boundary. Its text
 					// contributes to the editing host's auto direction.
-					blocked = !isCSSContentEditable(current.Parent)
+					blocked = !isCSSNestedEditableElement(current)
 				}
 				if blocked {
 					break
@@ -3642,6 +3642,21 @@ func isCSSContentEditable(node *xhtml.Node) bool {
 				// Invalid values inherit from the nearest ancestor state.
 			}
 			break
+		}
+	}
+	return false
+}
+
+// isCSSNestedEditableElement reports an editable descendant that is part of
+// an already-editable ancestor's editing host rather than a separate host.
+func isCSSNestedEditableElement(node *xhtml.Node) bool {
+	if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" ||
+		!isCSSContentEditable(node) || !isCSSContentEditable(node.Parent) {
+		return false
+	}
+	for _, attr := range node.Attr {
+		if attr.Namespace == "" && asciiLower(attr.Key) == "contenteditable" {
+			return true
 		}
 	}
 	return false
