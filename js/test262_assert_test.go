@@ -136,7 +136,8 @@ func TestTest262BuiltinAssertThrowAssertionsRejectInvalidArguments(t *testing.T)
 		"throwsValueCallback":       "assert.throwsValue(1, 1);",
 		"throwsInstanceCallback":    "assert.throwsInstanceOf(1, TypeError);",
 		"throwsInstanceConstructor": "assert.throwsInstanceOf(function () {}, 1);",
-		"throwsNonConstructor":      "assert.throws(TypeError, function () { throw new TypeError(); }); assert.throws((function () {}), function () { throw new Error(); });",
+		"throwsWrongConstructor":    "assert.throws(function () {}, function () { throw new Error(); });",
+		"throwsNonConstructor":      "assert.throws((() => {}), function () { throw new Error(); });",
 	}
 	for name, source := range cases {
 		t.Run(name, func(t *testing.T) {
