@@ -9750,3 +9750,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Regression tests: [0e2d520](https://github.com/jilieryuyi/go-headless/commit/0e2d520bf08f93548699728754783df108badb0a) in root page_test.go.
 - Tests cover single-remove notification count, child moves, replacement, innerHTML, and invalid insertion atomicity.
 - No production defect confirmed; verification pending and CI remains non-blocking.
+
+## Stage 819 — No-op DOM mutations and DOMTokenList semantics
+
+**Status: planned**
+
+- [ ] Avoid notifications for unchanged text and innerHTML values.
+- [ ] Avoid DOMTokenList rewrites for semantic no-op Add/Remove/Toggle/Replace calls.
+- [ ] Preserve class formatting on no-op token operations; validate invalid batches atomically.
+- [ ] Verify real changes notify exactly once and invalid operations never notify.
+- [ ] Keep tests in root page_test.go; CI remains non-blocking.
+- Detailed plan: [819-stage-noop-dom-mutations-and-token-list.md](development/819-stage-noop-dom-mutations-and-token-list.md).
