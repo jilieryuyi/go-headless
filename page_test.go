@@ -3689,3 +3689,86 @@ func TestPageScriptFailureDoesNotNotifyCandidateChangesOrRunLaterScripts(t *test
 	if loadCalls != 1 { t.Fatalf("OnLoad calls after failed candidate = %d, want 1", loadCalls) }
 	if lateScriptRequests != 0 { t.Fatalf("later external script requests = %d, want 0", lateScriptRequests) }
 }
+
+// Stage 817: detached JavaScript element references remain reusable after removal.
+func TestPageEvalDOMRemoveAndReinsertRetainedNode(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="target">before</div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if changes != 0 { t.Fatalf("initial OnChange calls = %d, want 0", changes) }
+
+	value, err := page.Eval(context.Background(), `
+		globalThis.retainedNode = document.getElementById("target");
+		retainedNode.remove();
+		globalThis.absentAfterRemoval =
+			document.getElementById("target") === null &&
+			document.querySelector("#target") === null &&
+			document.querySelectorAll("#target").length === 0;
+		document.body.appendChild(retainedNode);
+		retainedNode.textContent = "reinserted";
+		globalThis.presentAfterReinsert =
+			document.getElementById("target") === retainedNode &&
+			document.querySelector("#target") === retainedNode;
+		absentAfterRemoval && presentAfterReinsert;
+	`)
+	if err != nil { t.Fatalf("Eval remove/reinsert: %v", err) }
+	if value != true { t.Fatalf("remove/reinsert result = %#v, want true", value) }
+	if got := page.Document().GetElementByID("target").TextContent(); got != "reinserted" {
+		t.Fatalf("reinserted node text = %q, want reinserted", got)
+	}
+	if changes != 3 { t.Fatalf("OnChange calls = %d, want 3 mutations (remove, append, text)", changes) }
+}
+
+// Stage 817: mutations preceding a JavaScript exception remain observable.
+func TestPageEvalPartialDOMMutationsNotifyAfterScriptException(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="target">before</div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(doc *Document) {
+		changes++
+		target := doc.GetElementByID("target")
+		if target == nil { t.Error("OnChange target is missing"); return }
+		if got, ok := target.GetAttribute("data-first"); !ok || got != "applied" {
+			t.Errorf("OnChange observed data-first = %q, %v; want applied, true", got, ok)
+		}
+		if got := target.TextContent(); got != "after-error" {
+			t.Errorf("OnChange observed text = %q, want final after-error state", got)
+		}
+	})
+
+	_, err = page.Eval(context.Background(), `
+		const target = document.getElementById("target");
+		target.setAttribute("data-first", "applied");
+		target.textContent = "after-error";
+		throw new Error("stop after mutations");
+	`)
+	if err == nil || !strings.Contains(err.Error(), "stop after mutations") {
+		t.Fatalf("Eval error = %v, want script exception", err)
+	}
+	if changes != 2 { t.Fatalf("OnChange calls = %d, want 2 committed mutations", changes) }
+	target := page.Document().GetElementByID("target")
+	if got, ok := target.GetAttribute("data-first"); !ok || got != "applied" {
+		t.Fatalf("final data-first = %q, %v; want applied, true", got, ok)
+	}
+	if got := target.TextContent(); got != "after-error" {
+		t.Fatalf("final target text = %q, want after-error", got)
+	}
+}
