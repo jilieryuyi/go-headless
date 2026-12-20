@@ -292,7 +292,7 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 		return rt.ToValue(ok)
 	}); err != nil { panic(err) }
 	if err := object.Set("setAttribute", func(call goja.FunctionCall) goja.Value {
-		_ = element.SetAttribute(call.Argument(0).String(), call.Argument(1).String())
+		if err := element.SetAttribute(call.Argument(0).String(), call.Argument(1).String()); err != nil { panic(rt.NewGoError(err)) }
 		return goja.Undefined()
 	}); err != nil { panic(err) }
 	if err := object.Set("removeAttribute", func(call goja.FunctionCall) goja.Value {
@@ -326,7 +326,7 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 		set := goja.Undefined()
 		if setter != nil {
 			set = rt.ToValue(func(call goja.FunctionCall) goja.Value {
-				_ = setter(call.Argument(0).String())
+				if err := setter(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
 				return goja.Undefined()
 			})
 		}
@@ -343,6 +343,51 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	defineAccessor("className", func() string { value, _ := element.GetAttribute("class"); return value }, func(value string) error {
 		return element.SetAttribute("class", value)
 	})
+
+	classList := rt.NewObject()
+	tokenList := element.ClassList()
+	if err := classList.Set("add", func(call goja.FunctionCall) goja.Value {
+		tokens := make([]string, len(call.Arguments))
+		for i, arg := range call.Arguments { tokens[i] = arg.String() }
+		if err := tokenList.Add(tokens...); err != nil { panic(rt.NewGoError(err)) }
+		return goja.Undefined()
+	}); err != nil { panic(err) }
+	if err := classList.Set("remove", func(call goja.FunctionCall) goja.Value {
+		tokens := make([]string, len(call.Arguments))
+		for i, arg := range call.Arguments { tokens[i] = arg.String() }
+		if err := tokenList.Remove(tokens...); err != nil { panic(rt.NewGoError(err)) }
+		return goja.Undefined()
+	}); err != nil { panic(err) }
+	if err := classList.Set("contains", func(call goja.FunctionCall) goja.Value {
+		contains, err := tokenList.Contains(call.Argument(0).String())
+		if err != nil { panic(rt.NewGoError(err)) }
+		return rt.ToValue(contains)
+	}); err != nil { panic(err) }
+	if err := classList.Set("toggle", func(call goja.FunctionCall) goja.Value {
+		var force []bool
+		if len(call.Arguments) > 1 { force = append(force, call.Argument(1).ToBoolean()) }
+		changed, err := tokenList.Toggle(call.Argument(0).String(), force...)
+		if err != nil { panic(rt.NewGoError(err)) }
+		return rt.ToValue(changed)
+	}); err != nil { panic(err) }
+	if err := classList.Set("replace", func(call goja.FunctionCall) goja.Value {
+		changed, err := tokenList.Replace(call.Argument(0).String(), call.Argument(1).String())
+		if err != nil { panic(rt.NewGoError(err)) }
+		return rt.ToValue(changed)
+	}); err != nil { panic(err) }
+	if err := classList.Set("item", func(call goja.FunctionCall) goja.Value {
+		value, ok := tokenList.Item(int(call.Argument(0).ToInteger()))
+		if !ok { return goja.Null() }
+		return rt.ToValue(value)
+	}); err != nil { panic(err) }
+	classListValue := rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(tokenList.Value()) })
+	if err := classList.DefineAccessorProperty("value", classListValue, rt.ToValue(func(call goja.FunctionCall) goja.Value {
+		if err := tokenList.SetValue(call.Argument(0).String()); err != nil { panic(rt.NewGoError(err)) }
+		return goja.Undefined()
+	}), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+	classListLength := rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(tokenList.Length()) })
+	if err := classList.DefineAccessorProperty("length", classListLength, goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
+	if err := object.DefineAccessorProperty("classList", rt.ToValue(func(goja.FunctionCall) goja.Value { return classList }), goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { panic(err) }
 	childrenGetter := rt.ToValue(func(goja.FunctionCall) goja.Value {
 		children := element.Children()
 		values := make([]interface{}, 0, len(children))
