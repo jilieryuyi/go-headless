@@ -146,3 +146,11 @@ func TestExecuteTest262SuiteDoesNotMutateInputOrder(t *testing.T) {
 		t.Fatalf("suite execution mutated caller input: %#v", cases)
 	}
 }
+
+func TestExecuteTest262CaseInstallsHostObject(t *testing.T) {
+	tc := readyTest262Case("host/eval-script.js", "if ($262.global !== globalThis) throw new Error('wrong global'); $262.evalScript('var hostEvalValue = 42'); if (hostEvalValue !== 42) throw new Error('evalScript did not share globals');", test262Metadata{})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Passed {
+		t.Fatalf("Test262 host object was not installed correctly: %#v", got)
+	}
+}
