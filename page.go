@@ -436,6 +436,12 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 			}
 			callbackErr := fmt.Errorf("goheadless: OnRequest callback panicked: %v", panicValue)
 			for _, errorCallback := range errorCallbacks {
+				p.navMu.Lock()
+				current = navigationSeq == p.navSeq
+				p.navMu.Unlock()
+				if !current {
+					return
+				}
 				errorCallback(requestSnapshot, callbackErr)
 			}
 		}
