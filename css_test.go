@@ -30157,6 +30157,11 @@ func TestCSSDirAutoLiveCommentAndNonElementBoundaries(t *testing.T) {
 	boundary.AppendChild(rtl)
 	require(":dir(ltr)", auto, true)
 	boundary.Attr[0].Val = "invalid"
+	// The boundary is now scanned, but it remains after the earlier LTR
+	// candidate until explicitly moved.
+	require(":dir(ltr)", auto, true)
+	auto.RemoveChild(boundary)
+	auto.InsertBefore(boundary, ltr)
 	require(":dir(rtl)", auto, true)
 	require("div:is(:dir(rtl))", auto, true)
 	require("div:not(:dir(ltr))", auto, true)
@@ -30225,12 +30230,14 @@ func TestCSSDirAutoLiveElementReplacementContinuity(t *testing.T) {
 		Attr: []xhtml.Attribute{{Key: "dir", Val: "ltr"}},
 	}
 	auto.InsertBefore(boundary, earlierRTL)
+	auto.RemoveChild(earlierRTL)
 	boundary.AppendChild(earlierRTL)
 	require(":dir(ltr)", auto, true)
 	boundary.Attr[0].Val = "invalid"
 	require(":dir(rtl)", auto, true)
 
 	auto.RemoveChild(boundary)
+	boundary.RemoveChild(earlierRTL)
 	auto.InsertBefore(earlierRTL, neutralReplacement)
 	require(":dir(rtl)", auto, true)
 	require("div:is(:dir(rtl))", auto, true)
