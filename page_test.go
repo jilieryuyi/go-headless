@@ -2205,3 +2205,112 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 		t.Fatalf("valid navigation callbacks: OnRequest=%d OnLoad=%d, want 1 each", requestCalls, loadCalls)
 	}
 }
+
+
+// Stage 798: cancellation after following a redirect but before the final
+// response body completes must not publish redirect or candidate metadata.
+func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing.T) {
+	finalStarted := make(chan struct{})
+	finalCanceled := make(chan struct{})
+	finalURL := make(chan string, 1)
+	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Final-Only", "candidate")
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = io.WriteString(w, `<html><head><title>partial final`)
+		if flusher, ok := w.(http.Flusher); ok {
+			flusher.Flush()
+		}
+		close(finalStarted)
+		<-r.Context().Done()
+		close(finalCanceled)
+	}))
+	defer finalServer.Close()
+	finalURL <- finalServer.URL + "/final"
+
+	redirectServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Intermediate-Only", "redirect")
+		http.Redirect(w, r, <-finalURL, http.StatusFound)
+	}))
+	defer redirectServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), finalServer.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+	stableDocument := page.Document()
+	stableURL := page.URL()
+	stableTitle, err := page.Title()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stableStatus := page.StatusCode()
+	stableHeaders := page.ResponseHeaders()
+	_, err = page.Eval(context.Background(), `globalThis.redirectStableRealm = "still-alive"`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	requestCalls, changeCalls, loadCalls := 0, 0, 0
+	page.OnRequest(func(*http.Request, *http.Response) { requestCalls++ })
+	page.OnChange(func(*Document) { changeCalls++ })
+	page.OnLoad(func(*Page) { loadCalls++ })
+
+	ctx, cancel := context.WithCancel(context.Background())
+	result := make(chan error, 1)
+	go func() {
+		result <- page.Navigate(ctx, redirectServer.URL+"/start")
+	}()
+	select {
+	case <-finalStarted:
+	case <-time.After(2 * time.Second):
+		cancel()
+		t.Fatal("redirect chain did not reach the final response")
+	}
+	cancel()
+	select {
+	case navigateErr := <-result:
+		if !errors.Is(navigateErr, context.Canceled) {
+			t.Fatalf("redirected Navigate error = %v, want context.Canceled", navigateErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("redirected Navigate did not stop after cancellation")
+	}
+	select {
+	case <-finalCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("final response handler did not observe cancellation")
+	}
+
+	if page.Document() != stableDocument {
+		t.Fatal("redirected candidate replaced committed Document")
+	}
+	if page.URL() != stableURL {
+		t.Fatalf("committed URL = %q, want %q", page.URL(), stableURL)
+	}
+	if got, err := page.Title(); err != nil || got != stableTitle {
+		t.Fatalf("committed title = %q, err = %v; want %q", got, err, stableTitle)
+	}
+	if page.StatusCode() != stableStatus {
+		t.Fatalf("committed status = %d, want %d", page.StatusCode(), stableStatus)
+	}
+	headers := page.ResponseHeaders()
+	if headers.Get("X-Intermediate-Only") != stableHeaders.Get("X-Intermediate-Only") ||
+		headers.Get("X-Final-Only") != stableHeaders.Get("X-Final-Only") {
+		t.Fatalf("committed headers leaked redirect/final candidate metadata: %#v", headers)
+	}
+	if requestCalls != 0 || changeCalls != 0 || loadCalls != 0 {
+		t.Fatalf("callbacks for canceled redirect candidate: request=%d change=%d load=%d; want all zero", requestCalls, changeCalls, loadCalls)
+	}
+	value, err := page.Eval(context.Background(), "redirectStableRealm")
+	if err != nil || fmt.Sprint(value) != "still-alive" {
+		t.Fatalf("committed Runtime after redirect cancellation = %v, err = %v", value, err)
+	}
+}
