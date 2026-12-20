@@ -14,7 +14,7 @@ Make the Test262 metadata reader accept valid YAML frontmatter rather than a han
 - [x] Cover quoted commas in flow sequences, block scalar descriptions, inline negative mappings, comments, and invalid field types.
 - [x] Keep implementation and tests together in `js/`.
 - [ ] Run focused metadata tests, all `js/... ` tests, `CGO_ENABLED=0 go test ./...`, race tests, and vet.
-- [ ] Record exact-head Actions results; CI remains non-blocking.
+- [x] Confirm Actions runs for exact implementation head `f8d9b353a8373afdabc9d53a30cfa878a650d453` were created; both Go and CSS fuzz workflows are queued (run 50581550647 and 50581550667). CI remains non-blocking.
 
 ## Design constraints
 
@@ -36,4 +36,14 @@ Make the Test262 metadata reader accept valid YAML frontmatter rather than a han
 ## Verification
 
 - Source-level review completed against the pinned Test262 integration notes.
-- Local Go tests and vet were not available through the GitHub file-editing path in this run; exact-head CI is pending.
+- Local Go tests, race tests, and vet were not run in this environment; do not mark validation complete.
+- Exact implementation head: `f8d9b353a8373afdabc9d53a30cfa878a650d453`.
+- GitHub Actions Go run [50581550647](https://github.com/jilieryuyi/go-headless/actions/runs/50581550647) and CSS fuzz run [50581550667](https://github.com/jilieryuyi/go-headless/actions/runs/50581550667) are queued. Their results do not block Stage 841.
+
+## Commit trail
+
+- Plan and roadmap: `1d9e8be7ce66b8bb214aab38b01c869555d6a4f5`
+- Parser implementation: `f8d2bcf9306414fff4e12a6ffd8c13aa02eb23f7`
+- Regression tests: `ca89f028b46916e96dc9e1f0e3ab36307511a807`
+- Test262 documentation: `63c2b268209323f7539153373cbd79f5c73d667a`
+- Direct dependency declaration / final code head: `f8d9b353a8373afdabc9d53a30cfa878a650d453`
