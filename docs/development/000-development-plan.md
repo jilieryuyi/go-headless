@@ -7968,3 +7968,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Regression test commit: d42c919b6c0970f50fa2f35eca4545eea43e896e.
 - Bridge implementation commit: 0ffcf7f29ea402b6ffc5fe77679f8cf0ac3ac44b.
 - Verification pending; CI remains non-blocking.
+
+### Stage 826 — JavaScript Element matches and closest bridge
+
+- [ ] Plan archived in 826-stage-javascript-element-matches-closest.md.
+- [ ] Expose Element.matches(selector) and Element.closest(selector) to JavaScript.
+- [ ] Validate required selector arguments; preserve boolean/null return semantics and bridge identity.
+- [ ] Add Page.Eval regressions for self/ancestor/no-match and omitted arguments in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
