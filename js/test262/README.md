@@ -40,7 +40,7 @@ Before importing upstream test files, preserve their source paths and copyright/
 
 ## Initial `$262` host subset
 
-The Test262 executor installs a fresh `$262` host object into each case Runtime. The implemented subset exposes `$262.global` (the current realm's global object) and `$262.evalScript(source)` for string input. `evalScript` runs in the same Runtime/global environment and propagates JavaScript exceptions. This does not implement `createRealm`, agents, `detachArrayBuffer`, `gc`, or the complete Test262 host contract.
+The Test262 executor installs a fresh `$262` host object into each case Runtime. The implemented subset exposes `$262.global` (the current realm's global object) and `$262.evalScript(source)` for string input. `evalScript` runs in the same Runtime/global environment and propagates JavaScript exceptions. `$262.createRealm()` now returns another bounded Realm host object backed by a fresh project-owned Runtime. Each returned object exposes its own `global`, `evalScript`, and recursive `createRealm`; parent, child, and sibling globals are isolated. This is an initial isolated-Runtime bridge, not complete ECMAScript Realm semantics: cross-Realm intrinsic identity/prototype behavior, agents, `detachArrayBuffer`, `gc`, and the complete Test262 host contract remain unsupported.
 
 
 ## Core assertion include (Stage 846)
