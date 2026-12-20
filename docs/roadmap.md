@@ -9841,3 +9841,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep Page.Eval integration tests in root page_test.go.
 - [ ] Focused/full/race tests and vet; exact-head Actions result pending.
 - Regression tests: [a33d1b0](https://github.com/jilieryuyi/go-headless/commit/a33d1b039dcdc321e9e8fa5c705caf34f47f9cab); bridge fix: [c65382d](https://github.com/jilieryuyi/go-headless/commit/c65382dd4801e8e6f9db774a54f96fd425f18998).
+
+## Stage 824 — JavaScript Element child-node argument type safety
+
+**Status: planned; implementation not started**
+
+- [ ] Validate appendChild/removeChild arguments as bridge-backed Element references.
+- [ ] Throw TypeError for null, undefined, primitives, and foreign objects before DOM mutation.
+- [ ] Verify invalid arguments do not mutate the tree or emit OnChange; preserve valid child identity.
+- [ ] Keep Page.Eval tests in root page_test.go; run focused/full/race tests and vet where available.
+- Detailed plan: [824-stage-javascript-element-child-argument-types.md](development/824-stage-javascript-element-child-argument-types.md).
