@@ -7896,3 +7896,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Regression test commit: 9d83da9a5ae84ed09a3b217396a043f3ffc45345.
 - Bridge fix commit: b42e69025508170fd86606cbc612bd555b037b37.
 - Verification pending; CI remains non-blocking.
+
+### Stage 822 — JavaScript Element method required-argument semantics
+
+- [ ] Plan archived in 822-stage-javascript-element-required-arguments.md.
+- [ ] Require one argument for appendChild/removeChild/getAttribute/hasAttribute/removeAttribute/querySelector/querySelectorAll/getElementsByTagName/getElementsByClassName.
+- [ ] Require two arguments for setAttribute; preserve zero-argument Element.remove().
+- [ ] Add colocated Page.Eval regressions and verify rejected calls do not mutate DOM.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
