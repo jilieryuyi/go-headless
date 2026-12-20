@@ -9533,3 +9533,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Test commit: [33d54c2](https://github.com/jilieryuyi/go-headless/commit/33d54c2d473e50480cfb909b8bd6ffa19d13639b); implementation commit: [3675430](https://github.com/jilieryuyi/go-headless/commit/367543003e5ac8c29a72193aeab53343da6752f0).
 - Exact-head workflow lookup returned no runs and combined status returned no checks; local Go test/race/vet remain unrun. No passing validation is claimed.
 - CI absence does not block the next development increment.
+
+## Stage 806 — OnRequest TLS snapshot isolation
+
+**Status: planned**
+
+- [ ] Give each OnRequest observer an independent Response.TLS connection-state snapshot.
+- [ ] Deep-copy mutable TLS byte slices, nested slices, and certificate metadata.
+- [ ] Add colocated regression coverage in page_test.go.
+- [ ] Run focused/full/race tests and vet; CI remains non-blocking.
+- Detailed plan: [806-stage-onrequest-tls-snapshot-isolation.md](development/806-stage-onrequest-tls-snapshot-isolation.md).
