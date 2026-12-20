@@ -47,3 +47,9 @@ Stages 798–801 cover cancellation, redirect loops, superseding navigation, and
 - No production code change was needed: malformed redirect parsing, unsupported redirect transport, and refused connection all fail inside `http.Client.Do`, before response buffering, callbacks, parsing, or commit.
 - Actions lookup for exact regression commit returned no workflow runs; this is not a passing CI result.
 - Local focused/race/full Go tests and vet were not executed; no passing result is claimed.
+
+### Actions follow-up
+
+- Archive commit Actions run [50558323688](https://github.com/jilieryuyi/go-headless/actions/runs/50558323688) is queued (run 7037).
+- Regression test commit `9c8cfe7005373bfbb9ac65acbf5cfb31403498b2` had no workflow run returned by the exact-head lookup.
+- Local focused/race/full Go tests and vet remain unrun; no pass is claimed.
