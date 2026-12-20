@@ -8289,3 +8289,5 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - Stage 860: classifier package tests passed in the same run; full workflow remains red from Stage 859 root CSS fixtures. Latest classifier duplicate-reason correction is c0e77068e85d2fd980ca0636ce1d9fb2a7679359.
 
 - Stage 859 follow-up: exact-head run [50690812266](https://github.com/jilieryuyi/go-headless/actions/runs/50690812266) found attached-node reparenting in special-element scan exclusion tests; detach-before-reorder fixes committed in d87226a7cdce65cfb922403ad069b67ef4e3ec06.
+
+- Stage 859 follow-up: special-element test also needed to detach the bdi text node from the outer host before restoring it into a replacement bdi; fixed in 44e08e27169ea8fc8e5d947a93f60305243e368a.
