@@ -7757,3 +7757,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Add colocated regression coverage for observer-to-observer and original transport request isolation in root page_test.go.
 - Test commit: b9343d12cac9650261744108560afc9671e8bb2b; implementation commit: 4738385d81d2991f7bd875a456a1e7d23e35b5fc.
 - Exact-head Actions returned no runs/checks; local Go tests/race/vet remain unrun. Verification pending; CI is not a development gate.
+
+### Stage 808 — OnRequest registration during callback dispatch
+
+- [x] Plan archived in 808-stage-onrequest-registration-during-dispatch.md.
+- [x] Add root page_test.go coverage proving callbacks registered during dispatch are excluded from the current batch and run on the next response, preserving registration order.
+- [x] No production change required; existing callback-slice snapshot behavior satisfies the contract.
+- Regression test commit: 063e2ecce0f0a79bcd08439c19462ec765462246.
+- Exact-head Actions returned no runs/checks; local Go tests/race/vet remain unrun. Verification pending; CI is non-blocking.
