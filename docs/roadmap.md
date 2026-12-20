@@ -9493,3 +9493,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Regression test fixture follow-up Actions run [50572083628](https://github.com/jilieryuyi/go-headless/actions/runs/50572083628) is queued (run 7045).
 - No workflow run was returned for plan archive commit `8dc56b9` or progress archive commit `5aa048e`; this is not a passing result.
 - Local focused/race/full Go tests and vet remain unrun; no pass is claimed.
+
+
+## Stage 804 — HTTP error status navigation
+
+**Status: regression test committed; verification pending**
+
+- [x] Add `TestPageNavigatesHTTPErrorStatusDocuments` covering HTML responses with HTTP 404 and 503 status codes in root `page_test.go`.
+- [x] Assert Navigate commits the returned document, status code, and response marker header for non-2xx responses.
+- [x] Assert OnRequest precedes OnLoad and OnLoad observes the installed document.
+- [ ] Focused/full/race tests and vet pending; local Go execution unavailable through the current GitHub connector path.
+- [ ] Exact-head Actions verification pending. CI queue/failure does not block Stage 805.
+- Detailed plan: [804-stage-http-error-status-navigation.md](development/804-stage-http-error-status-navigation.md).
