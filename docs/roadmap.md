@@ -9933,3 +9933,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep Page.Eval tests in root page_test.go.
 - [ ] Focused/full/race tests and vet; exact-head Actions result pending.
 - Regression test: [6b24209](https://github.com/jilieryuyi/go-headless/commit/6b2420922d3c9356cca74baf8767fdf8a8fb02ff); bridge: [32a5531](https://github.com/jilieryuyi/go-headless/commit/32a5531edb08524f398ca4c66b570c4c661e01d5).
+
+
+## Stage 829 — Goja source ownership migration
+
+**Status: planned; source inventory complete, migration not yet started**
+
+- Pin upstream Goja snapshot `58d95d85e9949a7bad069058977368acf30c72dd` and preserve its MIT license.
+- Bring the engine and its colocated tests into the repository's `js/` directory, preserving package boundaries and rewriting internal module imports.
+- Switch the existing Page JavaScript integration to the local package only after the imported tree is coherent.
+- This stage establishes source ownership; it does not claim a complete browser implementation.
+- Detailed plan: [829-stage-goja-source-migration.md](development/829-stage-goja-source-migration.md).
+

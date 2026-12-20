@@ -8021,3 +8021,15 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Regression test commit: 6b2420922d3c9356cca74baf8767fdf8a8fb02ff.
 - Bridge commit: 32a5531edb08524f398ca4c66b570c4c661e01d5.
 - Verification pending; CI remains non-blocking.
+
+
+### Stage 829 — Bring the Goja JavaScript engine source into js/
+
+- [x] Inventory the current Goja integration and pin the upstream source snapshot and MIT license.
+- [ ] Import upstream engine source and colocated tests under `js/`, preserving package layout.
+- [ ] Rewrite internal imports and switch the project integration to the repository-local engine.
+- [ ] Preserve upstream provenance and reconcile module dependencies.
+- [ ] Keep Page integration regressions in root `page_test.go`; engine tests remain beside engine source.
+- [ ] Run focused/full/race tests and vet where available; CI is non-blocking.
+- Detailed plan: [829-stage-goja-source-migration.md](829-stage-goja-source-migration.md).
+
