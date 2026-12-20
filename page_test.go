@@ -1389,7 +1389,8 @@ func TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad(t *testing.T) {
 	}
 }
 
-// OnLoad also runs after commit; a nested navigation leaves the outer Navigate successful.\nfunc TestPageOnLoadCallbackNavigationStopsStaleCallbackBatch(t *testing.T) {
+// OnLoad also runs after commit; a nested navigation leaves the outer Navigate successful.
+func TestPageOnLoadCallbackNavigationStopsStaleCallbackBatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte("<html><head><title>"+strings.TrimPrefix(r.URL.Path, "/")+"</title></head><body></body></html>"))
 	}))
