@@ -1,6 +1,6 @@
 # Stage 834 — Page Runtime lifecycle and detached-document isolation
 
-**Status: plan recorded; implementation in progress**
+**Status: lifecycle regression test committed; local execution and CI verification pending**
 
 ## Goal
 
@@ -20,9 +20,9 @@ Lock down the lifecycle boundary when a successful navigation replaces a Page's 
 
 - [x] Audit Page, Runtime, bridge creation and navigation commit boundaries.
 - [x] Confirm successful navigation allocates a new Runtime and bridge; failed navigation preserves the active triplet (existing regression coverage).
-- [ ] Add a regression test that retains the old Document across navigation, mutates it, and proves active-page OnChange observers are not notified.
-- [ ] Assert detached-document mutation cannot alter the new active document.
-- [ ] Assert active document mutations still notify normally after replacement.
+- [x] Add a regression test that retains the old Document across navigation, mutates it, and proves active-page OnChange observers are not notified.
+- [x] Assert detached-document mutation cannot alter the new active document.
+- [x] Assert active document mutations still notify normally after replacement.
 - [ ] Run focused lifecycle tests and full test/vet/CGO-disabled/race validation; record exact-head CI separately.
 
 ## Constraints
