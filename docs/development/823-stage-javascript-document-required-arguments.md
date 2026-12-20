@@ -1,6 +1,6 @@
 # Stage 823 — JavaScript Document method required-argument semantics
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 ## Context
 
@@ -31,3 +31,11 @@ Stages 821–822 added explicit required-argument checks to DOMTokenList and Ele
 ## Progress log
 
 - 2026-12-20: Audited Document bridge; six methods read required arguments without checking call arity. The title property setter is intentionally outside this method-arity scope.
+
+
+## Implementation checkpoint
+
+- Regression tests: [a33d1b0](https://github.com/jilieryuyi/go-headless/commit/a33d1b039dcdc321e9e8fa5c705caf34f47f9cab) in root page_test.go.
+- JavaScript bridge fix: [c65382d](https://github.com/jilieryuyi/go-headless/commit/c65382dd4801e8e6f9db774a54f96fd425f18998) in javascript.go.
+- Tests cover omitted arguments for all six Document methods, TypeError classification, unchanged document structure/notifications, and valid detached createElement behavior.
+- Focused/full/race tests and vet have not yet been run locally; exact-head Actions verification pending. CI remains non-blocking.
