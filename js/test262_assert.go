@@ -53,6 +53,49 @@ assert.throws = function throws(expectedError, callback, message) {
     }
     return thrownValue;
 };
+assert.throwsValue = function throwsValue(expectedValue, callback, message) {
+    if (typeof callback !== "function") {
+        throw new TypeError("assert.throwsValue callback must be callable");
+    }
+    var thrown = false;
+    var thrownValue;
+    try {
+        callback();
+    } catch (error) {
+        thrown = true;
+        thrownValue = error;
+    }
+    if (!thrown) {
+        throw new Error(message === undefined ? "Expected callback to throw" : String(message));
+    }
+    if (!Object.is(thrownValue, expectedValue)) {
+        throw new Error(message === undefined ? "Thrown value does not match expected value" : String(message));
+    }
+    return thrownValue;
+};
+assert.throwsInstanceOf = function throwsInstanceOf(callback, expectedError, message) {
+    if (typeof callback !== "function") {
+        throw new TypeError("assert.throwsInstanceOf callback must be callable");
+    }
+    if (typeof expectedError !== "function") {
+        throw new TypeError("assert.throwsInstanceOf expectedError must be a constructor");
+    }
+    var thrown = false;
+    var thrownValue;
+    try {
+        callback();
+    } catch (error) {
+        thrown = true;
+        thrownValue = error;
+    }
+    if (!thrown) {
+        throw new Error(message === undefined ? "Expected callback to throw" : String(message));
+    }
+    if (!(thrownValue instanceof expectedError)) {
+        throw new Error(message === undefined ? "Thrown value is not an instance of the expected error" : String(message));
+    }
+    return thrownValue;
+};
 assert.compareArray = function compareArray(actual, expected, message) {
     if (actual === null || expected === null ||
         actual === undefined || expected === undefined ||
