@@ -9668,12 +9668,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 814 — External script request and response lifecycle
 
-**Status: planned**
+**Status: regression tests committed; verification pending**
 
-- [ ] Verify redirected script callbacks receive the final request/response URL consistently.
-- [ ] Verify observer-local response body reads and Close calls do not affect other observers or script execution.
-- [ ] Verify underlying navigation and script response bodies close exactly once when callbacks panic.
-- [ ] Keep regressions beside page.go in root page_test.go.
+- [x] Verify redirected script callbacks receive the final request/response URL consistently.
+- [x] Verify observer-local response body reads and Close calls do not affect other observers or script execution.
+- [x] Verify underlying navigation and script response bodies close exactly once when callbacks panic.
+- [x] Keep regressions beside page.go in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 - Detailed plan: [814-stage-external-script-request-lifecycle.md](development/814-stage-external-script-request-lifecycle.md).
 
+
+### Stage 814 implementation checkpoint
+
+- Regression tests: [a80bc2d](https://github.com/jilieryuyi/go-headless/commit/a80bc2d3eb22de071a49cb2845b808f0de042ac7) in root page_test.go.
+- Tests cover redirected request/response pairing, observer-local response body closure, script execution, and underlying response-body cleanup on panic.
+- No production change required; verification pending and CI remains non-blocking.
