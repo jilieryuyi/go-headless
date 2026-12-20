@@ -9446,3 +9446,10 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Actions status pending; CI queue/failure does not block development.
 - Regression tests: [87ad9a6](https://github.com/jilieryuyi/go-headless/commit/87ad9a6f1f3d03c72dabe485bbc49b60ff4626d4).
 - Detailed archive: [801-stage-caller-cancel-redirect-callback.md](development/801-stage-caller-cancel-redirect-callback.md).
+
+### Stage 801 CI update
+
+- Regression-head Actions run [50558099551](https://github.com/jilieryuyi/go-headless/actions/runs/50558099551) is queued (run 7028); master-plan run [50558121921](https://github.com/jilieryuyi/go-headless/actions/runs/50558121921) is queued (run 7030).
+- No workflow run was returned for roadmap commit `b19ecb3d2cd7c5b7a0c60ea2a309d9398cd3d476`.
+- Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
+- Detailed archive: [801-stage-caller-cancel-redirect-callback.md](development/801-stage-caller-cancel-redirect-callback.md).
