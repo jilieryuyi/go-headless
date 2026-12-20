@@ -8203,3 +8203,5 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [ ] Re-run focused/full/race/vet checks and inspect exact-head Actions; initial run [50589859989](https://github.com/jilieryuyi/go-headless/actions/runs/50589859989) failed on Linux/macOS/Windows and is recorded as non-blocking.
 - Detailed plan: [853-stage-test262-ci-regression-repair.md](853-stage-test262-ci-regression-repair.md).
 
+
+- [x] Repair an additional malformed literal escaped newline in the root `page_test.go` declaration, discovered by follow-up CI run [50637145073](https://github.com/jilieryuyi/go-headless/actions/runs/50637145073); commit `b861763c5f496db4c759471bc44e2bb7ba0c1f89`.
