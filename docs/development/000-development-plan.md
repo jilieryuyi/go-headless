@@ -8352,3 +8352,14 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 
 
 | 868. Test262 default/directive strictness | Preserve default sloppy mode and source-level strict directive behavior | Colocated regressions committed; focused tests and exact-head CI pending |
+
+
+### Stage 869 — Align core Test262 assertion semantics
+
+- [x] Archive the plan before implementation and retain the bounded harness boundary.
+- [x] Require literal `true` for callable `assert`, matching upstream assertion semantics.
+- [x] Make `assert.throws` require exact thrown-object constructor identity; retain `assert.throwsInstanceOf` for prototype-chain checks.
+- [x] Reject primitive inputs in `assert.compareArray` and expose bounded `compareArray`, `isNegativeZero`, and `isPrimitive` helpers.
+- [x] Add colocated success/failure regressions in `js/test262_assert_test.go`.
+- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
+- Detailed plan: [869-stage-test262-assertion-semantics.md](869-stage-test262-assertion-semantics.md).
