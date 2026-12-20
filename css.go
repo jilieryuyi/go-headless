@@ -2528,14 +2528,21 @@ func cssResolvedDirection(node *xhtml.Node) string {
 		if current.Namespace == "" && asciiLower(current.Data) == "bdi" {
 			return cssFirstStrongDirection(current)
 		}
-		// The HTML Telephone state is LTR when dir is Undefined (missing
-		// or invalid), regardless of the inherited direction.
+		// Text-entry inputs derive directionality from their current value
+		// when dir is missing. The telephone state is always LTR.
 		if current.Namespace == "" && asciiLower(current.Data) == "input" {
+			inputType := "text"
 			for _, attr := range current.Attr {
-				if attr.Namespace == "" && asciiLower(attr.Key) == "type" &&
-					asciiLower(attr.Val) == "tel" {
-					return "ltr"
+				if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+					inputType = asciiLower(attr.Val)
+					break
 				}
+			}
+			if inputType == "tel" {
+				return "ltr"
+			}
+			if isCSSInputTextEntryType(inputType) {
+				return cssFirstStrongDirection(current)
 			}
 		}
 	}
@@ -2613,8 +2620,13 @@ func cssFirstStrongDirection(node *xhtml.Node) string {
 					continue
 				}
 				switch asciiLower(attr.Val) {
-				case "ltr", "rtl", "auto":
+				case "ltr", "rtl":
 					blocked = true
+				case "auto":
+					// A nested editable element inside the same editing
+					// host is not a directionality scan boundary. Its text
+					// contributes to the editing host's auto direction.
+					blocked = !isCSSContentEditable(current.Parent)
 				}
 				if blocked {
 					break
