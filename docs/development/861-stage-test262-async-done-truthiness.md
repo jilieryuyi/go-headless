@@ -1,6 +1,6 @@
 # Stage 861 — Match Test262 async $DONE error truthiness
 
-**Status: planned; implementation not started**
+**Status: implementation committed; exact-head verification pending**
 
 ## Context
 
@@ -9,12 +9,18 @@ The bounded async Test262 adapter currently treats every argument other than Jav
 ## Goals and acceptance criteria
 
 - [x] Archive this plan before implementation and register it in the master plan and roadmap.
-- [ ] Change `$DONE(error)` handling to use the JavaScript value's `ToBoolean()` semantics.
-- [ ] Preserve exactly-once completion checks and failure on truthy completion errors.
-- [ ] Add colocated regressions for undefined, null, false, zero, empty string, truthy string, and Error object arguments in `js/test262_executor_test.go`.
+- [x] Change `$DONE(error)` handling to use the JavaScript value's `ToBoolean()` semantics.
+- [x] Preserve exactly-once completion checks and failure on truthy completion errors.
+- [x] Add colocated regressions for undefined, null, false, zero, empty string, truthy string, and Error object arguments in `js/test262_executor_test.go`.
 - [ ] Keep synchronous tests free of `$DONE` and preserve existing Promise-job checkpoint/unhandled-rejection behavior.
-- [ ] Update `js/test262/README.md` with the exact falsy/truthy completion rule.
+- [x] Update `js/test262/README.md` with the exact falsy/truthy completion rule.
 - [ ] Run focused JS tests and verify exact-head test/vet in cross-platform CI; CI failures are recorded but do not block subsequent stages.
+
+## Progress
+
+- Executor fix: `a02162a980b7a77de503f688459b51232e5eda26`.
+- Colocated truthiness regressions: `f8e998a9e45dbbfbe9253d4e0fa7bfc039044a24`.
+- README boundary note committed; focused and exact-head CI verification pending.
 
 ## Constraints
 
