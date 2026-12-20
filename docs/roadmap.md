@@ -9790,7 +9790,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 821 — JavaScript DOMTokenList required-argument semantics
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 - [ ] Reject missing required arguments for classList.contains, toggle, item, and replace with JavaScript TypeError.
 - [ ] Preserve variadic add/remove zero-argument behavior and toggle(token, undefined) compatibility.
@@ -9815,3 +9815,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Keep Page.Eval integration tests in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; exact-head CI remains non-blocking.
 - Detailed plan: [822-stage-javascript-element-required-arguments.md](development/822-stage-javascript-element-required-arguments.md).
+
+### Stage 822 implementation checkpoint
+
+- [x] Reject omitted required arguments for bridged Element methods with JavaScript TypeError.
+- [x] Preserve zero-argument Element.remove() and verify invalid calls do not mutate DOM or notify.
+- [x] Keep Page.Eval integration tests in root page_test.go.
+- [ ] Focused/full/race tests and vet; exact-head Actions result pending.
+- Regression tests: [ea63f67](https://github.com/jilieryuyi/go-headless/commit/ea63f67ca2fc1685633ec13b09972e6b9307e517); bridge fix: [1623469](https://github.com/jilieryuyi/go-headless/commit/162346959f953918d655dc20b396be66946b9515).
