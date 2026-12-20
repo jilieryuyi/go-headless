@@ -10370,8 +10370,10 @@ Stage 869 verification update: exact-head Actions [50694156895](https://github.c
 
 ## Stage 870 — Complete Test262 assertion value formatting helpers
 
-**Status: plan archived; implementation and colocated regressions in progress.**
+**Status: implementation, colocated regressions, and documentation committed; verification pending.**
 
-The pinned upstream `harness/assert.js` also exposes `assert._isSameValue`, `assert._toString`, and `assert._formatIdentityFreeValue`. The current bounded subset lacks these APIs and upstream-style SameValue/compareArray failure diagnostics. This stage fills that focused compatibility gap without importing the full harness.
+The bounded assertion include now exposes `_isSameValue`, `_toString`, and `_formatIdentityFreeValue`, formats SameValue and compareArray diagnostics, and handles Symbol messages and TypeError-throwing string conversions. Existing project-specific `assert.throws` return-value behavior remains preserved. Tests are colocated in `js/test262_assert_test.go`.
+
+Exact-head Actions [50694931955](https://github.com/jilieryuyi/go-headless/actions/runs/50694931955) is queued for `b233174400bffdab3ad618c2713b81fc2331bcbb`; local Go test/race/vet execution was unavailable. CI does not block the next stage.
 
 Detailed plan: [Stage 870](development/870-stage-test262-assertion-formatting.md).
