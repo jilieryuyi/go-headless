@@ -2,6 +2,8 @@ package goheadless
 
 import (
 	"bytes"
+	"crypto/x509"
+	"net"
 	"context"
 	"errors"
 	"fmt"
@@ -390,20 +392,20 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		responseSnapshot := new(http.Response)
 		*responseSnapshot = *response
 		responseSnapshot.Request = requestSnapshot
-		responseSnapshot.Header = response.Header.Clone()
-		responseSnapshot.Trailer = response.Trailer.Clone()
+		responseSnapshot.Header = cloneHTTPHeader(response.Header)
+		responseSnapshot.Trailer = cloneHTTPHeader(response.Trailer)
 		responseSnapshot.TransferEncoding = append([]string(nil), response.TransferEncoding...)
 		if response.TLS != nil {
 			tlsSnapshot := *response.TLS
 			tlsSnapshot.PeerCertificates = append(response.TLS.PeerCertificates[:0:0], response.TLS.PeerCertificates...)
 			for i, certificate := range tlsSnapshot.PeerCertificates {
-				if certificate != nil { tlsSnapshot.PeerCertificates[i] = certificate.Clone() }
+				if certificate != nil { tlsSnapshot.PeerCertificates[i] = cloneCertificateSnapshot(certificate) }
 			}
 			tlsSnapshot.VerifiedChains = append(response.TLS.VerifiedChains[:0:0], response.TLS.VerifiedChains...)
 			for i, chain := range tlsSnapshot.VerifiedChains {
 				tlsSnapshot.VerifiedChains[i] = append(chain[:0:0], chain...)
 				for j, certificate := range tlsSnapshot.VerifiedChains[i] {
-					if certificate != nil { tlsSnapshot.VerifiedChains[i][j] = certificate.Clone() }
+					if certificate != nil { tlsSnapshot.VerifiedChains[i][j] = cloneCertificateSnapshot(certificate) }
 				}
 			}
 			tlsSnapshot.SignedCertificateTimestamps = append(response.TLS.SignedCertificateTimestamps[:0:0], response.TLS.SignedCertificateTimestamps...)
@@ -492,10 +494,61 @@ func cloneMultipartForm(form *multipart.Form) *multipart.Form {
 				continue
 			}
 			fileSnapshot := *file
-			fileSnapshot.Header = file.Header.Clone()
+			fileSnapshot.Header = cloneHTTPHeader(http.Header(file.Header))
 			clonedFiles[i] = &fileSnapshot
 		}
 		cloned.File[key] = clonedFiles
 	}
 	return cloned
+}
+
+// cloneHTTPHeader returns an independent copy of mutable header values.
+func cloneHTTPHeader(header http.Header) http.Header {
+	if header == nil {
+		return nil
+	}
+	cloned := make(http.Header, len(header))
+	for key, values := range header {
+		cloned[key] = append([]string(nil), values...)
+	}
+	return cloned
+}
+
+// cloneCertificateSnapshot copies the mutable slices exposed by a TLS
+// certificate. Public-key implementations and immutable scalar metadata are
+// retained by value; all byte/string/IP/URL collections are detached.
+func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
+	if certificate == nil {
+		return nil
+	}
+	cloned := *certificate
+	cloned.Raw = append([]byte(nil), certificate.Raw...)
+	cloned.RawTBSCertificate = append([]byte(nil), certificate.RawTBSCertificate...)
+	cloned.RawSubjectPublicKeyInfo = append([]byte(nil), certificate.RawSubjectPublicKeyInfo...)
+	cloned.RawSubject = append([]byte(nil), certificate.RawSubject...)
+	cloned.RawIssuer = append([]byte(nil), certificate.RawIssuer...)
+	cloned.DNSNames = append([]string(nil), certificate.DNSNames...)
+	cloned.EmailAddresses = append([]string(nil), certificate.EmailAddresses...)
+	cloned.PermittedDNSDomains = append([]string(nil), certificate.PermittedDNSDomains...)
+	cloned.ExcludedDNSDomains = append([]string(nil), certificate.ExcludedDNSDomains...)
+	cloned.PermittedEmailAddresses = append([]string(nil), certificate.PermittedEmailAddresses...)
+	cloned.ExcludedEmailAddresses = append([]string(nil), certificate.ExcludedEmailAddresses...)
+	cloned.PermittedURIDomains = append([]string(nil), certificate.PermittedURIDomains...)
+	cloned.ExcludedURIDomains = append([]string(nil), certificate.ExcludedURIDomains...)
+	cloned.CRLDistributionPoints = append([]string(nil), certificate.CRLDistributionPoints...)
+	cloned.OCSPServer = append([]string(nil), certificate.OCSPServer...)
+	cloned.IssuingCertificateURL = append([]string(nil), certificate.IssuingCertificateURL...)
+	cloned.UnhandledCriticalExtensions = append(cloned.UnhandledCriticalExtensions[:0:0], certificate.UnhandledCriticalExtensions...)
+	cloned.IPAddresses = make([]net.IP, len(certificate.IPAddresses))
+	for i, ip := range certificate.IPAddresses {
+		cloned.IPAddresses[i] = append(net.IP(nil), ip...)
+	}
+	cloned.URIs = make([]*url.URL, len(certificate.URIs))
+	for i, uri := range certificate.URIs {
+		if uri != nil {
+			uriCopy := *uri
+			cloned.URIs[i] = &uriCopy
+		}
+	}
+	return &cloned
 }
