@@ -7976,3 +7976,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Validate required selector arguments; preserve boolean/null return semantics and bridge identity.
 - [ ] Add Page.Eval regressions for self/ancestor/no-match and omitted arguments in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+
+### Stage 826 implementation checkpoint
+
+- [x] Plan archived in 826-stage-javascript-element-matches-closest.md.
+- [x] Expose Element.matches(selector) and Element.closest(selector) to JavaScript.
+- [x] Validate required selector arguments; preserve boolean/null return semantics and bridge identity.
+- [x] Add Page.Eval regressions for self/ancestor/no-match and omitted arguments in root page_test.go.
+- Regression test commit: ac64b5f98c16ae70078a156c2afb75db127a7c00.
+- Bridge implementation commit: 12403b63ac932e19ff82b00f2073f56da9592373.
+- Verification pending; CI remains non-blocking.
