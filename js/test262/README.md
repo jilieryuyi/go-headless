@@ -140,3 +140,8 @@ The built-in synchronous assertion subset now follows key observable rules from 
 ## Assertion formatting helpers (Stage 870)
 
 The bounded built-in `assert.js` now also exposes `assert._isSameValue`, `assert._formatIdentityFreeValue`, and `assert._toString`. SameValue and compareArray failures include formatted values and the pinned harness's diagnostic shape; formatting handles negative zero, BigInt, Symbols, and objects whose string conversion throws a TypeError. These helpers are maintained against the pinned harness revision and remain a deliberately bounded subset. The project-specific `assert.throws` return-value behavior is retained for compatibility with existing callers.
+
+
+## Exact-constructor throw diagnostics (Stage 871)
+
+The bounded `assert.throws` reports whether the callback threw a primitive, the wrong constructor (including a distinct constructor with the same name), or no exception. Optional messages are prefixed to the diagnostic. Exact constructor identity remains required; successful calls retain the project's thrown-object return-value extension. These diagnostics are aligned with the pinned harness without claiming complete harness compatibility.
