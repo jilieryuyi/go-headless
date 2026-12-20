@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dop251/goja"
+	"github.com/jilieryuyi/go-headless/js"
 	xhtml "golang.org/x/net/html"
 )
 

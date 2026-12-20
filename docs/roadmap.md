@@ -9937,11 +9937,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 829 — Goja source ownership migration
 
-**Status: planned; source inventory complete, migration not yet started**
+**Status: source migration and Page integration committed; verification pending**
 
 - Pin upstream Goja snapshot `58d95d85e9949a7bad069058977368acf30c72dd` and preserve its MIT license.
-- Bring the engine and its colocated tests into the repository's `js/` directory, preserving package boundaries and rewriting internal module imports.
-- Switch the existing Page JavaScript integration to the local package only after the imported tree is coherent.
-- This stage establishes source ownership; it does not claim a complete browser implementation.
+- [x] Bring the Goja engine source and colocated tests into `js/`, preserving package boundaries and rewriting internal module imports.
+- [x] Switch the existing Page JavaScript integration to the local package and remove the direct external Goja requirement.
+- [x] Preserve upstream MIT license and provenance in `js/LICENSE` and `js/UPSTREAM.md`.
+- Verification pending: local tests/race/vet not run; Actions status to be recorded. This stage establishes source ownership, not complete browser compatibility.
 - Detailed plan: [829-stage-goja-source-migration.md](development/829-stage-goja-source-migration.md).
 

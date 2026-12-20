@@ -26,10 +26,10 @@ Make the JavaScript engine source part of this repository under `js/`, so go-hea
 ## Incremental execution plan
 
 - [x] Inventory current Goja integration, pinned upstream revision, source tree size, package directories, and license.
-- [ ] Import upstream Goja source and colocated upstream tests into `js/`, preserving package layout and notices.
-- [ ] Rewrite internal Goja import paths to the repository-local `js/` packages.
-- [ ] Add provenance and maintenance documentation in `js/UPSTREAM.md` and preserve `js/LICENSE`.
-- [ ] Update root integration imports to the local engine package without changing Page behavior.
+- [x] Import the upstream Goja engine source and colocated tests into `js/`, preserving package layout and MIT notices.
+- [x] Rewrite internal Goja import paths to the repository-local `js/` packages.
+- [x] Add provenance and maintenance documentation in `js/UPSTREAM.md` and preserve `js/LICENSE`.
+- [x] Update root Page/JavaScript integration imports to the local engine package without changing public Page APIs.
 - [ ] Reconcile `go.mod` and `go.sum`; remove the external Goja module dependency only when no imports remain.
 - [ ] Add local-engine smoke tests and retain all existing Page.Eval / DOM bridge regressions.
 - [ ] Run focused engine tests, project tests, race tests, and vet when an execution environment is available; exact-head CI remains non-blocking.
@@ -41,4 +41,4 @@ This stage establishes repository ownership of the existing Goja engine. It does
 
 ## Verification status
 
-Planning and source inventory only. No engine source has been migrated and no tests have been run for this stage yet.
+Source import and integration migration committed. Local Go tests, race tests, and vet have not been run; exact-head CI is pending.

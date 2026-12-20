@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/dop251/goja"
+	"github.com/jilieryuyi/go-headless/js"
 )
 
 // Page represents one top-level browsing context.
