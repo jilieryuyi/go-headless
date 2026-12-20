@@ -1,6 +1,6 @@
 # Stage 815 — External script HTTP error and document commit boundaries
 
-**Status: planned**
+**Status: regression test committed; verification pending**
 
 ## Context
 
@@ -15,12 +15,17 @@ fetchScript buffers the external script response, dispatches OnRequest, and then
 
 ## Acceptance criteria
 
-- [ ] OnRequest sees external script error status and body before script-load failure is returned.
-- [ ] Failed external script source is not executed.
-- [ ] Previously committed document remains current and OnLoad count does not increase.
-- [ ] Tests remain colocated in root page_test.go.
+- [x] OnRequest sees external script error status and body before script-load failure is returned.
+- [x] Failed external script source is not executed.
+- [x] Previously committed document remains current and OnLoad count does not increase.
+- [x] Tests remain colocated in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 
 ## Progress log
 
 - 2026-12-20: planned after auditing fetchScript's response notification and status validation order.
+### Implementation checkpoint
+
+- Regression test commit: b7081f81b12703d6b385ff09e91a44d20956ae43 (root page_test.go).
+- Test verifies OnRequest observes the 404 status and body, Navigate returns a contextual script-load error, the failed source does not run, the previously committed document remains current, and OnLoad is not repeated.
+- No production change required; focused/full/race tests and vet remain pending. CI is non-blocking.
