@@ -13,7 +13,7 @@
 - [ ] A script interrupted during Eval returns the caller cancellation error.
 - [ ] After interruption, a subsequent Eval on the same page Runtime succeeds and can read/write the active document.
 - [ ] Verify post-recovery DOM state and callback counts; keep tests in root page_test.go beside page.go.
-- [ ] Update docs/roadmap.md and docs/development/000-development-plan.md with commit and exact-head CI status.
+- [x] Update docs/roadmap.md and docs/development/000-development-plan.md with test commit and progress.
 - [ ] Run focused/race/full CGO-disabled tests and vet only where executable; never claim unrun checks passed.
 
 ## Implementation sequence
@@ -46,3 +46,8 @@
 
 - Regression test commit: [5275bca](https://github.com/jilieryuyi/go-headless/commit/5275bca2e80160a9d57b9f87f8c38e3a433f2925).
 - Tests have not yet been executed locally; no pass is claimed.
+
+- Master plan update: [c132b03](https://github.com/jilieryuyi/go-headless/commit/c132b0303605982b956a8004f6bed30992675e4a).
+- Roadmap update: [1473d7a](https://github.com/jilieryuyi/go-headless/commit/1473d7aba0aa4d7cd303f9daaa302d0c0ea4a6fb).
+- Stage 792 exact-head Actions run [50556848060](https://github.com/jilieryuyi/go-headless/actions/runs/50556848060) is queued (checked 2026-12-20); no conclusion is available. Stage 791 run [50556713973](https://github.com/jilieryuyi/go-headless/actions/runs/50556713973) is also queued.
+- Local focused/race/full tests and vet remain unrun; no local pass is claimed.
