@@ -7490,3 +7490,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Add a nested-Eval-from-OnChange regression proving callback reentrancy, nested mutation notification, outer result stability, and hook restoration.
 - [ ] Run focused/race/full CGO-disabled tests and vet when available; record exact-head Actions without blocking on CI.
 - Detailed plan: [793-stage-page-eval-reentrant-callbacks.md](development/793-stage-page-eval-reentrant-callbacks.md).
+
+## Stage 793 — Reentrant Page.Eval from OnChange callbacks
+
+**Status: regression test committed; exact-head verification pending**
+
+- [x] Add `TestPageEvalCanReenterFromOnChangeCallback`: an OnChange observer synchronously runs nested Eval against the same Document.
+- [x] Verify nested Eval returns its own value, nested DOM mutation is visible, and the outer Eval result remains unchanged.
+- [x] Verify nested notifications are bounded by a callback guard and a later independent Eval still emits OnChange (temporary hook restored).
+- [x] Keep the regression in root `page_test.go`, beside `page.go`.
+- [ ] Focused/race/full CGO-disabled tests and vet pending; no local Go execution available through current connector path.
+- [ ] Exact-head Actions result pending; queued/failed CI does not block continued development.
+- Regression test: [ae92081](https://github.com/jilieryuyi/go-headless/commit/ae920816eb30a6ba630d620bb695f90a05370950).
+- Detailed plan: [793-stage-page-eval-reentrant-callbacks.md](development/793-stage-page-eval-reentrant-callbacks.md).
