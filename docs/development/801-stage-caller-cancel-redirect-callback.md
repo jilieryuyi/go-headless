@@ -1,6 +1,6 @@
 # Stage 801 — Caller cancellation during redirect policy callback
 
-**Status: plan archived; regression implementation pending**
+**Status: regression tests committed; exact-head verification pending**
 
 ## Context
 
@@ -13,7 +13,7 @@ Stage 800 covers a newer navigation superseding an older redirect candidate whil
 - [ ] Cancel the caller context while paused, release the callback, and require `Navigate` to return an error matching `context.Canceled`.
 - [ ] Verify no OnRequest/OnChange/OnLoad callback for the canceled candidate.
 - [ ] Verify baseline document metadata and Runtime remain unchanged and usable.
-- [ ] Add a second regression for a caller `CheckRedirect` policy rejection, if the same fixture can exercise it deterministically without ambiguous redirect behavior.
+- [x] Add `TestPageRedirectPolicyRejectionPreservesCommittedState` for explicit caller redirect-policy rejection.
 - [ ] Keep tests in root `page_test.go`; update archive, master plan, and roadmap.
 
 ## Implementation sequence
@@ -31,3 +31,9 @@ Stage 800 covers a newer navigation superseding an older redirect candidate whil
 - Synchronize callback counters if accessed concurrently.
 - Preserve custom HTTP client's redirect policy and behavior.
 - Do not claim tests passed unless actually executed.
+## Progress
+
+- Regression tests committed: [87ad9a6](https://github.com/jilieryuyi/go-headless/commit/87ad9a6f1f3d03c72dabe485bbc49b60ff4626d4).
+- Caller cancellation test verifies context.Canceled, committed Document/URL/title/status/headers/Runtime preservation, and zero candidate callbacks.
+- Policy rejection test verifies the policy error, committed Document/URL/title preservation, and zero candidate callbacks.
+- Local Go focused/race/full tests and vet remain unrun; exact-head Actions status pending.
