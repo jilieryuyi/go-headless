@@ -55,7 +55,7 @@ func installTest262Done(r *Runtime) (*test262AsyncCompletion, error) {
 			return _undefined
 		}
 		completion.called = true
-		if arg := call.Argument(0); arg != nil && arg != _undefined {
+		if arg := call.Argument(0); arg != nil && arg.ToBoolean() {
 			completion.err = arg
 		}
 		return _undefined
