@@ -9844,7 +9844,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 824 — JavaScript Element child-node argument type safety
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 - [ ] Validate appendChild/removeChild arguments as bridge-backed Element references.
 - [ ] Throw TypeError for null, undefined, primitives, and foreign objects before DOM mutation.
@@ -9870,3 +9870,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify tree order, direct-child checks, no mutation on failure, and OnChange counts.
 - [ ] Keep Page.Eval tests in root page_test.go; CI remains non-blocking.
 - Detailed plan: [825-stage-javascript-element-prepend-replace-child.md](development/825-stage-javascript-element-prepend-replace-child.md).
+
+### Stage 825 implementation checkpoint
+
+- [x] Expose Element.prependChild(child) and Element.replaceChild(newChild, oldChild).
+- [x] Validate required arguments and bridge-backed Element values; preserve child return identity.
+- [x] Verify order, direct-child checks, no mutation on failure, and OnChange counts.
+- [x] Keep Page.Eval tests in root page_test.go.
+- [ ] Focused/full/race tests and vet; exact-head Actions result pending.
+- Regression tests: [d42c919](https://github.com/jilieryuyi/go-headless/commit/d42c919b6c0970f50fa2f35eca4545eea43e896e); bridge: [0ffcf7f](https://github.com/jilieryuyi/go-headless/commit/0ffcf7f29ea402b6ffc5fe77679f8cf0ac3ac44b).
