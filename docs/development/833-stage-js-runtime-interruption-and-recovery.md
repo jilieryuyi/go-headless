@@ -1,6 +1,6 @@
 # Stage 833 — JavaScript Runtime interruption and recovery
 
-**Status: planned; implementation in progress**
+**Status: regression tests committed; local execution and CI verification pending**
 
 ## Goal
 
@@ -16,10 +16,10 @@ Specify and test the local engine's interruption contract before layering browse
 ## Work items
 
 - [x] Confirm Interrupt/ClearInterrupt behavior and top-level abrupt-exit cleanup in engine source.
-- [ ] Add deterministic in-flight interruption coverage using a Go callback handshake before an infinite JS loop.
+- [x] Add deterministic in-flight interruption coverage using a Go callback handshake before an infinite JS loop.
 - [ ] Assert the returned error is InterruptedError and preserves the interruption value.
-- [ ] Assert the Runtime can execute a fresh script after top-level interruption.
-- [ ] Cover an interrupt requested while idle and verify the next Run* call consumes it.
+- [x] Assert the Runtime can execute a fresh script after top-level interruption.
+- [x] Cover an interrupt requested while idle and verify the next Run* call consumes it.
 - [ ] Run focused JS tests, full CGO-disabled tests, race tests, and vet; record exact-head Actions independently.
 
 ## Constraints
