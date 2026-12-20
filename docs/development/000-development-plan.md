@@ -8072,3 +8072,12 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add colocated executor regression tests in js/test262_executor_test.go.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [841-stage-test262-synchronous-execution.md](841-stage-test262-synchronous-execution.md).
+
+
+### Stage 842 — Deterministic Test262 suite execution and reporting
+
+- [x] Archive the Stage 842 plan before implementation.
+- [x] Add stable ID ordering, duplicate-ID rejection, isolated case execution, and explicit result counts.
+- [x] Keep suite runner tests beside the JS engine executor.
+- [ ] Run focused/full/race/vet checks and inspect exact-head CI.
+- Detailed plan: [842-stage-test262-suite-reporting.md](842-stage-test262-suite-reporting.md).
