@@ -3382,3 +3382,38 @@ func TestPageOnRequestErrorHandlerPanicPropagates(t *testing.T) {
 	}()
 	if recovered != "error handler panic" { t.Fatalf("recovered panic = %v, want error handler panic", recovered) }
 }
+
+// Stage 812: an error handler that navigates stops the stale error-handler batch.
+func TestPageOnRequestErrorHandlerReentrantNavigationStopsStaleDispatch(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = fmt.Fprintf(w, `<html><head><title>%s</title></head><body>ok</body></html>`, strings.TrimPrefix(r.URL.Path, "/"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var events []string
+	var nestedErr error
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		events = append(events, "observer-one:"+request.URL.Path)
+		if request.URL.Path == "/old" { panic("old response observer panic") }
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) { events = append(events, "observer-two:"+request.URL.Path) })
+	page.OnRequestError(func(request *http.Request, _ error) {
+		events = append(events, "error-one:"+request.URL.Path)
+		if request.URL.Path == "/old" { nestedErr = page.Navigate(context.Background(), server.URL+"/new") }
+	})
+	page.OnRequestError(func(request *http.Request, _ error) { events = append(events, "error-two:"+request.URL.Path) })
+
+	outerErr := page.Navigate(context.Background(), server.URL+"/old")
+	if nestedErr != nil { t.Fatalf("nested Navigate: %v", nestedErr) }
+	if outerErr == nil || !strings.Contains(outerErr.Error(), "navigation superseded by a newer navigation") {
+		t.Fatalf("outer Navigate error = %v, want superseded navigation error", outerErr)
+	}
+	wantEvents := []string{"observer-one:/old", "error-one:/old", "observer-one:/new", "observer-two:/new"}
+	if fmt.Sprint(events) != fmt.Sprint(wantEvents) { t.Fatalf("events = %v, want %v", events, wantEvents) }
+	if got, err := page.Title(); err != nil || got != "new" { t.Fatalf("Title() = %q, err = %v; want new", got, err) }
+}
