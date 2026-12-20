@@ -10177,3 +10177,12 @@ Implemented an explicitly requested built-in `assert.js` subset: callable assert
 Extended the project-owned synchronous `assert.js` subset with SameValue-based `throwsValue`, callback-first `throwsInstanceOf`, and stronger edge-case coverage for `throws`. Caller-supplied include source continues to take precedence. Async assertions, full upstream harness compatibility, and implicit harness acquisition remain out of scope. Focused/full/race/vet execution and exact-head CI verification are pending.
 
 Detailed plan: [Stage 847 — Test262 synchronous throw assertion compatibility](development/847-stage-test262-synchronous-throw-assertions.md).
+
+
+## Stage 848 — Pinned Test262 fixture compatibility probes
+
+**Status: plan archived; fixture selection in progress.**
+
+Use a small, pinned, provenance-preserving set of upstream classic-script fixtures to exercise the local Test262 discovery, explicit include loader, and executor. Fixtures will not be treated as broad conformance evidence, and unsupported cases remain unsupported.
+
+Detailed plan: [Stage 848 — Pinned Test262 fixture compatibility probes](development/848-stage-pinned-test262-fixtures.md).
