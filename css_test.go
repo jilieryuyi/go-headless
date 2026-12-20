@@ -29674,6 +29674,7 @@ func TestCSSDirAutoNestedContentEditableReparenting(t *testing.T) {
 		Attr: []xhtml.Attribute{{Key: "dir", Val: "ltr"}},
 	}
 	outer.InsertBefore(boundary, rtl)
+	outer.RemoveChild(rtl)
 	boundary.AppendChild(rtl)
 	require(":dir(ltr)", outer, true)
 	require(":dir(rtl)", inner, false)
