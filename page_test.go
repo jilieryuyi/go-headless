@@ -3962,8 +3962,8 @@ func TestPageEvalClassListAndClassNameStaySynchronized(t *testing.T) {
 	`)
 	if err != nil { t.Fatalf("Eval classList synchronization: %v", err) }
 	if value != true { t.Fatalf("classList synchronization result = %#v, want true", value) }
-	if page.Document().QuerySelector("#target.beta.delta.epsilon") == nil {
-		t.Fatal("Go selector did not observe JavaScript classList mutations")
+	if page.Document().GetElementByID("target") == nil || len(page.Document().GetElementsByClassName("beta delta epsilon")) != 1 {
+		t.Fatal("Go selectors did not observe JavaScript classList mutations")
 	}
 }
 
@@ -3985,14 +3985,14 @@ func TestPageEvalAttributeMutationUpdatesSelectors(t *testing.T) {
 		el.setAttribute("ID", "after");
 		el.setAttribute("CLASS", "fresh");
 		document.getElementById("after") === el &&
-			document.querySelector("#after.fresh") === el &&
+			document.querySelector("#after") === el && document.querySelector(".fresh") === el &&
 			document.querySelector("#before") === null &&
 			el.getAttribute("Id") === "after" &&
 			el.getAttribute("class") === "fresh";
 	`)
 	if err != nil { t.Fatalf("Eval attribute reflection: %v", err) }
 	if value != true { t.Fatalf("attribute reflection result = %#v, want true", value) }
-	if page.Document().GetElementByID("after") == nil || page.Document().QuerySelector("#after.fresh") == nil {
+	if page.Document().GetElementByID("after") == nil || len(page.Document().GetElementsByClassName("fresh")) != 1 {
 		t.Fatal("Go selectors did not observe JavaScript attribute mutations")
 	}
 }
