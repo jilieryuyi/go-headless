@@ -86,3 +86,63 @@ func containsTest262Text(value, part string) bool {
 	}
 	return false
 }
+
+
+func TestTest262BuiltinAssertThrowValueAndInstanceOf(t *testing.T) {
+	source := `
+var primitive = { marker: 1 };
+assert.sameValue(assert.throwsValue(primitive, function () { throw primitive; }), primitive);
+assert.sameValue(assert.throwsValue(NaN, function () { throw NaN; }), NaN);
+assert.sameValue(assert.throwsValue(-0, function () { throw -0; }), -0);
+assert.sameValue(assert.throwsValue(undefined, function () { throw undefined; }), undefined);
+
+function DerivedError() {}
+DerivedError.prototype = Object.create(TypeError.prototype);
+DerivedError.prototype.constructor = DerivedError;
+var derived = new DerivedError();
+assert.sameValue(assert.throwsInstanceOf(function () { throw derived; }, TypeError), derived);
+assert.sameValue(assert.throwsInstanceOf(function () { throw derived; }, DerivedError), derived);
+
+var returned = assert.throws(TypeError, function () { throw new TypeError("returned"); });
+assert.sameValue(returned.message, "returned");
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("throw assertions should accept exact values and compatible instances: %#v", got)
+	}
+}
+
+func TestTest262BuiltinAssertThrowAssertionsRejectMismatches(t *testing.T) {
+	cases := map[string]string{
+		"throwsPrimitiveMismatch": "assert.throwsValue(1, function () { throw 2; });",
+		"throwsNaNMismatch":       "assert.throwsValue(0, function () { throw NaN; });",
+		"throwsSignedZeroMismatch": "assert.throwsValue(0, function () { throw -0; });",
+		"throwsValueNoThrow":      "assert.throwsValue(undefined, function () {});",
+		"throwsInstanceMismatch":  "assert.throwsInstanceOf(function () { throw new RangeError(); }, TypeError);",
+		"throwsInstancePrimitive": "assert.throwsInstanceOf(function () { throw 'value'; }, Error);",
+		"throwsInstanceNoThrow":   "assert.throwsInstanceOf(function () {}, Error);",
+		"throwsWrongPrimitive":    "assert.throws(TypeError, function () { throw 'value'; });",
+	}
+	for name, source := range cases {
+		t.Run(name, func(t *testing.T) {
+			if got := runTest262Assert(t, source); got.Status != test262Failed {
+				t.Fatalf("mismatched throw assertion must fail, got %#v", got)
+			}
+		})
+	}
+}
+
+func TestTest262BuiltinAssertThrowAssertionsRejectInvalidArguments(t *testing.T) {
+	cases := map[string]string{
+		"throwsValueCallback":       "assert.throwsValue(1, 1);",
+		"throwsInstanceCallback":    "assert.throwsInstanceOf(1, TypeError);",
+		"throwsInstanceConstructor": "assert.throwsInstanceOf(function () {}, 1);",
+		"throwsNonConstructor":      "assert.throws(TypeError, function () { throw new TypeError(); }); assert.throws((function () {}), function () { throw new Error(); });",
+	}
+	for name, source := range cases {
+		t.Run(name, func(t *testing.T) {
+			if got := runTest262Assert(t, source); got.Status != test262Failed {
+				t.Fatalf("invalid throw assertion arguments must fail, got %#v", got)
+			}
+		})
+	}
+}
