@@ -373,6 +373,9 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		if !current { return }
 
 		requestSnapshot := request.Clone(request.Context())
+		requestSnapshot.TransferEncoding = append([]string(nil), request.TransferEncoding...)
+		requestSnapshot.Form = cloneURLValues(request.Form)
+		requestSnapshot.PostForm = cloneURLValues(request.PostForm)
 		responseSnapshot := new(http.Response)
 		*responseSnapshot = *response
 		responseSnapshot.Request = requestSnapshot
@@ -406,4 +409,16 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		// callback so reading or closing it never affects navigation or scripts.
 		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 	}
+}
+
+// cloneURLValues returns an independent copy of URL form values.
+func cloneURLValues(values url.Values) url.Values {
+	if values == nil {
+		return nil
+	}
+	cloned := make(url.Values, len(values))
+	for key, entries := range values {
+		cloned[key] = append([]string(nil), entries...)
+	}
+	return cloned
 }
