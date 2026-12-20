@@ -8011,3 +8011,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Expose id/className properties backed by id/class attributes.
 - [ ] Verify immediate reflection through attributes, selectors, classList, and no-op notifications.
 - [ ] Add Page.Eval tests in root page_test.go; CI remains non-blocking.
+
+### Stage 828 implementation checkpoint
+
+- [x] Plan archived in 828-stage-javascript-element-id-classname-accessors.md.
+- [x] Expose id/className properties backed by id/class attributes.
+- [x] Verify immediate reflection through attributes, selectors, classList, and no-op notifications.
+- [x] Add Page.Eval tests in root page_test.go.
+- Regression test commit: 6b2420922d3c9356cca74baf8767fdf8a8fb02ff.
+- Bridge commit: 32a5531edb08524f398ca4c66b570c4c661e01d5.
+- Verification pending; CI remains non-blocking.
