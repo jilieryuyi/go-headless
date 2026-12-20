@@ -10172,8 +10172,8 @@ Implemented an explicitly requested built-in `assert.js` subset: callable assert
 
 ## Stage 847 — Test262 synchronous throw assertion compatibility
 
-**Status: plan archived; implementation in progress.**
+**Status: synchronous throw assertions implemented and documented; execution verification pending.**
 
-Extend the project-owned synchronous `assert.js` subset with SameValue-based `throwsValue` and callback-first `throwsInstanceOf`, and add edge-case coverage for existing `throws`. Caller-supplied include source continues to take precedence. Async assertions, full upstream harness compatibility, and implicit harness acquisition remain out of scope.
+Extended the project-owned synchronous `assert.js` subset with SameValue-based `throwsValue`, callback-first `throwsInstanceOf`, and stronger edge-case coverage for `throws`. Caller-supplied include source continues to take precedence. Async assertions, full upstream harness compatibility, and implicit harness acquisition remain out of scope. Focused/full/race/vet execution and exact-head CI verification are pending.
 
 Detailed plan: [Stage 847 — Test262 synchronous throw assertion compatibility](development/847-stage-test262-synchronous-throw-assertions.md).
