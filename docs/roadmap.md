@@ -10252,6 +10252,6 @@ Detailed plan: [Stage 858](development/858-stage-test262-unhandled-promise-rejec
 
 **Status: implementation and regression fixture repair committed; exact-head verification pending.**
 
-Text-entry inputs without an explicit `dir` now resolve directionality from their live value (telephone inputs remain LTR); nested editable `dir=auto` descendants contribute to the same editing host's directionality scan. The nested reparenting fixture now detaches its text node before appending it to the boundary node, preserving DOM ownership rules. Implementation is in `css.go`, tests remain in root `css_test.go`. Follow-up CI is pending.
+Text-entry inputs without an explicit `dir` now resolve directionality from their live value (telephone inputs remain LTR); nested editable `dir=auto` descendants contribute to the same editing host's directionality scan. The nested reparenting fixture now detaches its text node before appending it to the boundary node, preserving DOM ownership rules. Implementation is in `css.go`, tests remain in root `css_test.go`. A follow-up refinement ensures only nested editable descendants bypass the `dir=auto` scan boundary; ordinary non-editable `dir=auto` descendants remain boundaries. Latest exact-head CI is pending.
 
 Detailed plan: [Stage 859](development/859-stage-css-dir-auto-dynamic-resolution.md).
