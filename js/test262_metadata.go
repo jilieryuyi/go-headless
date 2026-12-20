@@ -44,7 +44,16 @@ func parseTest262Frontmatter(source string) (test262Metadata, string, error) {
 	if metadata.Negative != nil && (metadata.Negative.Phase == "" || metadata.Negative.Type == "") {
 		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: negative metadata requires phase and type")
 	}
-	return metadata, source[end+len(close):], nil
+	body := source[end+len(close):]
+	// The frontmatter comment occupies its own line in upstream Test262 files.
+	// Drop exactly its following line terminator so body offsets begin at the
+	// first JavaScript source line; preserve every subsequent byte.
+	if strings.HasPrefix(body, "\r\n") {
+		body = body[2:]
+	} else if strings.HasPrefix(body, "\n") || strings.HasPrefix(body, "\r") {
+		body = body[1:]
+	}
+	return metadata, body, nil
 }
 
 type test262Capabilities struct {
