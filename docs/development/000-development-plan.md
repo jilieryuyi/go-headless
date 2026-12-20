@@ -7710,3 +7710,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Run focused, full, race, and vet checks when an execution environment is available; no pass is claimed yet.
 - [ ] Record exact-head Actions result; queued or failed CI does not block the next increment.
 - Detailed archive: [804-stage-http-error-status-navigation.md](804-stage-http-error-status-navigation.md).
+
+
+### Stage 804 verification update
+
+- Regression test commit [d7ee588](https://github.com/jilieryuyi/go-headless/commit/d7ee5887533f5793f9b25cb62986899a079ba8ff) adds HTTP 404/503 document-navigation coverage in root `page_test.go`.
+- Exact-head Actions run [50572260919](https://github.com/jilieryuyi/go-headless/actions/runs/50572260919) is queued (run 7053); local Go tests/race/vet have not been run, and no passing result is claimed.
+- Stage 804 regression coverage is committed; CI queue/failure does not block Stage 805.
