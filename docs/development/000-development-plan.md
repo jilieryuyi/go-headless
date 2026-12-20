@@ -8149,3 +8149,14 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Document that these probes are not broad Test262 conformance evidence.
 - [ ] Run Go test/race/vet and inspect exact-head CI; do not block later increments on CI.
 - Detailed plan: [848-stage-pinned-test262-fixtures.md](848-stage-pinned-test262-fixtures.md).
+
+
+### Stage 849 — Runtime negative-test Error identity
+
+- [x] Archive the scope and inspect the Runtime exception value and built-in Error constructors.
+- [ ] Replace formatted-string matching for runtime-negative tests with actual Error constructor instance checks.
+- [ ] Cover subclass acceptance and spoofed-name/primitive/wrong-type rejection.
+- [ ] Keep parser-negative diagnostic matching separate.
+- [ ] Add colocated executor tests and document the behavior boundary.
+- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
+- Detailed plan: [849-stage-runtime-negative-error-identity.md](849-stage-runtime-negative-error-identity.md).
