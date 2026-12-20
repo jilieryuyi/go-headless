@@ -345,6 +345,14 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 		requireArguments(call, 1, "Element.querySelector")
 		return b.elementValue(element.QuerySelector(call.Argument(0).String()))
 	}); err != nil { panic(err) }
+	if err := object.Set("matches", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.matches")
+		return rt.ToValue(element.Matches(call.Argument(0).String()))
+	}); err != nil { panic(err) }
+	if err := object.Set("closest", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.closest")
+		return b.elementValue(element.Closest(call.Argument(0).String()))
+	}); err != nil { panic(err) }
 	if err := object.Set("querySelectorAll", func(call goja.FunctionCall) goja.Value {
 		requireArguments(call, 1, "Element.querySelectorAll")
 		matches := element.QuerySelectorAll(call.Argument(0).String())
