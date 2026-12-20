@@ -46,3 +46,5 @@
 - Regression test commit: [7ff0e05](https://github.com/jilieryuyi/go-headless/commit/7ff0e05620b79dcd095f66c73161d496ee9065e4).
 - Test verifies both unsupported scheme and malformed URL are rejected while the valid request later commits with exactly one OnRequest and one OnLoad callback.
 - Exact-head Actions status pending; local Go tests/race/vet remain unrun.
+
+- Regression-head Actions run [50557560971](https://github.com/jilieryuyi/go-headless/actions/runs/50557560971) is queued (run 6995); master-plan commit run [50557579365](https://github.com/jilieryuyi/go-headless/actions/runs/50557579365) is queued (run 6997). No local test pass is claimed.
