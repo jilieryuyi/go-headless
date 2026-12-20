@@ -333,3 +333,61 @@ func TestExecuteTest262CaseLoadsSTABeforeAssertAndOnlyOnce(t *testing.T) {
 		t.Fatalf("baseline harness order or duplicate suppression failed: %#v", got)
 	}
 }
+
+
+func TestExecuteTest262AsyncPromiseCompletion(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{
+			name:   "fulfilled promise",
+			source: `Promise.resolve().then(function() { $DONE(); });`,
+		},
+		{
+			name:   "nested promise jobs",
+			source: `Promise.resolve().then(function() { return Promise.resolve(); }).then(function() { $DONE(); });`,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			tc := readyTest262Case("language/async/"+test.name+".js", test.source, test262Metadata{Flags: []string{"async"}})
+			got := executeTest262Case(tc, test262ExecutionOptions{})
+			if got.Status != test262Passed {
+				t.Fatalf("async Promise completion = %#v, want PASS", got)
+			}
+		})
+	}
+}
+
+func TestExecuteTest262AsyncRequiresDone(t *testing.T) {
+	tc := readyTest262Case("language/async/missing-done.js", `Promise.resolve();`, test262Metadata{Flags: []string{"async"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "did not call $DONE") {
+		t.Fatalf("missing $DONE must fail: %#v", got)
+	}
+}
+
+func TestExecuteTest262AsyncRejectsDuplicateDone(t *testing.T) {
+	tc := readyTest262Case("language/async/duplicate-done.js", `$DONE(); $DONE();`, test262Metadata{Flags: []string{"async"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "more than once") {
+		t.Fatalf("duplicate $DONE must fail: %#v", got)
+	}
+}
+
+func TestExecuteTest262AsyncReportsDoneError(t *testing.T) {
+	tc := readyTest262Case("language/async/done-error.js", `$DONE(new Error("async failure"));`, test262Metadata{Flags: []string{"async"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "async failure") {
+		t.Fatalf("$DONE(error) must fail with the supplied reason: %#v", got)
+	}
+}
+
+func TestExecuteTest262SyncCaseDoesNotInstallDone(t *testing.T) {
+	tc := readyTest262Case("language/sync/no-done.js", `if (typeof $DONE !== "undefined") throw new Error("$DONE leaked into sync test");`, test262Metadata{})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Passed {
+		t.Fatalf("synchronous test must not receive $DONE: %#v", got)
+	}
+}
