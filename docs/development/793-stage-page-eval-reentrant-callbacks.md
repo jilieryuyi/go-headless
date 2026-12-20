@@ -14,7 +14,7 @@
 - [ ] Verify the outer Eval result remains unchanged after nested callback work.
 - [ ] Verify later independent DOM mutations still trigger OnChange, proving the temporary document hook was restored.
 - [ ] Keep tests in root `page_test.go` beside `page.go`.
-- [ ] Update master plan, roadmap, and stage archive with commit and exact-head CI status.
+- [x] Update master plan, roadmap, and stage archive with regression commit and exact-head CI status.
 
 ## Implementation sequence
 
@@ -47,3 +47,8 @@
 
 - Regression test commit: [ae92081](https://github.com/jilieryuyi/go-headless/commit/ae920816eb30a6ba630d620bb695f90a05370950).
 - Test execution is pending; no local Go pass is claimed.
+
+- Master plan update: [11f4d61](https://github.com/jilieryuyi/go-headless/commit/11f4d61dfecffe94a8564d638ddcb55ff28e814e).
+- Roadmap update: [182b0e5](https://github.com/jilieryuyi/go-headless/commit/182b0e56b4c2e3c9725008362245958e26293375).
+- Stage 793 exact-head Actions run [50556951887](https://github.com/jilieryuyi/go-headless/actions/runs/50556951887) is queued (checked 2026-12-20); no conclusion yet. Stage 792 exact-head run [50556848060](https://github.com/jilieryuyi/go-headless/actions/runs/50556848060) also remains queued.
+- Local focused/race/full tests and vet are unrun; no local pass is claimed.
