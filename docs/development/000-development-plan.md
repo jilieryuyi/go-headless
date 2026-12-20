@@ -8115,3 +8115,14 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add colocated host-object regression tests and document unsupported host facilities.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [845-stage-test262-host-object.md](845-stage-test262-host-object.md).
+
+
+### Stage 846 — Core Test262 assertion helpers
+
+- [x] Archive the Stage 846 plan before implementation.
+- [ ] Inspect Runtime equality, callable invocation, and Error APIs.
+- [ ] Add a bounded synchronous assertion include with assert, fail, sameValue, notSameValue, throws, and compareArray.
+- [ ] Preserve caller-supplied include precedence and integrate the built-in include explicitly.
+- [ ] Add colocated success/failure regression tests and document unsupported async/full-harness behavior.
+- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
+- Detailed plan: [846-stage-test262-core-assertions.md](846-stage-test262-core-assertions.md).
