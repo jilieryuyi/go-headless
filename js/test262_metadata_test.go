@@ -241,3 +241,30 @@ func TestClassifyTest262AcceptsEarlyNegativePhase(t *testing.T) {
 		t.Fatalf("early negative phase should be supported by the compiler diagnostic bridge: %#v", got)
 	}
 }
+
+
+func TestClassifyTest262RejectsConflictingStrictnessFlags(t *testing.T) {
+	for _, flags := range [][]string{
+		{"onlyStrict", "noStrict"},
+		{"noStrict", "onlyStrict"},
+	} {
+		got := classifyTest262(test262Metadata{Flags: flags}, test262Capabilities{
+			Flags: map[string]bool{"onlyStrict": true, "noStrict": true},
+		})
+		want := []string{"conflicting strictness flags: onlyStrict and noStrict"}
+		if got.Supported || !reflect.DeepEqual(got.Reasons, want) {
+			t.Fatalf("flags %v classification = %#v, want reasons %v", flags, got, want)
+		}
+	}
+}
+
+func TestClassifyTest262AcceptsEitherStrictnessFlagAlone(t *testing.T) {
+	for _, flag := range []string{"onlyStrict", "noStrict"} {
+		got := classifyTest262(test262Metadata{Flags: []string{flag}}, test262Capabilities{
+			Flags: map[string]bool{flag: true},
+		})
+		if !got.Supported || len(got.Reasons) != 0 {
+			t.Fatalf("single %s flag should be supported: %#v", flag, got)
+		}
+	}
+}
