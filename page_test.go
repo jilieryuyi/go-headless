@@ -4290,3 +4290,40 @@ func TestPageEvalElementMatchesAndClosest(t *testing.T) {
 	if err != nil { t.Fatalf("Eval matches/closest: %v", err) }
 	if value != true { t.Fatalf("matches/closest result = %#v, want true", value) }
 }
+
+// Stage 827: expose Element.textContent and Element.innerHTML as live accessors.
+func TestPageEvalElementTextContentAndInnerHTML(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><main id="root"><span>old</span></main></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	value, err := page.Eval(context.Background(), `(() => {
+		const root = document.getElementById("root");
+		const initialText = root.textContent === "old";
+		root.textContent = "<b>literal</b>";
+		const literalText = root.textContent === "<b>literal</b>" &&
+			root.children.length === 0 && root.innerHTML === "&lt;b&gt;literal&lt;/b&gt;";
+		root.textContent = "<b>literal</b>";
+		const textNoOp = root.textContent === "<b>literal</b>";
+		root.innerHTML = "<strong id='parsed'>parsed</strong><i>tail</i>";
+		const parsedMarkup = root.children.length === 2 &&
+			root.querySelector("#parsed") === root.firstElementChild &&
+			root.textContent === "parsedtail";
+		root.innerHTML = "<strong id='parsed'>parsed</strong><i>tail</i>";
+		const htmlNoOp = root.children.length === 2;
+		return initialText && literalText && textNoOp && parsedMarkup && htmlNoOp &&
+			root.innerHTML === "<strong id=\"parsed\">parsed</strong><i>tail</i>";
+	})()`)
+	if err != nil { t.Fatalf("Eval textContent/innerHTML: %v", err) }
+	if value != true { t.Fatalf("content accessor result = %#v, want true", value) }
+	if changes != 2 { t.Fatalf("content writes emitted %d changes, want 2", changes) }
+}
