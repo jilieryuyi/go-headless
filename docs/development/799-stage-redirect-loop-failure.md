@@ -1,6 +1,6 @@
 # Stage 799 — Redirect-loop failure preserves committed page
 
-**Status: plan archived; regression implementation pending**
+**Status: regression test committed; exact-head verification pending**
 
 ## Context
 
@@ -42,3 +42,7 @@
 - Base HEAD: `fc6b2fbe7bdcc6fc80b6c7cc273f2dfabce20668`.
 - Stage 798 Actions runs were queued at last check.
 - Local Go focused/race/full tests and vet are not available through the current connector path.
+
+- Regression test commit: [ef04d3e](https://github.com/jilieryuyi/go-headless/commit/ef04d3e2b4a248c3c05f4e2b099332e767a4afc9).
+- The test verifies redirect failure is bounded, preserves the previously committed Document/URL/title/status/headers/Runtime, and emits no OnRequest/OnChange/OnLoad callbacks.
+- Exact-head Actions status pending; local Go tests/race/vet remain unrun.
