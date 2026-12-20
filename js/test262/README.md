@@ -95,3 +95,8 @@ For classic scripts carrying the `async` flag, the executor installs a fresh per
 ## Async unhandled Promise rejection checkpoint (Stage 858)
 
 Async Test262 cases install a per-Runtime Promise rejection tracker alongside the per-case $DONE callback. A rejection notification adds the Promise to the case's pending-unhandled set; a later handler notification removes it. After the existing Runtime Promise-job checkpoint, the executor fails the case if any rejected Promise remains unhandled. This catches rejected derived Promises as well as direct rejections and permits handlers attached during the same Promise-job checkpoint. It does not implement browser/Node rejection-event timing, timers, or a host task loop. Synchronous cases do not install this tracker.
+
+
+## Scheduler/executor boundary alignment (Stage 860)
+
+The metadata classifier marks resolution-phase negative cases UNSUPPORTED because they require a module linker; async negative cases remain UNSUPPORTED because the bounded $DONE protocol does not implement their completion semantics; module-flagged tests remain UNSUPPORTED regardless of caller capability maps because module execution is not implemented; and raw tests with includes are UNSUPPORTED because raw source cannot receive injected harness files. This keeps scheduler READY eligibility aligned with the executor's actual support boundary rather than deferring known unsupported states until execution.
