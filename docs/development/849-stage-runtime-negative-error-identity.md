@@ -1,6 +1,6 @@
 # Stage 849 — Runtime negative-test Error identity
 
-**Status: plan archived; implementation in progress**
+**Status: runtime Error identity implementation and documentation committed; verification pending**
 
 ## Goal
 
@@ -10,12 +10,12 @@ Make Test262 runtime-negative assertions validate the actual JavaScript Error co
 
 - [x] Inspect Runtime `Exception.Value()`, Error constructors, and current executor behavior.
 - [x] Archive this plan before implementation.
-- [ ] Add a runtime-only matcher that requires a JavaScript `*Exception` carrying an object instance of the requested built-in Error constructor.
-- [ ] Accept subclasses through ordinary prototype-chain `instanceof` semantics.
-- [ ] Reject primitives, arbitrary objects with spoofed `name` fields, wrong Error types, Go errors, and missing exceptions.
-- [ ] Keep parse-negative matching separate and unchanged pending structured parser diagnostics.
-- [ ] Add colocated executor tests in `js/test262_executor_test.go`.
-- [ ] Document the distinction between parse diagnostic matching and runtime Error identity.
+- [x] Add a runtime-only matcher that requires a JavaScript `*Exception` carrying an object instance of the requested built-in Error constructor.
+- [x] Accept subclasses through ordinary prototype-chain `instanceof` semantics.
+- [x] Reject primitives, arbitrary objects with spoofed `name` fields, wrong Error types, Go errors, and missing exceptions.
+- [x] Keep parse-negative matching separate and unchanged pending structured parser diagnostics.
+- [x] Add colocated executor tests in `js/test262_executor_test.go`.
+- [x] Document the distinction between parse diagnostic matching and runtime Error identity.
 - [ ] Update master plan and roadmap with progress and explicit verification status.
 - [ ] Run focused/full/race/vet checks where execution is available; inspect exact-head CI independently.
 
