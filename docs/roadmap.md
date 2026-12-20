@@ -10363,3 +10363,6 @@ Test commit: `8442c0d54ba4ba762191d1b888d29002c9789d4a`. Production executor unc
 The built-in synchronous `assert.js` subset now requires literal `true` for callable `assert`, checks exact thrown-object constructor identity in `assert.throws`, rejects primitive `compareArray` arguments, and exposes bounded `compareArray`, `isNegativeZero`, and `isPrimitive` helpers. Prototype-chain checks remain available through the project-specific `assert.throwsInstanceOf`. This is a targeted alignment with upstream harness behavior, not full harness compatibility.
 
 Detailed plan: [Stage 869](development/869-stage-test262-assertion-semantics.md).
+
+
+Stage 869 verification update: exact-head Actions [50694156895](https://github.com/jilieryuyi/go-headless/actions/runs/50694156895) is queued on `c467bdb9f58cbf8f9000a222a39966bf9ec10de4` for Ubuntu, macOS, and Windows. No local Go test/race/vet pass is claimed; continue planned work while validation is pending.
