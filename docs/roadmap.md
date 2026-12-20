@@ -9364,3 +9364,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Actions status pending; CI queue/failure does not block development.
 - Regression test: [7ff0e05](https://github.com/jilieryuyi/go-headless/commit/7ff0e05620b79dcd095f66c73161d496ee9065e4).
 - Detailed plan: [797-stage-rejected-navigation-intents.md](development/797-stage-rejected-navigation-intents.md).
+
+### Stage 797 CI update
+
+- Regression-head Actions run [50557560971](https://github.com/jilieryuyi/go-headless/actions/runs/50557560971) is queued (run 6995); master-plan commit run [50557579365](https://github.com/jilieryuyi/go-headless/actions/runs/50557579365) is queued (run 6997).
+- Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
+- Detailed archive: [797-stage-rejected-navigation-intents.md](development/797-stage-rejected-navigation-intents.md).
