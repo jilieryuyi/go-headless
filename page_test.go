@@ -3584,3 +3584,62 @@ func TestPageExternalScriptResponseBodyClosesWhenOnRequestPanics(t *testing.T) {
 	if tracker.closes["/"] != 1 { t.Errorf("document response close count = %d, want 1", tracker.closes["/"]) }
 	if tracker.closes["/app.js"] != 1 { t.Errorf("script response close count = %d, want 1", tracker.closes["/app.js"]) }
 }
+
+// Stage 815: external script HTTP errors are observable but do not commit candidates.
+func TestPageExternalScriptHTTPErrorPreservesPreviousDocument(t *testing.T) {
+	navigationCount := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
+		switch request.URL.Path {
+		case "/":
+			navigationCount++
+			if navigationCount == 1 {
+				_, _ = io.WriteString(w, `<html><head><title>previous</title></head><body><p id="target">stable</p></body></html>`)
+				return
+			}
+			_, _ = io.WriteString(w, `<html><head><title>candidate</title></head><body><p id="target">unchanged</p><script src="/missing.js"></script></body></html>`)
+		case "/missing.js":
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = io.WriteString(w, `document.getElementById("target").textContent = "must-not-run";`)
+		default:
+			http.NotFound(w, request)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	loadCalls := 0
+	page.OnLoad(func(*Page) { loadCalls++ })
+	var scriptStatus int
+	var scriptBody string
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request.URL.Path != "/missing.js" { return }
+		scriptStatus = response.StatusCode
+		body, readErr := io.ReadAll(response.Body)
+		if readErr != nil { t.Errorf("read failed script response: %v", readErr) }
+		scriptBody = string(body)
+	})
+
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	if loadCalls != 1 { t.Fatalf("initial OnLoad calls = %d, want 1", loadCalls) }
+
+	err = page.Navigate(context.Background(), server.URL)
+	if err == nil || !strings.Contains(err.Error(), "load script") || !strings.Contains(err.Error(), "unexpected HTTP status 404") {
+		t.Fatalf("failed script Navigate error = %v, want contextual 404 script-load error", err)
+	}
+	if scriptStatus != http.StatusNotFound { t.Fatalf("OnRequest script status = %d, want 404", scriptStatus) }
+	if !strings.Contains(scriptBody, "must-not-run") { t.Fatalf("OnRequest script body = %q, want error response body", scriptBody) }
+	if got := page.Document().Title(); got != "previous" {
+		t.Fatalf("document title after script HTTP error = %q, want previous", got)
+	}
+	if got := page.Document().GetElementByID("target").TextContent(); got != "stable" {
+		t.Fatalf("previous document target = %q, want stable", got)
+	}
+	if loadCalls != 1 { t.Fatalf("OnLoad calls after failed candidate = %d, want 1", loadCalls) }
+}
