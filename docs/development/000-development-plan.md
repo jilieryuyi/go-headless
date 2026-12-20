@@ -8258,7 +8258,7 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Cover direct, handled, late-handled, and chained rejected Promises in `js/test262_executor_test.go`.
 - [x] Keep synchronous cases and general Promise scheduling unchanged; no timers/task loop introduced.
 - [x] Document the bounded semantics in `js/test262/README.md`.
-- [ ] Run focused/full/race/vet and exact-head Actions; CI remains non-blocking.
+- [x] Exact-head CI executed the `js` package tests successfully in run [50689520615](https://github.com/jilieryuyi/go-headless/actions/runs/50689520615); full repository test/vet remains pending because unrelated root CSS `:dir(auto)` tests failed and are tracked by Stage 859.
 - Detailed plan: [858-stage-test262-unhandled-promise-rejections.md](858-stage-test262-unhandled-promise-rejections.md).
 
 
