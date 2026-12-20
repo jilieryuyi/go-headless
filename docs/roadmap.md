@@ -10165,6 +10165,6 @@ Implemented per-Runtime `$262.global` and synchronous `$262.evalScript(string)` 
 
 ## Stage 846 — Core Test262 assertion helpers
 
-**Status: plan archived; implementation not started.**
+**Status: synchronous core subset implemented and committed; execution verification pending.**
 
-Build a bounded synchronous `assert.js` subset: callable assert, fail, SameValue-based sameValue/notSameValue, synchronous throws, and compareArray. Preserve explicit caller-provided include precedence. Async assertions and full upstream harness compatibility remain out of scope until separately validated. Detailed plan: [Stage 846 — Core Test262 assertion helpers](development/846-stage-test262-core-assertions.md).
+Implemented an explicitly requested built-in `assert.js` subset: callable assert, fail, SameValue-based sameValue/notSameValue, synchronous throws, and compareArray. Caller-provided include source takes precedence. Async assertions and full upstream harness compatibility remain out of scope until separately validated. Detailed plan: [Stage 846 — Core Test262 assertion helpers](development/846-stage-test262-core-assertions.md).
