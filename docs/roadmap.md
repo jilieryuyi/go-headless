@@ -10223,3 +10223,5 @@ Added the pinned bounded `sta.js` baseline (`Test262Error`, `Test262Error.throwe
 **Status: code and regression tests committed; follow-up exact-head CI pending.**
 
 Repaired the stale root test import to use the project-maintained `js/` package, aligned assertion and missing-include tests with implicit baseline semantics, updated runtime-negative diagnostic expectations, and made frontmatter body extraction discard only the delimiter-adjacent LF/CRLF. The initial exact-head CI run [50589859989](https://github.com/jilieryuyi/go-headless/actions/runs/50589859989) failed on all three operating systems; this is recorded evidence and did not block these fixes. No local Go commands were run. Detailed plan: [Stage 853](development/853-stage-test262-ci-regression-repair.md).
+
+Stage 853 follow-up: CI run [50637145073](https://github.com/jilieryuyi/go-headless/actions/runs/50637145073) caught an unrelated malformed literal escaped newline in `page_test.go`; corrected and committed as `b861763c5f496db4c759471bc44e2bb7ba0c1f89`. Follow-up exact-head validation remains pending.
