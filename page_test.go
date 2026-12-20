@@ -2839,8 +2839,9 @@ func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
 					StatusCode: http.StatusOK,
 					Status:     "200 OK",
 					Header:     header,
-					Body:       body,
-					Request:    request,
+					Body:          body,
+					ContentLength: -1,
+					Request:       request,
 				}, nil
 			})
 			browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
