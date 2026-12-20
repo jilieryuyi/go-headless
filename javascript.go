@@ -302,6 +302,19 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 		if err := element.RemoveChild(child); err != nil { panic(rt.NewGoError(err)) }
 		return call.Argument(0)
 	}); err != nil { panic(err) }
+	if err := object.Set("prependChild", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 1, "Element.prependChild")
+		child := requireElementArgument(call, 0, "Element.prependChild")
+		if err := element.PrependChild(child); err != nil { panic(rt.NewGoError(err)) }
+		return call.Argument(0)
+	}); err != nil { panic(err) }
+	if err := object.Set("replaceChild", func(call goja.FunctionCall) goja.Value {
+		requireArguments(call, 2, "Element.replaceChild")
+		newChild := requireElementArgument(call, 0, "Element.replaceChild")
+		oldChild := requireElementArgument(call, 1, "Element.replaceChild")
+		if err := element.ReplaceChild(newChild, oldChild); err != nil { panic(rt.NewGoError(err)) }
+		return call.Argument(1)
+	}); err != nil { panic(err) }
 	if err := object.Set("remove", func(goja.FunctionCall) goja.Value {
 		if err := element.Remove(); err != nil { panic(rt.NewGoError(err)) }
 		return goja.Undefined()
