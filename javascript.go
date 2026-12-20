@@ -365,7 +365,9 @@ func (b *jsDOMBridge) elementValue(element *Element) goja.Value {
 	}); err != nil { panic(err) }
 	if err := classList.Set("toggle", func(call goja.FunctionCall) goja.Value {
 		var force []bool
-		if len(call.Arguments) > 1 { force = append(force, call.Argument(1).ToBoolean()) }
+		if len(call.Arguments) > 1 && !goja.IsUndefined(call.Argument(1)) {
+			force = append(force, call.Argument(1).ToBoolean())
+		}
 		changed, err := tokenList.Toggle(call.Argument(0).String(), force...)
 		if err != nil { panic(rt.NewGoError(err)) }
 		return rt.ToValue(changed)
