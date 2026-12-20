@@ -8338,6 +8338,6 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 866 — Isolate Test262 harness compilation from test diagnostics
 
 - [x] Archive the Stage 866 plan before implementation: [866-stage-test262-harness-diagnostic-isolation.md](866-stage-test262-harness-diagnostic-isolation.md).
-- [ ] Compile and execute harness prelude independently in the case Runtime; match negative parse/early diagnostics only against the test body.
-- [ ] Add colocated executor regressions and document the boundary.
+- [x] Compile and execute harness prelude independently in the case Runtime; match negative parse/early diagnostics only against the test body.
+- [x] Add colocated executor regressions and document the boundary.
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
