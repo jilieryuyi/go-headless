@@ -10204,3 +10204,22 @@ Detailed plan: [Stage 849 — Runtime negative-test Error identity](development/
 Test262 parse-negative matching now recognizes the existing concrete `*CompilerSyntaxError` type for expected `SyntaxError`, preserving public error formatting. Other diagnostic kinds remain unmatched rather than inferred from message text. Focused/full/race/vet and exact-head CI verification remain pending.
 
 Detailed plan: [Stage 850 — Structured parser diagnostic classification](development/850-stage-structured-parser-diagnostics.md).
+
+
+## Stage 851 — Test262 default assert.js baseline
+
+**Status: implementation committed; exact-head verification pending.**
+
+Ordinary non-raw cases now receive the project-maintained bounded `assert.js` baseline, with caller source taking precedence and explicit baseline includes deduplicated. Raw cases remain isolated from all harness source. Detailed plan: [Stage 851](development/851-stage-test262-default-assert-harness.md).
+
+## Stage 852 — Test262 default sta.js baseline
+
+**Status: implementation committed; exact-head verification pending.**
+
+Added the pinned bounded `sta.js` baseline (`Test262Error`, `Test262Error.thrower`, and `$DONOTEVALUATE`) and deterministic `sta.js` then `assert.js` prelude ordering for ordinary non-raw tests. Detailed plan: [Stage 852](development/852-stage-test262-default-sta-harness.md).
+
+## Stage 853 — Test262 harness baseline and migrated-engine CI regression repair
+
+**Status: code and regression tests committed; follow-up exact-head CI pending.**
+
+Repaired the stale root test import to use the project-maintained `js/` package, aligned assertion and missing-include tests with implicit baseline semantics, updated runtime-negative diagnostic expectations, and made frontmatter body extraction discard only the delimiter-adjacent LF/CRLF. The initial exact-head CI run [50589859989](https://github.com/jilieryuyi/go-headless/actions/runs/50589859989) failed on all three operating systems; this is recorded evidence and did not block these fixes. No local Go commands were run. Detailed plan: [Stage 853](development/853-stage-test262-ci-regression-repair.md).
