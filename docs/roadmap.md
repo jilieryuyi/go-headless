@@ -9649,3 +9649,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Implementation: [9f32cf1](https://github.com/jilieryuyi/go-headless/commit/9f32cf17d48ac57025a9b6009b53ae36743b190e); regression test: [9736c53](https://github.com/jilieryuyi/go-headless/commit/9736c53b9361cbe41c4069dc169b02963d1018ce).
 - Test asserts the first error handler's reentrant navigation skips the remaining stale error handler and observer, while the new navigation commits.
 - Verification pending; CI remains non-blocking.
+
+## Stage 813 — Isolate request snapshots between OnRequestError handlers
+
+**Status: planned**
+
+- [ ] Give each OnRequestError handler an independent request metadata snapshot.
+- [ ] Reuse snapshot-copy logic for OnRequest and OnRequestError.
+- [ ] Test URL/Header/form isolation and keep tests beside page.go in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+- Detailed plan: [813-stage-onrequest-error-request-snapshot-isolation.md](development/813-stage-onrequest-error-request-snapshot-isolation.md).
