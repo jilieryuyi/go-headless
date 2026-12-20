@@ -1,6 +1,6 @@
 # Stage 865 — Repair navigation callback and cancellation regressions
 
-**Status: planned; implementation not started**
+**Status: implementation and regression fixes committed; exact-head verification pending**
 
 ## Context
 
@@ -14,13 +14,19 @@ The JS and its subpackages passed in the same run.
 ## Goals and acceptance criteria
 
 - [x] Archive this plan and register it in the master plan and roadmap before implementation.
-- [ ] Normalize an empty request URL path to `/` in the observer's cloned request snapshot without mutating the transport request.
-- [ ] Correct the cancellation test to assert the original initial Document remains uncommitted/replaced, not that it is nil.
+- [x] Normalize an empty request URL path to `/` in the observer's cloned request snapshot without mutating the transport request.
+- [x] Correct the cancellation test to assert the original initial Document remains uncommitted/replaced, not that it is nil.
 - [ ] Replace the reentrant OnLoad test's sync.Once guard with a state flag set before starting the nested navigation.
 - [ ] Keep callback dispatch semantics unchanged: stale callbacks stop after a replacement navigation commits.
 - [ ] Add/retain focused root-package regressions adjacent to page.go.
-- [ ] Update Stage 859 status and record the CI evidence accurately.
+- [x] Update Stage 859 status and record the CI evidence accurately.
 - [ ] Run focused root tests and exact-head cross-platform CI; failures remain non-blocking.
+
+## Progress
+
+- Request observer root-path normalization: `89b307ee8499f88a84eafa3a71818de59fd5bdab`.
+- Reentrant OnLoad and cancellation fixture corrections: `09a5028b1583c215393e2c6a0b221eec603c29c6`.
+- Exact-head CI [50691091492](https://github.com/jilieryuyi/go-headless/actions/runs/50691091492) failed on all three platforms due to the three root-package issues described above; JS and subpackages passed. Focused root tests and new exact-head CI remain pending.
 
 ## Constraints
 
