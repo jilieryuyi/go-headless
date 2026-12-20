@@ -8132,9 +8132,9 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 
 - [x] Archive Stage 847 scope before implementation.
 - [x] Inspect assertion include, Runtime exception model, executor precedence, and colocated tests.
-- [ ] Add SameValue-based `assert.throwsValue` and callback-first `assert.throwsInstanceOf`.
-- [ ] Strengthen `assert.throws` success/failure and argument-boundary coverage.
-- [ ] Keep implementation/tests colocated; preserve explicit include opt-in and caller override.
-- [ ] Update Test262 support boundary documentation.
+- [x] Add SameValue-based `assert.throwsValue` and callback-first `assert.throwsInstanceOf`.
+- [x] Strengthen `assert.throws` success/failure and argument-boundary coverage.
+- [x] Keep implementation/tests colocated; preserve explicit include opt-in and caller override.
+- [x] Update Test262 support boundary documentation.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [847-stage-test262-synchronous-throw-assertions.md](847-stage-test262-synchronous-throw-assertions.md).
