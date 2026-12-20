@@ -17,7 +17,7 @@ Specify and test the local engine's interruption contract before layering browse
 
 - [x] Confirm Interrupt/ClearInterrupt behavior and top-level abrupt-exit cleanup in engine source.
 - [x] Add deterministic in-flight interruption coverage using a Go callback handshake before an infinite JS loop.
-- [ ] Assert the returned error is InterruptedError and preserves the interruption value.
+- [x] Assert the returned error is InterruptedError and preserves the interruption value.
 - [x] Assert the Runtime can execute a fresh script after top-level interruption.
 - [x] Cover an interrupt requested while idle and verify the next Run* call consumes it.
 - [ ] Run focused JS tests, full CGO-disabled tests, race tests, and vet; record exact-head Actions independently.
