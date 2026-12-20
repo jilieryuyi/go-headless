@@ -69,7 +69,7 @@ func TestTest262HostCreateRealmReturnsIndependentGlobal(t *testing.T) {
 		child.global !== globalThis &&
 		child.global.childOnly === 2 &&
 		typeof child.global.parentOnly === "undefined" &&
-		typeof parent.childOnly === "undefined"
+		typeof childOnly === "undefined"
 	`)
 	if err != nil || !got.ToBoolean() {
 		t.Fatalf("createRealm must expose an isolated global: value=%v err=%v", got, err)
