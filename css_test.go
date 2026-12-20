@@ -29765,7 +29765,8 @@ func TestCSSDirAutoLiveSiblingReorderFirstStrongPrecedence(t *testing.T) {
 		Data: "span",
 		Attr: []xhtml.Attribute{{Key: "dir", Val: "ltr"}},
 	}
-	auto.InsertBefore(boundary, rtl)
+	auto.RemoveChild(rtl)
+	auto.InsertBefore(boundary, ltr)
 	boundary.AppendChild(rtl)
 	require(":dir(ltr)", auto, true)
 	require("section:has(> div#dir-reorder-auto:dir(ltr))", scope, true)
@@ -29775,6 +29776,7 @@ func TestCSSDirAutoLiveSiblingReorderFirstStrongPrecedence(t *testing.T) {
 	require("section:has(> div#dir-reorder-auto:dir(rtl))", scope, true)
 
 	auto.RemoveChild(boundary)
+	boundary.RemoveChild(rtl)
 	auto.InsertBefore(rtl, ltr)
 	require(":dir(rtl)", auto, true)
 	require(":dir(ltr)", auto, false)
