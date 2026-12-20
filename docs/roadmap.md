@@ -9586,3 +9586,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - Regression test commit: [063e2ec](https://github.com/jilieryuyi/go-headless/commit/063e2ecce0f0a79bcd08439c19462ec765462246) in root page_test.go; no production change was needed.
 - Exact-head Actions returned no runs/checks. Local Go tests/race/vet remain unrun; verification is pending.
+
+## Stage 809 — OnRequest multipart form snapshot semantics
+
+**Status: planned**
+
+- [ ] Isolate MultipartForm Value maps, File map/slices, FileHeader metadata, and MIME headers.
+- [ ] Preserve FileHeader.Open by retaining backing-store internals; explicitly document shared backing-file and RemoveAll ownership limitation.
+- [ ] Add colocated tests in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+- Detailed plan: [809-stage-onrequest-multipart-form-isolation.md](development/809-stage-onrequest-multipart-form-isolation.md).
