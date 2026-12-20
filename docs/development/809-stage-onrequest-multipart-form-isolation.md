@@ -1,6 +1,6 @@
 # Stage 809 — OnRequest multipart form snapshot semantics
 
-**Status: planned**
+**Status: implementation committed; verification pending**
 
 ## Context
 
@@ -15,11 +15,11 @@ Request.MultipartForm is a pointer to multipart.Form, which contains mutable Val
 
 ## Acceptance criteria
 
-- [ ] Each observer receives a distinct MultipartForm pointer and independent Value map/value slices.
-- [ ] File map/slices and FileHeader pointers are distinct; mutating Filename, Size, or Header does not affect later observers.
-- [ ] FileHeader.Open continues to read the original uploaded bytes.
-- [ ] The original transport request metadata remains unchanged.
-- [ ] Shared backing-file/RemoveAll limitation is explicit in code comments and this plan.
+- [x] Each observer receives a distinct MultipartForm pointer and independent Value map/value slices.
+- [x] File map/slices and FileHeader pointers are distinct; mutating Filename, Size, or Header does not affect later observers.
+- [x] FileHeader.Open continues to read the original uploaded bytes.
+- [x] The original transport request metadata remains unchanged.
+- [x] Shared backing-file/RemoveAll limitation is explicit in code comments and this plan.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 
 ## Non-goals
@@ -30,3 +30,10 @@ Request.MultipartForm is a pointer to multipart.Form, which contains mutable Val
 ## Progress log
 
 - 2026-12-20: planned after auditing Go multipart.FileHeader's unexported backing-store state; a shallow struct copy is required to preserve Open, but does not create independent temp-file ownership.
+### Implementation checkpoint
+
+- Test commit: 9098a9b00aa5b0e6a48f2a5d7145440bb2ec31de (root page_test.go).
+- Implementation commit: c920fbb34e924ac7e842761fb2e9a1ad9c9bcc4f (page.go).
+- Test import formatting commit: 65ffefc3dc992c9d4bf7c9457a3490301b65e4b7.
+- cloneMultipartForm independently copies Value maps/value slices, File maps/slices, FileHeader structs, and MIME headers. FileHeader unexported backing-store fields remain shared to preserve Open; callbacks must not call RemoveAll on snapshots.
+- Exact-head Actions lookup returned no runs and combined status returned no checks. Local Go tests/race/vet remain unrun; no passing result is claimed.
