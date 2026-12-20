@@ -1,6 +1,6 @@
 # Stage 826 — JavaScript Element matches and closest bridge
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 ## Context
 
@@ -33,3 +33,11 @@ The Go Element API already provides `Matches(selector)` and `Closest(selector)`,
 ## Progress log
 
 - 2026-12-20: Confirmed `Element.Matches` and `Element.Closest` exist in document.go but are not currently exposed from javascript.go.
+
+
+## Implementation checkpoint
+
+- Regression tests: [ac64b5f](https://github.com/jilieryuyi/go-headless/commit/ac64b5f98c16ae70078a156c2afb75db127a7c00) in root page_test.go.
+- JavaScript bridge implementation: [12403b6](https://github.com/jilieryuyi/go-headless/commit/12403b63ac932e19ff82b00f2073f56da9592373) in javascript.go.
+- Tests cover missing arguments, self matching, non-matching selectors, closest ancestor lookup, and null when no ancestor matches.
+- Focused/full/race tests and vet have not been run locally. Exact-head Actions result pending; CI remains non-blocking.
