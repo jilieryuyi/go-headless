@@ -7643,3 +7643,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Exact-head Actions status pending; CI queue/failure does not block development.
 - Regression test: [d6355a2](https://github.com/jilieryuyi/go-headless/commit/d6355a24ee5536b78dcfbfca7f3be1981c31671a).
 - Detailed archive: [800-stage-superseding-redirect-callback.md](development/800-stage-superseding-redirect-callback.md).
+
+### Stage 800 CI update
+
+- Regression-head Actions run [50557968730](https://github.com/jilieryuyi/go-headless/actions/runs/50557968730) is queued (run 7020); master-plan run [50557991376](https://github.com/jilieryuyi/go-headless/actions/runs/50557991376) is queued (run 7022).
+- No workflow run was returned for roadmap commit `cdcfdee33e4b59c64560f27fa82dec8d932056f8`.
+- Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
+- Detailed archive: [800-stage-superseding-redirect-callback.md](development/800-stage-superseding-redirect-callback.md).
