@@ -1,6 +1,6 @@
 # Stage 821 — JavaScript DOMTokenList required-argument semantics
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 ## Context
 
@@ -33,3 +33,11 @@ Stage 820 exposed a live JavaScript `classList` facade over the Go DOMTokenList.
 ## Progress log
 
 - 2026-12-20: Audited Stage 820 bridge in `javascript.go`; found `contains`, `toggle`, `replace`, and `item` read absent arguments without checking arity. `add` and `remove` are variadic and intentionally remain valid with zero arguments.
+
+
+## Implementation checkpoint
+
+- Regression tests: [9d83da9](https://github.com/jilieryuyi/go-headless/commit/9d83da9a5ae84ed09a3b217396a043f3ffc45345) in root page_test.go.
+- JavaScript bridge fix: [b42e690](https://github.com/jilieryuyi/go-headless/commit/b42e69025508170fd86606cbc612bd555b037b37) in javascript.go.
+- Tests cover missing required arguments for contains/toggle/item/replace, no mutation/notifications on rejected calls, valid zero-argument add/remove, and undefined toggle force.
+- Focused/full/race tests and vet have not yet been run locally; exact-head Actions verification pending. CI remains non-blocking.
