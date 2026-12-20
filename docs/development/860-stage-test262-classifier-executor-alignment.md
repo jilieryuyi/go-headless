@@ -1,0 +1,34 @@
+# Stage 860 — Align Test262 scheduling with executor support boundaries
+
+**Status: plan archived; implementation not started**
+
+## Context
+
+The Test262 metadata classifier currently accepts negative phases `parse`, `resolution`, and `runtime` as supported when the caller's capability maps satisfy declared features/flags/includes. The executor, however, explicitly returns UNSUPPORTED for resolution-negative cases because no module linker exists, for async negative tests because the bounded `$DONE` adapter does not implement them, and for module scripts because module execution is not implemented. This can produce READY cases that can only become UNSUPPORTED at execution time.
+
+## Goals and acceptance criteria
+
+- [x] Archive this plan and update the master plan/roadmap before implementation.
+- [ ] Make classification reject resolution-phase negatives until a module linker exists.
+- [ ] Make classification reject async negative cases until the async negative protocol is implemented.
+- [ ] Make classification reject module scripts regardless of caller-supplied flag capability, matching executor behavior.
+- [ ] Reject raw tests that declare harness includes at scheduling time, matching executor behavior.
+- [ ] Add colocated classifier/scheduler regressions in `js/test262_metadata_test.go` or the existing adjacent Test262 scheduler test file after inspecting current organization.
+- [ ] Keep executor behavior and PASS/FAIL semantics unchanged.
+- [ ] Document the exact classifier/executor support boundary in `js/test262/README.md`.
+- [ ] Run focused JS tests and rely on cross-platform CI for full test/vet; CI failures must not block later work.
+
+## Constraints
+
+- Do not mark unsupported tests as SKIP; retain UNSUPPORTED with explicit reasons.
+- Do not claim resolution/module/async-negative support before the corresponding runtime/linker exists.
+- Do not weaken existing supported parse-negative and synchronous runtime-negative behavior.
+- Keep tests beside the Test262 metadata/scheduler implementation.
+
+## Implementation outline
+
+1. Inspect metadata and scheduler tests to preserve existing conventions.
+2. Extend `classifyTest262` with executor-level structural constraints independent of caller feature capabilities.
+3. Add tests for resolution-negative, async-negative, module, and raw-with-includes combinations, plus supported parse/runtime negatives.
+4. Update Test262 README and progress archives.
+5. Trigger CI and continue work regardless of its outcome.
