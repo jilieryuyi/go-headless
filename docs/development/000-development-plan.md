@@ -8154,9 +8154,9 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 849 — Runtime negative-test Error identity
 
 - [x] Archive the scope and inspect the Runtime exception value and built-in Error constructors.
-- [ ] Replace formatted-string matching for runtime-negative tests with actual Error constructor instance checks.
-- [ ] Cover subclass acceptance and spoofed-name/primitive/wrong-type rejection.
-- [ ] Keep parser-negative diagnostic matching separate.
-- [ ] Add colocated executor tests and document the behavior boundary.
+- [x] Replace formatted-string matching for runtime-negative tests with actual Error constructor instance checks.
+- [x] Cover subclass acceptance and spoofed-name/primitive/wrong-type rejection.
+- [x] Keep parser-negative diagnostic matching separate.
+- [x] Add colocated executor tests and document the behavior boundary.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [849-stage-runtime-negative-error-identity.md](849-stage-runtime-negative-error-identity.md).
