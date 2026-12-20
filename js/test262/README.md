@@ -52,7 +52,7 @@ When a case explicitly declares `assert.js`, the executor can provide a project-
 
 The project-maintained built-in `assert.js` subset additionally exposes:
 
-- `assert.throws(expectedErrorConstructor, callback, message)`: expects a thrown value that is an instance of the supplied constructor and returns that value.
+- `assert.throws(expectedErrorConstructor, callback, message)`: expects a non-null thrown object whose `constructor` is exactly the supplied constructor, and returns that value. Use `assert.throwsInstanceOf` when prototype-chain matching is intended.
 - `assert.throwsValue(expectedValue, callback, message)`: expects an exact thrown value using `Object.is`/SameValue semantics (including NaN and signed zero).
 - `assert.throwsInstanceOf(callback, expectedErrorConstructor, message)`: callback-first instance assertion; returns the thrown value.
 
@@ -130,3 +130,8 @@ Baseline and declared harness includes are compiled as a separate prelude Progra
 ## Strictness mode execution checks (Stage 867)
 
 Focused executor regressions verify that `onlyStrict` enables strict script semantics (including undefined `this` for a plain function call) and `noStrict` preserves the default sloppy-script `this` binding to the global object. These tests validate the flag-to-compiler mode mapping only; they do not establish broad strict-mode conformance.
+
+
+## Core assertion semantic alignment (Stage 869)
+
+The built-in synchronous assertion subset now follows key observable rules from the pinned upstream `harness/assert.js`: callable `assert` accepts only the boolean value `true` (not arbitrary truthy values); `assert.throws` checks the thrown object's exact `constructor` rather than accepting subclasses through `instanceof`; and `assert.compareArray` rejects primitive inputs before comparing array-like lengths and SameValue elements. The built-in subset also exposes the bounded helpers `compareArray`, `isNegativeZero`, and `isPrimitive`. Project-specific `throwsValue` and `throwsInstanceOf` remain available. This is targeted semantic alignment, not a complete upstream harness implementation.
