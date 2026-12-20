@@ -61,3 +61,16 @@ func TestLoadTest262IncludesEmptyRequest(t *testing.T) {
 		t.Fatalf("empty include request returned resources: %#v", got)
 	}
 }
+
+func TestLoadTest262IncludesFeedsExecutor(t *testing.T) {
+	files := fstest.MapFS{"test/harness/helper.js": {Data: []byte("var harnessValue = 42;")}}
+	includes, err := loadTest262Includes(files, "test/harness", []string{"helper.js"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tc := readyTest262Case("language/with-include.js", "if (harnessValue !== 42) throw new Error('include missing');", test262Metadata{Includes: []string{"helper.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: includes})
+	if got.Status != test262Passed {
+		t.Fatalf("loaded include did not reach executor: %#v", got)
+	}
+}
