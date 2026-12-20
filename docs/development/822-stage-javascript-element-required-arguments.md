@@ -40,3 +40,8 @@ Stage 821 corrected required-argument handling for JavaScript DOMTokenList metho
 - JavaScript bridge fix: [1623469](https://github.com/jilieryuyi/go-headless/commit/162346959f953918d655dc20b396be66946b9515) in javascript.go.
 - Tests cover missing arguments for all scoped Element methods, no mutation/notifications on rejected calls, and valid zero-argument Element.remove().
 - Focused/full/race tests and vet have not yet been run locally; exact-head Actions verification pending. CI remains non-blocking.
+
+
+### Follow-up
+
+- Improved the shared argument-error message formatting using fmt.Sprintf; commit [8b52092](https://github.com/jilieryuyi/go-headless/commit/8b52092677695225c53cd111629865f3f003d84f).
