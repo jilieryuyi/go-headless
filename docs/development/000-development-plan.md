@@ -7650,3 +7650,17 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - No workflow run was returned for roadmap commit `cdcfdee33e4b59c64560f27fa82dec8d932056f8`.
 - Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
 - Detailed archive: [800-stage-superseding-redirect-callback.md](development/800-stage-superseding-redirect-callback.md).
+
+## Stage 801 — Caller cancellation during redirect policy callback
+
+**Status: regression tests committed; exact-head verification pending**
+
+- [x] Add `TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState` with a channel-gated custom CheckRedirect callback.
+- [x] Verify caller cancellation returns context.Canceled, preserves committed Document/URL/title/status/headers/Runtime, and emits no candidate callbacks.
+- [x] Add `TestPageRedirectPolicyRejectionPreservesCommittedState` to cover caller-supplied redirect-policy errors and committed-state/callback isolation.
+- [x] No production change indicated: both cancellation and redirect-policy rejection fail within `http.Client.Do`, before response buffering, callbacks, parsing, or commit.
+- [x] Keep regressions in root `page_test.go`, beside `page.go`.
+- [ ] Focused/race/full CGO-disabled tests and vet pending; local Go execution unavailable through current connector path.
+- [ ] Exact-head Actions status pending; CI queue/failure does not block development.
+- Regression tests: [87ad9a6](https://github.com/jilieryuyi/go-headless/commit/87ad9a6f1f3d03c72dabe485bbc49b60ff4626d4).
+- Detailed archive: [801-stage-caller-cancel-redirect-callback.md](development/801-stage-caller-cancel-redirect-callback.md).
