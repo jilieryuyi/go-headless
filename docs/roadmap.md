@@ -10181,8 +10181,8 @@ Detailed plan: [Stage 847 — Test262 synchronous throw assertion compatibility]
 
 ## Stage 848 — Pinned Test262 fixture compatibility probes
 
-**Status: plan archived; fixture selection in progress.**
+**Status: two pinned fixtures vendored; integration tests and manifest committed; verification pending.**
 
-Use a small, pinned, provenance-preserving set of upstream classic-script fixtures to exercise the local Test262 discovery, explicit include loader, and executor. Fixtures will not be treated as broad conformance evidence, and unsupported cases remain unsupported.
+Vendored two pinned, provenance-preserving upstream classic-script fixtures (`Error/name.js` and `Array/prototype/includes/samevaluezero.js`) and added `js/test262_fixture_test.go` to exercise discovery, scheduling, baseline assertion injection, and suite execution. Fixtures are not broad conformance evidence; Go test/race/vet and exact-head CI verification remain pending.
 
 Detailed plan: [Stage 848 — Pinned Test262 fixture compatibility probes](development/848-stage-pinned-test262-fixtures.md).
