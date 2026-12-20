@@ -1,6 +1,6 @@
 # Stage 867 — Verify Test262 strictness execution modes
 
-**Status: planned; implementation not started**
+**Status: regression tests committed; exact-head verification pending**
 
 ## Context
 
@@ -9,12 +9,17 @@ Stage 864 now rejects metadata that combines `onlyStrict` and `noStrict`, but th
 ## Goals and acceptance criteria
 
 - [x] Archive this plan and register it in the master plan and roadmap before implementation.
-- [ ] Add an onlyStrict execution test proving a plain function call has strict `this` semantics.
-- [ ] Add a noStrict execution test proving a plain function call receives the global object as `this`.
+- [x] Add an onlyStrict execution test proving a plain function call has strict `this` semantics.
+- [x] Add a noStrict execution test proving a plain function call receives the global object as `this`.
 - [ ] Keep default mode unchanged and preserve the conflicting-flags guard from Stage 864.
-- [ ] Add tests beside the Test262 executor in `js/test262_executor_test.go`.
-- [ ] Document the verified strictness-mode boundary.
+- [x] Add tests beside the Test262 executor in `js/test262_executor_test.go`.
+- [x] Document the verified strictness-mode boundary.
 - [ ] Run focused JS tests and exact-head cross-platform CI; CI failures remain non-blocking.
+
+## Progress
+
+- Strict/non-strict mode regressions: `b8cf93ced1908cdf3b53e6c0aff9444f9a300a82`.
+- Existing executor mode selection required no code change; focused and exact-head CI verification pending.
 
 ## Constraints
 
