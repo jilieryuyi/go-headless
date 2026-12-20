@@ -2541,7 +2541,7 @@ func cssResolvedDirection(node *xhtml.Node) string {
 			if inputType == "tel" {
 				return "ltr"
 			}
-			if isCSSInputTextEntryType(inputType) {
+			if inputType == "text" {
 				return cssFirstStrongDirection(current)
 			}
 		}
@@ -3651,7 +3651,7 @@ func isCSSContentEditable(node *xhtml.Node) bool {
 // an already-editable ancestor's editing host rather than a separate host.
 func isCSSNestedEditableElement(node *xhtml.Node) bool {
 	if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" ||
-		!isCSSContentEditable(node) || !isCSSContentEditable(node.Parent) {
+		!isCSSContentEditable(node) {
 		return false
 	}
 	for _, attr := range node.Attr {
