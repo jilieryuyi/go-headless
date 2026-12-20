@@ -29688,6 +29688,19 @@ func TestCSSDirAutoNestedContentEditableReparenting(t *testing.T) {
 	require(":dir(ltr)", outer, true)
 	require(":dir(ltr)", inner, true)
 	require("section:has(> div#outer-editable:dir(rtl))", scope, false)
+
+	// A non-editable dir=auto descendant remains a scan boundary even
+	// though it is located inside the editable host.
+	autoBoundary := &xhtml.Node{
+		Type: xhtml.ElementNode,
+		Data: "span",
+		Attr: []xhtml.Attribute{{Key: "dir", Val: "auto"}},
+	}
+	autoBoundary.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: "שלום"})
+	outer.AppendChild(autoBoundary)
+	require(":dir(ltr)", outer, true)
+	require(":dir(rtl)", autoBoundary, true)
+	outer.RemoveChild(autoBoundary)
 }
 
 
