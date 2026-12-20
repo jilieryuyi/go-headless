@@ -1,6 +1,6 @@
 # Stage 835 — DOM bridge identity and cross-Realm reference safety
 
-**Status: plan recorded; implementation in progress**
+**Status: implementation and regression tests committed; execution/CI verification pending**
 
 ## Goal
 
@@ -18,9 +18,9 @@ Define and test the host-reference boundary between a Page's Document, jsDOMBrid
 ## Work items
 
 - [x] Audit bridge identity maps and reverse lookup behavior.
-- [ ] Add Page.Eval regression coverage that repeated lookups of one DOM node return the same JS object (strict equality) across document and element query APIs.
-- [ ] Add coverage that child traversal and lookup reuse the same wrapper object.
-- [ ] Add direct bridge-level coverage that an object not created by a bridge is rejected as an Element argument.
+- [x] Add Page.Eval regression coverage that repeated lookups of one DOM node return the same JS object (strict equality) across document and element query APIs.
+- [x] Add coverage that child traversal and lookup reuse the same wrapper object.
+- [x] Add direct bridge-level coverage that plain and foreign-Runtime objects are rejected as Element references.
 - [ ] Document current lifetime boundary and defer async callback disposal until those APIs exist.
 - [ ] Run focused tests, full tests, vet, race and CGO-disabled checks; record exact-head CI separately.
 
