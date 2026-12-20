@@ -7904,3 +7904,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Require two arguments for setAttribute; preserve zero-argument Element.remove().
 - [ ] Add colocated Page.Eval regressions and verify rejected calls do not mutate DOM.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+
+### Stage 822 implementation checkpoint
+
+- [x] Plan archived in 822-stage-javascript-element-required-arguments.md.
+- [x] Validate required arguments for appendChild/removeChild/getAttribute/hasAttribute/removeAttribute/querySelector/querySelectorAll/getElementsByTagName/getElementsByClassName.
+- [x] Require two arguments for setAttribute and preserve zero-argument Element.remove().
+- [x] Add colocated Page.Eval regressions in root page_test.go.
+- Regression test commit: ea63f67ca2fc1685633ec13b09972e6b9307e517.
+- Bridge fix commit: 162346959f953918d655dc20b396be66946b9515.
+- Verification pending; CI remains non-blocking.
