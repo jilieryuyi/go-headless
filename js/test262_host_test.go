@@ -127,3 +127,51 @@ func TestTest262HostCreateRealmHasIndependentIntrinsics(t *testing.T) {
 		t.Fatalf("each Realm must own independent intrinsic objects: value=%v err=%v", got, err)
 	}
 }
+
+
+func TestTest262HostCreateRealmEvalScriptPreservesReturnedObjectIdentity(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		var childRealm = $262.createRealm();
+		var childObject = childRealm.evalScript("(function() { return { marker: 42 }; })()");
+		childObject.marker === 42 &&
+		childObject.constructor === childRealm.evalScript("Object") &&
+		childObject !== ({ marker: 42 })
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript must preserve child-Realm object identity and prototype: value=%v err=%v", got, err)
+	}
+}
+
+func TestTest262HostCreateRealmEvalScriptPreservesPrimitiveResults(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		var childRealm = $262.createRealm();
+		childRealm.evalScript("42") === 42 &&
+		childRealm.evalScript("'child realm'") === "child realm" &&
+		typeof childRealm.evalScript("void 0") === "undefined"
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript must preserve primitive and undefined results: value=%v err=%v", got, err)
+	}
+}
+
+func TestTest262HostCreateRealmEvalScriptPreservesThrownObjectIdentity(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		var childRealm = $262.createRealm();
+		var childThrown = childRealm.evalScript("(function() { return new TypeError('realm identity'); })()");
+		var caught;
+		try {
+			childRealm.evalScript("throw childThrown");
+		} catch (error) {
+			caught = error;
+		}
+		caught === childThrown &&
+		caught.constructor === childRealm.evalScript("TypeError") &&
+		caught.message === "realm identity"
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript must preserve thrown child-Realm object identity: value=%v err=%v", got, err)
+	}
+}
