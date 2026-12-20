@@ -46,3 +46,14 @@ The Test262 executor installs a fresh `$262` host object into each case Runtime.
 ## Core assertion include (Stage 846)
 
 When a case explicitly declares `assert.js`, the executor can provide a project-maintained synchronous subset if the caller has not supplied that include. The subset includes callable `assert(condition, message)`, `assert.fail`, `assert.sameValue`, `assert.notSameValue`, synchronous `assert.throws`, and `assert.compareArray`. It uses `Object.is` for SameValue comparisons, including NaN and signed zero. Caller-provided include source takes precedence. This is not the complete upstream `assert.js`: async assertions and additional harness helpers are not implemented, and no full Test262 compatibility claim is made.
+
+
+## Synchronous throw assertions (Stage 847)
+
+The project-maintained built-in `assert.js` subset additionally exposes:
+
+- `assert.throws(expectedErrorConstructor, callback, message)`: expects a thrown value that is an instance of the supplied constructor and returns that value.
+- `assert.throwsValue(expectedValue, callback, message)`: expects an exact thrown value using `Object.is`/SameValue semantics (including NaN and signed zero).
+- `assert.throwsInstanceOf(callback, expectedErrorConstructor, message)`: callback-first instance assertion; returns the thrown value.
+
+These helpers are synchronous only. A non-throwing callback, mismatched thrown value/type, or invalid argument fails the case. This remains a deliberately bounded compatibility subset, not the complete upstream harness; async assertions and `throwsAsync` are not supported.
