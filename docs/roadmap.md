@@ -9686,10 +9686,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 815 — External script HTTP error and document commit boundaries
 
-**Status: planned**
+**Status: regression test committed; verification pending**
 
-- [ ] Verify OnRequest observes non-2xx external script responses and readable body snapshots.
-- [ ] Verify failed external script source is not executed and Navigate returns a contextual error.
-- [ ] Verify previous committed document remains current and OnLoad is not emitted for failed candidate.
+- [x] Verify OnRequest observes non-2xx external script responses and readable body snapshots.
+- [x] Verify failed external script source is not executed and Navigate returns a contextual error.
+- [x] Verify previous committed document remains current and OnLoad is not emitted for failed candidate.
 - [ ] Keep regressions in root page_test.go; CI remains non-blocking.
 - Detailed plan: [815-stage-external-script-http-error-boundaries.md](development/815-stage-external-script-http-error-boundaries.md).
+
+### Stage 815 implementation checkpoint
+
+- Regression test: [b7081f8](https://github.com/jilieryuyi/go-headless/commit/b7081f81b12703d6b385ff09e91a44d20956ae43) in root page_test.go.
+- Covers 404 visibility/body, script-load error propagation, no execution, previous document preservation, and no extra OnLoad.
+- Verification pending; CI remains non-blocking.
