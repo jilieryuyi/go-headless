@@ -30,3 +30,11 @@ Make Test262 runtime-negative assertions validate the actual JavaScript Error co
 ## Verification record
 
 GitHub source edits do not execute Go commands. Only actual Go command output or completed exact-head Actions runs can close verification.
+
+
+## Verification update
+
+- Implementation source and colocated tests are committed on `main`; latest observed branch HEAD before this verification note: `1bbb054900ebdfd0bae21d0cda191ae665c6f71b`.
+- Exact-head Go Actions run: [50583832187](https://github.com/jilieryuyi/go-headless/actions/runs/50583832187), status `queued`, conclusion `null`.
+- Local `go test`, `go test -race`, and `go vet` have not been executed in this environment.
+- Verification remains open. A queued workflow is not a pass; subsequent independent development is not blocked.
