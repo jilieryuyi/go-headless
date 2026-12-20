@@ -4064,7 +4064,7 @@ func TestPageEvalClassListRequiredArguments(t *testing.T) {
 	value, err = page.Eval(context.Background(), `document.getElementById("target").classList.toggle("alpha", undefined)`)
 	if err != nil { t.Fatalf("toggle with undefined force: %v", err) }
 	if value != false { t.Fatalf("toggle with undefined force = %#v, want false", value) }
-	if got := page.Document().GetElementByID("target").ClassName(); got != "" {
+	if got, _ := page.Document().GetElementByID("target").GetAttribute("class"); got != "" {
 		t.Fatalf("class after toggle with undefined force = %q, want empty", got)
 	}
 }
