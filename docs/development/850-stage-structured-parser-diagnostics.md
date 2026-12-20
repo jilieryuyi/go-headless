@@ -28,3 +28,11 @@ Reduce reliance on formatted compiler error strings when classifying Test262 par
 ## Verification
 
 Record actual local command output and exact-head Actions state. A queued workflow is not a pass.
+
+
+## Verification update
+
+- Implementation code and colocated tests are committed on `main`; implementation head before this verification note: `cb79bf9d3a51e94bb7b98740a2b599b66f6b1428`.
+- Exact-head Go Actions run: [50583970143](https://github.com/jilieryuyi/go-headless/actions/runs/50583970143), status `queued`, conclusion `null`.
+- Local `go test`, `go test -race`, and `go vet` have not been executed in this environment.
+- Verification remains open. Queued CI does not block further independent work.
