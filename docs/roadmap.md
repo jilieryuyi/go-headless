@@ -10199,8 +10199,8 @@ Detailed plan: [Stage 849 — Runtime negative-test Error identity](development/
 
 ## Stage 850 — Structured parser diagnostic classification for Test262
 
-**Status: plan archived; parser/compiler investigation in progress.**
+**Status: bounded structured SyntaxError matching implemented; verification pending.**
 
-Investigate stable parser diagnostic categories and connect them to Test262 parse-negative matching without changing public error strings or guessing error types from arbitrary text.
+Test262 parse-negative matching now recognizes the existing concrete `*CompilerSyntaxError` type for expected `SyntaxError`, preserving public error formatting. Other diagnostic kinds remain unmatched rather than inferred from message text. Focused/full/race/vet and exact-head CI verification remain pending.
 
 Detailed plan: [Stage 850 — Structured parser diagnostic classification](development/850-stage-structured-parser-diagnostics.md).
