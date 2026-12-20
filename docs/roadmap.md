@@ -9329,3 +9329,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Exact regression-head Actions run [50557327281](https://github.com/jilieryuyi/go-headless/actions/runs/50557327281) is queued; master-plan commit run [50557353491](https://github.com/jilieryuyi/go-headless/actions/runs/50557353491) is queued.
 - No local Go focused/race/full tests or vet have been run; no passing result is claimed.
 - Detailed archive: [795-stage-navigation-failure-isolation.md](development/795-stage-navigation-failure-isolation.md).
+
+## Stage 796 — Page lifecycle cancellation during response-body read
+
+**Status: cancellation regression committed; exact-head verification pending**
+
+- [x] Add `TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle` using a flushed partial HTTP response and channel-gated server cancellation.
+- [x] Verify caller cancellation returns an error matching `context.Canceled` and the HTTP request is canceled.
+- [x] Verify committed Document identity, URL, title, status, response headers, and persistent Runtime remain unchanged and usable.
+- [x] Verify the incomplete candidate emits no OnRequest, OnChange, or OnLoad callbacks.
+- [x] Keep test in root `page_test.go`, alongside `page.go`.
+- [x] No production fix indicated: cancellation while `io.ReadAll` is active returns before callbacks, parse/script, or commit.
+- [ ] Focused/race/full CGO-disabled tests and vet pending; local Go execution is unavailable through the current connector path.
+- [ ] Exact-head Actions status pending; CI queue/failure does not block further development.
+- Regression test: [96a6684](https://github.com/jilieryuyi/go-headless/commit/96a6684ce930fba462ff35bad70606caa38c4771).
+- Detailed plan: [796-stage-page-navigation-cancellation-matrix.md](development/796-stage-page-navigation-cancellation-matrix.md).
