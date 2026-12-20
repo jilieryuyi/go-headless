@@ -29,3 +29,5 @@
 - Integration tests: 72e654b2da6e9b2f075128105ed4171b4dfb47c6 and selector-subset adjustment 4d9dfaab8c22191b7bd9defe9cd9bb4b4551abcb.
 - `classList` exposes add/remove/contains/toggle/replace/item/value/length and is cached per element bridge object. `setAttribute` and reflected property setters now propagate validation errors to JavaScript.
 - Verification pending; CI remains non-blocking.
+
+- Follow-up compatibility fix: `classList.toggle(token, undefined)` now treats `undefined` as an omitted force argument, with regression coverage in commit 0a8bc4b23509fec81382b0600a3adefd4446c88b.
