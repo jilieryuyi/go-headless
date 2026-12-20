@@ -9556,3 +9556,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Exact-head Actions lookup returned no runs and combined status returned no checks. Local Go test/race/vet remain unrun; no passing validation is claimed.
 
 - Test formatting follow-up: [aa30537](https://github.com/jilieryuyi/go-headless/commit/aa30537ac23b82ec02fb342282caef85ae10e6d5).
+
+## Stage 807 — OnRequest request metadata isolation
+
+**Status: planned**
+
+- [ ] Copy Request.TransferEncoding, Form, and PostForm for each OnRequest observer.
+- [ ] Add colocated tests for observer-to-observer and original-request isolation.
+- [ ] Preserve existing URL, Header, Trailer, and context behavior.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+- Detailed plan: [807-stage-onrequest-request-metadata-isolation.md](development/807-stage-onrequest-request-metadata-isolation.md).
