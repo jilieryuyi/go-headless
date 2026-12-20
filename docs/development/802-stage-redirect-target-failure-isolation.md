@@ -1,6 +1,6 @@
 # Stage 802 — Redirect target validation and transport failure isolation
 
-**Status: plan archived; implementation not started**
+**Status: regression tests committed; exact-head verification pending**
 
 ## Context
 
@@ -8,12 +8,12 @@ Stages 798–801 cover cancellation, redirect loops, superseding navigation, and
 
 ## Goals and acceptance criteria
 
-- [ ] Cover a malformed `Location` header that makes the redirect target unparsable.
-- [ ] Cover a redirect to an unsupported URL scheme.
-- [ ] Cover a redirect to a target whose listener has been closed (connection failure).
-- [ ] For each failure, preserve the previously committed Document identity, URL, title, status, response headers, and usable JavaScript Runtime.
-- [ ] For each failed candidate, emit no OnRequest, OnChange, or OnLoad callbacks.
-- [ ] Keep Page tests in root `page_test.go`, alongside `page.go`.
+- [x] Cover a malformed `Location` header that makes the redirect target unparsable.
+- [x] Cover a redirect to an unsupported URL scheme.
+- [x] Cover a redirect to a target whose listener has been closed (connection failure).
+- [x] For each failure, preserve the previously committed Document identity, URL, title, status, response headers, and usable JavaScript Runtime.
+- [x] For each failed candidate, emit no OnRequest, OnChange, or OnLoad callbacks.
+- [x] Keep Page tests in root `page_test.go`, alongside `page.go`.
 - [ ] Update this archive, the master development plan, and roadmap with progress and exact-head CI status.
 
 ## Implementation sequence
@@ -39,3 +39,11 @@ Stages 798–801 cover cancellation, redirect loops, superseding navigation, and
 - Code-path inspection: `http.Client.Do` returns redirect URL/policy/transport errors before body buffering, `OnRequest`, parsing, or commit. Existing commit boundary should preserve active page state; tests will pin the behavior.
 - Test file: root `page_test.go`.
 - Local Go test execution is not available through the current GitHub connector workflow; no local pass is claimed.
+
+## Completion and verification
+
+- Regression test commit: [9c8cfe7](https://github.com/jilieryuyi/go-headless/commit/9c8cfe7005373bfbb9ac65acbf5cfb31403498b2).
+- Added one table-driven test with three independent subtests. Each seeds a stable page, checks error return, verifies committed Document/URL/title/status/headers, confirms no OnRequest/OnChange/OnLoad callbacks, and evaluates the persistent Runtime.
+- No production code change was needed: malformed redirect parsing, unsupported redirect transport, and refused connection all fail inside `http.Client.Do`, before response buffering, callbacks, parsing, or commit.
+- Actions lookup for exact regression commit returned no workflow runs; this is not a passing CI result.
+- Local focused/race/full Go tests and vet were not executed; no passing result is claimed.
