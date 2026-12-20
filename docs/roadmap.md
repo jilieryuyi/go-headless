@@ -9511,3 +9511,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - Regression test commit [d7ee588](https://github.com/jilieryuyi/go-headless/commit/d7ee5887533f5793f9b25cb62986899a079ba8ff); exact-head Actions run [50572260919](https://github.com/jilieryuyi/go-headless/actions/runs/50572260919) is queued (run 7053).
 - Local focused/full/race Go tests and vet remain unrun; no passing result is claimed. CI queue/failure does not block Stage 805.
+
+
+### Stage 804 follow-up
+
+- Added a second `OnRequest` observer to verify each HTTP error response body snapshot is independently readable after the first observer consumes its copy; commit [b353c3c](https://github.com/jilieryuyi/go-headless/commit/b353c3cb380aabf998f028632fdd384fb152c7e2).
+- Follow-up exact-head Actions run [50572317226](https://github.com/jilieryuyi/go-headless/actions/runs/50572317226) is queued (run 7059); Ubuntu, macOS, and Windows jobs were queued at last inspection. Local Go tests/race/vet remain unrun.
