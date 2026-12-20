@@ -2998,3 +2998,61 @@ func TestPageNavigatesHTTPErrorStatusDocuments(t *testing.T) {
 		}
 	}
 }
+
+// Stage 805: each OnRequest observer receives an isolated response metadata snapshot.
+func TestPageOnRequestResponseMetadataSnapshotsAreIsolated(t *testing.T) {
+	var originalResponse *http.Response
+	transport := pageTestRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		response := &http.Response{
+			StatusCode: http.StatusOK,
+			Status: "200 OK",
+			Header: http.Header{"X-Response": []string{"original"}},
+			Trailer: http.Header{"X-End": []string{"original-trailer"}},
+			TransferEncoding: []string{"chunked"},
+			Body: io.NopCloser(strings.NewReader(`<html><head><title>snapshot isolation</title></head><body>payload</body></html>`)),
+			ContentLength: -1,
+			Request: request,
+		}
+		originalResponse = response
+		return response, nil
+	})
+	browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var secondObserverCalled bool
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request.URL.Path != "/snapshot" { t.Errorf("first observer request path = %q", request.URL.Path) }
+		request.URL.Path = "/mutated"
+		response.Header.Set("X-Response", "mutated")
+		response.Trailer["X-End"][0] = "mutated-trailer"
+		response.Trailer["X-New"] = []string{"observer-only"}
+		response.TransferEncoding[0] = "identity"
+		body, readErr := io.ReadAll(response.Body)
+		if readErr != nil { t.Errorf("first observer read body: %v", readErr) }
+		if !strings.Contains(string(body), "payload") { t.Errorf("first observer body = %q", body) }
+		_ = response.Body.Close()
+	})
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		secondObserverCalled = true
+		if request.URL.Path != "/snapshot" { t.Errorf("second observer request path = %q, want /snapshot", request.URL.Path) }
+		if got := response.Header.Get("X-Response"); got != "original" { t.Errorf("second observer header = %q, want original", got) }
+		if got := response.Trailer.Get("X-End"); got != "original-trailer" { t.Errorf("second observer trailer = %q, want original-trailer", got) }
+		if _, ok := response.Trailer["X-New"]; ok { t.Error("second observer saw trailer key added by first observer") }
+		if len(response.TransferEncoding) != 1 || response.TransferEncoding[0] != "chunked" { t.Errorf("second observer transfer encoding = %v, want [chunked]", response.TransferEncoding) }
+		body, readErr := io.ReadAll(response.Body)
+		if readErr != nil { t.Errorf("second observer read body: %v", readErr) }
+		if !strings.Contains(string(body), "payload") { t.Errorf("second observer body = %q", body) }
+	})
+
+	if err := page.Navigate(context.Background(), "http://snapshot.test/snapshot"); err != nil { t.Fatalf("Navigate: %v", err) }
+	if !secondObserverCalled { t.Fatal("second OnRequest observer was not called") }
+	if originalResponse == nil { t.Fatal("transport response was not captured") }
+	if got := originalResponse.Trailer.Get("X-End"); got != "original-trailer" { t.Errorf("transport trailer = %q, want original-trailer", got) }
+	if _, ok := originalResponse.Trailer["X-New"]; ok { t.Error("first observer mutated transport response trailer") }
+	if len(originalResponse.TransferEncoding) != 1 || originalResponse.TransferEncoding[0] != "chunked" { t.Errorf("transport transfer encoding = %v, want [chunked]", originalResponse.TransferEncoding) }
+	if got := originalResponse.Header.Get("X-Response"); got != "original" { t.Errorf("transport response header = %q, want original", got) }
+	if got, titleErr := page.Title(); titleErr != nil || got != "snapshot isolation" { t.Errorf("committed title = %q, err = %v", got, titleErr) }
+}
