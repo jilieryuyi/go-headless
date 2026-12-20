@@ -1,0 +1,100 @@
+package goja
+
+import (
+	"strings"
+	"testing"
+)
+
+func readyTest262Case(id, source string, metadata test262Metadata) test262ScheduledCase {
+	return test262ScheduledCase{ID: id, Source: source, Metadata: metadata, Status: test262Ready}
+}
+
+func TestExecuteTest262CasePassesSynchronousScript(t *testing.T) {
+	got := executeTest262Case(readyTest262Case("language/basic.js", "if (1 + 1 !== 2) throw new Error('bad');", test262Metadata{}), test262ExecutionOptions{})
+	if got.Status != test262Passed || got.Reason != "" {
+		t.Fatalf("unexpected execution result: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseHonorsStrictness(t *testing.T) {
+	tc := readyTest262Case("language/strict.js", "test262UndeclaredBinding = 1;", test262Metadata{Flags: []string{"onlyStrict"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "ReferenceError") {
+		t.Fatalf("strict-only script should fail on an undeclared assignment: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseChecksExpectedParseError(t *testing.T) {
+	tc := readyTest262Case("language/negative-parse.js", "const = ;", test262Metadata{
+		Negative: &test262Negative{Phase: "parse", Type: "SyntaxError"},
+	})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Passed {
+		t.Fatalf("expected parse error was not recognized: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseChecksExpectedRuntimeError(t *testing.T) {
+	tc := readyTest262Case("language/negative-runtime.js", "throw new TypeError('expected');", test262Metadata{
+		Negative: &test262Negative{Phase: "runtime", Type: "TypeError"},
+	})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Passed {
+		t.Fatalf("expected runtime error was not recognized: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseRejectsWrongNegativeError(t *testing.T) {
+	tc := readyTest262Case("language/negative-wrong.js", "throw new TypeError('actual');", test262Metadata{
+		Negative: &test262Negative{Phase: "runtime", Type: "RangeError"},
+	})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "expected runtime error RangeError") {
+		t.Fatalf("wrong negative error must fail: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseLoadsDeclaredIncludes(t *testing.T) {
+	tc := readyTest262Case("language/include.js", "if (test262Helper !== 42) throw new Error('missing helper');", test262Metadata{
+		Includes: []string{"helper.js"},
+	})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"helper.js": "var test262Helper = 42;",
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("declared include was not executed: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseMarksMissingIncludesUnsupported(t *testing.T) {
+	tc := readyTest262Case("language/missing-include.js", "true;", test262Metadata{
+		Includes: []string{"assert.js"},
+	})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Unsupported || got.Reason != "unavailable harness include: assert.js" {
+		t.Fatalf("missing include must be unsupported: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseDoesNotExecuteScheduledSkip(t *testing.T) {
+	tc := test262ScheduledCase{ID: "skip.js", Source: "throw new Error('must not run');", Status: test262Skipped, Reasons: []string{"excluded"}}
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Skipped || got.Reason != "excluded" {
+		t.Fatalf("scheduled skip was not preserved: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseMarksUnsupportedFacilities(t *testing.T) {
+	for name, metadata := range map[string]test262Metadata{
+		"async": {Flags: []string{"async"}},
+		"module": {Flags: []string{"module"}},
+		"resolution": {Negative: &test262Negative{Phase: "resolution", Type: "SyntaxError"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := executeTest262Case(readyTest262Case(name+".js", "true;", metadata), test262ExecutionOptions{})
+			if got.Status != test262Unsupported {
+				t.Fatalf("unsupported facility must not pass: %#v", got)
+			}
+		})
+	}
+}
