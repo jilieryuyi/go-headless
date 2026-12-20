@@ -98,3 +98,51 @@ func TestExecuteTest262CaseMarksUnsupportedFacilities(t *testing.T) {
 		})
 	}
 }
+
+
+func TestExecuteTest262SuiteSortsResultsAndCountsStatuses(t *testing.T) {
+	cases := []test262ScheduledCase{
+		readyTest262Case("z-pass.js", "true;", test262Metadata{}),
+		{ID: "b-skip.js", Status: test262Skipped, Reasons: []string{"excluded"}},
+		readyTest262Case("a-fail.js", "throw new Error('failure');", test262Metadata{}),
+		readyTest262Case("m-unsupported.js", "true;", test262Metadata{Flags: []string{"async"}}),
+	}
+	got, err := executeTest262Suite(cases, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantIDs := []string{"a-fail.js", "b-skip.js", "m-unsupported.js", "z-pass.js"}
+	for i, want := range wantIDs {
+		if got.Results[i].ID != want {
+			t.Fatalf("result[%d].ID = %q, want %q", i, got.Results[i].ID, want)
+		}
+	}
+	if got.Counts[test262Failed] != 1 || got.Counts[test262Skipped] != 1 ||
+		got.Counts[test262Unsupported] != 1 || got.Counts[test262Passed] != 1 {
+		t.Fatalf("unexpected status counts: %#v", got.Counts)
+	}
+}
+
+func TestExecuteTest262SuiteRejectsDuplicateIDs(t *testing.T) {
+	cases := []test262ScheduledCase{
+		readyTest262Case("duplicate.js", "true;", test262Metadata{}),
+		readyTest262Case("duplicate.js", "false;", test262Metadata{}),
+	}
+	if _, err := executeTest262Suite(cases, test262ExecutionOptions{}); err == nil {
+		t.Fatal("expected duplicate case ID error")
+	}
+}
+
+func TestExecuteTest262SuiteDoesNotMutateInputOrder(t *testing.T) {
+	cases := []test262ScheduledCase{
+		readyTest262Case("z.js", "true;", test262Metadata{}),
+		readyTest262Case("a.js", "true;", test262Metadata{}),
+	}
+	_, err := executeTest262Suite(cases, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cases[0].ID != "z.js" || cases[1].ID != "a.js" {
+		t.Fatalf("suite execution mutated caller input: %#v", cases)
+	}
+}
