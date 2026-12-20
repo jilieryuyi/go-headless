@@ -42,3 +42,8 @@
 - Regression test commit: [d6355a2](https://github.com/jilieryuyi/go-headless/commit/d6355a24ee5536b78dcfbfca7f3be1981c31671a).
 - The test pauses the old redirect policy callback, commits a newer navigation, then releases the old callback and checks stale navigation failure, callback isolation, and final URL/title/status/header.
 - Local Go focused/race/full tests and vet remain unrun; exact-head Actions status pending.
+
+## CI and validation
+
+- Regression-head Actions run [50557968730](https://github.com/jilieryuyi/go-headless/actions/runs/50557968730) is queued (run 7020); master-plan run [50557991376](https://github.com/jilieryuyi/go-headless/actions/runs/50557991376) is queued (run 7022). No workflow run was returned for the roadmap commit `cdcfdee33e4b59c64560f27fa82dec8d932056f8`.
+- Local Go focused/race/full tests and vet were not executed; no passing result is claimed.
