@@ -9604,10 +9604,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 810 — Reentrant navigation supersedes an in-flight OnRequest dispatch
 
-**Status: planned**
+**Status: regression test committed; verification pending**
 
-- [ ] Test a callback starting a newer navigation during an older OnRequest dispatch.
-- [ ] Verify remaining old callbacks are skipped and newer document remains current.
-- [ ] Verify outer navigation reports superseded; keep regression in root page_test.go.
+- [x] Test a callback starting a newer navigation during an older OnRequest dispatch.
+- [x] Verify remaining old callbacks are skipped and newer document remains current.
+- [x] Verify outer navigation reports superseded; keep regression in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 - Detailed plan: [810-stage-onrequest-reentrant-navigation-supersedes-dispatch.md](development/810-stage-onrequest-reentrant-navigation-supersedes-dispatch.md).
+
+### Stage 810 implementation checkpoint
+
+- Regression test: [2b2e61c](https://github.com/jilieryuyi/go-headless/commit/2b2e61c02a0935df3a5c1cf3e05520f59effe73d) in root page_test.go; no production change required.
+- The test verifies reentrant navigation, skipped stale observer, superseded outer error, and final URL/title.
+- CI/local verification pending; do not block further work.
