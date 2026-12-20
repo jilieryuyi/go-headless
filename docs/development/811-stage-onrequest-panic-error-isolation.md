@@ -1,6 +1,6 @@
 # Stage 811 — OnRequest callback panic reporting and isolation
 
-**Status: planned**
+**Status: implementation and regression tests committed; verification pending**
 
 ## Context
 
@@ -23,12 +23,18 @@ OnRequest callbacks execute synchronously before the candidate document commits.
 
 ## Acceptance criteria
 
-- [ ] Callback panic is reported with request context and callback dispatch continues when error handler exists.
-- [ ] Navigate preserves existing panic propagation when no error handler exists.
-- [ ] Error handlers registered during dispatch only apply to the next dispatch.
-- [ ] Error-handler panics are not swallowed.
+- [x] Callback panic is reported with request context and callback dispatch continues when error handler exists.
+- [x] Navigate preserves existing panic propagation when no error handler exists.
+- [x] Error handlers registered during dispatch only apply to the next dispatch.
+- [x] Error-handler panics are not swallowed.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 
 ## Progress log
 
 - 2026-12-20: planned after confirming notifyRequest invokes callbacks synchronously before document commit.
+### Implementation checkpoint
+
+- Implementation commit: de8a0ba76aa4f6ca95ec2c912afb319c2277f7f7 (`page.go`).
+- Regression test commit: 0adb3ad712b1e32047b9a2f4099bc2f624bd671b (`page_test.go`).
+- Added `Page.OnRequestError`. Error handlers are snapshotted at dispatch start. With at least one handler, observer panics are converted to contextual errors and later observers continue; without handlers, the original panic value is re-thrown. Panics in error handlers propagate.
+- Focused/full/race tests and vet remain pending; CI is not a development gate.
