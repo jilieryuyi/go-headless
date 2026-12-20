@@ -86,3 +86,7 @@ Ordinary non-raw scripts receive the project's bounded `assert.js` subset as bas
 ## Default `sta.js` baseline (Stage 852)
 
 The executor provides the project-maintained subset of the pinned upstream `harness/sta.js` before baseline `assert.js` for ordinary non-raw tests. The subset contains `Test262Error`, its `toString` and `thrower` helpers, and `$DONOTEVALUATE`. Caller-provided `Includes["sta.js"]` takes precedence; explicitly listing `sta.js` does not evaluate it twice. The implementation retains the pinned upstream BSD notice and does not claim to implement the complete upstream harness.
+
+## Bounded async completion (`$DONE`, Stage 855)
+
+For classic scripts carrying the `async` flag, the executor installs a fresh per-case `$DONE` callback and uses the Runtime's existing Promise-job checkpoint. A case passes only when `$DONE()` is called exactly once before the checkpoint completes. Missing completion, duplicate completion, and `$DONE(error)` are failures. Async negative tests remain unsupported. This is not general upstream async Test262 support: timers, browser task queues, agents, async harness helpers, and time-based waiting are not implemented.
