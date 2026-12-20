@@ -9262,3 +9262,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Actions status to be checked and archived; CI queue/failure does not block continued development.
 - Regression tests: [5275bca](https://github.com/jilieryuyi/go-headless/commit/5275bca2e80160a9d57b9f87f8c38e3a433f2925).
 - Detailed plan: [792-stage-page-eval-cancellation-runtime-recovery.md](development/792-stage-page-eval-cancellation-runtime-recovery.md).
+
+## Stage 793 — Reentrant Page.Eval from OnChange callbacks
+
+**Status: plan archived; implementation not started**
+
+- [x] Inspect Eval's temporary `Document.onChange` hook save/restore, Runtime lock release, and existing callback reentrancy coverage.
+- [x] Archive bounded plan before implementation.
+- [ ] Add a nested-Eval-from-OnChange regression proving callback reentrancy, nested mutation notification, outer result stability, and hook restoration.
+- [ ] Run focused/race/full CGO-disabled tests and vet when available; record exact-head Actions without blocking on CI.
+- Detailed plan: [793-stage-page-eval-reentrant-callbacks.md](development/793-stage-page-eval-reentrant-callbacks.md).
