@@ -1,0 +1,44 @@
+# Stage 803 — Response body read and size-limit failure isolation
+
+**Status: planned; implementation in progress**
+
+## Context
+
+Stages 798–802 pin failures before response buffering and commit, including redirect cancellation, redirect-policy rejection, malformed/unsupported redirect targets, and transport connection failures. The next untested boundary in `Page.Navigate` is response-body consumption after `http.Client.Do` has returned a response but before `OnRequest`, parsing, script execution, and page commit.
+
+## Goals and acceptance criteria
+
+- [ ] Cover a response body whose `Read` returns a non-EOF error after a response is received.
+- [ ] Cover a response body exceeding the 16 MiB navigation limit.
+- [ ] For both failures, preserve the previously committed Document identity, URL, title, status, headers, and persistent JavaScript Runtime.
+- [ ] Verify failed candidates emit no OnRequest, OnChange, or OnLoad callbacks.
+- [ ] Keep Page regression tests in root `page_test.go`, beside `page.go`.
+- [ ] Change production code only if a regression test demonstrates an invariant violation.
+- [ ] Record test and exact-head Actions status; CI queue/failure does not block the next stage.
+
+## Implementation sequence
+
+1. [x] Inspect current `Page.Navigate` response buffering and commit boundary.
+2. [x] Archive this incremental plan before implementation.
+3. [ ] Add deterministic failing-body and oversized-body regression tests.
+4. [ ] Run focused tests if an execution environment is available; otherwise record that they were not run.
+5. [ ] Fix production behavior only if a test demonstrates an invariant violation.
+6. [ ] Update this archive, `docs/roadmap.md`, and exact-head CI status.
+
+## Test design
+
+- Use a small custom `http.RoundTripper`/response body that returns a deterministic sentinel read error, avoiding network timing.
+- Use a local HTTP test server to return a body larger than the documented 16 MiB cap.
+- Seed a stable page first, including response metadata and a persistent Runtime value.
+- Count request/change/load callbacks and assert all remain zero for both failed candidates.
+- Assert the original Document pointer and all committed metadata remain unchanged, and verify Eval still sees the baseline Runtime.
+
+## Initial inspection
+
+- `Page.Navigate` calls `io.ReadAll(io.LimitReader(resp.Body, maxDocumentBytes+1))` before `notifyRequest`, parsing, script execution, or commit.
+- Read errors and over-limit bodies return before any page state mutation. No production defect is evident; tests should pin these invariants.
+- Local Go test execution is not available through the current GitHub connector workflow; do not claim tests passed without execution.
+
+## Progress log
+
+- 2026-12-20: inspected `page.go`; plan archived before regression implementation.
