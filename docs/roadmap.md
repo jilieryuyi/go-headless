@@ -9571,3 +9571,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - Test commit: [b9343d1](https://github.com/jilieryuyi/go-headless/commit/b9343d12cac9650261744108560afc9671e8bb2b); implementation commit: [4738385](https://github.com/jilieryuyi/go-headless/commit/4738385d81d2991f7bd875a456a1e7d23e35b5fc).
 - Exact-head Actions lookup returned no runs and combined status returned no checks. Local Go tests/race/vet remain unrun; no passing validation is claimed.
+
+## Stage 808 — OnRequest registration during callback dispatch
+
+**Status: planned**
+
+- [ ] Test that callbacks registered during dispatch are excluded from the current batch and included in the next response.
+- [ ] Verify registration order and absence of deadlock.
+- [ ] Keep Page regression tests beside page.go in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+- Detailed plan: [808-stage-onrequest-registration-during-dispatch.md](development/808-stage-onrequest-registration-during-dispatch.md).
