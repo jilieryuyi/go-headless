@@ -2795,13 +2795,19 @@ func (fn pageTestRoundTripperFunc) RoundTrip(request *http.Request) (*http.Respo
 	return fn(request)
 }
 
-type pageTestReadErrorBody struct{}
-
-func (pageTestReadErrorBody) Read([]byte) (int, error) {
-	return 0, errors.New("injected response body read failure")
+type pageTestReadErrorBody struct {
+	delivered bool
 }
 
-func (pageTestReadErrorBody) Close() error { return nil }
+func (body *pageTestReadErrorBody) Read(buffer []byte) (int, error) {
+	if body.delivered {
+		return 0, errors.New("injected response body read failure")
+	}
+	body.delivered = true
+	return copy(buffer, []byte("<html><title>partial candidate")), errors.New("injected response body read failure")
+}
+
+func (body *pageTestReadErrorBody) Close() error { return nil }
 
 // Stage 803: response buffering failures must not replace the committed page.
 func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
@@ -2812,7 +2818,7 @@ func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
 	}{
 		{
 			name: "read error",
-			body: func() io.ReadCloser { return pageTestReadErrorBody{} },
+			body: func() io.ReadCloser { return &pageTestReadErrorBody{} },
 		},
 		{
 			name: "body exceeds navigation limit",
