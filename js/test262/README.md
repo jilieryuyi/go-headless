@@ -15,7 +15,7 @@ This directory vendors only a small, explicitly pinned set of upstream Test262 f
 - `js/test262_metadata.go` extracts description, features, flags, includes, and negative phase/type from YAML frontmatter.
 - `classifyTest262` compares requirements against caller-supplied capability maps. An empty or missing capability entry is unsupported.
 - `js/test262_scheduler.go` schedules cases as READY, SKIP, or UNSUPPORTED. READY is eligibility, not a conformance pass.
-- `js/test262_executor.go` executes READY classic synchronous scripts in a fresh Runtime. It applies `onlyStrict`/`noStrict`, provides the bounded baseline `assert.js` to ordinary non-raw tests (caller-supplied source wins), resolves other explicitly requested includes, and checks parse/runtime negative error names.
+- `js/test262_executor.go` executes READY classic synchronous scripts in a fresh Runtime. It applies `onlyStrict`/`noStrict`, provides the bounded baseline `sta.js` and `assert.js` to ordinary non-raw tests (caller-supplied source wins), resolves other explicitly requested includes, and checks parse/runtime negative error names.
 - Async, module, resolution-negative, and missing-include cases remain UNSUPPORTED. No harness include is downloaded or read implicitly.
 - PASS is assigned only after successful execution or a matching expected-negative assertion. Compilation/runtime errors and mismatched negative expectations are FAIL.
 - The executor is a bounded first step, not full Test262 support. This repository does not currently vendor upstream Test262 test files.
@@ -81,3 +81,8 @@ Parse-negative cases expecting `SyntaxError` are matched against the concrete in
 ## Default assertion harness (Stage 851)
 
 Ordinary non-raw scripts receive the project's bounded `assert.js` subset as baseline harness state even when `assert.js` is absent from frontmatter `includes`. A caller-supplied `Includes["assert.js"]` takes precedence, and an explicit `assert.js` include does not cause a second evaluation. Raw tests receive no implicit harness source; raw tests declaring includes remain UNSUPPORTED. This stage does not add other implicit harness files or claim complete upstream harness compatibility.
+
+
+## Default `sta.js` baseline (Stage 852)
+
+The executor provides the project-maintained subset of the pinned upstream `harness/sta.js` before baseline `assert.js` for ordinary non-raw tests. The subset contains `Test262Error`, its `toString` and `thrower` helpers, and `$DONOTEVALUATE`. Caller-provided `Includes["sta.js"]` takes precedence; explicitly listing `sta.js` does not evaluate it twice. The implementation retains the pinned upstream BSD notice and does not claim to implement the complete upstream harness.
