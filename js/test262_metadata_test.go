@@ -180,3 +180,54 @@ func TestParseTest262FrontmatterRejectsInvalidYAMLFieldTypes(t *testing.T) {
 		})
 	}
 }
+
+
+func TestClassifyTest262MatchesExecutorUnsupportedBoundaries(t *testing.T) {
+	tests := []struct {
+		name     string
+		metadata test262Metadata
+		caps     test262Capabilities
+		want     string
+	}{
+		{
+			name: "resolution negative",
+			metadata: test262Metadata{Negative: &test262Negative{Phase: "resolution", Type: "SyntaxError"}},
+			want: "unsupported negative phase: resolution",
+		},
+		{
+			name: "async negative",
+			metadata: test262Metadata{Flags: []string{"async"}, Negative: &test262Negative{Phase: "runtime", Type: "TypeError"}},
+			caps: test262Capabilities{Flags: map[string]bool{"async": true}},
+			want: "unsupported async negative tests",
+		},
+		{
+			name: "module even if capability claims support",
+			metadata: test262Metadata{Flags: []string{"module"}},
+			caps: test262Capabilities{Flags: map[string]bool{"module": true}},
+			want: "unsupported flag: module",
+		},
+		{
+			name: "raw with includes",
+			metadata: test262Metadata{Flags: []string{"raw"}, Includes: []string{"assert.js"}},
+			caps: test262Capabilities{Flags: map[string]bool{"raw": true}, Includes: map[string]bool{"assert.js": true}},
+			want: "raw test cannot use injected harness includes",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := classifyTest262(tc.metadata, tc.caps)
+			if got.Supported || !containsString(got.Reasons, tc.want) {
+				t.Fatalf("classification = %#v, want unsupported reason %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func containsString(values []string, wanted string) bool {
+	for _, value := range values {
+		if value == wanted {
+			return true
+		}
+	}
+	return false
+}
