@@ -401,3 +401,53 @@ func TestExecuteTest262AsyncPromiseRejectionReportsDoneError(t *testing.T) {
 		t.Fatalf("rejected Promise passed its error to $DONE and must fail: %#v", got)
 	}
 }
+
+
+func TestExecuteTest262AsyncFailsOnUnhandledPromiseRejection(t *testing.T) {
+	tc := readyTest262Case("language/async/unhandled-rejection.js",
+		`Promise.reject(new Error("unhandled")); $DONE();`,
+		test262Metadata{Flags: []string{"async"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "unhandled Promise rejection") {
+		t.Fatalf("unhandled Promise rejection must fail async case: %#v", got)
+	}
+}
+
+func TestExecuteTest262AsyncAllowsHandledPromiseRejection(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{
+			name:   "catch handler",
+			source: `Promise.reject(new Error("handled")).catch(function() {}); $DONE();`,
+		},
+		{
+			name:   "then rejection handler",
+			source: `Promise.reject(new Error("handled")).then(undefined, function() {}); $DONE();`,
+		},
+		{
+			name:   "handler attached in a Promise job",
+			source: `var rejected = Promise.reject(new Error("late handled")); Promise.resolve().then(function() { rejected.catch(function() {}); }); Promise.resolve().then(function() { $DONE(); });`,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			tc := readyTest262Case("language/async/handled-rejection.js", test.source, test262Metadata{Flags: []string{"async"}})
+			got := executeTest262Case(tc, test262ExecutionOptions{})
+			if got.Status != test262Passed {
+				t.Fatalf("handled Promise rejection = %#v, want PASS", got)
+			}
+		})
+	}
+}
+
+func TestExecuteTest262AsyncDetectsChainedUnhandledRejection(t *testing.T) {
+	tc := readyTest262Case("language/async/chained-unhandled-rejection.js",
+		`Promise.reject(new Error("source handled")).then(function() {}); $DONE();`,
+		test262Metadata{Flags: []string{"async"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "unhandled Promise rejection") {
+		t.Fatalf("unhandled chained Promise rejection must fail: %#v", got)
+	}
+}
