@@ -7827,3 +7827,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify previously committed document remains current and OnLoad is not emitted for the failed candidate.
 - Regression test commit: b7081f81b12703d6b385ff09e91a44d20956ae43.
 - No production change required; verification pending and CI remains non-blocking.
+
+### Stage 816 — Script failure and change-notification atomicity
+
+- [x] Plan archived in 816-stage-script-failure-change-notification-atomicity.md.
+- [x] Verify earlier candidate DOM mutations do not leak OnChange when a later script fails.
+- [x] Verify scripts after the failed external script are not fetched.
+- [x] Verify previous document remains active and OnLoad count does not increase.
+- Regression test final commit: 033eb6f9e4bd730652126c443f186875a3b22148.
+- No production change required; verification pending and CI remains non-blocking.
