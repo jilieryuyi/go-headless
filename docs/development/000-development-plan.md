@@ -7791,3 +7791,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Snapshot error handlers at dispatch start; error-handler panics remain visible and propagate.
 - Implementation commit: de8a0ba76aa4f6ca95ec2c912afb319c2277f7f7; regression test commit: 0adb3ad712b1e32047b9a2f4099bc2f624bd671b.
 - Verification pending; CI remains non-blocking.
+
+### Stage 812 — Reentrant navigation during OnRequest error reporting
+
+- [x] Plan archived in 812-stage-onrequest-error-handler-reentrant-navigation.md.
+- [x] Recheck navigation generation before each OnRequestError handler.
+- [x] Add colocated regression coverage proving a reentrant error handler prevents stale error handlers and observers from running.
+- [x] Verify nested navigation commits and outer navigation reports superseded.
+- Implementation commit: 9f32cf17d48ac57025a9b6009b53ae36743b190e; test commit: 9736c53b9361cbe41c4069dc169b02963d1018ce.
+- Verification pending; CI remains non-blocking.
