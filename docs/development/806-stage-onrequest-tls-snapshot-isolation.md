@@ -29,3 +29,8 @@ Stage 805 isolated response Trailer and TransferEncoding between OnRequest obser
 - Implementation commit: a830c0b5e3accdddfb7856bfea2e7db3aa5bd86d (page.go).
 - Each callback now receives a copied TLS ConnectionState; certificate objects, verified chains, SCT byte slices, OCSP response, and TLSUnique are copied.
 - Exact-head workflow lookup returned no runs and combined status returned no checks. Local Go test/race/vet have not been run; no passing result is claimed.
+### Test coverage follow-up
+
+- Extended the regression to mutate peer certificate and verified-chain certificate serial numbers, confirming certificate objects are cloned rather than merely copying their pointer slices.
+- Follow-up test commit: 4f5e540fecf33a5da343cec4650449b98d0f0290 (root page_test.go).
+- Exact-head Actions lookup for 4f5e540fecf33a5da343cec4650449b98d0f0290 returned no runs; combined status has no checks. Local Go tests/race/vet remain unrun.
