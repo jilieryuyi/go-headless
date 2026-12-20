@@ -30,3 +30,6 @@ Stage 855 introduced a bounded $DONE completion adapter that drains the Runtime'
 - Inspection confirmed Promise.reject emits PromiseRejectionReject and Promise.addReactions emits PromiseRejectionHandle through Runtime.promiseRejectionTracker.
 - Implementation commits: `1daf449c6e3680bd861441a19ce565e435ef4258` (tracker and fail classification), `96bda90260334fb69d49cb2f4d7394887ab6ddb9` (colocated regression tests), and `37c61b49811b08bab27adaf81a8ffaee5f7c77de` (support documentation).
 - Stage 857's exact-head full test/vet validation remains pending and is tracked independently; run [50689429797](https://github.com/jilieryuyi/go-headless/actions/runs/50689429797) is queued for the Stage 857 multipart type correction.
+
+
+- CI evidence: run [50689520615](https://github.com/jilieryuyi/go-headless/actions/runs/50689520615) checked out the Stage 858 implementation and tests. The `js` package and its subpackages passed; the overall run failed in unrelated root CSS `:dir(auto)` tests, tracked by Stage 859. Full repository acceptance remains pending.
