@@ -1,6 +1,6 @@
 # Stage 853 — Test262 harness baseline and migrated-engine CI regression repair
 
-**Status: plan archived; implementation in progress; exact-head verification pending**
+**Status: implementation and colocated regression fixes committed; exact-head verification pending**
 
 ## Goal
 
@@ -10,13 +10,13 @@ Repair the CI regressions exposed after Stage 852 while preserving the project-o
 
 - [x] Archive this stage plan before implementation.
 - [x] Inspect exact `main` HEAD, Stage 851/852 records, and exact-head CI logs.
-- [ ] Replace stale external `github.com/dop251/goja` test import with the in-repository `js` package.
-- [ ] Align assertion tests with Stage 851's implicit non-raw `assert.js` baseline.
-- [ ] Correct missing-include regression fixture to use a non-baseline include.
-- [ ] Correct runtime-negative assertion to check the structured expected-error result.
-- [ ] Normalize the single line ending after Test262 frontmatter so the JavaScript body starts at the first source line; cover LF and CRLF.
-- [ ] Keep all Test262 tests in `js/*_test.go` beside the Test262 implementation.
-- [ ] Update roadmap and master plan with CI findings, repair progress, and next stage.
+- [x] Replace stale external `github.com/dop251/goja` test import with the in-repository `js` package.
+- [x] Align assertion tests with Stage 851's implicit non-raw `assert.js` baseline.
+- [x] Correct missing-include regression fixture to use a non-baseline include.
+- [x] Correct runtime-negative assertion to check the structured expected-error result.
+- [x] Normalize the single line ending after Test262 frontmatter so the JavaScript body starts at the first source line; cover LF and CRLF.
+- [x] Keep all Test262 tests in `js/*_test.go` beside the Test262 implementation.
+- [x] Update roadmap and master plan with CI findings, repair progress, and next stage.
 - [ ] Inspect exact-head CI; failed/queued checks do not block further implementation.
 
 ## Evidence and diagnosis
@@ -41,10 +41,10 @@ These are independent repair targets; CI failure is recorded evidence, not a rea
 ## Implementation progress
 
 - [x] Stage plan and failure evidence archived.
-- [ ] Code and regression tests.
-- [ ] Roadmap/master-plan synchronization.
+- [x] Code and regression tests committed in `document_test.go`, `js/test262_assert_test.go`, `js/test262_executor_test.go`, `js/test262_metadata.go`, and `js/test262_metadata_test.go`.
+- [x] Roadmap/master-plan synchronization.
 - [ ] Exact-head CI follow-up and verification record.
 
 ## Verification record
 
-No local Go command has been run in this environment. The starting exact-head CI run failed on all three operating systems; details are linked above. Verification of this stage remains pending.
+No local Go command has been run in this environment. Starting exact-head CI run [50589859989](https://github.com/jilieryuyi/go-headless/actions/runs/50589859989) failed on all three operating systems. The fixes are committed on `main`; the follow-up exact-head Actions run has not yet been confirmed. Verification of this stage remains pending.
