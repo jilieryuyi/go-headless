@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+
+	"github.com/jilieryuyi/go-headless/js/unistring"
 )
 
 // test262ExecutionOptions contains only resources the caller has explicitly
@@ -22,6 +24,34 @@ type test262ExecutionResult struct {
 	Reason string
 }
 
+type test262AsyncCompletion struct {
+	called    bool
+	duplicate bool
+	err       Value
+}
+
+// installTest262Done installs the per-case completion callback used by the
+// bounded async Test262 adapter. Runtime.leave drains Promise jobs before the
+// caller observes the execution result.
+func installTest262Done(r *Runtime) (*test262AsyncCompletion, error) {
+	completion := &test262AsyncCompletion{}
+	done := r.newNativeFunc(func(call FunctionCall) Value {
+		if completion.called {
+			completion.duplicate = true
+			return _undefined
+		}
+		completion.called = true
+		if arg := call.Argument(0); arg != nil && arg != _undefined {
+			completion.err = arg
+		}
+		return _undefined
+	}, unistring.NewFromString("$DONE"), 1)
+	if err := r.Set("$DONE", done); err != nil {
+		return nil, err
+	}
+	return completion, nil
+}
+
 // executeTest262Case runs one READY synchronous script in a fresh Runtime.
 // Module, async, resolution-negative and unavailable-harness cases remain
 // UNSUPPORTED until their respective host facilities are implemented.
@@ -35,6 +65,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 
 	strict := false
 	raw := false
+	async := false
 	for _, flag := range tc.Metadata.Flags {
 		switch flag {
 		case "onlyStrict":
@@ -43,7 +74,9 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 			strict = false
 		case "raw":
 			raw = true
-		case "async", "module":
+		case "async":
+			async = true
+		case "module":
 			result.Status = test262Unsupported
 			result.Reason = "unsupported Test262 flag: " + flag
 			return result
@@ -99,6 +132,11 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		}
 	}
 
+	if async && tc.Metadata.Negative != nil {
+		result.Status = test262Unsupported
+		result.Reason = "async negative tests are not supported by the bounded $DONE adapter"
+		return result
+	}
 	if tc.Metadata.Negative != nil && tc.Metadata.Negative.Phase == "resolution" {
 		result.Status = test262Unsupported
 		result.Reason = "resolution-phase negative tests require a module linker"
@@ -136,6 +174,14 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		result.Reason = "install Test262 host: " + err.Error()
 		return result
 	}
+	var completion *test262AsyncCompletion
+	if async {
+		completion, err = installTest262Done(runtime)
+		if err != nil {
+			result.Reason = "install Test262 $DONE: " + err.Error()
+			return result
+		}
+	}
 	_, err = runtime.RunProgram(program)
 	if negative != nil && negative.Phase == "runtime" {
 		if err == nil {
@@ -153,6 +199,19 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 	if err != nil {
 		result.Reason = "execution failed: " + err.Error()
 		return result
+	}
+	if async {
+		switch {
+		case !completion.called:
+			result.Reason = "async test did not call $DONE before Promise jobs drained"
+			return result
+		case completion.duplicate:
+			result.Reason = "async test called $DONE more than once"
+			return result
+		case completion.err != nil:
+			result.Reason = "$DONE called with error: " + completion.err.String()
+			return result
+		}
 	}
 	result.Status = test262Passed
 	return result
