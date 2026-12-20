@@ -36,4 +36,4 @@ Promote a narrow, deterministic subset of Test262 `async` classic-script cases f
 
 - Focused Go tests: pending.
 - Full tests/race/vet: pending.
-- Exact-head GitHub Actions: pending and non-blocking.
+- Exact-head GitHub Actions: run [50688536194](https://github.com/jilieryuyi/go-headless/actions/runs/50688536194) exposed two independent issues: the same malformed `page_test.go` comment (fixed in `9de2beb254dc424dafbbeb1e8e1f6e70955f1137`) and stale tests expecting async to remain unsupported (updated in `daab6d960c81837efc54e7f8b970305c25d37cbf`). Exact-head rerun pending and non-blocking.
