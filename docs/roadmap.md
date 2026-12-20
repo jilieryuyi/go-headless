@@ -10346,6 +10346,11 @@ Regression tests: `b8cf93ced1908cdf3b53e6c0aff9444f9a300a82`. Existing executor 
 
 ## Stage 868 — Preserve default and directive strictness semantics
 
-**Status: plan archived; implementation pending.**
+**Status: regression tests committed; exact-head verification pending.**
 
-Protect the default non-strict Test262 script mode and JavaScript source-level `"use strict"` directive independently of the Test262 `onlyStrict` / `noStrict` flags. Keep the focused regressions in the `js` package. Detailed plan: [Stage 868](development/868-stage-test262-default-and-directive-strictness.md).
+- [x] Protect default Test262 script mode as non-strict when no strictness flags are present.
+- [x] Protect source-level `"use strict"` directive behavior independently of Test262 flags.
+- [x] Keep focused tests in `js/test262_executor_strictness_test.go`.
+- [ ] Run focused JS tests and verify exact-head CI.
+
+Test commit: `8442c0d54ba4ba762191d1b888d29002c9789d4a`. Production executor unchanged. Detailed plan: [Stage 868](development/868-stage-test262-default-and-directive-strictness.md).
