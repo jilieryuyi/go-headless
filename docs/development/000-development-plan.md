@@ -7958,3 +7958,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Validate arity and bridge Element types; preserve child return identity and Go ownership/hierarchy checks.
 - [ ] Add Page.Eval regressions for ordering, invalid inputs, replacement, and notifications in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+
+### Stage 825 implementation checkpoint
+
+- [x] Plan archived in 825-stage-javascript-element-prepend-replace-child.md.
+- [x] Expose prependChild(child) and replaceChild(newChild, oldChild) through the JavaScript Element bridge.
+- [x] Validate arity and bridge Element types; preserve child return identity and Go ownership/hierarchy checks.
+- [x] Add Page.Eval regressions for ordering, invalid inputs, replacement, and notifications in root page_test.go.
+- Regression test commit: d42c919b6c0970f50fa2f35eca4545eea43e896e.
+- Bridge implementation commit: 0ffcf7f29ea402b6ffc5fe77679f8cf0ac3ac44b.
+- Verification pending; CI remains non-blocking.
