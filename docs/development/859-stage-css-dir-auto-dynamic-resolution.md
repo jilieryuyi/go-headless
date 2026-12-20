@@ -1,6 +1,6 @@
 # Stage 859 — Correct dynamic :dir(auto) resolution for controls and editable subtrees
 
-**Status: plan archived; implementation in progress**
+**Status: implementation and regression fixture repair committed; exact-head verification pending**
 
 ## Context
 
@@ -9,13 +9,13 @@ After the Go 1.23 root-package compile fixes, Ubuntu Actions run [50689429797](h
 ## Goals and acceptance criteria
 
 - [x] Archive this plan before changing CSS behavior or tests.
-- [ ] Inspect the :dir(auto) direction resolver, form-control mutation hooks, contenteditable inheritance, and node reparenting APIs.
-- [ ] Fix input auto-direction to derive from the current relevant value/type state, not stale cached direction.
-- [ ] Fix contenteditable auto-direction to follow the current editable ancestor and subtree text after mutations/reparenting.
-- [ ] Correct the reparenting fixture to detach the node before attaching it to another parent, without weakening assertions.
+- [x] Inspect the :dir(auto) direction resolver, form-control mutation hooks, contenteditable inheritance, and node reparenting APIs.
+- [x] Fix input auto-direction to derive from the current relevant value/type state when `dir` is missing, while preserving LTR telephone-state behavior.
+- [x] Fix nested editable `dir=auto` descendants so their text contributes to the same editing host's auto-direction scan.
+- [x] Correct the reparenting fixture to detach the node before attaching it to another parent, without weakening assertions.
 - [ ] Keep CSS tests in root css_test.go beside the CSS implementation.
-- [ ] Add focused regressions for dynamic input value/type, nested editable ancestry, and reparenting.
-- [ ] Update the master plan and roadmap with exact Actions evidence.
+- [x] Retain and correct focused regressions for dynamic input value/type, nested editable ancestry, and reparenting.
+- [x] Update the master plan and roadmap; exact-head Actions evidence remains pending.
 - [ ] Verify focused and full CGO-disabled tests/vet on the exact head; CI failures do not block subsequent work.
 
 ## Constraints
@@ -29,3 +29,5 @@ After the Go 1.23 root-package compile fixes, Ubuntu Actions run [50689429797](h
 - Base HEAD: `8c7640c6711354e88573f553ceb03d50d9216da6`.
 - Actions run [50689429797](https://github.com/jilieryuyi/go-headless/actions/runs/50689429797): Ubuntu `go test ./...` reached root tests and failed `TestCSSDirAutoLiveInputValueAndTypeMutation`, `TestCSSDirAutoLiveContentEditableSubtreeMutation`, and `TestCSSDirAutoNestedContentEditableReparenting`; the JS package and subpackages passed. Windows/macOS were still in progress when inspected.
 - Stage 857 compile compatibility work is included in this run's checkout and no longer blocks root test execution.
+- Implementation commits: `76c09394ba9e75578d34b26b2d13f91b3f3d686e` (live direction resolution) and `55958ef935b90b903e3362e9b9271f9938b39f7c` (detach before reparenting in the fixture).
+- Follow-up Actions runs [50689664107](https://github.com/jilieryuyi/go-headless/actions/runs/50689664107) and [50689670462](https://github.com/jilieryuyi/go-headless/actions/runs/50689670462) are queued/running for the implementation and test-fix heads; no result is claimed yet.
