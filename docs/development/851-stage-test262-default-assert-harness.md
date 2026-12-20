@@ -1,6 +1,6 @@
 # Stage 851 — Test262 default assertion harness injection
 
-**Status: plan archived; implementation in progress**
+**Status: implementation and colocated tests committed; verification pending**
 
 ## Goal
 
@@ -8,17 +8,17 @@ Match the standard Test262 execution boundary more closely by making the baselin
 
 ## Scope and acceptance criteria
 
-- [ ] Archive this plan before implementation.
-- [ ] Inspect executor include ordering, raw-flag handling, pinned fixture integration, and existing harness precedence tests.
-- [ ] Inject the project-maintained baseline `assert.js` source for non-raw tests only.
-- [ ] Prefer caller-supplied `Includes["assert.js"]` over the built-in subset.
-- [ ] Avoid loading `assert.js` twice when it is also explicitly listed in metadata includes.
-- [ ] Preserve explicit loading and missing-include behavior for all other harness resources.
-- [ ] Ensure raw tests receive no baseline or explicit harness source; reject raw tests that request injected includes.
-- [ ] Add executor tests for implicit baseline availability, caller override, no duplicate injection, and raw isolation.
-- [ ] Simplify pinned fixture integration to use the normal baseline contract rather than mutating fixture metadata.
-- [ ] Keep implementation and tests colocated in `js/test262_executor.go`, `js/test262_executor_test.go`, and `js/test262_fixture_test.go`.
-- [ ] Update Test262 support documentation and this stage's progress/verification record.
+- [x] Archive this plan before implementation.
+- [x] Inspect executor include ordering, raw-flag handling, pinned fixture integration, and existing harness precedence tests.
+- [x] Inject the project-maintained baseline `assert.js` source for non-raw tests only.
+- [x] Prefer caller-supplied `Includes["assert.js"]` over the built-in subset.
+- [x] Avoid loading `assert.js` twice when it is also explicitly listed in metadata includes.
+- [x] Preserve explicit loading and missing-include behavior for all other harness resources.
+- [x] Ensure raw tests receive no baseline or explicit harness source; reject raw tests that request injected includes.
+- [x] Add executor tests for implicit baseline availability, caller override, no duplicate injection, and raw isolation.
+- [x] Simplify pinned fixture integration to use the normal baseline contract rather than mutating fixture metadata.
+- [x] Keep implementation and tests colocated in `js/test262_executor.go`, `js/test262_executor_test.go`, and `js/test262_fixture_test.go`.
+- [x] Update Test262 support documentation and this stage's progress/verification record.
 - [ ] Run focused/full/race/vet checks where available and inspect exact-head Actions separately. CI does not block subsequent work.
 
 ## Design constraints
@@ -32,3 +32,20 @@ Match the standard Test262 execution boundary more closely by making the baselin
 ## Verification record
 
 GitHub source edits do not execute Go commands. Record only actual Go command output or completed exact-head Actions results. Queued workflows are not passes, and verification status must not block independent follow-up work.
+
+
+## Implementation progress
+
+- [x] Ordinary non-raw Test262 scripts now receive baseline `assert.js` before the test source.
+- [x] Caller-provided `assert.js` overrides the built-in subset.
+- [x] An explicit `assert.js` metadata include does not cause duplicate evaluation.
+- [x] Raw scripts receive no implicit harness and remain unsupported when they declare includes.
+- [x] Pinned fixture integration now runs without mutating fixture metadata.
+- [x] Added colocated tests for baseline availability, override precedence, single evaluation, and raw isolation.
+- [x] Updated Test262 and fixture documentation.
+
+## Verification update
+
+- Source and tests are committed on `main`; local Go commands have not been run in this environment.
+- Exact-head Actions status will be recorded after the implementation commits; queued/running workflows are not a pass.
+- Verification remains pending and does not block independent subsequent development.
