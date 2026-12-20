@@ -1,0 +1,32 @@
+# Stage 849 — Runtime negative-test Error identity
+
+**Status: plan archived; implementation in progress**
+
+## Goal
+
+Make Test262 runtime-negative assertions validate the actual JavaScript Error constructor/instance relationship instead of matching formatted exception text. Keep parse-negative classification separate because parser diagnostics are not JavaScript Error objects.
+
+## Scope and acceptance criteria
+
+- [x] Inspect Runtime `Exception.Value()`, Error constructors, and current executor behavior.
+- [x] Archive this plan before implementation.
+- [ ] Add a runtime-only matcher that requires a JavaScript `*Exception` carrying an object instance of the requested built-in Error constructor.
+- [ ] Accept subclasses through ordinary prototype-chain `instanceof` semantics.
+- [ ] Reject primitives, arbitrary objects with spoofed `name` fields, wrong Error types, Go errors, and missing exceptions.
+- [ ] Keep parse-negative matching separate and unchanged pending structured parser diagnostics.
+- [ ] Add colocated executor tests in `js/test262_executor_test.go`.
+- [ ] Document the distinction between parse diagnostic matching and runtime Error identity.
+- [ ] Update master plan and roadmap with progress and explicit verification status.
+- [ ] Run focused/full/race/vet checks where execution is available; inspect exact-head CI independently.
+
+## Design constraints
+
+- Use the thrown `Exception.Value()` and its owning Runtime's built-in constructor object.
+- Do not stringify or execute user JavaScript while classifying a runtime exception.
+- Runtime negative type matching follows constructor instance semantics, so a subclass of the requested type is accepted.
+- Parser errors remain compiler diagnostics and are not fabricated into runtime Error instances.
+- This stage does not add new Error built-ins, full Error subclass semantics, realms, or complete Test262 negative coverage.
+
+## Verification record
+
+GitHub source edits do not execute Go commands. Only actual Go command output or completed exact-head Actions runs can close verification.
