@@ -7878,3 +7878,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Verification pending; CI remains non-blocking.
 
 - Stage 820 follow-up: `classList.toggle(token, undefined)` treats undefined as omitted force; fix b9c9b86376bd6558f1eb814ddd2561511ab2c467, test 0a8bc4b23509fec81382b0600a3adefd4446c88b.
+
+### Stage 821 — JavaScript DOMTokenList required-argument semantics
+
+- [ ] Plan archived in 821-stage-javascript-domtokenlist-required-arguments.md.
+- [ ] Require arguments for contains/token, toggle/token, item/index, and replace/token+newToken.
+- [ ] Keep add() and remove() zero-argument calls valid and preserve toggle(token, undefined) behavior.
+- [ ] Add Page.Eval regressions in root page_test.go; verify missing arguments fail before mutation.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
