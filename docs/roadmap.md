@@ -9826,7 +9826,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 823 — JavaScript Document method required-argument semantics
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 - [ ] Reject omitted required arguments for Document.createElement, getElementById, querySelector, querySelectorAll, getElementsByTagName, and getElementsByClassName.
 - [ ] Verify rejected calls do not create elements, mutate the DOM, or emit OnChange; preserve title setter behavior.
@@ -9851,3 +9851,12 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify invalid arguments do not mutate the tree or emit OnChange; preserve valid child identity.
 - [ ] Keep Page.Eval tests in root page_test.go; run focused/full/race tests and vet where available.
 - Detailed plan: [824-stage-javascript-element-child-argument-types.md](development/824-stage-javascript-element-child-argument-types.md).
+
+### Stage 824 implementation checkpoint
+
+- [x] Validate appendChild/removeChild arguments as bridge-backed Element references.
+- [x] Throw TypeError for null, undefined, primitives, and foreign objects before DOM mutation.
+- [x] Verify invalid arguments do not mutate the tree or emit OnChange; preserve valid child identity.
+- [x] Keep Page.Eval tests in root page_test.go.
+- [ ] Focused/full/race tests and vet; GitHub Actions run 7221 is queued.
+- Regression tests: [9f645b3](https://github.com/jilieryuyi/go-headless/commit/9f645b3da5a7646dab698ef2e2b54c9cbd051be5); bridge fix: [540a4c8](https://github.com/jilieryuyi/go-headless/commit/540a4c84a44233ac2ce609044aac3c2b5edfce70).
