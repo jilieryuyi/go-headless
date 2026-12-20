@@ -9879,3 +9879,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep Page.Eval tests in root page_test.go.
 - [ ] Focused/full/race tests and vet; exact-head Actions result pending.
 - Regression tests: [d42c919](https://github.com/jilieryuyi/go-headless/commit/d42c919b6c0970f50fa2f35eca4545eea43e896e); bridge: [0ffcf7f](https://github.com/jilieryuyi/go-headless/commit/0ffcf7f29ea402b6ffc5fe77679f8cf0ac3ac44b).
+
+## Stage 826 — JavaScript Element matches and closest bridge
+
+**Status: planned; implementation not started**
+
+- [ ] Expose Element.matches(selector) and Element.closest(selector).
+- [ ] Require selector arguments; preserve boolean/null return behavior and bridge identity.
+- [ ] Test self matching, ancestor matching, no match, and missing arguments.
+- [ ] Keep Page.Eval tests in root page_test.go; CI remains non-blocking.
+- Detailed plan: [826-stage-javascript-element-matches-closest.md](development/826-stage-javascript-element-matches-closest.md).
