@@ -9882,7 +9882,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 826 — JavaScript Element matches and closest bridge
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 - [ ] Expose Element.matches(selector) and Element.closest(selector).
 - [ ] Require selector arguments; preserve boolean/null return behavior and bridge identity.
@@ -9908,3 +9908,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify no-op writes and OnChange counts; keep Page.Eval tests in root page_test.go.
 - [ ] Record local and exact-head Actions verification; CI remains non-blocking.
 - Detailed plan: [827-stage-javascript-element-content-accessors.md](development/827-stage-javascript-element-content-accessors.md).
+
+### Stage 827 implementation checkpoint
+
+- [x] Expose Element.textContent and Element.innerHTML as readable/writable properties.
+- [x] Preserve literal text escaping versus HTML fragment parsing.
+- [x] Verify no-op writes and OnChange counts; keep Page.Eval tests in root page_test.go.
+- [ ] Focused/full/race tests and vet; exact-head Actions result pending.
+- Regression test: [b90c86d](https://github.com/jilieryuyi/go-headless/commit/b90c86dac91dea2c1d68f49c2cd4f6053a2c99a6); bridge: [3254421](https://github.com/jilieryuyi/go-headless/commit/3254421228a8bfe80913687baaedb5d3ac0bfee5).
