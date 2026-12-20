@@ -8371,7 +8371,7 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 870 — Complete Test262 assertion value formatting helpers
 
 - [x] Archive the Stage 870 plan before implementation: [870-stage-test262-assertion-formatting.md](870-stage-test262-assertion-formatting.md).
-- [ ] Implement pinned-harness formatting helpers and expose the assertion helper APIs.
-- [ ] Align SameValue and compareArray failure diagnostics with the pinned harness.
-- [ ] Add colocated regressions in `js/test262_assert_test.go` and update the support-boundary documentation.
-- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
+- [x] Implement pinned-harness formatting helpers and expose the assertion helper APIs.
+- [x] Align SameValue and compareArray failure diagnostics with the pinned harness.
+- [x] Add colocated regressions in `js/test262_assert_test.go` and update the support-boundary documentation.
+- [ ] Run focused/full/race/vet checks (not available in this GitHub-only editing session); exact-head Actions [50694931955](https://github.com/jilieryuyi/go-headless/actions/runs/50694931955) is queued for `b233174400bffdab3ad618c2713b81fc2331bcbb`. CI remains non-blocking.
