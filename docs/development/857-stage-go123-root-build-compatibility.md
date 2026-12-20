@@ -1,6 +1,6 @@
 # Stage 857 — Restore root-package Go 1.23 build compatibility
 
-**Status: plan archived; implementation in progress**
+**Status: compile blockers patched; exact-head verification pending**
 
 ## Context
 
@@ -16,11 +16,11 @@ The Ubuntu job for Actions run [50689083969](https://github.com/jilieryuyi/go-he
 
 - [x] Archive this plan before code changes.
 - [ ] Keep the project compatible with its declared Go 1.23 baseline; do not silently raise the minimum Go version to hide the errors.
-- [ ] Replace unavailable clone methods with explicit, safe copies of mutable certificate/header fields.
-- [ ] Alias the in-repo JS engine import as `js` in the root bridge test.
-- [ ] Correct multipart form-value assertions to use the actual map type; preserve `url.Values.Get` where the field is a `url.Values`.
+- [x] Replace unavailable clone methods with Go 1.23-compatible copies: clone HTTP headers explicitly and reparse TLS certificate DER with `x509.ParseCertificate` (fallback copies synthetic certificate slices).
+- [x] Alias the in-repo JS engine import as `js` in the root bridge test.
+- [x] Correct multipart form-value assertions to use the actual map type; preserve `url.Values.Get` where the field is a `url.Values`.
 - [ ] Keep Page tests in root `page_test.go` and JS bridge tests in root `javascript_test.go`, beside their implementation modules.
-- [ ] Update the Stage 856 record, master plan, and roadmap with exact CI evidence.
+- [x] Update the Stage 856 record, master plan, and roadmap; exact-head CI is pending.
 - [ ] Verify `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on exact follow-up CI head. CI is non-blocking.
 
 ## Constraints
@@ -33,4 +33,7 @@ The Ubuntu job for Actions run [50689083969](https://github.com/jilieryuyi/go-he
 ## Progress
 
 - Base HEAD: `7f15323a54295f309ce748ad175cc4bccfe73325`.
-- Actions run [50689083969](https://github.com/jilieryuyi/go-headless/actions/runs/50689083969): Ubuntu test failed at compile time with the errors listed above; the JS engine package and subpackages passed. Windows and macOS were still running when inspected.
+- Fix commits: `afc6def2fc7dcf5b039a046ff419270d74d6aded` (Go 1.23 header/certificate APIs), `afebed9b67028628879f5a3a1ded83db19edafc0` (JS package import alias), `2d9069a94e1d3bcb4806e6761c554797f83cf31c` (multipart map assertions), `c81fe9e9cd092d435a9413d259f47bc0db78e0c7` (DER-based certificate cloning), and `72720382ca6f5e55efff8d2f8264ad5c445eb51d` (remove duplicate import found during diff review).
+- Actions run [50689083969](https://github.com/jilieryuyi/go-headless/actions/runs/50689083969): Ubuntu test failed at compile time with the listed Go API, import alias, and multipart map errors; the JS engine package and subpackages passed. Windows and macOS were still running when inspected.
+- Follow-up Actions run [50689233215](https://github.com/jilieryuyi/go-headless/actions/runs/50689233215) was queued for an intermediate code head and does not include the final import cleanup.
+- Final code head: `72720382ca6f5e55efff8d2f8264ad5c445eb51d`; exact-head Actions verification is pending. No local Go toolchain is available in this editing workflow.
