@@ -1,6 +1,6 @@
 # Stage 824 — JavaScript Element child-node argument type safety
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 ## Context
 
@@ -33,3 +33,11 @@ Stages 821–823 added required-argument checks to DOMTokenList, Element, and Do
 ## Progress log
 
 - 2026-12-20: Audited `elementFromValue`; it returns nil for null/undefined and non-bridge objects. Both child mutation methods currently pass that result directly to the Go DOM API.
+
+
+## Implementation checkpoint
+
+- Regression tests: [9f645b3](https://github.com/jilieryuyi/go-headless/commit/9f645b3da5a7646dab698ef2e2b54c9cbd051be5) in root page_test.go.
+- JavaScript bridge fix: [540a4c8](https://github.com/jilieryuyi/go-headless/commit/540a4c84a44233ac2ce609044aac3c2b5edfce70) in javascript.go.
+- Invalid null/undefined/primitive/foreign-object arguments are rejected with TypeError before calling the Go DOM layer. Tests verify unchanged tree and no notifications; valid append/remove preserve object identity.
+- GitHub Actions run 7221 (ID 50575631174) is queued. No local Go test/race/vet execution is available in this session; verification remains pending and CI is non-blocking.
