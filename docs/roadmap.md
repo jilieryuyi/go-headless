@@ -9967,4 +9967,18 @@ The local `js/` tree is a first-class project subsystem. V8 is the reference for
 
 **Guardrails:** keep ECMAScript core separate from browser host APIs; keep each Runtime single-owner; use Go GC until profiles justify another collector; do not add native JIT without a portability/security/maintenance proposal; do not claim V8 compatibility without conformance evidence. See [Stage 830](development/830-stage-v8-aligned-js-engine-roadmap.md).
 
-**Next:** Stage 831 audits the current Runtime/Program/Value API and Page integration before defining the smallest compatible engine lifecycle boundary.
+**Next:** Stage 832 defines and tests the narrow embedder-facing runtime contract without breaking the current API.
+
+## Stage 831 — JavaScript runtime API and ownership audit
+
+**Status: audit documented; implementation planning in progress**
+
+- [x] Inspect local source ownership, package imports, license, and provenance.
+- [x] Trace Page runtime creation, navigation commit, Eval locking, and mutation callback ordering.
+- [x] Identify mutable runtime state and current Promise job-drain boundary.
+- [ ] Define a narrow embedder-facing runtime contract without breaking current public APIs.
+- [ ] Add contract tests for runtime isolation, sequential persistence, interruption, and failed execution recovery.
+- [ ] Add Page integration tests for navigation replacement and runtime lifecycle invariants.
+- [ ] Run focused JS tests, full CGO-disabled tests, race tests, and vet; record exact-head CI independently.
+
+Detailed record: [Stage 831 — JavaScript runtime API and ownership audit](development/831-stage-js-runtime-api-audit.md).
