@@ -2681,3 +2681,107 @@ func TestPageRedirectPolicyRejectionPreservesCommittedState(t *testing.T) {
 		t.Fatalf("callbacks for rejected redirect: request=%d change=%d load=%d; want all zero", requestCalls, changeCalls, loadCalls)
 	}
 }
+
+// Stage 802: malformed, unsupported, and unreachable redirect targets must
+// fail before callbacks or commit, leaving the previously committed page usable.
+func TestPageRedirectTargetFailuresPreserveCommittedState(t *testing.T) {
+	unreachable := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	unreachableURL := unreachable.URL
+	unreachable.Close()
+
+	redirectServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			w.Header().Set("X-Stable", "committed")
+			_, _ = io.WriteString(w, `<html><head><title>redirect failure baseline</title></head><body></body></html>`)
+		case "/malformed":
+			w.Header().Set("Location", "http://[::1")
+			w.WriteHeader(http.StatusFound)
+		case "/unsupported":
+			w.Header().Set("Location", "file:///tmp/go-headless-redirect-target")
+			w.WriteHeader(http.StatusFound)
+		case "/unreachable":
+			w.Header().Set("Location", unreachableURL)
+			w.WriteHeader(http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer redirectServer.Close()
+
+	cases := []struct {
+		name string
+		path string
+	}{
+		{name: "malformed Location", path: "/malformed"},
+		{name: "unsupported scheme", path: "/unsupported"},
+		{name: "connection failure", path: "/unreachable"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			browser, err := New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer browser.Close()
+
+			page, err := browser.NewPage()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := page.Navigate(context.Background(), redirectServer.URL+"/stable"); err != nil {
+				t.Fatalf("Navigate(stable): %v", err)
+			}
+
+			stableDocument := page.Document()
+			stableURL := page.URL()
+			stableTitle, err := page.Title()
+			if err != nil {
+				t.Fatal(err)
+			}
+			stableStatus := page.StatusCode()
+			stableHeaders := page.ResponseHeaders()
+			if _, err := page.Eval(context.Background(), `globalThis.redirectTargetBaseline = "still usable"`); err != nil {
+				t.Fatalf("seed Runtime: %v", err)
+			}
+
+			requestCalls, changeCalls, loadCalls := 0, 0, 0
+			page.OnRequest(func(*http.Request, *http.Response) { requestCalls++ })
+			page.OnChange(func(*Document) { changeCalls++ })
+			page.OnLoad(func(*Page) { loadCalls++ })
+
+			err = page.Navigate(context.Background(), redirectServer.URL+tc.path)
+			if err == nil {
+				t.Fatal("Navigate with invalid redirect target succeeded, want error")
+			}
+
+			if page.Document() != stableDocument {
+				t.Fatal("failed redirect replaced committed Document")
+			}
+			if got := page.URL(); got != stableURL {
+				t.Fatalf("committed URL = %q, want %q", got, stableURL)
+			}
+			if got, titleErr := page.Title(); titleErr != nil || got != stableTitle {
+				t.Fatalf("committed title = %q, err = %v; want %q", got, titleErr, stableTitle)
+			}
+			if got := page.StatusCode(); got != stableStatus {
+				t.Fatalf("committed status = %d, want %d", got, stableStatus)
+			}
+			if got := page.ResponseHeaders().Get("X-Stable"); got != stableHeaders.Get("X-Stable") {
+				t.Fatalf("committed X-Stable = %q, want %q", got, stableHeaders.Get("X-Stable"))
+			}
+			if got := page.ResponseHeaders().Get("Location"); got != "" {
+				t.Fatalf("redirect Location leaked into committed response: %q", got)
+			}
+			if requestCalls != 0 || changeCalls != 0 || loadCalls != 0 {
+				t.Fatalf("callbacks for failed redirect: request=%d change=%d load=%d; want all zero", requestCalls, changeCalls, loadCalls)
+			}
+			value, evalErr := page.Eval(context.Background(), "redirectTargetBaseline")
+			if evalErr != nil || fmt.Sprint(value) != "still usable" {
+				t.Fatalf("committed Runtime after redirect failure = %v, err = %v", value, evalErr)
+			}
+		})
+	}
+}
+
