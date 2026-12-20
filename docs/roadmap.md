@@ -9992,7 +9992,20 @@ Detailed record: [Stage 832 — Runtime ownership contract tests](development/83
 
 Detailed record: [Stage 833 — JavaScript Runtime interruption and recovery](development/833-stage-js-runtime-interruption-and-recovery.md).
 
-**Next:** Stage 834 adds lifecycle and teardown contract tests, including ownership boundaries and retained host references.
+## Stage 834 — Page Runtime lifecycle and detached-document isolation
+
+**Status: lifecycle regression test committed; local execution and CI verification pending**
+
+- [x] Audit Page, Runtime, bridge creation and navigation commit boundaries.
+- [x] Confirm successful navigation allocates a new Runtime and bridge; failed navigation preserves the active triplet (existing regression coverage).
+- [x] Add a regression test that retains the old Document across navigation, mutates it, and proves active-page OnChange observers are not notified.
+- [x] Assert detached-document mutation cannot alter the new active document.
+- [x] Assert active document mutations still notify normally after replacement.
+- [ ] Run focused lifecycle tests and full test/vet/CGO-disabled/race validation; record exact-head CI separately.
+
+Detailed record: [Stage 834 — Page Runtime lifecycle and detached-document isolation](development/834-stage-page-runtime-lifecycle-and-detached-document-isolation.md).
+
+**Next:** Stage 835 audits retained DOM host references and bridge object identity, then defines safe teardown semantics before adding a public disposal API.
 
 ## Stage 831 — JavaScript runtime API and ownership audit
 
