@@ -1,6 +1,6 @@
 # Stage 844 — Explicit Test262 harness include loading
 
-**Status: plan archived; implementation in progress**
+**Status: implementation and colocated regression tests committed; local execution and exact-head CI verification pending**
 
 ## Goal
 
@@ -9,13 +9,13 @@ Add a safe, explicit loader for Test262 harness include files from a caller-supp
 ## Work items
 
 - [x] Archive the stage plan before implementation.
-- [ ] Add a loader that accepts an `fs.FS`, harness root, and include names.
-- [ ] Validate include paths against empty, absolute, traversal, backslash, and invalid fs paths.
-- [ ] Read only explicitly requested include files and return a name-to-source map compatible with `test262ExecutionOptions.Includes`.
-- [ ] Deduplicate repeated include names while preserving deterministic behavior.
-- [ ] Return contextual errors for invalid roots, missing files, directories, and read failures.
-- [ ] Add colocated tests for successful loading, multiple includes, duplicates, missing files, traversal, absolute paths, and invalid roots.
-- [ ] Document caller responsibility for pinned checkout and explicit include loading; do not claim `$262` host support or full harness compatibility.
+- [x] Add a loader that accepts an `fs.FS`, harness root, and include names.
+- [x] Validate include paths against empty, absolute, traversal, backslash, and invalid fs paths.
+- [x] Read only explicitly requested include files and return a name-to-source map compatible with `test262ExecutionOptions.Includes`.
+- [x] Deduplicate repeated include names while preserving deterministic behavior.
+- [x] Return contextual errors for invalid roots, missing files, directories, and read failures.
+- [x] Add colocated tests for successful loading, multiple includes, duplicates, missing files, traversal, absolute paths, and invalid roots.
+- [x] Document caller responsibility for pinned checkout and explicit include loading; do not claim `$262` host support or full harness compatibility.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 
 ## Design constraints
