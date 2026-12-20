@@ -2214,6 +2214,15 @@ func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing
 	finalCanceled := make(chan struct{})
 	finalURL := make(chan string, 1)
 	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/stable" {
+			w.Header().Set("X-Stable-Version", "committed")
+			_, _ = io.WriteString(w, `<html><head><title>stable redirect baseline</title></head><body><p>stable</p></body></html>`)
+			return
+		}
+		if r.URL.Path != "/final" {
+			http.NotFound(w, r)
+			return
+		}
 		w.Header().Set("X-Final-Only", "candidate")
 		w.WriteHeader(http.StatusAccepted)
 		_, _ = io.WriteString(w, `<html><head><title>partial final`)
