@@ -9045,7 +9045,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
  
 ## Stage 776 — Persistent Page.Eval JavaScript execution
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 - [ ] Retain a page-owned Goja runtime and DOM bridge across Eval calls; reset the realm on successful navigation.
 - [ ] Add `Page.Eval(ctx, source) (any, error)` with Go-value conversion, context interruption, execution bounds, and serialized runtime access.
@@ -9797,3 +9797,11 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Verify missing arguments do not mutate class state; keep Page integration tests in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; exact-head CI remains non-blocking.
 - Detailed plan: [821-stage-javascript-domtokenlist-required-arguments.md](development/821-stage-javascript-domtokenlist-required-arguments.md).
+
+### Stage 821 implementation checkpoint
+
+- [x] Reject missing required arguments for DOMTokenList.contains/toggle/item/replace with JavaScript TypeError.
+- [x] Preserve zero-argument add/remove and explicit undefined toggle-force semantics.
+- [x] Keep Page integration tests in root page_test.go.
+- [ ] Focused/full/race tests and vet; exact-head Actions result pending.
+- Regression tests: [9d83da9](https://github.com/jilieryuyi/go-headless/commit/9d83da9a5ae84ed09a3b217396a043f3ffc45345); bridge fix: [b42e690](https://github.com/jilieryuyi/go-headless/commit/b42e69025508170fd86606cbc612bd555b037b37).
