@@ -10029,7 +10029,20 @@ Detailed record: [Stage 835 — DOM bridge identity and cross-Realm reference sa
 
 Detailed record: [Stage 836 — JavaScript Realm allocation baseline](development/836-stage-js-realm-allocation-baseline.md).
 
-**Next:** Stage 837 investigates Promise job draining and host-driven task ordering, keeping ECMAScript jobs separate from browser task queues.
+## Stage 837 — ECMAScript Promise jobs and browser task-queue boundary
+
+**Status: Promise checkpoint regression test committed; additional cleanup tests and verification pending**
+
+- [x] Audit Promise job draining and abrupt-exit cleanup in the owned JS engine.
+- [x] Verify queued Promise callbacks run before Page.Eval returns.
+- [x] Verify nested Promise jobs are drained in the same checkpoint.
+- [x] Document that timers/tasks/rendering are not implemented and require a separate host scheduler.
+- [ ] Verify pending jobs do not leak after abrupt script completion.
+- [ ] Run focused/full tests, race, vet and CGO-disabled validation; record exact-head CI independently.
+
+Detailed record: [Stage 837 — Promise job checkpoint and browser task boundary](development/837-stage-promise-job-checkpoint-and-browser-task-boundary.md).
+
+**Next:** Stage 838 introduces a curated ECMAScript conformance test harness and establishes a pinned Test262 subset before expanding language/runtime behavior.
 
 ## Stage 831 — JavaScript runtime API and ownership audit
 
