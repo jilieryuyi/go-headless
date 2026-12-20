@@ -90,3 +90,8 @@ The executor provides the project-maintained subset of the pinned upstream `harn
 ## Bounded async completion (`$DONE`, Stage 855)
 
 For classic scripts carrying the `async` flag, the executor installs a fresh per-case `$DONE` callback and uses the Runtime's existing Promise-job checkpoint. A case passes only when `$DONE()` is called exactly once before the checkpoint completes. Missing completion, duplicate completion, and `$DONE(error)` are failures. Async negative tests remain unsupported. This is not general upstream async Test262 support: timers, browser task queues, agents, async harness helpers, and time-based waiting are not implemented.
+
+
+## Async unhandled Promise rejection checkpoint (Stage 858)
+
+Async Test262 cases install a per-Runtime Promise rejection tracker alongside the per-case $DONE callback. A rejection notification adds the Promise to the case's pending-unhandled set; a later handler notification removes it. After the existing Runtime Promise-job checkpoint, the executor fails the case if any rejected Promise remains unhandled. This catches rejected derived Promises as well as direct rejections and permits handlers attached during the same Promise-job checkpoint. It does not implement browser/Node rejection-event timing, timers, or a host task loop. Synchronous cases do not install this tracker.
