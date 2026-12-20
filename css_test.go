@@ -29742,11 +29742,13 @@ func TestCSSDirAutoLiveSiblingReorderFirstStrongPrecedence(t *testing.T) {
 
 	// Moving the existing LTR child before the RTL child changes the
 	// first strong character without changing either child's text.
+	auto.RemoveChild(ltr)
 	auto.InsertBefore(ltr, rtl)
 	require(":dir(ltr)", auto, true)
 	require(":dir(rtl)", auto, false)
 	require("section:has(> div#dir-reorder-auto:dir(ltr))", scope, true)
 
+	auto.RemoveChild(rtl)
 	auto.InsertBefore(rtl, ltr)
 	require(":dir(rtl)", auto, true)
 	require(":dir(ltr)", auto, false)
