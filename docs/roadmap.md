@@ -9306,3 +9306,19 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Final regression test commit: [d70f23f](https://github.com/jilieryuyi/go-headless/commit/d70f23f31a1fdb2ef54e5561619fb0287aca39af).
 - Exact-head Actions run [50557186261](https://github.com/jilieryuyi/go-headless/actions/runs/50557186261) is queued; local tests/race/vet remain unrun.
 - Detailed archive: [794-stage-page-eval-navigation-concurrency.md](development/794-stage-page-eval-navigation-concurrency.md).
+
+## Stage 795 — Superseding navigation failure isolation
+
+**Status: regression test committed; exact-head verification pending**
+
+- [x] Add `TestPageFailedSupersedingNavigationPreservesCommittedPage`: a gated older candidate is superseded by a newer candidate that fails during classic script execution.
+- [x] Verify the older candidate reports supersession and cannot commit even after its late response is released.
+- [x] Verify the last committed Document identity, URL, title, status, and response headers remain unchanged.
+- [x] Verify failed/superseded candidates emit no OnChange or OnLoad callbacks.
+- [x] Verify the preserved committed page remains usable through a subsequent Eval.
+- [x] Keep the regression in root `page_test.go`, beside `page.go`.
+- [x] No production fix required; existing generation guard and commit boundary preserve the invariant under test.
+- [ ] Focused/race/full CGO-disabled tests and vet pending; no local Go execution available through current connector path.
+- [ ] Exact-head Actions status pending; CI queue/failure does not block subsequent work.
+- Regression test: [d81cc6e](https://github.com/jilieryuyi/go-headless/commit/d81cc6e3ff9131cc535b96c373cdf0c80e968033).
+- Detailed plan: [795-stage-navigation-failure-isolation.md](development/795-stage-navigation-failure-isolation.md).
