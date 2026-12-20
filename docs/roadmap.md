@@ -9768,3 +9768,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Tests: [31b6ff1](https://github.com/jilieryuyi/go-headless/commit/31b6ff1d1803c47979aaf513946dee6e531c9a90); production fix: [e5da9bf](https://github.com/jilieryuyi/go-headless/commit/e5da9bf3406321ffe05f7e27b2400a4e3f9f56e0).
 - Tests cover no-op and real text/innerHTML changes, class token no-ops, formatting preservation, and invalid batch atomicity.
 - Verification pending; CI remains non-blocking.
+
+## Stage 820 — JavaScript className and attribute reflection
+
+**Status: planned**
+
+- [ ] Expose a live `classList` object from JavaScript elements.
+- [ ] Keep `className`, class attributes, and classList operations synchronized.
+- [ ] Verify id/class changes are immediately reflected by Go and JavaScript selectors.
+- [ ] Surface invalid `setAttribute` names as JavaScript exceptions.
+- [ ] Keep integration tests in root page_test.go; CI remains non-blocking.
+- Detailed plan: [820-stage-javascript-classname-and-attribute-reflection.md](development/820-stage-javascript-classname-and-attribute-reflection.md).
