@@ -10042,7 +10042,20 @@ Detailed record: [Stage 836 — JavaScript Realm allocation baseline](developmen
 
 Detailed record: [Stage 837 — Promise job checkpoint and browser task boundary](development/837-stage-promise-job-checkpoint-and-browser-task-boundary.md).
 
-**Next:** Stage 838 introduces a curated ECMAScript conformance test harness and establishes a pinned Test262 subset before expanding language/runtime behavior.
+## Stage 838 — ECMAScript conformance smoke harness and pinned Test262 baseline
+
+**Status: initial curated smoke harness committed; execution pending**
+
+- [x] Pin Test262 upstream revision `2d7b22ad527737bf5017469aacffb5fa7ba19c60`.
+- [x] Add table-driven smoke runner with a fresh Runtime per case.
+- [x] Add feature-labelled probes for strict equality, lexical declarations, arrow functions, templates, Array.map, property descriptors, Symbol and Promise.
+- [x] Report case IDs and feature labels on failure.
+- [ ] Execute focused JS tests and record unsupported features.
+- [ ] Expand to official Test262 files and harness support in a separately scoped increment.
+
+Detailed record: [Stage 838 — ECMAScript conformance smoke harness](development/838-stage-ecmascript-conformance-smoke-harness.md).
+
+**Next:** Stage 839 adds Test262 metadata parsing and feature/flag filtering, preserving explicit skip reasons and avoiding unsupported-test false positives.
 
 ## Stage 831 — JavaScript runtime API and ownership audit
 
