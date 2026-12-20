@@ -9617,3 +9617,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Regression test: [2b2e61c](https://github.com/jilieryuyi/go-headless/commit/2b2e61c02a0935df3a5c1cf3e05520f59effe73d) in root page_test.go; no production change required.
 - The test verifies reentrant navigation, skipped stale observer, superseded outer error, and final URL/title.
 - CI/local verification pending; do not block further work.
+
+## Stage 811 — OnRequest callback panic reporting and isolation
+
+**Status: planned**
+
+- [ ] Add opt-in OnRequestError reporting for recovered observer panics.
+- [ ] Continue later observers only when an error handler is registered; preserve default panic propagation otherwise.
+- [ ] Snapshot error handlers at dispatch start and add colocated tests in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+- Detailed plan: [811-stage-onrequest-panic-error-isolation.md](development/811-stage-onrequest-panic-error-isolation.md).
