@@ -390,6 +390,12 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		if !current { return }
 
 		requestSnapshot := cloneRequestSnapshot(request)
+		// An empty URL path is serialized as "/" by HTTP transports. Expose
+		// that same effective path to observers without mutating the request
+		// owned by net/http or another callback.
+		if requestSnapshot.URL != nil && requestSnapshot.URL.Path == "" {
+			requestSnapshot.URL.Path = "/"
+		}
 		responseSnapshot := new(http.Response)
 		*responseSnapshot = *response
 		responseSnapshot.Request = requestSnapshot
