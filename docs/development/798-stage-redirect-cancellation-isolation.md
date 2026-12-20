@@ -48,3 +48,5 @@ Existing coverage verifies that a successful redirect reports the request that p
 - Regression test commits: [07d3637](https://github.com/jilieryuyi/go-headless/commit/07d3637956bc12a64fa5489138e46315207604b4) and test-fixture correction [eff0125](https://github.com/jilieryuyi/go-headless/commit/eff012534d72d41f44960b2ca5cb432119525942).
 - The test preserves the stable Document, URL, title, status, headers, and persistent Runtime after cancellation on the final redirect target; no lifecycle callbacks run for the incomplete response.
 - Exact-head Actions status pending; local Go tests/race/vet remain unrun.
+
+- Regression commit Actions run [50557686025](https://github.com/jilieryuyi/go-headless/actions/runs/50557686025) is queued (run 7003); fixture-correction commit run [50557695825](https://github.com/jilieryuyi/go-headless/actions/runs/50557695825) is queued (run 7004); master-plan run [50557721062](https://github.com/jilieryuyi/go-headless/actions/runs/50557721062) and roadmap run [50557728151](https://github.com/jilieryuyi/go-headless/actions/runs/50557728151) are also queued (runs 7006–7007). No local test pass is claimed.
