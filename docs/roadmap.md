@@ -9412,3 +9412,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Master-plan run [50557850292](https://github.com/jilieryuyi/go-headless/actions/runs/50557850292) and roadmap run [50557858048](https://github.com/jilieryuyi/go-headless/actions/runs/50557858048) are queued (runs 7014–7015).
 - Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
 - Detailed archive: [799-stage-redirect-loop-failure.md](development/799-stage-redirect-loop-failure.md).
+
+## Stage 800 — Superseding navigation during redirect policy callback
+
+**Status: regression test committed; exact-head verification pending**
+
+- [x] Add `TestPageNewNavigationSupersedesPausedRedirectCallback` using a custom `CheckRedirect` channel barrier.
+- [x] Verify newer navigation commits while old redirect callback is paused; after release, old candidate fails and cannot dispatch stale OnRequest/OnChange/OnLoad or overwrite final URL/title/status/headers.
+- [x] No production fix indicated by code-path review: generation cancellation propagates through the old request context; `http.Client.Do` fails before stale response notification/commit.
+- [x] Keep regression in root `page_test.go`, beside `page.go`.
+- [ ] Focused/race/full CGO-disabled tests and vet pending; local Go execution unavailable through current connector path.
+- [ ] Exact-head Actions status pending; CI queue/failure does not block development.
+- Regression test: [d6355a2](https://github.com/jilieryuyi/go-headless/commit/d6355a24ee5536b78dcfbfca7f3be1981c31671a).
+- Detailed archive: [800-stage-superseding-redirect-callback.md](development/800-stage-superseding-redirect-callback.md).
