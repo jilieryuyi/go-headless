@@ -10005,7 +10005,19 @@ Detailed record: [Stage 833 — JavaScript Runtime interruption and recovery](de
 
 Detailed record: [Stage 834 — Page Runtime lifecycle and detached-document isolation](development/834-stage-page-runtime-lifecycle-and-detached-document-isolation.md).
 
-**Next:** Stage 835 audits retained DOM host references and bridge object identity, then defines safe teardown semantics before adding a public disposal API.
+## Stage 835 — DOM bridge identity and cross-Realm reference safety
+
+**Status: implementation and regression tests committed; execution/CI verification pending**
+
+- [x] Audit bridge identity maps and reverse lookup behavior.
+- [x] Verify repeated document/element queries return the same JS wrapper object.
+- [x] Verify child traversal and lookup reuse the same wrapper identity.
+- [x] Verify plain and foreign-Runtime objects are not resolved as bridge-owned Elements.
+- [ ] Run focused tests, full tests, vet, race and CGO-disabled checks; record exact-head CI separately.
+
+Detailed record: [Stage 835 — DOM bridge identity and cross-Realm reference safety](development/835-stage-dom-bridge-identity-and-cross-realm-safety.md).
+
+**Next:** Stage 836 defines explicit bridge detachment and resource-retention diagnostics for future asynchronous host callbacks; no public disposal API until callback ownership semantics are specified.
 
 ## Stage 831 — JavaScript runtime API and ownership audit
 
