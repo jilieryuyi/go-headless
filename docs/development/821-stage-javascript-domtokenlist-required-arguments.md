@@ -17,11 +17,11 @@ Stage 820 exposed a live JavaScript `classList` facade over the Go DOMTokenList.
 
 ## Acceptance criteria
 
-- [ ] Missing required arguments produce a JavaScript TypeError.
-- [ ] Missing arguments do not mutate the class attribute or emit DOM changes.
-- [ ] Valid add/remove no-op calls remain accepted.
-- [ ] Explicit undefined toggle force retains the Stage 820 follow-up behavior.
-- [ ] Tests and implementation are committed; verification status is recorded honestly.
+- [x] Missing required arguments produce a JavaScript TypeError.
+- [x] Missing arguments do not mutate the class attribute or emit DOM changes.
+- [x] Valid add/remove no-op calls remain accepted.
+- [x] Explicit undefined toggle force retains the Stage 820 follow-up behavior.
+- [x] Tests and implementation are committed; verification status is recorded honestly.
 
 ## Execution plan
 
