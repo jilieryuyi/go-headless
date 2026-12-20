@@ -36,3 +36,8 @@ Before importing upstream test files, preserve their source paths and copyright/
 ## Explicit harness include loading
 
 `loadTest262Includes` reads only include names explicitly requested by the caller from a supplied `io/fs.FS` and harness root. It rejects invalid and escaping paths, deduplicates repeated names, and returns raw source strings suitable for `test262ExecutionOptions.Includes`. It does not evaluate resources, recursively discover dependencies, fetch files, or implement the Test262 `$262` host API. The caller remains responsible for supplying a checkout at the documented pinned revision and choosing which harness resources to load.
+
+
+## Initial `$262` host subset
+
+The Test262 executor installs a fresh `$262` host object into each case Runtime. The implemented subset exposes `$262.global` (the current realm's global object) and `$262.evalScript(source)` for string input. `evalScript` runs in the same Runtime/global environment and propagates JavaScript exceptions. This does not implement `createRealm`, agents, `detachArrayBuffer`, `gc`, or the complete Test262 host contract.
