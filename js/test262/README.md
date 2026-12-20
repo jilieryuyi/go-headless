@@ -64,3 +64,10 @@ These helpers are synchronous only. A non-throwing callback, mismatched thrown v
 A small fixture set is vendored under `js/test262/fixtures/test/` from the pinned upstream revision `2d7b22ad527737bf5017469aacffb5fa7ba19c60`. The original upstream relative paths, copyright notices, and BSD-license references are retained. See [the fixture manifest](fixtures/README.md) for the exact inventory.
 
 `js/test262_fixture_test.go` discovers these files through `io/fs`, validates their frontmatter/provenance, schedules them with explicit feature capabilities, supplies the project's bounded built-in `assert.js` as baseline harness state, and executes them through the normal synchronous suite runner. This is a smoke probe of two selected cases only—not a conformance score, broad compatibility claim, or substitute for running upstream Test262. Go test/race/vet and exact-head Actions results must be recorded separately.
+
+
+## Runtime negative Error matching (Stage 849)
+
+For `negative.phase: runtime`, the executor now requires the thrown value to be a JavaScript exception whose value is an object instance of the requested built-in Error constructor. Matching follows the prototype chain, so subclasses of the requested constructor are accepted. Primitive throws, plain objects with a spoofed `name`, and Error instances whose own `name` property was changed do not satisfy the expected type.
+
+Parse-negative tests remain separate and currently classify compiler diagnostics using their diagnostic names; they are not converted into runtime Error objects. This is an explicit boundary until the parser exposes structured diagnostic kinds. Runtime-negative matching is not a claim of complete negative-test compatibility.
