@@ -113,3 +113,17 @@ func TestTest262HostCreateRealmEvalScriptPropagatesException(t *testing.T) {
 		t.Fatalf("expected original child-Realm JavaScript exception, got %v", err)
 	}
 }
+
+
+func TestTest262HostCreateRealmHasIndependentIntrinsics(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		var childRealm = $262.createRealm();
+		childRealm.global.Object !== Object &&
+		childRealm.evalScript("Object.prototype") !== Object.prototype &&
+		childRealm.evalScript("Array") !== Array
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("each Realm must own independent intrinsic objects: value=%v err=%v", got, err)
+	}
+}
