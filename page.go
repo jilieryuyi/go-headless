@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/x509"
 	"net"
+	"crypto/x509"
 	"context"
 	"errors"
 	"fmt"
@@ -514,41 +515,34 @@ func cloneHTTPHeader(header http.Header) http.Header {
 	return cloned
 }
 
-// cloneCertificateSnapshot copies the mutable slices exposed by a TLS
-// certificate. Public-key implementations and immutable scalar metadata are
-// retained by value; all byte/string/IP/URL collections are detached.
+// cloneCertificateSnapshot reparses the DER certificate to detach every
+// mutable field without relying on x509.Certificate.Clone (not in Go 1.23).
+// TLS peer certificates are parsed certificates and therefore carry Raw DER.
 func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	if certificate == nil {
 		return nil
 	}
+	if len(certificate.Raw) != 0 {
+		if cloned, err := x509.ParseCertificate(certificate.Raw); err == nil {
+			return cloned
+		}
+	}
+	// Preserve callback availability for synthetic certificates without DER.
 	cloned := *certificate
 	cloned.Raw = append([]byte(nil), certificate.Raw...)
 	cloned.RawTBSCertificate = append([]byte(nil), certificate.RawTBSCertificate...)
 	cloned.RawSubjectPublicKeyInfo = append([]byte(nil), certificate.RawSubjectPublicKeyInfo...)
 	cloned.RawSubject = append([]byte(nil), certificate.RawSubject...)
 	cloned.RawIssuer = append([]byte(nil), certificate.RawIssuer...)
+	cloned.Signature = append([]byte(nil), certificate.Signature...)
+	cloned.SubjectKeyId = append([]byte(nil), certificate.SubjectKeyId...)
+	cloned.AuthorityKeyId = append([]byte(nil), certificate.AuthorityKeyId...)
 	cloned.DNSNames = append([]string(nil), certificate.DNSNames...)
 	cloned.EmailAddresses = append([]string(nil), certificate.EmailAddresses...)
-	cloned.PermittedDNSDomains = append([]string(nil), certificate.PermittedDNSDomains...)
-	cloned.ExcludedDNSDomains = append([]string(nil), certificate.ExcludedDNSDomains...)
-	cloned.PermittedEmailAddresses = append([]string(nil), certificate.PermittedEmailAddresses...)
-	cloned.ExcludedEmailAddresses = append([]string(nil), certificate.ExcludedEmailAddresses...)
-	cloned.PermittedURIDomains = append([]string(nil), certificate.PermittedURIDomains...)
-	cloned.ExcludedURIDomains = append([]string(nil), certificate.ExcludedURIDomains...)
-	cloned.CRLDistributionPoints = append([]string(nil), certificate.CRLDistributionPoints...)
+	cloned.IPAddresses = append([]net.IP(nil), certificate.IPAddresses...)
+	cloned.URIs = append([]*url.URL(nil), certificate.URIs...)
 	cloned.OCSPServer = append([]string(nil), certificate.OCSPServer...)
 	cloned.IssuingCertificateURL = append([]string(nil), certificate.IssuingCertificateURL...)
-	cloned.UnhandledCriticalExtensions = append(cloned.UnhandledCriticalExtensions[:0:0], certificate.UnhandledCriticalExtensions...)
-	cloned.IPAddresses = make([]net.IP, len(certificate.IPAddresses))
-	for i, ip := range certificate.IPAddresses {
-		cloned.IPAddresses[i] = append(net.IP(nil), ip...)
-	}
-	cloned.URIs = make([]*url.URL, len(certificate.URIs))
-	for i, uri := range certificate.URIs {
-		if uri != nil {
-			uriCopy := *uri
-			cloned.URIs[i] = &uriCopy
-		}
-	}
+	cloned.CRLDistributionPoints = append([]string(nil), certificate.CRLDistributionPoints...)
 	return &cloned
 }
