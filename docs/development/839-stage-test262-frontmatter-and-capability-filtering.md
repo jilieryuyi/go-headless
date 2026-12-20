@@ -1,6 +1,6 @@
 # Stage 839 — Test262 frontmatter metadata and capability filtering
 
-**Status: plan recorded; parser and classifier implementation in progress**
+**Status: metadata parser, capability classifier, and regression tests committed; execution pending**
 
 ## Goal
 
@@ -9,12 +9,20 @@ Parse the YAML frontmatter used by official Test262 tests and classify tests bef
 ## Work items
 
 - [x] Confirm Test262 frontmatter delimiters and common metadata fields.
-- [ ] Add typed metadata structures for description, flags, includes, features, and negative phase/type.
-- [ ] Parse frontmatter without executing test source.
-- [ ] Add a capability classifier with explicit supported feature/flag/include sets and stable skip reasons.
-- [ ] Preserve unknown metadata and classify unknown required capabilities as unsupported.
-- [ ] Add table-driven parser/classifier tests next to implementation in js/.
-- [ ] Document the boundary: no harness includes execution, module loader, async host, or actual imported upstream test files yet.
+- [x] Add typed metadata structures for description, flags, includes, features, and negative phase/type.
+- [x] Parse frontmatter without executing test source.
+- [x] Add a capability classifier with explicit supported feature/flag/include sets and stable skip reasons.
+- [x] Ignore unrelated metadata fields for forward compatibility and classify unknown required capabilities as unsupported.
+- [x] Add table-driven parser/classifier tests next to implementation in js/.
+- [x] Document the boundary: no harness includes execution, module loader, async host, or actual imported upstream test files yet.
+
+## Implemented files
+
+- `js/test262_metadata.go` — frontmatter extraction and capability classification.
+- `js/test262_metadata_test.go` — parser, missing/incomplete metadata, supported and unsupported requirement tests.
+- `js/test262/README.md` — pinned upstream reference and integration boundary.
+
+The parser intentionally handles the metadata subset required by this stage; it is not a general-purpose YAML implementation and ignores unrelated fields such as `esid`, `info`, and `author`.
 
 ## Metadata policy
 
