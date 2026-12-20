@@ -8307,3 +8307,5 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Classify `negative.phase: early` as supported and match it through structured compiler SyntaxError diagnostics.
 - [x] Add colocated classifier/executor regressions and document the bounded diagnostic mapping.
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
+
+- Stage 859 exact-head run [50691091492](https://github.com/jilieryuyi/go-headless/actions/runs/50691091492) is still in progress on `44e08e2`; three OS test steps started, vet not yet reported. Keep this verification pending while later stages proceed.
