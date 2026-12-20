@@ -7609,3 +7609,17 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Master-plan run [50557721062](https://github.com/jilieryuyi/go-headless/actions/runs/50557721062) and roadmap run [50557728151](https://github.com/jilieryuyi/go-headless/actions/runs/50557728151) are queued (runs 7006–7007).
 - Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
 - Detailed archive: [798-stage-redirect-cancellation-isolation.md](development/798-stage-redirect-cancellation-isolation.md).
+
+## Stage 799 — Redirect-loop failure preserves committed page
+
+**Status: regression test committed; exact-head verification pending**
+
+- [x] Add `TestPageRedirectLoopFailurePreservesCommittedState` using a self-redirecting endpoint and bounded request-count assertion.
+- [x] Verify redirect-policy failure leaves committed Document/URL/title/status/headers and persistent Runtime intact.
+- [x] Verify failed redirect loop emits no OnRequest/OnChange/OnLoad callbacks.
+- [x] No production fix indicated: `http.Client.Do` fails before final response buffering, callbacks, parsing, or commit.
+- [x] Keep regression in root `page_test.go`, beside `page.go`.
+- [ ] Focused/race/full CGO-disabled tests and vet pending; local Go execution unavailable through current connector path.
+- [ ] Exact-head Actions status pending; CI queue/failure does not block development.
+- Regression test: [ef04d3e](https://github.com/jilieryuyi/go-headless/commit/ef04d3e2b4a248c3c05f4e2b099332e767a4afc9).
+- Detailed plan: [799-stage-redirect-loop-failure.md](development/799-stage-redirect-loop-failure.md).
