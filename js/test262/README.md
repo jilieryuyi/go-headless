@@ -14,7 +14,7 @@ This directory does not currently vendor upstream Test262 test files. The local 
 
 - `js/test262_metadata.go` extracts a deliberately limited subset of frontmatter: description, features, flags, includes, and negative phase/type.
 - It preserves the JavaScript body as text and does not execute it.
-- The parser is not a general YAML parser. Metadata fields outside the supported subset are ignored.
+- Frontmatter is decoded with the repository-pinned YAML v2 parser into typed fields. Only description, features, flags, includes, and negative phase/type are consumed; unrelated fields are ignored for forward compatibility.
 - `classifyTest262` compares requirements against caller-supplied capability maps. An empty or missing capability entry is unsupported.
 - Negative phases are metadata only. Expected parse/resolution/runtime errors are not yet executed or asserted.
 - Includes are not loaded or evaluated by this stage.
