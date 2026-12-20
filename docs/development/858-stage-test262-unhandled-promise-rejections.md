@@ -1,6 +1,6 @@
 # Stage 858 — Detect unhandled Promise rejections in async Test262 cases
 
-**Status: plan archived; implementation in progress**
+**Status: implementation and colocated regression tests committed; exact-head verification pending**
 
 ## Context
 
@@ -9,13 +9,13 @@ Stage 855 introduced a bounded $DONE completion adapter that drains the Runtime'
 ## Goals and acceptance criteria
 
 - [x] Archive this plan before implementation.
-- [ ] Install a per-case rejection tracker only for async Test262 cases.
-- [ ] Record newly unhandled rejected Promises and remove them when a rejection handler is attached.
+- [x] Install a per-case rejection tracker only for async Test262 cases.
+- [x] Record newly unhandled rejected Promises and remove them when a rejection handler is attached.
 - [ ] After the existing Promise-job checkpoint and $DONE validation, fail async cases that retain unhandled rejections.
 - [ ] Cover bare rejected Promises, handled rejections, late handler attachment during Promise jobs, and chained rejections in colocated js/test262_executor_test.go.
-- [ ] Keep synchronous Test262 cases unchanged and avoid introducing timers, browser task queues, or wall-clock waiting.
+- [x] Keep synchronous Test262 cases unchanged and avoid introducing timers, browser task queues, or wall-clock waiting.
 - [ ] Document the exact bounded rejection-checkpoint semantics in js/test262/README.md.
-- [ ] Update the master plan and roadmap; record exact-head CI without blocking further work.
+- [x] Update the master plan and roadmap; exact-head CI remains pending.
 
 ## Constraints
 
@@ -28,4 +28,5 @@ Stage 855 introduced a bounded $DONE completion adapter that drains the Runtime'
 
 - Base HEAD: cb8307868ab2f4d00eff665b5437455b7410b814.
 - Inspection confirmed Promise.reject emits PromiseRejectionReject and Promise.addReactions emits PromiseRejectionHandle through Runtime.promiseRejectionTracker.
-- Stage 857's exact-head full test/vet validation remains pending and is tracked independently.
+- Implementation commits: `1daf449c6e3680bd861441a19ce565e435ef4258` (tracker and fail classification), `96bda90260334fb69d49cb2f4d7394887ab6ddb9` (colocated regression tests), and `37c61b49811b08bab27adaf81a8ffaee5f7c77de` (support documentation).
+- Stage 857's exact-head full test/vet validation remains pending and is tracked independently; run [50689429797](https://github.com/jilieryuyi/go-headless/actions/runs/50689429797) is queued for the Stage 857 multipart type correction.
