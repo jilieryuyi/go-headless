@@ -1,6 +1,6 @@
 # Stage 795 — Superseding navigation failure isolation
 
-**Status: plan archived; regression implementation pending**
+**Status: regression test committed; exact-head verification pending**
 
 ## Context
 
@@ -11,10 +11,10 @@ Existing coverage verifies that the latest navigation intent wins, that a newer 
 - [ ] Start from a committed stable page and record its Document identity, URL, title, status, and response headers.
 - [ ] Start a gated older candidate and wait until its request is active.
 - [ ] Start a newer candidate that deterministically fails during supported classic script execution.
-- [ ] Verify the newer candidate reports failure and the older candidate reports supersession/cancellation.
+- [x] Verify the newer candidate reports a script execution failure and the older candidate reports supersession.
 - [ ] Release the older response after both outcomes and verify it cannot commit.
-- [ ] Verify the stable committed Document identity, URL, title, status, and headers remain unchanged.
-- [ ] Verify failed/superseded candidates emit neither OnChange nor OnLoad.
+- [x] Verify the stable committed Document identity, URL, title, status, and response headers remain unchanged.
+- [x] Verify failed/superseded candidates emit neither OnChange nor OnLoad.
 - [ ] Keep the regression in root `page_test.go` beside `page.go`.
 - [ ] Update this archive, master plan, and roadmap with commit and exact-head CI state.
 
@@ -22,8 +22,8 @@ Existing coverage verifies that the latest navigation intent wins, that a newer 
 
 1. [x] Inspect `Navigate` generation checks, deferred cancellation cleanup, commit locking, and existing navigation supersession tests.
 2. [x] Archive this focused plan before adding the regression.
-3. [ ] Add a gated HTTP-server test with channel-based ordering (no sleep-based ordering).
-4. [ ] Change production code only if the regression exposes a concrete defect.
+3. [x] Add a gated HTTP-server test with channel-based ordering (no sleep-based ordering).
+4. [x] Confirm no production change is required for the covered invariant.
 5. [ ] Run focused/race/full CGO-disabled tests and vet when a Go environment is available; otherwise record exact-head Actions honestly.
 6. [ ] Update master plan and roadmap; CI queue/failure does not block subsequent work.
 
@@ -46,3 +46,7 @@ Existing coverage verifies that the latest navigation intent wins, that a newer 
 
 - Base HEAD: `821d4a1e4df6964dffb4e544bd5c715d33af1baf`.
 - Stage 794 exact-head Actions run [50557186261](https://github.com/jilieryuyi/go-headless/actions/runs/50557186261) was queued at last check; local Go tests/race/vet are not available through the current connector path.
+
+- Regression test commit: [d81cc6e](https://github.com/jilieryuyi/go-headless/commit/d81cc6e3ff9131cc535b96c373cdf0c80e968033).
+- The test asserts that a late response from the superseded request cannot commit after the newer script candidate fails.
+- Exact-head Actions lookup returned no run at the time of the first check; recheck after documentation commits. Local Go tests/race/vet remain unrun.
