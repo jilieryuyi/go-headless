@@ -1,6 +1,6 @@
 # Stage 793 — Reentrant Page.Eval from OnChange callbacks
 
-**Status: plan archived; implementation not started**
+**Status: regression test committed; exact-head verification pending**
 
 ## Context
 
@@ -44,3 +44,6 @@
 
 - Base HEAD: `43abe45fb745299fd544c307b4d39a9af50920ad`.
 - Stage 792 exact-head Actions run [50556848060](https://github.com/jilieryuyi/go-headless/actions/runs/50556848060) was queued when checked on 2026-12-20; local Go tests/race/vet are not available through the current connector path.
+
+- Regression test commit: [ae92081](https://github.com/jilieryuyi/go-headless/commit/ae920816eb30a6ba630d620bb695f90a05370950).
+- Test execution is pending; no local Go pass is claimed.
