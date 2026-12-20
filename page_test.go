@@ -3652,12 +3652,16 @@ func TestPageScriptFailureDoesNotNotifyCandidateChangesOrRunLaterScripts(t *test
 			_, _ = io.WriteString(w, "window.failedScriptLoaded = true;")
 			return
 		}
+		if request.URL.Path == "/late.js" {
+			_, _ = io.WriteString(w, "window.lateScriptRan = true;")
+			return
+		}
 		navigationCount++
 		if navigationCount == 1 {
 			_, _ = io.WriteString(w, `<html><head><title>previous</title></head><body><p id="target">stable</p></body></html>`)
 			return
 		}
-		_, _ = io.WriteString(w, `<html><head><title>candidate</title></head><body><p id="target">before</p><script>document.getElementById("target").textContent = "mutated-before-failure";</script><script src="/missing.js"></script><script>window.lateScriptRan = true; document.getElementById("target").textContent = "late-script-ran";</script></body></html>`)
+		_, _ = io.WriteString(w, `<html><head><title>candidate</title></head><body><p id="target">before</p><script>document.getElementById("target").textContent = "mutated-before-failure";</script><script src="/missing.js"></script><script src="/late.js"></script></body></html>`)
 	}))
 	defer server.Close()
 
