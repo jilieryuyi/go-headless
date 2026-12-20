@@ -10289,8 +10289,8 @@ Implementation: `a02162a980b7a77de503f688459b51232e5eda26`; tests: `f8e998a9e45d
 
 ## Stage 862 — Support Test262 early-phase negative diagnostics
 
-**Status: plan archived; implementation pending.**
+**Status: implementation committed; exact-head verification pending.**
 
 Recognize Test262's `early` negative phase and route it through the existing structured compiler SyntaxError diagnostic matcher. This is a bounded mapping because the parser does not yet expose a distinct early-error diagnostic category; resolution and unknown phases remain unsupported.
 
-Detailed plan: [Stage 862](development/862-stage-test262-early-negative-phase.md).
+Implementation: `de2abaef4fe906b1bdb93d61344f558d0e49974a`; executor: `f37b7ebc8ad08f9a5a2f2ec2d5552e90064953af`; regressions: `64a5588ba67a4a29bb6e5e2e667e9e71712e9e65` and `1212d2cdb3c4edec98fcfb49f0698fedbf0b8d8e`. Detailed plan: [Stage 862](development/862-stage-test262-early-negative-phase.md).
