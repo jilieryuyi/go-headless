@@ -7540,3 +7540,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Exact-head Actions status pending; CI queue/failure does not block subsequent work.
 - Regression test: [d81cc6e](https://github.com/jilieryuyi/go-headless/commit/d81cc6e3ff9131cc535b96c373cdf0c80e968033).
 - Detailed plan: [795-stage-navigation-failure-isolation.md](development/795-stage-navigation-failure-isolation.md).
+
+### Stage 795 verification update
+
+- Regression test commit [d81cc6e](https://github.com/jilieryuyi/go-headless/commit/d81cc6e3ff9131cc535b96c373cdf0c80e968033); test is `TestPageFailedSupersedingNavigationPreservesCommittedPage` in root `page_test.go`.
+- Exact regression-head Actions run [50557327281](https://github.com/jilieryuyi/go-headless/actions/runs/50557327281) is queued; master-plan commit run [50557353491](https://github.com/jilieryuyi/go-headless/actions/runs/50557353491) is queued.
+- No local Go focused/race/full tests or vet have been run; no passing result is claimed.
+- Detailed archive: [795-stage-navigation-failure-isolation.md](development/795-stage-navigation-failure-isolation.md).
