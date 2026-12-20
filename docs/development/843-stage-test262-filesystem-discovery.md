@@ -1,6 +1,6 @@
 # Stage 843 — Test262 filesystem discovery and harness boundary
 
-**Status: plan archived; implementation in progress**
+**Status: implementation and colocated regression tests committed; local execution and exact-head CI verification pending**
 
 ## Goal
 
@@ -9,13 +9,13 @@ Discover real JavaScript test files from an explicitly supplied, locally availab
 ## Work items
 
 - [x] Archive this stage before implementation.
-- [ ] Add an fs.FS-based discovery API rooted at the upstream Test262 test/ directory.
-- [ ] Recursively discover .js test files in stable slash-separated path order.
-- [ ] Exclude the harness/ subtree from test cases; harness sources remain explicit caller-provided includes.
-- [ ] Preserve relative suite paths as stable case IDs and pass source through the existing scheduler.
-- [ ] Return contextual errors for unreadable files, malformed metadata, and invalid roots.
-- [ ] Add colocated tests for nested discovery, deterministic ordering, harness exclusion, unsupported cases, malformed frontmatter, and filesystem errors.
-- [ ] Document that discovery requires a caller-supplied Test262 checkout and never downloads or executes tests.
+- [x] Add an fs.FS-based discovery API rooted at the upstream Test262 test/ directory.
+- [x] Recursively discover .js test files in stable slash-separated path order.
+- [x] Exclude the harness/ subtree from test cases; harness sources remain explicit caller-provided includes.
+- [x] Preserve relative suite paths as stable case IDs and pass source through the existing scheduler.
+- [x] Return contextual errors for unreadable files, malformed metadata, and invalid roots.
+- [x] Add colocated tests for nested discovery, deterministic ordering, harness exclusion, unsupported cases, malformed frontmatter, and filesystem errors.
+- [x] Document that discovery requires a caller-supplied Test262 checkout and never downloads or executes tests.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 
 ## Design constraints
