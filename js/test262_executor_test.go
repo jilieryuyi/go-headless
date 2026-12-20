@@ -504,3 +504,17 @@ func TestExecuteTest262EarlyNegativeUsesStructuredCompilerDiagnostic(t *testing.
 		t.Fatalf("early negative without a compiler error = %#v, want FAIL", got)
 	}
 }
+
+
+func TestExecuteTest262RejectsConflictingStrictnessFlags(t *testing.T) {
+	for _, flags := range [][]string{
+		{"onlyStrict", "noStrict"},
+		{"noStrict", "onlyStrict"},
+	} {
+		tc := readyTest262Case("language/strict/conflicting-flags.js", `this === globalThis;`, test262Metadata{Flags: flags})
+		got := executeTest262Case(tc, test262ExecutionOptions{})
+		if got.Status != test262Unsupported || got.Reason != "conflicting strictness flags: onlyStrict and noStrict" {
+			t.Fatalf("flags %v execution = %#v, want UNSUPPORTED conflict", flags, got)
+		}
+	}
+}
