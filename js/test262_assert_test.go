@@ -231,3 +231,27 @@ func TestTest262BuiltinAssertCompareArrayDiagnostics(t *testing.T) {
 		})
 	}
 }
+
+
+func TestTest262BuiltinAssertThrowsDiagnostics(t *testing.T) {
+	cases := []struct {
+		name string
+		source string
+		want string
+	}{
+		{name: "primitiveThrown", source: "assert.throws(TypeError, function () { throw 1; });", want: "Thrown value was not an object!"},
+		{name: "differentConstructorNames", source: "assert.throws(TypeError, function () { throw new RangeError(); });", want: "Expected a TypeError but got a RangeError"},
+		{name: "sameConstructorName", source: "var First = function SameError() {}; var Second = function SameError() {}; assert.throws(Second, function () { throw new First(); });", want: "different error constructor with the same name"},
+		{name: "noThrow", source: "assert.throws(TypeError, function () {});", want: "Expected a TypeError to be thrown but no exception was thrown at all"},
+		{name: "customMessage", source: "assert.throws(TypeError, function () { throw new RangeError(); }, 'custom context');", want: "custom context Expected a TypeError but got a RangeError"},
+		{name: "invalidArguments", source: "assert.throws(TypeError, 1);", want: "assert.throws requires two arguments: the error constructor and a function to run"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := runTest262Assert(t, tc.source)
+			if got.Status != test262Failed || !containsTest262Text(got.Reason, tc.want) {
+				t.Fatalf("expected failure containing %q, got %#v", tc.want, got)
+			}
+		})
+	}
+}
