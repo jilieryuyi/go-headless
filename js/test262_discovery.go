@@ -3,7 +3,6 @@ package goja
 import (
 	"fmt"
 	"io/fs"
-	"path"
 	"sort"
 	"strings"
 )
@@ -35,10 +34,11 @@ func discoverTest262Cases(fsys fs.FS, root string, options test262ScheduleOption
 		if filePath == root {
 			return nil
 		}
-		rel, err := path.Rel(root, filePath)
-		if err != nil {
-			return fmt.Errorf("relative Test262 path %q: %w", filePath, err)
+		prefix := root + "/"
+		if root == "." {
+			prefix = "./"
 		}
+		rel := strings.TrimPrefix(filePath, prefix)
 		if entry.IsDir() {
 			if rel == "harness" {
 				return fs.SkipDir
