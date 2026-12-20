@@ -27,12 +27,15 @@ assert.compareArray([1, NaN, -0], [1, NaN, -0]);
 func TestTest262BuiltinAssertFailsOnMismatches(t *testing.T) {
 	cases := map[string]string{
 		"assert": "assert(false, 'condition failed');",
+		"assertTruthy": "assert(1, 'assert requires literal true');",
 		"sameValue": "assert.sameValue(0, -0);",
 		"notSameValue": "assert.notSameValue(NaN, NaN);",
 		"throwsNoThrow": "assert.throws(TypeError, function () {});",
 		"throwsWrongType": "assert.throws(TypeError, function () { throw new RangeError(); });",
 		"arrayLength": "assert.compareArray([1], [1, 2]);",
 		"arrayElement": "assert.compareArray([1, 2], [1, 3]);",
+		"arrayPrimitive": "assert.compareArray('ab', ['a', 'b']);",
+		"throwsSubclass": "function Derived() {} Derived.prototype = Object.create(TypeError.prototype); Derived.prototype.constructor = Derived; assert.throws(TypeError, function () { throw new Derived(); });",
 	}
 	for name, source := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -105,6 +108,8 @@ assert.sameValue(assert.throwsInstanceOf(function () { throw derived; }, Derived
 
 var returned = assert.throws(TypeError, function () { throw new TypeError("returned"); });
 assert.sameValue(returned.message, "returned");
+var derivedReturned = assert.throws(DerivedError, function () { throw derived; });
+assert.sameValue(derivedReturned, derived);
 `
 	if got := runTest262Assert(t, source); got.Status != test262Passed {
 		t.Fatalf("throw assertions should accept exact values and compatible instances: %#v", got)
@@ -145,5 +150,20 @@ func TestTest262BuiltinAssertThrowAssertionsRejectInvalidArguments(t *testing.T)
 				t.Fatalf("invalid throw assertion arguments must fail, got %#v", got)
 			}
 		})
+	}
+}
+
+func TestTest262BuiltinAssertUtilityHelpers(t *testing.T) {
+	source := `
+assert.sameValue(isNegativeZero(-0), true);
+assert.sameValue(isNegativeZero(0), false);
+assert.sameValue(isPrimitive(null), true);
+assert.sameValue(isPrimitive(function () {}), false);
+assert.sameValue(compareArray([1, NaN, -0], [1, NaN, -0]), true);
+assert.sameValue(compareArray([1], [1, 2]), false);
+assert.sameValue(compareArray.format([1, 2]), "[1, 2]");
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("Test262 assertion utility helpers should behave as expected: %#v", got)
 	}
 }
