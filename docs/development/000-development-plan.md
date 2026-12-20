@@ -7886,3 +7886,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Keep add() and remove() zero-argument calls valid and preserve toggle(token, undefined) behavior.
 - [ ] Add Page.Eval regressions in root page_test.go; verify missing arguments fail before mutation.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+
+### Stage 821 implementation checkpoint
+
+- [x] Plan archived in 821-stage-javascript-domtokenlist-required-arguments.md.
+- [x] Require arguments for contains/token, toggle/token, item/index, and replace/token+newToken; missing arguments throw JavaScript TypeError.
+- [x] Preserve zero-argument add/remove and toggle(token, undefined) behavior.
+- [x] Add Page.Eval regression coverage in root page_test.go.
+- Regression test commit: 9d83da9a5ae84ed09a3b217396a043f3ffc45345.
+- Bridge fix commit: b42e69025508170fd86606cbc612bd555b037b37.
+- Verification pending; CI remains non-blocking.
