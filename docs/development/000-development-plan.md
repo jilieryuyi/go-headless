@@ -7932,3 +7932,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Regression test commit: a33d1b039dcdc321e9e8fa5c705caf34f47f9cab.
 - Bridge fix commit: c65382dd4801e8e6f9db774a54f96fd425f18998.
 - Verification pending; CI remains non-blocking.
+
+### Stage 824 — JavaScript Element child-node argument type safety
+
+- [ ] Plan archived in 824-stage-javascript-element-child-argument-types.md.
+- [ ] Validate appendChild/removeChild values as bridge-backed Element references and throw TypeError for null/undefined/primitives/foreign objects.
+- [ ] Verify invalid values do not mutate DOM or emit OnChange; preserve valid child operations and identity.
+- [ ] Add Page.Eval regressions in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
