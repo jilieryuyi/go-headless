@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jilieryuyi/go-headless/js"
+	js "github.com/jilieryuyi/go-headless/js"
 )
 
 // Stage 835: a bridge must only resolve host objects it created itself.
