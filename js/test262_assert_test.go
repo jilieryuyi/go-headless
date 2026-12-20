@@ -56,10 +56,10 @@ func TestTest262BuiltinAssertRejectsInvalidThrowsArguments(t *testing.T) {
 	}
 }
 
-func TestTest262BuiltinAssertOnlyLoadsWhenRequested(t *testing.T) {
-	tc := readyTest262Case("no-assert.js", "assert(true);", test262Metadata{})
-	if got := executeTest262Case(tc, test262ExecutionOptions{}); got.Status != test262Failed {
-		t.Fatalf("assert include must not be injected implicitly: %#v", got)
+func TestTest262BuiltinAssertIsImplicitBaseline(t *testing.T) {
+	tc := readyTest262Case("baseline-assert.js", "assert(true); assert.sameValue(1, 1);", test262Metadata{})
+	if got := executeTest262Case(tc, test262ExecutionOptions{}); got.Status != test262Passed {
+		t.Fatalf("ordinary non-raw test should receive baseline assert.js: %#v", got)
 	}
 }
 
