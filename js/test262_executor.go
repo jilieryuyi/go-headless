@@ -103,6 +103,10 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 	}
 
 	runtime := New()
+	if err := installTest262Host(runtime); err != nil {
+		result.Reason = "install Test262 host: " + err.Error()
+		return result
+	}
 	_, err = runtime.RunProgram(program)
 	if negative != nil && negative.Phase == "runtime" {
 		if err == nil {
