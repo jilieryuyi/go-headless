@@ -9,6 +9,7 @@ import (
 	"io"
 	"math/big"
 	"net/http"
+	"net/url"
 	"net/http/httptest"
 	"strings"
 	"sync"
@@ -3115,4 +3116,50 @@ func TestPageOnRequestTLSSnapshotsAreIsolated(t *testing.T) {
 	if got := originalResponse.TLS.VerifiedChains[0][0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 { t.Errorf("transport verified certificate serial = %v", got) }
 	if got := string(originalResponse.TLS.TLSUnique); got != "original-unique" { t.Errorf("transport TLSUnique = %q", got) }
 	if got := string(originalResponse.TLS.SignedCertificateTimestamps[0]); got != "original-sct" { t.Errorf("transport SCT = %q", got) }
+}
+
+// Stage 807: mutable request metadata is isolated between OnRequest observers.
+func TestPageOnRequestRequestMetadataSnapshotsAreIsolated(t *testing.T) {
+	var originalRequest *http.Request
+	transport := pageTestRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		request.TransferEncoding = []string{"chunked"}
+		request.Form = url.Values{"query": []string{"original-form"}}
+		request.PostForm = url.Values{"body": []string{"original-post-form"}}
+		originalRequest = request
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Status: "200 OK",
+			Header: make(http.Header),
+			Body: io.NopCloser(strings.NewReader(`<html><head><title>request metadata</title></head><body>ok</body></html>`)),
+			ContentLength: -1,
+			Request: request,
+		}, nil
+	})
+	browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var firstRequest *http.Request
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		firstRequest = request
+		request.TransferEncoding[0] = "identity"
+		request.Form["query"][0] = "mutated-form"
+		request.Form["new"] = []string{"observer-only"}
+		request.PostForm["body"][0] = "mutated-post-form"
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request == firstRequest { t.Error("observers share the same request pointer") }
+		if len(request.TransferEncoding) != 1 || request.TransferEncoding[0] != "chunked" { t.Errorf("second observer TransferEncoding = %v", request.TransferEncoding) }
+		if got := request.Form.Get("query"); got != "original-form" { t.Errorf("second observer Form query = %q", got) }
+		if _, ok := request.Form["new"]; ok { t.Error("second observer saw Form key added by first observer") }
+		if got := request.PostForm.Get("body"); got != "original-post-form" { t.Errorf("second observer PostForm body = %q", got) }
+	})
+
+	if err := page.Navigate(context.Background(), "http://request-snapshot.test/metadata"); err != nil { t.Fatalf("Navigate: %v", err) }
+	if originalRequest == nil { t.Fatal("transport request was not captured") }
+	if len(originalRequest.TransferEncoding) != 1 || originalRequest.TransferEncoding[0] != "chunked" { t.Errorf("transport TransferEncoding = %v", originalRequest.TransferEncoding) }
+	if got := originalRequest.Form.Get("query"); got != "original-form" { t.Errorf("transport Form query = %q", got) }
+	if got := originalRequest.PostForm.Get("body"); got != "original-post-form" { t.Errorf("transport PostForm body = %q", got) }
 }
