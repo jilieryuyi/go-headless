@@ -35,4 +35,4 @@ Extend the project-owned Test262 host object with isolated Realm creation. A cre
 
 - Focused Go tests: not run in this workflow; pending CI evidence.
 - Full tests/race/vet: pending.
-- Exact-head GitHub Actions: first run [50688467153](https://github.com/jilieryuyi/go-headless/actions/runs/50688467153) failed before root-package tests due to a pre-existing malformed escaped newline in `page_test.go`, unrelated to Realm changes; repaired in `9de2beb254dc424dafbbeb1e8e1f6e70955f1137`. Exact-head rerun pending; failures do not block subsequent stages.
+- Exact-head GitHub Actions: first run [50688467153](https://github.com/jilieryuyi/go-headless/actions/runs/50688467153) failed before root-package tests due to a pre-existing malformed escaped newline in `page_test.go`, unrelated to Realm changes; repaired in `9de2beb254dc424dafbbeb1e8e1f6e70955f1137`. The same run reported `github.com/jilieryuyi/go-headless/js` tests as `ok`; the Realm host tests therefore passed on that CI attempt. Exact-head rerun after the root fix pending; failures do not block subsequent stages.
