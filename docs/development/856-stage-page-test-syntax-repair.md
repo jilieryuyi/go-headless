@@ -1,6 +1,6 @@
 # Stage 856 — Repair remaining malformed Page test declaration
 
-**Status: plan archived; implementation in progress**
+**Status: syntax repair committed; exact-head verification pending**
 
 ## Context
 
@@ -15,9 +15,9 @@ Inspection identifies a literal escaped newline embedded in a line comment immed
 ## Goals and acceptance criteria
 
 - [x] Archive this focused plan before changing implementation/tests.
-- [ ] Inspect the affected source range and search for other malformed escaped-newline test declarations.
-- [ ] Replace the literal escaped newline with a real source newline without changing test behavior.
-- [ ] Keep the regression in root `page_test.go`, beside `page.go`.
+- [x] Inspect the affected source range and search for other malformed escaped-newline test declarations; no remaining `\\nfunc TestPage` declarations were found in `page_test.go`.
+- [x] Replace the literal escaped newline with a real source newline without changing test behavior.
+- [x] Keep the regression in root `page_test.go`, beside `page.go`.
 - [ ] Update the development plan and roadmap with the fix and exact-head CI evidence.
 - [ ] Confirm the root package compiles and full `CGO_ENABLED=0 go test ./...` / `go vet ./...` on the exact follow-up head; CI remains non-blocking.
 
@@ -31,5 +31,7 @@ Inspection identifies a literal escaped newline embedded in a line comment immed
 ## Progress
 
 - Base HEAD: `ae2a3b165157bbdedf6b4b027e043f56035167a7`.
+- Fix commit: `d6e6408a45263344ecba3b31867089e245ed72fc` (`test: repair malformed Page lifecycle test declaration`).
 - Actions run [50688717890](https://github.com/jilieryuyi/go-headless/actions/runs/50688717890): Ubuntu and Windows failed at Go parser setup with the diagnostic above; macOS was still running when inspected. The JS package and its subpackages passed on the two completed platforms.
-- Local Go toolchain is not available through this GitHub editing workflow; verification will be recorded from exact-head Actions.
+- The malformed line now has a real newline between the comment and function declaration; no other escaped-newline `TestPage` declaration remains in the file.
+- Local Go toolchain is not available through this GitHub editing workflow; exact-head Actions verification is pending.
