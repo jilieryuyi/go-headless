@@ -10271,3 +10271,6 @@ Stage 859 latest fix: `TestCSSDirAutoLiveCommentAndNonElementBoundaries` now det
 
 
 Latest validation: JS package tests passed in run [50690684165](https://github.com/jilieryuyi/go-headless/actions/runs/50690684165), including Stage 860 classifier regressions. Root CSS tests still exposed fixture ordering and attached-node ownership defects; corrected in c261fdf79f0e22c680277b0e15a64845dcc7dd07. Exact-head verification pending.
+
+
+Stage 859 follow-up: `TestCSSDirAutoLiveSpecialElementScanExclusions` had attached-node moves when testing bdi/script/style/textarea scan boundaries. These are now explicitly detached before reordering (d87226a7cdce65cfb922403ad069b67). Exact-head CI pending.
