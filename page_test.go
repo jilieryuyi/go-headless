@@ -3277,11 +3277,14 @@ func TestPageOnRequestReentrantNavigationSupersedesDispatch(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 
 	var events []string
-	var navigateOnce sync.Once
+	didReenter := false
 	var nestedErr error
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		events = append(events, "first:"+request.URL.Path)
-		navigateOnce.Do(func() { nestedErr = page.Navigate(context.Background(), server.URL+"/new") })
+		if !didReenter {
+			didReenter = true
+			nestedErr = page.Navigate(context.Background(), server.URL+"/new")
+		}
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		events = append(events, "second:"+request.URL.Path)
