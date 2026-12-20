@@ -10354,3 +10354,12 @@ Regression tests: `b8cf93ced1908cdf3b53e6c0aff9444f9a300a82`. Existing executor 
 - [ ] Run focused JS tests and verify exact-head CI.
 
 Test commit: `8442c0d54ba4ba762191d1b888d29002c9789d4a`. Production executor unchanged. Detailed plan: [Stage 868](development/868-stage-test262-default-and-directive-strictness.md).
+
+
+## Stage 869 — Align core Test262 assertion semantics
+
+**Status: implementation and colocated regressions committed; exact-head verification pending.**
+
+The built-in synchronous `assert.js` subset now requires literal `true` for callable `assert`, checks exact thrown-object constructor identity in `assert.throws`, rejects primitive `compareArray` arguments, and exposes bounded `compareArray`, `isNegativeZero`, and `isPrimitive` helpers. Prototype-chain checks remain available through the project-specific `assert.throwsInstanceOf`. This is a targeted alignment with upstream harness behavior, not full harness compatibility.
+
+Detailed plan: [Stage 869](development/869-stage-test262-assertion-semantics.md).
