@@ -1,0 +1,22 @@
+# Test262 integration notes
+
+The engine's conformance work is tracked in the development records under `docs/development/`.
+
+## Upstream reference
+
+- Project: https://github.com/tc39/test262
+- Pinned reference revision: `2d7b22ad527737bf5017469aacffb5fa7ba19c60`
+- Revision date: 2026-12-18
+
+This directory does not currently vendor upstream Test262 test files. The local smoke probes and metadata parser are project-authored. Do not describe them as official Test262 tests or as proof of Test262 compliance.
+
+## Current support boundary
+
+- `js/test262_metadata.go` extracts a deliberately limited subset of frontmatter: description, features, flags, includes, and negative phase/type.
+- It preserves the JavaScript body as text and does not execute it.
+- The parser is not a general YAML parser. Metadata fields outside the supported subset are ignored.
+- `classifyTest262` compares requirements against caller-supplied capability maps. An empty or missing capability entry is unsupported.
+- Negative phases are metadata only. Expected parse/resolution/runtime errors are not yet executed or asserted.
+- Includes are not loaded or evaluated by this stage.
+
+Before importing upstream test files, preserve their source paths and copyright/license headers and review their associated Test262 license and harness requirements. Keep the upstream revision pin explicit when updating fixtures.
