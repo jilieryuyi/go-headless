@@ -9753,11 +9753,18 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 819 — No-op DOM mutations and DOMTokenList semantics
 
-**Status: planned**
+**Status: implementation and regression tests committed; verification pending**
 
-- [ ] Avoid notifications for unchanged text and innerHTML values.
-- [ ] Avoid DOMTokenList rewrites for semantic no-op Add/Remove/Toggle/Replace calls.
-- [ ] Preserve class formatting on no-op token operations; validate invalid batches atomically.
-- [ ] Verify real changes notify exactly once and invalid operations never notify.
+- [x] Avoid notifications for unchanged text and innerHTML values.
+- [x] Avoid DOMTokenList rewrites for semantic no-op Add/Remove/Toggle/Replace calls.
+- [x] Preserve class formatting on no-op token operations; validate invalid batches atomically.
+- [x] Verify real changes notify exactly once and invalid operations never notify.
 - [ ] Keep tests in root page_test.go; CI remains non-blocking.
 - Detailed plan: [819-stage-noop-dom-mutations-and-token-list.md](development/819-stage-noop-dom-mutations-and-token-list.md).
+
+
+### Stage 819 implementation checkpoint
+
+- Tests: [31b6ff1](https://github.com/jilieryuyi/go-headless/commit/31b6ff1d1803c47979aaf513946dee6e531c9a90); production fix: [e5da9bf](https://github.com/jilieryuyi/go-headless/commit/e5da9bf3406321ffe05f7e27b2400a4e3f9f56e0).
+- Tests cover no-op and real text/innerHTML changes, class token no-ops, formatting preservation, and invalid batch atomicity.
+- Verification pending; CI remains non-blocking.
