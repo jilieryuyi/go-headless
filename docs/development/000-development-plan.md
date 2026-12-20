@@ -7876,3 +7876,5 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - Bridge commit: 4cd04ef637a23ba3892a94086395cef2b04f5fd1.
 - Test commits: 72e654b2da6e9b2f075128105ed4171b4dfb47c6 and 4d9dfaab8c22191b7bd9defe9cd9bb4b4551abcb.
 - Verification pending; CI remains non-blocking.
+
+- Stage 820 follow-up: `classList.toggle(token, undefined)` treats undefined as omitted force; fix b9c9b86376bd6558f1eb814ddd2561511ab2c467, test 0a8bc4b23509fec81382b0600a3adefd4446c88b.
