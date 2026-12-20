@@ -10055,7 +10055,21 @@ Detailed record: [Stage 837 — Promise job checkpoint and browser task boundary
 
 Detailed record: [Stage 838 — ECMAScript conformance smoke harness](development/838-stage-ecmascript-conformance-smoke-harness.md).
 
-**Next:** Stage 839 adds Test262 metadata parsing and feature/flag filtering, preserving explicit skip reasons and avoiding unsupported-test false positives.
+## Stage 839 — Test262 frontmatter metadata and capability filtering
+
+**Status: parser, classifier and regression tests committed; execution pending**
+
+- [x] Confirm official Test262 frontmatter delimiters and common metadata fields against the pinned upstream revision.
+- [x] Parse description, features, flags, includes, and negative phase/type without executing source.
+- [x] Classify unsupported feature/flag/include requirements with explicit reasons.
+- [x] Reject missing/incomplete frontmatter and unsupported negative phases.
+- [x] Document the parser's limited YAML subset and the absence of include/module/async execution.
+- [ ] Run focused JS tests and review real-world frontmatter edge cases.
+- [ ] Add an execution scheduler with PASS/FAIL/UNSUPPORTED/SKIP results in a later stage.
+
+Detailed record: [Stage 839 — Test262 frontmatter and capability filtering](development/839-stage-test262-frontmatter-and-capability-filtering.md).
+
+**Next:** Stage 840 builds a metadata-driven test-case scheduler with explicit expected-negative handling, while keeping actual execution disabled for requirements the runtime cannot yet satisfy.
 
 ## Stage 831 — JavaScript runtime API and ownership audit
 
