@@ -8061,3 +8061,14 @@ The repository-local `js/` engine is a first-class, independently maintained wor
 - [ ] Stage 841 — Build the first reproducible Test262 case execution harness: discover pinned suite files, resolve includes and harness prelude, execute isolated cases, and classify parse/resolution/runtime negative tests without false passes.
 
 Stage 840 exact implementation and test changes are recorded in [840-stage-test262-yaml-frontmatter-parser.md](840-stage-test262-yaml-frontmatter-parser.md). Test execution and exact-head CI evidence remain pending; CI does not gate Stage 841 planning or implementation.
+
+
+### Stage 841 — Bounded synchronous Test262 execution adapter
+
+- [x] Archive the Stage 841 scope before implementation.
+- [x] Execute READY classic scripts in isolated Runtime instances.
+- [x] Apply onlyStrict/noStrict compilation modes and explicit harness include sources.
+- [x] Validate parse/runtime negative error names; unsupported async/module/resolution cases remain explicit.
+- [x] Add colocated executor regression tests in js/test262_executor_test.go.
+- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
+- Detailed plan: [841-stage-test262-synchronous-execution.md](841-stage-test262-synchronous-execution.md).
