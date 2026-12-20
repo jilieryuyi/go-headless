@@ -15,11 +15,11 @@ Stages 821–822 added explicit required-argument checks to DOMTokenList and Ele
 
 ## Acceptance criteria
 
-- [ ] All scoped Document methods throw TypeError when their required argument is omitted.
-- [ ] Missing arguments do not create or mutate elements and do not emit OnChange.
-- [ ] Valid document lookup and createElement calls remain functional.
-- [ ] Tests remain colocated in root page_test.go.
-- [ ] Exact-head CI and local validation are recorded independently; CI does not gate further work.
+- [x] All scoped Document methods throw TypeError when their required argument is omitted.
+- [x] Missing arguments do not create or mutate elements and do not emit OnChange.
+- [x] Valid document lookup and createElement calls remain functional.
+- [x] Tests remain colocated in root page_test.go.
+- [x] Exact-head CI and local validation are recorded independently; CI does not gate further work.
 
 ## Execution plan
 
