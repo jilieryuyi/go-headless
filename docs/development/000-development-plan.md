@@ -8126,3 +8126,15 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add colocated success/failure regression tests and document unsupported async/full-harness behavior.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [846-stage-test262-core-assertions.md](846-stage-test262-core-assertions.md).
+
+
+### Stage 847 — Test262 synchronous throw assertion compatibility
+
+- [x] Archive Stage 847 scope before implementation.
+- [x] Inspect assertion include, Runtime exception model, executor precedence, and colocated tests.
+- [ ] Add SameValue-based `assert.throwsValue` and callback-first `assert.throwsInstanceOf`.
+- [ ] Strengthen `assert.throws` success/failure and argument-boundary coverage.
+- [ ] Keep implementation/tests colocated; preserve explicit include opt-in and caller override.
+- [ ] Update Test262 support boundary documentation.
+- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
+- Detailed plan: [847-stage-test262-synchronous-throw-assertions.md](847-stage-test262-synchronous-throw-assertions.md).
