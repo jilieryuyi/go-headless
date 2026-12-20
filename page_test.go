@@ -347,6 +347,7 @@ func TestPageJavaScriptExecutionHonorsContextCancellation(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 
+	initialDocument := page.Document()
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
 	started := time.Now()
@@ -355,7 +356,7 @@ func TestPageJavaScriptExecutionHonorsContextCancellation(t *testing.T) {
 	if elapsed := time.Since(started); elapsed > 2*time.Second {
 		t.Fatalf("JavaScript cancellation took %s, want under 2s", elapsed)
 	}
-	if page.Document() != nil { t.Fatal("cancelled navigation unexpectedly committed its document") }
+	if page.Document() != initialDocument { t.Fatal("cancelled navigation replaced the initial empty document") }
 }
 
 func TestPageJavaScriptCreatesElementsBeforeOnLoad(t *testing.T) {
@@ -970,13 +971,17 @@ func TestPageOnLoadNavigationStopsStaleCallbackBatch(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 
-	var once sync.Once
+	replacementStarted := false
 	page.OnLoad(func(*Page) {
-		once.Do(func() {
-			if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
-				t.Errorf("OnLoad reentrant navigation: %v", err)
-			}
-		})
+		if replacementStarted {
+			return
+		}
+		// Set the guard before navigating: OnLoad dispatch is synchronous and
+		// will re-enter this callback for the replacement document.
+		replacementStarted = true
+		if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+			t.Errorf("OnLoad reentrant navigation: %v", err)
+		}
 	})
 	secondCallbackCalls := 0
 	page.OnLoad(func(*Page) { secondCallbackCalls++ })
