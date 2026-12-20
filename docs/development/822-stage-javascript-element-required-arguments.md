@@ -1,6 +1,6 @@
 # Stage 822 — JavaScript Element method required-argument semantics
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 ## Context
 
@@ -32,3 +32,11 @@ Stage 821 corrected required-argument handling for JavaScript DOMTokenList metho
 ## Progress log
 
 - 2026-12-20: Audited `javascript.go`; Element bridge methods currently read required parameters without checking call arity. `Element.remove()` is intentionally argument-free.
+
+
+## Implementation checkpoint
+
+- Regression tests: [ea63f67](https://github.com/jilieryuyi/go-headless/commit/ea63f67ca2fc1685633ec13b09972e6b9307e517) in root page_test.go.
+- JavaScript bridge fix: [1623469](https://github.com/jilieryuyi/go-headless/commit/162346959f953918d655dc20b396be66946b9515) in javascript.go.
+- Tests cover missing arguments for all scoped Element methods, no mutation/notifications on rejected calls, and valid zero-argument Element.remove().
+- Focused/full/race tests and vet have not yet been run locally; exact-head Actions verification pending. CI remains non-blocking.
