@@ -8304,6 +8304,6 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 862 — Support Test262 early-phase negative diagnostics
 
 - [x] Archive the Stage 862 plan before implementation: [862-stage-test262-early-negative-phase.md](862-stage-test262-early-negative-phase.md).
-- [ ] Classify `negative.phase: early` as supported and match it through structured compiler SyntaxError diagnostics.
-- [ ] Add colocated classifier/executor regressions and document the bounded diagnostic mapping.
+- [x] Classify `negative.phase: early` as supported and match it through structured compiler SyntaxError diagnostics.
+- [x] Add colocated classifier/executor regressions and document the bounded diagnostic mapping.
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
