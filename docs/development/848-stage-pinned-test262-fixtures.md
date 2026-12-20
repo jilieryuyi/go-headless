@@ -1,6 +1,6 @@
 # Stage 848 — Pinned Test262 fixture compatibility probes
 
-**Status: plan archived; fixture selection and implementation in progress**
+**Status: fixture integration implemented; Go/CI verification pending**
 
 ## Goal
 
@@ -16,12 +16,12 @@ Validate the current metadata/discovery/executor/assertion pipeline against a sm
 ## Scope and acceptance criteria
 
 - [x] Confirm the pinned revision and inspect existing discovery, harness loader, scheduler, executor, and README boundaries.
-- [ ] Select a small number of stable, classic-script upstream cases whose features are currently implemented.
-- [ ] Vendor selected fixture source under `js/test262/fixtures/<upstream-relative-path>`, preserving headers and path provenance.
-- [ ] Add fixture manifest with upstream revision, exact paths, include requirements, and expected support classification.
-- [ ] Add Go integration tests that discover fixtures through `fstest.MapFS` or `os.DirFS`, load only explicit includes, and assert actual PASS/FAIL/UNSUPPORTED results.
-- [ ] Keep tests beside Test262 implementation in `js/test262_fixture_test.go`.
-- [ ] Clearly distinguish upstream fixture probes from broad conformance evidence; unsupported features remain explicit.
+- [x] Select a small number of stable, classic-script upstream cases whose features are currently implemented.
+- [x] Vendor selected fixture source under `js/test262/fixtures/<upstream-relative-path>`, preserving headers and path provenance.
+- [x] Add fixture manifest with upstream revision, exact paths, include requirements, and expected support classification.
+- [x] Add Go integration tests that discover fixtures through `os.DirFS`, supply the bounded baseline assertion include, and assert actual PASS/FAIL/UNSUPPORTED results.
+- [x] Keep tests beside Test262 implementation in `js/test262_fixture_test.go`.
+- [x] Clearly distinguish upstream fixture probes from broad conformance evidence; unsupported features remain explicit.
 - [ ] Update README, master plan, and roadmap with exact fixture inventory and results.
 - [ ] Run focused/full/race/vet checks where execution is available; inspect exact-head CI separately. CI does not block further work.
 
