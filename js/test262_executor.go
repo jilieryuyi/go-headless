@@ -167,9 +167,37 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		return result
 	}
 
-	source := prelude.String() + tc.Source
-	program, err := Compile(tc.ID, source, strict)
 	negative := tc.Metadata.Negative
+	var preludeProgram *Program
+	if preludeSource := prelude.String(); preludeSource != "" {
+		preludeProgram, err = Compile(tc.ID+"<harness>", preludeSource, false)
+		if err != nil {
+			result.Reason = "compile harness failed: " + err.Error()
+			return result
+		}
+	}
+
+	runtime := New()
+	if err := installTest262Host(runtime); err != nil {
+		result.Reason = "install Test262 host: " + err.Error()
+		return result
+	}
+	var completion *test262AsyncCompletion
+	if async {
+		completion, err = installTest262Done(runtime)
+		if err != nil {
+			result.Reason = "install Test262 $DONE: " + err.Error()
+			return result
+		}
+	}
+	if preludeProgram != nil {
+		if _, err = runtime.RunProgram(preludeProgram); err != nil {
+			result.Reason = "execute harness failed: " + err.Error()
+			return result
+		}
+	}
+
+	program, err := Compile(tc.ID, tc.Source, strict)
 	if negative != nil && (negative.Phase == "parse" || negative.Phase == "early") {
 		if err == nil {
 			result.Reason = "expected parse error " + negative.Type + ", but compilation succeeded"
@@ -188,19 +216,6 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 		return result
 	}
 
-	runtime := New()
-	if err := installTest262Host(runtime); err != nil {
-		result.Reason = "install Test262 host: " + err.Error()
-		return result
-	}
-	var completion *test262AsyncCompletion
-	if async {
-		completion, err = installTest262Done(runtime)
-		if err != nil {
-			result.Reason = "install Test262 $DONE: " + err.Error()
-			return result
-		}
-	}
 	_, err = runtime.RunProgram(program)
 	if negative != nil && negative.Phase == "runtime" {
 		if err == nil {
