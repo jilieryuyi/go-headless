@@ -11,6 +11,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/url"
+	"net/textproto"
 	"strings"
 	"sync"
 
@@ -494,7 +495,7 @@ func cloneMultipartForm(form *multipart.Form) *multipart.Form {
 				continue
 			}
 			fileSnapshot := *file
-			fileSnapshot.Header = cloneHTTPHeader(http.Header(file.Header))
+			fileSnapshot.Header = textproto.MIMEHeader(cloneHTTPHeader(http.Header(file.Header)))
 			clonedFiles[i] = &fileSnapshot
 		}
 		cloned.File[key] = clonedFiles
