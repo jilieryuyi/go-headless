@@ -9860,3 +9860,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep Page.Eval tests in root page_test.go.
 - [ ] Focused/full/race tests and vet; GitHub Actions run 7221 is queued.
 - Regression tests: [9f645b3](https://github.com/jilieryuyi/go-headless/commit/9f645b3da5a7646dab698ef2e2b54c9cbd051be5); bridge fix: [540a4c8](https://github.com/jilieryuyi/go-headless/commit/540a4c84a44233ac2ce609044aac3c2b5edfce70).
+
+## Stage 825 — JavaScript Element prependChild and replaceChild bridge
+
+**Status: planned; implementation not started**
+
+- [ ] Expose Element.prependChild(child) and Element.replaceChild(newChild, oldChild).
+- [ ] Validate required arguments and bridge-backed Element values; preserve child return identity.
+- [ ] Verify tree order, direct-child checks, no mutation on failure, and OnChange counts.
+- [ ] Keep Page.Eval tests in root page_test.go; CI remains non-blocking.
+- Detailed plan: [825-stage-javascript-element-prepend-replace-child.md](development/825-stage-javascript-element-prepend-replace-child.md).
