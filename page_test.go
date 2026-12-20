@@ -3646,6 +3646,7 @@ func TestPageExternalScriptHTTPErrorPreservesPreviousDocument(t *testing.T) {
 // Stage 816: failed candidate scripts do not leak buffered DOM change notifications.
 func TestPageScriptFailureDoesNotNotifyCandidateChangesOrRunLaterScripts(t *testing.T) {
 	navigationCount := 0
+	lateScriptRequests := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
 		if request.URL.Path == "/missing.js" {
 			w.WriteHeader(http.StatusNotFound)
@@ -3653,6 +3654,7 @@ func TestPageScriptFailureDoesNotNotifyCandidateChangesOrRunLaterScripts(t *test
 			return
 		}
 		if request.URL.Path == "/late.js" {
+			lateScriptRequests++
 			_, _ = io.WriteString(w, "window.lateScriptRan = true;")
 			return
 		}
@@ -3685,4 +3687,5 @@ func TestPageScriptFailureDoesNotNotifyCandidateChangesOrRunLaterScripts(t *test
 	if got := page.Document().GetElementByID("target").TextContent(); got != "stable" { t.Fatalf("active document target = %q, want stable", got) }
 	if changeCalls != 0 { t.Fatalf("OnChange calls after failed candidate = %d, want 0", changeCalls) }
 	if loadCalls != 1 { t.Fatalf("OnLoad calls after failed candidate = %d, want 1", loadCalls) }
+	if lateScriptRequests != 0 { t.Fatalf("later external script requests = %d, want 0", lateScriptRequests) }
 }
