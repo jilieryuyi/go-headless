@@ -34,3 +34,7 @@ Stage 805 isolated response Trailer and TransferEncoding between OnRequest obser
 - Extended the regression to mutate peer certificate and verified-chain certificate serial numbers, confirming certificate objects are cloned rather than merely copying their pointer slices.
 - Follow-up test commit: 4f5e540fecf33a5da343cec4650449b98d0f0290 (root page_test.go).
 - Exact-head Actions lookup for 4f5e540fecf33a5da343cec4650449b98d0f0290 returned no runs; combined status has no checks. Local Go tests/race/vet remain unrun.
+
+### Formatting follow-up
+
+- Applied gofmt-compatible standard-library import ordering to the TLS regression test; commit aa30537ac23b82ec02fb342282caef85ae10e6d5.
