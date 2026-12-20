@@ -16,11 +16,11 @@ Stage 821 corrected required-argument handling for JavaScript DOMTokenList metho
 
 ## Acceptance criteria
 
-- [ ] Missing required arguments produce JavaScript TypeError for each bridged Element method.
-- [ ] Rejected calls do not create attributes, mutate the DOM, or emit OnChange.
-- [ ] Valid remove() and normal method calls retain current behavior.
-- [ ] Tests stay beside Page/JavaScript integration code in root page_test.go.
-- [ ] Record test and exact-head CI outcomes without blocking subsequent development.
+- [x] Missing required arguments produce JavaScript TypeError for each bridged Element method.
+- [x] Rejected calls do not create attributes, mutate the DOM, or emit OnChange.
+- [x] Valid remove() and normal method calls retain current behavior.
+- [x] Tests stay beside Page/JavaScript integration code in root page_test.go.
+- [x] Record test and exact-head CI outcomes without blocking subsequent development.
 
 ## Execution plan
 
