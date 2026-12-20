@@ -69,10 +69,10 @@ func TestExecuteTest262CaseLoadsDeclaredIncludes(t *testing.T) {
 
 func TestExecuteTest262CaseMarksMissingIncludesUnsupported(t *testing.T) {
 	tc := readyTest262Case("language/missing-include.js", "true;", test262Metadata{
-		Includes: []string{"assert.js"},
+		Includes: []string{"test262-helper.js"},
 	})
 	got := executeTest262Case(tc, test262ExecutionOptions{})
-	if got.Status != test262Unsupported || got.Reason != "unavailable harness include: assert.js" {
+	if got.Status != test262Unsupported || got.Reason != "unavailable harness include: test262-helper.js" {
 		t.Fatalf("missing include must be unsupported: %#v", got)
 	}
 }
