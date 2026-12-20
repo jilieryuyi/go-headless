@@ -1,6 +1,6 @@
 # Stage 797 — Rejected navigation intents do not supersede active navigation
 
-**Status: plan archived; regression implementation pending**
+**Status: regression test committed; exact-head verification pending**
 
 ## Context
 
@@ -42,3 +42,7 @@
 - Base HEAD: `97674d0b4a4c3bf9cf039d81a38392e3a234f47c`.
 - Stage 796 regression-head Actions run [50557468946](https://github.com/jilieryuyi/go-headless/actions/runs/50557468946) was queued at last check.
 - Local Go focused/race/full tests and vet are not available through the current connector path.
+
+- Regression test commit: [7ff0e05](https://github.com/jilieryuyi/go-headless/commit/7ff0e05620b79dcd095f66c73161d496ee9065e4).
+- Test verifies both unsupported scheme and malformed URL are rejected while the valid request later commits with exactly one OnRequest and one OnLoad callback.
+- Exact-head Actions status pending; local Go tests/race/vet remain unrun.
