@@ -8346,6 +8346,6 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 867 — Verify Test262 strictness execution modes
 
 - [x] Archive the Stage 867 plan before implementation: [867-stage-test262-strict-mode-execution.md](867-stage-test262-strict-mode-execution.md).
-- [ ] Add execution regressions proving onlyStrict and noStrict apply the expected JavaScript this-binding semantics.
-- [ ] Preserve default mode and Stage 864 conflict rejection; document the bounded strictness guarantee.
+- [x] Add execution regressions proving onlyStrict and noStrict apply the expected JavaScript this-binding semantics.
+- [x] Preserve default mode and Stage 864 conflict rejection; document the bounded strictness guarantee.
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
