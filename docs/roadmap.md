@@ -10186,3 +10186,12 @@ Detailed plan: [Stage 847 — Test262 synchronous throw assertion compatibility]
 Vendored two pinned, provenance-preserving upstream classic-script fixtures (`Error/name.js` and `Array/prototype/includes/samevaluezero.js`) and added `js/test262_fixture_test.go` to exercise discovery, scheduling, baseline assertion injection, and suite execution. Fixtures are not broad conformance evidence; Go test/race/vet and exact-head CI verification remain pending.
 
 Detailed plan: [Stage 848 — Pinned Test262 fixture compatibility probes](development/848-stage-pinned-test262-fixtures.md).
+
+
+## Stage 849 — Runtime negative-test Error identity
+
+**Status: plan archived; implementation in progress.**
+
+Runtime-negative Test262 checks will validate the thrown JavaScript Error object against the requested built-in constructor using prototype-chain instance semantics. Parse-negative checks remain separate because they validate compiler diagnostics, not thrown JavaScript objects.
+
+Detailed plan: [Stage 849 — Runtime negative-test Error identity](development/849-stage-runtime-negative-error-identity.md).
