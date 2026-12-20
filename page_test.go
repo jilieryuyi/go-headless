@@ -2126,3 +2126,82 @@ func TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle(t *
 		t.Fatalf("committed DOM mutation = %q, %v; want yes, true", got, ok)
 	}
 }
+
+
+// Stage 797: invalid navigation requests are rejected before they can
+// supersede a valid navigation that is already in flight.
+func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.T) {
+	validStarted := make(chan struct{})
+	releaseValid := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/valid" {
+			http.NotFound(w, r)
+			return
+		}
+		close(validStarted)
+		<-releaseValid
+		w.Header().Set("X-Page-Version", "valid")
+		_, _ = w.Write([]byte(`<html><head><title>valid navigation</title></head><body><div id="valid"></div></body></html>`))
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	requestCalls, loadCalls := 0, 0
+	page.OnRequest(func(*http.Request, *http.Response) { requestCalls++ })
+	page.OnLoad(func(*Page) { loadCalls++ })
+
+	validResult := make(chan error, 1)
+	go func() {
+		validResult <- page.Navigate(context.Background(), server.URL+"/valid")
+	}()
+	select {
+	case <-validStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("valid navigation request did not start")
+	}
+
+	if err := page.Navigate(context.Background(), "file:///tmp/not-supported.html"); err == nil || !strings.Contains(err.Error(), "unsupported URL scheme") {
+		t.Fatalf("unsupported-scheme Navigate error = %v, want validation error", err)
+	}
+	if err := page.Navigate(context.Background(), "http://[::1"); err == nil {
+		t.Fatal("malformed URL Navigate succeeded, want validation error")
+	}
+
+	close(releaseValid)
+	select {
+	case validErr := <-validResult:
+		if validErr != nil {
+			t.Fatalf("valid in-flight navigation was affected by rejected intents: %v", validErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("valid navigation did not finish after response release")
+	}
+
+	if got := page.URL(); got != server.URL+"/valid" {
+		t.Fatalf("committed URL = %q, want valid URL", got)
+	}
+	if got, err := page.Title(); err != nil || got != "valid navigation" {
+		t.Fatalf("committed title = %q, err = %v; want valid navigation", got, err)
+	}
+	if page.StatusCode() != http.StatusOK {
+		t.Fatalf("committed status = %d, want %d", page.StatusCode(), http.StatusOK)
+	}
+	if got := page.ResponseHeaders().Get("X-Page-Version"); got != "valid" {
+		t.Fatalf("committed response header = %q, want valid", got)
+	}
+	if page.Document().GetElementByID("valid") == nil {
+		t.Fatal("valid navigation Document was not committed")
+	}
+	if requestCalls != 1 || loadCalls != 1 {
+		t.Fatalf("valid navigation callbacks: OnRequest=%d OnLoad=%d, want 1 each", requestCalls, loadCalls)
+	}
+}
