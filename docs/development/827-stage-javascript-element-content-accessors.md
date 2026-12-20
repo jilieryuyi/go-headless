@@ -1,6 +1,6 @@
 # Stage 827 — JavaScript Element textContent and innerHTML accessors
 
-**Status: planned; implementation not started**
+**Status: implementation and regression tests committed; verification pending**
 
 ## Context
 
@@ -34,3 +34,11 @@ The Go Element API already implements TextContent/SetTextContent and InnerHTML/S
 ## Progress log
 
 - 2026-12-20: Confirmed Go Element content APIs exist in document.go; JavaScript bridge currently exposes neither property.
+
+
+## Implementation checkpoint
+
+- Regression test: [b90c86d](https://github.com/jilieryuyi/go-headless/commit/b90c86dac91dea2c1d68f49c2cd4f6053a2c99a6) in root page_test.go.
+- JavaScript bridge: [3254421](https://github.com/jilieryuyi/go-headless/commit/3254421228a8bfe80913687baaedb5d3ac0bfee5) in javascript.go.
+- Exposes textContent and innerHTML getters/setters using existing Go Element methods. Tests cover literal text escaping, parsed fragment markup, live query/children state, and no-op writes producing no additional OnChange.
+- Local focused/full/race tests and vet have not been run in this session. Exact-head Actions result pending; CI remains non-blocking.
