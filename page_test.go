@@ -2,6 +2,8 @@ package goheadless
 
 import (
 	"crypto/tls"
+	"crypto/x509"
+	"math/big"
 	"context"
 	"errors"
 	"fmt"
@@ -3064,6 +3066,8 @@ func TestPageOnRequestTLSSnapshotsAreIsolated(t *testing.T) {
 	transport := pageTestRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		state := &tls.ConnectionState{
 			ServerName: "original.example",
+			PeerCertificates: []*x509.Certificate{&x509.Certificate{SerialNumber: big.NewInt(1)}},
+			VerifiedChains: [][]*x509.Certificate{{&x509.Certificate{SerialNumber: big.NewInt(1)}}},
 			TLSUnique: []byte("original-unique"),
 			SignedCertificateTimestamps: [][]byte{[]byte("original-sct")},
 		}
@@ -3089,6 +3093,8 @@ func TestPageOnRequestTLSSnapshotsAreIsolated(t *testing.T) {
 	page.OnRequest(func(_ *http.Request, response *http.Response) {
 		firstTLS = response.TLS
 		response.TLS.ServerName = "mutated.example"
+		response.TLS.PeerCertificates[0].SerialNumber.SetInt64(2)
+		response.TLS.VerifiedChains[0][0].SerialNumber.SetInt64(3)
 		response.TLS.TLSUnique[0] = 'X'
 		response.TLS.SignedCertificateTimestamps[0][0] = 'X'
 	})
@@ -3096,6 +3102,8 @@ func TestPageOnRequestTLSSnapshotsAreIsolated(t *testing.T) {
 		if response.TLS == nil { t.Fatal("second observer TLS snapshot is nil") }
 		if response.TLS == firstTLS { t.Error("observers share the same TLS state pointer") }
 		if response.TLS.ServerName != "original.example" { t.Errorf("second observer ServerName = %q", response.TLS.ServerName) }
+		if got := response.TLS.PeerCertificates[0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 { t.Errorf("second observer peer certificate serial = %v", got) }
+		if got := response.TLS.VerifiedChains[0][0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 { t.Errorf("second observer verified certificate serial = %v", got) }
 		if got := string(response.TLS.TLSUnique); got != "original-unique" { t.Errorf("second observer TLSUnique = %q", got) }
 		if got := string(response.TLS.SignedCertificateTimestamps[0]); got != "original-sct" { t.Errorf("second observer SCT = %q", got) }
 	})
@@ -3103,6 +3111,8 @@ func TestPageOnRequestTLSSnapshotsAreIsolated(t *testing.T) {
 	if err := page.Navigate(context.Background(), "https://snapshot.test/tls"); err != nil { t.Fatalf("Navigate: %v", err) }
 	if originalResponse == nil || originalResponse.TLS == nil { t.Fatal("transport TLS state was not captured") }
 	if originalResponse.TLS.ServerName != "original.example" { t.Errorf("transport ServerName = %q", originalResponse.TLS.ServerName) }
+	if got := originalResponse.TLS.PeerCertificates[0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 { t.Errorf("transport peer certificate serial = %v", got) }
+	if got := originalResponse.TLS.VerifiedChains[0][0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 { t.Errorf("transport verified certificate serial = %v", got) }
 	if got := string(originalResponse.TLS.TLSUnique); got != "original-unique" { t.Errorf("transport TLSUnique = %q", got) }
 	if got := string(originalResponse.TLS.SignedCertificateTimestamps[0]); got != "original-sct" { t.Errorf("transport SCT = %q", got) }
 }
