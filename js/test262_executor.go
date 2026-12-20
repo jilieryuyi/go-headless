@@ -52,9 +52,9 @@ func installTest262Done(r *Runtime) (*test262AsyncCompletion, error) {
 	return completion, nil
 }
 
-// executeTest262Case runs one READY synchronous script in a fresh Runtime.
-// Module, async, resolution-negative and unavailable-harness cases remain
-// UNSUPPORTED until their respective host facilities are implemented.
+// executeTest262Case runs one READY classic script in a fresh Runtime.
+// Async cases are bounded to the $DONE protocol and the Runtime's existing
+// Promise-job checkpoint; modules and resolution-negative cases remain unsupported.
 func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions) test262ExecutionResult {
 	result := test262ExecutionResult{ID: tc.ID, Status: test262Failed}
 	if tc.Status != test262Ready {
