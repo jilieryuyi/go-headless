@@ -1,6 +1,6 @@
 # Stage 852 — Test262 default sta.js harness support
 
-**Status: plan archived; implementation in progress**
+**Status: implementation and colocated tests committed; verification pending**
 
 ## Goal
 
@@ -15,14 +15,14 @@ Add the small, pinned Test262 `sta.js` baseline required by ordinary test script
 
 ## Scope and acceptance criteria
 
-- [ ] Archive this plan before implementation.
-- [ ] Inspect the pinned `harness/sta.js` source and current built-in include resolution.
-- [ ] Add a project-maintained `sta.js` subset with `Test262Error`, `Test262Error.thrower`, and `$DONOTEVALUATE`.
-- [ ] Load baseline `sta.js` before baseline `assert.js` for ordinary non-raw tests.
-- [ ] Preserve caller-supplied `Includes["sta.js"]` precedence and avoid duplicate explicit loading.
-- [ ] Keep raw tests free of both baseline files and reject raw tests declaring includes.
-- [ ] Add colocated tests for constructor/call behavior, thrower, $DONOTEVALUATE, caller override, baseline order, and single evaluation.
-- [ ] Update Test262 support documentation and pinned fixture notes.
+- [x] Archive this plan before implementation.
+- [x] Inspect the pinned `harness/sta.js` source and current built-in include resolution.
+- [x] Add a project-maintained `sta.js` subset with `Test262Error`, `Test262Error.thrower`, and `$DONOTEVALUATE`.
+- [x] Load baseline `sta.js` before baseline `assert.js` for ordinary non-raw tests.
+- [x] Preserve caller-supplied `Includes["sta.js"]` precedence and avoid duplicate explicit loading.
+- [x] Keep raw tests free of both baseline files and reject raw tests declaring includes.
+- [x] Add colocated tests for constructor/call behavior, thrower, $DONOTEVALUATE, caller override, baseline order, and single evaluation.
+- [x] Update Test262 support documentation and pinned fixture notes.
 - [ ] Run focused/full/race/vet checks where available and inspect exact-head Actions separately. CI does not block subsequent work.
 
 ## Design constraints
@@ -35,3 +35,16 @@ Add the small, pinned Test262 `sta.js` baseline required by ordinary test script
 ## Verification record
 
 GitHub source edits do not execute Go commands. Record only actual Go command output or completed exact-head Actions results. Queued workflows are not passes.
+
+
+## Implementation progress
+
+- [x] Added the pinned `sta.js` helper subset with its BSD notice.
+- [x] Ordinary tests load `sta.js` before `assert.js`.
+- [x] Caller-provided `sta.js` overrides the built-in source; explicit baseline includes are not evaluated twice.
+- [x] Added colocated tests for `Test262Error`, `thrower`, `$DONOTEVALUATE`, caller override, ordering, and duplicate suppression.
+- [x] Updated Test262 and fixture documentation.
+
+## Verification record
+
+GitHub source edits do not execute Go commands. The exact-head Go Actions run and any local Go test/race/vet output will be recorded after the implementation commits. Queued workflows are not passes and do not block further independent work.
