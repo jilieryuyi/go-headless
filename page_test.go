@@ -3929,3 +3929,90 @@ func TestDOMTokenListInvalidBatchIsAtomic(t *testing.T) {
 	if got != original { t.Fatalf("class after invalid batch = %q, want %q", got, original) }
 	if changes != 0 { t.Fatalf("invalid token batches emitted %d changes, want 0", changes) }
 }
+
+// Stage 820: classList is a stable live view of the class attribute.
+func TestPageEvalClassListAndClassNameStaySynchronized(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="target" class="alpha"></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `
+		const el = document.getElementById("target");
+		const list = el.classList;
+		const stable = list === el.classList;
+		el.className = "beta gamma";
+		const reflected = list.contains("beta") && !list.contains("alpha") &&
+			el.getAttribute("class") === "beta gamma";
+		list.add("delta");
+		const added = el.className === "beta gamma delta" &&
+			el.getAttribute("class") === "beta gamma delta";
+		list.remove("gamma");
+		const removed = el.className === "beta delta";
+		list.toggle("epsilon");
+		const toggled = el.className === "beta delta epsilon";
+		stable && reflected && added && removed && toggled &&
+			list.length === 3 && list.item(0) === "beta";
+	`)
+	if err != nil { t.Fatalf("Eval classList synchronization: %v", err) }
+	if value != true { t.Fatalf("classList synchronization result = %#v, want true", value) }
+	if page.Document().QuerySelector("#target.beta.delta.epsilon") == nil {
+		t.Fatal("Go selector did not observe JavaScript classList mutations")
+	}
+}
+
+// Stage 820: id/class mutations are immediately reflected by selector APIs.
+func TestPageEvalAttributeMutationUpdatesSelectors(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="before" class="old"></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	value, err := page.Eval(context.Background(), `
+		const el = document.getElementById("before");
+		el.setAttribute("ID", "after");
+		el.setAttribute("CLASS", "fresh");
+		document.getElementById("after") === el &&
+			document.querySelector("#after.fresh") === el &&
+			document.querySelector("#before") === null &&
+			el.getAttribute("Id") === "after" &&
+			el.getAttribute("class") === "fresh";
+	`)
+	if err != nil { t.Fatalf("Eval attribute reflection: %v", err) }
+	if value != true { t.Fatalf("attribute reflection result = %#v, want true", value) }
+	if page.Document().GetElementByID("after") == nil || page.Document().QuerySelector("#after.fresh") == nil {
+		t.Fatal("Go selectors did not observe JavaScript attribute mutations")
+	}
+}
+
+// Stage 820: invalid attribute names must surface as JavaScript errors.
+func TestPageEvalInvalidSetAttributeReturnsError(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="target"></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	_, err = page.Eval(context.Background(), `document.getElementById("target").setAttribute("bad name", "value")`)
+	if err == nil { t.Fatal("invalid setAttribute unexpectedly succeeded") }
+	if page.Document().GetElementByID("target").HasAttribute("bad name") {
+		t.Fatal("invalid attribute was added despite JavaScript error")
+	}
+}
