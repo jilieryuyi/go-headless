@@ -9505,3 +9505,9 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Focused/full/race tests and vet pending; local Go execution unavailable through the current GitHub connector path.
 - [ ] Exact-head Actions verification pending. CI queue/failure does not block Stage 805.
 - Detailed plan: [804-stage-http-error-status-navigation.md](development/804-stage-http-error-status-navigation.md).
+
+
+### Stage 804 verification update
+
+- Regression test commit [d7ee588](https://github.com/jilieryuyi/go-headless/commit/d7ee5887533f5793f9b25cb62986899a079ba8ff); exact-head Actions run [50572260919](https://github.com/jilieryuyi/go-headless/actions/runs/50572260919) is queued (run 7053).
+- Local focused/full/race Go tests and vet remain unrun; no passing result is claimed. CI queue/failure does not block Stage 805.
