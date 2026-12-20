@@ -386,11 +386,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		p.navMu.Unlock()
 		if !current { return }
 
-		requestSnapshot := request.Clone(request.Context())
-		requestSnapshot.TransferEncoding = append([]string(nil), request.TransferEncoding...)
-		requestSnapshot.Form = cloneURLValues(request.Form)
-		requestSnapshot.PostForm = cloneURLValues(request.PostForm)
-		requestSnapshot.MultipartForm = cloneMultipartForm(request.MultipartForm)
+		requestSnapshot := cloneRequestSnapshot(request)
 		responseSnapshot := new(http.Response)
 		*responseSnapshot = *response
 		responseSnapshot.Request = requestSnapshot
@@ -442,13 +438,26 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 				if !current {
 					return
 				}
-				errorCallback(requestSnapshot, callbackErr)
+				errorCallback(cloneRequestSnapshot(requestSnapshot), callbackErr)
 			}
 		}
 		// Each observer owns its reader; reset the retained snapshot after the
 		// callback so reading or closing it never affects navigation or scripts.
 		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 	}
+}
+
+// cloneRequestSnapshot copies mutable request metadata for one observer.
+func cloneRequestSnapshot(request *http.Request) *http.Request {
+	if request == nil {
+		return nil
+	}
+	snapshot := request.Clone(request.Context())
+	snapshot.TransferEncoding = append([]string(nil), request.TransferEncoding...)
+	snapshot.Form = cloneURLValues(request.Form)
+	snapshot.PostForm = cloneURLValues(request.PostForm)
+	snapshot.MultipartForm = cloneMultipartForm(request.MultipartForm)
+	return snapshot
 }
 
 // cloneURLValues returns an independent copy of URL form values.
