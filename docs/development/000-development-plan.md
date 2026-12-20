@@ -7765,3 +7765,12 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] No production change required; existing callback-slice snapshot behavior satisfies the contract.
 - Regression test commit: 063e2ecce0f0a79bcd08439c19462ec765462246.
 - Exact-head Actions returned no runs/checks; local Go tests/race/vet remain unrun. Verification pending; CI is non-blocking.
+
+### Stage 809 — OnRequest multipart form snapshot semantics
+
+- [x] Plan archived in 809-stage-onrequest-multipart-form-isolation.md.
+- [x] Isolate multipart Value/File containers, FileHeader metadata, and MIME headers for each observer.
+- [x] Preserve FileHeader.Open by retaining unexported backing-store fields; explicitly document shared temporary-file ownership and the RemoveAll caveat.
+- [x] Add colocated regression coverage in root page_test.go.
+- Test commit: 9098a9b00aa5b0e6a48f2a5d7145440bb2ec31de; implementation commit: c920fbb34e924ac7e842761fb2e9a1ad9c9bcc4f; import formatting: 65ffefc3dc992c9d4bf7c9457a3490301b65e4b7.
+- Exact-head Actions returned no runs/checks; local Go tests/race/vet remain unrun. Verification pending; CI remains non-blocking.
