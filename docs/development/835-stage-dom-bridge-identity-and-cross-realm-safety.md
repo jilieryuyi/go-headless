@@ -21,7 +21,7 @@ Define and test the host-reference boundary between a Page's Document, jsDOMBrid
 - [x] Add Page.Eval regression coverage that repeated lookups of one DOM node return the same JS object (strict equality) across document and element query APIs.
 - [x] Add coverage that child traversal and lookup reuse the same wrapper object.
 - [x] Add direct bridge-level coverage that plain and foreign-Runtime objects are rejected as Element references.
-- [ ] Document current lifetime boundary and defer async callback disposal until those APIs exist.
+- [x] Document current lifetime boundary and defer async callback disposal until those APIs exist.
 - [ ] Run focused tests, full tests, vet, race and CGO-disabled checks; record exact-head CI separately.
 
 ## Constraints
