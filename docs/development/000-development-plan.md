@@ -8081,3 +8081,15 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Keep suite runner tests beside the JS engine executor.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI.
 - Detailed plan: [842-stage-test262-suite-reporting.md](842-stage-test262-suite-reporting.md).
+
+
+### Stage 843 — Test262 filesystem discovery and harness boundary
+
+- [x] Archive the Stage 843 plan before implementation.
+- [x] Add fs.FS-based recursive discovery rooted at the upstream Test262 test/ directory.
+- [x] Sort stable relative case IDs and exclude test/harness from test discovery.
+- [x] Delegate frontmatter/capability/skip classification to the existing scheduler; discovery never executes cases.
+- [x] Add colocated tests in js/test262_discovery_test.go for ordering, nested paths, harness exclusion, unsupported metadata, malformed frontmatter, and invalid roots.
+- [x] Document explicit caller ownership of the checkout and harness includes; no implicit download/vendor behavior.
+- [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
+- Detailed plan: [843-stage-test262-filesystem-discovery.md](843-stage-test262-filesystem-discovery.md).
