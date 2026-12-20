@@ -10160,3 +10160,11 @@ Detailed record: [Stage 842 — Deterministic Test262 suite reporting](developme
 **Status: initial subset implemented and committed; execution verification pending.**
 
 Implemented per-Runtime `$262.global` and synchronous `$262.evalScript(string)` using the same Runtime/global environment, with exception propagation, argument validation, isolation tests, and executor installation. Other host hooks remain unsupported until implemented and validated individually. Detailed plan: [845-stage-test262-host-object.md](development/845-stage-test262-host-object.md).
+
+
+
+## Stage 846 — Core Test262 assertion helpers
+
+**Status: plan archived; implementation not started.**
+
+Build a bounded synchronous `assert.js` subset: callable assert, fail, SameValue-based sameValue/notSameValue, synchronous throws, and compareArray. Preserve explicit caller-provided include precedence. Async assertions and full upstream harness compatibility remain out of scope until separately validated. Detailed plan: [Stage 846 — Core Test262 assertion helpers](development/846-stage-test262-core-assertions.md).
