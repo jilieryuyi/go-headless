@@ -9715,3 +9715,14 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Regression test: [033eb6f](https://github.com/jilieryuyi/go-headless/commit/033eb6f9e4bd730652126c443f186875a3b22148) in root page_test.go.
 - Covers buffered DOM changes, stopping subsequent external script fetches after a failed script, preserving the previous document, and suppressing OnChange/OnLoad for the failed candidate.
 - Verification pending; CI remains non-blocking.
+
+## Stage 817 — DOM detachment and partial script mutations
+
+**Status: planned**
+
+- [ ] Verify removed nodes disappear from document queries while retained references remain reusable.
+- [ ] Verify reinserting a retained node restores document query visibility.
+- [ ] Verify DOM changes before a JavaScript exception remain applied and OnChange notifications are delivered.
+- [ ] Verify OnChange callbacks observe the final post-script DOM state.
+- [ ] Keep regressions in root page_test.go; CI remains non-blocking.
+- Detailed plan: [817-stage-dom-detachment-and-partial-script-mutations.md](development/817-stage-dom-detachment-and-partial-script-mutations.md).
