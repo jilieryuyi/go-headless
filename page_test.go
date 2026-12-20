@@ -1353,7 +1353,8 @@ func TestPageOnRequestCallbackNavigationStopsStaleDispatch(t *testing.T) {
 	}
 }
 
-// OnChange runs after commit, so its navigation does not retroactively fail the outer Navigate.\nfunc TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad(t *testing.T) {
+// OnChange runs after commit, so its navigation does not retroactively fail the outer Navigate.
+func TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/old" {
 			_, _ = w.Write([]byte("<html><head><title>old</title></head><body><script>document.title='changed'</script></body></html>"))
