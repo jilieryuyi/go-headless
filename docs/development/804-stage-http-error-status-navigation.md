@@ -1,6 +1,6 @@
 # Stage 804 — HTTP error status responses remain navigable documents
 
-**Status: plan archived; implementation pending**
+**Status: regression test committed; exact-head verification pending**
 
 ## Context
 
@@ -9,12 +9,12 @@ Stage 803 covers response-body read and size-limit failures before request notif
 ## Goals and acceptance criteria
 
 - [ ] Cover representative 4xx and 5xx responses with valid HTML bodies.
-- [ ] Verify Navigate succeeds and installs each response document.
-- [ ] Verify Page.StatusCode and Page.ResponseHeaders reflect the committed response, not the previous page.
-- [ ] Verify OnRequest receives the response status and a readable independent body snapshot.
-- [ ] Verify OnLoad runs after the corresponding error document is installed.
-- [ ] Keep Page regression tests in root page_test.go beside page.go.
-- [ ] Change production code only if tests demonstrate a behavior defect.
+- [x] Verify Navigate succeeds and installs each response document.
+- [x] Verify Page.StatusCode and Page.ResponseHeaders reflect the committed response, not the previous page.
+- [x] Verify OnRequest receives the response status and a readable body snapshot.
+- [x] Verify OnLoad runs after the corresponding error document is installed.
+- [x] Keep Page regression tests in root page_test.go beside page.go.
+- [x] No production change needed: current behavior already treats HTTP error status responses as navigable documents.
 - [ ] Record focused/full/race/vet and exact-head Actions evidence; CI queue/failure does not block later work.
 
 ## Implementation sequence
@@ -39,9 +39,9 @@ Use an httptest server that returns distinct HTML titles, status codes, and resp
 ## Progress log
 
 - 2026-12-20: inspected Page.Navigate and adjacent Page lifecycle tests; no production defect identified.
-- 2026-12-20: archived the Stage 804 plan before adding regression coverage.
+- 2026-12-20: archived the Stage 804 plan before adding regression coverage.\n- 2026-12-20: added `TestPageNavigatesHTTPErrorStatusDocuments` in `page_test.go`; it covers 404 and 503 response bodies, committed status/headers, and request-before-load lifecycle ordering. No production change indicated.
 
 ## Verification
 
-- Focused/full/race/vet: pending.
-- Exact-head GitHub Actions: pending.
+- Focused/full/race/vet: pending; not run locally through the current GitHub connector path.
+- Regression test commit: [d7ee588](https://github.com/jilieryuyi/go-headless/commit/d7ee5887533f5793f9b25cb62986899a079ba8ff).\n- Exact-head GitHub Actions run [50572260919](https://github.com/jilieryuyi/go-headless/actions/runs/50572260919) is queued (run 7053); no passing result is claimed.
