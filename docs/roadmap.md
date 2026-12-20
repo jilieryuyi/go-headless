@@ -9786,3 +9786,4 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - JavaScript bridge: [4cd04ef](https://github.com/jilieryuyi/go-headless/commit/4cd04ef637a23ba3892a94086395cef2b04f5fd1).
 - Regression tests: [72e654b](https://github.com/jilieryuyi/go-headless/commit/72e654b2da6e9b2f075128105ed4171b4dfb47c6), refined selector assertions in [4d9dfaa](https://github.com/jilieryuyi/go-headless/commit/4d9dfaab8c22191b7bd9defe9cd9bb4b4551abcb).
 - Verification pending; CI remains non-blocking.
+- Follow-up: `classList.toggle(token, undefined)` follows omitted-force semantics; fix [b9c9b86](https://github.com/jilieryuyi/go-headless/commit/b9c9b86376bd6558f1eb814ddd2561511ab2c467), test [0a8bc4b](https://github.com/jilieryuyi/go-headless/commit/0a8bc4b23509fec81382b0600a3adefd4446c88b).
