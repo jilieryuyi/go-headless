@@ -9285,3 +9285,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Actions result pending; queued/failed CI does not block continued development.
 - Regression test: [ae92081](https://github.com/jilieryuyi/go-headless/commit/ae920816eb30a6ba630d620bb695f90a05370950).
 - Detailed plan: [793-stage-page-eval-reentrant-callbacks.md](development/793-stage-page-eval-reentrant-callbacks.md).
+
+## Stage 794 — Page.Eval and Navigate concurrency/document consistency
+
+**Status: concurrency regression committed; exact-head verification pending**
+
+- [x] Add `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` using a gated replacement response and a context watcher start signal.
+- [x] Verify Eval cancellation releases Runtime serialization, the pre-navigation mutation remains on the old Document, and navigation commits a new Document.
+- [x] Verify replacement URL/title/DOM and a subsequent Eval all target the replacement Runtime/Document.
+- [x] Keep regression and helper context in root `page_test.go`, beside `page.go`.
+- [ ] Focused/race/full CGO-disabled tests and vet pending; no local Go execution available through current connector path.
+- [ ] Exact-head Actions status pending; CI queue/failure does not block subsequent work.
+- Regression commits: [ad63110](https://github.com/jilieryuyi/go-headless/commit/ad6311077b4ca41a684175fb946a7be742a75704), [9c8c3ce](https://github.com/jilieryuyi/go-headless/commit/9c8c3ce08cbbf84c42e49a77f2fba511771879ee).
+- Detailed plan: [794-stage-page-eval-navigation-concurrency.md](development/794-stage-page-eval-navigation-concurrency.md).
