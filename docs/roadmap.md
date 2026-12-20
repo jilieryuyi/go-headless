@@ -10319,8 +10319,8 @@ Classifier: `ffd16291687fafd8f412d69909940b7d134de777`; executor: `2c68ddba4c69a
 
 ## Stage 865 — Repair navigation callback and cancellation regressions
 
-**Status: plan archived; implementation pending.**
+**Status: implementation committed; exact-head verification pending.**
 
 Fix root-path observer URL normalization and repair two root-package regression tests whose assumptions/guards caused cross-platform CI failures. The NewPage() initial empty Document contract and synchronous reentrant callback semantics remain unchanged.
 
-Detailed plan: [Stage 865](development/865-stage-navigation-callback-regressions.md).
+Request normalization: `89b307ee8499f88a84eafa3a71818de59fd5bdab`; test corrections: `09a5028b1583c215393e2c6a0b221eec603c29c6`. Detailed plan: [Stage 865](development/865-stage-navigation-callback-regressions.md).
