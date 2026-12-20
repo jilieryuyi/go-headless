@@ -1811,6 +1811,9 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("Eval did not install its cancellation watcher")
 	}
+	// Let the now-subscribed execution enter RunString and complete the
+	// synchronous mutation before the cancellation/navigation race is arranged.
+	time.Sleep(25 * time.Millisecond)
 
 	navigateResult := make(chan error, 1)
 	go func() {
@@ -1834,6 +1837,9 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		close(allowResponse)
 		t.Fatal("Eval did not release the Runtime after cancellation")
+	}
+	if got, ok := oldDocument.GetElementByID("old").GetAttribute("data-before-navigation"); !ok || got != "kept" {
+		t.Fatalf("old Document pre-navigation mutation = %q, %v; want kept, true", got, ok)
 	}
 	close(allowResponse)
 	select {
