@@ -1,6 +1,6 @@
 # Stage 803 — Response body read and size-limit failure isolation
 
-**Status: planned; implementation in progress**
+**Status: regression tests committed; exact-head verification pending**
 
 ## Context
 
@@ -42,3 +42,12 @@ Stages 798–802 pin failures before response buffering and commit, including re
 ## Progress log
 
 - 2026-12-20: inspected `page.go`; plan archived before regression implementation.
+- 2026-12-20: added `TestPageResponseBodyFailuresPreserveCommittedState` with deterministic read-error and >16 MiB body subtests; kept all Page tests in root `page_test.go`.
+- 2026-12-20: code-path inspection confirms both failures occur before `notifyRequest`, parsing, scripts, and commit. No production fix indicated.
+
+## Completion and verification
+
+- Regression test commit: [abf477e](https://github.com/jilieryuyi/go-headless/commit/abf477e467a01f72bbbf28d3d4325fd333cccc3c).
+- Fixture metadata follow-up: [1232c57](https://github.com/jilieryuyi/go-headless/commit/1232c57b5dbd3f19db8d29ce6d8916286581ecec).
+- Tests have not been executed locally; no passing result is claimed.
+- Exact-head Actions lookup pending; CI queue/failure does not block Stage 804.
