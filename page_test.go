@@ -3163,3 +3163,39 @@ func TestPageOnRequestRequestMetadataSnapshotsAreIsolated(t *testing.T) {
 	if got := originalRequest.Form.Get("query"); got != "original-form" { t.Errorf("transport Form query = %q", got) }
 	if got := originalRequest.PostForm.Get("body"); got != "original-post-form" { t.Errorf("transport PostForm body = %q", got) }
 }
+
+// Stage 808: OnRequest callbacks registered during dispatch join only later batches.
+func TestPageOnRequestRegistrationDuringDispatchAppliesToNextResponse(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = fmt.Fprintf(w, `<html><head><title>%s</title></head><body>ok</body></html>`, strings.TrimPrefix(r.URL.Path, "/"))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var events []string
+	var registerOnce sync.Once
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		events = append(events, "first:"+request.URL.Path)
+		registerOnce.Do(func() {
+			page.OnRequest(func(laterRequest *http.Request, _ *http.Response) {
+				events = append(events, "late:"+laterRequest.URL.Path)
+			})
+		})
+	})
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		events = append(events, "second:"+request.URL.Path)
+	})
+
+	if err := page.Navigate(context.Background(), server.URL+"/one"); err != nil { t.Fatalf("first Navigate: %v", err) }
+	wantFirst := []string{"first:/one", "second:/one"}
+	if fmt.Sprint(events) != fmt.Sprint(wantFirst) { t.Fatalf("first dispatch events = %v, want %v", events, wantFirst) }
+
+	events = nil
+	if err := page.Navigate(context.Background(), server.URL+"/two"); err != nil { t.Fatalf("second Navigate: %v", err) }
+	wantSecond := []string{"first:/two", "second:/two", "late:/two"}
+	if fmt.Sprint(events) != fmt.Sprint(wantSecond) { t.Fatalf("second dispatch events = %v, want %v", events, wantSecond) }
+}
