@@ -8291,3 +8291,11 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - Stage 859 follow-up: exact-head run [50690812266](https://github.com/jilieryuyi/go-headless/actions/runs/50690812266) found attached-node reparenting in special-element scan exclusion tests; detach-before-reorder fixes committed in d87226a7cdce65cfb922403ad069b67ef4e3ec06.
 
 - Stage 859 follow-up: special-element test also needed to detach the bdi text node from the outer host before restoring it into a replacement bdi; fixed in 44e08e27169ea8fc8e5d947a93f60305243e368a.
+
+
+### Stage 861 — Match Test262 async $DONE error truthiness
+
+- [x] Archive the Stage 861 plan before implementation: [861-stage-test262-async-done-truthiness.md](861-stage-test262-async-done-truthiness.md).
+- [ ] Apply JavaScript truthiness to the optional `$DONE(error)` argument, preserving exactly-once completion.
+- [ ] Add colocated falsy/truthy completion-argument regressions in `js/test262_executor_test.go`.
+- [ ] Document the bounded completion rule and verify exact-head CI; CI remains non-blocking.
