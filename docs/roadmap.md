@@ -10337,8 +10337,8 @@ Executor: `e6373ef398a77c3613e4ef0606d2c31dd610ba66`; regressions: `e676de5931ec
 
 ## Stage 867 — Verify Test262 strictness execution modes
 
-**Status: plan archived; implementation pending.**
+**Status: regression tests and documentation committed; exact-head verification pending.**
 
 Add focused execution tests that prove `onlyStrict` compiles in strict mode and `noStrict` uses the default non-strict script mode. This validates mode selection without claiming complete strict-mode Test262 coverage.
 
-Detailed plan: [Stage 867](development/867-stage-test262-strict-mode-execution.md).
+Regression tests: `b8cf93ced1908cdf3b53e6c0aff9444f9a300a82`. Existing executor behavior required no code change. Detailed plan: [Stage 867](development/867-stage-test262-strict-mode-execution.md).
