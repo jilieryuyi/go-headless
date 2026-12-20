@@ -7602,3 +7602,10 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Exact-head Actions status pending; CI queue/failure does not block development.
 - Regression test: [07d3637](https://github.com/jilieryuyi/go-headless/commit/07d3637956bc12a64fa5489138e46315207604b4); fixture correction: [eff0125](https://github.com/jilieryuyi/go-headless/commit/eff012534d72d41f44960b2ca5cb432119525942).
 - Detailed plan: [798-stage-redirect-cancellation-isolation.md](development/798-stage-redirect-cancellation-isolation.md).
+
+### Stage 798 CI update
+
+- Regression commit Actions run [50557686025](https://github.com/jilieryuyi/go-headless/actions/runs/50557686025) is queued (run 7003); fixture-correction run [50557695825](https://github.com/jilieryuyi/go-headless/actions/runs/50557695825) is queued (run 7004).
+- Master-plan run [50557721062](https://github.com/jilieryuyi/go-headless/actions/runs/50557721062) and roadmap run [50557728151](https://github.com/jilieryuyi/go-headless/actions/runs/50557728151) are queued (runs 7006–7007).
+- Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
+- Detailed archive: [798-stage-redirect-cancellation-isolation.md](development/798-stage-redirect-cancellation-isolation.md).
