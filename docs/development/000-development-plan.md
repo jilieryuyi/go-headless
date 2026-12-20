@@ -8363,3 +8363,6 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add colocated success/failure regressions in `js/test262_assert_test.go`.
 - [ ] Run focused/full/race/vet checks and inspect exact-head CI; CI remains non-blocking.
 - Detailed plan: [869-stage-test262-assertion-semantics.md](869-stage-test262-assertion-semantics.md).
+
+
+- Stage 869 validation update: exact-head Actions run [50694156895](https://github.com/jilieryuyi/go-headless/actions/runs/50694156895) targets `c467bdb9f58cbf8f9000a222a39966bf9ec10de4`; Ubuntu/macOS/Windows jobs are queued. Local Go test/race/vet execution was unavailable, so validation remains pending and does not block further development.
