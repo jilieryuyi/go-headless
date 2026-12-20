@@ -9520,10 +9520,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 805 — OnRequest response snapshot isolation
 
-**Status: planned**
+**Status: implementation committed; verification pending**
 
-- [ ] Deep-copy mutable response metadata (including Trailer and TransferEncoding) for each OnRequest observer.
-- [ ] Add colocated Page regression coverage proving one observer cannot mutate metadata seen by later observers.
-- [ ] Preserve independent readable response bodies and navigation state.
+- [x] Deep-copy mutable response metadata (including Trailer and TransferEncoding) for each OnRequest observer.
+- [x] Add colocated Page regression coverage proving one observer cannot mutate metadata seen by later observers.
+- [x] Preserve independent readable response bodies and navigation state.
 - [ ] Run focused/full/race tests and vet; exact-head CI remains evidence, not a development gate.
 - Detailed plan: [805-stage-onrequest-response-snapshot-isolation.md](development/805-stage-onrequest-response-snapshot-isolation.md).
+
+### Stage 805 implementation checkpoint
+
+- Test commit: [33d54c2](https://github.com/jilieryuyi/go-headless/commit/33d54c2d473e50480cfb909b8bd6ffa19d13639b); implementation commit: [3675430](https://github.com/jilieryuyi/go-headless/commit/367543003e5ac8c29a72193aeab53343da6752f0).
+- Exact-head workflow lookup returned no runs and combined status returned no checks; local Go test/race/vet remain unrun. No passing validation is claimed.
+- CI absence does not block the next development increment.
