@@ -8333,3 +8333,11 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [ ] Normalize root request paths in cloned OnRequest snapshots; fix cancellation and reentrant OnLoad regression tests.
 - [x] Preserve synchronous callback/reentrant navigation semantics and document Stage 859 CI evidence.
 - [ ] Verify focused root tests and exact-head cross-platform CI; CI remains non-blocking.
+
+
+### Stage 866 — Isolate Test262 harness compilation from test diagnostics
+
+- [x] Archive the Stage 866 plan before implementation: [866-stage-test262-harness-diagnostic-isolation.md](866-stage-test262-harness-diagnostic-isolation.md).
+- [ ] Compile and execute harness prelude independently in the case Runtime; match negative parse/early diagnostics only against the test body.
+- [ ] Add colocated executor regressions and document the boundary.
+- [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
