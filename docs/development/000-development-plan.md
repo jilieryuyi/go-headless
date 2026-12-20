@@ -7671,3 +7671,16 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - No workflow run was returned for roadmap commit `b19ecb3d2cd7c5b7a0c60ea2a309d9398cd3d476`.
 - Local Go focused/race/full tests and vet remain unrun; no passing result is claimed.
 - Detailed archive: [801-stage-caller-cancel-redirect-callback.md](development/801-stage-caller-cancel-redirect-callback.md).
+
+## Stage 802 — Redirect target validation and transport failure isolation
+
+**Status: regression tests committed; exact-head verification pending**
+
+- [x] Add `TestPageRedirectTargetFailuresPreserveCommittedState` in root `page_test.go`, covering malformed Location, unsupported `file:` redirect scheme, and a closed-listener connection failure.
+- [x] Verify each failure preserves committed Document identity, URL, title, status, response headers, and persistent Runtime; failed candidates emit no OnRequest/OnChange/OnLoad callbacks.
+- [x] No production change required: all three failures occur within `http.Client.Do`, before response buffering, callbacks, parsing, or commit.
+- [x] Keep Page regression tests beside `page.go` in root `page_test.go`.
+- [ ] Focused/race/full Go tests and vet pending; not executed locally in this environment.
+- [ ] Exact-head CI verification pending; no workflow run was returned for the regression commit. CI status does not block the next stage.
+- Regression test: [9c8cfe7](https://github.com/jilieryuyi/go-headless/commit/9c8cfe7005373bfbb9ac65acbf5cfb31403498b2).
+- Detailed archive: [802-stage-redirect-target-failure-isolation.md](development/802-stage-redirect-target-failure-isolation.md).
