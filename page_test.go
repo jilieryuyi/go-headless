@@ -1,13 +1,13 @@
 package goheadless
 
 import (
+	"context"
 	"crypto/tls"
 	"crypto/x509"
-	"math/big"
-	"context"
 	"errors"
 	"fmt"
 	"io"
+	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"strings"
