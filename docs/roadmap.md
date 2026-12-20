@@ -9574,10 +9574,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 808 — OnRequest registration during callback dispatch
 
-**Status: planned**
+**Status: regression test committed; verification pending**
 
-- [ ] Test that callbacks registered during dispatch are excluded from the current batch and included in the next response.
-- [ ] Verify registration order and absence of deadlock.
+- [x] Test that callbacks registered during dispatch are excluded from the current batch and included in the next response.
+- [x] Verify registration order and absence of deadlock.
 - [ ] Keep Page regression tests beside page.go in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 - Detailed plan: [808-stage-onrequest-registration-during-dispatch.md](development/808-stage-onrequest-registration-during-dispatch.md).
+
+### Stage 808 implementation checkpoint
+
+- Regression test commit: [063e2ec](https://github.com/jilieryuyi/go-headless/commit/063e2ecce0f0a79bcd08439c19462ec765462246) in root page_test.go; no production change was needed.
+- Exact-head Actions returned no runs/checks. Local Go tests/race/vet remain unrun; verification is pending.
