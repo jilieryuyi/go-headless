@@ -1,6 +1,10 @@
 package goja
 
-import "github.com/jilieryuyi/go-headless/js/unistring"
+import (
+	"fmt"
+
+	"github.com/jilieryuyi/go-headless/js/unistring"
+)
 
 // installTest262Host installs the currently implemented synchronous subset of
 // the Test262 host object into one Runtime. It is intentionally opt-in and
