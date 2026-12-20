@@ -8245,6 +8245,18 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Replace unavailable TLS certificate/header Clone calls with Go 1.23-compatible cloning.
 - [x] Fix root JS bridge test import alias and multipart.Form.Value map assertions.
 - [x] Keep root Page and JS bridge tests beside their implementation files.
-- [ ] Verify exact final code head `72720382ca6f5e55efff8d2f8264ad5c445eb51d` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
-- Prior failing evidence: [Actions 50689083969](https://github.com/jilieryuyi/go-headless/actions/runs/50689083969), Ubuntu root package compile failed; all `js` packages passed. Intermediate follow-up [50689233215](https://github.com/jilieryuyi/go-headless/actions/runs/50689233215) was queued before the final import cleanup.
+- [ ] Verify exact final Stage 857 code head `ad06756af8c6efbfacdea099d869ced0be75ec3a` with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` on Ubuntu, macOS, and Windows.
+- Prior failing evidence: [Actions 50689083969](https://github.com/jilieryuyi/go-headless/actions/runs/50689083969), Ubuntu root package compile failed; all `js` packages passed. Intermediate follow-up [50689233215](https://github.com/jilieryuyi/go-headless/actions/runs/50689233215) failed on a remaining MIMEHeader type mismatch; corrected in `ad06756af8c6efbfacdea099d869ced0be75ec3a`. Run [50689429797](https://github.com/jilieryuyi/go-headless/actions/runs/50689429797) is queued for that correction.
 - Detailed plan: [857-stage-go123-root-build-compatibility.md](857-stage-go123-root-build-compatibility.md).
+
+
+### Stage 858 — Detect unhandled Promise rejections in async Test262 cases
+
+- [x] Archive the Stage 858 plan before implementation.
+- [x] Reuse the engine's PromiseRejectionReject/PromiseRejectionHandle tracker in each async case Runtime.
+- [x] Fail async cases when rejected Promises remain unhandled after the Promise-job checkpoint.
+- [x] Cover direct, handled, late-handled, and chained rejected Promises in `js/test262_executor_test.go`.
+- [x] Keep synchronous cases and general Promise scheduling unchanged; no timers/task loop introduced.
+- [x] Document the bounded semantics in `js/test262/README.md`.
+- [ ] Run focused/full/race/vet and exact-head Actions; CI remains non-blocking.
+- Detailed plan: [858-stage-test262-unhandled-promise-rejections.md](858-stage-test262-unhandled-promise-rejections.md).
