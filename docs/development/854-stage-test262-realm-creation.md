@@ -11,7 +11,7 @@ Extend the project-owned Test262 host object with isolated Realm creation. A cre
 - [x] Archive this stage plan before implementation.
 - [x] Add `$262.createRealm()` to every installed Test262 host object.
 - [x] Return a Realm host object exposing its own `global`, `evalScript`, and recursive `createRealm`.
-- [x] Ensure each Realm uses a distinct Runtime and does not leak global bindings to its parent or siblings.
+- [x] Ensure each Realm uses a distinct Runtime, independent intrinsic objects, and no global leakage to its parent or siblings.
 - [x] Preserve JavaScript exception identity when `evalScript` throws.
 - [x] Add colocated tests in `js/test262_host_test.go` for creation, global identity, parent/sibling isolation, nested creation, and exception propagation.
 - [x] Update Test262 support documentation and the development roadmap.
