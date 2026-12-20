@@ -39,3 +39,5 @@ The Test262 metadata classifier currently accepts negative phases `parse`, `reso
 - Implementation: `cb7eded4cbd4a02a8e3639bd7d376ed3a3c5817d`.
 - Colocated classifier regressions: `2326ce675246f1f9de102703fa03f40069443263`.
 - README boundary documentation committed in the subsequent documentation update. Exact-head test/vet remains pending.
+
+- CI run [50690527308](https://github.com/jilieryuyi/go-headless/actions/runs/50690527308) found the existing TestClassifyTest262Capabilities expected-reasons assertion was changed by a redundant async-negative reason when async was already unsupported. The classifier now adds the structural async-negative reason only when the async flag itself is capability-supported, preserving deterministic non-duplicate reasons. Fix: c0e77068e85d2fd980ca0636ce1d9fb2a7679359. Exact-head focused/full CI pending.
