@@ -33,7 +33,7 @@ Make the JavaScript engine source part of this repository under `js/`, so go-hea
 - [ ] Reconcile `go.mod` and `go.sum`; remove the external Goja module dependency only when no imports remain.
 - [x] Reuse the imported upstream engine regression suite and retain existing Page.Eval / DOM bridge regressions.
 - [ ] Run focused engine tests, project tests, race tests, and vet when an execution environment is available; exact-head CI remains non-blocking.
-- [ ] Update the project development plan and roadmap with commit SHAs and verification evidence.
+- [x] Update the project development plan and roadmap with migration evidence.
 
 ## Scope boundaries
 

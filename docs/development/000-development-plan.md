@@ -8033,3 +8033,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Run focused/full/race tests and vet where available; CI is non-blocking.
 - Detailed plan: [829-stage-goja-source-migration.md](829-stage-goja-source-migration.md).
 
+
+
+### Stage 830 — Establish the V8-aligned JavaScript engine roadmap
+
+- [x] Promote `js/` to a first-class engine workstream in the development plan and roadmap.
+- [x] Record V8 reference dimensions: language semantics, execution tiers, runtime/object model, memory/GC, embedding, diagnostics, WebAssembly, and browser host APIs.
+- [x] Define Go-specific guardrails: single-owner Runtime, Go GC first, portable bytecode optimization before any native JIT, pinned Test262/differential benchmarks, and strict engine/host separation.
+- [ ] Stage 831: inventory current Runtime/Program/Value and Page integration; design the runtime lifecycle boundary.
+- Detailed plan: [830-stage-v8-aligned-js-engine-roadmap.md](830-stage-v8-aligned-js-engine-roadmap.md).
+

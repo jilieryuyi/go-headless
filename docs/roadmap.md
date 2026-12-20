@@ -9946,3 +9946,25 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Verification pending: local tests/race/vet not run; Go matrix run [50577622093](https://github.com/jilieryuyi/go-headless/actions/runs/50577622093) and CSS fuzz run [50577622047](https://github.com/jilieryuyi/go-headless/actions/runs/50577622047) are queued. This stage establishes source ownership, not complete browser compatibility.
 - Detailed plan: [829-stage-goja-source-migration.md](development/829-stage-goja-source-migration.md).
 
+
+
+## Milestone 5 — Repository-owned JavaScript engine (`js/`, V8-aligned)
+
+**Status: roadmap established; Stage JS-0 source ownership committed; engine capability work not yet started**
+
+The local `js/` tree is a first-class project subsystem. V8 is the reference for capability and architecture, not a promise of one-to-one source or implementation parity.
+
+- [x] Import Goja engine source/tests/license and switch go-headless to the local package (Stage 829).
+- [ ] JS-1: runtime abstraction, per-Page isolation, execution ownership, lifecycle, cancellation, and embedder boundary.
+- [ ] JS-2: ECMAScript feature matrix, Test262, and differential correctness against pinned V8.
+- [ ] JS-3: bytecode instrumentation, profiling, object shapes, inline caches, and measured portable optimization; JIT is a separate feasibility decision.
+- [ ] JS-4: Promise microtasks, host-driven event loop, timers, and browser task ordering.
+- [ ] JS-5: Go GC observability, cross-language lifecycle/leak safety, resource budgets, interruption, and limits.
+- [ ] JS-6: built-ins, ECMAScript modules, source maps, and compile caching.
+- [ ] JS-7: stack traces, CPU/heap profiling, tracing, and inspector/DevTools protocol subset.
+- [ ] JS-8: browser host APIs and DOM/Web IDL integration.
+- [ ] JS-9: optional WebAssembly, workers/shared memory, and any native JIT proposal.
+
+**Guardrails:** keep ECMAScript core separate from browser host APIs; keep each Runtime single-owner; use Go GC until profiles justify another collector; do not add native JIT without a portability/security/maintenance proposal; do not claim V8 compatibility without conformance evidence. See [Stage 830](development/830-stage-v8-aligned-js-engine-roadmap.md).
+
+**Next:** Stage 831 audits the current Runtime/Program/Value API and Page integration before defining the smallest compatible engine lifecycle boundary.
