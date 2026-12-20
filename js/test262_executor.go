@@ -36,6 +36,9 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 	for _, include := range tc.Metadata.Includes {
 		source, ok := options.Includes[include]
 		if !ok {
+			source, ok = test262BuiltinInclude(include)
+		}
+		if !ok {
 			result.Status = test262Unsupported
 			result.Reason = "unavailable harness include: " + include
 			return result
