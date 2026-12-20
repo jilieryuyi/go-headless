@@ -9823,3 +9823,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep Page.Eval integration tests in root page_test.go.
 - [ ] Focused/full/race tests and vet; exact-head Actions result pending.
 - Regression tests: [ea63f67](https://github.com/jilieryuyi/go-headless/commit/ea63f67ca2fc1685633ec13b09972e6b9307e517); bridge fix: [1623469](https://github.com/jilieryuyi/go-headless/commit/162346959f953918d655dc20b396be66946b9515).
+
+## Stage 823 — JavaScript Document method required-argument semantics
+
+**Status: planned; implementation not started**
+
+- [ ] Reject omitted required arguments for Document.createElement, getElementById, querySelector, querySelectorAll, getElementsByTagName, and getElementsByClassName.
+- [ ] Verify rejected calls do not create elements, mutate the DOM, or emit OnChange; preserve title setter behavior.
+- [ ] Keep Page.Eval integration tests in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; exact-head CI remains non-blocking.
+- Detailed plan: [823-stage-javascript-document-required-arguments.md](development/823-stage-javascript-document-required-arguments.md).
