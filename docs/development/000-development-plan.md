@@ -8205,3 +8205,13 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 
 
 - [x] Repair an additional malformed literal escaped newline in the root `page_test.go` declaration, discovered by follow-up CI run [50637145073](https://github.com/jilieryuyi/go-headless/actions/runs/50637145073); commit `b861763c5f496db4c759471bc44e2bb7ba0c1f89`.
+
+### Stage 854 — Test262 Realm creation through `$262.createRealm`
+
+- [x] Archive the Stage 854 plan before implementation.
+- [x] Add recursive `$262.createRealm()` host support backed by a fresh Runtime per Realm.
+- [x] Expose each Realm's own `global`, `evalScript`, and `createRealm` operations.
+- [x] Cover parent/child isolation, sibling isolation, nested creation, and exception propagation in colocated `js/test262_host_test.go`.
+- [x] Document the bounded Realm host surface and unsupported full-Realm semantics.
+- [ ] Focused/full/race/vet and exact-head CI verification pending; CI is non-blocking.
+- Detailed plan: [854-stage-test262-realm-creation.md](854-stage-test262-realm-creation.md).
