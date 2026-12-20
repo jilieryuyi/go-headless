@@ -46,3 +46,5 @@
 - Regression test commit: [ef04d3e](https://github.com/jilieryuyi/go-headless/commit/ef04d3e2b4a248c3c05f4e2b099332e767a4afc9).
 - The test verifies redirect failure is bounded, preserves the previously committed Document/URL/title/status/headers/Runtime, and emits no OnRequest/OnChange/OnLoad callbacks.
 - Exact-head Actions status pending; local Go tests/race/vet remain unrun.
+
+- Regression-head Actions run [50557829875](https://github.com/jilieryuyi/go-headless/actions/runs/50557829875) is queued (run 7012); master-plan run [50557850292](https://github.com/jilieryuyi/go-headless/actions/runs/50557850292) and roadmap run [50557858048](https://github.com/jilieryuyi/go-headless/actions/runs/50557858048) are queued (runs 7014–7015). No local test pass is claimed.
