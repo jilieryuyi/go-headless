@@ -10258,3 +10258,10 @@ Detailed plan: [Stage 859](development/859-stage-css-dir-auto-dynamic-resolution
 
 
 Stage 859 CI follow-up: run [50690166911](https://github.com/jilieryuyi/go-headless/actions/runs/50690166911) reached root tests and exposed a cross-depth fixture expectation/ownership issue. The nested auto-direction node correctly inherits an explicit LTR ancestor, and the test now asserts that; wrapper reparenting now detaches first. Fix: 5c5bae8e8a07d631d85a0b3dfe8e5f7efd5b6e7b. Exact-head verification pending.
+
+
+## Stage 860 — Align Test262 scheduling with executor support boundaries
+
+**Status: plan archived; implementation not started.**
+
+Prevent Test262 cases from being marked READY when the executor can only return UNSUPPORTED: resolution-phase negatives, async negative cases, module scripts, and raw tests declaring harness includes. Preserve explicit UNSUPPORTED reasons and existing parse/runtime-negative behavior. Plan: [Stage 860](development/860-stage-test262-classifier-executor-alignment.md).
