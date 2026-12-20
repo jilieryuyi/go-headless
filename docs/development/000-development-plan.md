@@ -7749,3 +7749,11 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - CI queue, failure, or missing workflow results do not stop the next increment; do not claim validation without exact-head evidence.
 - A local clone/test attempt was blocked because the execution environment could not resolve github.com; no local test pass is claimed.
 - Stage 806 test formatting follow-up: aa30537ac23b82ec02fb342282caef85ae10e6d5.
+
+### Stage 807 — OnRequest request metadata isolation
+
+- [x] Plan archived in 807-stage-onrequest-request-metadata-isolation.md.
+- [x] Copy Request.TransferEncoding and deep-copy Form/PostForm maps and value slices per observer.
+- [x] Add colocated regression coverage for observer-to-observer and original transport request isolation in root page_test.go.
+- Test commit: b9343d12cac9650261744108560afc9671e8bb2b; implementation commit: 4738385d81d2991f7bd875a456a1e7d23e35b5fc.
+- Exact-head Actions returned no runs/checks; local Go tests/race/vet remain unrun. Verification pending; CI is not a development gate.
