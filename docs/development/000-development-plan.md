@@ -8349,3 +8349,6 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add execution regressions proving onlyStrict and noStrict apply the expected JavaScript this-binding semantics.
 - [x] Preserve default mode and Stage 864 conflict rejection; document the bounded strictness guarantee.
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
+
+
+| 868. Test262 default/directive strictness | Preserve default sloppy mode and source-level strict directive behavior | Colocated executor regressions; focused tests and exact-head CI recorded |
