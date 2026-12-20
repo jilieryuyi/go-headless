@@ -8351,4 +8351,4 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
 
 
-| 868. Test262 default/directive strictness | Preserve default sloppy mode and source-level strict directive behavior | Colocated executor regressions; focused tests and exact-head CI recorded |
+| 868. Test262 default/directive strictness | Preserve default sloppy mode and source-level strict directive behavior | Colocated regressions committed; focused tests and exact-head CI pending |
