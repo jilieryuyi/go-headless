@@ -9601,3 +9601,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - Test commit: [9098a9b](https://github.com/jilieryuyi/go-headless/commit/9098a9b00aa5b0e6a48f2a5d7145440bb2ec31de); implementation commit: [c920fbb](https://github.com/jilieryuyi/go-headless/commit/c920fbb34e924ac7e842761fb2e9a1ad9c9bcc4f); import formatting: [65ffefc](https://github.com/jilieryuyi/go-headless/commit/65ffefc3dc992c9d4bf7c9457a3490301b65e4b7).
 - Exact-head Actions returned no runs/checks. Local Go tests/race/vet remain unrun; verification is pending. Multipart temporary backing storage remains shared; callback snapshots must not call RemoveAll.
+
+## Stage 810 — Reentrant navigation supersedes an in-flight OnRequest dispatch
+
+**Status: planned**
+
+- [ ] Test a callback starting a newer navigation during an older OnRequest dispatch.
+- [ ] Verify remaining old callbacks are skipped and newer document remains current.
+- [ ] Verify outer navigation reports superseded; keep regression in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+- Detailed plan: [810-stage-onrequest-reentrant-navigation-supersedes-dispatch.md](development/810-stage-onrequest-reentrant-navigation-supersedes-dispatch.md).
