@@ -287,3 +287,49 @@ func TestExecuteTest262CaseRawFlagRejectsExplicitHarnessIncludes(t *testing.T) {
 		t.Fatalf("raw test with harness includes must remain unsupported: %#v", got)
 	}
 }
+
+func TestExecuteTest262CaseProvidesPinnedSTABaseline(t *testing.T) {
+	tc := readyTest262Case("language/sta-baseline.js", `
+var direct = new Test262Error("direct");
+var called = Test262Error("called");
+if (!(direct instanceof Test262Error) || !(called instanceof Test262Error)) throw new Error("Test262Error construction failed");
+if (direct.message !== "direct" || called.message !== "called") throw new Error("Test262Error message mismatch");
+if (direct.toString() !== "Test262Error: direct") throw new Error("Test262Error toString mismatch");
+assert.throws(Test262Error, Test262Error.thrower);
+try {
+    $DONOTEVALUATE();
+    throw new Error("$DONOTEVALUATE returned normally");
+} catch (error) {
+    if (error !== "Test262: This statement should not be evaluated.") throw error;
+}
+`, test262Metadata{})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Passed {
+		t.Fatalf("ordinary Test262 script did not receive sta.js baseline: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseCallerSTABaselineTakesPrecedence(t *testing.T) {
+	tc := readyTest262Case("language/sta-override.js",
+		`if (!Test262Error.callerProvided) throw new Error("caller sta.js was not used");`,
+		test262Metadata{Includes: []string{"sta.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"sta.js": `function Test262Error() {} Test262Error.callerProvided = true;`,
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("caller-provided sta.js did not take precedence: %#v", got)
+	}
+}
+
+func TestExecuteTest262CaseLoadsSTABeforeAssertAndOnlyOnce(t *testing.T) {
+	tc := readyTest262Case("language/sta-order.js",
+			`if (staLoadCount !== 1 || !assert.sawSTA) throw new Error("baseline harness order or count is wrong");`,
+		test262Metadata{Includes: []string{"sta.js", "assert.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"sta.js": `var staLoadCount = (typeof staLoadCount === "undefined" ? 0 : staLoadCount) + 1; var Test262Error = function() {};`,
+		"assert.js": `if (typeof Test262Error !== "function") throw new Error("sta.js must load before assert.js"); var assert = function() {}; assert.sawSTA = true;`,
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("baseline harness order or duplicate suppression failed: %#v", got)
+	}
+}
