@@ -1675,3 +1675,67 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 		t.Fatalf("total OnChange calls = %d, want 3 (one before interrupt, two after recovery)", changes)
 	}
 }
+
+
+// Stage 793: OnChange callbacks may synchronously re-enter Eval on the same
+// document; nested notifications must not corrupt the outer Eval result.
+func TestPageEvalCanReenterFromOnChangeCallback(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<html><head><title>initial</title></head><body><div id="target"></div></body></html>`))
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	callbackCalls := 0
+	nestedStarted := false
+	var nestedValue any
+	var nestedErr error
+	page.OnChange(func(*Document) {
+		callbackCalls++
+		if nestedStarted { return }
+		nestedStarted = true
+		nestedValue, nestedErr = page.Eval(context.Background(), `
+			document.getElementById("target").setAttribute("data-nested", "yes");
+			41;
+		`)
+	})
+
+	outerValue, outerErr := page.Eval(context.Background(), `
+		document.getElementById("target").setAttribute("data-outer", "yes");
+		31;
+	`)
+	if outerErr != nil { t.Fatalf("outer Eval: %v", outerErr) }
+	if fmt.Sprint(outerValue) != "31" {
+		t.Fatalf("outer Eval result = %v, want 31", outerValue)
+	}
+	if nestedErr != nil { t.Fatalf("nested Eval from OnChange: %v", nestedErr) }
+	if fmt.Sprint(nestedValue) != "41" {
+		t.Fatalf("nested Eval result = %v, want 41", nestedValue)
+	}
+	if callbackCalls != 2 {
+		t.Fatalf("OnChange calls after nested Eval = %d, want 2", callbackCalls)
+	}
+
+	for name, want := range map[string]string{"data-outer": "yes", "data-nested": "yes"} {
+		if got, ok := page.Document().GetElementByID("target").GetAttribute(name); !ok || got != want {
+			t.Fatalf("%s = %q, %v; want %q, true", name, got, ok, want)
+		}
+	}
+
+	// A later standalone Eval proves the temporary Document.onChange hook from
+	// both nested and outer calls was restored rather than left detached.
+	if _, err := page.Eval(context.Background(), `document.getElementById("target").setAttribute("data-later", "yes"); 53`); err != nil {
+		t.Fatalf("independent Eval after nested callback: %v", err)
+	}
+	if callbackCalls != 3 {
+		t.Fatalf("OnChange calls after independent Eval = %d, want 3", callbackCalls)
+	}
+	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-later"); !ok || got != "yes" {
+		t.Fatalf("later mutation = %q, %v; want yes, true", got, ok)
+	}
+}
