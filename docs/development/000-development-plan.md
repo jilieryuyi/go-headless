@@ -8287,3 +8287,5 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 
 - Stage 859 follow-up: Actions [50690684165](https://github.com/jilieryuyi/go-headless/actions/runs/50690684165) passed `js` but found two additional root CSS fixtures needing correct first-strong order and DOM detach-before-reparent. Fixed in c261fdf79f0e22c680277b0e15a64845dcc7dd07.
 - Stage 860: classifier package tests passed in the same run; full workflow remains red from Stage 859 root CSS fixtures. Latest classifier duplicate-reason correction is c0e77068e85d2fd980ca0636ce1d9fb2a7679359.
+
+- Stage 859 follow-up: exact-head run [50690812266](https://github.com/jilieryuyi/go-headless/actions/runs/50690812266) found attached-node reparenting in special-element scan exclusion tests; detach-before-reorder fixes committed in d87226a7cdce65cfb922403ad069b67ef4e3ec06.
