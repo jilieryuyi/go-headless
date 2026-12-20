@@ -10310,8 +10310,8 @@ Regression tests: `67bbd552cb3deffe2e872758bfad36cde4a51622`. The current bridge
 
 ## Stage 864 — Reject conflicting Test262 strictness flags
 
-**Status: plan archived; implementation pending.**
+**Status: implementation committed; exact-head verification pending.**
 
 Reject malformed Test262 metadata that combines `onlyStrict` and `noStrict` instead of allowing order-dependent executor behavior. Valid single-flag cases and default script mode remain unchanged.
 
-Detailed plan: [Stage 864](development/864-stage-test262-strict-flag-validation.md).
+Classifier: `ffd16291687fafd8f412d69909940b7d134de777`; executor: `2c68ddba4c69ac2ff489401a33b0282f46d84447`; regressions: `86018dddf274a656bf35544d223a5bdc2b5f78c5` and `5512fdf2f59ecf1d977a8356a6743851cf0fb138`. Detailed plan: [Stage 864](development/864-stage-test262-strict-flag-validation.md).
