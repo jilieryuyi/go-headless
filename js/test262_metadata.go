@@ -77,7 +77,9 @@ func classifyTest262(metadata test262Metadata, capabilities test262Capabilities)
 		}
 	}
 	for _, flag := range metadata.Flags {
-		if !capabilities.Flags[flag] {
+		// The executor deliberately has no module linker yet. A caller
+		// capability must not advertise module execution prematurely.
+		if flag == "module" || !capabilities.Flags[flag] {
 			result.Reasons = append(result.Reasons, "unsupported flag: "+flag)
 		}
 	}
@@ -88,11 +90,30 @@ func classifyTest262(metadata test262Metadata, capabilities test262Capabilities)
 	}
 	if metadata.Negative != nil {
 		switch metadata.Negative.Phase {
-		case "parse", "resolution", "runtime":
+		case "parse", "runtime":
 		default:
+			// Resolution negatives require a module linker, which the
+			// executor does not implement.
 			result.Reasons = append(result.Reasons, "unsupported negative phase: "+metadata.Negative.Phase)
 		}
+		if containsTest262Flag(metadata.Flags, "async") {
+			result.Reasons = append(result.Reasons, "unsupported async negative tests")
+		}
+	}
+	if containsTest262Flag(metadata.Flags, "raw") && len(metadata.Includes) != 0 {
+		result.Reasons = append(result.Reasons, "raw test cannot use injected harness includes")
 	}
 	result.Supported = len(result.Reasons) == 0
 	return result
+}
+
+
+// containsTest262Flag reports whether metadata declares the given flag.
+func containsTest262Flag(flags []string, wanted string) bool {
+	for _, flag := range flags {
+		if flag == wanted {
+			return true
+		}
+	}
+	return false
 }
