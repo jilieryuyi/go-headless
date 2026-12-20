@@ -4115,3 +4115,45 @@ func TestPageEvalElementMethodsRequireArguments(t *testing.T) {
 	if err != nil { t.Fatalf("zero-argument Element.remove(): %v", err) }
 	if value != true { t.Fatalf("Element.remove() result = %#v, want true", value) }
 }
+
+// Stage 823: Document methods reject omitted required arguments.
+func TestPageEvalDocumentMethodsRequireArguments(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><div id="target"></div></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	value, err := page.Eval(context.Background(), `(() => {
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		return expectTypeError(() => document.createElement()) &&
+			expectTypeError(() => document.getElementById()) &&
+			expectTypeError(() => document.querySelector()) &&
+			expectTypeError(() => document.querySelectorAll()) &&
+			expectTypeError(() => document.getElementsByTagName()) &&
+			expectTypeError(() => document.getElementsByClassName()) &&
+			document.body.childElementCount === 1 &&
+			document.getElementById("target") !== null;
+	})()`)
+	if err != nil { t.Fatalf("Eval missing Document arguments: %v", err) }
+	if value != true { t.Fatalf("missing-argument result = %#v, want true", value) }
+	if changes != 0 { t.Fatalf("missing required Document arguments emitted %d changes, want 0", changes) }
+
+	value, err = page.Eval(context.Background(), `(() => {
+		const created = document.createElement("section");
+		return created.tagName === "SECTION" && document.getElementById("target") !== null;
+	})()`)
+	if err != nil { t.Fatalf("valid Document.createElement: %v", err) }
+	if value != true { t.Fatalf("valid createElement result = %#v, want true", value) }
+	if changes != 0 { t.Fatalf("detached createElement emitted %d changes, want 0", changes) }
+}
