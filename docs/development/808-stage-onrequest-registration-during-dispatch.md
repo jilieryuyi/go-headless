@@ -1,6 +1,6 @@
 # Stage 808 — OnRequest registration during callback dispatch
 
-**Status: planned**
+**Status: regression test committed; verification pending**
 
 ## Context
 
@@ -15,11 +15,16 @@ notifyRequest snapshots the registered callback slice under jsMu and invokes cal
 
 ## Acceptance criteria
 
-- [ ] First navigation dispatches only callbacks present when its batch began.
-- [ ] A callback registered during the first dispatch runs on the second navigation, not the first.
-- [ ] Existing callbacks retain registration order across both navigations.
+- [x] First navigation dispatches only callbacks present when its batch began.
+- [x] A callback registered during the first dispatch runs on the second navigation, not the first.
+- [x] Existing callbacks retain registration order across both navigations.
 - [ ] Run focused/full/race tests and vet where available; exact-head CI is recorded but never blocks subsequent development.
 
 ## Progress log
 
 - 2026-12-20: planned after auditing notifyRequest callback snapshot behavior and OnRequest registration locking.
+### Implementation checkpoint
+
+- Regression test commit: 063e2ecce0f0a79bcd08439c19462ec765462246 (root page_test.go).
+- No production change was required: notifyRequest already snapshots the callback slice under jsMu and invokes callbacks after releasing the lock.
+- Exact-head Actions lookup returned no runs and combined status returned no checks. Local Go tests/race/vet remain unrun; no passing result is claimed.
