@@ -9559,10 +9559,15 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 807 — OnRequest request metadata isolation
 
-**Status: planned**
+**Status: implementation committed; verification pending**
 
-- [ ] Copy Request.TransferEncoding, Form, and PostForm for each OnRequest observer.
-- [ ] Add colocated tests for observer-to-observer and original-request isolation.
+- [x] Copy Request.TransferEncoding, Form, and PostForm for each OnRequest observer.
+- [x] Add colocated tests for observer-to-observer and original-request isolation.
 - [ ] Preserve existing URL, Header, Trailer, and context behavior.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 - Detailed plan: [807-stage-onrequest-request-metadata-isolation.md](development/807-stage-onrequest-request-metadata-isolation.md).
+
+### Stage 807 implementation checkpoint
+
+- Test commit: [b9343d1](https://github.com/jilieryuyi/go-headless/commit/b9343d12cac9650261744108560afc9671e8bb2b); implementation commit: [4738385](https://github.com/jilieryuyi/go-headless/commit/4738385d81d2991f7bd875a456a1e7d23e35b5fc).
+- Exact-head Actions lookup returned no runs and combined status returned no checks. Local Go tests/race/vet remain unrun; no passing validation is claimed.
