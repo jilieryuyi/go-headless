@@ -9805,3 +9805,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Keep Page integration tests in root page_test.go.
 - [ ] Focused/full/race tests and vet; exact-head Actions result pending.
 - Regression tests: [9d83da9](https://github.com/jilieryuyi/go-headless/commit/9d83da9a5ae84ed09a3b217396a043f3ffc45345); bridge fix: [b42e690](https://github.com/jilieryuyi/go-headless/commit/b42e69025508170fd86606cbc612bd555b037b37).
+
+## Stage 822 — JavaScript Element method required-argument semantics
+
+**Status: planned; implementation not started**
+
+- [ ] Reject omitted required arguments for bridged Element methods with JavaScript TypeError.
+- [ ] Preserve zero-argument Element.remove() and ensure invalid calls do not mutate DOM or notify.
+- [ ] Keep Page.Eval integration tests in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; exact-head CI remains non-blocking.
+- Detailed plan: [822-stage-javascript-element-required-arguments.md](development/822-stage-javascript-element-required-arguments.md).
