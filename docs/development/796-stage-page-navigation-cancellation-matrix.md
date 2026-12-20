@@ -51,3 +51,5 @@ Stages 790–795 cover Eval side-effect semantics, notification batching/reentra
 - Regression test commit: [96a6684](https://github.com/jilieryuyi/go-headless/commit/96a6684ce930fba462ff35bad70606caa38c4771).
 - The test asserts the prior Document identity, URL/title/status/headers, and persistent JS realm survive cancellation; no OnRequest/OnChange/OnLoad callbacks run for the incomplete response.
 - Exact-head Actions status pending; local Go tests/race/vet remain unrun.
+
+- Regression-head Actions run [50557468946](https://github.com/jilieryuyi/go-headless/actions/runs/50557468946) is queued (run 6987); master-plan commit run [50557492675](https://github.com/jilieryuyi/go-headless/actions/runs/50557492675) is queued (run 6989). Roadmap-head lookup has not returned a run yet. No local test pass is claimed.
