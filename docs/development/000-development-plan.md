@@ -8227,3 +8227,13 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Document that timers, tasks, agents, async harness helpers, and full upstream async semantics remain unsupported.
 - [ ] Focused/full/race/vet and exact-head CI verification pending; CI remains non-blocking.
 - Detailed plan: [855-stage-test262-async-done.md](855-stage-test262-async-done.md).
+
+
+### Stage 856 — Repair remaining malformed Page test declaration
+
+- [x] Archive the plan before editing.
+- [x] Repair the malformed escaped-newline comment before `TestPageOnLoadCallbackNavigationStopsStaleCallbackBatch` in root `page_test.go`.
+- [x] Search for remaining escaped-newline `TestPage` declarations in the same file; none remain.
+- [ ] Verify the exact fix head with `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` across CI platforms.
+- Fix commit: `d6e6408a45263344ecba3b31867089e245ed72fc`.
+- Prior failing Actions run: [50688717890](https://github.com/jilieryuyi/go-headless/actions/runs/50688717890); Ubuntu and Windows failed during root-package parsing at `page_test.go:1393`, while the JS package passed. Exact-head follow-up remains pending.
