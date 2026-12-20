@@ -1,0 +1,60 @@
+package goja
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+	"testing/fstest"
+)
+
+func TestDiscoverTest262CasesDeterministicAndExcludesHarness(t *testing.T) {
+	files := fstest.MapFS{
+		"test/z-last.js": {Data: []byte("/*---\n---*/\ntrue;")},
+		"test/a/nested.js": {Data: []byte("/*---\nfeatures: [Promise]\n---*/\ntrue;")},
+		"test/harness/assert.js": {Data: []byte("throw new Error('not a test');")},
+		"test/README.md": {Data: []byte("not JavaScript")},
+	}
+	got, err := discoverTest262Cases(files, "test", test262ScheduleOptions{Capabilities: test262Capabilities{Features: map[string]bool{"Promise": true}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"a/nested.js", "z-last.js"}
+	ids := make([]string, len(got))
+	for i := range got {
+		ids[i] = got[i].ID
+	}
+	if !reflect.DeepEqual(ids, want) {
+		t.Fatalf("case IDs = %v, want %v", ids, want)
+	}
+	if got[0].Status != test262Ready || got[1].Status != test262Ready {
+		t.Fatalf("discovery should only schedule supported cases: %#v", got)
+	}
+}
+
+func TestDiscoverTest262CasesPreservesUnsupportedClassification(t *testing.T) {
+	files := fstest.MapFS{"test/temporal.js": {Data: []byte("/*---\nfeatures: [Temporal]\n---*/\ntrue;")}}
+	got, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].Status != test262Unsupported {
+		t.Fatalf("unexpected discovery result: %#v", got)
+	}
+}
+
+func TestDiscoverTest262CasesRejectsMalformedFrontmatter(t *testing.T) {
+	files := fstest.MapFS{"test/bad.js": {Data: []byte("/*---\nfeatures: [broken\n---*/\ntrue;")}}
+	_, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
+	if err == nil || !strings.Contains(err.Error(), "bad.js") {
+		t.Fatalf("expected contextual metadata error, got %v", err)
+	}
+}
+
+func TestDiscoverTest262CasesValidatesRoot(t *testing.T) {
+	files := fstest.MapFS{"test/file.js": {Data: []byte("true;")}}
+	for _, root := range []string{"", "../test", "test/file.js", "missing"} {
+		if _, err := discoverTest262Cases(files, root, test262ScheduleOptions{}); err == nil {
+			t.Errorf("expected invalid root %q to fail", root)
+		}
+	}
+}
