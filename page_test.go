@@ -3840,7 +3840,7 @@ func TestPageReplaceChildAndInnerHTMLReferences(t *testing.T) {
 	if err := replacement.SetTextContent("new"); err != nil { t.Fatal(err) }
 	if err := host.ReplaceChild(replacement, old); err != nil { t.Fatal(err) }
 	if old.node.Parent != nil { t.Fatal("replaced node is still attached") }
-	if doc.GetElementByID("old") != nil || doc.GetElementByID("replacement") != replacement {
+	if doc.GetElementByID("old") != nil || doc.GetElementByID("replacement") == nil || doc.GetElementByID("replacement").node != replacement.node {
 		t.Fatal("replaceChild query results are inconsistent")
 	}
 	if err := host.SetInnerHTML(`<article id="fresh">fresh</article>`); err != nil { t.Fatal(err) }
@@ -3868,6 +3868,6 @@ func TestElementInvalidInsertionIsAtomic(t *testing.T) {
 	if err := child.AppendChild(parent); err == nil { t.Fatal("cyclic insertion unexpectedly succeeded") }
 	if err := parent.AppendChild(foreign); err == nil { t.Fatal("cross-document insertion unexpectedly succeeded") }
 	if changes != 0 { t.Fatalf("OnChange calls after invalid insertions = %d, want 0", changes) }
-	if parent.QuerySelector("#child") != child { t.Fatal("cycle rejection changed first document tree") }
-	if second.GetElementByID("foreign") != foreign { t.Fatal("cross-document rejection changed second document tree") }
+	if got := parent.QuerySelector("#child"); got == nil || got.node != child.node { t.Fatal("cycle rejection changed first document tree") }
+	if got := second.GetElementByID("foreign"); got == nil || got.node != foreign.node { t.Fatal("cross-document rejection changed second document tree") }
 }
