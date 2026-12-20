@@ -8314,6 +8314,6 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 863 — Preserve Test262 cross-Realm values and thrown objects
 
 - [x] Archive the Stage 863 plan before implementation: [863-stage-test262-cross-realm-value-preservation.md](863-stage-test262-cross-realm-value-preservation.md).
-- [ ] Verify child-Realm object identity, prototypes, primitive/undefined return values, and thrown-object identity across `$262.evalScript`.
-- [ ] Add colocated regressions in `js/test262_host_test.go` and document the bounded cross-Realm guarantee.
+- [x] Add regressions verifying child-Realm object identity, prototypes, primitive/undefined return values, and thrown-object identity across `$262.evalScript`.
+- [x] Add colocated regressions in `js/test262_host_test.go` and document the bounded cross-Realm guarantee.
 - [ ] Verify focused JS tests and exact-head CI; CI remains non-blocking.
