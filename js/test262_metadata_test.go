@@ -103,9 +103,9 @@ func TestClassifyTest262SupportedRequirements(t *testing.T) {
 
 func TestClassifyTest262RejectsUnknownNegativePhase(t *testing.T) {
 	got := classifyTest262(test262Metadata{
-		Negative: &test262Negative{Phase: "early", Type: "SyntaxError"},
+		Negative: &test262Negative{Phase: "linking", Type: "SyntaxError"},
 	}, test262Capabilities{})
-	if got.Supported || !reflect.DeepEqual(got.Reasons, []string{"unsupported negative phase: early"}) {
+	if got.Supported || !reflect.DeepEqual(got.Reasons, []string{"unsupported negative phase: linking"}) {
 		t.Fatalf("unexpected classification: %#v", got)
 	}
 }
@@ -230,4 +230,14 @@ func containsString(values []string, wanted string) bool {
 		}
 	}
 	return false
+}
+
+
+func TestClassifyTest262AcceptsEarlyNegativePhase(t *testing.T) {
+	got := classifyTest262(test262Metadata{
+		Negative: &test262Negative{Phase: "early", Type: "SyntaxError"},
+	}, test262Capabilities{})
+	if !got.Supported || len(got.Reasons) != 0 {
+		t.Fatalf("early negative phase should be supported by the compiler diagnostic bridge: %#v", got)
+	}
 }
