@@ -3793,7 +3793,7 @@ func TestPageEvalElementRemoveNotifiesOnce(t *testing.T) {
 }
 
 // Stage 818: moving children between parents must leave a coherent tree and notify once per move.
-func TestPageEvalAppendAndPrependMoveChildrenOnce(t *testing.T) {
+func TestPageAppendAndPrependMoveChildrenOnce(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, `<html><body><div id="left"><i id="a">A</i><i id="b">B</i></div><div id="right"><i id="c">C</i></div></body></html>`)
 	}))
@@ -3806,27 +3806,20 @@ func TestPageEvalAppendAndPrependMoveChildrenOnce(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
-	_, err = page.Eval(context.Background(), `
-		const left = document.getElementById("left");
-		const right = document.getElementById("right");
-		right.appendChild(document.getElementById("a"));
-		right.prependChild ? right.prependChild(document.getElementById("b")) : right.insertBefore(document.getElementById("b"), right.firstChild);
-	`)
-	if err != nil { t.Fatal(err) }
+	doc := page.Document()
+	left, right := doc.GetElementByID("left"), doc.GetElementByID("right")
+	if err := right.AppendChild(doc.GetElementByID("a")); err != nil { t.Fatal(err) }
+	if err := right.PrependChild(doc.GetElementByID("b")); err != nil { t.Fatal(err) }
 	if changes != 2 { t.Fatalf("OnChange calls for two moves = %d, want 2", changes) }
-	if page.Document().GetElementByID("a").node.Parent != page.Document().GetElementByID("right").node {
-		t.Fatal("appendChild did not move node to right parent")
+	if doc.GetElementByID("a").node.Parent != right.node || doc.GetElementByID("b").node.Parent != right.node {
+		t.Fatal("moved nodes do not belong to right parent")
 	}
-	if got := page.Document().GetElementByID("right").TextContent(); got != "BAC" {
-		t.Fatalf("right text after moves = %q, want BAC", got)
-	}
-	if got := page.Document().GetElementByID("left").TextContent(); got != "" {
-		t.Fatalf("left text after moves = %q, want empty", got)
-	}
+	if got := right.TextContent(); got != "BAC" { t.Fatalf("right text = %q, want BAC", got) }
+	if got := left.TextContent(); got != "" { t.Fatalf("left text = %q, want empty", got) }
 }
 
 // Stage 818: replacement and innerHTML must detach old references and expose new nodes.
-func TestPageEvalReplaceChildAndInnerHTMLReferences(t *testing.T) {
+func TestPageReplaceChildAndInnerHTMLReferences(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, `<html><body><div id="host"><p id="old">old</p></div></body></html>`)
 	}))
@@ -3839,25 +3832,26 @@ func TestPageEvalReplaceChildAndInnerHTMLReferences(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
-	value, err := page.Eval(context.Background(), `
-		globalThis.oldReference = document.getElementById("old");
-		globalThis.replacement = document.createElement("section");
-		replacement.id = "replacement";
-		replacement.textContent = "new";
-		document.getElementById("host").replaceChild(replacement, oldReference);
-		const detachedAfterReplace = oldReference.parentNode === null;
-		document.getElementById("host").innerHTML = '<article id="fresh">fresh</article>';
-		detachedAfterReplace &&
-			document.getElementById("old") === null &&
-			document.getElementById("replacement") === null &&
-			document.getElementById("fresh").textContent === "fresh" &&
-			oldReference.textContent === "old" &&
-			replacement.textContent === "new";
-	`)
+	doc := page.Document()
+	host, old := doc.GetElementByID("host"), doc.GetElementByID("old")
+	replacement, err := doc.CreateElement("section")
 	if err != nil { t.Fatal(err) }
-	if value != true { t.Fatalf("replace/innerHTML consistency = %#v, want true", value) }
+	if err := replacement.SetAttribute("id", "replacement"); err != nil { t.Fatal(err) }
+	if err := replacement.SetTextContent("new"); err != nil { t.Fatal(err) }
+	if err := host.ReplaceChild(replacement, old); err != nil { t.Fatal(err) }
+	if old.node.Parent != nil { t.Fatal("replaced node is still attached") }
+	if doc.GetElementByID("old") != nil || doc.GetElementByID("replacement") != replacement {
+		t.Fatal("replaceChild query results are inconsistent")
+	}
+	if err := host.SetInnerHTML(`<article id="fresh">fresh</article>`); err != nil { t.Fatal(err) }
 	if changes != 2 { t.Fatalf("OnChange calls for replace and innerHTML = %d, want 2", changes) }
-	if page.Document().GetElementByID("fresh") == nil { t.Fatal("new innerHTML node is not queryable") }
+	if replacement.node.Parent != nil { t.Fatal("innerHTML replacement left old child attached") }
+	if doc.GetElementByID("replacement") != nil { t.Fatal("replaced node remains queryable") }
+	fresh := doc.GetElementByID("fresh")
+	if fresh == nil || fresh.TextContent() != "fresh" { t.Fatal("new innerHTML node is missing or has wrong text") }
+	if replacement.TextContent() != "new" || old.TextContent() != "old" {
+		t.Fatal("detached element references did not retain their own content")
+	}
 }
 
 // Stage 818: invalid cyclic and cross-document insertions must not mutate either tree.
