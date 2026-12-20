@@ -7994,3 +7994,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Preserve literal-text escaping and HTML fragment parsing; propagate setter errors.
 - [ ] Verify no-op writes do not emit duplicate OnChange; add Page.Eval tests in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+
+### Stage 827 implementation checkpoint
+
+- [x] Plan archived in 827-stage-javascript-element-content-accessors.md.
+- [x] Expose Element.textContent and Element.innerHTML as readable/writable JavaScript accessors.
+- [x] Preserve literal-text escaping and HTML fragment parsing; propagate setter errors.
+- [x] Verify no-op writes do not emit duplicate OnChange; add Page.Eval tests in root page_test.go.
+- Regression test commit: b90c86dac91dea2c1d68f49c2cd4f6053a2c99a6.
+- Bridge commit: 3254421228a8bfe80913687baaedb5d3ac0bfee5.
+- Verification pending; CI remains non-blocking.
