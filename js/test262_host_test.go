@@ -58,3 +58,58 @@ func TestTest262HostIsIsolatedPerRuntime(t *testing.T) {
 		t.Fatalf("host state leaked between Runtime instances: value=%v err=%v", got, err)
 	}
 }
+
+
+func TestTest262HostCreateRealmReturnsIndependentGlobal(t *testing.T) {
+	parent := newTest262HostRuntime(t)
+	got, err := parent.RunString(`
+		var parentOnly = 1;
+		var child = $262.createRealm();
+		child.evalScript("var childOnly = 2");
+		child.global !== globalThis &&
+		child.global.childOnly === 2 &&
+		typeof child.global.parentOnly === "undefined" &&
+		typeof parent.childOnly === "undefined"
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("createRealm must expose an isolated global: value=%v err=%v", got, err)
+	}
+}
+
+func TestTest262HostCreateRealmIsolatesSiblings(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		var firstRealm = $262.createRealm();
+		var secondRealm = $262.createRealm();
+		firstRealm.evalScript("var realmMarker = 'first'");
+		typeof secondRealm.global.realmMarker === "undefined"
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("sibling Realm globals must be isolated: value=%v err=%v", got, err)
+	}
+}
+
+func TestTest262HostCreateRealmSupportsNestedCreation(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		var childRealm = $262.createRealm();
+		var grandchildRealm = childRealm.createRealm();
+		grandchildRealm.evalScript("var nestedRealmMarker = 42");
+		grandchildRealm.global.nestedRealmMarker === 42 &&
+		typeof childRealm.global.nestedRealmMarker === "undefined"
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("nested createRealm must create a new isolated Realm: value=%v err=%v", got, err)
+	}
+}
+
+func TestTest262HostCreateRealmEvalScriptPropagatesException(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	_, err := r.RunString(`
+		var childRealm = $262.createRealm();
+		childRealm.evalScript("throw new TypeError('realm boom')");
+	`)
+	if err == nil || !strings.Contains(err.Error(), "realm boom") || !strings.Contains(err.Error(), "TypeError") {
+		t.Fatalf("expected original child-Realm JavaScript exception, got %v", err)
+	}
+}
