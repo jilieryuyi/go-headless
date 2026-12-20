@@ -10381,8 +10381,10 @@ Detailed plan: [Stage 870](development/870-stage-test262-assertion-formatting.md
 
 ## Stage 871 — Align Test262 throws assertion diagnostics
 
-**Status: plan archived; implementation pending.**
+**Status: implementation, colocated regressions, and documentation committed; verification pending.**
 
-Align the built-in exact-constructor `assert.throws` failure messages with the pinned Test262 harness for primitive throws, different or same-name constructors, and callbacks that do not throw. Retain the existing project-specific return-value extension.
+The built-in exact-constructor `assert.throws` now reports primitive throws, distinct constructors with different or identical names, no-throw callbacks, and custom-message context. Successful calls continue returning the thrown object as a project compatibility extension. Tests remain in `js/test262_assert_test.go`.
+
+Exact-head Actions [50695039614](https://github.com/jilieryuyi/go-headless/actions/runs/50695039614) is queued for `ec5154a765aa64b101b7770bb5ff7cb2cde8ac19`; local Go test/race/vet execution was unavailable. CI remains non-blocking.
 
 Detailed plan: [Stage 871](development/871-stage-test262-throws-diagnostics.md).
