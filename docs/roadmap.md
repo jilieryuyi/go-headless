@@ -10236,7 +10236,7 @@ Stage 853 follow-up: CI run [50637145073](https://github.com/jilieryuyi/go-headl
 
 **Status: code fixes committed; exact-head validation pending.**
 
-The latest CI compile exposed Go 1.23 API incompatibilities in TLS certificate/header snapshots, a package-name alias error in the root JS bridge test, and incorrect `multipart.Form.Value` test access. These were patched without raising the minimum Go version or moving tests. The JS engine package itself passed in the failing run. An intermediate run [50689260216](https://github.com/jilieryuyi/go-headless/actions/runs/50689260216) caught a remaining `http.Header`/`textproto.MIMEHeader` assignment mismatch on all three platforms; corrected in `ad06756af8c6efbfacdea099d869ced0be75ec3a`. Exact-head test/vet remains pending. Detailed plan: [Stage 857](development/857-stage-go123-root-build-compatibility.md).
+The latest CI compile exposed Go 1.23 API incompatibilities in TLS certificate/header snapshots, a package-name alias error in the root JS bridge test, and incorrect `multipart.Form.Value` test access. These were patched without raising the minimum Go version or moving tests. The JS engine package itself passed in the failing run. An intermediate run [50689260216](https://github.com/jilieryuyi/go-headless/actions/runs/50689260216) caught a remaining `http.Header`/`textproto.MIMEHeader` assignment mismatch on all three platforms; corrected in `ad06756af8c6efbfacdea099d869ced0be75ec3a`. Run [50689429797](https://github.com/jilieryuyi/go-headless/actions/runs/50689429797) compiled the root package successfully but failed in CSS `:dir(auto)` tests; the JS packages passed. The CSS follow-up is tracked in Stage 859. Full test/vet remains pending. Detailed plan: [Stage 857](development/857-stage-go123-root-build-compatibility.md).
 
 
 ## Stage 858 — Detect unhandled Promise rejections in async Test262 cases
@@ -10246,3 +10246,12 @@ The latest CI compile exposed Go 1.23 API incompatibilities in TLS certificate/h
 Async Test262 execution now installs the JS engine's existing Promise rejection tracker per isolated Runtime. Rejections are recorded until a handler is attached; any rejection still unhandled after the Promise-job checkpoint makes the case FAIL. Tests cover direct unhandled rejection, catch/then handlers, late handling within queued Promise jobs, and unhandled derived Promises. Synchronous cases and general Promise scheduling are unchanged. This is bounded checkpoint behavior, not full browser/Node rejection-event timing.
 
 Detailed plan: [Stage 858](development/858-stage-test262-unhandled-promise-rejections.md).
+
+
+## Stage 859 — Correct dynamic `:dir(auto)` resolution for controls and editable subtrees
+
+**Status: implementation and regression fixture repair committed; exact-head verification pending.**
+
+Text-entry inputs without an explicit `dir` now resolve directionality from their live value (telephone inputs remain LTR); nested editable `dir=auto` descendants contribute to the same editing host's directionality scan. The nested reparenting fixture now detaches its text node before appending it to the boundary node, preserving DOM ownership rules. Implementation is in `css.go`, tests remain in root `css_test.go`. Follow-up CI is pending.
+
+Detailed plan: [Stage 859](development/859-stage-css-dir-auto-dynamic-resolution.md).
