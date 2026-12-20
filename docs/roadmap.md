@@ -9633,3 +9633,13 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - Implementation: [de8a0ba](https://github.com/jilieryuyi/go-headless/commit/de8a0ba76aa4f6ca95ec2c912afb319c2277f7f7); regression tests: [0adb3ad](https://github.com/jilieryuyi/go-headless/commit/0adb3ad712b1e32047b9a2f4099bc2f624bd671b).
 - Tests cover opt-in panic reporting and continuation, default panic propagation, handler snapshot semantics, and error-handler panic propagation.
 - Verification pending; CI remains non-blocking.
+
+## Stage 812 — Reentrant navigation during OnRequest error reporting
+
+**Status: planned**
+
+- [ ] Check navigation generation between OnRequestError handlers.
+- [ ] Test that reentrant error-handler navigation skips stale handlers and observers.
+- [ ] Verify newer document commit and superseded outer navigation; colocate tests in root page_test.go.
+- [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
+- Detailed plan: [812-stage-onrequest-error-handler-reentrant-navigation.md](development/812-stage-onrequest-error-handler-reentrant-navigation.md).
