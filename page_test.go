@@ -4212,3 +4212,49 @@ func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 	if value != true { t.Fatalf("valid child operation result = %#v, want true", value) }
 	if changes != 2 { t.Fatalf("valid append/remove emitted %d changes, want 2", changes) }
 }
+
+// Stage 825: expose validated prependChild and replaceChild operations to JavaScript.
+func TestPageEvalElementPrependAndReplaceChild(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `<html><body><main id="root"><div id="existing"></div></main></body></html>`)
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+
+	changes := 0
+	page.OnChange(func(*Document) { changes++ })
+	value, err := page.Eval(context.Background(), `(() => {
+		const root = document.getElementById("root");
+		const expectTypeError = fn => {
+			try { fn(); return false; }
+			catch (error) { return error instanceof TypeError; }
+		};
+		if (!expectTypeError(() => root.prependChild()) ||
+			!expectTypeError(() => root.prependChild(null)) ||
+			!expectTypeError(() => root.replaceChild(document.createElement("i"))) ||
+			!expectTypeError(() => root.replaceChild({}, root.firstElementChild))) return false;
+		const first = document.createElement("section");
+		first.id = "first";
+		const prepended = root.prependChild(first);
+		const replacement = document.createElement("article");
+		replacement.id = "replacement";
+		const oldChild = root.firstElementChild.nextElementSibling;
+		const replaced = root.replaceChild(replacement, oldChild);
+		const detached = document.createElement("aside");
+		let rejectedDetachedOldChild = false;
+		try { root.replaceChild(first, detached); }
+		catch (_) { rejectedDetachedOldChild = true; }
+		return prepended === first && replaced === oldChild &&
+			root.children.length === 2 &&
+			root.children[0] === first && root.children[1] === replacement &&
+			rejectedDetachedOldChild && root.children[1] === replacement;
+	})()`)
+	if err != nil { t.Fatalf("Eval prependChild/replaceChild: %v", err) }
+	if value != true { t.Fatalf("prepend/replace result = %#v, want true", value) }
+	if changes != 2 { t.Fatalf("successful prepend/replace emitted %d changes, want 2", changes) }
+}
