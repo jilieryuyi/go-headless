@@ -8296,6 +8296,6 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 ### Stage 861 — Match Test262 async $DONE error truthiness
 
 - [x] Archive the Stage 861 plan before implementation: [861-stage-test262-async-done-truthiness.md](861-stage-test262-async-done-truthiness.md).
-- [ ] Apply JavaScript truthiness to the optional `$DONE(error)` argument, preserving exactly-once completion.
-- [ ] Add colocated falsy/truthy completion-argument regressions in `js/test262_executor_test.go`.
-- [ ] Document the bounded completion rule and verify exact-head CI; CI remains non-blocking.
+- [x] Apply JavaScript truthiness to the optional `$DONE(error)` argument, preserving exactly-once completion.
+- [x] Add colocated falsy/truthy completion-argument regressions in `js/test262_executor_test.go`.
+- [x] Document the bounded completion rule; exact-head CI verification pending and non-blocking.
