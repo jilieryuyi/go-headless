@@ -10324,3 +10324,12 @@ Classifier: `ffd16291687fafd8f412d69909940b7d134de777`; executor: `2c68ddba4c69a
 Fix root-path observer URL normalization and repair two root-package regression tests whose assumptions/guards caused cross-platform CI failures. The NewPage() initial empty Document contract and synchronous reentrant callback semantics remain unchanged.
 
 Request normalization: `89b307ee8499f88a84eafa3a71818de59fd5bdab`; test corrections: `09a5028b1583c215393e2c6a0b221eec603c29c6`. Detailed plan: [Stage 865](development/865-stage-navigation-callback-regressions.md).
+
+
+## Stage 866 — Isolate Test262 harness compilation from test diagnostics
+
+**Status: plan archived; implementation pending.**
+
+Compile and execute the harness prelude as separate scripts in the same case Runtime before compiling the test source. This prevents malformed harness includes from satisfying a test's expected parse/early negative diagnostic.
+
+Detailed plan: [Stage 866](development/866-stage-test262-harness-diagnostic-isolation.md).
