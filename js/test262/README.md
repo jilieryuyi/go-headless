@@ -71,3 +71,8 @@ A small fixture set is vendored under `js/test262/fixtures/test/` from the pinne
 For `negative.phase: runtime`, the executor now requires the thrown value to be a JavaScript exception whose value is an object instance of the requested built-in Error constructor. Matching follows the prototype chain, so subclasses of the requested constructor are accepted. Primitive throws, plain objects with a spoofed `name`, and Error instances whose own `name` property was changed do not satisfy the expected type.
 
 Parse-negative tests remain separate and currently classify compiler diagnostics using their diagnostic names; they are not converted into runtime Error objects. This is an explicit boundary until the parser exposes structured diagnostic kinds. Runtime-negative matching is not a claim of complete negative-test compatibility.
+
+
+## Parse-negative diagnostic classification (Stage 850)
+
+Parse-negative cases expecting `SyntaxError` are matched against the concrete internal `*CompilerSyntaxError` diagnostic type via Go error unwrapping, not by inspecting the formatted error string. Unknown diagnostic types and other expected error names are not guessed. Runtime-negative cases continue to use actual thrown Error object identity as described above. This is a bounded diagnostic bridge, not complete ECMAScript early-error classification.
