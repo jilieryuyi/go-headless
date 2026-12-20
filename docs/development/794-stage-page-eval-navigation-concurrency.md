@@ -1,6 +1,6 @@
 # Stage 794 — Page.Eval and Navigate concurrency/document consistency
 
-**Status: plan archived; implementation not started**
+**Status: concurrency regression committed; exact-head verification pending**
 
 ## Context
 
@@ -46,3 +46,6 @@
 
 - Base HEAD: `efad26254141fb83af4d25536d4a59d197296f93`.
 - Stage 793 exact-head Actions run [50556951887](https://github.com/jilieryuyi/go-headless/actions/runs/50556951887) was queued when checked on 2026-12-20; local Go tests/race/vet are not available through the current connector path.
+
+- Regression test commits: [ad63110](https://github.com/jilieryuyi/go-headless/commit/ad6311077b4ca41a684175fb946a7be742a75704), refined with explicit old-document mutation assertion in [9c8c3ce](https://github.com/jilieryuyi/go-headless/commit/9c8c3ce08cbbf84c42e49a77f2fba511771879ee).
+- Test execution is pending; no local pass is claimed.
