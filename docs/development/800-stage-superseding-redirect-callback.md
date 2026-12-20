@@ -1,6 +1,6 @@
 # Stage 800 — Superseding navigation during redirect policy callback
 
-**Status: plan archived; regression implementation pending**
+**Status: regression test committed; exact-head verification pending**
 
 ## Context
 
@@ -37,3 +37,8 @@
 - Do not alter the caller-supplied HTTP client's redirect policy.
 - CI queue/failure must not block subsequent work.
 - Do not claim tests passed unless actually executed.
+## Progress
+
+- Regression test commit: [d6355a2](https://github.com/jilieryuyi/go-headless/commit/d6355a24ee5536b78dcfbfca7f3be1981c31671a).
+- The test pauses the old redirect policy callback, commits a newer navigation, then releases the old callback and checks stale navigation failure, callback isolation, and final URL/title/status/header.
+- Local Go focused/race/full tests and vet remain unrun; exact-head Actions status pending.
