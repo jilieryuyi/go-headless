@@ -8,7 +8,7 @@ Stages 798–802 pin failures before response buffering and commit, including re
 
 ## Goals and acceptance criteria
 
-- [ ] Cover a response body whose `Read` returns a non-EOF error after a response is received.
+- [ ] Cover a response body whose `Read` returns partial bytes together with a non-EOF error after a response is received.
 - [ ] Cover a response body exceeding the 16 MiB navigation limit.
 - [ ] For both failures, preserve the previously committed Document identity, URL, title, status, headers, and persistent JavaScript Runtime.
 - [ ] Verify failed candidates emit no OnRequest, OnChange, or OnLoad callbacks.
@@ -42,14 +42,15 @@ Stages 798–802 pin failures before response buffering and commit, including re
 ## Progress log
 
 - 2026-12-20: inspected `page.go`; plan archived before regression implementation.
-- 2026-12-20: added `TestPageResponseBodyFailuresPreserveCommittedState` with deterministic read-error and >16 MiB body subtests; kept all Page tests in root `page_test.go`.
+- 2026-12-20: added `TestPageResponseBodyFailuresPreserveCommittedState` with deterministic partial-read-error and >16 MiB body subtests; kept all Page tests in root `page_test.go`.
 - 2026-12-20: code-path inspection confirms both failures occur before `notifyRequest`, parsing, scripts, and commit. No production fix indicated.
 
 ## Completion and verification
 
-- Regression test commit: [abf477e](https://github.com/jilieryuyi/go-headless/commit/abf477e467a01f72bbbf28d3d4325fd333cccc3c).
+- Regression test commits: [abf477e](https://github.com/jilieryuyi/go-headless/commit/abf477e467a01f72bbbf28d3d4325fd333cccc3c).
 - Fixture metadata follow-up: [1232c57](https://github.com/jilieryuyi/go-headless/commit/1232c57b5dbd3f19db8d29ce6d8916286581ecec).
 - Tests have not been executed locally; no passing result is claimed.
 - Regression test Actions run [50572069961](https://github.com/jilieryuyi/go-headless/actions/runs/50572069961) is queued (run 7044); fixture follow-up run [50572083628](https://github.com/jilieryuyi/go-headless/actions/runs/50572083628) is queued (run 7045).
+- Partial-read regression commit: [afc5aae](https://github.com/jilieryuyi/go-headless/commit/afc5aae2366a0f0c843625773fd7461e0be7cd82); exact-head Actions lookup pending.
 - No workflow run was returned for roadmap commit [edde586](https://github.com/jilieryuyi/go-headless/commit/edde586873df4c28f9af172009042f1a43aaf3a4); this is not a passing result.
 - CI queue/failure does not block Stage 804.
