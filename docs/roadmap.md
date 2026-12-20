@@ -9636,10 +9636,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 812 — Reentrant navigation during OnRequest error reporting
 
-**Status: planned**
+**Status: implementation and regression test committed; verification pending**
 
-- [ ] Check navigation generation between OnRequestError handlers.
-- [ ] Test that reentrant error-handler navigation skips stale handlers and observers.
-- [ ] Verify newer document commit and superseded outer navigation; colocate tests in root page_test.go.
+- [x] Check navigation generation between OnRequestError handlers.
+- [x] Test that reentrant error-handler navigation skips stale handlers and observers.
+- [x] Verify newer document commit and superseded outer navigation; colocate tests in root page_test.go.
 - [ ] Run focused/full/race tests and vet where available; CI remains non-blocking.
 - Detailed plan: [812-stage-onrequest-error-handler-reentrant-navigation.md](development/812-stage-onrequest-error-handler-reentrant-navigation.md).
+
+### Stage 812 implementation checkpoint
+
+- Implementation: [9f32cf1](https://github.com/jilieryuyi/go-headless/commit/9f32cf17d48ac57025a9b6009b53ae36743b190e); regression test: [9736c53](https://github.com/jilieryuyi/go-headless/commit/9736c53b9361cbe41c4069dc169b02963d1018ce).
+- Test asserts the first error handler's reentrant navigation skips the remaining stale error handler and observer, while the new navigation commits.
+- Verification pending; CI remains non-blocking.
