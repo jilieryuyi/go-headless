@@ -7845,3 +7845,13 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [x] Verify callbacks observe final post-script DOM state.
 - Regression test commit: 3e26a0134145c1a4df23a90d5fe1b64c5a7b4c1f.
 - No production change required; verification pending and CI remains non-blocking.
+
+### Stage 818 — DOM mutation notifications and replacement consistency
+
+- [x] Plan archived in 818-stage-dom-mutation-notification-and-replacement.md.
+- [x] Verify Element.Remove emits exactly one OnChange notification.
+- [x] Verify appendChild/prependChild moves preserve tree structure and emit one notification each.
+- [x] Verify replaceChild and innerHTML detach old nodes while preserving retained references.
+- [x] Verify cyclic and cross-document insertions fail atomically without notifications.
+- Regression test commit: 0e2d520bf08f93548699728754783df108badb0a.
+- No production change required; verification pending and CI remains non-blocking.
