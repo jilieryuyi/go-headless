@@ -451,3 +451,33 @@ func TestExecuteTest262AsyncDetectsChainedUnhandledRejection(t *testing.T) {
 		t.Fatalf("unhandled chained Promise rejection must fail: %#v", got)
 	}
 }
+
+
+func TestExecuteTest262AsyncDoneUsesJavaScriptTruthyErrorSemantics(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   test262CaseStatus
+	}{
+		{name: "no argument", source: `$DONE();`, want: test262Passed},
+		{name: "undefined", source: `$DONE(undefined);`, want: test262Passed},
+		{name: "null", source: `$DONE(null);`, want: test262Passed},
+		{name: "false", source: `$DONE(false);`, want: test262Passed},
+		{name: "zero", source: `$DONE(0);`, want: test262Passed},
+		{name: "empty string", source: `$DONE("");`, want: test262Passed},
+		{name: "truthy string", source: `$DONE("async failure");`, want: test262Failed},
+		{name: "error object", source: `$DONE(new Error("async failure"));`, want: test262Failed},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			tc := readyTest262Case("language/async/done-truthiness.js", test.source, test262Metadata{Flags: []string{"async"}})
+			got := executeTest262Case(tc, test262ExecutionOptions{})
+			if got.Status != test.want {
+				t.Fatalf("$DONE argument truthiness = %#v, want status %s", got, test.want)
+			}
+			if test.want == test262Failed && !strings.Contains(got.Reason, "$DONE called with error") {
+				t.Fatalf("truthy completion error reason = %q", got.Reason)
+			}
+		})
+	}
+}
