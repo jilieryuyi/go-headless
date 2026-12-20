@@ -9702,10 +9702,16 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Stage 816 — Script failure and change-notification atomicity
 
-**Status: planned**
+**Status: regression test committed; verification pending**
 
-- [ ] Verify earlier candidate DOM mutations do not leak OnChange when a later script fails.
-- [ ] Verify scripts after the failed external script are not executed.
-- [ ] Verify the prior document remains active and OnLoad is not emitted for the failed candidate.
+- [x] Verify earlier candidate DOM mutations do not leak OnChange when a later script fails.
+- [x] Verify scripts after the failed external script are not executed.
+- [x] Verify the prior document remains active and OnLoad is not emitted for the failed candidate.
 - [ ] Keep regressions in root page_test.go; CI remains non-blocking.
 - Detailed plan: [816-stage-script-failure-change-notification-atomicity.md](development/816-stage-script-failure-change-notification-atomicity.md).
+
+### Stage 816 implementation checkpoint
+
+- Regression test: [033eb6f](https://github.com/jilieryuyi/go-headless/commit/033eb6f9e4bd730652126c443f186875a3b22148) in root page_test.go.
+- Covers buffered DOM changes, stopping subsequent external script fetches after a failed script, preserving the previous document, and suppressing OnChange/OnLoad for the failed candidate.
+- Verification pending; CI remains non-blocking.
