@@ -9554,3 +9554,5 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - Extended TLS snapshot regression coverage to mutate peer and verified-chain certificate serial numbers; follow-up test commit [4f5e540](https://github.com/jilieryuyi/go-headless/commit/4f5e540fecf33a5da343cec4650449b98d0f0290).
 - Exact-head Actions lookup returned no runs and combined status returned no checks. Local Go test/race/vet remain unrun; no passing validation is claimed.
+
+- Test formatting follow-up: [aa30537](https://github.com/jilieryuyi/go-headless/commit/aa30537ac23b82ec02fb342282caef85ae10e6d5).
