@@ -100,3 +100,8 @@ Async Test262 cases install a per-Runtime Promise rejection tracker alongside th
 ## Scheduler/executor boundary alignment (Stage 860)
 
 The metadata classifier marks resolution-phase negative cases UNSUPPORTED because they require a module linker; async negative cases remain UNSUPPORTED because the bounded $DONE protocol does not implement their completion semantics; module-flagged tests remain UNSUPPORTED regardless of caller capability maps because module execution is not implemented; and raw tests with includes are UNSUPPORTED because raw source cannot receive injected harness files. This keeps scheduler READY eligibility aligned with the executor's actual support boundary rather than deferring known unsupported states until execution.
+
+
+## Async completion error truthiness (Stage 861)
+
+The bounded `$DONE(error)` callback uses JavaScript truthiness: omitted/undefined, null, false, numeric zero, and the empty string complete successfully; truthy strings and objects (including Error instances) fail the case. Duplicate calls still fail, and the check occurs after the existing Promise-job checkpoint. This is a narrow completion-protocol correction, not full upstream async harness support.
