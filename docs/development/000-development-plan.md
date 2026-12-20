@@ -8273,3 +8273,11 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - Detailed plan: [859-stage-css-dir-auto-dynamic-resolution.md](859-stage-css-dir-auto-dynamic-resolution.md).
 
 - Stage 859 follow-up: exact-head CI [50690166911](https://github.com/jilieryuyi/go-headless/actions/runs/50690166911) found a pre-existing cross-depth directionality fixture that expected nested auto direction to ignore an explicit LTR ancestor, and attempted to reparent an attached wrapper. Corrected inherited-direction expectations and detach-before-reparent in 5c5bae8e8a07d631d85a0b3dfe8e5f7efd5b6e7b; new exact-head CI is pending. CI remains non-blocking.
+
+
+### Stage 860 — Align Test262 scheduling with executor support boundaries
+
+- [x] Archive the plan before implementation: [860-stage-test262-classifier-executor-alignment.md](860-stage-test262-classifier-executor-alignment.md).
+- [ ] Align classifier results with executor UNSUPPORTED behavior for resolution-negative, async-negative, module, and raw-with-includes cases.
+- [ ] Add colocated metadata/scheduler regressions and document the support boundary.
+- [ ] Verify focused JS tests and exact-head CI; CI is non-blocking.
