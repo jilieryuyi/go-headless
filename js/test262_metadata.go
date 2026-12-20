@@ -71,6 +71,9 @@ type test262Classification struct {
 // that no corresponding feature, flag or harness include is claimed.
 func classifyTest262(metadata test262Metadata, capabilities test262Capabilities) test262Classification {
 	var result test262Classification
+	if containsTest262Flag(metadata.Flags, "onlyStrict") && containsTest262Flag(metadata.Flags, "noStrict") {
+		result.Reasons = append(result.Reasons, "conflicting strictness flags: onlyStrict and noStrict")
+	}
 	for _, feature := range metadata.Features {
 		if !capabilities.Features[feature] {
 			result.Reasons = append(result.Reasons, "unsupported feature: "+feature)
