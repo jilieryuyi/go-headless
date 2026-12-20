@@ -8043,3 +8043,21 @@ The detailed stage-by-stage source of truth for recent CSS parser work is `docs/
 - [ ] Stage 831: inventory current Runtime/Program/Value and Page integration; design the runtime lifecycle boundary.
 - Detailed plan: [830-stage-v8-aligned-js-engine-roadmap.md](830-stage-v8-aligned-js-engine-roadmap.md).
 
+
+## JavaScript engine workstream progress (2026-12-20)
+
+The repository-local `js/` engine is a first-class, independently maintained workstream, with V8 as the capability and architecture reference. It is not a claim of V8 equivalence.
+
+- [x] Stage 831 — Audit Runtime/Program/Value APIs, Page ownership, execution serialization, interruption, and Promise job boundary. Detailed record: [831-stage-js-runtime-api-audit.md](831-stage-js-runtime-api-audit.md).
+- [x] Stage 832 — Add Runtime isolation and sequential persistence contract tests.
+- [x] Stage 833 — Add interruption delivery and post-interruption recovery tests.
+- [x] Stage 834 — Add Page navigation replacement and detached-document isolation tests.
+- [x] Stage 835 — Verify DOM wrapper identity and reject foreign-Realm host references.
+- [x] Stage 836 — Add a Realm/DOM bridge allocation benchmark; measurement remains environment-dependent.
+- [x] Stage 837 — Verify Promise job checkpoint behavior and document the absence of a browser task loop.
+- [x] Stage 838 — Add locally authored, feature-labelled ECMAScript smoke probes and pin Test262 reference revision `2d7b22ad527737bf5017469aacffb5fa7ba19c60`.
+- [x] Stage 839 — Parse Test262 frontmatter metadata and classify unsupported features/flags/includes; no upstream test execution is implied.
+- [x] Stage 840 — Replace the hand-written YAML-like Test262 metadata parser with typed YAML decoding and regression coverage.
+- [ ] Stage 841 — Build the first reproducible Test262 case execution harness: discover pinned suite files, resolve includes and harness prelude, execute isolated cases, and classify parse/resolution/runtime negative tests without false passes.
+
+Stage 840 exact implementation and test changes are recorded in [840-stage-test262-yaml-frontmatter-parser.md](840-stage-test262-yaml-frontmatter-parser.md). Test execution and exact-head CI evidence remain pending; CI does not gate Stage 841 planning or implementation.
