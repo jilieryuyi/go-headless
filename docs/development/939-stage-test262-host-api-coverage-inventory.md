@@ -9,7 +9,7 @@ This inventory describes the repository's current `js/test262_host.go` implement
 | `$262.global` | Implemented | References the current Realm's global object; covered by `TestTest262HostGlobalReferencesCurrentRuntime`. |
 | `$262.evalScript(source)` | Implemented subset | Requires a JavaScript string, evaluates in the owning Realm's global environment, preserves JavaScript-thrown values; covered by host tests. |
 | `$262.createRealm()` | Implemented subset | Creates an independent Runtime/Realm and returns its host object; tests cover isolation, nested creation, intrinsics, result identity and thrown-value identity. |
-| `$262.detachArrayBuffer(buffer)` | Not implemented by the Test262 host | No host method is installed. Must not be reported as supported based only on any lower-level ArrayBuffer capability. |
+| `$262.detachArrayBuffer(buffer)` | Implemented subset (Stage 940) | Detaches an ArrayBuffer through the existing engine primitive; validates the argument and tolerates repeat detachment. Covered by host tests. |
 | `$262.gc()` | Not implemented by the Test262 host | No host method is installed. Needs an explicit policy and safe runtime integration before implementation. |
 | `$262.agent` | Not implemented by the Test262 host | No agent object is installed. Shared-memory/agent tests remain outside the currently demonstrated host surface. |
 
