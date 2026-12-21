@@ -12945,3 +12945,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add regression in existing page_test.go.
 - [ ] Run focused tests, race, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+
+### Stage 1075 — Isolate synthetic certificate name attributes
+
+**Status: FIX AND REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Copy Subject and Issuer attribute lists and OIDs, including byte and OID attribute values.
+- [x] Add regression in existing page_test.go; arbitrary attribute value types are not deep-copied.
+- [ ] Run focused tests, race, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
