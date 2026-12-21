@@ -1045,3 +1045,41 @@ func TestSharedTypedArrayCopyWithinMultiByteOverlapAndClampedConversions(t *test
 		t.Fatalf("shared clamped bytes = %v, want %v", got[8:], clampedWant)
 	}
 }
+
+
+func TestSharedTypedArrayConcurrentIndexedAccessIsAtomic(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil { t.Fatal(err) }
+	// Initialize the slot to an accepted value so the reader never relies on
+	// goroutine scheduling to avoid observing zero-value initialization.
+	if !store.writeAt(0, []byte{0x55, 0x55, 0x55, 0x55}) { t.Fatal("failed to initialize shared TypedArray store") }
+
+	makeView := func() (*Runtime, error) {
+		vm := New()
+		buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+		buf.sharedData = store
+		if err := vm.Set("sharedBacking", buf); err != nil { return nil, err }
+		if _, err := vm.RunString("var sharedArray = new Uint32Array(sharedBacking)"); err != nil { return nil, err }
+		return vm, nil
+	}
+	writer, err := makeView()
+	if err != nil { t.Fatal(err) }
+	reader, err := makeView()
+	if err != nil { t.Fatal(err) }
+
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		<-start
+		if _, err := writer.RunString("for (let i = 0; i < 10000; i++) { sharedArray[0] = i % 2 === 0 ? 0xaaaaaaaa : 0x55555555; }"); err != nil { t.Errorf("writer runtime: %v", err) }
+	}()
+	go func() {
+		defer wg.Done()
+		<-start
+		if _, err := reader.RunString("for (let i = 0; i < 10000; i++) { const value = sharedArray[0]; if (value !== 0xaaaaaaaa && value !== 0x55555555) { throw new Error('observed torn indexed TypedArray access: ' + value); } }"); err != nil { t.Errorf("reader runtime: %v", err) }
+	}()
+	close(start)
+	wg.Wait()
+}
