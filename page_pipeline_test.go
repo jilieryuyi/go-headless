@@ -179,6 +179,34 @@ func TestHTTPResourceLoaderRedirectPreservesResponseProducingMethod(t *testing.T
 	}
 }
 
+func TestHTTPResourceLoaderRedirectDoesNotRestoreStrippedAuthorization(t *testing.T) {
+	var finalAuthorization string
+	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		finalAuthorization = r.Header.Get("Authorization")
+		_, _ = w.Write([]byte("ok"))
+	}))
+	defer final.Close()
+	targetURL := strings.Replace(final.URL, "127.0.0.1", "localhost", 1)
+	redirect := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, targetURL+"/final", http.StatusFound)
+	}))
+	defer redirect.Close()
+	requestURL, err := url.Parse(redirect.URL + "/start")
+	if err != nil { t.Fatal(err) }
+	result, err := (&HTTPResourceLoader{Client: redirect.Client()}).Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
+		Header: http.Header{"Authorization": []string{"Bearer secret"}},
+	}, 128, NewResourceBudget(128))
+	if err != nil { t.Fatal(err) }
+	if finalAuthorization != "" { t.Fatalf("cross-origin final Authorization = %q, want stripped", finalAuthorization) }
+	if result.Response == nil || result.Response.Request == nil { t.Fatal("final response request snapshot is missing") }
+	if got := result.Response.Request.Header.Get("Authorization"); got != "" { t.Fatalf("final response retained Authorization: %q", got) }
+	if !result.ResponseRequestMetadataComplete { t.Fatal("HTTP loader did not mark final request metadata complete") }
+	observer := resourceHTTPResponseSnapshot(result)
+	if got := observer.Request.Header.Get("Authorization"); got != "" { t.Fatalf("observer restored stripped Authorization = %q", got) }
+	if got := result.Request.Header.Get("Authorization"); got != "Bearer secret" { t.Fatalf("original request Authorization = %q, want original credential", got) }
+}
+
 func TestResourceHTTPResponseSnapshotUsesCanonicalResourceFields(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/original.css")
 	if err != nil { t.Fatal(err) }
