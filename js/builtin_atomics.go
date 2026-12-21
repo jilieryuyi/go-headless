@@ -374,7 +374,11 @@ func (r *Runtime) atomics_waitAsync(call FunctionCall) Value {
 		return r.newAtomicsWaitAsyncResult(false, asciiString("timed-out"))
 	}
 
-	onWake := func(status string) {
+	onWake := func(status string, notifyingRuntime *Runtime) {
+		if notifyingRuntime == r {
+			resolveFn(FunctionCall{Arguments: []Value{asciiString(status)}})
+			return
+		}
 		r.enqueueAsyncJob(func() {
 			resolveFn(FunctionCall{Arguments: []Value{asciiString(status)}})
 		})
@@ -389,7 +393,7 @@ func (r *Runtime) atomics_waitAsync(call FunctionCall) Value {
 	if !math.IsInf(timeout, 1) && timeout <= float64(int64(^uint64(0)>>1)/int64(time.Millisecond)) {
 		timer := time.AfterFunc(time.Duration(timeout*float64(time.Millisecond)), func() {
 			if store.removeWaiter(offset, ta.elemSize, waiter) {
-				waiter.finish("timed-out")
+				waiter.finish("timed-out", nil)
 			}
 		})
 		waiter.setTimer(timer)
