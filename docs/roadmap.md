@@ -11691,7 +11691,8 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
 - [x] Extract top-level `@import` URL and media metadata in the no-I/O stylesheet parser.
 - [x] Fetch applicable imports recursively against each containing stylesheet's redirect-final URL, with cycle/depth/count protection and the shared navigation budget.
 - [x] Preserve imported-before-importer CSS source order and observe import requests through OnRequest.
-- [ ] Add dedicated import failure/cancellation/aggregate-budget regressions and verify exact-head CI.
+- [x] Verify imported CSS bytes consume the same aggregate navigation budget and failed candidates are not committed.
+- [ ] Add explicit import HTTP-failure/cancellation and limit-boundary tests; verify exact-head CI.
 
 
 
@@ -11761,3 +11762,12 @@ Regression commit: `b842935331c496b125befbf83e1e65861a024113`.
 
 Implementation commit: `50e6b2c7c4c71de2a00c220b60490d1803d937bc`.
 Regression commit: `13894ee7c147d5a59b7afca55f46d44d94c7b02e`.
+
+
+### Stage 968 progress — imported CSS budget regression
+
+- [x] Add an end-to-end test where HTML + parent CSS fit, but the imported CSS exceeds the remaining navigation budget.
+- [x] Verify the import over-budget error prevents candidate document commit.
+- [ ] Add explicit HTTP failure/cancellation/depth/count boundary tests and validate exact-head CI.
+
+Regression commit: `4bbf5a1e2fa49e7f7d34c9053c45e22aeef08d6b`.
