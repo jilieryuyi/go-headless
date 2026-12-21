@@ -1745,3 +1745,64 @@ func TestLayoutAdjacentBFCsCollapseOnlyTheirOwnSiblingMargins(t *testing.T) {
 			nextSmall, secondSmall, nextLarge, secondLarge)
 	}
 }
+
+func TestLayoutAdjacentBFCSignedSiblingMarginsExcludeDescendantMargins(t *testing.T) {
+	tests := []struct {
+		name string
+		firstBottom string
+		secondTop string
+		wantGap float64
+	}{
+		{name: "negative pair", firstBottom: "-20px", secondTop: "-35px", wantGap: -35},
+		{name: "positive and negative", firstBottom: "30px", secondTop: "-12px", wantGap: 18},
+		{name: "negative and positive", firstBottom: "-14px", secondTop: "25px", wantGap: 11},
+		{name: "positive pair", firstBottom: "22px", secondTop: "35px", wantGap: 35},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			layout := func(descendantTop string) (*LayoutBox, *LayoutBox, *LayoutBox) {
+				t.Helper()
+				source := `<html><head><style>
+					body { margin: 0; }
+					.first { overflow: hidden; margin-bottom: ` + tc.firstBottom + `; }
+					.first-child { height: 10px; margin-top: ` + descendantTop + `; margin-bottom: -45px; }
+					.second { display: flow-root; margin-top: ` + tc.secondTop + `; }
+					.second-child { height: 10px; margin-top: -55px; margin-bottom: 65px; }
+				</style></head><body>
+					<div class="first"><div class="first-child"></div></div>
+					<div class="second"><div class="second-child"></div></div>
+				</body></html>`
+				doc, err := parseDocument(strings.NewReader(source))
+				if err != nil { t.Fatal(err) }
+				boxes, err := doc.Layout(800, 600)
+				if err != nil { t.Fatal(err) }
+				body := boxes[0].Children[0]
+				if len(body.Children) != 2 || len(body.Children[0].Children) != 1 ||
+					len(body.Children[1].Children) != 1 {
+					t.Fatalf("unexpected adjacent BFC structure: %+v", body.Children)
+				}
+				return body.Children[0], body.Children[0].Children[0], body.Children[1]
+			}
+
+			firstSmall, childSmall, secondSmall := layout("10px")
+			firstLarge, childLarge, secondLarge := layout("40px")
+			gapSmall := secondSmall.Content.Y - (firstSmall.Content.Y + firstSmall.Content.Height)
+			gapLarge := secondLarge.Content.Y - (firstLarge.Content.Y + firstLarge.Content.Height)
+			if gapSmall != tc.wantGap || gapLarge != tc.wantGap {
+				t.Fatalf("external BFC sibling margins collapsed to %v/%v, want %v; first=%+v/%+v second=%+v/%+v",
+					gapSmall, gapLarge, tc.wantGap, firstSmall, firstLarge, secondSmall, secondLarge)
+			}
+			if firstLarge.Content.Height-firstSmall.Content.Height != 30 ||
+				secondLarge.Content.Y-secondSmall.Content.Y != 30 {
+				t.Fatalf("descendant margin delta should stay inside first BFC and shift following flow by 30px: first heights=%v/%v second Y=%v/%v child=%+v/%+v",
+					firstSmall.Content.Height, firstLarge.Content.Height,
+					secondSmall.Content.Y, secondLarge.Content.Y, childSmall, childLarge)
+			}
+			if childSmall.Content.Y-firstSmall.Content.Y != 10 ||
+				childLarge.Content.Y-firstLarge.Content.Y != 40 {
+				t.Fatalf("first BFC descendant margins not contained as expected: first=%+v/%+v child=%+v/%+v",
+					firstSmall, firstLarge, childSmall, childLarge)
+			}
+		})
+	}
+}
