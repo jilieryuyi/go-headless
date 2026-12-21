@@ -13,7 +13,7 @@
 
 ## Remaining
 
-- [x] Implement waitAsync with Promise/job-queue integration and cancellation; see Stage 964.
+- [x] Implement waitAsync with Promise/job-queue integration and cancellation; see Stage 965.
 - [x] Add a regression verifying `Runtime.Interrupt` aborts a blocked wait and leaves no stale waiter.
 - [ ] Add multi-waiter count/FIFO tests and race-detector coverage.
 - [ ] Run focused/full tests, race detector, vet, and exact-head CI on Linux/macOS/Windows.
