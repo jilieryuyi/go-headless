@@ -10820,3 +10820,12 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Align exhausted script source budget test with returned error (ab4df1d).
 - [ ] Investigate HTTP 404 script handling and remaining shared buffer / Atomics failures.
 - [ ] Run full suite and verify CI on main.
+
+### Stage 1104 — Regression follow-up
+
+**Status: IN PROGRESS; validation pending.**
+
+- [x] Align HTTP 404 script test with recoverable classic-script failure semantics (b9fdf98).
+- [x] Correct shared typed-array snapshot test expected value after backing store mutation (b8d4307).
+- [ ] Investigate shared buffer bulk operations and Atomics failures.
+- [ ] Run full suite and verify CI on main.
