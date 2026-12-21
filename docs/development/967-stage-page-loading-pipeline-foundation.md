@@ -166,9 +166,13 @@ Regression commit: `5a8627380707774219889da72aa6276fb4749222`.
 - [x] Preserve redirect-final stylesheet URLs and `OnRequest` response snapshots.
 - [x] Attach parsed stylesheet source to the candidate document and merge its rules at the corresponding link node during CSS rule collection, preserving interleaving with embedded `<style>` elements.
 - [x] Keep stylesheet loading inside the uncommitted navigation candidate; a fetch or HTTP-status failure aborts the candidate and leaves the active document unchanged.
-- [x] Add colocated regressions for relative URL resolution, redirect handling, request observation, external rule application, cascade order, and failed stylesheet navigation.
+- [x] Add colocated regressions for relative URL resolution, redirect handling, request observation, external rule application, cascade order, failed stylesheet navigation, and aggregate HTML+CSS byte-budget enforcement.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - [ ] Extend stylesheet semantics for media matching, disabled/alternate stylesheets, and CSS `@import` only after the basic pipeline is verified.
 
 Implementation commits: `54b2fb6a45eb7b4050c8bc81cbc4b4636c5be155`, `04f34bddfb7b71c3456ebcacf505ba51e8607a72`, `5483cebc476f5c9f4f2030d7fc72f447d4ef6bbf`, `15348bdd2b23a34f615e95c10d560b7ef7d66da9`, `99b213b68213418b12555adb1809e3571c535ec8`.
 Regression commits: `4bcef264a4b233b01c6f54ea1577fc5a174728ec`, `53bea3a2539881856d90cda091caa4315720c0a1`.
+
+
+- [x] Verify an external stylesheet cannot exceed the shared navigation-wide byte budget after the main HTML body has already consumed part of it.
+- [ ] Await workflow run `50722517160` for commit `914757ef4ff817ac47ff6b50a3ffe98473c7a26f`; all three platform jobs were queued at the last check.
