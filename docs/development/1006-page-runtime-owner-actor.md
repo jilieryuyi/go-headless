@@ -756,8 +756,12 @@ Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` an
 - [x] Store document readiness state on the Runtime-owned DOM bridge and expose it as a getter.
 - [x] Transition document to `interactive` and dispatch `readystatechange` before defer scripts; dispatch `DOMContentLoaded` after defer scripts.
 - [x] Dispatch `readystatechange` then `load` on window after navigation commit.
+- [x] Transition document to `interactive` before deferred scripts; dispatch `DOMContentLoaded` after deferred scripts.
 - [x] Execute listeners and their microtask checkpoint through the same generation-bound Runtime owner.
 - [x] Add a colocated integration regression asserting initial `loading`, lifecycle target/state/order, and the microtask boundary before window `load`.
 - [x] Bound post-commit window-load dispatch independently from the navigation caller context.
 - [ ] Audit reentrant navigation and error behavior; align async/defer/resource timing with browser semantics.
 - [ ] Run focused and full validation plus exact-head multi-platform CI.
+
+Lifecycle implementation commits: `a94dcc55c3ab`, `fadb1eada565`, `59dfc602bbb6`, `9b0313b1b17f`.
+Lifecycle regression commits: `e52dbe00a5f3`, `7ce258482d17`, `6d84052f15a1`, `e326cf08d739`, `e188d9207b46`.
