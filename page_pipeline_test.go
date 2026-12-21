@@ -4085,6 +4085,79 @@ func TestPageRuntimeOwnerRejectsCancelledRequestsAndCloses(t *testing.T) {
 }
 
 
+func TestPageRuntimeOwnerDoesNotStartQueuedRequestAfterParentCancellation(t *testing.T) {
+	for attempt := 0; attempt < 64; attempt++ {
+		ownerCtx, cancelOwner := context.WithCancel(context.Background())
+		owner, err := newPageRuntimeOwner(ownerCtx, nil)
+		if err != nil {
+			cancelOwner()
+			t.Fatalf("attempt %d: create Runtime owner: %v", attempt, err)
+		}
+
+		firstStarted := make(chan struct{})
+		releaseFirst := make(chan struct{})
+		firstDone := make(chan error, 1)
+		go func() {
+			_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+				close(firstStarted)
+				<-releaseFirst
+				return nil, nil
+			})
+			firstDone <- err
+		}()
+		select {
+		case <-firstStarted:
+		case <-time.After(time.Second):
+			cancelOwner()
+			owner.close()
+			t.Fatalf("attempt %d: first request did not start", attempt)
+		}
+
+		var secondCalled atomic.Bool
+		secondAttempting := make(chan struct{})
+		secondDone := make(chan error, 1)
+		go func() {
+			close(secondAttempting)
+			_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+				secondCalled.Store(true)
+				return nil, nil
+			})
+			secondDone <- err
+		}()
+		<-secondAttempting
+		// Let the second caller reach the unbuffered request handoff while
+		// the owner is still occupied by the first callback.
+		time.Sleep(time.Millisecond)
+		cancelOwner()
+		close(releaseFirst)
+
+		select {
+		case err := <-firstDone:
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("attempt %d: first request error = %v, want context.Canceled", attempt, err)
+			}
+		case <-time.After(time.Second):
+			owner.close()
+			t.Fatalf("attempt %d: first request did not finish after cancellation", attempt)
+		}
+		select {
+		case <-owner.done:
+		case <-time.After(time.Second):
+			owner.close()
+			t.Fatalf("attempt %d: owner did not stop after parent cancellation", attempt)
+		}
+		select {
+		case <-secondDone:
+		case <-time.After(time.Second):
+			t.Fatalf("attempt %d: queued request caller was not released", attempt)
+		}
+		if secondCalled.Load() {
+			t.Fatalf("attempt %d: queued request callback ran after parent cancellation", attempt)
+		}
+		owner.close()
+	}
+}
+
 func TestPageRuntimeOwnerInterruptsActiveScriptOnCancellation(t *testing.T) {
 	owner, err := newPageRuntimeOwner(context.Background(), nil)
 	if err != nil {
