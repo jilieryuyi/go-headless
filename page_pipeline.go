@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
