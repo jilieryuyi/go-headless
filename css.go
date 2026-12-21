@@ -115,7 +115,7 @@ func collectCSSRules(document *Document) []cssRule {
 		if node.Type != xhtml.ElementNode || isInsideHTMLTemplate(node) { return }
 		switch node.Data {
 		case "style":
-			if parsed, ok := document.parsedStyleSheets[node]; ok && len(parsed) > 0 {
+			if parsed, ok := document.parsedStyleSheets[node]; ok {
 				for _, rule := range parsed {
 					rule.order += len(rules)
 					rules = append(rules, rule)
@@ -128,7 +128,7 @@ func collectCSSRules(document *Document) []cssRule {
 				rules = append(rules, parseCSS(source.String(), len(rules))...)
 			}
 		case "link":
-			if parsed, ok := document.parsedStyleSheets[node]; ok && len(parsed) > 0 {
+			if parsed, ok := document.parsedStyleSheets[node]; ok {
 				for _, rule := range parsed {
 					rule.order += len(rules)
 					rules = append(rules, rule)
