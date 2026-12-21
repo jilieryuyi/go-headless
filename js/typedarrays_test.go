@@ -1893,3 +1893,35 @@ func TestSharedDataViewNumericAccessUsesBackingStore(t *testing.T) {
 		t.Fatalf("shared backing length = %d, want 12", got)
 	}
 }
+
+
+func TestSharedDataViewWideNumericAccessUsesBackingStore(t *testing.T) {
+	vm := New()
+	value, err := vm.RunString("new DataView(new ArrayBuffer(8))")
+	if err != nil {
+		t.Fatal(err)
+	}
+	view := value.(*Object).self.(*dataViewObject)
+	store, err := newSharedByteStore(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view.viewedArrayBuf.sharedData = store
+	view.viewedArrayBuf.data = nil
+	if err := vm.Set("sharedWideDataView", value); err != nil {
+		t.Fatal(err)
+	}
+	result, err := vm.RunString(`(() => {
+		sharedWideDataView.setFloat64(0, 123.5, true);
+		if (sharedWideDataView.getFloat64(0, true) !== 123.5) return false;
+		sharedWideDataView.setBigUint64(0, 0xfedcba9876543210n, false);
+		return sharedWideDataView.getBigUint64(0, false) === 0xfedcba9876543210n &&
+			sharedWideDataView.getUint8(0) === 0xfe;
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("shared DataView 64-bit float and BigUint access must use synchronized backing storage")
+	}
+}
