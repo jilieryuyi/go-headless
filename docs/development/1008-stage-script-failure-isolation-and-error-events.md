@@ -75,3 +75,5 @@ This stage does not add module scripts, dynamic import, full browser console for
 - 2026-12-21: Added `TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL` to the existing `page_pipeline_test.go`. An invalid external URL now has explicit regression coverage for exactly one element error event, successful later-script execution, and successful-script diagnostics; focused/full verification remains pending.
 
 - 2026-12-21: Added `TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling` in the existing `page_pipeline_test.go`. It covers the concurrent async-fetch path: a malformed URL emits one script-element `error` event while a valid async sibling still fetches, executes, and is recorded. Focused/full tests and exact-head CI remain pending.
+
+- 2026-12-21: Added `TestIsRecoverableClassicScriptFailureSeparatesScriptAndNavigationErrors` to the consolidated `page_pipeline_test.go`. The table locks down recoverable network/HTTP/script exceptions versus navigation-fatal cancellation, Runtime-owner shutdown, resource/source limits, and script infrastructure/commit invariants. Verification is pending exact-head CI.
