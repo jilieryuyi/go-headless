@@ -2116,6 +2116,41 @@ func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing
 	if got != want { t.Fatalf("script error event result = %s, want %s", got, want) }
 }
 
+func TestParserScriptErrorListenerExceptionDoesNotAbortDispatch(t *testing.T) {
+	script := newScriptTextNode("")
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: script}
+	script.Parent = body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 37)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+
+	_, err = session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		_, runErr := runtime.RunString(`
+			globalThis.afterThrowingErrorListener = 0;
+			var script = document.querySelector("script");
+			script.addEventListener("error", function() { throw new Error("listener failure must be reported, not propagated"); });
+			script.addEventListener("error", function() { afterThrowingErrorListener++; });
+		`)
+		return nil, runErr
+	})
+	if err != nil { t.Fatalf("install script error listeners: %v", err) }
+	if err := session.dispatchScriptError(context.Background(), script); err != nil {
+		t.Fatalf("dispatch script error after listener exception: %v", err)
+	}
+	value, err := session.owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		return runtime.Get("afterThrowingErrorListener").ToInteger(), nil
+	})
+	if err != nil { t.Fatalf("read subsequent listener count: %v", err) }
+	if got := value.(int64); got != 1 {
+		t.Fatalf("listener after throwing error listener ran %d times, want 1", got)
+	}
+}
+
 func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 	script := newScriptTextNode(`
 		if (document.readyState !== "loading") throw new Error("initial readyState must be loading");
