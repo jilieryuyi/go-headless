@@ -134,16 +134,16 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 				}()
 				o.executing.Store(true)
 				completion.apply(runtime, completion.data, completion.err)
-				o.executing.Store(false)
-				close(completionFinished)
-				<-completionWatcherFinished
-				cancelCompletion()
-				runtime.ClearInterrupt()
 				if o.wakeHandler != nil {
 					o.wakeHandler(runtime)
 				} else {
 					runtime.RunJobs()
 				}
+				o.executing.Store(false)
+				close(completionFinished)
+				<-completionWatcherFinished
+				cancelCompletion()
+				runtime.ClearInterrupt()
 			}
 		case <-ctx.Done():
 			return
