@@ -1663,7 +1663,17 @@ func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
 			catch (e) { arrayBufferGetterRejectsShared = e instanceof TypeError; }
 			try { ArrayBuffer.prototype.slice.call(shared, 0, 1); }
 			catch (e) { arrayBufferSliceRejectsShared = e instanceof TypeError; }
-			return fakeBufferRejected && fakeViewRejected && borrowedGetterRejected && arrayBufferGetterRejectsShared && arrayBufferSliceRejectsShared;
+			let sharedSliceRejectsOrdinarySpecies = false;
+			const sharedSpeciesSource = new SharedArrayBuffer(4);
+			sharedSpeciesSource.constructor = { [Symbol.species]: function (n) { return new ArrayBuffer(n); } };
+			try { sharedSpeciesSource.slice(); }
+			catch (e) { sharedSliceRejectsOrdinarySpecies = e instanceof TypeError; }
+			let ordinarySliceRejectsSharedSpecies = false;
+			const ordinarySpeciesSource = new ArrayBuffer(4);
+			ordinarySpeciesSource.constructor = { [Symbol.species]: function (n) { return shared; } };
+			try { ordinarySpeciesSource.slice(); }
+			catch (e) { ordinarySliceRejectsSharedSpecies = e instanceof TypeError; }
+			return fakeBufferRejected && fakeViewRejected && borrowedGetterRejected && arrayBufferGetterRejectsShared && arrayBufferSliceRejectsShared && sharedSliceRejectsOrdinarySpecies && ordinarySliceRejectsSharedSpecies;
 		})()
 	`)
 	if err != nil { t.Fatal(err) }
