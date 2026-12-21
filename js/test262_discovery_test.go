@@ -54,10 +54,16 @@ func TestDiscoverTest262CasesRejectsMalformedFrontmatter(t *testing.T) {
 
 func TestDiscoverTest262CasesValidatesRoot(t *testing.T) {
 	files := fstest.MapFS{"test/file.js": {Data: []byte("true;")}}
-	for _, root := range []string{"", "../test", "test/file.js", "missing"} {
+	for _, root := range []string{"", "../test", "./test", "test/../test", "test//nested", "/test", "test/file.js", "missing"} {
 		if _, err := discoverTest262Cases(files, root, test262ScheduleOptions{}); err == nil {
 			t.Errorf("expected invalid root %q to fail", root)
 		}
+	}
+	// io/fs paths always use slash separators on every platform. A Windows
+	// backslash is an ordinary filename character, not a path separator.
+	if _, err := discoverTest262Cases(files, `test\\nested`, test262ScheduleOptions{}); err == nil ||
+		!strings.Contains(err.Error(), "stat Test262 test root") {
+		t.Errorf("backslash-containing root must be treated as one fs path component, got %v", err)
 	}
 }
 
