@@ -627,10 +627,22 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 // supplies an incomplete response request. A complete response request wins
 // because it identifies the request that actually produced the response.
 func resourceObserverRequest(fallback *http.Request, response *http.Response) *http.Request {
-	if response != nil && response.Request != nil && response.Request.URL != nil {
-		return response.Request
+	if response == nil || response.Request == nil || response.Request.URL == nil {
+		return fallback
 	}
-	return fallback
+	// Response.Request supplies the effective URL after redirects, but custom
+	// fetchers may provide only that URL. Preserve known call-site metadata
+	// instead of exposing an otherwise incomplete request to observers.
+	request := cloneRequestSnapshot(response.Request)
+	if fallback != nil {
+		if request.Method == "" {
+			request.Method = fallback.Method
+		}
+		if request.Header == nil {
+			request.Header = fallback.Header.Clone()
+		}
+	}
+	return request
 }
 
 // notifyLoadedResource normalizes response snapshots before invoking the
