@@ -614,3 +614,43 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		}
 	})
 }
+
+
+func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
+	var imageHits int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = w.Write([]byte(`<html><body><img src="/ok.png"><img src="/missing.png"></body></html>`))
+		case "/ok.png":
+			imageHits++
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write([]byte("image-bytes"))
+		case "/missing.png":
+			imageHits++
+			http.Error(w, "not found", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "image-pipeline-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if imageHits != 2 { t.Fatalf("image requests = %d, want 2", imageHits) }
+	if len(page.ResourceErrors()) != 1 {
+		t.Fatalf("resource errors = %v, want one non-fatal missing-image error", page.ResourceErrors())
+	}
+	found := false
+	for _, resource := range page.resources {
+		if resource.Request.Kind == ResourceKindImage && resource.FinalURL != nil && resource.FinalURL.Path == "/ok.png" {
+			found = true
+			if string(resource.Body) != "image-bytes" { t.Errorf("retained image bytes = %q", resource.Body) }
+		}
+	}
+	if !found { t.Fatal("successful image resource was not retained on the committed page") }
+	if page.Document() == nil { t.Fatal("non-fatal image failure prevented document commit") }
+}
