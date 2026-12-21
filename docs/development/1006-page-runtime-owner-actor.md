@@ -757,6 +757,7 @@ Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` an
 - [x] Dispatch `readystatechange` then `DOMContentLoaded` on document after script scheduling completes.
 - [x] Dispatch `readystatechange` then `load` on window after navigation commit.
 - [x] Execute listeners and their microtask checkpoint through the same generation-bound Runtime owner.
-- [x] Add a colocated integration regression asserting lifecycle target, state, and order.
+- [x] Add a colocated integration regression asserting initial `loading`, lifecycle target/state/order, and the microtask boundary before window `load`.
+- [x] Bound post-commit window-load dispatch independently from the navigation caller context.
 - [ ] Audit reentrant navigation and error behavior; align async/defer/resource timing with browser semantics.
 - [ ] Run focused and full validation plus exact-head multi-platform CI.
