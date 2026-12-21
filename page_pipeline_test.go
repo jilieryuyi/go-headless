@@ -1975,3 +1975,51 @@ func TestRunParserBlockingScriptSessionStopsOnHandlerError(t *testing.T) {
 	if !errors.Is(err, wantErr) { t.Fatalf("error = %v, want handler error", err) }
 	if calls != 1 { t.Fatalf("handler calls = %d, want 1", calls) }
 }
+
+func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><body><p id="target">before</p></body></html>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	base, _ := url.Parse("https://example.test/index.html")
+	var runtimes []any
+	var documents []*Document
+	var sources []string
+	page := &Page{pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+		runtimes = append(runtimes, execution.Runtime)
+		documents = append(documents, execution.Document)
+		sources = append(sources, execution.Source)
+		return nil
+	})}}
+	session, err := page.newParserScriptExecutionSession(doc, base)
+	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	candidate := &navigationCandidate{}
+	first := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: 1}
+	second := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: 2}
+	if err := session.Execute(context.Background(), candidate, first, "window.first = true;"); err != nil { t.Fatalf("execute first: %v", err) }
+	if err := session.Execute(context.Background(), candidate, second, "window.second = true;"); err != nil { t.Fatalf("execute second: %v", err) }
+	if len(runtimes) != 2 || runtimes[0] == nil || runtimes[0] != runtimes[1] {
+		t.Fatalf("runtime handles = %#v, want the same non-nil runtime", runtimes)
+	}
+	if len(documents) != 2 || documents[0] != doc || documents[1] != doc {
+		t.Fatalf("documents = %#v, want the same live document", documents)
+	}
+	if !reflect.DeepEqual(sources, []string{"window.first = true;", "window.second = true;"}) {
+		t.Fatalf("sources = %#v", sources)
+	}
+	if len(candidate.scripts) != 2 || candidate.scripts[0].Record.Order != 1 || candidate.scripts[1].Record.Order != 2 {
+		t.Fatalf("candidate script records = %#v", candidate.scripts)
+	}
+}
+
+func TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	page := &Page{pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}}
+	session, err := page.newParserScriptExecutionSession(doc, nil)
+	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	if err := session.Execute(context.Background(), nil, ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingAsync}, "1"); err == nil {
+		t.Fatal("async script was accepted by parser-blocking execution session")
+	}
+	if err := session.Execute(context.Background(), nil, ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking}, strings.Repeat("x", maxScriptBytes+1)); err == nil {
+		t.Fatal("oversized script was accepted")
+	}
+}
