@@ -2023,3 +2023,84 @@ func TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts(t *te
 		t.Fatal("oversized script was accepted")
 	}
 }
+
+func TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting(t *testing.T) {
+	var requests []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests = append(requests, r.URL.Path)
+		switch r.URL.Path {
+		case "/a.css": _, _ = io.WriteString(w, `@import url("/import.css"); .a { color: red; }`)
+		case "/import.css": _, _ = io.WriteString(w, `.imported { display: block; }`)
+		case "/a.js": _, _ = io.WriteString(w, `window.checkpointRan = true;`)
+		default: http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	markup := `<html><head><link rel="stylesheet" href="/a.css"><style>.inline { color: blue; }</style><script src="/a.js"></script></head><body></body></html>`
+	doc, err := parseDocument(strings.NewReader(markup))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	base, _ := url.Parse(server.URL + "/index.html")
+	discovery := doc.DiscoverResourcesForViewport(base, 1024, 768)
+	checkpoints := BuildScriptResourceCheckpoints(discovery)
+	if len(checkpoints) != 1 || len(checkpoints[0].Stylesheets) != 1 || checkpoints[0].ExternalScript == nil {
+		t.Fatalf("unexpected checkpoints: %#v", checkpoints)
+	}
+	var executed ScriptExecution
+	page := &Page{renderConfig: RenderConfig{ViewportWidth: 1024, ViewportHeight: 768}, pipeline: pagePipeline{
+		fetcher: &HTTPResourceLoader{Client: server.Client()},
+		maxResourceBytes: 1 << 20,
+		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+			executed = execution
+			return nil
+		}),
+	}}
+	scriptSession, err := page.newParserScriptExecutionSession(doc, base)
+	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	candidate := &navigationCandidate{budget: NewResourceBudget(4 << 20)}
+	if err := page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], scriptSession, candidate, 1, cssStylesheetProcessor{}, make(map[string]string)); err != nil {
+		t.Fatalf("handleParserBlockingCheckpoint: %v", err)
+	}
+	if !reflect.DeepEqual(requests, []string{"/a.css", "/import.css", "/a.js"}) {
+		t.Fatalf("request order = %#v", requests)
+	}
+	if executed.Source != `window.checkpointRan = true;` || executed.Document != doc || executed.Runtime == nil {
+		t.Fatalf("script execution = %#v", executed)
+	}
+	if len(candidate.loadedResources) != 3 {
+		t.Fatalf("loaded resources = %d, want stylesheet, import, and script", len(candidate.loadedResources))
+	}
+	if len(candidate.stylesheets) != 2 {
+		t.Fatalf("prepared stylesheet models = %d, want preceding inline and external stylesheets", len(candidate.stylesheets))
+	}
+	if len(doc.parsedStyleSheets) != 2 {
+		t.Fatalf("parsed stylesheet nodes = %d, want inline and external stylesheets", len(doc.parsedStyleSheets))
+	}
+	if len(candidate.scripts) != 1 || candidate.scripts[0].Record.Order != checkpoints[0].Script.Order {
+		t.Fatalf("candidate scripts = %#v", candidate.scripts)
+	}
+}
+
+func TestHandleParserBlockingCheckpointStopsOnStylesheetFailure(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "missing stylesheet", http.StatusNotFound)
+	}))
+	defer server.Close()
+	doc, err := parseDocument(strings.NewReader(`<html><head><link rel="stylesheet" href="/missing.css"><script>window.shouldNotRun = true;</script></head></html>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	base, _ := url.Parse(server.URL + "/index.html")
+	discovery := doc.DiscoverResourcesForViewport(base, 800, 600)
+	checkpoints := BuildScriptResourceCheckpoints(discovery)
+	if len(checkpoints) != 1 { t.Fatalf("checkpoints = %d", len(checkpoints)) }
+	executed := false
+	page := &Page{pipeline: pagePipeline{
+		fetcher: &HTTPResourceLoader{Client: server.Client()},
+		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { executed = true; return nil }),
+	}}
+	session, err := page.newParserScriptExecutionSession(doc, base)
+	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	candidate := &navigationCandidate{budget: NewResourceBudget(1 << 20)}
+	err = page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], session, candidate, 1, cssStylesheetProcessor{}, nil)
+	if err == nil { t.Fatal("expected stylesheet HTTP status error") }
+	if executed { t.Fatal("script executed after preceding stylesheet failed") }
+}
