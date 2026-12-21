@@ -293,3 +293,14 @@ The uploaded 2.1 MB Windows log compiles and runs the root package, but the root
 - `6a4dace` — return a superseded-navigation error when request callbacks trigger a newer navigation.
 
 **Verification:** the supplied log confirms these three failures. No local Go test, vet, or exact-head CI result has been verified yet. BF-041 through BF-046 remain pending validation.
+
+
+## Latest compile failure — debug(9) rerun
+
+| ID | Failing build / location | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-047 | Compile error at `page.go:162`: `declared and not used: currentNavigation` | BF-044 removed the replacement-navigation success special case, making the previously captured `p.navSeq` value unnecessary. Removed the stale local while retaining the locked sequence comparison used by the supersession check. | Compile fix committed; focused and full validation pending |
+
+**Change committed directly to main:** `f3b13a1` — remove unused navigation sequence local.
+
+**Verification:** the supplied compiler output identifies this single build blocker. No Go tests, vet, or exact-head CI result has been verified yet; BF-041 through BF-047 remain pending validation.
