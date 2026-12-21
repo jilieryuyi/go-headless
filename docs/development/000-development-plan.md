@@ -10411,3 +10411,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1063-error-observer-request-body-isolation.md](1063-error-observer-request-body-isolation.md).
+
+
+### Stage 1064 — Stop superseded error dispatch and release snapshots
+
+- [x] Add colocated regression coverage for navigation supersession during OnRequestError dispatch.
+- [x] Verify later stale handlers are skipped and active observer-owned request snapshots are closed.
+- [x] Reuse the existing integration test for real reentrant Page.Navigate behavior.
+- [ ] Run focused tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1064-reentrant-error-dispatch-cleanup.md](1064-reentrant-error-dispatch-cleanup.md).
