@@ -11680,23 +11680,18 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md` an
 
 ### Stage 968 — External stylesheet loading and cascade integration
 
-**Status: in progress**
+**Status: implementation and regression coverage landed; exact-head CI pending**
 
-- [x] Fetch discovered external stylesheet resources through the page's shared `ResourceFetcher` and navigation-owned `ResourceBudget`.
-- [x] Preserve final redirect URL, response metadata, and document discovery order.
-- [x] Parse fetched CSS through a no-I/O adapter around the existing CSS parser.
-- [x] Merge external stylesheet rules at their owning link nodes, preserving order relative to embedded style elements and existing specificity behavior.
-- [x] Make stylesheet fetch and HTTP-status failures abort the uncommitted navigation candidate with an observable error.
-- [x] Add relative URL, redirect, failed response, cascade-order, and shared navigation-budget regressions to the existing page pipeline test file.
-- [ ] Verify CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
-- [x] Skip disabled and alternate stylesheets during discovery.
-- [x] Apply basic media-type filtering for `all` and `screen`, including comma-separated alternatives; ignore `print`-only links.
-- [x] Explicitly ignore unsupported media feature queries until a viewport/media model exists; cover this behavior in discovery tests.
-- [x] Extract top-level `@import` URL and media metadata in the no-I/O stylesheet parser.
-- [x] Fetch applicable imports recursively against each containing stylesheet's redirect-final URL, with cycle/depth/count protection and the shared navigation budget.
-- [x] Preserve imported-before-importer CSS source order and observe import requests through OnRequest.
-- [x] Verify imported CSS bytes consume the same aggregate navigation budget and failed candidates are not committed.
-- [ ] Add explicit import HTTP-failure/cancellation and limit-boundary tests; verify exact-head CI.
+- [x] Discover active stylesheet links in DOM order, retaining their owning nodes.
+- [x] Fetch external stylesheets and recursive CSS `@import` resources through the shared ResourceFetcher and navigation-wide byte budget.
+- [x] Resolve stylesheet/import URLs against the containing document/stylesheet's redirect-final URL.
+- [x] Parse CSS through a no-I/O adapter and merge external rules at their link nodes, preserving cascade order with embedded style elements.
+- [x] Apply disabled/alternate filtering and basic `all`/`screen` media-type filtering; explicitly defer unsupported viewport feature queries.
+- [x] Bound recursive imports by depth and count, prevent cycles, cache fetches while preserving duplicate import cascade positions, and preserve imported-before-importer source order.
+- [x] Make stylesheet/import fetch, HTTP-status, parse, cancellation, and budget failures abort the uncommitted candidate without replacing the active page.
+- [x] Add relative URL, redirects, request observation, cascade order, disabled/media filtering, nested/cyclic/duplicate imports, failure/cancellation, and shared-budget regressions in `page_pipeline_test.go`.
+- [ ] Verify focused/full tests, race, vet, CGO-disabled builds, and exact-head Linux/macOS/Windows CI.
+- [ ] Add viewport-aware media feature evaluation, selected alternate style sets, and further CSSOM semantics incrementally.
 
 
 
