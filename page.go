@@ -150,16 +150,43 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 
 	documentParser := p.pipeline.documentParser
 	if documentParser == nil { documentParser = html5DocumentParser{} }
-	doc, err := documentParser.Parse(navigationCtx, strings.NewReader(string(body)))
-	if err != nil {
-		return fmt.Errorf("goheadless: parse HTML document: %w", err)
-	}
-
-	candidate.document = doc
-	if err := candidate.progress.advance(NavigationPhaseDiscoveringResources); err != nil { return err }
 	finalURL := parsed
 	if resource.FinalURL != nil { finalURL = resource.FinalURL }
 	candidate.finalURL = cloneURL(finalURL)
+
+	var doc *Document
+	var parserExecution *parserScriptExecutionSession
+	if resumable, ok := documentParser.(ResumableHTMLDocumentParser); ok {
+		parserSession, sessionErr := resumable.NewSession(navigationCtx, strings.NewReader(string(body)))
+		if sessionErr != nil { return fmt.Errorf("goheadless: create resumable HTML parser session: %w", sessionErr) }
+		doc = parserSession.Document()
+		if doc == nil { return errors.New("goheadless: resumable HTML parser returned an empty document") }
+		doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule)
+		doc.externalStyleSheets = make(map[*xhtml.Node]string)
+		parserExecution, err = p.newParserScriptExecutionSession(doc, finalURL)
+		if err != nil { return fmt.Errorf("goheadless: initialize parser JavaScript session: %w", err) }
+		processor := p.pipeline.stylesheetProcessor
+		if processor == nil { processor = cssStylesheetProcessor{} }
+		cssImportCache := make(map[string]string)
+		err = runParserBlockingScriptSession(
+			navigationCtx, parserSession, finalURL,
+			p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
+			func(checkpointCtx context.Context, _ *Element, checkpoint ScriptResourceCheckpoint) error {
+				return p.handleParserBlockingCheckpoint(checkpointCtx, checkpoint, parserExecution, candidate, navigationSeq, processor, cssImportCache)
+			},
+		)
+		if err != nil {
+			if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
+			return fmt.Errorf("goheadless: parse and execute parser-blocking scripts: %w", err)
+		}
+	} else {
+		doc, err = documentParser.Parse(navigationCtx, strings.NewReader(string(body)))
+		if err != nil { return fmt.Errorf("goheadless: parse HTML document: %w", err) }
+	}
+	if doc == nil { return errors.New("goheadless: HTML parser returned an empty document") }
+
+	candidate.document = doc
+	if err := candidate.progress.advance(NavigationPhaseDiscoveringResources); err != nil { return err }
 	candidate.resources = doc.DiscoverResourcesForViewport(finalURL, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
 
 	// Load external stylesheets before script preparation. CSS fetches share
@@ -179,7 +206,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	}
 	processor := p.pipeline.stylesheetProcessor
 	if processor == nil { processor = cssStylesheetProcessor{} }
-	doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule)
+	if doc.parsedStyleSheets == nil { doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule) }
+	if doc.externalStyleSheets == nil { doc.externalStyleSheets = make(map[*xhtml.Node]string) }
 	// Share imported stylesheet expansions across every stylesheet in this
 	// navigation. Repeated @imports still occupy each source position, while
 	// their network payload is fetched only once per canonical URL.
@@ -187,6 +215,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if len(stylesheetRequests) > 0 {
 		doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests))
 		for _, stylesheet := range stylesheetRequests {
+			if stylesheet.node != nil {
+				if _, prepared := doc.parsedStyleSheets[stylesheet.node]; prepared { continue }
+			}
 			if err := navigationCtx.Err(); err != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
@@ -251,6 +282,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	var embeddedStyleErr error
 	walk(doc.root, func(node *xhtml.Node) {
 		if node.Type != xhtml.ElementNode || node.Data != "style" || isInsideHTMLTemplate(node) { return }
+		if _, prepared := doc.parsedStyleSheets[node]; prepared { return }
 		var source strings.Builder
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
 			if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
@@ -337,7 +369,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	doc.onChange = func() { pendingChanges++ }
 	if len(candidate.stylesheets) > 0 { if err := candidate.progress.advance(NavigationPhaseComputingStyles); err != nil { return err } }
 	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil { return err }
-	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate)
+	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate, parserExecution)
 	if err != nil {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return err
