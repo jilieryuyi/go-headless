@@ -10563,3 +10563,12 @@ Test: 25cc2f52f8315ad752edc6e9b57d6f331760f0b1. Existing executor test file reus
 - [ ] Verify exact-head CI across platforms.
 
 Test: 23b023a30194452f48ae7744612c82d602345b3a. Existing executor test file reused.
+
+## Stage 890 — Async completion failure precedence
+
+**Status: regression committed; CI pending.**
+
+- [x] Cover duplicate $DONE, error before unhandled rejection, and missing $DONE before rejection diagnostics.
+- [ ] Verify exact-head CI across platforms.
+
+Test: df68161b1c8c6c1f0e413a80f2f2d4b59490b3c0. Existing executor test file reused.
