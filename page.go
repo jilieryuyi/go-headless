@@ -156,6 +156,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 
 	var doc *Document
 	var parserExecution *parserScriptExecutionSession
+	cssImportCache := make(map[string]string)
 	if resumable, ok := documentParser.(ResumableHTMLDocumentParser); ok {
 		parserSession, sessionErr := resumable.NewSession(navigationCtx, strings.NewReader(string(body)))
 		if sessionErr != nil { return fmt.Errorf("goheadless: create resumable HTML parser session: %w", sessionErr) }
@@ -167,7 +168,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		if err != nil { return fmt.Errorf("goheadless: initialize parser JavaScript session: %w", err) }
 		processor := p.pipeline.stylesheetProcessor
 		if processor == nil { processor = cssStylesheetProcessor{} }
-		cssImportCache := make(map[string]string)
 		err = runParserBlockingScriptSession(
 			navigationCtx, parserSession, finalURL,
 			p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
@@ -211,7 +211,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// Share imported stylesheet expansions across every stylesheet in this
 	// navigation. Repeated @imports still occupy each source position, while
 	// their network payload is fetched only once per canonical URL.
-	cssImportCache := make(map[string]string)
 	if len(stylesheetRequests) > 0 {
 		if doc.externalStyleSheets == nil { doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests)) }
 		for _, stylesheet := range stylesheetRequests {
