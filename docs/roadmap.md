@@ -11407,7 +11407,7 @@ Test commit: `0f91625897d2c3e4a022c337ea6fe4a97b45d7db`.
 - [x] Audit core TypedArray indexed/raw element and DataView numeric access routing.
 - [x] Confirm shared exports are snapshots and document the legacy typed-slice maintenance hazard.
 - [x] Extend colocated shared DataView coverage to Float64 and BigUint64 operations.
-- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI; audit Runtime lifecycle cancellation and timeout edge cases.
 - [ ] Audit all TypedArray prototype algorithms and copy/constructor paths before public SharedArrayBuffer exposure.
 
 Regression-test commit: `d1192a18cfff875db922da055d9b2baeda61679f`.
@@ -11630,8 +11630,9 @@ Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
 - [x] Identify that foreign goroutines must not settle Promise objects or mutate Runtime job queues.
 - [x] Specify the waitAsync result record, atomic waiter registration, FIFO identity, timeout/notify arbitration, cancellation, and host wakeup requirements.
 - [x] Reuse the Runtime-owned thread-safe completion handoff (`enqueueAsyncJob` / `RunJobs`) and host wakeup hook (`SetJobQueueNotifier`); add owner-drain and concurrent-producer tests.
-- [ ] Implement Atomics.waitAsync only after the host scheduling contract is testable.
-- [ ] Add colocated focused tests and Test262 coverage.
+- [x] Implement initial `Atomics.waitAsync` with immediate result records, shared-store waiter registration, Promise completion handoff, notify and timeout paths.
+- [x] Add colocated immediate-result, cross-Runtime notify, and timeout tests.
+- [ ] Expand Test262 coverage for `Atomics.waitAsync`, including coercion and boundary cases.
 - [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
 
 Stage notes: `docs/development/965-stage-atomics-waitasync-host-integration.md`.
