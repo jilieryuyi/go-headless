@@ -11649,3 +11649,17 @@ Stage notes: `docs/development/965-stage-atomics-waitasync-host-integration.md`.
 - [ ] Add broader Atomics Test262 fixtures and run focused/full tests, race, vet, and exact-head cross-platform CI.
 
 Stage notes: docs/development/966-stage-atomics-standard-behavior-corrections.md.
+
+
+### Stage 967 — Page loading pipeline foundation
+
+- [x] Audit the existing Browser/Page navigation, HTML parsing, CSS collection, and classic-script execution boundaries.
+- [x] Record a staged page-loading architecture with candidate navigation state, centralized resource loading, typed resource discovery, stylesheet processing, and an explicit JavaScript executor boundary.
+- [ ] Implement the navigation pipeline contracts and candidate-state separation while preserving transactional commit and cancellation behavior.
+- [ ] Centralize bounded/cancellable fetches for document, stylesheet, script, image, and future font resources.
+- [ ] Load external stylesheets and feed them into the existing CSS parser in document order.
+- [ ] Separate script discovery/scheduling from the JavaScript engine; preserve current behavior first, then add parser-blocking, defer, async, and module semantics incrementally.
+- [ ] Define lifecycle coordination and keep existing public callback semantics stable.
+- [ ] Verify focused/full tests, vet, race-sensitive paths, and exact-head CI on Linux, macOS, and Windows.
+
+Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
