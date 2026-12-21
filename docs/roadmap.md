@@ -12706,3 +12706,9 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Extend Stage 1012 to cover parent-context cancellation while the asynchronous wake/microtask checkpoint is executing JavaScript; assert the owner exits, cleanup runs, and completion producers are rejected.
 - [ ] Run the focused initialization, host-completion, and wake-cancellation regressions repeatedly, then the full validation matrix.
 - Wake regression commit: `a2cf676692ebc7c1d1ea93acc08beb8e3bb013b3`.
+
+- [x] Fix a follow-on execution gap: after a host completion is interrupted by parent-context cancellation, do not start its wake handler or drain another Promise-job checkpoint.
+- [x] Extend the existing host-completion cancellation regression to assert the wake handler is not entered after the completion callback is interrupted.
+- [ ] Execute the focused cancellation regressions repeatedly and complete the full validation matrix.
+- Fix commit: `c2fb862fbec28bc36e819dddd0eb178abb17b77e`.
+- Regression commit: `b144f723034ed81aa23e1bd28e40ea08aa26c2c9`.
