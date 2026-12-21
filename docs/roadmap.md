@@ -12762,3 +12762,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused loader/redirect tests, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - [Development record](development/1057-stage-preserve-complete-http-response-request.md).
+
+
+## Stage 1058 — Verify request snapshot metadata isolation (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover scalar request metadata and URL snapshot independence.
+- [x] Assert Header, Trailer, TransferEncoding, Form, PostForm, and multipart metadata do not alias the source request.
+- [x] Add the regression to the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run focused tests, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- [Development record](development/1058-stage-request-snapshot-metadata-isolation.md).
