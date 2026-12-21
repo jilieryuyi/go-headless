@@ -1125,7 +1125,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		type requiredFetchResult struct { fetched *fetchedScriptResource; err error }
 		required := make(chan requiredFetchResult, 1)
 		go func() {
-			fetched, fetchErr := p.fetchScriptResource(execCtx, resolved, scriptBudget, int64(remainingSourceBytes))
+			fetched, fetchErr := p.fetchScriptResource(execCtx, resolved, scriptBudget, int64(remaining))
 			required <- requiredFetchResult{fetched: fetched, err: fetchErr}
 		}()
 		stopRequiredFetch := func() {
