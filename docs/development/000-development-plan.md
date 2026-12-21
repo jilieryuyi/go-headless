@@ -10196,3 +10196,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1045-stage-resource-observer-request-metadata.md](1045-stage-resource-observer-request-metadata.md).
+
+### Stage 1046 — Isolate OnRequest snapshots between callbacks
+
+- [x] Audit the per-callback request and response snapshot creation in notifyRequest.
+- [x] Add regression coverage proving URL, request headers, response headers, trailers, and response-body reads are isolated between callbacks.
+- [x] Assert response.Request points to the same request snapshot delivered to each callback.
+- [x] Assert callback mutation does not modify the source request or response.
+- [x] Reuse page_test.go; no new test file.
+- [ ] Run focused OnRequest and navigation observer tests repeatedly and under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; investigate queued backlog and repair failures.
+- Detailed record: [1046-stage-onrequest-callback-snapshot-isolation.md](1046-stage-onrequest-callback-snapshot-isolation.md).
