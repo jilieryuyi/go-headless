@@ -12,6 +12,7 @@ The same-element-type fast path in `TypedArray.prototype.slice()` copied bytes t
 - [x] Ordinary-buffer slice copies now copy into the destination view's byte offset as well.
 - [x] Add `TestSharedTypedArraySliceSpeciesHonorsDestinationOffset` to the existing `js/typedarrays_test.go`.
 - [x] Regression creates a Species result at a non-zero offset over the same shared backing store and verifies the destination view and complete backing bytes.
+- [x] Add a separate ordinary-ArrayBuffer regression for the same custom Species destination-offset case.
 - [x] Keep tests consolidated in the existing TypedArray test file.
 - [ ] Run focused tests, full CGO-disabled tests, race detector, and vet.
 - [ ] Verify exact-head CI on Ubuntu, macOS, and Windows; fix failures and continue.
@@ -21,3 +22,5 @@ This fix addresses destination offset handling in the `slice` fast path only. It
 
 Implementation commit: `00d948c228bdbbef381a429ecbe16160a3ad4000`.
 Regression-test commit: `30c07eaa330f7f69bda1b0d010803f9e99133bd8`.
+
+Additional ordinary-buffer regression commit: `ff5ab0f188628b34c6df6b8af206b652769771ad`.
