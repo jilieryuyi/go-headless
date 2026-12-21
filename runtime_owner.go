@@ -16,6 +16,8 @@ var (
 	errPageRuntimeOwnerInvalidCompletion = errors.New("goheadless: invalid page Runtime owner completion")
 )
 
+const pageRuntimeOwnerCompletionDedupWindow uint64 = 256
+
 type pageRuntimeOwnerResult struct {
 	value any
 	err   error
@@ -106,6 +108,7 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 	initialized <- nil
 
 	appliedCompletions := make(map[uint64]struct{})
+	var highestCompletionID uint64
 	for {
 		select {
 		case completion := <-o.completions:
@@ -114,10 +117,21 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 			if completion.generation != o.generation || isClosed(o.stop) || isClosed(ctx.Done()) {
 				continue
 			}
+			if highestCompletionID > completion.id && highestCompletionID-completion.id >= pageRuntimeOwnerCompletionDedupWindow {
+				continue
+			}
 			if _, duplicate := appliedCompletions[completion.id]; duplicate {
 				continue
 			}
 			appliedCompletions[completion.id] = struct{}{}
+			if completion.id > highestCompletionID {
+				highestCompletionID = completion.id
+				for id := range appliedCompletions {
+					if highestCompletionID > id && highestCompletionID-id >= pageRuntimeOwnerCompletionDedupWindow {
+						delete(appliedCompletions, id)
+					}
+				}
+			}
 			if completion.apply != nil {
 				completionCtx, cancelCompletion := context.WithTimeout(ctx, scriptExecutionLimit)
 				completionFinished := make(chan struct{})
@@ -225,7 +239,7 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 }
 
 // enqueueHostCompletion transfers a host-owned completion without blocking
-// the producer. IDs must be stable and non-zero for each logical completion.
+// the producer. IDs must be stable, non-zero, and monotonically increasing per owner.
 // Data must not contain Goja Runtime values. Generation is checked both here
 // and by the owner immediately before applying the completion.
 func (o *pageRuntimeOwner) enqueueHostCompletion(completion pageRuntimeHostCompletion) error {
