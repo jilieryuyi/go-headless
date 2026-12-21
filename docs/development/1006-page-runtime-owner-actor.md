@@ -718,3 +718,11 @@ Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` an
 - [x] Drain pending completions and release their payload and apply-closure references when the Runtime owner exits.
 - [x] Add a colocated regression test that blocks the owner in an interruptible Runtime completion, races multiple host producers, closes the owner, and verifies the pending queue is empty and rejects later submissions.
 - [ ] Run focused owner tests, full CGO-disabled tests, race detector, vet, and exact-head Ubuntu/macOS/Windows CI.
+
+
+### 1006.7e follow-up — resource batch concurrency boundary (2026-12-21)
+
+- [x] Keep network fetch work on host goroutines and never transfer Runtime-bound values across the resource boundary.
+- [x] Introduce bounded parallel fetch for independent image requests; only opt-in concurrency-safe fetchers are used concurrently.
+- [x] Process completed resource results on the navigation goroutine in discovery order, preserving deterministic page state and observer callback ordering.
+- [ ] Connect genuinely asynchronous script/resource operations to the Runtime completion queue when their browser-visible completion semantics are implemented; image preload in this navigation stage remains an awaited batch.
