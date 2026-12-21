@@ -1650,11 +1650,14 @@ func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
 			if (Atomics.load(new Int32Array(copy), 0) !== 42) return false;
 			let fakeBufferRejected = false;
 			let fakeViewRejected = false;
+			let borrowedGetterRejected = false;
 			try { new Int32Array(Object.create(SharedArrayBuffer.prototype)); }
 			catch (e) { fakeBufferRejected = e instanceof TypeError; }
 			try { Atomics.load(Object.create(Int32Array.prototype), 0); }
 			catch (e) { fakeViewRejected = e instanceof TypeError; }
-			return fakeBufferRejected && fakeViewRejected;
+			try { Object.getOwnPropertyDescriptor(SharedArrayBuffer.prototype, "byteLength").get.call(new ArrayBuffer(4)); }
+			catch (e) { borrowedGetterRejected = e instanceof TypeError; }
+			return fakeBufferRejected && fakeViewRejected && borrowedGetterRejected;
 		})()
 	`)
 	if err != nil { t.Fatal(err) }
