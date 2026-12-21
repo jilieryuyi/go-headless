@@ -1960,6 +1960,8 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	}
 	if !budgetFailure { t.Fatal("async fetch batch did not report aggregate resource budget failure") }
 	if !cancelledSibling { t.Fatal("fatal budget failure did not cancel an in-flight sibling fetch") }
+	// The fatal budget error is carried by its job result. Internal pool
+	// cancellation must not be confused with parent navigation cancellation.
 	if err := <-done; err != nil { t.Fatalf("fetch coordinator returned unexpected parent-context error: %v", err) }
 	fetcher.mu.Lock()
 	active := fetcher.active
