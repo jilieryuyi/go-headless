@@ -11686,12 +11686,12 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md` an
 - [x] Fetch external stylesheets and recursive CSS `@import` resources through the shared ResourceFetcher and navigation-wide byte budget.
 - [x] Resolve stylesheet/import URLs against the containing document/stylesheet's redirect-final URL.
 - [x] Parse CSS through a no-I/O adapter and merge external rules at their link nodes, preserving cascade order with embedded style elements.
-- [x] Apply disabled/alternate filtering and basic `all`/`screen` media-type filtering; explicitly defer unsupported viewport feature queries.
+- [x] Apply disabled/alternate filtering and viewport-aware `all`/`screen` media queries, including supported width/height, orientation, aspect-ratio, `only`/`not`, and comma-separated alternatives; unknown features fail closed.
 - [x] Bound recursive imports by depth and count, prevent cycles, cache fetches while preserving duplicate import cascade positions, and preserve imported-before-importer source order.
 - [x] Make stylesheet/import fetch, HTTP-status, parse, cancellation, and budget failures abort the uncommitted candidate without replacing the active page.
 - [x] Add relative URL, redirects, request observation, cascade order, disabled/media filtering, nested/cyclic/duplicate imports, failure/cancellation, and shared-budget regressions in `page_pipeline_test.go`.
 - [ ] Verify focused/full tests, race, vet, CGO-disabled builds, and exact-head Linux/macOS/Windows CI.
-- [ ] Add viewport-aware media feature evaluation, selected alternate style sets, and further CSSOM semantics incrementally.
+- [ ] Expand media-query grammar/features, add selected alternate style sets, and complete further CSSOM semantics incrementally.
 
 
 
