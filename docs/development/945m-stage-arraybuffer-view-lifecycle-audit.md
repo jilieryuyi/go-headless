@@ -121,3 +121,13 @@ Regression-test commit: `35c0f919da63b4404ab521d56c88740dd8748080`.
 
 Implementation commit: `8d1785f1215632e0e583d9adf94064034741b7d9`.
 Regression-test commit: `6e52ad917f4b9b911be7d37aab010fc6b16181e5`.
+
+### Stage 945m follow-up — offset-view toReversed writes
+
+- [x] Audited `TypedArray.prototype.toReversed` against the indexed Get/Set algorithm: each reversed element must be written at result index `k`, independent of the source view's byte offset.
+- [x] Fixed the result write to use `a._putIdx(k, fromValue)`; the old code incorrectly used `ta.offset + k`, leaking the source view's offset into the newly allocated result.
+- [x] Added `TestTypedArrayToReversedCopiesOffsetView` to the existing `js/typedarrays_test.go`, covering a nonzero-offset Uint16Array subview and verifying both result and source remain correct.
+- [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending.
+
+Implementation commit: `523b2ccd7d4b04a9e1aaee8d105798bdd379f3f4`.
+Regression-test commit: `3aa93bf65842067d4b9d694d861a945f67c13553`.
