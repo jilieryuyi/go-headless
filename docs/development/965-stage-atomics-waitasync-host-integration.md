@@ -12,8 +12,8 @@
 - [ ] Implement the ECMAScript result record: `{ async: false, value: "not-equal" | "timed-out" }` for immediate outcomes and `{ async: true, value: Promise }` for an enqueued wait.
 - [ ] Reuse the shared-store compare-and-enqueue lock path so a notify cannot be lost between value comparison and waiter registration.
 - [ ] Represent async waiters separately from blocking waiters while preserving FIFO ordering and byte-offset identity across Int32Array / BigInt64Array.
-- [ ] Define a Runtime-owned, thread-safe completion handoff. Foreign goroutines may publish completion only; Promise settlement and job-queue mutation must execute on the owning Runtime goroutine.
-- [ ] Define when a host wakes an idle Runtime to process completion; do not silently rely on a future unrelated RunString call as the only event-loop mechanism.
+- [x] Reuse the existing Runtime-owned, mutex-protected async completion handoff (`enqueueAsyncJob` / `RunJobs`). Foreign goroutines publish closures only; Promise settlement and job-queue mutation execute when the owner drains jobs.
+- [x] Reuse the existing `SetJobQueueNotifier` host wakeup hook. The notifier is called after releasing the async queue lock and must schedule `RunJobs` on the owner goroutine; it must not execute JS inline.
 - [ ] Define timeout cancellation, notify-vs-timeout single-winner arbitration, Runtime interruption, and cleanup on abrupt exit.
 - [ ] Keep callbacks and Promise reactions out of sharedByteStore locks.
 - [ ] Add tests for immediate not-equal, zero/negative/NaN timeout, notify, timeout, FIFO counts, cross-Runtime notification, and cancellation.
@@ -22,6 +22,7 @@
 ## Validation
 
 - [ ] Focused Atomics/shared-store tests.
+- [ ] Runtime async handoff tests: owner-only draining and concurrent producer safety.
 - [ ] Full Go test suite with CGO disabled.
 - [ ] Race detector and vet.
 - [ ] Exact-head Linux, macOS, and Windows CI.
