@@ -19,9 +19,13 @@ Exercise both legal completion orders when external async scripts and a required
 - [ ] Run `CGO_ENABLED=0 go test ./...`.
 - [ ] Run race tests and `go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; fix failures without stopping subsequent development.
+- [x] Extend the existing deferred-fetch pump regression to verify Promise microtasks queued by an async script are drained before the next defer script executes.
 - [ ] Audit further async/required completion-order and cancellation interleavings before closing Stage 1011.
 
 ## Change record
 
 - Test commit: `a110e076e9cc35c7cbbb4e0e76a50dc88da96e4c`.
 - Exact-head Actions run: `50782330205` (queued at the last check; no pass is claimed).
+
+
+Additional test commit: `81406be40a65fd21d6cb7f022f2da14003cf6081`.
