@@ -2018,6 +2018,7 @@ func TestSharedTypedArrayAliasingAndCopyingAlgorithms(t *testing.T) {
 		const source = new Uint8Array(buffer, 0, 5);
 		const target = new Uint8Array(buffer, 1, 5);
 		target.set(source);
+		// Overlapping set copies the original source range into target[0..5].
 		if (sharedBytes.join(",") !== "1,1,2,3,4,5") return false;
 
 		const sharedView = sharedBytes.subarray(1, 4);
@@ -2028,9 +2029,9 @@ func TestSharedTypedArrayAliasingAndCopyingAlgorithms(t *testing.T) {
 		const copied = new Uint8Array(sharedBytes);
 		sliced[0] = 8;
 		copied[1] = 7;
-		return sharedBytes.join(",") === "1,9,3,4,5,5" &&
-			sliced.join(",") === "8,3,4" &&
-			copied.join(",") === "1,9,7,4,5,5";
+		return sharedBytes.join(",") === "1,9,2,3,4,5" &&
+			sliced.join(",") === "8,2,3" &&
+			copied.join(",") === "1,7,2,3,4,5";
 	})()`)
 	if err != nil {
 		t.Fatal(err)
