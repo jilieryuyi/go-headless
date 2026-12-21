@@ -2002,7 +2002,7 @@ func TestCSSComputedStyleCacheReusesAncestorsWithoutMutation(t *testing.T) {
 		#child { color: red; }
 	</style></head><body><div id="parent"><span id="child"></span></div></body></html>`))
 	if err != nil { t.Fatal(err) }
-	rules := collectCSSRules(doc.root)
+	rules := collectCSSRules(doc)
 	parent := findCSSMatch(doc.root, "#parent")
 	child := findCSSMatch(doc.root, "#child")
 	if parent == nil || child == nil { t.Fatal("fixture elements were not found") }
@@ -8456,7 +8456,7 @@ func TestCSSNamespaceDeclarationsFollowStylesheetPreludeOrdering(t *testing.T) {
 		style.AppendChild(&xhtml.Node{Type: xhtml.TextNode, Data: stylesheet})
 		root.AppendChild(style)
 	}
-	collected := collectCSSRules(root)
+	collected := collectCSSRules(&Document{root: root})
 	if len(collected) != 2 {
 		t.Fatalf("collectCSSRules returned %d rules, want 2", len(collected))
 	}
@@ -14603,7 +14603,7 @@ func TestCSSStyleElementExtractionKeepsBadStringCustomProperty(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rules := collectCSSRules(doc.root)
+	rules := collectCSSRules(doc)
 	if len(rules) != 4 {
 		t.Fatalf("collectCSSRules() returned %d rules, want 4", len(rules))
 	}
@@ -15632,7 +15632,7 @@ func TestCSSFunctionalCommentSelectorsReachStylesheetCascade(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	rules := collectCSSRules(doc.root)
+	rules := collectCSSRules(doc)
 	if len(rules) != 3 {
 		t.Fatalf("collectCSSRules() returned %d rules, want 3 valid rules (quoted comment-like :lang selector must be rejected)", len(rules))
 	}
@@ -15758,7 +15758,7 @@ func TestCSSLangFunctionalStringsDecodeEscapesAndLineContinuations(t *testing.T)
 		}
 	}
 
-	rules := collectCSSRules(doc.root)
+	rules := collectCSSRules(doc)
 	if len(rules) != 3 {
 		t.Fatalf("collectCSSRules() returned %d rules, want 3", len(rules))
 	}
@@ -15815,7 +15815,7 @@ func TestCSSFunctionalPseudoCommentNameBoundaries(t *testing.T) {
 		}
 	}
 
-	rules := collectCSSRules(doc.root)
+	rules := collectCSSRules(doc)
 	if len(rules) != 4 {
 		t.Fatalf("collectCSSRules() returned %d rules, want 4", len(rules))
 	}
@@ -15903,7 +15903,7 @@ func TestCSSAttributeSelectorCommentFlagsReachStylesheetCascade(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rules := collectCSSRules(doc.root)
+	rules := collectCSSRules(doc)
 	if len(rules) != 4 {
 		t.Fatalf("collectCSSRules() returned %d rules, want 4 valid rules", len(rules))
 	}
