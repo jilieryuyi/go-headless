@@ -426,6 +426,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
 	// Publish parser-time DOM mutations only after the candidate becomes active.
 	parserExecution.commitChanges()
+	if err := parserExecution.dispatchLifecycleEvent(navigationCtx, "window", "load", "complete"); err != nil {
+		return fmt.Errorf("goheadless: dispatch window load: %w", err)
+	}
 	p.notifyLoad(doc)
 	return nil
 }
