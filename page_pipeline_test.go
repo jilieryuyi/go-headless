@@ -1778,6 +1778,7 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 35)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
 	var errorEvents int
 	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
 	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { errorEvents++; return goja.Undefined() }); err != nil {
@@ -1821,6 +1822,7 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1008)
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
 	var badErrorEvents int
 	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
 	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { badErrorEvents++; return goja.Undefined() }); err != nil {
