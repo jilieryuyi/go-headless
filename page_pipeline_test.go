@@ -1045,3 +1045,35 @@ func TestNavigateReusesImportedStylesheetAcrossDocumentStylesheets(t *testing.T)
 		t.Errorf("computed background-color = %q (present %v), want yellow from the shared import", got, ok)
 	}
 }
+
+// TestNavigateDeduplicatesCSSImportsWithDifferentFragments verifies URL
+// fragments do not split the fetch/cache identity of a stylesheet resource.
+func TestNavigateDeduplicatesCSSImportsWithDifferentFragments(t *testing.T) {
+	hits := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<link rel="stylesheet" href="/main.css">`))
+		case "/main.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(`@import "/shared.css#first"; @import "/shared.css#second";`))
+		case "/shared.css":
+			hits++
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(`.target { color: teal; }`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-fragment-cache-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if hits != 1 { t.Fatalf("shared stylesheet requests = %d, want 1", hits) }
+	if got := len(collectCSSRules(page.Document())); got != 2 {
+		t.Fatalf("expanded CSS rule count = %d, want 2 (both import positions retained)", got)
+	}
+}
