@@ -1033,3 +1033,41 @@ func TestExecuteTest262SuiteDoesNotCountForgedPassAsPassed(t *testing.T) {
 		t.Fatalf("unexpected suite results: %#v", summary.Results)
 	}
 }
+
+
+func TestExecuteTest262SuiteUsesFreshRuntimeForEveryCase(t *testing.T) {
+	cases := []test262ScheduledCase{
+		readyTest262Case("a-writes-global.js", "globalThis.__test262LeakProbe = 42;", test262Metadata{}),
+		readyTest262Case("b-checks-global.js", "if (typeof globalThis.__test262LeakProbe !== 'undefined') throw new Error('runtime state leaked');", test262Metadata{}),
+	}
+	summary, err := executeTest262Suite(cases, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(summary.Results) != 2 {
+		t.Fatalf("got %d results, want 2", len(summary.Results))
+	}
+	for _, result := range summary.Results {
+		if result.Status != test262Passed {
+			t.Fatalf("each Test262 case must execute in an isolated Runtime: %#v", summary.Results)
+		}
+	}
+}
+
+func TestExecuteTest262SuiteHarnessGlobalsDoNotLeakBetweenCases(t *testing.T) {
+	cases := []test262ScheduledCase{
+		readyTest262Case("a-harness-writes.js", "if (harnessLeakProbe !== 7) throw new Error('first harness missing');", test262Metadata{Includes: []string{"probe.js"}}),
+		readyTest262Case("b-harness-checks.js", "if (typeof harnessLeakProbe !== 'undefined') throw new Error('harness state leaked');", test262Metadata{}),
+	}
+	summary, err := executeTest262Suite(cases, test262ExecutionOptions{
+		Includes: map[string]string{"probe.js": "var harnessLeakProbe = 7;"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, result := range summary.Results {
+		if result.Status != test262Passed {
+			t.Fatalf("harness globals must remain isolated per case: %#v", summary.Results)
+		}
+	}
+}
