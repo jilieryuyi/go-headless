@@ -2319,6 +2319,9 @@ func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
 	if len(candidate.scripts) != 2 || candidate.scripts[0].Record.Order != 1 || candidate.scripts[1].Record.Order != 2 {
 		t.Fatalf("candidate script records = %#v", candidate.scripts)
 	}
+	if len(session.eventLoop.tasks) != 0 || len(session.eventLoop.microtasks) != 0 {
+		t.Fatalf("parser event loop retained work after script checkpoints: tasks=%d microtasks=%d", len(session.eventLoop.tasks), len(session.eventLoop.microtasks))
+	}
 }
 
 func TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts(t *testing.T) {
