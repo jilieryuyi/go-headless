@@ -15,7 +15,9 @@ import (
 	"testing"
 	"time"
 
-	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
+	xhtml goja "github.com/jilieryuyi/go-headless/js"
+
+	"github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestNavigationProgressTransitions(t *testing.T) {
@@ -1194,6 +1196,38 @@ func TestScriptParserLifecycleRejectsNonBlockingPauseAndInvalidResume(t *testing
 	lifecycle.fail()
 	if lifecycle.state != scriptParserStateFailed { t.Fatalf("state = %d, want failed", lifecycle.state) }
 	if err := lifecycle.complete(); err == nil { t.Fatal("completed failed parser") }
+}
+
+func TestBrowserEventLoopDrainsPromiseAndQueueMicrotaskJobsAfterScript(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	execution := ScriptExecution{
+		Runtime: runtime,
+		Source: `globalThis.order = [];
+			queueMicrotask(function () {
+				order.push("queued");
+				queueMicrotask(function () { order.push("nested"); });
+			});
+			Promise.resolve().then(function () { order.push("promise"); });
+			order.push("script");`,
+	}
+	if err := loop.enqueueTask(func(ctx context.Context) error {
+		return (gojaScriptExecutor{}).Execute(ctx, execution)
+	}); err != nil { t.Fatalf("enqueue script task: %v", err) }
+	if ran, err := loop.runNextTask(context.Background()); err != nil || !ran {
+		t.Fatalf("run script task: ran=%v err=%v", ran, err)
+	}
+	value, err := runtime.RunString(`order.join(",")`)
+	if err != nil { t.Fatalf("read script order: %v", err) }
+	if got, want := value.String(), "script,queued,promise,nested"; got != want {
+		t.Fatalf("microtask order = %q, want %q", got, want)
+	}
+	if err := runtime.RunString(`queueMicrotask(1)`); err == nil {
+		t.Fatal("queueMicrotask accepted a non-callable callback")
+	}
 }
 
 func TestBrowserEventLoopRunsTasksAndMicrotaskCheckpointsFIFO(t *testing.T) {
