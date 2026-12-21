@@ -1806,6 +1806,114 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
 }
 
+func TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		fetchRelease: make(chan struct{}),
+		bodies: map[string][]byte{
+			"/one.js": []byte("one"),
+			"/two.js": []byte("two"),
+			"/three.js": []byte("three"),
+		},
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1017, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	ownerEntered := make(chan struct{})
+	releaseOwner := make(chan struct{})
+	ownerCallDone := make(chan error, 1)
+	go func() {
+		_, callErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			close(ownerEntered)
+			<-releaseOwner
+			return nil, nil
+		})
+		ownerCallDone <- callErr
+	}()
+	select {
+	case <-ownerEntered:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not enter blocking request")
+	}
+
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
+		{src: "/one.js"}, {src: "/two.js"}, {src: "/three.js"},
+	}, baseURL, NewResourceBudget(1024), 1024)
+	if err != nil {
+		t.Fatalf("start async fetches: %v", err)
+	}
+
+	deadline := time.Now().Add(time.Second)
+	for {
+		fetcher.mu.Lock()
+		active := fetcher.active
+		fetcher.mu.Unlock()
+		if active == 3 {
+			break
+		}
+		if time.Now().After(deadline) {
+			close(fetcher.fetchRelease)
+			close(releaseOwner)
+			t.Fatal("all async fetch workers did not start")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	close(fetcher.fetchRelease)
+
+	deadline = time.Now().Add(time.Second)
+	for len(owner.completions) != 3 {
+		if time.Now().After(deadline) {
+			close(releaseOwner)
+			t.Fatalf("queued host completions = %d, want 3", len(owner.completions))
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	closeOwnerDone := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closeOwnerDone)
+	}()
+	close(releaseOwner)
+	select {
+	case <-closeOwnerDone:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not finish shutdown")
+	}
+	if callErr := <-ownerCallDone; !errors.Is(callErr, errPageRuntimeOwnerClosed) {
+		t.Fatalf("in-flight owner request error = %v, want Runtime owner closed", callErr)
+	}
+
+	for i := 0; i < 3; i++ {
+		select {
+		case result := <-results:
+			if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
+				t.Fatalf("async result %d error = %v, want Runtime owner closed", i+1, result.err)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for terminal owner-shutdown result %d/3", i+1)
+		}
+	}
+	select {
+	case coordinatorErr := <-done:
+		if coordinatorErr != nil {
+			t.Fatalf("fetch coordinator returned unexpected error: %v", coordinatorErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("async fetch coordinator did not join after owner shutdown")
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("fetch workers still active after owner shutdown: %d", active)
+	}
+}
+
 func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		delays: map[string]time.Duration{
