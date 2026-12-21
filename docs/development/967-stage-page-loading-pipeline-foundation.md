@@ -112,12 +112,12 @@ Full HTML parser-time script execution, async/defer scheduling, module graph loa
 - Added `page_pipeline.go` with navigation phase types, monotonic phase tracking, typed resource kinds/requests/responses, aggregate navigation byte budgeting, and the `ResourceFetcher` contract.
 - Added the initial `HTTPResourceLoader`. It applies request headers and User-Agent, follows the configured client's redirect policy, records the final URL and response metadata, enforces per-resource and aggregate body limits, and checks context cancellation while reading.
 - Added document-order resource discovery for stylesheet links, external classic/module scripts, images, inline scripts, and script type / async / defer metadata. Discovery performs no I/O and does not mutate the DOM.
-- Added the `StylesheetProcessor` and `ScriptExecutor` interfaces as explicit extension points. The existing CSS parser is exposed through a no-I/O stylesheet adapter, and each classic script now dispatches through `ScriptExecutor` with an opaque realm handle; Goja remains the default adapter.
+- Added the `StylesheetProcessor` and `ScriptExecutor` interfaces as explicit extension points. The existing CSS parser now parses embedded and external stylesheet rules during navigation, stores parsed rules on the candidate document, and performs no I/O. Each classic script dispatches through `ScriptExecutor` with an opaque realm handle; Goja remains the default adapter.
 - Preserved per-script DOM order, source URL, inline/external state, and async/defer metadata in the executor record. The candidate retains the execution records and fetched script resources.
 - Added a page-owned navigation candidate with its own context/cancel handle, resource budget, candidate document, final URL, discovered resources, fetched resource snapshots, parsed stylesheet models, and ordered script execution records.
 - Routed the main HTML navigation fetch through the shared `ResourceFetcher` implementation while retaining the existing 16 MiB document cap, request-observer callback behavior, redirect-final URL, and transactional page commit.
 - Fetches discovered image resources with the shared navigation budget, retains successful image bytes in the committed page resource set, and exposes non-fatal subresource errors through `Page.ResourceErrors()`.
-- Added colocated pipeline tests for phase transitions, document-order discovery, script metadata and executor dispatch, redirect handling, resource/aggregate limits, cancellation, candidate cancellation, stylesheet cascade, and transactional failure.
+- Added colocated pipeline tests for phase transitions, document-order discovery, script metadata and executor dispatch, redirect handling, resource/aggregate limits, cancellation, candidate cancellation, parse-during-navigation stylesheet integration, stylesheet cascade, image retention, and transactional failure.
 
 ### Still incomplete
 
@@ -336,3 +336,13 @@ Tests: `8acb11fac04adec424785615648dbcb19f12ac7b`.
 
 Implementation: `8e3a2d2fd8ca6068148079a5fb4a0919e4e3b0fd`.
 Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
+
+
+## Progress update — CSS parsing is part of navigation
+
+- [x] Parse embedded `style` blocks through `StylesheetProcessor` before script preparation.
+- [x] Parse downloaded external stylesheets and expanded imports before candidate commit.
+- [x] Store parsed rule models on the candidate `Document` and reuse them during computed-style cascade collection.
+- [x] Preserve document-order cascade interleaving between parsed external links and embedded style blocks.
+- [x] Add a regression asserting both embedded and external stylesheets have parsed rule models immediately after navigation.
+- [ ] Expand CSSOM mutation and incremental style invalidation in later stages.
