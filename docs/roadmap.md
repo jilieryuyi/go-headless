@@ -11463,3 +11463,13 @@ Implementation: `7e22e23ff116f45db413355b2b8d18b6376fd441`; regression: `7500175
 - [ ] Audit remaining Species result copy paths.
 
 Implementation: `04234f8c22c1de2fa1d9084e80178f7c20cb3d39`; regression: `219c44d1f8f5c05f25274d7825d95a019c02b570`.
+
+
+### Stage 952 — TypedArray.map Species destination views
+
+- [x] Add shared-store custom Species non-zero-offset regression coverage.
+- [x] Audit confirms map writes via destination indexed accessor; no implementation change required.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+- [ ] Continue set overlap/cross-width and Species conversion/error audits.
+
+Regression: `6689db33dffce5f2e1131e49e4d56d4f99433d2a`.
