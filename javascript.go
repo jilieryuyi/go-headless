@@ -492,6 +492,7 @@ func isRecoverableClassicScriptFailure(err error) bool {
 		!errors.Is(err, errPageRuntimeOwnerClosed) &&
 		!errors.Is(err, errPageRuntimeOwnerStaleGeneration) &&
 		!errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) &&
+		!errors.Is(err, errPageRuntimeOwnerCompletionSequenceExhausted) &&
 		!errors.Is(err, errPageRuntimeOwnerInvalidCompletion) &&
 		!errors.Is(err, errResourceBudgetExceeded) &&
 		!errors.Is(err, errScriptSourceBudgetExceeded) &&
