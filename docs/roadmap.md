@@ -12034,3 +12034,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add per-script, aggregate, raw-text/byte-count, and navigation-path regressions to `page_pipeline_test.go`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [975-stage-bounded-dom-script-extraction.md](development/975-stage-bounded-dom-script-extraction.md).
+
+### Stage 976 — Script execution boundary input hardening
+**Status: IMPLEMENTATION AND COLOCATED REGRESSIONS COMMITTED; VALIDATION PENDING**
+
+- [x] Reject a nil execution context at the document-script execution boundary instead of allowing context setup to panic.
+- [x] Verify the aggregate inline-source budget through the actual DOM discovery and execution entry point, before JavaScript runtime initialization.
+- [x] Keep the script scheduling contract explicit: plan categories preserve document order but do not claim async/defer event-loop scheduling or incremental parser pause/resume.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
+- Detailed record: [976-stage-script-execution-boundary-hardening.md](development/976-stage-script-execution-boundary-hardening.md).
