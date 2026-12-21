@@ -1433,7 +1433,12 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 		// have to produce their one terminal result before the coordinator exits.
 		// Internal pool cancellation (for example, queue saturation) must not
 		// wait for an owner that may be deliberately blocked by the caller.
-		if ctx.Err() != nil {
+		// On normal completion, wait until every accepted Runtime handoff has
+		// produced its result. On parent cancellation, do the same so queued
+		// completions are not lost. Internal pool cancellation (for example,
+		// queue saturation) remains non-blocking when the owner is deliberately
+		// held by the caller.
+		if ctx.Err() != nil || fetchCtx.Err() == nil {
 			deliveries.Wait()
 		}
 		cancel()
