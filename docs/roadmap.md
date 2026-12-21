@@ -10398,3 +10398,13 @@ Detailed plan: [Stage 871](development/871-stage-test262-throws-diagnostics.md).
 - [ ] Verify exact-head test and vet results on Ubuntu, macOS and Windows.
 
 Implementation: 61b35cee7156d5e8fb898f189ec5c03ee244ca54; tests: 9c322a47a367df5055a2e2422a271c72abe8e806. CI remains non-blocking; investigate failures and continue development.
+
+## Stage 873 — Symbol primitive array assertion diagnostics
+
+**Status: implementation and colocated tests committed; CI verification pending.**
+
+- [x] Convert primitive arguments explicitly with String in compareArray diagnostics, including Symbols.
+- [x] Add actual and expected Symbol regression cases in js/test262_assert_test.go.
+- [ ] Verify exact-head CI on all platforms.
+
+Implementation: ed6e83f53fd03a852648149ae4c05cd2976f39d7; tests: 6bcf5d3a76f898a50d2a8d3ffeec6720b192e2e7.
