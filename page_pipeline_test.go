@@ -3080,3 +3080,114 @@ func TestPageRuntimeOwnerCloseInterruptsWakeCheckpoint(t *testing.T) {
 		t.Fatal("owner close did not interrupt an active async checkpoint")
 	}
 }
+
+
+// Host completion delivery is generation-bound, non-blocking, and serialized
+// with all other Runtime access on the owner goroutine.
+func TestPageRuntimeOwnerHostCompletionLifecycle(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 51, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	applied := make(chan string, 2)
+	completion := pageRuntimeHostCompletion{
+		generation: 51,
+		id:         1,
+		kind:       "test-result",
+		data:       "ready",
+		apply: func(runtime *goja.Runtime, data any, completionErr error) {
+			if completionErr != nil {
+				t.Errorf("completion error = %v", completionErr)
+			}
+			if _, err := runtime.RunString("globalThis.hostCompletionApplied = true"); err != nil {
+				t.Errorf("apply host completion: %v", err)
+			}
+			applied <- data.(string)
+		},
+	}
+	if err := owner.enqueueHostCompletion(completion); err != nil {
+		t.Fatalf("enqueue host completion: %v", err)
+	}
+	// Re-delivery with the same stable ID must not apply twice.
+	if err := owner.enqueueHostCompletion(completion); err != nil {
+		t.Fatalf("enqueue duplicate host completion: %v", err)
+	}
+	select {
+	case got := <-applied:
+		if got != "ready" {
+			t.Fatalf("completion data = %q, want ready", got)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner did not apply host completion")
+	}
+	select {
+	case got := <-applied:
+		t.Fatalf("duplicate completion was applied: %q", got)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 50, id: 2, kind: "stale", apply: func(*goja.Runtime, any, error) {},
+	}); !errors.Is(err, errPageRuntimeOwnerStaleGeneration) {
+		t.Fatalf("stale completion error = %v, want stale-generation error", err)
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 51, id: 0, kind: "invalid", apply: func(*goja.Runtime, any, error) {},
+	}); !errors.Is(err, errPageRuntimeOwnerInvalidCompletion) {
+		t.Fatalf("zero-ID completion error = %v, want invalid-completion error", err)
+	}
+
+	owner.close()
+	if err := owner.enqueueHostCompletion(completion); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("completion after close error = %v, want owner-closed error", err)
+	}
+}
+
+func TestPageRuntimeOwnerHostCompletionQueueDoesNotBlockAndBoundsCapacity(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 52, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	requestDone := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			close(entered)
+			<-release
+			return nil, nil
+		})
+		requestDone <- err
+	}()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not enter blocking test request")
+	}
+
+	for i := uint64(1); i <= 64; i++ {
+		if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+			generation: 52, id: i, kind: "queued", apply: func(*goja.Runtime, any, error) {},
+		}); err != nil {
+			t.Fatalf("enqueue completion %d: %v", i, err)
+		}
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 52, id: 65, kind: "overflow", apply: func(*goja.Runtime, any, error) {},
+	}); !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) {
+		t.Fatalf("overflow enqueue error = %v, want queue-full error", err)
+	}
+	close(release)
+	select {
+	case err := <-requestDone:
+		if err != nil {
+			t.Fatalf("blocking request: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner did not resume after releasing request")
+	}
+}
