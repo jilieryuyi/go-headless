@@ -641,6 +641,9 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 					}
 				}
 			case "script":
+				if !isHTMLScriptNode(node) {
+					break
+				}
 				record := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: order}
 				scriptType := strings.ToLower(strings.TrimSpace(attributeValue(node, "type")))
 				if semicolon := strings.IndexByte(scriptType, ';'); semicolon >= 0 { scriptType = strings.TrimSpace(scriptType[:semicolon]) }
