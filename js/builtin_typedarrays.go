@@ -1514,7 +1514,8 @@ func (r *Runtime) _newTypedArrayFromArrayBuffer(ab *arrayBufferObject, args []Va
 	if len(args) > 2 && args[2] != nil && args[2] != _undefined {
 		length = r.toIndex(args[2])
 		ab.ensureNotDetached(true)
-		if byteOffset+length*ta.elemSize > ab.byteLength() {
+		byteLength := ab.byteLength()
+		if byteOffset > byteLength || length > (byteLength-byteOffset)/ta.elemSize {
 			panic(r.newError(r.getRangeError(), "Invalid typed array length: %d", length))
 		}
 	} else {
