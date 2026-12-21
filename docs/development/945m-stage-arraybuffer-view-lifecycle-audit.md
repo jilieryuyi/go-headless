@@ -162,3 +162,12 @@ Regression-test commit: `d7378641e0413384af1c1a4e621a638fa1e5096c`.
 - [ ] Confirm exact-head GitHub Actions on Linux, macOS, and Windows; repair any failures without stopping subsequent development.
 
 Regression-test commit: `05ddce7074382c2fee9f366c73e9e40b3b10b613`.
+
+
+### Stage 945n follow-up — shared toSorted offset view
+
+- [x] Added `TestSharedTypedArrayToSortedCopiesOffsetViewRange` to the existing `js/typedarrays_test.go`.
+- [x] Exercise `TypedArray.prototype.toSorted` with a shared backing store and non-zero view offset; verify sorted output and source preservation.
+- [ ] Focused/full tests, race, vet, and exact-head CI remain pending.
+
+Regression-test commit: `6cae7d10efc533343f0d3b11a82da900aab6dcd4`.
