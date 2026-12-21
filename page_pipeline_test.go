@@ -851,3 +851,53 @@ func TestNavigateLoadsImportsFromEmbeddedStylesheets(t *testing.T) {
 		t.Fatalf("inline style background-color = %q (present %v), want blue", got, ok)
 	}
 }
+
+
+// TestNavigatePreservesInterleavedStylesheetDocumentOrder verifies that
+// external stylesheet loading does not reorder the CSS cascade relative to
+// embedded style elements in the document tree.
+func TestNavigatePreservesInterleavedStylesheetDocumentOrder(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/embedded-first.html":
+			_, _ = w.Write([]byte(`<html><head>
+<style>.target { color: red; }</style>
+<link rel="stylesheet" href="/blue.css">
+</head><body><p class="target">value</p></body></html>`))
+		case "/linked-first.html":
+			_, _ = w.Write([]byte(`<html><head>
+<link rel="stylesheet" href="/blue.css">
+<style>.target { color: red; }</style>
+</head><body><p class="target">value</p></body></html>`))
+		case "/blue.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(".target { color: blue; }"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "stylesheet-order-test")}
+	for _, tc := range []struct {
+		path string
+		want string
+	}{
+		{path: "/embedded-first.html", want: "blue"},
+		{path: "/linked-first.html", want: "red"},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			if err := page.Navigate(context.Background(), server.URL+tc.path); err != nil {
+				t.Fatalf("Navigate: %v", err)
+			}
+			style, err := page.Document().ComputedStyle(".target")
+			if err != nil {
+				t.Fatalf("ComputedStyle: %v", err)
+			}
+			if got, ok := style.Get("color"); !ok || got != tc.want {
+				t.Fatalf("computed color = %q (present %v), want %q", got, ok, tc.want)
+			}
+		})
+	}
+}
