@@ -13,12 +13,15 @@ These are a deliberately small set of upstream source fixtures used to smoke-tes
 
 | Local path (same as upstream test path) | Feature | Expected result |
 | --- | --- | --- |
-| `test/built-ins/Error/name.js` | `Error.prototype.name` | PASS |
 | `test/built-ins/Array/prototype/includes/samevaluezero.js` | `Array.prototype.includes` SameValueZero search | PASS |
 | `test/built-ins/Atomics/store/expected-return-value-negative-zero.js` | Atomics.store ToInteger normalization of -0 | PASS |
 | `test/built-ins/Atomics/waitAsync/negative-timeout.js` | Async immediate negative timeout | PASS |
+| `test/built-ins/Atomics/waitAsync/symbol-for-timeout-throws.js` | Timeout Symbol conversion and abrupt-completion ordering | PASS |
+| `test/built-ins/Atomics/waitAsync/symbol-for-value-throws.js` | Expected-value Symbol conversion and ordering before timeout | PASS |
 | `test/built-ins/Atomics/waitAsync/undefined-for-timeout.js` | Undefined/NaN-like timeout conversion and same-agent notify completion | PASS |
+| `test/built-ins/Atomics/waitAsync/validate-arraytype-before-timeout-coercion.js` | Waitable TypedArray validation before timeout conversion | PASS |
 | `test/built-ins/Atomics/waitAsync/value-not-equal.js` | Immediate not-equal result | PASS |
+| `test/built-ins/Error/name.js` | `Error.prototype.name` | PASS |
 
 The integration test uses the exact fixture source and paths. The Test262 runner convention provides `assert.js` as baseline harness state for ordinary tests. The project executor now provides its bounded built-in `sta.js` and `assert.js` automatically to non-raw scripts, so the integration test executes the pinned fixture metadata unchanged. Caller-supplied harness source still takes precedence.
 
