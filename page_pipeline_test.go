@@ -658,7 +658,7 @@ func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 			w.Header().Set("Content-Type", "image/png")
 			_, _ = w.Write([]byte("image-bytes"))
 		case "/missing.png":
-			imageHits++
+			imageHits.Add(1)
 			http.Error(w, "not found", http.StatusNotFound)
 		default:
 			http.NotFound(w, r)
