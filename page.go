@@ -343,7 +343,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 
 	// Image bodies are independent host resources. Fetch them with bounded
 	// parallelism when the loader explicitly supports concurrent requests, then
-	// consume results in discovery order for deterministic page state/callbacks.
+	// consume results in discovery order for stable page resource/callback ordering.
 	var imageRequests []ResourceRequest
 	var imageURLs []*url.URL
 	for _, imageRequest := range candidate.resources.Resources {
