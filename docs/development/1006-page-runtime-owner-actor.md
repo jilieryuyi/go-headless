@@ -725,4 +725,19 @@ Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` an
 - [x] Keep network fetch work on host goroutines and never transfer Runtime-bound values across the resource boundary.
 - [x] Introduce bounded parallel fetch for independent image requests; only opt-in concurrency-safe fetchers are used concurrently.
 - [x] Process completed resource results on the navigation goroutine in discovery order, preserving discovery-order page resource and observer callback ordering.
-- [ ] Connect genuinely asynchronous script/resource operations to the Runtime completion queue when their browser-visible completion semantics are implemented; image preload in this navigation stage remains an awaited batch.
+- [x] Route bounded async classic-script fetch results through the owning Runtime's host-completion queue; only the owner applies completion callbacks, and navigation code commits resources and executes scripts through the owner request path.
+- [x] Allocate completion IDs monotonically per Runtime owner, preserve fetch-completion ordering, and surface owner shutdown / queue submission failures to navigation.
+- [x] Avoid closing the result channel before queued owner completions are applied; navigation waits for the expected completion count and exits on cancellation or owner shutdown.
+- [x] Add colocated coverage for fast-before-slow delivery, end-to-end async script execution order, and owner-shutdown behavior.
+- [ ] Verify focused tests, race detector, vet, and exact-head Ubuntu/macOS/Windows CI.
+
+
+### 1006.7f follow-up — async script host completion delivery (2026-12-21)
+
+- [x] Async script network workers no longer publish browser-visible results directly to the navigation consumer; they enqueue Go-owned completion snapshots for the matching Runtime owner.
+- [x] Completion callbacks run on the Runtime owner goroutine and publish into a bounded, pre-sized navigation result channel; they do not carry Goja values across goroutines.
+- [x] The navigation goroutine remains responsible for committing fetched resources, dispatching request observers, and scheduling script execution through `doForGeneration`.
+- [x] Use a per-owner atomic completion sequence to prevent ID collisions between separate completion producers.
+- [x] Handle owner shutdown and queue-full submission by surfacing an error without blocking the fetch workers.
+- [x] Ensure cancellation joins host fetch workers without waiting for a result channel that may contain owner-dropped completions.
+- [ ] Run focused navigation/owner tests, full CGO-disabled suite, race detector, vet, and verify all CI platforms.
