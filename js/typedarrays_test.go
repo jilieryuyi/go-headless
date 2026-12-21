@@ -2301,3 +2301,133 @@ func TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix(t *testing.T) {
 		}
 	}
 }
+
+func TestTypedArraySpeciesConstructorDetachmentSideEffects(t *testing.T) {
+	t.Run("map observes detached source after species construction", func(t *testing.T) {
+		vm := New()
+		value, err := vm.RunString("new Uint8Array([4, 5])")
+		if err != nil {
+			t.Fatal(err)
+		}
+		ta := value.(*Object).self.(*typedArrayObject)
+		if err := vm.Set("source", value); err != nil {
+			t.Fatal(err)
+		}
+		if err := vm.Set("$DETACH_SOURCE", func() { ta.viewedArrayBuf.detach() }); err != nil {
+			t.Fatal(err)
+		}
+		result, err := vm.RunString(`(() => {
+			Object.defineProperty(source, "constructor", {
+				configurable: true,
+				value: { [Symbol.species]: function(length) {
+					$DETACH_SOURCE();
+					return new Uint8Array(length);
+				} }
+			});
+			const seen = [];
+			const mapped = source.map((value, index) => {
+				seen.push(value);
+				return index + 1;
+			});
+			return seen.length === 2 && seen[0] === undefined &&
+				seen[1] === undefined && mapped.join(",") === "1,2";
+		})()`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !result.ToBoolean() {
+			t.Fatal("map must retain its captured length and observe detached integer-indexed source values after Species construction")
+		}
+	})
+
+	t.Run("filter preserves captured values when species detaches source", func(t *testing.T) {
+		vm := New()
+		value, err := vm.RunString("new Uint8Array([4, 5])")
+		if err != nil {
+			t.Fatal(err)
+		}
+		ta := value.(*Object).self.(*typedArrayObject)
+		if err := vm.Set("source", value); err != nil {
+			t.Fatal(err)
+		}
+		if err := vm.Set("$DETACH_SOURCE", func() { ta.viewedArrayBuf.detach() }); err != nil {
+			t.Fatal(err)
+		}
+		result, err := vm.RunString(`(() => {
+			Object.defineProperty(source, "constructor", {
+				configurable: true,
+				value: { [Symbol.species]: function(length) {
+					$DETACH_SOURCE();
+					return new Uint8Array(length);
+				} }
+			});
+			const selected = source.filter(value => value > 0);
+			return selected.join(",") === "4,5";
+		})()`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !result.ToBoolean() {
+			t.Fatal("filter must copy the values captured before its Species constructor detaches the source")
+		}
+	})
+
+	t.Run("slice rejects source detached by species", func(t *testing.T) {
+		vm := New()
+		value, err := vm.RunString("new Uint8Array([4, 5])")
+		if err != nil {
+			t.Fatal(err)
+		}
+		ta := value.(*Object).self.(*typedArrayObject)
+		if err := vm.Set("source", value); err != nil {
+			t.Fatal(err)
+		}
+		if err := vm.Set("$DETACH_SOURCE", func() { ta.viewedArrayBuf.detach() }); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := vm.RunString(`(() => {
+			Object.defineProperty(source, "constructor", {
+				configurable: true,
+				value: { [Symbol.species]: function(length) {
+					$DETACH_SOURCE();
+					return new Uint8Array(length);
+				} }
+			});
+			return source.slice(0, 2);
+		})()`); err == nil {
+			t.Fatal("slice must reject copying from a source detached during Species construction")
+		}
+	})
+
+	t.Run("subarray permits independent species result after source detachment", func(t *testing.T) {
+		vm := New()
+		value, err := vm.RunString("new Uint8Array([4, 5])")
+		if err != nil {
+			t.Fatal(err)
+		}
+		ta := value.(*Object).self.(*typedArrayObject)
+		if err := vm.Set("source", value); err != nil {
+			t.Fatal(err)
+		}
+		if err := vm.Set("$DETACH_SOURCE", func() { ta.viewedArrayBuf.detach() }); err != nil {
+			t.Fatal(err)
+		}
+		result, err := vm.RunString(`(() => {
+			Object.defineProperty(source, "constructor", {
+				configurable: true,
+				value: { [Symbol.species]: function(buffer, byteOffset, length) {
+					$DETACH_SOURCE();
+					return new Uint8Array(length);
+				} }
+			});
+			const view = source.subarray(0, 2);
+			return view.length === 2 && view[0] === 0 && view[1] === 0;
+		})()`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !result.ToBoolean() {
+			t.Fatal("subarray must honor the independent TypedArray returned by its Species constructor")
+		}
+	})
+}
