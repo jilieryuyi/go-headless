@@ -683,6 +683,10 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		want bool
 	}{
 		{"screen and (min-width: 600px)", 800, 600, true},
+		{"screen   and\t(min-width: 600px)", 800, 600, true},
+		{"screen\tand   (min-width: 600px)  and\t(max-height: 700px)", 800, 600, true},
+		{"screen and (min-width: 600px) and (max-height: 500px)", 800, 600, false},
+		{"screen and (prefers-color-scheme: dark)", 800, 600, false},
 		{"screen and (max-width: 600px)", 800, 600, false},
 		{"screen and (min-height: 600px)", 800, 600, true},
 		{"screen and (max-height: 599px)", 800, 600, false},
