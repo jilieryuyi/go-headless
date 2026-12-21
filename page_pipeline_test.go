@@ -2686,7 +2686,7 @@ func TestBrowserEventLoopTracksPromiseRejectionLifecycle(t *testing.T) {
 	if got := len(loop.unhandledPromiseRejections); got != 1 {
 		t.Fatalf("unhandled rejections after first checkpoint = %d, want 1", got)
 	}
-	if !strings.Contains(loop.unhandledPromiseRejections[0].Error(), "handled in a later turn") {
+	if !strings.Contains(loop.unhandledPromiseRejections[0].Reason.String(), "handled in a later turn") {
 		t.Fatalf("unhandled rejection = %v, want later-turn reason", loop.unhandledPromiseRejections[0])
 	}
 
@@ -2699,7 +2699,58 @@ func TestBrowserEventLoopTracksPromiseRejectionLifecycle(t *testing.T) {
 	if got := len(loop.handledPromiseRejections); got != 1 {
 		t.Fatalf("late-handled rejection events = %d, want 1", got)
 	}
-	if !strings.Contains(loop.handledPromiseRejections[0].Error(), "handled in a later turn") {
+	if !strings.Contains(loop.handledPromiseRejections[0].Reason.String(), "handled in a later turn") {
 		t.Fatalf("late-handled rejection = %v, want original reason", loop.handledPromiseRejections[0])
+	}
+}
+
+
+func TestBrowserEventLoopPreservesPromiseRejectionReasonValue(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.rejectionReason = { code: 42 };
+		Promise.reject(rejectionReason);
+	`); err != nil {
+		t.Fatalf("create rejected promise: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform microtask checkpoint: %v", err)
+	}
+	if len(loop.unhandledPromiseRejections) != 1 {
+		t.Fatalf("unhandled rejections = %d, want 1", len(loop.unhandledPromiseRejections))
+	}
+	want := runtime.Get("rejectionReason")
+	got := loop.unhandledPromiseRejections[0].Reason
+	if !got.SameAs(want) {
+		t.Fatalf("rejection reason identity was not preserved: got %s, want original object", got)
+	}
+}
+
+func TestBrowserEventLoopBoundsPromiseRejectionDiagnostics(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		for (let i = 0; i < 125; i++) Promise.reject(i);
+	`); err != nil {
+		t.Fatalf("create rejected promises: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform microtask checkpoint: %v", err)
+	}
+	if got := len(loop.unhandledPromiseRejections); got != maxReportedMicrotaskErrors {
+		t.Fatalf("retained unhandled rejections = %d, want %d", got, maxReportedMicrotaskErrors)
+	}
+	if got := loop.droppedPromiseRejectionEvents; got != 25 {
+		t.Fatalf("dropped rejection diagnostics = %d, want 25", got)
+	}
+	if got := len(loop.pendingPromiseRejections); got != 0 {
+		t.Fatalf("pending rejections after checkpoint = %d, want 0", got)
 	}
 }
