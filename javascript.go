@@ -1281,7 +1281,7 @@ func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection brows
 	event := rt.NewObject()
 	defaultPrevented := false
 	_ = event.Set("type", eventType)
-	_ = event.Set("promise", rejection.Promise)
+	_ = event.Set("promise", rejection.Promise.Value())
 	_ = event.Set("reason", rejection.Reason)
 	_ = event.Set("cancelable", true)
 	_ = event.Set("preventDefault", func(goja.FunctionCall) goja.Value {
