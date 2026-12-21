@@ -40,3 +40,12 @@ A second host-facing path, `exportToArrayOrSlice`, bypassed the guard previously
 - Regression test commit: `20a658a67967d29a8d4cd3c1ecd2feb3eaa29472`.
 - Runtime execution and CI verification remain pending.
 
+### Stage 945m follow-up — detachment during argument coercion
+
+- [x] Re-audit confirmed `copyWithin` already rechecks detachment after converting target/start/end arguments and immediately before backing-store access.
+- [x] Re-audit confirmed `set` checks detachment after converting the target offset; array-like element reads also use integer-index validity checks before writes.
+- [x] Added `TestTypedArrayMethodsRecheckDetachedBufferAfterArgumentCoercion` to the existing `js/typedarrays_test.go`, covering detachment triggered by user-defined `valueOf` for both `copyWithin` and `set`.
+- [ ] Execute tests and wait for CI; this test-only commit does not change runtime behavior.
+
+Regression-test commit: `34c3dfaea861443405751c932d78ee271b15d699`.
+
