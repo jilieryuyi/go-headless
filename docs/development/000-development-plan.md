@@ -9770,3 +9770,29 @@ Follow-up test commit: `b247e6c69959`.
 
 - Review completion deduplication-window arithmetic at its minimum/maximum ID boundaries and add focused coverage for stale, duplicate, and maximum-ID interactions.
 - Revisit async worker cancellation and terminal-result delivery under owner shutdown and queue saturation.
+
+
+# Stage 1023 — Completion deduplication-window boundary
+
+**Status: boundary regression committed; execution and CI validation pending.**
+
+## Finding
+
+The Runtime owner keeps a bounded set of recently applied completion IDs. Its stale-ID cutoff is inclusive at a distance of 256, so the exact boundary must remain consistent between duplicate suppression and map eviction, including when IDs approach the upper end of uint64.
+
+## Changes
+
+- [x] Add `TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary` in the existing Runtime-owner test section.
+- [x] Exercise ID 1 at distance 255 (still inside the dedup window), then at distance 256 (stale cutoff reached).
+- [x] Verify duplicate ID 1 is suppressed while retained and rejected as stale after eviction; IDs 1, 256, and 257 each apply exactly once.
+- [x] Keep all completion regressions in `page_pipeline_test.go`; no new test file.
+- [ ] Run focused deduplication, concurrent duplicate, ordered producer, sequence exhaustion, and shutdown regressions.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commit: `2eb035ba1838`.
+
+## Next increments
+
+- Extend the deduplication boundary audit to explicit IDs near `math.MaxUint64` and verify subtraction remains guarded against unsigned underflow.
+- Review the queue's terminal-result path under repeated cancellation and owner shutdown.
