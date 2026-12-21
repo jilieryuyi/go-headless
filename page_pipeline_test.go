@@ -2953,6 +2953,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External { return (gojaScriptExecutor{}).Execute(ctx, execution) }
 			mu.Lock()
 			executed = append(executed, execution.Record.SourceURL.Path)
 			mu.Unlock()
