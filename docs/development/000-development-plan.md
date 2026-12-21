@@ -8533,3 +8533,30 @@ Regression test: `62420e96bf501387cac20f71496e7e6f3b797fa0`.
 - [ ] Run focused scheduler/discovery tests, full tests and vet; inspect exact-head CI and repair failures without blocking continued development.
 
 Regression tests: `c1af741ff5cf44f7138115183ae43b4d2cf38447`.
+
+
+## Stage 929 — Verify Test262 discovery directory-walk errors
+
+**Status: colocated regression test committed; exact-head CI pending.**
+
+- [x] Inject a directory ReadDir failure below the Test262 root after a valid case is encountered.
+- [x] Verify the error identifies the failing directory and preserves the underlying filesystem error.
+- [x] Verify discovery returns no partial result slice after traversal failure.
+- [x] Keep the custom filesystem and test in the existing `js/test262_discovery_test.go`.
+- [ ] Run focused discovery tests, full tests and vet; inspect exact-head CI and repair failures while continuing development.
+
+Regression test: `2e8d5a2983e7545fc4930bdea3fd6d8bfb3a423c`.
+
+## Stage 930 — Fail closed on unverifiable Test262 roots
+
+**Status: implementation and colocated regression test committed; exact-head CI pending.**
+
+- [x] Stop ignoring filesystem errors while reading root parent components for symlink validation.
+- [x] Return a contextual error rather than continuing to Stat/WalkDir when root safety cannot be established.
+- [x] Add a custom-filesystem regression where Stat could otherwise see a valid root but parent ReadDir fails.
+- [x] Verify no cases are returned when root validation is incomplete.
+- [x] Keep regression coverage in the existing `js/test262_discovery_test.go`.
+- [ ] Run focused discovery tests, full tests and vet; inspect exact-head CI and repair failures while continuing development.
+
+Implementation: `4f36f3310c5dfc596a75c892a7dc1f5ee1fe9d51`.
+Regression test: `8266900fc52a0bb1babe0c1d68ef3fddce5b5aae`.
