@@ -2849,3 +2849,36 @@ func TestPageRuntimeOwnerRejectsCancelledRequestsAndCloses(t *testing.T) {
 		t.Fatalf("request after close error = %v, want owner-closed error", err)
 	}
 }
+
+
+func TestPageRuntimeOwnerInterruptsActiveScriptOnCancellation(t *testing.T) {
+	owner, err := newPageRuntimeOwner(context.Background(), nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	_, err = owner.do(ctx, func(runtime *goja.Runtime) (any, error) {
+		_, err := runtime.RunString("while (true) {}")
+		return nil, err
+	})
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("infinite script error = %v, want context deadline exceeded", err)
+	}
+
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, err := runtime.RunString("6 * 7")
+		if err != nil {
+			return nil, err
+		}
+		return result.String(), nil
+	})
+	if err != nil {
+		t.Fatalf("Runtime was not reusable after interruption: %v", err)
+	}
+	if got, want := value, "42"; got != want {
+		t.Fatalf("post-interruption evaluation = %#v, want %q", got, want)
+	}
+}
