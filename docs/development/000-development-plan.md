@@ -9469,3 +9469,16 @@ Audit-only change: `7f551fe86515`.
 - Implement the ready-result/cancel barrier test without timing-only sleeps.
 - Inspect completion channel closure and cleanup invariants under repeated cancellation.
 - Once cancellation boundaries are locked down, continue the resumable HTML parser/navigation integration work.
+
+
+## Stage 1011 progress update
+
+- [x] Add a cancellation check at the async completion application boundary, before recoverable error dispatch, candidate resource commit, or Runtime execution.
+- [x] Recheck navigation cancellation when a concurrently fetched required parser/defer result is received, before candidate commit.
+- [x] Add a deterministic colocated regression: hold the Runtime owner while the async fetch is released, wait until its host completion is queued, then cancel navigation before the owner can apply it.
+- [x] Assert cancellation returns `context.Canceled`, the async script does not execute, no candidate resource is committed, and the fetch worker is joined.
+- [ ] Run focused regressions, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Implementation commit: `aaa1d5445375`.
+Regression commit: `c9512fa4b622`.
