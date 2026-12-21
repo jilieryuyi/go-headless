@@ -1620,3 +1620,68 @@ func TestLayoutNestedEmptyAncestorContainsMixedSignedBFCMargins(t *testing.T) {
 			previousGapSmall, previousGapLarge, nextGapSmall, nextGapLarge)
 	}
 }
+
+func TestLayoutNestedBFCDescendantMarginsStayWithinInnermostContext(t *testing.T) {
+	layout := func(descendantTop string) (*LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			body { margin: 0; }
+			.outer { overflow: hidden; margin-top: 13px; margin-bottom: -7px; }
+			.before { height: 10px; margin-bottom: 18px; }
+			.middle { display: flow-root; margin-top: -6px; margin-bottom: 11px; }
+			.inner { overflow: hidden; margin-top: 9px; margin-bottom: -4px; }
+			.descendant { height: 10px; margin-top: DESCENDANT_TOP; margin-bottom: -23px; }
+			.after { height: 10px; margin-top: 5px; }
+			.outside { height: 10px; margin-top: 16px; }
+		</style></head><body>
+			<div class="outer">
+				<div class="before"></div>
+				<div class="middle"><div class="inner"><div class="descendant"></div></div></div>
+				<div class="after"></div>
+			</div>
+			<div class="outside"></div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "DESCENDANT_TOP", descendantTop)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil { t.Fatal(err) }
+		boxes, err := doc.Layout(800, 600)
+		if err != nil { t.Fatal(err) }
+		body := boxes[0].Children[0]
+		if len(body.Children) != 2 { t.Fatalf("body children = %d, want 2", len(body.Children)) }
+		outer, outside := body.Children[0], body.Children[1]
+		if len(outer.Children) != 3 || len(outer.Children[1].Children) != 1 ||
+			len(outer.Children[1].Children[0].Children) != 1 {
+			t.Fatalf("unexpected nested BFC structure: outer=%+v", outer)
+		}
+		middle := outer.Children[1]
+		inner := middle.Children[0]
+		return outer, outer.Children[0], middle, inner, outer.Children[2], outside
+	}
+
+	outerSmall, beforeSmall, middleSmall, innerSmall, afterSmall, outsideSmall := layout("15px")
+	outerLarge, beforeLarge, middleLarge, innerLarge, afterLarge, outsideLarge := layout("45px")
+	if innerLarge.Content.Height-innerSmall.Content.Height != 30 ||
+		middleLarge.Content.Height-middleSmall.Content.Height != 30 ||
+		outerLarge.Content.Height-outerSmall.Content.Height != 30 ||
+		afterLarge.Content.Y-afterSmall.Content.Y != 30 ||
+		outsideLarge.Content.Y-outsideSmall.Content.Y != 30 {
+		t.Fatalf("innermost descendant margin should propagate through BFC heights by 30px: small outer/before/middle/inner/after/outside=%+v/%+v/%+v/%+v/%+v/%+v; large=%+v/%+v/%+v/%+v/%+v/%+v",
+			outerSmall, beforeSmall, middleSmall, innerSmall, afterSmall, outsideSmall,
+			outerLarge, beforeLarge, middleLarge, innerLarge, afterLarge, outsideLarge)
+	}
+	if outerSmall.Content.Y != outerLarge.Content.Y ||
+		middleSmall.Content.Y != middleLarge.Content.Y ||
+		innerSmall.Content.Y != innerLarge.Content.Y ||
+		beforeSmall.Content.Y != beforeLarge.Content.Y {
+		t.Fatalf("innermost descendant margin escaped across a nested BFC top boundary: small outer/middle/inner=%+v/%+v/%+v; large=%+v/%+v/%+v",
+			outerSmall, middleSmall, innerSmall, outerLarge, middleLarge, innerLarge)
+	}
+	beforeGapSmall := middleSmall.Content.Y - (beforeSmall.Content.Y + beforeSmall.Content.Height)
+	beforeGapLarge := middleLarge.Content.Y - (beforeLarge.Content.Y + beforeLarge.Content.Height)
+	afterGapSmall := afterSmall.Content.Y - (middleSmall.Content.Y + middleSmall.Content.Height)
+	afterGapLarge := afterLarge.Content.Y - (middleLarge.Content.Y + middleLarge.Content.Height)
+	if beforeGapSmall != beforeGapLarge || afterGapSmall != afterGapLarge {
+		t.Fatalf("sibling margin gaps inside outer BFC changed with innermost descendant margin: before=%v/%v after=%v/%v",
+			beforeGapSmall, beforeGapLarge, afterGapSmall, afterGapLarge)
+	}
+}
