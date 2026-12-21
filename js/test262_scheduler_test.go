@@ -91,3 +91,14 @@ func TestScheduleTest262CaseRejectsPaddedID(t *testing.T) {
 		})
 	}
 }
+
+func TestScheduleTest262CaseRejectsInvalidPathIDs(t *testing.T) {
+	for _, id := range []string{"../case.js", "/case.js", "a//case.js", "./case.js", "."} {
+		t.Run(id, func(t *testing.T) {
+			_, err := scheduleTest262Case(id, "/*---\n---*/\ntrue;", test262ScheduleOptions{})
+			if err == nil || !strings.Contains(err.Error(), "valid relative slash path") {
+				t.Fatalf("expected invalid path ID to be rejected, got %v", err)
+			}
+		})
+	}
+}
