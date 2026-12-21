@@ -1019,7 +1019,7 @@ func TestNavigateCancellationStopsAndJoinsAsyncScriptFetch(t *testing.T) {
 func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 	const source = "window.pipelineHook = 'called';"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("<html><head><style>.pipeline { color: red; }</style></head><body><script>"+source+"</script></body></html>"))
+		_, _ = w.Write([]byte("<html><head><style>.pipeline { color: red; }</style></head><body><div class=\"pipeline\"></div><script>"+source+"</script></body></html>"))
 	}))
 	defer server.Close()
 
