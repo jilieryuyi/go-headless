@@ -4075,7 +4075,7 @@ func TestDOMCustomEventReadonlyDetail(t *testing.T) {
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
-	if _, err := runtime.RunString(\`
+	if _, err := runtime.RunString(`
 		const target = document.createElement("div");
 		globalThis.customEventObserved = null;
 		const custom = new CustomEvent("custom-data", { bubbles: true, cancelable: true, detail: { value: 42 } });
@@ -4086,7 +4086,7 @@ func TestDOMCustomEventReadonlyDetail(t *testing.T) {
 		globalThis.customEventReadonly = false;
 		try { custom.detail = "changed"; } catch (error) {}
 		customEventReadonly = custom.detail.value === 42;
-	\`); err != nil {
+	`); err != nil {
 		t.Fatalf("construct and dispatch CustomEvent: %v", err)
 	}
 	got, ok := runtime.Get("customEventObserved").Export().([]interface{})
