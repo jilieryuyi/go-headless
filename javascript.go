@@ -541,12 +541,13 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 		jobs <- fetchJob{script: script, target: baseURL.ResolveReference(reference)}
 	}
 	close(jobs)
-	if len(jobs) == 0 { return nil, nil }
-	workerCount := len(jobs)
+	jobCount := len(jobs)
+	if jobCount == 0 { return nil, nil }
+	workerCount := jobCount
 	if workerCount > maxConcurrentScriptFetches { workerCount = maxConcurrentScriptFetches }
 	fetchCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	results := make(chan completedScriptFetch, len(jobs))
+	results := make(chan completedScriptFetch, jobCount)
 	var workers sync.WaitGroup
 	for worker := 0; worker < workerCount; worker++ {
 		workers.Add(1)
@@ -566,7 +567,7 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 		}()
 	}
 	go func() { workers.Wait(); close(results) }()
-	completed := make([]completedScriptFetch, 0, len(jobs))
+	completed := make([]completedScriptFetch, 0, jobCount)
 	var firstErr error
 	for result := range results {
 		completed = append(completed, result)
