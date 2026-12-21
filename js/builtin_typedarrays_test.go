@@ -1789,7 +1789,7 @@ func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
 			const view = new Int32Array(waitOrderBuffer);
 			let mismatchTimeoutCoerced = false;
 			const mismatchTimeout = { valueOf() { mismatchTimeoutCoerced = true; return 100; } };
-			if (Atomics.wait(view, 0, 1, mismatchTimeout) !== "not-equal" || mismatchTimeoutCoerced) return false;
+			if (Atomics.wait(view, 0, 1, mismatchTimeout) !== "not-equal" || !mismatchTimeoutCoerced) return false;
 			if (Atomics.wait(view, 0, 0, 1) !== "timed-out") return false;
 			const timeout = { valueOf() { Atomics.store(view, 0, 1); return 100; } };
 			if (Atomics.wait(view, 0, 0, timeout) !== "not-equal") return false;
@@ -2303,3 +2303,25 @@ func TestAtomicsWaitAsyncTimeoutCoercionAndOrdinaryBuffer(t *testing.T) {
 		t.Fatalf("waitAsync coercion test left %d stale waiters", got)
 	}
 }
+
+
+func TestAtomicsWaitAsyncCoercesTimeoutBeforeValueCheck(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("waitAsyncOrderBuffer", buf); err != nil { t.Fatal(err) }
+	result, err := vm.RunString(`
+		(() => {
+			const view = new Int32Array(waitAsyncOrderBuffer);
+			let coerced = false;
+			const timeout = { valueOf() { coerced = true; return 10; } };
+			const result = Atomics.waitAsync(view, 0, 1, timeout);
+			return coerced && !result.async && result.value === "not-equal";
+		})()
+	`)
+	if err != nil { t.Fatal(err) }
+	if !result.ToBoolean() { t.Fatal("Atomics.waitAsync did not coerce timeout before comparing the shared value") }
+}
+
