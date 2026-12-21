@@ -32,6 +32,7 @@ type Page struct {
 	navMu        sync.Mutex
 	navSeq       uint64
 	navCancel    context.CancelFunc
+	closed       bool
 	resources    []*ResourceResponse
 	resourceErrors []error
 	current      *url.URL
@@ -86,6 +87,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// Keep navSeq as the final guard because cancellation may race with progress.
 	navigationCtx, cancelNavigation := context.WithCancel(ctx)
 	p.navMu.Lock()
+	if p.closed {
+		p.navMu.Unlock()
+		cancelNavigation()
+		return errors.New("goheadless: page is closed")
+	}
 	previousCancel := p.navCancel
 	p.navSeq++
 	navigationSeq := p.navSeq
@@ -723,6 +729,36 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 		return nil, fmt.Errorf("goheadless: evaluate JavaScript: %w", err)
 	}
 	return value, nil
+}
+
+// Close cancels an in-flight navigation and releases the page's JavaScript Runtime owner.
+func (p *Page) Close() error {
+	if p == nil {
+		return nil
+	}
+	p.navMu.Lock()
+	if p.closed {
+		p.navMu.Unlock()
+		return nil
+	}
+	p.closed = true
+	p.navSeq++
+	cancelNavigation := p.navCancel
+	p.navCancel = nil
+	p.navMu.Unlock()
+
+	if cancelNavigation != nil {
+		cancelNavigation()
+	}
+	p.jsMu.Lock()
+	owner := p.jsOwner
+	p.jsOwner = nil
+	p.jsGeneration = 0
+	p.jsMu.Unlock()
+	if owner != nil {
+		owner.close()
+	}
+	return nil
 }
 
 // Document returns the page's current document.
