@@ -245,6 +245,59 @@ func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
 }
 
 
+
+// TestSiblingChildResourceBudgetsShareTheNavigationLimit verifies independent
+// resource classes cannot each consume the full navigation allowance.
+func TestSiblingChildResourceBudgetsShareTheNavigationLimit(t *testing.T) {
+	const (
+		navigationLimit = int64(37)
+		childLimit = int64(20)
+		workersPerChild = 64
+	)
+	parent := NewResourceBudget(navigationLimit)
+	children := []*ResourceBudget{
+		newChildResourceBudget(childLimit, parent),
+		newChildResourceBudget(childLimit, parent),
+		newChildResourceBudget(childLimit, parent),
+	}
+	var wg sync.WaitGroup
+	var accepted atomic.Int64
+	for _, child := range children {
+		for range workersPerChild {
+			wg.Add(1)
+			go func(budget *ResourceBudget) {
+				defer wg.Done()
+				if budget.Reserve(1) {
+					accepted.Add(1)
+				}
+			}(child)
+		}
+	}
+	wg.Wait()
+
+	if got := accepted.Load(); got != navigationLimit {
+		t.Fatalf("accepted sibling reservations = %d, want shared navigation limit %d", got, navigationLimit)
+	}
+	var childUsage int64
+	for i, child := range children {
+		used := child.Used()
+		if used > childLimit {
+			t.Errorf("child %d usage = %d, exceeds local limit %d", i, used, childLimit)
+		}
+		childUsage += used
+	}
+	if got := parent.Used(); got != navigationLimit {
+		t.Errorf("navigation budget usage = %d, want %d", got, navigationLimit)
+	}
+	if childUsage != parent.Used() {
+		t.Errorf("sum of sibling usage = %d, parent usage = %d", childUsage, parent.Used())
+	}
+	if children[0].Reserve(1) || children[1].Reserve(1) || children[2].Reserve(1) {
+		t.Fatal("a sibling child accepted bytes after the shared navigation budget was exhausted")
+	}
+}
+
+
 // TestExternalScriptFetchUsesNavigationResourceBudget verifies external script
 // bytes flow through the same loader and aggregate budget as the document.
 func TestExternalScriptFetchUsesNavigationResourceBudget(t *testing.T) {
