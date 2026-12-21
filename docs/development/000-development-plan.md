@@ -10556,3 +10556,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Reuse js/test262_host_test.go; no new test file.
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+
+### Stage 1079 — Child-Realm evalScript syntax-error recovery
+
+**Status: REGRESSION COMMITTED; EXECUTION/CI VALIDATION PENDING.**
+
+- [x] Cover child-Realm SyntaxError and subsequent evaluation of existing globals.
+- [x] Check invalid declarations do not create a global binding.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: d597c42.
