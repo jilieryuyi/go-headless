@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	xhtml "golang.org/x/net/html"
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 // Rect describes a CSS-pixel rectangle.
