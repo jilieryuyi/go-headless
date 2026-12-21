@@ -628,6 +628,8 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 // resourceObserverRequest keeps the call-site URL when a custom fetcher
 // supplies an incomplete response request. A complete response request wins
 // because it identifies the request that actually produced the response.
+// When responseRequestMetadataComplete is true, even an empty header map is
+// authoritative and must not be filled from the original call-site request.
 func resourceObserverRequest(fallback *http.Request, response *http.Response, responseRequestMetadataComplete bool) *http.Request {
 	if response == nil || response.Request == nil || response.Request.URL == nil {
 		return fallback
