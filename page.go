@@ -148,14 +148,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	req, err := http.NewRequestWithContext(navigationCtx, http.MethodGet, parsed.String(), nil)
 	if err != nil { return fmt.Errorf("goheadless: create navigation request snapshot: %w", err) }
 	req.Header = requestHeaders.Clone()
-	resp := resource.Response
-	if resp == nil {
-		resp = &http.Response{
-			StatusCode: resource.StatusCode, Header: resource.Header.Clone(),
-			Request: &http.Request{Method: http.MethodGet, URL: cloneURL(resource.FinalURL)},
-			Body: io.NopCloser(bytes.NewReader(body)),
-		}
-	}
+	resp := resourceHTTPResponseSnapshot(resource)
 
 	p.notifyRequest(req, resp, body, navigationSeq)
 
@@ -252,14 +245,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			}
 			if loaded == nil { return fmt.Errorf("goheadless: load stylesheet %s: resource loader returned an empty response", stylesheet.URL.Redacted()) }
 			request := &http.Request{Method: http.MethodGet, URL: cloneURL(stylesheet.URL), Header: headers.Clone()}
-			response := loaded.Response
-			if response == nil {
-				response = &http.Response{
-					StatusCode: loaded.StatusCode, Header: loaded.Header.Clone(),
-					Request: &http.Request{Method: http.MethodGet, URL: cloneURL(loaded.FinalURL)},
-					Body: io.NopCloser(bytes.NewReader(loaded.Body)),
-				}
-			} else if response.Request != nil {
+			response := resourceHTTPResponseSnapshot(loaded)
+			if response.Request != nil {
 				request = response.Request
 			}
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
@@ -607,6 +594,37 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 	return err
 }
 
+// resourceHTTPResponseSnapshot makes the top-level ResourceResponse fields
+// authoritative while preserving protocol metadata supplied by an optional
+// net/http snapshot. This keeps observers consistent with the body and status
+// used by the page pipeline.
+func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
+	if resource == nil { return nil }
+	var response http.Response
+	if resource.Response != nil {
+		response = *resource.Response
+		response.Header = cloneHTTPHeader(resource.Response.Header)
+		response.Trailer = cloneHTTPHeader(resource.Response.Trailer)
+		response.TransferEncoding = append([]string(nil), resource.Response.TransferEncoding...)
+	}
+	response.StatusCode = resource.StatusCode
+	response.Header = resource.Header.Clone()
+	if response.Header == nil { response.Header = make(http.Header) }
+	response.Body = io.NopCloser(bytes.NewReader(resource.Body))
+	response.ContentLength = int64(len(resource.Body))
+	finalURL := resource.FinalURL
+	if finalURL == nil { finalURL = resource.Request.URL }
+	method := resource.Request.Method
+	if method == "" { method = http.MethodGet }
+	var responseRequest http.Request
+	if response.Request != nil { responseRequest = *response.Request }
+	responseRequest.Method = method
+	responseRequest.URL = cloneURL(finalURL)
+	responseRequest.Header = resource.Request.Header.Clone()
+	response.Request = &responseRequest
+	return &response
+}
+
 // notifyLoadedResource normalizes response snapshots before invoking the
 // existing request observer path, matching other navigation subresource loads.
 func (p *Page) notifyLoadedResource(loaded *ResourceResponse, requestURL *url.URL, headers http.Header, navigationSeq uint64) {
@@ -659,14 +677,8 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		if loaded == nil { return "", fmt.Errorf("goheadless: load CSS import %s: resource loader returned an empty response", resolved.Redacted()) }
 		if candidate != nil { candidate.loadedResources = append(candidate.loadedResources, loaded) }
 		request := &http.Request{Method: http.MethodGet, URL: cloneURL(resolved), Header: headers.Clone()}
-		response := loaded.Response
-		if response == nil {
-			response = &http.Response{
-				StatusCode: loaded.StatusCode, Header: loaded.Header.Clone(),
-				Request: &http.Request{Method: http.MethodGet, URL: cloneURL(loaded.FinalURL)},
-				Body: io.NopCloser(bytes.NewReader(loaded.Body)),
-			}
-		} else if response.Request != nil { request = response.Request }
+		response := resourceHTTPResponseSnapshot(loaded)
+		if response.Request != nil { request = response.Request }
 		p.notifyRequest(request, response, loaded.Body, navigationSeq)
 		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 			return "", fmt.Errorf("goheadless: load CSS import %s: unexpected HTTP status %d", resolved.Redacted(), loaded.StatusCode)
