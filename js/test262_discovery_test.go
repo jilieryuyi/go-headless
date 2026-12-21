@@ -114,3 +114,14 @@ func TestDiscoverTest262CasesRejectsSymlinkedRootAncestor(t *testing.T) {
 		t.Fatalf("expected symlinked Test262 root ancestor to be rejected, got %v", err)
 	}
 }
+
+func TestDiscoverTest262CasesRejectsSymlinkedDirectory(t *testing.T) {
+	files := fstest.MapFS{
+		"test/linked-dir":   {Mode: fs.ModeSymlink, Data: []byte("../outside")},
+		"outside/escape.js": {Data: []byte("/*---\n---*/\ntrue;")},
+	}
+	_, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
+	if err == nil || !strings.Contains(err.Error(), "must not be a symlink") {
+		t.Fatalf("expected symlinked Test262 directory to be rejected, got %v", err)
+	}
+}
