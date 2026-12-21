@@ -11135,3 +11135,14 @@ Fixture correction: `0ac9326dbe8a2c9f182002689b3b5b2fea005fc3`.
 
 Implementation: d5ace891c1d64fc174c5671c8217534641c50a1a.
 Tests: ffa9bef08ffa5b2b80bfd635e51c33a05b0cf223.
+
+## Stage 945g — Shared TypedArray bulk and iteration paths
+
+**Status: implementation and colocated regression coverage committed; CI pending.**
+
+- [x] Migrate shared copyWithin, fill, set, slice, and toSorted data paths to the backing-store boundary.
+- [x] Migrate TypedArray iteration, map/filter, toReversed, and with accessors to shared-safe reads/writes.
+- [x] Extend existing js/typedarrays_test.go coverage rather than creating more test files.
+- [ ] Finish direct-access audit and verify CI, race tests, full tests, and vet.
+
+Commits: b38d7265631b4491bd1720bd48f27170dfc57409, 1e287423813475264b22ffd76b00bd2e12e8ab77, 4a681e5bd5fff647fa043fe5b67bab1c62739067, ee5ec91d9b3ccc264948073747ac2774c829c214.
