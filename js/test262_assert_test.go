@@ -357,3 +357,21 @@ func TestTest262BuiltinAssertThrowExtensionFailures(t *testing.T) {
 		})
 	}
 }
+
+func TestTest262BuiltinAssertThrowExtensionArguments(t *testing.T) {
+	cases := []struct {
+		name, source, want string
+	}{
+		{"valueCallback", "assert.throwsValue(1, null);", "assert.throwsValue callback must be callable"},
+		{"instanceCallback", "assert.throwsInstanceOf(null, Error);", "assert.throwsInstanceOf requires a callback and constructor"},
+		{"instanceConstructor", "assert.throwsInstanceOf(function () {}, null);", "assert.throwsInstanceOf requires a callback and constructor"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := runTest262Assert(t, tc.source)
+			if got.Status != test262Failed || !containsTest262Text(got.Reason, tc.want) {
+				t.Fatalf("expected failure containing %q, got %#v", tc.want, got)
+			}
+		})
+	}
+}

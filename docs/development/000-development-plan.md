@@ -8391,3 +8391,11 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add colocated success and failure regressions in `js/test262_assert_test.go`, including callback count, signed zero, NaN, undefined, object identity, and subclass instances.
 - [ ] Run focused JS tests, full tests and vet; inspect exact-head CI. CI remains non-blocking.
 - No runtime behavior changes in this increment; validation is pending.
+
+### Stage 873 — Cover throw assertion extension argument validation
+
+- [x] Add colocated regressions for invalid callbacks and missing constructors in `js/test262_assert_test.go`.
+- [x] Preserve existing runtime behavior; this is a test-only increment.
+- [ ] Run focused JS tests, full tests and vet; inspect exact-head CI. CI remains non-blocking.
+
+- Stage 872 exact-head CI [50701492479](https://github.com/jilieryuyi/go-headless/actions/runs/50701492479) is queued for `dfc14dc3ae642ca52488c47115c373693f13ef55`; verification remains pending.
