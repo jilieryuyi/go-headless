@@ -35,11 +35,11 @@ Page.Navigate
   -> [future] display list -> paint -> image encoding
 ```
 
-The resource loader owns HTTP policy, URL resolution, redirects, response snapshots, cancellation, byte limits, and resource metadata. Resource discovery must not perform network I/O. CSS parsing must not fetch URLs. Script scheduling must not depend on a concrete JavaScript runtime implementation. The page candidate owns all uncommitted document and resource state; failed or superseded navigations cannot partially replace the active page.
+The initial `HTTPResourceLoader` now backs the main-document fetch and owns request headers, redirects, response snapshots, cancellation, per-resource byte limits, and a navigation-level byte budget. Document-order discovery records stylesheet, classic/module script, and image requests without performing I/O. External subresources are not yet routed through this loader. CSS parsing must not fetch URLs. Script scheduling must not depend on a concrete JavaScript runtime implementation. The page candidate owns uncommitted document state, discovered resource records, and the aggregate budget; failed or superseded navigations cannot partially replace the active page.
 
 The JavaScript executor boundary is deliberately independent from the loader. The first adapter preserves the current supported classic-script behavior. Later increments can add parser-blocking execution, `defer`, `async`, modules, and event-loop integration without coupling those policies to HTTP code. Unsupported modes must be reported explicitly until implemented.
 
-The detailed incremental scope and acceptance criteria are tracked in [Stage 967 — Page loading pipeline foundation](development/967-stage-page-loading-pipeline-foundation.md). Current limitations remain: only the existing inline/embedded CSS path and supported classic-script path are active; external stylesheets and browser-accurate script timing are not yet implemented.
+The detailed incremental scope and acceptance criteria are tracked in [Stage 967 — Page loading pipeline foundation](development/967-stage-page-loading-pipeline-foundation.md). The initial contracts and discovery tests are committed, but have not yet been CI-verified. Current limitations remain: external stylesheets and images are discovered but not loaded; external classic scripts still use the legacy loading/execution path; the `ScriptExecutor` and `StylesheetProcessor` interfaces are reserved extension points rather than active adapters; browser-accurate script timing is not implemented.
 
 ## Runtime and event pipeline
 
@@ -47,10 +47,11 @@ The detailed incremental scope and acceptance criteria are tracked in [Stage 967
 Browser
   └─ Page.Navigate(ctx, URL)
        ├─ build *http.Request
-       ├─ HTTP client / redirect handling
+       ├─ shared HTTPResourceLoader / redirect handling
        ├─ bounded response buffering
        ├─ OnRequest(request, response snapshot)
        ├─ HTML5 parse -> candidate Document
+       ├─ document-order resource discovery (subresource fetching is incremental)
        ├─ create a candidate Goja runtime and document-bound DOM bridge
        ├─ install limited document / Element DOM bridge
        ├─ execute supported classic inline/external scripts in document order
