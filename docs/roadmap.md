@@ -10495,3 +10495,13 @@ Fix: 46eb36ca2215c5dd3264e63c6dcbd8d70d966022. Existing executor tests remain co
 - [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
 
 Test commit: 536e7caada7f84fcddeb0f4b4b8f6873199a6008. Existing executor already isolates harness execution from test execution; no production change required.
+
+## Stage 883 — Raw Test262 caller baseline isolation
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify raw cases do not execute caller-supplied sta.js or assert.js.
+- [x] Keep regression in js/test262_executor_test.go.
+- [ ] Verify exact-head CI across platforms.
+
+Test: da0c7f8142f35a80c10de1967be7bdc9f4b9dbd5. Existing implementation unchanged.
