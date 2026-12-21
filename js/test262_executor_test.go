@@ -816,3 +816,15 @@ func TestExecuteTest262RuntimeNegativeUnknownConstructor(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteTest262RuntimeNegativeRequiresThrow(t *testing.T) {
+	for _, source := range []string{"void 0;", "new TypeError('not thrown');"} {
+		t.Run(source, func(t *testing.T) {
+			got := executeTest262Case(readyTest262Case("negative-no-throw.js", source,
+				test262Metadata{Negative: &test262Negative{Phase: "runtime", Type: "TypeError"}}), test262ExecutionOptions{})
+			if got.Status != test262Failed || got.Reason != "expected runtime error TypeError, but execution succeeded" {
+				t.Fatalf("normal completion must not satisfy a negative test: %#v", got)
+			}
+		})
+	}
+}
