@@ -1188,6 +1188,8 @@ type browserEventListener struct {
 	capture bool
 	once bool
 	passive bool
+	signal *goja.Object
+	abortCallback goja.Value
 }
 
 type jsDOMBridge struct {
@@ -1309,12 +1311,26 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			if _, callable := goja.AssertFunction(object.Get("handleEvent")); !callable { return goja.Undefined() }
 		}
 		capture, once, passive := false, false, false
+		var signal *goja.Object
 		if len(call.Arguments) > 2 {
 			options := call.Argument(2)
 			if object, ok := options.(*goja.Object); ok {
 				capture = object.Get("capture").ToBoolean()
 				once = object.Get("once").ToBoolean()
 				passive = object.Get("passive").ToBoolean()
+				signalValue := object.Get("signal")
+				if signalValue != nil && !goja.IsNull(signalValue) && !goja.IsUndefined(signalValue) {
+					var isObject bool
+					signal, isObject = signalValue.(*goja.Object)
+					if !isObject { panic(b.runtime.NewTypeError("addEventListener signal must be an AbortSignal-like object")) }
+					if signal.Get("aborted").ToBoolean() { return goja.Undefined() }
+					if _, ok := goja.AssertFunction(signal.Get("addEventListener")); !ok {
+						panic(b.runtime.NewTypeError("addEventListener signal must provide addEventListener"))
+					}
+					if _, ok := goja.AssertFunction(signal.Get("removeEventListener")); !ok {
+						panic(b.runtime.NewTypeError("addEventListener signal must provide removeEventListener"))
+					}
+				}
 			} else {
 				capture = options.ToBoolean()
 			}
@@ -1323,7 +1339,21 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		for _, existing := range listeners {
 			if existing.callback.SameAs(listener) && existing.capture == capture { return goja.Undefined() }
 		}
-		b.eventListeners[target][eventType] = append(listeners, browserEventListener{callback: listener, capture: capture, once: once, passive: passive})
+		record := browserEventListener{callback: listener, capture: capture, once: once, passive: passive, signal: signal}
+		if signal != nil {
+			record.abortCallback = b.runtime.ToValue(func(goja.FunctionCall) goja.Value {
+				b.removeEventListenerRegistration(target, eventType, listener, capture)
+				return goja.Undefined()
+			})
+		}
+		b.eventListeners[target][eventType] = append(listeners, record)
+		if signal != nil {
+			addAbort, _ := goja.AssertFunction(signal.Get("addEventListener"))
+			if _, err := addAbort(signal, b.runtime.ToValue("abort"), record.abortCallback, b.runtime.NewObject()); err != nil {
+				b.removeEventListenerRegistration(target, eventType, listener, capture)
+				panic(err)
+			}
+		}
 		return goja.Undefined()
 	}); err != nil { return err }
 	if err := target.Set("removeEventListener", func(call goja.FunctionCall) goja.Value {
@@ -1336,13 +1366,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			options := call.Argument(2)
 			if object, ok := options.(*goja.Object); ok { capture = object.Get("capture").ToBoolean() } else { capture = options.ToBoolean() }
 		}
-		listeners := b.eventListeners[target][eventType]
-		for i, existing := range listeners {
-			if existing.callback.SameAs(listener) && existing.capture == capture {
-				b.eventListeners[target][eventType] = append(listeners[:i], listeners[i+1:]...)
-				break
-			}
-		}
+		b.removeEventListenerRegistration(target, eventType, listener, capture)
 		return goja.Undefined()
 	}); err != nil { return err }
 	if err := target.Set("dispatchEvent", func(call goja.FunctionCall) goja.Value {
@@ -1365,6 +1389,24 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		return b.runtime.ToValue(!event.Get("defaultPrevented").ToBoolean())
 	}); err != nil { return err }
 	return nil
+}
+
+// removeEventListenerRegistration removes one callback/capture registration and
+// detaches its AbortSignal hook so completed registrations do not retain targets.
+func (b *jsDOMBridge) removeEventListenerRegistration(target *goja.Object, eventType string, callback goja.Value, capture bool) {
+	if b == nil || target == nil { return }
+	listeners := b.eventListeners[target][eventType]
+	for i, existing := range listeners {
+		if existing.callback.SameAs(callback) && existing.capture == capture {
+			b.eventListeners[target][eventType] = append(listeners[:i], listeners[i+1:]...)
+			if existing.signal != nil && existing.abortCallback != nil {
+				if removeAbort, ok := goja.AssertFunction(existing.signal.Get("removeEventListener")); ok {
+					_, _ = removeAbort(existing.signal, b.runtime.ToValue("abort"), existing.abortCallback, b.runtime.ToValue(false))
+				}
+			}
+			return
+		}
+	}
 }
 
 func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType string, event *goja.Object) {
@@ -1411,7 +1453,7 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		}
 		if index < 0 { continue }
 		if listener.once {
-			b.eventListeners[target][eventType] = append(current[:index], current[index+1:]...)
+			b.removeEventListenerRegistration(target, eventType, listener.callback, listener.capture)
 		}
 		dispatch(listener.callback, listener.passive)
 	}
