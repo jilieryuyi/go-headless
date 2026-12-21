@@ -447,3 +447,23 @@ func TestTest262HostEvalScriptReturnsCompletionValue(t *testing.T) {
 		t.Fatalf("evalScript must return script completion values: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptEmptyCompletionDoesNotReusePreviousValue(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var hosts = [$262, $262.createRealm()];
+			for (var i = 0; i < hosts.length; i++) {
+				var host = hosts[i];
+				if (host.evalScript("var completionMarker = 42; completionMarker") !== 42 ||
+					host.evalScript("") !== undefined ||
+					host.evalScript("var completionMarker;") !== undefined ||
+					host.evalScript("completionMarker") !== 42) return false;
+			}
+			return true;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("empty script completion must not reuse a previous value: value=%v err=%v", got, err)
+	}
+}
