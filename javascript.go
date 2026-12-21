@@ -1202,6 +1202,7 @@ type browserDOMEventState struct {
 	propagationStopped bool
 	immediatePropagationStopped bool
 	passiveDispatch bool
+	path []goja.Value
 }
 
 type browserEventListener struct {
@@ -1401,6 +1402,13 @@ func (b *jsDOMBridge) installEventConstructor() error {
 			state.immediatePropagationStopped = true
 		}
 		return goja.Undefined()
+	}); err != nil { return err }
+	if err := eventPrototype.Set("composedPath", func(call goja.FunctionCall) goja.Value {
+		state := stateFor(call.This)
+		if state == nil || !state.dispatching || len(state.path) == 0 { return rt.NewArray() }
+		values := make([]interface{}, 0, len(state.path))
+		for _, entry := range state.path { values = append(values, entry) }
+		return rt.NewArray(values...)
 	}); err != nil { return err }
 	customConstructor := func(call goja.ConstructorCall) *goja.Object {
 		event := constructor(call)
@@ -1624,6 +1632,10 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			_ = event.Set("eventPhase", 2)
 		}
 		path := b.eventPropagationPath(target)
+		if state != nil {
+			state.path = make([]goja.Value, 0, len(path))
+			for _, entry := range path { state.path = append(state.path, entry) }
+		}
 		setCurrent := func(current *goja.Object, phase int) {
 			if state != nil {
 				state.currentTarget = current
@@ -1670,6 +1682,7 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			state.currentTarget = goja.Null()
 			state.eventPhase = 0
 			state.dispatching = false
+			state.path = nil
 			return b.runtime.ToValue(!state.defaultPrevented)
 		}
 		_ = event.Set("currentTarget", goja.Null())
