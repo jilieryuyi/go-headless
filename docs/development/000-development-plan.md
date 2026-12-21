@@ -10233,3 +10233,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1048-stage-resource-observer-metadata-e2e.md](1048-stage-resource-observer-metadata-e2e.md).
+
+### Stage 1049 — Recover resource request headers during HTTP snapshot normalization
+
+- [x] Audit the second metadata-normalization boundary in resourceHTTPResponseSnapshot.
+- [x] Treat nil and allocated-empty net/http response request headers as missing when ResourceResponse.Request carries known headers.
+- [x] Preserve response-request headers when non-empty.
+- [x] Add regression coverage for request header cloning and existing response header/trailer/transfer-encoding preservation.
+- [x] Reuse page_test.go; no new test file.
+- [ ] Run focused snapshot and observer tests repeatedly and under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1049-stage-resource-response-snapshot-request-headers.md](1049-stage-resource-response-snapshot-request-headers.md).
