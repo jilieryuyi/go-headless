@@ -19,6 +19,8 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 - [x] Keep all stylesheet state on the uncommitted candidate document. Fetch or parse errors abort the candidate; the previous active document remains installed.
 - [x] Add a colocated integration regression for relative URLs, redirects, request observation, and external-versus-embedded cascade order.
 - [x] Add a regression proving an HTTP failure loading an external stylesheet prevents the candidate document from committing.
+- [x] Expand top-level CSS `@import` recursively using the containing stylesheet's final URL, shared navigation budget, and bounded depth/count.
+- [x] Prevent import cycles and cache fetched imports while preserving duplicate import positions in the CSS cascade.
 - [x] Verify a failed stylesheet navigation preserves the previously committed document and its title.
 
 ## Current policy and limitations
@@ -26,7 +28,7 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 - Stylesheet fetch/parse failure currently fails the navigation candidate. This is an explicit initial policy, not a claim that it matches every browser's load-event behavior.
 - Stylesheet responses are fetched sequentially in document order.
 - The CSS parser is the repository's existing bounded subset. Unsupported rules remain unsupported.
-- `@import`, viewport-aware media feature evaluation, selected alternate stylesheet sets, CSS URL subresources, font loading, and CSSOM mutation are not implemented by this stage.
+- Viewport-aware media feature evaluation, selected alternate stylesheet sets, CSS URL subresources, font loading, and CSSOM mutation are not implemented by this stage. `@import` is implemented for supported media qualifiers with cycle/depth/count guards.
 - The stylesheet processor returns a source model; CSS rules are currently parsed when the document's computed-style collector visits the associated stylesheet node.
 
 ## Validation status
@@ -45,3 +47,15 @@ Implementation commits include `15348bdd2b23a34f615e95c10d560b7ef7d66da9` and `5
 - [x] Match the currently supported `all` and `screen` media types, including comma-separated alternatives.
 - [x] Explicitly defer feature-query evaluation until a viewport/media model is available; add a regression for this limitation.
 - [ ] Add viewport-aware feature queries and CSS `@import` fetching with cycle protection.
+
+
+## Progress update — recursive CSS `@import`
+
+- [x] Extract top-level `@import` URL/media metadata without network access in the CSS parser.
+- [x] Resolve imports relative to the containing stylesheet's final URL.
+- [x] Fetch imports through the shared resource loader and navigation-wide byte budget.
+- [x] Apply imported CSS before the containing stylesheet rules.
+- [x] Guard import depth and total fetch count; stop recursive cycles.
+- [x] Cache fetched/expanded imports so duplicate references avoid duplicate HTTP requests while preserving each import's cascade position.
+- [x] Test nested relative imports, cycles, rule application, and shared budget enforcement.
+- [ ] Validate the exact current head on Linux, macOS, and Windows; run race/vet and full CGO-disabled tests.
