@@ -1086,7 +1086,15 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 				if !current {
 					return
 				}
-				errorCallback(cloneRequestSnapshot(requestSnapshot), callbackErr)
+				errorRequestSnapshot := cloneRequestSnapshot(requestSnapshot)
+				func() {
+					defer func() {
+						if requestSnapshot.GetBody != nil && errorRequestSnapshot.Body != nil {
+							_ = errorRequestSnapshot.Body.Close()
+						}
+					}()
+					errorCallback(errorRequestSnapshot, callbackErr)
+				}()
 			}
 		}
 	}
