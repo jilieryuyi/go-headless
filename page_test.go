@@ -1,6 +1,8 @@
 package goheadless
 
 import (
+	"crypto/x509/pkix"
+	"encoding/asn1"
 	"bytes"
 	"context"
 	"crypto/tls"
@@ -5668,5 +5670,25 @@ func TestCloneCertificateSnapshotSyntheticSerialNumber(t *testing.T) {
 	}
 	if got := cloneCertificateSnapshot(&x509.Certificate{}); got.SerialNumber != nil {
 		t.Fatal("nil serial number should remain nil")
+	}
+}
+
+// Stage 1072: synthetic extension OIDs and values must be independent.
+func TestCloneCertificateSnapshotSyntheticExtensions(t *testing.T) {
+	source := &x509.Certificate{
+		Extensions: []pkix.Extension{{Id: asn1.ObjectIdentifier{1, 2, 3}, Value: []byte{4, 5}}},
+		ExtraExtensions: []pkix.Extension{{Id: asn1.ObjectIdentifier{1, 2, 4}, Value: []byte{6, 7}}},
+	}
+	first := cloneCertificateSnapshot(source)
+	second := cloneCertificateSnapshot(source)
+	first.Extensions[0].Id[0] = 9
+	first.Extensions[0].Value[0] = 9
+	first.ExtraExtensions[0].Id[0] = 9
+	first.ExtraExtensions[0].Value[0] = 9
+	for _, cert := range []*x509.Certificate{source, second} {
+		if cert.Extensions[0].Id[0] != 1 || cert.Extensions[0].Value[0] != 4 ||
+			cert.ExtraExtensions[0].Id[0] != 1 || cert.ExtraExtensions[0].Value[0] != 6 {
+			t.Fatal("synthetic certificate extensions alias another snapshot")
+		}
 	}
 }
