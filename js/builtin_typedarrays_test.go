@@ -399,3 +399,34 @@ func TestNewSharedByteStoreRejectsNegativeSize(t *testing.T) {
 		t.Fatalf("newSharedByteStore(-1) = (%v, %v), want (nil, error)", store, err)
 	}
 }
+
+func TestSharedArrayBufferBytesReturnsIndependentSnapshot(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !store.writeAt(0, []byte{10, 20, 30, 40}) {
+		t.Fatal("failed to initialize shared store")
+	}
+	buf.sharedData = store
+	arrayBuffer := ArrayBuffer{buf: buf}
+
+	snapshot := arrayBuffer.Bytes()
+	if !bytes.Equal(snapshot, []byte{10, 20, 30, 40}) {
+		t.Fatalf("Bytes() = %v, want [10 20 30 40]", snapshot)
+	}
+	snapshot[0] = 99
+	snapshot = append(snapshot, 50)
+	got := make([]byte, 4)
+	if !store.readAt(0, got) || !bytes.Equal(got, []byte{10, 20, 30, 40}) {
+		t.Fatalf("mutating exported snapshot changed shared storage: %v", got)
+	}
+	if arrayBuffer.Detach() {
+		t.Fatal("shared backing storage must not be detached through ArrayBuffer.Detach")
+	}
+	if !bytes.Equal(arrayBuffer.Bytes(), []byte{10, 20, 30, 40}) {
+		t.Fatal("a later Bytes() call must return a fresh snapshot")
+	}
+}
