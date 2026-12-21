@@ -1868,6 +1868,49 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
 	if !value.(bool) { t.Fatal("successful async sibling did not execute") }
 }
 
+func TestExecuteDocumentScriptsContinuesAfterDeferredFetchFailure(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		failures: map[string]error{"/bad-defer.js": errors.New("deferred network unavailable")},
+		bodies: map[string][]byte{"/good-defer.js": []byte("globalThis.deferredSiblingRan = true")},
+	}
+	bad := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/bad-defer.js"}, {Key: "defer", Val: ""}}}
+	good := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/good-defer.js"}, {Key: "defer", Val: ""}}}
+	bad.NextSibling, good.PrevSibling = good, bad
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: bad, LastChild: good}
+	bad.Parent, good.Parent = body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	candidate, err := newNavigationCandidate(context.Background(), 1009)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1009)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
+	var badErrorEvents int
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
+	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { badErrorEvents++; return goja.Undefined() }); err != nil {
+		t.Fatalf("install deferred script error handler: %v", err)
+	}
+
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1009, candidate, session)
+	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
+	if badErrorEvents != 1 { t.Fatalf("failed defer script error events = %d, want 1", badErrorEvents) }
+	if len(candidate.scripts) != 1 { t.Fatalf("successful defer script records = %d, want 1", len(candidate.scripts)) }
+	if got := candidate.scripts[0].Record.SourceURL.Path; got != "/good-defer.js" {
+		t.Fatalf("successful defer script URL = %q, want /good-defer.js", got)
+	}
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		return runtime.Get("deferredSiblingRan").ToBoolean(), nil
+	})
+	if err != nil { t.Fatalf("read deferred sibling state: %v", err) }
+	if !value.(bool) { t.Fatal("successful defer sibling did not execute") }
+}
+
 func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing.T) {
 	script := newScriptTextNode("")
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: script}
