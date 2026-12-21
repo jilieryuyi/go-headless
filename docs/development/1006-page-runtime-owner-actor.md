@@ -65,7 +65,9 @@ Callers submit typed requests and receive results through buffered response chan
 - [x] 1006.2 Implement a minimal owner goroutine that serializes Runtime requests and drains asynchronous Runtime jobs after notifier wakeups.
 - [x] 1006.3 Add colocated tests for serialized request ordering, async job wake/drain, pre-dispatch cancellation, and close behavior.
 - [x] Interrupt active JavaScript requests when their context is cancelled and verify the Runtime remains reusable.
-- [ ] Add explicit stale-generation rejection before Page integration.
+- [x] Bind owners to non-zero navigation generations and reject mismatched requests before Runtime execution.
+- [x] Interrupt active scripts when the owner context is cancelled or the owner is closed; wait for Runtime shutdown.
+- [ ] Add generation-aware publication/swap and stale asynchronous completion rejection at Page integration.
 - [ ] 1006.4 Move parser script execution and DOM bridge initialization into the candidate owner without changing navigation commit semantics.
 - [ ] 1006.5 Publish/swap the candidate owner at commit and close superseded owners safely.
 - [ ] 1006.6 Route Page.Eval and JS-backed Page accessors through the active owner; export values before returning.
@@ -75,7 +77,7 @@ Callers submit typed requests and receive results through buffered response chan
 ## Progress
 
 - Added internal `pageRuntimeOwner` in `runtime_owner.go`. It creates the Runtime on its own goroutine, serializes request callbacks, and installs a signal-only notifier that wakes the owner to call `RunJobs`.
-- Added colocated tests in `page_pipeline_test.go` for sequential request ordering, a real `Atomics.waitAsync` completion drained after a wake, cancelled requests, closed-owner rejection, and active infinite-script interruption followed by successful Runtime reuse.
+- Added colocated tests in `page_pipeline_test.go` for sequential request ordering, a real `Atomics.waitAsync` completion drained after a wake, cancelled requests, closed-owner rejection, stale-generation rejection, and active infinite-script interruption for request cancellation, owner-context cancellation, and explicit close.
 - This is an isolated owner primitive, not yet wired into `Page.Navigate`, parser sessions, or `Page.Eval`. The current Page still uses its legacy `jsMu`-serialized caller-owned Runtime. Do not claim post-navigation async execution for Page until the integration slices below are complete.
 
 ## Acceptance criteria
