@@ -9576,3 +9576,27 @@ Commits: `b9c82bbe87ae`, `6448995de0db`.
 
 - Inspect whether a fatal async completion can be delayed behind a slow fetch or a full host-completion queue; preserve bounded delivery and prompt navigation abort.
 - Verify coordinator join behavior when multiple fatal errors race, ensuring only the first fatal cause controls the navigation result and no result is delivered twice.
+
+
+# Stage 1016 — Runtime completion infrastructure failures are navigation-fatal
+
+**Status: classifier fix and table-driven regression committed; validation pending.**
+
+## Finding
+
+The async worker treats every `enqueueHostCompletion` failure as a pool-fatal condition and cancels sibling fetches. However, the classic-script recoverability classifier previously excluded only Runtime-owner closure. A stale generation, a full bounded completion queue, or an invalid host completion could therefore be misreported as a recoverable script-element error, even though the coordinator had already canceled the pool.
+
+## Scope and acceptance criteria
+
+- [x] Classify `errPageRuntimeOwnerStaleGeneration`, `errPageRuntimeOwnerCompletionQueueFull`, and `errPageRuntimeOwnerInvalidCompletion` as fatal infrastructure failures.
+- [x] Extend `TestIsRecoverableClassicScriptFailureSeparatesScriptAndNavigationErrors` with all three owner-completion error categories.
+- [ ] Add an end-to-end bounded-queue saturation regression if a deterministic owner-blocking setup can verify prompt navigation abort without introducing flaky timing.
+- [ ] Run focused classifier and async pipeline regressions, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commits: `c11b22e48902`, `ad2866ca212c`.
+
+## Next increments
+
+- Add a deterministic integration test for completion-queue saturation and verify the queue-full result aborts navigation rather than dispatching a script error event.
+- Verify concurrent fatal completion delivery remains exactly-once when owner shutdown races the queue-full fallback.
