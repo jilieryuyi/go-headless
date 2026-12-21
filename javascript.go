@@ -1708,9 +1708,28 @@ func (b *jsDOMBridge) removeEventListenerRegistration(target *goja.Object, event
 		if existing.callback.SameAs(callback) && existing.capture == capture {
 			b.eventListeners[target][eventType] = append(listeners[:i], listeners[i+1:]...)
 			if existing.signal != nil && existing.abortCallback != nil {
-				if removeAbort, ok := goja.AssertFunction(existing.signal.Get("removeEventListener")); ok {
-					_, _ = removeAbort(existing.signal, b.runtime.ToValue("abort"), existing.abortCallback, b.runtime.ToValue(false))
-				}
+				// The registration is already removed locally. A user-supplied
+				// AbortSignal-like object may expose a throwing accessor or method;
+				// cleanup must not abort event dispatch or resurrect the listener.
+				func() {
+					defer func() {
+						if recovered := recover(); recovered != nil {
+							var err error
+						if recoveredErr, ok := recovered.(error); ok { err = recoveredErr } else { err = fmt.Errorf("removeEventListener panicked: %v", recovered) }
+						b.reportDOMEventListenerError(eventType, "abort signal cleanup", err)
+						}
+					}()
+					removeValue, getterErr := safeDOMEventPropertyGet(existing.signal, "removeEventListener")
+					if getterErr != nil {
+						b.reportDOMEventListenerError(eventType, "abort signal cleanup getter", getterErr)
+						return
+					}
+					if removeAbort, ok := goja.AssertFunction(removeValue); ok {
+						if _, err := removeAbort(existing.signal, b.runtime.ToValue("abort"), existing.abortCallback, b.runtime.ToValue(false)); err != nil {
+							b.reportDOMEventListenerError(eventType, "abort signal cleanup", err)
+						}
+					}
+				}()
 			}
 			return
 		}
