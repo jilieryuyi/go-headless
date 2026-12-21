@@ -10600,3 +10600,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: da8ac21.
+
+### Stage 1083 — Detach all typed array views
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover multiple typed array views sharing a detached buffer.
+- [x] Verify lengths and byte lengths become zero.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: 376b02d.
