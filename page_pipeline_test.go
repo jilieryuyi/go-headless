@@ -1652,6 +1652,35 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
 }
 
+func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{
+		"/first.js": []byte("12345678"),
+		"/second.js": []byte("abcdefgh"),
+	}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1008, nil)
+	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	defer owner.close()
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
+		{src: "/first.js", order: 0}, {src: "/second.js", order: 1},
+	}, baseURL, NewResourceBudget(1024), 10)
+	if err != nil { t.Fatalf("start async fetches: %v", err) }
+	var received int
+	var budgetErrors int
+	for received < 2 {
+		select {
+		case result := <-results:
+			received++
+			if errors.Is(result.err, errResourceBudgetExceeded) { budgetErrors++ }
+		case <-time.After(time.Second):
+			t.Fatal("timed out waiting for both async fetch completions")
+		}
+	}
+	if budgetErrors != 1 { t.Fatalf("aggregate budget failures = %d, want 1", budgetErrors) }
+	if err := <-done; err != nil { t.Fatalf("fetch coordinator returned unexpected error: %v", err) }
+}
+
 func TestStartAsyncScriptResourceFetchesStreamsBeforeSlowSiblingCompletes(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 		"/slow.js": 180 * time.Millisecond,
@@ -1769,6 +1798,7 @@ func TestRecoverableClassicScriptFailureClassification(t *testing.T) {
 		{name: "resource budget", err: fmt.Errorf("%w: exhausted", errResourceBudgetExceeded), recoverable: false},
 		{name: "script source budget", err: errScriptSourceBudgetExceeded, recoverable: false},
 		{name: "scheduler invariant", err: errScriptExecutionInfrastructure, recoverable: false},
+		{name: "commit invariant", err: errScriptCommitInfrastructure, recoverable: false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
