@@ -431,3 +431,19 @@ func TestTest262HostDetachArrayBufferRejectsSharedArrayBuffer(t *testing.T) {
 		t.Fatalf("shared buffers must not be detached: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptReturnsCompletionValue(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var child = $262.createRealm();
+			return $262.evalScript("1; 2;") === 2 &&
+				child.evalScript("3; 4;") === 4 &&
+				$262.evalScript("") === undefined &&
+				child.evalScript("") === undefined;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript must return script completion values: value=%v err=%v", got, err)
+	}
+}
