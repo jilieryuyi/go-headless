@@ -4196,9 +4196,13 @@ func TestDOMBridgeCloseReleasesEventTargetAndAbortHooks(t *testing.T) {
 	}
 	if _, err := runtime.RunString(`
 		closeController.abort();
+		closeTarget.addEventListener("late", () => {});
 		closeTarget.dispatchEvent(new Event("work"));
 	`); err != nil {
 		t.Fatalf("dispatch after close: %v", err)
+	}
+	if len(bridge.eventListeners) != 0 {
+		t.Fatalf("closed bridge accepted new listeners: %d targets", len(bridge.eventListeners))
 	}
 }
 
