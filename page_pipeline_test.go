@@ -4748,3 +4748,57 @@ func TestDOMEventObjectListenerResolvesHandleEventAtDispatchTime(t *testing.T) {
 		t.Fatalf("objectListenerOrder = %#v, want [correct-this]", runtime.Get("objectListenerOrder").Export())
 	}
 }
+
+func TestDOMEventObjectListenerCanChangeHandleEventBetweenDispatches(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		globalThis.dynamicHandleEventCalls = [];
+		const listenerObject = {
+			handleEvent() {
+				dynamicHandleEventCalls.push("initial");
+				this.handleEvent = function() { dynamicHandleEventCalls.push("replacement"); };
+			}
+		};
+		target.addEventListener("dynamic-object-listener", listenerObject);
+		target.dispatchEvent(new Event("dynamic-object-listener"));
+		target.dispatchEvent(new Event("dynamic-object-listener"));
+	`); err != nil {
+		t.Fatalf("dispatch with dynamically replaced handleEvent: %v", err)
+	}
+	got, ok := runtime.Get("dynamicHandleEventCalls").Export().([]interface{})
+	want := []interface{}{"initial", "replacement"}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatalf("dynamicHandleEventCalls = %#v, want %#v", runtime.Get("dynamicHandleEventCalls").Export(), want)
+	}
+}
+
+func TestDOMEventOnceObjectListenerIsRemovedBeforeRecursiveDispatch(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		globalThis.onceObjectListenerCalls = 0;
+		const listenerObject = {
+			handleEvent() {
+				onceObjectListenerCalls++;
+				target.dispatchEvent(new Event("once-object-listener"));
+			}
+		};
+		target.addEventListener("once-object-listener", listenerObject, { once: true });
+		target.dispatchEvent(new Event("once-object-listener"));
+		target.dispatchEvent(new Event("once-object-listener"));
+	`); err != nil {
+		t.Fatalf("dispatch once object listener recursively: %v", err)
+	}
+	if got := runtime.Get("onceObjectListenerCalls").ToInteger(); got != 1 {
+		t.Fatalf("onceObjectListenerCalls = %d, want 1", got)
+	}
+}
