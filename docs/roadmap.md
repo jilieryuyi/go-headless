@@ -12064,6 +12064,18 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 1002 — Promise and queueMicrotask checkpoint integration
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Use the repository-local JavaScript engine consistently; do not reintroduce the removed external Goja module.
+- [x] Connect the runtime's Promise job queue to the navigation event-loop microtask checkpoint.
+- [x] Expose `queueMicrotask(callback)` through Promise reactions so Promise jobs and nested microtasks share FIFO ordering.
+- [x] Install the binding in persistent parser sessions and ordinary document script execution.
+- [x] Add colocated tests for Promise/queueMicrotask ordering, nested jobs, and invalid callback arguments.
+- [ ] Connect host async-job notifications to a navigation-owned pump without allowing JS execution from worker/notifier goroutines.
+- [ ] Add Promise rejection reporting and run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
+- Detailed record: [1002-promise-queue-microtask-checkpoint.md](development/1002-promise-queue-microtask-checkpoint.md).
+
 ### Stage 1001 — Streaming async script fetch completions
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
