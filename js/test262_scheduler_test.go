@@ -132,3 +132,53 @@ func TestScheduleTest262CaseTrimsSkipReasons(t *testing.T) {
 		})
 	}
 }
+
+func TestScheduleTest262SkipPrecedenceOverUnsupportedRequirements(t *testing.T) {
+	source := "/*---\nfeatures: [Temporal]\nflags: [module]\n---*/\ntrue;"
+	tests := []struct {
+		name    string
+		options test262ScheduleOptions
+		want    string
+	}{
+		{
+			name: "case skip takes precedence",
+			options: test262ScheduleOptions{SkipIDs: map[string]string{"case.js": "known case issue"}},
+			want: "known case issue",
+		},
+		{
+			name: "feature skip takes precedence",
+			options: test262ScheduleOptions{SkipFeatures: map[string]string{"Temporal": "feature rollout pending"}},
+			want: "feature Temporal: feature rollout pending",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := scheduleTest262Case("case.js", source, tc.options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Status != test262Skipped || !reflect.DeepEqual(got.Reasons, []string{tc.want}) {
+				t.Fatalf("skip result = %#v, want SKIP with reason %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestScheduleTest262UnsupportedReasonsPreserveMetadataOrder(t *testing.T) {
+	source := "/*---\nfeatures: [Temporal, Decorators]\nflags: [module, async]\nincludes: [missing-a.js, missing-b.js]\n---*/\ntrue;"
+	got, err := scheduleTest262Case("case.js", source, test262ScheduleOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"unsupported feature: Temporal",
+		"unsupported feature: Decorators",
+		"unsupported flag: module",
+		"unsupported flag: async",
+		"unsupported include: missing-a.js",
+		"unsupported include: missing-b.js",
+	}
+	if got.Status != test262Unsupported || !reflect.DeepEqual(got.Reasons, want) {
+		t.Fatalf("unsupported schedule result = %#v, want ordered reasons %v", got, want)
+	}
+}
