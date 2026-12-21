@@ -1772,10 +1772,10 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 	}
 }
 
-func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing.T) {
+func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
-		"/slow.js": 60 * time.Millisecond,
-		"/fast.js": 10 * time.Millisecond,
+		"/slow.js": 180 * time.Millisecond,
+		"/fast.js": 120 * time.Millisecond,
 	}}
 	var mu sync.Mutex
 	var executed []string
@@ -1785,7 +1785,13 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing
 			mu.Lock()
 			executed = append(executed, execution.Source)
 			mu.Unlock()
-			return nil
+			switch {
+			case execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/fast.js":
+				execution.Source = `order.push("fast")`
+			case execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/slow.js":
+				execution.Source = `order.push("slow")`
+			}
+			return (gojaScriptExecutor{}).Execute(ctx, execution)
 		}),
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 32)
@@ -1797,7 +1803,9 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing
 		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
 		last = node
 	}
-	inlineAsync := newScriptTextNode("blocking();")
+	listenerScript := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`)
+	appendNode(listenerScript)
+	inlineAsync := newScriptTextNode(`order.push("inline-async")`)
 	inlineAsync.Attr = []xhtml.Attribute{{Key: "async", Val: ""}}
 	appendNode(inlineAsync)
 	for _, path := range []string{"/slow.js", "/fast.js"} {
@@ -1805,7 +1813,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing
 			{Key: "src", Val: path}, {Key: "async", Val: ""},
 		}})
 	}
-	appendNode(newScriptTextNode("deferred();"))
+	appendNode(newScriptTextNode(`order.push("deferred")`))
 	last.Attr = []xhtml.Attribute{{Key: "defer", Val: ""}}
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
 	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
@@ -1819,8 +1827,17 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing
 	mu.Lock()
 	got := append([]string(nil), executed...)
 	mu.Unlock()
-	want := []string{"blocking();", "/fast.js", "/slow.js", "deferred();"}
-	if !reflect.DeepEqual(got, want) { t.Fatalf("execution order = %#v, want %#v", got, want) }
+	want := []string{`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`, `order.push("inline-async")`, `order.push("deferred")`, "/fast.js", "/slow.js"}
+	if !reflect.DeepEqual(got, want) { t.Fatalf("script execution order = %#v, want %#v", got, want) }
+	owner := candidate.runtimeOwner
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, err := runtime.RunString(`order.join("|")`)
+		if err != nil { return nil, err }
+		return result.String(), nil
+	})
+	if err != nil { t.Fatalf("read async lifecycle order: %v", err) }
+	wantLifecycle := "inline-async|deferred|DOMContentLoaded|fast|slow"
+	if got := value.(string); got != wantLifecycle { t.Fatalf("lifecycle order = %q, want %q", got, wantLifecycle) }
 	if len(candidate.loadedResources) != 2 { t.Fatalf("committed async resources = %d, want 2", len(candidate.loadedResources)) }
 }
 
