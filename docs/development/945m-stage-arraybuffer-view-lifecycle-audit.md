@@ -90,3 +90,13 @@ Regression test commit: `dfb888e5472c6f6dbf1d44d7f377a3bbb54fd450`.
 - [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending.
 
 Regression-test commit: `02f78464266cacb1d54028c79f055fe0d181484c`.
+
+### Stage 945m follow-up — offset-aware toSorted snapshot
+
+- [x] Found that the non-shared fast path in `TypedArray.prototype.toSorted` copied from the beginning of the backing store instead of the view's byte offset and byte length.
+- [x] Fixed the copy range to `ta.offset * ta.elemSize` through exactly `ta.length * ta.elemSize` bytes; shared-buffer path continues to snapshot indexed values.
+- [x] Added `TestTypedArrayToSortedCopiesOffsetViewRange` to the existing `js/typedarrays_test.go`, checking sorted output, unchanged source view, and unchanged prefix/suffix outside the view.
+- [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending.
+
+Implementation commit: `652f0a9c40a4f72c727adce0bc92fce9742298da`.
+Regression-test commit: `d22c1ae6837d59e9dffc74187acfdb82399574f5`.
