@@ -2774,13 +2774,13 @@ func TestPageRuntimeOwnerSerializesRequests(t *testing.T) {
 		}
 	}
 	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
-		return runtime.Get("counter").Export(), nil
+		return runtime.Get("counter").String(), nil
 	})
 	if err != nil {
 		t.Fatalf("read counter: %v", err)
 	}
-	if got, want := value, int64(3); got != want {
-		t.Fatalf("counter = %#v, want %d", got, want)
+	if got, want := value, "3"; got != want {
+		t.Fatalf("counter = %#v, want %q", got, want)
 	}
 }
 
@@ -2830,11 +2830,17 @@ func TestPageRuntimeOwnerRejectsCancelledRequestsAndCloses(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
+	called := make(chan struct{}, 1)
 	if _, err := owner.do(ctx, func(*goja.Runtime) (any, error) {
-		t.Fatal("cancelled request callback must not execute")
+		called <- struct{}{}
 		return nil, nil
 	}); !errors.Is(err, context.Canceled) {
 		t.Fatalf("cancelled request error = %v, want context.Canceled", err)
+	}
+	select {
+	case <-called:
+		t.Fatal("cancelled request callback must not execute")
+	default:
 	}
 	owner.close()
 	if _, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
