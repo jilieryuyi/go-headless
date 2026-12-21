@@ -1204,7 +1204,7 @@ func TestDataViewSettersCheckDetachedBufferAfterValueCoercion(t *testing.T) {
 }
 
 
-func TestTypedArraySortThrowsWhenComparatorDetachesBuffer(t *testing.T) {
+func TestTypedArraySortUsesSnapshotWhenComparatorDetachesBuffer(t *testing.T) {
 	for _, test := range []struct {
 		name string
 		compare string
@@ -1212,6 +1212,7 @@ func TestTypedArraySortThrowsWhenComparatorDetachesBuffer(t *testing.T) {
 		{
 			name: "comparator",
 			compare: `(a, b) => {
+				calls++;
 				$DETACHBUFFER();
 				return a - b;
 			}`,
@@ -1220,6 +1221,7 @@ func TestTypedArraySortThrowsWhenComparatorDetachesBuffer(t *testing.T) {
 			name: "comparison-result-conversion",
 			compare: `(a, b) => ({
 				valueOf() {
+					calls++;
 					$DETACHBUFFER();
 					return a - b;
 				}
@@ -1241,12 +1243,12 @@ func TestTypedArraySortThrowsWhenComparatorDetachesBuffer(t *testing.T) {
 			}); err != nil {
 				t.Fatal(err)
 			}
-			result, err := vm.RunString("(function() { try { values.sort(" + test.compare + "); return false; } catch (error) { return error instanceof TypeError; } })()")
+			result, err := vm.RunString("(function() { let calls = 0; try { values.sort(" + test.compare + "); } catch (error) { return false; } return calls > 1; })()")
 			if err != nil {
 				t.Fatal(err)
 			}
 			if !result.ToBoolean() {
-				t.Fatal("expected TypeError after comparator detached the buffer")
+				t.Fatal("sort must finish comparisons from its snapshot after the source buffer is detached")
 			}
 		})
 	}
