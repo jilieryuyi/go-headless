@@ -12810,3 +12810,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Preserve ownership of non-replayable caller request bodies.
 - [ ] Run focused/race/full tests and vet; verify exact-head cross-platform CI.
 - [Development record](development/1061-observer-body-lifecycle-cleanup.md).
+
+
+## Stage 1062 — Error-observer panic cleanup (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover panic propagation from OnRequestError after an OnRequest panic.
+- [x] Verify request snapshot independence and deferred cleanup on the error-observer panic path.
+- [ ] Run focused/race/full tests and vet; verify exact-head cross-platform CI.
+- [Development record](development/1062-error-observer-panic-cleanup.md).
