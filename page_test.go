@@ -5072,6 +5072,43 @@ func TestPageOnRequestSnapshotsAreIsolatedBetweenCallbacks(t *testing.T) {
 }
 
 
+// Stage 1060: OnRequest callbacks receive independent replayable request-body readers.
+func TestPageOnRequestReplayableRequestBodiesAreIsolated(t *testing.T) {
+	const payload = "request body for observer callbacks"
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body: io.NopCloser(bytes.NewBufferString(payload)),
+		GetBody: func() (io.ReadCloser, error) {
+			return io.NopCloser(bytes.NewBufferString(payload)), nil
+		},
+	}
+	page := &Page{navSeq: 7}
+	calls := 0
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(req *http.Request, response *http.Response) {
+			calls++
+			if response.Request != req { t.Error("first response.Request does not reference its request snapshot") }
+			body, err := io.ReadAll(req.Body)
+			if err != nil { t.Errorf("read first request snapshot body: %v", err) }
+			if string(body) != payload { t.Errorf("first request snapshot body = %q, want %q", body, payload) }
+			if err := req.Body.Close(); err != nil { t.Errorf("close first request snapshot body: %v", err) }
+		},
+		func(req *http.Request, response *http.Response) {
+			calls++
+			if response.Request != req { t.Error("second response.Request does not reference its request snapshot") }
+			body, err := io.ReadAll(req.Body)
+			if err != nil { t.Errorf("read second request snapshot body: %v", err) }
+			if string(body) != payload { t.Errorf("second request snapshot body = %q, want %q", body, payload) }
+		},
+	}
+	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, nil, 7)
+	if calls != 2 { t.Fatalf("OnRequest callback count = %d, want 2", calls) }
+	originalBody, err := io.ReadAll(request.Body)
+	if err != nil { t.Fatalf("read original request body: %v", err) }
+	if string(originalBody) != payload { t.Errorf("original request body = %q, want %q", originalBody, payload) }
+}
+
 // Stage 1055: complete empty response headers must remain empty in OnRequest callbacks.
 func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 	baseURL, err := url.Parse("https://example.test/index.html")
