@@ -4121,6 +4121,41 @@ func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
 	}
 }
 
+
+func TestDOMBridgeCloseReleasesEventTargetAndAbortHooks(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.closeController = new AbortController();
+		globalThis.closeTarget = document.createElement("div");
+		closeTarget.addEventListener("work", () => {}, { signal: closeController.signal });
+		closeTarget.addEventListener("other", () => {});
+		closeController.signal.addEventListener("custom", () => {});
+	`); err != nil {
+		t.Fatalf("register listeners: %v", err)
+	}
+	if len(bridge.eventListeners) == 0 {
+		t.Fatal("expected EventTarget registrations before close")
+	}
+	bridge.Close()
+	bridge.Close()
+	if len(bridge.eventListeners) != 0 || len(bridge.eventStates) != 0 || len(bridge.abortSignalStates) != 0 {
+		t.Fatalf("bridge registries retained after close: listeners=%d events=%d signals=%d", len(bridge.eventListeners), len(bridge.eventStates), len(bridge.abortSignalStates))
+	}
+	if bridge.documentTarget != nil || bridge.windowTarget != nil || len(bridge.elements) != 0 || len(bridge.nodes) != 0 {
+		t.Fatal("bridge DOM references retained after close")
+	}
+	if _, err := runtime.RunString(`
+		closeController.abort();
+		closeTarget.dispatchEvent(new Event("work"));
+	`); err != nil {
+		t.Fatalf("dispatch after close: %v", err)
+	}
+}
+
 func TestDOMCustomEventReadonlyDetail(t *testing.T) {
 	runtime := goja.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
