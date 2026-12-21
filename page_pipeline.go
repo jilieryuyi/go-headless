@@ -367,6 +367,9 @@ type ScriptRecord struct {
 	Scheduling ScriptScheduling
 	Order int
 	External bool
+	// BlockingStylesheetOrders identifies applicable stylesheet resources
+	// encountered before this parser-blocking classic script.
+	BlockingStylesheetOrders []int
 }
 
 type ScriptExecution struct {
@@ -617,6 +620,7 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 	result := ResourceDiscovery{}
 	if d == nil || d.root == nil || baseURL == nil { return result }
 	order := 0
+	var precedingBlockingStylesheets []int
 	var walk func(*xhtml.Node)
 	walk = func(node *xhtml.Node) {
 		if node == nil { return }
@@ -636,6 +640,7 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 					if raw := strings.TrimSpace(attributeValue(node, "href")); raw != "" {
 						if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
 							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindStylesheet, Initiator: "link", Order: order, node: node})
+							precedingBlockingStylesheets = append(precedingBlockingStylesheets, order)
 							order++
 						}
 					}
@@ -656,6 +661,9 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 				} else if hasAttribute(node, "defer") || record.Kind == ScriptKindModule {
 					// Module scripts are deferred by default unless async is present.
 					record.Scheduling = ScriptSchedulingDefer
+				}
+				if record.Kind == ScriptKindClassic && record.Scheduling == ScriptSchedulingParserBlocking {
+					record.BlockingStylesheetOrders = append([]int(nil), precedingBlockingStylesheets...)
 				}
 				if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
 					record.External = true
