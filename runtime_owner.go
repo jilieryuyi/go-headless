@@ -181,10 +181,14 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 				}()
 				o.executing.Store(true)
 				completion.apply(runtime, completion.data, completion.err)
-				if o.wakeHandler != nil {
-					o.wakeHandler(runtime)
-				} else {
-					runtime.RunJobs()
+				// A canceled completion must not start a second JavaScript
+				// checkpoint after its callback has been interrupted.
+				if completionCtx.Err() == nil && ctx.Err() == nil && !isClosed(o.stop) {
+					if o.wakeHandler != nil {
+						o.wakeHandler(runtime)
+					} else {
+						runtime.RunJobs()
+					}
 				}
 				o.executing.Store(false)
 				close(completionFinished)
