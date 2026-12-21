@@ -11594,3 +11594,11 @@ Stage notes: docs/development/961-stage-shared-arraybuffer-public-api.md.
 - [ ] Run focused/full Go tests, race detector, vet, and exact-head CI on supported platforms.
 
 Stage notes: `docs/development/962-stage-arraybuffer-sharedarraybuffer-brand-isolation.md`.
+### Stage 962 — ArrayBuffer / SharedArrayBuffer cross-brand isolation
+
+- [x] Make ArrayBuffer.prototype.byteLength and ArrayBuffer.prototype.slice reject SharedArrayBuffer receivers.
+- [x] Reject SharedArrayBuffer results from ArrayBuffer slice Species and ordinary ArrayBuffer results from SharedArrayBuffer slice Species.
+- [x] Add colocated getter, method borrowing, and cross-brand Species regression tests.
+- [ ] Run focused/full tests, race, vet, and exact-head CI.
+
+Stage notes: docs/development/962-stage-arraybuffer-sharedarraybuffer-brand-isolation.md.
