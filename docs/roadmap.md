@@ -12650,3 +12650,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep the test in the existing `page_pipeline_test.go`; no new test file and no production behavior change.
 - [ ] Run focused page-pipeline tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 - Test commit: `f34fb3e`.
+
+
+## Real-navigation DOMContentLoaded versus async script timing (2026-12-21)
+
+**Status: COLOCATED INTEGRATION REGRESSION EXTENDED; EXECUTION/CI VALIDATION PENDING**
+
+- [x] Extend `TestNavigateWaitsForAsyncScriptsBeforeWindowLoad` to assert `DOMContentLoaded` observes `document.readyState === "interactive"` while a slow external async script is still pending.
+- [x] Assert the slow async script observes that `DOMContentLoaded` has already fired when it eventually executes.
+- [x] Retain the existing assertion that navigation/load waits for async completion and async failures are reported before `load`.
+- [x] Keep the coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run focused page-pipeline tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
+- Test commit: `259a1db`.
