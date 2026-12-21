@@ -174,28 +174,34 @@ func TestNavigationCandidateOwnsCancelableContext(t *testing.T) {
 func TestChildResourceBudgetEnforcesLocalAndNavigationLimitsConcurrently(t *testing.T) {
 	parent := NewResourceBudget(20)
 	child := newChildResourceBudget(17, parent)
-	const workers = 128
+	const workers = 256
 	var wg sync.WaitGroup
 	var mu sync.Mutex
-	accepted := 0
-	for range workers {
+	acceptedChild, acceptedParent := 0, 0
+	for i := 0; i < workers; i++ {
 		wg.Add(1)
-		go func() {
+		go func(childReservation bool) {
 			defer wg.Done()
-			if child.Reserve(1) {
+			budget := parent
+			if childReservation { budget = child }
+			if budget.Reserve(1) {
 				mu.Lock()
-				accepted++
+				if childReservation { acceptedChild++ } else { acceptedParent++ }
 				mu.Unlock()
 			}
-		}()
+		}(i%2 == 0)
 	}
 	wg.Wait()
-	if accepted != 17 { t.Fatalf("child reservations = %d, want 17", accepted) }
-	if got := child.Used(); got != 17 { t.Fatalf("child used = %d, want 17", got) }
-	if got := parent.Used(); got != 17 { t.Fatalf("parent used = %d, want 17", got) }
-	if !parent.Reserve(3) { t.Fatal("parent should retain its three-byte headroom") }
-	if child.Reserve(1) { t.Fatal("child accepted bytes beyond its local limit") }
-	if got := parent.Used(); got != 20 { t.Fatalf("parent used after rejected child reservation = %d, want 20", got) }
+	if acceptedChild > 17 { t.Fatalf("child reservations = %d, exceed local limit 17", acceptedChild) }
+	if acceptedChild+acceptedParent != 20 {
+		t.Fatalf("accepted child/parent reservations = %d/%d, want aggregate 20", acceptedChild, acceptedParent)
+	}
+	if got := child.Used(); got != int64(acceptedChild) {
+		t.Fatalf("child used = %d, want %d", got, acceptedChild)
+	}
+	if got := parent.Used(); got != 20 { t.Fatalf("parent used = %d, want 20", got) }
+	if child.Reserve(1) { t.Fatal("child accepted bytes beyond its local or parent limit") }
+	if parent.Reserve(1) { t.Fatal("parent accepted bytes beyond navigation limit") }
 }
 
 func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
