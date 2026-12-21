@@ -375,3 +375,23 @@ func TestTest262BuiltinAssertThrowExtensionArguments(t *testing.T) {
 		})
 	}
 }
+
+func TestTest262BuiltinAssertFailDiagnostics(t *testing.T) {
+	cases := []struct {
+		name, source, want string
+	}{
+		{"default", "assert.fail();", "Test262 assertion failed"},
+		{"empty", "assert.fail('');", ""},
+		{"number", "assert.fail(42);", "42"},
+		{"null", "assert.fail(null);", "null"},
+		{"custom", "assert.fail('custom failure');", "custom failure"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := runTest262Assert(t, tc.source)
+			if got.Status != test262Failed || !containsTest262Text(got.Reason, tc.want) {
+				t.Fatalf("expected failure containing %q, got %#v", tc.want, got)
+			}
+		})
+	}
+}
