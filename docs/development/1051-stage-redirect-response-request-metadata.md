@@ -1,6 +1,6 @@
 # Stage 1051 — Preserve response-producing request metadata after redirects
 
-**Status: production changes and regression test committed; roadmap/phase record and runtime validation pending.**
+**Status: production changes, regression test, roadmap, and phase record committed; runtime validation pending.**
 
 ## Finding
 
