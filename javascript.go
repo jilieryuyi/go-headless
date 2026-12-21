@@ -34,6 +34,7 @@ type parserScriptExecutionSession struct {
 	baseURL *url.URL
 	executor ScriptExecutor
 	totalBytes int
+	executedNodes map[*xhtml.Node]struct{}
 }
 
 func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL) (*parserScriptExecutionSession, error) {
@@ -51,6 +52,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL) 
 	return &parserScriptExecutionSession{
 		runtime: runtime, bridge: bridge, document: doc,
 		baseURL: cloneURL(baseURL), executor: executor,
+		executedNodes: make(map[*xhtml.Node]struct{}),
 	}, nil
 }
 
@@ -77,6 +79,7 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 	if candidate != nil { candidate.scripts = append(candidate.scripts, execution) }
 	if err := s.executor.Execute(execCtx, execution); err != nil { return err }
 	s.totalBytes += len(source)
+	if record.node != nil { s.executedNodes[record.node] = struct{}{} }
 	return nil
 }
 type pageScript struct {
@@ -340,7 +343,7 @@ func boundedScriptTextContent(root *xhtml.Node, remainingScriptBytes, remainingT
 	return builder.String(), total, nil
 }
 
-func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, candidate *navigationCandidate) (*goja.Runtime, *jsDOMBridge, error) {
+func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, candidate *navigationCandidate, parserSession *parserScriptExecutionSession) (*goja.Runtime, *jsDOMBridge, error) {
 	if ctx == nil {
 		return nil, nil, fmt.Errorf("goheadless: JavaScript execution context must not be nil")
 	}
@@ -358,6 +361,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	walk(doc.root, func(node *xhtml.Node) {
 		if extractionErr != nil || !isExecutableHTMLScriptNode(node) {
 			return
+		}
+		if parserSession != nil {
+			if _, alreadyExecuted := parserSession.executedNodes[node]; alreadyExecuted { return }
 		}
 		scriptType := strings.ToLower(strings.TrimSpace(strings.Split(attribute(node, "type"), ";")[0]))
 		scheduling := ScriptSchedulingParserBlocking
@@ -397,14 +403,21 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
 	defer cancel()
 
-	runtime := goja.New()
-	runtime.SetMaxCallStackSize(256)
-	bridge := newJSDOMBridge(runtime, doc)
-	if err := bridge.install(); err != nil {
-		return nil, nil, fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
+	var runtime *goja.Runtime
+	var bridge *jsDOMBridge
+	if parserSession != nil {
+		runtime, bridge = parserSession.runtime, parserSession.bridge
+	} else {
+		runtime = goja.New()
+		runtime.SetMaxCallStackSize(256)
+		bridge = newJSDOMBridge(runtime, doc)
+		if err := bridge.install(); err != nil {
+			return nil, nil, fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
+		}
 	}
 
 	totalBytes := 0
+	if parserSession != nil { totalBytes = parserSession.totalBytes }
 	for index, script := range scripts {
 		if err := execCtx.Err(); err != nil {
 			return nil, nil, fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err)
