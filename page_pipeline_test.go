@@ -7481,15 +7481,44 @@ func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *tes
 		}
 	}
 
-	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, candidate.sequence, candidate, session)
-	if !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) {
-		t.Fatalf("script execution error = %v, want navigation-fatal completion queue-full error", err)
+	type executionResult struct {
+		owner *pageRuntimeOwner
+		err error
 	}
-	if isRecoverableClassicScriptFailure(err) {
+	executionDone := make(chan executionResult, 1)
+	go func() {
+		resultOwner, executionErr := page.executeDocumentScripts(context.Background(), doc, baseURL, candidate.sequence, candidate, session)
+		executionDone <- executionResult{owner: resultOwner, err: executionErr}
+	}()
+	var result executionResult
+	select {
+	case result = <-executionDone:
+	case <-time.After(2 * time.Second):
+		// If the failure were misclassified as recoverable, the scheduler
+		// would try to dispatch a script error event on the deliberately
+		// blocked owner. Release it so the test can fail cleanly, not hang.
+		release()
+		select {
+		case result = <-executionDone:
+			t.Fatalf("script scheduler blocked on Runtime owner while handling queue saturation; eventual error = %v", result.err)
+		case <-time.After(2 * time.Second):
+			t.Fatal("script scheduler did not return after releasing Runtime owner")
+		}
+	}
+	if !errors.Is(result.err, errPageRuntimeOwnerCompletionQueueFull) {
+		t.Fatalf("script execution error = %v, want navigation-fatal completion queue-full error", result.err)
+	}
+	if isRecoverableClassicScriptFailure(result.err) {
 		t.Fatal("completion queue saturation was treated as a recoverable script failure")
 	}
 	if len(candidate.loadedResources) != 0 {
 		t.Fatalf("navigation committed %d resources after completion queue saturation", len(candidate.loadedResources))
+	}
+	fetcher.mu.Lock()
+	activeFetches := fetcher.active
+	fetcher.mu.Unlock()
+	if activeFetches != 0 {
+		t.Fatalf("fetch workers still active after navigation failure: %d", activeFetches)
 	}
 
 	release()
