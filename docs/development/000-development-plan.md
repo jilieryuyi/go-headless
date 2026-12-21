@@ -10716,3 +10716,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI.
 - Test commit: 8dcf887.
 - CI observation: recent runs remain queued; investigate runner availability if this persists.
+
+### Stage 1094 — Test build compatibility
+
+**Status: FIX COMMITTED; VALIDATION PENDING.**
+
+- [x] Update waitAt test calls for the callback parameter.
+- [x] Restore reflect import in Test262 executor tests.
+- [x] Use nativeEndianValue for typed array snapshot decoding.
+- [ ] Re-run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify CI on the exact head; latest observed Go run #9693 is queued.
+- Fix commits: f26ceea, f9b31dd, 26cbcca.
