@@ -10004,3 +10004,15 @@ No new production defect was established by this control-flow review. Runtime va
 
 - Review concurrent resource-budget reservation and cancellation interactions between async and required script fetches, including which failure is navigation-fatal and whether all workers are joined.
 - Continue checking actual CI status; queued jobs are not validation results.
+
+
+### Stage 1032 — Sibling resource budgets share the navigation limit
+
+- [x] Audit shared navigation-budget accounting across independently limited resource classes.
+- [x] Add concurrent sibling-child reservation coverage in the existing `page_pipeline_test.go` ResourceBudget test group.
+- [x] Assert aggregate parent limit, per-child limits, usage reconciliation, and rejection after parent exhaustion.
+- [ ] Run focused ResourceBudget tests repeatedly and under the race detector.
+- [ ] Run full `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; fix failures and continue.
+- Detailed record: [1032-stage-sibling-resource-budget-sharing.md](1032-stage-sibling-resource-budget-sharing.md).
+
