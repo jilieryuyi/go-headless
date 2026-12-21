@@ -3,6 +3,7 @@ package headlessjs
 import (
 	"bytes"
 	"encoding/binary"
+	"reflect"
 	"sync"
 	"testing"
 	"time"
