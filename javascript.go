@@ -172,14 +172,17 @@ func (l *browserEventLoop) flushPromiseRejections() {
 		if len(l.unhandledPromiseRejections) < maxReportedMicrotaskErrors {
 			rejection := browserPromiseRejection{Promise: promise, Reason: reason}
 			l.unhandledPromiseRejections = append(l.unhandledPromiseRejections, rejection)
-			if l.dispatchPromiseRejection != nil {
-				l.dispatchPromiseRejection("unhandledrejection", rejection)
-			}
+			// Publish the reported state before invoking script. A handler
+			// attached from inside unhandledrejection must observe this Promise
+			// as already reported and produce the matching handled transition.
 			if l.reportedPromiseRejections == nil {
 				l.reportedPromiseRejections = make(map[*goja.Promise]goja.Value)
 			}
 			if len(l.reportedPromiseRejections) < maxReportedMicrotaskErrors {
 				l.reportedPromiseRejections[promise] = reason
+			}
+			if l.dispatchPromiseRejection != nil {
+				l.dispatchPromiseRejection("unhandledrejection", rejection)
 			}
 		} else {
 			l.droppedPromiseRejectionEvents++
