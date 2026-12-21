@@ -3458,3 +3458,69 @@ func TestBrowserEventLoopAllowsHandlingDuringUnhandledEvent(t *testing.T) {
 		t.Fatalf("handled Promise rejections = %d, want 1", got)
 	}
 }
+
+
+func TestBrowserEventLoopDispatchesUnhandledRejectionsInTrackerOrder(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = loop
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
+
+	if _, err := runtime.RunString(`
+		globalThis.rejectionOrder = [];
+		Promise.reject("first");
+		Promise.reject("second");
+		window.addEventListener("unhandledrejection", function(event) {
+			rejectionOrder.push(event.reason);
+		});
+	`); err != nil {
+		t.Fatalf("create rejected Promises: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform checkpoint: %v", err)
+	}
+	order := runtime.Get("rejectionOrder").Export().([]interface{})
+	if len(order) != 2 || order[0] != "first" || order[1] != "second" {
+		t.Fatalf("unhandled rejection order = %#v, want [first second]", order)
+	}
+}
+
+func TestBrowserEventLoopDefersRejectionHandledUntilCheckpointFlush(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = loop
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
+
+	if _, err := runtime.RunString(`
+		globalThis.handledEvents = 0;
+		globalThis.deferredPromise = Promise.reject("deferred");
+	`); err != nil {
+		t.Fatalf("create rejected Promise: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("initial checkpoint: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		window.addEventListener("rejectionhandled", function() { handledEvents++; });
+		deferredPromise.catch(function() {});
+	`); err != nil {
+		t.Fatalf("attach Promise handler: %v", err)
+	}
+	if got := runtime.Get("handledEvents").ToInteger(); got != 0 {
+		t.Fatalf("rejectionhandled fired before checkpoint, got %d events", got)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("handled checkpoint: %v", err)
+	}
+	if got := runtime.Get("handledEvents").ToInteger(); got != 1 {
+		t.Fatalf("rejectionhandled events after checkpoint = %d, want 1", got)
+	}
+}
