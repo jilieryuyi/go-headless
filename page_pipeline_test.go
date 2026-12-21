@@ -2167,3 +2167,18 @@ func TestNavigateUsesResumableParserAndExecutesBlockingScriptsBeforeLaterDOM(t *
 		t.Fatalf("request order = %#v", gotRequests)
 	}
 }
+
+func TestComputedStyleHonorsExplicitlySkippedInlineStylesheet(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style media="print">#target { color: red; }</style></head><body><div id="target">content</div></body></html>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	styleNode := findFirst(doc.root, func(node *xhtml.Node) bool {
+		return node.Type == xhtml.ElementNode && node.Data == "style"
+	})
+	if styleNode == nil { t.Fatal("style element not found") }
+	doc.parsedStyleSheets = map[*xhtml.Node][]cssRule{styleNode: nil}
+	computed, err := doc.ComputedStyle("#target")
+	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if color, _ := computed.Get("color"); color != "black" {
+		t.Fatalf("color = %q, want initial black because print stylesheet is inactive", color)
+	}
+}
