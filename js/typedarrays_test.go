@@ -30,7 +30,7 @@ func TestArrayBufferGoWrapper(t *testing.T) {
 	vm := New()
 	data := []byte{0xAA, 0xBB}
 	buf := vm.NewArrayBuffer(data)
-	vm.Set("buf", buf)
+	vm.Set("buf", buf.val)
 	_, err := vm.RunString(`
 	var a = new Uint8Array(buf);
 	if (a.length !== 2 || a[0] !== 0xAA || a[1] !== 0xBB) {
@@ -1707,7 +1707,7 @@ func TestSharedTypedArrayCallbacksReadLiveValues(t *testing.T) {
 				t.Fatal(err)
 			}
 			buf.sharedData = store
-			if err := vm.Set("sharedCallbackBacking", buf); err != nil {
+			if err := vm.Set("sharedCallbackBacking", buf.val); err != nil {
 				t.Fatal(err)
 			}
 			result, err := vm.RunString(tc.script)
@@ -2165,7 +2165,7 @@ func TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset(t *testing.T) {
 		t.Fatal("failed to initialize shared filter backing")
 	}
 	buf.sharedData = store
-	if err := vm.Set("sharedFilterBacking", buf); err != nil {
+	if err := vm.Set("sharedFilterBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 	result, err := vm.RunString(`(() => {
@@ -2210,7 +2210,7 @@ func TestSharedTypedArrayMapSpeciesHonorsDestinationOffset(t *testing.T) {
 		t.Fatal("failed to initialize shared map backing")
 	}
 	buf.sharedData = store
-	if err := vm.Set("sharedMapBacking", buf); err != nil {
+	if err := vm.Set("sharedMapBacking", buf.val); err != nil {
 		t.Fatal(err)
 	}
 	result, err := vm.RunString(`(() => {
@@ -2260,10 +2260,10 @@ func TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix(t *testing.T) {
 		t.Fatal(err)
 	}
 	targetBuffer.sharedData = targetStore
-	if err := vm.Set("sharedSetSource", sourceBuffer); err != nil {
+	if err := vm.Set("sharedSetSource", sourceBuffer.val); err != nil {
 		t.Fatal(err)
 	}
-	if err := vm.Set("sharedSetTarget", targetBuffer); err != nil {
+	if err := vm.Set("sharedSetTarget", targetBuffer.val); err != nil {
 		t.Fatal(err)
 	}
 
