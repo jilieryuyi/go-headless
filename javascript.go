@@ -25,6 +25,83 @@ const (
 
 
  
+// browserEventLoop is a navigation-goroutine-owned task/microtask scheduler.
+// It deliberately has no internal goroutines or locks: JavaScript Runtime access
+// remains serialized by the caller. Resource workers must enqueue completion
+// work and let the navigation goroutine drain it.
+type browserEventLoop struct {
+	tasks      []func(context.Context) error
+	microtasks []func(context.Context) error
+	closed     bool
+}
+
+const maxMicrotasksPerCheckpoint = 10000
+
+func (l *browserEventLoop) enqueueTask(task func(context.Context) error) error {
+	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
+	if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
+	if task == nil { return fmt.Errorf("goheadless: cannot enqueue a nil task") }
+	l.tasks = append(l.tasks, task)
+	return nil
+}
+
+func (l *browserEventLoop) enqueueMicrotask(task func(context.Context) error) error {
+	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
+	if l.closed { return fmt.Errorf("goheadless: browser event loop is closed") }
+	if task == nil { return fmt.Errorf("goheadless: cannot enqueue a nil microtask") }
+	l.microtasks = append(l.microtasks, task)
+	return nil
+}
+
+// performMicrotaskCheckpoint drains to quiescence, including microtasks queued
+// by other microtasks. The cap prevents an accidental self-replenishing queue
+// from monopolizing navigation forever.
+func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error {
+	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
+	if ctx == nil { return fmt.Errorf("goheadless: nil browser event-loop context") }
+	for count := 0; len(l.microtasks) > 0; count++ {
+		if err := ctx.Err(); err != nil { return err }
+		if count >= maxMicrotasksPerCheckpoint {
+			return fmt.Errorf("goheadless: microtask checkpoint exceeded %d tasks", maxMicrotasksPerCheckpoint)
+		}
+		task := l.microtasks[0]
+		l.microtasks[0] = nil
+		l.microtasks = l.microtasks[1:]
+		if err := task(ctx); err != nil { return fmt.Errorf("goheadless: execute microtask: %w", err) }
+	}
+	return nil
+}
+
+// runNextTask executes one task and then its microtask checkpoint. Tasks queued
+// by a task or microtask remain for the next turn, preserving FIFO task order.
+func (l *browserEventLoop) runNextTask(ctx context.Context) (bool, error) {
+	if l == nil { return false, fmt.Errorf("goheadless: nil browser event loop") }
+	if ctx == nil { return false, fmt.Errorf("goheadless: nil browser event-loop context") }
+	if err := ctx.Err(); err != nil { return false, err }
+	if len(l.tasks) == 0 { return false, nil }
+	task := l.tasks[0]
+	l.tasks[0] = nil
+	l.tasks = l.tasks[1:]
+	if err := task(ctx); err != nil { return true, fmt.Errorf("goheadless: execute event-loop task: %w", err) }
+	if err := l.performMicrotaskCheckpoint(ctx); err != nil { return true, err }
+	return true, nil
+}
+
+func (l *browserEventLoop) runUntilIdle(ctx context.Context) error {
+	if l == nil { return fmt.Errorf("goheadless: nil browser event loop") }
+	for {
+		run, err := l.runNextTask(ctx)
+		if err != nil { return err }
+		if !run { return nil }
+	}
+}
+
+// close prevents new work from being scheduled. Already queued work remains
+// available to drain, which lets navigation shutdown choose graceful cleanup.
+func (l *browserEventLoop) close() {
+	if l != nil { l.closed = true }
+}
+
 // parserScriptExecutionSession owns one JS realm and DOM bridge for a resumable
 // HTML parser lifecycle. It deliberately performs no resource I/O; the
 // navigation checkpoint handler fetches source before calling Execute.
