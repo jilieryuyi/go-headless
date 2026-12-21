@@ -16,9 +16,9 @@ This directory vendors only a small, explicitly pinned set of upstream Test262 f
 - `classifyTest262` compares requirements against caller-supplied capability maps. An empty or missing capability entry is unsupported.
 - `js/test262_scheduler.go` schedules cases as READY, SKIP, or UNSUPPORTED. READY is eligibility, not a conformance pass.
 - `js/test262_executor.go` executes READY classic synchronous scripts in a fresh Runtime. It applies `onlyStrict`/`noStrict`, provides the bounded baseline `sta.js` and `assert.js` to ordinary non-raw tests (caller-supplied source wins), resolves other explicitly requested includes, and checks parse/runtime negative error names.
-- Async, module, resolution-negative, and missing-include cases remain UNSUPPORTED. No harness include is downloaded or read implicitly.
+- Async classic scripts using the bounded `$DONE` protocol are supported; after script execution, the executor drains Runtime-owned async completions and Promise reactions on the owner goroutine. Timers, worker agents, modules, resolution-negative, and missing-include cases remain outside the supported boundary. No harness include is downloaded or read implicitly.
 - PASS is assigned only after successful execution or a matching expected-negative assertion. Compilation/runtime errors and mismatched negative expectations are FAIL.
-- The executor is a bounded first step, not full Test262 support. This repository does not currently vendor upstream Test262 test files.
+- The executor is a bounded first step, not full Test262 support. This repository vendors only the selected fixture files listed in `fixtures/README.md`, not the full upstream Test262 suite.
 
 Before importing upstream test files, preserve their source paths and copyright/license headers and review their associated Test262 license and harness requirements. Keep the upstream revision pin explicit when updating fixtures.
 
