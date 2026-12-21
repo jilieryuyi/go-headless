@@ -12875,3 +12875,16 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep regression coverage in the existing page_test.go; no new test file.
 - [ ] Run focused observer tests repeatedly, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+
+## Stage 1068 — Isolate error-observer snapshots from panicking request observers (2026-12-21)
+
+**Status: FIX AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Preserve a pristine request-metadata source before invoking each mutable OnRequest callback.
+- [x] Build every OnRequestError snapshot from the pristine source, not from callback-mutated request/response metadata.
+- [x] Release the extra replayable request-body snapshot on normal, early-return, and panic paths.
+- [x] Add colocated coverage for URL, Header, Form, PostForm, TransferEncoding, and multipart metadata mutation followed by an OnRequest panic.
+- [x] Keep observer regressions in page_test.go; no new test file.
+- [ ] Run focused observer tests repeatedly, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
