@@ -365,3 +365,18 @@ Implementation commits: `91fcefea43bcfe9855c7abe7e3f21f0a3db7a3ad`, `1c112148a80
 Regression test commit: `676a9b223c27f9dfa7978f6fa3d0fac7138b0bb3`.
 
 Compatibility boundary: this is a minimal light-DOM propagation path over the existing Element parent model. It does not yet model shadow roots, composed paths, or non-Element DOM nodes as intermediate EventTargets.
+
+
+### 1006.7c follow-up — connected-path snapshots and legacy event bubbling (2026-12-21)
+
+- [x] Preserve the propagation path snapshot when a listener reparents the target during dispatch; later phases continue along the path captured at dispatch start.
+- [x] Verify connected Element events reach Window and Document during capture and bubble.
+- [x] Verify non-bubbling events still traverse ancestor capture listeners but do not invoke ancestor bubble listeners.
+- [x] Correct the legacy object-event path to honor its `bubbles` property instead of treating every legacy event as bubbling.
+- [x] Add colocated regression cases in `page_pipeline_test.go`.
+- [ ] Expand mutation coverage for ancestor removal/reparenting at multiple phases and listener registration/removal while dispatching.
+- [ ] Implement Event.prototype / CustomEvent / AbortController and page teardown listener cleanup.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
+
+Implementation fix: `574341cfc84a62b1e1cd2d77c9b1f1250d5b345a`.
+Regression test: `65747c92b7c33967e19b4f07e9fdd7058d6824cf`.
