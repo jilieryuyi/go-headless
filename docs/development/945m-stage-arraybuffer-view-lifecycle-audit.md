@@ -110,3 +110,14 @@ Regression-test commit: `d22c1ae6837d59e9dffc74187acfdb82399574f5`.
   
 Implementation commit: `4aef9a9ad0751dcdc41def4e235f5778bb218a99`.
 Regression-test commit: `35c0f919da63b4404ab521d56c88740dd8748080`.
+
+### Stage 945m follow-up — subarray validation order
+
+- [x] Rechecked `TypedArray.prototype.subarray`: the receiver must be validated before coercing `begin` or `end`. The implementation previously performed index coercion before checking whether the backing buffer was detached.
+- [x] Added `ensureNotDetached(true)` before reading length and coercing indices, matching the ValidateTypedArray-first ordering.
+- [x] Added `TestTypedArraySubarrayValidatesDetachedBufferBeforeIndexCoercion` to the existing `js/typedarrays_test.go`; it detaches the source and verifies the begin object's `valueOf` is not invoked.
+- [x] Re-inspected the shared-buffer branch of `toSorted`; it already reads from the source view (`ta._getIdx`) and requires no change.
+- [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending.
+
+Implementation commit: `8d1785f1215632e0e583d9adf94064034741b7d9`.
+Regression-test commit: `6e52ad917f4b9b911be7d37aab010fc6b16181e5`.
