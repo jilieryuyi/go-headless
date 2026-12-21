@@ -463,9 +463,10 @@ func (r *Runtime) typedArrayProto_copyWithin(call FunctionCall) Value {
 			relEnd = l
 		}
 		final := toIntStrict(relToIdx(relEnd, l))
-		if final > from {
+		count := min(final-from, l-to)
+		if count > 0 {
 			ta.viewedArrayBuf.ensureNotDetached(true)
-			byteCount := (final - from) * ta.elemSize
+			byteCount := count * ta.elemSize
 			byteOffset := (ta.offset + from) * ta.elemSize
 			if ta.viewedArrayBuf.sharedData != nil {
 				snapshot := make([]byte, byteCount)
