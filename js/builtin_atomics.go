@@ -100,14 +100,27 @@ func (r *Runtime) atomics_load(call FunctionCall) Value {
 
 func (r *Runtime) atomics_store(call FunctionCall) Value {
 	ta, index := r.validateAtomicsArgs(call)
-	raw := ta.typedArray.toRaw(call.Argument(2))
+	var converted Value
+	switch ta.typedArray.(type) {
+	case *bigInt64Array, *bigUint64Array:
+		converted = toBigInt(call.Argument(2))
+	default:
+		number := call.Argument(2).ToNumber().ToFloat()
+		if math.IsNaN(number) {
+			number = 0
+		} else if !math.IsInf(number, 0) {
+			number = math.Trunc(number)
+		}
+		converted = valueFloat(number)
+	}
 	r.revalidateAtomicsAccess(ta, index)
+	raw := ta.typedArray.toRaw(converted)
 	if ta.viewedArrayBuf.sharedData != nil {
 		ta.setSharedRawElement(index, raw)
 	} else {
 		ta.typedArray.setRaw(index, raw)
 	}
-	return atomicsRawValue(ta, raw)
+	return converted
 }
 
 type atomicRMWKind uint8
