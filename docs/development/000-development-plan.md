@@ -10874,3 +10874,14 @@ Go workflow 50811267280 was queued at last check; no passing result confirmed.
 - [x] Use bounded backing-store writes for shared slice species destinations (b3db239).
 - [ ] Reproduce and verify shared typed-array bulk, aliasing, filter, set and SharedArrayBuffer brand failures.
 - [ ] Verify species mismatch regression and full Go suite on main and CI.
+
+### Stage 1109 — DOM Event timestamp test export portability
+
+**Status: TEST FIX COMMITTED; VALIDATION PENDING.**
+
+- [x] Replace the Go-side `float64` type assertion for `Event.timeStamp` with a JavaScript-side finite/non-negative boolean check.
+- [x] Keep the timestamp semantic assertion while avoiding dependence on whether integral JavaScript numbers export as `int64` or `float64`.
+- [ ] Run `go test ./... -count=1` and `go vet ./...`; investigate any remaining failures.
+- [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
+
+- Test fix commit: e6aecc5.
