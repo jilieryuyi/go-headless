@@ -617,11 +617,11 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 	if method == "" { method = http.MethodGet }
 	var responseRequest http.Request
 	if response.Request != nil { responseRequest = *response.Request }
-	if responseRequest.Method == "" && !resource.ResponseRequestMetadataComplete {
+	if !resource.ResponseRequestMetadataComplete {
 		responseRequest.Method = method
 	}
 	responseRequest.URL = cloneURL(finalURL)
-	if !resource.ResponseRequestMetadataComplete && len(responseRequest.Header) == 0 && len(resource.Request.Header) > 0 {
+	if !resource.ResponseRequestMetadataComplete && resource.Request.Header != nil {
 		responseRequest.Header = resource.Request.Header.Clone()
 	}
 	response.Request = &responseRequest
