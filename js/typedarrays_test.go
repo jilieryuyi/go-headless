@@ -1057,3 +1057,21 @@ func TestArrayBufferDetachViewLifecycle(t *testing.T) {
 	vm.testScriptWithTestLib(SCRIPT, _undefined, t)
 }
 
+func TestDetachedTypedArrayExportDoesNotExposeBackingBytes(t *testing.T) {
+	vm := New()
+	value, err := vm.RunString("new Uint8Array(new Uint8Array([1, 2, 3, 4]).buffer, 2, 2)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ta := value.(*Object).self.(*typedArrayObject)
+	ta.viewedArrayBuf.detach()
+
+	exported, ok := value.Export().([]uint8)
+	if !ok {
+		t.Fatalf("unexpected export type: %T", value.Export())
+	}
+	if len(exported) != 0 {
+		t.Fatalf("detached TypedArray exported stale backing bytes: %v", exported)
+	}
+}
+
