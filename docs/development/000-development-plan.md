@@ -10970,3 +10970,23 @@ A follow-up documentation-only test comment clarification was committed as `a260
 **CI:** exact code head `7ca1eb442e04d52b4cf5a250c5ee649e81aa9dbc` is tracked by Actions run [50828318604](https://github.com/jilieryuyi/go-headless/actions/runs/50828318604), queued at the time of this record. All Stage 1113 test and CI acceptance items remain pending.
 
 **Follow-up:** commit `370e219` keeps async script execution error-event recovery consistent for sequential fetchers that do not advertise concurrent-fetch support. Exact latest `main` head `370e219ab9ffaa2025c1785f040c3881e92c9698` had no associated workflow run returned at the latest check; run [50828318604](https://github.com/jilieryuyi/go-headless/actions/runs/50828318604) is still queued for the preceding head and does not validate this follow-up.
+
+### Stage 1114 — Windows debug(7).log follow-up
+
+**Status: FIXES AND TEST-CONTRACT UPDATES COMMITTED; VALIDATION PENDING.**
+
+- [x] Inspect the complete 38,047-line `debug(7).log`; identify six explicit root-package failures and the 10-second timeout in `TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal`.
+- [x] Confirm all `js` package tests completed successfully in the supplied log.
+- [x] Preserve successful in-flight Runtime owner request results when shutdown begins; continue rejecting and draining queued completions without applying them after shutdown.
+- [x] Prevent lifecycle dispatch from blocking ahead of a fatal async completion when the Runtime owner completion queue is saturated.
+- [x] Surface the execution context cancellation at the script-task checkpoint.
+- [x] Correct the deferred-script test fixture to return valid JavaScript instead of the URL path string.
+- [x] Correct the async cancellation test so its cancellation branch is actually reached after the completion is queued.
+- [x] Align the two parser-blocking execution-exception tests with Stage 1113's candidate-fatal contract; preserve separate coverage for recoverable resource-fetch failures and async script error events.
+- [ ] Run the six focused regressions from BF-035 through BF-040, including the formerly timing-out queue-saturation test.
+- [ ] Run `go test ./... -count=1` and `go vet ./...`; resolve every new failure without weakening semantic assertions.
+- [ ] Inspect exact-head Actions jobs on Linux, macOS, and Windows; record only completed results.
+
+**Commits:** `a11d224` (Runtime owner shutdown result), `f127a00` (async queue saturation and cancellation checkpoint), `930afc4` (parser exception expectations and deferred fixture), `014b40f` (later parser fetch boundary), and `c8ec009` (async cancellation fixture).
+
+**Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(7).log” (BF-035 through BF-040). The previous Stage 1113 inventory remains open pending verification; the new log does not establish that all earlier BF-019 through BF-034 cases pass.
