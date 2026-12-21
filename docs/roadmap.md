@@ -11644,6 +11644,7 @@ Stage notes: `docs/development/965-stage-atomics-waitasync-host-integration.md`.
 - [x] Correct isLockFree(4), DoWait coercion order, and sync/async zero-timeout distinction.
 - [x] Revalidate ordinary-buffer operations after conversion side effects.
 - [x] Add colocated regression tests for ordinary buffers, lock-free sizes, timeout ordering, and Atomics.store's untruncated return value.
-- [ ] Add focused Test262 fixtures and run focused/full tests, race, vet, and exact-head cross-platform CI.
+- [x] Add a pinned Test262 fixture for Atomics.store negative-zero normalization.
+- [ ] Add broader Atomics Test262 fixtures and run focused/full tests, race, vet, and exact-head cross-platform CI.
 
 Stage notes: docs/development/966-stage-atomics-standard-behavior-corrections.md.
