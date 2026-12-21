@@ -137,6 +137,7 @@ func TestRuntimeAtomicsWaitAsyncNotifiesOwnerWhenTimerCompletes(t *testing.T) {
 		t.Fatal("Atomics.waitAsync completion did not notify the host")
 	}
 
+	runtime.RunJobs()
 	value, err := runtime.RunString("waitAsyncResult")
 	if err != nil {
 		t.Fatalf("read waitAsync result: %v", err)
