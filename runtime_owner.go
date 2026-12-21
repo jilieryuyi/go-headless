@@ -252,27 +252,45 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 }
 
 // enqueueHostCompletion transfers a host-owned completion without blocking
-// the producer. IDs must be stable, non-zero, and monotonically increasing per owner.
-// Data must not contain Goja Runtime values. Generation is checked both here
-// and by the owner immediately before applying the completion.
+// the producer. Explicit IDs must be stable, non-zero, and monotonically
+// increasing per owner. Data must not contain Goja Runtime values.
 func (o *pageRuntimeOwner) enqueueHostCompletion(completion pageRuntimeHostCompletion) error {
+	return o.enqueueHostCompletionInternal(completion, false)
+}
+
+// enqueueNextHostCompletion assigns the next ID while holding the same lock
+// that publishes the completion. This keeps ID order identical to queue order
+// even when concurrent producers are descheduled between ID allocation and
+// enqueue.
+func (o *pageRuntimeOwner) enqueueNextHostCompletion(completion pageRuntimeHostCompletion) error {
+	return o.enqueueHostCompletionInternal(completion, true)
+}
+
+func (o *pageRuntimeOwner) enqueueHostCompletionInternal(completion pageRuntimeHostCompletion, assignID bool) error {
 	if o == nil {
 		return errPageRuntimeOwnerClosed
 	}
-	if completion.id == 0 || completion.generation == 0 || completion.kind == "" || completion.apply == nil {
+	if completion.generation == 0 || completion.kind == "" || completion.apply == nil || (!assignID && completion.id == 0) {
 		return errPageRuntimeOwnerInvalidCompletion
 	}
 	if completion.generation != o.generation {
 		return errPageRuntimeOwnerStaleGeneration
 	}
 
-	// Serialize enqueue with shutdown draining. Without this lock, a producer
-	// could pass the stop check, race with the owner's final drain, and append
-	// a completion (including arbitrary captured references) after cleanup.
+	// Serialize ID allocation, enqueue, and shutdown draining. Without this
+	// lock, a producer could pass the stop check, race with the owner's final
+	// drain, or publish IDs out of queue order.
 	o.completionMu.Lock()
 	if o.completionsClosed || isClosed(o.stop) || isClosed(o.done) {
 		o.completionMu.Unlock()
 		return errPageRuntimeOwnerClosed
+	}
+	if assignID {
+		completion.id = o.completionSequence.Add(1)
+		if completion.id == 0 {
+			o.completionMu.Unlock()
+			return errPageRuntimeOwnerInvalidCompletion
+		}
 	}
 	select {
 	case o.completions <- completion:
