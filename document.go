@@ -15,6 +15,7 @@ type Document struct {
 	root *xhtml.Node
 	onChange func()
 	externalStyleSheets map[*xhtml.Node]string
+	parsedStyleSheets map[*xhtml.Node][]cssRule
 }
 
 func newDocument() *Document {
