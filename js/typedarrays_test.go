@@ -1394,3 +1394,42 @@ func TestTypedArrayToReversedCopiesOffsetView(t *testing.T) {
 		t.Fatal("toReversed must write each reversed element at the result-relative index")
 	}
 }
+
+
+func TestTypedArrayWithChecksIndexAfterValueCoercion(t *testing.T) {
+	vm := New()
+	value, err := vm.RunString("new Uint8Array([1, 2, 3])")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ta := value.(*Object).self.(*typedArrayObject)
+	if err := vm.Set("values", value); err != nil {
+		t.Fatal(err)
+	}
+	if err := vm.Set("$DETACHBUFFER", func() {
+		ta.viewedArrayBuf.detach()
+	}); err != nil {
+		t.Fatal(err)
+	}
+	result, err := vm.RunString(`(() => {
+		let coerced = false;
+		try {
+			values.with(1, {
+				valueOf() {
+					coerced = true;
+					$DETACHBUFFER();
+					return 42;
+				}
+			});
+		} catch (error) {
+			return coerced && error instanceof RangeError;
+		}
+		return false;
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("with must coerce value before checking whether the index remains valid")
+	}
+}
