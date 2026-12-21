@@ -532,3 +532,23 @@ func TestTest262HostNestedRealmsKeepGlobalsSeparate(t *testing.T) {
 		t.Fatalf("nested Realms must have separate globals: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptFunctionPersists(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var hosts = [$262, $262.createRealm()];
+			for (var i = 0; i < hosts.length; i++) {
+				var host = hosts[i];
+				host.evalScript("var counter = 0; function increment() { return ++counter; }");
+				var increment = host.evalScript("increment");
+				if (increment() !== 1 || host.evalScript("increment()") !== 2 ||
+					host.evalScript("counter") !== 2) return false;
+			}
+			return true;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript functions must retain their Realm globals: value=%v err=%v", got, err)
+	}
+}
