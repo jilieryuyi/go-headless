@@ -304,7 +304,8 @@ Regression test commit: `715b44ea851430e9f03b4b870a20138d1c1e81cf`.
 - [x] Add regression tests for passive and non-cancelable event behavior in `page_pipeline_test.go`.
 - [x] Add AbortSignal-driven listener removal and detach abort hooks on abort, manual removal, and once completion (signal-like objects exposing `aborted`, `addEventListener`, and `removeEventListener`).
 - [ ] Add broader target/page teardown cleanup and native AbortController/AbortSignal construction.
-- [ ] Implement standard Event construction/readonly state and DOM capture/target/bubble traversal.
+- [x] Add a basic `Event` constructor with readonly type/flags/target/currentTarget/eventPhase/defaultPrevented/isTrusted/timeStamp state and `preventDefault` / propagation-stop state methods; dispatch updates private state rather than writing readonly JS properties.
+- [ ] Complete DOM capture/target/bubble traversal and full propagation-stop behavior.
 - [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
 
 Implementation commit: `0957abfe155fa2388b3247a473e2264612cc4aa2`.
@@ -328,3 +329,21 @@ Implementation commit: `72eccdecad0297acd81a0eeb879b29b8b733a30d`.
 Regression test commit: `5aa06466d79a4774116a259ea61713e2c0a8e194`.
 
 Compatibility boundary: this increment accepts an AbortSignal-like object supplied by the embedding environment or script. It does not add native `AbortController` / `AbortSignal` globals.
+
+
+### 1006.7c follow-up — Event constructor and readonly state (2026-12-21)
+
+- [x] Expose a constructable global `Event(type, init)` with `bubbles`, `cancelable`, and `composed` initialization.
+- [x] Expose readonly event attributes for type, flags, target/currentTarget, eventPhase, defaultPrevented, isTrusted, and timeStamp.
+- [x] Keep native Event state in a bridge-owned record so dispatch can update readonly fields without mutating JS properties.
+- [x] Implement cancelable-aware `preventDefault()` and passive-listener suppression for constructed Events.
+- [x] Add `stopPropagation()` and `stopImmediatePropagation()` state flags as groundwork for tree propagation.
+- [x] Add colocated tests for initialization, readonly mutation behavior, dispatch-time state, cancellation, passive listeners, and non-cancelable Events.
+- [ ] Apply stop flags during capture/target/bubble traversal; add propagation path and DOM parent traversal.
+- [ ] Add Event subclasses / CustomEvent and complete standards-compatible prototype and timestamp behavior.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
+
+Implementation commits: `cb02c985bd3dcb35769e83bdd3331c93d071064d`, `71d84ab64e64170145f5f000902048fab63e7e0f`.
+Regression test commit: `3299d8a9b4406f429b3ada93f36897bdfded4ab2`.
+
+Scope note: the Event constructor is a focused initial implementation. Tree propagation and enforcement of stop flags remain outstanding.
