@@ -13,7 +13,7 @@ Keep incremental script token discovery within the same per-script source-size b
 ## Regression coverage
 
 - `TestScanHTMLScriptTokensEnforcesInlineScriptLimit` verifies oversized inline source is rejected.
-- `TestScanHTMLScriptTokensDoesNotAccumulateExternalScriptBody` verifies large fallback text in an external script element is not retained or rejected as inline source.
+- `TestScanHTMLScriptTokensDoesNotAccumulateExternalScriptBody` verifies fallback text in an external script element is not copied into the discovered inline source.
 - Tests remain in `page_pipeline_test.go`.
 
 ## Status
