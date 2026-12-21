@@ -11227,3 +11227,16 @@ Regression test commit: 24989a21ca813cbef0fe0e500a737e5868712dc5.
 
 Implementation commits: `7d11dac0d293c4936ad67baf8ad4be00f8549b54`, `1c1bbdf7a44f621c7833b161635d7410facae5ab`.
 Regression test commits: `49a3fdf21e1ba5d949947a5f84f2f17b9660b964`, `bc0dd37cb462c43de7cbb335b1cf5c1d79daa55d`.
+
+## Stage 945m — ArrayBuffer detach and view lifecycle audit
+
+**Status: colocated regression coverage committed; focused/full test execution and exact-head CI validation pending.**
+
+- [x] Audit detached ArrayBuffer and view observability: ArrayBuffer byteLength becomes zero; TypedArray length/byteLength/byteOffset become zero and indexed reads are unavailable; DataView retains its buffer reference while byteLength, byteOffset, and data access reject detached storage.
+- [x] Add a single regression test to the existing `js/typedarrays_test.go` covering attached and detached TypedArray/DataView properties and DataView access errors.
+- [ ] Run focused lifecycle tests, the full CGO-disabled suite, race tests, and vet; resolve any failures.
+- [ ] Continue auditing typed view arithmetic and direct backing-store access, then verify exact-head CI on Linux, macOS, and Windows.
+- [ ] Keep SharedArrayBuffer public API and Atomics work blocked until lifecycle and storage-boundary validation is complete.
+
+Regression test commit: `3647606622b38154ff864158ae69ffba902fa3e0`.
+
