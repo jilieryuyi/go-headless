@@ -10505,3 +10505,13 @@ Test commit: 536e7caada7f84fcddeb0f4b4b8f6873199a6008. Existing executor already
 - [ ] Verify exact-head CI across platforms.
 
 Test: da0c7f8142f35a80c10de1967be7bdc9f4b9dbd5. Existing implementation unchanged.
+
+## Stage 884 — Missing harness include and runtime negatives
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify missing harness includes produce UNSUPPORTED rather than satisfying a runtime-negative expectation.
+- [x] Add the regression to the existing js/test262_executor_test.go.
+- [ ] Verify exact-head CI across platforms.
+
+Test: 471ae3cd0f8bc9f4fbe54c753b73415a4a6479d8. Existing implementation unchanged.
