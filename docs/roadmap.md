@@ -10695,3 +10695,14 @@ Implementation: afc1627a01e469132f76487dc21f3b6947ed0f75; regression: e34323a7f0
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS and Windows; repair failures without blocking development.
 
 Tests: 0aa4a8513c2c52fb7c569b6470a2f37e410dcb1e. Cleanup: 7a7cb43ee2a4ba4ad11c214310a9355688a170d6. Existing execution behavior unchanged.
+
+## Stage 903 — Empty includes and baseline failure precedence
+
+**Status: regression coverage committed; CI pending.**
+
+- [x] Verify explicitly supplied empty harness scripts are valid.
+- [x] Verify baseline runtime failure takes precedence over later harness and test parse errors.
+- [x] Reuse the existing executor test file; implementation unchanged.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS and Windows.
+
+Test: 64561a0ee9a884a877b60f78941007586a58fe0e. Stage 902 CI was queued on last inspection; CI remains non-blocking.
