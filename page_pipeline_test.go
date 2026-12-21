@@ -3627,3 +3627,41 @@ func TestWindowRejectionEventTargetListenerSemantics(t *testing.T) {
 		t.Fatalf("reported listener errors = %d, want 0", got)
 	}
 }
+
+
+func TestWindowRejectionEventSkipsListenerRemovedDuringDispatch(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = loop
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
+
+	if _, err := runtime.RunString(`
+		globalThis.firstListenerCalls = 0;
+		globalThis.removedListenerCalls = 0;
+		function removedListener() { removedListenerCalls++; }
+		window.addEventListener("unhandledrejection", function() {
+			firstListenerCalls++;
+			window.removeEventListener("unhandledrejection", removedListener);
+		});
+		window.addEventListener("unhandledrejection", removedListener);
+		Promise.reject("remove during dispatch");
+	`); err != nil {
+		t.Fatalf("register listeners: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform checkpoint: %v", err)
+	}
+	if got := runtime.Get("firstListenerCalls").ToInteger(); got != 1 {
+		t.Fatalf("first listener calls = %d, want 1", got)
+	}
+	if got := runtime.Get("removedListenerCalls").ToInteger(); got != 0 {
+		t.Fatalf("removed listener calls = %d, want 0", got)
+	}
+}
