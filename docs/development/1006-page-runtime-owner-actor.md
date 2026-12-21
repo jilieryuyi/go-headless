@@ -515,3 +515,15 @@ Test commits: `d4211a4170ed0b152af9c3e526fbfc3786a9a8f9`, `ac04125b59b1c929d50b9
 
 Regression test commit: `54fec3f526eab7a002f3791529188c096ac04bfe`.
 
+
+### 1006.7c follow-up — AbortSignal cancellation during active dispatch (2026-12-21)
+
+- [x] Verify aborting a signal from an earlier listener removes a later listener in the same dispatch before its turn.
+- [x] Verify the signal's `abort` event is dispatched with the signal as its target.
+- [x] Verify abort is idempotent and the aborted listener remains detached on subsequent target dispatches.
+- [x] Verify the supplied abort reason remains observable.
+- [x] Keep the regression coverage in `page_pipeline_test.go`.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Regression test commit: `b3c2451f9e910ca62a3c359aaab954c745bbd561`.
+
