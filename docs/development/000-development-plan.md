@@ -11290,3 +11290,19 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Verify exact-head GitHub Actions across configured platforms; queued jobs are not passes.
 
 **Scope:** this stage verifies descendant margin containment across multiple nested BFC boundaries. It does not implement complete float, inline, table, Flexbox, or Grid layout.
+
+### Stage 1134 — Adjacent BFC sibling margin collapse
+
+**STATUS: COLOCATED INTEGRATION REGRESSION COMMITTED; EXECUTION VALIDATION PENDING.**
+
+- [x] Add adjacent overflow-hidden and flow-root BFC siblings with in-flow children to layout_test.go.
+- [x] Compare first BFC descendant top margins of 10px and 40px while keeping both BFC roots' external margins fixed.
+- [x] Assert the 30px internal height delta propagates to the second BFC and following sibling.
+- [x] Assert the first BFC top edge and the external gap between adjacent BFC roots remain stable.
+- [x] Assert the second BFC's following sibling gap remains stable.
+- [x] Reuse layout_test.go; no new test file and no production layout changes.
+- [ ] Run the focused test and related BFC/flow-root/sibling-margin tests with a 10-second timeout.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
+- [ ] Verify exact-head GitHub Actions across configured platforms; queued jobs are not passes.
+
+**Scope:** this stage verifies sibling margin collapse between adjacent BFC roots separately from each root's contained descendant margins. It does not implement complete float, inline, table, Flexbox, or Grid layout.
