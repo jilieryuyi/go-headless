@@ -1573,6 +1573,29 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
 }
 
+func TestStartAsyncScriptResourceFetchesStreamsBeforeSlowSiblingCompletes(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
+		"/slow.js": 180 * time.Millisecond,
+		"/fast.js": 15 * time.Millisecond,
+	}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), []pageScript{
+		{src: "/slow.js", order: 0}, {src: "/fast.js", order: 1},
+	}, baseURL, NewResourceBudget(1024), 1024)
+	if err != nil { t.Fatalf("start async fetches: %v", err) }
+	select {
+	case result, open := <-results:
+		if !open { t.Fatal("results closed before first completion") }
+		if result.err != nil { t.Fatalf("fast fetch error: %v", result.err) }
+		if result.script.src != "/fast.js" { t.Fatalf("first streamed result = %q, want fast.js", result.script.src) }
+	case <-time.After(120 * time.Millisecond):
+		t.Fatal("fast result was not streamed before slow sibling completed")
+	}
+	for range results {}
+	if err := <-done; err != nil { t.Fatalf("fetch coordinator: %v", err) }
+}
+
 func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 		"/slow.js": 60 * time.Millisecond,
