@@ -11072,3 +11072,24 @@ A follow-up documentation-only test comment clarification was committed as `a260
 **Commits:** `5a0ff97`, `28efdcd`, `a020b92`, `ab19789`, and `47d7d6e`.
 
 **Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(20261221-152048).log” (BF-049 through BF-054). Earlier BF-041 through BF-048 remain unverified until focused/full tests and exact-head CI complete.
+
+
+
+### Stage 1120 — Windows debug(20261221-152623).log DOM, script, and request regressions
+
+**STATUS: FIXES AND TEST-CONTRACT UPDATES COMMITTED; VALIDATION PENDING.**
+
+- [x] Inspect the complete 38,692-line log and enumerate all 21 root-package failing test entries.
+- [x] Fix BF-055: notify the owning document through the former connected parent after `Element.Remove` detaches the element.
+- [x] Fix BF-056: align detached-node mutation notification expectations with BF-053's connected-tree-only contract.
+- [x] Fix BF-057: keep async HTTP script errors recoverable while making parser-blocking external-script HTTP failures candidate-fatal and contextual.
+- [x] Fix BF-058: use canonical resource request method metadata and preserve normalized fallback requests in stylesheet/import/image response snapshots.
+- [x] Fix BF-059: normalize an empty root request path before transport execution so body-close tracking observes the effective `/` request path.
+- [ ] Run focused DOM notification, request snapshot, parser-blocking HTTP, async HTTP, and response-body closure tests.
+- [ ] Run `go test ./... -count=1 -timeout 10s`.
+- [ ] Run `go vet ./...`.
+- [ ] Verify exact-head GitHub Actions jobs; queued is not a pass. Re-run and repair any newly exposed failures.
+
+**Commits:** `66ce1b2`, `a2b1164`, `a63382a`, `00a3c53`, `93b9669`, `7894e83`, `f2495ac`, `e34ae29`, and `19aff6c`.
+
+**Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(20261221-152623).log” (BF-055 through BF-059). Exact-head Actions run [50834675602](https://github.com/jilieryuyi/go-headless/actions/runs/50834675602) was queued when this stage was recorded. All focused/full test and CI acceptance items remain pending.
