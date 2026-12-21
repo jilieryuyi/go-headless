@@ -527,3 +527,15 @@ Regression test commit: `54fec3f526eab7a002f3791529188c096ac04bfe`.
 
 Regression test commit: `b3c2451f9e910ca62a3c359aaab954c745bbd561`.
 
+
+### 1006.7c follow-up — Event dispatch state cleanup on unexpected exit (2026-12-21)
+
+- [x] Add deferred cleanup for transient Event dispatch state (`currentTarget`, `eventPhase`, `dispatching`, and propagation path).
+- [x] Preserve the dispatch target and cancellation result while ensuring cleanup also runs on unexpected Goja/runtime panics.
+- [x] Add a regression test using a throwing `on<type>` property accessor, then verify the same Event can be dispatched again.
+- [x] Keep regression coverage in `page_pipeline_test.go`.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Implementation commit: `12b20c8cee41ddfee04c4833cf3f653a64027fa2`.
+Regression test commit: `3412ba7d2639487a47bce1641a5564841d085035`.
+
