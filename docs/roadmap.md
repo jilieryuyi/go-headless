@@ -12524,3 +12524,6 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Stage 1008: guarantee each accepted async fetch completion is delivered exactly once even if Runtime Owner shutdown drains its queued Host Completion before application; cancel sibling workers on owner shutdown.
 
 - [x] Stage 1008: cover multiple concurrently queued async fetch completions during Runtime Owner shutdown; verify all results are delivered and workers joined.
+
+
+- [x] Stage 1008 follow-up: avoid concurrent writes to a shared `completedScriptFetch` when Runtime Owner completion application races owner shutdown; each terminal path now creates its own result copy before the `sync.Once` delivery gate. Commit: `15e9db2`. Exact-head focused/full/race/vet and cross-platform CI verification pending.
