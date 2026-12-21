@@ -152,3 +152,16 @@ The current implementation through 1006.6 provides the Runtime owner, parser/Eva
 - [ ] Verify exact-head Ubuntu/macOS/Windows Actions; all queued results remain pending until GitHub reports a conclusion.
 
 Test commits: `de3a351fc51304d30bc76cef13caedf709dd5461`, `0d2b02853748d30ce00b821dd5e64dce0e2447fc`.
+
+
+### 1006.7b follow-up — idempotent rejection tracking (2026-12-21)
+
+- [x] Make repeated `PromiseRejectionReject` tracker notifications idempotent while a Promise is pending or after it has already been reported.
+- [x] Preserve the original pending/reported reason and avoid creating duplicate unhandled-rejection records from repeated notifications.
+- [x] Add `TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications` to the existing `page_pipeline_test.go`; cover duplicate notification before and after checkpoint reporting.
+- [ ] Run focused rejection lifecycle tests, full CGO-disabled tests, race detector, and vet.
+- [ ] Verify exact-head CI. Latest head `a191ff20edd7d5534ac641e50cae8101b163e0c2` has Actions queued; queued is not a passing result.
+- [ ] Continue with public event dispatch only after confirming the page event-target model and cancelable/default-reporting semantics.
+
+Implementation commit: `20987a20f1d5744f602e5fa5a461c2755ea1d958`.
+Regression test commit: `a191ff20edd7d5534ac641e50cae8101b163e0c2`.
