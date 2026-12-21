@@ -547,19 +547,13 @@ func TestPageJavaScriptRuntimeLifecycle(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	firstRuntime, firstBridge := page.jsRuntime, page.jsBridge
-	if firstRuntime == nil || firstBridge == nil { t.Fatal("navigation did not retain a JavaScript runtime and bridge") }
-	if firstBridge.document != page.Document() { t.Fatal("active bridge is not bound to the committed document") }
-
+	firstOwner := page.jsOwner
+	if firstOwner == nil { t.Fatal("navigation did not retain a JavaScript runtime owner") }
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if page.jsRuntime == nil || page.jsBridge == nil { t.Fatal("script-free navigation did not initialize a JavaScript runtime and bridge") }
-	if page.jsRuntime == firstRuntime { t.Fatal("successful navigation reused the previous JavaScript runtime") }
-	if page.jsBridge == firstBridge { t.Fatal("successful navigation reused the previous JavaScript bridge") }
-	if page.jsBridge.document != page.Document() { t.Fatal("new bridge is not bound to the committed document") }
-
-	committedDocument, committedRuntime, committedBridge := page.Document(), page.jsRuntime, page.jsBridge
+	if page.jsOwner == nil || page.jsOwner == firstOwner { t.Fatal("successful navigation did not replace the runtime owner") }
+	committedDocument, committedOwner := page.Document(), page.jsOwner
 	if err := page.Navigate(context.Background(), server.URL); err == nil { t.Fatal("Navigate succeeded for invalid JavaScript") }
-	if page.Document() != committedDocument || page.jsRuntime != committedRuntime || page.jsBridge != committedBridge {
+	if page.Document() != committedDocument || page.jsOwner != committedOwner {
 		t.Fatal("failed navigation replaced part of the active document/runtime state")
 	}
 }
