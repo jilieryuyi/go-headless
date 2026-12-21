@@ -709,3 +709,12 @@ Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` an
 - [x] Event-loop task and microtask enqueue APIs reject work after shutdown.
 - [x] Regression coverage remains colocated in `page_pipeline_test.go`.
 - [ ] Verify shutdown cleanup with full/race tests and all platform CI.
+
+
+### 1006.7d follow-up — host completion queue shutdown race (2026-12-21)
+
+- [x] Serialize host-completion enqueue with final queue shutdown/drain using a dedicated mutex.
+- [x] Mark the completion queue closed before draining so producers that raced with Runtime shutdown cannot append retained work after cleanup.
+- [x] Drain pending completions and release their payload and apply-closure references when the Runtime owner exits.
+- [x] Add a colocated regression test that blocks the owner in an interruptible Runtime completion, races multiple host producers, closes the owner, and verifies the pending queue is empty and rejects later submissions.
+- [ ] Run focused owner tests, full CGO-disabled tests, race detector, vet, and exact-head Ubuntu/macOS/Windows CI.
