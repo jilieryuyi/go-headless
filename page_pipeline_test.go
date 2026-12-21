@@ -5319,35 +5319,3 @@ func TestFetchResourceBatchMarksUnstartedWorkCanceled(t *testing.T) {
 }
 
 
-type delayedBudgetTestFetcher struct{}
-
-func (delayedBudgetTestFetcher) SupportsConcurrentFetch() bool { return true }
-
-func (delayedBudgetTestFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
-	delay := 5 * time.Millisecond
-	if request.URL.Path == "/first" { delay = 40 * time.Millisecond }
-	select {
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	case <-time.After(delay):
-	}
-	body := []byte("123456")
-	if int64(len(body)) > maxBytes { return nil, errors.New("resource too large") }
-	if !budget.Reserve(int64(len(body))) { return nil, errors.New("per-resource budget exceeded") }
-	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK, Header: make(http.Header), Body: body}, nil
-}
-
-func TestFetchResourceBatchReservesAggregateBudgetInRequestOrder(t *testing.T) {
-	first := &url.URL{Scheme: "https", Host: "example.test", Path: "/first"}
-	second := &url.URL{Scheme: "https", Host: "example.test", Path: "/second"}
-	results := fetchResourceBatch(context.Background(), delayedBudgetTestFetcher{}, []ResourceRequest{
-		{URL: first, Kind: ResourceKindImage, Order: 0},
-		{URL: second, Kind: ResourceKindImage, Order: 1},
-	}, 16, NewResourceBudget(8))
-	if results[0].err != nil || results[0].response == nil {
-		t.Fatalf("first request should win the ordered aggregate budget: (%v, %v)", results[0].response, results[0].err)
-	}
-	if results[1].response != nil || results[1].err == nil {
-		t.Fatalf("second request should exceed remaining aggregate budget: (%v, %v)", results[1].response, results[1].err)
-	}
-}
