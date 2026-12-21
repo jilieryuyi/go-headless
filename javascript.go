@@ -359,24 +359,16 @@ func boundedScriptTextContent(root *xhtml.Node, remainingScriptBytes, remainingT
 func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, candidate *navigationCandidate, parserSessions ...*parserScriptExecutionSession) (*goja.Runtime, *jsDOMBridge, error) {
 	var parserSession *parserScriptExecutionSession
 	if len(parserSessions) > 0 { parserSession = parserSessions[0] }
-	if ctx == nil {
-		return nil, nil, fmt.Errorf("goheadless: JavaScript execution context must not be nil")
-	}
-	if p == nil || doc == nil || doc.root == nil {
-		return nil, nil, nil
-	}
+	if ctx == nil { return nil, nil, fmt.Errorf("goheadless: JavaScript execution context must not be nil") }
+	if p == nil || doc == nil || doc.root == nil { return nil, nil, nil }
 	if candidate == nil { return nil, nil, fmt.Errorf("navigation candidate is not initialized") }
-	budget := candidate.budget
 
 	var scripts []pageScript
 	unsupportedType := ""
 	var extractionErr error
-	scriptOrder := 0
-	totalInlineBytes := 0
+	scriptOrder, totalInlineBytes := 0, 0
 	walk(doc.root, func(node *xhtml.Node) {
-		if extractionErr != nil || !isExecutableHTMLScriptNode(node) {
-			return
-		}
+		if extractionErr != nil || !isExecutableHTMLScriptNode(node) { return }
 		scriptType := strings.ToLower(strings.TrimSpace(strings.Split(attribute(node, "type"), ";")[0]))
 		scheduling := ScriptSchedulingParserBlocking
 		if hasAttribute(node, "async") { scheduling = ScriptSchedulingAsync
@@ -388,8 +380,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 		switch scriptType {
 		case "", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript":
-			src := attribute(node, "src")
-			code := ""
+			src, code := attribute(node, "src"), ""
 			if src == "" {
 				var sourceBytes int
 				code, sourceBytes, extractionErr = boundedScriptTextContent(node, maxScriptBytes, maxTotalScriptBytes-totalInlineBytes)
@@ -398,26 +389,14 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			scripts = append(scripts, pageScript{node: node, src: src, code: code, order: currentOrder, scheduling: scheduling})
 		case "module":
 			unsupportedType = "JavaScript module scripts are not supported yet"
-		default:
-			// Data blocks (for example application/ld+json) are not executable.
 		}
 	})
-	if extractionErr != nil {
-		return nil, nil, extractionErr
-	}
-	if unsupportedType != "" {
-		return nil, nil, fmt.Errorf("goheadless: %s", unsupportedType)
-	}
+	if extractionErr != nil { return nil, nil, extractionErr }
+	if unsupportedType != "" { return nil, nil, fmt.Errorf("goheadless: %s", unsupportedType) }
 
-	// Execute parser-blocking work first, then async-class work, and hold
-	// defer-class scripts until the end of parsing. Async fetch-completion timing
-	// is still sequential in this fallback and is implemented by a later stage.
 	plan := planPageScriptExecution(scripts)
-	scripts = plan.executionOrder()
-
 	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
 	defer cancel()
-
 	var runtime *goja.Runtime
 	var bridge *jsDOMBridge
 	if parserSession != nil {
@@ -426,72 +405,105 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		runtime = goja.New()
 		runtime.SetMaxCallStackSize(256)
 		bridge = newJSDOMBridge(runtime, doc)
-		if err := bridge.install(); err != nil {
-			return nil, nil, fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
-		}
+		if err := bridge.install(); err != nil { return nil, nil, fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err) }
 	}
-
 	totalBytes := 0
 	if parserSession != nil { totalBytes = parserSession.totalBytes }
-	for index, script := range scripts {
-		if err := execCtx.Err(); err != nil {
-			return nil, nil, fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err)
+	executor := p.pipeline.scriptExecutor
+	if executor == nil { executor = gojaScriptExecutor{} }
+	execute := func(script pageScript, source, sourceURL string, resolvedURL *url.URL, index int) error {
+		if err := execCtx.Err(); err != nil { return fmt.Errorf("goheadless: JavaScript execution interrupted before script %d: %w", index+1, err) }
+		if script.node != nil && script.node.Parent == nil { return nil }
+		if len(source) > maxScriptBytes || len(source) > maxTotalScriptBytes-totalBytes {
+			return fmt.Errorf("goheadless: script source exceeds the configured size limit")
 		}
-		if script.node.Parent == nil {
-			continue
-		}
-
-		source := script.code
-		sourceURL := ""
-		var resolvedScriptURL *url.URL
-		if script.src != "" {
-			remainingBytes := maxTotalScriptBytes - totalBytes
-			if remainingBytes <= 0 {
-				return nil, nil, fmt.Errorf("goheadless: total script source exceeds the configured size limit")
-			}
-			if baseURL == nil {
-				return nil, nil, fmt.Errorf("goheadless: resolve external script %q: page URL is unavailable", script.src)
-			}
-			reference, err := url.Parse(script.src)
-			if err != nil {
-				return nil, nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err)
-			}
-			resolved := baseURL.ResolveReference(reference)
-			resolvedScriptURL = cloneURL(resolved)
-			source, sourceURL, err = p.fetchScriptForCandidateWithLimit(execCtx, resolved, navigationSeq, budget, candidate, int64(remainingBytes))
-			if err != nil {
-				return nil, nil, fmt.Errorf("goheadless: load script %q: %w", resolved.Redacted(), err)
-			}
-		} else if baseURL != nil {
-			sourceURL = baseURL.String()
-		}
-
 		totalBytes += len(source)
-		if len(source) > maxScriptBytes || totalBytes > maxTotalScriptBytes {
-			return nil, nil, fmt.Errorf("goheadless: script source exceeds the configured size limit")
-		}
-		recordURL := resolvedScriptURL
+		recordURL := resolvedURL
 		if script.src != "" {
-			if finalURL, parseErr := url.Parse(sourceURL); parseErr == nil {
-				recordURL = finalURL
-			}
+			if finalURL, parseErr := url.Parse(sourceURL); parseErr == nil { recordURL = finalURL }
 		}
-		record := ScriptRecord{
-			SourceURL: recordURL, InlineSource: script.code,
-			Kind: ScriptKindClassic, Scheduling: script.scheduling,
-			Order: script.order, External: script.src != "",
-		}
-		executor := p.pipeline.scriptExecutor
-		if executor == nil { executor = gojaScriptExecutor{} }
-		execution := ScriptExecution{
-			Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime,
-		}
+		record := ScriptRecord{SourceURL: recordURL, InlineSource: script.code, Kind: ScriptKindClassic, Scheduling: script.scheduling, Order: script.order, External: script.src != ""}
+		execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
 		candidate.scripts = append(candidate.scripts, execution)
 		if err := executor.Execute(execCtx, execution); err != nil {
 			label := sourceURL
 			if label == "" { label = fmt.Sprintf("inline script %d", index+1) }
-			return nil, nil, fmt.Errorf("goheadless: execute %s: %w", label, err)
+			return fmt.Errorf("goheadless: execute %s: %w", label, err)
 		}
+		return nil
+	}
+	fetchAndCommit := func(script pageScript) (string, string, *url.URL, error) {
+		if baseURL == nil { return "", "", nil, fmt.Errorf("goheadless: page URL is unavailable") }
+		reference, err := url.Parse(script.src)
+		if err != nil { return "", "", nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err) }
+		resolved := baseURL.ResolveReference(reference)
+		remaining := maxTotalScriptBytes-totalBytes
+		fetched, err := p.fetchScriptResource(execCtx, resolved, candidate.budget, int64(remaining))
+		if err != nil { return "", "", nil, err }
+		source, finalURL, err := p.commitFetchedScriptResource(fetched, navigationSeq, candidate)
+		return source, finalURL, resolved, err
+	}
+
+	// Async network work starts before parser-blocking JavaScript is evaluated.
+	// Workers only fetch; callbacks, candidate writes and JS execution stay here.
+	asyncExternal := make([]pageScript, 0, len(plan.async))
+	for _, script := range plan.async { if script.src != "" { asyncExternal = append(asyncExternal, script) } }
+	type asyncResult struct { completed []completedScriptFetch; err error }
+	var asyncDone chan asyncResult
+	if len(asyncExternal) > 0 {
+		if fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher); ok && fetcher.SupportsConcurrentFetch() {
+			asyncDone = make(chan asyncResult, 1)
+			remaining := maxTotalScriptBytes-totalInlineBytes
+			go func() {
+				completed, err := p.fetchAsyncScriptResources(execCtx, asyncExternal, baseURL, candidate.budget, int64(remaining))
+				asyncDone <- asyncResult{completed: completed, err: err}
+			}()
+		}
+	}
+
+	for index, script := range plan.parserBlocking {
+		source, sourceURL := script.code, ""
+		var resolved *url.URL
+		if script.src != "" {
+			var err error
+			source, sourceURL, resolved, err = fetchAndCommit(script)
+			if err != nil { return nil, nil, fmt.Errorf("goheadless: load script %q: %w", script.src, err) }
+		} else if baseURL != nil { sourceURL = baseURL.String() }
+		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, nil, err }
+	}
+
+	if asyncDone != nil {
+		result := <-asyncDone
+		if result.err != nil { return nil, nil, fmt.Errorf("goheadless: load async scripts: %w", result.err) }
+		for index, completed := range result.completed {
+			source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
+			if err != nil { return nil, nil, fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err) }
+			resolved := completed.fetched.finalURL
+			if err := execute(completed.script, source, sourceURL, resolved, index); err != nil { return nil, nil, err }
+		}
+	} else {
+		// Legacy custom fetchers retain deterministic sequential behavior.
+		for index, script := range plan.async {
+			source, sourceURL := script.code, ""
+			var resolved *url.URL
+			if script.src != "" {
+				var err error
+				source, sourceURL, resolved, err = fetchAndCommit(script)
+				if err != nil { return nil, nil, fmt.Errorf("goheadless: load async script %q: %w", script.src, err) }
+			} else if baseURL != nil { sourceURL = baseURL.String() }
+			if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, nil, err }
+		}
+	}
+
+	for index, script := range plan.deferScripts {
+		source, sourceURL := script.code, ""
+		var resolved *url.URL
+		if script.src != "" {
+			var err error
+			source, sourceURL, resolved, err = fetchAndCommit(script)
+			if err != nil { return nil, nil, fmt.Errorf("goheadless: load deferred script %q: %w", script.src, err) }
+		} else if baseURL != nil { sourceURL = baseURL.String() }
+		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, nil, err }
 	}
 	return runtime, bridge, nil
 }
