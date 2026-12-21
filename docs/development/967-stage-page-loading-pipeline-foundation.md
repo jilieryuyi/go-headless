@@ -315,3 +315,13 @@ Test commit: `4d482b4cab3bfe44b861de166bc5373dd913fe1c`.
 - [ ] Confirm CI and execute full test/race/vet/CGO-disabled validation on the final head.
 
 Hardening commits: `292d5bf99b104238208cb2cff9b2d203a48d69b5`, `7704ea8d3b3dab452e866ccc8a39ac4bb04b3251`.
+
+
+## Progress update — aspect-ratio precision
+
+- [x] Use tolerance-based comparison for decimal aspect ratios to avoid brittle floating-point equality.
+- [x] Add decimal ratio and max-ratio boundary tests.
+- [ ] Verify formatting, full Go test suites, and all supported CI platforms once runners are available.
+
+Implementation: `a2d48f857b659b5af21990886833dfa3d5457576`.
+Tests: `8acb11fac04adec424785615648dbcb19f12ac7b`.
