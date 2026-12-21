@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"strconv"
 	"sync"
 
 	xhtml "golang.org/x/net/html"
@@ -323,36 +324,102 @@ type ResourceDiscovery struct {
 	Scripts []ScriptRecord
 }
 
-// stylesheetMediaApplies evaluates the media-type subset supported before
-// viewport feature queries are implemented. It understands media lists and
-// the "only"/"not" modifiers, but deliberately does not guess feature queries.
+// stylesheetMediaApplies retains media-type-only matching for callers without
+// viewport dimensions. Navigation uses stylesheetMediaAppliesForViewport.
 func stylesheetMediaApplies(raw string) bool {
+	return stylesheetMediaAppliesForViewport(raw, 0, 0)
+}
+
+// stylesheetMediaAppliesForViewport evaluates media lists and a bounded,
+// deterministic subset of CSS viewport features. Unknown features fail closed.
+func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 	raw = strings.ToLower(strings.TrimSpace(raw))
 	if raw == "" { return true }
 	for _, clause := range strings.Split(raw, ",") {
-		fields := strings.Fields(strings.TrimSpace(clause))
-		if len(fields) == 0 { continue }
+		clause = strings.TrimSpace(clause)
 		negated := false
-		if fields[0] == "only" {
-			fields = fields[1:]
-		} else if fields[0] == "not" {
+		fields := strings.Fields(clause)
+		if len(fields) > 0 && fields[0] == "not" {
 			negated = true
-			fields = fields[1:]
+			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
+		} else if len(fields) > 0 && fields[0] == "only" {
+			clause = strings.TrimSpace(strings.TrimPrefix(clause, fields[0]))
 		}
-		// Exactly one media-type token is supported. A trailing "and ..."
-		// denotes a feature query and remains inactive until viewport support.
-		if len(fields) != 1 { continue }
-		mediaType := fields[0]
+		if clause == "" { continue }
+		parts := strings.Split(clause, " and ")
+		mediaType := "all"
+		if len(parts) > 0 && !strings.HasPrefix(strings.TrimSpace(parts[0]), "(") {
+			mediaType = strings.TrimSpace(parts[0])
+			parts = parts[1:]
+		}
 		matches := mediaType == "all" || mediaType == "screen"
+		if matches {
+			for _, feature := range parts {
+				if !cssViewportFeatureMatches(strings.TrimSpace(feature), width, height) {
+					matches = false
+					break
+				}
+			}
+		}
 		if negated { matches = !matches }
 		if matches { return true }
 	}
 	return false
 }
 
-// DiscoverResources performs a document-order walk. It does not fetch, parse,
-// execute, or mutate the DOM. Unsupported script types remain explicit records.
+func cssViewportFeatureMatches(raw string, width, height int) bool {
+	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
+	name, value, ok := strings.Cut(strings.TrimSpace(raw[1:len(raw)-1]), ":")
+	if !ok { return false }
+	name, value = strings.TrimSpace(name), strings.TrimSpace(value)
+	if name == "orientation" {
+		if width <= 0 || height <= 0 { return false }
+		return (value == "landscape" && width >= height) || (value == "portrait" && height > width)
+	}
+	if name == "min-width" || name == "max-width" || name == "width" {
+		return cssViewportLengthMatches(value, width, name)
+	}
+	if name == "min-height" || name == "max-height" || name == "height" {
+		return cssViewportLengthMatches(value, height, name)
+	}
+	if name == "min-aspect-ratio" || name == "max-aspect-ratio" || name == "aspect-ratio" {
+		if width <= 0 || height <= 0 { return false }
+		numerator, denominator, ok := strings.Cut(value, "/")
+		if !ok { return false }
+		n, err1 := strconv.ParseFloat(strings.TrimSpace(numerator), 64)
+		d, err2 := strconv.ParseFloat(strings.TrimSpace(denominator), 64)
+		if err1 != nil || err2 != nil || n <= 0 || d <= 0 { return false }
+		actual, expected := float64(width)/float64(height), n/d
+		switch name {
+		case "min-aspect-ratio": return actual >= expected
+		case "max-aspect-ratio": return actual <= expected
+		default: return actual == expected
+		}
+	}
+	return false
+}
+
+func cssViewportLengthMatches(raw string, actual int, feature string) bool {
+	if actual <= 0 || !strings.HasSuffix(raw, "px") { return false }
+	want, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(raw, "px")), 64)
+	if err != nil || want < 0 { return false }
+	value := float64(actual)
+	switch feature {
+	case "min-width", "min-height": return value >= want
+	case "max-width", "max-height": return value <= want
+	default: return value == want
+	}
+}
+
+// DiscoverResources performs a document-order walk using media-type-only
+// matching for callers that do not supply viewport dimensions.
 func (d *Document) DiscoverResources(baseURL *url.URL) ResourceDiscovery {
+	return d.DiscoverResourcesForViewport(baseURL, 0, 0)
+}
+
+// DiscoverResourcesForViewport evaluates stylesheet media conditions against
+// the page's configured CSS viewport while preserving document-order discovery.
+func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth, viewportHeight int) ResourceDiscovery {
 	result := ResourceDiscovery{}
 	if d == nil || d.root == nil || baseURL == nil { return result }
 	order := 0
@@ -366,7 +433,7 @@ func (d *Document) DiscoverResources(baseURL *url.URL) ResourceDiscovery {
 				if hasSpaceSeparatedToken(attributeValue(node, "rel"), "stylesheet") &&
 					!hasSpaceSeparatedToken(attributeValue(node, "rel"), "alternate") &&
 					!hasAttribute(node, "disabled") &&
-					stylesheetMediaApplies(attributeValue(node, "media")) {
+					stylesheetMediaAppliesForViewport(attributeValue(node, "media"), viewportWidth, viewportHeight) {
 					if raw := strings.TrimSpace(attributeValue(node, "href")); raw != "" {
 						if resolved := resolveResourceURL(baseURL, raw); resolved != nil {
 							result.Resources = append(result.Resources, ResourceRequest{URL: resolved, Kind: ResourceKindStylesheet, Initiator: "link", Order: order, node: node})
