@@ -2885,6 +2885,9 @@ func TestPageRuntimeOwnerInterruptsActiveScriptOnCancellation(t *testing.T) {
 
 
 func TestPageRuntimeOwnerRejectsStaleGeneration(t *testing.T) {
+	if _, err := newPageRuntimeOwnerForGeneration(context.Background(), 0, nil); err == nil {
+		t.Fatal("generation zero must be rejected")
+	}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 12, nil)
 	if err != nil {
 		t.Fatalf("create generation 12 Runtime owner: %v", err)
