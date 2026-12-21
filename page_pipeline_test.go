@@ -1462,3 +1462,22 @@ func TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget(t *testi
 	if executions != 5 { t.Fatalf("script executions = %d, want 5", executions) }
 	if len(candidate.scripts) != 5 || !candidate.scripts[4].Record.External { t.Fatalf("external execution record missing: %#v", candidate.scripts) }
 }
+
+func TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted(t *testing.T) {
+	fetcher := &recordingScriptFetcher{}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}}
+	candidate, err := newNavigationCandidate(context.Background(), 4)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	var first, last *xhtml.Node
+	appendScript := func(node *xhtml.Node) { if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }; last = node }
+	for i := 0; i < 4; i++ { appendScript(newScriptTextNode(strings.Repeat("x", maxScriptBytes))) }
+	appendScript(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/external.js"}}})
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
+	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}; body.Parent = html
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	_, _, err = page.executeDocumentScripts(context.Background(), &Document{root: html}, baseURL, 4, candidate)
+	if err == nil || !strings.Contains(err.Error(), "total script source exceeds") { t.Fatalf("execution error = %v, want exhausted aggregate budget error", err) }
+	if fetcher.calls != 0 { t.Fatalf("external fetch calls = %d, want 0", fetcher.calls) }
+}
