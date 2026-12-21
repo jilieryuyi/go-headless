@@ -12477,6 +12477,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Enforce the aggregate script-source ceiling during concurrent reads using a child resource budget linked to the navigation-wide budget, including prior parser-session and inline script bytes.
 - [x] Cover simultaneous child-script and direct-navigation reservations racing for the same aggregate budget.
 - [x] Clarify the custom `ResourceFetcher` contract: enforce the per-response `maxBytes` ceiling and reserve each retained chunk before storing it; verify parent-budget rejection does not increment child usage.
+- [x] Verify the sequential async-fetch helper cancels sibling work after a budget failure and does not return until all started workers have exited.
 - [x] Add deterministic colocated regression coverage in page_pipeline_test.go.
 - [x] Add overlapping-fetch cancellation coverage and assert no late candidate resource commit.
 - [x] Add overlapping-fetch cancellation and Runtime-owner shutdown regressions; assert worker exit and absence of late candidate commits.
