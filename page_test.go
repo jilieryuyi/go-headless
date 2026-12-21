@@ -4812,7 +4812,6 @@ func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
 			ResponseRequestMetadataComplete: true,
 			Response: &http.Response{
 				Request: &http.Request{
-					Method: http.MethodGet,
 					URL: cloneURL(requestURL),
 					Header: make(http.Header),
 				},
@@ -4821,6 +4820,9 @@ func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
 		snapshot := resourceHTTPResponseSnapshot(complete)
 		if len(snapshot.Request.Header) != 0 {
 			t.Fatalf("snapshot restored headers despite complete empty response metadata: %#v", snapshot.Request.Header)
+		}
+		if snapshot.Request.Method != "" {
+			t.Fatalf("snapshot method = %q, want authoritative empty method (GET semantics)", snapshot.Request.Method)
 		}
 	})
 
@@ -4893,14 +4895,17 @@ func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 		}
 	})
 
-	t.Run("keeps explicitly complete empty response headers", func(t *testing.T) {
-		responseRequest := &http.Request{Method: http.MethodGet, URL: finalURL, Header: make(http.Header)}
+	t.Run("keeps explicitly complete empty response metadata", func(t *testing.T) {
+		responseRequest := &http.Request{URL: finalURL, Header: make(http.Header)}
 		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest}, true)
 		if len(got.Header) != 0 {
 			t.Fatalf("observer headers = %#v, want intentionally empty complete response metadata", got.Header)
 		}
-		if len(responseRequest.Header) != 0 {
-			t.Fatal("observer normalization mutated complete response request headers")
+		if got.Method != "" {
+			t.Fatalf("observer method = %q, want authoritative empty method (GET semantics)", got.Method)
+		}
+		if len(responseRequest.Header) != 0 || responseRequest.Method != "" {
+			t.Fatal("observer normalization mutated complete response request metadata")
 		}
 	})
 
