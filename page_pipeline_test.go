@@ -409,3 +409,32 @@ func TestDiscoverResourcesHonorsBasicStylesheetActivation(t *testing.T) {
 		}
 	}
 }
+
+
+// TestCSSStylesheetProcessorExtractsImportPrelude verifies quoted and url()
+// imports are exposed without performing network I/O and only from the prelude.
+func TestCSSStylesheetProcessorExtractsImportPrelude(t *testing.T) {
+	href, err := url.Parse("https://example.test/css/main.css")
+	if err != nil { t.Fatal(err) }
+	source := `@charset "UTF-8";
+@import "theme/base.css" screen;
+@import url("../shared/colors.css") all;
+@import url("print.css") print;
+.target { color: red; }
+@import "late.css";`
+	model, err := (cssStylesheetProcessor{}).ParseStylesheet(context.Background(), source, href)
+	if err != nil { t.Fatalf("ParseStylesheet: %v", err) }
+	if model == nil { t.Fatal("ParseStylesheet returned nil model") }
+	if len(model.Imports) != 3 { t.Fatalf("imports = %#v, want 3 entries", model.Imports) }
+	want := []CSSImport{
+		{URL: "theme/base.css", Media: "screen"},
+		{URL: "../shared/colors.css", Media: "all"},
+		{URL: "print.css", Media: "print"},
+	}
+	if !reflect.DeepEqual(model.Imports, want) {
+		t.Fatalf("imports = %#v, want %#v", model.Imports, want)
+	}
+	if got := model.Source; got != source {
+		t.Fatalf("processor changed stylesheet source: %q", got)
+	}
+}
