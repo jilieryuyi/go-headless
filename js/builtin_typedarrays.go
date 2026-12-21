@@ -68,7 +68,11 @@ func (ctx *typedArraySortCtx) Swap(i, j int) {
 		return
 	}
 	offset := ctx.ta.offset
-	ctx.ta.typedArray.swap(offset+i, offset+j)
+	if ctx.ta.viewedArrayBuf.sharedData != nil {
+		ctx.ta.swapSharedElements(i, j)
+	} else {
+		ctx.ta.typedArray.swap(offset+i, offset+j)
+	}
 }
 
 func allocByteSlice(size int) (b []byte) {
@@ -985,7 +989,11 @@ func (r *Runtime) typedArrayProto_reverse(call FunctionCall) Value {
 		middle := l / 2
 		for lower := 0; lower != middle; lower++ {
 			upper := l - lower - 1
-			ta.typedArray.swap(ta.offset+lower, ta.offset+upper)
+			if ta.viewedArrayBuf.sharedData != nil {
+				ta.swapSharedElements(lower, upper)
+			} else {
+				ta.typedArray.swap(ta.offset+lower, ta.offset+upper)
+			}
 		}
 
 		return call.This

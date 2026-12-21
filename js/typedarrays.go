@@ -867,6 +867,27 @@ func (a *typedArrayObject) setSharedElement(idx int, value Value) {
 	}
 }
 
+// swapSharedElements exchanges two elements using bounded byte copies. It is
+// intentionally used only on shared stores; ordinary ArrayBuffers retain the
+// typed-slice implementation.
+func (a *typedArrayObject) swapSharedElements(i, j int) {
+	if i == j {
+		return
+	}
+	var left, right [8]byte
+	size := a.elemSize
+	leftBytes, rightBytes := left[:size], right[:size]
+	leftOffset, rightOffset := (a.offset+i)*size, (a.offset+j)*size
+	if !a.viewedArrayBuf.readBytes(leftOffset, leftBytes) ||
+		!a.viewedArrayBuf.readBytes(rightOffset, rightBytes) {
+		panic("TypedArray access out of bounds")
+	}
+	if !a.viewedArrayBuf.writeBytes(leftOffset, rightBytes) ||
+		!a.viewedArrayBuf.writeBytes(rightOffset, leftBytes) {
+		panic("TypedArray access out of bounds")
+	}
+}
+
 func (a *typedArrayObject) _getIdx(idx int) Value {
 	if 0 <= idx && idx < a.length {
 		if !a.viewedArrayBuf.ensureNotDetached(false) {

@@ -737,3 +737,25 @@ func TestSharedTypedArrayIndexedAccess(t *testing.T) {
 		offset += tc.size
 	}
 }
+
+
+func TestSharedTypedArraySwapElements(t *testing.T) {
+	store, err := newSharedByteStore(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf := &arrayBufferObject{sharedData: store}
+	if !buf.writeBytes(0, []byte{1, 2, 3, 4, 5, 6, 7, 8}) {
+		t.Fatal("initial write failed")
+	}
+	ta := &typedArrayObject{viewedArrayBuf: buf, offset: 1, elemSize: 2}
+	ta.swapSharedElements(0, 2)
+	got := make([]byte, 8)
+	if !buf.readBytes(0, got) {
+		t.Fatal("read failed")
+	}
+	want := []byte{1, 2, 5, 6, 3, 4, 7, 8}
+	if !bytes.Equal(got, want) {
+		t.Fatalf("swapped bytes = %v, want %v", got, want)
+	}
+}

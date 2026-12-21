@@ -8841,3 +8841,16 @@ This is a deliberately incomplete migration step: the new field is not yet popul
 - [x] Add focused tests for integer and floating-point shared TypedArray indexed round trips in the existing test file.
 - [ ] Migrate sort/swap and other TypedArray algorithms that still call unsafe typed-slice methods.
 - [ ] Migrate direct backing-slice bulk operations, DataView/TypedArray exports, and Go aliases.
+
+
+# Stage 945d — Route shared TypedArray swaps through backing-store copies
+
+**Status: shared-store sort/reverse swap callbacks no longer call typed-slice unsafe swap; ordering comparisons and bulk algorithms remain pending.**
+
+- [x] Add a bounded byte-copy swap helper for shared TypedArray elements.
+- [x] Route TypedArray sort's Swap callback through the helper for shared storage.
+- [x] Route TypedArray reverse through the helper for shared storage.
+- [x] Add focused byte-order-preserving swap coverage in the existing typedarrays test file.
+- [ ] Migrate default sort ordering comparisons away from typed-slice unsafe reads.
+- [ ] Migrate bulk operations (set/copyWithin/slice/fill/map/filter/etc.) and raw comparisons.
+- [ ] Migrate exports and prevent mutable backing-slice aliases.
