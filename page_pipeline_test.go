@@ -2553,3 +2553,33 @@ func TestComputedStyleHonorsExplicitlySkippedInlineStylesheet(t *testing.T) {
 		t.Fatalf("color = %q, want initial black because print stylesheet is inactive", color)
 	}
 }
+
+
+func TestBrowserEventLoopRuntimeNotifierWakesNavigationOwner(t *testing.T) {
+	var loop browserEventLoop
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+
+	notified := make(chan struct{})
+	go func() {
+		loop.notifyRuntimeJobs()
+		close(notified)
+	}()
+	<-notified
+
+	if err := loop.waitForRuntimeJobs(ctx); err != nil {
+		t.Fatalf("wait for runtime notification: %v", err)
+	}
+}
+
+func TestBrowserEventLoopRuntimeNotifierCoalescesSignals(t *testing.T) {
+	var loop browserEventLoop
+	loop.notifyRuntimeJobs()
+	loop.notifyRuntimeJobs()
+
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if err := loop.waitForRuntimeJobs(ctx); err != nil {
+		t.Fatalf("consume coalesced runtime notification: %v", err)
+	}
+}
