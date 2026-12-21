@@ -5709,3 +5709,20 @@ func TestCloneCertificateSnapshotSyntheticKeyUsages(t *testing.T) {
 		}
 	}
 }
+
+// Stage 1074: synthetic certificate distinguished names must be independent.
+func TestCloneCertificateSnapshotSyntheticNames(t *testing.T) {
+	source := &x509.Certificate{
+		Subject: pkix.Name{Organization: []string{"subject"}},
+		Issuer: pkix.Name{Country: []string{"issuer"}},
+	}
+	first := cloneCertificateSnapshot(source)
+	second := cloneCertificateSnapshot(source)
+	first.Subject.Organization[0] = "changed"
+	first.Issuer.Country[0] = "changed"
+	for _, cert := range []*x509.Certificate{source, second} {
+		if cert.Subject.Organization[0] != "subject" || cert.Issuer.Country[0] != "issuer" {
+			t.Fatal("synthetic certificate names alias another snapshot")
+		}
+	}
+}
