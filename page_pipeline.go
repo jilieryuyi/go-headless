@@ -249,6 +249,20 @@ type ResourceFetcher interface {
 	Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
 }
 
+// ConcurrentResourceFetcher is an explicit opt-in for bounded parallel fetches.
+// Implementations must make concurrent Fetch calls safe; ordinary ResourceFetcher
+// implementations remain sequential by default.
+type ConcurrentResourceFetcher interface {
+	ResourceFetcher
+	SupportsConcurrentFetch() bool
+}
+
+// HTTPResourceLoader uses net/http's concurrency-safe Client and opts into
+// bounded parallel resource fetches.
+func (l *HTTPResourceLoader) SupportsConcurrentFetch() bool {
+	return l != nil && l.Client != nil
+}
+
 // ResourceBudget accounts for aggregate bytes across one navigation. It is
 // safe for concurrent fetches; a failed read does not refund consumed bytes.
 type ResourceBudget struct {
