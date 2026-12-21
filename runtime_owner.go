@@ -96,6 +96,19 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 		case <-o.stop:
 			return
 		case <-o.wake:
+			wakeCtx, cancelWake := context.WithTimeout(ctx, scriptExecutionLimit)
+			wakeFinished := make(chan struct{})
+			wakeWatcherFinished := make(chan struct{})
+			go func() {
+				defer close(wakeWatcherFinished)
+				select {
+				case <-wakeCtx.Done():
+					runtime.Interrupt(wakeCtx.Err())
+				case <-o.stop:
+					runtime.Interrupt(errPageRuntimeOwnerClosed)
+				case <-wakeFinished:
+				}
+			}()
 			o.executing.Store(true)
 			if o.wakeHandler != nil {
 				o.wakeHandler(runtime)
@@ -103,6 +116,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 				runtime.RunJobs()
 			}
 			o.executing.Store(false)
+			close(wakeFinished)
+			<-wakeWatcherFinished
+			cancelWake()
+			runtime.ClearInterrupt()
 		case request := <-o.requests:
 			select {
 			case <-o.stop:
