@@ -297,3 +297,15 @@ Regression-test commit: `4a46bb0cccc4a189eb991652210491fd01e4f37a`.
 - [ ] Confirm exact-head CI on Ubuntu, macOS, and Windows; resolve failures and continue development.
 
 Implementation commits: `e6b61c08311c5d64b663a4d3abd0e0cf63400b9b`, `080c3c8c6dc05eedfa9b75473f29dcfad2b293f3`, `2dbdad5e681a6dcac3c635c79e5677ef259c94be`.
+
+
+### Stage 945r follow-up — BigInt shared TypedArray search coverage
+
+- [x] Extend shared raw-element search regression coverage to `BigInt64Array` with a non-zero byte offset.
+- [x] Verify `includes()`, `indexOf()`, and `lastIndexOf()` for positive matches, negative BigInt values, and misses.
+- [x] Keep all related tests in the existing `js/builtin_typedarrays_test.go` module test file.
+- [x] Audit remaining direct TypedArray backing-slice accesses in builtins: remaining direct source reads are confined to ordinary-buffer fast paths; shared branches use `readBytes`, indexed getters, or shared element helpers.
+- [ ] Run focused Uint32/BigInt64 search tests, full `CGO_ENABLED=0 go test ./...`, race tests, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Confirm exact-head Actions on Ubuntu, macOS, and Windows; repair failures without halting feature work.
+
+Regression-test commit: `d3d0a681402aea1e8e41c8dcadb9112ae44ffe75`.
