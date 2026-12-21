@@ -12496,3 +12496,16 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Complete exact-head Go test/race/vet and CI verification; parser-blocking navigation recovery, DOMContentLoaded/window load, async/defer recovery, async navigation cancellation/worker cancellation, Runtime Owner shutdown, async load-event waiting, event semantics including throwing-listener isolation, and aggregate budget classification regressions are now present.
 - [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Ubuntu/macOS/Windows CI; repair failures and continue.
 - Detailed record: [1008-stage-script-failure-isolation-and-error-events.md](development/1008-stage-script-failure-isolation-and-error-events.md).
+
+
+## JavaScript runtime package build repair (2026-12-21)
+
+**Status: SOURCE FIXES COMMITTED; EXACT-HEAD CI VALIDATION PENDING**
+
+- [x] Pass the notifying Runtime into `sharedByteStore.notifyAt`, preserving the runtime-aware completion path for `Atomics.notify`.
+- [x] Remove the stale `unsafe` import from `builtin_typedarrays.go`.
+- [x] Keep `TypedArray.prototype.copyWithin` element counts in `int`, avoiding mixed `int`/`int64` operands and preserving byte-count indexing.
+- [x] Reuse the existing colocated TypedArray and Atomics regression suites; no new test files added.
+- [ ] Verify `go test ./js`, `go test ./...`, race, vet, and exact-head Ubuntu/macOS/Windows CI; fix any follow-up failures.
+- Fix commits: `84e8fae` (`Atomics.notify` Runtime argument), `eed68e2` (TypedArray copyWithin types and stale import).
+- User reported compile output from module revision `5d304b77a594`; consume a revision containing these fixes (latest `main`) after CI validation.
