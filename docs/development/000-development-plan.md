@@ -10378,3 +10378,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1060-stage-request-body-isolation-across-observers.md](1060-stage-request-body-isolation-across-observers.md).
+
+
+### Stage 1061 — Close observer-owned request and response bodies
+
+- [x] Close OnRequest response-body snapshots after callback completion, including panic paths.
+- [x] Close replayable request-body snapshots without closing non-replayable caller-owned streams.
+- [x] Close independent request snapshots passed to OnRequestError callbacks.
+- [x] Add lifecycle regression coverage to existing `page_test.go`.
+- [ ] Run focused tests, race detector, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1061-observer-body-lifecycle-cleanup.md](1061-observer-body-lifecycle-cleanup.md).
