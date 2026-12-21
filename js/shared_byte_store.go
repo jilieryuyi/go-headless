@@ -12,7 +12,6 @@ import (
 // instances cannot race through an escaped []byte alias.
 type sharedWaitKey struct {
 	offset int
-	size   int
 }
 
 type sharedWaiter struct {
@@ -135,7 +134,7 @@ func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected u
 		return nil, false, true
 	}
 	waiter := &sharedWaiter{ready: make(chan struct{})}
-	key := sharedWaitKey{offset: offset, size: size}
+	key := sharedWaitKey{offset: offset}
 	if s.waiters == nil {
 		s.waiters = make(map[sharedWaitKey][]*sharedWaiter)
 	}
