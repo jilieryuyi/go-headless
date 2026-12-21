@@ -83,6 +83,7 @@ const (
 	ResourceKindDocument ResourceKind = iota
 	ResourceKindStylesheet
 	ResourceKindClassicScript
+	ResourceKindModuleScript
 	ResourceKindImage
 	ResourceKindFont
 	ResourceKindMedia
@@ -93,6 +94,7 @@ func (k ResourceKind) String() string {
 	case ResourceKindDocument: return "document"
 	case ResourceKindStylesheet: return "stylesheet"
 	case ResourceKindClassicScript: return "classic-script"
+	case ResourceKindModuleScript: return "module-script"
 	case ResourceKindImage: return "image"
 	case ResourceKindFont: return "font"
 	case ResourceKindMedia: return "media"
@@ -312,8 +314,13 @@ func (d *Document) DiscoverResources(baseURL *url.URL) ResourceDiscovery {
 				if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
 					record.External = true
 					record.SourceURL = resolveResourceURL(baseURL, raw)
-					if record.SourceURL != nil && record.Kind == ScriptKindClassic {
-						result.Resources = append(result.Resources, ResourceRequest{URL: cloneURL(record.SourceURL), Kind: ResourceKindClassicScript, Initiator: "script", Order: order})
+					if record.SourceURL != nil {
+						switch record.Kind {
+						case ScriptKindClassic:
+							result.Resources = append(result.Resources, ResourceRequest{URL: cloneURL(record.SourceURL), Kind: ResourceKindClassicScript, Initiator: "script", Order: order})
+						case ScriptKindModule:
+							result.Resources = append(result.Resources, ResourceRequest{URL: cloneURL(record.SourceURL), Kind: ResourceKindModuleScript, Initiator: "script", Order: order})
+						}
 					}
 				} else {
 					var source strings.Builder
