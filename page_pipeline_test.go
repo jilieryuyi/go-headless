@@ -1873,12 +1873,16 @@ func TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses(t *te
 		time.Sleep(time.Millisecond)
 	}
 
+	// Publish shutdown before releasing the in-flight owner callback. This
+	// removes the race where the owner could apply a queued completion just
+	// before the close goroutine was scheduled.
+	owner.stopOnce.Do(func() { close(owner.stop) })
+	close(releaseOwner)
 	closeOwnerDone := make(chan struct{})
 	go func() {
 		owner.close()
 		close(closeOwnerDone)
 	}()
-	close(releaseOwner)
 	select {
 	case <-closeOwnerDone:
 	case <-time.After(time.Second):
