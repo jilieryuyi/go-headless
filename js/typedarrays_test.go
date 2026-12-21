@@ -1876,12 +1876,15 @@ func TestSharedDataViewNumericAccessUsesBackingStore(t *testing.T) {
 		t.Fatal(err)
 	}
 	result, err := vm.RunString(`(() => {
+		const bytes = new Uint8Array(sharedDataView.buffer);
 		sharedDataView.setUint32(0, 0x12345678, false);
 		sharedDataView.setUint32(4, 0x90abcdef, true);
-		return sharedDataView.getUint32(0, false) === 0x12345678 &&
-			sharedDataView.getUint32(4, true) === 0x90abcdef &&
-			sharedDataView.getUint8(0) === 0x12 &&
-			sharedDataView.getUint8(4) === 0xef;
+		if (sharedDataView.getUint32(0, false) !== 0x12345678 ||
+			sharedDataView.getUint32(4, true) !== 0x90abcdef ||
+			bytes[2] !== 0x12 || bytes[6] !== 0xef) return false;
+		bytes.set([0x89, 0xab, 0xcd, 0xef], 2);
+		return sharedDataView.getUint32(0, false) === 0x89abcdef &&
+			sharedDataView.getUint8(0) === 0x89;
 	})()`)
 	if err != nil {
 		t.Fatal(err)
