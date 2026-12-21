@@ -10810,3 +10810,13 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Investigate rejectionhandled dispatch during unhandledrejection.
 - [ ] Investigate shared DataView, typed-array offsets, species, constructor and Atomics.waitAsync failures.
 - [ ] Run full suite and CI on current main; do not mark complete until verified.
+
+### Stage 1103 — Regression follow-up
+
+**Status: IN PROGRESS; validation pending.**
+
+- [x] Fix shared typed-array swap test expected bytes (b4a6034).
+- [x] Fix pending-to-reported rejection transition before event dispatch (34fcadd).
+- [x] Align exhausted script source budget test with returned error (ab4df1d).
+- [ ] Investigate HTTP 404 script handling and remaining shared buffer / Atomics failures.
+- [ ] Run full suite and verify CI on main.
