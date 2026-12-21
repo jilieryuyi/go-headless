@@ -10422,3 +10422,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1064-reentrant-error-dispatch-cleanup.md](1064-reentrant-error-dispatch-cleanup.md).
+
+### Stage 1065 — Stop error-observer dispatch after a handler panic
+
+- [x] Add a colocated regression proving an OnRequestError panic propagates unchanged and prevents later error handlers from running.
+- [x] Verify the panicking handler receives an independent replayable request body.
+- [x] Verify request snapshots are closed on the error-handler panic path while the original request body remains caller-owned.
+- [x] Reuse page_test.go; no new test file.
+- [ ] Run focused observer lifecycle and panic-dispatch tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: tracked in this development plan and docs/roadmap.md to avoid a redundant stage document.
