@@ -1503,6 +1503,9 @@ func (b *jsDOMBridge) installAbortController() error {
 		return goja.Undefined()
 	}), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil { return err }
 	if err := controllerPrototype.Set("abort", func(call goja.FunctionCall) goja.Value {
+		// A retained controller may outlive its Page bridge. Treat abort as a
+		// harmless no-op after teardown, just like dispatchEvent on closed targets.
+		if b.closed { return goja.Undefined() }
 		controller, ok := call.This.(*goja.Object)
 		if !ok { panic(rt.NewTypeError("AbortController.abort called on incompatible receiver")) }
 		signal := b.abortControllerSignals[controller]
