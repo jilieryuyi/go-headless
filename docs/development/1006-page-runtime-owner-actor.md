@@ -754,7 +754,7 @@ Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` an
 ### 1006.7h follow-up — document readiness and lifecycle event dispatch (2026-12-21)
 
 - [x] Store document readiness state on the Runtime-owned DOM bridge and expose it as a getter.
-- [x] Dispatch `readystatechange` then `DOMContentLoaded` on document after script scheduling completes.
+- [x] Transition document to `interactive` and dispatch `readystatechange` before defer scripts; dispatch `DOMContentLoaded` after defer scripts.
 - [x] Dispatch `readystatechange` then `load` on window after navigation commit.
 - [x] Execute listeners and their microtask checkpoint through the same generation-bound Runtime owner.
 - [x] Add a colocated integration regression asserting initial `loading`, lifecycle target/state/order, and the microtask boundary before window `load`.
