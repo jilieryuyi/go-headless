@@ -6,7 +6,7 @@
 
 ## Finding
 
-The current navigation loop drains completed external async-script fetches at safe Runtime-owner boundaries between parser-blocking and defer script tasks. However, fetching an external parser-blocking/defer script is still synchronous on the navigation goroutine. While that fetch is pending, already-completed async scripts cannot be committed and executed. The current implementation therefore provides DOMContentLoaded independence from pending async fetches, but not prompt async task execution during every blocking resource wait.
+The navigation loop now pumps completed external async-script fetches while both parser-blocking and defer script resources are pending. Fetch workers return fetched-resource snapshots; candidate commits and script execution remain on the navigation/Runtime-owner path. Cancellation and Runtime-owner shutdown cancel and join the required fetch worker before the navigation path exits.
 
 ## Scope and acceptance criteria
 
@@ -14,7 +14,7 @@ The current navigation loop drains completed external async-script fetches at sa
 - [x] Keep candidate resource commits and script execution on the navigation path; required-fetch workers return Go-owned fetched-resource snapshots only.
 - [x] Preserve parser-blocking and defer ordering; async scripts execute in fetch-completion order at safe checkpoints and never interrupt an executing script.
 - [x] Reuse the existing fetch context, candidate budget, bounded async worker pool, and Runtime-owner shutdown checks; cancellation now cancels and joins the required fetch worker.
-- [x] Add a colocated cancellation regression with required and async fetches overlapping; verify prompt cancellation, joined fetches, and no late candidate resource commit. Runtime-owner shutdown stress coverage remains pending.
+- [x] Add a colocated cancellation regression with required and async fetches overlapping; verify prompt cancellation, joined fetches, and no late candidate resource commit. Runtime-owner shutdown is covered by a colocated overlapping-fetch regression.
 - [x] Add deterministic regression coverage to the existing page_pipeline_test.go; no new test file created.
 - [ ] Verify focused tests, CGO_ENABLED=0 go test ./..., race tests, CGO_ENABLED=0 go vet ./..., and exact-head Linux/macOS/Windows CI. Repair failures and continue.
 
