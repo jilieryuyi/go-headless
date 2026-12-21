@@ -10400,3 +10400,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1062-error-observer-panic-cleanup.md](1062-error-observer-panic-cleanup.md).
+
+
+### Stage 1063 — Isolate request bodies across error observers
+
+- [x] Add colocated coverage for multiple OnRequestError handlers using independent replayable request-body readers.
+- [x] Verify the first handler can read and close its body without affecting the next handler.
+- [x] Verify observer-owned request snapshots are released after dispatch.
+- [ ] Run focused tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1063-error-observer-request-body-isolation.md](1063-error-observer-request-body-isolation.md).
