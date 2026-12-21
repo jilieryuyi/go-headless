@@ -1869,3 +1869,52 @@ func TestAtomicsWaitCanBeInterrupted(t *testing.T) {
 	}
 }
 
+
+
+func TestSharedByteStoreNotifyCountPreservesFIFO(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	waiters := make([]*sharedWaiter, 3)
+	for i := range waiters {
+		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0)
+		if !ok || !equal {
+			t.Fatalf("register waiter %d: equal=%v ok=%v", i, equal, ok)
+		}
+		waiters[i] = waiter
+	}
+
+	if got := store.notifyAt(0, 4, 0); got != 0 {
+		t.Fatalf("zero-count notify = %d, want 0", got)
+	}
+	if got := store.notifyAt(0, 4, 1); got != 1 {
+		t.Fatalf("first notify = %d, want 1", got)
+	}
+	select {
+	case <-waiters[0].ready:
+	default:
+		t.Fatal("first registered waiter was not notified first")
+	}
+	for i := 1; i < len(waiters); i++ {
+		select {
+		case <-waiters[i].ready:
+			t.Fatalf("waiter %d was notified before its FIFO turn", i)
+		default:
+		}
+	}
+
+	if got := store.notifyAt(0, 4, 2); got != 2 {
+		t.Fatalf("notify remaining waiters = %d, want 2", got)
+	}
+	for i, waiter := range waiters[1:] {
+		select {
+		case <-waiter.ready:
+		default:
+			t.Fatalf("waiter %d was not notified", i+1)
+		}
+	}
+	if got := store.waiterCountAt(0, 4); got != 0 {
+		t.Fatalf("remaining waiter count = %d, want 0", got)
+	}
+}
