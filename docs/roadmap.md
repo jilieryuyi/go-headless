@@ -12487,11 +12487,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - Detailed record: [1007-stage-async-completion-pumping-during-blocking-waits.md](development/1007-stage-async-completion-pumping-during-blocking-waits.md).
 
 ### Stage 1008 — Script failure isolation and element error events
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED**
+**Status: IMPLEMENTATION IN PROGRESS; FULL VERIFICATION PENDING**
 
-- [ ] Separate recoverable classic-script fetch/execution failures from navigation-fatal cancellation, shutdown, budget, and candidate-integrity errors.
-- [ ] Dispatch non-bubbling `error` events on affected script elements and continue independent scripts in parser/defer/async scheduling order.
-- [ ] Ensure async worker accounting/joining and DOMContentLoaded/window load progression remain correct when one async script fails.
-- [ ] Add colocated regressions to `page_pipeline_test.go`; do not create another test file.
+- [x] Separate recoverable classic-script fetch/execution failures from navigation-fatal cancellation, shutdown, budget, and scheduler-invariant errors.
+- [x] Dispatch non-bubbling `error` events on affected script elements and continue parser/defer/async scheduling after recoverable failures.
+- [x] Continue async sibling fetches after ordinary failures and settle each delivered completion exactly once; fatal exits retain worker cancellation/joining.
+- [ ] Complete colocated regressions in `page_pipeline_test.go`, especially defer-fetch failure and fatal cancellation/budget end-to-end cases.
 - [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Ubuntu/macOS/Windows CI; repair failures and continue.
+- Detailed record: [1008-stage-script-failure-isolation-and-error-events.md](development/1008-stage-script-failure-isolation-and-error-events.md).
 - Detailed record: [1008-stage-script-failure-isolation-and-error-events.md](development/1008-stage-script-failure-isolation-and-error-events.md).
