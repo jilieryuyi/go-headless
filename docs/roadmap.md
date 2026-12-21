@@ -12093,7 +12093,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 - [x] Use the repository-local JavaScript engine consistently; do not reintroduce the removed external Goja module.
 - [x] Connect the runtime's Promise job queue to the navigation event-loop microtask checkpoint.
-- [x] Expose `queueMicrotask(callback)` through Promise reactions so Promise jobs and nested microtasks share FIFO ordering.
+- [x] Expose `queueMicrotask(callback)` as a native Runtime job sharing FIFO ordering with Promise reactions (corrected in Stage 1005; callback exceptions are not Promise rejections).
 - [x] Install the binding in persistent parser sessions and ordinary document script execution.
 - [x] Add colocated tests for Promise/queueMicrotask ordering, nested jobs, and invalid callback arguments.
 - [ ] Add Promise rejection reporting and run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
@@ -12129,7 +12129,8 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add cancellation, error propagation, closed-queue checks, and a microtask starvation guard.
 - [x] Route resumable parser-blocking script execution through event-loop tasks.
 - [x] Add queue and parser-session regression tests in `page_pipeline_test.go`.
-- [ ] Connect Goja Promise/queueMicrotask hooks and async resource completion dispatch; then run full validation and CI.
+- [x] Connect local Runtime Promise/queueMicrotask jobs and async resource completion dispatch (Stages 1001–1005).
+- [ ] Complete persistent Runtime owner/pump integration and full validation/CI.
 - Detailed record: [999-browser-event-loop-foundation.md](development/999-browser-event-loop-foundation.md).
 
 ### Stage 998 — Inline classic-script parser semantics
