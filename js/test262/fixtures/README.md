@@ -15,6 +15,7 @@ These are a deliberately small set of upstream source fixtures used to smoke-tes
 | --- | --- | --- |
 | `test/built-ins/Error/name.js` | `Error.prototype.name` | PASS |
 | `test/built-ins/Array/prototype/includes/samevaluezero.js` | `Array.prototype.includes` SameValueZero search | PASS |
+| `test/built-ins/Atomics/store/expected-return-value-negative-zero.js` | Atomics.store ToInteger normalization of -0 | PASS |
 | `test/built-ins/Atomics/waitAsync/negative-timeout.js` | Async immediate negative timeout | PASS |
 | `test/built-ins/Atomics/waitAsync/undefined-for-timeout.js` | Undefined/NaN-like timeout conversion and same-agent notify completion | PASS |
 | `test/built-ins/Atomics/waitAsync/value-not-equal.js` | Immediate not-equal result | PASS |
