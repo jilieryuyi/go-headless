@@ -218,3 +218,12 @@ Regression test commits: `4475ecc5df53bf954c1f1da9c75ffe0abc9a80ee`, `7cafa50462
 
 Implementation commit: `b2d3ae719574940bff79d092c668d733be289012`.
 Regression test commit: `bd0a16d374bde7a8af5dae95abbe131bbe3439cd`.
+
+
+### 1006.7b test harness correction (2026-12-21)
+
+- [x] Install the browser event-loop bindings in each newly added DOM rejection-event test so Goja's Promise rejection tracker is actually connected; DOM bridge installation alone does not install the Promise tracker.
+- [x] Keep the tests in `page_pipeline_test.go`.
+- [ ] Confirm the corrected tests by exact-head CI and local test execution when available.
+
+Test correction commit: `1dc8146f9ac72e89748ae081dd86141dff0f4c03`.
