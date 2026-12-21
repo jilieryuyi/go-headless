@@ -10525,3 +10525,12 @@ Test: 471ae3cd0f8bc9f4fbe54c753b73415a4a6479d8. Existing implementation unchange
 - [ ] Verify exact-head CI across platforms.
 
 Test: ed519a994efa1e118743e6cdfb9f6f8643f4cbfc. Existing implementation unchanged.
+
+## Stage 886 — Stable Test262 suite ordering and counts
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify sorted results, final status counts, and preservation of caller input order in the existing executor test file.
+- [ ] Verify exact-head CI across platforms.
+
+Test: 97cb36bb727114ac44799ee154bb2b3d7bcdd2d4. Existing implementation unchanged.
