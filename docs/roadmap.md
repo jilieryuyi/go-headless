@@ -12073,7 +12073,8 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Define request/response, cancellation, callback reentrancy, lock ordering, and API compatibility constraints.
 - [x] Add an isolated owner goroutine that creates its Runtime internally, serializes requests, and drains async jobs after notifier wakeups.
 - [x] Add colocated owner request-order, async-wakeup, cancellation, close, and active-script interruption/reuse regressions.
-- [ ] Add generation/stale-request handling.
+- [x] Bind owner requests to immutable non-zero generations and reject stale generations before execution.
+- [x] Interrupt active scripts on owner-context cancellation and explicit close.
 - [ ] Migrate parser execution, navigation commit, and Page.Eval to the owner in incremental slices.
 - Detailed record: [1006-page-runtime-owner-actor.md](development/1006-page-runtime-owner-actor.md).
 
