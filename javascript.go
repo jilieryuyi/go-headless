@@ -899,7 +899,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher); ok && fetcher.SupportsConcurrentFetch() {
 			remaining := maxTotalScriptBytes-totalInlineBytes
 			var startErr error
-			asyncResults, asyncDone, startErr = p.startAsyncScriptResourceFetches(execCtx, asyncExternal, baseURL, candidate.budget, int64(remaining))
+			asyncResults, asyncDone, startErr = p.startAsyncScriptResourceFetches(execCtx, parserSession.owner, asyncExternal, baseURL, candidate.budget, int64(remaining))
 			if startErr != nil { return nil, startErr }
 		}
 	}
@@ -995,9 +995,10 @@ type completedScriptFetch struct {
 // startAsyncScriptResourceFetches streams each completed fetch through a bounded
 // channel. The caller drains the channel on the navigation goroutine and is
 // therefore the only code that commits resources or touches the JS runtime.
-func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, scripts []pageScript, baseURL *url.URL, budget *ResourceBudget, remainingBytes int64) (<-chan completedScriptFetch, <-chan error, error) {
+func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageRuntimeOwner, scripts []pageScript, baseURL *url.URL, budget *ResourceBudget, remainingBytes int64) (<-chan completedScriptFetch, <-chan error, error) {
 	if ctx == nil { return nil, nil, fmt.Errorf("goheadless: async script fetch context must not be nil") }
 	if err := ctx.Err(); err != nil { return nil, nil, err }
+	if owner == nil { return nil, nil, errPageRuntimeOwnerClosed }
 	fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher)
 	if !ok || !fetcher.SupportsConcurrentFetch() { return nil, nil, fmt.Errorf("goheadless: resource fetcher does not opt in to concurrent fetches") }
 	if baseURL == nil { return nil, nil, fmt.Errorf("goheadless: resolve async script: page URL is unavailable") }
@@ -1019,6 +1020,7 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, scripts []pa
 	fetchCtx, cancel := context.WithCancel(ctx)
 	var sourceBudgetMu sync.Mutex
 	var reservedSourceBytes int64
+	var completionID atomic.Uint64
 	var workers sync.WaitGroup
 	for worker := 0; worker < workerCount; worker++ {
 		workers.Add(1)
@@ -1038,7 +1040,21 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, scripts []pa
 						} else { reservedSourceBytes += bodyBytes }
 						sourceBudgetMu.Unlock()
 					}
-					results <- completedScriptFetch{script: job.script, fetched: fetched, completedAt: completedAt, err: err}
+					completed := completedScriptFetch{script: job.script, fetched: fetched, completedAt: completedAt, err: err}
+					id := completionID.Add(1)
+					completion := pageRuntimeHostCompletion{
+						generation: owner.generation, id: id, kind: "async-script-resource",
+						apply: func(_ *goja.Runtime, _ any, completionErr error) {
+							if completionErr != nil { completed.err = completionErr }
+							results <- completed
+						},
+					}
+					if enqueueErr := owner.enqueueHostCompletion(completion); enqueueErr != nil {
+						completed.err = enqueueErr
+						results <- completed
+						cancel()
+						return
+					}
 					if err != nil { cancel(); return }
 				}
 			}
