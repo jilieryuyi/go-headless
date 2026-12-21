@@ -9526,7 +9526,8 @@ Regression commits: `061d2359096f`, `65a41cd4cce0` (shutdown ordering made deter
 ## Next increments
 
 - [x] Exercise a fatal async resource-budget failure through the complete navigation scheduler; verify navigation aborts, a sibling fetch is canceled, and no external script/resource is committed.
-- Audit whether the async coordinator's terminal `done` result should distinguish internal worker cancellation from parent navigation cancellation; preserve the existing recoverable per-script failure behavior.
+- [x] Audit the async coordinator's terminal `done` result: it reports only parent navigation cancellation; internal pool cancellation is represented by the fatal job result on the streaming channel.
+- [x] Confirm ordinary per-script network failures remain recoverable: `TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure` dispatches one error event and still executes the successful sibling.
 
 
 # Stage 1014 — Fatal async resource-budget propagation
@@ -9547,4 +9548,31 @@ Regression commit: `cb6e17b77f85`.
 ## Next increments
 
 - Audit the async coordinator's `done` channel contract: distinguish parent navigation cancellation from internal pool cancellation without masking the actual fatal result delivered for a script.
-- Add a regression proving ordinary per-script network/HTTP errors remain recoverable while fatal budget errors abort navigation.
+- [x] Existing paired regressions cover recoverable network/HTTP failures and fatal budget failures; keep them adjacent to the async pipeline tests.
+
+
+# Stage 1015 — Async coordinator terminal-result contract
+
+**Status: audit documented and contract clarified in code/tests; validation pending.**
+
+## Findings
+
+- The coordinator's `done` channel is a join signal plus the parent navigation context error; it is not the carrier for internal pool cancellation.
+- Fatal internal cancellation is initiated only after a worker has produced a fatal per-job result. That result is delivered through the bounded `results` channel, preserving the original fatal cause.
+- Recoverable network/HTTP errors remain per-script failures. Existing `TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure` and `TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure` verify that a failing async script dispatches its error event while successful siblings still execute.
+- Resource-budget failures remain navigation-fatal, covered by `TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal`.
+
+## Scope and acceptance criteria
+
+- [x] Document the distinction between parent-context cancellation and internal worker-pool cancellation beside the coordinator join result.
+- [x] Clarify the aggregate-budget test assertion: internal cancellation must not be reported as parent navigation cancellation.
+- [x] Reconcile existing recoverable-network and fatal-budget regression coverage in the development plan.
+- [ ] Run focused regressions, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Commits: `b9c82bbe87ae`, `6448995de0db`.
+
+## Next increments
+
+- Inspect whether a fatal async completion can be delayed behind a slow fetch or a full host-completion queue; preserve bounded delivery and prompt navigation abort.
+- Verify coordinator join behavior when multiple fatal errors race, ensuring only the first fatal cause controls the navigation result and no result is delivered twice.
