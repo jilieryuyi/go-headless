@@ -12079,7 +12079,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - Detailed record: [1006-page-runtime-owner-actor.md](development/1006-page-runtime-owner-actor.md).
 
 ### Stage 1004 — Promise rejection lifecycle tracking
-**Status: INTERNAL REJECT/HANDLE TRACKING AND REGRESSION TESTS COMMITTED; PUBLIC EVENT DELIVERY AND VALIDATION PENDING**
+**Status: INTERNAL TRACKING, PUBLIC EVENTS, CONFIGURABLE HOST REPORTING, AND COLOCATED REGRESSIONS IMPLEMENTED; EXACT-HEAD VALIDATION PENDING**
 
 - [x] Connect the Runtime Promise rejection tracker to the browser event loop.
 - [x] Defer unhandled-rejection reporting until Runtime jobs have drained at the microtask checkpoint.
@@ -12088,7 +12088,8 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Preserve original JavaScript reason values and Promise identity in internal records.
 - [x] Bound pending/reported/handled rejection diagnostics and test overflow.
 - [x] Add colocated regression coverage in `page_pipeline_test.go`.
-- [ ] Preserve original JS rejection values and dispatch public `unhandledrejection` / `rejectionhandled` events.
+- [x] Preserve original JS rejection values and dispatch public `unhandledrejection` / `rejectionhandled` events.
+- [x] Add configurable host reporting for uncanceled `unhandledrejection` events; honor `preventDefault()` and isolate callback panics.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
 - Detailed record: [1004-promise-rejection-lifecycle.md](development/1004-promise-rejection-lifecycle.md).
 
@@ -12446,7 +12447,8 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Dispatch unhandledrejection and rejectionhandled as PromiseRejectionEvent instances inheriting from Event.
 - [x] Use the regular window.dispatchEvent path to apply standard dispatch state and cleanup.
 - [x] Verify Promise/reason identity, event target/phase, readonly payload accessors, cancellation, and post-dispatch state reset in the existing page_pipeline_test.go.
-- [ ] Add configurable host-console reporting for uncanceled unhandled rejections; run focused/full tests, race, vet, CGO-disabled, and exact-head cross-platform CI.
+- [x] Add configurable host-console reporting for uncanceled unhandled rejections; `preventDefault()` suppresses the host callback and callback panics are isolated.
+- [ ] Run focused/full tests, race, vet, CGO-disabled, and exact-head cross-platform CI.
 - Detailed lifecycle record: [1004-promise-rejection-lifecycle.md](development/1004-promise-rejection-lifecycle.md).
 
 
