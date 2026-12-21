@@ -10840,3 +10840,15 @@ Regression test commit: f3f06f0b57e7731e156d553cd3aa635b36150b5c.
 - [ ] Verify exact-head CI across Ubuntu, macOS, and Windows; fix any failures.
 
 Regression test commit: 02d10908006ec6d9e955ba6e2972dd3ce80c75e1.
+
+## Stage 920 — Test262 discovery root and path regression
+
+**Status: regression test committed; exact-head CI pending.**
+
+- [x] Audit discovery root validation, relative-ID derivation, harness exclusion, JavaScript filtering, and deterministic sorting.
+- [x] Add coverage for discovery from the valid filesystem root `.`, ensuring returned IDs remain relative and sorted.
+- [x] Verify the root-level `harness/` subtree and non-JavaScript files are excluded in this mode.
+- [x] Keep the regression beside existing discovery tests in `js/test262_discovery_test.go`.
+- [ ] Verify exact-head CI on Ubuntu, macOS, and Windows; fix any failures.
+
+Regression test commit: b72ef5e306be1c0afdb28a589479249ca12d062a.
