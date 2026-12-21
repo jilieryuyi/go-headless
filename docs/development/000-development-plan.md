@@ -9274,3 +9274,17 @@ Regression commit: `6689db33dffce5f2e1131e49e4d56d4f99433d2a`.
 
 Implementation: `363da8ec8bac`, `e91d27701509`, `4806812c1e96`, `cdc9bb931460`.
 Tests: `5d70ba02492d`, `af901d34008e`.
+
+
+# Runtime Owner follow-up — per-script Microtask checkpoint integration (2026-12-21)
+
+**Status: regression coverage committed; implementation path confirmed; execution validation and exact-head CI pending.**
+
+- [x] Confirm every classic script is scheduled as an event-loop task on the persistent Runtime owner.
+- [x] Confirm `runNextTask` performs a Microtask checkpoint after each script task before the next script is scheduled.
+- [x] Add an end-to-end regression test: script 1 queues a microtask, and script 2 asserts that the microtask has completed before it runs.
+- [x] Assert the final observable order is `script-1,microtask-1,script-2`.
+- [ ] Run focused test, full CGO-disabled suite, race detector, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures before marking validation complete.
+
+Regression commit: `42288c693a42`, `0b57240c6d2a`.
