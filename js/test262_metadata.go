@@ -49,6 +49,7 @@ func parseTest262Frontmatter(source string) (test262Metadata, string, error) {
 		{name: "flags", values: metadata.Flags},
 		{name: "includes", values: metadata.Includes},
 	} {
+		seen := make(map[string]struct{}, len(field.values))
 		for i, value := range field.values {
 			if strings.TrimSpace(value) == "" {
 				return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: %s entry %d must not be empty", field.name, i)
@@ -56,6 +57,10 @@ func parseTest262Frontmatter(source string) (test262Metadata, string, error) {
 			if value != strings.TrimSpace(value) {
 				return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: %s entry %d must not have surrounding whitespace", field.name, i)
 			}
+			if _, exists := seen[value]; exists {
+				return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: duplicate %s entry %q", field.name, value)
+			}
+			seen[value] = struct{}{}
 		}
 	}
 	if metadata.Negative != nil && (strings.TrimSpace(metadata.Negative.Phase) == "" || strings.TrimSpace(metadata.Negative.Type) == "") {
