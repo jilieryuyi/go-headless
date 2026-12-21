@@ -15,6 +15,9 @@ These are a deliberately small set of upstream source fixtures used to smoke-tes
 | --- | --- | --- |
 | `test/built-ins/Error/name.js` | `Error.prototype.name` | PASS |
 | `test/built-ins/Array/prototype/includes/samevaluezero.js` | `Array.prototype.includes` SameValueZero search | PASS |
+| `test/built-ins/Atomics/waitAsync/negative-timeout.js` | Async immediate negative timeout | PASS |
+| `test/built-ins/Atomics/waitAsync/undefined-for-timeout.js` | Undefined/NaN-like timeout conversion and same-agent notify completion | PASS |
+| `test/built-ins/Atomics/waitAsync/value-not-equal.js` | Immediate not-equal result | PASS |
 
 The integration test uses the exact fixture source and paths. The Test262 runner convention provides `assert.js` as baseline harness state for ordinary tests. The project executor now provides its bounded built-in `sta.js` and `assert.js` automatically to non-raw scripts, so the integration test executes the pinned fixture metadata unchanged. Caller-supplied harness source still takes precedence.
 
