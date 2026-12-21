@@ -322,7 +322,7 @@ func (r *Runtime) atomics_notify(call FunctionCall) Value {
 		return intToValue(0)
 	}
 	offset := (ta.offset + index) * ta.elemSize
-	return intToValue(int64(ta.viewedArrayBuf.sharedData.notifyAt(offset, ta.elemSize, count)))
+	return intToValue(int64(ta.viewedArrayBuf.sharedData.notifyAt(offset, ta.elemSize, count, r)))
 }
 
 
