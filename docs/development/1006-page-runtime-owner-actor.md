@@ -611,3 +611,12 @@ Regression test commit: `91ba8a16204801faca37967e77e2986b614077da`.
 Implementation commit: `73587cac4b7c911aceb8bf7f1e978fe722dfb3bf`.
 Regression test commit: `68bb26dcd7a4034987ac252217af181b348a9075`.
 
+
+### 1006.7d follow-up — Dynamic and once object listeners (2026-12-21)
+
+- [x] Verify an object listener can replace its `handleEvent` method between dispatches and that the next dispatch resolves the replacement.
+- [x] Verify a `once` object listener is unregistered before callback invocation, preventing recursive dispatch from invoking it again.
+- [x] Keep both regression cases in the existing consolidated `page_pipeline_test.go`.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Regression test commit: `ef74e9ac564862ba0c9cc125cc4c5d0213d31ca1`.
