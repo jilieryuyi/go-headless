@@ -177,3 +177,17 @@ Regression test commit: `a191ff20edd7d5534ac641e50cae8101b163e0c2`.
 
 Implementation commit: `257c91dd5019ed7591a40de9d6cf732b69136981`.
 Regression test commit: `0cc4b298247a5d97bb589d38e74d87e956606e9d`.
+
+
+### 1006.7b follow-up — dispatch Promise rejection events to window (2026-12-21)
+
+- [x] Expose the underlying JavaScript Promise value from the Goja Promise wrapper for host event payloads.
+- [x] Dispatch `unhandledrejection` and `rejectionhandled` from the page Runtime owner to `window.addEventListener` listeners and `window.onunhandledrejection` / `window.onrejectionhandled` handlers.
+- [x] Provide event `type`, `promise`, `reason`, `cancelable`, `preventDefault()`, and observable `defaultPrevented`.
+- [x] Publish the reported-Promise state before invoking `unhandledrejection` script, so attaching a handler inside that event can produce the matching handled transition.
+- [x] Add regression coverage in `page_pipeline_test.go` for event payload identity, listener/property handlers, preventDefault, and handling during dispatch.
+- [ ] Expand shared EventTarget behavior and define host default reporting/cancellation semantics; current support is limited to window listeners for these two rejection event types, and preventDefault is observable but does not yet suppress a host console report.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and verify exact-head multi-platform CI.
+
+Implementation commits: `807e20f04d6474267919421d8323cd315b899650`, `3e8dad581760952655216c835f55e79cc2c4daa5`, `850a3dbd974bceacb2391efb87ca571a7d39d294`, `c376208bc36b37fa711bb981504555930c2683d4`.
+Regression test commits: `79bedbff0dae025d823c9dcdc22ed37141dca36d`, `a1f91e1866d8b38f4aee38fff7302649219457f2`.
