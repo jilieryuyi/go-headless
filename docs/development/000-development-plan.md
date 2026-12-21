@@ -10389,3 +10389,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused tests, race detector, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1061-observer-body-lifecycle-cleanup.md](1061-observer-body-lifecycle-cleanup.md).
+
+
+### Stage 1062 — Verify error-observer panic cleanup
+
+- [x] Add colocated coverage for an OnRequest panic followed by an OnRequestError panic.
+- [x] Verify the error observer gets an independent replayable request-body reader.
+- [x] Verify both observer-owned request readers close on panic and the original error-observer panic propagates.
+- [ ] Run focused tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1062-error-observer-panic-cleanup.md](1062-error-observer-panic-cleanup.md).
