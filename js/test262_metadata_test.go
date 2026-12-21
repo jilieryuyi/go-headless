@@ -399,3 +399,26 @@ func TestParseTest262FrontmatterAcceptsDistinctNestedYAMLKeys(t *testing.T) {
 		t.Fatalf("body = %q, want %q", body, "true;")
 	}
 }
+
+
+func TestParseTest262FrontmatterRejectsDuplicateKeysInsideYAMLAliases(t *testing.T) {
+	source := "/*---\\nshared: &shared\\n  phase: runtime\\n  phase: parse\\nnegative: *shared\\n---*/\\ntrue;"
+	_, _, err := parseTest262Frontmatter(source)
+	if err == nil || !strings.Contains(err.Error(), "duplicate YAML key \\"phase\\" in shared") {
+		t.Fatalf("error = %v, want duplicate key inside anchored mapping", err)
+	}
+}
+
+func TestParseTest262FrontmatterAcceptsYAMLScalarAliases(t *testing.T) {
+	source := "/*---\\nstrictFlag: &strict onlyStrict\\nflags: [*strict]\\n---*/\\ntrue;"
+	metadata, body, err := parseTest262Frontmatter(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(metadata.Flags, []string{"onlyStrict"}) {
+		t.Fatalf("flags = %v, want [onlyStrict]", metadata.Flags)
+	}
+	if body != "true;" {
+		t.Fatalf("body = %q, want %q", body, "true;")
+	}
+}
