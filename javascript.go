@@ -1422,7 +1422,7 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 						sourceBudgetMu.Lock()
 						bodyBytes := int64(len(fetched.resource.Body))
 						if bodyBytes > remainingBytes-reservedSourceBytes {
-							err = fmt.Errorf("goheadless: aggregate script source budget exceeded")
+							err = fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
 						} else {
 							reservedSourceBytes += bodyBytes
 						}
