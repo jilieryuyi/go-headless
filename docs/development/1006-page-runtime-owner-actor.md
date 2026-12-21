@@ -347,3 +347,21 @@ Implementation commits: `cb02c985bd3dcb35769e83bdd3331c93d071064d`, `71d84ab64e6
 Regression test commit: `3299d8a9b4406f429b3ada93f36897bdfded4ab2`.
 
 Scope note: the Event constructor is a focused initial implementation. Tree propagation and enforcement of stop flags remain outstanding.
+
+
+### 1006.7c follow-up — DOM event propagation path and phases (2026-12-21)
+
+- [x] Retain the Window and Document EventTarget objects in the DOM bridge and derive an event path from Element parent relationships.
+- [x] Include Document and Window in the path for connected elements; keep detached element subtrees isolated from the document path.
+- [x] Dispatch capture listeners from outer ancestors towards the target, then target capture/non-capture listeners, then bubble listeners when `bubbles` is true.
+- [x] Update `currentTarget` and `eventPhase` as dispatch moves through capture, target, and bubble phases.
+- [x] Enforce `stopPropagation()` across path traversal and `stopImmediatePropagation()` within the current target; preserve remaining target listeners after target-level `stopPropagation()`.
+- [x] Add colocated regression coverage for phase order, bubbling, ancestor stop, and immediate stop in `page_pipeline_test.go`.
+- [ ] Cover mutation of the DOM ancestry during dispatch, composed/shadow-tree behavior, and standards-complete Event dispatch edge cases.
+- [ ] Implement Event.prototype / CustomEvent / AbortController and page teardown listener cleanup.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and verify exact-head CI.
+
+Implementation commits: `91fcefea43bcfe9855c7abe7e3f21f0a3db7a3ad`, `1c112148a80b0b1bdda814249c2f26a9f4f47b53`.
+Regression test commit: `676a9b223c27f9dfa7978f6fa3d0fac7138b0bb3`.
+
+Compatibility boundary: this is a minimal light-DOM propagation path over the existing Element parent model. It does not yet model shadow roots, composed paths, or non-Element DOM nodes as intermediate EventTargets.
