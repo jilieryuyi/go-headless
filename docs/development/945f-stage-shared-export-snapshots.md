@@ -120,3 +120,16 @@ Regression test commit: 24989a21ca813cbef0fe0e500a737e5868712dc5.
 
 Implementation commits: `7d11dac0d293c4936ad67baf8ad4be00f8549b54`, `1c1bbdf7a44f621c7833b161635d7410facae5ab`.
 Regression test commits: `49a3fdf21e1ba5d949947a5f84f2f17b9660b964`, `bc0dd37cb462c43de7cbb335b1cf5c1d79daa55d`.
+
+## Stage 945n — shared byte-store bounds and synchronization tests
+
+**Status: regression coverage committed; runtime execution and exact-head CI pending.**
+
+- [x] Add direct unit coverage for exact-boundary reads/writes, zero-length access at the end boundary, negative/out-of-range offsets, oversized ranges, and maximum-int offsets.
+- [x] Cover rejection of negative allocation sizes.
+- [x] Add concurrent readers/writers that assert reads never observe a partially written byte pattern; the store lock must make each operation atomic relative to other store operations.
+- [x] Keep the tests in the existing `js/builtin_typedarrays_test.go`; no additional test file.
+- [ ] Run focused shared-store tests, full CGO-disabled tests, race tests, and vet.
+- [ ] Confirm exact-head Actions on Ubuntu, macOS, and Windows; investigate queued runners or failures without pausing further development.
+
+Regression-test commit: `08eb13ffcaed5408e5752432403547cfafbbb021`.
