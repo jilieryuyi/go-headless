@@ -4626,3 +4626,25 @@ func TestPageOwnerRunsQueuedMicrotaskAfterEvalReturns(t *testing.T) {
 		t.Fatal("queued microtask did not run after Page.Eval returned")
 	}
 }
+
+
+type emptyNavigationResourceFetcher struct{}
+
+func (emptyNavigationResourceFetcher) Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+	return nil, nil
+}
+
+func TestNavigateRejectsEmptyDocumentResourceResponse(t *testing.T) {
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.pipeline.fetcher = emptyNavigationResourceFetcher{}
+
+	err = page.Navigate(context.Background(), "https://example.test/")
+	if !errors.Is(err, errResourceFetcherEmptyResponse) {
+		t.Fatalf("Navigate error = %v, want errResourceFetcherEmptyResponse", err)
+	}
+}
+
