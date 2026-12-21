@@ -899,6 +899,17 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 		if (new Uint8Array(sharedBuffer, 1, 2).join(",") !== "7,8") throw new Error("TypedArray from shared buffer");
 		var dataView = new DataView(sharedBuffer);
 		if (dataView.getUint8(2) !== 8) throw new Error("DataView from shared buffer");
+		dataView.setUint32(0, 0x12345678, true);
+		if (dataView.getUint32(0, true) !== 0x12345678) throw new Error("DataView shared uint32 roundtrip");
+		if (dataView.getUint16(0, true) !== 0x5678) throw new Error("DataView shared uint16 read");
+		dataView.setInt8(0, -1);
+		if (dataView.getInt8(0) !== -1) throw new Error("DataView shared int8 roundtrip");
+		var dataViewBoundsError = false;
+		try { dataView.getUint32(Number.MAX_SAFE_INTEGER); } catch (e) { dataViewBoundsError = e instanceof RangeError; }
+		if (!dataViewBoundsError) throw new Error("DataView huge index must throw RangeError");
+		dataViewBoundsError = false;
+		try { dataView.setFloat64(0, 1); } catch (e) { dataViewBoundsError = e instanceof RangeError; }
+		if (!dataViewBoundsError) throw new Error("DataView width bounds must throw RangeError");
 		if (!target.every((v) => v > 0)) throw new Error("every failed");
 		if (target.at(-1) !== 9) throw new Error("at failed");
 		if (target.map((v) => v + 1).join(",") !== "2,8,9,10") throw new Error("map failed");
