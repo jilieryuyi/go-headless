@@ -10554,3 +10554,12 @@ Test: 240f44aaa5b3802a5b8b699897a6b12e8130675b. Existing implementation unchange
 - [ ] Verify exact-head CI across platforms.
 
 Test: 25cc2f52f8315ad752edc6e9b57d6f331760f0b1. Existing executor test file reused; implementation unchanged.
+
+## Stage 889 — Duplicate IDs across scheduled statuses
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify duplicate IDs across skipped and unsupported cases reject the entire suite without a partial report.
+- [ ] Verify exact-head CI across platforms.
+
+Test: 23b023a30194452f48ae7744612c82d602345b3a. Existing executor test file reused.
