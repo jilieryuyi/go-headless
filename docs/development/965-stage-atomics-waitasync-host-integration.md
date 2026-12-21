@@ -16,10 +16,13 @@
 - [x] Reuse the existing `SetJobQueueNotifier` host wakeup hook. The notifier is called after releasing the async queue lock and must schedule `RunJobs` on the owner goroutine; it must not execute JS inline.
 - [x] Use shared-store waiter removal for notify-vs-timeout single-winner arbitration; stop the timeout timer when notify wins. Runtime interruption is non-blocking because waitAsync returns immediately; Runtime lifecycle cancellation remains an open host-integration concern.
 - [x] Keep callbacks and Promise reactions out of sharedByteStore locks; waiter completion runs after the store lock is released.
-- [x] Add colocated tests for immediate not-equal, zero/negative/NaN timeout, timeout coercion order, ordinary-buffer brand rejection, notification, timeout, cross-Runtime completion, and FIFO/count behavior.
-- [ ] Add Test262 coverage after the host scheduling contract is settled.
+- [x] Add colocated tests for immediate not-equal, zero/negative/NaN timeout, expected-value-before-timeout coercion order, ordinary-buffer brand rejection, Int32Array and BigInt64Array notification, timeout, cross-Runtime completion, and FIFO/count behavior.
+- [x] Stress actual waitAsync notify-versus-timeout arbitration for 50 iterations; verify exactly one status, owner-queue completion, and no stale waiters.
+- [ ] Import or mirror focused Test262 cases for `Atomics.waitAsync` after checking the repository's existing Test262 harness.
 
 ## Validation status
+
+- Latest additions cover expected-value/timeout conversion order, BigInt64Array wakeups, and 50 end-to-end notify/timeout races. They are committed but not yet executed locally or by a completed CI run.
 
 - Implementation and focused regression coverage are committed; execution is not yet confirmed because the latest GitHub Actions runs remain queued.
 - Stage progress: implementation and targeted tests complete; standards conformance and CI validation remain open.
