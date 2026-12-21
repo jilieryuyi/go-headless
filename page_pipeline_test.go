@@ -704,6 +704,39 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 	}
 }
 
+// TestStylesheetMediaAppliesViewportRangesAndUnits covers modern range
+// syntax and CSS absolute/relative viewport length units.
+func TestStylesheetMediaAppliesViewportRangesAndUnits(t *testing.T) {
+	for _, tc := range []struct {
+		media string
+		width, height int
+		want bool
+	}{
+		{"(width >= 600px)", 800, 600, true},
+		{"(width > 800px)", 800, 600, false},
+		{"(600px < width)", 800, 600, true},
+		{"(800px <= width)", 800, 600, true},
+		{"(width < 900px)", 800, 600, true},
+		{"(width = 800px)", 800, 600, true},
+		{"(600px < width < 900px)", 800, 600, true},
+		{"(600px <= width <= 800px)", 800, 600, true},
+		{"(width >= 50em)", 800, 600, true},
+		{"(width = 50rem)", 800, 600, true},
+		{"(width >= 8.333in)", 800, 600, true},
+		{"(width >= 20cm)", 800, 600, true},
+		{"(width >= 200mm)", 800, 600, true},
+		{"(width >= 600pt)", 800, 600, true},
+		{"(width >= 37.5pc)", 800, 600, true},
+		{"(width >= 2400q)", 800, 600, true},
+		{"(width >= -1px)", 800, 600, false},
+		{"(width >= 10vw)", 800, 600, false},
+	} {
+		if got := stylesheetMediaAppliesForViewport(tc.media, tc.width, tc.height); got != tc.want {
+			t.Errorf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v", tc.media, tc.width, tc.height, got, tc.want)
+		}
+	}
+}
+
 // TestDiscoverResourcesForViewport filters stylesheet links with viewport
 // feature queries before any network request is made.
 func TestDiscoverResourcesForViewport(t *testing.T) {
