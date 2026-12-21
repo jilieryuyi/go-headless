@@ -14,6 +14,33 @@ The current implementation is experimental: HTTP(S) navigation, HTML5 parsing, D
 - Browser options configure viewport dimensions, output format, and JPEG quality. Each new Page receives a value copy of the browser defaults.
 - The initial block-flow layout API supports px/percentage width, signed px margins, normal-flow auto-width and horizontal auto-margin resolution, min/max width constraints, basic box-model edges, and border-box conversion. Percentage heights resolve only when the containing block has a definite height; pixel/percentage min/max-height constraints and border-box conversion are supported. Adjoining vertical margins collapse for adjacent in-flow block siblings; parent/child edge collapsing, empty-block collapsing, and BFC boundaries remain unsupported. Pixel painting and image encoding are not implemented yet.
 
+## Page loading pipeline target
+
+The existing navigation path is the first implementation of this pipeline, not the final architecture. The next foundation increment will separate the navigation candidate from the committed Page and make each stage independently testable:
+
+```text
+Page.Navigate
+  -> Navigation candidate (generation, context, final URL, pending state)
+  -> Main document fetch (shared bounded resource loader)
+  -> HTML parse -> candidate DOM
+  -> Resource discovery (stable document order)
+  -> Resource scheduler / loader
+       -> stylesheet fetch -> CSS parser -> stylesheet model
+       -> classic script fetch -> script queue -> JavaScript executor
+       -> image/font/media fetch -> typed resource result
+  -> DOM + stylesheets + script lifecycle coordination
+  -> style computation -> layout
+  -> atomic candidate commit
+  -> lifecycle callbacks
+  -> [future] display list -> paint -> image encoding
+```
+
+The resource loader owns HTTP policy, URL resolution, redirects, response snapshots, cancellation, byte limits, and resource metadata. Resource discovery must not perform network I/O. CSS parsing must not fetch URLs. Script scheduling must not depend on a concrete JavaScript runtime implementation. The page candidate owns all uncommitted document and resource state; failed or superseded navigations cannot partially replace the active page.
+
+The JavaScript executor boundary is deliberately independent from the loader. The first adapter preserves the current supported classic-script behavior. Later increments can add parser-blocking execution, `defer`, `async`, modules, and event-loop integration without coupling those policies to HTTP code. Unsupported modes must be reported explicitly until implemented.
+
+The detailed incremental scope and acceptance criteria are tracked in [Stage 967 — Page loading pipeline foundation](development/967-stage-page-loading-pipeline-foundation.md). Current limitations remain: only the existing inline/embedded CSS path and supported classic-script path are active; external stylesheets and browser-accurate script timing are not yet implemented.
+
 ## Runtime and event pipeline
 
 ```text
