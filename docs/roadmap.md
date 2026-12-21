@@ -12786,3 +12786,4 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused tests, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - [Development record](development/1059-stage-replayable-request-body-snapshots.md).
+- [x] Cover GetBody failure and preserve non-replayable source stream behavior.
