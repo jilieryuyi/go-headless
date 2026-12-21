@@ -1550,6 +1550,7 @@ func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
 	result, err := vm.RunString(`
 		(() => {
 			const bytes = new Uint8Array(atomicBacking);
+			if (Atomics.isLockFree(4) !== false || Atomics.isLockFree(3) !== false) return false;
 			if (Atomics.store(bytes, 0, 255) !== 255 || Atomics.load(bytes, 0) !== 255) return false;
 			if (Atomics.add(bytes, 0, 2) !== 255 || Atomics.load(bytes, 0) !== 1) return false;
 			if (Atomics.sub(bytes, 0, 3) !== 1 || Atomics.load(bytes, 0) !== 254) return false;
@@ -1564,7 +1565,11 @@ func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
 			const big = new BigInt64Array(atomicBacking, 8, 1);
 			if (Atomics.store(big, 0, -2n) !== -2n || Atomics.add(big, 0, 5n) !== -2n || Atomics.load(big, 0) !== 3n) return false;
 			if (Atomics.compareExchange(big, 0, 3n, 11n) !== 3n || Atomics.load(big, 0) !== 11n) return false;
-			return true;
+			let rangeRejected = false;
+			let bigintTypeRejected = false;
+			try { Atomics.load(bytes, 16); } catch (e) { rangeRejected = e instanceof RangeError; }
+			try { Atomics.add(big, 0, 1); } catch (e) { bigintTypeRejected = e instanceof TypeError; }
+			return rangeRejected && bigintTypeRejected && Object.prototype.toString.call(Atomics) === "[object Atomics]";
 		})()
 	`)
 	if err != nil { t.Fatal(err) }
