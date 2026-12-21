@@ -4539,3 +4539,50 @@ func TestBrowserCloseClosesPageRuntimeOwner(t *testing.T) {
 		t.Fatalf("repeated page close: %v", err)
 	}
 }
+
+
+func TestAsyncOwnerDOMNotificationCanReenterPageEval(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "<html><head><title>initial</title></head><body></body></html>")
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	result := make(chan any, 1)
+	page.OnChange(func(*Document) {
+		value, err := page.Eval(context.Background(), "document.title")
+		if err != nil {
+			result <- err
+			return
+		}
+		result <- value
+	})
+	page.jsMu.Lock()
+	owner := page.jsOwner
+	generation := page.jsGeneration
+	page.jsMu.Unlock()
+	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *goja.Runtime) (any, error) {
+		_, err := runtime.RunString("document.title = 'async-owner-change'")
+		return nil, err
+	}); err != nil {
+		t.Fatalf("mutate DOM on Runtime owner: %v", err)
+	}
+	select {
+	case got := <-result:
+		if got != "async-owner-change" {
+			t.Fatalf("reentrant Eval result = %#v, want async-owner-change", got)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("OnChange callback did not run outside the Runtime owner")
+	}
+}
