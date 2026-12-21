@@ -4214,9 +4214,8 @@ func TestDOMEventComposedPathSnapshot(t *testing.T) {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
 	if _, err := runtime.RunString(`
-		const parent = document.createElement("section");
+		const parent = document.documentElement;
 		const child = document.createElement("button");
-		document.body.appendChild(parent);
 		parent.appendChild(child);
 		globalThis.composedPathSnapshots = [];
 		const capture = event => composedPathSnapshots.push(event.composedPath().map(node =>
