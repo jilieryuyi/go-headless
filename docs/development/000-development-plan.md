@@ -9904,3 +9904,27 @@ Code cleanup commit: `f9cc206a0961`.
 
 - Run focused and full validation as soon as the GitHub Actions queue advances; inspect actual logs rather than treating queued jobs as results.
 - If the scheduler tests reveal a concrete ordering or lifecycle defect, add the regression beside the existing async pipeline tests before changing production code.
+
+
+# Stage 1028 — Make concurrent fetch test start notification idempotent
+
+**Status: test-harness fix committed; runtime validation pending.**
+
+## Finding
+
+The shared `concurrentScriptTestFetcher` helper closed its optional `fetchStarted` channel on every Fetch call. Tests that intentionally start multiple fetches against the same helper could therefore panic on a second close, obscuring the behavior under test and making concurrency regressions flaky.
+
+## Changes
+
+- [x] Add a `sync.Once` guard to the helper's fetch-start notification.
+- [x] Keep the helper and all related tests in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run focused concurrent required/async fetch, cancellation, queue-saturation, and owner-shutdown tests.
+- [ ] Run the full Go test suite, race detector, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI and repair any failures.
+
+Commit: `abe65fc8ee55`.
+
+## Next increments
+
+- Continue auditing shared test helpers used by concurrent fetch, owner shutdown, and cancellation cases for one-shot channel lifecycle assumptions.
+- Follow actual CI execution and logs; queued workflows remain unverified.
