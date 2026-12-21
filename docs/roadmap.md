@@ -998,7 +998,6 @@ Stage 146 uncovered and fixed an escaped attribute-name normalization defect in 
 
 <badge color="warning">IMPLEMENTED — FUZZ PENDING</badge>
 - [x] Regression tests for operators, empty values, flags, escapes, malformed selectors.- [x] Fix escaped closing-bracket attribute-name normalization in `css.go`.- [x] Cross-platform test/vet passed on Ubuntu, macOS, Windows: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).- [ ] Bounded Fuzz completion: [run 50245366520](https://github.com/jilieryuyi/go-headless/actions/runs/50245366520).
-
 ### Stage 147 — CSS selector consistency and malformed-input audit
 
 <badge>PLANNED</badge>
@@ -1998,7 +1997,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Audit existing selector-chain matching and traversal.- [ ] Add subtree-scoped Element.QuerySelector / QuerySelectorAll.
 - [ ] Add colocated DOM tests and cross-platform validation.- Detailed record: [Stage 218](development/218-stage-1-element-scoped-selector-queries.md).
 
-
 ### Stage 218 — Element-scoped selector queries
 
 **Status: IMPLEMENTED — VALIDATION PENDING**
@@ -2997,8 +2995,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 ### Stage 310 — Form aggregate validity with disabled fieldset descendants
 **Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**- [x] Verify disabled fieldset descendants, including nested first-legend descendants still disabled by an outer fieldset, do not invalidate the owning form.
 - [x] Verify a required control in the first legend remains eligible and invalidates its form.
-- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 311 independently.
-- Detailed record: [310-stage-2-css-form-aggregate-disabled-fieldset-controls.md](development/310-stage-2-css-form-aggregate-disabled-fieldset-controls.md).
+- [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 311 independently.- Detailed record: [310-stage-2-css-form-aggregate-disabled-fieldset-controls.md](development/310-stage-2-css-form-aggregate-disabled-fieldset-controls.md).
 
 ### Stage 311 — Required select validity in form and fieldset aggregates
 **Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
@@ -3997,8 +3994,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Go CI and CSS fuzz pending; local tests/vet have not been run. CI does not block Stage 409.- Detailed record: [408-stage-2-css-invalid-custom-property-cascade-inheritance.md](development/408-stage-2-css-invalid-custom-property-cascade-inheritance.md).
 
 
-### Stage 409 — CSS custom-property multi-level inheritance recovery
-**Status: IMPLEMENTED; VALIDATION PENDING**
+### Stage 409 — CSS custom-property multi-level inheritance recovery**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit existing coverage: direct inherited invalid-value recovery and CSS-wide keywords are tested, but multi-level recovery across intermediate invalid overrides and multiple stylesheet blocks needs an explicit combined regression.
 - [x] Add `TestCSSCustomPropertyInvalidOverridesRecoverAcrossMultipleInheritanceLevels` in root `css_test.go` (`61c758e`) for multi-level invalid-value recovery, `inherit`/`unset`/`initial`, and stylesheet source order.
@@ -4998,7 +4994,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ### Stage 506 — Isolate CSS namespace parsing and stylesheet environments
 **Status: PLANNED**
-
 - [ ] Audit @namespace parsing, escaped URL function names, and embedded stylesheet collection.
 - [ ] Validate namespace prefixes and URL-function token boundaries after Stage 505.
 - [ ] Ensure namespace bindings are scoped to each stylesheet while cascade source order remains global.
@@ -5997,8 +5992,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - CSS relative-selector Fuzz [50449806612](https://github.com/jilieryuyi/go-headless/actions/runs/50449806612): in progress.
 - Stage 572 remains validation-pending; continue Stage 573 regardless of CI delays.
 
-### Stage 573 — Functional namespace selector comments
-**Status: IMPLEMENTED; VALIDATION PENDING**
+### Stage 573 — Functional namespace selector comments**Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Verified existing `TestCSSFunctionalNamespaceCommentBoundariesPreserveNestedBindings` covers comment-bearing namespace attributes in `:is()`, `:where()`, `:not()`, nth-child, and `:has()` contexts.
 - [x] Added `TestCSSFunctionalNamespaceCommentSpecificity` in root `css_test.go` to assert specificity across these functional compositions.
@@ -6998,7 +6992,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ## Recent CSS selector progress — Stage 639
-
 - [x] Added document-root structural pseudo-class coverage through functional selectors.
 - [x] Asserted matching, specificity, serialization round-trip, and computed-style cascade.
 - [ ] Exact-head Go/vet/CSS Fuzz validation pending.
@@ -7999,7 +7992,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Exact-head Go run 50469188477 on e331eb7458185c227d556388a50cc1debafa0675 passed test and vet on Ubuntu, macOS, and Windows. This head includes the corrected Stage 688 fixture plus Stages 689 and 690 regressions.
 - [ ] Exact-head CSS fuzz run 50469188428 remained in bounded relative-selector fuzzing at last inspection; later fuzz stages pending.
 
-
 ## Stage 691 — deeply composed :is(:where(:not(:has()))) specificity
 - [ ] Cover :is() alternatives combining a zero-specificity :where(:not(:has())) relational branch and a simple class fallback.
 - [ ] Verify relational negation matches when the blocked relative descendant is absent and fails when present, without the fallback masking that result.
@@ -8997,7 +8989,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ## Stage 774 — JavaScript DOM collection lookups
-
 - [x] Expose `document.getElementsByClassName` in the Goja bridge.
 - [x] Expose element-scoped `getElementsByTagName` and `getElementsByClassName`.
 - [x] Cover scope, ordering, empty results, and wrapper identity in `page_test.go`.
@@ -9997,8 +9988,7 @@ Detailed record: [Stage 836 — JavaScript Realm allocation baseline](developmen
 - [x] Verify queued Promise callbacks run before Page.Eval returns.
 - [x] Verify nested Promise jobs are drained in the same checkpoint.
 - [x] Document that timers/tasks/rendering are not implemented and require a separate host scheduler.
-- [ ] Verify pending jobs do not leak after abrupt script completion.
-- [ ] Run focused/full tests, race, vet and CGO-disabled validation; record exact-head CI independently.
+- [ ] Verify pending jobs do not leak after abrupt script completion.- [ ] Run focused/full tests, race, vet and CGO-disabled validation; record exact-head CI independently.
 
 Detailed record: [Stage 837 — Promise job checkpoint and browser task boundary](development/837-stage-promise-job-checkpoint-and-browser-task-boundary.md).
 
@@ -10791,3 +10781,14 @@ Implementation: 6cc137bd58dbf0dbee4be2d79a46665c0c2ca71e; tests: bff65acfed49544
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows; fix any failures and continue development.
 
 Implementation: 2572099e7e43725c46ad2cc4b1e979b4d832f9e0; tests: 3b9e2856122c99d625ec83435825338dc6767389.
+
+## Stage 915 — YAML anchors and aliases in Test262 frontmatter
+
+**Status: regression coverage committed; exact-head CI pending.**
+
+- [x] Verify structural duplicate-key validation also covers mappings introduced through YAML anchors/aliases.
+- [x] Cover scalar aliases in supported metadata lists to guard against accidentally rejecting valid YAML alias expansion.
+- [x] Keep tests in the existing `js/test262_metadata_test.go` file.
+- [ ] Confirm yaml.v2 alias behavior and all tests on Ubuntu, macOS, and Windows; correct any compatibility issue found by CI.
+
+Test coverage commit: e53e4e9dd615ab6848a21a63db9a7167e4df2654.
