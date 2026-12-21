@@ -1545,6 +1545,41 @@ func scriptDocument(script *xhtml.Node) *Document {
 }
 
 
+// TestAsyncSchedulingTakesPrecedenceOverDefer protects the HTML script
+// scheduling rule when both boolean attributes are present.
+func TestAsyncSchedulingTakesPrecedenceOverDefer(t *testing.T) {
+	markup := `<html><head>
+<script async defer src="/async-first.js"></script>
+<script defer async src="/async-second.js"></script>
+<script defer src="/defer.js"></script>
+</head><body></body></html>`
+	doc, err := parseDocument(strings.NewReader(markup))
+	if err != nil { t.Fatalf("parse document: %v", err) }
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	discovery := doc.DiscoverResources(baseURL)
+	if len(discovery.Scripts) != 3 { t.Fatalf("discovered scripts = %d, want 3", len(discovery.Scripts)) }
+	want := []ScriptScheduling{ScriptSchedulingAsync, ScriptSchedulingAsync, ScriptSchedulingDefer}
+	for i, script := range discovery.Scripts {
+		if script.Scheduling != want[i] {
+			t.Errorf("DOM discovery scheduling[%d] = %v, want %v", i, script.Scheduling, want[i])
+		}
+	}
+
+	var coordinator scriptParserCoordinator
+	if err := coordinator.Parse(context.Background(), strings.NewReader(markup), func(context.Context, pageScript) error {
+		t.Fatal("async/defer scripts must not execute at parser-blocking pauses")
+		return nil
+	}); err != nil { t.Fatalf("scan script scheduling: %v", err) }
+	async := coordinator.AsyncScripts()
+	deferred := coordinator.DeferredScripts()
+	if len(async) != 2 || async[0].src != "/async-first.js" || async[1].src != "/async-second.js" {
+		t.Fatalf("tokenizer async queue = %#v", async)
+	}
+	if len(deferred) != 1 || deferred[0].src != "/defer.js" {
+		t.Fatalf("tokenizer defer queue = %#v", deferred)
+	}
+}
+
 func TestScriptParserCoordinatorExecutesBlockingScriptsAndQueuesOthers(t *testing.T) {
 	input := `<script>first()</script>
 <script async src="/async-a.js"></script>
