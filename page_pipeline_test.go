@@ -3777,3 +3777,34 @@ func TestSharedEventTargetPropertyHandler(t *testing.T) {
 		t.Fatalf("property handler targets = %#v, want [true true]", got)
 	}
 }
+
+
+func TestEventTargetOnceAndCaptureListenerIdentity(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.optionListenerCalls = 0;
+		globalThis.captureListenerCalls = 0;
+		function onceListener() { optionListenerCalls++; }
+		function captureListener() { captureListenerCalls++; }
+		document.addEventListener("once-event", onceListener, { once: true });
+		document.dispatchEvent({ type: "once-event" });
+		document.dispatchEvent({ type: "once-event" });
+
+		document.addEventListener("capture-identity", captureListener, true);
+		document.addEventListener("capture-identity", captureListener, false);
+		document.removeEventListener("capture-identity", captureListener, true);
+		document.dispatchEvent({ type: "capture-identity" });
+	`); err != nil {
+		t.Fatalf("register and dispatch option listeners: %v", err)
+	}
+	if got := runtime.Get("optionListenerCalls").ToInteger(); got != 1 {
+		t.Fatalf("once listener calls = %d, want 1", got)
+	}
+	if got := runtime.Get("captureListenerCalls").ToInteger(); got != 1 {
+		t.Fatalf("capture-aware listener calls = %d, want 1", got)
+	}
+}
