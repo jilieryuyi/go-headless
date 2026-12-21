@@ -10,6 +10,7 @@
 - [x] Preserve the synchronous zero-timeout waiter race behavior while keeping asynchronous zero-timeout results immediate.
 - [x] Revalidate ordinary-buffer atomic accesses after value conversion to account for conversion side effects that detach or invalidate the view.
 - [x] Add colocated tests for ordinary-buffer load/store/RMW, wait/notify brand behavior, isLockFree sizes, timeout coercion ordering, and Atomics.store return values before element-width truncation.
+- [x] Add a pinned upstream Test262 fixture for Atomics.store negative-zero normalization and register it in the fixture runner.
 
 ## Specification notes
 
