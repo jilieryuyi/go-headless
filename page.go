@@ -416,10 +416,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		previousOwner.close()
 	}
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
-	// Runtime wakeups may mutate the document on the owner goroutine.
-	// Dispatch observer callbacks asynchronously so they can safely call Page APIs
-	// without re-entering the Runtime owner.
-	doc.onChange = func() { go p.notifyChange(doc) }
+	// notifyChange detects owner-thread mutations and dispatches those observer
+	// callbacks outside the owner while preserving synchronous Go DOM notifications.
+	doc.onChange = func() { p.notifyChange(doc) }
 	for range pendingChanges {
 		p.notifyChange(doc)
 	}
@@ -881,22 +880,35 @@ func (p *Page) OnRequestError(callback func(*http.Request, error)) {
 }
 
 func (p *Page) notifyChange(document *Document) {
-	if p == nil || document == nil { return }
+	if p == nil || document == nil {
+		return
+	}
 	p.jsMu.Lock()
 	if p.document != document {
 		p.jsMu.Unlock()
 		return
 	}
+	owner := p.jsOwner
 	callbacks := append([]func(*Document){}, p.onChange...)
 	p.jsMu.Unlock()
-	for _, callback := range callbacks {
-		// An earlier callback may synchronously replace the active document.
-		p.jsMu.Lock()
-		active := p.document == document
-		p.jsMu.Unlock()
-		if !active { return }
-		callback(document)
+
+	dispatch := func() {
+		for _, callback := range callbacks {
+			// An earlier callback may synchronously replace the active document.
+			p.jsMu.Lock()
+			active := p.document == document
+			p.jsMu.Unlock()
+			if !active {
+				return
+			}
+			callback(document)
+		}
 	}
+	if owner != nil && owner.executing.Load() {
+		go dispatch()
+		return
+	}
+	dispatch()
 }
 
 func (p *Page) notifyLoad(document *Document) {
