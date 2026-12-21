@@ -343,7 +343,9 @@ func boundedScriptTextContent(root *xhtml.Node, remainingScriptBytes, remainingT
 	return builder.String(), total, nil
 }
 
-func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, candidate *navigationCandidate, parserSession *parserScriptExecutionSession) (*goja.Runtime, *jsDOMBridge, error) {
+func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, candidate *navigationCandidate, parserSessions ...*parserScriptExecutionSession) (*goja.Runtime, *jsDOMBridge, error) {
+	var parserSession *parserScriptExecutionSession
+	if len(parserSessions) > 0 { parserSession = parserSessions[0] }
 	if ctx == nil {
 		return nil, nil, fmt.Errorf("goheadless: JavaScript execution context must not be nil")
 	}
