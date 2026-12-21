@@ -162,7 +162,7 @@ func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if budget.reserve(1) {
+			if budget.Reserve(1) {
 				mu.Lock()
 				accepted++
 				mu.Unlock()
@@ -176,7 +176,7 @@ func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
 	if got := budget.Used(); got != limit {
 		t.Fatalf("budget used = %d, want exactly %d", got, limit)
 	}
-	if budget.reserve(1) {
+	if budget.Reserve(1) {
 		t.Fatal("reservation beyond aggregate limit succeeded")
 	}
 	if got := budget.Used(); got != limit {
