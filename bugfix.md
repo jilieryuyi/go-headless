@@ -94,6 +94,14 @@ The complete `debug(4).log` contains **7 failing tests**: one in the root packag
 - Diagnostic test commit: `53c1c4a378d3b461e3c529f379902b7491a447b3`.
 - Documentation commit: `bf9ce97847f07aebe73c962446407423fdd1b8e5`.
 
+### BF-008 — Missing `reflect` import in SharedArrayBuffer regression test
+
+- [x] Reproduced from the user's latest `go test ./... -count=1 -v` compiler output: `js/builtin_typedarrays_test.go:1705:6: undefined: reflect`.
+- [x] Added the missing standard-library `reflect` import to the existing test file; no new test file was created.
+- [ ] Re-run `go test ./... -count=1 -v` and confirm compilation proceeds beyond this error.
+- Fix commit: `3327a57e9c7cf6976819bd97f847802c7180e463`.
+- Validation: not yet run in this environment; do not treat this compile fix as a passing test suite.
+
 ## Verification record
 
 | Commit | Scope | Focused tests | Full suite / vet | CI |
@@ -123,3 +131,5 @@ The complete `debug(4).log` contains **7 failing tests**: one in the root packag
 - 2026-12-21 follow-up: verified that `main` is at `cb1bd21ce7cb9b39c8c9206434a82d11a7964b97`; its Go workflow run `50816523765` is still queued. Earlier per-fix runs are also recorded as queued. No focused/full-suite pass can yet be claimed. A local checkout could not be obtained in this execution environment because DNS resolution for `github.com` failed, so validation must be taken from Actions or a user-provided test log.
 
 - 2026-12-21 follow-up: source review confirms the shared offset handling paths used by BF-006 and BF-007 account for view offsets in `_putIdx`/`setSharedElement` and `_getIdx`; no speculative runtime change was made without execution evidence. The tracker-update commit `9ca1e7a` triggered Go workflow run `50819945739`, which is queued. The local environment cannot resolve `github.com`, so local Go execution is unavailable in this session.
+
+- 2026-12-21: BF-008 fixed the missing `reflect` import reported by the user's Windows full-suite build. The code change is committed on `main` as `3327a57`; test and CI validation remain pending.
