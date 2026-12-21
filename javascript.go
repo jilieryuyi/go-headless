@@ -2023,6 +2023,10 @@ func (b *jsDOMBridge) installEventTarget(target *headlessjs.Object) error {
 				capture = options.ToBoolean()
 			}
 		}
+		// Removing the last listener deletes the target entry; recreate it on re-registration.
+		if b.eventListeners[target] == nil {
+			b.eventListeners[target] = make(map[string][]browserEventListener)
+		}
 		listeners := b.eventListeners[target][eventType]
 		for _, existing := range listeners {
 			if existing.callback.SameAs(listener) && existing.capture == capture { return headlessjs.Undefined() }
