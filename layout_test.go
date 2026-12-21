@@ -1285,3 +1285,25 @@ func TestLayoutBlockFormattingContextMixedSignedParentChildMargins(t *testing.T)
 		})
 	}
 }
+
+func TestLayoutFloatAndClearFormattingContextBoundaries(t *testing.T) {
+	tests := []struct {
+		name string
+		style map[string]string
+		wantBFC bool
+	}{
+		{name: "float left establishes BFC", style: map[string]string{"float": "left"}, wantBFC: true},
+		{name: "float right establishes BFC", style: map[string]string{"float": "right"}, wantBFC: true},
+		{name: "float none does not establish BFC", style: map[string]string{"float": "none"}, wantBFC: false},
+		{name: "clear both does not establish BFC", style: map[string]string{"clear": "both"}, wantBFC: false},
+		{name: "clear left does not establish BFC", style: map[string]string{"clear": "left"}, wantBFC: false},
+		{name: "unknown float value does not establish BFC", style: map[string]string{"float": "middle"}, wantBFC: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := establishesBlockFormattingContext(tc.style); got != tc.wantBFC {
+				t.Fatalf("establishesBlockFormattingContext(%v) = %v, want %v", tc.style, got, tc.wantBFC)
+			}
+		})
+	}
+}
