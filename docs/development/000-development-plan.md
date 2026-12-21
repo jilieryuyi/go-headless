@@ -10862,3 +10862,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Re-run full suite and review remaining shared typed-array and event target failures.
 
 Go workflow 50811267280 was queued at last check; no passing result confirmed.
+
+
+### Stage 1108 — Windows debug(2).log follow-up
+
+**Status: IN PROGRESS; validation pending.**
+
+- [x] Inspect 37,780-line log; identify root event dispatch panic and five JS typed-array failures.
+- [x] Guard missing defaultPrevented on plain event dispatch (d134e32).
+- [x] Compare actual typed-array element kinds for species content-type validation (e1adf29).
+- [x] Use bounded backing-store writes for shared slice species destinations (b3db239).
+- [ ] Reproduce and verify shared typed-array bulk, aliasing, filter, set and SharedArrayBuffer brand failures.
+- [ ] Verify species mismatch regression and full Go suite on main and CI.
