@@ -1453,8 +1453,13 @@ func (b *jsDOMBridge) installAbortController() error {
 	controllerSignals := make(map[*goja.Object]*goja.Object)
 	controllerConstructor := func(call goja.ConstructorCall) *goja.Object {
 		controller := call.This
-		signal, err := rt.New(signalConstructor)
-		if err != nil { panic(err) }
+		signal := rt.NewObject()
+		if _, err := rt.RunString("Object.setPrototypeOf"); err != nil { panic(err) }
+		setPrototype, ok := goja.AssertFunction(rt.Get("Object").ToObject(rt).Get("setPrototypeOf"))
+		if !ok { panic(rt.NewTypeError("Object.setPrototypeOf is unavailable")) }
+		if _, err := setPrototype(rt.Get("Object"), signal, signalPrototype); err != nil { panic(err) }
+		b.abortSignalStates[signal] = &browserAbortSignalState{reason: goja.Undefined()}
+		if err := b.installEventTarget(signal); err != nil { panic(err) }
 		controllerSignals[controller] = signal
 		return controller
 	}
