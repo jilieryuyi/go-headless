@@ -586,3 +586,16 @@ Implementation commit: `283279db30181d83ab1946bd975ed65947ff8fe2`.
 Implementation commit: `90477b86dadb9d8a8d46dbfe5b649f240880f01a`.
 Regression test commit: `d726c419117ee4512f0caf616b08e12f3f389078`.
 
+
+### 1006.7d follow-up — Listener dispatch state restoration and synthetic event accessors (2026-12-21)
+
+- [x] Move non-native event `preventDefault` property lookup behind the safe getter boundary.
+- [x] Safely read synthetic event `cancelable` before honoring cancellation.
+- [x] Restore passive-dispatch state and the temporary `preventDefault` override with deferred cleanup on normal return, returned listener errors, or unexpected host panic.
+- [x] Route listener and accessor failures through the bounded event-loop error reporter.
+- [x] Add a regression test proving a throwing synthetic `preventDefault` getter does not prevent later listeners from running.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Implementation commit: `3e56b8795b85e05e69d783aab45a43ed61f30d88`.
+Regression test commit: `91ba8a16204801faca37967e77e2986b614077da`.
+
