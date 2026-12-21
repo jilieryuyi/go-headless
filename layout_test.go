@@ -1909,10 +1909,9 @@ func TestLayoutEmptyBlockPaddingStopsMarginCollapseBetweenBFCs(t *testing.T) {
 	}
 }
 
-
 func TestLayoutInlineContentStopsEmptyBlockMarginCollapseBetweenBFCs(t *testing.T) {
 	tests := []struct {
-		name string
+		name    string
 		content string
 	}{
 		{name: "text content", content: "inline text"},
