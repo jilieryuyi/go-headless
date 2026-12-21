@@ -11022,3 +11022,18 @@ A follow-up documentation-only test comment clarification was committed as `a260
 **Commits:** `2c464a0` — preserve failed request callback metadata; `6a4dace` — report superseded navigation after request callbacks.
 
 **Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(9).log” (BF-044 through BF-046). Earlier BF-041 through BF-043 are not considered validated by this log.
+
+
+### Stage 1117 — debug(9) rerun compile fix
+
+**Status: COMPILE FIX COMMITTED; VALIDATION PENDING.**
+
+- [x] Inspect the reported compiler error at `page.go:162`.
+- [x] Remove the now-unused `currentNavigation` local left behind after BF-044 simplified the superseded-navigation branch.
+- [ ] Run the three focused OnRequest regressions from Stage 1116.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`; address every newly exposed failure.
+- [ ] Verify exact-head GitHub Actions jobs and record completed results only.
+
+**Commit:** `f3b13a1` — remove unused navigation sequence local.
+
+**Failure inventory:** root `bugfix.md`, section “Latest compile failure — debug(9) rerun” (BF-047). This compile fix does not establish that BF-041 through BF-046 or the full suite pass.
