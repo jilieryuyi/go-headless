@@ -11217,3 +11217,16 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
 
 **Scope:** this stage tests external sibling margin collapse around a flow-root boundary; it does not implement float positioning, inline wrapping, table layout, Flexbox, Grid, or clear placement.
+
+### Stage 1129 — Nested flow-root descendant-margin containment
+
+**STATUS: COLOCATED INTEGRATION REGRESSION COMMITTED; EXECUTION VALIDATION PENDING.**
+
+- [x] Add a nested outer block > flow-root > child integration regression in layout_test.go.
+- [x] Compare two child top margins (20px and 50px) to prove the full 30px difference is contained by the flow-root and reflected in its content height.
+- [x] Verify the enclosing ordinary block and following sibling receive the corresponding height/flow delta without moving the enclosing block's top edge.
+- [x] Reuse the existing layout test file; no new test file.
+- [ ] Run the focused nested-flow-root and related BFC/margin-collapse tests with a 10-second timeout.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
+
+**Scope:** this stage tests nested flow-root margin containment in the current block-flow subset. It does not implement float positioning, inline wrapping, table layout, Flexbox, Grid, or clear placement.
