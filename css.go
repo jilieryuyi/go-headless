@@ -112,7 +112,7 @@ func collectCSSRules(document *Document) []cssRule {
 	if document == nil || document.root == nil { return nil }
 	var rules []cssRule
 	walk(document.root, func(node *xhtml.Node) {
-		if node.Type != xhtml.ElementNode { return }
+		if node.Type != xhtml.ElementNode || isInsideHTMLTemplate(node) { return }
 		switch node.Data {
 		case "style":
 			if parsed, ok := document.parsedStyleSheets[node]; ok && len(parsed) > 0 {
