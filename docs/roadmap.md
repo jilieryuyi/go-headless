@@ -102,6 +102,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Recognize independent formatting-context display modes (`flow-root`, inline-block, table, flex, and grid variants); full layout algorithms remain future work (Stage 1126).
 - [x] Verify `display: flow-root` contains first-child top margins and preserves following-sibling flow in the block-layout integration path (Stage 1127).
 - [x] Verify flow-root margins still collapse with preceding/following sibling margins while child margins remain contained, including a negative bottom margin (Stage 1128).
+- [x] Verify nested outer-block > flow-root > child margin containment and propagation of the resulting height delta to following flow (Stage 1129).
 
 ## Milestone 4 — Paint and screenshots
 
