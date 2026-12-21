@@ -774,3 +774,22 @@ func TestExecuteTest262AsyncExecutionErrorPrecedesCompletion(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteTest262RuntimeNegativePreservesExpectedConstructor(t *testing.T) {
+	for _, tc := range []struct {
+		name, source string
+		want test262CaseStatus
+	}{
+		{"replacement cannot forge match", `TypeError = RangeError; throw new RangeError("wrong");`, test262Failed},
+		{"original constructor still matches", `var Original = TypeError; TypeError = RangeError; throw new Original("right");`, test262Passed},
+		{"removed global still matches", `var Original = TypeError; TypeError = null; throw new Original("right");`, test262Passed},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := executeTest262Case(readyTest262Case("negative-global.js", tc.source,
+				test262Metadata{Negative: &test262Negative{Phase: "runtime", Type: "TypeError"}}), test262ExecutionOptions{})
+			if got.Status != tc.want {
+				t.Fatalf("runtime negative = %#v, want %s", got, tc.want)
+			}
+		})
+	}
+}
