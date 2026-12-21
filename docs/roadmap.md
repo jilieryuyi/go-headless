@@ -12064,6 +12064,17 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 994 — Script execution phase ordering
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Add explicit parser-blocking, async-class, and defer execution phases.
+- [x] Preserve document order within each scheduling class and retain the original document-order plan.
+- [x] Execute defer-class scripts only after parser-blocking and async-class scripts in the sequential fallback.
+- [x] Add regression coverage in the existing page-pipeline test file.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI; fix failures.
+- [ ] Implement bounded concurrent async fetch with serialized JS execution and safe candidate side effects.
+- Detailed record: [994-stage-script-execution-phases.md](development/994-stage-script-execution-phases.md).
+
 ### Stage 993 — Async/defer scheduling attribute precedence
 **Status: CLASSIFICATION REGRESSION COMMITTED; VALIDATION PENDING**
 
