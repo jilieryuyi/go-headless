@@ -2358,6 +2358,7 @@ func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
 	})}}
 	session, err := page.newParserScriptExecutionSession(doc, base)
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	defer session.owner.close()
 	candidate := &navigationCandidate{}
 	first := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: 1}
 	second := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: 2}
@@ -2386,6 +2387,7 @@ func TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts(t *te
 	page := &Page{pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}}
 	session, err := page.newParserScriptExecutionSession(doc, nil)
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	defer session.owner.close()
 	if err := session.Execute(context.Background(), nil, ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingAsync}, "1"); err == nil {
 		t.Fatal("async script was accepted by parser-blocking execution session")
 	}
@@ -2427,6 +2429,7 @@ func TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting(t *testi
 	}}
 	scriptSession, err := page.newParserScriptExecutionSession(doc, base)
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	defer scriptSession.owner.close()
 	candidate := &navigationCandidate{budget: NewResourceBudget(4 << 20)}
 	if err := page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], scriptSession, candidate, 1, cssStylesheetProcessor{}, make(map[string]string)); err != nil {
 		t.Fatalf("handleParserBlockingCheckpoint: %v", err)
@@ -2469,6 +2472,7 @@ func TestHandleParserBlockingCheckpointStopsOnStylesheetFailure(t *testing.T) {
 	}}
 	session, err := page.newParserScriptExecutionSession(doc, base)
 	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	defer session.owner.close()
 	candidate := &navigationCandidate{budget: NewResourceBudget(1 << 20)}
 	err = page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], session, candidate, 1, cssStylesheetProcessor{}, nil)
 	if err == nil { t.Fatal("expected stylesheet HTTP status error") }
