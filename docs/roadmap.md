@@ -11370,3 +11370,13 @@ Regression-test commit: `cc51b5397123ccf493df92fb80805f4a0d194d0f`.
 - [ ] Run focused/full Go tests and confirm all CI matrix jobs; current Actions queue remains unresolved.
 
 Regression-test commit: `39a49157aa8598a5c83e5c75c299af3ae55a8984`.
+
+
+### Stage 943 — Shared byte-store safety prerequisites
+
+- [x] Add colocated bounds and zero-length boundary regressions for the synchronized shared byte store.
+- [x] Add concurrent snapshot consistency coverage in the existing `js/typedarrays_test.go`.
+- [ ] Run focused/full tests, race, vet, and exact-head cross-platform CI.
+- [ ] Implement JavaScript SharedArrayBuffer only after shared-store lifetime, cross-Runtime ownership, and required Atomics semantics are fully specified and tested.
+
+Implementation/test commit: `60978eded47394f322556d3ae3909776a5fed025`.
