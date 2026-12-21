@@ -11314,3 +11314,13 @@ Regression-test commit: `c21754e73af6bd9b0c08aef7a3348931c5dbff6c`.
 Regression-test commit: `0412cdfda19ca9053ce67936db2c9aefdb75f28f`.
 
 - Follow-up: initialize the shared 64-bit slot to one of the two accepted patterns before starting the reader, so the regression checks atomicity rather than depending on goroutine scheduling. Test adjustment: `e0f2749a872ae5f27bd923a4f040cc084b79a1c2`.
+
+### Stage 945n follow-up — shared DataView out-of-bounds atomicity
+
+- [x] Add a shared-store DataView regression for multi-byte reads and writes that cross the view boundary.
+- [x] Assert both operations throw `RangeError` and an invalid write leaves every backing byte unchanged.
+- [x] Keep the case in `js/builtin_typedarrays_test.go` alongside the existing DataView/TypedArray coverage.
+- [ ] Run focused DataView tests, full CGO-disabled suite, race, and vet; resolve failures.
+- [ ] Confirm latest-head Actions completion; current queued runs are not evidence of a pass.
+
+Regression-test commit: `15d08e6115f36d22842c7197fc744885d3027bb2`.
