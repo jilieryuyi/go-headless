@@ -12468,11 +12468,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 
 ### Stage 1007 — Async completion pumping during blocking resource waits
-**Status: PLANNED; IMPLEMENTATION AND REGRESSION COVERAGE PENDING**
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; FULL VALIDATION PENDING**
 
-- [ ] Add a navigation-owned wait/pump primitive so completed async-script fetches can be committed and executed while an external parser-blocking or defer script fetch remains pending.
-- [ ] Keep candidate commits and JavaScript execution on the navigation/Runtime-owner path; fetch workers return Go-owned snapshots only.
-- [ ] Preserve parser/defer order, async completion order, cancellation, generation checks, aggregate byte budgets, bounded concurrency, and shutdown behavior.
-- [ ] Add deterministic colocated regression coverage in page_pipeline_test.go or page_test.go.
-- [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI; fix failures and continue.
+- [x] Add a navigation-owned wait/pump primitive so completed async-script fetches can be committed and executed while an external parser-blocking or defer script fetch remains pending.
+- [x] Keep candidate commits and JavaScript execution on the navigation path; fetch workers return fetched-resource snapshots only.
+- [x] Preserve parser/defer order and async completion order; reuse existing cancellation, budget, bounded concurrency, and Runtime-owner shutdown mechanisms.
+- [x] Add deterministic colocated regression coverage in page_pipeline_test.go.
+- [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI; stress cancellation and shutdown; fix failures and continue.
+- Implementation commits: `64259cc` and `d9dacf1`; exact-head push workflow [50760959667](https://github.com/jilieryuyi/go-headless/actions/runs/50760959667) is queued.
 - Detailed record: [1007-stage-async-completion-pumping-during-blocking-waits.md](development/1007-stage-async-completion-pumping-during-blocking-waits.md).
