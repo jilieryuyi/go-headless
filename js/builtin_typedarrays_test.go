@@ -962,3 +962,46 @@ func TestSharedTypedArraySetOverlappingViewsUsesSnapshotSemantics(t *testing.T) 
 		t.Fatalf("shared overlapping set bytes = %v, want %v", got, want)
 	}
 }
+
+
+func TestSharedTypedArraySetOverlappingDifferentElementWidths(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	if !store.writeAt(0, []byte{2, 1, 4, 3, 6, 5, 7, 8}) {
+		t.Fatal("failed to initialize shared mixed-width backing store")
+	}
+	if err := vm.Set("sharedMixedWidthBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := vm.RunString(`
+		const source = new Uint16Array(sharedMixedWidthBacking, 0, 3);
+		const target = new Uint8Array(sharedMixedWidthBacking, 2, 3);
+		if (source.join(",") !== "258,772,1286") {
+			throw new Error("unexpected initial Uint16 view: " + source.join(","));
+		}
+		target.set(source);
+		if (target.join(",") !== "2,4,6") {
+			throw new Error("mixed-width overlapping set produced wrong target: " + target.join(","));
+		}
+		if (source.join(",") !== "258,1026,1542") {
+			throw new Error("mixed-width overlapping set did not preserve snapshot conversion: " + source.join(","));
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	var got [8]byte
+	if !store.readAt(0, got[:]) {
+		t.Fatal("failed to inspect mixed-width shared backing store")
+	}
+	want := []byte{2, 1, 2, 4, 6, 5, 7, 8}
+	if !bytes.Equal(got[:], want) {
+		t.Fatalf("mixed-width overlapping set bytes = %v, want %v", got, want)
+	}
+}
