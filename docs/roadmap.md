@@ -11629,7 +11629,7 @@ Stage notes: `docs/development/964-stage-atomics-notify-fifo-coverage.md`.
 - [x] Audit Promise job-queue ownership and Runtime leave behavior.
 - [x] Identify that foreign goroutines must not settle Promise objects or mutate Runtime job queues.
 - [x] Specify the waitAsync result record, atomic waiter registration, FIFO identity, timeout/notify arbitration, cancellation, and host wakeup requirements.
-- [ ] Implement a Runtime-owned thread-safe completion handoff and explicit idle-Runtime wakeup contract.
+- [x] Reuse the Runtime-owned thread-safe completion handoff (`enqueueAsyncJob` / `RunJobs`) and host wakeup hook (`SetJobQueueNotifier`); add owner-drain and concurrent-producer tests.
 - [ ] Implement Atomics.waitAsync only after the host scheduling contract is testable.
 - [ ] Add colocated focused tests and Test262 coverage.
 - [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
