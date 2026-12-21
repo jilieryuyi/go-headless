@@ -157,7 +157,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	finalURL := parsed
 	if resource.FinalURL != nil { finalURL = resource.FinalURL }
 	candidate.finalURL = cloneURL(finalURL)
-	candidate.resources = doc.DiscoverResources(finalURL)
+	candidate.resources = doc.DiscoverResourcesForViewport(finalURL, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
 
 	// Load external stylesheets before script preparation. CSS fetches share
 	// the navigation budget and remain owned by this candidate transaction.
@@ -328,7 +328,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 	imports := parseCSSImportPrelude(source)
 	var expanded strings.Builder
 	for _, imported := range imports {
-		if !stylesheetMediaApplies(imported.Media) { continue }
+		if !stylesheetMediaAppliesForViewport(imported.Media, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) { continue }
 		resolved := resolveResourceURL(baseURL, imported.URL)
 		if resolved == nil || (resolved.Scheme != "http" && resolved.Scheme != "https") { continue }
 		key := stylesheetURLKey(resolved)
