@@ -10727,3 +10727,13 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Re-run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify CI on the exact head; latest observed Go run #9693 is queued.
 - Fix commits: f26ceea, f9b31dd, 26cbcca.
+
+### Stage 1095 — Local host test feedback
+
+**Status: PARTIALLY FIXED; VALIDATION PENDING.**
+
+- [x] Local focused test build succeeds after Stage 1094.
+- [x] Identify four failing host tests from local run.
+- [x] Reject SharedArrayBuffer in detach host (b3e4335).
+- [ ] Investigate three cross-Realm identity and function state failures; verify test assumptions and runtime behavior.
+- [ ] Re-run focused tests, full CGO-disabled tests and vet; verify CI.
