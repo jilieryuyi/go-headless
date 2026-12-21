@@ -539,6 +539,7 @@ func TestDataViewSharedArrayBufferAccessUsesSharedStore(t *testing.T) {
 		t.Fatal(err)
 	}
 	buf.sharedData = store
+	if err := buf.val.SetPrototype(vm.getSharedArrayBufferPrototype()); err != nil { t.Fatal(err) }
 	dv := vm.newDataView([]Value{buf.val}, vm.getDataView())
 	if err := vm.Set("sharedView", dv); err != nil {
 		t.Fatal(err)
