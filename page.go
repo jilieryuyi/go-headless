@@ -3,6 +3,7 @@ package goheadless
 import (
 	"bytes"
 	"crypto/x509"
+	"crypto/x509/pkix"
 	"net"
 	"context"
 	"errors"
@@ -1248,6 +1249,16 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	for i := range cloned.ExtraExtensions {
 		cloned.ExtraExtensions[i].Id = append(cloned.ExtraExtensions[i].Id[:0:0], certificate.ExtraExtensions[i].Id...)
 		cloned.ExtraExtensions[i].Value = append([]byte(nil), certificate.ExtraExtensions[i].Value...)
+	}
+	// Distinguished-name string slices are mutable on synthetic certificates.
+	for _, name := range []*pkix.Name{&cloned.Subject, &cloned.Issuer} {
+		name.Country = append([]string(nil), name.Country...)
+		name.Organization = append([]string(nil), name.Organization...)
+		name.OrganizationalUnit = append([]string(nil), name.OrganizationalUnit...)
+		name.Locality = append([]string(nil), name.Locality...)
+		name.Province = append([]string(nil), name.Province...)
+		name.StreetAddress = append([]string(nil), name.StreetAddress...)
+		name.PostalCode = append([]string(nil), name.PostalCode...)
 	}
 	cloned.ExtKeyUsage = append([]x509.ExtKeyUsage(nil), certificate.ExtKeyUsage...)
 	cloned.UnknownExtKeyUsage = append(cloned.UnknownExtKeyUsage[:0:0], certificate.UnknownExtKeyUsage...)
