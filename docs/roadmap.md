@@ -12527,3 +12527,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 
 - [x] Stage 1008 follow-up: avoid concurrent writes to a shared `completedScriptFetch` when Runtime Owner completion application races owner shutdown; each terminal path now creates its own result copy before the `sync.Once` delivery gate. Commit: `15e9db2`. Exact-head focused/full/race/vet and cross-platform CI verification pending.
+
+- [x] Stage 1008 follow-up: add a 32-iteration regression that races Runtime Owner shutdown against release/application of an already queued async script completion; assert exactly one result and complete worker shutdown. Test is in the existing `page_pipeline_test.go`; focused/race/full/CI verification pending. Commits: `08d71a9`, `9e06ed4`.
