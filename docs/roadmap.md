@@ -11342,3 +11342,12 @@ Regression-test commit: `f82e25ae2ec258b3c00443581dcb5f8bbcc0f235`.
 - [ ] Execute the focused and full test suites; confirm CI completion before marking validation complete.
 
 Regression-test commit: `80c753def36bf98d036fe56a6ac99fe9aaff37bc`.
+
+
+### Stage 945n follow-up — overlapping shared TypedArray.set
+
+- [x] Add a shared-backing regression where source and destination Uint8Array views overlap.
+- [x] Assert TypedArray.set uses source-snapshot semantics and verify the exact final shared bytes.
+- [ ] Run focused/full Go tests and confirm the latest Actions run completes successfully; queued runs remain unverified.
+
+Regression-test commit: `48c661674d37c925bfd2438f1ee09155273b0266`.
