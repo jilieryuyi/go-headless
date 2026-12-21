@@ -10746,3 +10746,12 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Add per-Realm, per-operation diagnostics to existing function persistence tests.
 - [ ] Diagnose remaining SharedArrayBuffer rejection and function state failures; do not assume cross-Realm root cause.
 - [ ] Re-run focused host tests, full suite and vet; inspect CI.
+
+### Stage 1097 — Cross-Realm callable dispatch
+
+**Status: FIX COMMITTED; VALIDATION PENDING.**
+
+- [x] Local focused host run: SharedArrayBuffer rejection and thrown object identity pass; two function-state tests fail in realm 1.
+- [x] Dispatch cross-runtime callable invocations through their owning runtime instead of executing bytecode against the caller's globals (57de954).
+- [ ] Re-run focused host tests, including function persistence and thrown function state.
+- [ ] Run full CGO-disabled suite and vet; inspect exact-head CI and fix failures.
