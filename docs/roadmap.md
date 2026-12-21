@@ -11986,3 +11986,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Implement a true pause/resume-capable HTML5 tree-builder integration; the current default parser remains whole-document and does not claim parser-blocking script execution.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head cross-platform CI.
 - Detailed record: [970-stage-navigation-html-parser-boundary.md](development/970-stage-navigation-html-parser-boundary.md).
+
+### Stage 971 — Cancellation-aware HTML5 parser input
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING**
+
+- [x] Wrap the HTML5 parser input reader with navigation-context checks before each read.
+- [x] Preserve the existing `x/net/html` tree builder and its HTML5 parsing behavior.
+- [x] Add a mid-parse cancellation regression alongside the existing parser-boundary tests in `page_pipeline_test.go`.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head cross-platform CI.
+- [ ] Continue investigating a resumable HTML5 tree-builder integration; reader cancellation is not parser pause/resume and does not yet enable parser-blocking scripts.
+- Detailed record: [971-stage-cancellation-aware-html5-parser-input.md](development/971-stage-cancellation-aware-html5-parser-input.md).
