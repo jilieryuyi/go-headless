@@ -115,6 +115,7 @@ func scanHTMLScriptTokensContext(ctx context.Context, reader io.Reader, visit fu
 	tokenizer := xhtml.NewTokenizer(contextReader{ctx: ctx, reader: reader})
 	var current *pageScript
 	order := 0
+	totalInlineBytes := 0
 	for {
 		if err := ctx.Err(); err != nil { return err }
 		switch tokenizer.Next() {
@@ -153,6 +154,10 @@ func scanHTMLScriptTokensContext(ctx context.Context, reader io.Reader, visit fu
 				if len(text) > maxScriptBytes-len(current.code) {
 					return fmt.Errorf("goheadless: inline script exceeds %d byte limit", maxScriptBytes)
 				}
+				if len(text) > maxTotalScriptBytes-totalInlineBytes {
+					return fmt.Errorf("goheadless: total inline script source exceeds %d byte limit", maxTotalScriptBytes)
+				}
+				totalInlineBytes += len(text)
 				current.code += string(text)
 			}
 		case xhtml.EndTagToken:
