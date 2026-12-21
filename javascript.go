@@ -1046,6 +1046,12 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				asyncFinished = true
 			}
 		}()
+		// A result may already be buffered when navigation cancellation wins
+		// the same scheduler checkpoint. Cancellation is terminal: do not
+		// report a recoverable script error, commit its resource, or enter JS.
+		if err := execCtx.Err(); err != nil {
+			return fmt.Errorf("goheadless: async script completion interrupted: %w", err)
+		}
 		if completed.err != nil {
 			if err := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, completed.err); err != nil {
 				return fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, err)
@@ -1125,6 +1131,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		for {
 			select {
 			case result := <-required:
+				if err := execCtx.Err(); err != nil {
+					return "", "", nil, fmt.Errorf("goheadless: required script loading interrupted: %w", err)
+				}
 				if result.err != nil { return "", "", nil, result.err }
 				// Prefer async completions already delivered at this checkpoint
 				// before advancing the parser/defer script sequence.
