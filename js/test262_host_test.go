@@ -228,3 +228,30 @@ func TestTest262HostCreateRealmEvalScriptPreservesThrownObjectIdentity(t *testin
 		t.Fatalf("evalScript must preserve thrown child-Realm object identity: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptPreservesThrownPrimitives(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var sources = ["throw undefined", "throw null", "throw false", "throw 0", "throw 'marker'"];
+			var values = [undefined, null, false, 0, "marker"];
+			var hosts = [$262, $262.createRealm()];
+			for (var h = 0; h < hosts.length; h++) {
+				for (var i = 0; i < sources.length; i++) {
+					var caught = false;
+					try {
+						hosts[h].evalScript(sources[i]);
+					} catch (value) {
+						caught = true;
+						if (value !== values[i]) return false;
+					}
+					if (!caught) return false;
+				}
+			}
+			return true;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript must preserve thrown primitive values: value=%v err=%v", got, err)
+	}
+}
