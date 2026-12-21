@@ -279,3 +279,16 @@ Regression commit: `c16d72894823a9ab889285d670a4052f9c505ee8`.
 
 Implementation commit: `1d17ea08f9204ad2a31f17f0a84917655ddab64d`.
 Test commit: `5c5d469afe4dbae13807d861ada788e66571cb0f`.
+
+
+## Progress update — viewport-aware CSS media evaluation
+
+- [x] Feed the configured `RenderConfig` viewport into linked stylesheet discovery.
+- [x] Evaluate width/height bounds, exact dimensions, orientation, and aspect ratios.
+- [x] Reuse the evaluator for CSS `@import` media conditions.
+- [x] Keep unsupported features fail-closed rather than assuming a match.
+- [x] Cover helper behavior, resource discovery, and end-to-end import selection.
+- [ ] Broaden media query grammar/features and verify the exact-head CI results.
+
+Implementation commits: `cb1b2a0fd1b8d9a833244a9764d718f20368b818`, `e86c754a8ee47f92a51496f50b2ddb8e2355f37d`.
+Test commits: `37cf57e03ac3861c5f2f503111ac85ca1c089732`, `e279c525c410b2a4f9494b8a10981b8164422420`.
