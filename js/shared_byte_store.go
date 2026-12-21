@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"sync"
+	"time"
 )
 
 // sharedByteStore is the synchronized byte storage used by
@@ -17,6 +18,39 @@ type sharedWaitKey struct {
 type sharedWaiter struct {
 	ready  chan struct{}
 	onWake func(string)
+
+	mu        sync.Mutex
+	timer     *time.Timer
+	completed bool
+}
+
+func (w *sharedWaiter) setTimer(timer *time.Timer) {
+	w.mu.Lock()
+	if w.completed {
+		timer.Stop()
+	} else {
+		w.timer = timer
+	}
+	w.mu.Unlock()
+}
+
+func (w *sharedWaiter) finish(status string) {
+	w.mu.Lock()
+	if w.completed {
+		w.mu.Unlock()
+		return
+	}
+	w.completed = true
+	if w.timer != nil {
+		w.timer.Stop()
+	}
+	onWake := w.onWake
+	w.mu.Unlock()
+
+	close(w.ready)
+	if onWake != nil {
+		onWake(status)
+	}
 }
 
 type sharedByteStore struct {
@@ -187,10 +221,7 @@ func (s *sharedByteStore) notifyAt(offset, size, count int) int {
 	s.mu.Unlock()
 
 	for _, waiter := range selected {
-		close(waiter.ready)
-		if waiter.onWake != nil {
-			waiter.onWake("ok")
-		}
+		waiter.finish("ok")
 	}
 	return n
 }
