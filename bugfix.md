@@ -374,10 +374,10 @@ The complete 38,673-line Windows log contains **one failing test entry**, in the
 
 | ID | Failing test / symptom | Root cause / corrective change | Status |
 | --- | --- | --- | --- |
-| BF-060 | `TestNavigateAndInspectDocument`: `Page.URL()` returned `http://127.0.0.1:<port>/`, while the assertion expected the same root URL without the trailing slash. | Root request URLs are normalized to the canonical `/` path before transport execution (BF-059). Update the stale test expectation to compare against `server.URL + "/"`; do not revert URL normalization. | Test expectation committed; focused/full validation pending |
+| BF-061 | `TestNavigateAndInspectDocument`: `Page.URL()` returned `http://127.0.0.1:<port>/`, while the assertion expected the same root URL without the trailing slash. | Root request URLs are normalized to the canonical `/` path before transport execution (BF-059). Update the stale test expectation to compare against `server.URL + "/"`; do not revert URL normalization. | Test expectation committed; focused/full validation pending |
 
 ### Changes committed directly to main for this log
 
 - `fc56a56` — expect the canonical trailing slash in the root navigation URL regression.
 
-**Verification:** this log was generated before the BF-060 test expectation update. No new Go test or vet result is available for commit `fc56a56`; rerun the focused test, full suite, and vet. Check Actions for the exact commit and record completed jobs only.
+**Verification:** this log was generated before the BF-061 test expectation update. No new Go test or vet result is available for commit `fc56a56`; rerun the focused test, full suite, and vet. Check Actions for the exact commit and record completed jobs only.
