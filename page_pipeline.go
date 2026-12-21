@@ -175,7 +175,9 @@ func (b *ResourceBudget) Used() int64 {
 	return b.used
 }
 
-func (b *ResourceBudget) reserve(n int64) bool {
+// Reserve atomically accounts for bytes consumed by a resource fetch. Custom
+// ResourceFetcher implementations must call Reserve before retaining each chunk.
+func (b *ResourceBudget) Reserve(n int64) bool {
 	if b == nil { return true }
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -184,8 +186,8 @@ func (b *ResourceBudget) reserve(n int64) bool {
 	return true
 }
 
-// HTTPResourceLoader is the initial shared HTTP implementation. Navigation
-// integration is intentionally a later step; all resource types can use it.
+// HTTPResourceLoader is the shared bounded HTTP implementation used by page
+// navigation and intended for all discovered subresource kinds.
 type HTTPResourceLoader struct {
 	Client *http.Client
 	UserAgent string
@@ -218,7 +220,7 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		n, readErr := resp.Body.Read(buffer)
 		if n > 0 {
 			if int64(len(body))+int64(n) > maxBytes { return nil, fmt.Errorf("goheadless: %s exceeds %d byte resource limit", resource.Kind, maxBytes) }
-			if !budget.reserve(int64(n)) { return nil, errors.New("goheadless: navigation resource byte budget exceeded") }
+			if !budget.Reserve(int64(n)) { return nil, errors.New("goheadless: navigation resource byte budget exceeded") }
 			body = append(body, buffer[:n]...)
 		}
 		if readErr == io.EOF { break }
