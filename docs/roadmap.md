@@ -12514,3 +12514,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - User reported compile output from module revision `5d304b77a594`; consume a revision containing these fixes (latest `main`) after CI validation.
 
 - [x] Stage 1008: verify an async script's unsuccessful HTTP status dispatches one element error event and leaves valid async siblings runnable.
+
+- [x] Stage 1008: cover pumping a recoverable async HTTP failure while a slower defer resource is still being fetched.
