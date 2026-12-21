@@ -6,7 +6,6 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"unsafe"
 
 	"github.com/jilieryuyi/go-headless/js/unistring"
 )
@@ -480,7 +479,10 @@ func (r *Runtime) typedArrayProto_copyWithin(call FunctionCall) Value {
 			relEnd = l
 		}
 		final := toIntStrict(relToIdx(relEnd, l))
-		count := min(final-from, ta.length-to)
+		count := final - from
+		if remaining := ta.length - to; count > remaining {
+			count = remaining
+		}
 		if count > 0 {
 			ta.viewedArrayBuf.ensureNotDetached(true)
 			byteCount := count * ta.elemSize
