@@ -190,3 +190,33 @@ func TestDiscoverTest262CasesReturnsContextualReadErrorWithoutPartialResults(t *
 		t.Fatalf("discovery must discard partial results after a read error: %#v", got)
 	}
 }
+
+type test262DiscoveryWalkErrorFS struct {
+	fstest.MapFS
+	failDir string
+}
+
+func (f test262DiscoveryWalkErrorFS) ReadDir(name string) ([]fs.DirEntry, error) {
+	if name == f.failDir {
+		return nil, errors.New("injected directory read failure")
+	}
+	return f.MapFS.ReadDir(name)
+}
+
+func TestDiscoverTest262CasesReturnsContextualWalkErrorWithoutPartialResults(t *testing.T) {
+	files := test262DiscoveryWalkErrorFS{
+		MapFS: fstest.MapFS{
+			"test/a-valid.js":       {Data: []byte("/*---\n---*/\ntrue;")},
+			"test/broken/case.js":   {Data: []byte("/*---\n---*/\ntrue;")},
+		},
+		failDir: "test/broken",
+	}
+	got, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
+	if err == nil || !strings.Contains(err.Error(), "walk Test262 path \"test/broken\"") ||
+		!strings.Contains(err.Error(), "injected directory read failure") {
+		t.Fatalf("expected contextual injected walk error, got %v", err)
+	}
+	if got != nil {
+		t.Fatalf("discovery must discard partial results after a walk error: %#v", got)
+	}
+}
