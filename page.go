@@ -530,21 +530,29 @@ func (p *Page) handleParserBlockingCheckpoint(
 	}
 
 	record := checkpoint.Script
+	script := pageScript{node: record.node}
 	source := record.InlineSource
 	if record.External {
 		if checkpoint.ExternalScript == nil || checkpoint.ExternalScript.URL == nil {
 			return fmt.Errorf("goheadless: external parser-blocking script %d has no resource request", record.Order)
 		}
 		remaining := int64(maxTotalScriptBytes - session.totalBytes)
-		if remaining <= 0 { return errors.New("goheadless: total script source exceeds the configured size limit") }
+		if remaining <= 0 { return fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded) }
 		var sourceURL string
 		var err error
 		source, sourceURL, err = p.fetchScriptForCandidateWithLimit(ctx, checkpoint.ExternalScript.URL, navigationSeq, candidate.budget, candidate, remaining)
-		if err != nil { return fmt.Errorf("goheadless: load parser-blocking script %s: %w", checkpoint.ExternalScript.URL.Redacted(), err) }
+		if err != nil {
+			if reportErr := session.reportRecoverableScriptFailure(ctx, script, err); reportErr != nil {
+				return fmt.Errorf("goheadless: load parser-blocking script %s: %w", checkpoint.ExternalScript.URL.Redacted(), reportErr)
+			}
+			return nil
+		}
 		if parsed, parseErr := url.Parse(sourceURL); parseErr == nil { record.SourceURL = parsed }
 	}
 	if err := session.Execute(ctx, candidate, record, source); err != nil {
-		return fmt.Errorf("goheadless: execute parser-blocking script %d: %w", record.Order, err)
+		if reportErr := session.reportRecoverableScriptFailure(ctx, script, err); reportErr != nil {
+			return fmt.Errorf("goheadless: execute parser-blocking script %d: %w", record.Order, reportErr)
+		}
 	}
 	return nil
 }
