@@ -1261,3 +1261,27 @@ func TestHTML5DocumentParserHonorsCancellationBeforeTreeConstruction(t *testing.
 		t.Fatalf("Parse error = %v, want context.Canceled", err)
 	}
 }
+
+type cancelOnFirstRead struct {
+	reader io.Reader
+	cancel context.CancelFunc
+	reads int
+}
+
+func (r *cancelOnFirstRead) Read(buffer []byte) (int, error) {
+	n, err := r.reader.Read(buffer)
+	r.reads++
+	if r.reads == 1 { r.cancel() }
+	return n, err
+}
+
+func TestHTML5DocumentParserHonorsCancellationDuringTreeConstruction(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	reader := &cancelOnFirstRead{reader: strings.NewReader("<!doctype html><html><body>" + strings.Repeat("<p>content</p>", 2048) + "</body></html>"), cancel: cancel}
+	_, err := (html5DocumentParser{}).Parse(ctx, reader)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("Parse error = %v, want context.Canceled", err)
+	}
+	if reader.reads < 1 { t.Fatal("parser did not read the document") }
+}
