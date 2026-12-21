@@ -1208,6 +1208,11 @@ type browserEventListener struct {
 	abortCallback goja.Value
 }
 
+type browserAbortSignalState struct {
+	aborted bool
+	reason goja.Value
+}
+
 type jsDOMBridge struct {
 	runtime  *goja.Runtime
 	document *Document
@@ -1217,6 +1222,7 @@ type jsDOMBridge struct {
 	nodes    map[*goja.Object]*Element
 	eventListeners map[*goja.Object]map[string][]browserEventListener
 	eventStates map[*goja.Object]*browserDOMEventState
+	abortSignalStates map[*goja.Object]*browserAbortSignalState
 	eventLoop *browserEventLoop
 }
 
@@ -1227,6 +1233,7 @@ func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
 		nodes: make(map[*goja.Object]*Element),
 		eventListeners: make(map[*goja.Object]map[string][]browserEventListener),
 		eventStates: make(map[*goja.Object]*browserDOMEventState),
+		abortSignalStates: make(map[*goja.Object]*browserAbortSignalState),
 	}
 }
 
@@ -1296,6 +1303,7 @@ func (b *jsDOMBridge) install() error {
 	if err := rt.Set("document", document); err != nil { return err }
 	b.documentTarget = document
 	if err := b.installEventConstructor(); err != nil { return err }
+	if err := b.installAbortController(); err != nil { return err }
 
 	window := rt.GlobalObject()
 	b.windowTarget = window
@@ -1405,6 +1413,80 @@ func (b *jsDOMBridge) installEventConstructor() error {
 	// CustomEvent instances inherit Event state accessors and methods.
 	_, err := rt.RunString("Object.setPrototypeOf(CustomEvent.prototype, Event.prototype)")
 	return err
+}
+
+
+// installAbortController provides the native AbortController / AbortSignal
+// surface used by addEventListener({signal}). AbortSignal dispatches through the
+// same EventTarget implementation as the DOM targets.
+func (b *jsDOMBridge) installAbortController() error {
+	rt := b.runtime
+	signalConstructor := func(call goja.ConstructorCall) *goja.Object {
+		if len(call.Arguments) != 0 {
+			panic(rt.NewTypeError("Illegal constructor"))
+		}
+		object := call.This
+		b.abortSignalStates[object] = &browserAbortSignalState{reason: goja.Undefined()}
+		if err := b.installEventTarget(object); err != nil { panic(err) }
+		return object
+	}
+	if err := rt.Set("AbortSignal", signalConstructor); err != nil { return err }
+	signalPrototype := rt.Get("AbortSignal").ToObject(rt).Get("prototype").ToObject(rt)
+	if err := signalPrototype.DefineAccessorProperty("aborted", rt.ToValue(func(call goja.FunctionCall) goja.Value {
+		if object, ok := call.This.(*goja.Object); ok {
+			if state := b.abortSignalStates[object]; state != nil { return rt.ToValue(state.aborted) }
+		}
+		return rt.ToValue(false)
+	}), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil { return err }
+	if err := signalPrototype.DefineAccessorProperty("reason", rt.ToValue(func(call goja.FunctionCall) goja.Value {
+		if object, ok := call.This.(*goja.Object); ok {
+			if state := b.abortSignalStates[object]; state != nil { return state.reason }
+		}
+		return goja.Undefined()
+	}), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil { return err }
+	if err := signalPrototype.Set("throwIfAborted", func(call goja.FunctionCall) goja.Value {
+		if object, ok := call.This.(*goja.Object); ok {
+			if state := b.abortSignalStates[object]; state != nil && state.aborted { panic(state.reason) }
+		}
+		return goja.Undefined()
+	}); err != nil { return err }
+	controllerSignals := make(map[*goja.Object]*goja.Object)
+	controllerConstructor := func(call goja.ConstructorCall) *goja.Object {
+		controller := call.This
+		signal, err := rt.New(signalConstructor)
+		if err != nil { panic(err) }
+		controllerSignals[controller] = signal
+		return controller
+	}
+	if err := rt.Set("AbortController", controllerConstructor); err != nil { return err }
+	controllerPrototype := rt.Get("AbortController").ToObject(rt).Get("prototype").ToObject(rt)
+	if err := controllerPrototype.DefineAccessorProperty("signal", rt.ToValue(func(call goja.FunctionCall) goja.Value {
+		if controller, ok := call.This.(*goja.Object); ok {
+			if signal := controllerSignals[controller]; signal != nil { return signal }
+		}
+		return goja.Undefined()
+	}), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil { return err }
+	if err := controllerPrototype.Set("abort", func(call goja.FunctionCall) goja.Value {
+		controller, ok := call.This.(*goja.Object)
+		if !ok { panic(rt.NewTypeError("AbortController.abort called on incompatible receiver")) }
+		signal := controllerSignals[controller]
+		if signal == nil { panic(rt.NewTypeError("AbortController.abort called on incompatible receiver")) }
+		state := b.abortSignalStates[signal]
+		if state == nil || state.aborted { return goja.Undefined() }
+		state.aborted = true
+		if len(call.Arguments) > 0 {
+			state.reason = call.Argument(0)
+		} else {
+			reason := rt.NewGoError(fmt.Errorf("This operation was aborted"))
+			_ = reason.Set("name", "AbortError")
+			state.reason = reason
+		}
+		event, err := rt.New(rt.Get("Event"), rt.ToValue("abort"))
+		if err != nil { panic(err) }
+		if _, err := goja.AssertFunction(signal.Get("dispatchEvent"))(signal, event); err != nil { panic(err) }
+		return goja.Undefined()
+	}); err != nil { return err }
+	return nil
 }
 
 // installEventTarget installs the shared listener registration surface on a DOM
