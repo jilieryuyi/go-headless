@@ -10947,4 +10947,6 @@ The log also contains many passing DOM and shared-buffer regression tests. Do no
 
 **Commits:** `4d5ee9e` (shared TypedArray expectations), `e538a86` (Species/SAB diagnostics), `93ced2a` (Runtime owner request result), `9a25c3e` (Promise checkpoint and async test safety).
 
+A follow-up documentation-only test comment clarification was committed as `a26040e` (filter captures source values before copying into an overlapping Species destination). Its workflow run `50822298273` is queued.
+
 **Failure inventory:** see root `bugfix.md`, section “Latest failure inventory — debug(5).log” (BF-009 through BF-018). The Test262 missing-checkout message is an environment prerequisite notice and is not counted as a failing test.
