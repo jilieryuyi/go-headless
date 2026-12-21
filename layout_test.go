@@ -1807,8 +1807,6 @@ func TestLayoutAdjacentBFCSignedSiblingMarginsExcludeDescendantMargins(t *testin
 	}
 }
 
-
-
 func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	tests := []struct {
 		name        string
