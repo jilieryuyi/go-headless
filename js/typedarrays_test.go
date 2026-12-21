@@ -1115,3 +1115,31 @@ func TestDetachedViewExportToBytesDoesNotExposeBackingBytes(t *testing.T) {
 	}
 }
 
+func TestTypedArrayMethodsRecheckDetachedBufferAfterArgumentCoercion(t *testing.T) {
+	for _, method := range []string{"copyWithin", "set"} {
+		t.Run(method, func(t *testing.T) {
+			vm := New()
+			value, err := vm.RunString("new Uint8Array([1, 2, 3])")
+			if err != nil {
+				t.Fatal(err)
+			}
+			ta := value.(*Object).self.(*typedArrayObject)
+			vm.Set("ta", value)
+			vm.Set("$DETACHBUFFER", func() {
+				ta.viewedArrayBuf.detach()
+			})
+
+			script := ""
+			switch method {
+			case "copyWithin":
+				script = "ta.copyWithin({valueOf: function() { $DETACHBUFFER(); return 0; }}, 1)"
+			case "set":
+				script = "ta.set([], {valueOf: function() { $DETACHBUFFER(); return 0; }})"
+			}
+			if _, err := vm.RunString(script); err == nil {
+				t.Fatal("expected detached ArrayBuffer access to throw")
+			}
+		})
+	}
+}
+
