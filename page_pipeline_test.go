@@ -1875,3 +1875,26 @@ func TestResourceDiscoveryClassifiesScriptKindsAndScheduling(t *testing.T) {
 		t.Fatalf("script resource order = [%d %d %d], want [1 2 3]", discovery.Resources[0].Order, discovery.Resources[1].Order, discovery.Resources[2].Order)
 	}
 }
+
+func TestResourceDiscoveryCapturesPrecedingStylesheetBlockers(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><link rel="stylesheet" href="/before.css"><script id="blocking">blocking()</script><script async src="/async.js"></script><link rel="stylesheet" href="/after.css"><script id="later">later()</script>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	base, _ := url.Parse("https://example.test/index.html")
+	discovery := doc.DiscoverResources(base)
+	if len(discovery.Scripts) != 3 { t.Fatalf("scripts = %d, want 3", len(discovery.Scripts)) }
+	want := [][]int{{0}, nil, {0, 3}}
+	for i, expected := range want {
+		if !reflect.DeepEqual(discovery.Scripts[i].BlockingStylesheetOrders, expected) {
+			t.Errorf("script[%d] blocking stylesheet orders = %v, want %v", i, discovery.Scripts[i].BlockingStylesheetOrders, expected)
+		}
+	}
+	if len(discovery.Resources) != 4 {
+		t.Fatalf("resources = %#v, want two stylesheets and two external scripts", discovery.Resources)
+	}
+	if discovery.Resources[0].Kind != ResourceKindStylesheet || discovery.Resources[0].Order != 0 ||
+		discovery.Resources[1].Kind != ResourceKindClassicScript || discovery.Resources[1].Order != 2 ||
+		discovery.Resources[2].Kind != ResourceKindStylesheet || discovery.Resources[2].Order != 3 ||
+		discovery.Resources[3].Kind != ResourceKindClassicScript || discovery.Resources[3].Order != 4 {
+		t.Fatalf("resource order/kinds = %#v, want stylesheet(0), async script(2), stylesheet(3), classic script(4)", discovery.Resources)
+	}
+}
