@@ -132,15 +132,15 @@ func (r *Runtime) arrayBufferProto_slice(call FunctionCall) Value {
 		newLen := max(stop-start, 0)
 		ret := r.speciesConstructor(o, r.getArrayBuffer())([]Value{intToValue(newLen)}, nil)
 		if ab, ok := ret.self.(*arrayBufferObject); ok && ab.sharedData == nil {
-			if newLen > 0 {
-				b.ensureNotDetached(true)
-				if ret == o {
+			b.ensureNotDetached(true)
+			if ret == o {
 					panic(r.NewTypeError("Species constructor returned the same ArrayBuffer"))
 				}
 				if int64(ab.byteLength()) < newLen {
 					panic(r.NewTypeError("Species constructor returned an ArrayBuffer that is too small: %d", ab.byteLength()))
 				}
-				ab.ensureNotDetached(true)
+			ab.ensureNotDetached(true)
+			if newLen > 0 {
 				snapshot := make([]byte, int(newLen))
 				if !b.readBytes(int(start), snapshot) || !ab.writeBytes(0, snapshot) {
 					panic(r.NewTypeError("ArrayBuffer slice access out of bounds"))
