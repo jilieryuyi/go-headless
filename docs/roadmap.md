@@ -12064,6 +12064,18 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 1003 — Runtime async-job wake and navigation pump
+**Status: WAKE SIGNAL AND REAL-PRODUCER TESTS COMMITTED; NAVIGATION PUMP AND VALIDATION PENDING**
+
+- [x] Connect `Runtime.SetJobQueueNotifier` to a buffered, coalescing navigation-owned wake signal.
+- [x] Keep notifier callbacks signal-only; JavaScript remains on the Runtime owner goroutine.
+- [x] Add context-aware waiting and tests for cross-goroutine wakeup, coalescing, and cancellation.
+- [x] Exercise a real `Atomics.waitAsync` timer completion and verify the browser event-loop checkpoint drains its Promise reaction after wakeup.
+- [ ] Integrate waiting only at explicit host-async suspension points; do not block ordinary navigation on arbitrary pending Promises.
+- [ ] Verify navigation replacement, caller cancellation, timeout, and shutdown races.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
+- Detailed record: [1003-runtime-async-job-wake-and-navigation-pump.md](development/1003-runtime-async-job-wake-and-navigation-pump.md).
+
 ### Stage 1002 — Promise and queueMicrotask checkpoint integration
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
@@ -12072,7 +12084,6 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Expose `queueMicrotask(callback)` through Promise reactions so Promise jobs and nested microtasks share FIFO ordering.
 - [x] Install the binding in persistent parser sessions and ordinary document script execution.
 - [x] Add colocated tests for Promise/queueMicrotask ordering, nested jobs, and invalid callback arguments.
-- [ ] Connect host async-job notifications to a navigation-owned pump without allowing JS execution from worker/notifier goroutines.
 - [ ] Add Promise rejection reporting and run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
 - Detailed record: [1002-promise-queue-microtask-checkpoint.md](development/1002-promise-queue-microtask-checkpoint.md).
 
@@ -12084,7 +12095,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Preserve synchronized aggregate source-byte accounting and worker cancellation/join on early exit.
 - [x] Add a colocated regression proving a fast result is delivered before a slower sibling completes.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI; fix demonstrated failures.
-- [ ] Bridge Goja Promise reactions and `queueMicrotask` to the event-loop microtask checkpoint.
+- [x] Bridge the repository-local Promise reactions and `queueMicrotask` to the event-loop microtask checkpoint (Stage 1002).
 - Detailed record: [1001-streaming-async-script-fetch-completions.md](development/1001-streaming-async-script-fetch-completions.md).
 
 ### Stage 1000 — Document script event-loop dispatch
@@ -12094,7 +12105,8 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Reuse the parser session's persistent event loop when present; otherwise use a navigation-local loop.
 - [x] Keep resource worker fetches isolated; commit and execute fetched async scripts on the navigation goroutine.
 - [x] Preserve contextual script errors and existing scheduling order.
-- [ ] Dispatch each async fetch completion as soon as it arrives and bridge Goja Promise/queueMicrotask jobs; then run complete validation and CI.
+- [x] Dispatch each async fetch completion as soon as it arrives (Stage 1001).
+- [x] Bridge Promise/queueMicrotask jobs to event-loop checkpoints (Stage 1002).
 - Detailed record: [1000-document-script-event-loop-dispatch.md](development/1000-document-script-event-loop-dispatch.md).
 
 ### Stage 999 — Browser event-loop foundation
