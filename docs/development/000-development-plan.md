@@ -10044,3 +10044,17 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1034-stage-http-resource-response-limits.md](1034-stage-http-resource-response-limits.md).
 
+
+
+### Stage 1035 — Script fetcher test-double contract compliance
+
+- [x] Audit custom ResourceFetcher test doubles used by page pipeline tests.
+- [x] Update recordingScriptFetcher to honor context cancellation before returning or reserving bytes.
+- [x] Enforce its supplied per-response byte limit and propagate the resource-budget sentinel on rejection.
+- [x] Add focused helper tests for cancellation, per-response limit, and aggregate-budget rejection.
+- [x] Keep the helper and tests in page_pipeline_test.go; no new test file.
+- [ ] Run focused fetcher/HTTP loader/ResourceBudget tests repeatedly and under the race detector.
+- [ ] Run full CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1035-stage-fetcher-test-double-contract.md](1035-stage-fetcher-test-double-contract.md).
+
