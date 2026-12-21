@@ -1577,7 +1577,7 @@ func TestAtomicsRejectsUnsupportedTypedArraysAndSupportsOrdinaryIntegerViews(t *
 			let ordinarySupported = false;
 			try { Atomics.load(new Float32Array(sharedAtomicBuffer), 0); } catch (e) { floatRejected = e instanceof TypeError; }
 			const ordinary = new Int32Array(ordinaryAtomicBuffer);
-			ordinarySupported = Atomics.store(ordinary, 0, 10) === 10 && Atomics.add(ordinary, 0, 2) === 10 && Atomics.load(ordinary, 0) === 12 && Atomics.compareExchange(ordinary, 0, 12, 19) === 12 && Atomics.exchange(ordinary, 0, 20) === 19 && Atomics.load(ordinary, 0) === 20;
+			ordinarySupported = Atomics.store(ordinary, 0, 10) === 10 && Atomics.add(ordinary, 0, 2) === 10 && Atomics.load(ordinary, 0) === 12 && Atomics.compareExchange(ordinary, 0, 12, 19) === 12 && Atomics.exchange(ordinary, 0, 20) === 19 && Atomics.load(ordinary, 0) === 20 && Object.is(Atomics.store(ordinary, 1, -0), +0) && Object.is(ordinary[1], +0);
 			return floatRejected && ordinarySupported;
 		})()
 	`)
