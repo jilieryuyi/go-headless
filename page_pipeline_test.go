@@ -456,7 +456,7 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 		case "/css/theme.css":
 			_, _ = w.Write([]byte(`@import url("../shared/colors.css") screen; .target { color: red; }`))
 		case "/shared/colors.css":
-			_, _ = w.Write([]byte(`@import "../css/theme.css"; .target { border-color: green; }`))
+			_, _ = w.Write([]byte(`@import "../css/theme.css"; .target { font-size: 20px; }`))
 		default:
 			http.NotFound(w)
 		}
@@ -475,7 +475,7 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 	style, err := page.Document().ComputedStyle(".target")
 	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
 	for property, want := range map[string]string{
-		"color": "red", "background-color": "blue", "border-color": "green",
+		"color": "red", "background-color": "blue", "font-size": "20px",
 	} {
 		if got, ok := style.Get(property); !ok || got != want {
 			t.Errorf("computed %s = %q (present %v), want %q", property, got, ok, want)
