@@ -617,7 +617,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	if len(parserSessions) > 0 { parserSession = parserSessions[0] }
 	if ctx == nil { return nil, fmt.Errorf("goheadless: JavaScript execution context must not be nil") }
 	if p == nil || doc == nil || doc.root == nil { return nil, nil }
-	if candidate == nil { return nil, nil, fmt.Errorf("navigation candidate is not initialized") }
+	if candidate == nil { return nil, fmt.Errorf("navigation candidate is not initialized") }
 
 	var scripts []pageScript
 	unsupportedType := ""
@@ -718,7 +718,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			remaining := maxTotalScriptBytes-totalInlineBytes
 			var startErr error
 			asyncResults, asyncDone, startErr = p.startAsyncScriptResourceFetches(execCtx, asyncExternal, baseURL, candidate.budget, int64(remaining))
-			if startErr != nil { return nil, nil, startErr }
+			if startErr != nil { return nil, startErr }
 		}
 	}
 	asyncFinished := false
@@ -736,28 +736,28 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if script.src != "" {
 			var err error
 			source, sourceURL, resolved, err = fetchAndCommit(script)
-			if err != nil { return nil, nil, fmt.Errorf("goheadless: load script %q: %w", script.src, err) }
+			if err != nil { return nil, fmt.Errorf("goheadless: load script %q: %w", script.src, err) }
 		} else if baseURL != nil { sourceURL = baseURL.String() }
-		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, nil, err }
+		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
 	}
 
 	if asyncDone != nil {
 		index := 0
 		for completed := range asyncResults {
-			if completed.err != nil { return nil, nil, fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, completed.err) }
+			if completed.err != nil { return nil, fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, completed.err) }
 			source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
-			if err != nil { return nil, nil, fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err) }
-			if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, index); err != nil { return nil, nil, err }
+			if err != nil { return nil, fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err) }
+			if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, index); err != nil { return nil, err }
 			index++
 		}
-		if err := <-asyncDone; err != nil { return nil, nil, fmt.Errorf("goheadless: load async scripts: %w", err) }
+		if err := <-asyncDone; err != nil { return nil, fmt.Errorf("goheadless: load async scripts: %w", err) }
 		asyncFinished = true
 		// Inline scripts carrying async do not need a network fetch.
 		for index, script := range plan.async {
 			if script.src != "" { continue }
 			sourceURL := ""
 			if baseURL != nil { sourceURL = baseURL.String() }
-			if err := execute(script, script.code, sourceURL, nil, index); err != nil { return nil, nil, err }
+			if err := execute(script, script.code, sourceURL, nil, index); err != nil { return nil, err }
 		}
 	} else {
 		// Legacy custom fetchers retain deterministic sequential behavior.
@@ -767,9 +767,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			if script.src != "" {
 				var err error
 				source, sourceURL, resolved, err = fetchAndCommit(script)
-				if err != nil { return nil, nil, fmt.Errorf("goheadless: load async script %q: %w", script.src, err) }
+				if err != nil { return nil, fmt.Errorf("goheadless: load async script %q: %w", script.src, err) }
 			} else if baseURL != nil { sourceURL = baseURL.String() }
-			if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, nil, err }
+			if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
 		}
 	}
 
@@ -779,9 +779,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if script.src != "" {
 			var err error
 			source, sourceURL, resolved, err = fetchAndCommit(script)
-			if err != nil { return nil, nil, fmt.Errorf("goheadless: load deferred script %q: %w", script.src, err) }
+			if err != nil { return nil, fmt.Errorf("goheadless: load deferred script %q: %w", script.src, err) }
 		} else if baseURL != nil { sourceURL = baseURL.String() }
-		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, nil, err }
+		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
 	}
 	return parserSession.owner, nil
 }
