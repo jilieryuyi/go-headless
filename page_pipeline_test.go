@@ -1848,3 +1848,30 @@ func TestExecuteDocumentScriptsSkipsTemplateAndForeignScripts(t *testing.T) {
 		t.Fatalf("executed scripts = %#v, want only active HTML script", executed)
 	}
 }
+
+func TestResourceDiscoveryClassifiesScriptKindsAndScheduling(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><script id="blocking">blocking()</script><script id="async" async src="/async.js"></script><script id="defer" defer src="/defer.js"></script><script id="module" type="module" src="/module.js"></script><script id="json" type="application/json">{"ok":true}</script>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	base, _ := url.Parse("https://example.test/index.html")
+	discovery := doc.DiscoverResources(base)
+	if len(discovery.Scripts) != 5 { t.Fatalf("script records = %d, want 5: %#v", len(discovery.Scripts), discovery.Scripts) }
+	want := []struct { kind ScriptKind; scheduling ScriptScheduling; external bool }{
+		{ScriptKindClassic, ScriptSchedulingParserBlocking, false},
+		{ScriptKindClassic, ScriptSchedulingAsync, true},
+		{ScriptKindClassic, ScriptSchedulingDefer, true},
+		{ScriptKindModule, ScriptSchedulingDefer, true},
+		{ScriptKindUnsupported, ScriptSchedulingParserBlocking, false},
+	}
+	for i, expected := range want {
+		got := discovery.Scripts[i]
+		if got.Kind != expected.kind || got.Scheduling != expected.scheduling || got.External != expected.external {
+			t.Errorf("script[%d] = {kind:%v scheduling:%v external:%v}, want {kind:%v scheduling:%v external:%v}", i, got.Kind, got.Scheduling, got.External, expected.kind, expected.scheduling, expected.external)
+		}
+	}
+	if len(discovery.Resources) != 3 {
+		t.Fatalf("script resources = %#v, want async classic, defer classic, and module external resources", discovery.Resources)
+	}
+	if discovery.Resources[0].Order != 1 || discovery.Resources[1].Order != 2 || discovery.Resources[2].Order != 3 {
+		t.Fatalf("script resource order = [%d %d %d], want [1 2 3]", discovery.Resources[0].Order, discovery.Resources[1].Order, discovery.Resources[2].Order)
+	}
+}
