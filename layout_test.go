@@ -1395,3 +1395,56 @@ func TestLayoutFlowRootPreservesExternalSiblingMarginCollapse(t *testing.T) {
 			previous, parent, child, next)
 	}
 }
+
+func TestLayoutNestedFlowRootContainsDescendantMargins(t *testing.T) {
+	layoutWithChildMargin := func(margin string) (*LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			body { margin: 0; }
+			.previous { height: 10px; margin-bottom: 15px; }
+			.outer { margin-top: 5px; margin-bottom: 0; }
+			.root { display: flow-root; margin: 0; }
+			.child { height: 10px; margin-top: CHILD_MARGIN; margin-bottom: 0; }
+			.next { height: 10px; margin-top: 10px; }
+		</style></head><body>
+			<div class="previous"></div>
+			<div class="outer"><div class="root"><div class="child"></div></div></div>
+			<div class="next"></div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "CHILD_MARGIN", margin)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		boxes, err := doc.Layout(800, 600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body := boxes[0].Children[0]
+		if len(body.Children) != 3 {
+			t.Fatalf("body children = %d, want 3", len(body.Children))
+		}
+		outer, next := body.Children[1], body.Children[2]
+		if len(outer.Children) != 1 || len(outer.Children[0].Children) != 1 {
+			t.Fatalf("expected outer > flow-root > child, outer=%+v", outer)
+		}
+		return outer, outer.Children[0], next
+	}
+
+	outerSmall, rootSmall, nextSmall := layoutWithChildMargin("20px")
+	outerLarge, rootLarge, nextLarge := layoutWithChildMargin("50px")
+	childSmall, childLarge := rootSmall.Children[0], rootLarge.Children[0]
+	if childSmall.Content.Y-rootSmall.Content.Y != 20 || childLarge.Content.Y-rootLarge.Content.Y != 50 {
+		t.Fatalf("nested flow-root did not contain child margins: small root=%+v child=%+v; large root=%+v child=%+v",
+			rootSmall, childSmall, rootLarge, childLarge)
+	}
+	if rootLarge.Content.Height-rootSmall.Content.Height != 30 ||
+		outerLarge.Content.Height-outerSmall.Content.Height != 30 ||
+		nextLarge.Content.Y-nextSmall.Content.Y != 30 {
+		t.Fatalf("nested flow-root margin escaped or was lost: small outer=%+v root=%+v next=%+v; large outer=%+v root=%+v next=%+v",
+			outerSmall, rootSmall, nextSmall, outerLarge, rootLarge, nextLarge)
+	}
+	if outerSmall.Content.Y != outerLarge.Content.Y {
+		t.Fatalf("descendant margin changed outer container position: smallY=%v largeY=%v", outerSmall.Content.Y, outerLarge.Content.Y)
+	}
+}
