@@ -482,3 +482,25 @@ cases.forEach(function (entry) {
 		t.Fatalf("assert should preserve diagnostic messages: %#v", got)
 	}
 }
+
+func TestTest262BuiltinAssertCompareArrayMessageValues(t *testing.T) {
+	source := `
+var cases = [
+    [undefined, "Actual [1] and expected [2] should have the same contents. "],
+    ["", "Actual [1] and expected [2] should have the same contents. "],
+    ["context", "Actual [1] and expected [2] should have the same contents. context"],
+    [Symbol("detail"), "Actual [1] and expected [2] should have the same contents. Symbol(detail)"]
+];
+cases.forEach(function (entry) {
+    var caught = false;
+    try { assert.compareArray([1], [2], entry[0]); } catch (error) {
+        caught = true;
+        assert.sameValue(error.message, entry[1]);
+    }
+    assert.sameValue(caught, true);
+});
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("compareArray should preserve diagnostic messages: %#v", got)
+	}
+}
