@@ -325,3 +325,14 @@ Hardening commits: `292d5bf99b104238208cb2cff9b2d203a48d69b5`, `7704ea8d3b3dab45
 
 Implementation: `a2d48f857b659b5af21990886833dfa3d5457576`.
 Tests: `8acb11fac04adec424785615648dbcb19f12ac7b`.
+
+
+## Progress update — media query whitespace parsing
+
+- [x] Recognize top-level `and` operators with flexible CSS whitespace.
+- [x] Ignore conjunction-like text inside parenthesized feature expressions.
+- [x] Cover repeated spaces, tabs, multiple features, and negative compound matches.
+- [ ] Confirm final-head CI and complete Go validation.
+
+Implementation: `8e3a2d2fd8ca6068148079a5fb4a0919e4e3b0fd`.
+Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
