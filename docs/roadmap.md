@@ -11905,3 +11905,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Assert one fetch while preserving both import rule positions.
 - [ ] Run focused/full tests, race, vet, and exact-head CI.
 - Detailed record: [566-stage-2-css-import-url-identity.md](development/566-stage-2-css-import-url-identity.md).
+
+
+### Stage 567 — Preserve active document on CSS navigation failure
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+
+- [x] Record current policy: stylesheet failure aborts candidate navigation; image failures remain non-fatal.
+- [x] Add a regression proving a failed CSS candidate does not replace the previously committed document.
+- [ ] Run focused/full tests, race, vet, and exact-head CI.
+- Detailed record: [567-stage-2-css-failure-navigation-rollback.md](development/567-stage-2-css-failure-navigation-rollback.md).
