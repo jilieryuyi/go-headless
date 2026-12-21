@@ -4605,3 +4605,38 @@ func TestDOMEventPropagationUsesPathSnapshotAfterNodeReparenting(t *testing.T) {
 		t.Fatal("target was not reparented during capture")
 	}
 }
+
+func TestDOMEventPropagationRecomputesPathAfterDetachAndReattach(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const root = document.documentElement;
+		const parent = document.createElement("section");
+		const target = document.createElement("button");
+		root.appendChild(parent);
+		parent.appendChild(target);
+		globalThis.detachPathOrder = [];
+		parent.addEventListener("detach-path", () => detachPathOrder.push("parent"));
+		document.addEventListener("detach-path", () => detachPathOrder.push("document"));
+		window.addEventListener("detach-path", () => detachPathOrder.push("window"));
+		root.removeChild(parent);
+		target.dispatchEvent(new Event("detach-path", { bubbles: true }));
+		globalThis.detachedPathOrder = detachPathOrder.slice();
+		root.appendChild(parent);
+		target.dispatchEvent(new Event("detach-path", { bubbles: true }));
+	`); err != nil {
+		t.Fatalf("dispatch after detach and reattach: %v", err)
+	}
+	detached, ok := runtime.Get("detachedPathOrder").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(detached, []interface{}{"parent"}) {
+		t.Fatalf("detachedPathOrder = %#v, want [parent]", runtime.Get("detachedPathOrder").Export())
+	}
+	all, ok := runtime.Get("detachPathOrder").Export().([]interface{})
+	want := []interface{}{"parent", "parent", "document", "window"}
+	if !ok || !reflect.DeepEqual(all, want) {
+		t.Fatalf("detachPathOrder = %#v, want %#v", runtime.Get("detachPathOrder").Export(), want)
+	}
+}
