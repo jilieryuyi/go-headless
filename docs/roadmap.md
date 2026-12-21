@@ -12985,3 +12985,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [Stage 3 adjacent BFC sibling margin collapse](development/1134-stage-3-adjacent-bfc-sibling-margin-collapse.md)
 - [Stage 3 signed external margins between adjacent BFC roots](development/1135-stage-3-signed-adjacent-bfc-margins.md)
 - [x] Verify positive, negative, and mixed-sign external margin collapse between adjacent BFC roots (Stage 1135).
+
+
+### Stage 1136 — Signed margin collapse across an empty block between BFC roots
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add grouped layout regression coverage for positive, negative, and mixed-sign margin chains across an empty normal-flow block between adjacent BFC roots.
+- [ ] Run the focused regression with a 10-second timeout.
+- [ ] Run the full layout test group and broader package tests; record actual results.
+- [ ] Continue with the next BFC margin-boundary case without treating CI status as a development gate.
