@@ -10841,3 +10841,13 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Investigate host completion cancellation wake race and remaining event target panic.
 - [ ] Investigate typed-array species, shared view offsets and Atomics.waitAsync failures.
 - [ ] Run full suite and verify CI on main.
+
+### Stage 1106 — Continued Windows log fixes
+
+**Status: IN PROGRESS; validation pending.**
+
+- [x] Correct DataView shared backing fixture prototype (a4257f7).
+- [x] Correct aliased map species expected values (72db6e3).
+- [x] Validate ArrayBuffer slice species for empty ranges (fc89f09).
+- [ ] Investigate cancellation wake race, waitAsync notification and remaining shared typed-array tests.
+- [ ] Verify full suite and CI; previous Go workflow 50810937419 was queued at last check.
