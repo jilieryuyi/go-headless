@@ -18,12 +18,12 @@
 - [x] Keep callbacks and Promise reactions out of sharedByteStore locks; waiter completion runs after the store lock is released.
 - [x] Add colocated tests for immediate not-equal, zero/negative/NaN timeout, expected-value-before-timeout coercion order, ordinary-buffer brand rejection, Int32Array and BigInt64Array notification, timeout, cross-Runtime completion, and FIFO/count behavior.
 - [x] Stress actual waitAsync notify-versus-timeout arbitration for 50 iterations; verify exactly one status, owner-queue completion, and no stale waiters.
-- [x] Audit the existing bounded Test262 harness and pin upstream `waitAsync` fixtures for immediate mismatch, negative timeout, and undefined/NaN-like timeout with same-agent notification.
+- [x] Audit the existing bounded Test262 harness and pin upstream `waitAsync` fixtures for immediate mismatch, negative timeout, undefined/NaN-like timeout with same-agent notification, Symbol conversion failures, and waitable TypedArray validation order.
 
 ## Validation status
 
 - Latest additions cover expected-value/timeout conversion order, BigInt64Array wakeups, and 50 end-to-end notify/timeout races. They are committed but not yet executed locally or by a completed CI run.
-- The repository has a bounded Test262 harness and a pinned fixture set; these three upstream fixtures extend the existing fixture directory without creating a separate test tree. The async executor now drains Runtime async completions before checking `$DONE`.
+- The repository has a bounded Test262 harness and a pinned fixture set; these six upstream waitAsync fixtures extend the existing fixture directory without creating a separate test tree. The async executor now drains Runtime async completions before checking `$DONE`.
 - Stage progress: implementation and targeted tests complete; standards conformance and CI validation remain open.
 
 ## Validation
