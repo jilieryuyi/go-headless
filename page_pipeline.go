@@ -400,7 +400,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		if actual, ok := cssViewportFeatureValue(fields[2], width, height); ok {
 			bound, valid := cssViewportLength(fields[0])
 			if !valid { return false }
-			return cssViewportCompare(bound, reverseCSSComparison(fields[1]), actual)
+			return cssViewportCompare(bound, fields[1], actual)
 		}
 	}
 	if len(fields) == 5 {
@@ -409,7 +409,7 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		lower, okLower := cssViewportLength(fields[0])
 		upper, okUpper := cssViewportLength(fields[4])
 		return okLower && okUpper &&
-			cssViewportCompare(lower, reverseCSSComparison(fields[1]), actual) &&
+			cssViewportCompare(lower, fields[1], actual) &&
 			cssViewportCompare(actual, fields[3], upper)
 	}
 	return false
@@ -426,7 +426,7 @@ func cssViewportFeatureValue(name string, width, height int) (float64, bool) {
 func cssViewportLength(raw string) (float64, bool) {
 	raw = strings.TrimSpace(strings.ToLower(raw))
 	units := []struct { suffix string; factor float64 }{
-		{"px", 1}, {"em", 16}, {"rem", 16}, {"in", 96},
+		{"px", 1}, {"rem", 16}, {"em", 16}, {"in", 96},
 		{"cm", 96 / 2.54}, {"mm", 96 / 25.4}, {"q", 96 / 101.6},
 		{"pt", 96 / 72}, {"pc", 16},
 	}
