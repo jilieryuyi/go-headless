@@ -448,3 +448,18 @@ Implementation: `61125ab27e3dc6e3bd8f880137c58127ba6acf97`, `38ac3fdcaab21a2e22f
 Regression tests: `bb639870cb2d5c7644ff214dedd9468ecbb0bb60`, `144e3f8ff029029a1c3cf23712fccd7b99f65d45`.
 
 Compatibility boundary: this is the minimal AbortController surface needed by DOM listener options; static AbortSignal helpers, DOMException integration, and page teardown ownership remain future work.
+
+
+### 1006.7c follow-up — DOM bridge teardown ownership (2026-12-21)
+
+- [x] Add idempotent `jsDOMBridge.Close()` to detach every registered AbortSignal abort hook and clear listener, event-state, signal, controller, and DOM-wrapper registries.
+- [x] Add a Runtime-owner shutdown cleanup callback that executes on the Runtime-owning goroutine, including when initialization fails after creating the bridge.
+- [x] Wire parser-script session bridge cleanup to the Runtime-owner shutdown lifecycle, covering page close and replaced navigation realms through the existing owner close path.
+- [x] Add colocated tests for direct bridge teardown, hook detachment, repeated close, and exactly-once Runtime-owner cleanup.
+- [ ] Verify candidate navigation cancellation and initialization failure release all partially initialized bridge resources.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
+
+Implementation: `27d7c5f8b22317362bdc6c90a76d9b39fc44caf2`, `5e5005fd1d2016baec5a1ae4b9db76c84653f0c9`, `92a81d7b508c28bf93aba9f51c02dc8f82f5c2d1`, `606b4e65c56262f573660fb77d4051f68564fd5b`.
+Regression tests: `90b51e065faa7afa7b6338b9506368ef59a14858`, `7a462cc1df963ffd6ceaa9072869022c3005249e`.
+
+Lifecycle boundary: cleanup is owner-thread serialized and clears bridge-owned registries. It does not invalidate arbitrary JavaScript references already exported by user code; the Runtime itself becomes unreachable when the owner exits.
