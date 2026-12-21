@@ -27,3 +27,9 @@ Lock down navigation-time behavior for `@import` statements inside embedded `<st
 - Test commit: `77d1cd78409c69a9487516c336f88bd5a8ed5a98`.
 - Stage 562 cross-platform CI run `50724604639` was queued at the last observed check; it remains independently validation-pending.
 - CI queue delays do not block subsequent stages.
+
+## CI snapshot
+
+- Exact test commit `77d1cd78409c69a9487516c336f88bd5a8ed5a98`: Go workflow [50724758019](https://github.com/jilieryuyi/go-headless/actions/runs/50724758019), with Ubuntu, macOS, and Windows jobs queued at the last check.
+- Stage 562 test commit `67d676cce908c710cd5acfb3ccc478722384d1cb`: Go workflow [50724604639](https://github.com/jilieryuyi/go-headless/actions/runs/50724604639), all three platform jobs still queued at the last check.
+- Neither stage is marked validated until its exact-head jobs finish.
