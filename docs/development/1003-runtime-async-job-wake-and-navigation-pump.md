@@ -26,6 +26,12 @@ Allow host asynchronous completions to wake a navigation-owned JavaScript event 
 5. Do not turn ordinary synchronous script execution into an unbounded wait. Only explicit host-async suspension points may block.
 6. Keep event-loop and navigation regression tests colocated in `page_pipeline_test.go`; extend existing runtime ownership tests for JS-runtime internals rather than creating one-file-per-case tests.
 
+## Lifecycle finding
+
+The current navigation event loop is created inside script preparation; after navigation commits, `Page` retains the Runtime and DOM bridge, while `Page.Eval` serializes access with `jsMu` and executes on its caller goroutine. There is no persistent page-owned event-loop pump after `Navigate` returns. The notifier's closure keeps the loop reachable, but it does not create an execution owner.
+
+Therefore, adding a background goroutine that calls `RunJobs` would violate the current ownership contract, and blocking navigation on an arbitrary Promise would be incorrect. Autonomous post-navigation callbacks require an explicit persistent Runtime-owner/actor design, or a caller-driven API with documented pumping semantics.
+
 ## Next implementation slice
 
-Trace actual runtime async-job producers and their lifecycle. Then identify the navigation operation that owns each pending completion and add a bounded wait/drain boundary there. Do not expose a generic blocking loop until a real producer and completion contract are connected.
+First define the page Runtime ownership boundary across navigation commit, `Page.Eval`, and navigation replacement. Choose either a dedicated page-owned Runtime actor or a strictly caller-driven pump; preserve serialized DOM notifications and cancellation. Only then connect wake signals to actual JS execution. Do not introduce a background goroutine that directly touches the current Runtime.
