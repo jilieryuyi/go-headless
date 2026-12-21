@@ -1639,16 +1639,17 @@ func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
 	vm := New()
 	result, err := vm.RunString(`
 		(() => {
+			const checks = [];
 			const shared = new SharedArrayBuffer(16);
-			if (!(shared instanceof SharedArrayBuffer)) return false;
-			if (shared.byteLength !== 16) return false;
-			if (Object.prototype.toString.call(shared) !== "[object SharedArrayBuffer]") return false;
+			checks.push(["instanceof", shared instanceof SharedArrayBuffer]);
+			checks.push(["byteLength", shared.byteLength === 16]);
+			checks.push(["toStringTag", Object.prototype.toString.call(shared) === "[object SharedArrayBuffer]"]);
 			const view = new Int32Array(shared);
-			if (Atomics.store(view, 0, 41) !== 41) return false;
-			if (Atomics.add(view, 0, 1) !== 41 || Atomics.load(view, 0) !== 42) return false;
+			const storeResult = Atomics.store(view, 0, 41);
+			const addResult = Atomics.add(view, 0, 1);
+			checks.push(["atomics", storeResult === 41 && addResult === 41 && Atomics.load(view, 0) === 42]);
 			const copy = shared.slice(0, 4);
-			if (!(copy instanceof SharedArrayBuffer) || copy.byteLength !== 4) return false;
-			if (Atomics.load(new Int32Array(copy), 0) !== 42) return false;
+			checks.push(["slice", copy instanceof SharedArrayBuffer && copy.byteLength === 4 && Atomics.load(new Int32Array(copy), 0) === 42]);
 			let fakeBufferRejected = false;
 			let fakeViewRejected = false;
 			let borrowedGetterRejected = false;
@@ -1658,12 +1659,17 @@ func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
 			catch (e) { fakeViewRejected = e instanceof TypeError; }
 			try { Object.getOwnPropertyDescriptor(SharedArrayBuffer.prototype, "byteLength").get.call(new ArrayBuffer(4)); }
 			catch (e) { borrowedGetterRejected = e instanceof TypeError; }
+			checks.push(["fakeBufferRejected", fakeBufferRejected]);
+			checks.push(["fakeViewRejected", fakeViewRejected]);
+			checks.push(["borrowedGetterRejected", borrowedGetterRejected]);
 			let arrayBufferGetterRejectsShared = false;
 			let arrayBufferSliceRejectsShared = false;
 			try { Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, "byteLength").get.call(shared); }
 			catch (e) { arrayBufferGetterRejectsShared = e instanceof TypeError; }
 			try { ArrayBuffer.prototype.slice.call(shared, 0, 1); }
 			catch (e) { arrayBufferSliceRejectsShared = e instanceof TypeError; }
+			checks.push(["arrayBufferGetterRejectsShared", arrayBufferGetterRejectsShared]);
+			checks.push(["arrayBufferSliceRejectsShared", arrayBufferSliceRejectsShared]);
 			let sharedSliceRejectsOrdinarySpecies = false;
 			const sharedSpeciesSource = new SharedArrayBuffer(4);
 			sharedSpeciesSource.constructor = { [Symbol.species]: function (n) { return new ArrayBuffer(n); } };
@@ -1674,11 +1680,31 @@ func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
 			ordinarySpeciesSource.constructor = { [Symbol.species]: function (n) { return shared; } };
 			try { ordinarySpeciesSource.slice(); }
 			catch (e) { ordinarySliceRejectsSharedSpecies = e instanceof TypeError; }
-			return fakeBufferRejected && fakeViewRejected && borrowedGetterRejected && arrayBufferGetterRejectsShared && arrayBufferSliceRejectsShared && sharedSliceRejectsOrdinarySpecies && ordinarySliceRejectsSharedSpecies;
+			checks.push(["sharedSliceRejectsOrdinarySpecies", sharedSliceRejectsOrdinarySpecies]);
+			checks.push(["ordinarySliceRejectsSharedSpecies", ordinarySliceRejectsSharedSpecies]);
+			return checks;
 		})()
 	`)
 	if err != nil { t.Fatal(err) }
-	if !result.ToBoolean() { t.Fatal("public SharedArrayBuffer construction, slicing, or Atomics brand checks failed") }
+	got, ok := result.Export().([]interface{})
+	if !ok { t.Fatalf("SharedArrayBuffer checks export = %#v", result.Export()) }
+	want := []interface{}{
+		[]interface{}{"instanceof", true},
+		[]interface{}{"byteLength", true},
+		[]interface{}{"toStringTag", true},
+		[]interface{}{"atomics", true},
+		[]interface{}{"slice", true},
+		[]interface{}{"fakeBufferRejected", true},
+		[]interface{}{"fakeViewRejected", true},
+		[]interface{}{"borrowedGetterRejected", true},
+		[]interface{}{"arrayBufferGetterRejectsShared", true},
+		[]interface{}{"arrayBufferSliceRejectsShared", true},
+		[]interface{}{"sharedSliceRejectsOrdinarySpecies", true},
+		[]interface{}{"ordinarySliceRejectsSharedSpecies", true},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("SharedArrayBuffer public constructor, slice, or brand checks failed: %#v", got)
+	}
 }
 
 func TestAtomicsWaitNotifyAcrossRuntimes(t *testing.T) {
