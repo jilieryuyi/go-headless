@@ -2140,6 +2140,27 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 	}
 }
 
+func TestFetchAsyncScriptResourcesJoinsWorkersAfterBudgetFailure(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{
+		"/one.js": []byte("one"),
+		"/two.js": []byte("two"),
+		"/three.js": []byte("three"),
+		"/four.js": []byte("four"),
+	}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	scripts := []pageScript{
+		{src: "/one.js"}, {src: "/two.js"}, {src: "/three.js"}, {src: "/four.js"},
+	}
+	completed, err := page.fetchAsyncScriptResources(context.Background(), scripts, baseURL, NewResourceBudget(1), 64)
+	if err == nil { t.Fatal("budget exhaustion did not fail async fetch batch") }
+	if len(completed) == 0 { t.Fatal("async fetch batch returned no failure completion") }
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 { t.Fatalf("async fetch workers still active after return: %d", active) }
+}
+
 func TestFetchAsyncScriptResourcesRequiresConcurrentFetcherOptIn(t *testing.T) {
 	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
 	baseURL, _ := url.Parse("https://example.test/")
