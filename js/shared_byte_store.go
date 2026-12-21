@@ -1,6 +1,7 @@
 package goja
 
 import (
+	"encoding/binary"
 	"errors"
 	"sync"
 )
