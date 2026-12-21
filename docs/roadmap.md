@@ -12864,3 +12864,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused observer metadata tests repeatedly, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Test commit: `bfcbc14`.
+
+
+## Stage 1067 — Error-observer multipart metadata isolation (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; EXECUTION/CI VALIDATION PENDING.**
+
+- [x] Verify multipart form values and uploaded-file metadata are independently cloned for each OnRequestError handler.
+- [x] Verify mutations to FileHeader fields, headers, and multipart file slices do not affect later handlers or the original request.
+- [x] Keep regression coverage in the existing page_test.go; no new test file.
+- [ ] Run focused observer tests repeatedly, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
