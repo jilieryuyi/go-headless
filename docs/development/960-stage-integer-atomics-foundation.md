@@ -20,7 +20,8 @@ Introduce the JavaScript Atomics namespace and the first integer TypedArray oper
 
 - [x] Add a public SharedArrayBuffer constructor, dedicated prototype, byteLength getter, slice, and constructor species behavior. Atomics accepts only TypedArrays whose backing object has the internal shared-store brand; ordinary ArrayBuffers remain rejected.
 - [ ] Complete the broader SharedArrayBuffer surface (resizable/growable buffers, maxByteLength/grow, and full Test262 conformance).
-- [ ] `wait`, `waitAsync`, and `notify` are not implemented; they require a separate wait-queue and cancellation design.
+- [x] Implement synchronous `wait` and `notify` with shared-store waiter queues and cross-Runtime wakeups.
+- [ ] Implement `waitAsync` with Promise/job-queue integration and cancellation.
 - [ ] Full ECMAScript memory-model conformance and Test262 validation remain pending.
 - [ ] Focused/full Go tests, race detector, vet, and exact-head cross-platform CI remain pending.
 
@@ -30,7 +31,7 @@ Source and regression tests have been committed. Do not mark this stage verified
 
 ## Follow-up
 
-Stage 961: add the public SharedArrayBuffer object/constructor and brand checks, then design wait/notify semantics without blocking the Runtime goroutine unsafely.
+Stage 961 added the public SharedArrayBuffer API and synchronous wait/notify. Stage 963 records spec-ordering and waiter-key corrections; waitAsync remains pending.
 
 
 Stage 961 follow-up: public SharedArrayBuffer support was added in the next increment; see `docs/development/961-stage-shared-arraybuffer-public-api.md`.
