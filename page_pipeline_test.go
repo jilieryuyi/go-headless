@@ -4344,3 +4344,38 @@ func TestDOMEventConnectedPathAndPropagationSnapshot(t *testing.T) {
 	assertOrder("nonBubblingOrder", []interface{}{"window-capture", "parent-capture", "target"})
 	assertOrder("snapshotOrder", []interface{}{"old-parent-capture", "old-parent-bubble"})
 }
+
+
+func TestDOMEventListenerMutationUsesDispatchSnapshot(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("div");
+		globalThis.listenerMutationOrder = [];
+		function removedDuringDispatch() { listenerMutationOrder.push("removed"); }
+		function addedDuringDispatch() { listenerMutationOrder.push("added"); }
+		function firstListener() {
+			listenerMutationOrder.push("first");
+			target.removeEventListener("mutation", removedDuringDispatch);
+			target.addEventListener("mutation", addedDuringDispatch, { once: true });
+		}
+		target.addEventListener("mutation", firstListener);
+		target.addEventListener("mutation", removedDuringDispatch);
+		target.dispatchEvent(new Event("mutation"));
+		globalThis.firstDispatchOrder = listenerMutationOrder.slice();
+		target.dispatchEvent(new Event("mutation"));
+	`); err != nil {
+		t.Fatalf("mutate listeners during dispatch: %v", err)
+	}
+	first, ok := runtime.Get("firstDispatchOrder").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(first, []interface{}{"first"}) {
+		t.Fatalf("first dispatch order = %#v, want [first]", runtime.Get("firstDispatchOrder").Export())
+	}
+	got, ok := runtime.Get("listenerMutationOrder").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(got, []interface{}{"first", "first", "added"}) {
+		t.Fatalf("listener mutation order = %#v, want [first first added]", runtime.Get("listenerMutationOrder").Export())
+	}
+}
