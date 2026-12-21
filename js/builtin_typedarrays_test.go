@@ -641,3 +641,48 @@ func TestDataViewSharedArrayBufferAccessUsesSharedStore(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestTypedArraySharedArrayBufferOperationsUseSharedStore(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	if err := vm.Set("sharedBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := vm.RunString(`
+		const sharedArray = new Uint8Array(sharedBacking);
+		sharedArray[0] = 9;
+		sharedArray.set([3, 1, 2], 1);
+		sharedArray.copyWithin(1, 0, 2);
+		if (sharedArray.join(",") !== "9,9,3,2,0,0,0,0") {
+			throw new Error("shared TypedArray indexed/set/copyWithin access failed: " + sharedArray);
+		}
+		sharedArray.reverse();
+		if (sharedArray.join(",") !== "0,0,0,0,2,3,9,9") {
+			throw new Error("shared TypedArray reverse failed: " + sharedArray);
+		}
+		const slice = sharedArray.slice(4, 8);
+		if (slice.join(",") !== "2,3,9,9") {
+			throw new Error("shared TypedArray slice failed: " + slice);
+		}
+		const sorted = sharedArray.toSorted((a, b) => b - a);
+		if (sorted.join(",") !== "9,9,3,2,0,0,0,0") {
+			throw new Error("shared TypedArray toSorted failed: " + sorted);
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	var got [8]byte
+	if !store.readAt(0, got[:]) {
+		t.Fatal("failed to inspect TypedArray shared backing store")
+	}
+	if !bytes.Equal(got[:], []byte{0, 0, 0, 0, 2, 3, 9, 9}) {
+		t.Fatalf("shared TypedArray final bytes = %x, want 0000000002030909", got[:])
+	}
+}
