@@ -888,6 +888,10 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 		if (sliced.join(",") !== "7,8") throw new Error("slice: " + sliced);
 		var sorted = target.toSorted((a, b) => b - a);
 		if (sorted.join(",") !== "9,8,7,1") throw new Error("toSorted: " + sorted);
+		var copiedSource = new Uint8Array(source);
+		if (copiedSource.join(",") !== "8,9") throw new Error("same-type shared copy constructor");
+		var convertedSource = new Uint16Array(source);
+		if (convertedSource.join(",") !== "8,9") throw new Error("converted shared copy constructor");
 		var sharedBuffer = target.buffer;
 		if (sharedBuffer.byteLength !== 4) throw new Error("shared ArrayBuffer byteLength");
 		var slicedBuffer = sharedBuffer.slice(1, 3);
