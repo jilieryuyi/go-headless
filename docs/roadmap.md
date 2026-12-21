@@ -10418,3 +10418,13 @@ Implementation: ed6e83f53fd03a852648149ae4c05cd2976f39d7; tests: 6bcf5d3a76f898a
 - [ ] Verify exact-head CI across platforms.
 
 Implementation: 2b6b1232d263c81e593162555cd78f0c719c65eb; test: 684df097dbe1a5411659628df69db220848371c4.
+
+## Stage 875 — Preserve null formatting exceptions
+
+**Status: implementation and regression committed; CI pending.**
+
+- [x] Preserve a null exception thrown during value coercion instead of reading its name.
+- [x] Add a colocated regression test.
+- [ ] Verify exact-head CI.
+
+Implementation: 537996c9748a5161937719ef55f79060051fd9fe; test: 59a2c1613197a460847ab1cc4142621388d636bd.
