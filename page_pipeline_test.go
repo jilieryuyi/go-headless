@@ -3322,8 +3322,7 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	page := &Page{pipeline: pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
-			mu.Lock()
+						mu.Lock()
 			executed = append(executed, execution.Source)
 			mu.Unlock()
 			switch {
