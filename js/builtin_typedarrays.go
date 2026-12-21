@@ -120,7 +120,7 @@ func (r *Runtime) arrayBufferProto_getByteLength(call FunctionCall) Value {
 func (r *Runtime) arrayBufferProto_slice(call FunctionCall) Value {
 	o := r.toObject(call.This)
 	if b, ok := o.self.(*arrayBufferObject); ok {
-		l := int64(len(b.data))
+		l := int64(b.byteLength())
 		start := relToIdx(call.Argument(0).ToInteger(), l)
 		var stop int64
 		if arg := call.Argument(1); arg != _undefined {
@@ -137,11 +137,14 @@ func (r *Runtime) arrayBufferProto_slice(call FunctionCall) Value {
 				if ret == o {
 					panic(r.NewTypeError("Species constructor returned the same ArrayBuffer"))
 				}
-				if int64(len(ab.data)) < newLen {
-					panic(r.NewTypeError("Species constructor returned an ArrayBuffer that is too small: %d", len(ab.data)))
+				if int64(ab.byteLength()) < newLen {
+					panic(r.NewTypeError("Species constructor returned an ArrayBuffer that is too small: %d", ab.byteLength()))
 				}
 				ab.ensureNotDetached(true)
-				copy(ab.data, b.data[start:stop])
+				snapshot := make([]byte, int(newLen))
+				if !b.readBytes(int(start), snapshot) || !ab.writeBytes(0, snapshot) {
+					panic(r.NewTypeError("ArrayBuffer slice access out of bounds"))
+				}
 			}
 			return ret
 		}
@@ -1507,15 +1510,15 @@ func (r *Runtime) _newTypedArrayFromArrayBuffer(ab *arrayBufferObject, args []Va
 	if len(args) > 2 && args[2] != nil && args[2] != _undefined {
 		length = r.toIndex(args[2])
 		ab.ensureNotDetached(true)
-		if byteOffset+length*ta.elemSize > len(ab.data) {
+		if byteOffset+length*ta.elemSize > ab.byteLength() {
 			panic(r.newError(r.getRangeError(), "Invalid typed array length: %d", length))
 		}
 	} else {
 		ab.ensureNotDetached(true)
-		if len(ab.data)%ta.elemSize != 0 {
+		if ab.byteLength()%ta.elemSize != 0 {
 			panic(r.newError(r.getRangeError(), "Byte length of %s should be a multiple of %d", newTarget.self.getStr("name", nil), ta.elemSize))
 		}
-		length = (len(ab.data) - byteOffset) / ta.elemSize
+		length = (ab.byteLength() - byteOffset) / ta.elemSize
 		if length < 0 {
 			panic(r.newError(r.getRangeError(), "Start offset %d is outside the bounds of the buffer", byteOffset))
 		}
