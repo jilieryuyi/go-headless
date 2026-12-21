@@ -10592,3 +10592,13 @@ CI remains non-blocking for development. Investigate failures and record the fix
 - [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
 
 Implementation: 7c83c488f2f780f8e203b59e8d90a9ae4cf7979e; regression: 865c427b783f55bd31f4d70203ece066ca093017. CI remains non-blocking.
+
+## Stage 893 — Runtime-negative harness ordering
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify expected constructor is captured after harness execution, before test execution.
+- [x] Reuse the existing executor test file.
+- [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
+
+Test: 24efe8b0c0e537cc18b1051a3ddf04b569ef3dda. Existing implementation unchanged.
