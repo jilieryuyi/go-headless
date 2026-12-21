@@ -453,7 +453,14 @@ func TestNavigateWaitsForAsyncScriptsBeforeWindowLoad(t *testing.T) {
 			_, _ = io.WriteString(w, `<!doctype html><html><head>
 <script async src="/failed.js"></script>
 <script async src="/slow.js"></script>
-</head><body><script>window.loadObserved = false; window.addEventListener("load", function() { window.loadObserved = true; });</script></body></html>`)
+</head><body><script>
+window.loadObserved = false;
+window.failedAsyncErrorObserved = false;
+document.getElementsByTagName("script")[0].addEventListener("error", function(event) {
+  window.failedAsyncErrorObserved = event.target === this && event.currentTarget === this && event.bubbles === false && event.cancelable === false;
+});
+window.addEventListener("load", function() { window.loadObserved = true; });
+</script></body></html>`)
 		case "/failed.js":
 			http.Error(w, "script unavailable", http.StatusNotFound)
 		case "/slow.js":
@@ -491,7 +498,7 @@ func TestNavigateWaitsForAsyncScriptsBeforeWindowLoad(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatal("Navigate did not finish after async fetch was released")
 	}
-	for _, expression := range []string{"window.slowAsyncScriptRan", "window.loadObserved"} {
+	for _, expression := range []string{"window.slowAsyncScriptRan", "window.failedAsyncErrorObserved", "window.loadObserved"} {
 		value, err := page.Eval(context.Background(), expression)
 		if err != nil { t.Fatalf("evaluate %s: %v", expression, err) }
 		if value != true { t.Errorf("%s = %v, want true", expression, value) }
