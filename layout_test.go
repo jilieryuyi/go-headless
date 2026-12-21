@@ -1323,3 +1323,36 @@ func TestLayoutFloatAndClearFormattingContextBoundaries(t *testing.T) {
 		})
 	}
 }
+
+func TestLayoutFlowRootContainsChildMarginsAndPreservesSiblingFlow(t *testing.T) {
+	source := `<html><head><style>
+		body { margin: 0; }
+		.parent { display: flow-root; margin-top: 10px; margin-bottom: 0; }
+		.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+		.next { height: 10px; margin-top: 20px; }
+	</style></head><body>
+		<div class="parent"><div class="child"></div></div>
+		<div class="next"></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 2 {
+		t.Fatalf("body children = %d, want 2", len(body.Children))
+	}
+	parent, next := body.Children[0], body.Children[1]
+	if len(parent.Children) != 1 {
+		t.Fatalf("flow-root children = %d, want 1", len(parent.Children))
+	}
+	child := parent.Children[0]
+	if parent.Content.Y != 10 || child.Content.Y != 40 || parent.Content.Height != 40 || next.Content.Y != 70 {
+		t.Fatalf("flow-root margin boundary mismatch: parent=%+v child=%+v next=%+v; want parentY=10 childY=40 parentHeight=40 nextY=70",
+			parent, child, next)
+	}
+}
