@@ -10159,3 +10159,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused observer/navigation tests, race detector, full tests, and vet.
 - [ ] Verify exact-head Ubuntu/macOS/Windows CI; repair failures and continue.
 - Detailed record: [1042-stage-fallback-request-identity.md](1042-stage-fallback-request-identity.md).
+
+
+### Stage 1043 — Reject request notifications without a resource URL
+
+- [x] Recover an incomplete caller request from a valid Response.Request.URL.
+- [x] Suppress OnRequest when neither request contains a URL.
+- [x] Add regression coverage for both branches.
+- [x] Reuse page_test.go; no new test file.
+- [ ] Verify malformed custom-fetcher metadata across all resource kinds.
+- [ ] Run focused tests, race detector, full tests, and vet.
+- [ ] Verify exact-head Ubuntu/macOS/Windows CI; repair failures and continue.
+- Detailed record: [1043-stage-request-observer-url-guard.md](1043-stage-request-observer-url-guard.md).
