@@ -52,11 +52,8 @@ func (r *Runtime) validateAtomicsArgs(call FunctionCall) (*typedArrayObject, int
 	default:
 		panic(r.NewTypeError("Atomics operation requires an integer TypedArray"))
 	}
-	if ta.viewedArrayBuf.sharedData == nil {
-		panic(r.NewTypeError("Atomics operation requires a SharedArrayBuffer-backed TypedArray"))
-	}
-	index := r.toIndex(call.Argument(1))
 	ta.viewedArrayBuf.ensureNotDetached(true)
+	index := r.toIndex(call.Argument(1))
 	if index >= ta.length || !ta.isValidIntegerIndex(index) {
 		panic(r.newError(r.getRangeError(), "Atomics index is out of range"))
 	}
@@ -88,13 +85,20 @@ func atomicsRawValue(ta *typedArrayObject, raw uint64) Value {
 
 func (r *Runtime) atomics_load(call FunctionCall) Value {
 	ta, index := r.validateAtomicsArgs(call)
-	return ta.getSharedElement(index)
+	if ta.viewedArrayBuf.sharedData != nil {
+		return ta.getSharedElement(index)
+	}
+	return ta.typedArray.get(index)
 }
 
 func (r *Runtime) atomics_store(call FunctionCall) Value {
 	ta, index := r.validateAtomicsArgs(call)
 	raw := ta.typedArray.toRaw(call.Argument(2))
-	ta.setSharedRawElement(index, raw)
+	if ta.viewedArrayBuf.sharedData != nil {
+		ta.setSharedRawElement(index, raw)
+	} else {
+		ta.typedArray.setRaw(index, raw)
+	}
 	return atomicsRawValue(ta, raw)
 }
 
@@ -123,7 +127,7 @@ func (r *Runtime) atomicsRMW(call FunctionCall, kind atomicRMWKind) Value {
 	if ta.elemSize < 8 {
 		mask = (uint64(1) << (ta.elemSize * 8)) - 1
 	}
-	old, ok := ta.viewedArrayBuf.sharedData.updateAt(offset, ta.elemSize, bool(nativeEndian), func(old uint64) uint64 {
+	update := func(old uint64) uint64 {
 		switch kind {
 		case atomicExchange:
 			return value & mask
@@ -143,9 +147,17 @@ func (r *Runtime) atomicsRMW(call FunctionCall, kind atomicRMWKind) Value {
 		default:
 			return old
 		}
-	})
-	if !ok {
-		panic(r.NewTypeError("Atomics access is outside the shared backing store"))
+	}
+	var old uint64
+	if ta.viewedArrayBuf.sharedData != nil {
+		var ok bool
+		old, ok = ta.viewedArrayBuf.sharedData.updateAt(offset, ta.elemSize, bool(nativeEndian), update)
+		if !ok {
+			panic(r.NewTypeError("Atomics access is outside the shared backing store"))
+		}
+	} else {
+		old = ta.typedArray.getRaw(index)
+		ta.typedArray.setRaw(index, update(old))
 	}
 	return atomicsRawValue(ta, old)
 }
@@ -173,9 +185,9 @@ func (r *Runtime) atomics_compareExchange(call FunctionCall) Value {
 }
 
 func (r *Runtime) atomics_isLockFree(call FunctionCall) Value {
-	// All current shared-memory operations use the synchronized byte-store lock.
-	call.Argument(0).ToInteger() // Preserve the required argument coercion and abrupt completion.
-	return valueFalse
+	// ECMAScript requires four-byte atomic operations to be lock-free.
+	size := call.Argument(0).ToInteger()
+	return valueBool(size == 4)
 }
 
 func (r *Runtime) validateAtomicsWaitableArray(call FunctionCall) *typedArrayObject {
