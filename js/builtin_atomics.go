@@ -1,6 +1,10 @@
 package goja
 
-import "math/big"
+import (
+	"math"
+	"math/big"
+	"time"
+)
 
 func createAtomicsTemplate() *objectTemplate {
 	t := newObjectTemplate()
@@ -16,6 +20,8 @@ func createAtomicsTemplate() *objectTemplate {
 	t.putStr("or", func(r *Runtime) Value { return r.methodProp(r.atomics_or, "or", 3) })
 	t.putStr("xor", func(r *Runtime) Value { return r.methodProp(r.atomics_xor, "xor", 3) })
 	t.putStr("isLockFree", func(r *Runtime) Value { return r.methodProp(r.atomics_isLockFree, "isLockFree", 1) })
+	t.putStr("wait", func(r *Runtime) Value { return r.methodProp(r.atomics_wait, "wait", 4) })
+	t.putStr("notify", func(r *Runtime) Value { return r.methodProp(r.atomics_notify, "notify", 3) })
 	return t
 }
 
@@ -168,4 +174,75 @@ func (r *Runtime) atomics_isLockFree(call FunctionCall) Value {
 	// All current shared-memory operations use the synchronized byte-store lock.
 	call.Argument(0).ToInteger() // Preserve the required argument coercion and abrupt completion.
 	return valueFalse
+}
+
+func (r *Runtime) validateAtomicsWaitArgs(call FunctionCall) (*typedArrayObject, int) {
+	ta, index := r.validateAtomicsArgs(call)
+	switch ta.typedArray.(type) {
+	case *int32Array, *bigInt64Array:
+		return ta, index
+	default:
+		panic(r.NewTypeError("Atomics.wait and notify require an Int32Array or BigInt64Array"))
+	}
+}
+
+func (r *Runtime) atomics_wait(call FunctionCall) Value {
+	ta, index := r.validateAtomicsWaitArgs(call)
+	expected := ta.typedArray.toRaw(call.Argument(2))
+	offset := (ta.offset + index) * ta.elemSize
+	waiter, equal, ok := ta.viewedArrayBuf.sharedData.waitAt(offset, ta.elemSize, bool(nativeEndian), expected)
+	if !ok {
+		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
+	}
+	if !equal {
+		return asciiString("not-equal")
+	}
+
+	timeout := math.Inf(1)
+	if arg := call.Argument(3); arg != _undefined {
+		timeout = arg.ToFloat()
+	}
+	if math.IsNaN(timeout) || timeout < 0 {
+		timeout = 0
+	}
+	if timeout == 0 {
+		if ta.viewedArrayBuf.sharedData.removeWaiter(offset, ta.elemSize, waiter) {
+			return asciiString("timed-out")
+		}
+		return asciiString("ok")
+	}
+	if math.IsInf(timeout, 1) || timeout > float64(int64(^uint64(0)>>1)/int64(time.Millisecond)) {
+		<-waiter.ready
+		return asciiString("ok")
+	}
+	timer := time.NewTimer(time.Duration(timeout * float64(time.Millisecond)))
+	select {
+	case <-waiter.ready:
+		if !timer.Stop() {
+			<-timer.C
+		}
+		return asciiString("ok")
+	case <-timer.C:
+		if ta.viewedArrayBuf.sharedData.removeWaiter(offset, ta.elemSize, waiter) {
+			return asciiString("timed-out")
+		}
+		return asciiString("ok")
+	}
+}
+
+func (r *Runtime) atomics_notify(call FunctionCall) Value {
+	ta, index := r.validateAtomicsWaitArgs(call)
+	count := int(^uint(0) >> 1)
+	if arg := call.Argument(2); arg != _undefined {
+		value := arg.ToFloat()
+		if math.IsNaN(value) || value <= 0 {
+			count = 0
+		} else if math.IsInf(value, 1) || value >= float64(count) {
+			// Keep the host count bounded while preserving the ECMAScript Infinity behavior.
+		} else {
+			count = int(value)
+		}
+	}
+	offset := (ta.offset + index) * ta.elemSize
+	return intToValue(int64(ta.viewedArrayBuf.sharedData.notifyAt(offset, ta.elemSize, count)))
 }
