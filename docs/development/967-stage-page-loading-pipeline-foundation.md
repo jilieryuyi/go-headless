@@ -246,3 +246,14 @@ Regression commit: `4bbf5a1e2fa49e7f7d34c9053c45e22aeef08d6b`.
 - [x] Verify a cycle that returns to the redirect-final URL is stopped without another network request.
 
 Regression commit: `656f3696775c2f683bf4115fb9fa7a16aefa76b3`.
+
+
+## Progress update — CSS import failure and safety-limit coverage
+
+- [x] Verify HTTP failures in imported CSS abort navigation and preserve the previously committed document.
+- [x] Verify caller cancellation while a CSS import request is pending aborts the candidate.
+- [x] Verify the recursive nesting cap is enforced.
+- [x] Verify the per-tree import-count cap is enforced.
+- [ ] Verify exact-head cross-platform CI; then run race, vet, and CGO-disabled checks.
+
+Regression commit: `c16d72894823a9ab889285d670a4052f9c505ee8`.
