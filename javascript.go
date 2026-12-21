@@ -1223,6 +1223,7 @@ type jsDOMBridge struct {
 	eventListeners map[*goja.Object]map[string][]browserEventListener
 	eventStates map[*goja.Object]*browserDOMEventState
 	abortSignalStates map[*goja.Object]*browserAbortSignalState
+	abortControllerSignals map[*goja.Object]*goja.Object
 	eventLoop *browserEventLoop
 	closed bool
 }
@@ -1235,6 +1236,7 @@ func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
 		eventListeners: make(map[*goja.Object]map[string][]browserEventListener),
 		eventStates: make(map[*goja.Object]*browserDOMEventState),
 		abortSignalStates: make(map[*goja.Object]*browserAbortSignalState),
+		abortControllerSignals: make(map[*goja.Object]*goja.Object),
 	}
 }
 
@@ -1433,6 +1435,7 @@ func (b *jsDOMBridge) Close() {
 	clear(b.eventListeners)
 	clear(b.eventStates)
 	clear(b.abortSignalStates)
+	clear(b.abortControllerSignals)
 	clear(b.elements)
 	clear(b.nodes)
 	b.documentTarget = nil
@@ -1467,7 +1470,6 @@ func (b *jsDOMBridge) installAbortController() error {
 		}
 		return goja.Undefined()
 	}); err != nil { return err }
-	controllerSignals := make(map[*goja.Object]*goja.Object)
 	controllerConstructor := func(call goja.ConstructorCall) *goja.Object {
 		controller := call.This
 		signal := rt.NewObject()
@@ -1476,21 +1478,21 @@ func (b *jsDOMBridge) installAbortController() error {
 		if _, err := setPrototype(rt.Get("Object"), signal, signalPrototype); err != nil { panic(err) }
 		b.abortSignalStates[signal] = &browserAbortSignalState{reason: goja.Undefined()}
 		if err := b.installEventTarget(signal); err != nil { panic(err) }
-		controllerSignals[controller] = signal
+		b.abortControllerSignals[controller] = signal
 		return controller
 	}
 	if err := rt.Set("AbortController", controllerConstructor); err != nil { return err }
 	controllerPrototype := rt.Get("AbortController").ToObject(rt).Get("prototype").ToObject(rt)
 	if err := controllerPrototype.DefineAccessorProperty("signal", rt.ToValue(func(call goja.FunctionCall) goja.Value {
 		if controller, ok := call.This.(*goja.Object); ok {
-			if signal := controllerSignals[controller]; signal != nil { return signal }
+			if signal := b.abortControllerSignals[controller]; signal != nil { return signal }
 		}
 		return goja.Undefined()
 	}), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil { return err }
 	if err := controllerPrototype.Set("abort", func(call goja.FunctionCall) goja.Value {
 		controller, ok := call.This.(*goja.Object)
 		if !ok { panic(rt.NewTypeError("AbortController.abort called on incompatible receiver")) }
-		signal := controllerSignals[controller]
+		signal := b.abortControllerSignals[controller]
 		if signal == nil { panic(rt.NewTypeError("AbortController.abort called on incompatible receiver")) }
 		state := b.abortSignalStates[signal]
 		if state == nil || state.aborted { return goja.Undefined() }
