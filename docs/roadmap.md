@@ -12064,6 +12064,18 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 1004 — Promise rejection lifecycle tracking
+**Status: INTERNAL REJECT/HANDLE TRACKING AND REGRESSION TESTS COMMITTED; PUBLIC EVENT DELIVERY AND VALIDATION PENDING**
+
+- [x] Connect the Runtime Promise rejection tracker to the browser event loop.
+- [x] Defer unhandled-rejection reporting until Runtime jobs have drained at the microtask checkpoint.
+- [x] Suppress unhandled reporting when a rejection handler is attached within the same checkpoint.
+- [x] Record a later Handle notification after a rejection has already been reported.
+- [x] Add colocated regression coverage in `page_pipeline_test.go`.
+- [ ] Preserve original JS rejection values and dispatch public `unhandledrejection` / `rejectionhandled` events.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
+- Detailed record: [1004-promise-rejection-lifecycle.md](development/1004-promise-rejection-lifecycle.md).
+
 ### Stage 1005 — Native queueMicrotask jobs and exception separation
 **Status: NATIVE FIFO JOBS AND BOUNDED EXCEPTION CAPTURE COMMITTED; PAGE ERROR DELIVERY AND VALIDATION PENDING**
 
