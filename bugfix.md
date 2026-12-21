@@ -275,3 +275,21 @@ The uploaded Windows log reports one explicit root-package test failure and then
 **Change committed directly to main:** `c0264b8` — move the counter declaration before the callback that captures it.
 
 **Verification:** the supplied compiler output confirms the declaration-order failure. No Go test or vet result is available yet; do not mark BF-041 through BF-043 validated until the focused tests, full suite, vet, and exact-head CI are complete.
+
+
+## Latest failure inventory — debug(9).log
+
+The uploaded 2.1 MB Windows log compiles and runs the root package, but the root package fails in three OnRequest regressions before the remaining package tests finish.
+
+| ID | Failing test / symptom | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-044 | `TestPageOnRequestReentrantNavigationSupersedesDispatch`: outer `Navigate` returns nil after a callback completes a replacement navigation | `Navigate` explicitly returned nil when the replacement navigation had already committed, although the superseded outer navigation contract and regression require a superseded-navigation error. Removed the success special case; any sequence mismatch after request notification now returns the superseded error. | Production fix committed; validation pending |
+| BF-045 | `TestPageOnRequestErrorHandlerReentrantNavigationStopsStaleDispatch`: same nil outer-navigation result after error-handler reentry | Same `Navigate` sequence-mismatch path as BF-044. The stale error-handler batch already stops on sequence change; the outer navigation now consistently reports supersession. | Production fix committed; validation pending |
+| BF-046 | `TestPageOnRequestErrorHandlerRequestSnapshotsAreIsolated`: nil `Form`/multipart metadata causes callback panic at test line 3468 | The pristine error-request metadata snapshot was cloned before the OnRequest callback ran, so metadata populated by the failing callback was absent from error handlers. Moved the metadata clone to immediately after callback completion/panic capture, preserving the callback's final metadata while still giving each error handler an isolated clone. | Production fix committed; validation pending |
+
+### Changes committed directly to main for debug(9).log
+
+- `2c464a0` — preserve request form/multipart metadata when constructing error-handler snapshots.
+- `6a4dace` — return a superseded-navigation error when request callbacks trigger a newer navigation.
+
+**Verification:** the supplied log confirms these three failures. No local Go test, vet, or exact-head CI result has been verified yet. BF-041 through BF-046 remain pending validation.
