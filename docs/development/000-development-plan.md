@@ -10132,3 +10132,18 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1040-stage-empty-navigation-response.md](1040-stage-empty-navigation-response.md).
 
+
+
+### Stage 1041 — Normalize HTTP response snapshots from canonical resource data
+
+- [x] Audit built-in HTTP loader snapshot consistency and downstream observer consumers.
+- [x] Confirm original ResourceRequest.URL and response Request.URL intentionally represent pre-redirect and final URLs respectively.
+- [x] Add resourceHTTPResponseSnapshot to preserve optional protocol metadata while taking StatusCode, Status, Header, Body, and final request identity from canonical ResourceResponse fields.
+- [x] Route document, stylesheet, image, blocking stylesheet, and CSS-import observer paths through the shared snapshot normalizer.
+- [x] Add regression coverage for conflicting optional Response metadata versus canonical top-level fields.
+- [x] Reuse page_pipeline_test.go; no new test file.
+- [ ] Run focused resource loader and navigation tests repeatedly and under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1041-stage-resource-response-snapshot-normalization.md](1041-stage-resource-response-snapshot-normalization.md).
+
