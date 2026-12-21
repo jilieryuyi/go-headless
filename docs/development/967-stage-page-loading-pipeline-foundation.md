@@ -227,3 +227,12 @@ Regression commit: `b842935331c496b125befbf83e1e65861a024113`.
 
 Implementation commit: `50e6b2c7c4c71de2a00c220b60490d1803d937bc`.
 Regression commits: `13894ee7c147d5a59b7afca55f46d44d94c7b02e`, `abbda662d7df2971d977555d1d970665c12adc94`.
+
+
+## Progress update — imported CSS aggregate budget regression
+
+- [x] Add a colocated navigation test where HTML and parent CSS consume most of the aggregate byte budget and the imported stylesheet exceeds the remainder.
+- [x] Verify failed import loading does not commit the candidate document.
+- [ ] Add explicit import HTTP failure/cancellation/depth/count boundary tests and validate exact-head CI.
+
+Regression commit: `4bbf5a1e2fa49e7f7d34c9053c45e22aeef08d6b`.
