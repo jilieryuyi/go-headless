@@ -11568,8 +11568,19 @@ Stage notes: docs/development/959-stage-shared-memory-atomics-capability-audit.m
 - [x] Make read-modify-write operations one locked sharedByteStore transaction.
 - [x] Implement mutex-backed isLockFree() as false.
 - [x] Add signed/unsigned/BigInt, invalid index, invalid content-type, non-shared buffer, and cross-Runtime concurrency tests in js/builtin_typedarrays_test.go.
-- [ ] Add the public SharedArrayBuffer constructor/object brand and validate it at the Atomics boundary.
+- [x] Add the public SharedArrayBuffer constructor, dedicated prototype, byteLength, slice, species behavior, and internal shared-store brand validation at the Atomics boundary.
 - [ ] Design wait/waitAsync/notify queues and cancellation without unsafe Runtime blocking.
 - [ ] Complete Test262, focused/full Go tests, race detector, vet, and exact-head cross-platform CI.
 
 Stage notes: docs/development/960-stage-integer-atomics-foundation.md.
+
+### Stage 961 — Public SharedArrayBuffer API foundation
+
+- [x] Register the global SharedArrayBuffer constructor and dedicated prototype.
+- [x] Implement byteLength and slice with shared-store copying and species construction.
+- [x] Test public construction, TypedArray interoperability, Atomics, slice, and prototype spoof rejection.
+- [ ] Implement resizable/growable SharedArrayBuffer features and complete Test262 validation.
+- [ ] Design safe wait/waitAsync/notify queues and cancellation.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+
+Stage notes: docs/development/961-stage-shared-arraybuffer-public-api.md.
