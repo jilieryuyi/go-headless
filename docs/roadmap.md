@@ -11658,7 +11658,7 @@ Stage notes: docs/development/966-stage-atomics-standard-behavior-corrections.md
 - [ ] Implement the navigation pipeline contracts and candidate-state separation while preserving transactional commit and cancellation behavior.
 - [x] Route main-document and external classic-script fetches through the shared bounded/cancellable ResourceFetcher and navigation-owned aggregate budget.
 - [ ] Extend the same fetch path to stylesheets, images, and future font resources.
-- [ ] Load external stylesheets and feed them into the existing CSS parser in document order.
+- [x] Load external stylesheets through the shared resource loader and feed them into the existing CSS parser at their original document positions.
 - [x] Preserve script discovery metadata and route external classic-script downloads through the shared loader without coupling the loader to Goja.
 - [ ] Route execution through the ScriptExecutor interface and add parser-blocking, defer, async, and module semantics incrementally.
 - [ ] Define lifecycle coordination and keep existing public callback semantics stable.
@@ -11699,3 +11699,21 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
 
 Implementation: `74a4cd7f73126e42b3a4f90ec19ac446ab7ab4d9`, `fbf413aac68d383f70ef5fc24f29297c79b16c30`.
 Regression: `5a8627380707774219889da72aa6276fb4749222`.
+
+
+### Stage 968 progress — external stylesheet pipeline
+
+**Status: in progress**
+
+- [x] Associate discovered stylesheet requests with their owning `link` nodes.
+- [x] Add a no-I/O adapter around the existing CSS parser.
+- [x] Fetch stylesheets with the shared per-resource and navigation-wide byte limits.
+- [x] Preserve redirect-final URLs and `OnRequest` snapshots.
+- [x] Merge external rules into the document's CSS collection at the link's DOM position, preserving order relative to embedded style elements.
+- [x] Make stylesheet fetch/HTTP failures abort the uncommitted candidate rather than silently committing an unstyled page.
+- [x] Add colocated tests for relative URLs, redirects, external declarations, cascade order, request observation, and failed stylesheet navigation.
+- [ ] Verify tests, race, vet, CGO-disabled build, and exact-head cross-platform CI.
+- [ ] Add media/disabled/alternate stylesheet handling and CSS `@import` loading as separately scoped increments.
+
+Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
+Implementation head before this roadmap update: `4e22a8af10ae76cd5f471f18f9049db4b05786d6`.
