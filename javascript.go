@@ -1042,6 +1042,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			select {
 			case result := <-required:
 				if result.err != nil { return "", "", nil, result.err }
+				// Prefer async completions already delivered at this checkpoint
+				// before advancing the parser/defer script sequence.
+				if err := drainReadyAsyncResults(); err != nil { return "", "", nil, err }
 				source, sourceURL, commitErr := p.commitFetchedScriptResource(result.fetched, navigationSeq, candidate)
 				return source, sourceURL, resolved, commitErr
 			case completed := <-asyncResults:
