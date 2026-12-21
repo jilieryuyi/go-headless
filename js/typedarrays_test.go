@@ -1145,34 +1145,48 @@ func TestTypedArrayMethodsRecheckDetachedBufferAfterArgumentCoercion(t *testing.
 
 
 
-func TestDataViewSettersCheckDetachedBufferBeforeValueCoercion(t *testing.T) {
-	methods := []string{
-		"setFloat32", "setFloat64",
-		"setInt8", "setInt16", "setInt32",
-		"setUint8", "setUint16", "setUint32",
-		"setBigInt64", "setBigUint64",
+func TestDataViewSettersCheckDetachedBufferAfterValueCoercion(t *testing.T) {
+	methods := []struct {
+		name      string
+		valueExpr string
+	}{
+		{"setFloat32", "1"},
+		{"setFloat64", "1"},
+		{"setInt8", "1"},
+		{"setInt16", "1"},
+		{"setInt32", "1"},
+		{"setUint8", "1"},
+		{"setUint16", "1"},
+		{"setUint32", "1"},
+		{"setBigInt64", "1n"},
+		{"setBigUint64", "1n"},
 	}
 	for _, method := range methods {
-		t.Run(method, func(t *testing.T) {
+		t.Run(method.name, func(t *testing.T) {
 			vm := New()
 			value, err := vm.RunString("new DataView(new ArrayBuffer(8))")
 			if err != nil {
 				t.Fatal(err)
 			}
-			view := value.(*Object).self.(*dataViewObject)
 			if err := vm.Set("view", value); err != nil {
 				t.Fatal(err)
 			}
+			view := value.(*Object).self.(*dataViewObject)
 			if err := vm.Set("$DETACHBUFFER", func() {
 				view.viewedArrayBuf.detach()
 			}); err != nil {
 				t.Fatal(err)
 			}
 			script := `(() => {
-				$DETACHBUFFER();
 				let converted = false;
 				try {
-					view.` + method + `(0, { valueOf() { converted = true; return 1; } });
+					view.` + method.name + `(0, {
+						valueOf() {
+							$DETACHBUFFER();
+							converted = true;
+							return ` + method.valueExpr + `;
+						}
+					});
 				} catch (error) {
 					if (!(error instanceof TypeError)) throw error;
 				}
@@ -1182,8 +1196,8 @@ func TestDataViewSettersCheckDetachedBufferBeforeValueCoercion(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if result.ToBoolean() {
-				t.Fatal("value argument was coerced after the viewed ArrayBuffer was detached")
+			if !result.ToBoolean() {
+				t.Fatal("value argument was not coerced before detached-buffer check")
 			}
 		})
 	}
