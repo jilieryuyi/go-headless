@@ -1675,6 +1675,18 @@ func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
 		if boldItalic != nil { got = textContent(boldItalic) }
 		t.Fatalf("bold's recovered italic content = %q, want two", got)
 	}
+	var reconstructedItalic *xhtml.Node
+	for sibling := bold.NextSibling; sibling != nil; sibling = sibling.NextSibling {
+		if sibling.Type == xhtml.ElementNode && sibling.Data == "i" {
+			reconstructedItalic = sibling
+			break
+		}
+	}
+	reconstructedItalicText := ""
+	if reconstructedItalic != nil { reconstructedItalicText = textContent(reconstructedItalic) }
+	if reconstructedItalic == nil || reconstructedItalicText != "three" {
+		t.Fatalf("reconstructed italic sibling content = %q, want three", reconstructedItalicText)
+	}
 	if got := textContent(paragraph.node); got != "onetwothreefour" {
 		t.Fatalf("recovered paragraph text = %q, want onetwothreefour", got)
 	}
