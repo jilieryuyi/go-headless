@@ -125,6 +125,40 @@ func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
 	if finalHits != 1 { t.Fatalf("final endpoint hits = %d, want 1", finalHits) }
 }
 
+func TestResourceHTTPResponseSnapshotUsesCanonicalResourceFields(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/original.css")
+	if err != nil { t.Fatal(err) }
+	finalURL, err := url.Parse("https://cdn.example.test/final.css")
+	if err != nil { t.Fatal(err) }
+	staleURL, err := url.Parse("https://stale.example.test/wrong.css")
+	if err != nil { t.Fatal(err) }
+	resource := &ResourceResponse{
+		Request: ResourceRequest{URL: requestURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"canonical"}}},
+		FinalURL: finalURL,
+		StatusCode: http.StatusCreated,
+		Header: http.Header{"X-Source": []string{"canonical"}},
+		Body: []byte("canonical body"),
+		Response: &http.Response{
+			StatusCode: http.StatusInternalServerError,
+			Header: http.Header{"X-Source": []string{"stale"}},
+			Request: &http.Request{Method: http.MethodPost, URL: staleURL},
+			Body: io.NopCloser(strings.NewReader("stale body")),
+		},
+	}
+
+	snapshot := resourceHTTPResponseSnapshot(resource)
+	if snapshot.StatusCode != http.StatusCreated { t.Errorf("status = %d, want %d", snapshot.StatusCode, http.StatusCreated) }
+	if got := snapshot.Header.Get("X-Source"); got != "canonical" { t.Errorf("header = %q, want canonical", got) }
+	if snapshot.Request == nil || snapshot.Request.URL == nil || snapshot.Request.URL.String() != finalURL.String() {
+		t.Errorf("response request URL = %#v, want %s", snapshot.Request, finalURL)
+	}
+	if snapshot.Request.Method != http.MethodGet { t.Errorf("response request method = %q, want GET", snapshot.Request.Method) }
+	if got := snapshot.Request.Header.Get("X-Request"); got != "canonical" { t.Errorf("request header = %q, want canonical", got) }
+	body, err := io.ReadAll(snapshot.Body)
+	if err != nil { t.Fatal(err) }
+	if string(body) != "canonical body" { t.Errorf("snapshot body = %q, want canonical body", body) }
+}
+
 func TestHTTPResourceLoaderEnforcesResourceAndAggregateLimits(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("1234567890")) }))
 	defer server.Close()
