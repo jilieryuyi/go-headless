@@ -4821,6 +4821,9 @@ func (f *emptyMetadataResourceFetcher) Fetch(_ context.Context, request Resource
 	if !ok {
 		return nil, fmt.Errorf("unexpected resource path %q", request.URL.Path)
 	}
+	if !budget.Reserve(int64(len(body))) {
+		return nil, errResourceBudgetExceeded
+	}
 	finalURL := cloneURL(request.URL)
 	return &ResourceResponse{
 		Request: ResourceRequest{URL: cloneURL(request.URL)},
