@@ -103,6 +103,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Verify `display: flow-root` contains first-child top margins and preserves following-sibling flow in the block-layout integration path (Stage 1127).
 - [x] Verify flow-root margins still collapse with preceding/following sibling margins while child margins remain contained, including a negative bottom margin (Stage 1128).
 - [x] Verify nested outer-block > flow-root > child margin containment and propagation of the resulting height delta to following flow (Stage 1129).
+- [x] Verify mixed-sign empty-block margin chains stop at nested flow-root boundaries while descendant height changes propagate through ancestor flow (Stage 1130).
 
 ## Milestone 4 — Paint and screenshots
 
