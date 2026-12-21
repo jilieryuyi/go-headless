@@ -750,7 +750,6 @@ func TestTypedArraySharedArrayBufferCallbackAndCopyMethods(t *testing.T) {
 	}
 }
 
-
 func TestSharedDataViewConcurrentMultiByteAccessIsAtomic(t *testing.T) {
 	store, err := newSharedByteStore(8)
 	if err != nil {
@@ -813,7 +812,6 @@ func TestSharedDataViewConcurrentMultiByteAccessIsAtomic(t *testing.T) {
 	wg.Wait()
 }
 
-
 func TestSharedDataViewOutOfBoundsMultiByteAccessDoesNotWrite(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -862,7 +860,6 @@ func TestSharedDataViewOutOfBoundsMultiByteAccessDoesNotWrite(t *testing.T) {
 		t.Fatalf("out-of-bounds DataView write changed backing bytes: got %x, want %x", got, initial)
 	}
 }
-
 
 func TestSharedTypedArrayElementTypesAndBigIntBoundaries(t *testing.T) {
 	vm := New()
@@ -928,7 +925,6 @@ func TestSharedTypedArrayElementTypesAndBigIntBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestSharedTypedArraySetOverlappingViewsUsesSnapshotSemantics(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -966,7 +962,6 @@ func TestSharedTypedArraySetOverlappingViewsUsesSnapshotSemantics(t *testing.T) 
 		t.Fatalf("shared overlapping set bytes = %v, want %v", got, want)
 	}
 }
-
 
 func TestSharedTypedArraySetOverlappingDifferentElementWidths(t *testing.T) {
 	vm := New()
@@ -1010,7 +1005,6 @@ func TestSharedTypedArraySetOverlappingDifferentElementWidths(t *testing.T) {
 	}
 }
 
-
 func TestSharedTypedArrayCopyWithinMultiByteOverlapAndClampedConversions(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -1050,7 +1044,6 @@ func TestSharedTypedArrayCopyWithinMultiByteOverlapAndClampedConversions(t *test
 	}
 }
 
-
 func TestSharedTypedArrayConcurrentIndexedAccessIsAtomic(t *testing.T) {
 	store, err := newSharedByteStore(4)
 	if err != nil { t.Fatal(err) }
@@ -1088,7 +1081,6 @@ func TestSharedTypedArrayConcurrentIndexedAccessIsAtomic(t *testing.T) {
 	wg.Wait()
 }
 
-
 func TestSharedTypedArraySubarrayAliasesAndSliceSnapshots(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -1107,7 +1099,6 @@ func TestSharedTypedArraySubarrayAliasesAndSliceSnapshots(t *testing.T) {
 	if !bytes.Equal(got[:], want) { t.Fatalf("shared subarray/slice backing bytes = %v, want %v", got, want) }
 }
 
-
 func TestSharedTypedArraySearchMethodsUseSynchronizedBacking(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -1120,7 +1111,6 @@ func TestSharedTypedArraySearchMethodsUseSynchronizedBacking(t *testing.T) {
 	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared search backing") }
 	if bytes.Equal(got[4:16], make([]byte, 12)) { t.Fatal("shared search setup did not write the backing store") }
 }
-
 
 func TestSharedBigIntTypedArraySearchMethods(t *testing.T) {
 	vm := New()
@@ -1135,7 +1125,6 @@ func TestSharedBigIntTypedArraySearchMethods(t *testing.T) {
 	if bytes.Equal(got[8:24], make([]byte, 16)) { t.Fatal("shared BigInt search setup did not write the backing store") }
 }
 
-
 func TestSharedTypedArraySearchMethodsAcrossElementWidths(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -1148,7 +1137,6 @@ func TestSharedTypedArraySearchMethodsAcrossElementWidths(t *testing.T) {
 	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared search backing") }
 	if bytes.Equal(got[16:32], make([]byte, 16)) { t.Fatal("BigUint64 shared search setup did not write the backing store") }
 }
-
 
 func TestSharedDataViewAndTypedArrayCrossViewAliasing(t *testing.T) {
 	vm := New()
@@ -1189,7 +1177,6 @@ func TestSharedDataViewAndTypedArrayCrossViewAliasing(t *testing.T) {
 	}
 }
 
-
 func TestSharedTypedArraySortComparatorUsesInitialSnapshot(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -1224,7 +1211,6 @@ func TestSharedTypedArraySortComparatorUsesInitialSnapshot(t *testing.T) {
 		}
 	}
 }
-
 
 func TestSharedTypedArrayCallbackMethodsObserveLiveIndexedValues(t *testing.T) {
 	vm := New()
@@ -1300,7 +1286,6 @@ func TestSharedTypedArrayCallbackMethodsObserveLiveIndexedValues(t *testing.T) {
 	}
 }
 
-
 func TestSharedTypedArraySortComparatorThrowDoesNotWriteSortedSnapshot(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -1331,7 +1316,6 @@ func TestSharedTypedArraySortComparatorThrowDoesNotWriteSortedSnapshot(t *testin
 		t.Fatal(err)
 	}
 }
-
 
 func TestSharedTypedArrayReverseCallbackIterationMethodsObserveLiveValues(t *testing.T) {
 	vm := New()
@@ -1365,7 +1349,6 @@ func TestSharedTypedArrayReverseCallbackIterationMethodsObserveLiveValues(t *tes
 	`); err != nil { t.Fatal(err) }
 }
 
-
 func TestSharedTypedArrayFillBoundsAndBigIntConversion(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -1391,7 +1374,6 @@ func TestSharedTypedArrayFillBoundsAndBigIntConversion(t *testing.T) {
 		}
 	`); err != nil { t.Fatal(err) }
 }
-
 
 func TestSharedTypedArrayIteratorsObserveLiveValues(t *testing.T) {
 	vm := New()
@@ -1634,7 +1616,6 @@ func nativeEndianValue(data []byte) uint32 {
 	return binary.BigEndian.Uint32(data)
 }
 
-
 func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
 	vm := New()
 	result, err := vm.RunString(`
@@ -1681,7 +1662,6 @@ func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
 	if !result.ToBoolean() { t.Fatal("public SharedArrayBuffer construction, slicing, or Atomics brand checks failed") }
 }
 
-
 func TestAtomicsWaitNotifyAcrossRuntimes(t *testing.T) {
 	store, err := newSharedByteStore(8)
 	if err != nil { t.Fatal(err) }
@@ -1724,7 +1704,6 @@ func TestAtomicsWaitNotifyAcrossRuntimes(t *testing.T) {
 		t.Fatal("Atomics.wait was not woken by Atomics.notify")
 	}
 }
-
 
 func TestAtomicsWaitNotifyUsesSharedByteOffsetAcrossElementWidths(t *testing.T) {
 	store, err := newSharedByteStore(8)
@@ -1835,7 +1814,6 @@ func TestAtomicsWaitTimeoutMismatchAndCoercionOrder(t *testing.T) {
 	}
 }
 
-
 func TestAtomicsWaitCanBeInterrupted(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
@@ -1868,8 +1846,6 @@ func TestAtomicsWaitCanBeInterrupted(t *testing.T) {
 		t.Fatalf("interrupted Atomics.wait left %d stale waiters", count)
 	}
 }
-
-
 
 func TestSharedByteStoreNotifyCountPreservesFIFO(t *testing.T) {
 	store, err := newSharedByteStore(4)
@@ -1918,7 +1894,6 @@ func TestSharedByteStoreNotifyCountPreservesFIFO(t *testing.T) {
 		t.Fatalf("remaining waiter count = %d, want 0", got)
 	}
 }
-
 
 func TestSharedByteStoreWaiterNotifyTimeoutArbitration(t *testing.T) {
 	t.Run("notify wins", func(t *testing.T) {
@@ -1970,4 +1945,49 @@ func TestSharedByteStoreWaiterNotifyTimeoutArbitration(t *testing.T) {
 			t.Fatalf("waiter count after timeout = %d, want 0", got)
 		}
 	})
+}
+
+func TestSharedByteStoreWaiterNotifyTimeoutConcurrentRace(t *testing.T) {
+	for iteration := 0; iteration < 200; iteration++ {
+		store, err := newSharedByteStore(4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0)
+		if !ok || !equal {
+			t.Fatalf("iteration %d: register waiter: equal=%v ok=%v", iteration, equal, ok)
+		}
+
+		start := make(chan struct{})
+		timeoutWon := make(chan bool, 1)
+		notifyWon := make(chan int, 1)
+		go func() {
+			<-start
+			timeoutWon <- store.removeWaiter(0, 4, waiter)
+		}()
+		go func() {
+			<-start
+			notifyWon <- store.notifyAt(0, 4, 1)
+		}()
+		close(start)
+
+		timeoutRemoved := <-timeoutWon
+		notified := <-notifyWon
+		if timeoutRemoved == (notified == 1) {
+			t.Fatalf("iteration %d: timeoutRemoved=%v notifyCount=%d; want exactly one winner", iteration, timeoutRemoved, notified)
+		}
+		select {
+		case <-waiter.ready:
+			if notified != 1 {
+				t.Fatalf("iteration %d: waiter signaled without notify winning", iteration)
+			}
+		default:
+			if !timeoutRemoved {
+				t.Fatalf("iteration %d: neither timeout nor notify completed waiter", iteration)
+			}
+		}
+		if got := store.waiterCountAt(0, 4); got != 0 {
+			t.Fatalf("iteration %d: waiter count = %d, want 0", iteration, got)
+		}
+	}
 }
