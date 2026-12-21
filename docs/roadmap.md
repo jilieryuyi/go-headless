@@ -12535,3 +12535,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Stage 1008 regression hardening: make the concurrent shutdown test accept either valid request terminal outcome (`nil` when release wins, or `errPageRuntimeOwnerClosed` when shutdown wins), and explicitly assert that no duplicate result is buffered after the worker coordinator exits. Commits: `4a5a698`, `dfa395f`. Runtime execution and CI verification still pending.
 
 - [x] Stage 1004/1006 audit follow-up: removed a stale second `browserEventLoop.close` declaration that conflicted with the shutdown-cleanup implementation. Kept the implementation that clears queued tasks, Promise lifecycle records, and callbacks; existing colocated cleanup regression covers the intended behavior. Fix: `a556b52`. Exact-head build/test validation pending.
+
+- [x] Stage 1004 follow-up: add a colocated parser-session regression proving a panicking host `unhandledrejection` callback is recovered, recorded as a bounded diagnostic, and does not escape the Runtime Owner request. Test added to `page_pipeline_test.go`; exact-head execution/CI pending. Commit: `5d7d3a8`.
