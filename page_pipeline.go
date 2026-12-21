@@ -61,6 +61,55 @@ func (html5DocumentParser) Parse(ctx context.Context, reader io.Reader) (*Docume
 	return document, nil
 }
 
+// HTMLDocumentParserSession exposes a live document and advances its HTML5
+// tree builder to the next completed script element.
+type HTMLDocumentParserSession interface {
+	Document() *Document
+	NextScript() (*Element, error)
+}
+
+// ResumableHTMLDocumentParser is an optional extension to HTMLDocumentParser.
+// Implementations retain their tree-builder state between NextScript calls.
+type ResumableHTMLDocumentParser interface {
+	NewSession(context.Context, io.Reader) (HTMLDocumentParserSession, error)
+}
+
+type html5DocumentParserSession struct {
+	ctx context.Context
+	parser *xhtml.ParserSession
+	document *Document
+}
+
+// NewSession creates a parser session over the same internal HTML5 tree builder
+// used by the default whole-document parser.
+func (html5DocumentParser) NewSession(ctx context.Context, reader io.Reader) (HTMLDocumentParserSession, error) {
+	if ctx == nil { return nil, errors.New("goheadless: HTML parser context must not be nil") }
+	if reader == nil { return nil, errors.New("goheadless: HTML parser reader must not be nil") }
+	if err := ctx.Err(); err != nil { return nil, err }
+	parser := xhtml.NewParserSession(contextReader{ctx: ctx, reader: reader})
+	return &html5DocumentParserSession{
+		ctx: ctx, parser: parser, document: newDocumentFromRoot(parser.Document()),
+	}, nil
+}
+
+func (s *html5DocumentParserSession) Document() *Document {
+	if s == nil { return nil }
+	return s.document
+}
+
+func (s *html5DocumentParserSession) NextScript() (*Element, error) {
+	if s == nil || s.parser == nil || s.document == nil {
+		return nil, errors.New("goheadless: HTML parser session is not initialized")
+	}
+	if err := s.ctx.Err(); err != nil { return nil, err }
+	node, err := s.parser.NextScript()
+	if err != nil { return nil, err }
+	if err := s.ctx.Err(); err != nil { return nil, err }
+	if node == nil { return nil, nil }
+	return &Element{node: node, document: s.document}, nil
+}
+
+
 type pagePipeline struct {
 	fetcher ResourceFetcher
 	documentParser HTMLDocumentParser
