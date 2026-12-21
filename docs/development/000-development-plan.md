@@ -10058,3 +10058,17 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1035-stage-fetcher-test-double-contract.md](1035-stage-fetcher-test-double-contract.md).
 
+
+
+### Stage 1036 — Concurrent Fetcher cancellation and limit contract
+
+- [x] Audit concurrentScriptTestFetcher against the ResourceFetcher contract.
+- [x] Recheck ctx.Err after the test fetcher's wait/release point and before failure/body/budget handling.
+- [x] Enforce positive per-response maxBytes and wrap size/budget failures with errResourceBudgetExceeded.
+- [x] Add tests for cancellation when release is simultaneously available, per-response limit rejection, and aggregate-budget rejection.
+- [x] Keep helper and tests in page_pipeline_test.go; no new test file.
+- [ ] Run focused concurrent fetcher, batch, HTTP loader, and ResourceBudget tests repeatedly and under the race detector.
+- [ ] Run full CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1036-stage-concurrent-fetcher-contract.md](1036-stage-concurrent-fetcher-contract.md).
+
