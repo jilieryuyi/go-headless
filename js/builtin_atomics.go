@@ -231,7 +231,7 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 	}
 	// Recheck and enqueue under one store lock so a write between the first
 	// comparison and queue registration cannot create a stale waiter.
-	waiter, equal, ok := store.waitAt(offset, ta.elemSize, bool(nativeEndian), expected)
+	waiter, equal, ok := store.waitAt(offset, ta.elemSize, bool(nativeEndian), expected, nil)
 	if !ok {
 		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
 	}
