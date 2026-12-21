@@ -702,3 +702,10 @@ Implementation and regression test: `a1e293f922526276defb06b52e6e06365816c513`.
 - [ ] Continue Stage 1006.7 host-operation completion adapters, runtime lifecycle/shutdown races, and composed/shadow-tree event behavior after the current validation checkpoint.
 
 Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` and `d8a35669a0cfe99ecdb56d43a97b5539b9d48b74`.
+
+## Increment — Runtime event-loop resource cleanup (2026-12-21)
+
+- [x] Page Runtime owner cleanup now closes the DOM bridge and then releases all event-loop-owned queues, callbacks, Promise lifecycle maps, and retained diagnostic slices.
+- [x] Event-loop task and microtask enqueue APIs reject work after shutdown.
+- [x] Regression coverage remains colocated in `page_pipeline_test.go`.
+- [ ] Verify shutdown cleanup with full/race tests and all platform CI.
