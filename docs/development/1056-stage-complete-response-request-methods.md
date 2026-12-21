@@ -4,7 +4,7 @@
 
 ## Problem
 
-Stage 1054 defined `ResponseRequestMetadataComplete` as a declaration that the response carries the complete request metadata. Stage 1055 applied that contract to intentionally empty headers, but both response snapshot normalization and observer normalization still filled an empty method from the original request. That could misreport the response-producing request when a custom fetcher explicitly supplied a complete request whose empty method has the standard net/http GET semantics.
+Stage 1054 originally documented `ResponseRequestMetadataComplete` around complete response request headers. Stage 1055 enforced that contract for empty headers, but both response snapshot normalization and observer normalization still filled an empty method from the original request. This stage extends the documented contract consistently to all request metadata, including Method. That could misreport the response-producing request when a custom fetcher explicitly supplied a complete request whose empty method has the standard net/http GET semantics.
 
 ## Changes
 
