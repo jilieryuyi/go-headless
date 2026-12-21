@@ -10333,3 +10333,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1056-stage-complete-response-request-methods.md](1056-stage-complete-response-request-methods.md).
+
+
+### Stage 1057 — Preserve complete HTTP response request snapshots
+
+- [x] Clone the full response-producing `http.Request` instead of reconstructing only Method, URL, and Header.
+- [x] Preserve canonical final URL and mutable metadata isolation.
+- [x] Add a focused custom RoundTripper regression in the existing `page_pipeline_test.go`.
+- [ ] Run loader snapshot and redirect tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1057-stage-preserve-complete-http-response-request.md](1057-stage-preserve-complete-http-response-request.md).
