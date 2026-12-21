@@ -12750,3 +12750,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused tests, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - [Development record](development/1056-stage-complete-response-request-methods.md).
+
+
+## Stage 1057 — Preserve complete HTTP response request snapshots (2026-12-21)
+
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Preserve all fields from the response-producing request instead of dropping request metadata outside Method, URL, and Header.
+- [x] Retain the canonical final URL and ensure cloned headers are isolated.
+- [x] Add custom RoundTripper coverage in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run focused loader/redirect tests, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- [Development record](development/1057-stage-preserve-complete-http-response-request.md).
