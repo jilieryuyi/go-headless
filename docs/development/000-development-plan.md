@@ -10611,3 +10611,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: 376b02d.
+
+### Stage 1084 — Detached DataView access
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover DataView access after buffer detachment.
+- [x] Expect TypeError and zero buffer byte length.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: c3e092f.
