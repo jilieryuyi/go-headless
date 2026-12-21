@@ -1761,36 +1761,54 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		}
 		if !ok { return }
 		state := b.eventStates[event]
-		originalPreventDefault := event.Get("preventDefault")
 		previousStatePassive := false
+		previousPassiveDispatch := listenerPassiveDispatch
+		var originalPreventDefault goja.Value
 		if state != nil {
 			previousStatePassive = state.passiveDispatch
 			state.passiveDispatch = passive
 		} else {
+			var getterErr error
+			originalPreventDefault, getterErr = safeDOMEventPropertyGet(event, "preventDefault")
+			if getterErr != nil {
+				b.reportDOMEventListenerError(eventType, "preventDefault getter", getterErr)
+				originalPreventDefault = goja.Undefined()
+			}
 			_ = event.Set("preventDefault", func(goja.FunctionCall) goja.Value {
 				if listenerPassiveDispatch { return goja.Undefined() }
-				if cancelable := event.Get("cancelable"); cancelable != nil && !cancelable.ToBoolean() { return goja.Undefined() }
+				cancelable, err := safeDOMEventPropertyGet(event, "cancelable")
+				if err != nil {
+					b.reportDOMEventListenerError(eventType, "cancelable getter", err)
+					return goja.Undefined()
+				}
+				if cancelable != nil && !cancelable.ToBoolean() { return goja.Undefined() }
 				if prevent, ok := goja.AssertFunction(originalPreventDefault); ok {
-					if _, err := prevent(event, goja.Undefined()); err != nil && b.eventLoop != nil {
-						if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors { b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s preventDefault: %w", eventType, err)) } else { b.eventLoop.droppedReportedErrors++ }
+					if _, err := prevent(event, goja.Undefined()); err != nil {
+						b.reportDOMEventListenerError(eventType, "preventDefault", err)
 					}
-				} else { _ = event.Set("defaultPrevented", true) }
+				} else {
+					_ = event.Set("defaultPrevented", true)
+				}
 				return goja.Undefined()
 			})
 		}
-		previousPassiveDispatch := listenerPassiveDispatch
 		listenerPassiveDispatch = passive
+		defer func() {
+			listenerPassiveDispatch = previousPassiveDispatch
+			if state != nil {
+				state.passiveDispatch = previousStatePassive
+			} else {
+				_ = event.Set("preventDefault", originalPreventDefault)
+			}
+			if recovered := recover(); recovered != nil {
+				var err error
+				if recoveredErr, ok := recovered.(error); ok { err = recoveredErr } else { err = fmt.Errorf("listener panicked: %v", recovered) }
+				b.reportDOMEventListenerError(eventType, "listener", err)
+			}
+		}()
 		_, callbackErr := callback(thisValue, event)
-		listenerPassiveDispatch = previousPassiveDispatch
-		if state != nil {
-			state.passiveDispatch = previousStatePassive
-		} else {
-			_ = event.Set("preventDefault", originalPreventDefault)
-		}
-		if callbackErr != nil && b.eventLoop != nil {
-			if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
-				b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s listener: %w", eventType, callbackErr))
-			} else { b.eventLoop.droppedReportedErrors++ }
+		if callbackErr != nil {
+			b.reportDOMEventListenerError(eventType, "listener", callbackErr)
 		}
 	}
 	listeners := append([]browserEventListener(nil), b.eventListeners[target][eventType]...)
