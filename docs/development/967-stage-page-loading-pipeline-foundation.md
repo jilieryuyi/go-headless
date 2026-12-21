@@ -103,3 +103,31 @@ Browser
 ## Out of scope for this stage
 
 Full HTML parser-time script execution, async/defer scheduling, module graph loading, timers/event loop, complete CSSOM, image decoding, font shaping, layout conformance, rasterization, browser security sandboxing, and full browser automation. These follow after the pipeline contracts are stable.
+
+
+## Implementation progress — initial skeleton landed
+
+### Completed in code (not yet CI-verified)
+
+- Added `page_pipeline.go` with navigation phase types, monotonic phase tracking, typed resource kinds/requests/responses, aggregate navigation byte budgeting, and the `ResourceFetcher` contract.
+- Added the initial `HTTPResourceLoader`. It applies request headers and User-Agent, follows the configured client's redirect policy, records the final URL and response metadata, enforces per-resource and aggregate body limits, and checks context cancellation while reading.
+- Added document-order resource discovery for stylesheet links, external classic/module scripts, images, inline scripts, and script type / async / defer metadata. Discovery performs no I/O and does not mutate the DOM.
+- Added the `StylesheetProcessor` and `ScriptExecutor` interfaces as explicit extension points. They are intentionally not yet wired to replace the existing CSS and Goja script implementations.
+- Added a page-owned navigation candidate with its own context/cancel handle, resource budget, candidate document, final URL, discovered resources, and future stylesheet/script result slots.
+- Routed the main HTML navigation fetch through the shared `ResourceFetcher` implementation while retaining the existing 16 MiB document cap, request-observer callback behavior, redirect-final URL, and transactional page commit.
+- Added colocated pipeline tests for phase transitions, document-order discovery, script metadata, redirect handling, resource/aggregate limits, cancellation, and candidate cancellation.
+
+### Still incomplete
+
+- External stylesheets and external scripts are discovered but are not yet fetched through the navigation candidate.
+- CSS parsing remains the existing embedded-style/inline-style path; the new processor interface has no production adapter yet.
+- The existing classic-script execution path remains in place. The new `ScriptExecutor` interface is a reserved boundary and is not yet the execution route.
+- Parser-blocking timing, async/defer scheduling, module graph fetching/evaluation, DOMContentLoaded, and full load-event sequencing remain future increments.
+- Images are discovered but not decoded or attached to a rendering resource store.
+- Navigation currently records candidate phases around the implemented main-document/parse/discovery/script/commit path. Resource-loading and style-computation phases are not claimed complete.
+
+### Validation
+
+- Added tests in `page_pipeline_test.go`; they have not yet been executed in this environment.
+- The repository's GitHub Actions result for the exact current head must be checked before marking this skeleton as verified.
+- Do not mark Stage 967 complete until Linux, macOS, and Windows test/vet runs pass on the same commit.
