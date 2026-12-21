@@ -339,3 +339,30 @@ The uploaded 38,693-line Windows test log reports failures in the root package. 
 - `47d7d6e` — wait for accepted async script completion handoffs.
 
 **Verification:** no local Go test or vet run is available for these changes. Run the focused regressions, `go test ./... -count=1 -timeout 10s`, and `go vet ./...`; verify Actions for the exact final commit before marking these items complete.
+
+
+
+## Latest failure inventory — debug(20261221-152623).log
+
+The complete 38,692-line Windows log contains **21 failing test entries** in the root package. The failures cluster around DOM notification boundaries, classic-script HTTP status handling, and request snapshot normalization. The fixes below are committed to `main`; this log predates them and therefore does not verify the resulting head.
+
+| ID | Failing tests / symptoms | Root cause / corrective change | Status |
+| --- | --- | --- | --- |
+| BF-055 | `TestElementMutationsNotifyOwningDocument`, `TestPageEvalDOMRemoveAndReinsertRetainedNode`, `TestPageEvalElementRemoveNotifiesOnce`: `Element.Remove` failed to notify | The removed element was detached before `e.notifyChange()`, so its ancestor walk could no longer reach the document root. Capture the former parent and notify through that still-connected parent. | Fix committed; focused validation pending |
+| BF-056 | `TestJavaScriptDOMBridgeCreatesAndRemovesElements`, `TestPageJavaScriptCreatesElementsBeforeOnLoad`: expected counts included detached-node setup | BF-053 deliberately limits document notifications to connected-tree mutations. Update the two stale counts to include only connected insertion/removal operations; do not re-enable notifications for detached-node setup. | Test expectations updated; focused validation pending |
+| BF-057 | Script HTTP-status classification, parser-blocking candidate failures, and async sibling/load completion tests | HTTP status errors need different handling by scheduling class: parser-blocking external script HTTP failures abort the uncommitted candidate with URL/status context; async script HTTP failures dispatch that script's error event and do not abort sibling async work or the load event. Keep HTTP status in the general recoverable classification for async work, and apply the fatal rule specifically at the parser-blocking checkpoint. Update the parser-blocking regression's expected error accordingly. | Fix and test update committed; focused validation pending |
+| BF-058 | `TestResourceHTTPResponseSnapshotUsesCanonicalResourceFields`, `TestPageOnRequestRecoversEmptyFetcherMetadataAcrossResourceKinds` | For incomplete response metadata, the canonical `ResourceRequest` supplies the method; normalized fallback request metadata must also be assigned to `response.Request` before `notifyRequest` for stylesheets, CSS imports, and images. | Fix committed; focused validation pending |
+| BF-059 | `TestPageExternalScriptResponseBodyClosesWhenOnRequestPanics`: document response close count was zero | The HTTP transport observes an empty URL path for a root URL before it serializes the request line, while the test tracks `/`. Normalize an empty request URL path to `/` before calling the transport so the request and its close tracking use the same effective path. | Fix committed; focused validation pending |
+
+### Changes committed directly to main for this log
+
+- `66ce1b2` — notify the owning document through the former parent after `Element.Remove`.
+- `a2b1164` — keep async HTTP script failures recoverable at the async completion boundary.
+- `a63382a` — preserve canonical resource request metadata and attach normalized requests to response snapshots.
+- `00a3c53` — make parser-blocking external script HTTP errors fatal to the candidate.
+- `93b9669` — normalize root request paths before invoking the HTTP transport.
+- `7894e83` — include script URL and HTTP status in parser-blocking failure context.
+- `f2495ac` and `e34ae29` — align detached-DOM notification expectations.
+- `19aff6c` — align the parser-blocking HTTP failure regression expectation.
+
+**Verification:** no Go tests or vet have been executed in this environment. Exact-head Actions run [50834675602](https://github.com/jilieryuyi/go-headless/actions/runs/50834675602) is queued, not passed. Run focused DOM, request metadata, script HTTP and response-body tests, then `go test ./... -count=1 -timeout 10s` and `go vet ./...`. Earlier BF-041 through BF-054 remain pending until the complete suite and exact-head CI are verified.
