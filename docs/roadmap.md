@@ -11584,3 +11584,13 @@ Stage notes: docs/development/960-stage-integer-atomics-foundation.md.
 - [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
 
 Stage notes: docs/development/961-stage-shared-arraybuffer-public-api.md.
+
+### Stage 962 — ArrayBuffer / SharedArrayBuffer cross-brand isolation
+
+- [x] Make `ArrayBuffer.prototype.byteLength` reject SharedArrayBuffer receivers.
+- [x] Make `ArrayBuffer.prototype.slice` reject SharedArrayBuffer receivers.
+- [x] Make ArrayBuffer slice reject a Species result backed by shared storage.
+- [x] Add colocated regressions for borrowing both prototype families' byteLength getters and borrowing ArrayBuffer.slice on SharedArrayBuffer.
+- [ ] Run focused/full Go tests, race detector, vet, and exact-head CI on supported platforms.
+
+Stage notes: `docs/development/962-stage-arraybuffer-sharedarraybuffer-brand-isolation.md`.
