@@ -1217,3 +1217,45 @@ func TestScanHTMLScriptTokensSkipsNonClassicScriptTypes(t *testing.T) {
 		t.Errorf("default classic script = %#v", got[1])
 	}
 }
+
+// TestNavigateUsesConfiguredHTMLDocumentParser verifies navigation delegates
+// tree construction through the pipeline boundary while retaining the default
+// HTML5 parser as an injectable implementation detail.
+func TestNavigateUsesConfiguredHTMLDocumentParser(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = w.Write([]byte(`<!doctype html><title>parser boundary</title><p id="parsed">ok</p>`))
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	pipeline := newPagePipeline(client, "document-parser-boundary-test")
+	calls := 0
+	pipeline.documentParser = HTMLDocumentParserFunc(func(ctx context.Context, reader io.Reader) (*Document, error) {
+		calls++
+		if err := ctx.Err(); err != nil { return nil, err }
+		return parseDocument(reader)
+	})
+	page := &Page{client: client, pipeline: pipeline}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if calls != 1 { t.Fatalf("document parser calls = %d, want 1", calls) }
+	if got := page.Document().Title(); got != "parser boundary" {
+		t.Fatalf("document title = %q, want parser boundary", got)
+	}
+	if page.Document().GetElementByID("parsed") == nil {
+		t.Fatal("configured parser's document was not committed")
+	}
+}
+
+// TestHTML5DocumentParserHonorsCancellationBeforeTreeConstruction verifies
+// the default parser rejects already-canceled navigation before parsing input.
+func TestHTML5DocumentParserHonorsCancellationBeforeTreeConstruction(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err := (html5DocumentParser{}).Parse(ctx, strings.NewReader(`<p>ignored</p>`))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("Parse error = %v, want context.Canceled", err)
+	}
+}
