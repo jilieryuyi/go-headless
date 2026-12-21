@@ -413,6 +413,9 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	if method == "" { method = http.MethodGet }
 	req, err := http.NewRequestWithContext(ctx, method, resource.URL.String(), nil)
 	if err != nil { return nil, fmt.Errorf("goheadless: create %s request: %w", resource.Kind, err) }
+	// RoundTrippers observe the URL before net/http writes the request line;
+	// normalize an empty HTTP path to the effective origin-form slash.
+	if req.URL.Path == "" { req.URL.Path = "/" }
 	for key, values := range resource.Header {
 		for _, value := range values { req.Header.Add(key, value) }
 	}
