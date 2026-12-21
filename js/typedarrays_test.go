@@ -2194,3 +2194,48 @@ func TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset(t *testing.T) {
 		}
 	}
 }
+
+
+func TestSharedTypedArrayMapSpeciesHonorsDestinationOffset(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !store.writeAt(0, []byte{1, 2, 3, 4, 5, 6}) {
+		t.Fatal("failed to initialize shared map backing")
+	}
+	buf.sharedData = store
+	if err := vm.Set("sharedMapBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+	result, err := vm.RunString(`(() => {
+		const source = new Uint8Array(sharedMapBacking);
+		const customConstructor = {};
+		customConstructor[Symbol.species] = function(length) {
+			return new Uint8Array(sharedMapBacking, 2, length);
+		};
+		Object.defineProperty(source, "constructor", { value: customConstructor });
+		const mapped = source.map(value => value + 1);
+		return mapped.byteOffset === 2 &&
+			mapped.join(",") === "2,3,4,5,6,7" &&
+			source.join(",") === "2,3,4,5,6,7";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("map must write callback results through the Species destination view, including its offset")
+	}
+	snapshot := make([]byte, 6)
+	if !store.readAt(0, snapshot) {
+		t.Fatal("failed to read shared map backing")
+	}
+	want := []byte{2, 3, 4, 5, 6, 7}
+	for i := range want {
+		if snapshot[i] != want[i] {
+			t.Fatalf("shared map backing byte %d = %d, want %d", i, snapshot[i], want[i])
+		}
+	}
+}
