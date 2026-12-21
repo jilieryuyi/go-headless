@@ -4588,3 +4588,41 @@ func TestAsyncOwnerDOMNotificationCanReenterPageEval(t *testing.T) {
 		t.Fatal("OnChange callback did not run outside the Runtime owner")
 	}
 }
+
+
+func TestPageOwnerRunsQueuedMicrotaskAfterEvalReturns(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "<html><head><title>initial</title></head><body></body></html>")
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+
+	changed := make(chan struct{}, 1)
+	page.OnChange(func(doc *Document) {
+		if doc.Title() == "queued-after-eval" {
+			select {
+			case changed <- struct{}{}:
+			default:
+			}
+		}
+	})
+	if _, err := page.Eval(context.Background(), "queueMicrotask(() => { document.title = 'queued-after-eval' })"); err != nil {
+		t.Fatalf("queue microtask: %v", err)
+	}
+	select {
+	case <-changed:
+	case <-time.After(time.Second):
+		t.Fatal("queued microtask did not run after Page.Eval returned")
+	}
+}
