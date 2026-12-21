@@ -12064,6 +12064,16 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 993 — Async/defer scheduling attribute precedence
+**Status: CLASSIFICATION REGRESSION COMMITTED; VALIDATION PENDING**
+
+- [x] Verify `async` takes precedence when both `async` and `defer` are present.
+- [x] Cover both DOM resource discovery and incremental tokenizer queue classification.
+- [x] Verify async/defer scripts remain excluded from parser-blocking execution callbacks.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI; fix any failures.
+- [ ] Implement true async fetch-completion scheduling and deferred document-order execution in a follow-up increment.
+- Detailed record: [993-stage-script-scheduling-attribute-precedence.md](development/993-stage-script-scheduling-attribute-precedence.md).
+
 ### Stage 992 — Resumable parser navigation integration
 **Status: DEFAULT NAVIGATION PATH INTEGRATED; CI VALIDATION PENDING**
 
