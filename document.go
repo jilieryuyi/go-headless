@@ -90,9 +90,10 @@ func (d *Document) GetElementByID(id string) *Element {
 	return &Element{node: node, document: d}
 }
 
-// QuerySelector returns the first match for the supported selector subset:
-// simple selectors, same-element compound selectors, and descendant chains.
-// Child/sibling combinators and selector lists are not supported.
+// QuerySelector returns the first match for the supported selector subset.
+// Supported selectors include simple and compound selectors, descendant,
+// child and sibling combinators, and selector lists. Unsupported or invalid
+// selectors return nil.
 func (d *Document) QuerySelector(selector string) *Element {
 	matches := d.QuerySelectorAll(selector)
 	if len(matches) == 0 {
