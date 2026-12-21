@@ -12064,6 +12064,20 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 985 — Inert script and template resource filtering
+**Status: TEMPLATE/FOREIGN SCRIPT FILTERING AND REGRESSIONS COMMITTED; INCREMENTAL NAVIGATION SCHEDULING PENDING**
+
+- [x] Skip template subtrees during document resource discovery so inert descendants do not trigger stylesheet, image, or script fetches.
+- [x] Exclude SVG/MathML foreign-namespace scripts from HTML script discovery.
+- [x] Reuse the same HTML-namespace/template-ancestry filter in the existing JavaScript execution path.
+- [x] Add colocated resource-discovery and executor regressions in page_pipeline_test.go.
+- [ ] Add explicit parser-session script classification for classic/module/unsupported, async/defer, and template-inert cases.
+- [ ] Build resource checkpoints so preceding stylesheets gate parser-blocking script execution and external scripts retain fetch budgets.
+- [ ] Integrate parser sessions into candidate navigation while preserving cancellation, candidate isolation, and commit guarantees.
+- [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
+- Detailed record: [985-stage-inert-script-template-resource-filtering.md](development/985-stage-inert-script-template-resource-filtering.md).
+- Exact-head CI run [50730852731](https://github.com/jilieryuyi/go-headless/actions/runs/50730852731) is queued; no platform result is available yet.
+
 ### Stage 984 — Resumable parser session adapter boundary
 **Status: OPTIONAL SESSION ADAPTER AND LIVE-DOM REGRESSIONS COMMITTED; NAVIGATION SCHEDULING INTEGRATION PENDING**
 
@@ -12076,8 +12090,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Integrate parser sessions into navigation while preserving candidate isolation and existing resource/script byte budgets.
 - [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [984-stage-resumable-parser-session-adapter-boundary.md](development/984-stage-resumable-parser-session-adapter-boundary.md).
-- Exact-head CI for the live-DOM adapter and cancellation tests is queued; see [Actions](https://github.com/jilieryuyi/go-headless/actions).
-- Exact-head CI run for the adapter and live-DOM tests is pending; see [Actions](https://github.com/jilieryuyi/go-headless/actions).
+- Exact-head CI for the live-DOM adapter and cancellation tests remains queued; see [Actions](https://github.com/jilieryuyi/go-headless/actions).
 
 ### Stage 983 — Resumable HTML5 parser session prototype
 **Status: PINNED UPSTREAM FORK AND SESSION API PROTOTYPE COMMITTED; VALIDATION AND COMPATIBILITY EXPANSION PENDING**
