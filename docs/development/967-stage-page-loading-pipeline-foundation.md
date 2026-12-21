@@ -357,3 +357,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Preserve non-fatal per-image errors and navigation cancellation semantics.
 - [x] Add colocated tests for bounded concurrency, result ordering, sequential fallback, and already-canceled contexts.
 - [ ] Validate full navigation behavior and exact-head Linux/macOS/Windows CI; no stage is marked verified until checks pass.
+
+
+## Progress update — async script completion handoff (2026-12-21)
+
+- [x] Route concurrent external classic-script fetch results through the matching page Runtime owner's host-completion queue.
+- [x] Keep all resource fetch I/O on host workers; only immutable Go-owned snapshots cross the completion boundary.
+- [x] Preserve actual fetch-completion ordering while keeping resource commit, request notifications, and script scheduling on the navigation/owner path.
+- [x] Surface stale/closed owner and full completion queue errors to navigation instead of silently dropping successful fetches.
+- [x] Add regression coverage for end-to-end async script execution order and owner shutdown during fetch.
+- [ ] Validate with focused tests, race detector, vet, and exact-head multi-platform CI.
