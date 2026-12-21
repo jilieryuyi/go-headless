@@ -15,7 +15,8 @@ type sharedWaitKey struct {
 }
 
 type sharedWaiter struct {
-	ready chan struct{}
+	ready  chan struct{}
+	onWake func(string)
 }
 
 type sharedByteStore struct {
@@ -112,7 +113,7 @@ func (s *sharedByteStore) loadAt(offset, size int, littleEndian bool) (uint64, b
 	return binary.BigEndian.Uint64(s.data[offset:]), true
 }
 
-func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected uint64) (*sharedWaiter, bool, bool) {
+func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected uint64, onWake func(string)) (*sharedWaiter, bool, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if offset < 0 || offset > len(s.data) || size > len(s.data)-offset || (size != 4 && size != 8) {
@@ -133,7 +134,7 @@ func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected u
 	if current != expected {
 		return nil, false, true
 	}
-	waiter := &sharedWaiter{ready: make(chan struct{})}
+	waiter := &sharedWaiter{ready: make(chan struct{}), onWake: onWake}
 	key := sharedWaitKey{offset: offset}
 	if s.waiters == nil {
 		s.waiters = make(map[sharedWaitKey][]*sharedWaiter)
@@ -167,23 +168,29 @@ func (s *sharedByteStore) notifyAt(offset, size, count int) int {
 		return 0
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	key := sharedWaitKey{offset: offset}
 	queue := s.waiters[key]
 	if len(queue) == 0 {
+		s.mu.Unlock()
 		return 0
 	}
 	n := count
 	if n > len(queue) {
 		n = len(queue)
 	}
-	for _, waiter := range queue[:n] {
-		close(waiter.ready)
-	}
+	selected := append([]*sharedWaiter(nil), queue[:n]...)
 	if n == len(queue) {
 		delete(s.waiters, key)
 	} else {
 		s.waiters[key] = queue[n:]
+	}
+	s.mu.Unlock()
+
+	for _, waiter := range selected {
+		close(waiter.ready)
+		if waiter.onWake != nil {
+			waiter.onWake("ok")
+		}
 	}
 	return n
 }
