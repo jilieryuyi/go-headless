@@ -232,6 +232,14 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 				return
 			default:
 			}
+			// The request handoff and parent-context cancellation can become
+			// ready together. Recheck the owner context after receiving so a
+			// select that chooses the request cannot start work on a canceled
+			// Runtime.
+			if err := ctx.Err(); err != nil {
+				request.result <- pageRuntimeOwnerResult{err: err}
+				return
+			}
 			if request.generation != o.generation {
 				request.result <- pageRuntimeOwnerResult{err: errPageRuntimeOwnerStaleGeneration}
 				continue
