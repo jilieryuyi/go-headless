@@ -497,7 +497,6 @@ func isRecoverableClassicScriptFailure(err error) bool {
 		!errors.Is(err, errPageRuntimeOwnerCompletionSequenceExhausted) &&
 		!errors.Is(err, errPageRuntimeOwnerInvalidCompletion) &&
 		!errors.Is(err, errResourceBudgetExceeded) &&
-		!errors.Is(err, errScriptHTTPStatus) &&
 		!errors.Is(err, errScriptSourceBudgetExceeded) &&
 		!errors.Is(err, errScriptExecutionInfrastructure) &&
 		!errors.Is(err, errScriptCommitInfrastructure)
@@ -1070,6 +1069,15 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 		source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
 		if err != nil {
+			// HTTP status failures are navigation-fatal for parser-blocking
+			// scripts, but an async script reports its own error event and does
+			// not prevent sibling async scripts or the load event from settling.
+			if errors.Is(err, errScriptHTTPStatus) {
+				if dispatchErr := parserSession.dispatchScriptError(execCtx, completed.script.node); dispatchErr != nil {
+					return fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, dispatchErr)
+				}
+				return nil
+			}
 			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, err); reportErr != nil {
 				return fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, reportErr)
 			}
