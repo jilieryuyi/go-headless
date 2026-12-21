@@ -12,11 +12,25 @@ import (
 var (
 	errPageRuntimeOwnerClosed = errors.New("goheadless: page Runtime owner is closed")
 	errPageRuntimeOwnerStaleGeneration = errors.New("goheadless: page Runtime owner request has a stale generation")
+	errPageRuntimeOwnerCompletionQueueFull = errors.New("goheadless: page Runtime owner completion queue is full")
+	errPageRuntimeOwnerInvalidCompletion = errors.New("goheadless: invalid page Runtime owner completion")
 )
 
 type pageRuntimeOwnerResult struct {
 	value any
 	err   error
+}
+
+// pageRuntimeHostCompletion is a host-side result waiting to be applied by
+// its originating Runtime owner. Data must contain only Go-owned values;
+// Runtime-bound values must never cross the owner boundary.
+type pageRuntimeHostCompletion struct {
+	generation uint64
+	id         uint64
+	kind       string
+	data       any
+	err        error
+	apply      func(*goja.Runtime, any, error)
 }
 
 type pageRuntimeOwnerRequest struct {
@@ -33,6 +47,7 @@ type pageRuntimeOwner struct {
 	generation uint64
 	wakeHandler func(*goja.Runtime)
 	requests   chan pageRuntimeOwnerRequest
+	completions chan pageRuntimeHostCompletion
 	wake       chan struct{}
 	stop       chan struct{}
 	done       chan struct{}
@@ -56,6 +71,7 @@ func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, in
 	owner := &pageRuntimeOwner{
 		generation: generation,
 		requests:   make(chan pageRuntimeOwnerRequest),
+		completions: make(chan pageRuntimeHostCompletion, 64),
 		wake:       make(chan struct{}, 1),
 		stop:       make(chan struct{}),
 		done:       make(chan struct{}),
@@ -89,8 +105,28 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 	runtime.SetJobQueueNotifier(o.notify)
 	initialized <- nil
 
+	appliedCompletions := make(map[uint64]struct{})
 	for {
 		select {
+		case completion := <-o.completions:
+			// Recheck generation immediately before touching the Runtime.
+			if completion.generation != o.generation {
+				continue
+			}
+			if _, duplicate := appliedCompletions[completion.id]; duplicate {
+				continue
+			}
+			appliedCompletions[completion.id] = struct{}{}
+			if completion.apply != nil {
+				o.executing.Store(true)
+				completion.apply(runtime, completion.data, completion.err)
+				o.executing.Store(false)
+				if o.wakeHandler != nil {
+					o.wakeHandler(runtime)
+				} else {
+					runtime.RunJobs()
+				}
+			}
 		case <-ctx.Done():
 			return
 		case <-o.stop:
@@ -167,6 +203,40 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 			}
 			request.result <- pageRuntimeOwnerResult{value: value, err: err}
 		}
+	}
+}
+
+// enqueueHostCompletion transfers a host-owned completion without blocking
+// the producer. IDs must be stable and non-zero for each logical completion.
+// Data must not contain Goja Runtime values. Generation is checked both here
+// and by the owner immediately before applying the completion.
+func (o *pageRuntimeOwner) enqueueHostCompletion(completion pageRuntimeHostCompletion) error {
+	if o == nil {
+		return errPageRuntimeOwnerClosed
+	}
+	if completion.id == 0 || completion.generation == 0 || completion.kind == "" || completion.apply == nil {
+		return errPageRuntimeOwnerInvalidCompletion
+	}
+	if completion.generation != o.generation {
+		return errPageRuntimeOwnerStaleGeneration
+	}
+	select {
+	case <-o.stop:
+		return errPageRuntimeOwnerClosed
+	case <-o.done:
+		return errPageRuntimeOwnerClosed
+	default:
+	}
+	select {
+	case <-o.stop:
+		return errPageRuntimeOwnerClosed
+	case <-o.done:
+		return errPageRuntimeOwnerClosed
+	case o.completions <- completion:
+		o.notify()
+		return nil
+	default:
+		return errPageRuntimeOwnerCompletionQueueFull
 	}
 }
 
