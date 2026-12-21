@@ -327,7 +327,7 @@ func executeTest262Suite(cases []test262ScheduledCase, options test262ExecutionO
 	ordered := append([]test262ScheduledCase(nil), cases...)
 	for _, tc := range ordered {
 		if strings.TrimSpace(tc.ID) == "" || tc.ID != strings.TrimSpace(tc.ID) ||
-			!fs.ValidPath(tc.ID) || tc.ID == "." || strings.Contains(tc.ID, `\\`) {
+			!fs.ValidPath(tc.ID) || tc.ID == "." || strings.Contains(tc.ID, `\`) {
 			return test262SuiteSummary{}, fmt.Errorf("invalid Test262 case ID %q: expected a valid relative slash path", tc.ID)
 		}
 	}
