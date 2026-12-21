@@ -278,3 +278,25 @@ func TestTest262HostEvalScriptKeepsRealmStateAfterThrow(t *testing.T) {
 		t.Fatalf("evalScript must retain isolated global state after a throw: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptRecoversAfterSyntaxError(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var child = $262.createRealm();
+			child.evalScript("var existing = 41;");
+			var caught = false;
+			try {
+				child.evalScript("var neverInitialized = ;");
+			} catch (error) {
+				caught = error instanceof child.global.SyntaxError;
+			}
+			return caught &&
+				child.evalScript("existing + 1") === 42 &&
+				child.evalScript("typeof neverInitialized") === "undefined";
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript must recover from child-Realm syntax errors: value=%v err=%v", got, err)
+	}
+}
