@@ -113,6 +113,7 @@ type parserScriptExecutionSession struct {
 	executor ScriptExecutor
 	totalBytes int
 	executedNodes map[*xhtml.Node]struct{}
+	eventLoop browserEventLoop
 }
 
 func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL) (*parserScriptExecutionSession, error) {
@@ -155,7 +156,14 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 		BaseURL: cloneURL(s.baseURL), Runtime: s.runtime,
 	}
 	if candidate != nil { candidate.scripts = append(candidate.scripts, execution) }
-	if err := s.executor.Execute(execCtx, execution); err != nil { return err }
+	if err := s.eventLoop.enqueueTask(func(taskCtx context.Context) error {
+		return s.executor.Execute(taskCtx, execution)
+	}); err != nil { return err }
+	if ran, err := s.eventLoop.runNextTask(execCtx); err != nil {
+		return err
+	} else if !ran {
+		return fmt.Errorf("goheadless: parser script task was not scheduled")
+	}
 	s.totalBytes += len(source)
 	if record.node != nil { s.executedNodes[record.node] = struct{}{} }
 	return nil
