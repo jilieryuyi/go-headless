@@ -837,3 +837,24 @@ func TestExecuteTest262AsyncDoneErrorFormattingThrows(t *testing.T) {
 		t.Fatalf("throwing error coercion must produce a failed result: %#v", got)
 	}
 }
+
+func TestExecuteTest262AsyncDoneFalsyArguments(t *testing.T) {
+	for _, arg := range []string{"undefined", "null", "false", "0", "''", "NaN"} {
+		t.Run(arg, func(t *testing.T) {
+			got := executeTest262Case(readyTest262Case("async-falsy.js", "$DONE("+arg+");",
+				test262Metadata{Flags: []string{"async"}}), test262ExecutionOptions{})
+			if got.Status != test262Passed {
+				t.Fatalf("falsy completion argument %s must succeed: %#v", arg, got)
+			}
+		})
+	}
+}
+
+func TestExecuteTest262AsyncDoneTruthyObject(t *testing.T) {
+	got := executeTest262Case(readyTest262Case("async-truthy.js",
+		`$DONE({valueOf: function() { throw new Error("unexpected coercion"); }, toString: function() { return "failure"; }});`,
+		test262Metadata{Flags: []string{"async"}}), test262ExecutionOptions{})
+	if got.Status != test262Failed || got.Reason != "$DONE called with error: failure" {
+		t.Fatalf("truthy object must be reported as a completion error: %#v", got)
+	}
+}
