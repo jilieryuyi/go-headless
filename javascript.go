@@ -2241,6 +2241,9 @@ func (b *jsDOMBridge) dispatchEventListeners(target *headlessjs.Object, eventTyp
 			if object, isObject := listener.(*headlessjs.Object); isObject {
 				handleEvent, getterErr := safeDOMEventPropertyGet(object, "handleEvent")
 				if getterErr != nil {
+					if b.eventLoop == nil {
+						panic(getterErr)
+					}
 					b.reportDOMEventListenerError(eventType, "handleEvent getter", getterErr)
 					return
 				}
@@ -2318,6 +2321,9 @@ func (b *jsDOMBridge) dispatchEventListeners(target *headlessjs.Object, eventTyp
 	if !capture {
 		listener, getterErr := safeDOMEventPropertyGet(target, "on"+eventType)
 		if getterErr != nil {
+			if b.eventLoop == nil {
+				panic(getterErr)
+			}
 			b.reportDOMEventListenerError(eventType, "property handler getter", getterErr)
 		} else if listener != nil && !headlessjs.IsNull(listener) && !headlessjs.IsUndefined(listener) {
 			dispatch(listener, false)
