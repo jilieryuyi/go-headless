@@ -290,12 +290,6 @@ func (l *browserEventLoop) runUntilIdle(ctx context.Context) error {
 	}
 }
 
-// close prevents new work from being scheduled. Already queued work remains
-// available to drain, which lets navigation shutdown choose graceful cleanup.
-func (l *browserEventLoop) close() {
-	if l != nil { l.closed = true }
-}
-
 // installBrowserEventLoopBindings connects Promise reactions and native
 // queueMicrotask callbacks to the navigation-owned FIFO job checkpoint.
 // queueMicrotask callbacks are ordinary jobs, not Promise reactions: thrown
