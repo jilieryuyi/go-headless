@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode"
 
-	xhtml "golang.org/x/net/html"
-	"golang.org/x/net/html/atom"
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
+	"github.com/jilieryuyi/go-headless/internal/html5/atom"
 )
 
 // Document is the parsed HTML document for a Page.
