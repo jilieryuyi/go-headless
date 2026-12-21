@@ -207,19 +207,6 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 		panic(r.newError(r.getRangeError(), "Atomics index is out of range"))
 	}
 	expected := ta.typedArray.toRaw(call.Argument(2))
-	offset := (ta.offset + index) * ta.elemSize
-	store := ta.viewedArrayBuf.sharedData
-
-	// The value comparison precedes timeout coercion. If it does not match,
-	// user code in the timeout object's conversion must not run.
-	current, ok := store.loadAt(offset, ta.elemSize, bool(nativeEndian))
-	if !ok {
-		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
-	}
-	if current != expected {
-		return asciiString("not-equal")
-	}
-
 	timeout := math.Inf(1)
 	if arg := call.Argument(3); arg != _undefined {
 		timeout = arg.ToFloat()
@@ -229,8 +216,11 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 	} else if math.IsInf(timeout, -1) || timeout < 0 {
 		timeout = 0
 	}
-	// Recheck and enqueue under one store lock so a write between the first
-	// comparison and queue registration cannot create a stale waiter.
+
+	offset := (ta.offset + index) * ta.elemSize
+	store := ta.viewedArrayBuf.sharedData
+	// The shared-store lock covers both the expected-value check and waiter
+	// registration, matching DoWait and preventing lost notifications.
 	waiter, equal, ok := store.waitAt(offset, ta.elemSize, bool(nativeEndian), expected, nil)
 	if !ok {
 		panic(r.NewTypeError("Atomics.wait access is outside the shared backing store"))
@@ -322,16 +312,6 @@ func (r *Runtime) atomics_waitAsync(call FunctionCall) Value {
 		panic(r.newError(r.getRangeError(), "Atomics index is out of range"))
 	}
 	expected := ta.typedArray.toRaw(call.Argument(2))
-	offset := (ta.offset + index) * ta.elemSize
-	store := ta.viewedArrayBuf.sharedData
-	current, ok := store.loadAt(offset, ta.elemSize, bool(nativeEndian))
-	if !ok {
-		panic(r.NewTypeError("Atomics.waitAsync access is outside the shared backing store"))
-	}
-	if current != expected {
-		return r.newAtomicsWaitAsyncResult(false, asciiString("not-equal"))
-	}
-
 	timeout := math.Inf(1)
 	if arg := call.Argument(3); arg != _undefined {
 		timeout = arg.ToFloat()
@@ -342,9 +322,23 @@ func (r *Runtime) atomics_waitAsync(call FunctionCall) Value {
 		timeout = 0
 	}
 
+	offset := (ta.offset + index) * ta.elemSize
+	store := ta.viewedArrayBuf.sharedData
 	promise := r.newPromise(r.getPromisePrototype())
 	resolve, _ := promise.createResolvingFunctions()
 	resolveFn, _ := resolve.self.assertCallable()
+
+	if timeout == 0 {
+		current, ok := store.loadAt(offset, ta.elemSize, bool(nativeEndian))
+		if !ok {
+			panic(r.NewTypeError("Atomics.waitAsync access is outside the shared backing store"))
+		}
+		if current != expected {
+			return r.newAtomicsWaitAsyncResult(false, asciiString("not-equal"))
+		}
+		return r.newAtomicsWaitAsyncResult(false, asciiString("timed-out"))
+	}
+
 	onWake := func(status string) {
 		r.enqueueAsyncJob(func() {
 			resolveFn(FunctionCall{Arguments: []Value{asciiString(status)}})
@@ -356,12 +350,6 @@ func (r *Runtime) atomics_waitAsync(call FunctionCall) Value {
 	}
 	if !equal {
 		return r.newAtomicsWaitAsyncResult(false, asciiString("not-equal"))
-	}
-	if timeout == 0 {
-		if store.removeWaiter(offset, ta.elemSize, waiter) {
-			return r.newAtomicsWaitAsyncResult(false, asciiString("timed-out"))
-		}
-		return r.newAtomicsWaitAsyncResult(true, promise.val)
 	}
 	if !math.IsInf(timeout, 1) && timeout <= float64(int64(^uint64(0)>>1)/int64(time.Millisecond)) {
 		timer := time.AfterFunc(time.Duration(timeout*float64(time.Millisecond)), func() {
