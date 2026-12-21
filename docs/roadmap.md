@@ -10717,3 +10717,14 @@ Test: 64561a0ee9a884a877b60f78941007586a58fe0e. Stage 902 CI was queued on last 
 - [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
 
 Test commit: a866792cc48eba102c596eed8c5b61f92a7fcf7f. Stage 903 CI was queued at last inspection.
+
+## Stage 905 — Reject blank Test262 negative metadata
+
+**Status: implementation and colocated regression tests committed; CI pending.**
+
+- [x] Reject negative metadata whose phase or expected error type contains only whitespace.
+- [x] Preserve existing YAML parsing and non-empty metadata behavior.
+- [x] Keep parser tests in js/test262_metadata_test.go.
+- [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
+
+Implementation: 9510437ef45611f82e47125fa72c98b3ff357e7f; regression: 839d38c0362223a0abfa7ac5636faff366a24ea3.
