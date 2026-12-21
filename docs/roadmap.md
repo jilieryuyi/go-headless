@@ -11614,6 +11614,7 @@ Stage notes: docs/development/963-stage-atomics-wait-notify-ordering.md.
 - [x] Add deterministic shared-store coverage for multiple waiters at one byte offset.
 - [x] Verify zero-count notify wakes nobody and count-one notify wakes only the earliest waiter.
 - [x] Verify subsequent count-based notification drains the remaining queue.
+- [x] Stress concurrent timeout-removal versus notify arbitration for 200 iterations; assert exactly one winner and no stale waiter.
 - [x] Keep tests in the existing `js/builtin_typedarrays_test.go` module.
 - [ ] Run focused/full Go tests, race detector, and vet.
 - [ ] Confirm exact-head CI on supported platforms; queued runs do not count as passes.
