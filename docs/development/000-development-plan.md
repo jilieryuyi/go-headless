@@ -10117,3 +10117,18 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1039-stage-empty-resource-fetcher-responses.md](1039-stage-empty-resource-fetcher-responses.md).
 
+
+
+### Stage 1040 — Guard empty top-level navigation responses
+
+- [x] Audit every direct ResourceFetcher.Fetch call in page.go.
+- [x] Identify the document-navigation path that dereferenced a nil response without checking it.
+- [x] Return errResourceFetcherEmptyResponse before accessing document response fields.
+- [x] Add a page-level regression test using a Fetcher that returns (nil, nil).
+- [x] Assert Navigate wraps the sentinel so errors.Is remains usable.
+- [x] Reuse page_test.go; no new test file.
+- [ ] Run focused navigation and fetcher tests repeatedly and under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1040-stage-empty-navigation-response.md](1040-stage-empty-navigation-response.md).
+
