@@ -11006,3 +11006,19 @@ A follow-up documentation-only test comment clarification was committed as `a260
 
 **Commits:** `780c533` — test: align runtime shutdown regressions; `c0264b8` — test: fix script execution counter scope.
 
+
+
+### Stage 1116 — OnRequest reentrant navigation and error snapshots
+
+**Status: PRODUCTION FIXES COMMITTED; VALIDATION PENDING.**
+
+- [x] Inspect the uploaded `debug(9).log`; isolate the three root-package failures in OnRequest dispatch and error-handler snapshots.
+- [x] Make superseded outer navigations return the documented superseded-navigation error even when the replacement navigation has already committed (BF-044/BF-045).
+- [x] Build error-handler request metadata snapshots after the failing observer callback so Form, PostForm, and MultipartForm metadata populated by that callback is retained while snapshots remain isolated (BF-046).
+- [ ] Run the three focused OnRequest regressions, including reentrant navigation from normal and error callbacks.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`; fix every failure without weakening assertions.
+- [ ] Verify exact-head GitHub Actions jobs and record completed results only.
+
+**Commits:** `2c464a0` — preserve failed request callback metadata; `6a4dace` — report superseded navigation after request callbacks.
+
+**Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(9).log” (BF-044 through BF-046). Earlier BF-041 through BF-043 are not considered validated by this log.
