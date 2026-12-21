@@ -62,16 +62,14 @@ Regression-test correction: `04d35fc71d4cfef7fec8b7783a908a958b5a1bcf`.
 
 The earlier intermediate implementation and test commits (`129b9bc`, `6ed6cf2`, `724858a`) were superseded by this specification-aligned correction.
 
-### Stage 945m follow-up — TypedArray sort comparator detachment
+### Stage 945m follow-up — TypedArray sort comparator detachment (superseded)
 
-- [x] Audited `typedArraySortCtx`: comparator-driven sorting previously noticed a detached buffer lazily and suppressed subsequent comparisons/swaps instead of throwing the required TypeError.
-- [x] Revalidate immediately after comparator result ToNumber conversion; this also observes detachment caused by a comparison-result object's `valueOf`.
-- [x] Make the sort context throw TypeError when a post-comparator validation finds the buffer detached, rather than silently completing with partially sorted contents.
-- [x] Added `TestTypedArraySortThrowsWhenComparatorDetachesBuffer` to existing `js/typedarrays_test.go`, covering detachment in both the comparator body and comparison-result conversion.
-- [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending; no test pass is claimed.
+- [x] Initial audit found that sorting directly against the source backing store could become unsafe if comparator code detached the buffer.
+- [x] The initial attempted fix to throw TypeError after detachment was superseded after rechecking the current specification. See the correction section below; do not treat the earlier throw behavior as normative.
+- [x] The regression test was replaced with snapshot-semantics coverage.
 
-Implementation commit: `dd03a489eda1421f5b7b990ed3b6989935028b51`.
-Regression-test commits: `4a2693e2d6e41508c54e7a45a100f0f6a80b2c22`, `d76ec3237a513603b684b04faf960ff9e0ce6156`.
+Superseded implementation commit: `dd03a489eda1421f5b7b990ed3b6989935028b51`.
+Superseded test commits: `4a2693e2d6e41508c54e7a45a100f0f6a80b2c22`, `d76ec3237a513603b684b04faf960ff9e0ce6156`.
 
 ### Stage 945m correction — TypedArray sort snapshot semantics
 
