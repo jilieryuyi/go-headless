@@ -10804,3 +10804,15 @@ Test coverage commits: e53e4e9dd615ab6848a21a63db9a7167e4df2654 (initial coverag
 - [ ] Verify tests and vet on Ubuntu, macOS, and Windows; fix CI failures and continue the plan.
 
 Implementation: 54c43309583e871f880b55b202a8e5274d67145d; tests: bfcbc4539d4d1358bc9533332465e15f161572c6.
+
+## Stage 917 — Test262 harness and per-case runtime isolation
+
+**Status: regression tests committed; exact-head CI pending.**
+
+- [x] Audit suite execution and confirm each READY case receives a newly constructed Runtime.
+- [x] Add a suite regression where one test writes a global and the next test verifies it is absent.
+- [x] Add a harness-include regression proving globals created by one case's include do not leak into another case.
+- [x] Keep coverage in the existing `js/test262_executor_test.go`; no new test file.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS, and Windows; repair any CI failures.
+
+Regression tests: bd88c41bb05b7774f581cd3d1fde883b446d864e.
