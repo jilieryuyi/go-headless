@@ -1487,3 +1487,52 @@ func TestTypedArrayMapAndFilterSpeciesValidationAndOrdering(t *testing.T) {
 		t.Fatal("TypedArray map/filter must validate Species results and preserve constructor/callback ordering")
 	}
 }
+
+func TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		function throwsTypeError(fn) {
+			try { fn(); } catch (error) { return error instanceof TypeError; }
+			return false;
+		}
+		function setSpecies(source, species) {
+			Object.defineProperty(source, "constructor", {
+				configurable: true,
+				value: { [Symbol.species]: species }
+			});
+			return source;
+		}
+
+		const mapSource = setSpecies(new Uint8Array([1, 2]), function(length) {
+			return new BigInt64Array(length);
+		});
+		if (!throwsTypeError(() => mapSource.map(value => value + 1))) return false;
+
+		const filterSource = setSpecies(new Uint8Array([1, 2]), function(length) {
+			return new BigInt64Array(length);
+		});
+		if (!throwsTypeError(() => filterSource.filter(value => true))) return false;
+
+		const sliceSource = setSpecies(new Uint8Array([1, 2]), function(length) {
+			return new BigInt64Array(length);
+		});
+		if (!throwsTypeError(() => sliceSource.slice(0, 1))) return false;
+
+		const subarraySource = setSpecies(new Uint8Array([1, 2]), function(buffer, byteOffset, length) {
+			return new BigInt64Array(buffer, byteOffset, length);
+		});
+		if (!throwsTypeError(() => subarraySource.subarray(0, 1))) return false;
+
+		const bigIntSource = setSpecies(new BigInt64Array([1n, 2n]), function(length) {
+			return new Uint8Array(length);
+		});
+		if (!throwsTypeError(() => bigIntSource.slice(0, 1))) return false;
+		return true;
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("TypedArray Species creation must reject Number/BigInt content type mismatches for map, filter, slice, and subarray")
+	}
+}
