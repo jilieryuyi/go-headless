@@ -346,3 +346,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Preserve document-order cascade interleaving between parsed external links and embedded style blocks.
 - [x] Add a regression asserting both embedded and external stylesheets have parsed rule models immediately after navigation.
 - [ ] Expand CSSOM mutation and incremental style invalidation in later stages.
+
+
+## Progress update — bounded concurrent independent image loading (2026-12-21)
+
+- [x] Add a reusable resource batch fetch helper with a fixed worker ceiling.
+- [x] Enable parallel fetching only when the configured fetcher explicitly implements `ConcurrentResourceFetcher` and advertises concurrency support; preserve sequential behavior for other implementations.
+- [x] Fetch independent image requests in parallel while retaining deterministic discovery-order result processing, page resource ordering, and request observer callback ordering.
+- [x] Share the navigation-wide `ResourceBudget` across workers; its reservation logic remains the aggregate byte-limit authority.
+- [x] Preserve non-fatal per-image errors and navigation cancellation semantics.
+- [x] Add colocated tests for bounded concurrency, result ordering, sequential fallback, and already-canceled contexts.
+- [ ] Validate full navigation behavior and exact-head Linux/macOS/Windows CI; no stage is marked verified until checks pass.
