@@ -2882,3 +2882,35 @@ func TestPageRuntimeOwnerInterruptsActiveScriptOnCancellation(t *testing.T) {
 		t.Fatalf("post-interruption evaluation = %#v, want %q", got, want)
 	}
 }
+
+
+func TestPageRuntimeOwnerRejectsStaleGeneration(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 12, nil)
+	if err != nil {
+		t.Fatalf("create generation 12 Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	called := false
+	for _, generation := range []uint64{11, 13} {
+		if _, err := owner.doForGeneration(context.Background(), generation, func(*goja.Runtime) (any, error) {
+			called = true
+			return nil, nil
+		}); !errors.Is(err, errPageRuntimeOwnerStaleGeneration) {
+			t.Fatalf("generation %d request error = %v, want stale-generation error", generation, err)
+		}
+	}
+	if called {
+		t.Fatal("stale-generation request callback must not execute")
+	}
+
+	if _, err := owner.doForGeneration(context.Background(), 12, func(runtime *goja.Runtime) (any, error) {
+		value, err := runtime.RunString("40 + 2")
+		if err != nil {
+			return nil, err
+		}
+		return value.String(), nil
+	}); err != nil {
+		t.Fatalf("current-generation request failed: %v", err)
+	}
+}
