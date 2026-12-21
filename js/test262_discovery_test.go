@@ -103,3 +103,14 @@ func TestDiscoverTest262CasesRejectsSymlinkedRoot(t *testing.T) {
 		t.Fatalf("expected symlinked Test262 root to be rejected, got %v", err)
 	}
 }
+
+func TestDiscoverTest262CasesRejectsSymlinkedRootAncestor(t *testing.T) {
+	files := fstest.MapFS{
+		"alias":              {Mode: fs.ModeSymlink, Data: []byte("actual")},
+		"actual/test/case.js": {Data: []byte("/*---\n---*/\ntrue;")},
+	}
+	_, err := discoverTest262Cases(files, "alias/test", test262ScheduleOptions{})
+	if err == nil || !strings.Contains(err.Error(), "contains symlink component") {
+		t.Fatalf("expected symlinked Test262 root ancestor to be rejected, got %v", err)
+	}
+}
