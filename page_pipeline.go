@@ -54,8 +54,8 @@ const (
 	NavigationPhaseParsingDocument
 	NavigationPhaseDiscoveringResources
 	NavigationPhaseLoadingResources
-	NavigationPhasePreparingScripts
 	NavigationPhaseComputingStyles
+	NavigationPhasePreparingScripts
 	NavigationPhaseReadyToCommit
 	NavigationPhaseCommitted
 	NavigationPhaseFailed
