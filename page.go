@@ -1269,6 +1269,16 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	for i := range cloned.UnknownExtKeyUsage {
 		cloned.UnknownExtKeyUsage[i] = append(cloned.UnknownExtKeyUsage[i][:0:0], certificate.UnknownExtKeyUsage[i]...)
 	}
+	cloned.UnhandledCriticalExtensions = cloneCertificateOIDs(certificate.UnhandledCriticalExtensions)
+	cloned.PolicyIdentifiers = cloneCertificateOIDs(certificate.PolicyIdentifiers)
+	cloned.PermittedDNSDomains = append([]string(nil), certificate.PermittedDNSDomains...)
+	cloned.ExcludedDNSDomains = append([]string(nil), certificate.ExcludedDNSDomains...)
+	cloned.PermittedEmailAddresses = append([]string(nil), certificate.PermittedEmailAddresses...)
+	cloned.ExcludedEmailAddresses = append([]string(nil), certificate.ExcludedEmailAddresses...)
+	cloned.PermittedURIDomains = append([]string(nil), certificate.PermittedURIDomains...)
+	cloned.ExcludedURIDomains = append([]string(nil), certificate.ExcludedURIDomains...)
+	cloned.PermittedIPRanges = cloneCertificateIPRanges(certificate.PermittedIPRanges)
+	cloned.ExcludedIPRanges = cloneCertificateIPRanges(certificate.ExcludedIPRanges)
 	cloned.DNSNames = append([]string(nil), certificate.DNSNames...)
 	cloned.EmailAddresses = append([]string(nil), certificate.EmailAddresses...)
 	cloned.IPAddresses = append([]net.IP(nil), certificate.IPAddresses...)
@@ -1301,6 +1311,33 @@ func cloneNameAttributes(attributes []pkix.AttributeTypeAndValue) []pkix.Attribu
 			cloned[i].Value = append(value[:0:0], value...)
 		case asn1.ObjectIdentifier:
 			cloned[i].Value = append(value[:0:0], value...)
+		}
+	}
+	return cloned
+}
+
+func cloneCertificateOIDs(source []asn1.ObjectIdentifier) []asn1.ObjectIdentifier {
+	if source == nil {
+		return nil
+	}
+	cloned := make([]asn1.ObjectIdentifier, len(source))
+	for i, oid := range source {
+		cloned[i] = append(oid[:0:0], oid...)
+	}
+	return cloned
+}
+
+func cloneCertificateIPRanges(source []*net.IPNet) []*net.IPNet {
+	if source == nil {
+		return nil
+	}
+	cloned := make([]*net.IPNet, len(source))
+	for i, network := range source {
+		if network != nil {
+			cloned[i] = &net.IPNet{
+				IP: append(net.IP(nil), network.IP...),
+				Mask: append(net.IPMask(nil), network.Mask...),
+			}
 		}
 	}
 	return cloned
