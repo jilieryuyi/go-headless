@@ -1,6 +1,6 @@
 # Stage 1008 — Script failure isolation and element error events
 
-**Status: PLAN RECORDED; IMPLEMENTATION NOT STARTED.**
+**Status: IMPLEMENTATION IN PROGRESS; focused regression coverage added; full verification pending.**
 
 ## Finding
 
@@ -10,13 +10,13 @@ Browser script processing treats an individual classic-script fetch or execution
 
 ## Scope and acceptance criteria
 
-- [ ] Define a typed distinction between recoverable classic-script failures and fatal navigation/runtime failures; do not classify cancellation, owner shutdown, aggregate/per-resource budget violations, or candidate-integrity failures as recoverable.
-- [ ] Dispatch a non-bubbling `error` event at the originating script element for recoverable external fetch and execution failures, using the existing Runtime-owner EventTarget path.
-- [ ] Keep async fetch failures isolated to their own script: account for every completed worker, preserve completion-order processing, join all workers, and continue waiting for other async scripts.
-- [ ] Continue later parser-blocking and deferred classic scripts after a recoverable script error while preserving their required ordering.
-- [ ] Ensure a failed script is not appended as successfully executed in candidate script diagnostics; retain a bounded, inspectable error record if the existing page resource-error model is suitable.
+- [x] Define a typed distinction between recoverable classic-script failures and fatal navigation/runtime failures; cancellation, owner shutdown, script-source limits, and resource-budget exhaustion remain fatal. Scheduler invariant failures are also fatal.
+- [x] Add Runtime-owner dispatch of a non-bubbling, non-cancelable `error` event at the originating script element; listener microtasks are checkpointed.
+- [x] Isolate ordinary async fetch failures, continue sibling workers, decrement once per delivered completion, and retain the deferred worker-join path for fatal exits. Mixed success/failure regression coverage is added.
+- [x] Continue parser-blocking and deferred scheduling after recoverable fetch/execution failures, draining ready async completions at each script boundary. Dedicated defer-fetch regression coverage remains pending.
+- [x] Failed scripts are no longer appended to successful `candidate.scripts` diagnostics. A separate bounded script-error diagnostic is deferred pending review of the existing resource-error model.
 - [ ] Preserve DOMContentLoaded and window load progression after recoverable script failures; verify load still waits for all external async fetches to settle.
-- [ ] Add colocated regression cases to `page_pipeline_test.go`: async fetch rejection with a successful sibling, parser-blocking execution exception followed by a later script, defer fetch failure followed by later defer execution, error-event target/type/bubbling behavior, and fatal cancellation/budget controls.
+- [ ] Add colocated regression cases to `page_pipeline_test.go`: async fetch rejection with a successful sibling, parser-blocking execution exception followed by a later script, defer fetch failure followed by later defer execution, error-event target/type/bubbling behavior, and fatal cancellation/budget controls. Current coverage includes async sibling recovery, parser-blocking execution recovery, event semantics, and classification; defer-fetch and fatal end-to-end cases remain.
 - [ ] Keep tests in the existing consolidated test file; do not create a separate test file for this stage.
 - [ ] Run focused script/event tests, `CGO_ENABLED=0 go test ./...`, race tests, `CGO_ENABLED=0 go vet ./...`, and exact-head Ubuntu/macOS/Windows CI. Fix failures and continue.
 
@@ -59,4 +59,7 @@ This stage does not add module scripts, dynamic import, full browser console for
 ## Progress record
 
 - 2026-12-21: Audited `javascript.go` async completion and script execution paths. The current implementation returns immediately on individual async fetch/commit/execution errors and on parser-blocking/defer script execution errors. Recorded this stage to separate recoverable script errors from navigation-fatal infrastructure failures before changing scheduling behavior.
-- 2026-12-21: Completed a second source-level design pass. Identified the pre-execution success-diagnostic append, the originating DOM node available on each `pageScript`, the existing stable `jsDOMBridge.elementValue` wrapper cache, and the exact async completion/worker-join boundary. Added implementation constraints and test assertions. Runtime code and executable tests remain pending; no behavior is marked implemented.
+- 2026-12-21: Completed a second source-level design pass. Identified the pre-execution success-diagnostic append, the originating DOM node available on each `pageScript`, the existing stable `jsDOMBridge.elementValue` wrapper cache, and the exact async completion/worker-join boundary.
+- 2026-12-21: Implemented typed resource/script budget failures and explicit recovery classification. Ordinary network/HTTP/script execution failures are recoverable; cancellation, Runtime-owner closure, source/resource budgets, and scheduler invariants remain fatal.
+- 2026-12-21: Updated async workers to continue after ordinary per-script fetch errors, account for each delivered completion exactly once, and retain cancellation plus worker joining on fatal exits. Parser-blocking and defer loops now report recoverable failures and advance while continuing to pump ready async completions.
+- 2026-12-21: Added colocated tests for parser-blocking execution failure followed by successful execution, async fetch failure with a successful sibling, non-bubbling script error event semantics, and fatal/recoverable classification. Full Go test, race, vet, and CI verification have not yet completed.
