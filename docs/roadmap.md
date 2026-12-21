@@ -10643,3 +10643,13 @@ Implementation: 49696ad3dad1626950635c2dc00668972b65d74d; test: 8f199f06cfb60f06
 - [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
 
 Test: b3451a0b6fda0ac6d2f7cb8a5dd2a56f90ed7730. CI remains non-blocking.
+
+## Stage 898 — Async negative phase boundary
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify async negative cases remain unsupported for parse, early, runtime and resolution phases.
+- [x] Reuse the existing executor test file; implementation unchanged.
+- [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
+
+Test: d00f943f8cd77c0ad06f40993a1596d42b42b353. CI remains non-blocking.
