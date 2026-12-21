@@ -174,9 +174,10 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if len(stylesheetRequests) > 0 || hasImageRequests {
 		if err := candidate.progress.advance(NavigationPhaseLoadingResources); err != nil { return err }
 	}
+	processor := p.pipeline.stylesheetProcessor
+	if processor == nil { processor = cssStylesheetProcessor{} }
+	doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule)
 	if len(stylesheetRequests) > 0 {
-		processor := p.pipeline.stylesheetProcessor
-		if processor == nil { processor = cssStylesheetProcessor{} }
 		doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests))
 		for _, stylesheet := range stylesheetRequests {
 			if err := navigationCtx.Err(); err != nil {
@@ -213,22 +214,55 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			}
 			finalStylesheetURL := loaded.FinalURL
 			if finalStylesheetURL == nil { finalStylesheetURL = stylesheet.URL }
-			model, parseErr := processor.ParseStylesheet(navigationCtx, string(loaded.Body), finalStylesheetURL)
+			source := string(loaded.Body)
+			model, parseErr := processor.ParseStylesheet(navigationCtx, source, finalStylesheetURL)
 			if parseErr != nil { return fmt.Errorf("goheadless: parse stylesheet %s: %w", finalStylesheetURL.Redacted(), parseErr) }
 			if model == nil { return fmt.Errorf("goheadless: parse stylesheet %s: processor returned an empty model", finalStylesheetURL.Redacted()) }
+			rootKey := stylesheetURLKey(finalStylesheetURL)
+			expandedSource, importErr := p.expandStylesheetImports(navigationCtx, source, finalStylesheetURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, make(map[string]string), 0, new(int))
+			if importErr != nil { return importErr }
+			if expandedSource != source {
+				model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, finalStylesheetURL)
+				if parseErr != nil { return fmt.Errorf("goheadless: parse expanded stylesheet %s: %w", finalStylesheetURL.Redacted(), parseErr) }
+				if model == nil { return fmt.Errorf("goheadless: parse expanded stylesheet %s: processor returned an empty model", finalStylesheetURL.Redacted()) }
+			}
 			model.Href = cloneURL(finalStylesheetURL)
 			model.Order = stylesheet.Order
-			rootKey := stylesheetURLKey(finalStylesheetURL)
-			expandedSource, importErr := p.expandStylesheetImports(navigationCtx, model.Source, finalStylesheetURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, make(map[string]string), 0, new(int))
-			if importErr != nil { return importErr }
 			model.Source = expandedSource
 			candidate.stylesheets = append(candidate.stylesheets, model)
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
 			if stylesheet.node != nil {
 				doc.externalStyleSheets[stylesheet.node] = model.Source
+				doc.parsedStyleSheets[stylesheet.node] = model.rules
 			}
 		}
 	}
+
+	// Parse embedded style blocks during navigation as well, so every active
+	// stylesheet has a prepared rule model before script execution and commit.
+	styleOrder := len(candidate.stylesheets)
+	walk(doc.root, func(node *xhtml.Node) {
+		if node.Type != xhtml.ElementNode || node.Data != "style" { return }
+		var source strings.Builder
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
+		}
+		model, parseErr := processor.ParseStylesheet(navigationCtx, source.String(), finalURL)
+		if parseErr != nil {
+			candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: parse embedded stylesheet: %w", parseErr))
+			return
+		}
+		if model == nil {
+			candidate.resourceErrors = append(candidate.resourceErrors, errors.New("goheadless: parse embedded stylesheet: processor returned an empty model"))
+			return
+		}
+		model.Href = cloneURL(finalURL)
+		model.Order = styleOrder
+		model.Inline = true
+		styleOrder++
+		candidate.stylesheets = append(candidate.stylesheets, model)
+		doc.parsedStyleSheets[node] = model.rules
+	})
 
 	// Image bodies are retained as page resources for the future decode/paint
 	// stages. Individual image failures do not abort an otherwise valid page.
@@ -273,13 +307,13 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 
 	pendingChanges := 0
 	doc.onChange = func() { pendingChanges++ }
+	if len(candidate.stylesheets) > 0 { if err := candidate.progress.advance(NavigationPhaseComputingStyles); err != nil { return err } }
 	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil { return err }
 	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate)
 	if err != nil {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return err
 	}
-	if len(candidate.stylesheets) > 0 { if err := candidate.progress.advance(NavigationPhaseComputingStyles); err != nil { return err } }
 	if err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil { return err }
 	p.navMu.Lock()
 	if navigationSeq != p.navSeq {
