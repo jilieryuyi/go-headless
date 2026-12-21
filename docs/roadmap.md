@@ -12015,3 +12015,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add oversized-inline rejection and external-script non-copy regressions to `page_pipeline_test.go`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [973-stage-bounded-script-token-capture.md](development/973-stage-bounded-script-token-capture.md).
+
+### Stage 974 — Aggregate inline script discovery budget
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING**
+
+- [x] Enforce `maxTotalScriptBytes` across all inline classic scripts discovered by the tokenizer, in addition to the per-script cap.
+- [x] Configure the HTML tokenizer buffer to accommodate one bounded script token plus closing markup, so the explicit per-script limit—not the tokenizer's smaller default buffer—governs accepted inline source size.
+- [x] Add an aggregate-overflow regression to `page_pipeline_test.go`.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
+- Detailed record: [974-stage-aggregate-inline-script-discovery-budget.md](development/974-stage-aggregate-inline-script-discovery-budget.md).
