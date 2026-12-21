@@ -906,3 +906,28 @@ func TestExecuteTest262MissingIncludeDoesNotPassParseNegative(t *testing.T) {
 		t.Fatalf("missing harness must not satisfy a parse negative: %#v", got)
 	}
 }
+
+func TestExecuteTest262HarnessScriptsHaveIndependentDirectivePrologues(t *testing.T) {
+	tc := readyTest262Case("harness-directives.js",
+		"if (!strictInclude) throw new Error('include was not strict');",
+		test262Metadata{Includes: []string{"a.js", "b.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"a.js": "var strictInclude = false;",
+		"b.js": `"use strict"; strictInclude = (function() { return this; })() === undefined;`,
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("each harness include must have its own directive prologue: %#v", got)
+	}
+}
+
+func TestExecuteTest262HarnessCannotCompleteAdjacentScript(t *testing.T) {
+	tc := readyTest262Case("harness-boundary.js", "void 0;",
+		test262Metadata{Includes: []string{"a.js", "b.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"a.js": "var value = (",
+		"b.js": "1);",
+	}})
+	if got.Status != test262Failed || !strings.HasPrefix(got.Reason, "compile harness failed:") {
+		t.Fatalf("invalid include must not be repaired by the next script: %#v", got)
+	}
+}
