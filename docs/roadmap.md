@@ -12583,3 +12583,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Extend the SharedArrayBuffer slice species regression to assert start/end coercion completes in order before the species constructor is invoked; kept in the existing TypedArray test file. Commit: `4cd6a40`.
 
 - [x] Cover zero-length slice Species validation (wrong buffer type and source-buffer identity), plus abrupt start conversion preventing Species construction; kept in the existing TypedArray test file. Commit: `cade73e`.
+
+
+## SharedArrayBuffer slice species capacity guard (2026-12-21)
+
+**Status: IMPLEMENTATION COMMITTED; EXACT-HEAD VALIDATION PENDING**
+
+- [x] Check the species-created SharedArrayBuffer capacity before allocating the temporary slice snapshot.
+- [x] Reuse the existing undersized-species regression in `js/builtin_typedarrays_test.go`; avoid duplicating the test.
+- [ ] Run focused JS tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
+- Fix commit: `86a9776`.
