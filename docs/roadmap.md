@@ -12064,6 +12064,19 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 996 — Bounded async script fetch foundation
+**Status: WORKER-POOL FOUNDATION IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Add an explicit opt-in concurrency capability for resource fetchers; legacy custom fetchers remain sequential.
+- [x] Mark the shared HTTP resource loader as concurrency-capable.
+- [x] Add a bounded async-script fetch worker pool with completion-order results and a maximum of four workers.
+- [x] Cancel sibling fetches on failure and join workers before returning.
+- [x] Keep fetch workers isolated from navigation candidate mutation, request observers, and JavaScript execution.
+- [x] Add colocated tests for completion order, concurrency bounds, and capability opt-in.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI; fix failures.
+- [ ] Integrate fetch completion with the navigation script scheduler and reserve aggregate script-source bytes safely.
+- Detailed record: [996-bounded-async-script-fetch.md](development/996-bounded-async-script-fetch.md).
+
 ### Stage 995 — Async fetch and navigation commit boundary
 **Status: FETCH/COMMIT SEAM IMPLEMENTED; VALIDATION PENDING**
 
