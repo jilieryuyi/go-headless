@@ -31,6 +31,7 @@ type pageRuntimeOwnerRequest struct {
 // slices; the existing Page Runtime is not wrapped after the fact.
 type pageRuntimeOwner struct {
 	generation uint64
+	wakeHandler func(*goja.Runtime)
 	requests   chan pageRuntimeOwnerRequest
 	wake       chan struct{}
 	stop       chan struct{}
@@ -44,7 +45,7 @@ func newPageRuntimeOwner(ctx context.Context, initialize func(*goja.Runtime) err
 
 // newPageRuntimeOwnerForGeneration creates an owner bound to one navigation
 // generation. Generation zero is reserved for an uninitialized Page.
-func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, initialize func(*goja.Runtime) error) (*pageRuntimeOwner, error) {
+func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, initialize func(*goja.Runtime) error, wakeHandlers ...func(*goja.Runtime)) (*pageRuntimeOwner, error) {
 	if generation == 0 {
 		return nil, errors.New("goheadless: page Runtime owner generation must be non-zero")
 	}
@@ -57,6 +58,9 @@ func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, in
 		wake:       make(chan struct{}, 1),
 		stop:       make(chan struct{}),
 		done:       make(chan struct{}),
+	}
+	if len(wakeHandlers) > 0 {
+		owner.wakeHandler = wakeHandlers[0]
 	}
 	initialized := make(chan error, 1)
 	go owner.run(ctx, initialize, initialized)
@@ -91,7 +95,11 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 		case <-o.stop:
 			return
 		case <-o.wake:
-			runtime.RunJobs()
+			if o.wakeHandler != nil {
+				o.wakeHandler(runtime)
+			} else {
+				runtime.RunJobs()
+			}
 		case request := <-o.requests:
 			select {
 			case <-o.stop:
