@@ -3930,3 +3930,86 @@ func TestEventTargetAbortSignalRemovesListenersAndDetachesHooks(t *testing.T) {
 		}
 	}
 }
+
+
+func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.eventConstructorObservations = [];
+		const event = new Event("constructed", { bubbles: true, cancelable: true, composed: true });
+		globalThis.eventBeforeDispatch = [
+			event.type, event.bubbles, event.cancelable, event.composed,
+			event.target === null, event.currentTarget === null, event.eventPhase,
+			event.defaultPrevented, event.isTrusted
+		];
+		event.type = "mutated";
+		event.cancelable = false;
+		document.addEventListener("constructed", function(current) {
+			eventConstructorObservations.push([
+				current === event,
+				current.type,
+				current.target === document,
+				current.currentTarget === document,
+				current.eventPhase,
+				current.bubbles,
+				current.cancelable
+			]);
+			current.preventDefault();
+		});
+		globalThis.constructedDispatchResult = document.dispatchEvent(event);
+		globalThis.eventAfterDispatch = [
+			event.type, event.target === document, event.currentTarget === null,
+			event.eventPhase, event.defaultPrevented
+		];
+
+		const passiveEvent = new Event("constructed-passive", { cancelable: true });
+		document.addEventListener("constructed-passive", current => current.preventDefault(), { passive: true });
+		globalThis.passiveConstructedDispatchResult = document.dispatchEvent(passiveEvent);
+		globalThis.passiveConstructedPrevented = passiveEvent.defaultPrevented;
+
+		const fixedEvent = new Event("constructed-fixed");
+		document.addEventListener("constructed-fixed", current => current.preventDefault());
+		globalThis.fixedConstructedDispatchResult = document.dispatchEvent(fixedEvent);
+		globalThis.fixedConstructedPrevented = fixedEvent.defaultPrevented;
+	`); err != nil {
+		t.Fatalf("construct and dispatch DOM Events: %v", err)
+	}
+	before := runtime.Get("eventBeforeDispatch").Export().([]interface{})
+	if len(before) != 9 || before[0] != "constructed" || before[1] != true || before[2] != true || before[3] != true ||
+		before[4] != true || before[5] != true || before[6] != int64(0) || before[7] != false || before[8] != false {
+		t.Fatalf("initial Event state = %#v", before)
+	}
+	observations := runtime.Get("eventConstructorObservations").Export().([]interface{})
+	if len(observations) != 1 {
+		t.Fatalf("Event listener observations = %#v", observations)
+	}
+	row := observations[0].([]interface{})
+	if len(row) != 7 || row[0] != true || row[1] != "constructed" || row[2] != true || row[3] != true ||
+		row[4] != int64(2) || row[5] != true || row[6] != true {
+		t.Fatalf("Event state during dispatch = %#v", row)
+	}
+	after := runtime.Get("eventAfterDispatch").Export().([]interface{})
+	if len(after) != 5 || after[0] != "constructed" || after[1] != true || after[2] != true ||
+		after[3] != int64(0) || after[4] != true {
+		t.Fatalf("Event state after dispatch = %#v", after)
+	}
+	if got := runtime.Get("constructedDispatchResult").ToBoolean(); got {
+		t.Fatal("cancelable Event dispatch returned true after preventDefault")
+	}
+	if got := runtime.Get("passiveConstructedDispatchResult").ToBoolean(); !got {
+		t.Fatal("passive Event dispatch returned false")
+	}
+	if got := runtime.Get("passiveConstructedPrevented").ToBoolean(); got {
+		t.Fatal("passive Event was canceled")
+	}
+	if got := runtime.Get("fixedConstructedDispatchResult").ToBoolean(); !got {
+		t.Fatal("non-cancelable Event dispatch returned false")
+	}
+	if got := runtime.Get("fixedConstructedPrevented").ToBoolean(); got {
+		t.Fatal("non-cancelable Event was canceled")
+	}
+}
