@@ -503,16 +503,26 @@ func (p *Page) fetchScriptForCandidate(ctx context.Context, scriptURL *url.URL, 
 	return p.fetchScriptForCandidateWithLimit(ctx, scriptURL, navigationSeq, budget, candidate, int64(maxTotalScriptBytes))
 }
 
-func (p *Page) fetchScriptForCandidateWithLimit(ctx context.Context, scriptURL *url.URL, navigationSeq uint64, budget *ResourceBudget, candidate *navigationCandidate, remainingBytes int64) (string, string, error) {
+type fetchedScriptResource struct {
+	resource *ResourceResponse
+	finalURL *url.URL
+	request *http.Request
+	response *http.Response
+}
+
+// fetchScriptResource performs network I/O and builds immutable notification
+// snapshots. It deliberately does not mutate navigationCandidate or invoke
+// page callbacks, so callers may safely run it in bounded fetch workers.
+func (p *Page) fetchScriptResource(ctx context.Context, scriptURL *url.URL, budget *ResourceBudget, remainingBytes int64) (*fetchedScriptResource, error) {
 	if scriptURL == nil || (scriptURL.Scheme != "http" && scriptURL.Scheme != "https") || scriptURL.Host == "" {
-		return "", "", fmt.Errorf("unsupported script URL")
+		return nil, fmt.Errorf("unsupported script URL")
 	}
-	if p.pipeline.fetcher == nil {
-		return "", "", fmt.Errorf("resource loader is not initialized")
+	if p == nil || p.pipeline.fetcher == nil {
+		return nil, fmt.Errorf("resource loader is not initialized")
 	}
 	maxBytes := int64(maxScriptBytes)
 	if remainingBytes <= 0 {
-		return "", "", fmt.Errorf("goheadless: no remaining script source budget")
+		return nil, fmt.Errorf("goheadless: no remaining script source budget")
 	}
 	if remainingBytes < maxBytes {
 		maxBytes = remainingBytes
@@ -527,10 +537,10 @@ func (p *Page) fetchScriptForCandidateWithLimit(ctx context.Context, scriptURL *
 		Initiator: "script", Method: http.MethodGet, Header: requestHeaders,
 	}, maxBytes, budget)
 	if err != nil {
-		return "", "", err
+		return nil, err
 	}
 	if resource == nil {
-		return "", "", fmt.Errorf("resource loader returned an empty response")
+		return nil, fmt.Errorf("resource loader returned an empty response")
 	}
 	finalURL := resource.FinalURL
 	if finalURL == nil {
@@ -545,21 +555,39 @@ func (p *Page) fetchScriptForCandidateWithLimit(ctx context.Context, scriptURL *
 		}
 	}
 	// ResourceResponse's top-level fields are the canonical immutable snapshot.
-	// Do not let an optional, inconsistent http.Response override the bytes or
-	// status used by the script loader and request observers.
 	request.URL = cloneURL(finalURL)
 	response.StatusCode = resource.StatusCode
 	response.Header = resource.Header.Clone()
 	response.Request = request
 	response.Body = io.NopCloser(strings.NewReader(string(resource.Body)))
-	p.notifyRequest(request, response, resource.Body, navigationSeq)
-	if resource.StatusCode < http.StatusOK || resource.StatusCode >= http.StatusMultipleChoices {
-		return "", "", fmt.Errorf("unexpected HTTP status %d", resource.StatusCode)
+	return &fetchedScriptResource{
+		resource: resource, finalURL: cloneURL(finalURL),
+		request: request, response: response,
+	}, nil
+}
+
+// commitFetchedScriptResource applies navigation-visible side effects on the
+// caller's goroutine after a fetch has completed.
+func (p *Page) commitFetchedScriptResource(fetched *fetchedScriptResource, navigationSeq uint64, candidate *navigationCandidate) (string, string, error) {
+	if fetched == nil || fetched.resource == nil || fetched.finalURL == nil {
+		return "", "", fmt.Errorf("goheadless: fetched script resource is incomplete")
+	}
+	p.notifyRequest(fetched.request, fetched.response, fetched.resource.Body, navigationSeq)
+	if fetched.resource.StatusCode < http.StatusOK || fetched.resource.StatusCode >= http.StatusMultipleChoices {
+		return "", "", fmt.Errorf("unexpected HTTP status %d", fetched.resource.StatusCode)
 	}
 	if candidate != nil {
-		candidate.loadedResources = append(candidate.loadedResources, resource)
+		candidate.loadedResources = append(candidate.loadedResources, fetched.resource)
 	}
-	return string(resource.Body), finalURL.String(), nil
+	return string(fetched.resource.Body), fetched.finalURL.String(), nil
+}
+
+func (p *Page) fetchScriptForCandidateWithLimit(ctx context.Context, scriptURL *url.URL, navigationSeq uint64, budget *ResourceBudget, candidate *navigationCandidate, remainingBytes int64) (string, string, error) {
+	fetched, err := p.fetchScriptResource(ctx, scriptURL, budget, remainingBytes)
+	if err != nil {
+		return "", "", err
+	}
+	return p.commitFetchedScriptResource(fetched, navigationSeq, candidate)
 }
 
 func runPageJavaScript(ctx context.Context, runtime *goja.Runtime, source string) error {
