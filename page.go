@@ -162,11 +162,19 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// Load external stylesheets before script preparation. CSS fetches share
 	// the navigation budget and remain owned by this candidate transaction.
 	var stylesheetRequests []ResourceRequest
+	hasImageRequests := false
 	for _, request := range candidate.resources.Resources {
-		if request.Kind == ResourceKindStylesheet { stylesheetRequests = append(stylesheetRequests, request) }
+		switch request.Kind {
+		case ResourceKindStylesheet:
+			stylesheetRequests = append(stylesheetRequests, request)
+		case ResourceKindImage:
+			hasImageRequests = true
+		}
+	}
+	if len(stylesheetRequests) > 0 || hasImageRequests {
+		if err := candidate.progress.advance(NavigationPhaseLoadingResources); err != nil { return err }
 	}
 	if len(stylesheetRequests) > 0 {
-		if err := candidate.progress.advance(NavigationPhaseLoadingResources); err != nil { return err }
 		processor := p.pipeline.stylesheetProcessor
 		if processor == nil { processor = cssStylesheetProcessor{} }
 		doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests))
