@@ -809,3 +809,36 @@ func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
 		if strings.Contains(source, ".narrow") { t.Errorf("narrow import unexpectedly loaded: %q", source) }
 	}
 }
+
+
+func TestNavigateLoadsImportsFromEmbeddedStylesheets(t *testing.T) {
+	var importHits int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<html><head><style>@import "/theme.css"; .target { background-color: blue; }</style></head><body><p class="target">x</p></body></html>`))
+		case "/theme.css":
+			importHits++
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(".target { color: red; }"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "inline-css-import-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if importHits != 1 { t.Fatalf("inline stylesheet import hits = %d, want 1", importHits) }
+	style, err := page.Document().ComputedStyle(".target")
+	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if got, ok := style.Get("color"); !ok || got != "red" {
+		t.Fatalf("imported inline style color = %q (present %v), want red", got, ok)
+	}
+	if got, ok := style.Get("background-color"); !ok || got != "blue" {
+		t.Fatalf("inline style background-color = %q (present %v), want blue", got, ok)
+	}
+}
