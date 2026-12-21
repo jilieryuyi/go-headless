@@ -1433,3 +1433,29 @@ func TestTypedArrayWithChecksIndexAfterValueCoercion(t *testing.T) {
 		t.Fatal("with must coerce value before checking whether the index remains valid")
 	}
 }
+
+
+func TestTypedArrayCopyWithinDoesNotWritePastViewBounds(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		for (const BufferCtor of [ArrayBuffer, SharedArrayBuffer]) {
+			const buffer = new BufferCtor(10);
+			const all = new Uint8Array(buffer);
+			all.set([90, 91, 1, 2, 3, 4, 5, 6, 7, 8]);
+			const view = new Uint8Array(buffer, 2, 4);
+			const suffix = new Uint8Array(buffer, 6, 4);
+			view.copyWithin(3, 0, 4);
+			if (all.join(",") !== "90,91,1,2,3,1,5,6,7,8" ||
+				suffix.join(",") !== "5,6,7,8") {
+				return false;
+			}
+		}
+		return true;
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("copyWithin must clamp the copy count to the remaining elements in the target view")
+	}
+}
