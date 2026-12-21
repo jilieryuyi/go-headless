@@ -11974,3 +11974,4 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep regression coverage in `page_pipeline_test.go`; no new test file.
 - [ ] Run focused scanner tests, full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
 - [ ] Continue the Stage 571 DOM-builder integration and parser-blocking pause/resume work; this stage does not claim parser-time execution semantics.
+- Detailed record: [969-stage-classic-script-type-filtering.md](development/969-stage-classic-script-type-filtering.md).
