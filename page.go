@@ -138,6 +138,9 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return fmt.Errorf("goheadless: navigate to %s: %w", parsed.Redacted(), err)
 	}
+	if resource == nil {
+		return fmt.Errorf("goheadless: navigate to %s: %w", parsed.Redacted(), errResourceFetcherEmptyResponse)
+	}
 	body := resource.Body
 	candidate.loadedResources = append(candidate.loadedResources, resource)
 	candidate.finalURL = cloneURL(resource.FinalURL)
