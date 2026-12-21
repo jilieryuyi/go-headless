@@ -5136,8 +5136,8 @@ func TestPageOnRequestClosesReplayableBodyAfterPanic(t *testing.T) {
 		},
 	}
 	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 9)
-	if closes != 1 {
-		t.Errorf("observer request body close count = %d, want 1", closes)
+	if closes != 2 {
+		t.Errorf("observer request body close count = %d, want 2 (OnRequest and OnRequestError snapshots)", closes)
 	}
 	if reported != 1 {
 		t.Errorf("OnRequestError callback count = %d, want 1", reported)
