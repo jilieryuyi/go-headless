@@ -12073,10 +12073,11 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add `ParserSession`, `Document`, and `NextScript`; yield only after upstream text insertion mode consumes an HTML-namespace script end tag.
 - [x] Add a colocated regression proving the partial DOM stops at the completed script and the same session resumes to build following markup.
 - [ ] Run focused/full tests, vet, race, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
-- [ ] Extend pause/resume coverage across foster parenting, implied table sections, formatting reconstruction, templates, foreign content, and malformed markup.
+- [x] Compare resumed and one-shot tree output across foster parenting, implied table sections, formatting reconstruction, and foreign content.
+- [ ] Extend pause/resume coverage to templates and script-in-template inertness.
 - [ ] Integrate the session behind the Page parser boundary and script execution lifecycle without changing default navigation until compatibility gates pass.
 - Detailed record: [983-stage-resumable-html5-parser-session-prototype.md](development/983-stage-resumable-html5-parser-session-prototype.md).
-- Exact-head CI run [50729542819](https://github.com/jilieryuyi/go-headless/actions/runs/50729542819) is queued; no platform result is available yet.
+- Exact-head CI run [50729684551](https://github.com/jilieryuyi/go-headless/actions/runs/50729684551) is queued; no platform result is available yet.
 
 ### Stage 982 — Upstream HTML5 parser resumability seam audit
 **Status: AUDIT, FOOTPRINT MEASUREMENT, AND ARCHITECTURE DECISION COMPLETE**
