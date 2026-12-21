@@ -1091,6 +1091,14 @@ func cloneRequestSnapshot(request *http.Request) *http.Request {
 		return nil
 	}
 	snapshot := request.Clone(request.Context())
+	// GetBody is the only safe way to create an independent reader without
+	// consuming the source stream. If it is unavailable (or fails), retain
+	// net/http's documented shallow-copy behavior for Body.
+	if request.Body != nil && request.GetBody != nil {
+		if body, err := request.GetBody(); err == nil && body != nil {
+			snapshot.Body = body
+		}
+	}
 	snapshot.TransferEncoding = append([]string(nil), request.TransferEncoding...)
 	snapshot.Form = cloneURLValues(request.Form)
 	snapshot.PostForm = cloneURLValues(request.PostForm)
