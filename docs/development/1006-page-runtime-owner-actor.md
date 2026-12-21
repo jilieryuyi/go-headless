@@ -1,0 +1,87 @@
+# Stage 1006 — Page Runtime owner actor design
+
+## Goal
+
+Give every active Page JavaScript realm one persistent goroutine owner so post-navigation host completions can resume Promise jobs without executing JavaScript on arbitrary worker goroutines. This is a design milestone; it intentionally does not add an unsafe background `RunJobs` call to the current Runtime.
+
+## Current ownership problem
+
+- Navigation currently creates the Runtime and DOM bridge on the navigation caller goroutine.
+- Parser-blocking scripts and their microtask checkpoints execute on that navigation goroutine.
+- Navigation commit stores the Runtime and bridge on Page.
+- `Page.Eval` later acquires `Page.jsMu` and executes on whichever goroutine called Eval.
+- `Runtime.SetJobQueueNotifier` can signal from a worker, but a signal alone cannot safely execute Runtime jobs after Navigate returns.
+- Therefore the current design has serialized access, but no stable goroutine owner across the Page lifetime.
+
+## Target ownership model
+
+A Page-owned `pageRuntimeOwner` goroutine is the sole owner of one Runtime and its DOM bridge. It is responsible for:
+
+1. Creating and initializing the Runtime and bridge.
+2. Executing parser scripts, Page.Eval requests, and host-triggered JS callbacks.
+3. Draining Promise jobs, native `queueMicrotask` jobs, and asynchronous Runtime completions.
+4. Applying document/realm replacement and shutting down the Runtime.
+5. Exporting JS results before returning them to callers; no Runtime-bound `Value`, `Object`, or `Promise` may escape the owner.
+
+Callers submit typed requests and receive results through buffered response channels. Request execution and Runtime access are serialized by the owner, not by a mutex around calls from arbitrary goroutines.
+
+## Actor wake and scheduling contract
+
+- Runtime job-queue notifier callbacks remain signal-only and may run on any goroutine.
+- The owner selects between API requests, a coalesced async-job wake channel, and owner shutdown.
+- On a wake, the owner drains Runtime jobs to quiescence, then finalizes the microtask checkpoint and rejection lifecycle records.
+- The notifier never executes JavaScript, mutates Page state, or blocks waiting for the owner.
+- Ordinary navigation/Eval must not wait indefinitely for unresolved Promises. Only explicit host-async operations or caller-requested waits may suspend.
+- Queue fairness must prevent an infinite microtask chain from starving API requests; preserve a bounded checkpoint policy and return control to the owner select loop at defined limits.
+
+## Navigation and realm generation
+
+- Each navigation candidate receives a monotonically increasing generation.
+- A candidate Runtime owner is initialized and used for candidate parser scripts before commit; it is not published as the active Page owner until the navigation commit succeeds.
+- Commit atomically swaps the active owner/document/generation. The previous owner is cancelled and closed after the swap, outside Page navigation locks.
+- A failed or superseded candidate closes its owner and never replaces the active Page realm.
+- Every request carries the expected generation. Stale requests fail deterministically instead of executing against a replacement document.
+- Async completions capture the generation that created them; stale completions are discarded or settled according to the host API contract, never applied to a newer realm.
+
+## Reentrancy, callbacks, and lock ordering
+
+- Do not invoke user callbacks while holding Page navigation/state locks.
+- Do not synchronously submit a request to the same owner from a host callback already executing on that owner; this would deadlock. Host callbacks must either operate directly on owner-owned state or enqueue a later owner task.
+- Page notifications (`OnChange`, `OnLoad`, request callbacks) are dispatched outside the owner and Page locks, using immutable snapshots or exported values.
+- Define one lock order for Page metadata and owner publication. The preferred approach is to avoid holding `navMu` or `jsMu` while waiting on owner responses.
+- Cancellation interrupts active script execution and is observed by queued requests before they start.
+
+## Compatibility and API migration
+
+- Preserve the synchronous `Page.Eval(ctx, source)` signature by implementing it as a request/response round trip to the owner.
+- Preserve result export semantics: export while still on the owner goroutine.
+- Keep `ScriptExecutor` execution on the owner goroutine. Its `ScriptExecution.Runtime` field is only valid during the callback and must not be retained or used asynchronously; document and test this contract.
+- Introduce the owner behind internal interfaces first. Avoid exposing raw Runtime pointers through new public Page APIs.
+- Keep DOM bridge mutation and notification ordering equivalent to the current parser pipeline.
+
+## Incremental implementation plan
+
+- [ ] 1006.1 Define request/result types, owner lifecycle states, generation tokens, and a Runtime factory seam.
+- [ ] 1006.2 Implement a minimal owner goroutine that creates its Runtime internally and serializes Eval/RunJobs/Close requests.
+- [ ] 1006.3 Add owner tests for goroutine affinity, FIFO request ordering, cancellation, close, and stale-generation rejection.
+- [ ] 1006.4 Move parser script execution and DOM bridge initialization into the candidate owner without changing navigation commit semantics.
+- [ ] 1006.5 Publish/swap the candidate owner at commit and close superseded owners safely.
+- [ ] 1006.6 Route Page.Eval and JS-backed Page accessors through the active owner; export values before returning.
+- [ ] 1006.7 Connect async Runtime wakeups to the persistent owner and test Promise/queueMicrotask completion after Navigate returns.
+- [ ] 1006.8 Add race, shutdown, navigation replacement, callback reentrancy, and cross-platform CI coverage.
+
+## Acceptance criteria
+
+- No JavaScript Runtime method is called from a goroutine other than its owner.
+- Runtime creation, bridge installation, script execution, job draining, result export, and close all occur on the same owner goroutine.
+- Navigation replacement cannot deliver stale completions to the new document.
+- Page.Eval remains synchronous from the caller's perspective and preserves context cancellation.
+- Async jobs can wake and execute after Navigate returns, without a background goroutine bypassing the owner.
+- Existing parser ordering, DOM notifications, and public API behavior remain covered by regression tests.
+
+## Constraints
+
+- Keep Page/pipeline regression tests colocated in `page_pipeline_test.go`; keep Runtime-owner internals in one focused `js/runtime_ownership_test.go` file where possible.
+- Do not add a public `Page.Pump` until a stable owner contract exists.
+- Do not implement an actor by wrapping the existing caller-owned Runtime with a goroutine after it has already been used; Runtime creation itself must happen inside the owner.
+- Do not claim autonomous post-navigation Promise execution until Stage 1006.7 is implemented and tested.
