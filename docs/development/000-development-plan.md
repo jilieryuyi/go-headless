@@ -11306,3 +11306,19 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Verify exact-head GitHub Actions across configured platforms; queued jobs are not passes.
 
 **Scope:** this stage verifies sibling margin collapse between adjacent BFC roots separately from each root's contained descendant margins. It does not implement complete float, inline, table, Flexbox, or Grid layout.
+
+### Stage 1135 — Signed external margins between adjacent BFC roots
+
+**STATUS: TABLE-DRIVEN INTEGRATION REGRESSION COMMITTED; EXECUTION VALIDATION PENDING.**
+
+- [x] Add table-driven adjacent overflow-hidden and flow-root BFC coverage to the existing layout_test.go.
+- [x] Cover negative/negative, positive/negative, negative/positive, and positive/positive root-margin pairs.
+- [x] Assert the external gap equals the CSS collapsed signed-margin result for each pair.
+- [x] Vary the first BFC descendant top margin from 10px to 40px and assert the external gap remains unchanged.
+- [x] Assert the 30px descendant delta is contained in the first BFC height and propagates to the second BFC's position.
+- [x] Reuse layout_test.go; no new test file and no production layout changes.
+- [ ] Run the focused test and related BFC/flow-root/signed-margin tests with a 10-second timeout.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
+- [ ] Verify exact-head GitHub Actions across configured platforms; queued jobs are not passes.
+
+**Scope:** this stage checks signed external sibling-margin collapse across adjacent BFC roots while varying contained descendant margins. It does not implement complete float, inline, table, Flexbox, or Grid layout.
