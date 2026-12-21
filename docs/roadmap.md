@@ -11660,7 +11660,7 @@ Stage notes: docs/development/966-stage-atomics-standard-behavior-corrections.md
 - [x] Add navigation phases, candidate-owned state, transactional commit/cancellation, typed resource records, and a page-owned pipeline service container.
 - [x] Route main-document, external stylesheet, recursive CSS import, external classic-script, and `img[src]` requests through the shared bounded/cancellable ResourceFetcher and navigation-wide byte budget.
 - [x] Preserve response metadata, redirect-final URLs, request observation, candidate resource snapshots, and non-fatal image resource errors.
-- [x] Load external stylesheets and imports into the existing CSS cascade at their DOM positions; retain basic disabled/alternate/media filtering.
+- [x] Parse embedded and external stylesheets during navigation, expand linked and inline CSS `@import` rules, and reuse parsed rules in the DOM-order cascade with viewport-aware media filtering.
 - [x] Preserve script discovery order, source URL, inline/external state, and async/defer metadata; dispatch supported classic scripts through the ScriptExecutor interface with the Goja adapter as default.
 - [ ] Move page realm ownership and `Page.Eval` behind the engine-neutral executor/realm boundary.
 - [ ] Implement parser-time blocking, true async/defer scheduling, module graph execution, and browser event-loop integration.
@@ -11683,7 +11683,7 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md` an
 **Status: implementation and regression coverage landed; exact-head CI pending**
 
 - [x] Discover active stylesheet links in DOM order, retaining their owning nodes.
-- [x] Fetch external stylesheets and recursive CSS `@import` resources through the shared ResourceFetcher and navigation-wide byte budget.
+- [x] Fetch external stylesheets and recursive CSS `@import` resources from linked and embedded stylesheets through the shared ResourceFetcher and navigation-wide byte budget.
 - [x] Resolve stylesheet/import URLs against the containing document/stylesheet's redirect-final URL.
 - [x] Parse CSS through a no-I/O adapter and merge external rules at their link nodes, preserving cascade order with embedded style elements.
 - [x] Apply disabled/alternate filtering and viewport-aware `all`/`screen` media queries, including supported width/height, orientation, aspect-ratio, `only`/`not`, and comma-separated alternatives; unknown features fail closed.
