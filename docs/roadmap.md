@@ -105,6 +105,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Verify nested outer-block > flow-root > child margin containment and propagation of the resulting height delta to following flow (Stage 1129).
 - [x] Verify mixed-sign empty-block margin chains stop at nested flow-root boundaries while descendant height changes propagate through ancestor flow (Stage 1130).
 - [x] Verify flow-root external sibling margin struts remain stable while internal descendant margins change root height (Stage 1131).
+- [x] Verify mixed-sign descendant margins remain contained by a nested BFC and propagate only through ancestor flow (Stage 1132).
 
 ## Milestone 4 — Paint and screenshots
 
