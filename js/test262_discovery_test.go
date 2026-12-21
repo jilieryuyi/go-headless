@@ -220,3 +220,20 @@ func TestDiscoverTest262CasesReturnsContextualWalkErrorWithoutPartialResults(t *
 		t.Fatalf("discovery must discard partial results after a walk error: %#v", got)
 	}
 }
+
+func TestDiscoverTest262CasesFailsClosedWhenRootSymlinkCheckCannotReadParent(t *testing.T) {
+	files := test262DiscoveryWalkErrorFS{
+		MapFS: fstest.MapFS{
+			"test/case.js": {Data: []byte("/*---\n---*/\ntrue;")},
+		},
+		failDir: ".",
+	}
+	got, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
+	if err == nil || !strings.Contains(err.Error(), "read Test262 test root parent \".\"") ||
+		!strings.Contains(err.Error(), "injected directory read failure") {
+		t.Fatalf("expected root component validation read error, got %v", err)
+	}
+	if got != nil {
+		t.Fatalf("discovery must not proceed when root components cannot be verified: %#v", got)
+	}
+}
