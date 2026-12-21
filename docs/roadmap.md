@@ -12064,6 +12064,16 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 998 — Inline classic-script parser semantics
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Normalize inline classic scripts with async/defer attributes to parser-blocking execution in tokenizer discovery.
+- [x] Keep external async/defer classic scripts in their scheduling queues.
+- [x] Add tokenizer and parser-coordinator regression tests in the shared page-pipeline test file.
+- [x] Refresh scheduler comments to document live async completion-order behavior.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI; fix failures.
+- Detailed record: [998-inline-script-parser-semantics.md](development/998-inline-script-parser-semantics.md).
+
 ### Stage 997 — Async script scheduler integration
 **Status: SCHEDULER INTEGRATION IMPLEMENTED; VALIDATION PENDING**
 
