@@ -22,7 +22,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 | ID | Package / test | Log evidence | Status |
 | --- | --- | --- | --- |
 | BF-001 | root: `TestDOMEventListenerGetterExceptionsDoNotAbortDispatch` | Go nil-pointer panic at `page_pipeline_test.go:6657` while reading `getterExceptionDispatchResult` | Test observation corrected; focused validation pending |
-| BF-002 | js: `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` | Combined assertion fails at `builtin_typedarrays_test.go:1537` | Pending |
+| BF-002 | js: `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` | Combined assertion fails at `builtin_typedarrays_test.go:1537` | Fix committed; focused validation pending |
 | BF-003 | js: `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` | Combined assertion fails at `builtin_typedarrays_test.go:1681` | Pending |
 | BF-004 | js: `TestSharedTypedArrayBulkOperations` | Assertion error at `typedarrays_test.go:948`, JS location `<eval>:35:34` | Pending |
 | BF-005 | js: `TestSharedTypedArrayAliasingAndCopyingAlgorithms` | Combined assertion fails at `typedarrays_test.go:2036` | Pending |
@@ -39,10 +39,9 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 ### BF-002 — TypedArray Species Number/BigInt mismatch
 
-- [ ] Split the combined assertion into named map, filter, slice, subarray, and reverse-direction cases.
-- [ ] Identify which operation does not throw a JavaScript TypeError for Number/BigInt content-type mismatch.
-- [ ] Fix the shared Species creation/validation path or the specific bypass, and retain the complete regression coverage.
-- [ ] Run the focused test and relevant TypedArray tests.
+- [x] Source inspection isolated the bypass: `filter` manually created a custom Species result instead of using the shared Species helper, so it skipped Number/BigInt content-type validation.
+- [x] Extract the element-kind check into `checkTypedArraySpeciesContentType` and invoke it from both the shared Species helper and the custom filter path.
+- [ ] Run the focused test and relevant TypedArray tests; verify the combined map/filter/slice/subarray and reverse-direction assertions.
 
 ### BF-003 — SharedArrayBuffer public constructor and Atomics brands
 
@@ -83,12 +82,13 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 | Date | Commit | Focused tests | Full suite / vet | CI |
 | --- | --- | --- | --- | --- |
-| 2026-12-21 | `90cbdb8` (BF-001 test observation correction) | Focused test pending | Full suite/vet pending | Exact-head CI pending |
+| 2026-12-21 | `222159b` (BF-002 filter Species content-type fix) | Focused tests pending | Full suite/vet pending | Exact-head CI pending |
 
 ## Change log
 
 - 2026-12-21: Created the tracker from the complete `debug(4).log` failure inventory. Confirmed exactly seven failing tests. Existing passing DOM propagation tests are excluded from the open list.
 - 2026-12-21: BF-001 test now captures the dispatch completion directly from `RunString` instead of re-reading a global; commit `90cbdb8`. Validation remains pending.
+- 2026-12-21: BF-002 fixed the missing Number/BigInt Species content-type check in the custom `filter` path; commit `222159b`. Validation remains pending.
  -count=1 -v` and confirm both getter errors are reported.
 
 ### BF-002 — TypedArray Species Number/BigInt mismatch
