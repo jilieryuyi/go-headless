@@ -3,6 +3,7 @@ package goja
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"sort"
 	"strings"
 
@@ -324,6 +325,12 @@ type test262SuiteSummary struct {
 // regardless of discovery order. Each case still receives its own Runtime.
 func executeTest262Suite(cases []test262ScheduledCase, options test262ExecutionOptions) (test262SuiteSummary, error) {
 	ordered := append([]test262ScheduledCase(nil), cases...)
+	for _, tc := range ordered {
+		if strings.TrimSpace(tc.ID) == "" || tc.ID != strings.TrimSpace(tc.ID) ||
+			!fs.ValidPath(tc.ID) || tc.ID == "." || strings.Contains(tc.ID, `\\`) {
+			return test262SuiteSummary{}, fmt.Errorf("invalid Test262 case ID %q: expected a valid relative slash path", tc.ID)
+		}
+	}
 	sort.Slice(ordered, func(i, j int) bool { return ordered[i].ID < ordered[j].ID })
 	for i := 1; i < len(ordered); i++ {
 		if ordered[i-1].ID == ordered[i].ID {
