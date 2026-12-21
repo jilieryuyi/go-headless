@@ -5173,3 +5173,73 @@ func TestBrowserEventLoopCloseReleasesRetainedRuntimeState(t *testing.T) {
 		t.Fatal("closed event loop accepted a new microtask")
 	}
 }
+
+
+func TestPageRuntimeOwnerShutdownDrainsPendingHostCompletions(t *testing.T) {
+	started := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 55, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 55,
+		id: 1,
+		kind: "blocking-shutdown",
+		apply: func(runtime *goja.Runtime, _ any, _ error) {
+			close(started)
+			_, _ = runtime.RunString("while (true) {}")
+		},
+	}); err != nil {
+		t.Fatalf("enqueue blocking completion: %v", err)
+	}
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not start blocking completion")
+	}
+
+	var applied atomic.Int32
+	var producers sync.WaitGroup
+	var enqueueErrors atomic.Int32
+	for i := uint64(2); i <= 65; i++ {
+		producers.Add(1)
+		go func(id uint64) {
+			defer producers.Done()
+			err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+				generation: 55,
+				id: id,
+				kind: "pending-shutdown",
+				data: &struct{ value int }{value: int(id)},
+				apply: func(*goja.Runtime, any, error) { applied.Add(1) },
+			})
+			if err != nil && !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) &&
+				!errors.Is(err, errPageRuntimeOwnerClosed) {
+				t.Errorf("enqueue pending completion %d: %v", id, err)
+			}
+			if errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) {
+				enqueueErrors.Add(1)
+			}
+		}(i)
+	}
+	producers.Wait()
+	owner.close()
+
+	if got := len(owner.completions); got != 0 {
+		t.Fatalf("pending host completions after shutdown = %d, want 0", got)
+	}
+	owner.completionMu.Lock()
+	closed := owner.completionsClosed
+	owner.completionMu.Unlock()
+	if !closed {
+		t.Fatal("host completion queue was not marked closed")
+	}
+	if got := applied.Load(); got != 0 {
+		t.Fatalf("pending completions applied during shutdown = %d, want 0", got)
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 55, id: 100, kind: "after-shutdown",
+		apply: func(*goja.Runtime, any, error) {},
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("enqueue after shutdown error = %v, want owner-closed", err)
+	}
+}
