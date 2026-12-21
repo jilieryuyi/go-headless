@@ -5210,6 +5210,51 @@ func TestPageOnRequestErrorPanicClosesReplayableRequestSnapshots(t *testing.T) {
 	_ = request.Body.Close()
 }
 
+// Stage 1063: closing one error observer's body must not affect the next observer.
+func TestPageOnRequestErrorBodiesAreIsolatedAcrossObservers(t *testing.T) {
+	closes := 0
+	newBody := func() io.ReadCloser {
+		return &pageCloseTrackingBody{
+			ReadCloser: io.NopCloser(bytes.NewBufferString("replayable error request")),
+			onClose: func() { closes++ },
+		}
+	}
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body: newBody(),
+		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
+	}
+	page := &Page{navSeq: 12}
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(*http.Request, *http.Response) { panic("observer failure") },
+	}
+	firstCalls, secondCalls := 0, 0
+	page.onRequestError = []func(*http.Request, error){
+		func(snapshot *http.Request, _ error) {
+			firstCalls++
+			got, err := io.ReadAll(snapshot.Body)
+			if err != nil { t.Errorf("read first error observer body: %v", err) }
+			if string(got) != "replayable error request" { t.Errorf("first body = %q", got) }
+			if err := snapshot.Body.Close(); err != nil { t.Errorf("close first observer body: %v", err) }
+		},
+		func(snapshot *http.Request, _ error) {
+			secondCalls++
+			got, err := io.ReadAll(snapshot.Body)
+			if err != nil { t.Errorf("read second error observer body: %v", err) }
+			if string(got) != "replayable error request" { t.Errorf("second body = %q; first observer must not affect it", got) }
+		},
+	}
+	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 12)
+	if firstCalls != 1 || secondCalls != 1 {
+		t.Errorf("error observer calls = (%d, %d), want (1, 1)", firstCalls, secondCalls)
+	}
+	if closes < 3 {
+		t.Errorf("closed reader count = %d, want source-independent request and two error snapshots to be closed", closes)
+	}
+	_ = request.Body.Close()
+}
+
 // Stage 1055: complete empty response headers must remain empty in OnRequest callbacks.
 func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 	baseURL, err := url.Parse("https://example.test/index.html")
