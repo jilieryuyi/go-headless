@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"io"
 	"net/http"
 	"net/url"
@@ -433,7 +434,7 @@ func cssViewportLength(raw string) (float64, bool) {
 	for _, unit := range units {
 		if strings.HasSuffix(raw, unit.suffix) {
 			value, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(raw, unit.suffix)), 64)
-			if err != nil || value < 0 { return 0, false }
+			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
 			return value * unit.factor, true
 		}
 	}
@@ -446,7 +447,7 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 	if !ok { return false }
 	n, err1 := strconv.ParseFloat(strings.TrimSpace(numerator), 64)
 	d, err2 := strconv.ParseFloat(strings.TrimSpace(denominator), 64)
-	if err1 != nil || err2 != nil || n <= 0 || d <= 0 { return false }
+	if err1 != nil || err2 != nil || n <= 0 || d <= 0 || math.IsNaN(n) || math.IsNaN(d) || math.IsInf(n, 0) || math.IsInf(d, 0) { return false }
 	actual, expected := float64(width)/float64(height), n/d
 	switch feature {
 	case "min-aspect-ratio": return actual >= expected
@@ -464,16 +465,6 @@ func cssViewportCompare(left float64, operator string, right float64) bool {
 	case "=": return left == right
 	}
 	return false
-}
-
-func reverseCSSComparison(operator string) string {
-	switch operator {
-	case ">": return "<"
-	case ">=": return "<="
-	case "<": return ">"
-	case "<=": return ">="
-	}
-	return operator
 }
 
 func cssViewportLengthMatches(raw string, actual int, feature string) bool {
