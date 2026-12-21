@@ -12520,3 +12520,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Stage 1008: verify aggregate async script source-budget failure cancels in-flight sibling fetches and joins all workers before returning.
 
 - [x] Stage 1008: assert recoverable async script element `error` delivery precedes `window.load`, while navigation still waits for pending async siblings.
+
+- [x] Stage 1008: guarantee each accepted async fetch completion is delivered exactly once even if Runtime Owner shutdown drains its queued Host Completion before application; cancel sibling workers on owner shutdown.
