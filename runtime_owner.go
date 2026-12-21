@@ -348,10 +348,8 @@ func (o *pageRuntimeOwner) closePendingHostCompletions() {
 	o.completionsClosed = true
 	for {
 		select {
-		case completion := <-o.completions:
-			// Explicitly zero the received value so its data and apply closure
-			// become unreachable as soon as this iteration completes.
-			completion = pageRuntimeHostCompletion{}
+		case <-o.completions:
+			// Drain queued completions without retaining their data or closures.
 		default:
 			return
 		}
