@@ -25,6 +25,19 @@ type pageScript struct {
 	code string
 }
 
+// gojaScriptExecutor adapts the page's existing Goja realm to the engine-neutral
+// ScriptExecutor contract. Replacing the engine no longer changes navigation's
+// script discovery, resource loading, or scheduling code.
+type gojaScriptExecutor struct{}
+
+func (gojaScriptExecutor) Execute(ctx context.Context, execution ScriptExecution) error {
+	runtime, ok := execution.Runtime.(*goja.Runtime)
+	if !ok || runtime == nil {
+		return fmt.Errorf("JavaScript realm is not initialized")
+	}
+	return runPageJavaScript(ctx, runtime, execution.Source)
+}
+
 func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget) (*goja.Runtime, *jsDOMBridge, error) {
 	if p == nil || doc == nil || doc.root == nil {
 		return nil, nil, nil
@@ -71,6 +84,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 
 		source := script.code
 		sourceURL := ""
+		var resolvedScriptURL *url.URL
 		if script.src != "" {
 			if baseURL == nil {
 				return nil, nil, fmt.Errorf("goheadless: resolve external script %q: page URL is unavailable", script.src)
@@ -80,6 +94,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				return nil, nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err)
 			}
 			resolved := baseURL.ResolveReference(reference)
+			resolvedScriptURL = cloneURL(resolved)
 			source, sourceURL, err = p.fetchScript(execCtx, resolved, navigationSeq, budget)
 			if err != nil {
 				return nil, nil, fmt.Errorf("goheadless: load script %q: %w", resolved.Redacted(), err)
@@ -92,11 +107,18 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		if len(source) > maxScriptBytes || totalBytes > maxTotalScriptBytes {
 			return nil, nil, fmt.Errorf("goheadless: script source exceeds the configured size limit")
 		}
-		if err := runPageJavaScript(execCtx, runtime, source); err != nil {
+		record := ScriptRecord{
+			SourceURL: resolvedScriptURL, InlineSource: script.code,
+			Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking,
+			Order: index, External: script.src != "",
+		}
+		executor := p.pipeline.scriptExecutor
+		if executor == nil { executor = gojaScriptExecutor{} }
+		if err := executor.Execute(execCtx, ScriptExecution{
+			Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime,
+		}); err != nil {
 			label := sourceURL
-			if label == "" {
-				label = fmt.Sprintf("inline script %d", index+1)
-			}
+			if label == "" { label = fmt.Sprintf("inline script %d", index+1) }
 			return nil, nil, fmt.Errorf("goheadless: execute %s: %w", label, err)
 		}
 	}
