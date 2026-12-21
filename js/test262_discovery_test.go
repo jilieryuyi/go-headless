@@ -180,6 +180,15 @@ func (f test262DiscoveryReadErrorFS) Open(name string) (fs.File, error) {
 	return f.MapFS.Open(name)
 }
 
+// MapFS also implements fs.ReadFileFS; override it so fs.ReadFile does not
+// bypass the injected Open failure through the embedded MapFS.
+func (f test262DiscoveryReadErrorFS) ReadFile(name string) ([]byte, error) {
+	if name == f.failPath {
+		return nil, errors.New("injected read failure")
+	}
+	return fs.ReadFile(f.MapFS, name)
+}
+
 func TestDiscoverTest262CasesReturnsContextualReadErrorWithoutPartialResults(t *testing.T) {
 	files := test262DiscoveryReadErrorFS{
 		MapFS: fstest.MapFS{
