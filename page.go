@@ -703,24 +703,22 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	}
 	doc, owner, generation := p.document, p.jsOwner, p.jsGeneration
 	pendingChanges := 0
-	previousHook := doc.onChange
-	doc.onChange = func() { pendingChanges++ }
 	value, err := owner.doForGeneration(ctx, generation, func(runtime *goja.Runtime) (any, error) {
+		previousHook := doc.onChange
+		doc.onChange = func() { pendingChanges++ }
+		defer func() { doc.onChange = previousHook }()
+
 		value, err := runPageJavaScriptValue(ctx, runtime, source)
-		if err != nil {
+		if value == nil {
 			return nil, err
 		}
-		if value == nil {
-			return nil, nil
-		}
 		// Export on the Runtime owner goroutine; no Goja value escapes.
-		return value.Export(), nil
+		return value.Export(), err
 	})
-	doc.onChange = previousHook
 	p.jsMu.Unlock()
 
 	for range pendingChanges {
-		p.notifyChange(doc)
+		p.notifyChangeSync(doc)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("goheadless: evaluate JavaScript: %w", err)
