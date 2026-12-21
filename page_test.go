@@ -5171,6 +5171,45 @@ func TestPageOnRequestKeepsSourceBodyOpenWhenReplayFails(t *testing.T) {
 	_ = requestBody.Close()
 }
 
+// Stage 1062: request snapshots are released when an OnRequestError handler panics.
+func TestPageOnRequestErrorPanicClosesReplayableRequestSnapshots(t *testing.T) {
+	closes := 0
+	newBody := func() io.ReadCloser {
+		return &pageCloseTrackingBody{
+			ReadCloser: io.NopCloser(bytes.NewBufferString("observer body")),
+			onClose: func() { closes++ },
+		}
+	}
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body: newBody(),
+		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
+	}
+	page := &Page{navSeq: 11}
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(*http.Request, *http.Response) { panic("observer failure") },
+	}
+	page.onRequestError = []func(*http.Request, error){
+		func(snapshot *http.Request, _ error) {
+			if snapshot.Body == request.Body { t.Error("error observer received the source request body") }
+			panic("error observer failure")
+		},
+	}
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 11)
+	}()
+	if recovered != "error observer failure" {
+		t.Fatalf("recovered panic = %v, want error observer failure", recovered)
+	}
+	if closes != 2 {
+		t.Errorf("independent request body close count = %d, want 2", closes)
+	}
+	_ = request.Body.Close()
+}
+
 // Stage 1055: complete empty response headers must remain empty in OnRequest callbacks.
 func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 	baseURL, err := url.Parse("https://example.test/index.html")
