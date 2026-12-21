@@ -120,13 +120,13 @@ func collectCSSRules(document *Document) []cssRule {
 					rule.order += len(rules)
 					rules = append(rules, rule)
 				}
-				continue
+			} else {
+				var source strings.Builder
+				for child := node.FirstChild; child != nil; child = child.NextSibling {
+					if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
+				}
+				rules = append(rules, parseCSS(source.String(), len(rules))...)
 			}
-			var source strings.Builder
-			for child := node.FirstChild; child != nil; child = child.NextSibling {
-				if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
-			}
-			rules = append(rules, parseCSS(source.String(), len(rules))...)
 		case "link":
 			if parsed, ok := document.parsedStyleSheets[node]; ok && len(parsed) > 0 {
 				for _, rule := range parsed {
