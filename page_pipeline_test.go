@@ -1671,8 +1671,10 @@ func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
 	boldItalic := findFirst(bold, func(node *xhtml.Node) bool {
 		return node.Type == xhtml.ElementNode && node.Data == "i"
 	})
-	if boldItalic == nil || textContent(boldItalic) != "two" {
-		t.Fatalf("bold's recovered italic content = %q, want two", textContent(boldItalic))
+	boldItalicText := ""
+	if boldItalic != nil { boldItalicText = textContent(boldItalic) }
+	if boldItalic == nil || boldItalicText != "two" {
+		t.Fatalf("bold's recovered italic content = %q, want two", boldItalicText)
 	}
 	var recoveredItalic *xhtml.Node
 	for sibling := bold.NextSibling; sibling != nil; sibling = sibling.NextSibling {
@@ -1681,8 +1683,10 @@ func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
 			break
 		}
 	}
-	if recoveredItalic == nil || textContent(recoveredItalic) != "three" {
-		t.Fatalf("reconstructed italic sibling content = %q, want three", textContent(recoveredItalic))
+	recoveredItalicText := ""
+	if recoveredItalic != nil { recoveredItalicText = textContent(recoveredItalic) }
+	if recoveredItalic == nil || recoveredItalicText != "three" {
+		t.Fatalf("reconstructed italic sibling content = %q, want three", recoveredItalicText)
 	}
 	if got := textContent(paragraph.node); got != "onetwothreefour" {
 		t.Fatalf("recovered paragraph text = %q, want onetwothreefour", got)
