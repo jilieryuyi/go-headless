@@ -11535,3 +11535,15 @@ Stage notes: docs/development/956-stage-typedarray-species-detachment.md.
 Implementation: 18fc8fcc99b95cd4e8e4cfc10960ac1e200cfb02.
 Regression: a704984ffada524b51a8422c9cd83a5f8b473d97.
 Stage notes: docs/development/957-stage-typedarray-set-coercion-order.md.
+
+### Stage 958 — Shared TypedArray overlapping movement and view boundaries
+
+- [x] Audit shared copyWithin snapshot behavior for overlapping source/destination ranges.
+- [x] Audit reverse shared-element access through the backing-store boundary.
+- [x] Add a non-zero-offset regression combining overlapping copyWithin, reverse, and untouched prefix/suffix bytes.
+- [x] Keep tests in js/typedarrays_test.go.
+- [ ] Run focused/full Go tests, race detector, and vet.
+- [ ] Confirm exact-head CI on Ubuntu, macOS, and Windows; repair failures and continue.
+
+Regression: 218ffdd920f9703ac576a4bf837c4c72cb24da72.
+Stage notes: docs/development/958-stage-shared-typedarray-overlap-movement.md.
