@@ -11924,3 +11924,9 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Test per-class document order and input immutability.
 - [ ] Integrate parser-blocking, async completion, and defer execution with navigation lifecycle.
 - Detailed record: [568-stage-2-classic-script-execution-plan.md](development/568-stage-2-classic-script-execution-plan.md).
+
+
+### Stage 568 follow-up — scheduler helper compile correction
+- [x] Correct Go import formatting in `javascript.go`.
+- [ ] CI for corrected head pending.
+- [ ] Execution-plan helper remains a tested planning primitive; async/defer navigation integration is still open.
