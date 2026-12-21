@@ -1374,3 +1374,19 @@ func TestBoundedScriptTextContentPreservesTextAndCountsBytes(t *testing.T) {
 	if got != source { t.Fatalf("script text = %q, want %q", got, source) }
 	if size != len(got) { t.Fatalf("source bytes = %d, want %d", size, len(got)) }
 }
+
+func TestExecuteDocumentScriptsRejectsOversizedInlineSourceBeforeRuntime(t *testing.T) {
+	candidate, err := newNavigationCandidate(context.Background(), 1)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	script := newScriptTextNode(strings.Repeat("x", maxScriptBytes+1))
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script}
+	script.Parent = body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	runtime, _, err := (&Page{}).executeDocumentScripts(context.Background(), doc, nil, 1, candidate)
+	if err == nil || !strings.Contains(err.Error(), "inline script exceeds") { t.Fatalf("execution error = %v, want inline source limit error", err) }
+	if runtime != nil { t.Fatal("JavaScript runtime was initialized for rejected source") }
+	if len(candidate.scripts) != 0 { t.Fatalf("recorded executions = %d, want none", len(candidate.scripts)) }
+}
