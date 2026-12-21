@@ -133,3 +133,12 @@ Regression test commits: `49a3fdf21e1ba5d949947a5f84f2f17b9660b964`, `bc0dd37cb4
 - [ ] Confirm exact-head Actions on Ubuntu, macOS, and Windows; investigate queued runners or failures without pausing further development.
 
 Regression-test commit: `08eb13ffcaed5408e5752432403547cfafbbb021`.
+
+### Stage 945n follow-up — Go byte export snapshot isolation
+
+- [x] Add `TestSharedArrayBufferBytesReturnsIndependentSnapshot` in the existing `js/builtin_typedarrays_test.go`.
+- [x] Verify mutating and extending the returned `ArrayBuffer.Bytes()` slice cannot mutate shared backing storage.
+- [x] Verify each subsequent `Bytes()` call returns a fresh snapshot and shared backing storage rejects detachment.
+- [ ] Run focused and full tests, race detector, vet, and confirm exact-head CI.
+
+Regression-test commit: `01baf40f9289ebb76199bf38edf7d4882d2e0db3`.
