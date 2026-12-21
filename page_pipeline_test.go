@@ -1285,3 +1285,21 @@ func TestHTML5DocumentParserHonorsCancellationDuringTreeConstruction(t *testing.
 	}
 	if reader.reads < 1 { t.Fatal("parser did not read the document") }
 }
+
+func TestScanHTMLScriptTokensContextRejectsPreCanceledContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	err := scanHTMLScriptTokensContext(ctx, strings.NewReader(`<script>1</script>`), func(pageScript) error { return nil })
+	if !errors.Is(err, context.Canceled) { t.Fatalf("scan error = %v, want context.Canceled", err) }
+}
+
+func TestScanHTMLScriptTokensContextStopsAfterCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	reader := &cancelOnFirstRead{reader: strings.NewReader(strings.Repeat(`<div>buffered content</div>`, 4096) + `<script>window.late = true;</script>`), cancel: cancel}
+	visited := 0
+	err := scanHTMLScriptTokensContext(ctx, reader, func(pageScript) error { visited++; return nil })
+	if !errors.Is(err, context.Canceled) { t.Fatalf("scan error = %v, want context.Canceled", err) }
+	if visited != 0 { t.Fatalf("visitor calls = %d, want 0 after early cancellation", visited) }
+	if reader.reads == 0 { t.Fatal("scanner did not read input") }
+}
