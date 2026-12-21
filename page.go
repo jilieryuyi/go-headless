@@ -21,6 +21,7 @@ import (
 // Page represents one top-level browsing context.
 type Page struct {
 	client       *http.Client
+	resourceFetcher ResourceFetcher
 	userAgent    string
 	renderConfig RenderConfig
 	document     *Document
@@ -101,28 +102,28 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		cancelNavigation()
 	}()
 
-	req, err := http.NewRequestWithContext(navigationCtx, http.MethodGet, parsed.String(), nil)
-	if err != nil {
-		return fmt.Errorf("goheadless: create navigation request: %w", err)
+	const maxDocumentBytes = 16 << 20
+	if p.resourceFetcher == nil {
+		return errors.New("goheadless: page resource loader is not initialized")
 	}
-	req.Header.Set("User-Agent", p.userAgent)
-	req.Header.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
-
-	resp, err := p.client.Do(req)
+	requestHeaders := make(http.Header)
+	requestHeaders.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
+	resource, err := p.resourceFetcher.Fetch(navigationCtx, ResourceRequest{
+		URL: parsed, Kind: ResourceKindDocument, Initiator: "navigation", Order: 0,
+		Method: http.MethodGet, Header: requestHeaders,
+	}, maxDocumentBytes, NewResourceBudget(32<<20))
 	if err != nil {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return fmt.Errorf("goheadless: navigate to %s: %w", parsed.Redacted(), err)
 	}
-	defer resp.Body.Close()
-
-	const maxDocumentBytes = 16 << 20
-	body, err := io.ReadAll(io.LimitReader(resp.Body, maxDocumentBytes+1))
-	if err != nil {
-		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
-		return fmt.Errorf("goheadless: read response body: %w", err)
-	}
-	if len(body) > maxDocumentBytes {
-		return fmt.Errorf("goheadless: response body exceeds %d bytes", maxDocumentBytes)
+	body := resource.Body
+	req, err := http.NewRequestWithContext(navigationCtx, http.MethodGet, parsed.String(), nil)
+	if err != nil { return fmt.Errorf("goheadless: create navigation request snapshot: %w", err) }
+	req.Header = requestHeaders.Clone()
+	resp := &http.Response{
+		StatusCode: resource.StatusCode, Header: resource.Header.Clone(),
+		Request: &http.Request{Method: http.MethodGet, URL: cloneURL(resource.FinalURL)},
+		Body: io.NopCloser(bytes.NewReader(body)),
 	}
 
 	p.notifyRequest(req, resp, body, navigationSeq)
@@ -135,9 +136,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	pendingChanges := 0
 	doc.onChange = func() { pendingChanges++ }
 	finalURL := parsed
-	if resp.Request != nil && resp.Request.URL != nil {
-		finalURL = resp.Request.URL
-	}
+	if resource.FinalURL != nil { finalURL = resource.FinalURL }
 	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq)
 	if err != nil {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
@@ -157,8 +156,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	p.jsRuntime = runtime
 	p.jsBridge = bridge
 	p.current = finalURL
-	p.status = resp.StatusCode
-	p.headers = resp.Header.Clone()
+	p.status = resource.StatusCode
+	p.headers = resource.Header.Clone()
 	p.jsMu.Unlock()
 	p.navMu.Unlock()
 	doc.onChange = func() { p.notifyChange(doc) }
