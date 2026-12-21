@@ -1,6 +1,7 @@
 package goja
 
 import (
+	"reflect"
 	"fmt"
 	"strings"
 	"testing"
