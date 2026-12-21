@@ -1004,3 +1004,32 @@ func TestExecuteTest262HarnessDeclaredCompileFailureStopsExecution(t *testing.T)
 		t.Fatalf("invalid declared include must stop execution: %#v", got)
 	}
 }
+
+
+func TestExecuteTest262CaseRejectsPreassignedExecutionStatuses(t *testing.T) {
+	for _, status := range []test262CaseStatus{test262Passed, test262Failed, "UNKNOWN"} {
+		t.Run(string(status), func(t *testing.T) {
+			tc := readyTest262Case("forged-status.js", "throw new Error('must not run');", test262Metadata{})
+			tc.Status = status
+			got := executeTest262Case(tc, test262ExecutionOptions{})
+			if got.Status != test262Unsupported || !strings.Contains(got.Reason, "invalid pre-execution Test262 status") {
+				t.Fatalf("preassigned status must not be trusted: %#v", got)
+			}
+		})
+	}
+}
+
+func TestExecuteTest262SuiteDoesNotCountForgedPassAsPassed(t *testing.T) {
+	tc := readyTest262Case("forged-pass.js", "throw new Error('must not run');", test262Metadata{})
+	tc.Status = test262Passed
+	summary, err := executeTest262Suite([]test262ScheduledCase{tc}, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if summary.Counts[test262Passed] != 0 || summary.Counts[test262Unsupported] != 1 {
+		t.Fatalf("forged PASS must not enter suite pass count: %#v", summary.Counts)
+	}
+	if len(summary.Results) != 1 || summary.Results[0].Status != test262Unsupported {
+		t.Fatalf("unexpected suite results: %#v", summary.Results)
+	}
+}
