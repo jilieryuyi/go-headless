@@ -149,7 +149,7 @@ func (a ArrayBuffer) Bytes() []byte {
 // Note, this method may only be called from the goroutine that 'owns' the Runtime, it may not
 // be called concurrently.
 func (a ArrayBuffer) Detach() bool {
-	if a.buf.detached {
+	if a.buf == nil || a.buf.detached || a.buf.sharedData != nil {
 		return false
 	}
 	a.buf.detach()
@@ -1472,7 +1472,11 @@ func (o *arrayBufferObject) export(*objectExportCtx) interface{} {
 
 func (o *arrayBufferObject) exportToArrayOrSlice(dst reflect.Value, typ reflect.Type, ctx *objectExportCtx) error {
 	if typ == typeBytes {
-		dst.Set(reflect.ValueOf(o.data))
+		data := o.data
+		if o.sharedData != nil {
+			data = o.bytesSnapshot()
+		}
+		dst.Set(reflect.ValueOf(data))
 		return nil
 	}
 	return o.baseObject.exportToArrayOrSlice(dst, typ, ctx)
