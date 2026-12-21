@@ -3419,3 +3419,42 @@ func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 		t.Fatalf("reported listener errors = %d, want 0", got)
 	}
 }
+
+
+func TestBrowserEventLoopAllowsHandlingDuringUnhandledEvent(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = loop
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
+
+	if _, err := runtime.RunString(`
+		globalThis.handledDuringEvent = 0;
+		globalThis.eventPromise = Promise.reject("handled during event");
+		window.addEventListener("unhandledrejection", function(event) {
+			if (event.promise !== eventPromise) throw new Error("wrong promise");
+			eventPromise.catch(function() {});
+		});
+		window.addEventListener("rejectionhandled", function(event) {
+			if (event.promise !== eventPromise) throw new Error("wrong handled promise");
+			handledDuringEvent++;
+		});
+	`); err != nil {
+		t.Fatalf("register event handlers: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform checkpoint: %v", err)
+	}
+	if got := runtime.Get("handledDuringEvent").ToInteger(); got != 1 {
+		t.Fatalf("rejectionhandled events during dispatch = %d, want 1", got)
+	}
+	if got := len(loop.reportedPromiseRejections); got != 0 {
+		t.Fatalf("reported Promise rejections after synchronous handling = %d, want 0", got)
+	}
+	if got := len(loop.handledPromiseRejections); got != 1 {
+		t.Fatalf("handled Promise rejections = %d, want 1", got)
+	}
+}
