@@ -3750,3 +3750,30 @@ func TestSharedEventTargetContinuesAfterListenerException(t *testing.T) {
 		t.Fatalf("reported listener error = %v", loop.reportedErrors[0])
 	}
 }
+
+
+func TestSharedEventTargetPropertyHandler(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		globalThis.propertyHandlerTargets = [];
+		const element = document.createElement("span");
+		document.onready = function(event) {
+			propertyHandlerTargets.push(this === document && event.currentTarget === document);
+		};
+		element.onready = function(event) {
+			propertyHandlerTargets.push(this === element && event.currentTarget === element);
+		};
+		document.dispatchEvent({ type: "ready" });
+		element.dispatchEvent({ type: "ready" });
+	`); err != nil {
+		t.Fatalf("dispatch property handler events: %v", err)
+	}
+	got := runtime.Get("propertyHandlerTargets").Export().([]interface{})
+	if len(got) != 2 || got[0] != true || got[1] != true {
+		t.Fatalf("property handler targets = %#v, want [true true]", got)
+	}
+}
