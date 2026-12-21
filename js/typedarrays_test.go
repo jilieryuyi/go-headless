@@ -977,6 +977,22 @@ func TestDataViewConstructorBoundsAvoidIntegerOverflow(t *testing.T) {
 		}
 		if (!threw) throw new Error("oversized DataView offset must throw RangeError");
 
+		threw = false;
+		try {
+			new Uint32Array(buffer, 0, Number.MAX_SAFE_INTEGER);
+		} catch (e) {
+			threw = e instanceof RangeError;
+		}
+		if (!threw) throw new Error("oversized TypedArray length must throw RangeError");
+
+		threw = false;
+		try {
+			new Uint32Array(buffer, Number.MAX_SAFE_INTEGER);
+		} catch (e) {
+			threw = e instanceof RangeError;
+		}
+		if (!threw) throw new Error("oversized TypedArray offset must throw RangeError");
+
 		var exact = new DataView(buffer, 4, 0);
 		if (exact.byteLength !== 0 || exact.byteOffset !== 4) {
 			throw new Error("zero-length DataView at end of buffer was rejected");
