@@ -9672,11 +9672,12 @@ Async workers previously allocated a completion ID with an atomic increment and 
 - [x] Keep `enqueueHostCompletion` for callers/tests that intentionally supply stable IDs (including duplicate-delivery coverage).
 - [x] Switch async script fetch completion delivery to the ordered-ID API.
 - [x] Add `TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder` with 48 concurrent producers and a blocked owner; assert FIFO queue IDs are exactly increasing and no producer fails.
+- [x] Make the ordered-ID regression release its blocked owner on every assertion/failure path.
 - [ ] Run focused completion lifecycle, concurrent duplicate, queue-saturation, async scheduling, and cancellation regressions.
 - [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 
-Commits: `57544b7acfb1`, `8ba890e80efe`, `1ff959101d78`.
+Commits: `57544b7acfb1`, `8ba890e80efe`, `1ff959101d78`, `406c8852ca4b`.
 
 ## Next increments
 
