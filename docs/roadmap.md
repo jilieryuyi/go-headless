@@ -10602,3 +10602,13 @@ Implementation: 7c83c488f2f780f8e203b59e8d90a9ae4cf7979e; regression: 865c427b78
 - [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
 
 Test: 24efe8b0c0e537cc18b1051a3ddf04b569ef3dda. Existing implementation unchanged.
+
+## Stage 894 — Unknown runtime-negative constructors
+
+**Status: regression committed; CI pending.**
+
+- [x] Cover missing, undefined and empty expected constructor names; none may satisfy a runtime-negative expectation.
+- [x] Reuse js/test262_executor_test.go.
+- [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
+
+Test: 6afe9b719193b9b16178341911bebd69bce865df. Existing implementation unchanged.
