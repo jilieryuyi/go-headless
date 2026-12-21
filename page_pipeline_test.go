@@ -2408,11 +2408,11 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 			mu.Unlock()
 			switch execution.Record.SourceURL.Path {
 			case "/async.js":
-				execution.Source = `order.push("async-first")`
+				execution.Source = `order.push("async-first"); Promise.resolve().then(function() { order.push("async-microtask"); })`
 			case "/async-later.js":
 				execution.Source = `order.push("async-second")`
 			case "/defer.js":
-				execution.Source = `order.push("defer")`
+				execution.Source = `if (order.join("|") !== "async-first|async-microtask|async-second") throw new Error("async microtasks must drain before defer execution"); order.push("defer")`
 			}
 			return (gojaScriptExecutor{}).Execute(ctx, execution)
 		}),
@@ -2449,7 +2449,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
-	if got, want := value.(string), "async-first|async-second|defer|DOMContentLoaded"; got != want {
+	if got, want := value.(string), "async-first|async-microtask|async-second|defer|DOMContentLoaded"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
 }
