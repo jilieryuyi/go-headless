@@ -902,6 +902,10 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 		if (target.toReversed().join(",") !== "9,8,7,1") throw new Error("toReversed failed");
 		if (target.with(0, 6).join(",") !== "6,7,8,9") throw new Error("with failed");
 		if (target.reduce((sum, v) => sum + v, 0) !== 25) throw new Error("reduce failed");
+		var overlapping = new Uint8Array(sharedBuffer);
+		overlapping.set(overlapping.subarray(0, 3), 1);
+		if (overlapping.join(",") !== "1,1,7,8") throw new Error("overlapping shared set: " + overlapping);
+		target.set([1, 7, 8, 9]);
 		var conversions = 0;
 		fillTarget.fill({ valueOf() { conversions++; return 6; } });
 		if (conversions !== 1 || fillTarget[0] !== 6) throw new Error("fill conversion count: " + conversions);
