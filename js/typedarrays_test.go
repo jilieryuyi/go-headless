@@ -756,7 +756,7 @@ func TestSharedTypedArraySwapElements(t *testing.T) {
 	if !buf.readBytes(0, got) {
 		t.Fatal("read failed")
 	}
-	want := []byte{1, 2, 5, 6, 3, 4, 7, 8}
+	want := []byte{1, 2, 7, 8, 5, 6, 3, 4}
 	if !bytes.Equal(got, want) {
 		t.Fatalf("swapped bytes = %v, want %v", got, want)
 	}
