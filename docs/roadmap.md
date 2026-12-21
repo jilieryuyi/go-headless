@@ -11105,3 +11105,20 @@ Correction commit: `cb10d312cb01732c17a6190c2f509a5292a4a82e`.
 - [ ] Investigate safe implementation semantics and lifecycle requirements for the missing APIs before adding them.
 
 Inventory: `docs/development/939-stage-test262-host-api-coverage-inventory.md`.
+
+
+## Stage 940 — Implement Test262 $262.detachArrayBuffer
+
+**Status: implementation and regression tests committed; exact-head CI pending.**
+
+- [x] Reuse the existing `ArrayBuffer.Detach()` engine primitive.
+- [x] Install `$262.detachArrayBuffer(buffer)` on each Test262 host object.
+- [x] Reject missing and non-ArrayBuffer arguments with TypeError.
+- [x] Test detached ArrayBuffer and TypedArray view observability, plus repeated detachment.
+- [x] Keep tests in the existing `js/test262_host_test.go`.
+- [x] Update the Stage 939 Host API inventory.
+- [ ] Run focused host tests, full Go tests, vet, and exact-head three-platform CI.
+
+Implementation: `cc5a85815a64f33b6c74c189e483ce7929b7f61a`.
+Tests: `19cb7f81d7d4999e82848e9c6e9fcbbb2e0fef74`.
+Fixture correction: `0ac9326dbe8a2c9f182002689b3b5b2fea005fc3`.
