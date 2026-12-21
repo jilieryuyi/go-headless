@@ -415,8 +415,8 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 
 func TestNavigateContinuesAfterParserBlockingScriptFailures(t *testing.T) {
 	const html = `<!doctype html><html><head>
-<script src="/missing.js"></script>
-<script>window.failedScriptStarted = true; throw new Error("parser script failed");</script>
+<script src="/missing.js" onerror="window.externalParserScriptError = true"></script>
+<script onerror="window.inlineParserScriptError = true">window.failedScriptStarted = true; throw new Error("parser script failed");</script>
 <script>
 window.laterParserScriptRan = true;
 document.addEventListener("DOMContentLoaded", function() { window.dclAfterParserFailure = true; });
@@ -434,7 +434,7 @@ window.addEventListener("load", function() { window.loadAfterParserFailure = tru
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate should recover from one parser-blocking script exception: %v", err)
 	}
-	for _, name := range []string{"failedScriptStarted", "laterParserScriptRan", "dclAfterParserFailure", "loadAfterParserFailure"} {
+	for _, name := range []string{"externalParserScriptError", "inlineParserScriptError", "failedScriptStarted", "laterParserScriptRan", "dclAfterParserFailure", "loadAfterParserFailure"} {
 		value, err := page.Eval(context.Background(), "Boolean(window."+name+")")
 		if err != nil { t.Fatalf("evaluate %s: %v", name, err) }
 		if value != true { t.Errorf("window.%s = %v, want true", name, value) }
