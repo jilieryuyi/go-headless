@@ -262,6 +262,7 @@ const maxConcurrentSubresourceFetches = 4
 type resourceFetchResult struct {
 	response *ResourceResponse
 	err error
+	consumed int64
 }
 
 // fetchResourceBatch fetches independent resources concurrently only when the
@@ -306,6 +307,7 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 				// order, so aggregate-limit outcomes remain deterministic.
 				resourceBudget := NewResourceBudget(maxBytes)
 				results[i].response, results[i].err = fetcher.Fetch(ctx, requests[i], maxBytes, resourceBudget)
+				results[i].consumed = resourceBudget.Used()
 				if results[i].err != nil {
 					results[i].response = nil
 				}
@@ -315,25 +317,21 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 	wg.Wait()
 	for i := range results {
 		result := &results[i]
-		if result.err != nil && errors.Is(result.err, context.Canceled) {
-			continue
-		}
-		consumed := int64(0)
+		consumed := result.consumed
 		if result.response != nil {
-			consumed = int64(len(result.response.Body))
-			if consumed > maxBytes {
+			bodyBytes := int64(len(result.response.Body))
+			if bodyBytes > maxBytes {
 				result.response = nil
-				result.err = fmt.Errorf("goheadless: resource batch item exceeds %d byte resource limit", maxBytes)
-				continue
+				if result.err == nil {
+					result.err = fmt.Errorf("goheadless: resource batch item exceeds %d byte resource limit", maxBytes)
+				}
+			} else {
+				// Also account the returned body length for custom fetchers that
+				// expose complete snapshots without streaming Reserve calls.
+				consumed = max(consumed, bodyBytes)
 			}
 		}
-		// ResourceFetcher implementations account streamed chunks in the
-		// per-resource budget. Also account the returned body length for custom
-		// fetchers that only expose complete response snapshots.
-		if result.response != nil {
-			consumed = max(consumed, int64(len(result.response.Body)))
-		}
-		if !budget.Reserve(consumed) {
+		if !budget.Reserve(consumed) && result.err == nil {
 			result.response = nil
 			result.err = errors.New("goheadless: navigation resource byte budget exceeded")
 		}
