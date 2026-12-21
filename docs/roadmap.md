@@ -12670,3 +12670,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Preserve the existing navigation-wide child budget and the stricter remaining-source limit passed to required fetchers; no relaxation of the aggregate inline/external script ceiling.
 - [ ] Verify exact-head CGO-disabled tests, race, vet, and Ubuntu/macOS/Windows CI; repair any additional failures and continue.
 - Fix commit: `1f9f20ef5c7eb996968af7c974e8c3f4754e0834`. Exact-head Actions run `50782005385` is queued; no passing result is claimed.
+
+
+## Stage 1011 — Shared async/required script source-budget interleavings (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; EXECUTION/CI VALIDATION PENDING**
+
+- [x] Cover the inverse ordering of the existing async-first budget test: a fast defer resource reserves the shared navigation budget before slower concurrent async scripts complete.
+- [x] Assert aggregate resource-budget exhaustion remains navigation-fatal, the already completed defer resource remains committed, committed script bytes never exceed the configured total, and fetch workers are joined.
+- [x] Keep the regression in the existing `page_pipeline_test.go`; do not create a new test file.
+- [ ] Run the focused regression repeatedly, full CGO-disabled tests, race, vet, and exact-head Ubuntu/macOS/Windows CI; repair failures and continue to the next scheduler boundary.
+- Test commit: `a110e076e9cc35c7cbbb4e0e76a50dc88da96e4c`.
+- [ ] Stage 1011 remaining: audit the async/required fetch boundary for additional deterministic completion-order and cancellation interleavings before marking the stage complete.
