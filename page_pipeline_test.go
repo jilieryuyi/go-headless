@@ -4908,3 +4908,37 @@ func TestDOMAbortSignalAlreadyAbortedAndDuplicateRegistration(t *testing.T) {
 		t.Fatalf("duplicateSignalCalls = %d, want 1", got)
 	}
 }
+
+func TestDOMEventSignalSynchronousAbortDuringRegistration(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		globalThis.syncSignalCalls = 0;
+		globalThis.syncSignalCleanupCalls = 0;
+		const synchronousSignal = {
+			aborted: false,
+			addEventListener(type, callback) {
+				if (type === "abort") callback();
+			},
+			removeEventListener(type, callback) {
+				if (type === "abort") syncSignalCleanupCalls++;
+			}
+		};
+		target.addEventListener("sync-abort-registration", () => syncSignalCalls++, {
+			signal: synchronousSignal
+		});
+		target.dispatchEvent(new Event("sync-abort-registration"));
+	`); err != nil {
+		t.Fatalf("register listener with synchronously aborting signal: %v", err)
+	}
+	if got := runtime.Get("syncSignalCalls").ToInteger(); got != 0 {
+		t.Fatalf("syncSignalCalls = %d, want 0", got)
+	}
+	if got := runtime.Get("syncSignalCleanupCalls").ToInteger(); got != 1 {
+		t.Fatalf("syncSignalCleanupCalls = %d, want 1", got)
+	}
+}
