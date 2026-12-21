@@ -1,0 +1,105 @@
+# Stage 966 — Page loading pipeline foundation
+
+## Goal
+
+Establish a page-owned loading pipeline before expanding individual browser features. Navigation, HTML parsing, resource discovery, fetching, CSS processing, script scheduling/execution, style calculation, layout, and eventual painting must be separate stages with explicit inputs, outputs, ownership, cancellation, and failure behavior.
+
+This stage is an architectural foundation, not a claim of full browser conformance. Existing behavior must remain compatible while the pipeline is introduced incrementally.
+
+## Current baseline
+
+- `Page.Navigate` currently owns URL validation, request construction, HTTP fetch and bounded buffering, request callbacks, HTML parsing, candidate JavaScript runtime creation, classic script execution, and atomic document/runtime commit.
+- External classic scripts are fetched by the current script path and executed after the whole HTML document has been parsed. Parser-blocking, `async`, `defer`, and module semantics are not implemented.
+- CSS computation currently collects embedded `<style>` rules and inline `style` attributes. External `<link rel="stylesheet">` resources are not loaded.
+- The page has a navigation generation/cancellation guard and commits a candidate document/runtime only after script execution succeeds. Preserve this transactional behavior.
+
+## Target pipeline
+
+```text
+Browser
+  └─ Page / BrowsingContext
+       └─ Navigation (generation + context + candidate state)
+            1. Validate URL and create navigation request
+            2. Fetch and bound the main response
+            3. Parse HTML into candidate DOM
+            4. Discover resource references from DOM
+            5. Resolve and schedule resource requests
+                 ├─ Stylesheet -> fetch -> CSS parse -> stylesheet model
+                 ├─ Classic script -> fetch -> script queue -> JS executor hook
+                 ├─ Image / font / media -> typed resource result (initially no-op)
+                 └─ Unsupported resource -> explicit unsupported/ignored result
+            6. Coordinate DOM, stylesheet and script lifecycle
+            7. Compute styles -> layout
+            8. Commit candidate page state
+            9. Dispatch lifecycle notifications
+           10. [future] display list -> paint -> encode
+```
+
+## Contracts and invariants
+
+- A navigation owns its candidate DOM, resource set, script queue, and cancellation context. A failed or superseded candidate must not mutate the currently committed page.
+- A page owns its active document, runtime, stylesheets, and resource metadata. A new successful navigation replaces these together.
+- Every resource has a stable request URL, resolved URL, resource kind, initiator, discovery order, fetch state, response metadata, and bounded body/error result.
+- Resource fetching is centralized. Navigation HTML, stylesheets, scripts, images, and future fonts must share request policy, redirect handling, request observation, cancellation, byte limits, and URL/security checks.
+- Resource discovery is separate from resource fetching; fetching is separate from parsing/decoding; parsing is separate from application to DOM/style/runtime state.
+- CSS parsing must consume a stylesheet resource result and produce a stylesheet model. It must not perform network I/O.
+- Script scheduling must produce an ordered execution plan. Script execution is behind a page-owned executor/runtime interface; resource discovery and download must not depend on Goja-specific types.
+- The initial JavaScript executor may preserve current supported behavior. The interface must allow parser-blocking, deferred, async, and module policies to be added without rewriting navigation or the network layer.
+- All queues and resource bodies are bounded. Context cancellation and navigation-generation checks apply between stages and before commit.
+- Keep tests for each module together in existing test files where practical; do not create a new test file for every resource kind.
+
+## Incremental implementation plan
+
+### 966.1 — Pipeline contracts and candidate state
+- Define navigation phase/state and typed resource metadata/result contracts.
+- Separate the navigation candidate from committed Page state.
+- Define narrow interfaces for resource fetching, resource discovery, stylesheet processing, and script execution.
+- Preserve the existing public API and current script behavior.
+- Add transition, cancellation, supersession, and failed-candidate tests in existing page tests.
+
+### 966.2 — Central resource loader
+- Route main-document and external-script requests through one bounded loader.
+- Centralize request callbacks and response snapshots.
+- Add URL resolution against the final response URL, redirect-aware metadata, per-resource byte limits, and total navigation resource budget.
+- Add request deduplication only where semantics permit; do not deduplicate classic script executions.
+
+### 966.3 — Resource discovery and stylesheet loading
+- Discover `link[rel~="stylesheet"]`, classic script elements, and image references from the parsed DOM in document order.
+- Fetch external stylesheets and parse them through the existing CSS parser.
+- Keep stylesheet source order and base URL metadata.
+- Add same-origin-independent tests for relative URLs, redirects, failures, MIME/rel filtering, and cascade order. Security policy must be explicit and configurable before untrusted network use.
+
+### 966.4 — Script scheduling boundary
+- Introduce an executor interface and script execution records.
+- Preserve current classic-script behavior as the first implementation.
+- Add scheduling metadata for parser-inserted, async, defer, and module scripts, initially reporting unsupported modes rather than silently pretending to implement them.
+- Later implement parser-time execution, defer ordering, async completion, modules, and event-loop jobs as separate increments.
+
+### 966.5 — Page lifecycle coordination
+- Define and test the intended milestones: navigation response, DOM parsed, resources settled, DOMContentLoaded, load, and navigation committed.
+- Keep the existing `OnLoad` contract stable until a deliberate public API change is documented.
+- Dispatch callbacks outside page/runtime locks and guard callbacks against stale navigation generations.
+
+### 966.6 — Style/layout integration
+- Bind fetched stylesheet models to the candidate document.
+- Make style computation consume the candidate's complete stylesheet list rather than walking only embedded style tags.
+- Recompute styles/layout after relevant DOM/resource changes in later stages.
+
+### 966.7 — Paint and output
+- Add display-list and paint interfaces only after DOM, resource, style, and layout stages have stable contracts.
+- Implement deterministic software rasterization and output encoding behind those interfaces.
+
+## Acceptance criteria
+
+- Existing public navigation, DOM, CSS subset, and Eval behavior remains intact.
+- The current active page remains unchanged after any pre-commit failure or superseded navigation.
+- All network resources use a shared bounded/cancellable loading path.
+- Resource discovery and script execution are independently testable.
+- JavaScript execution is replaceable behind an interface and is not embedded in the network/resource loader.
+- External stylesheet URLs are resolved against the final document URL and preserve document order.
+- Unsupported script modes are explicit and observable.
+- `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...` pass on Linux, macOS, and Windows for the exact commit before this stage is marked complete.
+
+## Out of scope for this stage
+
+Full HTML parser-time script execution, async/defer scheduling, module graph loading, timers/event loop, complete CSSOM, image decoding, font shaping, layout conformance, rasterization, browser security sandboxing, and full browser automation. These follow after the pipeline contracts are stable.
