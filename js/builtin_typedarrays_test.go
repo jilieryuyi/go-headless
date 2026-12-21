@@ -1918,3 +1918,56 @@ func TestSharedByteStoreNotifyCountPreservesFIFO(t *testing.T) {
 		t.Fatalf("remaining waiter count = %d, want 0", got)
 	}
 }
+
+
+func TestSharedByteStoreWaiterNotifyTimeoutArbitration(t *testing.T) {
+	t.Run("notify wins", func(t *testing.T) {
+		store, err := newSharedByteStore(4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0)
+		if !ok || !equal {
+			t.Fatalf("register waiter: equal=%v ok=%v", equal, ok)
+		}
+		if got := store.notifyAt(0, 4, 1); got != 1 {
+			t.Fatalf("notify count = %d, want 1", got)
+		}
+		if store.removeWaiter(0, 4, waiter) {
+			t.Fatal("timeout removal succeeded after notify had claimed the waiter")
+		}
+		select {
+		case <-waiter.ready:
+		default:
+			t.Fatal("notify claimed waiter without closing its ready channel")
+		}
+		if got := store.waiterCountAt(0, 4); got != 0 {
+			t.Fatalf("waiter count after notify = %d, want 0", got)
+		}
+	})
+
+	t.Run("timeout wins", func(t *testing.T) {
+		store, err := newSharedByteStore(4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		waiter, equal, ok := store.waitAt(0, 4, bool(nativeEndian), 0)
+		if !ok || !equal {
+			t.Fatalf("register waiter: equal=%v ok=%v", equal, ok)
+		}
+		if !store.removeWaiter(0, 4, waiter) {
+			t.Fatal("timeout failed to remove registered waiter")
+		}
+		if got := store.notifyAt(0, 4, 1); got != 0 {
+			t.Fatalf("notify count after timeout = %d, want 0", got)
+		}
+		select {
+		case <-waiter.ready:
+			t.Fatal("timed-out waiter was subsequently notified")
+		default:
+		}
+		if got := store.waiterCountAt(0, 4); got != 0 {
+			t.Fatalf("waiter count after timeout = %d, want 0", got)
+		}
+	})
+}
