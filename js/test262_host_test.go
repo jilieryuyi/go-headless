@@ -47,6 +47,18 @@ func TestTest262HostEvalScriptRequiresString(t *testing.T) {
 	}
 }
 
+func TestTest262HostGC(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		typeof $262.gc === "function" &&
+		$262.gc() === undefined &&
+		$262.gc() === undefined
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("$262.gc must trigger host garbage collection and return undefined: value=%v err=%v", got, err)
+	}
+}
+
 func TestTest262HostDetachArrayBuffer(t *testing.T) {
 	r := newTest262HostRuntime(t)
 	got, err := r.RunString(`

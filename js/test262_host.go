@@ -2,6 +2,7 @@ package goja
 
 import (
 	"fmt"
+	stdruntime "runtime"
 
 	"github.com/jilieryuyi/go-headless/js/unistring"
 )
@@ -40,6 +41,11 @@ func installTest262Host(r *Runtime) error {
 		return _undefined
 	}, unistring.NewFromString("detachArrayBuffer"), 1)
 	host.self.setOwnStr(unistring.NewFromString("detachArrayBuffer"), detachArrayBuffer, true)
+	gc := r.newNativeFunc(func(FunctionCall) Value {
+		stdruntime.GC()
+		return _undefined
+	}, unistring.NewFromString("gc"), 0)
+	host.self.setOwnStr(unistring.NewFromString("gc"), gc, true)
 	return r.Set("$262", host)
 }
 
