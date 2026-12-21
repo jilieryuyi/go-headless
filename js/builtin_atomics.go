@@ -83,6 +83,13 @@ func atomicsRawValue(ta *typedArrayObject, raw uint64) Value {
 	}
 }
 
+func (r *Runtime) revalidateAtomicsAccess(ta *typedArrayObject, index int) {
+	ta.viewedArrayBuf.ensureNotDetached(true)
+	if index >= ta.length || !ta.isValidIntegerIndex(index) {
+		panic(r.newError(r.getRangeError(), "Atomics index is out of range"))
+	}
+}
+
 func (r *Runtime) atomics_load(call FunctionCall) Value {
 	ta, index := r.validateAtomicsArgs(call)
 	if ta.viewedArrayBuf.sharedData != nil {
@@ -94,6 +101,7 @@ func (r *Runtime) atomics_load(call FunctionCall) Value {
 func (r *Runtime) atomics_store(call FunctionCall) Value {
 	ta, index := r.validateAtomicsArgs(call)
 	raw := ta.typedArray.toRaw(call.Argument(2))
+	r.revalidateAtomicsAccess(ta, index)
 	if ta.viewedArrayBuf.sharedData != nil {
 		ta.setSharedRawElement(index, raw)
 	} else {
@@ -122,6 +130,7 @@ func (r *Runtime) atomicsRMW(call FunctionCall, kind atomicRMWKind) Value {
 		expected = value
 		replacement = ta.typedArray.toRaw(call.Argument(3))
 	}
+	r.revalidateAtomicsAccess(ta, index)
 	offset := (ta.offset + index) * ta.elemSize
 	mask := ^uint64(0)
 	if ta.elemSize < 8 {
