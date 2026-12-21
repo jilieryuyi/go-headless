@@ -148,6 +148,7 @@ func TestResourceHTTPResponseSnapshotUsesCanonicalResourceFields(t *testing.T) {
 
 	snapshot := resourceHTTPResponseSnapshot(resource)
 	if snapshot.StatusCode != http.StatusCreated { t.Errorf("status = %d, want %d", snapshot.StatusCode, http.StatusCreated) }
+	if snapshot.Status != "201 Created" { t.Errorf("status text = %q, want %q", snapshot.Status, "201 Created") }
 	if got := snapshot.Header.Get("X-Source"); got != "canonical" { t.Errorf("header = %q, want canonical", got) }
 	if snapshot.Request == nil || snapshot.Request.URL == nil || snapshot.Request.URL.String() != finalURL.String() {
 		t.Errorf("response request URL = %#v, want %s", snapshot.Request, finalURL)
