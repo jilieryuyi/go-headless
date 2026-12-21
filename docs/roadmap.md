@@ -997,7 +997,6 @@ Stage 146 uncovered and fixed an escaped attribute-name normalization defect in 
 ### Stage 146 — CSS attribute-selector boundary audit
 
 <badge color="warning">IMPLEMENTED — FUZZ PENDING</badge>
-
 - [x] Regression tests for operators, empty values, flags, escapes, malformed selectors.
 - [x] Fix escaped closing-bracket attribute-name normalization in `css.go`.
 - [x] Cross-platform test/vet passed on Ubuntu, macOS, Windows: [run 50245366559](https://github.com/jilieryuyi/go-headless/actions/runs/50245366559).
@@ -1998,7 +1997,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 
 ### Stage 218 — Element-scoped selector queries
-
 **Status: IN PROGRESS**
 
 - [x] Audit existing selector-chain matching and traversal.
@@ -2997,7 +2995,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Include eligible invalid controls as positive aggregate-invalid controls.
 - [ ] Exact-head CI and local Go tests/vet remain pending; continue with Stage 309 independently.
 - Detailed record: [308-stage-2-css-datalist-barred-aggregate-validity.md](development/308-stage-2-css-datalist-barred-aggregate-validity.md).
-
 ### Stage 309 — Fieldset aggregate intrinsic input constraints
 **Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING**
 - [x] Cover numeric step mismatch, malformed email, and malformed URL controls in a fieldset aggregate.
@@ -3997,8 +3994,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
 - [x] Audit the dependency scanner/resolver contract and identify fallback-only dependency edges as the next integration boundary.
-- [x] Add `TestCSSCustomPropertyCycleGraphIncludesFallbackOnlyEdges` and `TestCSSFallbackOnlyCustomPropertyCycleAllowsOuterUseSiteRecovery` in root `css_test.go` (`ad48c34`).
-- [x] No resolver/graph implementation defect was demonstrated; `css.go` remains unchanged.
+- [x] Add `TestCSSCustomPropertyCycleGraphIncludesFallbackOnlyEdges` and `TestCSSFallbackOnlyCustomPropertyCycleAllowsOuterUseSiteRecovery` in root `css_test.go` (`ad48c34`).- [x] No resolver/graph implementation defect was demonstrated; `css.go` remains unchanged.
 - [ ] Go CI [50420297264](https://github.com/jilieryuyi/go-headless/actions/runs/50420297264) and CSS fuzz [50420297131](https://github.com/jilieryuyi/go-headless/actions/runs/50420297131) are queued; local tests/vet have not been run. CI does not block Stage 408.
 - Detailed record: [407-stage-2-css-var-fallback-dependency-cycle-integration.md](development/407-stage-2-css-var-fallback-dependency-cycle-integration.md).
 
@@ -4997,8 +4993,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 - [x] Defer property-specific grammar validation when a structurally valid declaration contains a real `var()` function.
 - [x] Preserve eager validation for declarations without `var()`.
-- [x] Add a colocated parser regression in root `css_test.go`.
-- [x] Defer grammar validation until substitution, then apply CSS unset behavior to longhands controlled by invalid shorthand candidates while preserving cascade metadata.
+- [x] Add a colocated parser regression in root `css_test.go`.- [x] Defer grammar validation until substitution, then apply CSS unset behavior to longhands controlled by invalid shorthand candidates while preserving cascade metadata.
 - [x] Allow authored single CSS-wide keywords and reject mixed CSS-wide components.
 - [x] Model initial background-color as transparent and repair colocated shorthand fixtures.
 - [ ] Latest Go [50438402461](https://github.com/jilieryuyi/go-headless/actions/runs/50438402461) and CSS Fuzz [50438402412](https://github.com/jilieryuyi/go-headless/actions/runs/50438402412) pending.
@@ -5999,7 +5994,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Continue Stage 572 regardless of CI queue/failure.
 - Detailed record: [571-stage-2-css-has-comment-forgiving-recovery.md](development/571-stage-2-css-has-comment-forgiving-recovery.md).
 
-
 ### CI update — Stage 571
 - Go [50449734877](https://github.com/jilieryuyi/go-headless/actions/runs/50449734877): queued.
 - CSS relative-selector Fuzz [50449734907](https://github.com/jilieryuyi/go-headless/actions/runs/50449734907): queued.
@@ -6997,8 +6991,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 
 ## Recent CSS selector progress — Stage 637
 
-- [x] Added namespace-aware first/last/only-of-type structural pseudo-class coverage.
-- [x] Covered interleaved HTML, SVG, and MathML elements sharing the same local name.
+- [x] Added namespace-aware first/last/only-of-type structural pseudo-class coverage.- [x] Covered interleaved HTML, SVG, and MathML elements sharing the same local name.
 - [x] Asserted matching, specificity, serialization round-trip, and computed styles.
 - [x] Go tests and `go vet` passed on Ubuntu, Windows, and macOS for cumulative commit `fd2487d9`.
 - [ ] CSS relative-selector fuzz pending.
@@ -7997,8 +7990,7 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [ ] Exact-head Go/fuzz outcomes pending.
 
 
-## Stage 690 — :where(:not(:has())) zero-specificity boundary
-- [ ] Cover :where(:not(:has(> ...))) with matching and non-matching relative descendants.
+## Stage 690 — :where(:not(:has())) zero-specificity boundary- [ ] Cover :where(:not(:has(> ...))) with matching and non-matching relative descendants.
 - [ ] Verify the full :not(:has()) expression contributes zero specificity when nested inside :where().
 - [ ] Assert positive/negative matching, cascade precedence against a simple type/class selector, and serialization round-trip.
 - [ ] Keep tests in root css_test.go and record exact-head Go/fuzz outcomes independently.
@@ -8996,7 +8988,6 @@ Latest coverage: direct and nested escaped-ID specificity plus nested `:where()`
 - [x] Add colocated tests for JS-created nodes, DOM changes and OnLoad ordering.
 - [x] Update docs. [ ] Verify CGO-disabled builds; latest code head `ad1fe21ce8d887942981ff296dfb938f5a865a7c` Actions run [50502829161](https://github.com/jilieryuyi/go-headless/actions/runs/50502829161) queued.
 - Detailed plan: [771-stage-javascript-dom-node-construction.md](development/771-stage-javascript-dom-node-construction.md).
-
 
 ## Stage 772 — Request hook redirect pairing
 
@@ -9997,8 +9988,7 @@ Detailed record: [Stage 833 — JavaScript Runtime interruption and recovery](de
 **Status: lifecycle regression test committed; local execution and CI verification pending**
 
 - [x] Audit Page, Runtime, bridge creation and navigation commit boundaries.
-- [x] Confirm successful navigation allocates a new Runtime and bridge; failed navigation preserves the active triplet (existing regression coverage).
-- [x] Add a regression test that retains the old Document across navigation, mutates it, and proves active-page OnChange observers are not notified.
+- [x] Confirm successful navigation allocates a new Runtime and bridge; failed navigation preserves the active triplet (existing regression coverage).- [x] Add a regression test that retains the old Document across navigation, mutates it, and proves active-page OnChange observers are not notified.
 - [x] Assert detached-document mutation cannot alter the new active document.
 - [x] Assert active document mutations still notify normally after replacement.
 - [ ] Run focused lifecycle tests and full test/vet/CGO-disabled/race validation; record exact-head CI separately.
@@ -10784,3 +10774,14 @@ Implementation: 0f66fe0917dabda2ec279a1b50c2f83b9a0bdec1; tests: 7a24dabcd012c81
 - [ ] Verify exact-head CI across the configured matrix.
 
 Implementation: 2d8a2f3c70383d10364b55b690581db10a993cff; test: 4927c5cdd6f387760edf88ffada0fd2cf8d7c037.
+
+## Stage 911 — Validate Test262 requirement identifiers
+
+**Status: implementation and colocated regression tests committed; exact-head CI pending.**
+
+- [x] Reject empty/whitespace-only feature, flag, and harness-include names in Test262 frontmatter.
+- [x] Reject surrounding whitespace in requirement identifiers so capability and include lookups use canonical metadata values.
+- [x] Add parser regressions to the existing `js/test262_metadata_test.go`; no new test file.
+- [ ] Verify exact-head tests and vet across Ubuntu, macOS, and Windows; fix failures without stopping subsequent development.
+
+Implementation: 82131cffa3d7fbcb83d1db1bf33d6a650c486b2e; tests: 1de6757e5b4c73917af8db00985a483af9240e88.
