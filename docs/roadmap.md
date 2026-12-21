@@ -10388,3 +10388,13 @@ The built-in exact-constructor `assert.throws` now reports primitive throws, dis
 Exact-head Actions [50695039614](https://github.com/jilieryuyi/go-headless/actions/runs/50695039614) is queued for `ec5154a765aa64b101b7770bb5ff7cb2cde8ac19`; local Go test/race/vet execution was unavailable. CI remains non-blocking.
 
 Detailed plan: [Stage 871](development/871-stage-test262-throws-diagnostics.md).
+
+## Stage 872 — Test262 thrown objects with missing constructors
+
+**Status: implementation and regression tests committed; exact-head CI pending.**
+
+- [x] Avoid a secondary TypeError when assert.throws receives an object with a null or missing constructor.
+- [x] Add colocated regression cases for null-prototype objects and null constructors.
+- [ ] Verify exact-head test and vet results on Ubuntu, macOS and Windows.
+
+Implementation: 61b35cee7156d5e8fb898f189ec5c03ee244ca54; tests: 9c322a47a367df5055a2e2422a271c72abe8e806. CI remains non-blocking; investigate failures and continue development.
