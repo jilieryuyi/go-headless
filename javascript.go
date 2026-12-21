@@ -450,6 +450,13 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	for _, script := range plan.async { if script.src != "" { asyncExternal = append(asyncExternal, script) } }
 	type asyncResult struct { completed []completedScriptFetch; err error }
 	var asyncDone chan asyncResult
+	asyncReceived := false
+	defer func() {
+		if asyncDone != nil && !asyncReceived {
+			cancel()
+			<-asyncDone // The fetch coordinator joins every worker before returning.
+		}
+	}()
 	if len(asyncExternal) > 0 {
 		if fetcher, ok := p.pipeline.fetcher.(ConcurrentResourceFetcher); ok && fetcher.SupportsConcurrentFetch() {
 			asyncDone = make(chan asyncResult, 1)
@@ -474,12 +481,20 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 
 	if asyncDone != nil {
 		result := <-asyncDone
+		asyncReceived = true
 		if result.err != nil { return nil, nil, fmt.Errorf("goheadless: load async scripts: %w", result.err) }
 		for index, completed := range result.completed {
 			source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
 			if err != nil { return nil, nil, fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err) }
 			resolved := completed.fetched.finalURL
 			if err := execute(completed.script, source, sourceURL, resolved, index); err != nil { return nil, nil, err }
+		}
+		// Inline scripts carrying async do not need a network fetch.
+		for index, script := range plan.async {
+			if script.src != "" { continue }
+			sourceURL := ""
+			if baseURL != nil { sourceURL = baseURL.String() }
+			if err := execute(script, script.code, sourceURL, nil, index); err != nil { return nil, nil, err }
 		}
 	} else {
 		// Legacy custom fetchers retain deterministic sequential behavior.
