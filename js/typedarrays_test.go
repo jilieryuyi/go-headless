@@ -888,6 +888,13 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 		if (sliced.join(",") !== "7,8") throw new Error("slice: " + sliced);
 		var sorted = target.toSorted((a, b) => b - a);
 		if (sorted.join(",") !== "9,8,7,1") throw new Error("toSorted: " + sorted);
+		var sharedBuffer = target.buffer;
+		if (sharedBuffer.byteLength !== 4) throw new Error("shared ArrayBuffer byteLength");
+		var slicedBuffer = sharedBuffer.slice(1, 3);
+		if (new Uint8Array(slicedBuffer).join(",") !== "7,8") throw new Error("ArrayBuffer slice");
+		if (new Uint8Array(sharedBuffer, 1, 2).join(",") !== "7,8") throw new Error("TypedArray from shared buffer");
+		var dataView = new DataView(sharedBuffer);
+		if (dataView.getUint8(2) !== 8) throw new Error("DataView from shared buffer");
 		if (!target.every((v) => v > 0)) throw new Error("every failed");
 		if (target.at(-1) !== 9) throw new Error("at failed");
 		if (target.map((v) => v + 1).join(",") !== "2,8,9,10") throw new Error("map failed");
