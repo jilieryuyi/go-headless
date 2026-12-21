@@ -1016,61 +1016,68 @@ func (r *Runtime) typedArrayProto_reverse(call FunctionCall) Value {
 
 func (r *Runtime) typedArrayProto_set(call FunctionCall) Value {
 	if ta, ok := r.toObject(call.This).self.(*typedArrayObject); ok {
-		srcObj := call.Argument(0).ToObject(r)
 		targetOffset := toIntStrict(call.Argument(1).ToInteger())
 		if targetOffset < 0 {
 			panic(r.newError(r.getRangeError(), "offset should be >= 0"))
 		}
+		source := call.Argument(0)
+		if sourceObj, ok := source.(*Object); ok {
+			if src, isTypedArray := sourceObj.self.(*typedArrayObject); isTypedArray {
+				ta.viewedArrayBuf.ensureNotDetached(true)
+				targetLen := ta.length
+				src.viewedArrayBuf.ensureNotDetached(true)
+				srcLen := src.length
+				if x := srcLen + targetOffset; x < 0 || x > targetLen {
+					panic(r.newError(r.getRangeError(), "Source is too large"))
+				}
+				if src.viewedArrayBuf.sharedData != nil || ta.viewedArrayBuf.sharedData != nil {
+					checkTypedArrayMixBigInt(src.defaultCtor, ta.defaultCtor)
+					values := make([]Value, srcLen)
+					for i := range values {
+						values[i] = src._getIdx(i)
+					}
+					for i, value := range values {
+						if ta.viewedArrayBuf.sharedData != nil {
+							ta.setSharedElement(targetOffset+i, value)
+						} else {
+							ta.typedArray.set(ta.offset+targetOffset+i, value)
+						}
+					}
+				} else if src.defaultCtor == ta.defaultCtor {
+					copy(ta.viewedArrayBuf.data[(ta.offset+targetOffset)*ta.elemSize:],
+						src.viewedArrayBuf.data[src.offset*src.elemSize:(src.offset+srcLen)*src.elemSize])
+				} else {
+					checkTypedArrayMixBigInt(src.defaultCtor, ta.defaultCtor)
+					// Snapshot converted source values before writing. This preserves
+					// the source semantics for overlapping views with different element
+					// widths without relying on backing-store pointer ordering.
+					values := make([]Value, srcLen)
+					for i := range values {
+						values[i] = src.typedArray.get(src.offset + i)
+					}
+					dstOffset := ta.offset + targetOffset
+					for i, value := range values {
+						ta.typedArray.set(dstOffset+i, value)
+					}
+				}
+				return _undefined
+			}
+		}
+
 		ta.viewedArrayBuf.ensureNotDetached(true)
 		targetLen := ta.length
-		if src, ok := srcObj.self.(*typedArrayObject); ok {
-			src.viewedArrayBuf.ensureNotDetached(true)
-			srcLen := src.length
-			if x := srcLen + targetOffset; x < 0 || x > targetLen {
-				panic(r.newError(r.getRangeError(), "Source is too large"))
-			}
-			if src.viewedArrayBuf.sharedData != nil || ta.viewedArrayBuf.sharedData != nil {
-				checkTypedArrayMixBigInt(src.defaultCtor, ta.defaultCtor)
-				values := make([]Value, srcLen)
-				for i := range values { values[i] = src._getIdx(i) }
-				for i, value := range values {
-					if ta.viewedArrayBuf.sharedData != nil {
-						ta.setSharedElement(targetOffset+i, value)
-					} else {
-						ta.typedArray.set(ta.offset+targetOffset+i, value)
-					}
-				}
-			} else if src.defaultCtor == ta.defaultCtor {
-				copy(ta.viewedArrayBuf.data[(ta.offset+targetOffset)*ta.elemSize:],
-					src.viewedArrayBuf.data[src.offset*src.elemSize:(src.offset+srcLen)*src.elemSize])
-			} else {
-				checkTypedArrayMixBigInt(src.defaultCtor, ta.defaultCtor)
-				// Snapshot converted source values before writing. This preserves
-				// the source semantics for overlapping views with different element
-				// widths without relying on backing-store pointer ordering.
-				values := make([]Value, srcLen)
-				for i := range values {
-					values[i] = src.typedArray.get(src.offset + i)
-				}
-				dstOffset := ta.offset + targetOffset
-				for i, value := range values {
-					ta.typedArray.set(dstOffset+i, value)
-				}
-			}
-		} else {
-			targetLen := ta.length
-			srcLen := toIntStrict(toLength(srcObj.self.getStr("length", nil)))
-			if x := srcLen + targetOffset; x < 0 || x > targetLen {
-				panic(r.newError(r.getRangeError(), "Source is too large"))
-			}
-			for i := 0; i < srcLen; i++ {
-				val := nilSafe(srcObj.self.getIdx(valueInt(i), nil))
-				if ta.isValidIntegerIndex(targetOffset + i) {
-					if ta.viewedArrayBuf.sharedData != nil {
-						ta.setSharedElement(targetOffset+i, val)
-					} else {
-						ta.typedArray.set(ta.offset+targetOffset+i, val)
-					}
+		srcObj := source.ToObject(r)
+		srcLen := toIntStrict(toLength(srcObj.self.getStr("length", nil)))
+		if x := srcLen + targetOffset; x < 0 || x > targetLen {
+			panic(r.newError(r.getRangeError(), "Source is too large"))
+		}
+		for i := 0; i < srcLen; i++ {
+			val := nilSafe(srcObj.self.getIdx(valueInt(i), nil))
+			if ta.isValidIntegerIndex(targetOffset + i) {
+				if ta.viewedArrayBuf.sharedData != nil {
+					ta.setSharedElement(targetOffset+i, val)
+				} else {
+					ta.typedArray.set(ta.offset+targetOffset+i, val)
 				}
 			}
 		}
