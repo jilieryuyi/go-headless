@@ -19,7 +19,7 @@ Tests remain grouped in `page_pipeline_test.go`:
 
 - Verify handlers see only preceding stylesheets at each pause.
 - Verify external and inline script records are associated with the correct yielded DOM node.
-- Verify async scripts are skipped and parsing resumes through the rest of the document.
+- Verify async scripts are skipped, the callback runs before content after the yielded script is consumed, and parsing resumes through the rest of the document.
 - Verify a handler error stops the session before a later script is dispatched.
 
 ## Remaining integration
