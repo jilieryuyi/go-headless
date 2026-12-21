@@ -41,7 +41,7 @@ func parseTest262Frontmatter(source string) (test262Metadata, string, error) {
 	if err := yaml.Unmarshal([]byte(source[headerStart:end]), &metadata); err != nil {
 		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: decode YAML: %w", err)
 	}
-	if metadata.Negative != nil && (metadata.Negative.Phase == "" || metadata.Negative.Type == "") {
+	if metadata.Negative != nil && (strings.TrimSpace(metadata.Negative.Phase) == "" || strings.TrimSpace(metadata.Negative.Type) == "") {
 		return test262Metadata{}, "", fmt.Errorf("Test262 frontmatter: negative metadata requires phase and type")
 	}
 	body := source[end+len(close):]
