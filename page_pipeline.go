@@ -327,6 +327,10 @@ func (l *HTTPResourceLoader) SupportsConcurrentFetch() bool {
 	return l != nil && l.Client != nil
 }
 
+// errResourceBudgetExceeded distinguishes infrastructure limits from ordinary
+// per-script network failures, which are reported through the script element.
+var errResourceBudgetExceeded = errors.New("goheadless: resource budget exceeded")
+
 // ResourceBudget accounts for bytes within a navigation scope. Child budgets
 // enforce narrower limits while atomically reserving the same bytes from their
 // parent, so concurrent resource classes share the navigation-wide ceiling.
@@ -401,8 +405,8 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		if err := ctx.Err(); err != nil { return nil, err }
 		n, readErr := resp.Body.Read(buffer)
 		if n > 0 {
-			if int64(len(body))+int64(n) > maxBytes { return nil, fmt.Errorf("goheadless: %s exceeds %d byte resource limit", resource.Kind, maxBytes) }
-			if !budget.Reserve(int64(n)) { return nil, errors.New("goheadless: navigation resource byte budget exceeded") }
+			if int64(len(body))+int64(n) > maxBytes { return nil, fmt.Errorf("%w: %s exceeds %d byte resource limit", errResourceBudgetExceeded, resource.Kind, maxBytes) }
+			if !budget.Reserve(int64(n)) { return nil, fmt.Errorf("%w: navigation resource byte budget exceeded", errResourceBudgetExceeded) }
 			body = append(body, buffer[:n]...)
 		}
 		if readErr == io.EOF { break }
