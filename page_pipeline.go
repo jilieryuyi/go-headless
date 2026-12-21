@@ -621,6 +621,11 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 	walk = func(node *xhtml.Node) {
 		if node == nil { return }
 		if node.Type == xhtml.ElementNode {
+			// Template contents are inert: do not discover nested scripts,
+			// stylesheets, images, or other fetchable resources.
+			if node.Namespace == "" && strings.EqualFold(node.Data, "template") {
+				return
+			}
 			tag := strings.ToLower(node.Data)
 			switch tag {
 			case "link":
@@ -686,6 +691,31 @@ func attributeValue(node *xhtml.Node, name string) string {
 	}
 	return ""
 }
+ 
+// isHTMLScriptNode excludes SVG/MathML script elements from HTML script
+// execution and HTML parser-blocking classification.
+func isHTMLScriptNode(node *xhtml.Node) bool {
+	return node != nil && node.Type == xhtml.ElementNode &&
+		strings.EqualFold(node.Data, "script") && node.Namespace == ""
+}
+
+// isInsideHTMLTemplate reports whether a node is in an inert HTML template
+// contents subtree. Template descendants must not trigger resource fetches or
+// execute as part of the containing document's parser lifecycle.
+func isInsideHTMLTemplate(node *xhtml.Node) bool {
+	for ancestor := node; ancestor != nil; ancestor = ancestor.Parent {
+		if ancestor.Type == xhtml.ElementNode && ancestor.Namespace == "" &&
+			strings.EqualFold(ancestor.Data, "template") {
+			return true
+		}
+	}
+	return false
+}
+
+func isExecutableHTMLScriptNode(node *xhtml.Node) bool {
+	return isHTMLScriptNode(node) && !isInsideHTMLTemplate(node)
+}
+
 
 func hasAttribute(node *xhtml.Node, name string) bool {
 	for _, attr := range node.Attr {
