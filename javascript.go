@@ -206,6 +206,18 @@ type pageScriptExecutionPlan struct {
 	deferScripts   []pageScript
 }
 
+// executionOrder returns the sequential fallback order used until async
+// fetch-completion scheduling is wired into navigation. Deferred scripts are
+// always held until after parser-blocking and async-class scripts; order within
+// each class remains document order.
+func (p pageScriptExecutionPlan) executionOrder() []pageScript {
+	ordered := make([]pageScript, 0, len(p.ordered))
+	ordered = append(ordered, p.parserBlocking...)
+	ordered = append(ordered, p.async...)
+	ordered = append(ordered, p.deferScripts...)
+	return ordered
+}
+
 // planPageScriptExecution groups classic scripts by their declared scheduling
 // class while preserving document order within each class. Fetch completion and
 // event-loop execution are deliberately handled by the later scheduler stage.
