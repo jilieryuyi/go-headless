@@ -202,6 +202,13 @@ func TestChildResourceBudgetEnforcesLocalAndNavigationLimitsConcurrently(t *test
 	if got := parent.Used(); got != 20 { t.Fatalf("parent used = %d, want 20", got) }
 	if child.Reserve(1) { t.Fatal("child accepted bytes beyond its local or parent limit") }
 	if parent.Reserve(1) { t.Fatal("parent accepted bytes beyond navigation limit") }
+	// A parent rejection must not publish usage in the child budget.
+	limitedParent := NewResourceBudget(2)
+	limitedChild := newChildResourceBudget(5, limitedParent)
+	if !limitedChild.Reserve(2) { t.Fatal("child reservation within parent limit failed") }
+	if limitedChild.Reserve(1) { t.Fatal("child accepted reservation rejected by parent") }
+	if got := limitedChild.Used(); got != 2 { t.Fatalf("child usage after parent rejection = %d, want 2", got) }
+	if got := limitedParent.Used(); got != 2 { t.Fatalf("parent usage after rejected reservation = %d, want 2", got) }
 }
 
 func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
