@@ -10777,3 +10777,12 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Re-run shared TypedArray, Atomics, runtime waitAsync and Test262 discovery tests.
 - [ ] Investigate remaining page pipeline resource discovery, script executor and nil-pointer panic; inspect fresh full-suite output.
 - [ ] Verify full suite and CI on the latest main commit before marking complete.
+
+### Stage 1100 — JavaScript runtime package naming
+
+**Status: RENAMED; VALIDATION PENDING.**
+
+- [x] Rename the JavaScript runtime Go package from `goja` to `headlessjs` in `js/` and update root package imports and references (f01a5a9).
+- [x] Keep the module import path `github.com/jilieryuyi/go-headless/js` unchanged.
+- [ ] Check remaining references in subpackages, documentation and external compatibility examples; retain required upstream attribution.
+- [ ] Run `go test ./...` and verify CI after the rename.
