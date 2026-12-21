@@ -443,7 +443,9 @@ func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Contex
 		return fmt.Errorf("goheadless: parser lifecycle context must not be nil")
 	}
 	_, err := s.owner.doForGeneration(ctx, s.owner.generation, func(runtime *goja.Runtime) (any, error) {
-		s.bridge.readyState = readyState
+		if readyState != "" {
+			s.bridge.readyState = readyState
+		}
 		targetObject := s.bridge.documentTarget
 		if target == "window" {
 			targetObject = s.bridge.windowTarget
@@ -454,7 +456,14 @@ func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Contex
 		if !ok {
 			return nil, fmt.Errorf("goheadless: lifecycle EventTarget is unavailable")
 		}
-		for _, name := range []string{"readystatechange", eventType} {
+		eventTypes := make([]string, 0, 2)
+		if readyState != "" {
+			eventTypes = append(eventTypes, "readystatechange")
+		}
+		if eventType != "" {
+			eventTypes = append(eventTypes, eventType)
+		}
+		for _, name := range eventTypes {
 			event, err := runtime.New(runtime.Get("Event"), runtime.ToValue(name))
 			if err != nil {
 				return nil, err
@@ -1001,6 +1010,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 	}
 
+	if err := parserSession.dispatchLifecycleEvent(execCtx, "document", "", "interactive"); err != nil {
+		return nil, fmt.Errorf("goheadless: transition document to interactive: %w", err)
+	}
+
 	for index, script := range plan.deferScripts {
 		source, sourceURL := script.code, ""
 		var resolved *url.URL
@@ -1011,7 +1024,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
 	}
-	if err := parserSession.dispatchLifecycleEvent(execCtx, "document", "DOMContentLoaded", "interactive"); err != nil {
+	if err := parserSession.dispatchLifecycleEvent(execCtx, "document", "DOMContentLoaded", ""); err != nil {
 		return nil, fmt.Errorf("goheadless: dispatch DOMContentLoaded: %w", err)
 	}
 	return parserSession.owner, nil
