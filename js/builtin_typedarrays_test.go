@@ -2071,6 +2071,67 @@ func TestAtomicsWaitAsyncCrossRuntimePromiseCompletion(t *testing.T) {
 	if result.String() != "ok" { t.Fatalf("waitAsync resolved to %q, want ok", result) }
 }
 
+func TestAtomicsWaitAsyncNotifyAcrossElementWidths(t *testing.T) {
+	store, err := newSharedByteStore(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	waitVM := New()
+	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
+	waitBuffer.sharedData = store
+	if err := waitVM.Set("waitAsyncWideBuffer", waitBuffer); err != nil {
+		t.Fatal(err)
+	}
+	notified := make(chan struct{}, 1)
+	waitVM.SetJobQueueNotifier(func() {
+		select {
+		case notified <- struct{}{}:
+		default:
+		}
+	})
+	if _, err := waitVM.RunString(`
+		const outcome = Atomics.waitAsync(new BigInt64Array(waitAsyncWideBuffer), 0, 0n);
+		if (!outcome.async || !(outcome.value instanceof Promise)) {
+			throw new Error("expected an asynchronous BigInt64 wait");
+		}
+		outcome.value.then(value => { globalThis.waitAsyncWideResult = value; });
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	notifyVM := New()
+	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
+	notifyBuffer.sharedData = store
+	if err := notifyVM.Set("notifyAsyncNarrowBuffer", notifyBuffer); err != nil {
+		t.Fatal(err)
+	}
+	count, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyAsyncNarrowBuffer), 0, 1)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := count.ToInteger(); got != 1 {
+		t.Fatalf("cross-width Atomics.notify count = %d, want 1", got)
+	}
+
+	select {
+	case <-notified:
+	case <-time.After(time.Second):
+		t.Fatal("cross-width notify did not enqueue the async waiter completion")
+	}
+	waitVM.RunJobs()
+	result, err := waitVM.RunString(`globalThis.waitAsyncWideResult`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.String() != "ok" {
+		t.Fatalf("cross-width waitAsync resolved to %q, want ok", result)
+	}
+	if got := store.waiterCountAt(0, 8); got != 0 {
+		t.Fatalf("cross-width waitAsync left %d stale waiters", got)
+	}
+}
+
 func TestAtomicsWaitAsyncImmediateAndTimeoutCompletion(t *testing.T) {
 	vm := New()
 	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
