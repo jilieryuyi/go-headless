@@ -16,6 +16,7 @@ Allow host asynchronous completions to wake a navigation-owned JavaScript event 
 - [ ] After wakeup, drain runtime jobs on the navigation owner goroutine and perform a complete microtask checkpoint.
 - [ ] Verify navigation replacement, caller cancellation, timeout, and shutdown races.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and Ubuntu/macOS/Windows CI.
+- [x] Clarify that post-navigation Runtime work cannot be autonomously executed without a persistent owner; do not add a background RunJobs goroutine.
 
 ## Design constraints
 
