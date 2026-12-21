@@ -324,6 +324,7 @@ func installBrowserEventLoopBindings(runtime *goja.Runtime, loop *browserEventLo
 type parserScriptExecutionSession struct {
 	page *Page
 	owner *pageRuntimeOwner
+	bridge *jsDOMBridge
 	eventLoop *browserEventLoop
 	document *Document
 	baseURL *url.URL
@@ -378,6 +379,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), generation, func(runtime *goja.Runtime) error {
 		runtime.SetMaxCallStackSize(256)
 		bridge = newJSDOMBridge(runtime, doc)
+		session.bridge = bridge
 		bridge.eventLoop = session.eventLoop
 		session.eventLoop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
 		if err := bridge.install(); err != nil {
@@ -428,6 +430,45 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		return nil, err
 	}
 	return session, nil
+}
+
+// dispatchLifecycleEvent changes Document.readyState and dispatches a browser
+// lifecycle event on the Runtime owner. Listener-created jobs are checkpointed
+// before navigation advances to the next lifecycle phase.
+func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Context, target, eventType, readyState string) error {
+	if s == nil || s.owner == nil || s.bridge == nil {
+		return fmt.Errorf("goheadless: parser lifecycle session is not initialized")
+	}
+	if ctx == nil {
+		return fmt.Errorf("goheadless: parser lifecycle context must not be nil")
+	}
+	_, err := s.owner.doForGeneration(ctx, s.owner.generation, func(runtime *goja.Runtime) (any, error) {
+		s.bridge.readyState = readyState
+		targetObject := s.bridge.documentTarget
+		if target == "window" {
+			targetObject = s.bridge.windowTarget
+		} else if target != "document" {
+			return nil, fmt.Errorf("goheadless: unsupported lifecycle event target %q", target)
+		}
+		dispatch, ok := goja.AssertFunction(targetObject.Get("dispatchEvent"))
+		if !ok {
+			return nil, fmt.Errorf("goheadless: lifecycle EventTarget is unavailable")
+		}
+		for _, name := range []string{"readystatechange", eventType} {
+			event, err := runtime.New(runtime.Get("Event"), runtime.ToValue(name))
+			if err != nil {
+				return nil, err
+			}
+			if _, err := dispatch(targetObject, event); err != nil {
+				return nil, err
+			}
+		}
+		if err := s.eventLoop.performMicrotaskCheckpoint(ctx); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	})
+	return err
 }
 
 // commitChanges publishes buffered parser-time DOM mutations after the
@@ -970,6 +1011,9 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
 	}
+	if err := parserSession.dispatchLifecycleEvent(execCtx, "document", "DOMContentLoaded", "interactive"); err != nil {
+		return nil, fmt.Errorf("goheadless: dispatch DOMContentLoaded: %w", err)
+	}
 	return parserSession.owner, nil
 }
 
@@ -1304,6 +1348,7 @@ type browserAbortSignalState struct {
 type jsDOMBridge struct {
 	runtime  *goja.Runtime
 	timeOrigin time.Time
+	readyState string
 	document *Document
 	documentTarget *goja.Object
 	windowTarget *goja.Object
@@ -1319,7 +1364,7 @@ type jsDOMBridge struct {
 
 func newJSDOMBridge(runtime *goja.Runtime, document *Document) *jsDOMBridge {
 	return &jsDOMBridge{
-		runtime: runtime, timeOrigin: time.Now(), document: document,
+		runtime: runtime, timeOrigin: time.Now(), readyState: "loading", document: document,
 		elements: make(map[*xhtml.Node]*goja.Object),
 		nodes: make(map[*goja.Object]*Element),
 		eventListeners: make(map[*goja.Object]map[string][]browserEventListener),
@@ -1381,6 +1426,9 @@ func (b *jsDOMBridge) install() error {
 		return goja.Undefined()
 	})
 	if err := document.DefineAccessorProperty("title", titleGetter, titleSetter, goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
+	if err := document.DefineAccessorProperty("readyState", rt.ToValue(func(goja.FunctionCall) goja.Value {
+		return rt.ToValue(b.readyState)
+	}), goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE); err != nil { return err }
 	for _, entry := range []struct{name, tag string}{
 		{name: "body", tag: "body"}, {name: "head", tag: "head"}, {name: "documentElement", tag: "html"},
 	} {
