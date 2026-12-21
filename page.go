@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/asn1"
 	"net"
 	"context"
 	"errors"
@@ -1259,6 +1260,9 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 		name.Province = append([]string(nil), name.Province...)
 		name.StreetAddress = append([]string(nil), name.StreetAddress...)
 		name.PostalCode = append([]string(nil), name.PostalCode...)
+		// Attribute values can also contain mutable OIDs or byte strings.
+		name.Names = cloneNameAttributes(name.Names)
+		name.ExtraNames = cloneNameAttributes(name.ExtraNames)
 	}
 	cloned.ExtKeyUsage = append([]x509.ExtKeyUsage(nil), certificate.ExtKeyUsage...)
 	cloned.UnknownExtKeyUsage = append(cloned.UnknownExtKeyUsage[:0:0], certificate.UnknownExtKeyUsage...)
@@ -1282,4 +1286,22 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 	cloned.IssuingCertificateURL = append([]string(nil), certificate.IssuingCertificateURL...)
 	cloned.CRLDistributionPoints = append([]string(nil), certificate.CRLDistributionPoints...)
 	return &cloned
+}
+
+func cloneNameAttributes(attributes []pkix.AttributeTypeAndValue) []pkix.AttributeTypeAndValue {
+	if attributes == nil {
+		return nil
+	}
+	cloned := make([]pkix.AttributeTypeAndValue, len(attributes))
+	for i, attribute := range attributes {
+		cloned[i] = attribute
+		cloned[i].Type = append(attribute.Type[:0:0], attribute.Type...)
+		switch value := attribute.Value.(type) {
+		case []byte:
+			cloned[i].Value = append(value[:0:0], value...)
+		case asn1.ObjectIdentifier:
+			cloned[i].Value = append(value[:0:0], value...)
+		}
+	}
+	return cloned
 }
