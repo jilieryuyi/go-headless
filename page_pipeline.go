@@ -13,6 +13,33 @@ import (
 	xhtml "golang.org/x/net/html"
 )
 
+
+const (
+	defaultMaxDocumentBytes int64 = 16 << 20
+	defaultMaxResourceBytes int64 = 8 << 20
+	defaultMaxNavigationBytes int64 = 32 << 20
+)
+
+// pagePipeline groups the page-owned extension points and shared resource
+// limits. Concrete CSS/JS adapters can be installed without changing Navigate.
+type pagePipeline struct {
+	fetcher ResourceFetcher
+	stylesheetProcessor StylesheetProcessor
+	scriptExecutor ScriptExecutor
+	maxDocumentBytes int64
+	maxResourceBytes int64
+	maxNavigationBytes int64
+}
+
+func newPagePipeline(client *http.Client, userAgent string) pagePipeline {
+	return pagePipeline{
+		fetcher: &HTTPResourceLoader{Client: client, UserAgent: userAgent},
+		maxDocumentBytes: defaultMaxDocumentBytes,
+		maxResourceBytes: defaultMaxResourceBytes,
+		maxNavigationBytes: defaultMaxNavigationBytes,
+	}
+}
+
 // NavigationPhase identifies a stable boundary in one navigation attempt.
 // Phases are monotonic; a failed or superseded candidate is never committed.
 type NavigationPhase uint8
