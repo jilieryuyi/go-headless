@@ -3859,3 +3859,74 @@ func TestEventTargetPassiveListenerCannotCancelEvent(t *testing.T) {
 		t.Fatal("non-cancelable event was canceled")
 	}
 }
+
+
+func TestEventTargetAbortSignalRemovesListenersAndDetachesHooks(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		function makeAbortSignal(initiallyAborted) {
+			return {
+				aborted: !!initiallyAborted,
+				listeners: [],
+				addEventListener(type, callback) {
+					if (type === "abort") this.listeners.push(callback);
+				},
+				removeEventListener(type, callback) {
+					if (type !== "abort") return;
+					this.listeners = this.listeners.filter(item => item !== callback);
+				},
+				abort() {
+					if (this.aborted) return;
+					this.aborted = true;
+					const callbacks = this.listeners.slice();
+					for (const callback of callbacks) callback.call(this, { type: "abort" });
+				}
+			};
+		}
+		globalThis.abortSignalCalls = 0;
+		const abortSignal = makeAbortSignal(false);
+		function abortSignalListener() { abortSignalCalls++; }
+		document.addEventListener("abortable", abortSignalListener, { signal: abortSignal });
+		globalThis.abortHookCountBefore = abortSignal.listeners.length;
+		abortSignal.abort();
+		globalThis.abortHookCountAfter = abortSignal.listeners.length;
+		document.dispatchEvent({ type: "abortable" });
+
+		const manualSignal = makeAbortSignal(false);
+		function manualSignalListener() { abortSignalCalls += 10; }
+		document.addEventListener("manual-remove", manualSignalListener, { signal: manualSignal });
+		document.removeEventListener("manual-remove", manualSignalListener);
+		globalThis.manualHookCountAfter = manualSignal.listeners.length;
+		document.dispatchEvent({ type: "manual-remove" });
+
+		const onceSignal = makeAbortSignal(false);
+		document.addEventListener("once-remove", function() {}, { once: true, signal: onceSignal });
+		document.dispatchEvent({ type: "once-remove" });
+		globalThis.onceHookCountAfter = onceSignal.listeners.length;
+
+		const preAbortedSignal = makeAbortSignal(true);
+		document.addEventListener("pre-aborted", function() { abortSignalCalls += 100; }, { signal: preAbortedSignal });
+		globalThis.preAbortedHookCount = preAbortedSignal.listeners.length;
+		document.dispatchEvent({ type: "pre-aborted" });
+	`); err != nil {
+		t.Fatalf("exercise AbortSignal listener lifecycle: %v", err)
+	}
+	if got := runtime.Get("abortSignalCalls").ToInteger(); got != 0 {
+		t.Fatalf("listener calls after abort = %d, want 0", got)
+	}
+	for name, want := range map[string]int64{
+		"abortHookCountBefore": 1,
+		"abortHookCountAfter": 0,
+		"manualHookCountAfter": 0,
+		"onceHookCountAfter": 0,
+		"preAbortedHookCount": 0,
+	} {
+		if got := runtime.Get(name).ToInteger(); got != want {
+			t.Errorf("%s = %d, want %d", name, got, want)
+		}
+	}
+}
