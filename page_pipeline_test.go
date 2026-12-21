@@ -3387,9 +3387,13 @@ func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 		globalThis.unhandledCount = 0;
 		globalThis.handledCount = 0;
 		globalThis.originalPromise = Promise.reject({ code: 17 });
+		globalThis.unhandledEvent = null;
 		window.addEventListener("unhandledrejection", function(event) {
 			unhandledCount++;
+			unhandledEvent = event;
+			if (!(event instanceof Event) || !(event instanceof PromiseRejectionEvent)) throw new Error("wrong event prototype");
 			if (event.type !== "unhandledrejection") throw new Error("wrong event type");
+			if (event.target !== window || event.currentTarget !== window || event.eventPhase !== 2) throw new Error("wrong dispatch state");
 			if (event.promise !== originalPromise) throw new Error("wrong promise");
 			if (event.reason.code !== 17) throw new Error("wrong rejection reason");
 			event.preventDefault();
@@ -3397,6 +3401,7 @@ func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 		});
 		window.onrejectionhandled = function(event) {
 			handledCount++;
+			if (!(event instanceof PromiseRejectionEvent)) throw new Error("wrong handled event prototype");
 			if (event.promise !== originalPromise) throw new Error("wrong handled promise");
 			if (event.reason.code !== 17) throw new Error("wrong handled reason");
 		};
@@ -3408,6 +3413,19 @@ func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 	}
 	if got := runtime.Get("unhandledCount").ToInteger(); got != 1 {
 		t.Fatalf("unhandledrejection handler calls = %d, want 1", got)
+	}
+	if event, ok := runtime.Get("unhandledEvent").(*goja.Object); !ok {
+		t.Fatal("unhandledrejection event was not retained")
+	} else {
+		if got := event.Get("currentTarget"); !goja.IsNull(got) {
+			t.Fatalf("currentTarget after dispatch = %v, want null", got)
+		}
+		if got := event.Get("eventPhase").ToInteger(); got != 0 {
+			t.Fatalf("eventPhase after dispatch = %d, want 0", got)
+		}
+		if got := event.Get("target"); !got.SameAs(runtime.Get("window")) {
+			t.Fatal("event target was not preserved after dispatch")
+		}
 	}
 	if _, err := runtime.RunString("originalPromise.catch(function() {})"); err != nil {
 		t.Fatalf("attach late handler: %v", err)

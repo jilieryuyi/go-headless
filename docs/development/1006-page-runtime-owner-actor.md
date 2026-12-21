@@ -661,3 +661,13 @@ Regression test commit: `aa688f505ee3a94dbc3e6f9f994651b092a0ec1a`.
 - [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
 
 Regression test commit: `f3625a7f577fcfe64517a32af27c1c9aeae326d3`.
+
+
+### 1006.7b follow-up — PromiseRejectionEvent conformance (2026-12-21)
+
+- [x] Construct rejection lifecycle notifications as PromiseRejectionEvent instances inheriting from Event.
+- [x] Route notifications through window.dispatchEvent so standard Event state, target, currentTarget, eventPhase, and post-dispatch reset semantics are applied.
+- [x] Preserve Promise and reason identity and expose them as readonly event properties.
+- [x] Extend the existing rejection-event test to verify instanceof, dispatch state, cancellation, and post-dispatch state cleanup.
+- [ ] Add configurable host-console reporting for uncanceled unhandledrejection events.
+- [ ] Run focused/full Go tests, race detector, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.

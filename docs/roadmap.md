@@ -12427,7 +12427,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 - Stage 1006.1–1006.6: Page-owned Runtime actor, parser/Eval routing, generation-bound owner publication, wake-driven microtask checkpoints, bounded rejection diagnostics, and post-Eval `queueMicrotask` DOM mutation delivery are implemented and recorded in [Stage 1006](development/1006-page-runtime-owner-actor.md).
 - Stage 1006.7a: partially implemented. The owner now has a bounded non-blocking completion queue, generation/shutdown checks, duplicate-ID suppression, interruptible owner-side application, and colocated tests. Concrete host-operation producers are not yet connected.
-- Stage 1006.7b: public `unhandledrejection` / `rejectionhandled` event lifecycle remains pending.
+- Stage 1006.7b: public window unhandledrejection / rejectionhandled lifecycle is implemented with PromiseRejectionEvent dispatch, cancellation, late handling, and reentrancy coverage; uncanceled host-console reporting remains pending.
 - Stage 1006.8: race, shutdown, replacement, reentrancy, and exact-head cross-platform acceptance remain pending.
 - Current code head: `541ace043c233c7cbf3527f5bec9cdc219033e7c`; the latest visible Actions runs are queued. Documentation updates after that code head do not establish CI success.
 
@@ -12439,3 +12439,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add focused regressions in the existing page_pipeline_test.go covering first, middle, and final listener removal, stable remaining-listener order, empty target-map cleanup, and backing-array zeroing.
 - [ ] Run focused event tests, CGO_ENABLED=0 go test ./..., go test -race ./..., CGO_ENABLED=0 go vet ./..., and exact-head Ubuntu/macOS/Windows CI.
 - Detailed record: [1006-event-listener-reference-release.md](development/1006-event-listener-reference-release.md).
+
+
+## Promise rejection event conformance (2026-12-21)
+
+- [x] Dispatch unhandledrejection and rejectionhandled as PromiseRejectionEvent instances inheriting from Event.
+- [x] Use the regular window.dispatchEvent path to apply standard dispatch state and cleanup.
+- [x] Verify Promise/reason identity, event target/phase, readonly payload accessors, cancellation, and post-dispatch state reset in the existing page_pipeline_test.go.
+- [ ] Add configurable host-console reporting for uncanceled unhandled rejections; run focused/full tests, race, vet, CGO-disabled, and exact-head cross-platform CI.
+- Detailed lifecycle record: [1004-promise-rejection-lifecycle.md](development/1004-promise-rejection-lifecycle.md).

@@ -1410,6 +1410,35 @@ func (b *jsDOMBridge) installEventConstructor() error {
 		for _, entry := range state.path { values = append(values, entry) }
 		return rt.NewArray(values...)
 	}); err != nil { return err }
+	promiseRejectionConstructor := func(call goja.ConstructorCall) *goja.Object {
+		event := constructor(goja.ConstructorCall{This: call.This, Arguments: call.Arguments})
+		init := goja.Undefined()
+		if len(call.Arguments) > 1 {
+			init = call.Arguments[1]
+		}
+		promise, reason := goja.Undefined(), goja.Undefined()
+		if options, ok := init.(*goja.Object); ok {
+			if value := options.Get("promise"); value != nil {
+				promise = value
+			}
+			if value := options.Get("reason"); value != nil {
+				reason = value
+			}
+		}
+		if err := event.DefineAccessorProperty("promise", rt.ToValue(func(goja.FunctionCall) goja.Value { return promise }), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil {
+			panic(err)
+		}
+		if err := event.DefineAccessorProperty("reason", rt.ToValue(func(goja.FunctionCall) goja.Value { return reason }), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE); err != nil {
+			panic(err)
+		}
+		return event
+	}
+	if err := rt.Set("PromiseRejectionEvent", promiseRejectionConstructor); err != nil {
+		return err
+	}
+	if _, err := rt.RunString("Object.setPrototypeOf(PromiseRejectionEvent.prototype, Event.prototype)"); err != nil {
+		return err
+	}
 	customConstructor := func(call goja.ConstructorCall) *goja.Object {
 		event := constructor(call)
 		if len(call.Arguments) > 1 {
@@ -1898,28 +1927,27 @@ func (b *jsDOMBridge) eventPropagationPath(target *goja.Object) []*goja.Object {
 }
 
 func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection browserPromiseRejection) {
-	if b == nil || b.runtime == nil { return }
+	if b == nil || b.runtime == nil || b.windowTarget == nil || b.closed {
+		return
+	}
 	rt := b.runtime
-	event := rt.NewObject()
-	defaultPrevented := false
-	window := rt.GlobalObject()
-	_ = event.Set("type", eventType)
-	_ = event.Set("target", window)
-	_ = event.Set("currentTarget", window)
-	_ = event.Set("eventPhase", 2)
-	_ = event.Set("isTrusted", false)
-	_ = event.Set("promise", rejection.Promise.Value())
-	_ = event.Set("reason", rejection.Reason)
-	_ = event.Set("cancelable", true)
-	_ = event.Set("preventDefault", func(goja.FunctionCall) goja.Value {
-		defaultPrevented = true
-		return goja.Undefined()
-	})
-	_ = event.DefineAccessorProperty("defaultPrevented",
-		rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(defaultPrevented) }),
-		goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE)
-	b.dispatchEventListeners(window, eventType, event, false, true)
-	// Cancellation is observable; host default reporting is not implemented yet.
+	init := rt.NewObject()
+	_ = init.Set("cancelable", true)
+	_ = init.Set("promise", rejection.Promise.Value())
+	_ = init.Set("reason", rejection.Reason)
+	event, err := rt.New(rt.Get("PromiseRejectionEvent"), rt.ToValue(eventType), init)
+	if err != nil {
+		b.reportDOMEventListenerError(eventType, "event construction", err)
+		return
+	}
+	dispatch, ok := goja.AssertFunction(b.windowTarget.Get("dispatchEvent"))
+	if !ok {
+		b.reportDOMEventListenerError(eventType, "dispatch", fmt.Errorf("window.dispatchEvent is unavailable"))
+		return
+	}
+	if _, err := dispatch(b.windowTarget, event); err != nil {
+		b.reportDOMEventListenerError(eventType, "dispatch", err)
+	}
 }
 
 func (b *jsDOMBridge) elementValue(element *Element) goja.Value {

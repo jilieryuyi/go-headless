@@ -29,4 +29,6 @@ Track the ECMAScript host Promise rejection lifecycle without reporting a reject
 - [x] Preserve the original JavaScript rejection reason value and Promise identity.
 - [x] Bound pending and retained rejection diagnostics and test overflow.
 - [ ] Run focused/full Go tests, race detector, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
-- [ ] Expose lifecycle records through a public Page/browser event surface.
+- [x] Expose lifecycle records through the public window EventTarget using PromiseRejectionEvent instances.
+- [x] Verify event prototype identity, dispatch target/phase, post-dispatch state reset, and cancellation.
+- [ ] Add configurable host-console reporting for uncanceled unhandledrejection events.
