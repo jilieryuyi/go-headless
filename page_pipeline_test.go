@@ -2626,3 +2626,40 @@ func TestBrowserEventLoopRuntimeWaitHonorsContextCancellation(t *testing.T) {
 		t.Fatalf("wait error = %v, want context.Canceled", err)
 	}
 }
+
+
+func TestBrowserEventLoopQueueMicrotaskReportsExceptionWithoutPromiseRejection(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+		t.Fatalf("install event-loop bindings: %v", err)
+	}
+	_, err := runtime.RunString(`
+		globalThis.order = [];
+		queueMicrotask(function () {
+			order.push("throws");
+			throw new Error("microtask failure");
+		});
+		queueMicrotask(function () { order.push("continues"); });
+		Promise.resolve().then(function () { order.push("promise"); });
+	`)
+	if err != nil {
+		t.Fatalf("schedule microtasks: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("perform microtask checkpoint: %v", err)
+	}
+	value, err := runtime.RunString(`order.join(",")`)
+	if err != nil {
+		t.Fatalf("read microtask order: %v", err)
+	}
+	if got, want := value.String(), "throws,continues,promise"; got != want {
+		t.Fatalf("microtask order = %q, want %q", got, want)
+	}
+	if len(loop.reportedErrors) != 1 {
+		t.Fatalf("reported microtask exceptions = %d, want 1", len(loop.reportedErrors))
+	}
+	if !strings.Contains(loop.reportedErrors[0].Error(), "microtask failure") {
+		t.Fatalf("reported exception = %v, want original callback error", loop.reportedErrors[0])
+	}
+}
