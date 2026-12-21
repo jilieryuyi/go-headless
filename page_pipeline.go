@@ -323,8 +323,9 @@ func (l *HTTPResourceLoader) SupportsConcurrentFetch() bool {
 	return l != nil && l.Client != nil
 }
 
-// ResourceBudget accounts for aggregate bytes across one navigation. It is
-// safe for concurrent fetches; a failed read does not refund consumed bytes.
+// ResourceBudget accounts for bytes within a navigation scope. Child budgets
+// enforce narrower limits while atomically reserving the same bytes from their
+// parent, so concurrent resource classes share the navigation-wide ceiling.
 type ResourceBudget struct {
 	mu sync.Mutex
 	max int64
