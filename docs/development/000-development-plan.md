@@ -10737,3 +10737,12 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Reject SharedArrayBuffer in detach host (b3e4335).
 - [ ] Investigate three cross-Realm identity and function state failures; verify test assumptions and runtime behavior.
 - [ ] Re-run focused tests, full CGO-disabled tests and vet; verify CI.
+
+### Stage 1096 — Host regression follow-up
+
+**Status: IN PROGRESS; LOCAL VALIDATION PENDING.**
+
+- [x] Correct child-Realm thrown identity fixture: install the object on the child global before evaluating the throw.
+- [x] Add per-Realm, per-operation diagnostics to existing function persistence tests.
+- [ ] Diagnose remaining SharedArrayBuffer rejection and function state failures; do not assume cross-Realm root cause.
+- [ ] Re-run focused host tests, full suite and vet; inspect CI.
