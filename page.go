@@ -250,7 +250,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	styleOrder := len(candidate.stylesheets)
 	var embeddedStyleErr error
 	walk(doc.root, func(node *xhtml.Node) {
-		if node.Type != xhtml.ElementNode || node.Data != "style" { return }
+		if node.Type != xhtml.ElementNode || node.Data != "style" || isInsideHTMLTemplate(node) { return }
 		var source strings.Builder
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
 			if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
