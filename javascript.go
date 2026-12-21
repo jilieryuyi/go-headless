@@ -152,7 +152,12 @@ func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operatio
 			delete(l.pendingPromiseRejections, promise)
 			for i, queued := range l.pendingPromiseRejectionOrder {
 				if queued == promise {
-					l.pendingPromiseRejectionOrder = append(l.pendingPromiseRejectionOrder[:i], l.pendingPromiseRejectionOrder[i+1:]...)
+					// Clear the old tail before shrinking the slice. Otherwise the
+					// backing array keeps the handled Promise alive.
+					copy(l.pendingPromiseRejectionOrder[i:], l.pendingPromiseRejectionOrder[i+1:])
+					last := len(l.pendingPromiseRejectionOrder) - 1
+					l.pendingPromiseRejectionOrder[last] = nil
+					l.pendingPromiseRejectionOrder = l.pendingPromiseRejectionOrder[:last]
 					break
 				}
 			}
