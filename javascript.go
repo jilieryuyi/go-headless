@@ -954,12 +954,67 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 	}
 	asyncFinished := false
+	asyncRemaining := len(asyncExternal)
 	defer func() {
 		if asyncDone != nil && !asyncFinished {
 			cancel()
 			<-asyncDone // Join fetch workers; the buffered completion channel owns late results.
 		}
 	}()
+
+	// Async scripts are independent tasks: run completed fetches at safe
+	// Runtime-owner boundaries, but never hold parser completion or defer
+	// execution hostage to a slower async sibling.
+	processAsyncResult := func(wait bool) (bool, error) {
+		if asyncRemaining == 0 || asyncResults == nil {
+			return false, nil
+		}
+		var completed completedScriptFetch
+		if wait {
+			select {
+			case completed = <-asyncResults:
+			case <-execCtx.Done():
+				return false, fmt.Errorf("goheadless: async script loading interrupted: %w", execCtx.Err())
+			case <-parserSession.owner.done:
+				return false, errPageRuntimeOwnerClosed
+			}
+		} else {
+			select {
+			case completed = <-asyncResults:
+			default:
+				return false, nil
+			}
+		}
+		if completed.err != nil {
+			return true, fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, completed.err)
+		}
+		source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
+		if err != nil {
+			return true, fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err)
+		}
+		if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, completed.script.order); err != nil {
+			return true, err
+		}
+		asyncRemaining--
+		if asyncRemaining == 0 && asyncDone != nil {
+			if err := <-asyncDone; err != nil {
+				return true, fmt.Errorf("goheadless: load async scripts: %w", err)
+			}
+			asyncFinished = true
+		}
+		return true, nil
+	}
+	drainReadyAsyncResults := func() error {
+		for {
+			processed, err := processAsyncResult(false)
+			if err != nil {
+				return err
+			}
+			if !processed {
+				return nil
+			}
+		}
+	}
 
 	for index, script := range plan.parserBlocking {
 		source, sourceURL := script.code, ""
@@ -970,51 +1025,27 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			if err != nil { return nil, fmt.Errorf("goheadless: load script %q: %w", script.src, err) }
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
+		if err := drainReadyAsyncResults(); err != nil { return nil, err }
 	}
 
-	if asyncDone != nil {
-		for index := 0; index < len(asyncExternal); index++ {
-			var completed completedScriptFetch
-			select {
-			case completed = <-asyncResults:
-			case <-execCtx.Done():
-				return nil, fmt.Errorf("goheadless: async script loading interrupted: %w", execCtx.Err())
-			case <-parserSession.owner.done:
-				return nil, errPageRuntimeOwnerClosed
-			}
-			if completed.err != nil { return nil, fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, completed.err) }
-			source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
-			if err != nil { return nil, fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err) }
-			if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, index); err != nil { return nil, err }
+	// Inline classic scripts with async attributes still execute as parser
+	// discovered scripts; only external async scripts are independently queued.
+	for index, script := range plan.async {
+		if script.src != "" {
+			continue
 		}
-		if err := <-asyncDone; err != nil { return nil, fmt.Errorf("goheadless: load async scripts: %w", err) }
-		asyncFinished = true
-		// Inline scripts carrying async do not need a network fetch.
-		for index, script := range plan.async {
-			if script.src != "" { continue }
-			sourceURL := ""
-			if baseURL != nil { sourceURL = baseURL.String() }
-			if err := execute(script, script.code, sourceURL, nil, index); err != nil { return nil, err }
-		}
-	} else {
-		// Legacy custom fetchers retain deterministic sequential behavior.
-		for index, script := range plan.async {
-			source, sourceURL := script.code, ""
-			var resolved *url.URL
-			if script.src != "" {
-				var err error
-				source, sourceURL, resolved, err = fetchAndCommit(script)
-				if err != nil { return nil, fmt.Errorf("goheadless: load async script %q: %w", script.src, err) }
-			} else if baseURL != nil { sourceURL = baseURL.String() }
-			if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
-		}
+		sourceURL := ""
+		if baseURL != nil { sourceURL = baseURL.String() }
+		if err := execute(script, script.code, sourceURL, nil, index); err != nil { return nil, err }
 	}
+	if err := drainReadyAsyncResults(); err != nil { return nil, err }
 
 	if err := parserSession.dispatchLifecycleEvent(execCtx, "document", "", "interactive"); err != nil {
 		return nil, fmt.Errorf("goheadless: transition document to interactive: %w", err)
 	}
 
 	for index, script := range plan.deferScripts {
+		if err := drainReadyAsyncResults(); err != nil { return nil, err }
 		source, sourceURL := script.code, ""
 		var resolved *url.URL
 		if script.src != "" {
@@ -1023,9 +1054,42 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			if err != nil { return nil, fmt.Errorf("goheadless: load deferred script %q: %w", script.src, err) }
 		} else if baseURL != nil { sourceURL = baseURL.String() }
 		if err := execute(script, source, sourceURL, resolved, index); err != nil { return nil, err }
+		if err := drainReadyAsyncResults(); err != nil { return nil, err }
 	}
+	if err := drainReadyAsyncResults(); err != nil { return nil, err }
 	if err := parserSession.dispatchLifecycleEvent(execCtx, "document", "DOMContentLoaded", ""); err != nil {
 		return nil, fmt.Errorf("goheadless: dispatch DOMContentLoaded: %w", err)
+	}
+
+	// DOMContentLoaded does not wait for async scripts. The navigation still
+	// waits for them before commit/load, matching the load-event dependency.
+	if asyncResults != nil {
+		for asyncRemaining > 0 {
+			if _, err := processAsyncResult(true); err != nil {
+				return nil, err
+			}
+		}
+		if asyncDone != nil && !asyncFinished {
+			if err := <-asyncDone; err != nil {
+				return nil, fmt.Errorf("goheadless: load async scripts: %w", err)
+			}
+			asyncFinished = true
+		}
+	} else {
+		// Fetchers without concurrent opt-in retain sequential I/O, but async
+		// scripts are not allowed to delay defer execution or DOMContentLoaded.
+		for index, script := range plan.async {
+			if script.src == "" {
+				continue
+			}
+			source, sourceURL, resolved, err := fetchAndCommit(script)
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: load async script %q: %w", script.src, err)
+			}
+			if err := execute(script, source, sourceURL, resolved, index); err != nil {
+				return nil, err
+			}
+		}
 	}
 	return parserSession.owner, nil
 }
