@@ -248,7 +248,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
 			if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
 		}
-		model, parseErr := processor.ParseStylesheet(navigationCtx, source.String(), finalURL)
+		inlineSource := source.String()
+		model, parseErr := processor.ParseStylesheet(navigationCtx, inlineSource, finalURL)
 		if parseErr != nil {
 			embeddedStyleErr = fmt.Errorf("goheadless: parse embedded stylesheet: %w", parseErr)
 			return
@@ -257,8 +258,26 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			embeddedStyleErr = errors.New("goheadless: parse embedded stylesheet: processor returned an empty model")
 			return
 		}
+		rootKey := stylesheetURLKey(finalURL)
+		expandedSource, importErr := p.expandStylesheetImports(navigationCtx, inlineSource, finalURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, make(map[string]string), 0, new(int))
+		if importErr != nil {
+			embeddedStyleErr = fmt.Errorf("goheadless: expand embedded stylesheet imports: %w", importErr)
+			return
+		}
+		if expandedSource != inlineSource {
+			model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, finalURL)
+			if parseErr != nil {
+				embeddedStyleErr = fmt.Errorf("goheadless: parse expanded embedded stylesheet: %w", parseErr)
+				return
+			}
+			if model == nil {
+				embeddedStyleErr = errors.New("goheadless: parse expanded embedded stylesheet: processor returned an empty model")
+				return
+			}
+		}
 		model.Href = cloneURL(finalURL)
 		model.Order = styleOrder
+		model.Source = expandedSource
 		model.Inline = true
 		styleOrder++
 		candidate.stylesheets = append(candidate.stylesheets, model)
