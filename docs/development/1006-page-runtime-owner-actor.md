@@ -539,3 +539,14 @@ Regression test commit: `b3c2451f9e910ca62a3c359aaab954c745bbd561`.
 Implementation commit: `12b20c8cee41ddfee04c4833cf3f653a64027fa2`.
 Regression test commit: `3412ba7d2639487a47bce1641a5564841d085035`.
 
+
+### 1006.7c follow-up — Event path snapshot during DOM reparenting (2026-12-21)
+
+- [x] Add a regression test where an ancestor capture listener removes the target and reparents it to a different ancestor.
+- [x] Verify dispatch continues along the original precomputed path: target and original ancestors receive the event, while the new ancestor does not.
+- [x] Verify the DOM mutation itself takes effect after dispatch.
+- [x] Keep coverage in `page_pipeline_test.go`; the existing path snapshot implementation required no production change for this case.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Regression test commit: `85592a3076b4debfe2ecc415be0e888685bf99a5`.
+
