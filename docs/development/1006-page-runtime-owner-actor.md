@@ -277,3 +277,19 @@ Regression test commits: `0b02088b7fc7bdd6c72e0b07079f794358a8197f`, `873165fefb
 
 Implementation commit: `e9348b37fa2647cc6cb9479269275e86b868b6a5`.
 Regression test commit: `7b91c843d12491cdf50103c0fe180e65ac105ed3`.
+
+
+### 1006.7c follow-up — listener option identity and once (2026-12-21)
+
+- [x] Represent listener registrations as records carrying callback identity, capture flag, and once flag.
+- [x] Make duplicate suppression and removal match both callback identity and capture flag.
+- [x] Accept boolean capture options and option objects with `capture` / `once`.
+- [x] Remove `once` listeners before invoking them, so recursive dispatch cannot invoke them twice.
+- [x] Ignore null and undefined listeners.
+- [x] Add regression coverage for once semantics and capture-sensitive registration/removal in `page_pipeline_test.go`.
+- [ ] Implement passive listener cancellation behavior and AbortSignal-driven listener removal.
+- [ ] Implement capture/target/bubble traversal through the DOM tree; current dispatch remains target-local.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and confirm exact-head CI.
+
+Implementation commits: `9dccfe8b6c3e6af2986109a8d85f06cb23afe3f2`, `4caee98f4a57727a703b243fafe10f6cd661e383`.
+Regression test commit: `715b44ea851430e9f03b4b870a20138d1c1e81cf`.
