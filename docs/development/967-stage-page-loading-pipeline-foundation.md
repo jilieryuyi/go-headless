@@ -367,3 +367,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Surface stale/closed owner and full completion queue errors to navigation instead of silently dropping successful fetches.
 - [x] Add regression coverage for end-to-end async script execution order and owner shutdown during fetch.
 - [ ] Validate with focused tests, race detector, vet, and exact-head multi-platform CI.
+
+
+## Progress update — document lifecycle event skeleton (2026-12-21)
+
+- [x] Add `Document.readyState` with initial `loading` state.
+- [x] Dispatch document `readystatechange` and `DOMContentLoaded` after the existing script/defer processing stage, with `readyState=interactive`.
+- [x] Dispatch window `readystatechange` and `load` after successful candidate commit, with `readyState=complete`.
+- [x] Keep lifecycle listener execution on the page Runtime owner and drain microtasks before advancing.
+- [x] Add regression coverage for the expected lifecycle event sequence.
+- [ ] Validate exact browser ordering against parser checkpoints, async scripts, and resource load semantics.
