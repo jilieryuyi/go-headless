@@ -7,6 +7,7 @@
 - [x] Close each OnRequest response-body snapshot after its callback, including when the callback panics.
 - [x] Close a request-body snapshot only when GetBody supplied an independent reader. The non-replayable shallow-copy fallback must not be closed by observer cleanup because it may still be the caller's stream.
 - [x] Close the independent request snapshot passed to each OnRequestError callback, including if that callback panics.
+- [x] Preserve the source Body when GetBody returns an error or nil instead of a fresh reader, with a colocated regression.
 - [x] Add a colocated regression in `page_test.go` verifying request-body cleanup after an OnRequest panic and cleanup of the error-observer snapshot.
 - [x] Keep tests in existing files; no new test file.
 
