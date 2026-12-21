@@ -11360,3 +11360,13 @@ Regression-test commit: `48c661674d37c925bfd2438f1ee09155273b0266`.
 - [ ] Confirm the focused and full test suites on CI; the current matrix is still queued.
 
 Regression-test commit: `cc51b5397123ccf493df92fb80805f4a0d194d0f`.
+
+
+### Stage 945n follow-up — multi-byte copyWithin and clamped conversion
+
+- [x] Add overlapping `Uint16Array.copyWithin` coverage over a shared backing store.
+- [x] Add shared `Uint8ClampedArray` round-to-even and saturation checks (`1.5`, `2.5`, `3.5`, negative, and above-255 inputs).
+- [x] Keep both regressions in the existing TypedArray test module.
+- [ ] Run focused/full Go tests and confirm all CI matrix jobs; current Actions queue remains unresolved.
+
+Regression-test commit: `39a49157aa8598a5c83e5c75c299af3ae55a8984`.
