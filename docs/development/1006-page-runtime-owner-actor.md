@@ -724,5 +724,5 @@ Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` an
 
 - [x] Keep network fetch work on host goroutines and never transfer Runtime-bound values across the resource boundary.
 - [x] Introduce bounded parallel fetch for independent image requests; only opt-in concurrency-safe fetchers are used concurrently.
-- [x] Process completed resource results on the navigation goroutine in discovery order, preserving deterministic page state and observer callback ordering.
+- [x] Process completed resource results on the navigation goroutine in discovery order, preserving discovery-order page resource and observer callback ordering.
 - [ ] Connect genuinely asynchronous script/resource operations to the Runtime completion queue when their browser-visible completion semantics are implemented; image preload in this navigation stage remains an awaited batch.
