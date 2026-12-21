@@ -2092,3 +2092,26 @@ func TestSharedTypedArraySliceSpeciesHonorsDestinationOffset(t *testing.T) {
 		}
 	}
 }
+
+
+func TestTypedArraySliceSpeciesHonorsDestinationOffsetForOrdinaryBuffer(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		const source = new Uint8Array([1, 2, 3, 4, 5, 6]);
+		const customConstructor = {};
+		customConstructor[Symbol.species] = function(length) {
+			return new Uint8Array(source.buffer, 2, length);
+		};
+		Object.defineProperty(source, "constructor", { value: customConstructor });
+		const sliced = source.slice(1, 3);
+		return sliced.byteOffset === 2 &&
+			sliced.join(",") === "2,3" &&
+			source.join(",") === "1,2,2,3,5,6";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("ordinary-buffer slice must write copied elements at the Species result's view offset")
+	}
+}
