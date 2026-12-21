@@ -1977,7 +1977,7 @@ func TestSharedTypedArraySortAndReverseUseSharedAccessors(t *testing.T) {
 	}
 	got := make([]uint32, array.length)
 	for i := range got {
-		got[i] = nativeEndian.Uint32(snapshot[i*4 : (i+1)*4])
+		got[i] = nativeEndianValue(snapshot[i*4 : (i+1)*4])
 	}
 	want := []uint32{9, 7, 5, 3, 1}
 	for i := range want {
