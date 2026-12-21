@@ -228,10 +228,6 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 	} else if math.IsInf(timeout, -1) || timeout < 0 {
 		timeout = 0
 	}
-	if timeout == 0 {
-		return asciiString("timed-out")
-	}
-
 	// Recheck and enqueue under one store lock so a write between the first
 	// comparison and queue registration cannot create a stale waiter.
 	waiter, equal, ok := store.waitAt(offset, ta.elemSize, bool(nativeEndian), expected)
@@ -240,6 +236,12 @@ func (r *Runtime) atomics_wait(call FunctionCall) Value {
 	}
 	if !equal {
 		return asciiString("not-equal")
+	}
+	if timeout == 0 {
+		if store.removeWaiter(offset, ta.elemSize, waiter) {
+			return asciiString("timed-out")
+		}
+		return asciiString("ok")
 	}
 
 	var timer *time.Timer
