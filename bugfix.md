@@ -24,7 +24,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 | BF-001 | root: `TestDOMEventListenerGetterExceptionsDoNotAbortDispatch` | Go nil-pointer panic at `page_pipeline_test.go:6657` while reading `getterExceptionDispatchResult` | Test observation corrected; focused validation pending |
 | BF-002 | js: `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` | Combined assertion fails at `builtin_typedarrays_test.go:1537` | Fix committed; focused validation pending |
 | BF-003 | js: `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` | Combined assertion fails at `builtin_typedarrays_test.go:1681` | Diagnostic assertions committed; validation pending |
-| BF-004 | js: `TestSharedTypedArrayBulkOperations` | Assertion error at `typedarrays_test.go:948`, JS location `<eval>:35:34` | Pending |
+| BF-004 | js: `TestSharedTypedArrayBulkOperations` | Assertion error at `typedarrays_test.go:948`, JS location `<eval>:35:34` | Fixture correction committed; validation pending |
 | BF-005 | js: `TestSharedTypedArrayAliasingAndCopyingAlgorithms` | Combined assertion fails at `typedarrays_test.go:2036` | Pending |
 | BF-006 | js: `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset` | Destination view offset assertion fails at `typedarrays_test.go:2188` | Pending |
 | BF-007 | js: `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix` | Offset/element-width matrix assertion fails at `typedarrays_test.go:2294` | Pending |
@@ -52,10 +52,9 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 ### BF-004 — Shared TypedArray bulk operations
 
-- [ ] Map JS source line 35 to the exact operation and expected/actual values.
-- [ ] Add operation-specific diagnostics without weakening assertions.
-- [ ] Fix shared backing-store behavior for the failing operation.
-- [ ] Run the focused test.
+- [x] Map JS source line 35 to `target.map((v) => v + 1)`; preceding DataView writes mutate the same shared backing store, but the test continued asserting values from before those writes.
+- [x] Restore the expected `[1, 7, 8, 9]` target fixture after DataView behavior has been checked and before the bulk TypedArray algorithm assertions.
+- [ ] Run the focused test to verify the fixture correction; retain the DataView aliasing assertions above it.
 
 ### BF-005 — Shared TypedArray aliasing and copying algorithms
 
@@ -82,7 +81,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 | Date | Commit | Focused tests | Full suite / vet | CI |
 | --- | --- | --- | --- | --- |
-| 2026-12-21 | `222159b` (BF-002 filter Species content-type fix) | Focused tests pending | Full suite/vet pending | Exact-head CI pending |
+| 2026-12-21 | `99a6154` (BF-004 bulk fixture correction) | Focused tests pending | Full suite/vet pending | Exact-head CI pending |
 
 ## Change log
 
@@ -90,6 +89,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 - 2026-12-21: BF-001 test now captures the dispatch completion directly from `RunString` instead of re-reading a global; commit `90cbdb8`. Validation remains pending.
 - 2026-12-21: BF-002 fixed the missing Number/BigInt Species content-type check in the custom `filter` path; commit `222159b`. Validation remains pending.
 - 2026-12-21: BF-003 now reports each SharedArrayBuffer constructor, slice, Atomics, and brand assertion separately; diagnostic test commit `67e9096`. Validation pending.
+- 2026-12-21: BF-004 corrected stale expected values after the test's DataView writes mutated the same shared backing store; commit `99a6154`. Focused validation pending.
  -count=1 -v` and confirm both getter errors are reported.
 
 ### BF-002 — TypedArray Species Number/BigInt mismatch
