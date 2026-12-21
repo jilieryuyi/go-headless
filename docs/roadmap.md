@@ -11453,3 +11453,13 @@ Stage 949 follow-up: ordinary-ArrayBuffer custom Species offset regression added
 - [ ] Continue Species destination offset and aliasing audits.
 
 Implementation: `7e22e23ff116f45db413355b2b8d18b6376fd441`; regression: `7500175805c8d98f98211043daca582df8d1a2bb`.
+
+
+### Stage 951 — TypedArray.filter Species destination views
+
+- [x] Route filtered element copies through destination indexed accessors, respecting non-zero offsets and shared backing stores.
+- [x] Add shared-store custom Species offset regression in the existing TypedArray tests.
+- [ ] Run focused/full tests, race detector, vet, and exact-head cross-platform CI.
+- [ ] Audit remaining Species result copy paths.
+
+Implementation: `04234f8c22c1de2fa1d9084e80178f7c20cb3d39`; regression: `219c44d1f8f5c05f25274d7825d95a019c02b570`.
