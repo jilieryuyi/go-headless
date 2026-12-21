@@ -11051,3 +11051,24 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Verify CI for the exact code commit and record actual results.
 
 **Commit:** `229f8b8`. Track details in root `bugfix.md` under BF-048.
+
+
+### Stage 1119 — debug(20261221-152048).log request, script, DOM, and async regressions
+
+**STATUS: PRODUCTION FIXES AND EXPECTATION UPDATES COMMITTED; VALIDATION PENDING.**
+
+- [x] Inspect the complete uploaded Windows log and enumerate the root-package failures.
+- [x] Fix BF-049: wait for accepted async script completion handoffs before coordinator completion on normal exit and parent cancellation; keep internal queue-failure shutdown non-blocking.
+- [x] Fix BF-050: preserve explicit response request metadata and restore only missing fallback request fields for navigation and subresource observers.
+- [x] Fix BF-051: isolate error-observer snapshots from panicking observer mutations while retaining lazily parsed form metadata that was absent initially.
+- [x] Fix BF-052: make external script HTTP status failures fatal to the candidate navigation and close observer-owned response bodies on panic.
+- [x] Fix BF-053: suppress document OnChange notifications for detached-node mutations.
+- [x] Fix BF-054: align stale regression assertions with the documented navigation supersession contract and DOM ordering/token serialization.
+- [ ] Run focused tests for async script cancellation, request metadata fallback, error snapshot isolation, external script HTTP failure/body closure, detached DOM notifications, and all updated expectations.
+- [ ] Run `go test ./... -count=1 -timeout 10s`.
+- [ ] Run `go vet ./...`.
+- [ ] Verify GitHub Actions for the exact updated `main` head on all configured platforms; record only completed job results.
+
+**Commits:** `5a0ff97`, `28efdcd`, `a020b92`, `ab19789`, and `47d7d6e`.
+
+**Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(20261221-152048).log” (BF-049 through BF-054). Earlier BF-041 through BF-048 remain unverified until focused/full tests and exact-head CI complete.
