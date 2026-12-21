@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -144,4 +145,41 @@ func TestNavigationCandidateOwnsCancelableContext(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	candidate.close()
 	if candidate.ctx.Err() == nil { t.Fatal("candidate close did not cancel its context") }
+}
+
+
+// TestResourceBudgetConcurrentReservationsStayWithinLimit protects the
+// aggregate navigation cap when independent resource fetches reserve bytes
+// concurrently.
+func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
+	const limit = int64(17)
+	const workers = 128
+	budget := NewResourceBudget(limit)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	accepted := int64(0)
+	for range workers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if budget.reserve(1) {
+				mu.Lock()
+				accepted++
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	if accepted != limit {
+		t.Fatalf("successful reservations = %d, want %d", accepted, limit)
+	}
+	if got := budget.Used(); got != limit {
+		t.Fatalf("budget used = %d, want exactly %d", got, limit)
+	}
+	if budget.reserve(1) {
+		t.Fatal("reservation beyond aggregate limit succeeded")
+	}
+	if got := budget.Used(); got != limit {
+		t.Fatalf("budget changed after rejected reservation: %d", got)
+	}
 }
