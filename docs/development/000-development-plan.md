@@ -9305,5 +9305,5 @@ Regression commit: `42288c693a42`, `0b57240c6d2a`.
 - [ ] Expand resource-load timing semantics; current navigation still waits for its current subresource/script pipeline before commit.
 - [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head Ubuntu/macOS/Windows CI.
 
-Implementation: `a94dcc55c3ab`, `fadb1eada565`.
-Tests: `e52dbe00a5f3`.
+Implementation: `a94dcc55c3ab`, `fadb1eada565`, `59dfc602bbb6`, `9b0313b1b17f`.
+Tests: `e52dbe00a5f3`, `7ce258482d17`, `6d84052f15a1`, `e326cf08d739`, `e188d9207b46`.
