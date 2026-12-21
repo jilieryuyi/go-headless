@@ -631,3 +631,13 @@ Regression test commit: `ef74e9ac564862ba0c9cc125cc4c5d0213d31ca1`.
 
 Implementation commit: `59d88ae75680956db7733f93dab35cc687a162b7`.
 Regression test commit: `7a21d5cfc020290c18290b18466648e90d9ddda6`.
+
+### 1006.7e follow-up — once + passive + AbortSignal interaction (2026-12-21)
+
+- [x] Cover a cancelable event handled by a listener registered with all three options: `once`, `passive`, and `signal`.
+- [x] Verify passive `preventDefault()` does not cancel the event.
+- [x] Abort the associated controller from inside the callback and verify the once listener is not invoked on a subsequent dispatch.
+- [x] Keep the regression test in the consolidated `page_pipeline_test.go`.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Regression test commit: `7cb58ea981974cc3927417a0839c5120d57f8262`.
