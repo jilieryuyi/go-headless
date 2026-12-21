@@ -12064,6 +12064,16 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 1000 — Document script event-loop dispatch
+**Status: IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Route parser-blocking, async, and deferred document scripts through event-loop task dispatch.
+- [x] Reuse the parser session's persistent event loop when present; otherwise use a navigation-local loop.
+- [x] Keep resource worker fetches isolated; commit and execute fetched async scripts on the navigation goroutine.
+- [x] Preserve contextual script errors and existing scheduling order.
+- [ ] Dispatch each async fetch completion as soon as it arrives and bridge Goja Promise/queueMicrotask jobs; then run complete validation and CI.
+- Detailed record: [1000-document-script-event-loop-dispatch.md](development/1000-document-script-event-loop-dispatch.md).
+
 ### Stage 999 — Browser event-loop foundation
 **Status: IMPLEMENTED; VALIDATION PENDING**
 
