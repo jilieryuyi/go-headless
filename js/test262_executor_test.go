@@ -956,3 +956,27 @@ func TestExecuteTest262HarnessFailureStopsLaterIncludes(t *testing.T) {
 		t.Fatalf("earlier harness failure must take precedence: %#v", got)
 	}
 }
+
+func TestExecuteTest262HarnessEmptyIncludes(t *testing.T) {
+	tc := readyTest262Case("empty-include.js", "if (marker !== 42) throw new Error('missing marker');",
+		test262Metadata{Includes: []string{"empty.js", "marker.js", "empty.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"empty.js": "", "marker.js": "var marker = 42;",
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("empty supplied includes must be accepted: %#v", got)
+	}
+}
+
+func TestExecuteTest262HarnessBaselineFailurePrecedesTest(t *testing.T) {
+	tc := readyTest262Case("baseline-failure.js", "var = ;",
+		test262Metadata{Negative: &test262Negative{Phase: "parse", Type: "SyntaxError"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"sta.js": "throw new TypeError('baseline failed');",
+		"assert.js": "var = ;",
+	}})
+	if got.Status != test262Failed || !strings.HasPrefix(got.Reason, "execute harness failed:") ||
+		!strings.Contains(got.Reason, "baseline failed") {
+		t.Fatalf("baseline failure must precede later harness and test errors: %#v", got)
+	}
+}
