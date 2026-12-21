@@ -862,6 +862,7 @@ type navigationCandidate struct {
 	resourceErrors []error
 	stylesheets []*StylesheetModel
 	scripts []ScriptExecution
+	runtimeOwner *pageRuntimeOwner
 }
 
 func newNavigationCandidate(parent context.Context, sequence uint64) (*navigationCandidate, error) {
@@ -871,5 +872,14 @@ func newNavigationCandidate(parent context.Context, sequence uint64) (*navigatio
 }
 
 func (c *navigationCandidate) close() {
-	if c != nil && c.cancel != nil { c.cancel() }
+	if c == nil {
+		return
+	}
+	if c.cancel != nil {
+		c.cancel()
+	}
+	if c.progress.current() != NavigationPhaseCommitted && c.runtimeOwner != nil {
+		c.runtimeOwner.close()
+		c.runtimeOwner = nil
+	}
 }
