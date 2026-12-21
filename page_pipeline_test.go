@@ -4206,6 +4206,47 @@ func TestDOMBridgeCloseReleasesEventTargetAndAbortHooks(t *testing.T) {
 	}
 }
 
+
+func TestDOMEventComposedPathSnapshot(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const parent = document.createElement("section");
+		const child = document.createElement("button");
+		document.body.appendChild(parent);
+		parent.appendChild(child);
+		globalThis.composedPathSnapshots = [];
+		const capture = event => composedPathSnapshots.push(event.composedPath().map(node =>
+			node === child ? "child" : node === parent ? "parent" :
+				node === document ? "document" : node === window ? "window" : "other"));
+		parent.addEventListener("path", capture, true);
+		child.addEventListener("path", capture);
+		parent.addEventListener("path", capture);
+		const event = new Event("path", { bubbles: true, composed: true });
+		child.dispatchEvent(event);
+		globalThis.composedPathAfterDispatch = event.composedPath().length;
+	`); err != nil {
+		t.Fatalf("dispatch composed-path event: %v", err)
+	}
+	want := []interface{}{"child", "parent", "document", "window"}
+	got, ok := runtime.Get("composedPathSnapshots").Export().([]interface{})
+	if !ok || len(got) != 3 {
+		t.Fatalf("composedPathSnapshots = %#v", runtime.Get("composedPathSnapshots").Export())
+	}
+	for i, entry := range got {
+		path, ok := entry.([]interface{})
+		if !ok || !reflect.DeepEqual(path, want) {
+			t.Fatalf("composedPathSnapshots[%d] = %#v, want %#v", i, entry, want)
+		}
+	}
+	if runtime.Get("composedPathAfterDispatch").ToInteger() != 0 {
+		t.Fatal("composedPath must be empty after dispatch completes")
+	}
+}
+
 func TestDOMCustomEventReadonlyDetail(t *testing.T) {
 	runtime := goja.New()
 	bridge := newJSDOMBridge(runtime, newDocument())
