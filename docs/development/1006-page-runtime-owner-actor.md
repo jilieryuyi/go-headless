@@ -308,3 +308,5 @@ Regression test commit: `715b44ea851430e9f03b4b870a20138d1c1e81cf`.
 
 Implementation commit: `0957abfe155fa2388b3247a473e2264612cc4aa2`.
 Regression test commit: `54286d19d28779b5d1e00edd6b9be7254a686073`.
+- Follow-up robustness fixes: pass each registration's passive flag explicitly into callback dispatch and restore the prior passive state after nested dispatch (`2f63e7d35429ba043d093d5c79d3eb8af87df9f1`, `72433eee8a73de1f1b07c50a3eb9bb8743f0f712`).
+
