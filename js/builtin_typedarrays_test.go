@@ -1632,3 +1632,29 @@ func nativeEndianValue(data []byte) uint32 {
 	if nativeEndian == littleEndian { return binary.LittleEndian.Uint32(data) }
 	return binary.BigEndian.Uint32(data)
 }
+
+
+func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`
+		(() => {
+			const shared = new SharedArrayBuffer(16);
+			if (!(shared instanceof SharedArrayBuffer)) return false;
+			if (shared.byteLength !== 16) return false;
+			if (Object.prototype.toString.call(shared) !== "[object SharedArrayBuffer]") return false;
+			const view = new Int32Array(shared);
+			if (Atomics.store(view, 0, 41) !== 41) return false;
+			if (Atomics.add(view, 0, 1) !== 41 || Atomics.load(view, 0) !== 42) return false;
+			const copy = shared.slice(0, 4);
+			if (!(copy instanceof SharedArrayBuffer) || copy.byteLength !== 4) return false;
+			if (Atomics.load(new Int32Array(copy), 0) !== 42) return false;
+			let fakeRejected = false;
+			try { Atomics.load(new Int32Array(Object.create(SharedArrayBuffer.prototype)), 0); }
+			catch (e) { fakeRejected = e instanceof TypeError; }
+			return fakeRejected;
+		})()
+	`)
+	if err != nil { t.Fatal(err) }
+	if !result.ToBoolean() { t.Fatal("public SharedArrayBuffer construction, slicing, or Atomics brand checks failed") }
+}
+
