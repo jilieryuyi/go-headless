@@ -516,3 +516,45 @@ func TestSharedArrayBufferMultiByteConcurrentAccessNoTornValues(t *testing.T) {
 		t.Errorf("observed torn 32-bit value %#08x", got)
 	}
 }
+
+func TestDataViewSharedArrayBufferAccessUsesSharedStore(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	dv := vm.newDataView([]Value{buf.val}, vm.getDataView())
+	if err := vm.Set("sharedView", dv); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := vm.RunString(`
+		sharedView.setUint32(0, 0x12345678, true);
+		if (sharedView.getUint32(0, true) !== 0x12345678) {
+			throw new Error("little-endian shared DataView round trip failed");
+		}
+		sharedView.setUint32(4, 0x12345678, false);
+		if (sharedView.getUint32(4, false) !== 0x12345678) {
+			throw new Error("big-endian shared DataView round trip failed");
+		}
+		sharedView.setFloat64(8,  Math.PI, true);
+		if (Math.abs(sharedView.getFloat64(8, true) - Math.PI) > 1e-12) {
+			throw new Error("shared DataView float64 round trip failed");
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	var got [16]byte
+	if !store.readAt(0, got[:]) {
+		t.Fatal("failed to inspect shared backing store")
+	}
+	if !bytes.Equal(got[:4], []byte{0x78, 0x56, 0x34, 0x12}) {
+		t.Fatalf("little-endian DataView bytes = %x, want 78563412", got[:4])
+	}
+	if !bytes.Equal(got[4:8], []byte{0x12, 0x34, 0x56, 0x78}) {
+		t.Fatalf("big-endian DataView bytes = %x, want 12345678", got[4:8])
+	}
+}
