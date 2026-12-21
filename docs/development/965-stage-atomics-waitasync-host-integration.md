@@ -34,4 +34,4 @@
 
 ## Exit criteria
 
-Do not expose `Atomics.waitAsync` until Promise settlement is demonstrably Runtime-thread-safe and the host wakeup contract is explicit and testable.
+The initial implementation is exposed with an explicit host wakeup contract. Do not mark it fully conformant until Test262, race, lifecycle-cancellation, and exact-head CI validation pass.
