@@ -5766,6 +5766,39 @@ func TestFetchResourceBatchMarksUnstartedWorkCanceled(t *testing.T) {
 
 
 
+func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 79, nil)
+	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	started := make(chan struct{})
+	release := make(chan struct{})
+	operationDone := make(chan error, 1)
+	go func() {
+		_, runErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			close(started)
+			<-release
+			return nil, nil
+		})
+		operationDone <- runErr
+	}()
+	select { case <-started: case <-time.After(time.Second): t.Fatal("Runtime owner operation did not start") }
+	var applied atomic.Bool
+	completion := pageRuntimeHostCompletion{
+		generation: owner.generation, id: 1, kind: "test-close-drain",
+		apply: func(*goja.Runtime, any, error) { applied.Store(true) },
+	}
+	if err := owner.enqueueHostCompletion(completion); err != nil { t.Fatalf("enqueue completion: %v", err) }
+	closed := make(chan struct{})
+	go func() { owner.close(); close(closed) }()
+	deadline := time.After(time.Second)
+	for !isClosed(owner.stop) { select { case <-deadline: t.Fatal("owner close did not signal stop"); default: time.Sleep(time.Millisecond) } }
+	close(release)
+	select { case err := <-operationDone: if err != nil { t.Fatalf("owner operation: %v", err) }; case <-time.After(time.Second): t.Fatal("owner operation did not finish") }
+	select { case <-closed: case <-time.After(time.Second): t.Fatal("owner close did not finish") }
+	if applied.Load() { t.Fatal("queued completion was applied after shutdown began") }
+	if got := len(owner.completions); got != 0 { t.Fatalf("pending completion queue length = %d, want 0", got) }
+	if err := owner.enqueueHostCompletion(completion); !errors.Is(err, errPageRuntimeOwnerClosed) { t.Fatalf("enqueue after close error = %v, want owner closed", err) }
+}
+
 func TestStartAsyncScriptResourceFetchesReportsClosedRuntimeOwner(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/fast.js": 10 * time.Millisecond}}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
