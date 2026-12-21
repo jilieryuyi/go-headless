@@ -3524,3 +3524,40 @@ func TestBrowserEventLoopDefersRejectionHandledUntilCheckpointFlush(t *testing.T
 		t.Fatalf("rejectionhandled events after checkpoint = %d, want 1", got)
 	}
 }
+
+
+func TestBrowserEventLoopPreservesRejectionsQueuedDuringDispatch(t *testing.T) {
+	runtime := goja.New()
+	loop := &browserEventLoop{}
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = loop
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	loop.dispatchPromiseRejection = bridge.dispatchPromiseRejection
+
+	if _, err := runtime.RunString(`
+		globalThis.dispatchReasons = [];
+		Promise.reject("first");
+		window.addEventListener("unhandledrejection", function(event) {
+			dispatchReasons.push(event.reason);
+			if (event.reason === "first") Promise.reject("second");
+		});
+	`); err != nil {
+		t.Fatalf("create first rejected Promise: %v", err)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("first checkpoint: %v", err)
+	}
+	first := runtime.Get("dispatchReasons").Export().([]interface{})
+	if len(first) != 1 || first[0] != "first" {
+		t.Fatalf("first checkpoint events = %#v, want [first]", first)
+	}
+	if err := loop.performMicrotaskCheckpoint(context.Background()); err != nil {
+		t.Fatalf("second checkpoint: %v", err)
+	}
+	all := runtime.Get("dispatchReasons").Export().([]interface{})
+	if len(all) != 2 || all[0] != "first" || all[1] != "second" {
+		t.Fatalf("events after second checkpoint = %#v, want [first second]", all)
+	}
+}
