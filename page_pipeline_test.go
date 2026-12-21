@@ -1196,6 +1196,58 @@ func TestScriptParserLifecycleRejectsNonBlockingPauseAndInvalidResume(t *testing
 	if err := lifecycle.complete(); err == nil { t.Fatal("completed failed parser") }
 }
 
+func TestBrowserEventLoopRunsTasksAndMicrotaskCheckpointsFIFO(t *testing.T) {
+	var loop browserEventLoop
+	var got []string
+	if err := loop.enqueueTask(func(ctx context.Context) error {
+		got = append(got, "task-1")
+		if err := loop.enqueueMicrotask(func(context.Context) error {
+			got = append(got, "microtask-1")
+			return loop.enqueueMicrotask(func(context.Context) error {
+				got = append(got, "microtask-2")
+				return nil
+			})
+		}); err != nil { return err }
+		return loop.enqueueTask(func(context.Context) error {
+			got = append(got, "task-2")
+			return nil
+		})
+	}); err != nil { t.Fatalf("enqueue first task: %v", err) }
+	if err := loop.runUntilIdle(context.Background()); err != nil { t.Fatalf("runUntilIdle: %v", err) }
+	want := []string{"task-1", "microtask-1", "microtask-2", "task-2"}
+	if !reflect.DeepEqual(got, want) { t.Fatalf("execution order = %#v, want %#v", got, want) }
+}
+
+func TestBrowserEventLoopRejectsInvalidAndClosedScheduling(t *testing.T) {
+	var loop browserEventLoop
+	if err := loop.enqueueTask(nil); err == nil { t.Fatal("accepted nil task") }
+	if err := loop.enqueueMicrotask(nil); err == nil { t.Fatal("accepted nil microtask") }
+	if _, err := loop.runNextTask(nil); err == nil { t.Fatal("accepted nil context") }
+	loop.close()
+	if err := loop.enqueueTask(func(context.Context) error { return nil }); err == nil {
+		t.Fatal("accepted task after close")
+	}
+}
+
+func TestBrowserEventLoopHonorsCancellationAndTaskErrors(t *testing.T) {
+	var loop browserEventLoop
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := loop.enqueueTask(func(context.Context) error { t.Fatal("ran task after cancellation"); return nil }); err != nil {
+		t.Fatalf("enqueue: %v", err)
+	}
+	if _, err := loop.runNextTask(ctx); !errors.Is(err, context.Canceled) {
+		t.Fatalf("runNextTask error = %v, want context.Canceled", err)
+	}
+
+	wantErr := errors.New("task failure")
+	var failed browserEventLoop
+	if err := failed.enqueueTask(func(context.Context) error { return wantErr }); err != nil { t.Fatalf("enqueue failing task: %v", err) }
+	if _, err := failed.runNextTask(context.Background()); !errors.Is(err, wantErr) {
+		t.Fatalf("task error = %v, want wrapped %v", err, wantErr)
+	}
+}
+
 func TestScanHTMLScriptTokensDiscoversScriptsIncrementally(t *testing.T) {
 	input := `<!doctype html><html><head><script>window.first = 1;</script><script async src="/async.js"></script><script defer src="/defer.js"></script></head><body><p>after</p></body></html>`
 	var got []pageScript
