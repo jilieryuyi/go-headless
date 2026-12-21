@@ -316,3 +316,35 @@ func TestNavigateExternalStylesheetConsumesSharedNavigationBudget(t *testing.T) 
 		t.Fatal("over-budget stylesheet candidate unexpectedly committed")
 	}
 }
+
+
+func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/good.html":
+			_, _ = w.Write([]byte("<html><head><title>stable</title></head><body>active</body></html>"))
+		case "/bad.html":
+			_, _ = w.Write([]byte(`<html><head><link rel="stylesheet" href="/missing.css"></head><body>candidate</body></html>`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "pipeline-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/good.html"); err != nil {
+		t.Fatalf("initial navigation: %v", err)
+	}
+	committed := page.Document()
+	if committed == nil { t.Fatal("initial navigation did not commit a document") }
+	if err := page.Navigate(context.Background(), server.URL+"/bad.html"); err == nil {
+		t.Fatal("navigation with a missing stylesheet unexpectedly succeeded")
+	}
+	if page.Document() != committed {
+		t.Fatal("failed stylesheet candidate replaced the previously committed document")
+	}
+	if got := page.Document().Title(); got != "stable" {
+		t.Fatalf("committed title after failed navigation = %q, want stable", got)
+	}
+}
