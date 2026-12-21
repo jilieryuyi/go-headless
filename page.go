@@ -178,6 +178,10 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	processor := p.pipeline.stylesheetProcessor
 	if processor == nil { processor = cssStylesheetProcessor{} }
 	doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule)
+	// Share imported stylesheet expansions across every stylesheet in this
+	// navigation. Repeated @imports still occupy each source position, while
+	// their network payload is fetched only once per canonical URL.
+	cssImportCache := make(map[string]string)
 	if len(stylesheetRequests) > 0 {
 		doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests))
 		for _, stylesheet := range stylesheetRequests {
@@ -220,7 +224,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			if parseErr != nil { return fmt.Errorf("goheadless: parse stylesheet %s: %w", finalStylesheetURL.Redacted(), parseErr) }
 			if model == nil { return fmt.Errorf("goheadless: parse stylesheet %s: processor returned an empty model", finalStylesheetURL.Redacted()) }
 			rootKey := stylesheetURLKey(finalStylesheetURL)
-			expandedSource, importErr := p.expandStylesheetImports(navigationCtx, source, finalStylesheetURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, make(map[string]string), 0, new(int))
+			expandedSource, importErr := p.expandStylesheetImports(navigationCtx, source, finalStylesheetURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, 0, new(int))
 			if importErr != nil { return importErr }
 			if expandedSource != source {
 				model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, finalStylesheetURL)
@@ -260,7 +264,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 			return
 		}
 		rootKey := stylesheetURLKey(finalURL)
-		expandedSource, importErr := p.expandStylesheetImports(navigationCtx, inlineSource, finalURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, make(map[string]string), 0, new(int))
+		expandedSource, importErr := p.expandStylesheetImports(navigationCtx, inlineSource, finalURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, 0, new(int))
 		if importErr != nil {
 			embeddedStyleErr = fmt.Errorf("goheadless: expand embedded stylesheet imports: %w", importErr)
 			return
