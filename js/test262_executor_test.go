@@ -617,3 +617,17 @@ func TestExecuteTest262RejectsUnsupportedNegativePhases(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteTest262RuntimeNegativeDoesNotPassOnHarnessFailure(t *testing.T) {
+	tc := readyTest262Case("language/negative-runtime/broken-harness.js",
+		`throw new TypeError("test must not execute");`, test262Metadata{
+			Includes: []string{"helper.js"},
+			Negative: &test262Negative{Phase: "runtime", Type: "TypeError"},
+		})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"helper.js": `throw new TypeError("harness failure");`,
+	}})
+	if got.Status != test262Failed || !strings.Contains(got.Reason, "execute harness failed") {
+		t.Fatalf("harness failure must not satisfy a runtime negative: %#v", got)
+	}
+}
