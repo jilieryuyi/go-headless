@@ -1024,6 +1024,9 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		// snapshot, so cloning that snapshot after a panic would leak callback
 		// mutations into OnRequestError.
 		errorRequestBase := cloneRequestMetadataSnapshot(requestSnapshot)
+		// Keep the original body as the fallback if a later GetBody call fails;
+		// the callback snapshot may be closed before error observers run.
+		errorRequestBase.Body = request.Body
 		// An empty URL path is serialized as "/" by HTTP transports. Expose
 		// that same effective path to observers without mutating the request
 		// owned by net/http or another callback.
@@ -1087,7 +1090,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 			// The pristine source may own a replayable body reader. Release it
 			// after error dispatch (also when an error observer itself panics).
 			defer func() {
-				if errorRequestBase.Body != nil && errorRequestBase.Body != requestSnapshot.Body {
+				if errorRequestBase.Body != nil && errorRequestBase.Body != request.Body {
 					_ = errorRequestBase.Body.Close()
 				}
 			}()
