@@ -11963,3 +11963,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Integrate with HTML5 tree construction and parser-blocking pause/resume.
 - [ ] Add navigation-level coverage and validate focused/full tests, race, vet, and cross-platform CI.
 - Detailed record: [571-stage-2-incremental-script-token-discovery.md](development/571-stage-2-incremental-script-token-discovery.md).
+
+### Stage 572 — Classic-script type filtering during token discovery
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING**
+
+- [x] Align incremental token discovery with the existing classic-script MIME-type allowlist.
+- [x] Ignore module scripts and non-executable data blocks such as `application/ld+json`.
+- [x] Accept classic JavaScript MIME types case-insensitively and tolerate MIME parameters.
+- [x] Preserve document script positions when non-classic script elements are skipped.
+- [x] Keep regression coverage in `page_pipeline_test.go`; no new test file.
+- [ ] Run focused scanner tests, full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
+- [ ] Continue Stage 571's separate DOM-builder integration and parser-blocking pause/resume work; this stage does not claim parser-time execution semantics.
