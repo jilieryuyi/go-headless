@@ -907,8 +907,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	defer func() {
 		if asyncDone != nil && !asyncFinished {
 			cancel()
-			for range asyncResults {} // Drain and join the fetch workers before returning.
-			<-asyncDone
+			<-asyncDone // Join fetch workers; the buffered completion channel owns late results.
 		}
 	}()
 
@@ -924,13 +923,19 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	}
 
 	if asyncDone != nil {
-		index := 0
-		for completed := range asyncResults {
+		for index := 0; index < len(asyncExternal); index++ {
+			var completed completedScriptFetch
+			select {
+			case completed = <-asyncResults:
+			case <-execCtx.Done():
+				return nil, fmt.Errorf("goheadless: async script loading interrupted: %w", execCtx.Err())
+			case <-parserSession.owner.done:
+				return nil, errPageRuntimeOwnerClosed
+			}
 			if completed.err != nil { return nil, fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, completed.err) }
 			source, sourceURL, err := p.commitFetchedScriptResource(completed.fetched, navigationSeq, candidate)
 			if err != nil { return nil, fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, err) }
 			if err := execute(completed.script, source, sourceURL, completed.fetched.finalURL, index); err != nil { return nil, err }
-			index++
 		}
 		if err := <-asyncDone; err != nil { return nil, fmt.Errorf("goheadless: load async scripts: %w", err) }
 		asyncFinished = true
@@ -1062,7 +1067,6 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	}
 	go func() {
 		workers.Wait()
-		close(results)
 		cancel()
 		done <- ctx.Err()
 		close(done)
