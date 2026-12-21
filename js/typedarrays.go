@@ -861,6 +861,32 @@ func (a *typedArrayObject) getSharedElement(idx int) Value {
 	panic("unsupported TypedArray element type")
 }
 
+// getSharedRawElement reads an element's bit representation through the
+// synchronized backing-store boundary. Search methods use this to preserve
+// their existing raw equality semantics without touching the unsafe slice.
+func (a *typedArrayObject) getSharedRawElement(idx int) uint64 {
+	byteOffset := (a.offset + idx) * a.elemSize
+	switch a.elemSize {
+	case 1:
+		return uint64(a.viewedArrayBuf.getUint8(byteOffset))
+	case 2:
+		return uint64(a.viewedArrayBuf.getUint16(byteOffset, nativeEndian))
+	case 4:
+		return uint64(a.viewedArrayBuf.getUint32(byteOffset, nativeEndian))
+	case 8:
+		return a.viewedArrayBuf.getUint64(byteOffset, nativeEndian)
+	default:
+		panic("unsupported TypedArray element size")
+	}
+}
+
+func (a *typedArrayObject) getRawElement(idx int) uint64 {
+	if a.viewedArrayBuf.sharedData != nil {
+		return a.getSharedRawElement(idx)
+	}
+	return a.typedArray.getRaw(a.offset + idx)
+}
+
 // setSharedElement writes a typed element through the backing-store boundary.
 func (a *typedArrayObject) setSharedElement(idx int, value Value) {
 	raw := a.typedArray.toRaw(value)
