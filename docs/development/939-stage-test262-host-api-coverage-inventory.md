@@ -20,7 +20,7 @@ This inventory describes the repository's current `js/test262_host.go` implement
 - [x] Record unsupported APIs explicitly rather than installing misleading no-op stubs.
 - [ ] Review ArrayBuffer detach primitives and define correct cross-Realm behavior before implementing `detachArrayBuffer`.
 - [x] Expose `$262.gc()` through `runtime.GC()`; do not promise deterministic finalizer timing.
-- [ ] Design agent lifecycle, synchronization, and cleanup before implementing `$262.agent`; do not fake agent semantics.
+- [x] Audit agent lifecycle, synchronization, and cleanup prerequisites in Stage 942; implementation remains gated on SharedArrayBuffer/Atomics.
 - [ ] Add focused tests to the existing `js/test262_host_test.go` as each API is implemented.
 - [ ] Link each implemented API to relevant Test262 test coverage and CI evidence.
 
