@@ -382,6 +382,164 @@ func stylesheetURLKey(value *url.URL) string {
 	return copy.String()
 }
 
+
+ 
+// handleParserBlockingCheckpoint prepares all dependencies for one yielded
+// parser-blocking script, then executes it in the navigation's persistent realm.
+// It is candidate-owned and intentionally runs on the navigation goroutine.
+func (p *Page) handleParserBlockingCheckpoint(
+	ctx context.Context,
+	checkpoint ScriptResourceCheckpoint,
+	session *parserScriptExecutionSession,
+	candidate *navigationCandidate,
+	navigationSeq uint64,
+	processor StylesheetProcessor,
+	cssImportCache map[string]string,
+) error {
+	if p == nil || candidate == nil || session == nil || session.document == nil {
+		return errors.New("goheadless: parser checkpoint handler is not initialized")
+	}
+	if ctx == nil { return errors.New("goheadless: parser checkpoint context must not be nil") }
+	if err := ctx.Err(); err != nil { return err }
+	if processor == nil { processor = cssStylesheetProcessor{} }
+	doc := session.document
+	if doc.parsedStyleSheets == nil { doc.parsedStyleSheets = make(map[*xhtml.Node][]cssRule) }
+	if doc.externalStyleSheets == nil { doc.externalStyleSheets = make(map[*xhtml.Node]string) }
+	if cssImportCache == nil { cssImportCache = make(map[string]string) }
+
+	// Inline style elements encountered before this parser pause participate in
+	// the cascade even though the parser has not built the remainder of the DOM.
+	if err := p.prepareInlineStylesBeforeParserScript(ctx, checkpoint.Script.node, doc, session.baseURL, navigationSeq, candidate, processor, cssImportCache); err != nil {
+		return err
+	}
+
+	for _, stylesheet := range checkpoint.Stylesheets {
+		if err := ctx.Err(); err != nil { return err }
+		if stylesheet.node != nil {
+			if _, exists := doc.parsedStyleSheets[stylesheet.node]; exists { continue }
+		}
+		headers := make(http.Header)
+		headers.Set("Accept", "text/css,*/*;q=0.1")
+		limit := p.pipeline.maxResourceBytes
+		if limit <= 0 { limit = defaultMaxResourceBytes }
+		loaded, err := p.pipeline.fetcher.Fetch(ctx, ResourceRequest{
+			URL: cloneURL(stylesheet.URL), Kind: ResourceKindStylesheet,
+			Initiator: stylesheet.Initiator, Order: stylesheet.Order,
+			Method: http.MethodGet, Header: headers, node: stylesheet.node,
+		}, limit, candidate.budget)
+		if err != nil {
+			if ctx.Err() != nil { return p.navigationCancellationError(navigationSeq, session.baseURL.Redacted(), ctx.Err()) }
+			return fmt.Errorf("goheadless: load blocking stylesheet %s: %w", stylesheet.URL.Redacted(), err)
+		}
+		if loaded == nil { return fmt.Errorf("goheadless: load blocking stylesheet %s: resource loader returned an empty response", stylesheet.URL.Redacted()) }
+		p.notifyLoadedResource(loaded, stylesheet.URL, headers, navigationSeq)
+		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
+			return fmt.Errorf("goheadless: load blocking stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
+		}
+		finalURL := loaded.FinalURL
+		if finalURL == nil { finalURL = stylesheet.URL }
+		source := string(loaded.Body)
+		model, err := processor.ParseStylesheet(ctx, source, finalURL)
+		if err != nil { return fmt.Errorf("goheadless: parse blocking stylesheet %s: %w", finalURL.Redacted(), err) }
+		if model == nil { return fmt.Errorf("goheadless: parse blocking stylesheet %s: processor returned an empty model", finalURL.Redacted()) }
+		rootKey := stylesheetURLKey(finalURL)
+		expanded, err := p.expandStylesheetImports(ctx, source, finalURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, 0, new(int))
+		if err != nil { return err }
+		if expanded != source {
+			model, err = processor.ParseStylesheet(ctx, expanded, finalURL)
+			if err != nil { return fmt.Errorf("goheadless: parse expanded blocking stylesheet %s: %w", finalURL.Redacted(), err) }
+			if model == nil { return fmt.Errorf("goheadless: parse expanded blocking stylesheet %s: processor returned an empty model", finalURL.Redacted()) }
+		}
+		model.Href, model.Order, model.Source = cloneURL(finalURL), stylesheet.Order, expanded
+		candidate.stylesheets = append(candidate.stylesheets, model)
+		if stylesheet.node != nil {
+			doc.externalStyleSheets[stylesheet.node] = expanded
+			doc.parsedStyleSheets[stylesheet.node] = model.rules
+		}
+		candidate.loadedResources = append(candidate.loadedResources, loaded)
+	}
+
+	record := checkpoint.Script
+	source := record.InlineSource
+	if record.External {
+		if checkpoint.ExternalScript == nil || checkpoint.ExternalScript.URL == nil {
+			return fmt.Errorf("goheadless: external parser-blocking script %d has no resource request", record.Order)
+		}
+		remaining := int64(maxTotalScriptBytes - session.totalBytes)
+		if remaining <= 0 { return errors.New("goheadless: total script source exceeds the configured size limit") }
+		var sourceURL string
+		var err error
+		source, sourceURL, err = p.fetchScriptForCandidateWithLimit(ctx, checkpoint.ExternalScript.URL, navigationSeq, candidate.budget, candidate, remaining)
+		if err != nil { return fmt.Errorf("goheadless: load parser-blocking script %s: %w", checkpoint.ExternalScript.URL.Redacted(), err) }
+		if parsed, parseErr := url.Parse(sourceURL); parseErr == nil { record.SourceURL = parsed }
+	}
+	if err := session.Execute(ctx, candidate, record, source); err != nil {
+		return fmt.Errorf("goheadless: execute parser-blocking script %d: %w", record.Order, err)
+	}
+	return nil
+}
+
+func (p *Page) prepareInlineStylesBeforeParserScript(
+	ctx context.Context, stop *xhtml.Node, doc *Document, baseURL *url.URL,
+	navigationSeq uint64, candidate *navigationCandidate, processor StylesheetProcessor,
+	cssImportCache map[string]string,
+) error {
+	if stop == nil || doc == nil { return nil }
+	var walkUntil func(*xhtml.Node) (bool, error)
+	walkUntil = func(node *xhtml.Node) (bool, error) {
+		if node == nil { return false, nil }
+		if node == stop { return true, nil }
+		if node.Type == xhtml.ElementNode && node.Data == "style" && !isInsideHTMLTemplate(node) {
+			if _, exists := doc.parsedStyleSheets[node]; !exists {
+				media := ""
+				for _, attr := range node.Attr { if strings.EqualFold(attr.Key, "media") { media = attr.Val; break } }
+				if stylesheetMediaAppliesForViewport(media, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
+					var source strings.Builder
+					for child := node.FirstChild; child != nil; child = child.NextSibling {
+						if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
+					}
+					text := source.String()
+					model, err := processor.ParseStylesheet(ctx, text, baseURL)
+					if err != nil { return false, fmt.Errorf("goheadless: parse preceding inline stylesheet: %w", err) }
+					if model == nil { return false, errors.New("goheadless: parse preceding inline stylesheet: processor returned an empty model") }
+					rootKey := stylesheetURLKey(baseURL)
+					expanded, err := p.expandStylesheetImports(ctx, text, baseURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, 0, new(int))
+					if err != nil { return false, err }
+					if expanded != text {
+						model, err = processor.ParseStylesheet(ctx, expanded, baseURL)
+						if err != nil { return false, fmt.Errorf("goheadless: parse expanded preceding inline stylesheet: %w", err) }
+						if model == nil { return false, errors.New("goheadless: parse expanded preceding inline stylesheet: processor returned an empty model") }
+					}
+					model.Href, model.Order, model.Source, model.Inline = cloneURL(baseURL), len(candidate.stylesheets), expanded, true
+					candidate.stylesheets = append(candidate.stylesheets, model)
+					doc.parsedStyleSheets[node] = model.rules
+				}
+			}
+		}
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			if found, err := walkUntil(child); err != nil || found { return found, err }
+		}
+		return false, nil
+	}
+	_, err := walkUntil(doc.root)
+	return err
+}
+
+// notifyLoadedResource normalizes response snapshots before invoking the
+// existing request observer path, matching other navigation subresource loads.
+func (p *Page) notifyLoadedResource(loaded *ResourceResponse, requestURL *url.URL, headers http.Header, navigationSeq uint64) {
+	request := &http.Request{Method: http.MethodGet, URL: cloneURL(requestURL), Header: headers.Clone()}
+	response := loaded.Response
+	if response == nil {
+		response = &http.Response{
+			StatusCode: loaded.StatusCode, Header: loaded.Header.Clone(),
+			Request: &http.Request{Method: http.MethodGet, URL: cloneURL(loaded.FinalURL)},
+			Body: io.NopCloser(bytes.NewReader(loaded.Body)),
+		}
+	} else if response.Request != nil { request = response.Request }
+	p.notifyRequest(request, response, loaded.Body, navigationSeq)
+}
+
 // expandStylesheetImports resolves and fetches applicable @imports before the
 // containing stylesheet, preserving CSS source order and sharing navigation limits.
 func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget, processor StylesheetProcessor, candidate *navigationCandidate, ancestors map[string]struct{}, cache map[string]string, depth int, count *int) (string, error) {
