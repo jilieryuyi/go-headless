@@ -876,31 +876,38 @@ func (p *Page) notifyChange(document *Document) {
 		return
 	}
 	p.jsMu.Lock()
+	owner := p.jsOwner
+	p.jsMu.Unlock()
+	if owner != nil && owner.executing.Load() {
+		go p.notifyChangeSync(document)
+		return
+	}
+	p.notifyChangeSync(document)
+}
+
+// notifyChangeSync dispatches callbacks without consulting the Runtime owner.
+// It is used after owner requests have completed and by the navigation commit.
+func (p *Page) notifyChangeSync(document *Document) {
+	if p == nil || document == nil {
+		return
+	}
+	p.jsMu.Lock()
 	if p.document != document {
 		p.jsMu.Unlock()
 		return
 	}
-	owner := p.jsOwner
 	callbacks := append([]func(*Document){}, p.onChange...)
 	p.jsMu.Unlock()
-
-	dispatch := func() {
-		for _, callback := range callbacks {
-			// An earlier callback may synchronously replace the active document.
-			p.jsMu.Lock()
-			active := p.document == document
-			p.jsMu.Unlock()
-			if !active {
-				return
-			}
-			callback(document)
+	for _, callback := range callbacks {
+		// An earlier callback may synchronously replace the active document.
+		p.jsMu.Lock()
+		active := p.document == document
+		p.jsMu.Unlock()
+		if !active {
+			return
 		}
+		callback(document)
 	}
-	if owner != nil && owner.executing.Load() {
-		go dispatch()
-		return
-	}
-	dispatch()
 }
 
 func (p *Page) notifyLoad(document *Document) {
