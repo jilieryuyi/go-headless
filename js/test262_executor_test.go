@@ -1089,3 +1089,48 @@ func TestExecuteTest262RuntimeNegativeDoesNotAcceptDeclaredIncludeError(t *testi
 		t.Fatalf("declared include exception must not satisfy runtime negative expectation: %#v", got)
 	}
 }
+
+
+func TestExecuteTest262NegativePhaseBoundaries(t *testing.T) {
+	tests := []struct {
+		name     string
+		source   string
+		negative *test262Negative
+		want     test262CaseStatus
+		contains string
+	}{
+		{
+			name: "runtime negative cannot accept parse error",
+			source: "const = ;",
+			negative: &test262Negative{Phase: "runtime", Type: "SyntaxError"},
+			want: test262Failed, contains: "compile failed:",
+		},
+		{
+			name: "parse negative cannot accept runtime throw",
+			source: "throw new SyntaxError('runtime only');",
+			negative: &test262Negative{Phase: "parse", Type: "SyntaxError"},
+			want: test262Failed, contains: "expected parse error SyntaxError",
+		},
+		{
+			name: "early negative cannot accept runtime throw",
+			source: "throw new SyntaxError('runtime only');",
+			negative: &test262Negative{Phase: "early", Type: "SyntaxError"},
+			want: test262Failed, contains: "expected parse error SyntaxError",
+		},
+		{
+			name: "runtime negative requires runtime phase",
+			source: "throw new TypeError('runtime');",
+			negative: &test262Negative{Phase: "runtime", Type: "TypeError"},
+			want: test262Passed, contains: "expected runtime error observed",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := executeTest262Case(readyTest262Case("negative-phase.js", test.source,
+				test262Metadata{Negative: test.negative}), test262ExecutionOptions{})
+			if got.Status != test.want || !strings.Contains(got.Reason, test.contains) {
+				t.Fatalf("negative phase result = %#v, want %s containing %q", got, test.want, test.contains)
+			}
+		})
+	}
+}
