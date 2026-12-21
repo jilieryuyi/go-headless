@@ -28,6 +28,7 @@ Added `TestNavigateUsesResumableParserAndExecutesBlockingScriptsBeforeLaterDOM` 
 - Confirms the already-executed parser-blocking scripts are not run again by the post-parse script pass.
 
 The existing configured non-resumable parser navigation test remains the fallback regression.
+- `TestComputedStyleHonorsExplicitlySkippedInlineStylesheet` verifies inactive inline media styles do not fall back to raw CSS parsing.
 
 ## Remaining work / known boundaries
 
