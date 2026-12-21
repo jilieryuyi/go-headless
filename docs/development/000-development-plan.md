@@ -8482,3 +8482,15 @@ Implementation: `da06cade67d220a375b0e525479e3241cf167133`; regression test: `e8
 - [ ] Verify focused JS tests and exact-head CI across Ubuntu, macOS, and Windows; fix failures and continue development.
 
 Regression test: `df3b7473afabccd6441bfb501cdbf32092a4723e`.
+
+
+## Stage 925 — Verify nested Test262 discovery roots
+
+**Status: colocated regression test committed; exact-head CI pending.**
+
+- [x] Verify discovery under a multi-component root returns IDs relative to that root, not repository-relative paths.
+- [x] Verify nested harness content remains excluded and result ordering remains deterministic.
+- [x] Keep the regression in the existing `js/test262_discovery_test.go`.
+- [ ] Run focused JS tests and inspect exact-head CI; repair failures without blocking subsequent development.
+
+Regression test: `a14d7fcd0589fa183b029c95943cbfc866542b04`.
