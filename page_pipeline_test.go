@@ -7332,6 +7332,9 @@ func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *test
 
 	ownerEntered := make(chan struct{})
 	releaseOwner := make(chan struct{})
+	var releaseOwnerOnce sync.Once
+	releaseOwnerFunc := func() { releaseOwnerOnce.Do(func() { close(releaseOwner) }) }
+	defer releaseOwnerFunc()
 	ownerCallDone := make(chan error, 1)
 	go func() {
 		_, callErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
@@ -7406,7 +7409,7 @@ func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *test
 		t.Fatalf("fetch workers still active after queue saturation: %d", active)
 	}
 
-	close(releaseOwner)
+	releaseOwnerFunc()
 	select {
 	case err := <-ownerCallDone:
 		if err != nil {
