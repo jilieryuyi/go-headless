@@ -18,7 +18,7 @@ The current navigation loop drains completed external async-script fetches at sa
 - [x] Add deterministic regression coverage to the existing page_pipeline_test.go; no new test file created.
 - [ ] Verify focused tests, CGO_ENABLED=0 go test ./..., race tests, CGO_ENABLED=0 go vet ./..., and exact-head Linux/macOS/Windows CI. Repair failures and continue.
 
-Implementation commits: `64259cc` (navigation pump) and `d9dacf1` (colocated regression). The exact-head push workflow `50760959667` is queued; no passing result is claimed.
+Implementation commits: `64259cc` (navigation pump), `d9dacf1` (colocated regression), and `fe0de9b` (drain already-delivered async completions before advancing the required script sequence). Exact-head push workflow [50761105568](https://github.com/jilieryuyi/go-headless/actions/runs/50761105568) is queued; no passing result is claimed.
 
 ## Explicit non-goals
 
