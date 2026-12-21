@@ -454,9 +454,11 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 		case "/css/main.css":
 			_, _ = w.Write([]byte(`@import "theme.css"; @import "theme.css"; .target { background-color: blue; }`))
 		case "/css/theme.css":
-			_, _ = w.Write([]byte(`@import url("../shared/colors.css") screen; .target { color: red; }`))
-		case "/shared/colors.css":
-			_, _ = w.Write([]byte(`@import "../css/theme.css"; .target { font-size: 20px; }`))
+			http.Redirect(w, r, "/static/theme.css", http.StatusFound)
+		case "/static/theme.css":
+			_, _ = w.Write([]byte(`@import url("nested/colors.css") screen; .target { color: red; }`))
+		case "/static/nested/colors.css":
+			_, _ = w.Write([]byte(`@import "../theme.css"; .target { font-size: 20px; }`))
 		default:
 			http.NotFound(w)
 		}
@@ -468,7 +470,7 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 		t.Fatalf("Navigate: %v", err)
 	}
 	for path, want := range map[string]int{
-		"/css/main.css": 1, "/css/theme.css": 1, "/shared/colors.css": 1,
+		"/css/main.css": 1, "/css/theme.css": 1, "/static/theme.css": 1, "/static/nested/colors.css": 1,
 	} {
 		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
 	}
