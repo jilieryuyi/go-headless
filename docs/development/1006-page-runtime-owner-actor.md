@@ -749,3 +749,14 @@ Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` an
 - [x] Confirmed `browserEventLoop.runNextTask` calls `performMicrotaskCheckpoint` before returning, so the next classic script cannot begin before the previous script's queued jobs drain.
 - [x] Added an integration regression in `page_pipeline_test.go`: the first script queues a microtask and the second script fails unless that microtask has run; final order is asserted.
 - [ ] Validate the new regression and existing async/defer ordering tests locally or via exact-head CI.
+
+
+### 1006.7h follow-up — document readiness and lifecycle event dispatch (2026-12-21)
+
+- [x] Store document readiness state on the Runtime-owned DOM bridge and expose it as a getter.
+- [x] Dispatch `readystatechange` then `DOMContentLoaded` on document after script scheduling completes.
+- [x] Dispatch `readystatechange` then `load` on window after navigation commit.
+- [x] Execute listeners and their microtask checkpoint through the same generation-bound Runtime owner.
+- [x] Add a colocated integration regression asserting lifecycle target, state, and order.
+- [ ] Audit reentrant navigation and error behavior; align async/defer/resource timing with browser semantics.
+- [ ] Run focused and full validation plus exact-head multi-platform CI.
