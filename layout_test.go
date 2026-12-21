@@ -1509,3 +1509,54 @@ func TestLayoutNestedEmptyBlockChainStopsAtFlowRootMarginBoundary(t *testing.T) 
 			outerSmall, emptyASmall, rootSmall, outerLarge, emptyALarge, rootLarge)
 	}
 }
+
+func TestLayoutFlowRootSiblingMarginsStayExternalToDescendantStrut(t *testing.T) {
+	layout := func(childMargin string) (*LayoutBox, *LayoutBox, *LayoutBox, *LayoutBox) {
+		t.Helper()
+		source := `<html><head><style>
+			body { margin: 0; }
+			.previous { height: 10px; margin-bottom: 30px; }
+			.root { display: flow-root; margin-top: 20px; margin-bottom: -10px; }
+			.child { height: 10px; margin-top: CHILD_MARGIN; margin-bottom: 0; }
+			.next { height: 10px; margin-top: 15px; }
+		</style></head><body>
+			<div class="previous"></div><div class="root"><div class="child"></div></div><div class="next"></div>
+		</body></html>`
+		source = strings.ReplaceAll(source, "CHILD_MARGIN", childMargin)
+		doc, err := parseDocument(strings.NewReader(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		boxes, err := doc.Layout(800, 600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body := boxes[0].Children[0]
+		if len(body.Children) != 3 || len(body.Children[1].Children) != 1 {
+			t.Fatalf("unexpected flow-root sibling structure: %+v", body.Children)
+		}
+		return body.Children[0], body.Children[1], body.Children[1].Children[0], body.Children[2]
+	}
+
+	previousSmall, rootSmall, childSmall, nextSmall := layout("20px")
+	previousLarge, rootLarge, childLarge, nextLarge := layout("50px")
+	if rootSmall.Content.Height != 30 || rootLarge.Content.Height != 60 {
+		t.Fatalf("flow-root should contain child top margin: small=%+v large=%+v", rootSmall, rootLarge)
+	}
+	if rootSmall.Content.Y-(previousSmall.Content.Y+previousSmall.Content.Height) != 30 ||
+		rootLarge.Content.Y-(previousLarge.Content.Y+previousLarge.Content.Height) != 30 {
+		t.Fatalf("external preceding sibling margin strut changed: previous/root small=%+v/%+v large=%+v/%+v",
+			previousSmall, rootSmall, previousLarge, rootLarge)
+	}
+	if nextSmall.Content.Y-(rootSmall.Content.Y+rootSmall.Content.Height) != 5 ||
+		nextLarge.Content.Y-(rootLarge.Content.Y+rootLarge.Content.Height) != 5 {
+		t.Fatalf("external following sibling margin strut changed: root/next small=%+v/%+v large=%+v/%+v",
+			rootSmall, nextSmall, rootLarge, nextLarge)
+	}
+	if childSmall.Content.Y-rootSmall.Content.Y != 20 ||
+		childLarge.Content.Y-rootLarge.Content.Y != 50 ||
+		nextLarge.Content.Y-nextSmall.Content.Y != 30 {
+		t.Fatalf("descendant margin containment/flow propagation mismatch: small child/root/next=%+v/%+v/%+v large=%+v/%+v/%+v",
+			childSmall, rootSmall, nextSmall, childLarge, rootLarge, nextLarge)
+	}
+}
