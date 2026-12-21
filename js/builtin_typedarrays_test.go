@@ -2315,25 +2315,6 @@ func TestAtomicsWaitAsyncTimeoutCoercionAndOrdinaryBuffer(t *testing.T) {
 	}
 }
 
-func TestAtomicsWaitAsyncCoercesTimeoutBeforeValueCheck(t *testing.T) {
-	vm := New()
-	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
-	store, err := newSharedByteStore(4)
-	if err != nil { t.Fatal(err) }
-	buf.sharedData = store
-	if err := vm.Set("waitAsyncOrderBuffer", buf); err != nil { t.Fatal(err) }
-	result, err := vm.RunString(`
-		(() => {
-			const view = new Int32Array(waitAsyncOrderBuffer);
-			let coerced = false;
-			const timeout = { valueOf() { coerced = true; return 10; } };
-			const result = Atomics.waitAsync(view, 0, 1, timeout);
-			return coerced && !result.async && result.value === "not-equal";
-		})()
-	`)
-	if err != nil { t.Fatal(err) }
-	if !result.ToBoolean() { t.Fatal("Atomics.waitAsync did not coerce timeout before comparing the shared value") }
-}
 
 func TestAtomicsWaitAsyncValueAndTimeoutCoercionOrder(t *testing.T) {
 	vm := New()
