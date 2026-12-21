@@ -456,6 +456,10 @@ func TestNavigateWaitsForAsyncScriptsBeforeWindowLoad(t *testing.T) {
 </head><body><script>
 window.loadObserved = false;
 window.failedAsyncErrorObserved = false;
+window.domContentLoadedObserved = false;
+document.addEventListener("DOMContentLoaded", function() {
+  window.domContentLoadedObserved = document.readyState === "interactive";
+});
 document.getElementsByTagName("script")[0].addEventListener("error", function(event) {
   window.failedAsyncErrorObserved = event.target === this && event.currentTarget === this && event.bubbles === false && event.cancelable === false;
 });
@@ -467,7 +471,8 @@ window.addEventListener("load", function() { window.loadObserved = window.failed
 			startOnce.Do(func() { close(slowStarted) })
 			select {
 			case <-releaseSlow:
-				_, _ = io.WriteString(w, `window.slowAsyncScriptRan = true;`)
+				_, _ = io.WriteString(w, `window.slowAsyncScriptRan = true;
+window.asyncObservedDOMContentLoaded = window.domContentLoadedObserved === true;`)
 			case <-r.Context().Done():
 				return
 			}
@@ -498,7 +503,7 @@ window.addEventListener("load", function() { window.loadObserved = window.failed
 	case <-time.After(3 * time.Second):
 		t.Fatal("Navigate did not finish after async fetch was released")
 	}
-	for _, expression := range []string{"window.slowAsyncScriptRan", "window.failedAsyncErrorObserved", "window.loadObserved"} {
+	for _, expression := range []string{"window.slowAsyncScriptRan", "window.failedAsyncErrorObserved", "window.domContentLoadedObserved", "window.asyncObservedDOMContentLoaded", "window.loadObserved"} {
 		value, err := page.Eval(context.Background(), expression)
 		if err != nil { t.Fatalf("evaluate %s: %v", expression, err) }
 		if value != true { t.Errorf("%s = %v, want true", expression, value) }
