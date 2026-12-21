@@ -2914,3 +2914,79 @@ func TestPageRuntimeOwnerRejectsStaleGeneration(t *testing.T) {
 		t.Fatalf("current-generation request failed: %v", err)
 	}
 }
+
+
+func TestPageRuntimeOwnerContextCancellationInterruptsActiveScript(t *testing.T) {
+	ownerCtx, cancelOwner := context.WithCancel(context.Background())
+	owner, err := newPageRuntimeOwner(ownerCtx, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	started := make(chan struct{})
+	result := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+			close(started)
+			_, err := runtime.RunString("while (true) {}")
+			return nil, err
+		})
+		result <- err
+	}()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not start the active script")
+	}
+	cancelOwner()
+	select {
+	case err := <-result:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("active request error = %v, want context.Canceled", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner context cancellation did not interrupt active script")
+	}
+	owner.close()
+}
+
+func TestPageRuntimeOwnerCloseInterruptsActiveScript(t *testing.T) {
+	owner, err := newPageRuntimeOwner(context.Background(), nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	started := make(chan struct{})
+	result := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+			close(started)
+			_, err := runtime.RunString("while (true) {}")
+			return nil, err
+		})
+		result <- err
+	}()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not start the active script")
+	}
+	closed := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closed)
+	}()
+	select {
+	case err := <-result:
+		if !errors.Is(err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("active request error = %v, want owner-closed error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not interrupt active script")
+	}
+	select {
+	case <-closed:
+	case <-time.After(time.Second):
+		t.Fatal("owner close did not wait for Runtime shutdown")
+	}
+}
