@@ -4079,6 +4079,10 @@ func TestDOMCustomEventReadonlyDetail(t *testing.T) {
 		const target = document.createElement("div");
 		globalThis.customEventObserved = null;
 		const custom = new CustomEvent("custom-data", { bubbles: true, cancelable: true, detail: { value: 42 } });
+		globalThis.customEventPrototype = custom instanceof Event &&
+			Object.getPrototypeOf(CustomEvent.prototype) === Event.prototype &&
+			Object.prototype.hasOwnProperty.call(Event.prototype, "preventDefault") &&
+			!Object.prototype.hasOwnProperty.call(custom, "preventDefault");
 		target.addEventListener("custom-data", event => {
 			customEventObserved = [event.type, event.detail.value, event.bubbles, event.cancelable];
 		});
@@ -4095,6 +4099,9 @@ func TestDOMCustomEventReadonlyDetail(t *testing.T) {
 	}
 	if !runtime.Get("customEventReadonly").ToBoolean() {
 		t.Fatal("CustomEvent.detail was mutable")
+	}
+	if !runtime.Get("customEventPrototype").ToBoolean() {
+		t.Fatal("CustomEvent does not inherit Event.prototype methods")
 	}
 }
 
