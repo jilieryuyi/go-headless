@@ -12696,3 +12696,9 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep the regression beside existing Runtime-owner lifecycle tests in `page_pipeline_test.go`; no new test file.
 - [ ] Run the focused test repeatedly, full CGO-disabled tests, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 - Test commit: `843bc9e216b8075676ff5ee82f80148f1e396632`.
+
+- [x] Extend Stage 1012 to cover cancellation during the initialization callback, not only during a later host completion.
+- [x] Interrupt JavaScript running inside initialization when the owner parent context is canceled; wait for the interrupt watcher, clear the Runtime interrupt, propagate the context error, and run the normal cleanup path.
+- [ ] Execute the focused initialization/host-completion cancellation regressions and the full validation matrix.
+- Initialization regression commit: `b8c6bd3844340962497676ef14008dca465616ad`.
+- Implementation commit: `600e8425d7a76e64100b8a36957cb8f8d53728ad`.
