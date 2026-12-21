@@ -3306,6 +3306,12 @@ func TestPageRuntimeOwnerHostCompletionConcurrentDuplicateDelivery(t *testing.T)
 		case <-time.After(time.Millisecond):
 		}
 	}
+	// A request round trip is an owner-thread barrier after the last completion.
+	if _, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		return nil, nil
+	}); err != nil {
+		t.Fatalf("owner barrier request: %v", err)
+	}
 	if got := applied.Load(); got != 1 {
 		t.Fatalf("completion apply count = %d, want exactly 1", got)
 	}
