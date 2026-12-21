@@ -413,3 +413,19 @@ Implementation: `d3ccbc7e1b9cc149afa90ec9e9a7f75bb6ba0972`.
 Regression test: `d71a2f38384bcf20264ae4060f44cd69a76b7e41`.
 
 Compatibility boundary: Event state accessors are still installed per instance; prototype methods and the CustomEvent-to-Event prototype chain are now shared.
+
+
+### 1006.7c follow-up — Prototype-backed readonly Event state (2026-12-21)
+
+- [x] Move Event readonly state accessors (`type`, `bubbles`, `cancelable`, `composed`, `target`, `currentTarget`, `eventPhase`, `defaultPrevented`, `isTrusted`, `timeStamp`) onto `Event.prototype`.
+- [x] Resolve accessor values through the receiver's private event-state record, preserving live dispatch updates.
+- [x] Store CustomEvent detail in the private event state and expose it through a readonly `CustomEvent.prototype.detail` accessor.
+- [x] Extend regression coverage to ensure event properties are inherited rather than copied onto each instance.
+- [ ] Add native AbortController / AbortSignal constructors and wire signal abort to listener lifecycle.
+- [ ] Add page teardown cleanup for signal hooks and listener registries.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
+
+Implementation: `10a2d19aaf4c86e6c2b9f2a734796c09bfd6eacf`.
+Regression test: `678f2b9b0ff56e61639a0de683b0520632a0aaf2`.
+
+Compatibility boundary: Event timestamps remain a placeholder value; native AbortController / AbortSignal constructors and composed-path/shadow-tree semantics remain future work.
