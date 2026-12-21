@@ -10,9 +10,19 @@ import (
 // SharedArrayBuffer objects. It deliberately does not expose its backing
 // slice: every access must pass through the lock so independent Runtime
 // instances cannot race through an escaped []byte alias.
+type sharedWaitKey struct {
+	offset int
+	size   int
+}
+
+type sharedWaiter struct {
+	ready chan struct{}
+}
+
 type sharedByteStore struct {
-	mu   sync.RWMutex
-	data []byte
+	mu      sync.RWMutex
+	data    []byte
+	waiters map[sharedWaitKey][]*sharedWaiter
 }
 
 var errNegativeSharedByteStoreSize = errors.New("shared byte store size must not be negative")
@@ -83,4 +93,83 @@ func (s *sharedByteStore) updateAt(offset, size int, littleEndian bool, update f
 		if littleEndian { binary.LittleEndian.PutUint64(s.data[offset:], next) } else { binary.BigEndian.PutUint64(s.data[offset:], next) }
 	}
 	return old, true
+}
+
+func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected uint64) (*sharedWaiter, bool, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if offset < 0 || offset > len(s.data) || size > len(s.data)-offset || (size != 4 && size != 8) {
+		return nil, false, false
+	}
+	var current uint64
+	if size == 4 {
+		if littleEndian {
+			current = uint64(binary.LittleEndian.Uint32(s.data[offset:]))
+		} else {
+			current = uint64(binary.BigEndian.Uint32(s.data[offset:]))
+		}
+	} else if littleEndian {
+		current = binary.LittleEndian.Uint64(s.data[offset:])
+	} else {
+		current = binary.BigEndian.Uint64(s.data[offset:])
+	}
+	if current != expected {
+		return nil, false, true
+	}
+	waiter := &sharedWaiter{ready: make(chan struct{})}
+	key := sharedWaitKey{offset: offset, size: size}
+	s.waiters[key] = append(s.waiters[key], waiter)
+	return waiter, true, true
+}
+
+// removeWaiter reports false when notify already removed and woke the waiter.
+func (s *sharedByteStore) removeWaiter(offset, size int, waiter *sharedWaiter) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	key := sharedWaitKey{offset: offset, size: size}
+	queue := s.waiters[key]
+	for i, candidate := range queue {
+		if candidate == waiter {
+			queue = append(queue[:i], queue[i+1:]...)
+			if len(queue) == 0 {
+				delete(s.waiters, key)
+			} else {
+				s.waiters[key] = queue
+			}
+			return true
+		}
+	}
+	return false
+}
+
+func (s *sharedByteStore) notifyAt(offset, size, count int) int {
+	if count <= 0 {
+		return 0
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	key := sharedWaitKey{offset: offset, size: size}
+	queue := s.waiters[key]
+	if len(queue) == 0 {
+		return 0
+	}
+	n := count
+	if n > len(queue) {
+		n = len(queue)
+	}
+	for _, waiter := range queue[:n] {
+		close(waiter.ready)
+	}
+	if n == len(queue) {
+		delete(s.waiters, key)
+	} else {
+		s.waiters[key] = queue[n:]
+	}
+	return n
+}
+
+func (s *sharedByteStore) waiterCountAt(offset, size int) int {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return len(s.waiters[sharedWaitKey{offset: offset, size: size}])
 }
