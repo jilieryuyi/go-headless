@@ -1790,8 +1790,8 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		delays: map[string]time.Duration{
-			"/first.js": 5 * time.Millisecond,
-			"/second.js": 15 * time.Millisecond,
+			"/first.js": 100 * time.Millisecond,
+			"/second.js": 150 * time.Millisecond,
 			"/cancelled-sibling.js": 5 * time.Second,
 		},
 		bodies: map[string][]byte{
