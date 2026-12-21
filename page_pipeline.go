@@ -651,8 +651,12 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 				} else if scriptType != "" && scriptType != "text/javascript" && scriptType != "application/javascript" && scriptType != "application/ecmascript" && scriptType != "text/ecmascript" {
 					record.Kind = ScriptKindUnsupported
 				}
-				if hasAttribute(node, "async") { record.Scheduling = ScriptSchedulingAsync
-				} else if hasAttribute(node, "defer") { record.Scheduling = ScriptSchedulingDefer }
+				if hasAttribute(node, "async") {
+					record.Scheduling = ScriptSchedulingAsync
+				} else if hasAttribute(node, "defer") || record.Kind == ScriptKindModule {
+					// Module scripts are deferred by default unless async is present.
+					record.Scheduling = ScriptSchedulingDefer
+				}
 				if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
 					record.External = true
 					record.SourceURL = resolveResourceURL(baseURL, raw)
