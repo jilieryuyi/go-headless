@@ -2490,3 +2490,27 @@ func TestAtomicsWaitAsyncNotifyTimeoutRaceCompletesOnce(t *testing.T) {
 		}
 	}
 }
+
+
+func TestAtomicsWaitAsyncSameRuntimeNotifyPreservesPromiseJobOrder(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("sameRuntimeWaitAsyncBuffer", buf); err != nil { t.Fatal(err) }
+	if _, err := vm.RunString(`
+		globalThis.sameRuntimeWaitAsyncOrder = [];
+		const view = new Int32Array(sameRuntimeWaitAsyncBuffer);
+		const outcome = Atomics.waitAsync(view, 0, 0, 1000);
+		outcome.value.then(() => sameRuntimeWaitAsyncOrder.push("wait"));
+		Atomics.notify(view, 0, 1);
+		Promise.resolve().then(() => sameRuntimeWaitAsyncOrder.push("later"));
+	`); err != nil { t.Fatal(err) }
+	result, err := vm.RunString(`sameRuntimeWaitAsyncOrder.join(",")`)
+	if err != nil { t.Fatal(err) }
+	if result.String() != "wait,later" {
+		t.Fatalf("same-agent waitAsync Promise job order = %q, want wait,later", result)
+	}
+}
+
