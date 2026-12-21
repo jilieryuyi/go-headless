@@ -9257,3 +9257,20 @@ Regression commit: `219c44d1f8f5c05f25274d7825d95a019c02b570`.
 - [ ] Continue auditing `set()` overlap/cross-width behavior and Species conversion/error paths.
 
 Regression commit: `6689db33dffce5f2e1131e49e4d56d4f99433d2a`.
+
+
+# Runtime Owner follow-up — async classic-script completion handoff (2026-12-21)
+
+**Status: implementation and regression coverage committed; execution validation and exact-head CI pending.**
+
+- [x] Route concurrent external async-script fetch results through the matching page Runtime owner's host-completion queue.
+- [x] Keep Goja values on the Runtime owner goroutine; completion payloads contain only Go-owned fetch snapshots.
+- [x] Preserve fetch-completion ordering and keep navigation resource commits / script scheduling on the navigation-to-owner request path.
+- [x] Allocate completion IDs atomically per Runtime owner and surface closed-owner / queue-full failures.
+- [x] Prevent result-channel close races by waiting for the expected result count and observing navigation cancellation / owner shutdown.
+- [x] Add colocated tests for streaming completion order, end-to-end async script execution order, and Runtime-owner shutdown.
+- [ ] Run focused tests, full CGO-disabled tests, race detector, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Implementation: `363da8ec8bac`, `e91d27701509`, `4806812c1e96`, `cdc9bb931460`.
+Tests: `5d70ba02492d`, `af901d34008e`.
