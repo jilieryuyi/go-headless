@@ -11806,3 +11806,16 @@ Test commit: `5c5d469afe4dbae13807d861ada788e66571cb0f`.
 
 Implementation commits: `cb1b2a0fd1b8d9a833244a9764d718f20368b818`, `e86c754a8ee47f92a51496f50b2ddb8e2355f37d`.
 Test commits: `37cf57e03ac3861c5f2f503111ac85ca1c089732`, `e279c525c410b2a4f9494b8a10981b8164422420`.
+
+
+### Stage 968 progress — CSS media range syntax and units
+
+- [x] Support Media Queries Level 4 comparison syntax for viewport width/height: feature-first and value-first comparisons.
+- [x] Support chained viewport ranges such as `600px < width < 1200px`.
+- [x] Support viewport lengths in px, em/rem, in, cm, mm, q, pt, and pc using CSS reference-pixel conversion.
+- [x] Reject unsupported units and negative viewport lengths rather than treating them as matches.
+- [x] Add focused regression tests for operators, chained ranges, supported units, and unsupported values.
+- [ ] Run formatting, unit tests, race/vet, CGO-disabled checks, and confirm cross-platform CI.
+
+Implementation commits: `86506246cf2e25d7ddc08025abc9779a4665e76c`, `077c7d685a5c0b52c4de1fd5951ad8b33be7ef96`.
+Test commit: `4d482b4cab3bfe44b861de166bc5373dd913fe1c`.
