@@ -145,3 +145,53 @@ func TestRuntimeAtomicsWaitAsyncNotifiesOwnerWhenTimerCompletes(t *testing.T) {
 		t.Fatalf("waitAsync result = %#v, want timed-out", got)
 	}
 }
+
+func TestRuntimeAsyncJobsNotifierRegisteredAfterEnqueue(t *testing.T) {
+	runtime := New()
+	jobRan := false
+	runtime.enqueueAsyncJob(func() {
+		jobRan = true
+	})
+
+	notified := make(chan struct{}, 1)
+	runtime.SetJobQueueNotifier(func() {
+		select {
+		case notified <- struct{}{}:
+		default:
+		}
+	})
+
+	select {
+	case <-notified:
+	case <-time.After(time.Second):
+		t.Fatal("registering the notifier did not signal already-pending async work")
+	}
+	if jobRan {
+		t.Fatal("registering the notifier executed the async job inline")
+	}
+
+	runtime.RunJobs()
+	if !jobRan {
+		t.Fatal("RunJobs did not execute the async job queued before notifier registration")
+	}
+}
+
+func TestRuntimeAsyncJobsCanEnqueueMoreAsyncJobsWhileDraining(t *testing.T) {
+	runtime := New()
+	var order []int
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, 1)
+		runtime.enqueueAsyncJob(func() {
+			order = append(order, 3)
+		})
+	})
+	runtime.enqueueAsyncJob(func() {
+		order = append(order, 2)
+	})
+
+	runtime.RunJobs()
+	if len(order) != 3 || order[0] != 1 || order[1] != 2 || order[2] != 3 {
+		t.Fatalf("async job execution order = %v, want [1 2 3]", order)
+	}
+}
+
