@@ -11653,18 +11653,22 @@ Stage notes: docs/development/966-stage-atomics-standard-behavior-corrections.md
 
 ### Stage 967 — Page loading pipeline foundation
 
-- [x] Audit the existing Browser/Page navigation, HTML parsing, CSS collection, and classic-script execution boundaries.
-- [x] Record a staged page-loading architecture with candidate navigation state, centralized resource loading, typed resource discovery, stylesheet processing, and an explicit JavaScript executor boundary.
-- [ ] Implement the navigation pipeline contracts and candidate-state separation while preserving transactional commit and cancellation behavior.
-- [x] Route main-document and external classic-script fetches through the shared bounded/cancellable ResourceFetcher and navigation-owned aggregate budget.
-- [ ] Extend the same fetch path to stylesheets, images, and future font resources.
-- [x] Load external stylesheets through the shared resource loader and feed them into the existing CSS parser at their original document positions.
-- [x] Preserve script discovery metadata and route external classic-script downloads through the shared loader without coupling the loader to Goja.
-- [ ] Route execution through the ScriptExecutor interface and add parser-blocking, defer, async, and module semantics incrementally.
-- [ ] Define lifecycle coordination and keep existing public callback semantics stable.
-- [ ] Verify focused/full tests, vet, race-sensitive paths, and exact-head CI on Linux, macOS, and Windows.
+**Status: framework skeleton implemented; lifecycle/engine conformance and exact-head CI remain in progress**
 
-Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
+- [x] Audit the existing Browser/Page navigation, HTML parsing, CSS collection, and classic-script execution boundaries.
+- [x] Record the staged page-loading architecture and acceptance criteria.
+- [x] Add navigation phases, candidate-owned state, transactional commit/cancellation, typed resource records, and a page-owned pipeline service container.
+- [x] Route main-document, external stylesheet, recursive CSS import, external classic-script, and `img[src]` requests through the shared bounded/cancellable ResourceFetcher and navigation-wide byte budget.
+- [x] Preserve response metadata, redirect-final URLs, request observation, candidate resource snapshots, and non-fatal image resource errors.
+- [x] Load external stylesheets and imports into the existing CSS cascade at their DOM positions; retain basic disabled/alternate/media filtering.
+- [x] Preserve script discovery order, source URL, inline/external state, and async/defer metadata; dispatch supported classic scripts through the ScriptExecutor interface with the Goja adapter as default.
+- [ ] Move page realm ownership and `Page.Eval` behind the engine-neutral executor/realm boundary.
+- [ ] Implement parser-time blocking, true async/defer scheduling, module graph execution, and browser event-loop integration.
+- [ ] Define DOMContentLoaded/load lifecycle coordination while preserving the existing OnLoad contract.
+- [ ] Add font/media/CSS-url resource loading, image decoding, and rendering resource integration.
+- [ ] Verify focused/full tests, race, vet, CGO-disabled builds, and exact-head CI on Linux, macOS, and Windows.
+
+Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md` and `docs/development/968-stage-external-stylesheet-loading.md`.
 
 
 ### Stage 967 progress — aggregate resource budget
