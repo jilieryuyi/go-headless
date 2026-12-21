@@ -10546,3 +10546,13 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head CI on Ubuntu, macOS and Windows; repair failures and continue.
 - Test commit: 42b89aa.
+
+### Stage 1078 — Test262 child-Realm state after a throw
+
+**Status: REGRESSION COMMITTED; EXECUTION/CI VALIDATION PENDING.**
+
+- [x] Cover persistent global lexical and var bindings across child-Realm evalScript calls after a thrown primitive.
+- [x] Verify child bindings do not leak into the parent Realm.
+- [x] Reuse js/test262_host_test.go; no new test file.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.

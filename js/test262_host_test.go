@@ -255,3 +255,26 @@ func TestTest262HostEvalScriptPreservesThrownPrimitives(t *testing.T) {
 		t.Fatalf("evalScript must preserve thrown primitive values: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptKeepsRealmStateAfterThrow(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var child = $262.createRealm();
+			child.evalScript("let hostLexical = 41; var hostGlobal = 1;");
+			var caught = false;
+			try {
+				child.evalScript("hostLexical++; throw 'stop'");
+			} catch (value) {
+				caught = value === "stop";
+			}
+			return caught &&
+				child.evalScript("hostLexical + hostGlobal") === 43 &&
+				typeof hostLexical === "undefined" &&
+				typeof hostGlobal === "undefined";
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript must retain isolated global state after a throw: value=%v err=%v", got, err)
+	}
+}
