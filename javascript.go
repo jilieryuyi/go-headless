@@ -40,10 +40,12 @@ func (gojaScriptExecutor) Execute(ctx context.Context, execution ScriptExecution
 	return runPageJavaScript(ctx, runtime, execution.Source)
 }
 
-func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget) (*goja.Runtime, *jsDOMBridge, error) {
+func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, candidate *navigationCandidate) (*goja.Runtime, *jsDOMBridge, error) {
 	if p == nil || doc == nil || doc.root == nil {
 		return nil, nil, nil
 	}
+	if candidate == nil { return nil, nil, fmt.Errorf("navigation candidate is not initialized") }
+	budget := candidate.budget
 
 	var scripts []pageScript
 	unsupportedType := ""
@@ -103,7 +105,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			}
 			resolved := baseURL.ResolveReference(reference)
 			resolvedScriptURL = cloneURL(resolved)
-			source, sourceURL, err = p.fetchScript(execCtx, resolved, navigationSeq, budget)
+			source, sourceURL, err = p.fetchScriptForCandidate(execCtx, resolved, navigationSeq, budget, candidate)
 			if err != nil {
 				return nil, nil, fmt.Errorf("goheadless: load script %q: %w", resolved.Redacted(), err)
 			}
@@ -122,9 +124,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 		executor := p.pipeline.scriptExecutor
 		if executor == nil { executor = gojaScriptExecutor{} }
-		if err := executor.Execute(execCtx, ScriptExecution{
+		execution := ScriptExecution{
 			Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime,
-		}); err != nil {
+		}
+		candidate.scripts = append(candidate.scripts, execution)
+		if err := executor.Execute(execCtx, execution); err != nil {
 			label := sourceURL
 			if label == "" { label = fmt.Sprintf("inline script %d", index+1) }
 			return nil, nil, fmt.Errorf("goheadless: execute %s: %w", label, err)
@@ -134,6 +138,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 }
 
 func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL, navigationSeq uint64, budget *ResourceBudget) (string, string, error) {
+	return p.fetchScriptForCandidate(ctx, scriptURL, navigationSeq, budget, nil)
+}
+
+func (p *Page) fetchScriptForCandidate(ctx context.Context, scriptURL *url.URL, navigationSeq uint64, budget *ResourceBudget, candidate *navigationCandidate) (string, string, error) {
 	if scriptURL == nil || (scriptURL.Scheme != "http" && scriptURL.Scheme != "https") || scriptURL.Host == "" {
 		return "", "", fmt.Errorf("unsupported script URL")
 	}
@@ -156,6 +164,7 @@ func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL, navigationSe
 	if resource == nil {
 		return "", "", fmt.Errorf("resource loader returned an empty response")
 	}
+	if candidate != nil { candidate.loadedResources = append(candidate.loadedResources, resource) }
 	request := &http.Request{Method: http.MethodGet, URL: cloneURL(scriptURL), Header: requestHeaders.Clone()}
 	response := resource.Response
 	if response == nil {
