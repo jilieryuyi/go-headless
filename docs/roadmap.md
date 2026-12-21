@@ -12071,6 +12071,8 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Defer unhandled-rejection reporting until Runtime jobs have drained at the microtask checkpoint.
 - [x] Suppress unhandled reporting when a rejection handler is attached within the same checkpoint.
 - [x] Record a later Handle notification after a rejection has already been reported.
+- [x] Preserve original JavaScript reason values and Promise identity in internal records.
+- [x] Bound pending/reported/handled rejection diagnostics and test overflow.
 - [x] Add colocated regression coverage in `page_pipeline_test.go`.
 - [ ] Preserve original JS rejection values and dispatch public `unhandledrejection` / `rejectionhandled` events.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
