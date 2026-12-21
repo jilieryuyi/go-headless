@@ -95,6 +95,24 @@ func (s *sharedByteStore) updateAt(offset, size int, littleEndian bool, update f
 	return old, true
 }
 
+func (s *sharedByteStore) loadAt(offset, size int, littleEndian bool) (uint64, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if offset < 0 || offset > len(s.data) || size > len(s.data)-offset || (size != 4 && size != 8) {
+		return 0, false
+	}
+	if size == 4 {
+		if littleEndian {
+			return uint64(binary.LittleEndian.Uint32(s.data[offset:])), true
+		}
+		return uint64(binary.BigEndian.Uint32(s.data[offset:])), true
+	}
+	if littleEndian {
+		return binary.LittleEndian.Uint64(s.data[offset:]), true
+	}
+	return binary.BigEndian.Uint64(s.data[offset:]), true
+}
+
 func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected uint64) (*sharedWaiter, bool, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -118,6 +136,9 @@ func (s *sharedByteStore) waitAt(offset, size int, littleEndian bool, expected u
 	}
 	waiter := &sharedWaiter{ready: make(chan struct{})}
 	key := sharedWaitKey{offset: offset, size: size}
+	if s.waiters == nil {
+		s.waiters = make(map[sharedWaitKey][]*sharedWaiter)
+	}
 	s.waiters[key] = append(s.waiters[key], waiter)
 	return waiter, true, true
 }
