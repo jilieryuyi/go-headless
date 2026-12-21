@@ -14,7 +14,8 @@
 
 - [ ] Complete resizable/growable SharedArrayBuffer semantics and maxByteLength/grow.
 - [ ] Verify exact spec ordering and error classes against Test262 for constructor and slice.
-- [ ] Design wait/waitAsync/notify with per-location wait queues, wakeup ordering, timeout conversion, cancellation, and a non-deadlocking Runtime integration.
+- [x] Implement blocking wait and notify with per-byte-range wait queues, timeout conversion, atomic compare-and-enqueue, and cross-Runtime wakeup tests.
+- [ ] Implement waitAsync and promise/job-queue integration with safe cancellation and ordering.
 - [ ] Run focused/full Go tests, race detector, vet, and exact-head CI on Linux/macOS/Windows.
 
 ## Implementation notes
@@ -22,3 +23,6 @@
 The current public object is represented by the existing internal arrayBufferObject with a non-nil sharedByteStore. This preserves existing TypedArray/DataView storage paths while keeping SharedArrayBuffer prototype identity separate from ArrayBuffer. The shared-store pointer is the internal brand used at the Atomics boundary; script-created objects that merely inherit SharedArrayBuffer.prototype do not acquire that brand.
 
 The current API is intentionally bounded: no growable buffers or blocking Atomics.wait-family operations are claimed.
+
+
+The synchronous wait path blocks only the calling Go goroutine. It does not hold the shared-store mutex while waiting, so another Runtime can notify it. waitAsync remains deliberately separate because it must integrate with the Runtime promise/job queue rather than block.
