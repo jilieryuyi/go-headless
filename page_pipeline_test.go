@@ -1681,7 +1681,7 @@ func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
 	}
 }
 func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
-	source := `<!doctype html><html><body><p id="before">before</p><table id="grid">before<tr><td>cell</td></tr>after</table><p id="formatting"><b>one<i>two</b>three</i>four</p><svg><title>vector</title></svg><script id="blocking">window.flag = 1;</script><table id="later">x<tr><td>y</td></tr></table><p id="after">after</p></body></html>`
+	source := `<!doctype html><html><body><p id="before">before</p><table id="grid">before<tr><td>cell</td></tr>after</table><p id="formatting"><b>one<i>two</b>three</i>four</p><svg><title>vector</title></svg><script id="blocking">window.flag = 1;</script><p id="after-first">after first</p><script id="second">window.second = 2;</script><table id="later">x<tr><td>y</td></tr></table><p id="after">after</p></body></html>`
 	session := html5.NewParserSession(strings.NewReader(source))
 	script, err := session.NextScript()
 	if err != nil { t.Fatalf("NextScript: %v", err) }
@@ -1707,14 +1707,22 @@ func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
 	if !hasID(partial, "before") || !hasID(partial, "blocking") {
 		t.Fatal("document at script pause is missing preceding content or the completed script")
 	}
-	if hasID(partial, "after") {
-		t.Fatal("parser consumed markup after the script before yielding control")
+	if hasID(partial, "after-first") || hasID(partial, "second") {
+		t.Fatal("parser consumed markup after the first script before yielding control")
 	}
 	next, err := session.NextScript()
 	if err != nil { t.Fatalf("resume NextScript: %v", err) }
-	if next != nil { t.Fatalf("next script = %#v, want EOF", next) }
+	if next == nil || next.Data != "script" || next.FirstChild == nil || next.FirstChild.Data != "window.second = 2;" {
+		t.Fatalf("second script = %#v, want the next complete script in document order", next)
+	}
+	if !hasID(session.Document(), "after-first") || !hasID(session.Document(), "second") || hasID(session.Document(), "after") {
+		t.Fatal("second pause did not preserve the expected partial DOM boundary")
+	}
+	if next, err = session.NextScript(); err != nil || next != nil {
+		t.Fatalf("resume after second script = (%#v, %v), want (nil, nil)", next, err)
+	}
 	if !hasID(session.Document(), "after") || !hasID(session.Document(), "later") {
-		t.Fatal("resumed parser did not construct markup after the script")
+		t.Fatal("resumed parser did not construct markup after the second script")
 	}
 	if next, err = session.NextScript(); err != nil || next != nil {
 		t.Fatalf("NextScript after EOF = (%#v, %v), want (nil, nil)", next, err)
