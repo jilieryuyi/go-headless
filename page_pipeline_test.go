@@ -5328,3 +5328,26 @@ func TestFetchResourceBatchMarksUnstartedWorkCanceled(t *testing.T) {
 }
 
 
+
+
+func TestStartAsyncScriptResourceFetchesReportsClosedRuntimeOwner(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/fast.js": 10 * time.Millisecond}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 78, nil)
+	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
+		{src: "/fast.js", order: 0},
+	}, baseURL, NewResourceBudget(1024), 1024)
+	if err != nil { t.Fatalf("start async fetches: %v", err) }
+	owner.close()
+	select {
+	case result := <-results:
+		if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
+			t.Fatalf("completion error = %v, want Runtime owner closed", result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("closed Runtime owner did not release async script fetch result")
+	}
+	if err := <-done; err != nil { t.Fatalf("fetch coordinator: %v", err) }
+}
