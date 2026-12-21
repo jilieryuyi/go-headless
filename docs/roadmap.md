@@ -12936,3 +12936,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add regression in existing page_test.go.
 - [ ] Run focused tests, race, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+
+### Stage 1074 — Isolate synthetic certificate name strings
+
+**Status: FIX AND REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Copy Subject and Issuer distinguished-name string slices.
+- [x] Add regression in existing page_test.go.
+- [ ] Run focused tests, race, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
