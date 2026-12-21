@@ -12064,6 +12064,18 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 1005 — Native queueMicrotask jobs and exception separation
+**Status: NATIVE FIFO JOBS AND BOUNDED EXCEPTION CAPTURE COMMITTED; PAGE ERROR DELIVERY AND VALIDATION PENDING**
+
+- [x] Replace the Promise.then-based queueMicrotask shim with a native job queued directly into the Runtime's ECMAScript job queue.
+- [x] Preserve FIFO ordering with Promise reactions and nested queueMicrotask jobs.
+- [x] Report callback exceptions separately from Promise rejection; a throwing callback must not prevent later jobs from running.
+- [x] Bound retained microtask exception diagnostics to prevent unbounded memory growth.
+- [x] Add colocated regression coverage in `page_pipeline_test.go`.
+- [ ] Deliver reported exceptions through a defined Page/browser error reporting surface without turning them into navigation-fatal errors.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
+- Detailed record: [1005-native-queue-microtask-jobs.md](development/1005-native-queue-microtask-jobs.md).
+
 ### Stage 1003 — Runtime async-job wake and navigation pump
 **Status: WAKE SIGNAL AND REAL-PRODUCER TESTS COMMITTED; NAVIGATION PUMP AND VALIDATION PENDING**
 
