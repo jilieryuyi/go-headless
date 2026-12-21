@@ -216,6 +216,9 @@ func boundedScriptTextContent(root *xhtml.Node, remainingScriptBytes, remainingT
 }
 
 func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, candidate *navigationCandidate) (*goja.Runtime, *jsDOMBridge, error) {
+	if ctx == nil {
+		return nil, nil, fmt.Errorf("goheadless: JavaScript execution context must not be nil")
+	}
 	if p == nil || doc == nil || doc.root == nil {
 		return nil, nil, nil
 	}
