@@ -12054,3 +12054,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Verify zero remaining aggregate allowance rejects before invoking the external resource fetcher.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head cross-platform CI.
 - Detailed record: [977-stage-remaining-budget-aware-script-loading.md](development/977-stage-remaining-budget-aware-script-loading.md).
+
+### Stage 978 — External script response and candidate-state consistency
+**Status: IMPLEMENTATION AND COLOCATED REGRESSIONS COMMITTED; VALIDATION PENDING**
+
+- [x] Record the final redirected URL in `ScriptRecord.SourceURL` for successfully loaded external classic scripts.
+- [x] Append external script responses to candidate loaded resources only after HTTP status validation.
+- [x] Add colocated regressions for redirect URL recording, HTTP error state isolation, and cancellation propagation.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
+- Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
