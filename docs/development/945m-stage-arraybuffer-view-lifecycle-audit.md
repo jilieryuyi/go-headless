@@ -319,3 +319,13 @@ Regression-test commit: `d3d0a681402aea1e8e41c8dcadb9112ae44ffe75`.
 - [ ] Execute focused tests and full Go test/race/vet suites; CI has not yet completed the queued runs.
 
 Regression-test commit: `3ac9c79bb5574bd5ebd63716555f8590e2cddc84`.
+
+
+### Stage 945t — DataView / TypedArray cross-view aliasing
+
+- [x] Audit DataView numeric accessors: reads and writes route through `arrayBufferObject.readBytes` / `writeBytes`, which dispatch to the synchronized shared byte store.
+- [x] Add a cross-view regression proving DataView multi-byte writes are visible through a Uint8Array alias and Uint8Array writes are visible through DataView reads.
+- [x] Assert the exact shared backing bytes after both directions of access.
+- [ ] Run focused DataView/TypedArray cross-view tests, full Go test/race/vet suites, and confirm all platform CI jobs.
+
+Regression-test commits: `937720e6ff020aeed5ea2e098ed0d63f84d91c80`, `530352f7d6bdbe240e3a635b43c3d848e18a6c28`, `829643f5ca8746952e9eca4a2f821c547fccfc95`.
