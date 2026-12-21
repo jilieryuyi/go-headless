@@ -578,7 +578,7 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 		return fmt.Errorf("goheadless: parser execution session only accepts parser-blocking classic scripts")
 	}
 	if len(source) > maxScriptBytes || s.totalBytes > maxTotalScriptBytes-len(source) {
-		return fmt.Errorf("goheadless: parser script source exceeds the configured size limit")
+		return fmt.Errorf("%w: parser script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
 	}
 	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
 	defer cancel()
@@ -595,20 +595,20 @@ func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *n
 	}
 	_, err := s.owner.doForGeneration(execCtx, generation, func(runtime *goja.Runtime) (any, error) {
 		execution.Runtime = runtime
-		if candidate != nil {
-			recorded := execution
-			recorded.Runtime = nil
-			candidate.scripts = append(candidate.scripts, recorded)
-		}
 		if err := s.eventLoop.enqueueTask(func(taskCtx context.Context) error {
 			return s.executor.Execute(taskCtx, execution)
 		}); err != nil {
-			return nil, err
+			return nil, fmt.Errorf("%w: enqueue parser script task: %v", errScriptExecutionInfrastructure, err)
 		}
 		if ran, err := s.eventLoop.runNextTask(execCtx); err != nil {
 			return nil, err
 		} else if !ran {
-			return nil, fmt.Errorf("goheadless: parser script task was not scheduled")
+			return nil, fmt.Errorf("%w: parser script task was not scheduled", errScriptExecutionInfrastructure)
+		}
+		if candidate != nil {
+			recorded := execution
+			recorded.Runtime = nil
+			candidate.scripts = append(candidate.scripts, recorded)
 		}
 		return nil, nil
 	})
