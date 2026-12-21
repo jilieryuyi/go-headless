@@ -150,6 +150,30 @@ func TestCloneRequestSnapshotPreservesAndIsolatesMutableMetadata(t *testing.T) {
 	}
 }
 
+func TestCloneRequestSnapshotUsesGetBodyForIndependentReader(t *testing.T) {
+	const payload = "replayable request payload"
+	request := &http.Request{
+		Body: io.NopCloser(bytes.NewBufferString(payload)),
+		GetBody: func() (io.ReadCloser, error) {
+			return io.NopCloser(bytes.NewBufferString(payload)), nil
+		},
+	}
+	first := cloneRequestSnapshot(request)
+	second := cloneRequestSnapshot(request)
+	if first.Body == request.Body || second.Body == request.Body || first.Body == second.Body {
+		t.Fatal("replayable request snapshots must own independent body readers")
+	}
+	firstBody, err := io.ReadAll(first.Body)
+	if err != nil { t.Fatalf("read first snapshot body: %v", err) }
+	if string(firstBody) != payload { t.Fatalf("first snapshot body = %q, want %q", firstBody, payload) }
+	secondBody, err := io.ReadAll(second.Body)
+	if err != nil { t.Fatalf("read second snapshot body: %v", err) }
+	if string(secondBody) != payload { t.Fatalf("second snapshot body = %q, want %q", secondBody, payload) }
+	originalBody, err := io.ReadAll(request.Body)
+	if err != nil { t.Fatalf("read original request body: %v", err) }
+	if string(originalBody) != payload { t.Fatalf("original request body = %q, want %q", originalBody, payload) }
+}
+
 func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource")
 	if err != nil { t.Fatal(err) }
