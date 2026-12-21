@@ -11473,3 +11473,14 @@ Implementation: `04234f8c22c1de2fa1d9084e80178f7c20cb3d39`; regression: `219c44d
 - [ ] Continue set overlap/cross-width and Species conversion/error audits.
 
 Regression: `6689db33dffce5f2e1131e49e4d56d4f99433d2a`.
+
+### Stage 953 — TypedArray.set shared view offset and width matrix
+
+- [x] Add colocated coverage for non-zero-offset shared Uint16Array sources and shared Uint8Array destinations.
+- [x] Cover shared-to-shared, shared-to-ordinary, and ordinary-to-shared cross-width conversions.
+- [x] Verify complete shared destination bytes and untouched surrounding regions.
+- [ ] Run focused/full tests, race detector, and vet.
+- [ ] Confirm exact-head CI on Ubuntu, macOS, and Windows; repair failures and continue.
+- [ ] Continue Species conversion/error and detached-buffer bulk-copy audits.
+
+Regression: `f3e91f70b88cdbc81a2d9992ea95cad524d6910e`.
