@@ -10792,3 +10792,15 @@ Implementation: 2572099e7e43725c46ad2cc4b1e979b4d832f9e0; tests: 3b9e2856122c99d
 - [ ] Confirm yaml.v2 alias behavior and all tests on Ubuntu, macOS, and Windows; correct any compatibility issue found by CI.
 
 Test coverage commits: e53e4e9dd615ab6848a21a63db9a7167e4df2654 (initial coverage), 5a4de2a7244abb099bb6c28dbf1513bd4bd566de (fixture correction).
+
+## Stage 916 — Enforce scheduler/executor result-state boundary
+
+**Status: implementation and regression tests committed; exact-head CI pending.**
+
+- [x] Audit the scheduler/executor status hand-off and suite aggregation.
+- [x] Preserve only scheduler-owned terminal states `SKIP` and `UNSUPPORTED` without execution.
+- [x] Reject preassigned `PASS`, `FAIL`, and unknown statuses at the executor boundary by converting them to `UNSUPPORTED`; never trust externally constructed result states.
+- [x] Add direct executor and suite-count regressions in the existing `js/test262_executor_test.go`.
+- [ ] Verify tests and vet on Ubuntu, macOS, and Windows; fix CI failures and continue the plan.
+
+Implementation: 54c43309583e871f880b55b202a8e5274d67145d; tests: bfcbc4539d4d1358bc9533332465e15f161572c6.
