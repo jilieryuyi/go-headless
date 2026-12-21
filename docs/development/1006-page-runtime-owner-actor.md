@@ -227,3 +227,13 @@ Regression test commit: `bd0a16d374bde7a8af5dae95abbe131bbe3439cd`.
 - [ ] Confirm the corrected tests by exact-head CI and local test execution when available.
 
 Test correction commit: `1dc8146f9ac72e89748ae081dd86141dff0f4c03`.
+
+
+### 1006.7b follow-up — complete EventListener object registration (2026-12-21)
+
+- [x] Accept object listeners with callable `handleEvent` during `window.addEventListener` registration, matching the dispatch path already implemented.
+- [x] Ensure every Promise rejection DOM test installs `installBrowserEventLoopBindings`; the DOM bridge alone does not register Goja's Promise rejection tracker.
+- [ ] Verify compilation and test behavior on the exact current head through local tests and GitHub Actions; queued CI is not considered passed.
+
+Implementation commit: `cd89faef135cd5112251de7451f45587c97a943a`.
+Test harness correction commit: `1dc8146f9ac72e89748ae081dd86141dff0f4c03`.
