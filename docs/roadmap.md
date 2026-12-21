@@ -11656,9 +11656,11 @@ Stage notes: docs/development/966-stage-atomics-standard-behavior-corrections.md
 - [x] Audit the existing Browser/Page navigation, HTML parsing, CSS collection, and classic-script execution boundaries.
 - [x] Record a staged page-loading architecture with candidate navigation state, centralized resource loading, typed resource discovery, stylesheet processing, and an explicit JavaScript executor boundary.
 - [ ] Implement the navigation pipeline contracts and candidate-state separation while preserving transactional commit and cancellation behavior.
-- [ ] Centralize bounded/cancellable fetches for document, stylesheet, script, image, and future font resources.
+- [x] Route main-document and external classic-script fetches through the shared bounded/cancellable ResourceFetcher and navigation-owned aggregate budget.
+- [ ] Extend the same fetch path to stylesheets, images, and future font resources.
 - [ ] Load external stylesheets and feed them into the existing CSS parser in document order.
-- [ ] Separate script discovery/scheduling from the JavaScript engine; preserve current behavior first, then add parser-blocking, defer, async, and module semantics incrementally.
+- [x] Preserve script discovery metadata and route external classic-script downloads through the shared loader without coupling the loader to Goja.
+- [ ] Route execution through the ScriptExecutor interface and add parser-blocking, defer, async, and module semantics incrementally.
 - [ ] Define lifecycle coordination and keep existing public callback semantics stable.
 - [ ] Verify focused/full tests, vet, race-sensitive paths, and exact-head CI on Linux, macOS, and Windows.
 
@@ -11684,3 +11686,16 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
 - [ ] Add relative URL, redirect, failed response, cancellation, resource limit, and cascade-order regressions to existing page/CSS test files.
 - [ ] Verify CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
 
+
+
+### Stage 967 progress — shared external classic-script loading
+
+- [x] Pass the navigation-owned aggregate resource budget to the script preparation stage.
+- [x] Fetch external classic scripts through the shared ResourceFetcher rather than a separate direct HTTP client path.
+- [x] Preserve final redirect URL, response status validation, and OnRequest snapshots.
+- [x] Add a colocated test verifying script bytes are charged to the navigation budget and over-budget fetches fail.
+- [ ] Verify exact-head Linux/macOS/Windows CI; run focused/full tests, race, and vet.
+- [ ] Continue external stylesheet loading and CSS cascade integration.
+
+Implementation: `74a4cd7f73126e42b3a4f90ec19ac446ab7ab4d9`, `fbf413aac68d383f70ef5fc24f29297c79b16c30`.
+Regression: `5a8627380707774219889da72aa6276fb4749222`.
