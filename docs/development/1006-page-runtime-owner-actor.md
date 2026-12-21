@@ -141,3 +141,14 @@ Callers submit typed requests and receive results through buffered response chan
 
 ### Working boundary
 The current implementation through 1006.6 provides the Runtime owner, parser/Eval routing, wake-driven microtask checkpoints, bounded rejection diagnostics, and post-Eval queueMicrotask DOM mutation delivery. It does not yet provide general host-operation Promise completion or public unhandledrejection / rejectionhandled events. The next code increment must implement 1006.7a before adding event dispatch, so generation and shutdown semantics are established first.
+
+
+### 1006.7a concurrency follow-up (2026-12-21)
+
+- [x] Add a concurrent-producer regression in the existing `page_pipeline_test.go`: 32 goroutines submit the same stable completion ID while the owner is occupied by an API request.
+- [x] Verify concurrent enqueue remains non-blocking and that duplicate deliveries are applied exactly once after the owner resumes.
+- [x] Keep the test in the existing page pipeline suite; no additional test file.
+- [ ] Run the focused owner/completion tests, full CGO-disabled suite, race detector, and vet.
+- [ ] Verify exact-head Ubuntu/macOS/Windows Actions; all queued results remain pending until GitHub reports a conclusion.
+
+Test commits: `de3a351fc51304d30bc76cef13caedf709dd5461`, `0d2b02853748d30ce00b821dd5e64dce0e2447fc`.
