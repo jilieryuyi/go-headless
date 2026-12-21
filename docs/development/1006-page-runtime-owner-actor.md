@@ -550,3 +550,15 @@ Regression test commit: `3412ba7d2639487a47bce1641a5564841d085035`.
 
 Regression test commit: `85592a3076b4debfe2ecc415be0e888685bf99a5`.
 
+
+### 1006.7c follow-up — Recompute propagation path between dispatches (2026-12-21)
+
+- [x] Add a regression test that detaches an ancestor subtree and dispatches a bubbling event from its descendant.
+- [x] Verify the detached subtree receives the event but `document` and `window` do not.
+- [x] Reattach the subtree and verify the next dispatch reaches the newly connected `document` and `window` path.
+- [x] Confirm propagation path is recomputed per dispatch while each individual dispatch retains its own path snapshot.
+- [x] Keep the regression coverage in `page_pipeline_test.go`.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Regression test commit: `ae7c451e292f53c36abf6f7d2bff39c68d8dc47b`.
+
