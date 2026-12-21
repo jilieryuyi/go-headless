@@ -27,7 +27,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 | BF-004 | js: `TestSharedTypedArrayBulkOperations` | Assertion error at `typedarrays_test.go:948`, JS location `<eval>:35:34` | Fixture correction committed; validation pending |
 | BF-005 | js: `TestSharedTypedArrayAliasingAndCopyingAlgorithms` | Combined assertion fails at `typedarrays_test.go:2036` | Expected values corrected to TypedArray overlap semantics; validation pending |
 | BF-006 | js: `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset` | Destination view offset assertion fails at `typedarrays_test.go:2188` | Diagnostic assertion committed; validation pending |
-| BF-007 | js: `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix` | Offset/element-width matrix assertion fails at `typedarrays_test.go:2294` | Pending |
+| BF-007 | js: `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix` | Offset/element-width matrix assertion fails at `typedarrays_test.go:2294` | Diagnostic assertion committed; validation pending |
 
 ## Detailed work items
 
@@ -71,16 +71,16 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 ### BF-007 — TypedArray.set shared backing-store offset/width matrix
 
-- [ ] Identify the failing source/destination buffer-kind and element-width combination.
-- [ ] Verify source and destination byte offsets are applied exactly once in same-width and cross-width paths.
-- [ ] Fix the affected set path while preserving overlap and conversion semantics.
+- [x] Expand the combined assertion to report the shared source values, each destination view's values and byte offset, and the final shared backing bytes.
+- [ ] Run the focused test to identify the exact failing source/destination buffer-kind and element-width combination.
+- [ ] Verify source and destination byte offsets are applied exactly once in same-width and cross-width paths; fix the affected path if needed.
 - [ ] Run the focused test and related TypedArray.set tests.
 
 ## Verification record
 
 | Date | Commit | Focused tests | Full suite / vet | CI |
 | --- | --- | --- | --- | --- |
-| 2026-12-21 | `1ee6601` (BF-006 filter Species diagnostics) | Focused tests pending | Full suite/vet pending | Exact-head CI pending |
+| 2026-12-21 | `53c1c4a` (BF-007 set offset/width diagnostics) | Focused tests pending | Full suite/vet pending | Exact-head CI pending |
 
 ## Change log
 
@@ -91,6 +91,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 - 2026-12-21: BF-004 corrected stale expected values after the test's DataView writes mutated the same shared backing store; commit `99a6154`. Focused validation pending.
 - 2026-12-21: BF-005 corrected the alias/copy expected values to reflect overlapping `TypedArray.set` and independent slice/copy snapshots; commit `1dc3683`. Focused validation pending.
 - 2026-12-21: BF-006 now prints Species result byte offset, result values, source values, and backing-store bytes separately; commit `1ee6601`. Validation pending.
+- 2026-12-21: BF-007 now reports source values, shared/ordinary destination values, view byte offsets, and final shared bytes; commit `53c1c4a`. Validation pending.
  -count=1 -v` and confirm both getter errors are reported.
 
 ### BF-002 — TypedArray Species Number/BigInt mismatch
