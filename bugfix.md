@@ -220,3 +220,5 @@ The uploaded log contains 15 root-package test failures (including the test acti
 - `7ca1eb4` — retain recoverable error-event handling for async script execution exceptions; only parser-blocking execution errors are made navigation-fatal.
 
 **Verification:** no local Go test run was available in this environment. The latest Actions run for exact code head `7ca1eb442e04d52b4cf5a250c5ee649e81aa9dbc` is [50828318604](https://github.com/jilieryuyi/go-headless/actions/runs/50828318604), currently queued. Do not mark BF-019 through BF-034 as passed until focused tests and exact-head CI complete.
+
+**Follow-up:** `370e219` preserves the same recoverable async-script execution-error behavior for fetchers that do not opt into concurrent fetching. Latest `main` is `370e219ab9ffaa2025c1785f040c3881e92c9698`; no workflow run was returned for that exact head at the latest check. Run [50828318604](https://github.com/jilieryuyi/go-headless/actions/runs/50828318604) remains queued for the preceding code head `7ca1eb4` and is not evidence for `370e219`.
