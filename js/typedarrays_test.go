@@ -542,3 +542,73 @@ func TestTypedArrayExport(t *testing.T) {
 	})
 
 }
+
+func TestSharedByteStoreAccess(t *testing.T) {
+	store := newSharedByteStore(4)
+	if store.byteLength() != 4 {
+		t.Fatalf("byteLength: %d", store.byteLength())
+	}
+	if !store.writeAt(1, []byte{0x12, 0x34}) {
+		t.Fatal("writeAt failed")
+	}
+	got := make([]byte, 2)
+	if !store.readAt(1, got) {
+		t.Fatal("readAt failed")
+	}
+	if !bytes.Equal(got, []byte{0x12, 0x34}) {
+		t.Fatalf("readAt: %v", got)
+	}
+
+	for _, tc := range []struct {
+		offset int
+		data   []byte
+	}{
+		{-1, []byte{1}},
+		{4, []byte{1}},
+		{3, []byte{1, 2}},
+	} {
+		if store.writeAt(tc.offset, tc.data) {
+			t.Fatalf("writeAt(%d, %v) unexpectedly succeeded", tc.offset, tc.data)
+		}
+	}
+	if store.readAt(-1, got) || store.readAt(3, got) {
+		t.Fatal("out-of-bounds read unexpectedly succeeded")
+	}
+}
+
+func TestSharedByteStoreConcurrentAccess(t *testing.T) {
+	store := newSharedByteStore(8)
+	const workers = 8
+	const iterations = 500
+	var wg sync.WaitGroup
+	wg.Add(workers * 2)
+	for i := 0; i < workers; i++ {
+		go func(value byte) {
+			defer wg.Done()
+			src := []byte{value, value, value, value}
+			for j := 0; j < iterations; j++ {
+				if !store.writeAt(0, src) {
+					t.Error("writeAt failed")
+					return
+				}
+			}
+		}(byte(i + 1))
+		go func() {
+			defer wg.Done()
+			dst := make([]byte, 4)
+			for j := 0; j < iterations; j++ {
+				if !store.readAt(0, dst) {
+					t.Error("readAt failed")
+					return
+				}
+				for _, value := range dst {
+					if value != dst[0] {
+						t.Errorf("observed torn write: %v", dst)
+						return
+					}
+				}
+			}
+		}()
+	}
+	wg.Wait()
+}
