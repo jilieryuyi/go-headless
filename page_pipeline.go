@@ -241,8 +241,10 @@ type ResourceResponse struct {
 	Header http.Header
 	Body []byte
 	Response *http.Response
-	// ResponseRequestMetadataComplete distinguishes an intentionally empty
-	// final request header set from missing metadata supplied by a custom fetcher.
+	// ResponseRequestMetadataComplete declares that Response.Request carries
+	// the complete request metadata for the response, including intentionally
+	// empty fields such as Method or Header. When false, observer snapshots may
+	// fill missing Method and Header values from the original ResourceRequest.
 	ResponseRequestMetadataComplete bool
 }
 
@@ -254,11 +256,12 @@ type ResourceResponse struct {
 // return an error when reservation fails rather than retaining unaccounted data.
 //
 // When Response.Request contains the complete request that produced the response,
-// implementations should set ResponseRequestMetadataComplete. This includes an
-// intentionally empty Header (for example, credentials stripped by redirect
-// policy). Leave it false when request metadata is unavailable so observer
-// snapshots can fall back to ResourceResponse.Request. The zero value preserves
-// the fallback behavior for existing custom fetcher implementations.
+// implementations should set ResponseRequestMetadataComplete. Completeness applies
+// to the request metadata as a whole, including intentionally empty Method or Header
+// fields (for example, credentials stripped by redirect policy). Leave it false when
+// request metadata is unavailable so observer snapshots can fill missing Method and
+// Header values from ResourceResponse.Request. The zero value preserves the fallback
+// behavior for existing custom fetcher implementations.
 type ResourceFetcher interface {
 	Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
 }
