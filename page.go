@@ -213,7 +213,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// their network payload is fetched only once per canonical URL.
 	cssImportCache := make(map[string]string)
 	if len(stylesheetRequests) > 0 {
-		doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests))
+		if doc.externalStyleSheets == nil { doc.externalStyleSheets = make(map[*xhtml.Node]string, len(stylesheetRequests)) }
 		for _, stylesheet := range stylesheetRequests {
 			if stylesheet.node != nil {
 				if _, prepared := doc.parsedStyleSheets[stylesheet.node]; prepared { continue }
@@ -443,10 +443,6 @@ func (p *Page) handleParserBlockingCheckpoint(
 
 	// Inline style elements encountered before this parser pause participate in
 	// the cascade even though the parser has not built the remainder of the DOM.
-	if err := p.prepareInlineStylesBeforeParserScript(ctx, checkpoint.Script.node, doc, session.baseURL, navigationSeq, candidate, processor, cssImportCache); err != nil {
-		return err
-	}
-
 	for _, stylesheet := range checkpoint.Stylesheets {
 		if err := ctx.Err(); err != nil { return err }
 		if stylesheet.URL == nil { return errors.New("goheadless: blocking stylesheet URL must not be nil") }
@@ -492,6 +488,13 @@ func (p *Page) handleParserBlockingCheckpoint(
 			doc.parsedStyleSheets[stylesheet.node] = model.rules
 		}
 		candidate.loadedResources = append(candidate.loadedResources, loaded)
+	}
+
+	// Process preceding inline style blocks after the external stylesheet
+	// dependencies for this checkpoint, matching the legacy pipeline's cascade
+	// ordering while retaining parser-boundary visibility.
+	if err := p.prepareInlineStylesBeforeParserScript(ctx, checkpoint.Script.node, doc, session.baseURL, navigationSeq, candidate, processor, cssImportCache); err != nil {
+		return err
 	}
 
 	record := checkpoint.Script
