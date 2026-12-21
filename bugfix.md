@@ -1,147 +1,116 @@
 # Bug Fix Tracker
 
-Repository: [jilieryuyi/go-headless](https://github.com/jilieryuyi/go-headless)  
-Target branch: `main` (work directly on main; no feature branches)  
-Source log: user-provided Windows full-suite output `debug(4).log`  
-Last inventory: 2026-12-21
+Repository: https://github.com/jilieryuyi/go-headless  
+Target branch: `main` only  
+Source log: `debug(4).log` (Windows full-suite output)  
+Inventory date: 2026-12-21
 
 ## Working rules
 
-- Re-check the exact current `main` source before every change.
-- Fix one independently diagnosable failure at a time; related implementation changes may share a commit only when the root cause is demonstrably common.
-- Keep tests colocated with the existing module tests. Do not create one-off test files.
-- For every item, record the failing evidence, root cause, code/test changes, focused test result, full-suite result, commit, and CI result.
-- A checkbox is complete only after the corresponding behavior and regression test pass. A commit alone is not verification.
-- CI failures must be investigated and recorded; do not stop unrelated work because a run is queued.
-- Do not change the requested target branch from `main`.
+- Work directly on `main`; do not create a feature branch.
+- Re-check current source before each change.
+- Fix and record one failure at a time. Keep related tests in existing module test files.
+- Record evidence, root cause, code/test changes, focused test result, full-suite result, commit, and CI result.
+- A committed change is not considered fixed until its focused regression test passes.
+- Investigate CI failures and queued runs; do not claim unverified success.
 
-## Inventory from debug(4).log
+## Failure inventory
 
-The complete log contains **7 failing tests**: one in the root package and six in `js`. Other DOM propagation tests and many shared-buffer tests shown in the same log pass and are not open bugs in this inventory.
+The complete `debug(4).log` contains **7 failing tests**: one in the root package and six in `js`. DOM propagation and other nearby tests that passed are not open bugs here.
 
-| ID | Package / test | Log evidence | Status |
+| ID | Test | Log evidence | Current state |
 | --- | --- | --- | --- |
-| BF-001 | root: `TestDOMEventListenerGetterExceptionsDoNotAbortDispatch` | Go nil-pointer panic at `page_pipeline_test.go:6657` while reading `getterExceptionDispatchResult` | Test observation corrected; focused validation pending |
-| BF-002 | js: `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` | Combined assertion fails at `builtin_typedarrays_test.go:1537` | Fix committed; focused validation pending |
-| BF-003 | js: `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` | Combined assertion fails at `builtin_typedarrays_test.go:1681` | Diagnostic assertions committed; validation pending |
-| BF-004 | js: `TestSharedTypedArrayBulkOperations` | Assertion error at `typedarrays_test.go:948`, JS location `<eval>:35:34` | Fixture correction committed; validation pending |
-| BF-005 | js: `TestSharedTypedArrayAliasingAndCopyingAlgorithms` | Combined assertion fails at `typedarrays_test.go:2036` | Expected values corrected to TypedArray overlap semantics; validation pending |
-| BF-006 | js: `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset` | Destination view offset assertion fails at `typedarrays_test.go:2188` | Diagnostic assertion committed; validation pending |
-| BF-007 | js: `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix` | Offset/element-width matrix assertion fails at `typedarrays_test.go:2294` | Diagnostic assertion committed; validation pending |
+| BF-001 | root: `TestDOMEventListenerGetterExceptionsDoNotAbortDispatch` | Go nil-pointer panic at `page_pipeline_test.go:6657` reading the global dispatch result | Test observation adjusted; focused validation pending |
+| BF-002 | js: `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` | Combined assertion at `builtin_typedarrays_test.go:1537` | Filter Species validation fix committed; focused validation pending |
+| BF-003 | js: `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` | Combined assertion at `builtin_typedarrays_test.go:1681` | Named diagnostic checks committed; run pending |
+| BF-004 | js: `TestSharedTypedArrayBulkOperations` | `typedarrays_test.go:948`, JS `<eval>:35:34` (`target.map`) | Stale fixture corrected; focused validation pending |
+| BF-005 | js: `TestSharedTypedArrayAliasingAndCopyingAlgorithms` | Combined assertion at `typedarrays_test.go:2036` | Expected overlap/snapshot values corrected; focused validation pending |
+| BF-006 | js: `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset` | Destination offset assertion at `typedarrays_test.go:2188` | Detailed diagnostics committed; run pending |
+| BF-007 | js: `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix` | Offset/width assertion at `typedarrays_test.go:2294` | Detailed diagnostics committed; run pending |
 
-## Detailed work items
+## Work items
 
 ### BF-001 — DOM event listener getter exception result
 
-- [x] Remove the redundant global-property round trip and capture the completion value directly from `Runtime.RunString`; retain checks that both throwing getters are reported and the following listener still runs.
-- [x] The failure was a nil Go-side lookup of the test's global result, not evidence by itself that dispatch returned false; direct completion capture makes the assertion observable without panicking.
-- [ ] Run `go test . -run '^TestDOMEventListenerGetterExceptionsDoNotAbortDispatch
+- [x] Replace the global-property round trip with the completion value returned directly by `Runtime.RunString`.
+- [x] Keep assertions for continued listener dispatch and both reported getter errors.
+- [ ] Run the focused root-package test; confirm a boolean completion value and exactly two reported getter errors.
+- Commit: `90cbdb8ea8ea85d7d543329665e0a83db23869e2` (test change).
+- Documentation commit: `558ad6033fa4a61c2f12425dc570b58a49356bcd`.
 
 ### BF-002 — TypedArray Species Number/BigInt mismatch
 
-- [x] Source inspection isolated the bypass: `filter` manually created a custom Species result instead of using the shared Species helper, so it skipped Number/BigInt content-type validation.
-- [x] Extract the element-kind check into `checkTypedArraySpeciesContentType` and invoke it from both the shared Species helper and the custom filter path.
-- [ ] Run the focused test and relevant TypedArray tests; verify the combined map/filter/slice/subarray and reverse-direction assertions.
+- [x] Source inspection found that `filter` manually constructed its custom Species result and bypassed the shared Number/BigInt content-type check.
+- [x] Extract the element-kind validation into `checkTypedArraySpeciesContentType`.
+- [x] Apply that validation to the custom Species path in `filter`, as well as the common Species helper.
+- [ ] Run the focused test and verify map, filter, slice, subarray, and reverse-direction cases.
+- Commit: `222159b7eaf2279337a8ba5fdc6c07b8d02bd7a5`.
+- Documentation commit: `cfd2c708db215749fcaf6b897dc35d80f95a5e79`.
 
 ### BF-003 — SharedArrayBuffer public constructor and Atomics brands
 
-- [x] Split constructor/instanceof/byteLength/toString, Atomics operations, SharedArrayBuffer slice, fake receiver checks, and ArrayBuffer-vs-SharedArrayBuffer brand checks into named results.
-- [ ] Run the focused test to identify the failing semantic assertion from its named output.
-- [ ] Fix the precise public constructor, slice, or brand-check path.
-- [ ] Run the focused test and related ArrayBuffer/Atomics tests.
+- [x] Split the former aggregate boolean into named results for construction/instanceof, byteLength, toStringTag, Atomics, slice, fake receivers, borrowed getters, and ArrayBuffer-vs-SharedArrayBuffer brand checks.
+- [ ] Run the focused test and use the named result list to identify the failing semantic operation.
+- [ ] Fix the specific public constructor, slice, Atomics, or brand-check behavior.
+- [ ] Run focused SharedArrayBuffer, ArrayBuffer, and Atomics tests.
+- Diagnostic test commit: `67e90968ee8094407a2cb060be66e0e088d2a07c`.
+- Documentation commit: `49f3fbc0a788007c230875ba17d63fcbaa2186b9`.
 
 ### BF-004 — Shared TypedArray bulk operations
 
-- [x] Map JS source line 35 to `target.map((v) => v + 1)`; preceding DataView writes mutate the same shared backing store, but the test continued asserting values from before those writes.
-- [x] Restore the expected `[1, 7, 8, 9]` target fixture after DataView behavior has been checked and before the bulk TypedArray algorithm assertions.
-- [ ] Run the focused test to verify the fixture correction; retain the DataView aliasing assertions above it.
+- [x] Map JS line 35 to `target.map`.
+- [x] Identify stale expected state: earlier DataView writes modify the same shared backing store before later TypedArray assertions.
+- [x] Restore `target` to `[1, 7, 8, 9]` after the DataView checks and before the bulk-operation assertions.
+- [ ] Run the focused test and confirm the DataView aliasing checks still pass.
+- Test commit: `99a6154ea42514adb75d001ffba2fb3af50628a0`.
+- Documentation commit: `5f56798e96b2e36ffca85620537f62195507314d`.
 
 ### BF-005 — Shared TypedArray aliasing and copying algorithms
 
-- [x] Trace the overlapping setup: `target` is a view beginning at element 1, and `target.set(source)` must produce `[1,1,2,3,4,5]` before alias/copy checks.
-- [x] Correct the stale expected arrays: after alias mutation the backing view is `[1,9,2,3,4,5]`; the slice snapshot is `[8,2,3]`; the copied array after its independent mutation is `[1,7,2,3,4,5]`.
-- [ ] Run the focused test to confirm the implementation matches the corrected overlap, alias, and copy semantics; if it still fails, add per-step diagnostics and fix runtime behavior.
+- [x] Trace overlapping `target.set(source)`: target is a view beginning at element 1; copying the five-element source produces `[1, 1, 2, 3, 4, 5]`.
+- [x] Correct alias and snapshot expectations: shared backing after alias mutation `[1, 9, 2, 3, 4, 5]`; slice snapshot `[8, 2, 3]`; independent copied array after mutation `[1, 7, 2, 3, 4, 5]`.
+- [ ] Run the focused test. If it still fails, add per-step actual-value diagnostics and fix runtime behavior rather than weakening the assertions.
+- Test commit: `1dc3683d342b9c16a5956ca54683687431282ca3`.
+- Documentation commit: `a7861318f81ac15bf625c61fea59bf69e73127fb`.
 
 ### BF-006 — Shared TypedArray filter Species destination offset
 
-- [x] Upgrade the failure to report the actual returned `byteOffset`, filtered values, and mutated source values as a single diagnostic record.
-- [x] Retain an explicit backing-store byte assertion for the non-zero destination offset.
-- [ ] Run the focused test to inspect the exact mismatch, then fix the implementation if the view/backing-store result is incorrect.
-- [ ] Run adjacent map/slice Species offset tests.
+- [x] Change the test to report the returned byteOffset, filtered values, and mutated source values separately.
+- [x] Retain an explicit assertion on the shared backing-store bytes.
+- [ ] Run the focused test and inspect the actual values.
+- [ ] Fix the filter implementation if it writes outside the returned Species view or produces incorrect aliasing.
+- [ ] Run adjacent map/slice Species destination-offset tests.
+- Diagnostic test commit: `1ee66017831040f3c219c2df2ac65fc166a56f69`.
+- Documentation commit: `8d73892c97c4bd8a3bda31c0cb82cf80f3ee9d87`.
 
 ### BF-007 — TypedArray.set shared backing-store offset/width matrix
 
-- [x] Expand the combined assertion to report the shared source values, each destination view's values and byte offset, and the final shared backing bytes.
-- [ ] Run the focused test to identify the exact failing source/destination buffer-kind and element-width combination.
-- [ ] Verify source and destination byte offsets are applied exactly once in same-width and cross-width paths; fix the affected path if needed.
-- [ ] Run the focused test and related TypedArray.set tests.
+- [x] Change the test to report source values, each shared/ordinary destination view, byte offsets, and final shared backing bytes.
+- [ ] Run the focused test and identify the exact source/destination buffer and element-width combination that differs.
+- [ ] Verify each source and destination byte offset is applied exactly once in same-width and cross-width paths.
+- [ ] Fix the affected path and run adjacent TypedArray.set tests.
+- Diagnostic test commit: `53c1c4a378d3b461e3c529f379902b7491a447b3`.
+- Documentation commit: `bf9ce97847f07aebe73c962446407423fdd1b8e5`.
 
 ## Verification record
 
-| Date | Commit | Focused tests | Full suite / vet | CI |
+| Commit | Scope | Focused tests | Full suite / vet | CI |
 | --- | --- | --- | --- | --- |
-| 2026-12-21 | `53c1c4a` (BF-007 set offset/width diagnostics) | Focused tests pending | Full suite/vet pending | Exact-head CI pending |
+| `90cbdb8` | BF-001 test observation | Pending | Pending | Queued run 50815395731 |
+| `222159b` | BF-002 implementation | Pending | Pending | Queued run 50815668327 |
+| `67e9096` | BF-003 diagnostics | Pending | Pending | Queued run 50815822538 |
+| `99a6154` | BF-004 fixture | Pending | Pending | Queued run 50816002901 |
+| `1dc3683` | BF-005 expectations | Pending | Pending | Queued run 50816095264 |
+| `1ee6601` | BF-006 diagnostics | Pending | Pending | Queued run 50816182329 |
+| `53c1c4a` | BF-007 diagnostics | Pending | Pending | Queued run 50816244550 |
+| `bf9ce97` | Tracker update / current head at record time | Pending | Pending | Queued run 50816269890 |
 
 ## Change log
 
-- 2026-12-21: Created the tracker from the complete `debug(4).log` failure inventory. Confirmed exactly seven failing tests. Existing passing DOM propagation tests are excluded from the open list.
-- 2026-12-21: BF-001 test now captures the dispatch completion directly from `RunString` instead of re-reading a global; commit `90cbdb8`. Validation remains pending.
-- 2026-12-21: BF-002 fixed the missing Number/BigInt Species content-type check in the custom `filter` path; commit `222159b`. Validation remains pending.
-- 2026-12-21: BF-003 now reports each SharedArrayBuffer constructor, slice, Atomics, and brand assertion separately; diagnostic test commit `67e9096`. Validation pending.
-- 2026-12-21: BF-004 corrected stale expected values after the test's DataView writes mutated the same shared backing store; commit `99a6154`. Focused validation pending.
-- 2026-12-21: BF-005 corrected the alias/copy expected values to reflect overlapping `TypedArray.set` and independent slice/copy snapshots; commit `1dc3683`. Focused validation pending.
-- 2026-12-21: BF-006 now prints Species result byte offset, result values, source values, and backing-store bytes separately; commit `1ee6601`. Validation pending.
-- 2026-12-21: BF-007 now reports source values, shared/ordinary destination values, view byte offsets, and final shared bytes; commit `53c1c4a`. Validation pending.
- -count=1 -v` and confirm both getter errors are reported.
-
-### BF-002 — TypedArray Species Number/BigInt mismatch
-
-- [ ] Split the combined assertion into named map, filter, slice, subarray, and reverse-direction cases.
-- [ ] Identify which operation does not throw a JavaScript TypeError for Number/BigInt content-type mismatch.
-- [ ] Fix the shared Species creation/validation path or the specific bypass, and retain the complete regression coverage.
-- [ ] Run the focused test and relevant TypedArray tests.
-
-### BF-003 — SharedArrayBuffer public constructor and Atomics brands
-
-- [ ] Split constructor/instanceof/byteLength/toString, Atomics operations, SharedArrayBuffer slice, fake receiver checks, and ArrayBuffer-vs-SharedArrayBuffer brand checks.
-- [ ] Identify the first failing semantic assertion.
-- [ ] Fix the precise public constructor, slice, or brand-check path.
-- [ ] Run the focused test and related ArrayBuffer/Atomics tests.
-
-### BF-004 — Shared TypedArray bulk operations
-
-- [ ] Map JS source line 35 to the exact operation and expected/actual values.
-- [ ] Add operation-specific diagnostics without weakening assertions.
-- [ ] Fix shared backing-store behavior for the failing operation.
-- [ ] Run the focused test.
-
-### BF-005 — Shared TypedArray aliasing and copying algorithms
-
-- [ ] Split aliasing/copying checks into independently named assertions (including subarray/slice/set/copyWithin paths as present in the fixture).
-- [ ] Identify whether the failure is incorrect aliasing, incorrect snapshot behavior, or a byte-offset/length error.
-- [ ] Fix the smallest shared implementation path and preserve neighboring passing cases.
-- [ ] Run the focused test.
-
-### BF-006 — Shared TypedArray filter Species destination offset
-
-- [ ] Trace the Species result's buffer, byteOffset, byteLength, and element writes.
-- [ ] Ensure selected values are written through the returned TypedArray view, not its backing buffer at offset zero.
-- [ ] Add/retain a regression with a non-zero destination byte offset.
-- [ ] Run the focused test and adjacent map/slice Species offset tests.
-
-### BF-007 — TypedArray.set shared backing-store offset/width matrix
-
-- [ ] Identify the failing source/destination buffer-kind and element-width combination.
-- [ ] Verify source and destination byte offsets are applied exactly once in same-width and cross-width paths.
-- [ ] Fix the affected set path while preserving overlap and conversion semantics.
-- [ ] Run the focused test and related TypedArray.set tests.
-
-## Verification record
-
-| Date | Commit | Focused tests | Full suite / vet | CI |
-| --- | --- | --- | --- | --- |
-| 2026-12-21 | Inventory only | Not run in this work item yet | Not run in this work item yet | Not checked in this work item yet |
-
-## Change log
-
-- 2026-12-21: Created the tracker from the complete `debug(4).log` failure inventory. Confirmed exactly seven failing tests. Existing passing DOM propagation tests are excluded from the open list.
+- 2026-12-21: Created the tracker from the complete `debug(4).log`; confirmed seven failing tests and excluded passing DOM propagation regressions.
+- 2026-12-21: BF-001 changed to inspect the `RunString` completion directly instead of re-reading a global; focused validation pending.
+- 2026-12-21: BF-002 added the missing Number/BigInt Species content-type check to the custom `filter` path; focused validation pending.
+- 2026-12-21: BF-003, BF-006, and BF-007 gained named diagnostic output so the next run identifies exact failing assertions.
+- 2026-12-21: BF-004 restored the shared TypedArray fixture after DataView writes before checking later bulk methods.
+- 2026-12-21: BF-005 corrected aliasing and copy expectations to match overlapping TypedArray.set and snapshot semantics.
+- 2026-12-21: All changes were made directly on `main`. At the time of this update, the associated GitHub Actions runs were queued; no focused or full-suite pass is claimed.
