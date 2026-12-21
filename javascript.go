@@ -28,6 +28,49 @@ type pageScript struct {
 	scheduling ScriptScheduling
 }
 
+type scriptParserState uint8
+
+const (
+	scriptParserStateParsing scriptParserState = iota
+	scriptParserStatePausedForBlockingScript
+	scriptParserStateCompleted
+	scriptParserStateFailed
+)
+
+// scriptParserLifecycle models the pause/resume boundary needed by a future
+// incremental HTML parser. It does not itself make x/net/html parsing incremental.
+type scriptParserLifecycle struct {
+	state scriptParserState
+	pausedOrder int
+}
+
+func (l *scriptParserLifecycle) pauseForBlockingScript(script pageScript) error {
+	if l == nil { return fmt.Errorf("goheadless: nil script parser lifecycle") }
+	if l.state != scriptParserStateParsing { return fmt.Errorf("goheadless: cannot pause script parser in state %d", l.state) }
+	if script.scheduling != ScriptSchedulingParserBlocking { return fmt.Errorf("goheadless: only parser-blocking scripts can pause parsing") }
+	l.state = scriptParserStatePausedForBlockingScript
+	l.pausedOrder = script.order
+	return nil
+}
+
+func (l *scriptParserLifecycle) resumeAfterBlockingScript() error {
+	if l == nil { return fmt.Errorf("goheadless: nil script parser lifecycle") }
+	if l.state != scriptParserStatePausedForBlockingScript { return fmt.Errorf("goheadless: cannot resume script parser in state %d", l.state) }
+	l.state = scriptParserStateParsing
+	return nil
+}
+
+func (l *scriptParserLifecycle) complete() error {
+	if l == nil { return fmt.Errorf("goheadless: nil script parser lifecycle") }
+	if l.state != scriptParserStateParsing { return fmt.Errorf("goheadless: cannot complete script parser in state %d", l.state) }
+	l.state = scriptParserStateCompleted
+	return nil
+}
+
+func (l *scriptParserLifecycle) fail() {
+	if l != nil && l.state != scriptParserStateCompleted { l.state = scriptParserStateFailed }
+}
+
 type pageScriptExecutionPlan struct {
 	ordered        []pageScript
 	parserBlocking []pageScript
