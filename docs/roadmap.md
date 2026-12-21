@@ -11484,3 +11484,15 @@ Regression: `6689db33dffce5f2e1131e49e4d56d4f99433d2a`.
 - [ ] Continue Species conversion/error and detached-buffer bulk-copy audits.
 
 Regression: `f3e91f70b88cdbc81a2d9992ea95cad524d6910e`.
+
+### Stage 954 — TypedArray map/filter Species validation and ordering
+
+- [x] Cover undersized Species destinations for `map` and `filter`.
+- [x] Cover non-TypedArray Species constructor results for both methods.
+- [x] Verify `map` constructs its Species destination before callbacks.
+- [x] Verify `filter` constructs its Species destination after callbacks.
+- [ ] Run focused/full Go tests, race detector, and vet.
+- [ ] Confirm exact-head CI on Ubuntu, macOS, and Windows; fix failures and continue.
+- [ ] Audit `slice`/`subarray` Species destination validation and detached-buffer rechecks.
+
+Regression: `ac86b350b015b8a3217a1a53f12e7a985facf179`.
