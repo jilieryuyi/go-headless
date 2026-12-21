@@ -9012,3 +9012,12 @@ Regression test commit: `039c8255280988620e64301ab1bdb39c0466558b`.
 Implementation commit: `a375ecbdd3d7cf87cf004b2d1f3f8b1823e3396a`.
 Regression test commit: `20a658a67967d29a8d4cd3c1ecd2feb3eaa29472`.
 
+### Stage 945m follow-up — detachment during argument coercion
+
+- [x] Re-audit confirmed `copyWithin` already rechecks detachment after converting target/start/end arguments and immediately before backing-store access.
+- [x] Re-audit confirmed `set` checks detachment after converting the target offset; array-like element reads also use integer-index validity checks before writes.
+- [x] Added `TestTypedArrayMethodsRecheckDetachedBufferAfterArgumentCoercion` to the existing `js/typedarrays_test.go`, covering detachment triggered by user-defined `valueOf` for both `copyWithin` and `set`.
+- [ ] Execute tests and wait for CI; this test-only commit does not change runtime behavior.
+
+Regression-test commit: `34c3dfaea861443405751c932d78ee271b15d699`.
+
