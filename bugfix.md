@@ -76,6 +76,7 @@ The complete `debug(4).log` contains **7 failing tests**: one in the root packag
 ### BF-006 — Shared TypedArray filter Species destination offset
 
 - [x] Change the test to report the returned byteOffset, filtered values, and mutated source values separately.
+- [x] Inspect the current write path: `filter` writes through `ret._putIdx`; `_putIdx` routes shared views through `setSharedElement`, which applies the view offset once. This is a source-level observation, not a passing test.
 - [x] Retain an explicit assertion on the shared backing-store bytes.
 - [ ] Run the focused test and inspect the actual values.
 - [ ] Fix the filter implementation if it writes outside the returned Species view or produces incorrect aliasing.
@@ -86,6 +87,7 @@ The complete `debug(4).log` contains **7 failing tests**: one in the root packag
 ### BF-007 — TypedArray.set shared backing-store offset/width matrix
 
 - [x] Change the test to report source values, each shared/ordinary destination view, byte offsets, and final shared backing bytes.
+- [x] Inspect shared-source/shared-target handling: source reads go through `_getIdx`, and shared destination writes go through `setSharedElement`; both helpers account for the view offset. Cross-width ordinary writes also add source/destination offsets at the typed-array access boundary. This is a source-level observation only; run the matrix before changing implementation.
 - [ ] Run the focused test and identify the exact source/destination buffer and element-width combination that differs.
 - [ ] Verify each source and destination byte offset is applied exactly once in same-width and cross-width paths.
 - [ ] Fix the affected path and run adjacent TypedArray.set tests.
@@ -105,6 +107,7 @@ The complete `debug(4).log` contains **7 failing tests**: one in the root packag
 | `53c1c4a` | BF-007 diagnostics | Pending | Pending | Queued run 50816244550 |
 | `bf9ce97` | Tracker update / current head at record time | Pending | Pending | Queued run 50816269890 |
 | `cb1bd21` | Consolidated bugfix tracker progress | Pending | Pending | Queued run 50816523765 |
+| `9ca1e7a` | Verification checkpoint update | Pending | Pending | Queued run 50819945739 |
 
 ## Change log
 
@@ -118,3 +121,5 @@ The complete `debug(4).log` contains **7 failing tests**: one in the root packag
 
 
 - 2026-12-21 follow-up: verified that `main` is at `cb1bd21ce7cb9b39c8c9206434a82d11a7964b97`; its Go workflow run `50816523765` is still queued. Earlier per-fix runs are also recorded as queued. No focused/full-suite pass can yet be claimed. A local checkout could not be obtained in this execution environment because DNS resolution for `github.com` failed, so validation must be taken from Actions or a user-provided test log.
+
+- 2026-12-21 follow-up: source review confirms the shared offset handling paths used by BF-006 and BF-007 account for view offsets in `_putIdx`/`setSharedElement` and `_getIdx`; no speculative runtime change was made without execution evidence. The tracker-update commit `9ca1e7a` triggered Go workflow run `50819945739`, which is queued. The local environment cannot resolve `github.com`, so local Go execution is unavailable in this session.
