@@ -10612,3 +10612,13 @@ Test: 24efe8b0c0e537cc18b1051a3ddf04b569ef3dda. Existing implementation unchange
 - [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
 
 Test: 6afe9b719193b9b16178341911bebd69bce865df. Existing implementation unchanged.
+
+## Stage 895 — Runtime negatives require a throw
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify normal completion and constructing an error without throwing do not satisfy a runtime-negative expectation.
+- [x] Reuse the existing executor test file.
+- [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
+
+Test: c8a944cca43db3603ff7145861d9dd7a88b8fa8e. Existing implementation unchanged.
