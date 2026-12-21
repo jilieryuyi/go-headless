@@ -7495,3 +7495,63 @@ func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 		t.Fatal("owner did not resume after release")
 	}
 }
+
+
+func TestPageRuntimeOwnerCompletionIDSequenceExhaustion(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1020, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseOwner := func() { releaseOnce.Do(func() { close(release) }) }
+	defer releaseOwner()
+	requestDone := make(chan error, 1)
+	go func() {
+		_, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			close(entered)
+			<-release
+			return nil, nil
+		})
+		requestDone <- err
+	}()
+	select {
+	case <-entered:
+	case <-time.After(time.Second):
+		t.Fatal("owner did not enter blocking request")
+	}
+
+	owner.completionSequence.Store(^uint64(0) - 1)
+	completion := pageRuntimeHostCompletion{
+		generation: owner.generation,
+		kind:       "last-ordered-completion",
+		apply:      func(*goja.Runtime, any, error) {},
+	}
+	if err := owner.enqueueNextHostCompletion(completion); err != nil {
+		t.Fatalf("enqueue final completion ID: %v", err)
+	}
+	queued := <-owner.completions
+	if queued.id != ^uint64(0) {
+		t.Fatalf("final completion ID = %d, want %d", queued.id, ^uint64(0))
+	}
+
+	if err := owner.enqueueNextHostCompletion(completion); !errors.Is(err, errPageRuntimeOwnerCompletionSequenceExhausted) {
+		t.Fatalf("enqueue after sequence exhaustion = %v, want sequence-exhausted error", err)
+	}
+	if got := owner.completionSequence.Load(); got != ^uint64(0) {
+		t.Fatalf("completion sequence wrapped or changed: got %d, want %d", got, ^uint64(0))
+	}
+
+	releaseOwner()
+	select {
+	case err := <-requestDone:
+		if err != nil {
+			t.Fatalf("blocking owner request: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner did not resume after release")
+	}
+}
