@@ -10476,3 +10476,12 @@ Test: 76d9b2d7eb0c1c6b9223ce4d8d0a9a131bf32ab8. Existing implementation unchange
 - [ ] Verify exact-head CI.
 
 Test: 48b185f3aa7aaa85a8bbae3ea5ca0ea78baa23c0. Existing implementation unchanged.
+
+## Stage 881 — Test262 executor build recovery
+
+**Status: implementation committed; CI verification pending.**
+
+- [x] Restore the shared error variable used by harness compilation and subsequent execution in `js/test262_executor.go`.
+- [ ] Verify the exact head on Ubuntu, macOS and Windows; investigate failures without blocking subsequent development.
+
+Fix: 46eb36ca2215c5dd3264e63c6dcbd8d70d966022. Existing executor tests remain colocated; no new test file was added.
