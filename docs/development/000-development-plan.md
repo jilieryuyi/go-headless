@@ -10320,3 +10320,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1055-stage-complete-empty-response-headers-in-observers.md](1055-stage-complete-empty-response-headers-in-observers.md).
+
+
+### Stage 1056 — Respect complete empty response request methods
+
+- [x] Gate response snapshot method fallback on `ResponseRequestMetadataComplete`.
+- [x] Gate observer normalization method fallback on the same completeness marker.
+- [x] Preserve legacy fallback for custom fetchers that leave the marker false.
+- [x] Add colocated regression assertions for authoritative empty method metadata in `page_test.go`.
+- [ ] Run focused snapshot/observer tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1056-stage-complete-response-request-methods.md](1056-stage-complete-response-request-methods.md).
