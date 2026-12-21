@@ -1202,3 +1202,52 @@ func TestDataViewSettersCheckDetachedBufferAfterValueCoercion(t *testing.T) {
 		})
 	}
 }
+
+
+func TestTypedArraySortThrowsWhenComparatorDetachesBuffer(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		compare string
+	}{
+		{
+			name: "comparator",
+			compare: `(a, b) => {
+				$DETACHBUFFER();
+				return a - b;
+			}`,
+		},
+		{
+			name: "comparison-result-conversion",
+			compare: `(a, b) => ({
+				valueOf() {
+					$DETACHBUFFER();
+					return a - b;
+				}
+			})`,
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			vm := New()
+			value, err := vm.RunString("new Uint8Array([3, 1, 2])")
+			if err != nil {
+				t.Fatal(err)
+			}
+			ta := value.(*Object).self.(*typedArrayObject)
+			if err := vm.Set("values", value); err != nil {
+				t.Fatal(err)
+			}
+			if err := vm.Set("$DETACHBUFFER", func() {
+				ta.viewedArrayBuf.detach()
+			}); err != nil {
+				t.Fatal(err)
+			}
+			_, err = vm.RunString("values.sort(" + test.compare + ")")
+			if err == nil {
+				t.Fatal("expected TypeError after comparator detached the buffer")
+			}
+			if !IsException(err) {
+				t.Fatalf("expected JavaScript exception, got %T: %v", err, err)
+			}
+		})
+	}
+}
