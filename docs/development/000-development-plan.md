@@ -9876,3 +9876,31 @@ Commit: `f6aa686e3f0b`.
 
 - Inspect all scheduler consumers of the async results and coordinator channels for cancellation ordering assumptions.
 - Continue monitoring cross-platform CI; queued jobs are not evidence of test success or failure.
+
+
+# Stage 1027 — Async scheduler consumer audit and regression readability
+
+**Status: audit and cleanup committed; runtime validation pending.**
+
+## Audit findings
+
+- The async result stream is consumed only by the navigation scheduler's nonblocking drain, blocking wait, and required-script fetch pump.
+- Each consumed result decrements `asyncRemaining` exactly once through `processAsyncCompletion`; when the last result is consumed, the scheduler joins the coordinator and records its terminal error.
+- On cancellation or owner shutdown, the navigation returns through the deferred cleanup path, cancels the shared context, and joins async workers before returning. Late results remain in the bounded result channel and are not committed after cancellation.
+- The existing cancellation, owner-close, queue-saturation, parser/defer pumping, and ready-result cancellation regressions cover the distinct consumer paths. No production change was justified by this audit.
+
+## Changes
+
+- [x] Review all `asyncResults` and `asyncDone` consumers in document-script scheduling.
+- [x] Normalize formatting and readability of the Stage 1024 maximum-ID and Stage 1026 accepted-result cancellation tests in `page_pipeline_test.go`.
+- [x] Preserve the compact test-file layout; no new test file.
+- [ ] Run the accumulated Stage 1024–1027 focused Runtime-owner and async scheduler regressions.
+- [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Code cleanup commit: `f9cc206a0961`.
+
+## Next increments
+
+- Run focused and full validation as soon as the GitHub Actions queue advances; inspect actual logs rather than treating queued jobs as results.
+- If the scheduler tests reveal a concrete ordering or lifecycle defect, add the regression beside the existing async pipeline tests before changing production code.
