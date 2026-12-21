@@ -1497,7 +1497,13 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			}
 		}
 		// Bubble only when requested, and never after stopPropagation.
-		if reachedTarget && (state == nil || (!state.propagationStopped && state.bubbles)) {
+		shouldBubble := false
+		if state != nil {
+			shouldBubble = state.bubbles && !state.propagationStopped
+		} else {
+			shouldBubble = event.Get("bubbles").ToBoolean()
+		}
+		if reachedTarget && shouldBubble {
 			for i := 1; i < len(path); i++ {
 				if state != nil && state.propagationStopped { break }
 				setCurrent(path[i], 3)
