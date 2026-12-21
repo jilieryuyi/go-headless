@@ -463,7 +463,7 @@ func (r *Runtime) typedArrayProto_copyWithin(call FunctionCall) Value {
 			relEnd = l
 		}
 		final := toIntStrict(relToIdx(relEnd, l))
-		count := min(final-from, l-to)
+		count := min(final-from, ta.length-to)
 		if count > 0 {
 			ta.viewedArrayBuf.ensureNotDetached(true)
 			byteCount := count * ta.elemSize
