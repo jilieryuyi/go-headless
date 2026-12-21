@@ -1621,3 +1621,38 @@ func TestScriptParserCoordinatorRejectsInvalidInputsAndCancellation(t *testing.T
 		t.Fatalf("parser state = %d, want failed after cancellation", coordinator.lifecycle.state)
 	}
 }
+
+
+func TestHTML5TreeBuilderPreservesTableInsertionModes(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><table id="grid">before<tr><td id="cell">value</td></tr>after</table>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	table := doc.GetElementByID("grid")
+	cell := doc.GetElementByID("cell")
+	if table == nil || cell == nil { t.Fatal("HTML5 tree builder lost table or cell") }
+	if cell.node.Parent == nil || cell.node.Parent.Data != "tr" { t.Fatalf("cell parent = %#v, want tr", cell.node.Parent) }
+	if cell.node.Parent.Parent == nil || cell.node.Parent.Parent.Data != "tbody" {
+		t.Fatalf("row parent = %#v, want implied tbody", cell.node.Parent.Parent)
+	}
+	var fostered strings.Builder
+	for node := table.node.PrevSibling; node != nil && node.Type == xhtml.TextNode; node = node.PrevSibling {
+		fostered.WriteString(node.Data)
+	}
+	if got := fostered.String(); !strings.Contains(got, "before") || !strings.Contains(got, "after") {
+		t.Fatalf("foster-parented text before table = %q, want both before and after table text", got)
+	}
+}
+
+func TestHTML5TreeBuilderKeepsScriptRawTextOutOfDOMMarkup(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><script id="raw">if (a < b) { value = "<p>"; }</script><p id="after">visible</p>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	script := doc.GetElementByID("raw")
+	after := doc.GetElementByID("after")
+	if script == nil || after == nil { t.Fatal("HTML5 tree builder lost script or following paragraph") }
+	if script.node.FirstChild == nil || script.node.FirstChild.Type != xhtml.TextNode {
+		t.Fatalf("script first child = %#v, want raw-text node", script.node.FirstChild)
+	}
+	if got := textContent(script.node); got != `if (a < b) { value = "<p>"; }` {
+		t.Fatalf("script raw text = %q", got)
+	}
+	if doc.GetElementByID("p") != nil { t.Fatal("parsed markup-like script text as a DOM paragraph") }
+}
