@@ -252,6 +252,13 @@ type ResourceResponse struct {
 // be preceded by a successful budget.Reserve for the same byte count. A shared
 // budget may be used by concurrent Fetch calls; implementations must stop and
 // return an error when reservation fails rather than retaining unaccounted data.
+//
+// When Response.Request contains the complete request that produced the response,
+// implementations should set ResponseRequestMetadataComplete. This includes an
+// intentionally empty Header (for example, credentials stripped by redirect
+// policy). Leave it false when request metadata is unavailable so observer
+// snapshots can fall back to ResourceResponse.Request. The zero value preserves
+// the fallback behavior for existing custom fetcher implementations.
 type ResourceFetcher interface {
 	Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
 }
