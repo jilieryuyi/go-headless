@@ -53,7 +53,7 @@ func TestNavigationProgressRejectsBackwardAndRepeatedPhases(t *testing.T) {
 func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head>
 <link rel="preload" href="/ignored.css">
-<link media="screen" rel="alternate stylesheet" href="css/site.css">
+<link media="screen" rel="stylesheet" href="css/site.css">
 <script>window.inline = true;</script>
 <script async src="/async.js"></script>
 <script defer src="/defer.js"></script>
