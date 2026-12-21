@@ -12830,3 +12830,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Verify reading and closing one handler's body does not affect the next handler.
 - [ ] Run focused/race/full tests and vet; verify exact-head cross-platform CI.
 - [Development record](development/1063-error-observer-request-body-isolation.md).
+
+
+## Stage 1064 — Reentrant error-dispatch cleanup (2026-12-21)
+
+**Status: COLOCATED REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Verify navigation supersession stops later error observers.
+- [x] Verify request-body snapshots are released on the early-return path.
+- [x] Retain existing integration coverage for actual nested navigation.
+- [ ] Run focused/race/full tests and vet; verify exact-head cross-platform CI.
+- [Development record](development/1064-reentrant-error-dispatch-cleanup.md).
