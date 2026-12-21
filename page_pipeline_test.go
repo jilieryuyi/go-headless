@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	xhtml "golang.org/x/net/html"
 )
 
 func TestNavigationProgressTransitions(t *testing.T) {
@@ -1337,39 +1339,38 @@ func TestScanHTMLScriptTokensEnforcesAggregateInlineScriptLimit(t *testing.T) {
 	}
 }
 
+func newScriptTextNode(source string) *xhtml.Node {
+	return &xhtml.Node{Type: xhtml.ElementNode, Data: "script", FirstChild: &xhtml.Node{Type: xhtml.TextNode, Data: source}}
+}
+
 func TestBoundedScriptTextContentEnforcesPerScriptLimit(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<script>` + strings.Repeat("x", maxScriptBytes+1) + `</script>`))
-	if err != nil { t.Fatalf("parse document: %v", err) }
-	var scriptNode *xhtml.Node
-	walk(doc.root, func(node *xhtml.Node) { if scriptNode == nil && node.Type == xhtml.ElementNode && strings.EqualFold(node.Data, "script") { scriptNode = node } })
-	if scriptNode == nil { t.Fatal("script element not found") }
-	if _, _, err := boundedScriptTextContent(scriptNode, maxScriptBytes, maxTotalScriptBytes); err == nil || !strings.Contains(err.Error(), "inline script exceeds") {
+	node := newScriptTextNode(strings.Repeat("x", maxScriptBytes+1))
+	if _, _, err := boundedScriptTextContent(node, maxScriptBytes, maxTotalScriptBytes); err == nil || !strings.Contains(err.Error(), "inline script exceeds") {
 		t.Fatalf("extraction error = %v, want per-script limit error", err)
 	}
 }
 
 func TestBoundedScriptTextContentEnforcesAggregateLimit(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<script>` + strings.Repeat("x", maxScriptBytes) + `</script><script>` + strings.Repeat("y", maxScriptBytes) + `</script><script>z</script>`))
-	if err != nil { t.Fatalf("parse document: %v", err) }
-	var scripts []*xhtml.Node
-	walk(doc.root, func(node *xhtml.Node) { if node.Type == xhtml.ElementNode && strings.EqualFold(node.Data, "script") { scripts = append(scripts, node) } })
-	if len(scripts) != 3 { t.Fatalf("script count = %d, want 3", len(scripts)) }
+	scripts := []*xhtml.Node{
+		newScriptTextNode(strings.Repeat("a", maxScriptBytes)),
+		newScriptTextNode(strings.Repeat("b", maxScriptBytes)),
+		newScriptTextNode(strings.Repeat("c", maxScriptBytes)),
+		newScriptTextNode(strings.Repeat("d", maxScriptBytes)),
+		newScriptTextNode("e"),
+	}
 	total := 0
 	for i, node := range scripts {
 		_, size, err := boundedScriptTextContent(node, maxScriptBytes, maxTotalScriptBytes-total)
-		if i < 2 && err != nil { t.Fatalf("extract script %d: %v", i, err) }
-		if i == 2 && (err == nil || !strings.Contains(err.Error(), "total inline script source exceeds")) { t.Fatalf("extract final script error = %v, want aggregate limit error", err) }
+		if i < 4 && err != nil { t.Fatalf("extract script %d: %v", i, err) }
+		if i == 4 && (err == nil || !strings.Contains(err.Error(), "total inline script source exceeds")) { t.Fatalf("extract final script error = %v, want aggregate limit error", err) }
 		total += size
 	}
 }
 
 func TestBoundedScriptTextContentPreservesTextAndCountsBytes(t *testing.T) {
-	doc, err := parseDocument(strings.NewReader(`<script>alpha &amp; beta</script>`))
-	if err != nil { t.Fatalf("parse document: %v", err) }
-	var scriptNode *xhtml.Node
-	walk(doc.root, func(node *xhtml.Node) { if scriptNode == nil && node.Type == xhtml.ElementNode && strings.EqualFold(node.Data, "script") { scriptNode = node } })
-	got, size, err := boundedScriptTextContent(scriptNode, maxScriptBytes, maxTotalScriptBytes)
+	source := "alpha & beta — 页面"
+	got, size, err := boundedScriptTextContent(newScriptTextNode(source), maxScriptBytes, maxTotalScriptBytes)
 	if err != nil { t.Fatalf("extract script: %v", err) }
-	if got != "alpha &amp; beta" { t.Fatalf("script text = %q, want raw script text", got) }
+	if got != source { t.Fatalf("script text = %q, want %q", got, source) }
 	if size != len(got) { t.Fatalf("source bytes = %d, want %d", size, len(got)) }
 }
