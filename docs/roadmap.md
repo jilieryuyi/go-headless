@@ -12064,6 +12064,19 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 990 — Persistent JavaScript realm for parser pauses
+**Status: PERSISTENT REALM FOUNDATION AND REGRESSIONS COMMITTED; NAVIGATION HANDLER PENDING**
+
+- [x] Create one Goja runtime and DOM bridge for a resumable parser execution lifecycle.
+- [x] Reuse the same runtime, bridge, live Document, and base URL across parser-blocking classic scripts.
+- [x] Keep execution behind the configured `ScriptExecutor` and record executions on the navigation candidate.
+- [x] Enforce parser-blocking-only classification, per-script/aggregate source limits, cancellation, and execution timeout.
+- [x] Add colocated tests for runtime/document identity, execution order, invalid scheduling, and source limits.
+- [ ] Implement a candidate-owned checkpoint handler to load preceding stylesheets/imports and external classic scripts with shared resource limits.
+- [ ] Wire the handler and persistent realm into `Page.Navigate` using the resumable parser driver.
+- [ ] Prepare inline style blocks at the correct parser boundary and preserve legacy parser fallback, observers, redirects, status validation, cancellation, supersession, images, and candidate commit isolation.
+- Detailed record: [990-stage-persistent-js-realm-for-parser-pauses.md](development/990-stage-persistent-js-realm-for-parser-pauses.md).
+
 ### Stage 989 — Resumable parser checkpoint driver
 **Status: LIVE SESSION DRIVER AND PAUSE/RESUME REGRESSIONS COMMITTED; NAVIGATE INTEGRATION PENDING**
 
