@@ -1189,5 +1189,5 @@ func TestScanHTMLScriptTokensTreatsSelfClosingFlagAsHTMLScriptStart(t *testing.T
 func TestScanHTMLScriptTokensPropagatesVisitorError(t *testing.T) {
 	want := errors.New("stop scanning")
 	err := scanHTMLScriptTokens(strings.NewReader(`<script>1</script><script>2</script>`), func(pageScript) error { return want })
-	if !errors.Is(err, want) { t.Fatalf("error = %v, want %v", err, want) }
+	if err != want { t.Fatalf("error = %v, want identical error %v", err, want) }
 }
