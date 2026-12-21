@@ -11037,3 +11037,17 @@ A follow-up documentation-only test comment clarification was committed as `a260
 **Commit:** `f3b13a1` — remove unused navigation sequence local.
 
 **Failure inventory:** root `bugfix.md`, section “Latest compile failure — debug(9) rerun” (BF-047). This compile fix does not establish that BF-041 through BF-046 or the full suite pass.
+
+
+### Stage 1118 — debug(10) request snapshot panic
+
+**Status: FIX COMMITTED; VALIDATION PENDING.**
+
+- [x] Inspect the complete uploaded test output and identify the root-package panic.
+- [x] Fix BF-048: remove the stale pre-initialization dereference of `errorRequestBase` in `Page.notifyRequest`; retain normalization after cloning.
+- [ ] Run `go test . -run '^TestNavigateLoadsExternalStylesheetsIntoDocumentCascade$' -count=1 -v`.
+- [ ] Run the focused OnRequest reentrancy and request-snapshot regression tests.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`.
+- [ ] Verify CI for the exact code commit and record actual results.
+
+**Commit:** `229f8b8`. Track details in root `bugfix.md` under BF-048.
