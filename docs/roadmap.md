@@ -12075,6 +12075,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Integrate with a resumable HTML5 tree builder while preserving WHATWG insertion-mode and DOM-construction semantics; the current coordinator is tokenizer-level and does not yet replace whole-document HTML5 parsing.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI; repair any demonstrated failures without stopping subsequent work.
 - Detailed record: [980-stage-incremental-classic-script-parser-coordinator.md](development/980-stage-incremental-classic-script-parser-coordinator.md).
+- Exact-head GitHub Actions run [50728570521](https://github.com/jilieryuyi/go-headless/actions/runs/50728570521) was created for the coordinator implementation; Ubuntu, macOS, and Windows jobs are currently queued.
 
 ### Stage 979 — Canonical resource response metadata snapshots
 **Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING**
