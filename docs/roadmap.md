@@ -11496,3 +11496,15 @@ Regression: `f3e91f70b88cdbc81a2d9992ea95cad524d6910e`.
 - [ ] Audit `slice`/`subarray` Species destination validation and detached-buffer rechecks.
 
 Regression: `ac86b350b015b8a3217a1a53f12e7a985facf179`.
+
+### Stage 955 — TypedArray Species content-type validation
+
+- [x] Fix the common Species creation helper to reject Number/BigInt content-type mismatches.
+- [x] Cover `map`, `filter`, `slice`, and `subarray` with Number-to-BigInt mismatch tests.
+- [x] Cover the reverse BigInt-to-Number mismatch.
+- [ ] Run focused/full Go tests, race detector, and vet.
+- [ ] Confirm exact-head CI on Ubuntu, macOS, and Windows; repair failures and continue.
+- [ ] Audit detached-buffer rechecks during Species constructor side effects and TypedArray copy methods.
+
+Implementation: `fefd680c76b02bb8293e116a4adda9f4274c06a8`.
+Regression: `4942b23ac84fffe647c467cee7d0b92fdc6dc89f`.
