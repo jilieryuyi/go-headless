@@ -594,3 +594,26 @@ func TestExecuteTest262SuiteIsolatesCaseGlobals(t *testing.T) {
 		t.Fatalf("suite cases must run in isolated runtimes: %#v", got)
 	}
 }
+
+func TestExecuteTest262RejectsUnsupportedNegativePhases(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		phase string
+		flags []string
+		reason string
+	}{
+		{"unknown", "unknown", nil, "unsupported negative phase: unknown"},
+		{"async-runtime", "runtime", []string{"async"}, "async negative tests are not supported by the bounded $DONE adapter"},
+		{"resolution", "resolution", nil, "resolution-phase negative tests require a module linker"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := readyTest262Case(tc.name+".js", "throw new SyntaxError('must not execute');", test262Metadata{
+				Flags: tc.flags, Negative: &test262Negative{Phase: tc.phase, Type: "SyntaxError"},
+			})
+			got := executeTest262Case(input, test262ExecutionOptions{})
+			if got.Status != test262Unsupported || got.Reason != tc.reason {
+				t.Fatalf("unsupported negative phase = %#v, want reason %q", got, tc.reason)
+			}
+		})
+	}
+}
