@@ -90,6 +90,23 @@ func (r *Runtime) builtin_newArrayBuffer(args []Value, newTarget *Object) *Objec
 	return b.val
 }
 
+func (r *Runtime) builtin_newSharedArrayBuffer(args []Value, newTarget *Object) *Object {
+	if newTarget == nil {
+		panic(r.needNew("SharedArrayBuffer"))
+	}
+	b := r._newArrayBuffer(r.getPrototypeFromCtor(newTarget, r.getSharedArrayBuffer(), r.getSharedArrayBufferPrototype()), nil)
+	size := 0
+	if len(args) > 0 {
+		size = r.toIndex(args[0])
+	}
+	store, err := newSharedByteStore(size)
+	if err != nil {
+		panic(r.NewRangeError("Invalid SharedArrayBuffer length"))
+	}
+	b.sharedData = store
+	return b.val
+}
+
 func (r *Runtime) arrayBufferProto_getByteLength(call FunctionCall) Value {
 	o := r.toObject(call.This)
 	if b, ok := o.self.(*arrayBufferObject); ok {
@@ -1626,6 +1643,52 @@ func (r *Runtime) newBigUint64Array(args []Value, newTarget, proto *Object) *Obj
 	return r._newTypedArray(args, newTarget, r.newBigUint64ArrayObject, proto)
 }
 
+func (r *Runtime) createSharedArrayBufferProto(val *Object) objectImpl {
+	b := newBaseObjectObj(val, r.global.ObjectPrototype, classObject)
+	byteLengthProp := &valueProperty{
+		accessor: true,
+		configurable: true,
+		getterFunc: r.newNativeFunc(r.arrayBufferProto_getByteLength, "get byteLength", 0),
+	}
+	b._put("byteLength", byteLengthProp)
+	b._putProp("constructor", r.getSharedArrayBuffer(), true, false, true)
+	b._putProp("slice", r.newNativeFunc(r.sharedArrayBufferProto_slice, "slice", 2), true, false, true)
+	b._putSym(SymToStringTag, valueProp(asciiString("SharedArrayBuffer"), false, false, true))
+	return b
+}
+
+func (r *Runtime) createSharedArrayBuffer(val *Object) objectImpl {
+	return r.newNativeConstructOnly(val, r.builtin_newSharedArrayBuffer, r.getSharedArrayBufferPrototype(), "SharedArrayBuffer", 1)
+}
+
+func (r *Runtime) sharedArrayBufferProto_slice(call FunctionCall) Value {
+	o := r.toObject(call.This)
+	b, ok := o.self.(*arrayBufferObject)
+	if !ok || b.sharedData == nil {
+		panic(r.NewTypeError("Object is not SharedArrayBuffer: %s", o))
+	}
+	length := int64(b.byteLength())
+	start := relToIdx(call.Argument(0).ToInteger(), length)
+	stop := length
+	if arg := call.Argument(1); arg != _undefined {
+		stop = relToIdx(arg.ToInteger(), length)
+	}
+	newLen := max(stop-start, 0)
+	ret := r.speciesConstructor(o, r.getSharedArrayBuffer())([]Value{intToValue(newLen)}, nil)
+	target, ok := ret.self.(*arrayBufferObject)
+	if !ok || target.sharedData == nil {
+		panic(r.NewTypeError("Species constructor did not return a SharedArrayBuffer"))
+	}
+	if ret == o {
+		panic(r.NewTypeError("Species constructor returned the same SharedArrayBuffer"))
+	}
+	snapshot := make([]byte, int(newLen))
+	if !b.readBytes(int(start), snapshot) || !target.writeBytes(0, snapshot) {
+		panic(r.NewTypeError("SharedArrayBuffer slice access out of bounds"))
+	}
+	return ret
+}
+
 func (r *Runtime) createArrayBufferProto(val *Object) objectImpl {
 	b := newBaseObjectObj(val, r.global.ObjectPrototype, classObject)
 	byteLengthProp := &valueProperty{
@@ -1688,6 +1751,7 @@ func (r *Runtime) createTypedArrayCtor(val *Object, ctor func(args []Value, newT
 
 func addTypedArrays(t *objectTemplate) {
 	t.putStr("ArrayBuffer", func(r *Runtime) Value { return valueProp(r.getArrayBuffer(), true, false, true) })
+	t.putStr("SharedArrayBuffer", func(r *Runtime) Value { return valueProp(r.getSharedArrayBuffer(), true, false, true) })
 	t.putStr("DataView", func(r *Runtime) Value { return valueProp(r.getDataView(), true, false, true) })
 	t.putStr("Uint8Array", func(r *Runtime) Value { return valueProp(r.getUint8Array(), true, false, true) })
 	t.putStr("Uint8ClampedArray", func(r *Runtime) Value { return valueProp(r.getUint8ClampedArray(), true, false, true) })
@@ -2025,6 +2089,26 @@ func (r *Runtime) getArrayBuffer() *Object {
 		ret = &Object{runtime: r}
 		r.global.ArrayBuffer = ret
 		ret.self = r.createArrayBuffer(ret)
+	}
+	return ret
+}
+
+func (r *Runtime) getSharedArrayBufferPrototype() *Object {
+	ret := r.global.SharedArrayBufferPrototype
+	if ret == nil {
+		ret = &Object{runtime: r}
+		r.global.SharedArrayBufferPrototype = ret
+		ret.self = r.createSharedArrayBufferProto(ret)
+	}
+	return ret
+}
+
+func (r *Runtime) getSharedArrayBuffer() *Object {
+	ret := r.global.SharedArrayBuffer
+	if ret == nil {
+		ret = &Object{runtime: r}
+		r.global.SharedArrayBuffer = ret
+		ret.self = r.createSharedArrayBuffer(ret)
 	}
 	return ret
 }
