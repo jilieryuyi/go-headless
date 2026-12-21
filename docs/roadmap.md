@@ -11122,3 +11122,16 @@ Inventory: `docs/development/939-stage-test262-host-api-coverage-inventory.md`.
 Implementation: `cc5a85815a64f33b6c74c189e483ce7929b7f61a`.
 Tests: `19cb7f81d7d4999e82848e9c6e9fcbbb2e0fef74`.
 Fixture correction: `0ac9326dbe8a2c9f182002689b3b5b2fea005fc3`.
+
+## Stage 945f — Snapshot shared backing-store exports
+
+**Status: implementation and colocated regression coverage committed; exact-head validation pending.**
+
+- [x] Preserve ordinary ArrayBuffer and TypedArray zero-copy exports.
+- [x] Snapshot shared ArrayBuffer bytes, TypedArray typed slices, and DataView/TypedArray byte-slice exports so callers cannot retain an unsynchronized mutable alias.
+- [x] Keep regression tests in js/typedarrays_test.go.
+- [ ] Complete the remaining direct-storage and bulk-operation audit before adding the JavaScript-visible SharedArrayBuffer API.
+- [ ] Verify focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI on Linux, macOS, and Windows.
+
+Implementation: d5ace891c1d64fc174c5671c8217534641c50a1a.
+Tests: ffa9bef08ffa5b2b80bfd635e51c33a05b0cf223.
