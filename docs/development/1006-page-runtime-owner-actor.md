@@ -464,3 +464,18 @@ Implementation: `27d7c5f8b22317362bdc6c90a76d9b39fc44caf2`, `5e5005fd1d2016baec5
 Regression tests: `90b51e065faa7afa7b6338b9506368ef59a14858`, `7a462cc1df963ffd6ceaa9072869022c3005249e`, `c9b4820e45e0bc33352b21441360f17b397d3847`, `e4df5f4d51e0cd1c915a2b13252333601f26fc50`.
 
 Lifecycle boundary: cleanup is owner-thread serialized and clears bridge-owned registries. It does not invalidate arbitrary JavaScript references already exported by user code; the Runtime itself becomes unreachable when the owner exits.
+
+
+### 1006.7c follow-up — Event.composedPath baseline (2026-12-21)
+
+- [x] Capture the dispatch-time propagation path in private Event state.
+- [x] Expose `Event.prototype.composedPath()` during listener execution.
+- [x] Return an empty path outside active dispatch and clear the snapshot after dispatch completes.
+- [x] Add colocated coverage across capture, target, and bubble listeners, including connected Document and Window ancestry.
+- [ ] Extend path construction for ShadowRoot retargeting and composed/non-composed boundary rules when shadow DOM support is introduced.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
+
+Implementation: `b5222f163e6cbe726d4962827cca7f60cd3ac600`.
+Regression test: `14b69c3922ecd98edccdc4ba8d79266441982c65`.
+
+Compatibility boundary: this exposes the current light-DOM dispatch path only; it is not yet a complete Shadow DOM composed-path algorithm.
