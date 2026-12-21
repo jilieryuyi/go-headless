@@ -1804,3 +1804,59 @@ func TestSharedByteStoreConcurrentSnapshotsAreConsistent(t *testing.T) {
 		t.Error(message)
 	}
 }
+
+
+func TestSharedTypedArrayConcurrentElementAccessUsesStoreLock(t *testing.T) {
+	store, err := newSharedByteStore(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf := &arrayBufferObject{sharedData: store}
+	makeView := func() *typedArrayObject {
+		return &typedArrayObject{
+			viewedArrayBuf: buf,
+			length:         1,
+			elemSize:       8,
+			typedArray:     (*bigUint64Array)(nil),
+		}
+	}
+	writerView, readerView := makeView(), makeView()
+	const patternA uint64 = 0xaaaaaaaaaaaaaaaa
+	const patternB uint64 = 0x5555555555555555
+	writerView.setSharedRawElement(0, patternA)
+
+	var wg sync.WaitGroup
+	errCh := make(chan uint64, 1)
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 5000; i++ {
+			raw := patternA
+			if i%2 != 0 {
+				raw = patternB
+			}
+			writerView.setSharedRawElement(0, raw)
+		}
+	}()
+	for i := 0; i < 3; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := 0; j < 5000; j++ {
+				raw := readerView.getSharedRawElement(0)
+				if raw != patternA && raw != patternB {
+					select {
+					case errCh <- raw:
+					default:
+					}
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	close(errCh)
+	for raw := range errCh {
+		t.Errorf("shared 64-bit element read observed torn value %#016x", raw)
+	}
+}
