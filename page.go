@@ -154,6 +154,22 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	resp := resourceHTTPResponseSnapshot(resource)
 
 	p.notifyRequest(req, resp, body, navigationSeq)
+	// An OnRequest callback may synchronously complete a replacement navigation.
+	// In that case the replacement is already authoritative and the superseded
+	// candidate must stop without surfacing its canceled parser context.
+	p.navMu.Lock()
+	requestSuperseded := navigationSeq != p.navSeq
+	currentNavigation := p.navSeq
+	p.navMu.Unlock()
+	if requestSuperseded {
+		p.jsMu.Lock()
+		replacementCommitted := p.jsGeneration == currentNavigation && p.jsGeneration > navigationSeq
+		p.jsMu.Unlock()
+		if replacementCommitted {
+			return nil
+		}
+		return errors.New("goheadless: navigation superseded by a newer navigation")
+	}
 
 	documentParser := p.pipeline.documentParser
 	if documentParser == nil { documentParser = html5DocumentParser{} }
@@ -411,6 +427,15 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
 	// Publish parser-time DOM mutations only after the candidate becomes active.
 	parserExecution.commitChanges()
+	// OnChange callbacks may synchronously navigate and close this document's
+	// Runtime owner. A committed outer navigation remains successful, but must
+	// not dispatch lifecycle work or OnLoad for a document that is no longer active.
+	p.jsMu.Lock()
+	stillActive := p.document == doc
+	p.jsMu.Unlock()
+	if !stillActive {
+		return nil
+	}
 	loadContext, cancelLoad := context.WithTimeout(context.Background(), scriptExecutionLimit)
 	loadErr := parserExecution.dispatchLifecycleEvent(loadContext, "window", "load", "complete")
 	cancelLoad()
@@ -535,9 +560,9 @@ func (p *Page) handleParserBlockingCheckpoint(
 		if parsed, parseErr := url.Parse(sourceURL); parseErr == nil { record.SourceURL = parsed }
 	}
 	if err := session.Execute(ctx, candidate, record, source); err != nil {
-		if reportErr := session.reportRecoverableScriptFailure(ctx, script, err); reportErr != nil {
-			return fmt.Errorf("goheadless: execute parser-blocking script %d: %w", record.Order, reportErr)
-		}
+		// Script execution exceptions fail this navigation candidate. Only
+		// resource-loading failures are isolated to an individual script element.
+		return fmt.Errorf("goheadless: execute parser-blocking script %d: %w", record.Order, err)
 	}
 	return nil
 }
@@ -1088,6 +1113,10 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 			}()
 			callback(requestSnapshot, responseSnapshot)
 		}()
+		// The observer owns only the reader passed during its callback. Restore
+		// a fresh reader on the retained response snapshot so keeping the
+		// *http.Response does not leave it pointing at a closed body.
+		responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 		dispatchSuperseded := false
 		func() {
 			// The pristine source may own a replayable body reader. Release it
