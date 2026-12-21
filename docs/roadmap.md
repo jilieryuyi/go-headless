@@ -11862,3 +11862,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full Go tests and vet; inspect exact-head Ubuntu, macOS, and Windows CI.
 - [ ] Fix any demonstrated production ordering defect; CI queue/failure does not block Stage 563.
 - Detailed record: [562-stage-2-css-interleaved-stylesheet-document-order.md](development/562-stage-2-css-interleaved-stylesheet-document-order.md).
+
+
+### Stage 563 — Inline stylesheet import cascade positions
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+
+- [x] Add a navigation integration fixture with two embedded style blocks and an external stylesheet between them.
+- [x] Verify relative imports in embedded styles resolve against the document URL.
+- [x] Verify imported rules occupy the importing style block's cascade position and precede that block's own rules.
+- [x] Keep coverage in root `page_pipeline_test.go`; no extra test file.
+- [ ] Run focused/full Go tests and vet; inspect exact-head cross-platform CI.
+- [ ] Fix any demonstrated production defect; CI queue/failure does not block Stage 564.
+- Detailed record: [563-stage-2-css-inline-import-cascade-positions.md](development/563-stage-2-css-inline-import-cascade-positions.md).
