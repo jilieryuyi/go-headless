@@ -12064,6 +12064,18 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 980 — Incremental classic-script parser coordinator
+**Status: TOKENIZER-LEVEL COORDINATOR AND COLOCATED REGRESSIONS COMMITTED; HTML5 TREE-BUILDER INTEGRATION AND CI VALIDATION PENDING**
+
+- [x] Add a coordinator that consumes incremental classic-script token discovery and owns the parser lifecycle state.
+- [x] Pause the coordinator around parser-blocking script callbacks, then resume only after successful execution.
+- [x] Queue async and defer scripts separately in discovery/document order without claiming fetch-completion or event-loop scheduling semantics.
+- [x] Reject invalid reuse, propagate cancellation/scanner errors, and enter a terminal failed state after execution failure.
+- [x] Keep all coordinator regressions in the existing `page_pipeline_test.go`; do not create a separate test file.
+- [ ] Integrate with a resumable HTML5 tree builder while preserving WHATWG insertion-mode and DOM-construction semantics; the current coordinator is tokenizer-level and does not yet replace whole-document HTML5 parsing.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI; repair any demonstrated failures without stopping subsequent work.
+- Detailed record: [980-stage-incremental-classic-script-parser-coordinator.md](development/980-stage-incremental-classic-script-parser-coordinator.md).
+
 ### Stage 979 — Canonical resource response metadata snapshots
 **Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING**
 
