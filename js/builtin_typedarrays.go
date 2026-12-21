@@ -1658,7 +1658,9 @@ func (r *Runtime) createSharedArrayBufferProto(val *Object) objectImpl {
 }
 
 func (r *Runtime) createSharedArrayBuffer(val *Object) objectImpl {
-	return r.newNativeConstructOnly(val, r.builtin_newSharedArrayBuffer, r.getSharedArrayBufferPrototype(), "SharedArrayBuffer", 1)
+	o := r.newNativeConstructOnly(val, r.builtin_newSharedArrayBuffer, r.getSharedArrayBufferPrototype(), "SharedArrayBuffer", 1)
+	r.putSpeciesReturnThis(o)
+	return o
 }
 
 func (r *Runtime) sharedArrayBufferProto_slice(call FunctionCall) Value {
