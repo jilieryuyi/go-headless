@@ -236,3 +236,12 @@ Regression commits: `13894ee7c147d5a59b7afca55f46d44d94c7b02e`, `abbda662d7df297
 - [ ] Add explicit import HTTP failure/cancellation/depth/count boundary tests and validate exact-head CI.
 
 Regression commit: `4bbf5a1e2fa49e7f7d34c9053c45e22aeef08d6b`.
+
+
+## Progress update — CSS import redirect and duplicate-reference coverage
+
+- [x] Verify a redirected imported stylesheet resolves its nested relative import against the redirect-final URL.
+- [x] Verify repeated imports reuse fetched bytes while preserving each import occurrence's cascade position.
+- [x] Verify a cycle that returns to the redirect-final URL is stopped without another network request.
+
+Regression commit: `656f3696775c2f683bf4115fb9fa7a16aefa76b3`.
