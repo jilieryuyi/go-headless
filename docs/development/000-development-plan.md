@@ -10270,3 +10270,16 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1051-stage-redirect-response-request-metadata.md](1051-stage-redirect-response-request-metadata.md).
+
+### Stage 1052 — Do not resurrect credentials stripped on cross-origin redirects
+
+- [x] Distinguish intentionally empty final request headers from missing custom-fetcher metadata.
+- [x] Add an explicit response-request metadata completeness marker to ResourceResponse.
+- [x] Preserve intentionally empty final request headers from HTTPResourceLoader during observer snapshot normalization.
+- [x] Keep fallback behavior for custom fetchers that do not declare complete response-request metadata.
+- [x] Add a cross-host loopback redirect regression test for stripped Authorization.
+- [ ] Run focused redirect and snapshot tests repeatedly.
+- [ ] Run focused tests under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1052-stage-cross-origin-redirect-credential-metadata.md](1052-stage-cross-origin-redirect-credential-metadata.md).
