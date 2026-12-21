@@ -799,10 +799,81 @@ func (a *bigUint64Array) exportType() reflect.Type {
 	return typeBigUint64Array
 }
 
+// getSharedElement reads a typed element without exposing or aliasing the
+// shared backing store. Ordinary ArrayBuffers keep the existing typed-slice fast path.
+func (a *typedArrayObject) getSharedElement(idx int) Value {
+	byteOffset := (a.offset + idx) * a.elemSize
+	var raw uint64
+	switch a.typedArray.(type) {
+	case *uint8Array, *uint8ClampedArray:
+		raw = uint64(a.viewedArrayBuf.getUint8(byteOffset))
+	case *int8Array:
+		raw = uint64(uint8(a.viewedArrayBuf.getInt8(byteOffset)))
+	case *uint16Array:
+		raw = uint64(a.viewedArrayBuf.getUint16(byteOffset, nativeEndian))
+	case *int16Array:
+		raw = uint64(uint16(a.viewedArrayBuf.getInt16(byteOffset, nativeEndian)))
+	case *uint32Array:
+		raw = uint64(a.viewedArrayBuf.getUint32(byteOffset, nativeEndian))
+	case *int32Array:
+		raw = uint64(uint32(a.viewedArrayBuf.getInt32(byteOffset, nativeEndian)))
+	case *float32Array:
+		raw = uint64(math.Float32bits(a.viewedArrayBuf.getFloat32(byteOffset, nativeEndian)))
+	case *float64Array:
+		raw = math.Float64bits(a.viewedArrayBuf.getFloat64(byteOffset, nativeEndian))
+	case *bigInt64Array:
+		return bigIntToValue(big.NewInt(int64(a.viewedArrayBuf.getUint64(byteOffset, nativeEndian))))
+	case *bigUint64Array:
+		return bigIntToValue(new(big.Int).SetUint64(a.viewedArrayBuf.getUint64(byteOffset, nativeEndian)))
+	default:
+		panic("unsupported TypedArray element type")
+	}
+	switch a.typedArray.(type) {
+	case *uint8Array, *uint8ClampedArray:
+		return intToValue(int64(uint8(raw)))
+	case *int8Array:
+		return intToValue(int64(int8(raw)))
+	case *uint16Array:
+		return intToValue(int64(uint16(raw)))
+	case *int16Array:
+		return intToValue(int64(int16(raw)))
+	case *uint32Array:
+		return intToValue(int64(uint32(raw)))
+	case *int32Array:
+		return intToValue(int64(int32(raw)))
+	case *float32Array:
+		return floatToValue(float64(math.Float32frombits(uint32(raw))))
+	case *float64Array:
+		return floatToValue(math.Float64frombits(raw))
+	}
+	panic("unsupported TypedArray element type")
+}
+
+// setSharedElement writes a typed element through the backing-store boundary.
+func (a *typedArrayObject) setSharedElement(idx int, value Value) {
+	raw := a.typedArray.toRaw(value)
+	byteOffset := (a.offset + idx) * a.elemSize
+	switch a.typedArray.(type) {
+	case *uint8Array, *uint8ClampedArray, *int8Array:
+		a.viewedArrayBuf.setUint8(byteOffset, uint8(raw))
+	case *uint16Array, *int16Array:
+		a.viewedArrayBuf.setUint16(byteOffset, uint16(raw), nativeEndian)
+	case *uint32Array, *int32Array, *float32Array:
+		a.viewedArrayBuf.setUint32(byteOffset, uint32(raw), nativeEndian)
+	case *float64Array, *bigInt64Array, *bigUint64Array:
+		a.viewedArrayBuf.setUint64(byteOffset, raw, nativeEndian)
+	default:
+		panic("unsupported TypedArray element type")
+	}
+}
+
 func (a *typedArrayObject) _getIdx(idx int) Value {
 	if 0 <= idx && idx < a.length {
 		if !a.viewedArrayBuf.ensureNotDetached(false) {
 			return nil
+		}
+		if a.viewedArrayBuf.sharedData != nil {
+			return a.getSharedElement(idx)
 		}
 		return a.typedArray.get(idx + a.offset)
 	}
@@ -874,7 +945,11 @@ func (a *typedArrayObject) _putIdx(idx int, v Value) {
 		v = v.ToNumber()
 	}
 	if a.isValidIntegerIndex(idx) {
-		a.typedArray.set(idx+a.offset, v)
+		if a.viewedArrayBuf.sharedData != nil {
+			a.setSharedElement(idx, v)
+		} else {
+			a.typedArray.set(idx+a.offset, v)
+		}
 	}
 }
 

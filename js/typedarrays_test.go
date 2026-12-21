@@ -697,3 +697,43 @@ func TestArrayBufferNumericAccessUsesBackingStore(t *testing.T) {
 		t.Fatalf("int8 = %d", got)
 	}
 }
+
+
+func TestSharedTypedArrayIndexedAccess(t *testing.T) {
+	store, err := newSharedByteStore(24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf := &arrayBufferObject{sharedData: store}
+	cases := []struct {
+		name string
+		array typedArray
+		size int
+		value Value
+		want Value
+	}{
+		{"uint8", (*uint8Array)(nil), 1, intToValue(255), intToValue(255)},
+		{"int16", (*int16Array)(nil), 2, intToValue(-1234), intToValue(-1234)},
+		{"uint32", (*uint32Array)(nil), 4, intToValue(123456), intToValue(123456)},
+		{"float32", (*float32Array)(nil), 4, floatToValue(1.25), floatToValue(1.25)},
+		{"float64", (*float64Array)(nil), 8, floatToValue(-2.5), floatToValue(-2.5)},
+	}
+	offset := 0
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ta := &typedArrayObject{
+				viewedArrayBuf: buf,
+				length: 1,
+				offset: offset / tc.size,
+				elemSize: tc.size,
+				typedArray: tc.array,
+			}
+			ta._putIdx(0, tc.value)
+			got := ta._getIdx(0)
+			if got == nil || got.String() != tc.want.String() {
+				t.Fatalf("round trip = %v, want %v", got, tc.want)
+			}
+		})
+		offset += tc.size
+	}
+}

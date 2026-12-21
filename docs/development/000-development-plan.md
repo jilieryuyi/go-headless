@@ -8829,3 +8829,15 @@ This is a deliberately incomplete migration step: the new field is not yet popul
 - [ ] Migrate TypedArray element accessors and direct slice-backed views.
 - [ ] Migrate DataView byte-slice export and built-in bulk copy/slice operations.
 - [ ] Audit all remaining direct backing-slice and unsafe access paths.
+
+
+# Stage 945c — Route TypedArray indexed access through backing-store boundary
+
+**Status: shared-store indexed get/set now use bounded numeric accessors; bulk methods and exports remain pending.**
+
+- [x] Route TypedArray indexed reads through the ArrayBuffer access boundary when shared storage is present.
+- [x] Route TypedArray indexed writes through the ArrayBuffer access boundary when shared storage is present.
+- [x] Preserve the existing direct typed-slice fast path for ordinary ArrayBuffers.
+- [x] Add focused tests for integer and floating-point shared TypedArray indexed round trips in the existing test file.
+- [ ] Migrate sort/swap and other TypedArray algorithms that still call unsafe typed-slice methods.
+- [ ] Migrate direct backing-slice bulk operations, DataView/TypedArray exports, and Go aliases.
