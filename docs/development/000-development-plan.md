@@ -8678,3 +8678,16 @@ The end-to-end fixture now advertises `helper.js` in `test262ScheduleOptions.Cap
 - [ ] Verify on exact-head CI.
 
 Correction commit: `cb10d312cb01732c17a6190c2f509a5292a4a82e`.
+
+
+## Stage 939 — Test262 $262 Host API coverage inventory
+
+**Status: source-reviewed inventory committed; implementation gaps remain open.**
+
+- [x] Inventory the host APIs actually installed by `js/test262_host.go`.
+- [x] Record `global`, `evalScript()`, and `createRealm()` as implemented subsets with existing test evidence.
+- [x] Explicitly record `detachArrayBuffer()`, `gc()`, and `agent` as absent from the Test262 host surface.
+- [x] Separate host integration status from possible lower-level engine capabilities.
+- [ ] Investigate safe implementation semantics and lifecycle requirements for the missing APIs before adding them.
+
+Inventory: `docs/development/939-stage-test262-host-api-coverage-inventory.md`.
