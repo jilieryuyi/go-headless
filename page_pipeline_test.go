@@ -4068,6 +4068,36 @@ globalThis.stoppedOrder = [];
 }
 
 
+
+func TestDOMCustomEventReadonlyDetail(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(\`
+		const target = document.createElement("div");
+		globalThis.customEventObserved = null;
+		const custom = new CustomEvent("custom-data", { bubbles: true, cancelable: true, detail: { value: 42 } });
+		target.addEventListener("custom-data", event => {
+			customEventObserved = [event.type, event.detail.value, event.bubbles, event.cancelable];
+		});
+		target.dispatchEvent(custom);
+		globalThis.customEventReadonly = false;
+		try { custom.detail = "changed"; } catch (error) {}
+		customEventReadonly = custom.detail.value === 42;
+	\`); err != nil {
+		t.Fatalf("construct and dispatch CustomEvent: %v", err)
+	}
+	got, ok := runtime.Get("customEventObserved").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(got, []interface{}{"custom-data", int64(42), true, true}) {
+		t.Fatalf("customEventObserved = %#v", runtime.Get("customEventObserved").Export())
+	}
+	if !runtime.Get("customEventReadonly").ToBoolean() {
+		t.Fatal("CustomEvent.detail was mutable")
+	}
+}
+
 func TestDOMEventConnectedPathAndPropagationSnapshot(t *testing.T) {
 	document, err := parseDocument(strings.NewReader("<html><body><main id='parent'></main></body></html>"))
 	if err != nil {
