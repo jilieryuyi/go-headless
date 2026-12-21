@@ -2149,3 +2149,48 @@ func TestTypedArraySetRejectsNumberBigIntContentTypeMixing(t *testing.T) {
 		t.Fatal("TypedArray.set must reject Number/BigInt content-type mixing in both directions without modifying the target")
 	}
 }
+
+
+func TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !store.writeAt(0, []byte{1, 2, 3, 4, 5, 6}) {
+		t.Fatal("failed to initialize shared filter backing")
+	}
+	buf.sharedData = store
+	if err := vm.Set("sharedFilterBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+	result, err := vm.RunString(`(() => {
+		const source = new Uint8Array(sharedFilterBacking);
+		const customConstructor = {};
+		customConstructor[Symbol.species] = function(length) {
+			return new Uint8Array(sharedFilterBacking, 2, length);
+		};
+		Object.defineProperty(source, "constructor", { value: customConstructor });
+		const filtered = source.filter(value => value % 2 === 0);
+		return filtered.byteOffset === 2 &&
+			filtered.join(",") === "2,4" &&
+			source.join(",") === "1,2,2,4,5,6";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("filter must copy selected values through the Species destination view, including its offset")
+	}
+	snapshot := make([]byte, 6)
+	if !store.readAt(0, snapshot) {
+		t.Fatal("failed to read shared filter backing")
+	}
+	want := []byte{1, 2, 2, 4, 5, 6}
+	for i := range want {
+		if snapshot[i] != want[i] {
+			t.Fatalf("shared filter backing byte %d = %d, want %d", i, snapshot[i], want[i])
+		}
+	}
+}
