@@ -6,6 +6,8 @@
 
 - [x] Add a tokenizer-based scanner that discovers classic script start/end tokens without waiting for a completed DOM.
 - [x] Capture inline source, external `src`, scheduling attributes, and document order.
+- [x] Treat the self-closing flag as non-terminating for HTML `script` elements, matching HTML parsing behavior.
+- [x] Propagate visitor cancellation/errors immediately.
 - [x] Add consolidated tests for inline, async, defer, order, and unterminated script input in `page_pipeline_test.go`.
 - [ ] Integrate token discovery with incremental DOM tree construction.
 - [ ] Pause token consumption at parser-blocking script tokens, fetch/execute, then resume.
