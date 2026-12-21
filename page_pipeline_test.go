@@ -4079,10 +4079,15 @@ func TestDOMCustomEventReadonlyDetail(t *testing.T) {
 		const target = document.createElement("div");
 		globalThis.customEventObserved = null;
 		const custom = new CustomEvent("custom-data", { bubbles: true, cancelable: true, detail: { value: 42 } });
+		const plainEvent = new Event("plain", { bubbles: true });
 		globalThis.customEventPrototype = custom instanceof Event &&
 			Object.getPrototypeOf(CustomEvent.prototype) === Event.prototype &&
 			Object.prototype.hasOwnProperty.call(Event.prototype, "preventDefault") &&
-			!Object.prototype.hasOwnProperty.call(custom, "preventDefault");
+			!Object.prototype.hasOwnProperty.call(custom, "preventDefault") &&
+			!Object.prototype.hasOwnProperty.call(custom, "type") &&
+			!Object.prototype.hasOwnProperty.call(custom, "detail") &&
+			!Object.prototype.hasOwnProperty.call(plainEvent, "bubbles") &&
+			Object.getPrototypeOf(custom).hasOwnProperty("detail");
 		target.addEventListener("custom-data", event => {
 			customEventObserved = [event.type, event.detail.value, event.bubbles, event.cancelable];
 		});
