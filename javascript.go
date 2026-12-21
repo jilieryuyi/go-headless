@@ -913,9 +913,6 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		record := ScriptRecord{SourceURL: recordURL, InlineSource: script.code, Kind: ScriptKindClassic, Scheduling: script.scheduling, Order: script.order, External: script.src != ""}
 		_, err := parserSession.owner.doForGeneration(execCtx, ownerGeneration, func(runtime *goja.Runtime) (any, error) {
 			execution := ScriptExecution{Record: record, Source: source, Document: doc, BaseURL: cloneURL(baseURL), Runtime: runtime}
-			recorded := execution
-			recorded.Runtime = nil
-			candidate.scripts = append(candidate.scripts, recorded)
 			if err := eventLoop.enqueueTask(func(taskCtx context.Context) error {
 				return executor.Execute(taskCtx, execution)
 			}); err != nil {
@@ -928,6 +925,12 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			} else if !ran {
 				return nil, fmt.Errorf("goheadless: script task %d was not scheduled", index+1)
 			}
+			// Only successfully completed classic scripts are published as
+			// executed candidate scripts. A thrown exception must not make a
+			// failed script look like a successful execution in diagnostics.
+			recorded := execution
+			recorded.Runtime = nil
+			candidate.scripts = append(candidate.scripts, recorded)
 			return nil, nil
 		})
 		return err
