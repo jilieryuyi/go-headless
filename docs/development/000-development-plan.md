@@ -10990,3 +10990,18 @@ A follow-up documentation-only test comment clarification was committed as `a260
 **Commits:** `a11d224` (Runtime owner shutdown result), `f127a00` (async queue saturation and cancellation checkpoint), `930afc4` (parser exception expectations and deferred fixture), `014b40f` (later parser fetch boundary), and `c8ec009` (async cancellation fixture), followed by `3c64f29` (remove stale assertions after the parser-blocking fatal-error expectation update).
 
 **Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(7).log” (BF-035 through BF-040). The previous Stage 1113 inventory remains open pending verification; the new log does not establish that all earlier BF-019 through BF-034 cases pass.
+
+
+### Stage 1115 — Windows debug(8).log test-contract follow-up
+
+**Status: TEST FIXES COMMITTED; VALIDATION PENDING.**
+
+- [x] Inspect the complete 37,573-line `debug(8).log`; identify the owner-shutdown assertion failure and the subsequent nil-pointer panic.
+- [x] Align the in-flight Runtime owner callback assertion with BF-037: a callback already running may complete successfully; queued host completions must still terminate as owner-closed.
+- [x] Remove the post-failure Runtime access from the parser-blocking script regression; count ScriptExecutor submissions to prove later scripts are not executed after the fatal exception.
+- [ ] Run the two focused regressions from BF-041 and BF-042.
+- [ ] Run `go test ./... -count=1` and `go vet ./...`; investigate all newly exposed failures.
+- [ ] Verify the exact updated `main` head in GitHub Actions on supported platforms and record completed job results only.
+
+**Commit:** `780c533` — test: align runtime shutdown regressions.
+
