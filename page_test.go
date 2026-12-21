@@ -4893,6 +4893,17 @@ func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 		}
 	})
 
+	t.Run("keeps explicitly complete empty response headers", func(t *testing.T) {
+		responseRequest := &http.Request{Method: http.MethodGet, URL: finalURL, Header: make(http.Header)}
+		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest}, true)
+		if len(got.Header) != 0 {
+			t.Fatalf("observer headers = %#v, want intentionally empty complete response metadata", got.Header)
+		}
+		if len(responseRequest.Header) != 0 {
+			t.Fatal("observer normalization mutated complete response request headers")
+		}
+	})
+
 	t.Run("keeps explicit response metadata", func(t *testing.T) {
 		responseRequest := &http.Request{
 			Method: http.MethodHead,
@@ -5082,10 +5093,13 @@ func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 	page.pipeline.fetcher = fetcher
 
 	observed := make(map[string]http.Header)
-	page.OnRequest(func(request *http.Request, _ *http.Response) {
+	page.OnRequest(func(request *http.Request, response *http.Response) {
 		if request == nil || request.URL == nil {
 			t.Error("OnRequest received request without URL")
 			return
+		}
+		if response == nil || response.Request != request {
+			t.Errorf("response request for %s does not reference callback request", request.URL.Path)
 		}
 		observed[request.URL.Path] = request.Header.Clone()
 	})
