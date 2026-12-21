@@ -12,6 +12,7 @@ Use the resumable HTML5 parser for the default navigation path so parser-blockin
 - The completed live Document is then used for the normal final resource discovery, image loading, commit, and notification lifecycle.
 - Stylesheets already prepared at parser checkpoints are skipped by the post-parse stylesheet pass. Already-prepared inline style nodes are skipped as well.
 - The CSS `@import` cache is shared across parser-time and post-parse stylesheet preparation.
+- Inline stylesheet media conditions are evaluated at parser and post-parse preparation; explicitly inactive style nodes are marked as prepared-empty so CSS collection does not fall back to applying their raw text.
 - `executeDocumentScripts` accepts an optional parser execution session, skips scripts already executed at parser pauses, preserves their original document order numbers, and reuses the same Runtime/DOM bridge for remaining classic scripts (including the existing async/defer post-parse path).
 - Custom `HTMLDocumentParser` implementations that do not implement `ResumableHTMLDocumentParser` continue through the existing whole-document `Parse` fallback.
 
