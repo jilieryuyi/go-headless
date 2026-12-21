@@ -305,3 +305,13 @@ Test commits: `37cf57e03ac3861c5f2f503111ac85ca1c089732`, `e279c525c410b2a4f9494
 
 Implementation commits: `86506246cf2e25d7ddc08025abc9779a4665e76c`, `077c7d685a5c0b52c4de1fd5951ad8b33be7ef96`.
 Test commit: `4d482b4cab3bfe44b861de166bc5373dd913fe1c`.
+
+
+## Progress update — media-query range hardening
+
+- [x] Cover value-first and feature-first comparisons, including reversed and chained ranges.
+- [x] Reject non-finite `NaN`/`Inf` lengths and ratio components.
+- [x] Add regression cases for malformed numeric values and out-of-range comparisons.
+- [ ] Confirm CI and execute full test/race/vet/CGO-disabled validation on the final head.
+
+Hardening commits: `292d5bf99b104238208cb2cff9b2d203a48d69b5`, `7704ea8d3b3dab452e866ccc8a39ac4bb04b3251`.
