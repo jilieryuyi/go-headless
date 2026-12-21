@@ -15,6 +15,18 @@ func TestPinnedTest262FixturesDiscoverAndExecute(t *testing.T) {
 		Capabilities: test262Capabilities{
 			Features: map[string]bool{
 				"Array.prototype.includes": true,
+				"Atomics.waitAsync": true,
+				"SharedArrayBuffer": true,
+				"TypedArray": true,
+				"computed-property-names": true,
+				"Symbol": true,
+				"Symbol.toPrimitive": true,
+				"Atomics": true,
+				"arrow-function": true,
+				"destructuring-binding": true,
+			},
+			Flags: map[string]bool{
+				"async": true,
 			},
 		},
 	})
@@ -24,6 +36,9 @@ func TestPinnedTest262FixturesDiscoverAndExecute(t *testing.T) {
 
 	wantIDs := []string{
 		"built-ins/Array/prototype/includes/samevaluezero.js",
+		"built-ins/Atomics/waitAsync/negative-timeout.js",
+		"built-ins/Atomics/waitAsync/undefined-for-timeout.js",
+		"built-ins/Atomics/waitAsync/value-not-equal.js",
 		"built-ins/Error/name.js",
 	}
 	gotIDs := make([]string, len(cases))
@@ -59,6 +74,9 @@ func TestPinnedTest262FixtureSourcesRetainUpstreamFrontmatter(t *testing.T) {
 	root := os.DirFS(filepath.Join("test262", "fixtures"))
 	for _, name := range []string{
 		"test/built-ins/Array/prototype/includes/samevaluezero.js",
+		"test/built-ins/Atomics/waitAsync/negative-timeout.js",
+		"test/built-ins/Atomics/waitAsync/undefined-for-timeout.js",
+		"test/built-ins/Atomics/waitAsync/value-not-equal.js",
 		"test/built-ins/Error/name.js",
 	} {
 		source, err := fs.ReadFile(root, name)
