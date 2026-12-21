@@ -5401,3 +5401,59 @@ func TestPageOnRequestErrorPanicStopsLaterHandlersAndClosesBodies(t *testing.T) 
 	}
 	_ = request.Body.Close()
 }
+
+
+// Stage 1066: each error observer receives an independent mutable request snapshot.
+func TestPageOnRequestErrorMetadataIsolatedAcrossObservers(t *testing.T) {
+	requestURL := &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"}
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: requestURL,
+		Header: http.Header{"X-Observer": []string{"original"}},
+		Form: url.Values{"field": []string{"original-form"}},
+		PostForm: url.Values{"field": []string{"original-post-form"}},
+		TransferEncoding: []string{"chunked"},
+	}
+	page := &Page{navSeq: 23}
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(*http.Request, *http.Response) { panic("request observer failure") },
+	}
+	firstCalls, secondCalls := 0, 0
+	page.onRequestError = []func(*http.Request, error){
+		func(snapshot *http.Request, _ error) {
+			firstCalls++
+			snapshot.URL.Path = "/mutated"
+			snapshot.Header.Set("X-Observer", "mutated")
+			snapshot.Form.Set("field", "mutated-form")
+			snapshot.PostForm.Set("field", "mutated-post-form")
+			snapshot.TransferEncoding[0] = "mutated"
+		},
+		func(snapshot *http.Request, _ error) {
+			secondCalls++
+			if snapshot.URL.Path != "/submit" {
+				t.Errorf("second observer URL path = %q, want /submit", snapshot.URL.Path)
+			}
+			if got := snapshot.Header.Get("X-Observer"); got != "original" {
+				t.Errorf("second observer header = %q, want original", got)
+			}
+			if got := snapshot.Form.Get("field"); got != "original-form" {
+				t.Errorf("second observer Form = %q, want original-form", got)
+			}
+			if got := snapshot.PostForm.Get("field"); got != "original-post-form" {
+				t.Errorf("second observer PostForm = %q, want original-post-form", got)
+			}
+			if got := snapshot.TransferEncoding[0]; got != "chunked" {
+				t.Errorf("second observer TransferEncoding = %q, want chunked", got)
+			}
+		},
+	}
+	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 23)
+	if firstCalls != 1 || secondCalls != 1 {
+		t.Errorf("error observer calls = (%d, %d), want (1, 1)", firstCalls, secondCalls)
+	}
+	if request.URL.Path != "/submit" || request.Header.Get("X-Observer") != "original" ||
+		request.Form.Get("field") != "original-form" || request.PostForm.Get("field") != "original-post-form" ||
+		request.TransferEncoding[0] != "chunked" {
+		t.Error("error observer mutation escaped into the original request")
+	}
+}
