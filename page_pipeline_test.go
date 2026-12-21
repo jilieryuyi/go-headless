@@ -1772,6 +1772,63 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 	}
 }
 
+func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
+		"/async.js": 15 * time.Millisecond,
+		"/defer.js": 180 * time.Millisecond,
+	}}
+	var mu sync.Mutex
+	var executed []string
+	page := &Page{pipeline: pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			mu.Lock()
+			executed = append(executed, execution.Record.SourceURL.Path)
+			mu.Unlock()
+			switch execution.Record.SourceURL.Path {
+			case "/async.js":
+				execution.Source = `order.push("async")`
+			case "/defer.js":
+				execution.Source = `order.push("defer")`
+			}
+			return (gojaScriptExecutor{}).Execute(ctx, execution)
+		}),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 1007)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+
+	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`)
+	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""}}}
+	deferred := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/defer.js"}, {Key: "defer", Val: ""}}}
+	listener.NextSibling, async.PrevSibling = async, listener
+	async.NextSibling, deferred.PrevSibling = deferred, async
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: listener, LastChild: deferred}
+	listener.Parent, async.Parent, deferred.Parent = body, body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1007, candidate)
+	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+
+	mu.Lock()
+	gotExecutions := append([]string(nil), executed...)
+	mu.Unlock()
+	if want := []string{"/async.js", "/defer.js"}; !reflect.DeepEqual(gotExecutions, want) {
+		t.Fatalf("external script execution order = %#v, want %#v", gotExecutions, want)
+	}
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, err := runtime.RunString(`order.join("|")`)
+		if err != nil { return nil, err }
+		return result.String(), nil
+	})
+	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
+	if got, want := value.(string), "async|defer|DOMContentLoaded"; got != want {
+		t.Fatalf("lifecycle order = %q, want %q", got, want)
+	}
+}
+
 func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 		"/slow.js": 180 * time.Millisecond,
