@@ -12064,6 +12064,19 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 989 — Resumable parser checkpoint driver
+**Status: LIVE SESSION DRIVER AND PAUSE/RESUME REGRESSIONS COMMITTED; NAVIGATE INTEGRATION PENDING**
+
+- [x] Retain originating DOM-node identity on discovered script records.
+- [x] Advance one `HTMLDocumentParserSession` and dispatch the exact parser-blocking classic script before resuming it.
+- [x] Resolve each pause against the current live document and viewport-aware preceding stylesheet set.
+- [x] Skip async/defer/module/unsupported scripts and stop on cancellation or handler failure.
+- [x] Add colocated tests for preceding-style snapshots, inline/external association, parser resumption, and handler-error short-circuiting.
+- [ ] Wire the driver into `Page.Navigate` with a candidate-owned checkpoint handler.
+- [ ] Fetch required stylesheets and external classic scripts via shared `ResourceFetcher`/`ResourceBudget`, prepare imports, execute in one candidate JS runtime, and resume the same parser session.
+- [ ] Preserve custom non-resumable parser fallback, image loading, redirects, HTTP status validation, per-resource/aggregate budgets, cancellation, and commit isolation; validate focused/full tests, vet, race, CGO-disabled checks, and all platform CI.
+- Detailed record: [989-stage-resumable-parser-checkpoint-driver.md](development/989-stage-resumable-parser-checkpoint-driver.md).
+
 ### Stage 988 — Parser-blocking resource checkpoint plan
 **Status: DETERMINISTIC CHECKPOINT PLAN AND REGRESSIONS COMMITTED; NAVIGATION INTEGRATION PENDING**
 
@@ -12072,8 +12085,8 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Attach the matching external classic-script request when present.
 - [x] Exclude async, defer, module, and unsupported scripts from parser-blocking checkpoints.
 - [x] Add colocated tests proving later stylesheets are excluded and script request association is correct.
-- [ ] Drive the resumable HTML5 parser from the navigation candidate and resolve checkpoints at yielded scripts.
-- [ ] Fetch pending stylesheets and external blocking scripts through the shared ResourceFetcher and navigation ResourceBudget.
+- [x] Add a resumable parser-session driver that resolves checkpoints at yielded scripts (Stage 989); `Page.Navigate` integration remains pending.
+- [ ] Fetch pending stylesheets and external blocking scripts through the shared ResourceFetcher and navigation ResourceBudget from the Stage 989 driver.
 - [ ] Execute each blocking script in the candidate's shared JS runtime, then resume the same parser session.
 - [ ] Preserve imports, redirects, HTTP validation, cancellation, limits, and candidate commit isolation; validate focused/full tests, vet, race, CGO-disabled checks, and Linux/macOS/Windows CI.
 - Detailed record: [988-stage-parser-blocking-resource-checkpoint-plan.md](development/988-stage-parser-blocking-resource-checkpoint-plan.md).
