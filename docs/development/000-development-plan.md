@@ -11143,3 +11143,22 @@ A follow-up documentation-only test comment clarification was committed as `a260
 **Code commit:** `159f63de76b28c29bd096093b3def4438c8cb6ab` — add mixed signed BFC margin regressions.
 
 **Expected geometry:** case 1 parent Y=-10, child Y=20, parent content height=20, following sibling Y=30; case 2 parent Y=10, child Y=-20, parent content height=20, following sibling Y=20. These expectations exercise containment of child margins inside the BFC and signed sibling strut collapse outside it.
+
+### Stage 1124 — Float and clearance BFC boundary audit
+
+**STATUS: FLOAT BFC ROOT DETECTION IMPLEMENTED AND COLOCATED TESTS COMMITTED; FULL FLOAT/CLEAR LAYOUT REMAINS UNSUPPORTED.**
+
+- [x] Audit the current block-flow and BFC boundary implementation.
+- [x] Confirm that `float: left` and `float: right` establish a BFC per CSS formatting-context rules.
+- [x] Update `establishesBlockFormattingContext` to recognize left/right floats.
+- [x] Add colocated table-driven tests proving `float: none` and `clear` alone do not establish a BFC.
+- [x] Keep regression coverage in the existing `layout_test.go`.
+- [ ] Run focused tests and the full Go test suite with a 10-second timeout; run `go vet ./...`.
+- [ ] Verify GitHub Actions for the exact code commit on Ubuntu, macOS, and Windows.
+- [ ] Track actual float positioning, line wrapping, and clearance placement as separate future layout work; do not imply these are implemented by this BFC-root predicate.
+
+**Code commits:**
+- `1018e745782eb173dbcbb4ce9087b5e4f37db1cd` — recognize floated BFC roots.
+- `3b3b6f985f7dcc63c4e55537f3a1b6817721764b` — cover float/clear BFC boundaries.
+
+**Scope note:** This increment corrects formatting-context classification only. The block layout algorithm still does not position floats out of normal flow, wrap inline content around them, or apply `clear` placement. Those behaviors require a dedicated float layout model and must not be inferred from these tests.
