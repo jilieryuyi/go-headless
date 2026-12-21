@@ -1356,3 +1356,42 @@ func TestLayoutFlowRootContainsChildMarginsAndPreservesSiblingFlow(t *testing.T)
 			parent, child, next)
 	}
 }
+
+func TestLayoutFlowRootPreservesExternalSiblingMarginCollapse(t *testing.T) {
+	source := `<html><head><style>
+		body { margin: 0; }
+		.previous { height: 10px; margin-top: 0; margin-bottom: 30px; }
+		.parent { display: flow-root; margin-top: 20px; margin-bottom: -10px; }
+		.child { height: 10px; margin-top: 30px; margin-bottom: 0; }
+		.next { height: 10px; margin-top: 20px; }
+	</style></head><body>
+		<div class="previous"></div>
+		<div class="parent"><div class="child"></div></div>
+		<div class="next"></div>
+	</body></html>`
+	doc, err := parseDocument(strings.NewReader(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	boxes, err := doc.Layout(800, 600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := boxes[0].Children[0]
+	if len(body.Children) != 3 {
+		t.Fatalf("body children = %d, want 3", len(body.Children))
+	}
+	previous, parent, next := body.Children[0], body.Children[1], body.Children[2]
+	if len(parent.Children) != 1 {
+		t.Fatalf("flow-root children = %d, want 1", len(parent.Children))
+	}
+	child := parent.Children[0]
+	// The previous/flow-root top margins collapse to 30px. The child's
+	// 30px top margin remains contained. Outside the flow-root, its -10px
+	// bottom margin collapses with the next sibling's 20px top margin to 10px.
+	if previous.Content.Y != 0 || parent.Content.Y != 40 || child.Content.Y != 70 ||
+		parent.Content.Height != 40 || next.Content.Y != 90 {
+		t.Fatalf("flow-root external margin collapse mismatch: previous=%+v parent=%+v child=%+v next=%+v; want previousY=0 parentY=40 childY=70 parentHeight=40 nextY=90",
+			previous, parent, child, next)
+	}
+}
