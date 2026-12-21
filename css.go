@@ -11,7 +11,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	xhtml "golang.org/x/net/html"
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 	"golang.org/x/text/language"
 	"golang.org/x/text/unicode/bidi"
 )
