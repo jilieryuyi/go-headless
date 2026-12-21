@@ -889,6 +889,7 @@ func TestSharedTypedArrayBulkOperations(t *testing.T) {
 			t.Fatal("initial shared-store copy failed")
 		}
 		buf.sharedData = store
+		if err := buf.val.SetPrototype(vm.getSharedArrayBufferPrototype()); err != nil { t.Fatal(err) }
 		buf.data = nil
 		return obj
 	}
