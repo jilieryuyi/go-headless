@@ -318,3 +318,42 @@ func TestTest262BuiltinAssertFormattingThrownPrimitive(t *testing.T) {
 		t.Fatalf("expected original primitive exceptions, got %#v", got)
 	}
 }
+
+func TestTest262BuiltinAssertThrowExtensions(t *testing.T) {
+	source := `
+var token = {};
+var calls = 0;
+assert.sameValue(assert.throwsValue(token, function () { calls++; throw token; }), token);
+assert.sameValue(calls, 1);
+assert.sameValue(assert.throwsValue(-0, function () { throw -0; }), -0);
+assert.sameValue(assert.throwsValue(NaN, function () { throw NaN; }), NaN);
+assert.sameValue(assert.throwsValue(undefined, function () { throw undefined; }), undefined);
+var error = new TypeError("expected");
+assert.sameValue(assert.throwsInstanceOf(function () { throw error; }, Error), error);
+assert.sameValue(assert.throwsInstanceOf(function () { throw error; }, TypeError), error);
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("throw extensions should preserve values and identity: %#v", got)
+	}
+}
+
+func TestTest262BuiltinAssertThrowExtensionFailures(t *testing.T) {
+	cases := []struct {
+		name, source, want string
+	}{
+		{"valueNoThrow", "assert.throwsValue(undefined, function () {});", "Expected callback to throw"},
+		{"valueSignedZero", "assert.throwsValue(0, function () { throw -0; });", "Thrown value does not match expected value"},
+		{"valueIdentity", "assert.throwsValue({}, function () { throw {}; });", "Thrown value does not match expected value"},
+		{"instanceNoThrow", "assert.throwsInstanceOf(function () {}, Error);", "Expected callback to throw"},
+		{"instanceMismatch", "assert.throwsInstanceOf(function () { throw new RangeError(); }, TypeError);", "Thrown value is not an instance"},
+		{"customMessage", "assert.throwsValue(1, function () { throw 2; }, 'detail');", "detail"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := runTest262Assert(t, tc.source)
+			if got.Status != test262Failed || !containsTest262Text(got.Reason, tc.want) {
+				t.Fatalf("expected failure containing %q, got %#v", tc.want, got)
+			}
+		})
+	}
+}

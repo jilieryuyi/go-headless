@@ -8384,3 +8384,10 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Preserve exact constructor identity and the existing thrown-object return extension.
 - [x] Add colocated diagnostic regressions and update the support-boundary documentation.
 - [ ] Run focused/full/race/vet checks (not available in this GitHub-only editing session); exact-head Actions [50695039614](https://github.com/jilieryuyi/go-headless/actions/runs/50695039614) is queued for `ec5154a765aa64b101b7770bb5ff7cb2cde8ac19`. CI remains non-blocking.
+
+### Stage 872 — Test bounded throw assertion extensions
+
+- [x] Define scope: preserve SameValue semantics for thrown primitives and identity for objects; keep instance checks distinct from exact-constructor checks.
+- [x] Add colocated success and failure regressions in `js/test262_assert_test.go`, including callback count, signed zero, NaN, undefined, object identity, and subclass instances.
+- [ ] Run focused JS tests, full tests and vet; inspect exact-head CI. CI remains non-blocking.
+- No runtime behavior changes in this increment; validation is pending.
