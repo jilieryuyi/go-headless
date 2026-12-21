@@ -1557,7 +1557,9 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsInFetchCompletionOrder(t *testing
 		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
 		last = node
 	}
-	appendNode(newScriptTextNode("blocking();"))
+	inlineAsync := newScriptTextNode("blocking();")
+	inlineAsync.Attr = []xhtml.Attribute{{Key: "async", Val: ""}}
+	appendNode(inlineAsync)
 	for _, path := range []string{"/slow.js", "/fast.js"} {
 		appendNode(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
 			{Key: "src", Val: path}, {Key: "async", Val: ""},
