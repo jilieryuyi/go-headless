@@ -54,6 +54,10 @@ func newPageRuntimeOwner(ctx context.Context, initialize func(*goja.Runtime) err
 
 func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtime) error, initialized chan<- error) {
 	defer close(o.done)
+	if err := ctx.Err(); err != nil {
+		initialized <- err
+		return
+	}
 	runtime := goja.New()
 	if initialize != nil {
 		if err := initialize(runtime); err != nil {
@@ -74,6 +78,12 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 		case <-o.wake:
 			runtime.RunJobs()
 		case request := <-o.requests:
+			select {
+			case <-o.stop:
+				request.result <- pageRuntimeOwnerResult{err: errPageRuntimeOwnerClosed}
+				return
+			default:
+			}
 			if err := request.ctx.Err(); err != nil {
 				request.result <- pageRuntimeOwnerResult{err: err}
 				continue
@@ -133,6 +143,8 @@ func (o *pageRuntimeOwner) do(ctx context.Context, run func(*goja.Runtime) (any,
 	select {
 	case <-ctx.Done():
 		return nil, ctx.Err()
+	case <-o.stop:
+		return nil, errPageRuntimeOwnerClosed
 	case <-o.done:
 		return nil, errPageRuntimeOwnerClosed
 	case o.requests <- request:
