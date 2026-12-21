@@ -1185,6 +1185,7 @@ func runPageJavaScriptValue(ctx context.Context, runtime *goja.Runtime, source s
 
 type browserDOMEventState struct {
 	eventType string
+	detail goja.Value
 	bubbles bool
 	cancelable bool
 	composed bool
@@ -1326,7 +1327,7 @@ func (b *jsDOMBridge) installEventConstructor() error {
 		}
 		init := goja.Undefined()
 		if len(call.Arguments) > 1 { init = call.Arguments[1] }
-		state := &browserDOMEventState{eventType: eventType, target: goja.Null(), currentTarget: goja.Null()}
+		state := &browserDOMEventState{eventType: eventType, detail: goja.Null(), target: goja.Null(), currentTarget: goja.Null()}
 		if options, ok := init.(*goja.Object); ok {
 			state.bubbles = options.Get("bubbles").ToBoolean()
 			state.cancelable = options.Get("cancelable").ToBoolean()
@@ -1334,19 +1335,6 @@ func (b *jsDOMBridge) installEventConstructor() error {
 		}
 		object := call.This
 		b.eventStates[object] = state
-		define := func(name string, getter func() goja.Value) {
-			_ = object.DefineAccessorProperty(name, rt.ToValue(func(goja.FunctionCall) goja.Value { return getter() }), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE)
-		}
-		define("type", func() goja.Value { return rt.ToValue(state.eventType) })
-		define("bubbles", func() goja.Value { return rt.ToValue(state.bubbles) })
-		define("cancelable", func() goja.Value { return rt.ToValue(state.cancelable) })
-		define("composed", func() goja.Value { return rt.ToValue(state.composed) })
-		define("target", func() goja.Value { return state.target })
-		define("currentTarget", func() goja.Value { return state.currentTarget })
-		define("eventPhase", func() goja.Value { return rt.ToValue(state.eventPhase) })
-		define("defaultPrevented", func() goja.Value { return rt.ToValue(state.defaultPrevented) })
-		define("isTrusted", func() goja.Value { return rt.ToValue(false) })
-		define("timeStamp", func() goja.Value { return rt.ToValue(int64(0)) })
 		return object
 	}
 	if err := rt.Set("Event", constructor); err != nil { return err }
@@ -1356,6 +1344,30 @@ func (b *jsDOMBridge) installEventConstructor() error {
 		object, ok := this.(*goja.Object)
 		if !ok { return nil }
 		return b.eventStates[object]
+	}
+	defineReadonly := func(prototype *goja.Object, name string, getter func(*browserDOMEventState) goja.Value) error {
+		return prototype.DefineAccessorProperty(name, rt.ToValue(func(call goja.FunctionCall) goja.Value {
+			state := stateFor(call.This)
+			if state == nil { return goja.Undefined() }
+			return getter(state)
+		}), goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE)
+	}
+	for _, property := range []struct {
+		name string
+		get func(*browserDOMEventState) goja.Value
+	}{
+		{"type", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.eventType) }},
+		{"bubbles", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.bubbles) }},
+		{"cancelable", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.cancelable) }},
+		{"composed", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.composed) }},
+		{"target", func(s *browserDOMEventState) goja.Value { return s.target }},
+		{"currentTarget", func(s *browserDOMEventState) goja.Value { return s.currentTarget }},
+		{"eventPhase", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.eventPhase) }},
+		{"defaultPrevented", func(s *browserDOMEventState) goja.Value { return rt.ToValue(s.defaultPrevented) }},
+		{"isTrusted", func(*browserDOMEventState) goja.Value { return rt.ToValue(false) }},
+		{"timeStamp", func(*browserDOMEventState) goja.Value { return rt.ToValue(int64(0)) }},
+	} {
+		if err := defineReadonly(eventPrototype, property.name, property.get); err != nil { return err }
 	}
 	if err := eventPrototype.Set("preventDefault", func(call goja.FunctionCall) goja.Value {
 		if state := stateFor(call.This); state != nil && state.cancelable && !state.passiveDispatch {
@@ -1376,21 +1388,21 @@ func (b *jsDOMBridge) installEventConstructor() error {
 	}); err != nil { return err }
 	customConstructor := func(call goja.ConstructorCall) *goja.Object {
 		event := constructor(call)
-		detail := goja.Value(goja.Null())
 		if len(call.Arguments) > 1 {
 			if options, ok := call.Arguments[1].(*goja.Object); ok {
 				if value := options.Get("detail"); value != nil && !goja.IsUndefined(value) {
-					detail = value
+					if state := b.eventStates[event]; state != nil { state.detail = value }
 				}
 			}
 		}
-		_ = event.DefineAccessorProperty("detail",
-			rt.ToValue(func(goja.FunctionCall) goja.Value { return detail }),
-			goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE)
 		return event
 	}
 	if err := rt.Set("CustomEvent", customConstructor); err != nil { return err }
-	// CustomEvent instances inherit their Event methods through the prototype chain.
+	customPrototype := rt.Get("CustomEvent").ToObject(rt).Get("prototype").ToObject(rt)
+	if err := defineReadonly(customPrototype, "detail", func(state *browserDOMEventState) goja.Value {
+		return state.detail
+	}); err != nil { return err }
+	// CustomEvent instances inherit Event state accessors and methods.
 	_, err := rt.RunString("Object.setPrototypeOf(CustomEvent.prototype, Event.prototype)")
 	return err
 }
