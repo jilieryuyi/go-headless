@@ -1811,3 +1811,40 @@ func TestIncrementalHTML5ParserDistinguishesTemplateAndForeignScripts(t *testing
 		t.Fatalf("third NextScript = (%#v, %v), want (nil, nil)", third, err)
 	}
 }
+
+
+func TestResourceDiscoveryIgnoresTemplateAndForeignScripts(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><template><link rel="stylesheet" href="/inert.css"><img src="/inert.png"><script src="/inert.js">inert()</script></template><svg><script src="/foreign.js">foreign()</script></svg><script src="/active.js">active()</script>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	base, _ := url.Parse("https://example.test/index.html")
+	discovery := doc.DiscoverResources(base)
+	if len(discovery.Scripts) != 1 {
+		t.Fatalf("discovered scripts = %d, want only the active HTML script: %#v", len(discovery.Scripts), discovery.Scripts)
+	}
+	if discovery.Scripts[0].SourceURL == nil || discovery.Scripts[0].SourceURL.Path != "/active.js" {
+		t.Fatalf("discovered script URL = %#v, want /active.js", discovery.Scripts[0].SourceURL)
+	}
+	if len(discovery.Resources) != 1 || discovery.Resources[0].Kind != ResourceKindClassicScript || discovery.Resources[0].URL.Path != "/active.js" {
+		t.Fatalf("discovered resources = %#v, want only active classic script resource", discovery.Resources)
+	}
+}
+
+func TestExecuteDocumentScriptsSkipsTemplateAndForeignScripts(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><template><script>template()</script></template><svg><script>foreign()</script></svg><script>active()</script>`))
+	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	var executed []string
+	page := &Page{pipeline: pagePipeline{
+		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+			executed = append(executed, execution.Source)
+			return nil
+		}),
+	}}
+	candidate := &navigationCandidate{budget: NewResourceBudget(defaultMaxNavigationBytes)}
+	base, _ := url.Parse("https://example.test/index.html")
+	if _, _, err := page.executeDocumentScripts(context.Background(), doc, base, 1, candidate); err != nil {
+		t.Fatalf("executeDocumentScripts: %v", err)
+	}
+	if !reflect.DeepEqual(executed, []string{"active()"}) {
+		t.Fatalf("executed scripts = %#v, want only active HTML script", executed)
+	}
+}
