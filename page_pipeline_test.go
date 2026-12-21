@@ -6244,3 +6244,41 @@ func TestStartAsyncScriptResourceFetchesReportsClosedRuntimeOwner(t *testing.T) 
 	}
 	if err := <-done; err != nil { t.Fatalf("fetch coordinator: %v", err) }
 }
+
+func TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL(t *testing.T) {
+	bad := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "http://[::1"}}}
+	good := newScriptTextNode("globalThis.afterInvalidScriptURL = true")
+	bad.NextSibling, good.PrevSibling = good, bad
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: bad, LastChild: good}
+	bad.Parent, good.Parent = body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
+	candidate, err := newNavigationCandidate(context.Background(), 1010)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1010)
+	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	defer session.owner.close()
+	candidate.runtimeOwner = session.owner
+	var errorEvents int
+	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
+	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value { errorEvents++; return goja.Undefined() }); err != nil {
+		t.Fatalf("install invalid-URL error handler: %v", err)
+	}
+
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1010, candidate, session)
+	if err != nil { t.Fatalf("execute document scripts after invalid URL: %v", err) }
+	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
+	if errorEvents != 1 { t.Fatalf("invalid-URL error events = %d, want 1", errorEvents) }
+	if len(candidate.scripts) != 1 || candidate.scripts[0].Source != "globalThis.afterInvalidScriptURL = true" {
+		t.Fatalf("successful scripts after invalid URL = %#v", candidate.scripts)
+	}
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		return runtime.Get("afterInvalidScriptURL").ToBoolean(), nil
+	})
+	if err != nil { t.Fatalf("read later script state: %v", err) }
+	if !value.(bool) { t.Fatal("later script did not execute after invalid external URL") }
+}
