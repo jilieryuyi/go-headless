@@ -1918,3 +1918,52 @@ func TestBuildScriptResourceCheckpointsResolveOnlyPrecedingStylesheets(t *testin
 		t.Fatalf("external script request = %#v, want /blocking.js at order 1", checkpoint.ExternalScript)
 	}
 }
+
+func TestRunParserBlockingScriptSessionHandlesScriptsBeforeResuming(t *testing.T) {
+	ctx := context.Background()
+	base, _ := url.Parse("https://example.test/index.html")
+	var parser ResumableHTMLDocumentParser = html5DocumentParser{}
+	session, err := parser.NewSession(ctx, strings.NewReader(`<!doctype html><html><head><link rel="stylesheet" href="/before.css"><script src="/first.js"></script><link rel="stylesheet" href="/after.css"><script async src="/async.js"></script><script>inline()</script></head><body><p id="after">after</p></body></html>`))
+	if err != nil { t.Fatalf("NewSession: %v", err) }
+
+	var gotOrders []int
+	var gotStylesheets []int
+	err = runParserBlockingScriptSession(ctx, session, base, 1024, 768, func(_ context.Context, element *Element, checkpoint ScriptResourceCheckpoint) error {
+		if element == nil || element.node == nil { t.Fatal("handler received an empty script element") }
+		gotOrders = append(gotOrders, checkpoint.Script.Order)
+		gotStylesheets = append(gotStylesheets, len(checkpoint.Stylesheets))
+		if checkpoint.Script.External && checkpoint.ExternalScript == nil {
+			t.Fatalf("external parser-blocking script at order %d has no request", checkpoint.Script.Order)
+		}
+		if !checkpoint.Script.External && checkpoint.ExternalScript != nil {
+			t.Fatalf("inline parser-blocking script unexpectedly has external request: %#v", checkpoint.ExternalScript)
+		}
+		return nil
+	})
+	if err != nil { t.Fatalf("runParserBlockingScriptSession: %v", err) }
+	if !reflect.DeepEqual(gotStylesheets, []int{1, 2}) {
+		t.Fatalf("stylesheet checkpoint sizes = %#v, want [1 2]", gotStylesheets)
+	}
+	if len(gotOrders) != 2 || gotOrders[0] >= gotOrders[1] {
+		t.Fatalf("handled script orders = %#v, want two ordered parser-blocking classic scripts", gotOrders)
+	}
+	if session.Document().GetElementByID("after") == nil {
+		t.Fatal("parser session did not resume through the document after the final script")
+	}
+}
+
+func TestRunParserBlockingScriptSessionStopsOnHandlerError(t *testing.T) {
+	ctx := context.Background()
+	base, _ := url.Parse("https://example.test/index.html")
+	var parser ResumableHTMLDocumentParser = html5DocumentParser{}
+	session, err := parser.NewSession(ctx, strings.NewReader(`<script>first()</script><script>second()</script>`))
+	if err != nil { t.Fatalf("NewSession: %v", err) }
+	wantErr := errors.New("script execution failed")
+	calls := 0
+	err = runParserBlockingScriptSession(ctx, session, base, 0, 0, func(context.Context, *Element, ScriptResourceCheckpoint) error {
+		calls++
+		return wantErr
+	})
+	if !errors.Is(err, wantErr) { t.Fatalf("error = %v, want handler error", err) }
+	if calls != 1 { t.Fatalf("handler calls = %d, want 1", calls) }
+}
