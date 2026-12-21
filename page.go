@@ -549,6 +549,12 @@ func (p *Page) handleParserBlockingCheckpoint(
 		var err error
 		source, sourceURL, err = p.fetchScriptForCandidateWithLimit(ctx, checkpoint.ExternalScript.URL, navigationSeq, candidate.budget, candidate, remaining)
 		if err != nil {
+			// A parser-blocking external script is part of the candidate's
+			// ordered parse transaction. An unsuccessful HTTP response aborts
+			// that candidate; async scripts retain their element-level recovery.
+			if errors.Is(err, errScriptHTTPStatus) {
+				return fmt.Errorf("goheadless: load parser-blocking script %s: %w", checkpoint.ExternalScript.URL.Redacted(), err)
+			}
 			if reportErr := session.reportRecoverableScriptFailure(ctx, script, err); reportErr != nil {
 				return fmt.Errorf("goheadless: load parser-blocking script %s: %w", checkpoint.ExternalScript.URL.Redacted(), reportErr)
 			}
