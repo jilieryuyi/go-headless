@@ -10366,3 +10366,4 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1059-stage-replayable-request-body-snapshots.md](1059-stage-replayable-request-body-snapshots.md).
+- [x] Cover GetBody failure without consuming a non-replayable source stream.
