@@ -1437,7 +1437,20 @@ func (r *Runtime) allocateTypedArray(newTarget *Object, length int, taCtor typed
 
 func (r *Runtime) typedArraySpeciesCreate(ta *typedArrayObject, args []Value) *typedArrayObject {
 	dst := r.typedArrayCreate(r.speciesConstructorObj(ta.val, ta.defaultCtor), args...)
-	checkTypedArrayMixBigInt(ta.defaultCtor, dst.defaultCtor)
+	// Compare the actual element kinds, not mutable constructor names.
+	srcBig := false
+	dstBig := false
+	switch ta.typedArray.(type) {
+	case *bigInt64Array, *bigUint64Array:
+		srcBig = true
+	}
+	switch dst.typedArray.(type) {
+	case *bigInt64Array, *bigUint64Array:
+		dstBig = true
+	}
+	if srcBig != dstBig {
+		panic(errMixBigIntType)
+	}
 	return dst
 }
 
