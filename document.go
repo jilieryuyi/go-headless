@@ -19,7 +19,14 @@ type Document struct {
 }
 
 func newDocument() *Document {
-	return newDocumentFromRoot(&xhtml.Node{Type: xhtml.DocumentNode})
+	root := &xhtml.Node{Type: xhtml.DocumentNode}
+	html := &xhtml.Node{Type: xhtml.ElementNode, DataAtom: atom.Lookup([]byte("html")), Data: "html"}
+	head := &xhtml.Node{Type: xhtml.ElementNode, DataAtom: atom.Lookup([]byte("head")), Data: "head"}
+	body := &xhtml.Node{Type: xhtml.ElementNode, DataAtom: atom.Lookup([]byte("body")), Data: "body"}
+	root.AppendChild(html)
+	html.AppendChild(head)
+	html.AppendChild(body)
+	return newDocumentFromRoot(root)
 }
 
 func newDocumentFromRoot(root *xhtml.Node) *Document {
