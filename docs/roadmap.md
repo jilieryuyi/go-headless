@@ -10408,3 +10408,13 @@ Implementation: 61b35cee7156d5e8fb898f189ec5c03ee244ca54; tests: 9c322a47a367df5
 - [ ] Verify exact-head CI on all platforms.
 
 Implementation: ed6e83f53fd03a852648149ae4c05cd2976f39d7; tests: 6bcf5d3a76f898a50d2a8d3ffeec6720b192e2e7.
+
+## Stage 874 — Single constructor read in throws diagnostics
+
+**Status: implementation and regression committed; CI pending.**
+
+- [x] Read the thrown object's constructor once, avoiding duplicate getter side effects.
+- [x] Add a colocated getter regression in js/test262_assert_test.go.
+- [ ] Verify exact-head CI across platforms.
+
+Implementation: 2b6b1232d263c81e593162555cd78f0c719c65eb; test: 684df097dbe1a5411659628df69db220848371c4.
