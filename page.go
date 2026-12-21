@@ -22,6 +22,8 @@ import (
 type Page struct {
 	client       *http.Client
 	resourceFetcher ResourceFetcher
+	stylesheetProcessor StylesheetProcessor
+	scriptExecutor ScriptExecutor
 	userAgent    string
 	renderConfig RenderConfig
 	document     *Document
@@ -88,7 +90,10 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	navigationSeq := p.navSeq
 	p.navCancel = cancelNavigation
 	p.navMu.Unlock()
-	candidate := &navigationCandidate{sequence: navigationSeq, ctx: navigationCtx, cancel: cancelNavigation}
+	candidate := &navigationCandidate{
+		sequence: navigationSeq, ctx: navigationCtx, cancel: cancelNavigation,
+		budget: NewResourceBudget(32 << 20),
+	}
 	// Cancellation can wake transports and JavaScript interrupt watchers. Do not
 	// run those cancellation hooks while holding the navigation state mutex.
 	if previousCancel != nil {
@@ -116,7 +121,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	resource, err := p.resourceFetcher.Fetch(navigationCtx, ResourceRequest{
 		URL: parsed, Kind: ResourceKindDocument, Initiator: "navigation", Order: 0,
 		Method: http.MethodGet, Header: requestHeaders,
-	}, maxDocumentBytes, NewResourceBudget(32<<20))
+	}, maxDocumentBytes, candidate.budget)
 	if err != nil {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return fmt.Errorf("goheadless: navigate to %s: %w", parsed.Redacted(), err)
