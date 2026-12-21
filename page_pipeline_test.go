@@ -4802,3 +4802,36 @@ func TestDOMEventOnceObjectListenerIsRemovedBeforeRecursiveDispatch(t *testing.T
 		t.Fatalf("onceObjectListenerCalls = %d, want 1", got)
 	}
 }
+
+func TestDOMEventOnceListenerSurvivesAbortSignalCleanupGetterFailure(t *testing.T) {
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, newDocument())
+	bridge.eventLoop = &browserEventLoop{}
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const target = document.createElement("button");
+		const controller = new AbortController();
+		globalThis.abortCleanupOrder = [];
+		const onceListener = () => abortCleanupOrder.push("once");
+		target.addEventListener("abort-cleanup", onceListener, { once: true, signal: controller.signal });
+		Object.defineProperty(controller.signal, "removeEventListener", {
+			configurable: true,
+			get() { throw new Error("removeEventListener getter failure"); }
+		});
+		target.addEventListener("abort-cleanup", () => abortCleanupOrder.push("following"));
+		target.dispatchEvent(new Event("abort-cleanup"));
+		target.dispatchEvent(new Event("abort-cleanup"));
+	`); err != nil {
+		t.Fatalf("dispatch with failing AbortSignal cleanup getter: %v", err)
+	}
+	got, ok := runtime.Get("abortCleanupOrder").Export().([]interface{})
+	want := []interface{}{"once", "following", "following"}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatalf("abortCleanupOrder = %#v, want %#v", runtime.Get("abortCleanupOrder").Export(), want)
+	}
+	if len(bridge.eventLoop.reportedErrors) != 1 {
+		t.Fatalf("reported cleanup errors = %d, want 1 (%v)", len(bridge.eventLoop.reportedErrors), bridge.eventLoop.reportedErrors)
+	}
+}
