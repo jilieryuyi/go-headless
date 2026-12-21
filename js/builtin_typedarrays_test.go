@@ -1,7 +1,10 @@
 package goja
 
 import (
-	"bytes"\n\t"sync"\n\t"testing"
+	"bytes"
+	"encoding/binary"
+	"sync"
+	"testing"
 )
 
 /*
@@ -1544,7 +1547,7 @@ func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	buf.sharedData = store
 	if err := vm.Set("atomicBacking", buf); err != nil { t.Fatal(err) }
-	result, err := vm.RunString(\`
+	result, err := vm.RunString(`
 		(() => {
 			const bytes = new Uint8Array(atomicBacking);
 			if (Atomics.store(bytes, 0, 255) !== 255 || Atomics.load(bytes, 0) !== 255) return false;
@@ -1563,7 +1566,7 @@ func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
 			if (Atomics.compareExchange(big, 0, 3n, 11n) !== 3n || Atomics.load(big, 0) !== 11n) return false;
 			return true;
 		})()
-	\`)
+	`)
 	if err != nil { t.Fatal(err) }
 	if !result.ToBoolean() { t.Fatal("Atomics integer operations returned unexpected values") }
 }
@@ -1577,7 +1580,7 @@ func TestAtomicsRejectsUnsupportedAndNonSharedTypedArrays(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	shared.sharedData = store
 	if err := vm.Set("sharedAtomicBuffer", shared); err != nil { t.Fatal(err) }
-	result, err := vm.RunString(\`
+	result, err := vm.RunString(`
 		(() => {
 			let floatRejected = false;
 			let ordinaryRejected = false;
@@ -1585,7 +1588,7 @@ func TestAtomicsRejectsUnsupportedAndNonSharedTypedArrays(t *testing.T) {
 			try { Atomics.load(new Int32Array(ordinaryAtomicBuffer), 0); } catch (e) { ordinaryRejected = e instanceof TypeError; }
 			return floatRejected && ordinaryRejected;
 		})()
-	\`)
+	`)
 	if err != nil { t.Fatal(err) }
 	if !result.ToBoolean() { t.Fatal("Atomics must reject floating-point and non-shared TypedArrays") }
 }
@@ -1604,10 +1607,10 @@ func TestAtomicsAddIsAtomicAcrossRuntimes(t *testing.T) {
 			buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
 			buf.sharedData = store
 			if err := vm.Set("atomicShared", buf); err != nil { errs <- err; return }
-			if _, err := vm.RunString(\`
+			if _, err := vm.RunString(`
 				const atomicView = new Int32Array(atomicShared);
 				for (let i = 0; i < 300; i++) Atomics.add(atomicView, 0, 1);
-			\`); err != nil { errs <- err }
+			`); err != nil { errs <- err }
 		}()
 	}
 	wg.Wait()
