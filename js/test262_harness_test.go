@@ -42,6 +42,19 @@ func TestLoadTest262IncludesReportsMissingResource(t *testing.T) {
 	}
 }
 
+func TestLoadTest262IncludesDoesNotReturnPartialSourcesOnReadError(t *testing.T) {
+	files := fstest.MapFS{
+		"harness/first.js": {Data: []byte("var first = true;")},
+	}
+	got, err := loadTest262Includes(files, "harness", []string{"first.js", "missing.js"})
+	if err == nil || !strings.Contains(err.Error(), "missing.js") {
+		t.Fatalf("expected contextual error for second include, got %v", err)
+	}
+	if got != nil {
+		t.Fatalf("failed include load returned a partial map: %#v", got)
+	}
+}
+
 func TestLoadTest262IncludesValidatesHarnessRoot(t *testing.T) {
 	files := fstest.MapFS{"harness/assert.js": {Data: []byte("true;")}, "not-dir": {Data: []byte("file")}}
 	for _, root := range []string{"", "../harness", "missing", "not-dir"} {
