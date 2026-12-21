@@ -479,3 +479,15 @@ Implementation: `b5222f163e6cbe726d4962827cca7f60cd3ac600`.
 Regression test: `14b69c3922ecd98edccdc4ba8d79266441982c65`.
 
 Compatibility boundary: this exposes the current light-DOM dispatch path only; it is not yet a complete Shadow DOM composed-path algorithm.
+
+### 1006.7c follow-up — Event listener mutation during dispatch (2026-12-21)
+
+- [x] Verify that dispatch uses a stable listener snapshot: listeners added by a callback do not run in the current dispatch.
+- [x] Verify that a listener removed before its turn is skipped even though it existed in the initial snapshot.
+- [x] Verify that a newly registered `once` listener runs on the next dispatch and is then removed.
+- [x] Keep the regression in the existing `page_pipeline_test.go` module test file.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; repair failures without stopping subsequent development.
+
+Regression test commit: `4bc28bfb2a1a15b261ced5f9135d0e43b61d6413`.
+
+Compatibility note: this locks down the existing snapshot-and-live-registration-check behavior; it does not claim complete DOM event listener semantics (for example, shadow-tree retargeting and full browser event-handler attributes remain outside this increment).
