@@ -10,6 +10,7 @@
 
 - [x] Update `cloneRequestSnapshot` to call `GetBody` and use the returned independent reader when it succeeds.
 - [x] Preserve the existing shallow-copy behavior when `GetBody` is absent or returns an error; the helper has no error return channel and must not consume the original stream.
+- [x] Add a regression for GetBody failure, proving the fallback does not consume the original stream.
 - [x] Add `TestCloneRequestSnapshotUsesGetBodyForIndependentReader` to the existing `page_pipeline_test.go`.
 - [x] Verify two observer snapshots receive separate readers and reading them does not consume the original request body.
 - [x] Keep all coverage in the existing test file.
