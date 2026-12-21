@@ -1991,3 +1991,72 @@ func TestSharedByteStoreWaiterNotifyTimeoutConcurrentRace(t *testing.T) {
 		}
 	}
 }
+
+
+func TestAtomicsWaitAsyncCrossRuntimePromiseCompletion(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil { t.Fatal(err) }
+	waitVM := New()
+	waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
+	waitBuffer.sharedData = store
+	if err := waitVM.Set("waitAsyncBuffer", waitBuffer); err != nil { t.Fatal(err) }
+	notifier := make(chan struct{}, 4)
+	waitVM.SetJobQueueNotifier(func() { notifier <- struct{}{} })
+	if _, err := waitVM.RunString(`
+		const outcome = Atomics.waitAsync(new Int32Array(waitAsyncBuffer), 0, 0, 2000);
+		if (!outcome.async || !(outcome.value instanceof Promise)) throw new Error("waitAsync should return a Promise");
+		outcome.value.then(value => { globalThis.waitAsyncResult = value; });
+	`); err != nil { t.Fatal(err) }
+
+	notifyVM := New()
+	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
+	notifyBuffer.sharedData = store
+	if err := notifyVM.Set("notifyAsyncBuffer", notifyBuffer); err != nil { t.Fatal(err) }
+	if _, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyAsyncBuffer), 0, 1)`); err != nil { t.Fatal(err) }
+	select {
+	case <-notifier:
+	case <-time.After(time.Second):
+		t.Fatal("waitAsync did not notify the host scheduler")
+	}
+	waitVM.RunJobs()
+	result, err := waitVM.RunString(`globalThis.waitAsyncResult`)
+	if err != nil { t.Fatal(err) }
+	if result.String() != "ok" { t.Fatalf("waitAsync resolved to %q, want ok", result) }
+}
+
+func TestAtomicsWaitAsyncImmediateAndTimeoutCompletion(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("waitAsyncImmediateBuffer", buf); err != nil { t.Fatal(err) }
+	result, err := vm.RunString(`
+		(() => {
+			const view = new Int32Array(waitAsyncImmediateBuffer);
+			const mismatch = Atomics.waitAsync(view, 0, 1, 100);
+			if (mismatch.async || mismatch.value !== "not-equal") return false;
+			const timeout = Atomics.waitAsync(view, 0, 0, 0);
+			return !timeout.async && timeout.value === "timed-out";
+		})()
+	`)
+	if err != nil { t.Fatal(err) }
+	if !result.ToBoolean() { t.Fatal("waitAsync immediate result shape or status is incorrect") }
+
+	notifier := make(chan struct{}, 2)
+	vm.SetJobQueueNotifier(func() { notifier <- struct{}{} })
+	if _, err := vm.RunString(`
+		const timeoutOutcome = Atomics.waitAsync(new Int32Array(waitAsyncImmediateBuffer), 0, 0, 5);
+		timeoutOutcome.value.then(value => { globalThis.waitAsyncTimeoutResult = value; });
+	`); err != nil { t.Fatal(err) }
+	select {
+	case <-notifier:
+	case <-time.After(time.Second):
+		t.Fatal("waitAsync timeout did not notify the host scheduler")
+	}
+	vm.RunJobs()
+	result, err = vm.RunString(`globalThis.waitAsyncTimeoutResult`)
+	if err != nil { t.Fatal(err) }
+	if result.String() != "timed-out" { t.Fatalf("waitAsync timeout resolved to %q, want timed-out", result) }
+}
+
