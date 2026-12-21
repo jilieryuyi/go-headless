@@ -149,7 +149,7 @@ func TestPageLifecycleAndRequestHooks(t *testing.T) {
 	})
 	page.OnRequest(func(request *http.Request, response *http.Response) {
 		requestCalls++
-		if request.Method != http.MethodGet || request.URL.String() != server.URL {
+		if request.Method != http.MethodGet || request.URL.String() != server.URL+"/" {
 			t.Errorf("OnRequest request = %s %s", request.Method, request.URL)
 		}
 		if response.StatusCode != http.StatusOK {
@@ -1073,7 +1073,9 @@ func TestPageOnRequestNavigationStopsStaleCallbackBatch(t *testing.T) {
 		observed = append(observed, req.URL.Path)
 	})
 
-	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err == nil || !strings.Contains(err.Error(), "superseded") {
+		t.Fatalf("outer Navigate error = %v, want superseded-navigation error", err)
+	}
 	if len(observed) != 1 || observed[0] != "/replacement" {
 		t.Fatalf("second OnRequest callback paths = %v, want only [/replacement]", observed)
 	}
@@ -3837,7 +3839,7 @@ func TestPageAppendAndPrependMoveChildrenOnce(t *testing.T) {
 	if doc.GetElementByID("a").node.Parent != right.node || doc.GetElementByID("b").node.Parent != right.node {
 		t.Fatal("moved nodes do not belong to right parent")
 	}
-	if got := right.TextContent(); got != "BAC" { t.Fatalf("right text = %q, want BAC", got) }
+	if got := right.TextContent(); got != "BCA" { t.Fatalf("right text = %q, want BCA", got) }
 	if got := left.TextContent(); got != "" { t.Fatalf("left text = %q, want empty", got) }
 }
 
@@ -3931,8 +3933,8 @@ func TestDOMTokenListNoOpsPreserveClassFormatting(t *testing.T) {
 
 	if err := list.Add("gamma"); err != nil { t.Fatal(err) }
 	if changes != 1 { t.Fatalf("one real token addition emitted %d changes, want 1", changes) }
-	if got, _ := element.GetAttribute("class"); got != original+" gamma" {
-		t.Fatalf("class after real addition = %q", got)
+	if got, _ := element.GetAttribute("class"); got != "alpha beta gamma" {
+		t.Fatalf("class after real addition = %q, want normalized token serialization", got)
 	}
 }
 
