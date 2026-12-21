@@ -99,7 +99,7 @@ func TestDiscoverTest262CasesRejectsSymlinkedRoot(t *testing.T) {
 		"actual/case.js": {Data: []byte("/*---\n---*/\ntrue;")},
 	}
 	_, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
-	if err == nil || !strings.Contains(err.Error(), "test root") || !strings.Contains(err.Error(), "must not be a symlink") {
+	if err == nil || !strings.Contains(err.Error(), "contains symlink component") {
 		t.Fatalf("expected symlinked Test262 root to be rejected, got %v", err)
 	}
 }
