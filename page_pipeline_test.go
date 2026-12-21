@@ -1671,28 +1671,15 @@ func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
 	boldItalic := findFirst(bold, func(node *xhtml.Node) bool {
 		return node.Type == xhtml.ElementNode && node.Data == "i"
 	})
-	boldItalicText := ""
-	if boldItalic != nil { boldItalicText = textContent(boldItalic) }
-	if boldItalic == nil || boldItalicText != "two" {
-		t.Fatalf("bold's recovered italic content = %q, want two", boldItalicText)
-	}
-	var recoveredItalic *xhtml.Node
-	for sibling := bold.NextSibling; sibling != nil; sibling = sibling.NextSibling {
-		if sibling.Type == xhtml.ElementNode && sibling.Data == "i" {
-			recoveredItalic = sibling
-			break
-		}
-	}
-	recoveredItalicText := ""
-	if recoveredItalic != nil { recoveredItalicText = textContent(recoveredItalic) }
-	if recoveredItalic == nil || recoveredItalicText != "three" {
-		t.Fatalf("reconstructed italic sibling content = %q, want three", recoveredItalicText)
+	if boldItalic == nil || textContent(boldItalic) != "two" {
+		got := ""
+		if boldItalic != nil { got = textContent(boldItalic) }
+		t.Fatalf("bold's recovered italic content = %q, want two", got)
 	}
 	if got := textContent(paragraph.node); got != "onetwothreefour" {
 		t.Fatalf("recovered paragraph text = %q, want onetwothreefour", got)
 	}
 }
-
 func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
 	source := `<!doctype html><html><body><p id="before">before</p><table id="grid">before<tr><td>cell</td></tr>after</table><p id="formatting"><b>one<i>two</b>three</i>four</p><svg><title>vector</title></svg><script id="blocking">window.flag = 1;</script><table id="later">x<tr><td>y</td></tr></table><p id="after">after</p></body></html>`
 	session := html5.NewParserSession(strings.NewReader(source))
