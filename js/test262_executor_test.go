@@ -443,6 +443,16 @@ func TestExecuteTest262AsyncRejectsDuplicateDone(t *testing.T) {
 	}
 }
 
+func TestExecuteTest262AsyncRejectsDeferredDuplicateDone(t *testing.T) {
+	tc := readyTest262Case("language/async/deferred-duplicate-done.js",
+		`$DONE(); Promise.resolve().then(function() { $DONE(); });`,
+		test262Metadata{Flags: []string{"async"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{})
+	if got.Status != test262Failed || got.Reason != "async test called $DONE more than once" {
+		t.Fatalf("a second $DONE call in a later Promise job must fail: %#v", got)
+	}
+}
+
 func TestExecuteTest262AsyncReportsDoneError(t *testing.T) {
 	tc := readyTest262Case("language/async/done-error.js", `$DONE(new Error("async failure"));`, test262Metadata{Flags: []string{"async"}})
 	got := executeTest262Case(tc, test262ExecutionOptions{})
