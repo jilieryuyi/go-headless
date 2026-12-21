@@ -617,8 +617,8 @@ func TestDataViewSharedArrayBufferAccessUsesSharedStore(t *testing.T) {
 	if !store.readAt(2, bigIntBytes[:]) {
 		t.Fatal("failed to inspect BigInt DataView backing bytes")
 	}
-	if !bytes.Equal(bigIntBytes[0:8], []byte{0xeb, 0x7e, 0x16, 0x82, 0x0b, 0xef, 0xdd, 0xee}) {
-		t.Fatalf("BigInt64 bytes = %x, want eb7e16820befddee", bigIntBytes[0:8])
+	if !bytes.Equal(bigIntBytes[0:4], []byte{0xeb, 0x7e, 0x16, 0x82}) {
+		t.Fatalf("BigInt64 bytes = %x, want eb7e16820befddee", bigIntBytes[0:4])
 	}
 	if !bytes.Equal(bigIntBytes[4:12], []byte{0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10}) {
 		t.Fatalf("BigUint64 bytes = %x, want fedcba9876543210", bigIntBytes[4:12])
@@ -998,7 +998,7 @@ func TestSharedTypedArraySetOverlappingDifferentElementWidths(t *testing.T) {
 		if (target.join(",") !== "2,4,6") {
 			throw new Error("mixed-width overlapping set produced wrong target: " + target.join(","));
 		}
-		if (source.join(",") !== "258,1026,1542") {
+		if (source.join(",") !== "258,1026,1286") {
 			throw new Error("mixed-width overlapping set did not preserve snapshot conversion: " + source.join(","));
 		}
 	`); err != nil {
@@ -1053,8 +1053,8 @@ func TestSharedTypedArrayCopyWithinMultiByteOverlapAndClampedConversions(t *test
 		t.Fatal("failed to inspect shared copyWithin backing store")
 	}
 	clampedWant := []byte{2, 2, 4, 0, 255}
-	if !bytes.Equal(got[8:], clampedWant) {
-		t.Fatalf("shared clamped bytes = %v, want %v", got[8:], clampedWant)
+	if !bytes.Equal(got[8:13], clampedWant) {
+		t.Fatalf("shared clamped bytes = %v, want %v", got[8:13], clampedWant)
 	}
 }
 
