@@ -1713,11 +1713,18 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 
 func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 	script := newScriptTextNode(`
+		if (document.readyState !== "loading") throw new Error("initial readyState must be loading");
 		globalThis.lifecycle = [];
 		document.addEventListener("readystatechange", function() { lifecycle.push("document:" + document.readyState); });
-		document.addEventListener("DOMContentLoaded", function() { lifecycle.push("DOMContentLoaded:" + document.readyState); });
+		document.addEventListener("DOMContentLoaded", function() {
+			lifecycle.push("DOMContentLoaded:" + document.readyState);
+			queueMicrotask(function() { lifecycle.push("DOMContentLoaded:microtask"); });
+		});
 		window.addEventListener("readystatechange", function() { lifecycle.push("window:" + document.readyState); });
-		window.addEventListener("load", function() { lifecycle.push("load:" + document.readyState); });
+		window.addEventListener("load", function() {
+			if (lifecycle[lifecycle.length - 1] !== "DOMContentLoaded:microtask") throw new Error("DOMContentLoaded microtask was not checkpointed before load");
+			lifecycle.push("load:" + document.readyState);
+		});
 	`)
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: script}
 	script.Parent = body
@@ -1746,7 +1753,7 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read lifecycle sequence: %v", err) }
-	want := "document:interactive|DOMContentLoaded:interactive|window:complete|load:complete|complete"
+	want := "document:interactive|DOMContentLoaded:interactive|DOMContentLoaded:microtask|window:complete|load:complete|complete"
 	if got := value.(string); got != want {
 		t.Fatalf("lifecycle sequence = %q, want %q", got, want)
 	}
