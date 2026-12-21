@@ -12541,3 +12541,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Stage 1004 follow-up: add a colocated regression for bounded diagnostics when the configured host Promise-rejection callback repeatedly panics; verifies the final retained slot and dropped-error counter. Commit: `aceded85`.
 
 - [x] JS package compile regression: keep `Atomics.notify` aligned with the runtime-aware `notifyAt(..., r)` signature; remove the stale unused `unsafe` import from `builtin_typedarrays.go`; and keep `TypedArray.prototype.copyWithin` element counts in `int64` while converting byte-slice lengths back to `int`. Existing shared/multi-byte `copyWithin` regressions remain colocated in `js/builtin_typedarrays_test.go`. Fix: `dacf82a`; exact-head CI pending. Consumers pinned to older pseudo-versions must update to a commit containing these fixes.
+
+- [x] Stage JS TypedArray regression hardening: extend the existing shared multi-byte `copyWithin` test to cover clipping the requested copy count to the remaining target length, exercising the `int64` count-to-byte-length conversion boundary without creating another test file. Commit: `50fbe23`; CI pending.
