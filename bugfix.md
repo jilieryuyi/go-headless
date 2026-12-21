@@ -21,7 +21,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 | ID | Package / test | Log evidence | Status |
 | --- | --- | --- | --- |
-| BF-001 | root: `TestDOMEventListenerGetterExceptionsDoNotAbortDispatch` | Go nil-pointer panic at `page_pipeline_test.go:6657` while reading `getterExceptionDispatchResult` | Pending |
+| BF-001 | root: `TestDOMEventListenerGetterExceptionsDoNotAbortDispatch` | Go nil-pointer panic at `page_pipeline_test.go:6657` while reading `getterExceptionDispatchResult` | Test observation corrected; focused validation pending |
 | BF-002 | js: `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` | Combined assertion fails at `builtin_typedarrays_test.go:1537` | Pending |
 | BF-003 | js: `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` | Combined assertion fails at `builtin_typedarrays_test.go:1681` | Pending |
 | BF-004 | js: `TestSharedTypedArrayBulkOperations` | Assertion error at `typedarrays_test.go:948`, JS location `<eval>:35:34` | Pending |
@@ -33,10 +33,63 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 ### BF-001 — DOM event listener getter exception result
 
-- [ ] Reproduce and identify why `runtime.Get("getterExceptionDispatchResult")` is nil after `RunString` returns without an error.
-- [ ] Distinguish a test-observation problem from a dispatch implementation bug; retain checks that both throwing getters are reported and the following listener still runs.
-- [ ] Add a nil-safe, diagnostic assertion so a regression reports the missing JS result instead of panicking the Go test.
-- [ ] Run `go test . -run '^TestDOMEventListenerGetterExceptionsDoNotAbortDispatch$' -count=1 -v`.
+- [x] Remove the redundant global-property round trip and capture the completion value directly from `Runtime.RunString`; retain checks that both throwing getters are reported and the following listener still runs.
+- [x] The failure was a nil Go-side lookup of the test's global result, not evidence by itself that dispatch returned false; direct completion capture makes the assertion observable without panicking.
+- [ ] Run `go test . -run '^TestDOMEventListenerGetterExceptionsDoNotAbortDispatch
+
+### BF-002 — TypedArray Species Number/BigInt mismatch
+
+- [ ] Split the combined assertion into named map, filter, slice, subarray, and reverse-direction cases.
+- [ ] Identify which operation does not throw a JavaScript TypeError for Number/BigInt content-type mismatch.
+- [ ] Fix the shared Species creation/validation path or the specific bypass, and retain the complete regression coverage.
+- [ ] Run the focused test and relevant TypedArray tests.
+
+### BF-003 — SharedArrayBuffer public constructor and Atomics brands
+
+- [ ] Split constructor/instanceof/byteLength/toString, Atomics operations, SharedArrayBuffer slice, fake receiver checks, and ArrayBuffer-vs-SharedArrayBuffer brand checks.
+- [ ] Identify the first failing semantic assertion.
+- [ ] Fix the precise public constructor, slice, or brand-check path.
+- [ ] Run the focused test and related ArrayBuffer/Atomics tests.
+
+### BF-004 — Shared TypedArray bulk operations
+
+- [ ] Map JS source line 35 to the exact operation and expected/actual values.
+- [ ] Add operation-specific diagnostics without weakening assertions.
+- [ ] Fix shared backing-store behavior for the failing operation.
+- [ ] Run the focused test.
+
+### BF-005 — Shared TypedArray aliasing and copying algorithms
+
+- [ ] Split aliasing/copying checks into independently named assertions (including subarray/slice/set/copyWithin paths as present in the fixture).
+- [ ] Identify whether the failure is incorrect aliasing, incorrect snapshot behavior, or a byte-offset/length error.
+- [ ] Fix the smallest shared implementation path and preserve neighboring passing cases.
+- [ ] Run the focused test.
+
+### BF-006 — Shared TypedArray filter Species destination offset
+
+- [ ] Trace the Species result's buffer, byteOffset, byteLength, and element writes.
+- [ ] Ensure selected values are written through the returned TypedArray view, not its backing buffer at offset zero.
+- [ ] Add/retain a regression with a non-zero destination byte offset.
+- [ ] Run the focused test and adjacent map/slice Species offset tests.
+
+### BF-007 — TypedArray.set shared backing-store offset/width matrix
+
+- [ ] Identify the failing source/destination buffer-kind and element-width combination.
+- [ ] Verify source and destination byte offsets are applied exactly once in same-width and cross-width paths.
+- [ ] Fix the affected set path while preserving overlap and conversion semantics.
+- [ ] Run the focused test and related TypedArray.set tests.
+
+## Verification record
+
+| Date | Commit | Focused tests | Full suite / vet | CI |
+| --- | --- | --- | --- | --- |
+| 2026-12-21 | `90cbdb8` (BF-001 test observation correction) | Focused test pending | Full suite/vet pending | Exact-head CI pending |
+
+## Change log
+
+- 2026-12-21: Created the tracker from the complete `debug(4).log` failure inventory. Confirmed exactly seven failing tests. Existing passing DOM propagation tests are excluded from the open list.
+- 2026-12-21: BF-001 test now captures the dispatch completion directly from `RunString` instead of re-reading a global; commit `90cbdb8`. Validation remains pending.
+ -count=1 -v` and confirm both getter errors are reported.
 
 ### BF-002 — TypedArray Species Number/BigInt mismatch
 
