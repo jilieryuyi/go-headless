@@ -5255,6 +5255,46 @@ func TestPageOnRequestErrorBodiesAreIsolatedAcrossObservers(t *testing.T) {
 	_ = request.Body.Close()
 }
 
+// Stage 1064: superseding navigation during error dispatch stops later handlers and releases snapshots.
+func TestPageOnRequestErrorReentrantNavigationStopsDispatchAndClosesBodies(t *testing.T) {
+	closes := 0
+	newBody := func() io.ReadCloser {
+		return &pageCloseTrackingBody{
+			ReadCloser: io.NopCloser(bytes.NewBufferString("replayable body")),
+			onClose: func() { closes++ },
+		}
+	}
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/old"},
+		Body: newBody(),
+		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
+	}
+	page := &Page{navSeq: 21}
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(*http.Request, *http.Response) { panic("trigger error dispatch") },
+	}
+	firstCalls, secondCalls := 0, 0
+	page.onRequestError = []func(*http.Request, error){
+		func(snapshot *http.Request, _ error) {
+			firstCalls++
+			if snapshot.Body == request.Body { t.Error("error observer received source body") }
+			page.navMu.Lock()
+			page.navSeq++
+			page.navMu.Unlock()
+		},
+		func(*http.Request, error) { secondCalls++ },
+	}
+	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 21)
+	if firstCalls != 1 || secondCalls != 0 {
+		t.Errorf("error observer calls = (%d, %d), want (1, 0) after navigation is superseded", firstCalls, secondCalls)
+	}
+	if closes != 2 {
+		t.Errorf("closed independent readers = %d, want 2 (request and first error snapshot)", closes)
+	}
+	_ = request.Body.Close()
+}
+
 // Stage 1055: complete empty response headers must remain empty in OnRequest callbacks.
 func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 	baseURL, err := url.Parse("https://example.test/index.html")
