@@ -514,7 +514,7 @@ func (r *Runtime) typedArrayProto_every(call FunctionCall) Value {
 		}
 		for k := 0; k < ta.length; k++ {
 			if ta.isValidIntegerIndex(k) {
-				fc.Arguments[0] = ta.typedArray.get(ta.offset + k)
+				fc.Arguments[0] = ta._getIdx(k)
 			} else {
 				fc.Arguments[0] = _undefined
 			}
@@ -569,9 +569,15 @@ func (r *Runtime) typedArrayProto_filter(call FunctionCall) Value {
 		rawVal := make([]byte, ta.elemSize)
 		for k := 0; k < ta.length; k++ {
 			if ta.isValidIntegerIndex(k) {
-				fc.Arguments[0] = ta.typedArray.get(ta.offset + k)
+				fc.Arguments[0] = ta._getIdx(k)
 				i := (ta.offset + k) * ta.elemSize
-				copy(rawVal, ta.viewedArrayBuf.data[i:])
+				if ta.viewedArrayBuf.sharedData != nil {
+					if !ta.viewedArrayBuf.readBytes(i, rawVal) {
+						panic("TypedArray access out of bounds")
+					}
+				} else {
+					copy(rawVal, ta.viewedArrayBuf.data[i:i+ta.elemSize])
+				}
 			} else {
 				fc.Arguments[0] = _undefined
 				for i := range rawVal {
@@ -613,7 +619,7 @@ func (r *Runtime) typedArrayProto_find(call FunctionCall) Value {
 		for k := 0; k < ta.length; k++ {
 			var val Value
 			if ta.isValidIntegerIndex(k) {
-				val = ta.typedArray.get(ta.offset + k)
+				val = ta._getIdx(k)
 			}
 			fc.Arguments[0] = val
 			fc.Arguments[1] = intToValue(int64(k))
@@ -636,7 +642,7 @@ func (r *Runtime) typedArrayProto_findIndex(call FunctionCall) Value {
 		}
 		for k := 0; k < ta.length; k++ {
 			if ta.isValidIntegerIndex(k) {
-				fc.Arguments[0] = ta.typedArray.get(ta.offset + k)
+				fc.Arguments[0] = ta._getIdx(k)
 			} else {
 				fc.Arguments[0] = _undefined
 			}
@@ -661,7 +667,7 @@ func (r *Runtime) typedArrayProto_findLast(call FunctionCall) Value {
 		for k := ta.length - 1; k >= 0; k-- {
 			var val Value
 			if ta.isValidIntegerIndex(k) {
-				val = ta.typedArray.get(ta.offset + k)
+				val = ta._getIdx(k)
 			}
 			fc.Arguments[0] = val
 			fc.Arguments[1] = intToValue(int64(k))
@@ -684,7 +690,7 @@ func (r *Runtime) typedArrayProto_findLastIndex(call FunctionCall) Value {
 		}
 		for k := ta.length - 1; k >= 0; k-- {
 			if ta.isValidIntegerIndex(k) {
-				fc.Arguments[0] = ta.typedArray.get(ta.offset + k)
+				fc.Arguments[0] = ta._getIdx(k)
 			} else {
 				fc.Arguments[0] = _undefined
 			}
@@ -709,7 +715,7 @@ func (r *Runtime) typedArrayProto_forEach(call FunctionCall) Value {
 		for k := 0; k < ta.length; k++ {
 			var val Value
 			if ta.isValidIntegerIndex(k) {
-				val = ta.typedArray.get(ta.offset + k)
+				val = ta._getIdx(k)
 			}
 			fc.Arguments[0] = val
 			fc.Arguments[1] = intToValue(int64(k))
@@ -773,7 +779,7 @@ func (r *Runtime) typedArrayProto_at(call FunctionCall) Value {
 			return _undefined
 		}
 		if ta.viewedArrayBuf.ensureNotDetached(false) {
-			return ta.typedArray.get(ta.offset + int(idx))
+			return ta._getIdx(int(idx))
 		}
 		return _undefined
 	}
@@ -835,7 +841,7 @@ func (r *Runtime) typedArrayProto_join(call FunctionCall) Value {
 
 		var element0 Value
 		if ta.isValidIntegerIndex(0) {
-			element0 = ta.typedArray.get(ta.offset + 0)
+			element0 = ta._getIdx(0)
 		}
 		if element0 != nil && element0 != _undefined && element0 != _null {
 			buf.WriteString(element0.toString())
@@ -844,7 +850,7 @@ func (r *Runtime) typedArrayProto_join(call FunctionCall) Value {
 		for i := 1; i < l; i++ {
 			buf.WriteString(sep)
 			if ta.isValidIntegerIndex(i) {
-				element := ta.typedArray.get(ta.offset + i)
+				element := ta._getIdx(i)
 				if element != nil && element != _undefined && element != _null {
 					buf.WriteString(element.toString())
 				}
@@ -919,12 +925,12 @@ func (r *Runtime) typedArrayProto_map(call FunctionCall) Value {
 		dst := r.typedArraySpeciesCreate(ta, []Value{intToValue(int64(ta.length))})
 		for i := 0; i < ta.length; i++ {
 			if ta.isValidIntegerIndex(i) {
-				fc.Arguments[0] = ta.typedArray.get(ta.offset + i)
+				fc.Arguments[0] = ta._getIdx(i)
 			} else {
 				fc.Arguments[0] = _undefined
 			}
 			fc.Arguments[1] = intToValue(int64(i))
-			dst.typedArray.set(i, callbackFn(fc))
+			dst._putIdx(i, callbackFn(fc))
 		}
 		return dst.val
 	}
@@ -944,7 +950,7 @@ func (r *Runtime) typedArrayProto_reduce(call FunctionCall) Value {
 			fc.Arguments[0] = call.Argument(1)
 		} else {
 			if ta.length > 0 {
-				fc.Arguments[0] = ta.typedArray.get(ta.offset + 0)
+				fc.Arguments[0] = ta._getIdx(0)
 				k = 1
 			}
 		}
@@ -953,7 +959,7 @@ func (r *Runtime) typedArrayProto_reduce(call FunctionCall) Value {
 		}
 		for ; k < ta.length; k++ {
 			if ta.isValidIntegerIndex(k) {
-				fc.Arguments[1] = ta.typedArray.get(ta.offset + k)
+				fc.Arguments[1] = ta._getIdx(k)
 			} else {
 				fc.Arguments[1] = _undefined
 			}
@@ -979,7 +985,7 @@ func (r *Runtime) typedArrayProto_reduceRight(call FunctionCall) Value {
 			fc.Arguments[0] = call.Argument(1)
 		} else {
 			if k >= 0 {
-				fc.Arguments[0] = ta.typedArray.get(ta.offset + k)
+				fc.Arguments[0] = ta._getIdx(k)
 				k--
 			}
 		}
@@ -988,7 +994,7 @@ func (r *Runtime) typedArrayProto_reduceRight(call FunctionCall) Value {
 		}
 		for ; k >= 0; k-- {
 			if ta.isValidIntegerIndex(k) {
-				fc.Arguments[1] = ta.typedArray.get(ta.offset + k)
+				fc.Arguments[1] = ta._getIdx(k)
 			} else {
 				fc.Arguments[1] = _undefined
 			}
@@ -1161,7 +1167,7 @@ func (r *Runtime) typedArrayProto_some(call FunctionCall) Value {
 		}
 		for k := 0; k < ta.length; k++ {
 			if ta.isValidIntegerIndex(k) {
-				fc.Arguments[0] = ta.typedArray.get(ta.offset + k)
+				fc.Arguments[0] = ta._getIdx(k)
 			} else {
 				fc.Arguments[0] = _undefined
 			}
@@ -1224,7 +1230,7 @@ func (r *Runtime) typedArrayProto_toLocaleString(call FunctionCall) Value {
 			if i > 0 {
 				buf.WriteRune(',')
 			}
-			item := ta.typedArray.get(ta.offset + i)
+			item := ta._getIdx(i)
 			r.writeItemLocaleString(item, &buf)
 		}
 		return buf.String()
@@ -1284,9 +1290,9 @@ func (r *Runtime) typedArrayProto_with(call FunctionCall) Value {
 		if k == actualIndex {
 			fromValue = numericValue
 		} else {
-			fromValue = ta.typedArray.get(ta.offset + k)
+			fromValue = ta._getIdx(k)
 		}
-		a.typedArray.set(ta.offset+k, fromValue)
+		a._putIdx(k, fromValue)
 	}
 	return a.val
 }
@@ -1304,7 +1310,7 @@ func (r *Runtime) typedArrayProto_toReversed(call FunctionCall) Value {
 
 	for k := 0; k < length; k++ {
 		from := length - k - 1
-		fromValue := ta.typedArray.get(ta.offset + from)
+		fromValue := ta._getIdx(from)
 		a.typedArray.set(ta.offset+k, fromValue)
 	}
 
