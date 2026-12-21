@@ -1342,9 +1342,13 @@ func (r *Runtime) typedArrayProto_toSorted(call FunctionCall) Value {
 
 	a := r.typedArrayCreate(ta.defaultCtor, intToValue(int64(length)))
 	if ta.viewedArrayBuf.sharedData != nil {
-		for i := 0; i < length; i++ { a._putIdx(i, ta._getIdx(i)) }
-	} else {
-		copy(a.viewedArrayBuf.data, ta.viewedArrayBuf.data)
+		for i := 0; i < length; i++ {
+			a._putIdx(i, ta._getIdx(i))
+		}
+	} else if length > 0 {
+		sourceOffset := ta.offset * ta.elemSize
+		byteLength := length * ta.elemSize
+		copy(a.viewedArrayBuf.data, ta.viewedArrayBuf.data[sourceOffset:sourceOffset+byteLength])
 	}
 
 	ctx := typedArraySortCtx{
