@@ -1533,7 +1533,7 @@ func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
 	result, err := vm.RunString(`
 		(() => {
 			const bytes = new Uint8Array(atomicBacking);
-			if (Atomics.isLockFree(4) !== true || Atomics.isLockFree(3) !== false) return false;
+			if (Atomics.isLockFree(4) !== true || Atomics.isLockFree(3) !== false || Atomics.isLockFree(1) !== false || Atomics.isLockFree(2) !== false || Atomics.isLockFree(8) !== false) return false;
 			if (Atomics.store(bytes, 0, 255) !== 255 || Atomics.load(bytes, 0) !== 255) return false;
 			if (Atomics.add(bytes, 0, 2) !== 255 || Atomics.load(bytes, 0) !== 1) return false;
 			if (Atomics.sub(bytes, 0, 3) !== 1 || Atomics.load(bytes, 0) !== 254) return false;
@@ -1574,7 +1574,7 @@ func TestAtomicsRejectsUnsupportedTypedArraysAndSupportsOrdinaryIntegerViews(t *
 			let ordinarySupported = false;
 			try { Atomics.load(new Float32Array(sharedAtomicBuffer), 0); } catch (e) { floatRejected = e instanceof TypeError; }
 			const ordinary = new Int32Array(ordinaryAtomicBuffer);
-			ordinarySupported = Atomics.store(ordinary, 0, 10) === 10 && Atomics.add(ordinary, 0, 2) === 10 && Atomics.load(ordinary, 0) === 12;
+			ordinarySupported = Atomics.store(ordinary, 0, 10) === 10 && Atomics.add(ordinary, 0, 2) === 10 && Atomics.load(ordinary, 0) === 12 && Atomics.compareExchange(ordinary, 0, 12, 19) === 12 && Atomics.exchange(ordinary, 0, 20) === 19 && Atomics.load(ordinary, 0) === 20;
 			return floatRejected && ordinarySupported;
 		})()
 	`)
