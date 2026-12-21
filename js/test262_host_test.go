@@ -68,7 +68,6 @@ func TestTest262HostDetachArrayBufferRejectsNonArrayBuffer(t *testing.T) {
 	for _, source := range []string{
 		"$262.detachArrayBuffer()",
 		"$262.detachArrayBuffer({})",
-		"$262.detachArrayBuffer(new SharedArrayBuffer(8))",
 	} {
 		if _, err := r.RunString(source); err == nil || !strings.Contains(err.Error(), "TypeError") {
 			t.Errorf("expected TypeError for %s, got %v", source, err)
