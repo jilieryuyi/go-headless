@@ -293,3 +293,18 @@ Regression test commit: `7b91c843d12491cdf50103c0fe180e65ac105ed3`.
 
 Implementation commits: `9dccfe8b6c3e6af2986109a8d85f06cb23afe3f2`, `4caee98f4a57727a703b243fafe10f6cd661e383`.
 Regression test commit: `715b44ea851430e9f03b4b870a20138d1c1e81cf`.
+
+
+### 1006.7c follow-up — passive listener cancellation (2026-12-21)
+
+- [x] Parse the `passive` option on object-form listener options.
+- [x] Suppress `preventDefault()` effects while a passive listener is executing.
+- [x] Respect `cancelable: false` for event-like objects dispatched through the shared target.
+- [x] Restore the event's original `preventDefault` method after each listener callback.
+- [x] Add regression tests for passive and non-cancelable event behavior in `page_pipeline_test.go`.
+- [ ] Add AbortSignal integration and cleanup on target/page teardown.
+- [ ] Implement standard Event construction/readonly state and DOM capture/target/bubble traversal.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
+
+Implementation commit: `0957abfe155fa2388b3247a473e2264612cc4aa2`.
+Regression test commit: `54286d19d28779b5d1e00edd6b9be7254a686073`.
