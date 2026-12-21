@@ -11685,7 +11685,10 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
 - [x] Make stylesheet fetch and HTTP-status failures abort the uncommitted navigation candidate with an observable error.
 - [x] Add relative URL, redirect, failed response, cascade-order, and shared navigation-budget regressions to the existing page pipeline test file.
 - [ ] Verify CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
-- [ ] Add media/disabled/alternate stylesheet semantics and CSS `@import` loading incrementally.
+- [x] Skip disabled and alternate stylesheets during discovery.
+- [x] Apply basic media-type filtering for `all` and `screen`, including comma-separated alternatives; ignore `print`-only links.
+- [ ] Evaluate media feature queries when a viewport/media model exists.
+- [ ] Add CSS `@import` fetching with recursion/cycle protection and shared navigation budget.
 
 
 
@@ -11718,3 +11721,13 @@ Regression: `5a8627380707774219889da72aa6276fb4749222`.
 
 Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
 Implementation head before this roadmap update: `4e22a8af10ae76cd5f471f18f9049db4b05786d6`.
+
+
+### Stage 968 progress — stylesheet activation filtering
+
+- [x] Exclude `disabled` stylesheet links from resource discovery.
+- [x] Exclude alternate stylesheets until a selected-style-set API exists.
+- [x] Apply basic media-type matching for `all` and `screen`; ignore print-only and unknown feature-query conditions rather than guessing.
+- [x] Add a colocated discovery regression covering disabled, alternate, print, screen, and comma-separated media values.
+- [ ] Add viewport-aware media feature evaluation and CSS `@import` loading.
+- [ ] Verify exact-head CI and run race/vet/CGO-disabled validation.
