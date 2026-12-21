@@ -1862,10 +1862,9 @@ func TestLayoutSignedMarginsCollapseAcrossMultipleEmptyBlocksBetweenBFCs(t *test
 	}
 }
 
-
 func TestLayoutEmptyBlockPaddingStopsMarginCollapseBetweenBFCs(t *testing.T) {
 	tests := []struct {
-		name string
+		name           string
 		separatorStyle string
 	}{
 		{name: "top padding", separatorStyle: "padding-top: 1px;"},
