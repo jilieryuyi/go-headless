@@ -631,3 +631,16 @@ func TestExecuteTest262RuntimeNegativeDoesNotPassOnHarnessFailure(t *testing.T) 
 		t.Fatalf("harness failure must not satisfy a runtime negative: %#v", got)
 	}
 }
+
+func TestExecuteTest262RawIgnoresCallerBaseline(t *testing.T) {
+	tc := readyTest262Case("language/raw-caller-baseline.js",
+		`if (typeof assert !== "undefined" || typeof Test262Error !== "undefined") throw new Error("raw baseline leaked");`,
+		test262Metadata{Flags: []string{"raw"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"assert.js": `throw new Error("assert baseline must not run");`,
+		"sta.js":    `throw new Error("sta baseline must not run");`,
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("raw case must not execute caller baseline: %#v", got)
+	}
+}
