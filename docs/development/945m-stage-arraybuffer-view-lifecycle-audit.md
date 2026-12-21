@@ -191,3 +191,13 @@ Regression-test commit: `36a8ba24f0f662d45ed87583a711c8fc8750fd3f`.
 - [ ] Confirm latest-head Actions completion across supported operating systems.
 
 Regression-test commit: `c21754e73af6bd9b0c08aef7a3348931c5dbff6c`.
+
+### Stage 945n follow-up — shared DataView multi-byte concurrency
+
+- [x] Audit DataView integer, floating-point, and BigInt accessors: multi-byte operations route through bounded `readBytes`/`writeBytes` calls.
+- [x] Add a cross-Runtime regression test that races 64-bit DataView writes and reads against the same shared store and rejects torn values.
+- [x] Keep the test with the existing TypedArray/DataView builtin test module.
+- [ ] Run focused DataView tests, full CGO-disabled suite, race, and vet; resolve failures.
+- [ ] Confirm latest-head Actions completion across supported operating systems.
+
+Regression-test commit: `0412cdfda19ca9053ce67936db2c9aefdb75f28f`.
