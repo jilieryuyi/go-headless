@@ -9002,3 +9002,13 @@ Regression test commit: `3647606622b38154ff864158ae69ffba902fa3e0`.
 Implementation commit: `8c2a5a3b9e780a707c637f065da44c6891a6ee88`.
 Regression test commit: `039c8255280988620e64301ab1bdb39c0466558b`.
 
+### Stage 945m follow-up — ExportTo detached-view isolation
+
+- [x] Guard TypedArray `ExportTo([]byte)` so a detached view cannot expose its retained backing slice.
+- [x] Guard DataView `ExportTo([]byte)` for the same detached backing-store lifecycle.
+- [x] Add `TestDetachedViewExportToBytesDoesNotExposeBackingBytes` to the existing `js/typedarrays_test.go`, covering both view kinds with non-zero offsets.
+- [ ] Run focused/full tests, race, vet, and verify exact-head CI; keep the stage open until these checks complete.
+
+Implementation commit: `a375ecbdd3d7cf87cf004b2d1f3f8b1823e3396a`.
+Regression test commit: `20a658a67967d29a8d4cd3c1ecd2feb3eaa29472`.
+
