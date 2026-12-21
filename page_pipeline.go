@@ -445,6 +445,7 @@ type navigationCandidate struct {
 	resources ResourceDiscovery
 	budget *ResourceBudget
 	loadedResources []*ResourceResponse
+	resourceErrors []error
 	stylesheets []*StylesheetModel
 	scripts []ScriptExecution
 }
