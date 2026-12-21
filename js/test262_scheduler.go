@@ -35,6 +35,9 @@ func scheduleTest262Case(id, source string, options test262ScheduleOptions) (tes
 	if strings.TrimSpace(id) == "" {
 		return test262ScheduledCase{}, fmt.Errorf("Test262 case ID must not be empty")
 	}
+	if id != strings.TrimSpace(id) {
+		return test262ScheduledCase{}, fmt.Errorf("Test262 case ID %q must not have leading or trailing whitespace", id)
+	}
 	metadata, body, err := parseTest262Frontmatter(source)
 	if err != nil {
 		return test262ScheduledCase{}, fmt.Errorf("Test262 case %q: %w", id, err)
