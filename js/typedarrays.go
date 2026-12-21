@@ -1186,6 +1186,12 @@ func (a *typedArrayObject) exportToArrayOrSlice(dst reflect.Value, typ reflect.T
 }
 
 func (a *typedArrayObject) export(_ *objectExportCtx) interface{} {
+	// A detached ArrayBuffer invalidates every view. The typedArray field may
+	// still retain a Go slice referencing the former backing bytes, so never
+	// export that slice after detachment.
+	if !a.viewedArrayBuf.ensureNotDetached(false) {
+		return a.typedArray.export(0, 0)
+	}
 	if a.viewedArrayBuf.sharedData == nil {
 		return a.typedArray.export(a.offset, a.length)
 	}
