@@ -2754,3 +2754,92 @@ func TestBrowserEventLoopBoundsPromiseRejectionDiagnostics(t *testing.T) {
 		t.Fatalf("pending rejections after checkpoint = %d, want 0", got)
 	}
 }
+
+
+func TestPageRuntimeOwnerSerializesRequests(t *testing.T) {
+	owner, err := newPageRuntimeOwner(context.Background(), func(runtime *goja.Runtime) error {
+		return runtime.Set("counter", 0)
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	for i := 0; i < 3; i++ {
+		if _, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+			_, err := runtime.RunString("counter++")
+			return nil, err
+		}); err != nil {
+			t.Fatalf("increment counter: %v", err)
+		}
+	}
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		return runtime.Get("counter").Export(), nil
+	})
+	if err != nil {
+		t.Fatalf("read counter: %v", err)
+	}
+	if got, want := value, int64(3); got != want {
+		t.Fatalf("counter = %#v, want %d", got, want)
+	}
+}
+
+func TestPageRuntimeOwnerDrainsAsyncJobsAfterWake(t *testing.T) {
+	completed := make(chan struct{})
+	owner, err := newPageRuntimeOwner(context.Background(), func(runtime *goja.Runtime) error {
+		loop := &browserEventLoop{}
+		if err := installBrowserEventLoopBindings(runtime, loop); err != nil {
+			return err
+		}
+		return runtime.Set("hostDone", func() {
+			select {
+			case <-completed:
+			default:
+				close(completed)
+			}
+		})
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	_, err = owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		_, err := runtime.RunString(`
+			Atomics.waitAsync(
+				new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5
+			).value.then(function () { hostDone(); });
+		`)
+		return nil, err
+	})
+	if err != nil {
+		t.Fatalf("schedule async Runtime completion: %v", err)
+	}
+
+	select {
+	case <-completed:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not drain async jobs after notifier wake")
+	}
+}
+
+func TestPageRuntimeOwnerRejectsCancelledRequestsAndCloses(t *testing.T) {
+	owner, err := newPageRuntimeOwner(context.Background(), nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := owner.do(ctx, func(*goja.Runtime) (any, error) {
+		t.Fatal("cancelled request callback must not execute")
+		return nil, nil
+	}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled request error = %v, want context.Canceled", err)
+	}
+	owner.close()
+	if _, err := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+		return nil, nil
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("request after close error = %v, want owner-closed error", err)
+	}
+}
