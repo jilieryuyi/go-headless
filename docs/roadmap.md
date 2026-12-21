@@ -12475,5 +12475,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Preserve parser/defer order and async completion order; reuse existing cancellation, budget, bounded concurrency, and Runtime-owner shutdown mechanisms.
 - [x] Add deterministic colocated regression coverage in page_pipeline_test.go.
 - [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI; stress cancellation and shutdown; fix failures and continue.
-- Implementation commits: `64259cc` and `d9dacf1`; exact-head push workflow [50760959667](https://github.com/jilieryuyi/go-headless/actions/runs/50760959667) is queued.
+- Implementation commits: `64259cc`, `d9dacf1`, and `fe0de9b` (drain already-delivered async results before advancing the required script sequence); exact-head push workflow [50761105568](https://github.com/jilieryuyi/go-headless/actions/runs/50761105568) is queued.
 - Detailed record: [1007-stage-async-completion-pumping-during-blocking-waits.md](development/1007-stage-async-completion-pumping-during-blocking-waits.md).
