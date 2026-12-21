@@ -10664,3 +10664,13 @@ Test: d00f943f8cd77c0ad06f40993a1596d42b42b353. CI remains non-blocking.
 - [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
 
 Test: 208535d7bb8a9f8d44db67397f0882313444d897. CI remains non-blocking.
+
+## Stage 900 — Missing harness for parse negatives
+
+**Status: regression committed; CI pending.**
+
+- [x] Verify a missing include returns UNSUPPORTED even when the test source has a matching parse error.
+- [x] Reuse js/test262_executor_test.go; implementation unchanged.
+- [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
+
+Test: bec55d2fa5ef3a80f7d70ba40e58bfc7ac5210da. CI remains non-blocking.
