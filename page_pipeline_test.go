@@ -1077,3 +1077,39 @@ func TestNavigateDeduplicatesCSSImportsWithDifferentFragments(t *testing.T) {
 		t.Fatalf("expanded CSS rule count = %d, want 2 (both import positions retained)", got)
 	}
 }
+
+// TestNavigateKeepsActiveDocumentWhenNextStylesheetFails verifies a failed
+// candidate navigation does not replace the previously committed document.
+func TestNavigateKeepsActiveDocumentWhenNextStylesheetFails(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/good":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<html><body><p id="stable">active page</p></body></html>`))
+		case "/bad":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<html><head><link rel="stylesheet" href="/broken.css"></head><body><p id="candidate">not committed</p></body></html>`))
+		case "/broken.css":
+			http.Error(w, "stylesheet unavailable", http.StatusServiceUnavailable)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "css-failure-transaction-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/good"); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	previous := page.Document()
+	if previous == nil { t.Fatal("initial navigation did not commit a document") }
+	if err := page.Navigate(context.Background(), server.URL+"/bad"); err == nil {
+		t.Fatal("second navigation succeeded despite stylesheet HTTP 503")
+	}
+	if got := page.Document(); got != previous {
+		t.Fatal("failed stylesheet navigation replaced the previously committed document")
+	}
+	if _, err := page.Document().QuerySelector("#stable"); err != nil {
+		t.Fatalf("previous document is no longer queryable: %v", err)
+	}
+}
