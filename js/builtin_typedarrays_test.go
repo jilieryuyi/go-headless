@@ -2300,21 +2300,22 @@ func TestAtomicsWaitAsyncTimeout(t *testing.T) {
 }
 
 func TestAtomicsWaitAsyncNotifyCountWakesWaitersInOrder(t *testing.T) {
-	store, err := newSharedByteStore(4)
+	store, err := newSharedByteStore(8)
 	if err != nil { t.Fatal(err) }
-	makeWaiter := func(bufferName, resultName string) (*Runtime, chan struct{}) {
+	makeWaiter := func(bufferName, resultName, byteOffset string) (*Runtime, chan struct{}) {
 		vm := New()
 		buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
 		buf.sharedData = store
 		if err := vm.Set(bufferName, buf); err != nil { t.Fatal(err) }
 		notifier := make(chan struct{}, 2)
 		vm.SetJobQueueNotifier(func() { notifier <- struct{}{} })
-		script := "const outcome = Atomics.waitAsync(new Int32Array(" + bufferName + "), 0, 0); outcome.value.then(value => { globalThis." + resultName + " = value; });"
+		script := "const outcome = Atomics.waitAsync(new Int32Array(" + bufferName + ", " + byteOffset + "), 0, 0); outcome.value.then(value => { globalThis." + resultName + " = value; });"
 		if _, err := vm.RunString(script); err != nil { t.Fatal(err) }
 		return vm, notifier
 	}
-	firstVM, firstNotifier := makeWaiter("firstWaitAsyncBuffer", "firstWaitAsyncResult")
-	secondVM, secondNotifier := makeWaiter("secondWaitAsyncBuffer", "secondWaitAsyncResult")
+	firstVM, firstNotifier := makeWaiter("firstWaitAsyncBuffer", "firstWaitAsyncResult", "0")
+	secondVM, secondNotifier := makeWaiter("secondWaitAsyncBuffer", "secondWaitAsyncResult", "0")
+	otherOffsetVM, otherOffsetNotifier := makeWaiter("otherOffsetWaitAsyncBuffer", "otherOffsetWaitAsyncResult", "4")
 	notifyVM := New()
 	notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
 	notifyBuffer.sharedData = store
@@ -2332,6 +2333,11 @@ func TestAtomicsWaitAsyncNotifyCountWakesWaitersInOrder(t *testing.T) {
 		t.Fatal("notify count 1 woke more than one waiter")
 	default:
 	}
+	select {
+	case <-otherOffsetNotifier:
+		t.Fatal("notify at byte offset zero woke a waiter at byte offset four")
+	default:
+	}
 	firstVM.RunJobs()
 	firstResult, err := firstVM.RunString(`globalThis.firstWaitAsyncResult`)
 	if err != nil { t.Fatal(err) }
@@ -2339,6 +2345,9 @@ func TestAtomicsWaitAsyncNotifyCountWakesWaitersInOrder(t *testing.T) {
 	secondPending, err := secondVM.RunString(`globalThis.secondWaitAsyncResult`)
 	if err != nil { t.Fatal(err) }
 	if secondPending != _undefined { t.Fatalf("second waiter resolved early to %v", secondPending) }
+	otherOffsetPending, err := otherOffsetVM.RunString(`globalThis.otherOffsetWaitAsyncResult`)
+	if err != nil { t.Fatal(err) }
+	if otherOffsetPending != _undefined { t.Fatalf("other-offset waiter resolved early to %v", otherOffsetPending) }
 
 	result, err = notifyVM.RunString(`Atomics.notify(new Int32Array(notifyWaitAsyncBuffer), 0, 1)`)
 	if err != nil { t.Fatal(err) }
@@ -2351,6 +2360,18 @@ func TestAtomicsWaitAsyncNotifyCountWakesWaitersInOrder(t *testing.T) {
 	secondResult, err := secondVM.RunString(`globalThis.secondWaitAsyncResult`)
 	if err != nil { t.Fatal(err) }
 	if secondResult.String() != "ok" { t.Fatalf("second waiter resolved to %q", secondResult) }
+
+	result, err = notifyVM.RunString(`Atomics.notify(new Int32Array(notifyWaitAsyncBuffer, 4), 0, 1)`)
+	if err != nil { t.Fatal(err) }
+	if result.ToInteger() != 1 { t.Fatalf("other-offset notify returned %v, want 1", result) }
+	select {
+	case <-otherOffsetNotifier:
+	case <-time.After(time.Second): t.Fatal("other-offset waiter was not woken")
+	}
+	otherOffsetVM.RunJobs()
+	otherOffsetResult, err := otherOffsetVM.RunString(`globalThis.otherOffsetWaitAsyncResult`)
+	if err != nil { t.Fatal(err) }
+	if otherOffsetResult.String() != "ok" { t.Fatalf("other-offset waiter resolved to %q", otherOffsetResult) }
 }
 
 func TestAtomicsWaitAsyncTimeoutCoercionAndOrdinaryBuffer(t *testing.T) {
