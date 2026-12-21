@@ -267,3 +267,15 @@ Regression commit: `c16d72894823a9ab889285d670a4052f9c505ee8`.
 - [x] Keep individual image HTTP/fetch failures non-fatal to document commit and expose them through `Page.ResourceErrors()`.
 - [x] Add an integration test covering successful image retention and a missing image.
 - [ ] Add responsive image selection, CSS `url()` discovery, decoding, and paint integration in later stages.
+
+
+## Progress update — stylesheet media-type modifiers
+
+- [x] Parse the supported `only` and `not` media-type modifiers.
+- [x] Match comma-separated media lists when at least one supported clause applies.
+- [x] Keep feature-query clauses inactive until viewport-aware evaluation exists.
+- [x] Add regression cases for `only screen`, `not print`, `not screen`, `not all`, media lists, and feature queries.
+- [ ] Implement viewport-aware feature-query evaluation as a separate follow-up.
+
+Implementation commit: `1d17ea08f9204ad2a31f17f0a84917655ddab64d`.
+Test commit: `5c5d469afe4dbae13807d861ada788e66571cb0f`.
