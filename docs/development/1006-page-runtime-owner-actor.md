@@ -641,3 +641,13 @@ Regression test commit: `7a21d5cfc020290c18290b18466648e90d9ddda6`.
 - [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
 
 Regression test commit: `7cb58ea981974cc3927417a0839c5120d57f8262`.
+
+### 1006.7e follow-up — already-aborted and duplicate-signal registration (2026-12-21)
+
+- [x] Verify an already-aborted signal prevents listener registration.
+- [x] Verify duplicate callback + capture registration is ignored and retains the first registration's signal.
+- [x] Verify aborting the ignored second signal does not remove the listener, while aborting the original signal does.
+- [x] Keep both AbortSignal regression scenarios in `page_pipeline_test.go`.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI; fix failures and continue.
+
+Regression test commit: `aa688f505ee3a94dbc3e6f9f994651b092a0ec1a`.
