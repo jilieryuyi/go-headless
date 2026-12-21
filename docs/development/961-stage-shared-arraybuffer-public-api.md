@@ -22,7 +22,7 @@
 
 The current public object is represented by the existing internal arrayBufferObject with a non-nil sharedByteStore. This preserves existing TypedArray/DataView storage paths while keeping SharedArrayBuffer prototype identity separate from ArrayBuffer. The shared-store pointer is the internal brand used at the Atomics boundary; script-created objects that merely inherit SharedArrayBuffer.prototype do not acquire that brand.
 
-The current API is intentionally bounded: no growable buffers or blocking Atomics.wait-family operations are claimed.
+The current API is intentionally bounded: no growable buffers or Atomics.waitAsync support is claimed.
 
 
 The synchronous wait path blocks only the calling Go goroutine. It does not hold the shared-store mutex while waiting, so another Runtime can notify it. waitAsync remains deliberately separate because it must integrate with the Runtime promise/job queue rather than block.
