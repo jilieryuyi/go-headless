@@ -6716,6 +6716,7 @@ func TestIsRecoverableClassicScriptFailureSeparatesScriptAndNavigationErrors(t *
 		{name: "runtime owner closed", err: errPageRuntimeOwnerClosed, want: false},
 		{name: "runtime owner stale generation", err: errPageRuntimeOwnerStaleGeneration, want: false},
 		{name: "runtime completion queue full", err: errPageRuntimeOwnerCompletionQueueFull, want: false},
+		{name: "runtime completion ID sequence exhausted", err: errPageRuntimeOwnerCompletionSequenceExhausted, want: false},
 		{name: "invalid runtime completion", err: errPageRuntimeOwnerInvalidCompletion, want: false},
 		{name: "resource budget", err: fmt.Errorf("%w: aggregate limit", errResourceBudgetExceeded), want: false},
 		{name: "source budget", err: fmt.Errorf("%w: source limit", errScriptSourceBudgetExceeded), want: false},
