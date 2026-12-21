@@ -10728,3 +10728,14 @@ Test commit: a866792cc48eba102c596eed8c5b61f92a7fcf7f. Stage 903 CI was queued a
 - [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
 
 Implementation: 9510437ef45611f82e47125fa72c98b3ff357e7f; regression: 839d38c0362223a0abfa7ac5636faff366a24ea3.
+
+## Stage 906 — Canonical Test262 case identifiers
+
+**Status: implementation and colocated regression tests committed; CI pending.**
+
+- [x] Reject IDs with leading or trailing whitespace instead of retaining a non-canonical identifier that can mismatch skip maps and report keys.
+- [x] Preserve the existing empty-ID validation.
+- [x] Add regression cases to js/test262_scheduler_test.go; no new test file.
+- [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
+
+Implementation: 836fa465e5c633511d28a6279da027734fa65a29; tests: 0dc285cee947ff8a5c682250c5926cc5a2735435.
