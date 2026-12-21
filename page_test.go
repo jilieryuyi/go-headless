@@ -5726,3 +5726,22 @@ func TestCloneCertificateSnapshotSyntheticNames(t *testing.T) {
 		}
 	}
 }
+
+// Stage 1075: mutable distinguished-name attributes must be independent.
+func TestCloneCertificateSnapshotSyntheticNameAttributes(t *testing.T) {
+	source := &x509.Certificate{Subject: pkix.Name{
+		Names: []pkix.AttributeTypeAndValue{{Type: asn1.ObjectIdentifier{1, 2, 3}, Value: []byte{4, 5}}},
+		ExtraNames: []pkix.AttributeTypeAndValue{{Type: asn1.ObjectIdentifier{1, 2, 4}, Value: asn1.ObjectIdentifier{1, 2, 5}}},
+	}}
+	first := cloneCertificateSnapshot(source)
+	second := cloneCertificateSnapshot(source)
+	first.Subject.Names[0].Type[0] = 9
+	first.Subject.Names[0].Value.([]byte)[0] = 9
+	first.Subject.ExtraNames[0].Value.(asn1.ObjectIdentifier)[0] = 9
+	for _, cert := range []*x509.Certificate{source, second} {
+		if cert.Subject.Names[0].Type[0] != 1 || cert.Subject.Names[0].Value.([]byte)[0] != 4 ||
+			cert.Subject.ExtraNames[0].Value.(asn1.ObjectIdentifier)[0] != 1 {
+			t.Fatal("synthetic certificate name attributes alias another snapshot")
+		}
+	}
+}
