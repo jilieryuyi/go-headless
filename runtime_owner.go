@@ -109,8 +109,9 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 	for {
 		select {
 		case completion := <-o.completions:
-			// Recheck generation immediately before touching the Runtime.
-			if completion.generation != o.generation {
+			// Recheck both realm identity and shutdown immediately before
+			// touching the Runtime. A queued result must never outlive its owner.
+			if completion.generation != o.generation || isClosed(o.stop) || isClosed(ctx.Done()) {
 				continue
 			}
 			if _, duplicate := appliedCompletions[completion.id]; duplicate {
@@ -118,9 +119,26 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 			}
 			appliedCompletions[completion.id] = struct{}{}
 			if completion.apply != nil {
+				completionCtx, cancelCompletion := context.WithTimeout(ctx, scriptExecutionLimit)
+				completionFinished := make(chan struct{})
+				completionWatcherFinished := make(chan struct{})
+				go func() {
+					defer close(completionWatcherFinished)
+					select {
+					case <-completionCtx.Done():
+						runtime.Interrupt(completionCtx.Err())
+					case <-o.stop:
+						runtime.Interrupt(errPageRuntimeOwnerClosed)
+					case <-completionFinished:
+					}
+				}()
 				o.executing.Store(true)
 				completion.apply(runtime, completion.data, completion.err)
 				o.executing.Store(false)
+				close(completionFinished)
+				<-completionWatcherFinished
+				cancelCompletion()
+				runtime.ClearInterrupt()
 				if o.wakeHandler != nil {
 					o.wakeHandler(runtime)
 				} else {
