@@ -12064,6 +12064,19 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 991 — Candidate-owned parser checkpoint handler
+**Status: HANDLER AND REGRESSION TESTS COMMITTED; NAVIGATE INTEGRATION PENDING**
+
+- [x] Prepare preceding external stylesheets using the navigation candidate's shared resource fetcher and byte budget.
+- [x] Expand CSS imports and preserve redirect/status/request-observer behavior.
+- [x] Prepare preceding inline style blocks with viewport media filtering.
+- [x] Fetch external parser-blocking classic script source through the existing bounded script loader.
+- [x] Execute only after dependencies are ready, reusing the persistent JS realm and live Document.
+- [x] Add colocated tests for dependency order and stylesheet failure preventing script execution.
+- [ ] Wire the handler into `Page.Navigate` via `ResumableHTMLDocumentParser` and `runParserBlockingScriptSession`.
+- [ ] Avoid duplicate CSS and parser-blocking script work while retaining async/defer behavior and custom parser fallback.
+- Detailed record: [991-stage-candidate-parser-checkpoint-handler.md](development/991-stage-candidate-parser-checkpoint-handler.md).
+
 ### Stage 990 — Persistent JavaScript realm for parser pauses
 **Status: PERSISTENT REALM FOUNDATION AND REGRESSIONS COMMITTED; NAVIGATION HANDLER PENDING**
 
