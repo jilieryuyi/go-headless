@@ -745,3 +745,63 @@ func TestTypedArraySharedArrayBufferCallbackAndCopyMethods(t *testing.T) {
 		t.Fatalf("shared callback final bytes = %v, want [2 4 7 7]", got)
 	}
 }
+
+
+func TestSharedDataViewConcurrentMultiByteAccessIsAtomic(t *testing.T) {
+	store, err := newSharedByteStore(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeView := func() (*Runtime, error) {
+		vm := New()
+		buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+		buf.sharedData = store
+		view := vm.newDataView([]Value{buf.val}, vm.getDataView())
+		if err := vm.Set("sharedView", view); err != nil {
+			return nil, err
+		}
+		return vm, nil
+	}
+	writer, err := makeView()
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader, err := makeView()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		<-start
+		if _, err := writer.RunString(`
+			for (let i = 0; i < 10000; i++) {
+				sharedView.setBigUint64(0,
+					i % 2 === 0 ? 0xaaaaaaaaaaaaaaaan : 0x5555555555555555n,
+					true);
+			}
+		`); err != nil {
+			t.Errorf("writer runtime: %v", err)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		<-start
+		if _, err := reader.RunString(`
+			for (let i = 0; i < 10000; i++) {
+				const value = sharedView.getBigUint64(0, true);
+				if (value !== 0xaaaaaaaaaaaaaaaan &&
+					value !== 0x5555555555555555n) {
+					throw new Error("observed torn DataView uint64 access: " + value);
+				}
+			}
+		`); err != nil {
+			t.Errorf("reader runtime: %v", err)
+		}
+	}()
+	close(start)
+	wg.Wait()
+}
