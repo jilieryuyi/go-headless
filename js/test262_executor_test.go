@@ -931,3 +931,28 @@ func TestExecuteTest262HarnessCannotCompleteAdjacentScript(t *testing.T) {
 		t.Fatalf("invalid include must not be repaired by the next script: %#v", got)
 	}
 }
+
+func TestExecuteTest262RepeatedDeclaredIncludeRunsEachTime(t *testing.T) {
+	tc := readyTest262Case("include-repeat.js",
+		"if (includeCount !== 2) throw new Error('wrong include count');",
+		test262Metadata{Includes: []string{"repeat.js", "repeat.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"repeat.js": "var includeCount = (typeof includeCount === 'undefined' ? 0 : includeCount) + 1;",
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("non-baseline includes must retain metadata multiplicity: %#v", got)
+	}
+}
+
+func TestExecuteTest262HarnessFailureStopsLaterIncludes(t *testing.T) {
+	tc := readyTest262Case("include-failure.js", "void 0;",
+		test262Metadata{Includes: []string{"first.js", "second.js"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"first.js":  "throw new TypeError('first include failed');",
+		"second.js": "var = ;",
+	}})
+	if got.Status != test262Failed || !strings.HasPrefix(got.Reason, "execute harness failed:") ||
+		!strings.Contains(got.Reason, "first include failed") {
+		t.Fatalf("earlier harness failure must take precedence: %#v", got)
+	}
+}
