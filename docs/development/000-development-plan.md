@@ -9410,3 +9410,31 @@ Regression commit: `4659e90d72bf8c00cf4177ef0f82f7100c8e0722`.
 - Add a paired test for a recoverable async JavaScript execution exception during a required external fetch.
 - Verify a failed async script's error listener can queue microtasks which are checkpointed before the waiting required script executes.
 - Continue the cancellation/Runtime-owner shutdown race audit and complete exact-head CI validation.
+
+
+# Stage 1010 — Async JavaScript exception and error-listener microtasks during parser-blocking fetch
+
+**Status: colocated regression coverage committed; exact-head validation pending.**
+
+## Finding
+
+Stage 1009 covered an async HTTP-status failure during a parser-blocking fetch. The execution-exception path also needs an end-to-end guarantee: the failing async script must remain isolated, its element `error` handler must run, and microtasks queued by that handler must be checkpointed before the required parser-blocking script advances.
+
+## Scope and acceptance criteria
+
+- [x] Add an async external classic script that throws during execution while a slower parser-blocking external script is being fetched.
+- [x] Verify the async execution exception is reported as a recoverable script failure rather than aborting navigation.
+- [x] Verify the script element `error` handler runs exactly once.
+- [x] Queue a microtask from the error handler and assert it has run before the parser-blocking script executor begins.
+- [x] Assert parser-blocking execution and `DOMContentLoaded` still complete.
+- [x] Keep coverage in `page_pipeline_test.go`; no new test file.
+- [ ] Run focused regressions, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; fix failures and continue.
+
+Regression commits: `77f6d104e985`, `f62b02873a12`.
+
+## Next increments
+
+- Audit async completion order when multiple fetch results and the required fetch become ready at the same scheduler checkpoint.
+- Add deterministic cancellation coverage for a ready async result racing the final parser/defer checkpoint, ensuring no post-cancel candidate commit or Runtime execution.
+- Continue validating recoverable error dispatch versus fatal budget, cancellation, and Runtime infrastructure errors.
