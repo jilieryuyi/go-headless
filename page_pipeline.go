@@ -329,10 +329,17 @@ type ResourceBudget struct {
 	mu sync.Mutex
 	max int64
 	used int64
+	parent *ResourceBudget
 }
 
 func NewResourceBudget(maxBytes int64) *ResourceBudget {
 	return &ResourceBudget{max: maxBytes}
+}
+
+// newChildResourceBudget adds a narrower accounting window while preserving
+// aggregate navigation accounting in the parent budget.
+func newChildResourceBudget(maxBytes int64, parent *ResourceBudget) *ResourceBudget {
+	return &ResourceBudget{max: maxBytes, parent: parent}
 }
 
 func (b *ResourceBudget) Used() int64 {
@@ -349,6 +356,9 @@ func (b *ResourceBudget) Reserve(n int64) bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if n < 0 || (b.max > 0 && n > b.max-b.used) { return false }
+	// A child reserves against its parent before publishing its own usage.
+	// Parent budgets never call back into children, so this lock order is acyclic.
+	if b.parent != nil && !b.parent.Reserve(n) { return false }
 	b.used += n
 	return true
 }
