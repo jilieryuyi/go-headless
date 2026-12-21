@@ -12533,3 +12533,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Stage 1008 follow-up: add a 32-iteration regression that races Runtime Owner shutdown against release/application of an already queued async script completion; assert exactly one result and complete worker shutdown. Test is in the existing `page_pipeline_test.go`; focused/race/full/CI verification pending. Commits: `08d71a9`, `9e06ed4`.
 
 - [x] Stage 1008 regression hardening: make the concurrent shutdown test accept either valid request terminal outcome (`nil` when release wins, or `errPageRuntimeOwnerClosed` when shutdown wins), and explicitly assert that no duplicate result is buffered after the worker coordinator exits. Commits: `4a5a698`, `dfa395f`. Runtime execution and CI verification still pending.
+
+- [x] Stage 1004/1006 audit follow-up: removed a stale second `browserEventLoop.close` declaration that conflicted with the shutdown-cleanup implementation. Kept the implementation that clears queued tasks, Promise lifecycle records, and callbacks; existing colocated cleanup regression covers the intended behavior. Fix: `a556b52`. Exact-head build/test validation pending.
