@@ -10328,6 +10328,7 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Gate observer normalization method fallback on the same completeness marker.
 - [x] Preserve legacy fallback for custom fetchers that leave the marker false.
 - [x] Add colocated regression assertions for authoritative empty method metadata in `page_test.go`.
+- [x] Clarify that the completeness marker covers the full response request metadata, including Method and Header.
 - [ ] Run focused snapshot/observer tests repeatedly and under the race detector.
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
