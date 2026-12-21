@@ -101,7 +101,7 @@ func (r *Runtime) builtin_newSharedArrayBuffer(args []Value, newTarget *Object) 
 	}
 	store, err := newSharedByteStore(size)
 	if err != nil {
-		panic(r.NewRangeError("Invalid SharedArrayBuffer length"))
+		panic(r.newError(r.getRangeError(), "Invalid SharedArrayBuffer length"))
 	}
 	b.sharedData = store
 	return b.val
