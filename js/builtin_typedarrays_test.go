@@ -2419,3 +2419,90 @@ func TestAtomicsWaitAsyncBigInt64Notify(t *testing.T) {
 		t.Fatalf("BigInt64 waitAsync resolved to %q, want ok", result)
 	}
 }
+
+func TestAtomicsWaitAsyncNotifyTimeoutRaceCompletesOnce(t *testing.T) {
+	const iterations = 50
+	for iteration := 0; iteration < iterations; iteration++ {
+		store, err := newSharedByteStore(4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		waitVM := New()
+		waitBuffer := waitVM._newArrayBuffer(waitVM.getArrayBufferPrototype(), nil)
+		waitBuffer.sharedData = store
+		if err := waitVM.Set("waitAsyncRaceBuffer", waitBuffer); err != nil {
+			t.Fatal(err)
+		}
+		completed := make(chan struct{}, 1)
+		waitVM.SetJobQueueNotifier(func() {
+			select {
+			case completed <- struct{}{}:
+			default:
+			}
+		})
+		if _, err := waitVM.RunString(`
+			const outcome = Atomics.waitAsync(new Int32Array(waitAsyncRaceBuffer), 0, 0, 2);
+			outcome.value.then(value => { globalThis.waitAsyncRaceResult = value; });
+		`); err != nil {
+			t.Fatal(err)
+		}
+		if got := store.waiterCountAt(0, 4); got != 1 {
+			t.Fatalf("iteration %d: registered waiters = %d, want 1", iteration, got)
+		}
+
+		notifyVM := New()
+		notifyBuffer := notifyVM._newArrayBuffer(notifyVM.getArrayBufferPrototype(), nil)
+		notifyBuffer.sharedData = store
+		if err := notifyVM.Set("notifyAsyncRaceBuffer", notifyBuffer); err != nil {
+			t.Fatal(err)
+		}
+		type notifyResult struct {
+			count int64
+			err   error
+		}
+		notifyDone := make(chan notifyResult, 1)
+		go func() {
+			value, err := notifyVM.RunString(`Atomics.notify(new Int32Array(notifyAsyncRaceBuffer), 0, 1)`)
+			if err != nil {
+				notifyDone <- notifyResult{err: err}
+				return
+			}
+			notifyDone <- notifyResult{count: value.ToInteger()}
+		}()
+
+		var notified notifyResult
+		select {
+		case notified = <-notifyDone:
+		case <-time.After(time.Second):
+			t.Fatalf("iteration %d: notify operation did not finish", iteration)
+		}
+		if notified.err != nil {
+			t.Fatalf("iteration %d: notify failed: %v", iteration, notified.err)
+		}
+		select {
+		case <-completed:
+		case <-time.After(time.Second):
+			t.Fatalf("iteration %d: neither notify nor timeout enqueued completion", iteration)
+		}
+		waitVM.RunJobs()
+		result, err := waitVM.RunString("globalThis.waitAsyncRaceResult")
+		if err != nil {
+			t.Fatalf("iteration %d: read Promise result: %v", iteration, err)
+		}
+		switch notified.count {
+		case 1:
+			if result.String() != "ok" {
+				t.Fatalf("iteration %d: notify won but Promise resolved to %q", iteration, result)
+			}
+		case 0:
+			if result.String() != "timed-out" {
+				t.Fatalf("iteration %d: timeout won but Promise resolved to %q", iteration, result)
+			}
+		default:
+			t.Fatalf("iteration %d: notify count = %d, want 0 or 1", iteration, notified.count)
+		}
+		if got := store.waiterCountAt(0, 4); got != 0 {
+			t.Fatalf("iteration %d: stale waiter count = %d, want 0", iteration, got)
+		}
+	}
+}
