@@ -1735,3 +1735,40 @@ func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
 		t.Fatalf("resumed HTML5 tree differs from one-shot tree\nresumed: %s\none-shot: %s", gotMarkup.String(), wantMarkup.String())
 	}
 }
+
+
+func TestHTMLDocumentParserSessionSharesLiveDocument(t *testing.T) {
+	var parser ResumableHTMLDocumentParser = html5DocumentParser{}
+	ctx := context.Background()
+	session, err := parser.NewSession(ctx, strings.NewReader(`<!doctype html><html><body><p id="before">before</p><script id="blocking">window.flag = 1;</script><p id="after">after</p></body></html>`))
+	if err != nil { t.Fatalf("NewSession: %v", err) }
+	first, err := session.NextScript()
+	if err != nil { t.Fatalf("NextScript: %v", err) }
+	if first == nil || first.node == nil || first.node.Data != "script" { t.Fatalf("first script = %#v", first) }
+	if first.document != session.Document() { t.Fatal("script element is not attached to the session's live Document wrapper") }
+	if session.Document().GetElementByID("before") == nil || session.Document().GetElementByID("after") != nil {
+		t.Fatal("live Document does not reflect the parser pause boundary")
+	}
+	first.node.Attr = append(first.node.Attr, xhtml.Attribute{Key: "data-executed", Val: "true"})
+	next, err := session.NextScript()
+	if err != nil { t.Fatalf("resume NextScript: %v", err) }
+	if next != nil { t.Fatalf("next script = %#v, want EOF", next) }
+	blocking := session.Document().GetElementByID("blocking")
+	foundMutation := false
+	for _, attr := range blocking.node.Attr {
+		if attr.Key == "data-executed" && attr.Val == "true" { foundMutation = true }
+	}
+	if !foundMutation { t.Fatal("script-side DOM mutation was not retained by the resumed parser document") }
+	if session.Document().GetElementByID("after") == nil { t.Fatal("resumed parser did not finish the live document") }
+}
+
+func TestHTMLDocumentParserSessionHonorsCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	var parser ResumableHTMLDocumentParser = html5DocumentParser{}
+	session, err := parser.NewSession(ctx, strings.NewReader(`<script>1</script><p>later</p>`))
+	if err != nil { t.Fatalf("NewSession: %v", err) }
+	cancel()
+	if _, err := session.NextScript(); !errors.Is(err, context.Canceled) {
+		t.Fatalf("NextScript error = %v, want context.Canceled", err)
+	}
+}
