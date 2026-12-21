@@ -6629,7 +6629,7 @@ func TestDOMEventListenerGetterExceptionsDoNotAbortDispatch(t *testing.T) {
 	if err := bridge.install(); err != nil {
 		t.Fatalf("install DOM bridge: %v", err)
 	}
-	if _, err := runtime.RunString(`
+	dispatchResult, err := runtime.RunString(`
 		const target = document.createElement("button");
 		globalThis.getterExceptionOrder = [];
 		globalThis.throwHandleEventGetter = false;
@@ -6646,15 +6646,18 @@ func TestDOMEventListenerGetterExceptionsDoNotAbortDispatch(t *testing.T) {
 		Object.defineProperty(target, "ongetter-error", {
 			get() { throw new Error("property handler getter failure"); }
 		});
-		globalThis.getterExceptionDispatchResult = target.dispatchEvent(new Event("getter-error"));
-	`); err != nil {
+		target.dispatchEvent(new Event("getter-error"));
+	`); if err != nil {
 		t.Fatalf("dispatch with throwing listener getters: %v", err)
 	}
 	got, ok := runtime.Get("getterExceptionOrder").Export().([]interface{})
 	if !ok || !reflect.DeepEqual(got, []interface{}{"following"}) {
 		t.Fatalf("getterExceptionOrder = %#v, want [following]", runtime.Get("getterExceptionOrder").Export())
 	}
-	if !runtime.Get("getterExceptionDispatchResult").ToBoolean() {
+	if dispatchResult == nil {
+		t.Fatal("dispatch with throwing listener getters returned a nil completion value")
+	}
+	if !dispatchResult.ToBoolean() {
 		t.Fatal("listener getter exceptions unexpectedly canceled dispatch")
 	}
 	if got := len(bridge.eventLoop.reportedErrors); got != 2 {
