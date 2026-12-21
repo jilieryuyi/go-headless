@@ -6663,6 +6663,11 @@ func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T)
 		if err := <-done; err != nil {
 			t.Fatalf("iteration %d: fetch coordinator: %v", iteration, err)
 		}
+		select {
+		case duplicate := <-results:
+			t.Fatalf("iteration %d: duplicate completion result delivered: %#v", iteration, duplicate)
+		default:
+		}
 		fetcher.mu.Lock()
 		active := fetcher.active
 		fetcher.mu.Unlock()
