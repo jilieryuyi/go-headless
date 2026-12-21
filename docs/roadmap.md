@@ -11663,3 +11663,24 @@ Stage notes: docs/development/966-stage-atomics-standard-behavior-corrections.md
 - [ ] Verify focused/full tests, vet, race-sensitive paths, and exact-head CI on Linux, macOS, and Windows.
 
 Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
+
+
+### Stage 967 progress — aggregate resource budget
+
+- [x] Add concurrent reservation coverage for the navigation-wide byte budget in `page_pipeline_test.go`.
+- [x] Verify successful reservations never exceed the configured aggregate limit.
+- [x] Keep same-module tests consolidated; no new test file.
+- [ ] Verify focused/full tests, race, vet, and exact-head CI for commit `d0c4d56590431e283e14014deca675486eb53e7e`.
+
+### Stage 968 — External stylesheet loading and cascade integration
+
+**Status: planned**
+
+- [ ] Fetch discovered external stylesheet resources through the page's shared `ResourceFetcher` and navigation-owned `ResourceBudget`.
+- [ ] Preserve final redirect URL, response metadata, and document discovery order.
+- [ ] Parse fetched CSS without performing network I/O in the CSS parser.
+- [ ] Apply external stylesheet rules before inline style attributes and preserve source-order/specificity behavior.
+- [ ] Keep stylesheet failures isolated and observable according to an explicit navigation policy; do not silently claim unsupported resources loaded.
+- [ ] Add relative URL, redirect, failed response, cancellation, resource limit, and cascade-order regressions to existing page/CSS test files.
+- [ ] Verify CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
+
