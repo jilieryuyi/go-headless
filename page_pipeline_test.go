@@ -7680,6 +7680,41 @@ func TestStartAsyncScriptResourceFetchesDeliversCanceledFetchResult(t *testing.T
 	}
 }
 
+func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/accepted.js": time.Millisecond}}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1026, nil)
+	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	defer owner.close()
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	requestDone := make(chan error, 1)
+	go func() {
+		_, requestErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) { close(entered); <-release; return nil, nil })
+		requestDone <- requestErr
+	}()
+	select { case <-entered: case <-time.After(time.Second): t.Fatal("owner did not enter blocking request") }
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	results, done, err := page.startAsyncScriptResourceFetches(ctx, owner, []pageScript{{src:"/accepted.js",order:0}}, baseURL, NewResourceBudget(1024), 1024)
+	if err != nil { close(release); t.Fatalf("start async fetches: %v", err) }
+	deadline := time.After(time.Second)
+	for len(owner.completions) != 1 { select { case <-deadline: close(release); t.Fatal("fetch completion was not accepted by Runtime owner"); case <-time.After(time.Millisecond): } }
+	cancel()
+	close(release)
+	select { case requestErr := <-requestDone: if requestErr != nil { t.Fatalf("blocking owner request: %v", requestErr) }; case <-time.After(time.Second): t.Fatal("owner request did not finish") }
+	select {
+	case result := <-results:
+		if result.script.src != "/accepted.js" { t.Fatalf("result script = %q, want /accepted.js", result.script.src) }
+		if result.err != nil { t.Fatalf("accepted completion error = %v, want nil", result.err) }
+	case <-time.After(time.Second): t.Fatal("accepted completion was lost after parent cancellation")
+	}
+	if err := <-done; !errors.Is(err, context.Canceled) { t.Fatalf("coordinator error = %v, want context.Canceled", err) }
+	select { case duplicate := <-results: t.Fatalf("duplicate terminal result delivered: %#v", duplicate); default: }
+	fetcher.mu.Lock(); active := fetcher.active; fetcher.mu.Unlock()
+	if active != 0 { t.Fatalf("active fetch workers after cancellation = %d, want 0", active) }
+}
 func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 56, nil)
 	if err != nil {
