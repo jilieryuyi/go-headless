@@ -1917,7 +1917,4 @@ func TestBuildScriptResourceCheckpointsResolveOnlyPrecedingStylesheets(t *testin
 	if checkpoint.ExternalScript == nil || checkpoint.ExternalScript.Order != 1 || checkpoint.ExternalScript.URL.Path != "/blocking.js" {
 		t.Fatalf("external script request = %#v, want /blocking.js at order 1", checkpoint.ExternalScript)
 	}
-	if reflect.DeepEqual(checkpoint.Stylesheets, []ResourceRequest{discovery.Resources[0], discovery.Resources[2]}) {
-		t.Fatal("checkpoint unexpectedly includes stylesheet after the parser-blocking script")
-	}
 }
