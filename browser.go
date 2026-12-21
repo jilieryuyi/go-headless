@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"sync"
 	"time"
 )
 
@@ -40,6 +41,9 @@ type Browser struct {
 	client       *http.Client
 	userAgent    string
 	renderConfig RenderConfig
+	mu           sync.Mutex
+	pages        map[*Page]struct{}
+	closed       bool
 }
 
 // Option configures a Browser.
@@ -147,7 +151,10 @@ func New(options ...Option) (*Browser, error) {
 		}
 	}
 
-	return &Browser{client: cfg.client, userAgent: cfg.userAgent, renderConfig: cfg.renderConfig}, nil
+	return &Browser{
+		client: cfg.client, userAgent: cfg.userAgent, renderConfig: cfg.renderConfig,
+		pages: make(map[*Page]struct{}),
+	}, nil
 }
 
 // NewPage creates a fresh page with an empty document and inherited render defaults.
@@ -155,12 +162,18 @@ func (b *Browser) NewPage() (*Page, error) {
 	if b == nil || b.client == nil {
 		return nil, errors.New("goheadless: browser is not initialized")
 	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.closed {
+		return nil, errors.New("goheadless: browser is closed")
+	}
 	doc := newDocument()
 	page := &Page{
 		client: b.client, userAgent: b.userAgent, renderConfig: b.renderConfig, document: doc,
 		pipeline: newPagePipeline(b.client, b.userAgent),
 	}
 	doc.onChange = func() { page.notifyChange(doc) }
+	b.pages[page] = struct{}{}
 	return page, nil
 }
 
@@ -169,6 +182,22 @@ func (b *Browser) NewPage() (*Page, error) {
 func (b *Browser) Close() error {
 	if b == nil || b.client == nil {
 		return nil
+	}
+	b.mu.Lock()
+	if b.closed {
+		b.mu.Unlock()
+		return nil
+	}
+	b.closed = true
+	pages := make([]*Page, 0, len(b.pages))
+	for page := range b.pages {
+		pages = append(pages, page)
+	}
+	b.pages = nil
+	b.mu.Unlock()
+
+	for _, page := range pages {
+		_ = page.Close()
 	}
 	if transport, ok := b.client.Transport.(*http.Transport); ok {
 		transport.CloseIdleConnections()
