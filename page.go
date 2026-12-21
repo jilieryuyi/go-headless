@@ -970,7 +970,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 	// net/http follows redirects by default. Response.Request identifies the
 	// request that produced this response, while request may still be the
 	// original navigation request. Keep the callback pair internally consistent.
-	if response.Request != nil {
+	if response.Request != nil && response.Request.URL != nil {
 		request = response.Request
 	}
 	p.navMu.Lock()
