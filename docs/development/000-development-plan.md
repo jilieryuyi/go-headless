@@ -8898,3 +8898,17 @@ Regression tests: ffa9bef08ffa5b2b80bfd635e51c33a05b0cf223.
 
 Implementation commits: b38d7265631b4491bd1720bd48f27170dfc57409, 1e287423813475264b22ffd76b00bd2e12e8ab77.
 Regression test commits: 4a681e5bd5fff647fa043fe5b67bab1c62739067, ee5ec91d9b3ccc264948073747ac2774c829c214.
+
+# Stage 945h — ArrayBuffer and view bounds/slice migration
+
+**Status: backing-store length and copy paths migrated; colocated JS regression coverage committed; CI pending.**
+
+- [x] Use backing-store byteLength for ArrayBuffer.prototype.byteLength and slice range calculations.
+- [x] Copy ArrayBuffer.prototype.slice through readBytes/writeBytes so shared source/destination storage never leaks through direct slices.
+- [x] Use backing-store byteLength for DataView constructor bounds and typed-array-from-ArrayBuffer bounds.
+- [x] Route TypedArray slice species writes through the indexed accessor.
+- [x] Extend js/typedarrays_test.go to cover shared ArrayBuffer slice, TypedArray construction from a shared buffer, and DataView construction/access.
+- [ ] Continue auditing constructor/species and direct-data paths, then verify all tests, race, vet, and CI.
+
+Implementation commits: f7e50fd6dbf7b60b9ba34088d51bceb7a03ef913, 8391b8172f2abe92631f0602bee4faa927f79c20, a66225ecd5f0e290762d4d1d1296923c8c257879, cace5225d41381cf8b1464c529c54b4cad525c40.
+Regression test commit: cbd9cb037399222d837fd2723df1dda2f9dcc935.
