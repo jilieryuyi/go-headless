@@ -1005,3 +1005,43 @@ func TestSharedTypedArraySetOverlappingDifferentElementWidths(t *testing.T) {
 		t.Fatalf("mixed-width overlapping set bytes = %v, want %v", got, want)
 	}
 }
+
+
+func TestSharedTypedArrayCopyWithinMultiByteOverlapAndClampedConversions(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	if err := vm.Set("sharedCopyWithinBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := vm.RunString(`
+		const words = new Uint16Array(sharedCopyWithinBacking, 0, 4);
+		words.set([0x0102, 0x0304, 0x0506, 0x0708]);
+		words.copyWithin(1, 0, 3);
+		if (words.join(",") !== "258,258,772,1286") {
+			throw new Error("overlapping multi-byte copyWithin mismatch: " + words.join(","));
+		}
+
+		const clamped = new Uint8ClampedArray(sharedCopyWithinBacking, 8, 5);
+		clamped.set([1.5, 2.5, 3.5, -1, 256]);
+		if (clamped.join(",") !== "2,2,4,0,255") {
+			throw new Error("shared Uint8ClampedArray conversion mismatch: " + clamped.join(","));
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	var got [16]byte
+	if !store.readAt(0, got[:]) {
+		t.Fatal("failed to inspect shared copyWithin backing store")
+	}
+	clampedWant := []byte{2, 2, 4, 0, 255}
+	if !bytes.Equal(got[8:], clampedWant) {
+		t.Fatalf("shared clamped bytes = %v, want %v", got[8:], clampedWant)
+	}
+}
