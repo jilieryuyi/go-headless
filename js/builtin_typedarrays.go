@@ -1135,7 +1135,9 @@ func (r *Runtime) typedArrayProto_slice(call FunctionCall) Value {
 					}
 				} else {
 					dstOffset := dst.offset * dst.elemSize
-					copy(dst.viewedArrayBuf.data[dstOffset:dstOffset+byteCount], ta.viewedArrayBuf.data[offset:offset+byteCount])
+					if !dst.viewedArrayBuf.writeBytes(dstOffset, ta.viewedArrayBuf.data[offset:offset+byteCount]) {
+						panic(r.NewTypeError("TypedArray access out of bounds"))
+					}
 				}
 			}
 		} else {
