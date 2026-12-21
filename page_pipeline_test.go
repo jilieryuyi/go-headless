@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"reflect"
 	"strings"
 	"sync"
@@ -516,4 +517,100 @@ func TestNavigateCSSImportsConsumeSharedNavigationBudget(t *testing.T) {
 		t.Fatal("Navigate succeeded after imported CSS exceeded the aggregate navigation budget")
 	}
 	if page.Document() != nil { t.Fatal("failed CSS import navigation committed its candidate document") }
+}
+
+
+// TestNavigateCSSImportFailuresAndLimits verifies import errors, cancellation,
+// nesting limits, and per-stylesheet import-count limits fail closed.
+func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
+	t.Run("http failure", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			switch r.URL.Path {
+			case "/":
+				_, _ = w.Write([]byte(`<link rel="stylesheet" href="/main.css">`))
+			case "/main.css":
+				_, _ = w.Write([]byte(`@import "missing.css";`))
+			default:
+				http.Error(w, "missing", http.StatusNotFound)
+			}
+		}))
+		defer server.Close()
+		client := server.Client()
+		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-failure")}
+		if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
+			t.Fatal("Navigate succeeded despite imported stylesheet HTTP 404")
+		}
+		if page.Document() != nil { t.Fatal("failed import navigation committed a document") }
+	})
+
+	t.Run("caller cancellation", func(t *testing.T) {
+		started := make(chan struct{}, 1)
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/" {
+				_, _ = w.Write([]byte(`<link rel="stylesheet" href="/main.css">`))
+				return
+			}
+			if r.URL.Path == "/main.css" {
+				_, _ = w.Write([]byte(`@import "slow.css";`))
+				return
+			}
+			started <- struct{}{}
+			<-r.Context().Done()
+		}))
+		defer server.Close()
+		client := server.Client()
+		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-cancel")}
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan error, 1)
+		go func() { done <- page.Navigate(ctx, server.URL+"/") }()
+		<-started
+		cancel()
+		if err := <-done; err == nil { t.Fatal("Navigate succeeded after caller canceled an imported CSS request") }
+		if page.Document() != nil { t.Fatal("canceled import navigation committed a document") }
+	})
+
+	t.Run("nesting limit", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/" {
+				_, _ = w.Write([]byte(`<link rel="stylesheet" href="/css/0.css">`))
+				return
+			}
+			n, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/css/"), ".css"))
+			if err != nil { http.NotFound(w, r); return }
+			if n < maxCSSImportDepth+2 {
+				_, _ = w.Write([]byte(`@import "`+strconv.Itoa(n+1)+`.css";`))
+				return
+			}
+			_, _ = w.Write([]byte(".target { color: red; }"))
+		}))
+		defer server.Close()
+		client := server.Client()
+		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-depth")}
+		if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
+			t.Fatal("Navigate succeeded beyond the CSS import nesting limit")
+		}
+	})
+
+	t.Run("import count limit", func(t *testing.T) {
+		var imports strings.Builder
+		for i := 0; i < maxCSSImportCount+1; i++ {
+			imports.WriteString(`@import "`)
+			imports.WriteString(strconv.Itoa(i))
+			imports.WriteString(`.css";`)
+		}
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/" {
+				_, _ = w.Write([]byte(`<link rel="stylesheet" href="/main.css">`))
+				return
+			}
+			if r.URL.Path == "/main.css" { _, _ = w.Write([]byte(imports.String())); return }
+			_, _ = w.Write([]byte(`.target { color: red; }`))
+		}))
+		defer server.Close()
+		client := server.Client()
+		page := &Page{client: client, pipeline: newPagePipeline(client, "css-import-count")}
+		if err := page.Navigate(context.Background(), server.URL+"/"); err == nil {
+			t.Fatal("Navigate succeeded beyond the CSS import count limit")
+		}
+	})
 }
