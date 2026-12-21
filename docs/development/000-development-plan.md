@@ -9187,3 +9187,6 @@ This fix addresses destination offset handling in the `slice` fast path only. It
 
 Implementation commit: `00d948c228bdbbef381a429ecbe16160a3ad4000`.
 Regression-test commit: `30c07eaa330f7f69bda1b0d010803f9e99133bd8`.
+
+
+Stage 949 follow-up: added ordinary-ArrayBuffer custom Species destination-offset regression in `js/typedarrays_test.go` (commit `ff5ab0f188628b34c6df6b8af206b652769771ad`).
