@@ -292,6 +292,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		sourceURL := ""
 		var resolvedScriptURL *url.URL
 		if script.src != "" {
+			remainingBytes := maxTotalScriptBytes - totalBytes
+			if remainingBytes <= 0 {
+				return nil, nil, fmt.Errorf("goheadless: total script source exceeds the configured size limit")
+			}
 			if baseURL == nil {
 				return nil, nil, fmt.Errorf("goheadless: resolve external script %q: page URL is unavailable", script.src)
 			}
@@ -301,7 +305,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			}
 			resolved := baseURL.ResolveReference(reference)
 			resolvedScriptURL = cloneURL(resolved)
-			source, sourceURL, err = p.fetchScriptForCandidate(execCtx, resolved, navigationSeq, budget, candidate)
+			source, sourceURL, err = p.fetchScriptForCandidateWithLimit(execCtx, resolved, navigationSeq, budget, candidate, int64(remainingBytes))
 			if err != nil {
 				return nil, nil, fmt.Errorf("goheadless: load script %q: %w", resolved.Redacted(), err)
 			}
@@ -338,6 +342,10 @@ func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL, navigationSe
 }
 
 func (p *Page) fetchScriptForCandidate(ctx context.Context, scriptURL *url.URL, navigationSeq uint64, budget *ResourceBudget, candidate *navigationCandidate) (string, string, error) {
+	return p.fetchScriptForCandidateWithLimit(ctx, scriptURL, navigationSeq, budget, candidate, int64(maxTotalScriptBytes))
+}
+
+func (p *Page) fetchScriptForCandidateWithLimit(ctx context.Context, scriptURL *url.URL, navigationSeq uint64, budget *ResourceBudget, candidate *navigationCandidate, remainingBytes int64) (string, string, error) {
 	if scriptURL == nil || (scriptURL.Scheme != "http" && scriptURL.Scheme != "https") || scriptURL.Host == "" {
 		return "", "", fmt.Errorf("unsupported script URL")
 	}
@@ -345,6 +353,12 @@ func (p *Page) fetchScriptForCandidate(ctx context.Context, scriptURL *url.URL, 
 		return "", "", fmt.Errorf("resource loader is not initialized")
 	}
 	maxBytes := int64(maxScriptBytes)
+	if remainingBytes <= 0 {
+		return "", "", fmt.Errorf("goheadless: no remaining script source budget")
+	}
+	if remainingBytes < maxBytes {
+		maxBytes = remainingBytes
+	}
 	if p.pipeline.maxResourceBytes > 0 && p.pipeline.maxResourceBytes < maxBytes {
 		maxBytes = p.pipeline.maxResourceBytes
 	}
