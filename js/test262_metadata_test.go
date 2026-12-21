@@ -327,8 +327,8 @@ func TestParseTest262FrontmatterRejectsPaddedNegativeFields(t *testing.T) {
 		negative string
 		want     string
 	}{
-		{name: "phase", negative: "phase: ' runtime '\n  type: TypeError", want: "negative phase must not have surrounding whitespace"},
-		{name: "type", negative: "phase: runtime\n  type: ' TypeError '", want: "negative type must not have surrounding whitespace"},
+		{name: "phase", negative: "phase: ' runtime '\ntype: TypeError", want: "negative phase must not have surrounding whitespace"},
+		{name: "type", negative: "phase: runtime\ntype: ' TypeError '", want: "negative type must not have surrounding whitespace"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
