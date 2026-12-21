@@ -10827,3 +10827,16 @@ Regression tests: bd88c41bb05b7774f581cd3d1fde883b446d864e.
 - [ ] Verify exact-head CI across Ubuntu, macOS, and Windows; address any failures.
 
 Regression test commit: f3f06f0b57e7731e156d553cd3aa635b36150b5c.
+
+## Stage 919 — Test262 negative phase boundary regression matrix
+
+**Status: regression coverage committed; exact-head CI pending.**
+
+- [x] Audit strictness selection and the parse/early/runtime negative execution branches.
+- [x] Add a compact table-driven regression matrix proving runtime negatives cannot accept parse-time compiler errors.
+- [x] Verify parse and early negatives cannot accept runtime-thrown SyntaxError instances.
+- [x] Retain a positive runtime-negative control case to guard against over-restricting valid runtime expectations.
+- [x] Keep all coverage in the existing `js/test262_executor_test.go`.
+- [ ] Verify exact-head CI across Ubuntu, macOS, and Windows; fix any failures.
+
+Regression test commit: 02d10908006ec6d9e955ba6e2972dd3ce80c75e1.
