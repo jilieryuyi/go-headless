@@ -19,3 +19,14 @@ Verify the observable state of ArrayBuffer-backed TypedArray and DataView object
 - Run the new focused lifecycle regression and broader Go validation.
 - Continue auditing direct storage and view arithmetic.
 - Do not mark the SharedArrayBuffer/Atomics prerequisites complete until CI and local validation are confirmed.
+
+## Follow-up: host export after detachment
+
+The audit found that the ordinary TypedArray Go export path could expose the old typed Go slice after the backing ArrayBuffer was detached. The ArrayBuffer clears its own data field, but the view's internal typed slice may retain the old storage.
+
+- Fixed `typedArrayObject.export` to return a zero-length slice of the correct element type when the backing buffer is detached.
+- Added `TestDetachedTypedArrayExportDoesNotExposeBackingBytes` in the existing `js/typedarrays_test.go`, using a non-zero-offset view to ensure the stale slice cannot escape.
+- Implementation commit: `8c2a5a3b9e780a707c637f065da44c6891a6ee88`.
+- Regression test commit: `039c8255280988620e64301ab1bdb39c0466558b`.
+- Runtime tests and CI remain pending; this is not yet marked verified.
+
