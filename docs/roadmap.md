@@ -12883,8 +12883,19 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 - [x] Preserve a pristine request-metadata source before invoking each mutable OnRequest callback.
 - [x] Build every OnRequestError snapshot from the pristine source, not from callback-mutated request/response metadata.
-- [x] Release the extra replayable request-body snapshot on normal, early-return, and panic paths.
+- [x] Keep the pristine metadata snapshot body-neutral; retain the caller-owned source stream only as a non-replayable fallback and never close it.
 - [x] Add colocated coverage for URL, Header, Form, PostForm, TransferEncoding, and multipart metadata mutation followed by an OnRequest panic.
 - [x] Keep observer regressions in page_test.go; no new test file.
+- [ ] Run focused observer tests repeatedly, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+
+## Stage 1069 — Preserve non-replayable request-body ownership during error dispatch (2026-12-21)
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Verify a failed GetBody replay leaves the original source body available to OnRequestError.
+- [x] Verify observer cleanup does not close a caller-owned non-replayable source stream.
+- [x] Keep the regression in the existing page_test.go.
 - [ ] Run focused observer tests repeatedly, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
