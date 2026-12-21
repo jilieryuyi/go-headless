@@ -5520,3 +5520,69 @@ func TestPageOnRequestErrorMultipartMetadataIsolatedAcrossObservers(t *testing.T
 		t.Error("error observer multipart mutation escaped into the original request")
 	}
 }
+
+
+// Stage 1068: OnRequest mutations must not leak into OnRequestError snapshots.
+func TestPageOnRequestErrorSnapshotExcludesPanickingRequestObserverMutations(t *testing.T) {
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/original"},
+		Header: http.Header{"X-Observer": []string{"original"}},
+		Form: url.Values{"field": []string{"original-form"}},
+		PostForm: url.Values{"field": []string{"original-post-form"}},
+		TransferEncoding: []string{"chunked"},
+		MultipartForm: &multipart.Form{
+			Value: map[string][]string{"field": {"original-multipart"}},
+			File: map[string][]*multipart.FileHeader{},
+		},
+	}
+	page := &Page{navSeq: 25}
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(snapshot *http.Request, response *http.Response) {
+			snapshot.URL.Path = "/mutated"
+			snapshot.Header.Set("X-Observer", "mutated")
+			snapshot.Form.Set("field", "mutated-form")
+			snapshot.PostForm.Set("field", "mutated-post-form")
+			snapshot.TransferEncoding[0] = "mutated"
+			snapshot.MultipartForm.Value["field"][0] = "mutated-multipart"
+			response.Request.URL.Path = "/mutated-again"
+			panic("request observer failure")
+		},
+	}
+	errorCalls := 0
+	page.onRequestError = []func(*http.Request, error){
+		func(snapshot *http.Request, callbackErr error) {
+			errorCalls++
+			if callbackErr == nil || !strings.Contains(callbackErr.Error(), "request observer failure") {
+				t.Errorf("error callback error = %v, want request observer panic", callbackErr)
+			}
+			if snapshot.URL.Path != "/original" {
+				t.Errorf("error observer URL path = %q, want /original", snapshot.URL.Path)
+			}
+			if got := snapshot.Header.Get("X-Observer"); got != "original" {
+				t.Errorf("error observer header = %q, want original", got)
+			}
+			if got := snapshot.Form.Get("field"); got != "original-form" {
+				t.Errorf("error observer Form = %q, want original-form", got)
+			}
+			if got := snapshot.PostForm.Get("field"); got != "original-post-form" {
+				t.Errorf("error observer PostForm = %q, want original-post-form", got)
+			}
+			if got := snapshot.TransferEncoding[0]; got != "chunked" {
+				t.Errorf("error observer TransferEncoding = %q, want chunked", got)
+			}
+			if got := snapshot.MultipartForm.Value["field"][0]; got != "original-multipart" {
+				t.Errorf("error observer multipart value = %q, want original-multipart", got)
+			}
+		},
+	}
+	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 25)
+	if errorCalls != 1 {
+		t.Errorf("error observer calls = %d, want 1", errorCalls)
+	}
+	if request.URL.Path != "/original" || request.Header.Get("X-Observer") != "original" ||
+		request.Form.Get("field") != "original-form" || request.PostForm.Get("field") != "original-post-form" ||
+		request.TransferEncoding[0] != "chunked" || request.MultipartForm.Value["field"][0] != "original-multipart" {
+		t.Error("request observer mutation escaped into the original request")
+	}
+}
