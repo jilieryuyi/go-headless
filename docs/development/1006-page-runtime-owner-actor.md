@@ -692,3 +692,13 @@ Regression test commit: `f3625a7f577fcfe64517a32af27c1c9aeae326d3`.
 - [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI.
 
 Implementation and regression test: `a1e293f922526276defb06b52e6e06365816c513`.
+
+### 2026-12-21 verification checkpoint
+
+- [x] Record the EventTarget listener-reference cleanup regression scope and its colocated tests in `1006-event-listener-reference-release.md`.
+- [x] Record PromiseRejectionEvent dispatch behavior and the remaining host-console reporting gap in `1004-promise-rejection-lifecycle.md`.
+- [ ] Run focused event and Promise rejection tests, full `CGO_ENABLED=0 go test ./...`, race tests, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Obtain exact-head Ubuntu, macOS, and Windows CI results; the previously observed run was queued on all three platforms and is not accepted as validation.
+- [ ] Continue Stage 1006.7 host-operation completion adapters, runtime lifecycle/shutdown races, and composed/shadow-tree event behavior after the current validation checkpoint.
+
+Latest documentation-only commits: `b743d70b86c8a538f0d0f62b6c4dfbe2cbd30906` and `d8a35669a0cfe99ecdb56d43a97b5539b9d48b74`.
