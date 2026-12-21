@@ -1102,3 +1102,17 @@ func TestSharedTypedArraySubarrayAliasesAndSliceSnapshots(t *testing.T) {
 	want := []byte{10, 20, 30, 40, 99, 60, 70, 80}
 	if !bytes.Equal(got[:], want) { t.Fatalf("shared subarray/slice backing bytes = %v, want %v", got, want) }
 }
+
+
+func TestSharedTypedArraySearchMethodsUseSynchronizedBacking(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(20)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("sharedSearchBacking", buf); err != nil { t.Fatal(err) }
+	if _, err := vm.RunString("var searchable = new Uint32Array(sharedSearchBacking, 4, 3); searchable.set([11, 22, 11]); if (!searchable.includes(22) || searchable.includes(99)) throw new Error('shared includes mismatch'); if (searchable.indexOf(11) !== 0 || searchable.indexOf(22) !== 1 || searchable.indexOf(99) !== -1) throw new Error('shared indexOf mismatch'); if (searchable.lastIndexOf(11) !== 2 || searchable.lastIndexOf(22) !== 1 || searchable.lastIndexOf(99) !== -1) throw new Error('shared lastIndexOf mismatch'); if (searchable.indexOf(11, 1) !== 2 || searchable.lastIndexOf(11, -2) !== 0) throw new Error('shared search start-index mismatch');"); err != nil { t.Fatal(err) }
+	var got [20]byte
+	if !store.readAt(0, got[:]) { t.Fatal("failed to inspect shared search backing") }
+	if bytes.Equal(got[4:16], make([]byte, 12)) { t.Fatal("shared search setup did not write the backing store") }
+}
