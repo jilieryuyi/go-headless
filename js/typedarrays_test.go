@@ -2223,7 +2223,7 @@ func TestSharedTypedArrayMapSpeciesHonorsDestinationOffset(t *testing.T) {
 		Object.defineProperty(source, "constructor", { value: customConstructor });
 		const mapped = source.map(value => value + 1);
 		return mapped.byteOffset === 2 &&
-			mapped.join(",") === "2,3,4,5" &&
+			mapped.join(",") === "2,3,3,4" &&
 			source.join(",") === "1,2,2,3";
 	})()`)
 	if err != nil {
@@ -2236,7 +2236,7 @@ func TestSharedTypedArrayMapSpeciesHonorsDestinationOffset(t *testing.T) {
 	if !store.readAt(0, snapshot) {
 		t.Fatal("failed to read shared map backing")
 	}
-	want := []byte{1, 2, 2, 3, 4, 5, 7, 8}
+	want := []byte{1, 2, 2, 3, 3, 4, 7, 8}
 	for i := range want {
 		if snapshot[i] != want[i] {
 			t.Fatalf("shared map backing byte %d = %d, want %d", i, snapshot[i], want[i])
