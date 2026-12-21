@@ -11093,3 +11093,20 @@ A follow-up documentation-only test comment clarification was committed as `a260
 **Commits:** `66ce1b2`, `a2b1164`, `a63382a`, `00a3c53`, `93b9669`, `7894e83`, `f2495ac`, `e34ae29`, and `19aff6c`.
 
 **Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(20261221-152623).log” (BF-055 through BF-059). Exact-head Actions run [50834675602](https://github.com/jilieryuyi/go-headless/actions/runs/50834675602) was queued when this stage was recorded. All focused/full test and CI acceptance items remain pending.
+
+
+### Stage 1121 — Windows debug(20261221-153219).log root URL expectation
+
+**STATUS: TEST EXPECTATION UPDATED; VALIDATION PENDING.**
+
+- [x] Inspect the complete 38,673-line Windows log and enumerate all failing test entries.
+- [x] Confirm the sole failure is `TestNavigateAndInspectDocument`: the actual root URL includes the canonical trailing slash.
+- [x] Fix BF-060 by updating the colocated regression assertion to expect `server.URL + "/"`, consistent with BF-059 root-path normalization.
+- [ ] Run `go test . -run '^TestNavigateAndInspectDocument$' -count=1 -v`.
+- [ ] Run `go test ./... -count=1 -timeout 10s`.
+- [ ] Run `go vet ./...`.
+- [ ] Verify GitHub Actions for the exact updated `main` head; queued jobs are not passes.
+
+**Commit:** `fc56a56` — align the root navigation URL expectation with canonical path normalization.
+
+**Failure inventory:** root `bugfix.md`, section “Latest failure inventory — debug(20261221-153219).log” (BF-060). Earlier BF-041 through BF-059 remain pending until the relevant focused tests, full suite, vet, and exact-head CI are verified.
