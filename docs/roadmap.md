@@ -10674,3 +10674,13 @@ Test: 208535d7bb8a9f8d44db67397f0882313444d897. CI remains non-blocking.
 - [ ] Verify exact-head test and vet on Ubuntu, macOS and Windows.
 
 Test: bec55d2fa5ef3a80f7d70ba40e58bfc7ac5210da. CI remains non-blocking.
+
+## Stage 901 — Independent Test262 harness scripts
+
+**Status: implementation and colocated regressions committed; CI pending.**
+
+- [x] Compile and execute each harness include separately in the same runtime, preserving directive prologues and script boundaries.
+- [x] Cover strict directives and malformed adjacent includes in the existing executor test file.
+- [ ] Verify exact-head tests and vet on Ubuntu, macOS and Windows; repair failures without blocking development.
+
+Implementation: afc1627a01e469132f76487dc21f3b6947ed0f75; regression: e34323a7f02c755c4a6f7569a974e47a1470e984. No new test files.
