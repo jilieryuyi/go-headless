@@ -3639,6 +3639,23 @@ func (numargs call) exec(vm *vm) {
 	n := int(numargs)
 	v := vm.stack[vm.sp-n-1] // callee
 	obj := vm.toCallee(v)
+	// A function from another realm must execute on its own runtime's VM:
+	// global bindings and intrinsics are resolved through vm.r.
+	if obj.runtime != vm.r {
+		if fn, ok := obj.self.assertCallable(); ok {
+			ret := fn(FunctionCall{
+				This: vm.stack[vm.sp-n-2],
+				Arguments: vm.stack[vm.sp-n:vm.sp],
+			})
+			if ret == nil {
+				ret = _undefined
+			}
+			vm.stack[vm.sp-n-2] = ret
+			vm.sp -= n + 1
+			vm.pc++
+			return
+		}
+	}
 	obj.self.vmCall(vm, n)
 }
 
