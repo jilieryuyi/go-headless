@@ -1064,7 +1064,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 				if responseSnapshot.Body != nil {
 					_ = responseSnapshot.Body.Close()
 				}
-				if request.GetBody != nil && requestSnapshot.Body != nil {
+				if requestSnapshot.Body != nil && requestSnapshot.Body != request.Body {
 					_ = requestSnapshot.Body.Close()
 				}
 				if recovered := recover(); recovered != nil {
@@ -1089,7 +1089,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 				errorRequestSnapshot := cloneRequestSnapshot(requestSnapshot)
 				func() {
 					defer func() {
-						if requestSnapshot.GetBody != nil && errorRequestSnapshot.Body != nil {
+						if errorRequestSnapshot.Body != nil && errorRequestSnapshot.Body != requestSnapshot.Body {
 							_ = errorRequestSnapshot.Body.Close()
 						}
 					}()
