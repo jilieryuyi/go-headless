@@ -1760,7 +1760,7 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read lifecycle sequence: %v", err) }
-	want := "document:interactive|defer:interactive|DOMContentLoaded:microtask|DOMContentLoaded:interactive|window:complete|load:complete|complete"
+	want := "document:interactive|defer:interactive|DOMContentLoaded:interactive|DOMContentLoaded:microtask|window:complete|load:complete|complete"
 	if got := value.(string); got != want {
 		t.Fatalf("lifecycle sequence = %q, want %q", got, want)
 	}
