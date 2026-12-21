@@ -119,12 +119,12 @@ Full HTML parser-time script execution, async/defer scheduling, module graph loa
 
 ### Still incomplete
 
-- External stylesheets and external scripts are discovered but are not yet fetched through the navigation candidate.
-- CSS parsing remains the existing embedded-style/inline-style path; the new processor interface has no production adapter yet.
+- External stylesheets and external classic scripts are now fetched through the navigation candidate's shared resource loader and aggregate byte budget.
+- CSS parser integration covers external and embedded style rules in DOM order; media matching, disabled/alternate stylesheet semantics, and CSS `@import` fetching remain incomplete.
 - The existing classic-script execution path remains in place. The new `ScriptExecutor` interface is a reserved boundary and is not yet the execution route.
 - Parser-blocking timing, async/defer scheduling, module graph fetching/evaluation, DOMContentLoaded, and full load-event sequencing remain future increments.
 - Images are discovered but not decoded or attached to a rendering resource store.
-- Navigation currently records candidate phases around the implemented main-document/parse/discovery/script/commit path. Resource-loading and style-computation phases are not claimed complete.
+- Navigation now records the resource-loading and style-computation phases when external stylesheets are present; image/font loading and broader lifecycle coordination remain future work.
 
 ### Validation
 
