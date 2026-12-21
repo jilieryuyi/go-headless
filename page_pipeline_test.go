@@ -1841,6 +1841,47 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	if len(candidate.loadedResources) != 2 { t.Fatalf("committed async resources = %d, want 2", len(candidate.loadedResources)) }
 }
 
+func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoaded(t *testing.T) {
+	page := &Page{pipeline: pagePipeline{
+		fetcher: &recordingScriptFetcher{},
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if execution.Record.External {
+				execution.Source = `order.push("async")`
+			}
+			return (gojaScriptExecutor{}).Execute(ctx, execution)
+		}),
+	}}
+	candidate, err := newNavigationCandidate(context.Background(), 35)
+	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	defer candidate.close()
+
+	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`)
+	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""},
+	}}
+	deferred := newScriptTextNode(`order.push("deferred")`)
+	deferred.Attr = []xhtml.Attribute{{Key: "defer", Val: ""}}
+	listener.NextSibling, async.PrevSibling = async, listener
+	async.NextSibling, deferred.PrevSibling = deferred, async
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: listener, LastChild: deferred}
+	listener.Parent, async.Parent, deferred.Parent = body, body, body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 35, candidate)
+	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	value, err := owner.do(context.Background(), func(runtime *goja.Runtime) (any, error) {
+		result, err := runtime.RunString(`order.join("|")`)
+		if err != nil { return nil, err }
+		return result.String(), nil
+	})
+	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
+	if got, want := value.(string), "deferred|DOMContentLoaded|async"; got != want {
+		t.Fatalf("lifecycle order = %q, want %q", got, want)
+	}
+}
+
 func TestFetchAsyncScriptResourcesRequiresConcurrentFetcherOptIn(t *testing.T) {
 	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
 	baseURL, _ := url.Parse("https://example.test/")
