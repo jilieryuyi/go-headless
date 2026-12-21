@@ -1377,6 +1377,9 @@ func (b *jsDOMBridge) dispatchEventListeners(target *goja.Object, eventType stri
 		}
 		if registered { dispatch(listener) }
 	}
+	if listener := target.Get("on" + eventType); listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
+		dispatch(listener)
+	}
 }
 
 func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection browserPromiseRejection) {
@@ -1401,17 +1404,6 @@ func (b *jsDOMBridge) dispatchPromiseRejection(eventType string, rejection brows
 		rt.ToValue(func(goja.FunctionCall) goja.Value { return rt.ToValue(defaultPrevented) }),
 		goja.Undefined(), goja.FLAG_TRUE, goja.FLAG_TRUE)
 	b.dispatchEventListeners(window, eventType, event)
-	property := "on" + eventType
-	if listener := window.Get(property); listener != nil && !goja.IsNull(listener) && !goja.IsUndefined(listener) {
-		callback, ok := goja.AssertFunction(listener)
-		if ok {
-			if _, err := callback(window, event); err != nil && b.eventLoop != nil {
-				if len(b.eventLoop.reportedErrors) < maxReportedMicrotaskErrors {
-					b.eventLoop.reportedErrors = append(b.eventLoop.reportedErrors, fmt.Errorf("%s listener: %w", eventType, err))
-				} else { b.eventLoop.droppedReportedErrors++ }
-			}
-		}
-	}
 	// Cancellation is observable; host default reporting is not implemented yet.
 }
 
