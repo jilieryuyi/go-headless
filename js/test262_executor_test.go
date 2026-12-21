@@ -793,3 +793,14 @@ func TestExecuteTest262RuntimeNegativePreservesExpectedConstructor(t *testing.T)
 		})
 	}
 }
+
+func TestExecuteTest262RuntimeNegativeConstructorCapturedAfterHarness(t *testing.T) {
+	tc := readyTest262Case("negative-harness.js", `throw new TypeError("expected");`,
+		test262Metadata{Negative: &test262Negative{Phase: "runtime", Type: "TypeError"}})
+	got := executeTest262Case(tc, test262ExecutionOptions{Includes: map[string]string{
+		"sta.js": `var TypeError = RangeError;`,
+	}})
+	if got.Status != test262Passed {
+		t.Fatalf("constructor must be captured after harness execution: %#v", got)
+	}
+}
