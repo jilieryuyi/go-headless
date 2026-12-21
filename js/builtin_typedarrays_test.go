@@ -1327,3 +1327,36 @@ func TestSharedTypedArraySortComparatorThrowDoesNotWriteSortedSnapshot(t *testin
 		t.Fatal(err)
 	}
 }
+
+
+func TestSharedTypedArrayReverseCallbackIterationMethodsObserveLiveValues(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(12)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("sharedReverseCallbackBacking", buf); err != nil { t.Fatal(err) }
+	if _, err := vm.RunString(`
+		const values = new Int32Array(sharedReverseCallbackBacking);
+		values.set([1, 2, 3]);
+		const last = values.findLast((value, index) => {
+			if (index === 2) values[1] = 20;
+			return value === 20;
+		});
+		if (last !== 20) throw new Error("findLast did not observe a later shared indexed write: " + last);
+
+		values.set([1, 2, 3]);
+		const lastIndex = values.findLastIndex((value, index) => {
+			if (index === 2) values[1] = 20;
+			return value === 20;
+		});
+		if (lastIndex !== 1) throw new Error("findLastIndex did not observe a later shared indexed write: " + lastIndex);
+
+		values.set([1, 2, 3]);
+		const reduced = values.reduceRight((total, value, index) => {
+			if (index === 2) values[1] = 20;
+			return total + value;
+		}, 0);
+		if (reduced !== 24) throw new Error("reduceRight did not observe a later shared indexed write: " + reduced);
+	`); err != nil { t.Fatal(err) }
+}
