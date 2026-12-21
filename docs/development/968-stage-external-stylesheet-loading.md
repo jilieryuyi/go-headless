@@ -8,7 +8,9 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 
 ## Implemented
 
-- [x] Resource discovery records `link` elements whose whitespace-separated `rel` contains `stylesheet`, preserving the source DOM node and document order.
+- [x] Resource discovery records active `link` elements whose whitespace-separated `rel` contains `stylesheet`, preserving the source DOM node and document order.
+- [x] Skip disabled and alternate stylesheet links until a selected-style-set API exists.
+- [x] Apply basic media-type filtering for `all` and `screen`, including comma-separated alternatives; ignore unsupported feature-query conditions rather than guessing.
 - [x] Resolve relative stylesheet URLs against the final redirected document URL.
 - [x] Fetch each stylesheet through the page-owned `ResourceFetcher`, sharing the navigation `ResourceBudget` and the configured per-resource limit.
 - [x] Preserve redirect-final URL and response metadata; dispatch the existing `OnRequest` observer for stylesheet responses.
@@ -24,7 +26,7 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 - Stylesheet fetch/parse failure currently fails the navigation candidate. This is an explicit initial policy, not a claim that it matches every browser's load-event behavior.
 - Stylesheet responses are fetched sequentially in document order.
 - The CSS parser is the repository's existing bounded subset. Unsupported rules remain unsupported.
-- `@import`, media-query evaluation, alternate stylesheet selection, disabled stylesheet behavior, CSS URL subresources, font loading, and CSSOM mutation are not implemented by this stage.
+- `@import`, viewport-aware media feature evaluation, selected alternate stylesheet sets, CSS URL subresources, font loading, and CSSOM mutation are not implemented by this stage.
 - The stylesheet processor returns a source model; CSS rules are currently parsed when the document's computed-style collector visits the associated stylesheet node.
 
 ## Validation status
@@ -34,3 +36,12 @@ This stage deliberately builds on the current CSS subset. It does not claim comp
 - Run focused page-pipeline tests, full `CGO_ENABLED=0 go test ./...`, race-sensitive tests, and `CGO_ENABLED=0 go vet ./...`.
 
 Implementation commits include `15348bdd2b23a34f615e95c10d560b7ef7d66da9` and `5483cebc476f5c9f4f2030d7fc72f447d4ef6bbf`; integration coverage is in `4bcef264a4b233b01c6f54ea1577fc5a174728ec` and `53bea3a2539881856d90cda091caa4315720c0a1`.
+
+
+## Progress update — basic stylesheet activation filtering
+
+- [x] Ignore `disabled` stylesheet links.
+- [x] Ignore alternate stylesheets until a selected-style-set API exists.
+- [x] Match the currently supported `all` and `screen` media types, including comma-separated alternatives.
+- [x] Explicitly defer feature-query evaluation until a viewport/media model is available; add a regression for this limitation.
+- [ ] Add viewport-aware feature queries and CSS `@import` fetching with cycle protection.
