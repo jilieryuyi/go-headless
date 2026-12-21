@@ -752,6 +752,9 @@ func TestSharedDataViewConcurrentMultiByteAccessIsAtomic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if !store.writeAt(0, []byte{0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55}) {
+		t.Fatal("failed to initialize shared DataView store")
+	}
 	makeView := func() (*Runtime, error) {
 		vm := New()
 		buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
