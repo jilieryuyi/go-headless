@@ -241,6 +241,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	// Parse embedded style blocks during navigation as well, so every active
 	// stylesheet has a prepared rule model before script execution and commit.
 	styleOrder := len(candidate.stylesheets)
+	var embeddedStyleErr error
 	walk(doc.root, func(node *xhtml.Node) {
 		if node.Type != xhtml.ElementNode || node.Data != "style" { return }
 		var source strings.Builder
@@ -249,11 +250,11 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		}
 		model, parseErr := processor.ParseStylesheet(navigationCtx, source.String(), finalURL)
 		if parseErr != nil {
-			candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: parse embedded stylesheet: %w", parseErr))
+			embeddedStyleErr = fmt.Errorf("goheadless: parse embedded stylesheet: %w", parseErr)
 			return
 		}
 		if model == nil {
-			candidate.resourceErrors = append(candidate.resourceErrors, errors.New("goheadless: parse embedded stylesheet: processor returned an empty model"))
+			embeddedStyleErr = errors.New("goheadless: parse embedded stylesheet: processor returned an empty model")
 			return
 		}
 		model.Href = cloneURL(finalURL)
@@ -263,6 +264,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		candidate.stylesheets = append(candidate.stylesheets, model)
 		doc.parsedStyleSheets[node] = model.rules
 	})
+	if embeddedStyleErr != nil { return embeddedStyleErr }
 
 	// Image bodies are retained as page resources for the future decode/paint
 	// stages. Individual image failures do not abort an otherwise valid page.
