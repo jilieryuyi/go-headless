@@ -8407,3 +8407,9 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [ ] Run focused JS tests, full tests and vet; inspect exact-head CI. CI remains non-blocking.
 
 - Stage 873 exact-head CI [50701578091](https://github.com/jilieryuyi/go-headless/actions/runs/50701578091) is queued for `1884fbd134d728723a1a5010247fed1a380970e4`; verification remains pending.
+
+### Stage 875 — Verify exact assertion failure messages
+
+- [x] Add colocated regression checking exact `assert.fail` message values, including empty strings and symbols.
+- [x] Preserve runtime behavior; no new test files.
+- [ ] Run focused JS tests, full tests and vet; inspect exact-head CI. CI remains non-blocking.

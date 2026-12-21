@@ -395,3 +395,27 @@ func TestTest262BuiltinAssertFailDiagnostics(t *testing.T) {
 		})
 	}
 }
+
+func TestTest262BuiltinAssertFailMessageValues(t *testing.T) {
+	source := `
+var cases = [
+    [undefined, "Test262 assertion failed"],
+    ["", ""],
+    [null, "null"],
+    [42, "42"],
+    [false, "false"],
+    [Symbol("detail"), "Symbol(detail)"]
+];
+cases.forEach(function (entry) {
+    var caught = false;
+    try { assert.fail(entry[0]); } catch (error) {
+        caught = true;
+        assert.sameValue(error.message, entry[1]);
+    }
+    assert.sameValue(caught, true);
+});
+`;
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("assert.fail should preserve the converted message: %#v", got)
+	}
+}
