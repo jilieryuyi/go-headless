@@ -1253,3 +1253,39 @@ func TestTypedArraySortUsesSnapshotWhenComparatorDetachesBuffer(t *testing.T) {
 		})
 	}
 }
+
+
+func TestTypedArrayCallbacksObserveUndefinedAfterBufferDetachment(t *testing.T) {
+	for _, method := range []string{"map", "forEach"} {
+		t.Run(method, func(t *testing.T) {
+			vm := New()
+			value, err := vm.RunString("new Uint8Array([7, 8, 9])")
+			if err != nil {
+				t.Fatal(err)
+			}
+			ta := value.(*Object).self.(*typedArrayObject)
+			if err := vm.Set("values", value); err != nil {
+				t.Fatal(err)
+			}
+			if err := vm.Set("$DETACHBUFFER", func() {
+				ta.viewedArrayBuf.detach()
+			}); err != nil {
+				t.Fatal(err)
+			}
+			script := "(function() { const seen = []; "
+			if method == "map" {
+				script += "const mapped = values.map((value, index) => { seen.push(value); if (index === 0) $DETACHBUFFER(); return index + 1; }); return seen.length === 3 && seen[0] === 7 && seen[1] === undefined && seen[2] === undefined && mapped[0] === 1 && mapped[1] === 2 && mapped[2] === 3; "
+			} else {
+				script += "values.forEach((value, index) => { seen.push(value); if (index === 0) $DETACHBUFFER(); }); return seen.length === 3 && seen[0] === 7 && seen[1] === undefined && seen[2] === undefined; "
+			}
+			script += "})()"
+			result, err := vm.RunString(script)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !result.ToBoolean() {
+				t.Fatal("callbacks must continue with undefined values for detached integer-indexed properties")
+			}
+		})
+	}
+}
