@@ -2630,6 +2630,27 @@ func TestSharedArrayBufferSliceSpeciesValidationAndOrdering(t *testing.T) {
 			{ valueOf() { order.push("end"); return 5; } }
 		);
 		if (order.join(",") !== "start,end,species") return false;
+
+		const zeroLengthWrongType = withSpecies(new SharedArrayBuffer(4), function() {
+			return new ArrayBuffer(0);
+		});
+		if (!throwsTypeError(() => zeroLengthWrongType.slice(2, 2))) return false;
+		const zeroLengthSame = new SharedArrayBuffer(4);
+		const zeroLengthSameSpecies = withSpecies(zeroLengthSame, function() { return zeroLengthSame; });
+		if (!throwsTypeError(() => zeroLengthSameSpecies.slice(2, 2))) return false;
+
+		let speciesAfterAbruptConversion = false;
+		const abrupt = withSpecies(new SharedArrayBuffer(4), function(length) {
+			speciesAfterAbruptConversion = true;
+			return new SharedArrayBuffer(length);
+		});
+		let conversionThrew = false;
+		try {
+			abrupt.slice({ valueOf() { throw new Error("start conversion"); } });
+		} catch (error) {
+			conversionThrew = error.message === "start conversion";
+		}
+		if (!conversionThrew || speciesAfterAbruptConversion) return false;
 		return true;
 	})()`)
 	if err != nil {
