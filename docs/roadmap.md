@@ -11390,3 +11390,13 @@ Implementation/test commit: `60978eded47394f322556d3ae3909776a5fed025`.
 - [ ] Continue API design only after storage and lifecycle invariants are verified; Atomics ordering and wait/notify remain separate requirements.
 
 Test commit: `0007166a513162ecaaa4c3f5169a45db1460243c`.
+
+
+### Stage 945 — Shared DataView numeric access
+
+- [x] Add colocated JavaScript DataView coverage over shared backing storage.
+- [x] Verify non-zero view offsets and big-/little-endian 32-bit round trips.
+- [ ] Run focused/full tests, race, vet, and exact-head cross-platform CI.
+- [ ] Complete the shared-access bypass audit before implementing public SharedArrayBuffer and Atomics APIs.
+
+Test commit: `0f91625897d2c3e4a022c337ea6fe4a97b45d7db`.
