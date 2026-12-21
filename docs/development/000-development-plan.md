@@ -10442,3 +10442,23 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused observer metadata tests repeatedly and under the race detector.
 - [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+
+### Stage 1067 — Isolate multipart metadata across error observers
+
+- [x] Verify multipart form values and uploaded-file metadata are independently cloned for each OnRequestError handler.
+- [x] Verify FileHeader fields, headers, and multipart file slices cannot be mutated across observers or into the source request.
+- [x] Keep the regression in page_test.go.
+- [ ] Run focused observer tests repeatedly, race, full CGO-disabled tests, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed implementation/test commit: d81ae4a.
+
+### Stage 1068 — Isolate error snapshots from panicking OnRequest callbacks
+
+- [x] Capture pristine request metadata before invoking mutable OnRequest callbacks.
+- [x] Ensure OnRequestError snapshots do not inherit URL, Header, form, transfer-encoding, or multipart mutations made before a callback panic.
+- [x] Release the pristine replayable-body snapshot on all dispatch paths.
+- [x] Reuse page_test.go; no additional test file.
+- [ ] Run focused observer tests repeatedly and under the race detector.
+- [ ] Run `CGO_ENABLED=0 go test ./...` and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
