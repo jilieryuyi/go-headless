@@ -313,6 +313,7 @@ type StylesheetModel struct {
 	Order int
 	Inline bool
 	Imports []CSSImport
+	rules []cssRule
 }
 
 // StylesheetProcessor must be a pure parsing boundary; implementations do no I/O.
