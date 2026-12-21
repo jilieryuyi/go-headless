@@ -331,3 +331,15 @@ Regression-test commit: `3ac9c79bb5574bd5ebd63716555f8590e2cddc84`.
 Regression-test commits: `937720e6ff020aeed5ea2e098ed0d63f84d91c80`, `530352f7d6bdbe240e3a635b43c3d848e18a6c28`, `829643f5ca8746952e9eca4a2f821c547fccfc95`.
 
 - [x] Normalize the new cross-view regression test formatting. Formatting commit: `35d05585428b77e860036314458ddbdac3558fdf`.
+
+
+### Stage 945u — Shared TypedArray sort snapshot semantics
+
+- [x] Audited `copyWithin()` and TypedArray-to-TypedArray `set()` shared-store paths; both snapshot source data before writing, preserving overlap behavior.
+- [x] Audited `sort()`; it copies indexed values into a temporary TypedArray before invoking comparator callbacks, then writes the sorted snapshot back.
+- [x] Added `TestSharedTypedArraySortComparatorUsesInitialSnapshot`: comparator mutates the original shared view while sorting; final order must still reflect the initial snapshot.
+- [ ] Execute focused tests, full Go tests, race detector, vet, and confirm platform CI results.
+
+Regression commits: `98e5bae1fd8a005be4c2f95c4a836dbb379b7738`, `74a662197b20429f4e901f20189e0caa057ee78b`, `3bd60fe6279064e2f3a09ecd3e0b79ec37cc467c`.
+
+**Scope note:** no Atomics implementation or Atomics-named source/test file was found in the current repository tree. Atomics support remains an explicit follow-up gap; this audit does not claim it is implemented.
