@@ -7423,6 +7423,86 @@ func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *test
 }
 
 
+
+func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+		bodies: map[string][]byte{"/queue-full-navigation.js": []byte("globalThis.mustNotExecute = true")},
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	candidate, err := newNavigationCandidate(context.Background(), 1022)
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
+	defer candidate.close()
+
+	script := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
+		{Key: "src", Val: "/queue-full-navigation.js"}, {Key: "async", Val: ""},
+	}}
+	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script, LastChild: script}
+	script.Parent = body
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body, LastChild: body}
+	body.Parent = html
+	doc := &Document{root: html}
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	session, err := page.newParserScriptExecutionSession(doc, baseURL, candidate.sequence)
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
+	candidate.runtimeOwner = session.owner
+
+	ownerEntered := make(chan struct{})
+	releaseOwner := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseOwner) }) }
+	defer release()
+	ownerDone := make(chan error, 1)
+	go func() {
+		_, callErr := session.owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			close(ownerEntered)
+			<-releaseOwner
+			return nil, nil
+		})
+		ownerDone <- callErr
+	}()
+	select {
+	case <-ownerEntered:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not enter blocking request")
+	}
+
+	for i := 0; i < cap(session.owner.completions); i++ {
+		if err := session.owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
+			generation: session.owner.generation,
+			kind: "queue-saturation-test",
+			apply: func(*goja.Runtime, any, error) {},
+		}); err != nil {
+			t.Fatalf("fill completion queue at slot %d: %v", i, err)
+		}
+	}
+
+	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, candidate.sequence, candidate, session)
+	if !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) {
+		t.Fatalf("script execution error = %v, want navigation-fatal completion queue-full error", err)
+	}
+	if isRecoverableClassicScriptFailure(err) {
+		t.Fatal("completion queue saturation was treated as a recoverable script failure")
+	}
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("navigation committed %d resources after completion queue saturation", len(candidate.loadedResources))
+	}
+
+	release()
+	select {
+	case ownerErr := <-ownerDone:
+		if ownerErr != nil {
+			t.Fatalf("release Runtime owner request: %v", ownerErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Runtime owner did not finish after release")
+	}
+}
+
 func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 56, nil)
 	if err != nil {
