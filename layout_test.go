@@ -1818,7 +1818,7 @@ func TestLayoutSignedMarginsCollapseAcrossMultipleEmptyBlocksBetweenBFCs(t *test
 		secondTop string
 		wantGap float64
 	}{
-		{name: "positive and negative chain", firstBottom: "30px", firstEmptyTop: "-20px", firstEmptyBottom: "15px", secondEmptyTop: "40px", secondEmptyBottom: "-5px", secondTop: "25px", wantGap: 35},
+		{name: "positive and negative chain", firstBottom: "30px", firstEmptyTop: "-20px", firstEmptyBottom: "15px", secondEmptyTop: "40px", secondEmptyBottom: "-5px", secondTop: "25px", wantGap: 20},
 		{name: "negative chain", firstBottom: "-20px", firstEmptyTop: "25px", firstEmptyBottom: "-35px", secondEmptyTop: "10px", secondEmptyBottom: "-45px", secondTop: "-10px", wantGap: -20},
 		{name: "positive chain", firstBottom: "12px", firstEmptyTop: "8px", firstEmptyBottom: "15px", secondEmptyTop: "18px", secondEmptyBottom: "6px", secondTop: "20px", wantGap: 20},
 	}
