@@ -142,3 +142,13 @@ Regression-test commit: `08eb13ffcaed5408e5752432403547cfafbbb021`.
 - [ ] Run focused and full tests, race detector, vet, and confirm exact-head CI.
 
 Regression-test commit: `01baf40f9289ebb76199bf38edf7d4882d2e0db3`.
+
+### Stage 945o — shared multi-byte ArrayBuffer access regression tests
+
+- [x] Cover shared-store `getUint32`/`setUint32` round trips in little-endian and big-endian order, including their byte layouts.
+- [x] Cover signed 16-bit big-endian access through the same shared backing-store boundary.
+- [x] Verify out-of-bounds multi-byte reads and writes fail rather than partially accessing the store.
+- [x] Keep coverage in the existing `js/builtin_typedarrays_test.go`.
+- [ ] Run focused tests, full CGO-disabled tests, race tests, vet, and confirm exact-head CI.
+
+Regression-test commit: `c91d4ef9c5b707072976d32864027a65a582847a`.
