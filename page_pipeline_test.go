@@ -218,3 +218,68 @@ func TestExternalScriptFetchUsesNavigationResourceBudget(t *testing.T) {
 		t.Fatalf("failed script fetch exceeded navigation budget: %d", used)
 	}
 }
+
+
+// TestNavigateLoadsExternalStylesheetsIntoDocumentCascade verifies relative
+// stylesheet URLs, redirects, document-order cascade, and request observation.
+func TestNavigateLoadsExternalStylesheetsIntoDocumentCascade(t *testing.T) {
+	var stylesheetHits int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte(`<!doctype html><html><head>
+<link rel="stylesheet" href="assets/site.css">
+<style>.target { color: blue; }</style>
+</head><body><p class="target">value</p></body></html>`))
+		case "/assets/site.css":
+			http.Redirect(w, r, "/static/site.css", http.StatusFound)
+		case "/static/site.css":
+			stylesheetHits++
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = w.Write([]byte(".target { color: red; }"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "pipeline-test")}
+	var observedStylesheet bool
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request.URL.Path == "/static/site.css" && response.StatusCode == http.StatusOK {
+			observedStylesheet = true
+		}
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if stylesheetHits != 1 { t.Fatalf("stylesheet requests = %d, want 1", stylesheetHits) }
+	if !observedStylesheet { t.Fatal("OnRequest did not observe the redirected stylesheet response") }
+	style, err := page.Document().ComputedStyle(".target")
+	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if got, _ := style.Get("color"); got != "blue" {
+		t.Fatalf("cascade color = %q, want later embedded stylesheet blue", got)
+	}
+}
+
+func TestNavigateFailsWhenExternalStylesheetCannotBeLoaded(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/index.html" {
+			_, _ = w.Write([]byte(`<html><head><link rel="stylesheet" href="/missing.css"></head><body>page</body></html>`))
+			return
+		}
+		http.Error(w, "missing stylesheet", http.StatusNotFound)
+	}))
+	defer server.Close()
+
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "pipeline-test")}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err == nil {
+		t.Fatal("Navigate succeeded despite an HTTP error loading an external stylesheet")
+	}
+	if page.Document() != nil {
+		t.Fatal("failed stylesheet candidate unexpectedly committed its document")
+	}
+}
