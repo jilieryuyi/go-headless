@@ -10208,3 +10208,16 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; investigate queued backlog and repair failures.
 - Detailed record: [1046-stage-onrequest-callback-snapshot-isolation.md](1046-stage-onrequest-callback-snapshot-isolation.md).
+
+### Stage 1047 — Recover call-site headers from empty response request metadata
+
+- [x] Review the distinction between nil and allocated-but-empty Response.Request.Header maps.
+- [x] Treat an empty response header map as missing metadata when call-site headers are available.
+- [x] Preserve non-empty response headers as authoritative response-request metadata.
+- [x] Clone fallback headers so observer mutation cannot affect the caller's request.
+- [x] Add nil-map and empty-map regression cases to the existing page_test.go observer test group.
+- [x] Keep the test suite consolidated; no new test file.
+- [ ] Run focused observer tests, repeated tests, and race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1047-stage-empty-response-request-headers.md](1047-stage-empty-response-request-headers.md).
