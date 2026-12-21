@@ -12627,3 +12627,15 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep both tests in the existing `js/runtime_ownership_test.go`; no new test file.
 - [ ] Run focused Runtime ownership tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
 - Test commit: `8d1b04e`.
+
+
+## Runtime host job and Promise queue ordering (2026-12-21)
+
+**Status: COLOCATED REGRESSION TEST COMMITTED; EXECUTION/CI VALIDATION PENDING**
+
+- [x] Verify public `Runtime.EnqueueJob` uses the same FIFO queue as ECMAScript Promise reactions.
+- [x] Verify a host job can enqueue a subsequent host job and that it runs after already-queued work.
+- [x] Verify `EnqueueJob(nil)` is a safe no-op.
+- [x] Keep coverage in `js/runtime_ownership_test.go`; no new test file.
+- [ ] Run focused Runtime ownership tests, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
+- Test commit: `48620b1`.
