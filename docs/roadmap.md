@@ -11885,3 +11885,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full Go tests and vet; inspect exact-head cross-platform CI.
 - [ ] Fix any demonstrated defect; queued/failed CI does not block the next stage.
 - Detailed record: [564-stage-2-css-import-redirect-base-urls.md](development/564-stage-2-css-import-redirect-base-urls.md).
+
+
+### Stage 565 — Navigation-wide CSS import cache
+**Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED; VALIDATION PENDING**
+
+- [x] Share one expanded-import cache across linked and embedded stylesheets within a navigation.
+- [x] Preserve each import occurrence's cascade position while fetching a shared URL once.
+- [x] Add consolidated coverage to `page_pipeline_test.go`.
+- [ ] Run focused/full Go tests, race, and vet; inspect exact-head CI.
+- Detailed record: [565-stage-2-css-navigation-import-cache.md](development/565-stage-2-css-navigation-import-cache.md).
