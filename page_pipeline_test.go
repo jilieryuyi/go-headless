@@ -4066,3 +4066,62 @@ globalThis.stoppedOrder = [];
 	assertOrder("stoppedOrder", []interface{}{"parent-capture"})
 	assertOrder("immediateOrder", []interface{}{"first-capture"})
 }
+
+
+func TestDOMEventConnectedPathAndPropagationSnapshot(t *testing.T) {
+	document, err := parseDocument(strings.NewReader("<html><body><main id='parent'></main></body></html>"))
+	if err != nil {
+		t.Fatalf("parse document: %v", err)
+	}
+	runtime := goja.New()
+	bridge := newJSDOMBridge(runtime, document)
+	if err := bridge.install(); err != nil {
+		t.Fatalf("install DOM bridge: %v", err)
+	}
+	if _, err := runtime.RunString(`
+		const parent = document.getElementById("parent");
+		const child = document.createElement("button");
+		const detached = document.createElement("aside");
+		parent.appendChild(child);
+		globalThis.connectedOrder = [];
+		window.addEventListener("connected", () => connectedOrder.push("window-capture"), true);
+		document.addEventListener("connected", () => connectedOrder.push("document-capture"), true);
+		parent.addEventListener("connected", () => connectedOrder.push("parent-capture"), true);
+		child.addEventListener("connected", () => connectedOrder.push("target"));
+		parent.addEventListener("connected", () => connectedOrder.push("parent-bubble"));
+		document.addEventListener("connected", () => connectedOrder.push("document-bubble"));
+		window.addEventListener("connected", () => connectedOrder.push("window-bubble"));
+		child.dispatchEvent(new Event("connected", { bubbles: true }));
+		globalThis.nonBubblingOrder = [];
+		window.addEventListener("quiet", () => nonBubblingOrder.push("window-capture"), true);
+		parent.addEventListener("quiet", () => nonBubblingOrder.push("parent-capture"), true);
+		parent.addEventListener("quiet", () => nonBubblingOrder.push("parent-bubble"));
+		child.addEventListener("quiet", () => nonBubblingOrder.push("target"));
+		child.dispatchEvent(new Event("quiet"));
+		globalThis.snapshotOrder = [];
+		parent.addEventListener("snapshot", () => {
+			snapshotOrder.push("old-parent-capture");
+			detached.appendChild(child);
+		}, true);
+		parent.addEventListener("snapshot", () => snapshotOrder.push("old-parent-bubble"));
+		detached.addEventListener("snapshot", () => snapshotOrder.push("new-parent"));
+		child.dispatchEvent(new Event("snapshot", { bubbles: true }));
+	`); err != nil {
+		t.Fatalf("dispatch connected DOM events: %v", err)
+	}
+	assertOrder := func(name string, want []interface{}) {
+		t.Helper()
+		got, ok := runtime.Get(name).Export().([]interface{})
+		if !ok || len(got) != len(want) {
+			t.Fatalf("%s = %#v, want %#v", name, got, want)
+		}
+		for i := range want {
+			if got[i] != want[i] {
+				t.Fatalf("%s = %#v, want %#v", name, got, want)
+			}
+		}
+	}
+	assertOrder("connectedOrder", []interface{}{"window-capture", "document-capture", "parent-capture", "target", "parent-bubble", "document-bubble", "window-bubble"})
+	assertOrder("nonBubblingOrder", []interface{}{"window-capture", "parent-capture", "target"})
+	assertOrder("snapshotOrder", []interface{}{"old-parent-capture", "old-parent-bubble"})
+}
