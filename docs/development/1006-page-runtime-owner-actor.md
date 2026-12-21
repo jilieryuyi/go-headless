@@ -237,3 +237,13 @@ Test correction commit: `1dc8146f9ac72e89748ae081dd86141dff0f4c03`.
 
 Implementation commit: `cd89faef135cd5112251de7451f45587c97a943a`.
 Test harness correction commit: `1dc8146f9ac72e89748ae081dd86141dff0f4c03`.
+
+
+### 1006.7b follow-up — listener removal during dispatch (2026-12-21)
+
+- [x] Re-check listener registration before each snapshot callback so a listener removed by an earlier callback is skipped in the current dispatch.
+- [x] Add a regression test proving removal during `unhandledrejection` dispatch prevents the removed callback from running.
+- [ ] Run local focused/full/race/vet validation and confirm exact-head CI.
+
+Implementation commit: `cc6f7f057749c6afd568349a0e86e9134e115d6e`.
+Regression test commit: `85c5f8f95cbce2e7a507ecf8fd999254f1fa9c30`.
