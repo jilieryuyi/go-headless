@@ -13017,3 +13017,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused Stage 1136–1138 regressions with a 10-second timeout.
 - [ ] Run the broader layout package tests and record actual results.
 - [ ] Continue with other non-collapsing empty-block boundaries; CI status is not a development gate.
+
+
+### Stage 1139 — Inline content stops empty-block margin collapse
+
+**Status: REGRESSION COMMITTED; LOCAL VALIDATION PENDING.**
+
+- [x] Add grouped coverage for non-whitespace text and inline-element content inside an otherwise zero-height separator between BFC roots.
+- [x] Verify inline content prevents the separator from transmitting its top/bottom margin strut.
+- [ ] Run focused Stage 1136–1139 regressions with a 10-second timeout.
+- [ ] Run broader layout tests and record actual results.
+- [ ] Continue with hidden/non-rendered descendants and remaining empty-block boundaries; CI status is not a development gate.
