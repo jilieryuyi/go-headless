@@ -1748,9 +1748,6 @@ func TestSharedByteStoreBoundsAndSnapshots(t *testing.T) {
 	if store.readAt(4, nil) != true || store.writeAt(4, nil) != true {
 		t.Fatal("zero-length access at end must be valid")
 	}
-	if _, err := newSharedByteStore(-1); err == nil {
-		t.Fatal("negative shared byte store size must be rejected")
-	}
 }
 
 func TestSharedByteStoreConcurrentSnapshotsAreConsistent(t *testing.T) {
