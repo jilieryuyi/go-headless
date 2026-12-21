@@ -20,3 +20,9 @@
 - Production commit: fed0ddea4ebbf807ea0a38ed30cda20419c983d3.
 - Test commit: bc73e0b7d02d8782d9959d85c4d24af1be344853.
 - CI pending; no local Go test execution is claimed.
+
+## Follow-up correction
+
+- [x] Fix the import formatting introduced with the scheduler helper in commit `afb85643d554e182241010e6d1ba946c9051c7c3`.
+- [ ] Await CI for the corrected head; the earlier scheduler test run is not a passing validation result.
+- [ ] The execution-plan helper is currently a tested planning primitive and is not yet wired into navigation. Actual async completion-order semantics and defer lifecycle remain unimplemented.
