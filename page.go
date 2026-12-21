@@ -1047,14 +1047,7 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		if !current { return }
 
 		requestSnapshot := cloneRequestSnapshot(request)
-		// Keep a pristine source for error observers: the OnRequest callback
-		// and responseSnapshot.Request intentionally share the mutable callback
-		// snapshot, so cloning that snapshot after a panic would leak callback
-		// mutations into OnRequestError.
-		errorRequestBase := cloneRequestMetadataSnapshot(requestSnapshot)
-		// Keep the original body as the fallback if a later GetBody call fails;
-		// the callback snapshot may be closed before error observers run.
-		errorRequestBase.Body = request.Body
+		var errorRequestBase *http.Request
 		// An empty URL path is serialized as "/" by HTTP transports. Expose
 		// that same effective path to observers without mutating the request
 		// owned by net/http or another callback.
@@ -1113,6 +1106,19 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 			}()
 			callback(requestSnapshot, responseSnapshot)
 		}()
+		// Error handlers receive an independent copy of the request as it stood
+		// when the observer failed. Clone after the callback so parsed form and
+		// multipart metadata populated by that observer are preserved, while
+		// each error handler still receives an isolated snapshot.
+		errorRequestBase = cloneRequestMetadataSnapshot(requestSnapshot)
+		if errorRequestBase != nil {
+			// The callback-owned reader may have been closed above. Keep the
+			// original request body as the fallback for error-handler snapshots.
+			errorRequestBase.Body = request.Body
+			if errorRequestBase.URL != nil && errorRequestBase.URL.Path == "" {
+				errorRequestBase.URL.Path = "/"
+			}
+		}
 		// The observer owns only the reader passed during its callback. Restore
 		// a fresh reader on the retained response snapshot so keeping the
 		// *http.Response does not leave it pointing at a closed body.
