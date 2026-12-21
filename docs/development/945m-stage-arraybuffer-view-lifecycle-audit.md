@@ -49,3 +49,12 @@ A second host-facing path, `exportToArrayOrSlice`, bypassed the guard previously
 
 Regression-test commit: `34c3dfaea861443405751c932d78ee271b15d699`.
 
+### Stage 945m follow-up — DataView setter coercion ordering
+
+- [x] Audited all ten DataView setter entry points (setInt*, setUint*, setFloat*, and setBigInt*).
+- [x] Moved the detached-buffer check to immediately after offset conversion and before value coercion, matching the required observable ordering.
+- [x] Added `TestDataViewSettersCheckDetachedBufferBeforeValueCoercion` to the existing `js/typedarrays_test.go`; it covers all ten setters and verifies that user-defined `valueOf` is not invoked after detachment.
+- [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending. The latest main-branch Actions run is queued; no verification pass is claimed.
+
+Implementation commit: `129b9bc3a0602f6d168957d596fa25397f8b26e2`.
+Regression-test commits: `6ed6cf238ea532690879290f909b077af308ca45`, `724858af88483001d45ff1ee020833ac1becc4de`.
