@@ -10589,3 +10589,14 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run focused host tests, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
 - Test commit: 2cd3917.
+
+### Stage 1082 — Reject typed array views in detachArrayBuffer
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover rejection of typed array views with TypeError.
+- [x] Verify the backing buffer and view remain unchanged.
+- [x] Reuse js/test262_host_test.go.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- Test commit: da8ac21.
