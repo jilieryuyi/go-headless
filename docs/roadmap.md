@@ -12799,3 +12799,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused tests, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - [Development record](development/1060-stage-request-body-isolation-across-observers.md).
+
+
+## Stage 1061 — Observer body lifecycle cleanup (2026-12-21)
+
+**Status: IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Release observer-owned response-body readers after callbacks, including panic paths.
+- [x] Release replayable request-body readers for both request and error observers.
+- [x] Preserve ownership of non-replayable caller request bodies.
+- [ ] Run focused/race/full tests and vet; verify exact-head cross-platform CI.
+- [Development record](development/1061-observer-body-lifecycle-cleanup.md).
