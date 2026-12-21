@@ -1341,3 +1341,37 @@ func TestTypedArraySetSnapshotsOverlappingDifferentElementSizes(t *testing.T) {
 		t.Fatal("TypedArray.set must read all source values before overlapping cross-type writes")
 	}
 }
+
+
+func TestTypedArraySubarrayValidatesDetachedBufferBeforeIndexCoercion(t *testing.T) {
+	vm := New()
+	value, err := vm.RunString("new Uint8Array([1, 2, 3])")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ta := value.(*Object).self.(*typedArrayObject)
+	if err := vm.Set("values", value); err != nil {
+		t.Fatal(err)
+	}
+	if err := vm.Set("$DETACHBUFFER", func() {
+		ta.viewedArrayBuf.detach()
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := vm.RunString("$DETACHBUFFER()"); err != nil {
+		t.Fatal(err)
+	}
+	result, err := vm.RunString(`(() => {
+		let coerced = false;
+		try {
+			values.subarray({ valueOf() { coerced = true; return 0; } });
+		} catch (error) {}
+		return !coerced;
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("subarray must validate its TypedArray before coercing begin/end indices")
+	}
+}
