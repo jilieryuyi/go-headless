@@ -20,9 +20,11 @@ const (
 )
 
 type pageScript struct {
-	node *xhtml.Node
-	src  string
-	code string
+	node       *xhtml.Node
+	src        string
+	code       string
+	order      int
+	scheduling ScriptScheduling
 }
 
 // gojaScriptExecutor adapts the page's existing Goja realm to the engine-neutral
@@ -45,14 +47,20 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 
 	var scripts []pageScript
 	unsupportedType := ""
+	scriptOrder := 0
 	walk(doc.root, func(node *xhtml.Node) {
 		if node.Type != xhtml.ElementNode || !strings.EqualFold(node.Data, "script") {
 			return
 		}
 		scriptType := strings.ToLower(strings.TrimSpace(strings.Split(attribute(node, "type"), ";")[0]))
+		scheduling := ScriptSchedulingParserBlocking
+		if hasAttribute(node, "async") { scheduling = ScriptSchedulingAsync
+		} else if hasAttribute(node, "defer") { scheduling = ScriptSchedulingDefer }
+		currentOrder := scriptOrder
+		scriptOrder++
 		switch scriptType {
 		case "", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript":
-			scripts = append(scripts, pageScript{node: node, src: attribute(node, "src"), code: textContent(node)})
+			scripts = append(scripts, pageScript{node: node, src: attribute(node, "src"), code: textContent(node), order: currentOrder, scheduling: scheduling})
 		case "module":
 			unsupportedType = "JavaScript module scripts are not supported yet"
 		default:
@@ -109,8 +117,8 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 		record := ScriptRecord{
 			SourceURL: resolvedScriptURL, InlineSource: script.code,
-			Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking,
-			Order: index, External: script.src != "",
+			Kind: ScriptKindClassic, Scheduling: script.scheduling,
+			Order: script.order, External: script.src != "",
 		}
 		executor := p.pipeline.scriptExecutor
 		if executor == nil { executor = gojaScriptExecutor{} }
