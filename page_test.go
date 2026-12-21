@@ -5656,3 +5656,17 @@ func TestCloneCertificateSnapshotDetachesDER(t *testing.T) {
 		t.Error("snapshot DER mutation changed another snapshot")
 	}
 }
+
+// Stage 1071: synthetic certificates must not share mutable serial numbers.
+func TestCloneCertificateSnapshotSyntheticSerialNumber(t *testing.T) {
+	source := &x509.Certificate{SerialNumber: big.NewInt(123)}
+	first := cloneCertificateSnapshot(source)
+	second := cloneCertificateSnapshot(source)
+	first.SerialNumber.SetInt64(456)
+	if source.SerialNumber.Int64() != 123 || second.SerialNumber.Int64() != 123 {
+		t.Fatal("synthetic certificate serial number aliases another snapshot")
+	}
+	if got := cloneCertificateSnapshot(&x509.Certificate{}); got.SerialNumber != nil {
+		t.Fatal("nil serial number should remain nil")
+	}
+}
