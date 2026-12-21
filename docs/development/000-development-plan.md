@@ -9521,7 +9521,7 @@ Regression commits: `c9512fa4b622`, `8d7509e606a3` (external-script identificati
 - [ ] Run full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 
-Regression commit: `061d2359096f`.
+Regression commits: `061d2359096f`, `65a41cd4cce0` (shutdown ordering made deterministic).
 
 ## Next increments
 
