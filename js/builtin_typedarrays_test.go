@@ -1533,7 +1533,7 @@ func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
 	result, err := vm.RunString(`
 		(() => {
 			const bytes = new Uint8Array(atomicBacking);
-			if (Atomics.isLockFree(4) !== false || Atomics.isLockFree(3) !== false) return false;
+			if (Atomics.isLockFree(4) !== true || Atomics.isLockFree(3) !== false) return false;
 			if (Atomics.store(bytes, 0, 255) !== 255 || Atomics.load(bytes, 0) !== 255) return false;
 			if (Atomics.add(bytes, 0, 2) !== 255 || Atomics.load(bytes, 0) !== 1) return false;
 			if (Atomics.sub(bytes, 0, 3) !== 1 || Atomics.load(bytes, 0) !== 254) return false;
@@ -1559,7 +1559,7 @@ func TestAtomicsIntegerOperationsOnSharedTypedArrays(t *testing.T) {
 	if !result.ToBoolean() { t.Fatal("Atomics integer operations returned unexpected values") }
 }
 
-func TestAtomicsRejectsUnsupportedAndNonSharedTypedArrays(t *testing.T) {
+func TestAtomicsRejectsUnsupportedTypedArraysAndSupportsOrdinaryIntegerViews(t *testing.T) {
 	vm := New()
 	ordinary := vm.NewArrayBuffer(make([]byte, 8))
 	if err := vm.Set("ordinaryAtomicBuffer", ordinary); err != nil { t.Fatal(err) }
@@ -1571,14 +1571,15 @@ func TestAtomicsRejectsUnsupportedAndNonSharedTypedArrays(t *testing.T) {
 	result, err := vm.RunString(`
 		(() => {
 			let floatRejected = false;
-			let ordinaryRejected = false;
+			let ordinarySupported = false;
 			try { Atomics.load(new Float32Array(sharedAtomicBuffer), 0); } catch (e) { floatRejected = e instanceof TypeError; }
-			try { Atomics.load(new Int32Array(ordinaryAtomicBuffer), 0); } catch (e) { ordinaryRejected = e instanceof TypeError; }
-			return floatRejected && ordinaryRejected;
+			const ordinary = new Int32Array(ordinaryAtomicBuffer);
+			ordinarySupported = Atomics.store(ordinary, 0, 10) === 10 && Atomics.add(ordinary, 0, 2) === 10 && Atomics.load(ordinary, 0) === 12;
+			return floatRejected && ordinarySupported;
 		})()
 	`)
 	if err != nil { t.Fatal(err) }
-	if !result.ToBoolean() { t.Fatal("Atomics must reject floating-point and non-shared TypedArrays") }
+	if !result.ToBoolean() { t.Fatal("Atomics must reject floating-point TypedArrays and support ordinary integer views") }
 }
 
 func TestAtomicsAddIsAtomicAcrossRuntimes(t *testing.T) {
