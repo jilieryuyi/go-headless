@@ -1172,13 +1172,12 @@ func TestDataViewSettersCheckDetachedBufferBeforeValueCoercion(t *testing.T) {
 				$DETACHBUFFER();
 				let converted = false;
 				try {
-					view.METHOD(0, { valueOf() { converted = true; return 1; } });
+					view.` + method + `(0, { valueOf() { converted = true; return 1; } });
 				} catch (error) {
 					if (!(error instanceof TypeError)) throw error;
 				}
 				return converted;
 			})()`
-			script = strings.ReplaceAll(script, "METHOD", method)
 			result, err := vm.RunString(script)
 			if err != nil {
 				t.Fatal(err)
