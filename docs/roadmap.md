@@ -12457,3 +12457,11 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Extend the existing Event constructor regression in page_pipeline_test.go.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
 - Detailed record: [Stage 1006](development/1006-page-runtime-owner-actor.md).
+
+
+## AbortController abort-reason defaulting (2026-12-21)
+
+- [x] Use the default AbortError reason when `abort()` receives no argument or explicit `undefined`.
+- [x] Cover both call forms in the existing AbortController regression test.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
+- Detailed record: [Stage 1006](development/1006-page-runtime-owner-actor.md).

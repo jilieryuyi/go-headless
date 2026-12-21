@@ -682,3 +682,13 @@ Regression test commit: `f3625a7f577fcfe64517a32af27c1c9aeae326d3`.
 - [x] Expose timeStamp through the readonly Event.prototype accessor for Event, CustomEvent, and PromiseRejectionEvent instances.
 - [x] Extend the existing Event constructor regression to verify a non-negative timestamp and readonly prototype descriptor.
 - [ ] Run focused/full Go tests, race detector, vet, CGO-disabled checks, and exact-head cross-platform CI.
+
+
+### 1006.7c follow-up — AbortController undefined-reason default (2026-12-21)
+
+- [x] Match the optional reason default when `AbortController.abort()` is called with no argument or an explicit `undefined`.
+- [x] Preserve explicitly supplied non-undefined reasons, including `null`.
+- [x] Extend the existing AbortController lifecycle test in `page_pipeline_test.go` to cover both no-argument and explicit-undefined calls.
+- [ ] Run focused event tests, full CGO-disabled suite, race detector, vet, and exact-head cross-platform CI.
+
+Implementation and regression test: `a1e293f922526276defb06b52e6e06365816c513`.
