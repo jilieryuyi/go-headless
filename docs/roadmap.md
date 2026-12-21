@@ -11563,11 +11563,11 @@ Stage notes: docs/development/959-stage-shared-memory-atomics-capability-audit.m
 ### Stage 960 — Initial integer Atomics operations
 
 - [x] Expose the global Atomics namespace.
-- [x] Implement integer TypedArray validation and shared-store checks.
+- [x] Implement integer TypedArray validation, ordinary/shared backing-store paths, and shared-store checks for waitable operations.
 - [x] Implement load/store, exchange, compareExchange, add/sub, and/or/xor.
 - [x] Make read-modify-write operations one locked sharedByteStore transaction.
-- [x] Implement mutex-backed isLockFree() as false.
-- [x] Add signed/unsigned/BigInt, invalid index, invalid content-type, non-shared buffer, and cross-Runtime concurrency tests in js/builtin_typedarrays_test.go.
+- [x] Implement the required isLockFree(4) result and false for other sizes.
+- [x] Add signed/unsigned/BigInt, invalid index/content-type, ordinary-buffer interoperability, and cross-Runtime concurrency tests in js/builtin_typedarrays_test.go.
 - [x] Add the public SharedArrayBuffer constructor, dedicated prototype, byteLength, slice, species behavior, and internal shared-store brand validation at the Atomics boundary.
 - [ ] Design wait/waitAsync/notify queues and cancellation without unsafe Runtime blocking.
 - [ ] Complete Test262, focused/full Go tests, race detector, vet, and exact-head cross-platform CI.
