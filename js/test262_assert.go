@@ -112,9 +112,9 @@ assert.throws = function throws(expectedError, callback, message) {
             message += "Thrown value was not an object!";
             throw new Test262Error(message);
         }
-        if (thrown.constructor !== expectedError) {
+        var actualConstructor = thrown.constructor;
+        if (actualConstructor !== expectedError) {
             var expectedName = expectedError.name;
-            var actualConstructor = thrown.constructor;
             var actualName = actualConstructor == null ? undefined : actualConstructor.name;
             if (expectedName === actualName) {
                 message += "Expected a " + expectedName + " but got a different error constructor with the same name";
