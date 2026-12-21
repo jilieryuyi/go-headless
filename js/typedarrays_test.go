@@ -3,6 +3,7 @@ package goja
 import (
 	"bytes"
 	"math/big"
+	"reflect"
 	"sync"
 	"testing"
 )
@@ -789,4 +790,61 @@ func TestSharedTypedArrayLessElements(t *testing.T) {
 			}
 		})
 	}
+}
+
+
+func TestSharedBackingStoreExportsAreSnapshots(t *testing.T) {
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf := &arrayBufferObject{sharedData: store}
+	if !buf.writeBytes(0, []byte{1, 2, 3, 4}) {
+		t.Fatal("initial shared write failed")
+	}
+
+	arrayBufferBytes := (ArrayBuffer{buf: buf}).Bytes()
+	if !bytes.Equal(arrayBufferBytes, []byte{1, 2, 3, 4}) {
+		t.Fatalf("ArrayBuffer.Bytes() = %v", arrayBufferBytes)
+	}
+	if !buf.writeBytes(0, []byte{5}) {
+		t.Fatal("shared update failed")
+	}
+	if !bytes.Equal(arrayBufferBytes, []byte{1, 2, 3, 4}) {
+		t.Fatalf("ArrayBuffer.Bytes() exposed shared storage: %v", arrayBufferBytes)
+	}
+
+	vm := New()
+	ta := &typedArrayObject{
+		viewedArrayBuf: buf,
+		length:         2,
+		elemSize:       1,
+		typedArray:     (*uint8Array)(nil),
+	}
+	exported := ta.export(nil).([]uint8)
+	if !bytes.Equal(exported, []byte{5, 2}) {
+		t.Fatalf("TypedArray export = %v", exported)
+	}
+	if !buf.writeBytes(0, []byte{9}) {
+		t.Fatal("second shared update failed")
+	}
+	if !bytes.Equal(exported, []byte{5, 2}) {
+		t.Fatalf("TypedArray export exposed shared storage: %v", exported)
+	}
+
+	dv := &dataViewObject{viewedArrayBuf: buf}
+	var dataViewBytes []byte
+	if err := dv.exportToArrayOrSlice(reflect.ValueOf(&dataViewBytes).Elem(), typeBytes, nil); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(dataViewBytes, []byte{9, 2, 3, 4}) {
+		t.Fatalf("DataView byte export = %v", dataViewBytes)
+	}
+	if !buf.writeBytes(1, []byte{8}) {
+		t.Fatal("third shared update failed")
+	}
+	if !bytes.Equal(dataViewBytes, []byte{9, 2, 3, 4}) {
+		t.Fatalf("DataView export exposed shared storage: %v", dataViewBytes)
+	}
+	_ = vm
 }
