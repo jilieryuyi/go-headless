@@ -1,6 +1,7 @@
 package goja
 
 import (
+	"io/fs"
 	"reflect"
 	"strings"
 	"testing"
@@ -78,5 +79,16 @@ func TestDiscoverTest262CasesRootDotReturnsRelativeIDs(t *testing.T) {
 	}
 	if !reflect.DeepEqual(ids, want) {
 		t.Fatalf("root-dot discovery IDs = %v, want relative sorted IDs %v", ids, want)
+	}
+}
+
+
+func TestDiscoverTest262CasesRejectsSymlinkedJavaScript(t *testing.T) {
+	files := fstest.MapFS{
+		"test/linked.js": {Mode: fs.ModeSymlink, Data: []byte("../outside.js")},
+	}
+	_, err := discoverTest262Cases(files, "test", test262ScheduleOptions{})
+	if err == nil || !strings.Contains(err.Error(), "must not be a symlink") {
+		t.Fatalf("expected symlinked Test262 input to be rejected, got %v", err)
 	}
 }
