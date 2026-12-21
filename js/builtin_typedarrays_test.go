@@ -1657,7 +1657,13 @@ func TestSharedArrayBufferPublicConstructorAndAtomicsBrand(t *testing.T) {
 			catch (e) { fakeViewRejected = e instanceof TypeError; }
 			try { Object.getOwnPropertyDescriptor(SharedArrayBuffer.prototype, "byteLength").get.call(new ArrayBuffer(4)); }
 			catch (e) { borrowedGetterRejected = e instanceof TypeError; }
-			return fakeBufferRejected && fakeViewRejected && borrowedGetterRejected;
+			let arrayBufferGetterRejectsShared = false;
+			let arrayBufferSliceRejectsShared = false;
+			try { Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, "byteLength").get.call(shared); }
+			catch (e) { arrayBufferGetterRejectsShared = e instanceof TypeError; }
+			try { ArrayBuffer.prototype.slice.call(shared, 0, 1); }
+			catch (e) { arrayBufferSliceRejectsShared = e instanceof TypeError; }
+			return fakeBufferRejected && fakeViewRejected && borrowedGetterRejected && arrayBufferGetterRejectsShared && arrayBufferSliceRejectsShared;
 		})()
 	`)
 	if err != nil { t.Fatal(err) }
