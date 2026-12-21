@@ -1308,3 +1308,36 @@ func TestTypedArrayToSortedCopiesOffsetViewRange(t *testing.T) {
 		t.Fatal("toSorted must copy and sort only the elements in the offset view")
 	}
 }
+
+
+func TestTypedArraySetSnapshotsOverlappingDifferentElementSizes(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		const firstBuffer = new ArrayBuffer(16);
+		const wideSource = new Uint16Array(firstBuffer, 0, 4);
+		wideSource.set([0x1122, 0x3344, 0x5566, 0x7788]);
+		const expectedNarrow = Array.from(wideSource, value => value & 0xff);
+		const narrowTarget = new Uint8Array(firstBuffer, 1, 10);
+		narrowTarget.set(wideSource);
+		for (let i = 0; i < expectedNarrow.length; i++) {
+			if (narrowTarget[i] !== expectedNarrow[i]) return false;
+		}
+
+		const secondBuffer = new ArrayBuffer(16);
+		const narrowSource = new Uint8Array(secondBuffer, 2, 4);
+		narrowSource.set([11, 22, 33, 44]);
+		const expectedWide = Array.from(narrowSource);
+		const wideTarget = new Uint16Array(secondBuffer, 0, 6);
+		wideTarget.set(narrowSource, 1);
+		for (let i = 0; i < expectedWide.length; i++) {
+			if (wideTarget[i + 1] !== expectedWide[i]) return false;
+		}
+		return true;
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("TypedArray.set must read all source values before overlapping cross-type writes")
+	}
+}
