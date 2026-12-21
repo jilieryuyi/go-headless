@@ -155,6 +155,52 @@ func TestExecuteTest262SuiteRejectsInvalidIDsAtomically(t *testing.T) {
 	}
 }
 
+func TestExecuteTest262SuiteEmptyInputHasConsistentSummary(t *testing.T) {
+	summary, err := executeTest262Suite(nil, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if summary.Results == nil || len(summary.Results) != 0 {
+		t.Fatalf("empty suite results = %#v, want initialized empty slice", summary.Results)
+	}
+	if summary.Counts == nil || len(summary.Counts) != 0 {
+		t.Fatalf("empty suite counts = %#v, want initialized empty map", summary.Counts)
+	}
+}
+
+func TestExecuteTest262SuiteCountsExactlyOneTerminalStatusPerResult(t *testing.T) {
+	cases := []test262ScheduledCase{
+		readyTest262Case("pass.js", "true;", test262Metadata{}),
+		{ID: "skip.js", Status: test262Skipped, Reasons: []string{"excluded"}},
+		readyTest262Case("unsupported.js", "true;", test262Metadata{Flags: []string{"module"}}),
+		readyTest262Case("fail.js", "throw new Error('expected');", test262Metadata{}),
+	}
+	summary, err := executeTest262Suite(cases, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	observed := make(map[test262CaseStatus]int)
+	for _, result := range summary.Results {
+		if result.Status == test262Ready {
+			t.Fatalf("executor left a non-terminal READY result: %#v", result)
+		}
+		observed[result.Status]++
+	}
+	if !reflect.DeepEqual(summary.Counts, observed) {
+		t.Fatalf("summary counts = %#v, result-derived counts = %#v", summary.Counts, observed)
+	}
+	total := 0
+	for _, count := range summary.Counts {
+		if count <= 0 {
+			t.Fatalf("summary contains non-positive status count: %#v", summary.Counts)
+		}
+		total += count
+	}
+	if total != len(summary.Results) {
+		t.Fatalf("sum of status counts = %d, result count = %d", total, len(summary.Results))
+	}
+}
+
 func TestExecuteTest262SuiteDoesNotMutateInputOrder(t *testing.T) {
 	cases := []test262ScheduledCase{
 		readyTest262Case("z.js", "true;", test262Metadata{}),
