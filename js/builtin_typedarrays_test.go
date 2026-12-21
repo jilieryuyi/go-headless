@@ -557,4 +557,33 @@ func TestDataViewSharedArrayBufferAccessUsesSharedStore(t *testing.T) {
 	if !bytes.Equal(got[4:8], []byte{0x12, 0x34, 0x56, 0x78}) {
 		t.Fatalf("big-endian DataView bytes = %x, want 12345678", got[4:8])
 	}
+
+	// A non-zero-offset DataView must translate view-relative indices before
+	// using the same shared backing store.
+	offsetView := vm.newDataView([]Value{buf.val, intToValue(2), intToValue(12)}, vm.getDataView())
+	if err := vm.Set("sharedOffsetView", offsetView); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := vm.RunString(`
+		sharedOffsetView.setInt16(0, -1234, true);
+		if (sharedOffsetView.getInt16(0, true) !== -1234) {
+			throw new Error("offset shared DataView int16 round trip failed");
+		}
+		sharedOffsetView.setFloat32(4, 1.25, false);
+		if (sharedOffsetView.getFloat32(4, false) !== 1.25) {
+			throw new Error("offset shared DataView float32 round trip failed");
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+	var offsetBytes [6]byte
+	if !store.readAt(2, offsetBytes[:]) {
+		t.Fatal("failed to inspect offset DataView backing bytes")
+	}
+	if !bytes.Equal(offsetBytes[:2], []byte{0x2e, 0xfb}) {
+		t.Fatalf("offset DataView int16 bytes = %x, want 2efb", offsetBytes[:2])
+	}
+	if !bytes.Equal(offsetBytes[4:], []byte{0x3f, 0xa0}) {
+		t.Fatalf("offset DataView float32 prefix = %x, want 3fa0", offsetBytes[4:])
+	}
 }
