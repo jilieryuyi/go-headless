@@ -1126,7 +1126,6 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 		if dispatchSuperseded {
 			return
 		}
-		}
 	}
 }
 
