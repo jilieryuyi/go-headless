@@ -923,3 +923,42 @@ func TestSharedTypedArrayElementTypesAndBigIntBoundaries(t *testing.T) {
 		t.Fatal("shared TypedArray writes did not update backing storage")
 	}
 }
+
+
+func TestSharedTypedArraySetOverlappingViewsUsesSnapshotSemantics(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	if !store.writeAt(0, []byte{1, 2, 3, 4, 5, 6, 7, 8}) {
+		t.Fatal("failed to initialize shared TypedArray store")
+	}
+	if err := vm.Set("sharedOverlapBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := vm.RunString(`
+		const source = new Uint8Array(sharedOverlapBacking, 0, 4);
+		const target = new Uint8Array(sharedOverlapBacking, 2, 4);
+		target.set(source);
+		if (source.join(",") !== "1,2,1,2" ||
+			target.join(",") !== "1,2,3,4") {
+			throw new Error("overlapping shared TypedArray.set did not use source snapshot semantics: " +
+				source.join(",") + " / " + target.join(","));
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	var got [8]byte
+	if !store.readAt(0, got[:]) {
+		t.Fatal("failed to inspect shared TypedArray store")
+	}
+	want := []byte{1, 2, 1, 2, 3, 4, 7, 8}
+	if !bytes.Equal(got[:], want) {
+		t.Fatalf("shared overlapping set bytes = %v, want %v", got, want)
+	}
+}
