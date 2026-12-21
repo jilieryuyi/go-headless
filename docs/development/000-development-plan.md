@@ -9358,3 +9358,29 @@ Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, `
 ## Explicit non-goals
 
 This increment does not implement module scripts, full browser event-loop task sources, rendering-blocking stylesheets beyond the current parser-blocking model, or full WHATWG scheduling conformance.
+
+
+# Stage 1008 — Async completion during parser-blocking fetch
+
+**Status: regression coverage committed; exact-head validation pending.**
+
+## Finding
+
+Stage 1007 added async completion pumping while parser-blocking and defer resources are fetched. Existing regression coverage exercised the defer-fetch path, but did not directly lock down the parser-blocking fetch boundary.
+
+## Scope and acceptance criteria
+
+- [x] Add a colocated regression test where a faster external async script completes while a later parser-blocking external script is still being fetched.
+- [x] Assert the async script executes at the safe navigation/Runtime-owner boundary before the parser-blocking script completes.
+- [x] Assert parser completion remains ordered: the parser-blocking script executes before `DOMContentLoaded`.
+- [x] Reuse `page_pipeline_test.go`; do not create a new test file.
+- [ ] Run the focused regression, full `CGO_ENABLED=0 go test ./...`, race detector, and `CGO_ENABLED=0 go vet ./...`.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+
+Regression commit: `af3642ac5f5f11fea7cc071a2e22b48d9c3c8add`.
+
+## Next increments
+
+- Audit async fetch completion ordering under simultaneous readiness and cancellation.
+- Add deterministic tests for async completion racing the final parser-blocking checkpoint and defer execution.
+- Continue checking that recoverable script failures dispatch element error events without converting resource-budget or Runtime infrastructure failures into recoverable errors.
