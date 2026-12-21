@@ -10536,3 +10536,13 @@ No new production defect was established by this control-flow review. Runtime va
 - [x] Add regression in existing page_test.go.
 - [ ] Run focused tests, race, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+
+### Stage 1077 — Test262 evalScript thrown primitive values
+
+**Status: REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Cover thrown undefined, null, false, zero and string values in current and child Realms.
+- [x] Reuse js/test262_host_test.go; no new test file.
+- [ ] Run focused host tests, full CGO-disabled tests and vet.
+- [ ] Verify exact-head CI on Ubuntu, macOS and Windows; repair failures and continue.
+- Test commit: 42b89aa.
