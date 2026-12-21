@@ -441,6 +441,63 @@ window.addEventListener("load", function() { window.loadAfterParserFailure = tru
 	}
 }
 
+func TestNavigateWaitsForAsyncScriptsBeforeWindowLoad(t *testing.T) {
+	slowStarted := make(chan struct{})
+	releaseSlow := make(chan struct{})
+	var startOnce, releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseSlow) }) }
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = io.WriteString(w, `<!doctype html><html><head>
+<script async src="/failed.js"></script>
+<script async src="/slow.js"></script>
+</head><body><script>window.loadObserved = false; window.addEventListener("load", function() { window.loadObserved = true; });</script></body></html>`)
+		case "/failed.js":
+			http.Error(w, "script unavailable", http.StatusNotFound)
+		case "/slow.js":
+			startOnce.Do(func() { close(slowStarted) })
+			select {
+			case <-releaseSlow:
+				_, _ = io.WriteString(w, `window.slowAsyncScriptRan = true;`)
+			case <-r.Context().Done():
+				return
+			}
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	defer release()
+	client := server.Client()
+	page := &Page{client: client, pipeline: newPagePipeline(client, "async-load-wait-test")}
+	navigationDone := make(chan error, 1)
+	go func() { navigationDone <- page.Navigate(context.Background(), server.URL+"/index.html") }()
+	select {
+	case <-slowStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("slow async script fetch did not start")
+	}
+	select {
+	case err := <-navigationDone:
+		t.Fatalf("Navigate returned before async fetch settled: %v", err)
+	case <-time.After(50 * time.Millisecond):
+	}
+	release()
+	select {
+	case err := <-navigationDone:
+		if err != nil { t.Fatalf("Navigate: %v", err) }
+	case <-time.After(3 * time.Second):
+		t.Fatal("Navigate did not finish after async fetch was released")
+	}
+	for _, expression := range []string{"window.slowAsyncScriptRan", "window.loadObserved"} {
+		value, err := page.Eval(context.Background(), expression)
+		if err != nil { t.Fatalf("evaluate %s: %v", expression, err) }
+		if value != true { t.Errorf("%s = %v, want true", expression, value) }
+	}
+}
+
 func TestNavigateCancellationStopsAndJoinsAsyncScriptFetch(t *testing.T) {
 	scriptStarted := make(chan struct{})
 	scriptCanceled := make(chan struct{})
