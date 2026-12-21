@@ -446,11 +446,8 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	if resp.Request != nil {
 		responseRequest = resp.Request
 	}
-	responseSnapshot.Request = &http.Request{
-		Method: responseRequest.Method,
-		URL: cloneURL(finalURL),
-		Header: responseRequest.Header.Clone(),
-	}
+	responseSnapshot.Request = cloneRequestSnapshot(responseRequest)
+	responseSnapshot.Request.URL = cloneURL(finalURL)
 	responseSnapshot.Body = io.NopCloser(bytes.NewReader(body))
 	requestSnapshot := resource
 	requestSnapshot.URL = cloneURL(resource.URL)
