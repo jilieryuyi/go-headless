@@ -184,6 +184,37 @@ func (gojaScriptExecutor) Execute(ctx context.Context, execution ScriptExecution
 	return runPageJavaScript(ctx, runtime, execution.Source)
 }
 
+// boundedScriptTextContent copies script text only while both the per-script
+// and document-wide inline source budgets remain available.
+func boundedScriptTextContent(root *xhtml.Node, remainingScriptBytes, remainingTotalBytes int) (string, int, error) {
+	if remainingScriptBytes < 0 || remainingTotalBytes < 0 {
+		return "", 0, fmt.Errorf("goheadless: invalid script source budget")
+	}
+	var builder strings.Builder
+	total := 0
+	var visit func(*xhtml.Node) error
+	visit = func(node *xhtml.Node) error {
+		if node == nil { return nil }
+		if node.Type == xhtml.TextNode {
+			n := len(node.Data)
+			if n > remainingScriptBytes-total {
+				return fmt.Errorf("goheadless: inline script exceeds %d byte limit", maxScriptBytes)
+			}
+			if n > remainingTotalBytes-total {
+				return fmt.Errorf("goheadless: total inline script source exceeds %d byte limit", maxTotalScriptBytes)
+			}
+			builder.WriteString(node.Data)
+			total += n
+		}
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			if err := visit(child); err != nil { return err }
+		}
+		return nil
+	}
+	if err := visit(root); err != nil { return "", total, err }
+	return builder.String(), total, nil
+}
+
 func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, candidate *navigationCandidate) (*goja.Runtime, *jsDOMBridge, error) {
 	if p == nil || doc == nil || doc.root == nil {
 		return nil, nil, nil
@@ -193,9 +224,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 
 	var scripts []pageScript
 	unsupportedType := ""
+	var extractionErr error
 	scriptOrder := 0
+	totalInlineBytes := 0
 	walk(doc.root, func(node *xhtml.Node) {
-		if node.Type != xhtml.ElementNode || !strings.EqualFold(node.Data, "script") {
+		if extractionErr != nil || node.Type != xhtml.ElementNode || !strings.EqualFold(node.Data, "script") {
 			return
 		}
 		scriptType := strings.ToLower(strings.TrimSpace(strings.Split(attribute(node, "type"), ";")[0]))
@@ -206,13 +239,23 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		scriptOrder++
 		switch scriptType {
 		case "", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript":
-			scripts = append(scripts, pageScript{node: node, src: attribute(node, "src"), code: textContent(node), order: currentOrder, scheduling: scheduling})
+			src := attribute(node, "src")
+			code := ""
+			if src == "" {
+				var sourceBytes int
+				code, sourceBytes, extractionErr = boundedScriptTextContent(node, maxScriptBytes, maxTotalScriptBytes-totalInlineBytes)
+				totalInlineBytes += sourceBytes
+			}
+			scripts = append(scripts, pageScript{node: node, src: src, code: code, order: currentOrder, scheduling: scheduling})
 		case "module":
 			unsupportedType = "JavaScript module scripts are not supported yet"
 		default:
 			// Data blocks (for example application/ld+json) are not executable.
 		}
 	})
+	if extractionErr != nil {
+		return nil, nil, extractionErr
+	}
 	if unsupportedType != "" {
 		return nil, nil, fmt.Errorf("goheadless: %s", unsupportedType)
 	}
