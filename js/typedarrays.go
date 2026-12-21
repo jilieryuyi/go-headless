@@ -1,6 +1,7 @@
 package goja
 
 import (
+	"encoding/binary"
 	"math"
 	"math/big"
 	"reflect"
@@ -1163,124 +1164,104 @@ func (o *arrayBufferObject) setFloat64(idx int, val float64, byteOrder byteOrder
 }
 
 func (o *arrayBufferObject) getUint64(idx int, byteOrder byteOrder) uint64 {
-	var b []byte
-	if byteOrder == nativeEndian {
-		b = o.data[idx : idx+8]
-	} else {
-		b = make([]byte, 8)
-		d := o.data[idx : idx+8]
-		b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7] = d[7], d[6], d[5], d[4], d[3], d[2], d[1], d[0]
+	var b [8]byte
+	if !o.readBytes(idx, b[:]) {
+		panic("ArrayBuffer access out of bounds")
 	}
-	return *((*uint64)(unsafe.Pointer(&b[0])))
+	if byteOrder == littleEndian {
+		return binary.LittleEndian.Uint64(b[:])
+	}
+	return binary.BigEndian.Uint64(b[:])
 }
 
 func (o *arrayBufferObject) setUint64(idx int, val uint64, byteOrder byteOrder) {
-	if byteOrder == nativeEndian {
-		*(*uint64)(unsafe.Pointer(&o.data[idx])) = val
+	var b [8]byte
+	if byteOrder == littleEndian {
+		binary.LittleEndian.PutUint64(b[:], val)
 	} else {
-		b := (*[8]byte)(unsafe.Pointer(&val))
-		d := o.data[idx : idx+8]
-		d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7] = b[7], b[6], b[5], b[4], b[3], b[2], b[1], b[0]
+		binary.BigEndian.PutUint64(b[:], val)
+	}
+	if !o.writeBytes(idx, b[:]) {
+		panic("ArrayBuffer access out of bounds")
 	}
 }
 
 func (o *arrayBufferObject) getUint32(idx int, byteOrder byteOrder) uint32 {
-	var b []byte
-	if byteOrder == nativeEndian {
-		b = o.data[idx : idx+4]
-	} else {
-		b = make([]byte, 4)
-		d := o.data[idx : idx+4]
-		b[0], b[1], b[2], b[3] = d[3], d[2], d[1], d[0]
+	var b [4]byte
+	if !o.readBytes(idx, b[:]) {
+		panic("ArrayBuffer access out of bounds")
 	}
-	return *((*uint32)(unsafe.Pointer(&b[0])))
+	if byteOrder == littleEndian {
+		return binary.LittleEndian.Uint32(b[:])
+	}
+	return binary.BigEndian.Uint32(b[:])
 }
 
 func (o *arrayBufferObject) setUint32(idx int, val uint32, byteOrder byteOrder) {
 	o.ensureNotDetached(true)
-	if byteOrder == nativeEndian {
-		*(*uint32)(unsafe.Pointer(&o.data[idx])) = val
+	var b [4]byte
+	if byteOrder == littleEndian {
+		binary.LittleEndian.PutUint32(b[:], val)
 	} else {
-		b := (*[4]byte)(unsafe.Pointer(&val))
-		d := o.data[idx : idx+4]
-		d[0], d[1], d[2], d[3] = b[3], b[2], b[1], b[0]
+		binary.BigEndian.PutUint32(b[:], val)
+	}
+	if !o.writeBytes(idx, b[:]) {
+		panic("ArrayBuffer access out of bounds")
 	}
 }
 
 func (o *arrayBufferObject) getBigInt64(idx int, byteOrder byteOrder) *big.Int {
-	var b []byte
-	if byteOrder == nativeEndian {
-		b = o.data[idx : idx+8]
-	} else {
-		b = make([]byte, 8)
-		d := o.data[idx : idx+8]
-		b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7] = d[7], d[6], d[5], d[4], d[3], d[2], d[1], d[0]
-	}
-	return big.NewInt(*((*int64)(unsafe.Pointer(&b[0]))))
+	return big.NewInt(int64(o.getUint64(idx, byteOrder)))
 }
 
 func (o *arrayBufferObject) getBigUint64(idx int, byteOrder byteOrder) *big.Int {
-	var b []byte
-	if byteOrder == nativeEndian {
-		b = o.data[idx : idx+8]
-	} else {
-		b = make([]byte, 8)
-		d := o.data[idx : idx+8]
-		b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7] = d[7], d[6], d[5], d[4], d[3], d[2], d[1], d[0]
-	}
-	return new(big.Int).SetUint64(*((*uint64)(unsafe.Pointer(&b[0]))))
+	return new(big.Int).SetUint64(o.getUint64(idx, byteOrder))
 }
 
 func (o *arrayBufferObject) setBigInt64(idx int, val *big.Int, byteOrder byteOrder) {
-	if byteOrder == nativeEndian {
-		*(*int64)(unsafe.Pointer(&o.data[idx])) = val.Int64()
-	} else {
-		n := val.Int64()
-		b := (*[8]byte)(unsafe.Pointer(&n))
-		d := o.data[idx : idx+8]
-		d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7] = b[7], b[6], b[5], b[4], b[3], b[2], b[1], b[0]
-	}
+	o.setUint64(idx, uint64(val.Int64()), byteOrder)
 }
 
 func (o *arrayBufferObject) setBigUint64(idx int, val *big.Int, byteOrder byteOrder) {
-	if byteOrder == nativeEndian {
-		*(*uint64)(unsafe.Pointer(&o.data[idx])) = val.Uint64()
-	} else {
-		n := val.Uint64()
-		b := (*[8]byte)(unsafe.Pointer(&n))
-		d := o.data[idx : idx+8]
-		d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7] = b[7], b[6], b[5], b[4], b[3], b[2], b[1], b[0]
-	}
+	o.setUint64(idx, val.Uint64(), byteOrder)
 }
 
 func (o *arrayBufferObject) getUint16(idx int, byteOrder byteOrder) uint16 {
-	var b []byte
-	if byteOrder == nativeEndian {
-		b = o.data[idx : idx+2]
-	} else {
-		b = make([]byte, 2)
-		d := o.data[idx : idx+2]
-		b[0], b[1] = d[1], d[0]
+	var b [2]byte
+	if !o.readBytes(idx, b[:]) {
+		panic("ArrayBuffer access out of bounds")
 	}
-	return *((*uint16)(unsafe.Pointer(&b[0])))
+	if byteOrder == littleEndian {
+		return binary.LittleEndian.Uint16(b[:])
+	}
+	return binary.BigEndian.Uint16(b[:])
 }
 
 func (o *arrayBufferObject) setUint16(idx int, val uint16, byteOrder byteOrder) {
-	if byteOrder == nativeEndian {
-		*(*uint16)(unsafe.Pointer(&o.data[idx])) = val
+	var b [2]byte
+	if byteOrder == littleEndian {
+		binary.LittleEndian.PutUint16(b[:], val)
 	} else {
-		b := (*[2]byte)(unsafe.Pointer(&val))
-		d := o.data[idx : idx+2]
-		d[0], d[1] = b[1], b[0]
+		binary.BigEndian.PutUint16(b[:], val)
+	}
+	if !o.writeBytes(idx, b[:]) {
+		panic("ArrayBuffer access out of bounds")
 	}
 }
 
 func (o *arrayBufferObject) getUint8(idx int) uint8 {
-	return o.data[idx]
+	var b [1]byte
+	if !o.readBytes(idx, b[:]) {
+		panic("ArrayBuffer access out of bounds")
+	}
+	return b[0]
 }
 
 func (o *arrayBufferObject) setUint8(idx int, val uint8) {
-	o.data[idx] = val
+	b := [1]byte{val}
+	if !o.writeBytes(idx, b[:]) {
+		panic("ArrayBuffer access out of bounds")
+	}
 }
 
 func (o *arrayBufferObject) getInt32(idx int, byteOrder byteOrder) int32 {
@@ -1300,7 +1281,7 @@ func (o *arrayBufferObject) setInt16(idx int, val int16, byteOrder byteOrder) {
 }
 
 func (o *arrayBufferObject) getInt8(idx int) int8 {
-	return int8(o.data[idx])
+	return int8(o.getUint8(idx))
 }
 
 func (o *arrayBufferObject) setInt8(idx int, val int8) {

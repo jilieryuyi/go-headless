@@ -667,3 +667,33 @@ func TestArrayBufferBackingStoreAccess(t *testing.T) {
 		})
 	}
 }
+
+
+func TestArrayBufferNumericAccessUsesBackingStore(t *testing.T) {
+	store, err := newSharedByteStore(16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf := &arrayBufferObject{sharedData: store}
+
+	buf.setUint16(0, 0x1234, bigEndian)
+	if got := buf.getUint16(0, bigEndian); got != 0x1234 {
+		t.Fatalf("big-endian uint16 = %#x", got)
+	}
+	buf.setUint32(2, 0x12345678, littleEndian)
+	if got := buf.getUint32(2, littleEndian); got != 0x12345678 {
+		t.Fatalf("little-endian uint32 = %#x", got)
+	}
+	buf.setUint64(6, 0x0123456789abcdef, bigEndian)
+	if got := buf.getUint64(6, bigEndian); got != 0x0123456789abcdef {
+		t.Fatalf("big-endian uint64 = %#x", got)
+	}
+	buf.setUint8(14, 0xFE)
+	if got := buf.getUint8(14); got != 0xFE {
+		t.Fatalf("uint8 = %#x", got)
+	}
+	buf.setInt8(15, -2)
+	if got := buf.getInt8(15); got != -2 {
+		t.Fatalf("int8 = %d", got)
+	}
+}

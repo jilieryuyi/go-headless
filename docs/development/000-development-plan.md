@@ -8816,3 +8816,16 @@ Stage 944 introduced a private synchronized byte-store primitive with bounded co
 - [ ] Add cross-Runtime tests only after all paths use the abstraction.
 
 This is a deliberately incomplete migration step: the new field is not yet populated by any JavaScript-visible constructor, and existing direct `data` accesses remain. Do not expose SharedArrayBuffer until the remaining bypasses are closed.
+
+
+# Stage 945b — Route DataView numeric access through backing-store methods
+
+**Status: numeric ArrayBuffer accessors migrated to bounded copy access; TypedArray direct element/bulk access remains pending.**
+
+- [x] Replace DataView/ArrayBuffer uint8/16/32/64 reads and writes with bounded backing-store copy methods.
+- [x] Use encoding/binary for explicit endian conversion, removing unsafe numeric loads/stores from these accessors.
+- [x] Route signed integer and BigInt accessors through the same numeric primitives.
+- [x] Add shared-store tests for 8/16/32/64-bit access and both endian modes.
+- [ ] Migrate TypedArray element accessors and direct slice-backed views.
+- [ ] Migrate DataView byte-slice export and built-in bulk copy/slice operations.
+- [ ] Audit all remaining direct backing-slice and unsafe access paths.
