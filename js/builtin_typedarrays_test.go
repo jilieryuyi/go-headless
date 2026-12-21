@@ -1387,3 +1387,47 @@ func TestSharedTypedArrayFillBoundsAndBigIntConversion(t *testing.T) {
 		}
 	`); err != nil { t.Fatal(err) }
 }
+
+
+func TestSharedTypedArrayIteratorsObserveLiveValues(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(12)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("sharedIteratorBacking", buf); err != nil { t.Fatal(err) }
+	if _, err := vm.RunString(`
+		const values = new Int32Array(sharedIteratorBacking);
+		values.set([1, 2, 3]);
+		const iterator = values.values();
+		if (iterator.next().value !== 1) throw new Error("iterator first value mismatch");
+		values[1] = 20;
+		if (iterator.next().value !== 20) throw new Error("values iterator did not read the live shared value");
+
+		values.set([4, 5, 6]);
+		const entries = values.entries();
+		entries.next();
+		values[1] = 50;
+		const entry = entries.next().value;
+		if (entry[0] !== 1 || entry[1] !== 50) throw new Error("entries iterator did not read the live shared value: " + entry);
+	`); err != nil { t.Fatal(err) }
+}
+
+func TestSharedTypedArrayFilterCapturesValueBeforeCallbackMutation(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(12)
+	if err != nil { t.Fatal(err) }
+	buf.sharedData = store
+	if err := vm.Set("sharedFilterCaptureBacking", buf); err != nil { t.Fatal(err) }
+	if _, err := vm.RunString(`
+		const values = new Int32Array(sharedFilterCaptureBacking);
+		values.set([1, 2, 3]);
+		const selected = values.filter((value, index) => {
+			if (index === 0) values[0] = 99;
+			return true;
+		});
+		if (selected.join(",") !== "1,2,3") throw new Error("filter did not retain the pre-callback element value: " + selected);
+		if (values[0] !== 99) throw new Error("filter callback mutation was not retained in shared storage");
+	`); err != nil { t.Fatal(err) }
+}
