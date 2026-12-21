@@ -329,3 +329,5 @@ Regression-test commit: `3ac9c79bb5574bd5ebd63716555f8590e2cddc84`.
 - [ ] Run focused DataView/TypedArray cross-view tests, full Go test/race/vet suites, and confirm all platform CI jobs.
 
 Regression-test commits: `937720e6ff020aeed5ea2e098ed0d63f84d91c80`, `530352f7d6bdbe240e3a635b43c3d848e18a6c28`, `829643f5ca8746952e9eca4a2f821c547fccfc95`.
+
+- [x] Normalize the new cross-view regression test formatting. Formatting commit: `35d05585428b77e860036314458ddbdac3558fdf`.
