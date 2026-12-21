@@ -11798,3 +11798,16 @@ Regression commit: `c16d72894823a9ab889285d670a4052f9c505ee8`.
 
 Implementation commit: `1d17ea08f9204ad2a31f17f0a84917655ddab64d`.
 Test commit: `5c5d469afe4dbae13807d861ada788e66571cb0f`.
+
+
+### Stage 968 progress — viewport-aware CSS media evaluation
+
+- [x] Reuse the existing `RenderConfig` viewport dimensions during stylesheet discovery.
+- [x] Evaluate `min-width`, `max-width`, exact `width`, `min-height`, `max-height`, exact `height`, `orientation`, and aspect-ratio media features.
+- [x] Apply the same viewport-aware evaluator to nested CSS `@import` conditions.
+- [x] Keep unknown media features inactive (fail closed) until their environment inputs are modeled.
+- [x] Add unit, discovery, and navigation regressions for viewport media matching.
+- [ ] Expand supported media features and CSS media-query grammar; validate CI across platforms.
+
+Implementation commits: `cb1b2a0fd1b8d9a833244a9764d718f20368b818`, `e86c754a8ee47f92a51496f50b2ddb8e2355f37d`.
+Test commits: `37cf57e03ac3861c5f2f503111ac85ca1c089732`, `e279c525c410b2a4f9494b8a10981b8164422420`.
