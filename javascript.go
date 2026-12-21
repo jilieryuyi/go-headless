@@ -1618,6 +1618,14 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 		if state != nil {
 			if state.dispatching { panic(b.runtime.NewTypeError("event is already being dispatched")) }
 			state.dispatching = true
+			// Always restore transient dispatch state, including when a host-side
+			// property accessor or other unexpected runtime operation panics.
+			defer func() {
+				state.currentTarget = goja.Null()
+				state.eventPhase = 0
+				state.dispatching = false
+				state.path = nil
+			}()
 			state.target = target
 			state.currentTarget = target
 			state.eventPhase = 2
@@ -1679,10 +1687,6 @@ func (b *jsDOMBridge) installEventTarget(target *goja.Object) error {
 			}
 		}
 		if state != nil {
-			state.currentTarget = goja.Null()
-			state.eventPhase = 0
-			state.dispatching = false
-			state.path = nil
 			return b.runtime.ToValue(!state.defaultPrevented)
 		}
 		_ = event.Set("currentTarget", goja.Null())
