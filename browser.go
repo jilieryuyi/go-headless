@@ -169,6 +169,7 @@ func (b *Browser) NewPage() (*Page, error) {
 	}
 	doc := newDocument()
 	page := &Page{
+		browser: b,
 		client: b.client, userAgent: b.userAgent, renderConfig: b.renderConfig, document: doc,
 		pipeline: newPagePipeline(b.client, b.userAgent),
 	}
