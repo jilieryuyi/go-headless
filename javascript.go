@@ -560,6 +560,8 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 	fetchCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	results := make(chan completedScriptFetch, jobCount)
+	var sourceBudgetMu sync.Mutex
+	var reservedSourceBytes int64
 	var workers sync.WaitGroup
 	for worker := 0; worker < workerCount; worker++ {
 		workers.Add(1)
@@ -572,6 +574,16 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 				case job, open := <-jobs:
 					if !open { return }
 					fetched, err := p.fetchScriptResource(fetchCtx, job.target, budget, remainingBytes)
+					if err == nil {
+						sourceBudgetMu.Lock()
+						bodyBytes := int64(len(fetched.resource.Body))
+						if bodyBytes > remainingBytes-reservedSourceBytes {
+							err = fmt.Errorf("goheadless: aggregate script source budget exceeded")
+						} else {
+							reservedSourceBytes += bodyBytes
+						}
+						sourceBudgetMu.Unlock()
+					}
 					results <- completedScriptFetch{script: job.script, fetched: fetched, err: err}
 					if err != nil { cancel(); return }
 				}
