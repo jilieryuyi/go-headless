@@ -804,3 +804,15 @@ func TestExecuteTest262RuntimeNegativeConstructorCapturedAfterHarness(t *testing
 		t.Fatalf("constructor must be captured after harness execution: %#v", got)
 	}
 }
+
+func TestExecuteTest262RuntimeNegativeUnknownConstructor(t *testing.T) {
+	for _, name := range []string{"MissingError", "undefined", ""} {
+		t.Run(name, func(t *testing.T) {
+			got := executeTest262Case(readyTest262Case("negative-unknown.js", `throw new TypeError("actual");`,
+				test262Metadata{Negative: &test262Negative{Phase: "runtime", Type: name}}), test262ExecutionOptions{})
+			if got.Status != test262Failed || !strings.Contains(got.Reason, "expected runtime error instance") {
+				t.Fatalf("unknown constructor must not match: %#v", got)
+			}
+		})
+	}
+}
