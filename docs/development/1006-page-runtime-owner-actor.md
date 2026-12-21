@@ -429,3 +429,22 @@ Implementation: `10a2d19aaf4c86e6c2b9f2a734796c09bfd6eacf`.
 Regression test: `678f2b9b0ff56e61639a0de683b0520632a0aaf2`.
 
 Compatibility boundary: Event timestamps remain a placeholder value; native AbortController / AbortSignal constructors and composed-path/shadow-tree semantics remain future work.
+
+
+### 1006.7c follow-up — AbortController / AbortSignal baseline (2026-12-21)
+
+- [x] Add constructable `AbortController` with a stable readonly `signal` accessor.
+- [x] Add non-publicly-constructable `AbortSignal` instances with readonly `aborted` and `reason` accessors.
+- [x] Dispatch one `abort` event on the shared EventTarget implementation and make repeated `abort()` calls idempotent.
+- [x] Support explicit abort reasons and a default `AbortError` reason.
+- [x] Implement `signal.throwIfAborted()`.
+- [x] Wire `addEventListener({ signal })` to automatically remove registrations on abort, using the existing signal hook cleanup path.
+- [x] Add colocated coverage for abort event dispatch, reason, readonly state, idempotency, throwIfAborted, and automatic listener removal.
+- [ ] Validate default abort reason and incompatible receiver errors in regression tests.
+- [ ] Add bridge/page teardown cleanup for outstanding signal hooks and listener registries.
+- [ ] Run focused tests, full CGO-disabled suite, race detector, vet, and exact-head CI verification.
+
+Implementation: `61125ab27e3dc6e3bd8f880137c58127ba6acf97`, `38ac3fdcaab21a2e22fb5b581cec51ba0f26d37d`, `31b02bbacd8d704127e956c72db901f7e523cf21`, `c29e98a448e2e7c4d624d1a315371cd4c8356c6c`.
+Regression test: `bb639870cb2d5c7644ff214dedd9468ecbb0bb60`.
+
+Compatibility boundary: this is the minimal AbortController surface needed by DOM listener options; static AbortSignal helpers, DOMException integration, and page teardown ownership remain future work.
