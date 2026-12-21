@@ -24,7 +24,14 @@ The removal path previously used an append-based slice deletion. Although the vi
 - [ ] Run CGO_ENABLED=0 go test ./....
 - [ ] Run go test -race ./....
 - [ ] Run CGO_ENABLED=0 go vet ./....
-- [ ] Verify exact-head GitHub Actions on Ubuntu, macOS, and Windows. Queued runs are pending, not passing.
+- [ ] Verify exact-head GitHub Actions on Ubuntu, macOS, and Windows.
+
+## CI checkpoint — 2026-12-21
+
+- Latest main at documentation checkpoint: e64cd4c80443001a69385261d1b214423aa1928a.
+- Exact-head Actions run: https://github.com/jilieryuyi/go-headless/actions/runs/50753549480.
+- Ubuntu, macOS, and Windows jobs were all queued when checked; no platform pass/fail result is claimed.
+- Continue implementation independently of queued CI; revisit failures when jobs start.
 
 ## Compatibility boundary
 
