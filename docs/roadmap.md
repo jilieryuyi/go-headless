@@ -11042,3 +11042,15 @@ Integration test: `58a32d928f6ea68bfe5fdc5209c041aa750e7a34`.
 - [ ] Run focused and full tests, vet, and exact-head CI; record evidence.
 
 Test commit: `1ac2792f21290b934956b86480fc565bae9a939b`.
+
+
+## Stage 936 — Cover deferred duplicate async completion
+
+**Status: regression test committed; exact-head CI pending.**
+
+- [x] Cover a second `$DONE()` invocation queued in a later Promise job, not only two synchronous calls.
+- [x] Assert the Promise-job checkpoint observes the duplicate and reports FAIL.
+- [x] Keep async regression coverage in the existing `js/test262_executor_test.go`.
+- [ ] Run focused async executor tests and exact-head CI across supported platforms.
+
+Test commit: `cacba0355e79bff3d23a6ece9745ae9916c1ca70`.
