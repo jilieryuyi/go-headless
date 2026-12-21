@@ -104,6 +104,7 @@ The complete `debug(4).log` contains **7 failing tests**: one in the root packag
 | `1ee6601` | BF-006 diagnostics | Pending | Pending | Queued run 50816182329 |
 | `53c1c4a` | BF-007 diagnostics | Pending | Pending | Queued run 50816244550 |
 | `bf9ce97` | Tracker update / current head at record time | Pending | Pending | Queued run 50816269890 |
+| `cb1bd21` | Consolidated bugfix tracker progress | Pending | Pending | Queued run 50816523765 |
 
 ## Change log
 
@@ -114,3 +115,6 @@ The complete `debug(4).log` contains **7 failing tests**: one in the root packag
 - 2026-12-21: BF-004 restored the shared TypedArray fixture after DataView writes before checking later bulk methods.
 - 2026-12-21: BF-005 corrected aliasing and copy expectations to match overlapping TypedArray.set and snapshot semantics.
 - 2026-12-21: All changes were made directly on `main`. At the time of this update, the associated GitHub Actions runs were queued; no focused or full-suite pass is claimed.
+
+
+- 2026-12-21 follow-up: verified that `main` is at `cb1bd21ce7cb9b39c8c9206434a82d11a7964b97`; its Go workflow run `50816523765` is still queued. Earlier per-fix runs are also recorded as queued. No focused/full-suite pass can yet be claimed. A local checkout could not be obtained in this execution environment because DNS resolution for `github.com` failed, so validation must be taken from Actions or a user-provided test log.
