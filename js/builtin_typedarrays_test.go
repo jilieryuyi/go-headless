@@ -808,3 +808,53 @@ func TestSharedDataViewConcurrentMultiByteAccessIsAtomic(t *testing.T) {
 	close(start)
 	wg.Wait()
 }
+
+
+func TestSharedDataViewOutOfBoundsMultiByteAccessDoesNotWrite(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	initial := []byte{0x11, 0x22, 0x33, 0x44}
+	if !store.writeAt(0, initial) {
+		t.Fatal("failed to initialize shared DataView store")
+	}
+	buf.sharedData = store
+	view := vm.newDataView([]Value{buf.val}, vm.getDataView())
+	if err := vm.Set("sharedView", view); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := vm.RunString(`
+		let setThrew = false;
+		try {
+			sharedView.setUint32(1, 0xaabbccdd, true);
+		} catch (err) {
+			setThrew = err instanceof RangeError;
+		}
+		if (!setThrew) {
+			throw new Error("out-of-bounds shared DataView write must throw RangeError");
+		}
+		let getThrew = false;
+		try {
+			sharedView.getUint32(1, true);
+		} catch (err) {
+			getThrew = err instanceof RangeError;
+		}
+		if (!getThrew) {
+			throw new Error("out-of-bounds shared DataView read must throw RangeError");
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	var got [4]byte
+	if !store.readAt(0, got[:]) {
+		t.Fatal("failed to inspect shared DataView store after out-of-bounds access")
+	}
+	if !bytes.Equal(got[:], initial) {
+		t.Fatalf("out-of-bounds DataView write changed backing bytes: got %x, want %x", got, initial)
+	}
+}
