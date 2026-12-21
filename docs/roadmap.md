@@ -11851,3 +11851,14 @@ Tests: `8acb11fac04adec424785615648dbcb19f12ac7b`.
 
 Implementation: `8e3a2d2fd8ca6068148079a5fb4a0919e4e3b0fd`.
 Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
+
+
+### Stage 562 — Preserve interleaved stylesheet document order
+**Status: REGRESSION TEST COMMITTED; VALIDATION PENDING**
+
+- [x] Add a navigation integration regression for embedded-style-before-link and link-before-embedded-style order.
+- [x] Assert the resulting computed color through the public document API.
+- [x] Keep the test in the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run focused/full Go tests and vet; inspect exact-head Ubuntu, macOS, and Windows CI.
+- [ ] Fix any demonstrated production ordering defect; CI queue/failure does not block Stage 563.
+- Detailed record: [562-stage-2-css-interleaved-stylesheet-document-order.md](development/562-stage-2-css-interleaved-stylesheet-document-order.md).
