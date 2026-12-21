@@ -264,3 +264,38 @@ func BenchmarkDiscoverTest262CasesLargeSuite(b *testing.B) {
 		}
 	}
 }
+
+
+func TestDiscoverAndExecuteTest262SuiteEndToEnd(t *testing.T) {
+	files := fstest.MapFS{
+		"test/a-pass.js":        {Data: []byte("/*---\n---*/\ntrue;")},
+		"test/b-skip.js":        {Data: []byte("/*---\nfeatures: [Promise]\n---*/\ntrue;")},
+		"test/c-unsupported.js": {Data: []byte("/*---\nfeatures: [Temporal]\n---*/\ntrue;")},
+		"test/d-fail.js":        {Data: []byte("/*---\n---*/\nthrow new Error('expected failure');")},
+	}
+	discovered, err := discoverTest262Cases(files, "test", test262ScheduleOptions{
+		SkipIDs: map[string]string{"b-skip.js": "known integration exclusion"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	summary, err := executeTest262Suite(discovered, test262ExecutionOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantIDs := []string{"a-pass.js", "b-skip.js", "c-unsupported.js", "d-fail.js"}
+	if len(summary.Results) != len(wantIDs) {
+		t.Fatalf("got %d results, want %d: %#v", len(summary.Results), len(wantIDs), summary.Results)
+	}
+	for i, want := range wantIDs {
+		if summary.Results[i].ID != want {
+			t.Fatalf("result[%d].ID = %q, want %q", i, summary.Results[i].ID, want)
+		}
+	}
+	wantCounts := map[test262CaseStatus]int{
+		test262Passed: 1, test262Skipped: 1, test262Unsupported: 1, test262Failed: 1,
+	}
+	if !reflect.DeepEqual(summary.Counts, wantCounts) {
+		t.Fatalf("end-to-end status counts = %#v, want %#v", summary.Counts, wantCounts)
+	}
+}
