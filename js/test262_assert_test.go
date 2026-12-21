@@ -232,7 +232,6 @@ func TestTest262BuiltinAssertCompareArrayDiagnostics(t *testing.T) {
 	}
 }
 
-
 func TestTest262BuiltinAssertThrowsDiagnostics(t *testing.T) {
 	cases := []struct {
 		name string
