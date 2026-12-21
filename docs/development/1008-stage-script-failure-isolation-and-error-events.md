@@ -16,8 +16,9 @@ Browser script processing treats an individual classic-script fetch or execution
 - [x] Continue parser-blocking and deferred scheduling after recoverable fetch/execution failures, draining ready async completions at each script boundary. A defer-fetch failure followed by a successful defer sibling is covered.
 - [x] Failed scripts are no longer appended to successful `candidate.scripts` diagnostics. A separate bounded script-error diagnostic is deferred pending review of the existing resource-error model.
 - [x] Preserve DOMContentLoaded and window load progression after recoverable parser-blocking script failures; the real-navigation regression verifies both events. [ ] Verify window load still waits for every external async fetch to settle after a mixed async failure.
-- [x] Add colocated regression cases to `page_pipeline_test.go` for async fetch rejection with a successful sibling, parser-blocking execution exception and fetch failure followed by a later script, defer fetch failure followed by later defer execution, error-event target/type/bubbling behavior, and aggregate budget classification. Real `Page.Navigate` coverage verifies later parser execution plus DOMContentLoaded/window load after parser-blocking failures. [x] Add a navigation-cancellation regression that waits for an async script fetch, cancels navigation, and asserts the request context is canceled before the test completes. [ ] Add a separate Runtime Owner shutdown end-to-end case.
-- [ ] Keep tests in the existing consolidated test file; do not create a separate test file for this stage.
+- [x] Add colocated regression cases to `page_pipeline_test.go` for async fetch rejection with a successful sibling, parser-blocking execution exception and fetch failure followed by a later script, defer fetch failure followed by later defer execution, error-event target/type/bubbling behavior, aggregate budget classification, and navigation cancellation with async request cancellation.
+- [ ] Add a separate Runtime Owner shutdown end-to-end case.
+- [x] Keep tests in the existing consolidated test file; no separate test file was created for this stage.
 - [ ] Run focused script/event tests, `CGO_ENABLED=0 go test ./...`, race tests, `CGO_ENABLED=0 go vet ./...`, and exact-head Ubuntu/macOS/Windows CI. Fix failures and continue.
 
 ## Implementation design from the source audit
