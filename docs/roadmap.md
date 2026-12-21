@@ -11771,3 +11771,14 @@ Regression commit: `13894ee7c147d5a59b7afca55f46d44d94c7b02e`.
 - [ ] Add explicit HTTP failure/cancellation/depth/count boundary tests and validate exact-head CI.
 
 Regression commit: `4bbf5a1e2fa49e7f7d34c9053c45e22aeef08d6b`.
+
+
+### Stage 968 progress — CSS import failure and limit regressions
+
+- [x] Add an imported-stylesheet HTTP 404 regression and verify the candidate document is not committed.
+- [x] Add caller cancellation coverage while an imported stylesheet request is in flight.
+- [x] Add recursive nesting-limit coverage.
+- [x] Add import-count-limit coverage beyond the configured per-tree cap.
+- [ ] Verify exact-head cross-platform CI and run race/vet/CGO-disabled validation.
+
+Regression commit: `c16d72894823a9ab889285d670a4052f9c505ee8`.
