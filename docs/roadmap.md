@@ -11687,7 +11687,7 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
 - [ ] Verify CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
 - [x] Skip disabled and alternate stylesheets during discovery.
 - [x] Apply basic media-type filtering for `all` and `screen`, including comma-separated alternatives; ignore `print`-only links.
-- [ ] Evaluate media feature queries when a viewport/media model exists.
+- [x] Explicitly ignore unsupported media feature queries until a viewport/media model exists; cover this behavior in discovery tests.
 - [ ] Add CSS `@import` fetching with recursion/cycle protection and shared navigation budget.
 
 
