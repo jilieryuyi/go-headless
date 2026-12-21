@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/dop251/goja"
+
 	"github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
@@ -20,6 +22,63 @@ const (
 	scriptExecutionLimit = 5 * time.Second
 )
 
+
+ 
+// parserScriptExecutionSession owns one JS realm and DOM bridge for a resumable
+// HTML parser lifecycle. It deliberately performs no resource I/O; the
+// navigation checkpoint handler fetches source before calling Execute.
+type parserScriptExecutionSession struct {
+	runtime *goja.Runtime
+	bridge *jsDOMBridge
+	document *Document
+	baseURL *url.URL
+	executor ScriptExecutor
+	totalBytes int
+}
+
+func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL) (*parserScriptExecutionSession, error) {
+	if p == nil || doc == nil || doc.root == nil {
+		return nil, fmt.Errorf("goheadless: parser script execution requires a page and document")
+	}
+	runtime := goja.New()
+	runtime.SetMaxCallStackSize(256)
+	bridge := newJSDOMBridge(runtime, doc)
+	if err := bridge.install(); err != nil {
+		return nil, fmt.Errorf("goheadless: initialize JavaScript DOM: %w", err)
+	}
+	executor := p.pipeline.scriptExecutor
+	if executor == nil { executor = gojaScriptExecutor{} }
+	return &parserScriptExecutionSession{
+		runtime: runtime, bridge: bridge, document: doc,
+		baseURL: cloneURL(baseURL), executor: executor,
+	}, nil
+}
+
+// Execute runs one already-fetched classic script in the persistent realm.
+// The same Runtime and Document bridge are reused for every parser pause.
+func (s *parserScriptExecutionSession) Execute(ctx context.Context, candidate *navigationCandidate, record ScriptRecord, source string) error {
+	if s == nil || s.runtime == nil || s.bridge == nil || s.document == nil || s.executor == nil {
+		return fmt.Errorf("goheadless: parser script execution session is not initialized")
+	}
+	if ctx == nil { return fmt.Errorf("goheadless: JavaScript execution context must not be nil") }
+	if err := ctx.Err(); err != nil { return err }
+	if record.Kind != ScriptKindClassic || record.Scheduling != ScriptSchedulingParserBlocking {
+		return fmt.Errorf("goheadless: parser execution session only accepts parser-blocking classic scripts")
+	}
+	if len(source) > maxScriptBytes || s.totalBytes > maxTotalScriptBytes-len(source) {
+		return fmt.Errorf("goheadless: parser script source exceeds the configured size limit")
+	}
+	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
+	defer cancel()
+	execution := ScriptExecution{
+		Record: record, Source: source, Document: s.document,
+		BaseURL: cloneURL(s.baseURL), Runtime: s.runtime,
+	}
+	if candidate != nil { candidate.scripts = append(candidate.scripts, execution) }
+	if err := s.executor.Execute(execCtx, execution); err != nil { return err }
+	s.totalBytes += len(source)
+	return nil
+}
 type pageScript struct {
 	node       *xhtml.Node
 	src        string
