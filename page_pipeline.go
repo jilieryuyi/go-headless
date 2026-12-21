@@ -298,12 +298,19 @@ func (f ScriptExecutorFunc) Execute(ctx context.Context, execution ScriptExecuti
 	return f(ctx, execution)
 }
 
+// CSSImport describes a top-level CSS @import discovered by the local parser.
+type CSSImport struct {
+	URL string
+	Media string
+}
+
 // StylesheetModel is the parsed CSS payload attached to a candidate document.
 type StylesheetModel struct {
 	Href *url.URL
 	Source string
 	Order int
 	Inline bool
+	Imports []CSSImport
 }
 
 // StylesheetProcessor must be a pure parsing boundary; implementations do no I/O.
