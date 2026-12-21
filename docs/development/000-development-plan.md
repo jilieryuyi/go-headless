@@ -9953,3 +9953,27 @@ Commit: `5423c24cc4b`.
 
 - Review the remaining test fetchers for matching active-count lifecycle and cancellation behavior.
 - Confirm whether CI queue progress exposes any existing failures; do not mark validation complete until jobs actually run.
+
+
+# Stage 1030 — Audit async test fetcher cleanup and cancellation assertions
+
+**Status: static audit completed; no additional code change justified; runtime validation pending.**
+
+## Review
+
+- [x] Confirm the concurrent test fetcher's active count is incremented under its mutex and decremented through one deferred cleanup on every return path.
+- [x] Confirm the status-decorating fetcher delegates to the shared implementation rather than maintaining a second activity counter.
+- [x] Trace the parent-cancellation regression: it checks the terminal canceled result, coordinator termination, and zero active workers.
+- [x] Trace the completion-queue-saturation regression: it checks terminal delivery, coordinator join, and zero active workers before releasing the blocked owner.
+- [x] Confirm the accepted-completion-after-cancellation regression releases its blocked owner and waits for the owner request before checking result delivery.
+- [x] Keep the audit within the existing `page_pipeline_test.go` test layout; no new test file was needed.
+- [ ] Run focused async fetch and Runtime-owner regressions.
+- [ ] Run the complete Go test suite, race detector, and vet.
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI and investigate any failures.
+
+No production change was made because this review found no additional concrete defect. Stage 1029's helper cleanup change remains the only code change from this review sequence.
+
+## Next increments
+
+- Continue examining cancellation and shutdown boundaries in the scheduler itself, especially whether every early-exit path joins the async fetch coordinator before returning.
+- Recheck queued CI runs; do not infer test success from workflow creation or queue status.
