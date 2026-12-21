@@ -39,4 +39,4 @@ All tests remain in page_pipeline_test.go.
 
 ## Validation status
 
-Changes are committed directly to main. Exact-head Actions run [50730852731](https://github.com/jilieryuyi/go-headless/actions/runs/50730852731) is queued; no test result is claimed.
+Changes are committed directly to main. Exact-head Actions run [50730915784](https://github.com/jilieryuyi/go-headless/actions/runs/50730915784) is queued; no test result is claimed.
