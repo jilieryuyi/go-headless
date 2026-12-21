@@ -10296,3 +10296,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1053-stage-sensitive-redirect-header-policy.md](1053-stage-sensitive-redirect-header-policy.md).
+
+### Stage 1054 — Document and test the ResourceFetcher metadata contract
+
+- [x] Document when custom ResourceFetcher implementations must set ResponseRequestMetadataComplete.
+- [x] Document zero-value compatibility and the distinction between unavailable and intentionally empty response request headers.
+- [x] Add a direct snapshot regression proving complete empty response metadata does not fall back to original request headers.
+- [x] Keep legacy fallback and non-empty response header precedence coverage together in page_test.go.
+- [ ] Run focused redirect and response snapshot tests.
+- [ ] Run focused tests under the race detector.
+- [ ] Run CGO_ENABLED=0 go test ./... and CGO_ENABLED=0 go vet ./....
+- [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
+- Detailed record: [1054-stage-resource-fetcher-metadata-contract.md](1054-stage-resource-fetcher-metadata-contract.md).
