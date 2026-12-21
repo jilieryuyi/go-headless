@@ -4801,6 +4801,30 @@ func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
 	if resourceRequest.Header.Get("X-Resource") != "call-site" {
 		t.Fatal("snapshot header mutation changed the ResourceResponse request")
 	}
+
+	t.Run("preserves non-empty response request headers", func(t *testing.T) {
+		explicit := &ResourceResponse{
+			Request: resourceRequest,
+			FinalURL: cloneURL(requestURL),
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: []byte("body"),
+			Response: &http.Response{
+				Request: &http.Request{
+					Method: http.MethodGet,
+					URL: cloneURL(requestURL),
+					Header: http.Header{"X-Response-Request": []string{"explicit"}},
+				},
+			},
+		}
+		snapshot := resourceHTTPResponseSnapshot(explicit)
+		if snapshot.Request.Header.Get("X-Response-Request") != "explicit" {
+			t.Fatalf("snapshot request headers = %#v, want explicit response-request headers", snapshot.Request.Header)
+		}
+		if snapshot.Request.Header.Get("Accept") != "" {
+			t.Fatalf("snapshot unexpectedly merged fallback headers into authoritative response headers: %#v", snapshot.Request.Header)
+		}
+	})
 }
 
 // Stage 1045: redirect-aware observer requests retain known method and headers.
@@ -4867,7 +4891,7 @@ type emptyMetadataResourceFetcher struct {
 	requests []ResourceRequest
 }
 
-func (f *emptyMetadataResourceFetcher) Fetch(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
+func (f *emptyMetadataResourceFetcher) Fetch(_ context.Context, request ResourceRequest, _ int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.requests = append(f.requests, request)
