@@ -638,7 +638,7 @@ func resourceObserverRequest(fallback *http.Request, response *http.Response) *h
 		if request.Method == "" {
 			request.Method = fallback.Method
 		}
-		if request.Header == nil {
+		if len(request.Header) == 0 && len(fallback.Header) > 0 {
 			request.Header = fallback.Header.Clone()
 		}
 	}
