@@ -11275,3 +11275,18 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Verify exact-head GitHub Actions across configured platforms; queued jobs are not passes.
 
 **Scope:** this is a regression for mixed-sign margin containment across a nested BFC boundary. It does not implement full float, inline, table, Flexbox, or Grid layout.
+
+### Stage 1133 — Nested BFC descendant-margin containment
+
+**STATUS: COLOCATED INTEGRATION REGRESSION COMMITTED; EXECUTION VALIDATION PENDING.**
+
+- [x] Add an outer overflow-hidden BFC > flow-root > inner overflow-hidden BFC > descendant regression to layout_test.go.
+- [x] Compare innermost descendant top margins of 15px and 45px.
+- [x] Assert the 30px height delta propagates through inner BFC, middle flow-root, and outer BFC to following siblings.
+- [x] Assert BFC top positions and adjacent sibling gaps inside the outer context remain stable.
+- [x] Reuse layout_test.go; no new test file and no production layout changes.
+- [ ] Run the focused test and related nested-BFC/flow-root/margin-collapse tests with a 10-second timeout.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
+- [ ] Verify exact-head GitHub Actions across configured platforms; queued jobs are not passes.
+
+**Scope:** this stage verifies descendant margin containment across multiple nested BFC boundaries. It does not implement complete float, inline, table, Flexbox, or Grid layout.
