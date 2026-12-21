@@ -10147,3 +10147,15 @@ No new production defect was established by this control-flow review. Runtime va
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; repair failures and continue.
 - Detailed record: [1041-stage-resource-response-snapshot-normalization.md](1041-stage-resource-response-snapshot-normalization.md).
 
+
+
+### Stage 1042 — Preserve fallback request identity for incomplete response snapshots
+
+- [x] Only prefer Response.Request when its URL is present.
+- [x] Retain the caller's valid request when the response snapshot request has no URL.
+- [x] Add a regression test for OnRequest request identity.
+- [x] Reuse page_test.go; no new test file.
+- [ ] Verify all resource kinds with incomplete request metadata.
+- [ ] Run focused observer/navigation tests, race detector, full tests, and vet.
+- [ ] Verify exact-head Ubuntu/macOS/Windows CI; repair failures and continue.
+- Detailed record: [1042-stage-fallback-request-identity.md](1042-stage-fallback-request-identity.md).
