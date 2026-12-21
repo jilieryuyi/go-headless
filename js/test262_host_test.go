@@ -552,3 +552,27 @@ func TestTest262HostEvalScriptFunctionPersists(t *testing.T) {
 		t.Fatalf("evalScript functions must retain their Realm globals: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptThrownFunctionRetainsState(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var hosts = [$262, $262.createRealm()];
+			for (var i = 0; i < hosts.length; i++) {
+				var host = hosts[i];
+				var fn;
+				try {
+					host.evalScript("var thrownCounter = 0; throw function () { return ++thrownCounter; };");
+				} catch (error) {
+					fn = error;
+				}
+				if (typeof fn !== "function" || fn() !== 1 ||
+					host.evalScript("thrownCounter") !== 1 || fn() !== 2) return false;
+			}
+			return true;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("thrown functions must retain their Realm state: value=%v err=%v", got, err)
+	}
+}
