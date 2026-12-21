@@ -12031,6 +12031,6 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Replace unbounded `textContent` copying in the navigation script-discovery path with bounded text-node accumulation.
 - [x] Enforce per-script and aggregate inline-source budgets before appending text into the execution plan.
 - [x] Avoid copying fallback text for external scripts (`src`); their source remains fetched through the resource pipeline.
-- [x] Add per-script, aggregate, and raw-text/byte-count regressions to `page_pipeline_test.go`.
+- [x] Add per-script, aggregate, raw-text/byte-count, and navigation-path regressions to `page_pipeline_test.go`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [975-stage-bounded-dom-script-extraction.md](development/975-stage-bounded-dom-script-extraction.md).
