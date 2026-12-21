@@ -504,3 +504,24 @@ cases.forEach(function (entry) {
 		t.Fatalf("compareArray should preserve diagnostic messages: %#v", got)
 	}
 }
+
+func TestTest262BuiltinAssertThrowsMessageValues(t *testing.T) {
+	source := `
+var cases = [
+    [undefined, "Expected a TypeError to be thrown but no exception was thrown at all"],
+    ["", " Expected a TypeError to be thrown but no exception was thrown at all"],
+    ["context", "context Expected a TypeError to be thrown but no exception was thrown at all"]
+];
+cases.forEach(function (entry) {
+    var caught = false;
+    try { assert.throws(TypeError, function () {}, entry[0]); } catch (error) {
+        caught = true;
+        assert.sameValue(error.message, entry[1]);
+    }
+    assert.sameValue(caught, true);
+});
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("assert.throws should preserve diagnostic message prefixes: %#v", got)
+	}
+}
