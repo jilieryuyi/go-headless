@@ -305,6 +305,7 @@ func (d *Document) DiscoverResources(baseURL *url.URL) ResourceDiscovery {
 			case "script":
 				record := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: order}
 				scriptType := strings.ToLower(strings.TrimSpace(attributeValue(node, "type")))
+				if semicolon := strings.IndexByte(scriptType, ';'); semicolon >= 0 { scriptType = strings.TrimSpace(scriptType[:semicolon]) }
 				if scriptType == "module" { record.Kind = ScriptKindModule
 				} else if scriptType != "" && scriptType != "text/javascript" && scriptType != "application/javascript" && scriptType != "application/ecmascript" && scriptType != "text/ecmascript" {
 					record.Kind = ScriptKindUnsupported
@@ -393,7 +394,7 @@ type navigationCandidate struct {
 func newNavigationCandidate(parent context.Context, sequence uint64) (*navigationCandidate, error) {
 	if parent == nil { return nil, errors.New("goheadless: navigation context must not be nil") }
 	ctx, cancel := context.WithCancel(parent)
-	return &navigationCandidate{sequence: sequence, ctx: ctx, cancel: cancel}, nil
+	return &navigationCandidate{sequence: sequence, ctx: ctx, cancel: cancel, budget: NewResourceBudget(32 << 20)}, nil
 }
 
 func (c *navigationCandidate) close() {
