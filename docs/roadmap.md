@@ -11683,7 +11683,7 @@ Stage notes: `docs/development/967-stage-page-loading-pipeline-foundation.md`.
 - [x] Parse fetched CSS through a no-I/O adapter around the existing CSS parser.
 - [x] Merge external stylesheet rules at their owning link nodes, preserving order relative to embedded style elements and existing specificity behavior.
 - [x] Make stylesheet fetch and HTTP-status failures abort the uncommitted navigation candidate with an observable error.
-- [x] Add relative URL, redirect, failed response, and cascade-order regressions to the existing page pipeline test file.
+- [x] Add relative URL, redirect, failed response, cascade-order, and shared navigation-budget regressions to the existing page pipeline test file.
 - [ ] Verify CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI.
 - [ ] Add media/disabled/alternate stylesheet semantics and CSS `@import` loading incrementally.
 
