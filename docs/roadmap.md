@@ -10772,3 +10772,15 @@ Implementation: ec398536798d71468c4384016f3d6d36842f70f7; test: 4bba9b46c5c1b426
 - [ ] Verify exact-head CI across the configured matrix.
 
 Implementation: 0f66fe0917dabda2ec279a1b50c2f83b9a0bdec1; tests: 7a24dabcd012c816931b757b654d5caf4bf23c52.
+
+## Stage 910 — Keep Test262 flag scheduling aligned with execution
+
+**Status: implementation and colocated regression test committed; CI pending.**
+
+- [x] Restrict scheduler-accepted flags to the executor's implemented set: onlyStrict, noStrict, raw, and async.
+- [x] Do not let caller capability maps advertise unknown flags or module support as executable.
+- [x] Add a regression proving an unknown flag remains unsupported even when its capability is set to true.
+- [x] Extend the existing metadata test file; no new test file.
+- [ ] Verify exact-head CI across the configured matrix.
+
+Implementation: 2d8a2f3c70383d10364b55b690581db10a993cff; test: 4927c5cdd6f387760edf88ffada0fd2cf8d7c037.
