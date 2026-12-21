@@ -12472,8 +12472,9 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 - [x] Add a navigation-owned wait/pump primitive so completed async-script fetches can be committed and executed while an external parser-blocking or defer script fetch remains pending.
 - [x] Keep candidate commits and JavaScript execution on the navigation path; fetch workers return fetched-resource snapshots only.
-- [x] Preserve parser/defer order and async completion order; reuse existing cancellation, budget, bounded concurrency, and Runtime-owner shutdown mechanisms.
+- [x] Preserve parser/defer order and async completion order; parser-blocking and defer waits both pump async results; early exits cancel and join required fetch workers.
 - [x] Add deterministic colocated regression coverage in page_pipeline_test.go.
-- [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI; stress cancellation and shutdown; fix failures and continue.
-- Implementation commits: `64259cc`, `d9dacf1`, and `fe0de9b` (drain already-delivered async results before advancing the required script sequence); exact-head push workflow [50761105568](https://github.com/jilieryuyi/go-headless/actions/runs/50761105568) is queued.
+- [x] Add overlapping-fetch cancellation coverage and assert no late candidate resource commit.
+- [ ] Run focused/full CGO-disabled tests, race, vet, and exact-head Linux/macOS/Windows CI; add Runtime-owner shutdown stress coverage; fix failures and continue.
+- Implementation commits: `64259cc`, `d9dacf1`, `fe0de9b`, `61f42f8`, `86628bc`, and `d5d429c`; defer waits now pump async results, and cancellation joins required fetch workers. Exact-head CI is queued.
 - Detailed record: [1007-stage-async-completion-pumping-during-blocking-waits.md](development/1007-stage-async-completion-pumping-during-blocking-waits.md).
