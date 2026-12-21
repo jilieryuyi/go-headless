@@ -89,6 +89,14 @@ Callers submit typed requests and receive results through buffered response chan
 - Owner wakeups now run the browser microtask checkpoint, including bounded Promise rejection diagnostic flushing. Post-Navigate asynchronous Page completion tests and public `unhandledrejection`/`rejectionhandled` event dispatch remain incomplete; do not claim those public events are implemented.
 - DOM change notifications caused by owner wakeups are dispatched outside the owner so callbacks can safely call Page APIs. A colocated reentrancy test covers `OnChange` calling `Page.Eval`.
 
+### 1006.7a implementation progress (2026-12-21)
+
+- Added `pageRuntimeHostCompletion` and a capacity-64 completion queue to `runtime_owner.go`.
+- Host producers enqueue without waiting for JavaScript execution; owner wakeups remain coalesced.
+- Completion callbacks and their microtask checkpoint execute only on the owning goroutine, with a bounded execution context and interruption on shutdown.
+- Duplicate non-zero completion IDs are ignored by the owner; invalid IDs, stale generations, queue saturation, and closed owners return explicit errors.
+- Regression coverage is colocated in `page_pipeline_test.go`. The queue is currently an internal foundation: concrete network/timer/host-operation producers have not yet been migrated to it. Completion-ID retention also needs a bounded lifecycle policy before long-lived production use.
+
 ## Acceptance criteria
 
 - No JavaScript Runtime method is called from a goroutine other than its owner.
@@ -107,14 +115,14 @@ Callers submit typed requests and receive results through buffered response chan
 
 ## Stage 1006.7 — stale host completions and rejection lifecycle (next implementation)
 
-**Status: planned; implementation not yet started. Do not count this as completed.**
+**Status: in progress.** The first owner-bound completion queue and focused regression tests are committed; production host-operation adapters and bounded completion-ID retention still need integration/review. Do not count Stage 1006.7 as complete.
 
 ### 1006.7a — owner-bound host completion envelope
-- [ ] Define a host completion envelope containing only the originating navigation generation, a completion kind, and host-owned Go data/error; never move Goja Runtime values across goroutines.
-- [ ] Add an owner enqueue path that is non-blocking for host workers, coalesces wakeups, and rejects completions after owner shutdown.
-- [ ] Validate the captured generation both when accepting and immediately before applying a completion.
-- [ ] Specify stale completion behavior: discard against a replaced/closed realm, never resolve a Promise belonging to the new realm.
-- [ ] Add colocated owner tests for completion-before-close, completion-after-close, stale generation, duplicate delivery, and enqueue saturation/cancellation.
+- [x] Define a host completion envelope containing the originating navigation generation, completion ID/kind, and host-owned Go data/error; document that Goja Runtime values must never cross goroutines.
+- [x] Add a bounded (64-entry), non-blocking owner enqueue path, coalesced wakeups, and deterministic rejection after owner shutdown.
+- [x] Validate the captured generation both when accepting and immediately before applying a completion; check shutdown again before execution.
+- [x] Specify stale completion behavior: discard against a replaced/closed realm; completion execution remains bound to the originating owner.
+- [x] Add colocated tests for successful completion before close, rejection after close, stale generation, duplicate delivery, queue saturation, and shutdown interruption during completion. Add production adapter/cancellation integration tests with the host APIs.
 
 ### 1006.7b — Promise rejection event lifecycle
 - [ ] Reuse the Runtime rejection tracker as the sole source of reject/handle transitions.
