@@ -5243,3 +5243,76 @@ func TestPageRuntimeOwnerShutdownDrainsPendingHostCompletions(t *testing.T) {
 		t.Fatalf("enqueue after shutdown error = %v, want owner-closed", err)
 	}
 }
+
+
+func TestFetchResourceBatchUsesBoundedConcurrencyAndPreservesOrder(t *testing.T) {
+	base, err := url.Parse("https://example.test")
+	if err != nil { t.Fatal(err) }
+	requests := make([]ResourceRequest, 9)
+	delays := make(map[string]time.Duration, len(requests))
+	for i := range requests {
+		path := fmt.Sprintf("/image-%02d.png", i)
+		requests[i] = ResourceRequest{
+			URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: path},
+			Kind: ResourceKindImage, Order: i,
+		}
+		delays[path] = 25 * time.Millisecond
+	}
+	fetcher := &concurrentScriptTestFetcher{delays: delays}
+	results := fetchResourceBatch(context.Background(), fetcher, requests, 1024, NewResourceBudget(1<<20))
+	fetcher.mu.Lock()
+	maxActive := fetcher.maxActive
+	fetcher.mu.Unlock()
+	if maxActive < 2 {
+		t.Fatalf("maximum concurrent fetches = %d, want more than one", maxActive)
+	}
+	if maxActive > maxConcurrentSubresourceFetches {
+		t.Fatalf("maximum concurrent fetches = %d, limit = %d", maxActive, maxConcurrentSubresourceFetches)
+	}
+	for i, result := range results {
+		if result.err != nil { t.Fatalf("fetch result %d: %v", i, result.err) }
+		if result.response == nil { t.Fatalf("fetch result %d is nil", i) }
+		if got, want := result.response.Request.URL.Path, requests[i].URL.Path; got != want {
+			t.Fatalf("result[%d] URL = %q, want %q", i, got, want)
+		}
+		if got, want := result.response.Request.Order, i; got != want {
+			t.Fatalf("result[%d] order = %d, want %d", i, got, want)
+		}
+	}
+}
+
+func TestFetchResourceBatchFallsBackToSequentialFetcher(t *testing.T) {
+	base, err := url.Parse("https://example.test")
+	if err != nil { t.Fatal(err) }
+	fetcher := &recordingScriptFetcher{}
+	requests := []ResourceRequest{
+		{URL: base, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/second"}, Kind: ResourceKindImage},
+	}
+	results := fetchResourceBatch(context.Background(), fetcher, requests, 1024, NewResourceBudget(1024))
+	if fetcher.calls != len(requests) {
+		t.Fatalf("fetch calls = %d, want %d", fetcher.calls, len(requests))
+	}
+	for i, result := range results {
+		if result.err != nil || result.response == nil {
+			t.Fatalf("sequential result %d = (%v, %v)", i, result.response, result.err)
+		}
+	}
+}
+
+func TestFetchResourceBatchMarksUnstartedWorkCanceled(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	base, err := url.Parse("https://example.test")
+	if err != nil { t.Fatal(err) }
+	requests := []ResourceRequest{
+		{URL: base, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/second"}, Kind: ResourceKindImage},
+	}
+	results := fetchResourceBatch(ctx, &recordingScriptFetcher{}, requests, 1024, NewResourceBudget(1024))
+	for i, result := range results {
+		if !errors.Is(result.err, context.Canceled) {
+			t.Fatalf("result %d error = %v, want context.Canceled", i, result.err)
+		}
+	}
+}
