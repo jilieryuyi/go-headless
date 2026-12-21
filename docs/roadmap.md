@@ -12075,6 +12075,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Respect inline stylesheet media conditions and prevent inactive styles from falling back to raw CSS parsing.
 - [x] Preserve custom non-resumable parser fallback.
 - [x] Add navigation-level regression coverage for dependency order, parser pause timing, runtime identity, and final DOM completion.
+- [x] Add CSS regression coverage ensuring inactive inline media styles are not applied through fallback parsing.
 - [ ] Verify Ubuntu, Windows, and macOS CI; fix any failures.
 - [ ] Follow up on true async/defer scheduling and unified DOM-order CSS cascade.
 - Detailed record: [992-stage-resumable-navigation-integration.md](development/992-stage-resumable-navigation-integration.md).
