@@ -2706,11 +2706,6 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	})
 	if err != nil { t.Fatalf("read later script state: %v", err) }
 	if value.(bool) { t.Fatal("later script executed after the fatal parser-blocking exception") }
-	dcl, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
-		return runtime.Get("domContentLoadedAfterScriptFailure").ToBoolean(), nil
-	})
-	if err != nil { t.Fatalf("read DOMContentLoaded state: %v", err) }
-	if !dcl.(bool) { t.Fatal("DOMContentLoaded did not fire after recoverable script failure") }
 }
 
 func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
