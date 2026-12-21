@@ -116,6 +116,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 					// Runtime.Interrupt is the engine's cross-goroutine cancellation
 					// hook; JavaScript execution itself remains on this owner.
 					runtime.Interrupt(request.ctx.Err())
+				case <-ctx.Done():
+					runtime.Interrupt(ctx.Err())
+				case <-o.stop:
+					runtime.Interrupt(errPageRuntimeOwnerClosed)
 				case <-requestFinished:
 				}
 			}()
@@ -123,8 +127,13 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 			close(requestFinished)
 			<-interruptFinished
 			runtime.ClearInterrupt()
-			if requestErr := request.ctx.Err(); requestErr != nil {
-				value, err = nil, requestErr
+			switch {
+			case request.ctx.Err() != nil:
+				value, err = nil, request.ctx.Err()
+			case ctx.Err() != nil:
+				value, err = nil, ctx.Err()
+			case isClosed(o.stop):
+				value, err = nil, errPageRuntimeOwnerClosed
 			}
 			request.result <- pageRuntimeOwnerResult{value: value, err: err}
 		}
@@ -197,4 +206,13 @@ func (o *pageRuntimeOwner) close() {
 	}
 	o.stopOnce.Do(func() { close(o.stop) })
 	<-o.done
+}
+
+func isClosed(ch <-chan struct{}) bool {
+	select {
+	case <-ch:
+		return true
+	default:
+		return false
+	}
 }
