@@ -33,6 +33,10 @@ type browserEventLoop struct {
 	runRuntimeJobs func()
 	reportedErrors []error
 	droppedReportedErrors uint64
+	pendingPromiseRejections map[*goja.Promise]error
+	unhandledPromiseRejections []error
+	handledPromiseRejections []error
+	droppedPromiseRejectionEvents uint64
 	wakeOnce sync.Once
 	wake chan struct{}
 	closed bool
@@ -95,7 +99,45 @@ func (l *browserEventLoop) performMicrotaskCheckpoint(ctx context.Context) error
 		if err := task(ctx); err != nil { return fmt.Errorf("goheadless: execute microtask: %w", err) }
 		if l.runRuntimeJobs != nil { l.runRuntimeJobs() }
 	}
+	l.flushPromiseRejections()
 	return nil
+}
+
+func (l *browserEventLoop) recordPromiseRejection(target *[]error, err error) {
+	if len(*target) < maxReportedMicrotaskErrors {
+		*target = append(*target, err)
+	} else {
+		l.droppedPromiseRejectionEvents++
+	}
+}
+
+func (l *browserEventLoop) trackPromiseRejection(promise *goja.Promise, operation goja.PromiseRejectionOperation) {
+	if l == nil || promise == nil {
+		return
+	}
+	switch operation {
+	case goja.PromiseRejectionReject:
+		if l.pendingPromiseRejections == nil {
+			l.pendingPromiseRejections = make(map[*goja.Promise]error)
+		}
+		l.pendingPromiseRejections[promise] = fmt.Errorf("unhandled promise rejection: %s", promise.Result().String())
+	case goja.PromiseRejectionHandle:
+		if _, pending := l.pendingPromiseRejections[promise]; pending {
+			delete(l.pendingPromiseRejections, promise)
+			return
+		}
+		l.recordPromiseRejection(&l.handledPromiseRejections, fmt.Errorf("promise rejection handled after reporting: %s", promise.Result().String()))
+	}
+}
+
+func (l *browserEventLoop) flushPromiseRejections() {
+	if l == nil || len(l.pendingPromiseRejections) == 0 {
+		return
+	}
+	for promise, rejection := range l.pendingPromiseRejections {
+		l.recordPromiseRejection(&l.unhandledPromiseRejections, rejection)
+		delete(l.pendingPromiseRejections, promise)
+	}
 }
 
 // runNextTask executes one task and then its microtask checkpoint. Tasks queued
@@ -136,6 +178,7 @@ func installBrowserEventLoopBindings(runtime *goja.Runtime, loop *browserEventLo
 	if runtime == nil || loop == nil { return fmt.Errorf("goheadless: JavaScript event loop requires a runtime and loop") }
 	loop.runRuntimeJobs = runtime.RunJobs
 	runtime.SetJobQueueNotifier(loop.notifyRuntimeJobs)
+	runtime.SetPromiseRejectionTracker(loop.trackPromiseRejection)
 	if err := runtime.Set("queueMicrotask", func(call goja.FunctionCall) goja.Value {
 		callback, ok := goja.AssertFunction(call.Argument(0))
 		if !ok {
