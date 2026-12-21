@@ -6241,7 +6241,7 @@ func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 }
 
 func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *testing.T) {
-	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/fast.js": 10 * time.Millisecond}}
+	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/fast-a.js": 10 * time.Millisecond, "/fast-b.js": 15 * time.Millisecond, "/fast-c.js": 20 * time.Millisecond}}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1011, nil)
 	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
@@ -6266,17 +6266,17 @@ func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *t
 	}
 
 	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
-		{src: "/fast.js", order: 0},
+		{src: "/fast-a.js", order: 0}, {src: "/fast-b.js", order: 1}, {src: "/fast-c.js", order: 2},
 	}, baseURL, NewResourceBudget(1024), 1024)
 	if err != nil { close(release); owner.close(); t.Fatalf("start async fetches: %v", err) }
 
 	deadline := time.After(time.Second)
-	for len(owner.completions) == 0 {
+	for len(owner.completions) != 3 {
 		select {
 		case <-deadline:
 			close(release)
 			owner.close()
-			t.Fatal("async fetch completion was not queued")
+			t.Fatal("all async fetch completions were not queued")
 		case <-time.After(time.Millisecond):
 		}
 	}
@@ -6300,15 +6300,20 @@ func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *t
 	case <-time.After(time.Second):
 		t.Fatal("Runtime owner did not finish closing")
 	}
-	select {
-	case result, open := <-results:
-		if !open { t.Fatal("async results closed without delivering the queued fetch") }
-		if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
-			t.Fatalf("async completion error = %v, want Runtime owner closed", result.err)
+	seen := make(map[string]bool)
+	for i := 0; i < 3; i++ {
+		select {
+		case result, open := <-results:
+			if !open { t.Fatal("async results closed before delivering every queued fetch") }
+			if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
+				t.Fatalf("async completion error for %s = %v, want Runtime owner closed", result.script.src, result.err)
+			}
+			seen[result.script.src] = true
+		case <-time.After(time.Second):
+			t.Fatal("one or more queued async fetch results were lost when Runtime owner closed")
 		}
-	case <-time.After(time.Second):
-		t.Fatal("queued async fetch result was lost when Runtime owner closed")
 	}
+	if len(seen) != 3 { t.Fatalf("distinct async results delivered = %d, want 3", len(seen)) }
 	if err := <-done; err != nil { t.Fatalf("fetch coordinator: %v", err) }
 	fetcher.mu.Lock()
 	active := fetcher.active
