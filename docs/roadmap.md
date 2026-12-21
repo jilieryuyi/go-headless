@@ -12927,3 +12927,12 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add regression in existing page_test.go; no new test file.
 - [ ] Run focused tests, race, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+
+### Stage 1073 — Isolate synthetic certificate key usages
+
+**Status: FIX AND REGRESSION COMMITTED; VALIDATION PENDING.**
+
+- [x] Copy ExtKeyUsage and nested UnknownExtKeyUsage OIDs.
+- [x] Add regression in existing page_test.go.
+- [ ] Run focused tests, race, full CGO-disabled tests and vet.
+- [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
