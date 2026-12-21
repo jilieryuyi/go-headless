@@ -966,12 +966,18 @@ func (p *Page) notifyLoad(document *Document) {
 
 
 func (p *Page) notifyRequest(request *http.Request, response *http.Response, body []byte, navigationSeq uint64) {
-	if p == nil || request == nil || response == nil { return }
+	if p == nil || response == nil { return }
 	// net/http follows redirects by default. Response.Request identifies the
 	// request that produced this response, while request may still be the
 	// original navigation request. Keep the callback pair internally consistent.
 	if response.Request != nil && response.Request.URL != nil {
 		request = response.Request
+	}
+	// Never expose a request with an unknown URL to observers. The response
+	// snapshot may recover an incomplete caller request, but if both are
+	// incomplete there is no reliable resource identity to report.
+	if request == nil || request.URL == nil {
+		return
 	}
 	p.navMu.Lock()
 	current := navigationSeq == p.navSeq
