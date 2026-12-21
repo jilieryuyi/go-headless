@@ -525,3 +525,25 @@ cases.forEach(function (entry) {
 		t.Fatalf("assert.throws should preserve diagnostic message prefixes: %#v", got)
 	}
 }
+
+func TestTest262BuiltinAssertThrowsMismatchMessages(t *testing.T) {
+	source := `
+function Other() {}
+var cases = [
+    [function () { throw 1; }, "Thrown value was not an object!"],
+    [function () { throw null; }, "Thrown value was not an object!"],
+    [function () { throw new Other(); }, "Expected a TypeError but got a Other"]
+];
+cases.forEach(function (entry) {
+    var caught = false;
+    try { assert.throws(TypeError, entry[0], "detail"); } catch (error) {
+        caught = true;
+        assert.sameValue(error.message, "detail " + entry[1]);
+    }
+    assert.sameValue(caught, true);
+});
+`
+	if got := runTest262Assert(t, source); got.Status != test262Passed {
+		t.Fatalf("assert.throws should preserve mismatch diagnostics: %#v", got)
+	}
+}
