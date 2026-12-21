@@ -2576,3 +2576,55 @@ func TestSharedArrayBufferSliceReturnsIndependentSnapshot(t *testing.T) {
 	`;
 	testScript(SCRIPT, _undefined, t)
 }
+
+
+func TestSharedArrayBufferSliceSpeciesValidationAndOrdering(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		function withSpecies(source, species) {
+			Object.defineProperty(source, "constructor", {
+				configurable: true,
+				value: { [Symbol.species]: species }
+			});
+			return source;
+		}
+		function throwsTypeError(fn) {
+			try { fn(); } catch (error) { return error instanceof TypeError; }
+			return false;
+		}
+
+		const source = new SharedArrayBuffer(4);
+		new Uint8Array(source).set([3, 5, 7, 9]);
+		let requestedLength = -1;
+		let speciesRan = false;
+		const oversized = withSpecies(source, function(length) {
+			speciesRan = true;
+			requestedLength = length;
+			return new SharedArrayBuffer(length + 2);
+		});
+		const copy = oversized.slice(1, 3);
+		if (!speciesRan || requestedLength !== 2 || copy.byteLength !== 4) return false;
+		if (new Uint8Array(copy).join(",") !== "5,7,0,0") return false;
+
+		const tooSmall = withSpecies(new SharedArrayBuffer(4), function() {
+			return new SharedArrayBuffer(1);
+		});
+		if (!throwsTypeError(() => tooSmall.slice(0, 2))) return false;
+
+		const wrongType = withSpecies(new SharedArrayBuffer(4), function() {
+			return new ArrayBuffer(4);
+		});
+		if (!throwsTypeError(() => wrongType.slice(0, 1))) return false;
+
+		const sameBuffer = new SharedArrayBuffer(4);
+		const sameResult = withSpecies(sameBuffer, function() { return sameBuffer; });
+		if (!throwsTypeError(() => sameResult.slice(0, 1))) return false;
+		return true;
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("SharedArrayBuffer slice must validate species results and preserve constructor length semantics")
+	}
+}
