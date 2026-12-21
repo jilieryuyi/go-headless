@@ -5586,3 +5586,50 @@ func TestPageOnRequestErrorSnapshotExcludesPanickingRequestObserverMutations(t *
 		t.Error("request observer mutation escaped into the original request")
 	}
 }
+
+
+// Stage 1069: a non-replayable source body remains caller-owned during error dispatch.
+func TestPageOnRequestErrorKeepsNonReplayableSourceBodyOpen(t *testing.T) {
+	closes := 0
+	requestBody := &pageCloseTrackingBody{
+		ReadCloser: io.NopCloser(bytes.NewBufferString("one-shot error body")),
+		onClose: func() { closes++ },
+	}
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body: requestBody,
+		GetBody: func() (io.ReadCloser, error) { return nil, errors.New("cannot replay") },
+	}
+	page := &Page{navSeq: 26}
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(*http.Request, *http.Response) { panic("request observer failure") },
+	}
+	errorCalls := 0
+	page.onRequestError = []func(*http.Request, error){
+		func(snapshot *http.Request, callbackErr error) {
+			errorCalls++
+			if callbackErr == nil {
+				t.Error("OnRequestError received a nil error")
+			}
+			if snapshot.Body != requestBody {
+				t.Error("non-replayable error snapshot should retain the caller-owned source body")
+			}
+		},
+	}
+	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 26)
+	if errorCalls != 1 {
+		t.Errorf("OnRequestError callback count = %d, want 1", errorCalls)
+	}
+	if closes != 0 {
+		t.Errorf("source request body was closed during error dispatch %d times", closes)
+	}
+	remaining, err := io.ReadAll(requestBody)
+	if err != nil {
+		t.Fatalf("read caller-owned source body after error dispatch: %v", err)
+	}
+	if string(remaining) != "one-shot error body" {
+		t.Errorf("source request body after error dispatch = %q, want unchanged payload", remaining)
+	}
+	_ = requestBody.Close()
+}
