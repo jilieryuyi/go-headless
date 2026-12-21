@@ -1549,7 +1549,16 @@ func (r *Runtime) _newTypedArrayFromTypedArray(src *typedArrayObject, newTarget 
 	dst.viewedArrayBuf.data = allocByteSlice(toIntStrict(int64(l) * int64(dst.elemSize)))
 	src.viewedArrayBuf.ensureNotDetached(true)
 	if src.defaultCtor == dst.defaultCtor {
-		copy(dst.viewedArrayBuf.data, src.viewedArrayBuf.data[src.offset*src.elemSize:])
+		byteCount := l * src.elemSize
+		byteOffset := src.offset * src.elemSize
+		if src.viewedArrayBuf.sharedData != nil {
+			snapshot := make([]byte, byteCount)
+			if !src.viewedArrayBuf.readBytes(byteOffset, snapshot) || !dst.viewedArrayBuf.writeBytes(0, snapshot) {
+				panic(r.NewTypeError("TypedArray construction access out of bounds"))
+			}
+		} else {
+			copy(dst.viewedArrayBuf.data, src.viewedArrayBuf.data[byteOffset:byteOffset+byteCount])
+		}
 		dst.length = src.length
 		return dst.val
 	} else {
@@ -1557,7 +1566,7 @@ func (r *Runtime) _newTypedArrayFromTypedArray(src *typedArrayObject, newTarget 
 	}
 	dst.length = l
 	for i := 0; i < l; i++ {
-		dst.typedArray.set(i, src.typedArray.get(src.offset+i))
+		dst.typedArray.set(i, src._getIdx(i))
 	}
 	return dst.val
 }
