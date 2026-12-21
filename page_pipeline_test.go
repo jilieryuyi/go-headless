@@ -4079,6 +4079,12 @@ func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
 	if _, err := runtime.RunString(`
 		const target = document.createElement("div");
 		const controller = new AbortController();
+		const defaultController = new AbortController();
+		defaultController.abort();
+		globalThis.abortDefaultReason = [defaultController.signal.reason.name, defaultController.signal.aborted];
+		globalThis.abortSignalStable = controller.signal === controller.signal;
+		globalThis.abortSignalIllegalConstructor = false;
+		try { new AbortSignal(); } catch (error) { abortSignalIllegalConstructor = true; }
 		globalThis.abortObservations = [];
 		const listener = () => abortObservations.push("listener");
 		target.addEventListener("work", listener, { signal: controller.signal });
@@ -4105,6 +4111,13 @@ func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
 	}
 	if !runtime.Get("abortReadonly").ToBoolean() || !runtime.Get("abortThrow").ToBoolean() {
 		t.Fatal("AbortSignal readonly state or throwIfAborted behavior failed")
+	}
+	if !runtime.Get("abortSignalStable").ToBoolean() || !runtime.Get("abortSignalIllegalConstructor").ToBoolean() {
+		t.Fatal("AbortController.signal identity or AbortSignal constructor visibility failed")
+	}
+	defaultReason, ok := runtime.Get("abortDefaultReason").Export().([]interface{})
+	if !ok || !reflect.DeepEqual(defaultReason, []interface{}{"AbortError", true}) {
+		t.Fatalf("abortDefaultReason = %#v", runtime.Get("abortDefaultReason").Export())
 	}
 }
 
