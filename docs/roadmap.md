@@ -11283,3 +11283,12 @@ Regression-test commit: `34c3dfaea861443405751c932d78ee271b15d699`.
 - [ ] Continue the shared backing-store audit across DataView, ArrayBuffer lifecycle, constructors/species, and host exports before exposing SharedArrayBuffer/Atomics.
 
 Regression-test commit: `6cae7d10efc533343f0d3b11a82da900aab6dcd4`.
+
+### Stage 945n follow-up — shared byte-store concurrent snapshot consistency
+
+- [x] Add a concurrent reader/writer regression test to the existing `js/typedarrays_test.go` (no additional test file).
+- [x] Repeatedly write two distinct 64-byte patterns while reading snapshots; reject any mixed/torn observation.
+- [ ] Run focused test, full CGO-disabled suite, `go test -race`, and `go vet`; fix failures.
+- [ ] Confirm latest-head CI on Linux, Windows, and macOS; queued runs are not treated as passes.
+
+Regression-test commit: `36a8ba24f0f662d45ed87583a711c8fc8750fd3f`.
