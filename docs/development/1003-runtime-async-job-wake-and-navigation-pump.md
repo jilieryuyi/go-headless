@@ -8,7 +8,7 @@ Allow host asynchronous completions to wake a navigation-owned JavaScript event 
 
 - [x] Connect the local runtime's `SetJobQueueNotifier` to a buffered, coalescing event-loop wake channel.
 - [x] Keep notifier callbacks signal-only; JavaScript remains owned by the navigation goroutine.
-- [x] Add context-aware waiting for a runtime-job notification.
+- [x] Add context-aware waiting for a runtime-job notification and verify cancellation is propagated.
 - [x] Add focused tests for cross-goroutine wakeup and coalesced notifications.
 - [x] Verify a real asynchronous producer (`Atomics.waitAsync` timeout) notifies the host and resolves its Promise when the owner drains Runtime jobs.
 - [x] Verify the browser event-loop checkpoint drains the real `Atomics.waitAsync` completion after consuming the wake signal.
