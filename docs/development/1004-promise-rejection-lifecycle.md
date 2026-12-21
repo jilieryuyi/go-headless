@@ -1,0 +1,29 @@
+# Stage 1004 — Promise rejection lifecycle tracking
+
+## Goal
+
+Track the ECMAScript host Promise rejection lifecycle without reporting a rejection that receives a handler before the end of the current microtask checkpoint. Preserve a later Handle notification when a previously reported rejection gains a handler.
+
+## Implementation
+
+- Install the Runtime's native Promise rejection tracker when browser event-loop bindings are installed.
+- Keep rejected promises pending until the event-loop microtask checkpoint has drained Runtime jobs.
+- A Reject followed by Handle before the checkpoint flush removes the pending rejection and is not reported as unhandled.
+- A rejection still pending at checkpoint completion is recorded in `unhandledPromiseRejections`.
+- A Handle received after a rejection has been reported is recorded in `handledPromiseRejections`.
+- Bound retained unhandled/handled event diagnostics to 100 entries each, sharing the event-loop diagnostic overflow counter.
+- Keep related tests in `page_pipeline_test.go`.
+
+## Current boundaries
+
+- The event-loop object currently retains lifecycle diagnostics internally. Public Page/browser `unhandledrejection` and `rejectionhandled` event dispatch, cancellation/default-prevention behavior, and console integration are not implemented yet.
+- Rejection reasons are currently retained as diagnostic strings; a future public event should preserve the original JS reason value while the owning Runtime is alive.
+- The event-loop checkpoint currently runs at script/navigation boundaries; a persistent post-navigation Runtime owner remains a separate Stage 1003 dependency.
+
+## Validation
+
+- [x] Same-checkpoint Reject/Handle pair is not reported as unhandled.
+- [x] Rejection without a handler is reported after checkpoint completion.
+- [x] A handler attached after reporting creates a handled-later lifecycle record.
+- [ ] Run focused/full Go tests, race detector, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI.
+- [ ] Expose lifecycle records through a public Page/browser event surface.
