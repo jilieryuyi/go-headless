@@ -12064,6 +12064,21 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [978-stage-external-script-response-consistency.md](development/978-stage-external-script-response-consistency.md).
 
+### Stage 997 — Async script scheduler integration
+**Status: SCHEDULER INTEGRATION IMPLEMENTED; VALIDATION PENDING**
+
+- [x] Start opted-in async external-script fetches before parser-blocking script execution.
+- [x] Commit fetched resources and execute async JavaScript on the navigation goroutine in fetch-completion order.
+- [x] Keep JavaScript Runtime access serialized; workers perform network I/O only.
+- [x] Enforce a shared aggregate source-byte reservation for concurrent async external scripts.
+- [x] Cancel and join the fetch coordinator if parser-blocking execution exits early.
+- [x] Execute defer-class scripts after async-class work and preserve document order.
+- [x] Preserve sequential behavior for custom fetchers without concurrency opt-in.
+- [x] Add integration coverage for parser-blocking, async completion order, and defer phases.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI; fix failures.
+- [ ] Extend scheduling toward event-loop task dispatch and browser-accurate async timing.
+- Detailed record: [997-async-script-scheduler-integration.md](development/997-async-script-scheduler-integration.md).
+
 ### Stage 996 — Bounded async script fetch foundation
 **Status: WORKER-POOL FOUNDATION IMPLEMENTED; VALIDATION PENDING**
 
@@ -12074,7 +12089,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep fetch workers isolated from navigation candidate mutation, request observers, and JavaScript execution.
 - [x] Add colocated tests for completion order, concurrency bounds, and capability opt-in.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Ubuntu/macOS/Windows CI; fix failures.
-- [ ] Integrate fetch completion with the navigation script scheduler and reserve aggregate script-source bytes safely.
+- [x] Integrate the worker-pool foundation with the navigation scheduler in Stage 997 and add aggregate source-byte reservation.
 - Detailed record: [996-bounded-async-script-fetch.md](development/996-bounded-async-script-fetch.md).
 
 ### Stage 995 — Async fetch and navigation commit boundary
