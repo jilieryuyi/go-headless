@@ -12733,7 +12733,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 
 - [x] Preserve explicitly complete empty response-request headers through the final `OnRequest` normalization path.
 - [x] Retain legacy fallback for custom fetchers without complete response-request metadata.
-- [x] Add stylesheet and image observer regressions in the existing `page_test.go`; no new test file.
+- [x] Add stylesheet, nested CSS `@import`, and image observer regressions in the existing `page_test.go`; no new test file.
 - [ ] Run focused tests, race, full CGO-disabled tests, and vet.
 - [ ] Verify exact-head Ubuntu, macOS, and Windows CI; fix failures and continue.
 - [Development record](development/1055-stage-complete-empty-response-headers-in-observers.md).
