@@ -12516,3 +12516,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Stage 1008: verify an async script's unsuccessful HTTP status dispatches one element error event and leaves valid async siblings runnable.
 
 - [x] Stage 1008: cover pumping a recoverable async HTTP failure while a slower defer resource is still being fetched.
+
+- [x] Stage 1008: verify aggregate async script source-budget failure cancels in-flight sibling fetches and joins all workers before returning.
