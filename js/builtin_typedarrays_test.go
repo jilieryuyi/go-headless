@@ -1220,3 +1220,48 @@ func TestSharedTypedArraySortComparatorUsesInitialSnapshot(t *testing.T) {
 		}
 	}
 }
+
+
+func TestSharedTypedArrayCallbackMethodsObserveLiveIndexedValues(t *testing.T) {
+	vm := New()
+	buf := vm._newArrayBuffer(vm.getArrayBufferPrototype(), nil)
+	store, err := newSharedByteStore(12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.sharedData = store
+	if err := vm.Set("sharedCallbackBacking", buf); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := vm.RunString(`
+		const values = new Int32Array(sharedCallbackBacking);
+		values.set([1, 2, 3]);
+		const mapped = values.map((value, index) => {
+			if (index === 0) values[1] = 20;
+			return value;
+		});
+		if (mapped.join(",") !== "1,20,3") {
+			throw new Error("map did not observe a callback's later shared indexed write: " + mapped);
+		}
+
+		values.set([1, 2, 3]);
+		const filtered = values.filter((value, index) => {
+			if (index === 0) values[1] = 20;
+			return value > 0;
+		});
+		if (filtered.join(",") !== "1,20,3") {
+			throw new Error("filter did not observe a callback's later shared indexed write: " + filtered);
+		}
+
+		values.set([1, 2, 3]);
+		const sum = values.reduce((total, value, index) => {
+			if (index === 0) values[1] = 20;
+			return total + value;
+		}, 0);
+		if (sum !== 24) {
+			throw new Error("reduce did not observe a callback's later shared indexed write: " + sum);
+		}
+	`); err != nil {
+		t.Fatal(err)
+	}
+}
