@@ -6428,7 +6428,16 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		}},
 		statuses: map[string]int{"/bad-async.js": http.StatusServiceUnavailable},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	var badErrorEvents int
+	page := &Page{pipeline: pagePipeline{
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if execution.Record.SourceURL.Path == "/slow-defer.js" && badErrorEvents != 1 {
+				return fmt.Errorf("deferred script began before async HTTP error was dispatched: %d", badErrorEvents)
+			}
+			return (gojaScriptExecutor{}).Execute(ctx, execution)
+		}),
+	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1013)
 	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
 	defer candidate.close()
@@ -6447,12 +6456,9 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	if err != nil { t.Fatalf("create parser script session: %v", err) }
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
-	var badErrorEvents int
 	target := session.bridge.elementValue(&Element{node: bad, document: doc}).(*goja.Object)
 	if err := target.Set("onerror", func(goja.FunctionCall) goja.Value {
 		badErrorEvents++
-		_, runErr := session.owner.runtime.RunString(`lifecycle.push("async-error")`)
-		if runErr != nil { panic(runErr) }
 		return goja.Undefined()
 	}); err != nil { t.Fatalf("install async error handler: %v", err) }
 
@@ -6465,7 +6471,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		return result.String(), nil
 	})
 	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
-	if got, want := value.(string), "async-error|DOMContentLoaded"; got != want {
+	if got, want := value.(string), "DOMContentLoaded"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
 }
