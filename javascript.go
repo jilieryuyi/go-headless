@@ -1025,7 +1025,6 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 	fetchCtx, cancel := context.WithCancel(ctx)
 	var sourceBudgetMu sync.Mutex
 	var reservedSourceBytes int64
-	var completionID atomic.Uint64
 	var workers sync.WaitGroup
 	for worker := 0; worker < workerCount; worker++ {
 		workers.Add(1)
@@ -1046,7 +1045,7 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 						sourceBudgetMu.Unlock()
 					}
 					completed := completedScriptFetch{script: job.script, fetched: fetched, completedAt: completedAt, err: err}
-					id := completionID.Add(1)
+					id := owner.completionSequence.Add(1)
 					completion := pageRuntimeHostCompletion{
 						generation: owner.generation, id: id, kind: "async-script-resource",
 						apply: func(_ *goja.Runtime, _ any, completionErr error) {
