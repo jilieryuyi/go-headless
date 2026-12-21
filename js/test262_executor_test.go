@@ -858,3 +858,16 @@ func TestExecuteTest262AsyncDoneTruthyObject(t *testing.T) {
 		t.Fatalf("truthy object must be reported as a completion error: %#v", got)
 	}
 }
+
+func TestExecuteTest262AsyncNegativeRemainsUnsupported(t *testing.T) {
+	for _, phase := range []string{"parse", "early", "runtime", "resolution"} {
+		t.Run(phase, func(t *testing.T) {
+			tc := readyTest262Case("async-negative.js", "throw new TypeError('must not run');",
+				test262Metadata{Flags: []string{"async"}, Negative: &test262Negative{Phase: phase, Type: "TypeError"}})
+			got := executeTest262Case(tc, test262ExecutionOptions{})
+			if got.Status != test262Unsupported || got.Reason != "async negative tests are not supported by the bounded $DONE adapter" {
+				t.Fatalf("async negative must remain unsupported: %#v", got)
+			}
+		})
+	}
+}
