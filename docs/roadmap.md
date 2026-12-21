@@ -12512,3 +12512,5 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Verify `go test ./js`, `go test ./...`, race, vet, and exact-head Ubuntu/macOS/Windows CI; fix any follow-up failures.
 - Fix commits: `84e8fae` (`Atomics.notify` Runtime argument), `eed68e2` (TypedArray copyWithin types and stale import).
 - User reported compile output from module revision `5d304b77a594`; consume a revision containing these fixes (latest `main`) after CI validation.
+
+- [x] Stage 1008: verify an async script's unsuccessful HTTP status dispatches one element error event and leaves valid async siblings runnable.
