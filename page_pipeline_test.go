@@ -4419,6 +4419,57 @@ func TestPageRuntimeOwnerHostCompletionQueueDoesNotBlockAndBoundsCapacity(t *tes
 }
 
 
+func TestPageRuntimeOwnerContextCancellationInterruptsHostCompletion(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	started := make(chan struct{})
+	var cleaned atomic.Bool
+	owner, err := newPageRuntimeOwnerForGeneration(ctx, 1050, nil, nil, func(*goja.Runtime) {
+		cleaned.Store(true)
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 1050,
+		id:         1,
+		kind:       "context-canceled-script",
+		apply: func(runtime *goja.Runtime, _ any, _ error) {
+			close(started)
+			_, _ = runtime.RunString("while (true) {}")
+		},
+	}); err != nil {
+		owner.close()
+		t.Fatalf("enqueue blocking completion: %v", err)
+	}
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("owner did not start host completion")
+	}
+
+	cancel()
+	select {
+	case <-owner.done:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("context cancellation did not interrupt active host completion")
+	}
+	if !cleaned.Load() {
+		t.Fatal("Runtime cleanup handler did not run after context cancellation")
+	}
+	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+		generation: 1050,
+		id:         2,
+		kind:       "after-context-cancel",
+		apply:      func(*goja.Runtime, any, error) {},
+	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("enqueue after context cancellation = %v, want owner-closed", err)
+	}
+}
+
 func TestPageRuntimeOwnerCloseInterruptsHostCompletion(t *testing.T) {
 	started := make(chan struct{})
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 53, nil)
