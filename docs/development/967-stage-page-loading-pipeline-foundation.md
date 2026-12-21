@@ -156,3 +156,19 @@ Test commit: `d0c4d56590431e283e14014deca675486eb53e7e`.
 
 Implementation commits: `74a4cd7f73126e42b3a4f90ec19ac446ab7ab4d9`, `fbf413aac68d383f70ef5fc24f29297c79b16c30`.
 Regression commit: `5a8627380707774219889da72aa6276fb4749222`.
+
+
+## Progress update — external stylesheet loading and cascade
+
+- [x] Preserve the owning link node during stylesheet discovery so fetched CSS can be associated with its original document position.
+- [x] Add a local `cssStylesheetProcessor` adapter around the existing parser; parsing remains free of network I/O.
+- [x] Fetch external stylesheets through the shared `ResourceFetcher`, per-resource limit, and navigation-wide byte budget.
+- [x] Preserve redirect-final stylesheet URLs and `OnRequest` response snapshots.
+- [x] Attach parsed stylesheet source to the candidate document and merge its rules at the corresponding link node during CSS rule collection, preserving interleaving with embedded `<style>` elements.
+- [x] Keep stylesheet loading inside the uncommitted navigation candidate; a fetch or HTTP-status failure aborts the candidate and leaves the active document unchanged.
+- [x] Add colocated regressions for relative URL resolution, redirect handling, request observation, external rule application, cascade order, and failed stylesheet navigation.
+- [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
+- [ ] Extend stylesheet semantics for media matching, disabled/alternate stylesheets, and CSS `@import` only after the basic pipeline is verified.
+
+Implementation commits: `54b2fb6a45eb7b4050c8bc81cbc4b4636c5be155`, `04f34bddfb7b71c3456ebcacf505ba51e8607a72`, `5483cebc476f5c9f4f2030d7fc72f447d4ef6bbf`, `15348bdd2b23a34f615e95c10d560b7ef7d66da9`, `99b213b68213418b12555adb1809e3571c535ec8`.
+Regression commits: `4bcef264a4b233b01c6f54ea1577fc5a174728ec`, `53bea3a2539881856d90cda091caa4315720c0a1`.
