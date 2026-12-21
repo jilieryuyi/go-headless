@@ -107,6 +107,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Verify flow-root external sibling margin struts remain stable while internal descendant margins change root height (Stage 1131).
 - [x] Verify mixed-sign descendant margins remain contained by a nested BFC and propagate only through ancestor flow (Stage 1132).
 - [x] Verify innermost descendant margins remain contained across multiple nested BFC boundaries (Stage 1133).
+- [x] Verify adjacent BFC roots collapse external sibling margins independently of contained descendant margins (Stage 1134).
 
 ## Milestone 4 — Paint and screenshots
 
