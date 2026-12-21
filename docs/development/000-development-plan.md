@@ -8443,3 +8443,9 @@ Stage 840 exact implementation and test changes are recorded in [840-stage-test2
 - [x] Add colocated exact-message regression for undefined, empty and custom prefixes on the no-throw path.
 - [x] Preserve runtime behavior and existing test-file organization.
 - [ ] Run focused JS tests, full tests and vet; inspect exact-head CI. CI remains non-blocking.
+
+### Stage 881 — Verify throws mismatch diagnostics
+
+- [x] Add colocated regression for primitive, null and wrong-constructor throws with a custom message.
+- [x] Preserve runtime behavior and existing test-file organization.
+- [ ] Run focused JS tests, full tests and vet; inspect exact-head CI. CI remains non-blocking.
