@@ -648,13 +648,13 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 
 
 func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
-	var imageHits int
+	var imageHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/index.html":
 			_, _ = w.Write([]byte(`<html><body><img src="/ok.png"><img src="/missing.png"></body></html>`))
 		case "/ok.png":
-			imageHits++
+			imageHits.Add(1)
 			w.Header().Set("Content-Type", "image/png")
 			_, _ = w.Write([]byte("image-bytes"))
 		case "/missing.png":
@@ -671,7 +671,7 @@ func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
-	if imageHits != 2 { t.Fatalf("image requests = %d, want 2", imageHits) }
+	if got := imageHits.Load(); got != 2 { t.Fatalf("image requests = %d, want 2", got) }
 	if len(page.ResourceErrors()) != 1 {
 		t.Fatalf("resource errors = %v, want one non-fatal missing-image error", page.ResourceErrors())
 	}
