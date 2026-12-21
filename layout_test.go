@@ -1808,6 +1808,7 @@ func TestLayoutAdjacentBFCSignedSiblingMarginsExcludeDescendantMargins(t *testin
 }
 
 
+
 func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -1824,17 +1825,17 @@ func TestLayoutSignedMarginsCollapseAcrossEmptyBlockBetweenBFCs(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := \`<html><head><style>
+			source := `<html><head><style>
 				body { margin: 0; }
-				.first { overflow: hidden; margin-bottom: \` + tc.firstBottom + \`; }
+				.first { overflow: hidden; margin-bottom: ` + tc.firstBottom + `; }
 				.first-child, .second-child { height: 10px; }
-				.empty { margin-top: \` + tc.emptyTop + \`; margin-bottom: \` + tc.emptyBottom + \`; }
-				.second { display: flow-root; margin-top: \` + tc.secondTop + \`; }
+				.empty { margin-top: ` + tc.emptyTop + `; margin-bottom: ` + tc.emptyBottom + `; }
+				.second { display: flow-root; margin-top: ` + tc.secondTop + `; }
 			</style></head><body>
 				<div class="first"><div class="first-child"></div></div>
 				<div class="empty"></div>
 				<div class="second"><div class="second-child"></div></div>
-			</body></html>\`
+			</body></html>`
 			doc, err := parseDocument(strings.NewReader(source))
 			if err != nil {
 				t.Fatal(err)
