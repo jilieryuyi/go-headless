@@ -61,3 +61,11 @@ Commits: source `112ac4d273de16bf21252c5a084af64473eae795`; regression test `b8f
 - [ ] Run focused/full tests, race detector, vet, and verify CI across Ubuntu/macOS/Windows.
 
 API note: no host callback is installed by default, so existing applications retain their previous behavior unless they opt in.
+
+
+### Verification checkpoint
+
+- Code commits: `c95db71` (Browser option), `a3920e8` (Page inheritance), `268fa2e` (dispatch cancellation and callback isolation), `5fe71c1` (regression tests).
+- Documentation commit: `ea7f0b8`.
+- Exact latest code-bearing commit CI runs: [50756976782](https://github.com/jilieryuyi/go-headless/actions/runs/50756976782) (test commit `5fe71c1`).
+- Latest inspected job state: Ubuntu, macOS, and Windows are all queued with no runner assigned. No passing or failing result is available yet; validation remains pending.
