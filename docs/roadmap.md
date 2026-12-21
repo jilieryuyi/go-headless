@@ -12043,3 +12043,13 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Keep the script scheduling contract explicit: plan categories preserve document order but do not claim async/defer event-loop scheduling or incremental parser pause/resume.
 - [ ] Run focused/full tests, race, vet, CGO-disabled checks, and exact-head Linux/macOS/Windows CI.
 - Detailed record: [976-stage-script-execution-boundary-hardening.md](development/976-stage-script-execution-boundary-hardening.md).
+
+### Stage 977 — Remaining-budget-aware external script loading
+**Status: IMPLEMENTATION AND COLOCATED REGRESSION COMMITTED; VALIDATION PENDING**
+
+- [x] Pass the remaining document-wide script source budget into external script loading before network I/O.
+- [x] Bound each external script fetch by the minimum of per-script, remaining aggregate, and configured resource limits.
+- [x] Preserve the existing fetch helper as a compatibility wrapper with the full script budget.
+- [x] Add a regression proving a 15 MiB inline source prefix limits the next external fetch to the remaining 1 MiB.
+- [ ] Add/verify zero-remaining-budget no-fetch coverage; run focused/full tests, race, vet, CGO-disabled checks, and exact-head cross-platform CI.
+- Detailed record: [977-stage-remaining-budget-aware-script-loading.md](development/977-stage-remaining-budget-aware-script-loading.md).
