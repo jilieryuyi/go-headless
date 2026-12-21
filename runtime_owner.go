@@ -22,7 +22,7 @@ type pageRuntimeOwnerRequest struct {
 	ctx        context.Context
 	generation uint64
 	run        func(*goja.Runtime) (any, error)
-	result chan pageRuntimeOwnerResult
+	result     chan pageRuntimeOwnerResult
 }
 
 // pageRuntimeOwner is an isolated ownership primitive. It creates its Runtime
@@ -31,11 +31,11 @@ type pageRuntimeOwnerRequest struct {
 // slices; the existing Page Runtime is not wrapped after the fact.
 type pageRuntimeOwner struct {
 	generation uint64
-	requests chan pageRuntimeOwnerRequest
-	wake     chan struct{}
-	stop     chan struct{}
-	done     chan struct{}
-	stopOnce sync.Once
+	requests   chan pageRuntimeOwnerRequest
+	wake       chan struct{}
+	stop       chan struct{}
+	done       chan struct{}
+	stopOnce   sync.Once
 }
 
 func newPageRuntimeOwner(ctx context.Context, initialize func(*goja.Runtime) error) (*pageRuntimeOwner, error) {
@@ -53,10 +53,10 @@ func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, in
 	}
 	owner := &pageRuntimeOwner{
 		generation: generation,
-		requests: make(chan pageRuntimeOwnerRequest),
-		wake:     make(chan struct{}, 1),
-		stop:     make(chan struct{}),
-		done:     make(chan struct{}),
+		requests:   make(chan pageRuntimeOwnerRequest),
+		wake:       make(chan struct{}, 1),
+		stop:       make(chan struct{}),
+		done:       make(chan struct{}),
 	}
 	initialized := make(chan error, 1)
 	go owner.run(ctx, initialize, initialized)
@@ -177,8 +177,8 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	request := pageRuntimeOwnerRequest{
 		ctx:        ctx,
 		generation: generation,
-		run:    run,
-		result: make(chan pageRuntimeOwnerResult, 1),
+		run:        run,
+		result:     make(chan pageRuntimeOwnerResult, 1),
 	}
 	select {
 	case <-ctx.Done():
@@ -193,7 +193,15 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	case <-o.done:
-		return nil, errPageRuntimeOwnerClosed
+		// The owner publishes the in-flight request result before closing done.
+		// Prefer that result so shutdown/cancellation causes are not lost to a
+		// select race between the response and owner termination.
+		select {
+		case result := <-request.result:
+			return result.value, result.err
+		default:
+			return nil, errPageRuntimeOwnerClosed
+		}
 	case result := <-request.result:
 		return result.value, result.err
 	}
