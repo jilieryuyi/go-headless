@@ -21,6 +21,7 @@ var (
 	errScriptSourceBudgetExceeded = errors.New("goheadless: script source budget exceeded")
 	errScriptHTTPStatus = errors.New("goheadless: script returned an unsuccessful HTTP status")
 	errScriptExecutionInfrastructure = errors.New("goheadless: script execution infrastructure failure")
+	errScriptCommitInfrastructure = errors.New("goheadless: script resource commit invariant failure")
 )
 
 const (
@@ -497,7 +498,8 @@ func isRecoverableClassicScriptFailure(err error) bool {
 		!errors.Is(err, errPageRuntimeOwnerClosed) &&
 		!errors.Is(err, errResourceBudgetExceeded) &&
 		!errors.Is(err, errScriptSourceBudgetExceeded) &&
-		!errors.Is(err, errScriptExecutionInfrastructure)
+		!errors.Is(err, errScriptExecutionInfrastructure) &&
+		!errors.Is(err, errScriptCommitInfrastructure)
 }
 
 // reportRecoverableScriptFailure dispatches the script element error event only
@@ -1337,7 +1339,7 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 					if err == nil {
 						sourceBudgetMu.Lock()
 						bodyBytes := int64(len(fetched.resource.Body))
-						if bodyBytes > remainingBytes-reservedSourceBytes { err = fmt.Errorf("goheadless: aggregate script source budget exceeded")
+						if bodyBytes > remainingBytes-reservedSourceBytes { err = fmt.Errorf("%w: aggregate script source budget exceeded", errResourceBudgetExceeded)
 						} else { reservedSourceBytes += bodyBytes }
 						sourceBudgetMu.Unlock()
 					}
@@ -1510,7 +1512,7 @@ func (p *Page) fetchScriptResource(ctx context.Context, scriptURL *url.URL, budg
 // caller's goroutine after a fetch has completed.
 func (p *Page) commitFetchedScriptResource(fetched *fetchedScriptResource, navigationSeq uint64, candidate *navigationCandidate) (string, string, error) {
 	if fetched == nil || fetched.resource == nil || fetched.finalURL == nil {
-		return "", "", fmt.Errorf("goheadless: fetched script resource is incomplete")
+		return "", "", fmt.Errorf("%w: fetched script resource is incomplete", errScriptCommitInfrastructure)
 	}
 	p.notifyRequest(fetched.request, fetched.response, fetched.resource.Body, navigationSeq)
 	if fetched.resource.StatusCode < http.StatusOK || fetched.resource.StatusCode >= http.StatusMultipleChoices {
