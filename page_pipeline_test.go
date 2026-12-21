@@ -1768,6 +1768,7 @@ type concurrentScriptTestFetcher struct {
 	bodies map[string][]byte
 	failures map[string]error
 	fetchStarted chan struct{}
+	fetchStartedOnce sync.Once
 	fetchRelease chan struct{}
 }
 
@@ -1780,7 +1781,7 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	delay := f.delays[request.URL.Path]
 	f.mu.Unlock()
 	if f.fetchStarted != nil {
-		close(f.fetchStarted)
+		f.fetchStartedOnce.Do(func() { close(f.fetchStarted) })
 	}
 	if f.fetchRelease != nil {
 		select {
