@@ -159,7 +159,7 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 	pendingChanges := 0
 	doc.onChange = func() { pendingChanges++ }
 	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil { return err }
-	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq)
+	runtime, bridge, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate.budget)
 	if err != nil {
 		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
 		return err
