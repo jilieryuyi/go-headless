@@ -1362,7 +1362,23 @@ func (b *jsDOMBridge) installEventConstructor() error {
 		})
 		return object
 	}
-	return rt.Set("Event", constructor)
+	if err := rt.Set("Event", constructor); err != nil { return err }
+	customConstructor := func(call goja.ConstructorCall) *goja.Object {
+		event := constructor(call)
+		detail := goja.Value(goja.Null())
+		if len(call.Arguments) > 1 {
+			if options, ok := call.Arguments[1].(*goja.Object); ok {
+				if value := options.Get("detail"); value != nil && !goja.IsUndefined(value) {
+					detail = value
+				}
+			}
+		}
+		_ = event.DefineAccessorProperty("detail",
+			rt.ToValue(func(goja.FunctionCall) goja.Value { return detail }),
+			goja.Undefined(), goja.FLAG_FALSE, goja.FLAG_TRUE)
+		return event
+	}
+	return rt.Set("CustomEvent", customConstructor)
 }
 
 // installEventTarget installs the shared listener registration surface on a DOM
