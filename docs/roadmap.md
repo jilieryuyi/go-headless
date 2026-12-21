@@ -12426,6 +12426,7 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 ## Runtime ownership progress (2026-12-21)
 
 - Stage 1006.1–1006.6: Page-owned Runtime actor, parser/Eval routing, generation-bound owner publication, wake-driven microtask checkpoints, bounded rejection diagnostics, and post-Eval `queueMicrotask` DOM mutation delivery are implemented and recorded in [Stage 1006](development/1006-page-runtime-owner-actor.md).
-- Stage 1006.7: planned, not implemented. Next work is generation-safe host completion delivery, followed by public `unhandledrejection` / `rejectionhandled` lifecycle integration.
+- Stage 1006.7a: partially implemented. The owner now has a bounded non-blocking completion queue, generation/shutdown checks, duplicate-ID suppression, interruptible owner-side application, and colocated tests. Concrete host-operation producers are not yet connected.
+- Stage 1006.7b: public `unhandledrejection` / `rejectionhandled` event lifecycle remains pending.
 - Stage 1006.8: race, shutdown, replacement, reentrancy, and exact-head cross-platform acceptance remain pending.
-- Latest code-integrated head before this planning update: `7e701b19f68da436a55d6841462ccd5e5a53971e`; its Actions run [50741061426](https://github.com/jilieryuyi/go-headless/actions/runs/50741061426) was queued when checked. The planning-only update does not establish CI success.
+- Current code head: `541ace043c233c7cbf3527f5bec9cdc219033e7c`; the latest visible Actions runs are queued. Documentation updates after that code head do not establish CI success.
