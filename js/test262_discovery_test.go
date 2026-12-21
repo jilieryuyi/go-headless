@@ -275,7 +275,8 @@ func TestDiscoverAndExecuteTest262SuiteEndToEnd(t *testing.T) {
 		"test/harness/helper.js": {Data: []byte("var test262Helper = 42;")},
 	}
 	discovered, err := discoverTest262Cases(files, "test", test262ScheduleOptions{
-		SkipIDs: map[string]string{"b-skip.js": "known integration exclusion"},
+		Capabilities: test262Capabilities{Includes: map[string]bool{"helper.js": true}},
+		SkipIDs:      map[string]string{"b-skip.js": "known integration exclusion"},
 	})
 	if err != nil {
 		t.Fatal(err)
