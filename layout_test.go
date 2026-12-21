@@ -1294,6 +1294,9 @@ func TestLayoutFloatAndClearFormattingContextBoundaries(t *testing.T) {
 	}{
 		{name: "float left establishes BFC", style: map[string]string{"float": "left"}, wantBFC: true},
 		{name: "float right establishes BFC", style: map[string]string{"float": "right"}, wantBFC: true},
+		{name: "float inline-start establishes BFC", style: map[string]string{"float": "inline-start"}, wantBFC: true},
+		{name: "float inline-end establishes BFC", style: map[string]string{"float": "inline-end"}, wantBFC: true},
+		{name: "float keywords are case-insensitive", style: map[string]string{"float": " INLINE-START "}, wantBFC: true},
 		{name: "float none does not establish BFC", style: map[string]string{"float": "none"}, wantBFC: false},
 		{name: "clear both does not establish BFC", style: map[string]string{"clear": "both"}, wantBFC: false},
 		{name: "clear left does not establish BFC", style: map[string]string{"clear": "left"}, wantBFC: false},

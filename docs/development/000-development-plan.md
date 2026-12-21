@@ -11162,3 +11162,18 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - `3b3b6f985f7dcc63c4e55537f3a1b6817721764b` — cover float/clear BFC boundaries.
 
 **Scope note:** This increment corrects formatting-context classification only. The block layout algorithm still does not position floats out of normal flow, wrap inline content around them, or apply `clear` placement. Those behaviors require a dedicated float layout model and must not be inferred from these tests.
+
+### Stage 1125 — Logical float keywords in BFC classification
+
+**STATUS: IMPLEMENTATION AND COLOCATED REGRESSIONS COMMITTED; EXECUTION AND EXACT-HEAD CI VALIDATION PENDING.**
+
+- [x] Extend float BFC-root classification to the flow-relative `inline-start` and `inline-end` keywords alongside `left` and `right`.
+- [x] Normalize float keyword matching case-insensitively and tolerate surrounding whitespace, consistent with the existing style-value handling.
+- [x] Add logical-float and normalization cases to the existing `TestLayoutFloatAndClearFormattingContextBoundaries` table in `layout_test.go`.
+- [ ] Run the focused float/BFC and margin-collapse tests with a 10-second timeout.
+- [ ] Run `go test ./... -count=1 -timeout 10s` and `go vet ./...`; fix any failures.
+- [ ] Verify exact-head Actions on Ubuntu, macOS, and Windows; queued runs are not passes.
+- [ ] Keep actual float positioning, line wrapping, writing-mode resolution, and `clear` placement explicitly out of scope until the layout engine has a float placement model.
+
+**Code scope:** this increment only recognizes additional valid float values as BFC-establishing. It does not implement float geometry or clearance placement.
+

@@ -420,7 +420,8 @@ func establishesBlockFormattingContext(style map[string]string) bool {
 	}
 	// Floats establish an independent block formatting context even though
 	// float positioning itself is not yet implemented by this layout engine.
-	if value := strings.ToLower(strings.TrimSpace(style["float"])); value == "left" || value == "right" {
+	switch value := strings.ToLower(strings.TrimSpace(style["float"])); value {
+	case "left", "right", "inline-start", "inline-end":
 		return true
 	}
 	// Use the cascaded axis values, not the shorthand declaration: a later

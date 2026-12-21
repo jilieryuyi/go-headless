@@ -98,6 +98,7 @@ This roadmap is the source of truth for staged implementation. A milestone is co
 - [x] Correct BFC-contained child-margin contribution to ancestor content height and align sibling-flow geometry expectations (Stage 044; exact-head CI pending).
 - [ ] Expand BFC regression coverage for mixed signed parent/child margins and document float/clearance limitations.
 - [ ] Implement explicit BFC boundaries and float/clearance interactions.
+- [x] Recognize physical and flow-relative float keywords (`left`, `right`, `inline-start`, `inline-end`) as BFC roots; float positioning and clearance remain unsupported (Stages 1124–1125).
 
 ## Milestone 4 — Paint and screenshots
 
@@ -12963,3 +12964,4 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [x] Add regression in existing page_test.go.
 - [ ] Run focused tests, race, full CGO-disabled tests and vet.
 - [ ] Verify exact-head Ubuntu, macOS and Windows CI; repair failures and continue.
+- [Stage 3 logical float BFC classification](development/1125-stage-3-logical-float-bfc-classification.md)
