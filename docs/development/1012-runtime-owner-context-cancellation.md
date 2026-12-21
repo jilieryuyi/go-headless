@@ -73,3 +73,9 @@ The Runtime owner already has coverage for explicit `close()` interrupting an ac
 - [x] Add `TestPageRuntimeOwnerContextCancellationInterruptsWakeCheckpoint` in the existing `page_pipeline_test.go`.
 - [x] Verify parent-context cancellation interrupts JavaScript running in the wake handler, completes owner shutdown, invokes cleanup, and rejects later host completions.
 - [ ] Execute this regression repeatedly and complete the full CGO-disabled, race, vet, and exact-head CI matrix.
+
+- [x] Prevent a canceled/interrupted host completion from starting a follow-up wake handler or Promise-job checkpoint.
+- [x] Extend the existing host-completion cancellation test to assert no wake callback runs after cancellation interrupts the completion callback.
+- [ ] Run focused cancellation tests repeatedly, full CGO-disabled suite, race, vet, and exact-head Ubuntu/macOS/Windows CI.
+- Follow-up fix commit: `c2fb862fbec28bc36e819dddd0eb178abb17b77e`.
+- Follow-up regression commit: `b144f723034ed81aa23e1bd28e40ea08aa26c2c9`.
