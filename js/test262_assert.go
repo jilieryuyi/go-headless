@@ -114,7 +114,8 @@ assert.throws = function throws(expectedError, callback, message) {
         }
         if (thrown.constructor !== expectedError) {
             var expectedName = expectedError.name;
-            var actualName = thrown.constructor.name;
+            var actualConstructor = thrown.constructor;
+            var actualName = actualConstructor == null ? undefined : actualConstructor.name;
             if (expectedName === actualName) {
                 message += "Expected a " + expectedName + " but got a different error constructor with the same name";
             } else {
