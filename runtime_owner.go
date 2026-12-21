@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"sync/atomic"
 
 	goja "github.com/jilieryuyi/go-headless/js"
 )
@@ -36,6 +37,7 @@ type pageRuntimeOwner struct {
 	stop       chan struct{}
 	done       chan struct{}
 	stopOnce   sync.Once
+	executing  atomic.Bool
 }
 
 func newPageRuntimeOwner(ctx context.Context, initialize func(*goja.Runtime) error) (*pageRuntimeOwner, error) {
@@ -94,11 +96,13 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 		case <-o.stop:
 			return
 		case <-o.wake:
+			o.executing.Store(true)
 			if o.wakeHandler != nil {
 				o.wakeHandler(runtime)
 			} else {
 				runtime.RunJobs()
 			}
+			o.executing.Store(false)
 		case request := <-o.requests:
 			select {
 			case <-o.stop:
@@ -130,7 +134,9 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*goja.Runtim
 				case <-requestFinished:
 				}
 			}()
+			o.executing.Store(true)
 			value, err := request.run(runtime)
+			o.executing.Store(false)
 			close(requestFinished)
 			<-interruptFinished
 			runtime.ClearInterrupt()
