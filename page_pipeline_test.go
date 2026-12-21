@@ -1160,3 +1160,19 @@ func TestScriptParserLifecycleRejectsNonBlockingPauseAndInvalidResume(t *testing
 	if lifecycle.state != scriptParserStateFailed { t.Fatalf("state = %d, want failed", lifecycle.state) }
 	if err := lifecycle.complete(); err == nil { t.Fatal("completed failed parser") }
 }
+
+func TestScanHTMLScriptTokensDiscoversScriptsIncrementally(t *testing.T) {
+	input := `<!doctype html><html><head><script>window.first = 1;</script><script async src="/async.js"></script><script defer src="/defer.js"></script></head><body><p>after</p></body></html>`
+	var got []pageScript
+	err := scanHTMLScriptTokens(strings.NewReader(input), func(script pageScript) error { got = append(got, script); return nil })
+	if err != nil { t.Fatalf("scanHTMLScriptTokens: %v", err) }
+	if len(got) != 3 { t.Fatalf("script count = %d, want 3", len(got)) }
+	if got[0].order != 0 || got[0].code != "window.first = 1;" || got[0].scheduling != ScriptSchedulingParserBlocking { t.Errorf("inline script = %#v", got[0]) }
+	if got[1].order != 1 || got[1].src != "/async.js" || got[1].scheduling != ScriptSchedulingAsync { t.Errorf("async script = %#v", got[1]) }
+	if got[2].order != 2 || got[2].src != "/defer.js" || got[2].scheduling != ScriptSchedulingDefer { t.Errorf("defer script = %#v", got[2]) }
+}
+
+func TestScanHTMLScriptTokensRejectsUnterminatedScript(t *testing.T) {
+	err := scanHTMLScriptTokens(strings.NewReader(`<script>unfinished`), func(pageScript) error { return nil })
+	if err == nil { t.Fatal("unterminated script accepted") }
+}
