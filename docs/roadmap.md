@@ -10466,3 +10466,13 @@ Test: 33ef6e460a255616c42cd17a774ad6005a635403. Existing implementation unchange
 - [ ] Verify exact-head CI.
 
 Test: 76d9b2d7eb0c1c6b9223ce4d8d0a9a131bf32ab8. Existing implementation unchanged.
+
+
+## Stage 880 — Unsupported Test262 negative phases
+
+**Status: regression committed; CI pending.**
+
+- [x] Check explicit unsupported results for unknown, async and resolution negative phases.
+- [ ] Verify exact-head CI.
+
+Test: 48b185f3aa7aaa85a8bbae3ea5ca0ea78baa23c0. Existing implementation unchanged.
