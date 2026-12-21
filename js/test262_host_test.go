@@ -410,3 +410,24 @@ func TestTest262HostDetachArrayBufferInvalidatesDataView(t *testing.T) {
 		t.Fatalf("detached DataView access must throw TypeError: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostDetachArrayBufferRejectsSharedArrayBuffer(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var buffer = new SharedArrayBuffer(4);
+			var view = new Uint8Array(buffer);
+			view[0] = 42;
+			var caught = false;
+			try {
+				$262.detachArrayBuffer(buffer);
+			} catch (error) {
+				caught = error instanceof TypeError;
+			}
+			return caught && buffer.byteLength === 4 && view[0] === 42;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("shared buffers must not be detached: value=%v err=%v", got, err)
+	}
+}
