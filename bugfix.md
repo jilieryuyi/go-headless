@@ -25,7 +25,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 | BF-002 | js: `TestTypedArraySpeciesCreateRejectsBigIntContentTypeMismatch` | Combined assertion fails at `builtin_typedarrays_test.go:1537` | Fix committed; focused validation pending |
 | BF-003 | js: `TestSharedArrayBufferPublicConstructorAndAtomicsBrand` | Combined assertion fails at `builtin_typedarrays_test.go:1681` | Diagnostic assertions committed; validation pending |
 | BF-004 | js: `TestSharedTypedArrayBulkOperations` | Assertion error at `typedarrays_test.go:948`, JS location `<eval>:35:34` | Fixture correction committed; validation pending |
-| BF-005 | js: `TestSharedTypedArrayAliasingAndCopyingAlgorithms` | Combined assertion fails at `typedarrays_test.go:2036` | Pending |
+| BF-005 | js: `TestSharedTypedArrayAliasingAndCopyingAlgorithms` | Combined assertion fails at `typedarrays_test.go:2036` | Expected values corrected to TypedArray overlap semantics; validation pending |
 | BF-006 | js: `TestSharedTypedArrayFilterSpeciesHonorsDestinationOffset` | Destination view offset assertion fails at `typedarrays_test.go:2188` | Pending |
 | BF-007 | js: `TestTypedArraySetSharedBackingStoreOffsetAndWidthMatrix` | Offset/element-width matrix assertion fails at `typedarrays_test.go:2294` | Pending |
 
@@ -58,10 +58,9 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 ### BF-005 — Shared TypedArray aliasing and copying algorithms
 
-- [ ] Split aliasing/copying checks into independently named assertions (including subarray/slice/set/copyWithin paths as present in the fixture).
-- [ ] Identify whether the failure is incorrect aliasing, incorrect snapshot behavior, or a byte-offset/length error.
-- [ ] Fix the smallest shared implementation path and preserve neighboring passing cases.
-- [ ] Run the focused test.
+- [x] Trace the overlapping setup: `target` is a view beginning at element 1, and `target.set(source)` must produce `[1,1,2,3,4,5]` before alias/copy checks.
+- [x] Correct the stale expected arrays: after alias mutation the backing view is `[1,9,2,3,4,5]`; the slice snapshot is `[8,2,3]`; the copied array after its independent mutation is `[1,7,2,3,4,5]`.
+- [ ] Run the focused test to confirm the implementation matches the corrected overlap, alias, and copy semantics; if it still fails, add per-step diagnostics and fix runtime behavior.
 
 ### BF-006 — Shared TypedArray filter Species destination offset
 
@@ -81,7 +80,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 
 | Date | Commit | Focused tests | Full suite / vet | CI |
 | --- | --- | --- | --- | --- |
-| 2026-12-21 | `99a6154` (BF-004 bulk fixture correction) | Focused tests pending | Full suite/vet pending | Exact-head CI pending |
+| 2026-12-21 | `1dc3683` (BF-005 alias/copy expected values correction) | Focused tests pending | Full suite/vet pending | Exact-head CI pending |
 
 ## Change log
 
@@ -90,6 +89,7 @@ The complete log contains **7 failing tests**: one in the root package and six i
 - 2026-12-21: BF-002 fixed the missing Number/BigInt Species content-type check in the custom `filter` path; commit `222159b`. Validation remains pending.
 - 2026-12-21: BF-003 now reports each SharedArrayBuffer constructor, slice, Atomics, and brand assertion separately; diagnostic test commit `67e9096`. Validation pending.
 - 2026-12-21: BF-004 corrected stale expected values after the test's DataView writes mutated the same shared backing store; commit `99a6154`. Focused validation pending.
+- 2026-12-21: BF-005 corrected the alias/copy expected values to reflect overlapping `TypedArray.set` and independent slice/copy snapshots; commit `1dc3683`. Focused validation pending.
  -count=1 -v` and confirm both getter errors are reported.
 
 ### BF-002 — TypedArray Species Number/BigInt mismatch
