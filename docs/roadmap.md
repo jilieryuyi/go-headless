@@ -10706,3 +10706,14 @@ Tests: 0aa4a8513c2c52fb7c569b6470a2f37e410dcb1e. Cleanup: 7a7cb43ee2a4ba4ad11c21
 - [ ] Verify exact-head tests and vet on Ubuntu, macOS and Windows.
 
 Test: 64561a0ee9a884a877b60f78941007586a58fe0e. Stage 902 CI was queued on last inspection; CI remains non-blocking.
+
+## Stage 904 — Harness compilation failure boundaries
+
+**Status: regression coverage committed; CI pending.**
+
+- [x] Cover baseline compilation failure before runtime-negative evaluation.
+- [x] Cover declared include compilation failure before subsequent scripts.
+- [x] Keep tests in the existing executor test file.
+- [ ] Verify exact-head CI on Ubuntu, macOS and Windows.
+
+Test commit: a866792cc48eba102c596eed8c5b61f92a7fcf7f. Stage 903 CI was queued at last inspection.
