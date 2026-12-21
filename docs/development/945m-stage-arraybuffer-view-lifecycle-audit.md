@@ -131,3 +131,14 @@ Regression-test commit: `6e52ad917f4b9b911be7d37aab010fc6b16181e5`.
 
 Implementation commit: `523b2ccd7d4b04a9e1aaee8d105798bdd379f3f4`.
 Regression-test commit: `3aa93bf65842067d4b9d694d861a945f67c13553`.
+
+### Stage 945m follow-up — TypedArray.with coercion ordering
+
+- [x] Compared `TypedArray.prototype.with` with the current specification: convert the index, convert the replacement value with ToNumber/ToBigInt, then test `IsValidIntegerIndex`.
+- [x] Moved the index-validity check after replacement-value coercion. A user-defined `valueOf()` can detach the backing buffer; the post-coercion validity check must then reject the now-invalid index with RangeError.
+- [x] Added `TestTypedArrayWithChecksIndexAfterValueCoercion` to the existing `js/typedarrays_test.go`, asserting the coercion runs and detachment causes RangeError.
+- [x] Reviewed `TypedArray.prototype.slice` against the current algorithm. Its post-species `ensureNotDetached` check covers detachment in this implementation, but the codebase currently has no Resizable ArrayBuffer implementation, so the specification's post-species bounds recalculation cannot yet be exercised. Track this with the broader RAB implementation/audit rather than claiming slice fully supports resize semantics.
+- [ ] Focused tests, full CGO-disabled tests, race tests, vet, and exact-head CI remain pending.
+
+Implementation commit: `cf252ebeb9c1af048b03d745fd6f358f6e75641e`.
+Regression-test commit: `890964d7af0f3b50e9bd599332c6820f8f0e091a`.
