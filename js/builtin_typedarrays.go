@@ -435,7 +435,7 @@ func (r *Runtime) typedArrayProto_getBuffer(call FunctionCall) Value {
 
 func (r *Runtime) typedArrayProto_getByteLen(call FunctionCall) Value {
 	if ta, ok := r.toObject(call.This).self.(*typedArrayObject); ok {
-		if ta.viewedArrayBuf.data == nil {
+		if ta.viewedArrayBuf.data == nil && ta.viewedArrayBuf.sharedData == nil {
 			return _positiveZero
 		}
 		return intToValue(int64(ta.length) * int64(ta.elemSize))
@@ -445,7 +445,7 @@ func (r *Runtime) typedArrayProto_getByteLen(call FunctionCall) Value {
 
 func (r *Runtime) typedArrayProto_getLength(call FunctionCall) Value {
 	if ta, ok := r.toObject(call.This).self.(*typedArrayObject); ok {
-		if ta.viewedArrayBuf.data == nil {
+		if ta.viewedArrayBuf.data == nil && ta.viewedArrayBuf.sharedData == nil {
 			return _positiveZero
 		}
 		return intToValue(int64(ta.length))
@@ -455,7 +455,7 @@ func (r *Runtime) typedArrayProto_getLength(call FunctionCall) Value {
 
 func (r *Runtime) typedArrayProto_getByteOffset(call FunctionCall) Value {
 	if ta, ok := r.toObject(call.This).self.(*typedArrayObject); ok {
-		if ta.viewedArrayBuf.data == nil {
+		if ta.viewedArrayBuf.data == nil && ta.viewedArrayBuf.sharedData == nil {
 			return _positiveZero
 		}
 		return intToValue(int64(ta.offset) * int64(ta.elemSize))
