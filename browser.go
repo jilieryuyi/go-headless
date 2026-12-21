@@ -181,7 +181,7 @@ func (b *Browser) NewPage() (*Page, error) {
 	return page, nil
 }
 
-// Close releases idle connections owned by the browser's HTTP transport.
+// Close shuts down all pages and releases idle connections owned by the browser's HTTP transport.
 // It is safe to call Close more than once.
 func (b *Browser) Close() error {
 	if b == nil || b.client == nil {
