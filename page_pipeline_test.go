@@ -7316,3 +7316,104 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 		t.Fatalf("fetch workers still active after cancellation returned: %d", active)
 	}
 }
+
+
+func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *testing.T) {
+	fetcher := &concurrentScriptTestFetcher{
+		fetchStarted: make(chan struct{}),
+		bodies: map[string][]byte{"/queue-full.js": []byte("globalThis.shouldNotRun = true")},
+	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1018, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	ownerEntered := make(chan struct{})
+	releaseOwner := make(chan struct{})
+	ownerCallDone := make(chan error, 1)
+	go func() {
+		_, callErr := owner.do(context.Background(), func(*goja.Runtime) (any, error) {
+			close(ownerEntered)
+			<-releaseOwner
+			return nil, nil
+		})
+		ownerCallDone <- callErr
+	}()
+	select {
+	case <-ownerEntered:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not enter blocking request")
+	}
+
+	// Keep the owner occupied while filling its bounded host-completion queue.
+	for i := 0; i < cap(owner.completions); i++ {
+		id := owner.completionSequence.Add(1)
+		if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
+			generation: owner.generation,
+			id: id,
+			kind: "queue-saturation-test",
+			apply: func(*goja.Runtime, any, error) {},
+		}); err != nil {
+			t.Fatalf("fill completion queue at slot %d: %v", i, err)
+		}
+	}
+	if got := len(owner.completions); got != cap(owner.completions) {
+		t.Fatalf("queued completions = %d, want capacity %d", got, cap(owner.completions))
+	}
+
+	baseURL, _ := url.Parse("https://example.test/index.html")
+	results, done, err := page.startAsyncScriptResourceFetches(
+		context.Background(), owner, []pageScript{{src: "/queue-full.js"}},
+		baseURL, NewResourceBudget(1024), 1024,
+	)
+	if err != nil {
+		t.Fatalf("start async fetches: %v", err)
+	}
+	select {
+	case <-fetcher.fetchStarted:
+	case <-time.After(time.Second):
+		t.Fatal("async resource fetch did not start")
+	}
+
+	select {
+	case result := <-results:
+		if !errors.Is(result.err, errPageRuntimeOwnerCompletionQueueFull) {
+			t.Fatalf("completion failure = %v, want queue-full error", result.err)
+		}
+		if isRecoverableClassicScriptFailure(result.err) {
+			t.Fatal("completion queue saturation was classified as a recoverable script failure")
+		}
+		if result.fetched == nil {
+			t.Fatal("successfully fetched resource was lost from the terminal result")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("queue-full terminal result was not delivered")
+	}
+	select {
+	case coordinatorErr := <-done:
+		if coordinatorErr != nil {
+			t.Fatalf("coordinator reported unexpected parent-context error: %v", coordinatorErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("async fetch coordinator did not join after queue saturation")
+	}
+	fetcher.mu.Lock()
+	active := fetcher.active
+	fetcher.mu.Unlock()
+	if active != 0 {
+		t.Fatalf("fetch workers still active after queue saturation: %d", active)
+	}
+
+	close(releaseOwner)
+	select {
+	case err := <-ownerCallDone:
+		if err != nil {
+			t.Fatalf("release Runtime owner request: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Runtime owner did not finish after release")
+	}
+	owner.close()
+}
