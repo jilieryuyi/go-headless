@@ -322,7 +322,6 @@ func (r *Runtime) dataViewProto_getBigUint64(call FunctionCall) Value {
 func (r *Runtime) dataViewProto_setFloat32(call FunctionCall) Value {
 	if dv, ok := r.toObject(call.This).self.(*dataViewObject); ok {
 		idxVal := r.toIndex(call.Argument(0))
-		dv.viewedArrayBuf.ensureNotDetached(true)
 		val := toFloat32(call.Argument(1))
 		idx, bo := dv.getIdxAndByteOrder(idxVal, call.Argument(2), 4)
 		dv.viewedArrayBuf.setFloat32(idx, val, bo)
@@ -334,7 +333,6 @@ func (r *Runtime) dataViewProto_setFloat32(call FunctionCall) Value {
 func (r *Runtime) dataViewProto_setFloat64(call FunctionCall) Value {
 	if dv, ok := r.toObject(call.This).self.(*dataViewObject); ok {
 		idxVal := r.toIndex(call.Argument(0))
-		dv.viewedArrayBuf.ensureNotDetached(true)
 		val := call.Argument(1).ToFloat()
 		idx, bo := dv.getIdxAndByteOrder(idxVal, call.Argument(2), 8)
 		dv.viewedArrayBuf.setFloat64(idx, val, bo)
@@ -346,7 +344,6 @@ func (r *Runtime) dataViewProto_setFloat64(call FunctionCall) Value {
 func (r *Runtime) dataViewProto_setInt8(call FunctionCall) Value {
 	if dv, ok := r.toObject(call.This).self.(*dataViewObject); ok {
 		idxVal := r.toIndex(call.Argument(0))
-		dv.viewedArrayBuf.ensureNotDetached(true)
 		val := toInt8(call.Argument(1))
 		idx, _ := dv.getIdxAndByteOrder(idxVal, call.Argument(2), 1)
 		dv.viewedArrayBuf.setInt8(idx, val)
@@ -358,7 +355,6 @@ func (r *Runtime) dataViewProto_setInt8(call FunctionCall) Value {
 func (r *Runtime) dataViewProto_setInt16(call FunctionCall) Value {
 	if dv, ok := r.toObject(call.This).self.(*dataViewObject); ok {
 		idxVal := r.toIndex(call.Argument(0))
-		dv.viewedArrayBuf.ensureNotDetached(true)
 		val := toInt16(call.Argument(1))
 		idx, bo := dv.getIdxAndByteOrder(idxVal, call.Argument(2), 2)
 		dv.viewedArrayBuf.setInt16(idx, val, bo)
@@ -370,7 +366,6 @@ func (r *Runtime) dataViewProto_setInt16(call FunctionCall) Value {
 func (r *Runtime) dataViewProto_setInt32(call FunctionCall) Value {
 	if dv, ok := r.toObject(call.This).self.(*dataViewObject); ok {
 		idxVal := r.toIndex(call.Argument(0))
-		dv.viewedArrayBuf.ensureNotDetached(true)
 		val := toInt32(call.Argument(1))
 		idx, bo := dv.getIdxAndByteOrder(idxVal, call.Argument(2), 4)
 		dv.viewedArrayBuf.setInt32(idx, val, bo)
@@ -382,7 +377,6 @@ func (r *Runtime) dataViewProto_setInt32(call FunctionCall) Value {
 func (r *Runtime) dataViewProto_setUint8(call FunctionCall) Value {
 	if dv, ok := r.toObject(call.This).self.(*dataViewObject); ok {
 		idxVal := r.toIndex(call.Argument(0))
-		dv.viewedArrayBuf.ensureNotDetached(true)
 		val := toUint8(call.Argument(1))
 		idx, _ := dv.getIdxAndByteOrder(idxVal, call.Argument(2), 1)
 		dv.viewedArrayBuf.setUint8(idx, val)
@@ -394,7 +388,6 @@ func (r *Runtime) dataViewProto_setUint8(call FunctionCall) Value {
 func (r *Runtime) dataViewProto_setUint16(call FunctionCall) Value {
 	if dv, ok := r.toObject(call.This).self.(*dataViewObject); ok {
 		idxVal := r.toIndex(call.Argument(0))
-		dv.viewedArrayBuf.ensureNotDetached(true)
 		val := toUint16(call.Argument(1))
 		idx, bo := dv.getIdxAndByteOrder(idxVal, call.Argument(2), 2)
 		dv.viewedArrayBuf.setUint16(idx, val, bo)
@@ -406,7 +399,6 @@ func (r *Runtime) dataViewProto_setUint16(call FunctionCall) Value {
 func (r *Runtime) dataViewProto_setUint32(call FunctionCall) Value {
 	if dv, ok := r.toObject(call.This).self.(*dataViewObject); ok {
 		idxVal := r.toIndex(call.Argument(0))
-		dv.viewedArrayBuf.ensureNotDetached(true)
 		val := toUint32(call.Argument(1))
 		idx, bo := dv.getIdxAndByteOrder(idxVal, call.Argument(2), 4)
 		dv.viewedArrayBuf.setUint32(idx, val, bo)
@@ -418,7 +410,6 @@ func (r *Runtime) dataViewProto_setUint32(call FunctionCall) Value {
 func (r *Runtime) dataViewProto_setBigInt64(call FunctionCall) Value {
 	if dv, ok := r.toObject(call.This).self.(*dataViewObject); ok {
 		idxVal := r.toIndex(call.Argument(0))
-		dv.viewedArrayBuf.ensureNotDetached(true)
 		val := toBigInt64(call.Argument(1))
 		idx, bo := dv.getIdxAndByteOrder(idxVal, call.Argument(2), 8)
 		dv.viewedArrayBuf.setBigInt64(idx, val, bo)
@@ -430,7 +421,6 @@ func (r *Runtime) dataViewProto_setBigInt64(call FunctionCall) Value {
 func (r *Runtime) dataViewProto_setBigUint64(call FunctionCall) Value {
 	if dv, ok := r.toObject(call.This).self.(*dataViewObject); ok {
 		idxVal := r.toIndex(call.Argument(0))
-		dv.viewedArrayBuf.ensureNotDetached(true)
 		val := toBigUint64(call.Argument(1))
 		idx, bo := dv.getIdxAndByteOrder(idxVal, call.Argument(2), 8)
 		dv.viewedArrayBuf.setBigUint64(idx, val, bo)
