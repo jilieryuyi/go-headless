@@ -4806,6 +4806,101 @@ func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 	})
 }
 
+
+type emptyMetadataResourceFetcher struct {
+	mu sync.Mutex
+	responses map[string][]byte
+	requests []ResourceRequest
+}
+
+func (f *emptyMetadataResourceFetcher) Fetch(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.requests = append(f.requests, request)
+	body, ok := f.responses[request.URL.Path]
+	if !ok {
+		return nil, fmt.Errorf("unexpected resource path %q", request.URL.Path)
+	}
+	finalURL := cloneURL(request.URL)
+	return &ResourceResponse{
+		Request: ResourceRequest{URL: cloneURL(request.URL)},
+		FinalURL: finalURL,
+		StatusCode: http.StatusOK,
+		Header: make(http.Header),
+		Body: append([]byte(nil), body...),
+		Response: &http.Response{
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Request: &http.Request{URL: cloneURL(finalURL), Header: make(http.Header)},
+		},
+	}, nil
+}
+
+func TestPageOnRequestRecoversEmptyFetcherMetadataAcrossResourceKinds(t *testing.T) {
+	baseURL, err := url.Parse("https://example.test/index.html")
+	if err != nil { t.Fatal(err) }
+	fetcher := &emptyMetadataResourceFetcher{responses: map[string][]byte{
+		"/index.html": []byte(`<!doctype html><html><head><link rel="stylesheet" href="/site.css"></head><body><img src="/image.png"></body></html>`),
+		"/site.css": []byte(`@import url("/import.css"); body { color: red; }`),
+		"/import.css": []byte(`p { color: blue; }`),
+		"/image.png": []byte("image bytes"),
+	}}
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.pipeline.fetcher = fetcher
+
+	observed := make(map[string]*http.Request)
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request == nil || request.URL == nil {
+			t.Error("OnRequest received request without URL")
+			return
+		}
+		if request.Method != http.MethodGet {
+			t.Errorf("OnRequest method for %s = %q, want GET", request.URL.Path, request.Method)
+		}
+		if response.Request != request {
+			t.Errorf("response.Request for %s does not reference callback request", request.URL.Path)
+		}
+		observed[request.URL.Path] = request
+	})
+
+	if err := page.Navigate(context.Background(), baseURL.String()); err != nil {
+		t.Fatal(err)
+	}
+	for path, wantAccept := range map[string]string{
+		"/site.css": "text/css,*/*;q=0.1",
+		"/import.css": "text/css,*/*;q=0.1",
+		"/image.png": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+	} {
+		request := observed[path]
+		if request == nil {
+			t.Errorf("OnRequest did not observe %s", path)
+			continue
+		}
+		if got := request.Header.Get("Accept"); got != wantAccept {
+			t.Errorf("OnRequest Accept for %s = %q, want %q", path, got, wantAccept)
+		}
+	}
+	if len(observed) != 4 {
+		t.Errorf("observed resource paths = %v, want document plus stylesheet, CSS import, and image", observed)
+	}
+
+	fetcher.mu.Lock()
+	defer fetcher.mu.Unlock()
+	seenKinds := make(map[string]ResourceKind)
+	for _, request := range fetcher.requests {
+		if request.URL != nil { seenKinds[request.URL.Path] = request.Kind }
+	}
+	if seenKinds["/site.css"] != ResourceKindStylesheet ||
+		seenKinds["/import.css"] != ResourceKindStylesheet ||
+		seenKinds["/image.png"] != ResourceKindImage {
+		t.Errorf("fetcher resource kinds = %#v, want stylesheet/import stylesheet/image", seenKinds)
+	}
+}
+
 // Stage 1046: each OnRequest callback receives an independent request/response snapshot.
 func TestPageOnRequestSnapshotsAreIsolatedBetweenCallbacks(t *testing.T) {
 	resourceURL, err := url.Parse("https://example.test/assets/app.css")
