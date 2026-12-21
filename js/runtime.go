@@ -13,6 +13,7 @@ import (
 	"reflect"
 	"runtime"
 	"strconv"
+	"sync"
 	"time"
 
 	"golang.org/x/text/collate"
@@ -201,6 +202,10 @@ type Runtime struct {
 	idSeq uint64
 
 	jobQueue []func()
+
+	asyncJobsMu      sync.Mutex
+	asyncJobs        []func()
+	jobQueueNotifier func()
 
 	promiseRejectionTracker PromiseRejectionTracker
 	asyncContextTracker     AsyncContextTracker
