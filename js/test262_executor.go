@@ -169,6 +169,7 @@ func executeTest262Case(tc test262ScheduledCase, options test262ExecutionOptions
 
 	negative := tc.Metadata.Negative
 	var preludeProgram *Program
+	var err error
 	if preludeSource := prelude.String(); preludeSource != "" {
 		preludeProgram, err = Compile(tc.ID+"<harness>", preludeSource, false)
 		if err != nil {
