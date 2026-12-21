@@ -5145,6 +5145,32 @@ func TestPageOnRequestClosesReplayableBodyAfterPanic(t *testing.T) {
 	_ = request.Body.Close()
 }
 
+// Stage 1061: failed GetBody replay must not transfer ownership of the source stream.
+func TestPageOnRequestKeepsSourceBodyOpenWhenReplayFails(t *testing.T) {
+	closes := 0
+	requestBody := &pageCloseTrackingBody{
+		ReadCloser: io.NopCloser(bytes.NewBufferString("one-shot")),
+		onClose: func() { closes++ },
+	}
+	request := &http.Request{
+		Method: http.MethodPost,
+		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body: requestBody,
+		GetBody: func() (io.ReadCloser, error) { return nil, errors.New("cannot replay") },
+	}
+	page := &Page{navSeq: 10}
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(snapshot *http.Request, _ *http.Response) {
+			if snapshot.Body != requestBody { t.Error("failed replay unexpectedly replaced source body") }
+		},
+	}
+	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 10)
+	if closes != 0 {
+		t.Errorf("source request body was closed by observer cleanup %d times", closes)
+	}
+	_ = requestBody.Close()
+}
+
 // Stage 1055: complete empty response headers must remain empty in OnRequest callbacks.
 func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 	baseURL, err := url.Parse("https://example.test/index.html")
