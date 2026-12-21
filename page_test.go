@@ -4794,3 +4794,52 @@ func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 		}
 	})
 }
+
+// Stage 1046: each OnRequest callback receives an independent request/response snapshot.
+func TestPageOnRequestSnapshotsAreIsolatedBetweenCallbacks(t *testing.T) {
+	resourceURL, err := url.Parse("https://example.test/assets/app.css")
+	if err != nil { t.Fatal(err) }
+	page := &Page{navSeq: 7}
+	request := &http.Request{
+		Method: http.MethodGet,
+		URL: resourceURL,
+		Header: http.Header{"X-Request": []string{"original"}},
+	}
+	response := &http.Response{
+		StatusCode: http.StatusOK,
+		Header: http.Header{"X-Response": []string{"original"}},
+		Trailer: http.Header{"X-Trailer": []string{"original"}},
+	}
+	body := []byte("original response body")
+	calls := 0
+	page.onRequest = []func(*http.Request, *http.Response){
+		func(req *http.Request, resp *http.Response) {
+			calls++
+			if resp.Request != req { t.Error("first response.Request does not match its request snapshot") }
+			req.URL.Path = "/mutated.css"
+			req.Header.Set("X-Request", "mutated")
+			resp.Header.Set("X-Response", "mutated")
+			resp.Trailer.Set("X-Trailer", "mutated")
+			read, readErr := io.ReadAll(resp.Body)
+			if readErr != nil { t.Errorf("read first callback body: %v", readErr) }
+			if string(read) != string(body) { t.Errorf("first callback body = %q, want original body", read) }
+		},
+		func(req *http.Request, resp *http.Response) {
+			calls++
+			if resp.Request != req { t.Error("second response.Request does not match its request snapshot") }
+			if req.URL.Path != "/assets/app.css" { t.Errorf("second callback URL path = %q, want /assets/app.css", req.URL.Path) }
+			if got := req.Header.Get("X-Request"); got != "original" { t.Errorf("second callback request header = %q, want original", got) }
+			if got := resp.Header.Get("X-Response"); got != "original" { t.Errorf("second callback response header = %q, want original", got) }
+			if got := resp.Trailer.Get("X-Trailer"); got != "original" { t.Errorf("second callback trailer = %q, want original", got) }
+			read, readErr := io.ReadAll(resp.Body)
+			if readErr != nil { t.Errorf("read second callback body: %v", readErr) }
+			if string(read) != string(body) { t.Errorf("second callback body = %q, want original body", read) }
+		},
+	}
+	page.notifyRequest(request, response, body, 7)
+	if calls != 2 { t.Fatalf("OnRequest callback count = %d, want 2", calls) }
+	if request.URL.Path != "/assets/app.css" { t.Errorf("source request URL was mutated: %q", request.URL.Path) }
+	if got := request.Header.Get("X-Request"); got != "original" { t.Errorf("source request header = %q, want original", got) }
+	if got := response.Header.Get("X-Response"); got != "original" { t.Errorf("source response header = %q, want original", got) }
+	if got := response.Trailer.Get("X-Trailer"); got != "original" { t.Errorf("source response trailer = %q, want original", got) }
+}
