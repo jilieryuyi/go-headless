@@ -1249,6 +1249,11 @@ func cloneCertificateSnapshot(certificate *x509.Certificate) *x509.Certificate {
 		cloned.ExtraExtensions[i].Id = append(cloned.ExtraExtensions[i].Id[:0:0], certificate.ExtraExtensions[i].Id...)
 		cloned.ExtraExtensions[i].Value = append([]byte(nil), certificate.ExtraExtensions[i].Value...)
 	}
+	cloned.ExtKeyUsage = append([]x509.ExtKeyUsage(nil), certificate.ExtKeyUsage...)
+	cloned.UnknownExtKeyUsage = append(cloned.UnknownExtKeyUsage[:0:0], certificate.UnknownExtKeyUsage...)
+	for i := range cloned.UnknownExtKeyUsage {
+		cloned.UnknownExtKeyUsage[i] = append(cloned.UnknownExtKeyUsage[i][:0:0], certificate.UnknownExtKeyUsage[i]...)
+	}
 	cloned.DNSNames = append([]string(nil), certificate.DNSNames...)
 	cloned.EmailAddresses = append([]string(nil), certificate.EmailAddresses...)
 	cloned.IPAddresses = append([]net.IP(nil), certificate.IPAddresses...)
