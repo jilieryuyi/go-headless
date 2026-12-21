@@ -112,16 +112,16 @@ Full HTML parser-time script execution, async/defer scheduling, module graph loa
 - Added `page_pipeline.go` with navigation phase types, monotonic phase tracking, typed resource kinds/requests/responses, aggregate navigation byte budgeting, and the `ResourceFetcher` contract.
 - Added the initial `HTTPResourceLoader`. It applies request headers and User-Agent, follows the configured client's redirect policy, records the final URL and response metadata, enforces per-resource and aggregate body limits, and checks context cancellation while reading.
 - Added document-order resource discovery for stylesheet links, external classic/module scripts, images, inline scripts, and script type / async / defer metadata. Discovery performs no I/O and does not mutate the DOM.
-- Added the `StylesheetProcessor` and `ScriptExecutor` interfaces as explicit extension points. They are intentionally not yet wired to replace the existing CSS and Goja script implementations.
+- Added the `StylesheetProcessor` and `ScriptExecutor` interfaces as explicit extension points. The existing CSS parser is exposed through a no-I/O stylesheet adapter, and each classic script now dispatches through `ScriptExecutor` with an opaque realm handle; Goja remains the default adapter.
 - Added a page-owned navigation candidate with its own context/cancel handle, resource budget, candidate document, final URL, discovered resources, and future stylesheet/script result slots.
 - Routed the main HTML navigation fetch through the shared `ResourceFetcher` implementation while retaining the existing 16 MiB document cap, request-observer callback behavior, redirect-final URL, and transactional page commit.
-- Added colocated pipeline tests for phase transitions, document-order discovery, script metadata, redirect handling, resource/aggregate limits, cancellation, and candidate cancellation.
+- Added colocated pipeline tests for phase transitions, document-order discovery, script metadata and executor dispatch, redirect handling, resource/aggregate limits, cancellation, candidate cancellation, stylesheet cascade, and transactional failure.
 
 ### Still incomplete
 
 - External stylesheets and external classic scripts are now fetched through the navigation candidate's shared resource loader and aggregate byte budget.
 - CSS parser integration covers external and embedded style rules in DOM order; media matching, disabled/alternate stylesheet semantics, and CSS `@import` fetching remain incomplete.
-- The existing classic-script execution path remains in place. The new `ScriptExecutor` interface is a reserved boundary and is not yet the execution route.
+- Goja remains the default script engine and page `Eval` still uses the Goja realm directly. The `ScriptExecutor` boundary is now active for per-script execution, but alternate-engine realm ownership and lifecycle integration are not yet complete.
 - Parser-blocking timing, async/defer scheduling, module graph fetching/evaluation, DOMContentLoaded, and full load-event sequencing remain future increments.
 - Images are discovered but not decoded or attached to a rendering resource store.
 - Navigation now records the resource-loading and style-computation phases when external stylesheets are present; image/font loading and broader lifecycle coordination remain future work.
@@ -189,3 +189,15 @@ Regression commits: `4bcef264a4b233b01c6f54ea1577fc5a174728ec`, `53bea3a25398818
 
 Implementation commit: `e59c9a1c1068f1777d7b184f6daaa58ad92fb4c7`.
 Regression commit: `5b3010c3148281561800a0ac8d55f6b4ac40c216`.
+
+
+## Progress update — script executor boundary activated
+
+- [x] Add an opaque realm handle to `ScriptExecution` so pipeline contracts do not import Goja types.
+- [x] Install the existing Goja implementation as the default `ScriptExecutor` adapter.
+- [x] Dispatch each supported classic script through the configured executor.
+- [x] Preserve script source URL, inline/external status, DOM order, and async/defer scheduling metadata in the execution record.
+- [x] Add a regression proving a configured executor receives the candidate document, source, metadata, and realm handle.
+- [ ] Move page `Eval` and realm ownership behind the same engine-neutral realm interface.
+- [ ] Implement parser-time, async/defer, and module execution semantics after the navigation contract is stable.
+
