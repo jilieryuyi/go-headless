@@ -381,8 +381,6 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		}
 	}
 
-	pendingChanges := 0
-	doc.onChange = func() { pendingChanges++ }
 	if len(candidate.stylesheets) > 0 { if err := candidate.progress.advance(NavigationPhaseComputingStyles); err != nil { return err } }
 	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil { return err }
 	owner, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate, parserExecution)
@@ -416,12 +414,8 @@ func (p *Page) Navigate(ctx context.Context, rawURL string) error {
 		previousOwner.close()
 	}
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
-	// notifyChange detects owner-thread mutations and dispatches those observer
-	// callbacks outside the owner while preserving synchronous Go DOM notifications.
-	doc.onChange = func() { p.notifyChange(doc) }
-	for range pendingChanges {
-		p.notifyChange(doc)
-	}
+	// Publish parser-time DOM mutations only after the candidate becomes active.
+	parserExecution.commitChanges()
 	p.notifyLoad(doc)
 	return nil
 }
