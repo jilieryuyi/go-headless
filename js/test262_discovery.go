@@ -27,7 +27,7 @@ func discoverTest262Cases(fsys fs.FS, root string, options test262ScheduleOption
 		for _, component := range strings.Split(root, "/") {
 			entries, readErr := fs.ReadDir(fsys, parent)
 			if readErr != nil {
-				break // Stat below returns the contextual missing/unreadable-root error.
+				return nil, fmt.Errorf("read Test262 test root parent %q: %w", parent, readErr)
 			}
 			for _, entry := range entries {
 				if entry.Name() == component && entry.Type()&fs.ModeSymlink != 0 {
