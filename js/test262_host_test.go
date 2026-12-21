@@ -576,3 +576,23 @@ func TestTest262HostEvalScriptThrownFunctionRetainsState(t *testing.T) {
 		t.Fatalf("thrown functions must retain their Realm state: value=%v err=%v", got, err)
 	}
 }
+
+func TestTest262HostEvalScriptReturnedObjectIdentity(t *testing.T) {
+	r := newTest262HostRuntime(t)
+	got, err := r.RunString(`
+		(function () {
+			var hosts = [$262, $262.createRealm()];
+			for (var i = 0; i < hosts.length; i++) {
+				var host = hosts[i];
+				var obj = host.evalScript("var returnedMarker = { value: 1 }; returnedMarker;");
+				obj.value = 42;
+				if (host.evalScript("returnedMarker") !== obj ||
+					host.evalScript("returnedMarker.value") !== 42) return false;
+			}
+			return true;
+		})()
+	`)
+	if err != nil || !got.ToBoolean() {
+		t.Fatalf("evalScript must return the original global object: value=%v err=%v", got, err)
+	}
+}
