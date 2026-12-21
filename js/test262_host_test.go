@@ -214,6 +214,7 @@ func TestTest262HostCreateRealmEvalScriptPreservesThrownObjectIdentity(t *testin
 	got, err := r.RunString(`
 		var childRealm = $262.createRealm();
 		var childThrown = childRealm.evalScript("(function() { return new TypeError('realm identity'); })()");
+		childRealm.global.childThrown = childThrown;
 		var caught;
 		try {
 			childRealm.evalScript("throw childThrown");
