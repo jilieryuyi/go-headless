@@ -11952,3 +11952,14 @@ Tests: `28dad3280fa6b06bc4ced89de031d7c26c1b4efa`.
 - [ ] Connect lifecycle transitions to incremental HTML tokenization and blocking script execution.
 - [ ] Add cancellation propagation and validate on CI, race, and vet.
 - Detailed record: [570-stage-2-script-parser-lifecycle-boundary.md](development/570-stage-2-script-parser-lifecycle-boundary.md).
+
+
+### Stage 571 — Incremental script token discovery
+**Status: TOKEN SCANNER AND UNIT TESTS COMMITTED; DOM BUILDER INTEGRATION PENDING**
+
+- [x] Scan HTML tokens incrementally and discover completed classic script elements.
+- [x] Capture inline/external source, scheduling attributes, and source order.
+- [x] Add scanner regression tests to `page_pipeline_test.go`.
+- [ ] Integrate with HTML5 tree construction and parser-blocking pause/resume.
+- [ ] Add navigation-level coverage and validate focused/full tests, race, vet, and cross-platform CI.
+- Detailed record: [571-stage-2-incremental-script-token-discovery.md](development/571-stage-2-incremental-script-token-discovery.md).
