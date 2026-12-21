@@ -11260,3 +11260,18 @@ A follow-up documentation-only test comment clarification was committed as `a260
 - [ ] Check exact-head Actions for all configured platforms; queued jobs are not passes.
 
 **Scope:** this stage verifies the distinction between a BFC root's external sibling margins and its internally contained descendant margins. It does not implement full float, inline, table, Flexbox, or Grid layout.
+
+### Stage 1132 — Mixed-sign margins inside a BFC nested in an empty-block ancestor
+
+**STATUS: COLOCATED INTEGRATION REGRESSION COMMITTED; EXECUTION VALIDATION PENDING.**
+
+- [x] Add a nested outer > empty block > overflow-hidden BFC > child regression to layout_test.go.
+- [x] Use mixed positive and negative margins on the outer chain, BFC root, descendant, and adjacent siblings.
+- [x] Compare descendant top margins of 10px and 40px; assert the 30px delta is contained in BFC/ancestor heights and reaches the following sibling.
+- [x] Assert ancestor/BFC top coordinates and the external sibling-to-sibling flow distance remain unchanged.
+- [x] Reuse layout_test.go; no new test file and no production layout changes.
+- [ ] Run the focused test and related nested-empty/BFC/margin-collapse tests with a 10-second timeout.
+- [ ] Run go test ./... -count=1 -timeout 10s and go vet ./...; repair failures and continue.
+- [ ] Verify exact-head GitHub Actions across configured platforms; queued jobs are not passes.
+
+**Scope:** this is a regression for mixed-sign margin containment across a nested BFC boundary. It does not implement full float, inline, table, Flexbox, or Grid layout.
