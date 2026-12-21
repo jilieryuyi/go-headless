@@ -255,3 +255,15 @@ func TestTest262BuiltinAssertThrowsDiagnostics(t *testing.T) {
 		})
 	}
 }
+
+func TestTest262BuiltinAssertThrowsMissingConstructor(t *testing.T) {
+	for _, source := range []string{
+		"assert.throws(TypeError, function () { throw Object.create(null); });",
+		"assert.throws(TypeError, function () { throw { constructor: null }; });",
+	} {
+		got := runTest262Assert(t, source)
+		if got.Status != test262Failed || !containsTest262Text(got.Reason, "Expected a TypeError but got a undefined") {
+			t.Fatalf("missing constructor must produce an assertion diagnostic, got %#v", got)
+		}
+	}
+}
