@@ -1375,3 +1375,22 @@ func TestTypedArraySubarrayValidatesDetachedBufferBeforeIndexCoercion(t *testing
 		t.Fatal("subarray must validate its TypedArray before coercing begin/end indices")
 	}
 }
+
+
+func TestTypedArrayToReversedCopiesOffsetView(t *testing.T) {
+	vm := New()
+	result, err := vm.RunString(`(() => {
+		const source = new Uint16Array([99, 3, 1, 2, 88]);
+		const view = source.subarray(1, 4);
+		const reversed = view.toReversed();
+		return reversed.join(",") === "2,1,3" &&
+			view.join(",") === "3,1,2" &&
+			source.join(",") === "99,3,1,2,88";
+	})()`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.ToBoolean() {
+		t.Fatal("toReversed must write each reversed element at the result-relative index")
+	}
+}
