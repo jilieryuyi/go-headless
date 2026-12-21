@@ -113,6 +113,9 @@ func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
 	if result.Response.Request == nil || result.Response.Request.URL == nil || result.Response.Request.URL.String() != result.FinalURL.String() {
 		t.Fatalf("response request URL = %#v, want final URL %s", result.Response.Request, result.FinalURL)
 	}
+	responseBody, readErr := io.ReadAll(result.Response.Body)
+	if readErr != nil { t.Fatalf("read response snapshot body: %v", readErr) }
+	if string(responseBody) != string(result.Body) { t.Fatalf("response snapshot body = %q, want %q", responseBody, result.Body) }
 	if budget.Used() != int64(len(result.Body)) { t.Fatalf("budget used = %d, want %d", budget.Used(), len(result.Body)) }
 	if finalHits != 1 { t.Fatalf("final endpoint hits = %d, want 1", finalHits) }
 }
