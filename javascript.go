@@ -25,7 +25,7 @@ type pageScript struct {
 	code string
 }
 
-func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64) (*goja.Runtime, *jsDOMBridge, error) {
+func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget) (*goja.Runtime, *jsDOMBridge, error) {
 	if p == nil || doc == nil || doc.root == nil {
 		return nil, nil, nil
 	}
@@ -80,7 +80,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				return nil, nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err)
 			}
 			resolved := baseURL.ResolveReference(reference)
-			source, sourceURL, err = p.fetchScript(execCtx, resolved, navigationSeq)
+			source, sourceURL, err = p.fetchScript(execCtx, resolved, navigationSeq, budget)
 			if err != nil {
 				return nil, nil, fmt.Errorf("goheadless: load script %q: %w", resolved.Redacted(), err)
 			}
@@ -103,39 +103,48 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	return runtime, bridge, nil
 }
 
-func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL, navigationSeq uint64) (string, string, error) {
+func (p *Page) fetchScript(ctx context.Context, scriptURL *url.URL, navigationSeq uint64, budget *ResourceBudget) (string, string, error) {
 	if scriptURL == nil || (scriptURL.Scheme != "http" && scriptURL.Scheme != "https") || scriptURL.Host == "" {
 		return "", "", fmt.Errorf("unsupported script URL")
 	}
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, scriptURL.String(), nil)
+	if p.pipeline.fetcher == nil {
+		return "", "", fmt.Errorf("resource loader is not initialized")
+	}
+	maxBytes := int64(maxScriptBytes)
+	if p.pipeline.maxResourceBytes > 0 && p.pipeline.maxResourceBytes < maxBytes {
+		maxBytes = p.pipeline.maxResourceBytes
+	}
+	requestHeaders := make(http.Header)
+	requestHeaders.Set("Accept", "*/*")
+	resource, err := p.pipeline.fetcher.Fetch(ctx, ResourceRequest{
+		URL: cloneURL(scriptURL), Kind: ResourceKindClassicScript,
+		Initiator: "script", Method: http.MethodGet, Header: requestHeaders,
+	}, maxBytes, budget)
 	if err != nil {
 		return "", "", err
 	}
-	request.Header.Set("User-Agent", p.userAgent)
-	request.Header.Set("Accept", "*/*")
-
-	response, err := p.client.Do(request)
-	if err != nil {
-		return "", "", err
+	if resource == nil {
+		return "", "", fmt.Errorf("resource loader returned an empty response")
 	}
-	defer response.Body.Close()
-
-	body, err := io.ReadAll(io.LimitReader(response.Body, maxScriptBytes+1))
-	if err != nil {
-		return "", "", err
+	request := &http.Request{Method: http.MethodGet, URL: cloneURL(scriptURL), Header: requestHeaders.Clone()}
+	response := resource.Response
+	if response == nil {
+		response = &http.Response{
+			StatusCode: resource.StatusCode, Header: resource.Header.Clone(),
+			Request: request, Body: io.NopCloser(strings.NewReader(string(resource.Body))),
+		}
+	} else if response.Request != nil {
+		request = response.Request
 	}
-	if len(body) > maxScriptBytes {
-		return "", "", fmt.Errorf("script response exceeds %d bytes", maxScriptBytes)
+	p.notifyRequest(request, response, resource.Body, navigationSeq)
+	if resource.StatusCode < http.StatusOK || resource.StatusCode >= http.StatusMultipleChoices {
+		return "", "", fmt.Errorf("unexpected HTTP status %d", resource.StatusCode)
 	}
-	p.notifyRequest(request, response, body, navigationSeq)
-	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
-		return "", "", fmt.Errorf("unexpected HTTP status %s", response.Status)
+	finalURL := resource.FinalURL
+	if finalURL == nil {
+		finalURL = scriptURL
 	}
-	finalURL := scriptURL
-	if response.Request != nil && response.Request.URL != nil {
-		finalURL = response.Request.URL
-	}
-	return string(body), finalURL.String(), nil
+	return string(resource.Body), finalURL.String(), nil
 }
 
 func runPageJavaScript(ctx context.Context, runtime *goja.Runtime, source string) error {
