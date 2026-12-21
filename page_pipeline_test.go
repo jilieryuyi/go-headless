@@ -4419,6 +4419,41 @@ func TestPageRuntimeOwnerHostCompletionQueueDoesNotBlockAndBoundsCapacity(t *tes
 }
 
 
+func TestPageRuntimeOwnerContextCancellationInterruptsInitialization(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	started := make(chan struct{})
+	var cleaned atomic.Bool
+	initDone := make(chan error, 1)
+	go func() {
+		_, err := newPageRuntimeOwnerForGeneration(ctx, 1051, func(runtime *goja.Runtime) error {
+			close(started)
+			_, runErr := runtime.RunString("while (true) {}")
+			return runErr
+		}, nil, func(*goja.Runtime) {
+			cleaned.Store(true)
+		})
+		initDone <- err
+	}()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		cancel()
+		t.Fatal("Runtime initialization did not start")
+	}
+	cancel()
+	select {
+	case err := <-initDone:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("owner initialization error = %v, want context.Canceled", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("context cancellation did not interrupt Runtime initialization")
+	}
+	if !cleaned.Load() {
+		t.Fatal("Runtime cleanup handler did not run after initialization cancellation")
+	}
+}
+
 func TestPageRuntimeOwnerContextCancellationInterruptsHostCompletion(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
