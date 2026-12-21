@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	goja "github.com/jilieryuyi/go-headless/js"
@@ -229,6 +230,7 @@ func installBrowserEventLoopBindings(runtime *goja.Runtime, loop *browserEventLo
 // HTML parser lifecycle. It deliberately performs no resource I/O; the
 // navigation checkpoint handler fetches source before calling Execute.
 type parserScriptExecutionSession struct {
+	page *Page
 	owner *pageRuntimeOwner
 	eventLoop *browserEventLoop
 	document *Document
@@ -236,6 +238,8 @@ type parserScriptExecutionSession struct {
 	executor ScriptExecutor
 	totalBytes int
 	executedNodes map[*xhtml.Node]struct{}
+	pendingChanges atomic.Int64
+	committed atomic.Bool
 }
 
 func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, generations ...uint64) (*parserScriptExecutionSession, error) {
@@ -251,6 +255,7 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		executor = gojaScriptExecutor{}
 	}
 	session := &parserScriptExecutionSession{
+		page: p,
 		document: doc,
 		baseURL: cloneURL(baseURL),
 		executor: executor,
@@ -265,6 +270,18 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		}
 		if err := installBrowserEventLoopBindings(runtime, session.eventLoop); err != nil {
 			return fmt.Errorf("goheadless: initialize JavaScript event loop: %w", err)
+		}
+		doc.onChange = func() {
+			if session.committed.Load() {
+				p.notifyChange(doc)
+				return
+			}
+			session.pendingChanges.Add(1)
+			if session.committed.Load() {
+				for count := session.pendingChanges.Swap(0); count > 0; count-- {
+					p.notifyChange(doc)
+				}
+			}
 		}
 		return nil
 	}, func(runtime *goja.Runtime) {
@@ -291,6 +308,19 @@ func (p *Page) newParserScriptExecutionSession(doc *Document, baseURL *url.URL, 
 		return nil, err
 	}
 	return session, nil
+}
+
+// commitChanges publishes buffered parser-time DOM mutations after the
+// candidate document becomes active. The double-check in the owner hook avoids
+// losing a mutation racing with the commit boundary.
+func (s *parserScriptExecutionSession) commitChanges() {
+	if s == nil {
+		return
+	}
+	s.committed.Store(true)
+	for count := s.pendingChanges.Swap(0); count > 0; count-- {
+		s.page.notifyChangeSync(s.document)
+	}
 }
 
 // Execute runs one already-fetched parser-blocking classic script on the
