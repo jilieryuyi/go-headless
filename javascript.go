@@ -480,6 +480,44 @@ func (s *parserScriptExecutionSession) dispatchLifecycleEvent(ctx context.Contex
 	return err
 }
 
+// dispatchScriptError reports a recoverable classic-script failure on its
+// originating script element. It runs on the Runtime owner and checkpoints
+// listener-created microtasks before the scheduler advances.
+func (s *parserScriptExecutionSession) dispatchScriptError(ctx context.Context, node *xhtml.Node) error {
+	if s == nil || s.owner == nil || s.bridge == nil || s.document == nil {
+		return fmt.Errorf("goheadless: parser script error session is not initialized")
+	}
+	if ctx == nil {
+		return fmt.Errorf("goheadless: script error event context must not be nil")
+	}
+	if node == nil || node.Type != xhtml.ElementNode || node.Data != "script" {
+		return fmt.Errorf("goheadless: script error event requires a script element")
+	}
+	_, err := s.owner.doForGeneration(ctx, s.owner.generation, func(runtime *goja.Runtime) (any, error) {
+		if s.bridge.closed {
+			return nil, errPageRuntimeOwnerClosed
+		}
+		target := s.bridge.elementValue(&Element{node: node, document: s.document})
+		targetObject, ok := target.(*goja.Object)
+		if !ok {
+			return nil, fmt.Errorf("goheadless: script error EventTarget is unavailable")
+		}
+		dispatch, ok := goja.AssertFunction(targetObject.Get("dispatchEvent"))
+		if !ok {
+			return nil, fmt.Errorf("goheadless: script error dispatchEvent is unavailable")
+		}
+		options := runtime.NewObject()
+		if err := options.Set("bubbles", false); err != nil { return nil, err }
+		if err := options.Set("cancelable", false); err != nil { return nil, err }
+		event, err := runtime.New(runtime.Get("Event"), runtime.ToValue("error"), options)
+		if err != nil { return nil, err }
+		if _, err := dispatch(targetObject, event); err != nil { return nil, err }
+		if err := s.eventLoop.performMicrotaskCheckpoint(ctx); err != nil { return nil, err }
+		return nil, nil
+	})
+	return err
+}
+
 // commitChanges publishes buffered parser-time DOM mutations after the
 // candidate document becomes active. The double-check in the owner hook avoids
 // losing a mutation racing with the commit boundary.
